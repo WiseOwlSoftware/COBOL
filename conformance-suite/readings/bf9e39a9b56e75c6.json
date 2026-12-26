@@ -10,6 +10,10 @@
  "pairs": [
   {"test": "pb5076_keyed_statements_without_phrases_covered_by_use_io", "test-digest": "13dc5ba85f7c39c9", "shows": ["with-use", "use-mode"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "fbed7a77090026bc", "shows": ["with-use"], "how": "read", "reader": "opus"},
+  {"test": "rewrite-indexed-only-not-invalid-key-85", "test-digest": "09ba42c7be1a82c5", "shows": ["missing", "rewrite-indexed-only-not-invalid-key"], "how": "read", "reader": "opus"},
+  {"test": "rewrite-indexed-only-not-invalid-key-85-control", "test-digest": "06b26fbaa6546959", "shows": ["phrase"], "how": "read", "reader": "opus"},
+  {"test": "rewrite-indexed-sequential-no-invalid-key-85", "test-digest": "9f9ff4b2237fd849", "shows": ["missing", "rewrite-indexed-sequential-access"], "how": "read", "reader": "opus"},
+  {"test": "rewrite-indexed-sequential-no-invalid-key-85-control", "test-digest": "9cdc8edf2ddcc9fe", "shows": ["phrase"], "how": "read", "reader": "opus"},
   {"test": "rewrite-invalid-key-missing-indexed", "test-digest": "48e8ba0c16315395", "shows": ["missing"], "how": "read", "reader": "opus"},
   {"test": "rewrite-invalid-key-missing-indexed-control", "test-digest": "709f608c2ec16de9", "shows": ["phrase"], "how": "read", "reader": "opus"},
   {"test": "rewrite-with-use-of-another-file-indexed-85", "test-digest": "6bfd9a2bc8ce0444", "shows": ["missing", "other-use"], "how": "read", "reader": "opus"},

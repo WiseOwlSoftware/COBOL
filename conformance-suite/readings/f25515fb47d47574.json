@@ -19,4 +19,6 @@
   {"test": "r85-class-ordinal-beyond-native", "test-digest": "c78b67145a3f55ad", "shows": ["above"], "how": "read", "reader": "opus"},
   {"test": "r85-class-ordinal-zero", "test-digest": "0cebeb46af8f6a48", "shows": ["range"], "how": "read", "reader": "opus"},
   {"test": "r85-class-ordinal-zero-control", "test-digest": "3871674738f38798", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "r85-class-through-literal-of-two-characters", "test-digest": "16017fbe3afae510", "shows": ["through-second"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-class-through-literal-of-two-characters", "test-digest": "16017fbe3afae510", "shows": ["through-second"], "how": "read", "reader": "opus"},
+  {"test": "r85-class-two-characters-in-later-operand", "test-digest": "4d1a17bdebe34bb8", "shows": ["through-second", "class-later-operand-through"], "how": "read", "reader": "opus"},
+  {"test": "r85-class-two-characters-in-later-operand-control", "test-digest": "68a36e6180d06046", "shows": [], "how": "read", "reader": "opus"}]}

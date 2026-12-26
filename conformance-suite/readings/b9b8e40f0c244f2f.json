@@ -2,7 +2,12 @@
  "parts": [
   {"id": "page-heading", "text": "Page heading", "observable": "yes", "restricts": "yes"},
   {"id": "page-footing", "text": "page footing", "observable": "yes", "restricts": "yes"},
-  {"id": "page-clause-of-another-report", "text": "a PAGE clause in the corresponding report description entry: the report of the page heading has none and another report of the program has one", "observable": "yes", "restricts": "yes"}],
+  {"id": "page-clause-of-another-report", "text": "a PAGE clause in the corresponding report description entry: the report of the page heading has none and another report of the program has one", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-with-page", "text": "with a PAGE clause in the report description entry a page heading and a page footing are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "c13r-type-report-no-page-legal", "test-digest": "a34d725e196643df", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-page-footing-without-page-flagged", "test-digest": "c71e9a63cd997b05", "shows": ["page-footing"], "how": "read", "reader": "opus"},
-  {"test": "c13r-type-report-page-heading-without-page-flagged", "test-digest": "2e2388b7aa473fba", "shows": ["page-heading"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-type-report-page-heading-without-page-flagged", "test-digest": "2e2388b7aa473fba", "shows": ["page-heading"], "how": "read", "reader": "opus"},
+  {"test": "g85_f30_06", "test-digest": "8e5ca3b14aefdb56", "shows": ["accepted-with-page"], "how": "read", "reader": "opus"},
+  {"test": "page-heading-of-a-second-report-without-page", "test-digest": "602d98e2a3bb360d", "shows": ["page-heading", "page-clause-of-another-report"], "how": "read", "reader": "opus"},
+  {"test": "page-heading-of-a-second-report-without-page-control", "test-digest": "66e7baa08bb6771f", "shows": [], "how": "read", "reader": "opus"}]}

@@ -5,7 +5,10 @@
   {"id": "code-set", "text": "a file of another organization does not take the CODE-SET clause", "observable": "yes", "restricts": "yes"},
   {"id": "format", "text": "a file of another organization does not take the FORMAT clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "fd-code-set-relative", "test-digest": "8c6e430f1f9690cd", "shows": ["others", "code-set"], "how": "read", "reader": "opus"},
+  {"test": "fd-code-set-relative-control", "test-digest": "7b2ad7cf8026e6a2", "shows": ["sequential"], "how": "read", "reader": "opus"},
   {"test": "fd-format-indexed", "test-digest": "5acc1e4d46090d65", "shows": ["others", "format"], "how": "read", "reader": "opus"},
+  {"test": "fd-format-indexed-control", "test-digest": "8f8393475f50feef", "shows": ["sequential"], "how": "read", "reader": "opus"},
   {"test": "fd-linage-indexed-ok", "test-digest": "e3714e4ccb9ce9b0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "fd_two_formats_each_its_own_file", "test-digest": "9abf9440ba949ccf", "shows": ["sequential"], "how": "read", "reader": "opus"},
   {"test": "g85_f17_05", "test-digest": "a146c955f67c0f1c", "shows": [], "how": "read", "reader": "opus"},

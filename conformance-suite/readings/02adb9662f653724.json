@@ -3,4 +3,5 @@
   {"id": "rule", "text": "the remainder of argument-1 divided by argument-2; the type is numeric", "observable": "yes", "restricts": "no"},
   {"id": "rem-of-integers-as-integer", "text": "\"The type of this function is numeric\", with integer arguments too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1989-RV-A_2_37_1-p1", "test-digest": "22ece695dd48bc74", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-RV-A_2_37_1-p1", "test-digest": "22ece695dd48bc74", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "fn85-rem-of-integers-as-an-integer", "test-digest": "efc06b0c766d40d3", "shows": ["rem-of-integers-as-integer"], "how": "read", "reader": "opus"}]}

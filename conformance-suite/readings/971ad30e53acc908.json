@@ -8,5 +8,6 @@
   {"id": "switch-condition-in-contained-program", "text": "the condition-names specified in the containing program's SPECIAL-NAMES paragraph may be referenced from any contained program", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_f06_04", "test-digest": "30680784f4233021", "shows": ["other-clauses", "not-contained"], "how": "read", "reader": "opus"},
+  {"test": "nested_special_names_inheritance", "test-digest": "26ee3a5182c7b3e6", "shows": ["switch-condition-in-contained-program"], "how": "read", "reader": "opus"},
   {"test": "separate-program-names-class-85", "test-digest": "ac43285c5021433f", "shows": ["not-contained-class"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_global_local_names", "test-digest": "fb069f544aa926b1", "shows": ["alphabet"], "how": "read", "reader": "opus"}]}

@@ -5,4 +5,8 @@
   {"id": "index-of-sibling-table", "text": "index-name-1 belongs to another table of the same record, so its entry is not in the hierarchy of the table being referenced", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "index-name-of-another-table-85", "test-digest": "ba2944ac74f1d06b", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7028_subscript_forms_85", "test-digest": "250c6aeded0c61d2", "shows": ["accepted-form-index-name-referenced"], "how": "read", "reader": "opus"}]}
+  {"test": "index-name-of-another-table-85-control", "test-digest": "2ff6d1dedc0ac70d", "shows": ["accepted-form-index-name-referenced"], "how": "read", "reader": "opus"},
+  {"test": "index-name-of-another-table-of-the-record", "test-digest": "d7f4a30e731aad29", "shows": ["rule", "index-of-sibling-table"], "how": "read", "reader": "opus"},
+  {"test": "index-name-of-another-table-of-the-record-control", "test-digest": "b51e030da95eb79e", "shows": ["accepted-form-index-name-referenced"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_subscript_forms_85", "test-digest": "250c6aeded0c61d2", "shows": ["accepted-form-index-name-referenced"], "how": "read", "reader": "opus"},
+  {"test": "w85_1985-SR-IV_4_3_8_2_3", "test-digest": "a5414dee118cc758", "shows": ["accepted-form-index-name-referenced"], "how": "read", "reader": "opus"}]}

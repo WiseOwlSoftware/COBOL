@@ -7,4 +7,11 @@
  "pairs": [
   {"test": "2002-SR-A_2_6_2-7", "test-digest": "02724447aabbc0b4", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-A_2_6_2-7-legal", "test-digest": "81c48dcd3a19c98b", "shows": ["alphanumeric-function-accepted", "alphanumeric-function-identifier-from-accept"], "how": "read", "reader": "opus"},
-  {"test": "comm-send-from-national-function", "test-digest": "8258fa8e7433507b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "comm-send-from-national-function", "test-digest": "8258fa8e7433507b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "comm-send-refusal-control", "test-digest": "2bf141ec1a2288b0", "shows": ["alphanumeric-function-accepted"], "how": "read", "reader": "opus"},
+  {"test": "comm-send-refusal-control-advancing", "test-digest": "a214497b31f73163", "shows": ["alphanumeric-function-accepted"], "how": "read", "reader": "opus"},
+  {"test": "comm-send-refusal-control-cd", "test-digest": "1a825671859ce8b4", "shows": ["alphanumeric-function-accepted"], "how": "read", "reader": "opus"},
+  {"test": "comm-send-refusal-control-from", "test-digest": "9c0def1724b7d03e", "shows": ["alphanumeric-function-accepted"], "how": "read", "reader": "opus"},
+  {"test": "comm-send-refusal-control-function", "test-digest": "be81bd5a0fd5299d", "shows": ["alphanumeric-function-accepted"], "how": "read", "reader": "opus"},
+  {"test": "send-numeric-function-format-1-85", "test-digest": "9da3c9e000931439", "shows": ["rule", "send-format-1-numeric-function"], "how": "read", "reader": "opus"},
+  {"test": "send-numeric-function-format-1-85-control", "test-digest": "24030c85faec9244", "shows": ["alphanumeric-function-accepted"], "how": "read", "reader": "opus"}]}

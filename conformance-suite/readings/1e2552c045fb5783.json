@@ -7,6 +7,8 @@
   {"id": "line-counter-in-control-clause", "text": "in the Report Section only in a SOURCE clause: another clause than SUM, the CONTROL clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g85_f28_04", "test-digest": "f4fd29f9a4dbc436", "shows": ["context"], "how": "read", "reader": "opus"},
+  {"test": "rw85-line-counter-as-a-control", "test-digest": "47cf68c09a5fd21d", "shows": ["line-counter-in-control-clause"], "how": "read", "reader": "opus"},
   {"test": "rw85-line-counter-as-an-addend", "test-digest": "ae20a88b1d6bd01b", "shows": ["source-only"], "how": "read", "reader": "sonnet"},
   {"test": "rw85-line-counter-changed", "test-digest": "7cdb263d3de69b50", "shows": ["not-changed"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-line-counter-changed-by-add", "test-digest": "2b56165498c529e4", "shows": ["line-counter-changed-by-arithmetic"], "how": "read", "reader": "opus"},
   {"test": "rw85-special-registers-ok", "test-digest": "218028c048d81f4f", "shows": [], "how": "read", "reader": "opus"}]}

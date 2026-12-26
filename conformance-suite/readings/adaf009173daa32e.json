@@ -5,6 +5,7 @@
   {"id": "db", "text": "without LOCALE DB is negative", "observable": "yes", "restricts": "no"},
   {"id": "minus", "text": "without LOCALE a minus sign is negative", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-AR-15_55_2-5", "test-digest": "47f0236f4b03e10e", "shows": ["cr", "db"], "how": "read", "reader": "opus"},
   {"test": "numval_c_reads_what_the_locale_edits", "test-digest": "2b99a52af69670dc", "shows": ["locale"], "how": "read", "reader": "sonnet"},
   {"test": "pb33_numval_c_format_validation", "test-digest": "42852b89b33ec517", "shows": ["cr", "minus"], "how": "read", "reader": "sonnet"},
   {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["cr", "db", "minus"], "how": "read", "reader": "sonnet"}]}

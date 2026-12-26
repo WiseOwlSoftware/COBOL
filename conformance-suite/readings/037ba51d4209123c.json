@@ -15,9 +15,11 @@
   {"id": "b-size-read-kept-when", "text": "b) the size read is kept when the sort-merge record holds an OCCURS DEPENDING item whose data-name has another value", "observable": "yes", "restricts": "no"},
   {"id": "c-output-procedure-using-files", "text": "c) with an output procedure the USING files are closed only after its last statement", "observable": "yes", "restricts": "no"},
   {"id": "close-using-files-not-performed", "text": "the CLOSE of the USING files is not performed until after the output procedure", "observable": "yes", "restricts": "no"},
-  {"id": "merge-record-size-sets-condition", "text": "A record larger than the largest, or smaller than the smallest, record allowed in file-name-1 sets the EC-SORT-MERGE-RELEASE exception condition to exist", "observable": "yes", "restricts": "no"}],
+  {"id": "merge-record-size-sets-condition", "text": "A record larger than the largest, or smaller than the smallest, record allowed in file-name-1 sets the EC-SORT-MERGE-RELEASE exception condition to exist", "observable": "yes", "restricts": "no"},
+  {"id": "smaller-fixed-length-merge-file", "text": "b) file-name-1 is not specified with variable-length records: a record smaller than its fixed length is released, no EC-SORT-MERGE-RELEASE condition terminates the MERGE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_23_3-11", "test-digest": "af5fa9e2f995d650", "shows": ["transfer"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_23_3-2", "test-digest": "6e96c5fabd9a2902", "shows": ["transfer", "smaller-fixed-length-merge-file"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_23_3-7", "test-digest": "a7b3ba04ba2d6a26", "shows": ["initiation"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_23_3-7-7", "test-digest": "9d599e42e076bcf4", "shows": ["transfer", "ignoring-lock"], "how": "read", "reader": "opus"},
   {"test": "merge_closes_its_using_files", "test-digest": "a90e4ef5e6d8cc47", "shows": ["transfer", "termination"], "how": "read", "reader": "opus"},

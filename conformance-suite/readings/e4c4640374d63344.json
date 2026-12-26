@@ -10,4 +10,5 @@
   {"test": "2002-GR-14_8_23_3-2", "test-digest": "6e96c5fabd9a2902", "shows": ["national", "otherwise"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_23_3-2-2", "test-digest": "84ad71cffee81d87", "shows": ["select-when"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "2002-GR-14_8_23_3-2-3", "test-digest": "9e58ab062ef47236", "shows": ["national-elementary"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "merge_keeps_each_record_size", "test-digest": "c49abb355556653c", "shows": ["variable-length-merge-not-filled"], "how": "read", "reader": "opus"}]}
+  {"test": "merge_keeps_each_record_size", "test-digest": "c49abb355556653c", "shows": ["variable-length-merge-not-filled"], "how": "read", "reader": "opus"},
+  {"test": "pb8124_sort_merge_fill_mixed_descriptions", "test-digest": "61b63c6c9964ebbc", "shows": ["otherwise", "several-record-descriptions-without-select"], "how": "read", "reader": "opus"}]}

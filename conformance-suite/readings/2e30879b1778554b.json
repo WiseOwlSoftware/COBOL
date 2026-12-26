@@ -11,4 +11,5 @@
   {"test": "r85-symbolic-character-beyond-alphabet-control", "test-digest": "a3c57e5ca410e2aa", "shows": ["in-last"], "how": "read", "reader": "opus"},
   {"test": "r85-symbolic-character-beyond-native", "test-digest": "464d8a936b815bed", "shows": ["native"], "how": "read", "reader": "opus"},
   {"test": "r85-symbolic-character-beyond-native-control", "test-digest": "c81157410d529877", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "r85-symbolic-character-position-zero", "test-digest": "ed6b6c4cc0d5a757", "shows": ["zero"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-symbolic-character-position-zero", "test-digest": "ed6b6c4cc0d5a757", "shows": ["zero"], "how": "read", "reader": "opus"},
+  {"test": "r85-symbolic-second-integer-beyond-native", "test-digest": "3357618612202619", "shows": ["symbolic-second-integer-beyond-native"], "how": "read", "reader": "opus"}]}

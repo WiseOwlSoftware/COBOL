@@ -16,8 +16,10 @@
   {"id": "smaller", "text": "b) a record smaller than the smallest allowed of a variable-length file-name-1: EC-SORT-MERGE-RELEASE exists and the MERGE is terminated", "observable": "yes", "restricts": "no"},
   {"id": "close", "text": "c) the processing is terminated as if by a CLOSE without optional phrases", "observable": "yes", "restricts": "no"},
   {"id": "close-after-output", "text": "c) with an output procedure the termination comes after its last statement", "observable": "yes", "restricts": "no"},
-  {"id": "close-exception", "text": "a nonfatal exception condition of the implicit CLOSE: no program of the standard can make one exist", "observable": "no", "restricts": "no", "clause": "§2023:14.9.24.4 GR7", "quote": "If a nonfatal exception condition exists from an attempt to CLOSE file-name-2 or file-name-3"}],
+  {"id": "close-exception", "text": "a nonfatal exception condition of the implicit CLOSE: no program of the standard can make one exist", "observable": "no", "restricts": "no", "clause": "§2023:14.9.24.4 GR7", "quote": "If a nonfatal exception condition exists from an attempt to CLOSE file-name-2 or file-name-3"},
+  {"id": "smaller-fixed-length-merge-file", "text": "b) file-name-1 is not specified with variable-length records: a record smaller than its fixed length is released, no EC-SORT-MERGE-RELEASE condition terminates the MERGE", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_23_3-2", "test-digest": "6e96c5fabd9a2902", "shows": ["transferred", "smaller-fixed-length-merge-file"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_23_3-7-6", "test-digest": "b66ff1d3a794b241", "shows": ["transferred", "size-occurs"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_23_3-7-7", "test-digest": "9d599e42e076bcf4", "shows": ["ignoring-lock"], "how": "read", "reader": "opus"},
   {"test": "l1c18_merge_key_order_ties", "test-digest": "40387ecf77baa63b", "shows": ["transferred"], "how": "read", "reader": "opus"},

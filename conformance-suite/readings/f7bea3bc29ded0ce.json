@@ -7,6 +7,8 @@
   {"id": "relative-refused", "text": "a clause that format 2 does not have is refused in the entry of a relative file", "observable": "yes", "restricts": "yes"},
   {"id": "code-set-in-relative-entry", "text": "Format 2, the entry of a relative or an indexed file, has no CODE-SET clause: the clause in the file description entry of a relative file is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "fd-code-set-relative", "test-digest": "8c6e430f1f9690cd", "shows": ["relative-refused", "code-set-in-relative-entry"], "how": "read", "reader": "opus"},
+  {"test": "fd-code-set-relative-control", "test-digest": "7b2ad7cf8026e6a2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "fd-external-global-value-of-series-indexed-85", "test-digest": "6ed6a715ee951f6b", "shows": ["indexed"], "how": "read", "reader": "opus"},
   {"test": "fd-external-global-value-of-series-relative-85", "test-digest": "4edb45df4006dd08", "shows": ["relative"], "how": "read", "reader": "opus"},
   {"test": "fd-linage-indexed", "test-digest": "1ab10e248c8f0799", "shows": ["indexed-refused"], "how": "read", "reader": "opus"},

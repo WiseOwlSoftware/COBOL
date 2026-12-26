@@ -32,4 +32,6 @@
   {"test": "pb5310_sum_counter_occurs_depending_object", "test-digest": "4616c5fa40395931", "shows": ["b-footing", "d-sum"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["a-detail", "d-optional"], "how": "read", "reader": "opus"},
   {"test": "r85-usage-in-group-with-no-printable-item-control", "test-digest": "d3eeb618c4c891a0", "shows": ["c-entry-neither-column-number"], "how": "read", "reader": "opus"},
-  {"test": "r85-usage-over-no-printable-item-control", "test-digest": "43cee44015e76384", "shows": ["c-entry-column-number-two"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-usage-over-no-printable-item-control", "test-digest": "43cee44015e76384", "shows": ["c-entry-column-number-two"], "how": "read", "reader": "opus"},
+  {"test": "sum-clause-in-a-report-footing-85", "test-digest": "c0c14dbfb4139dff", "shows": ["sum-clause-in-a-report-footing"], "how": "read", "reader": "opus"},
+  {"test": "sum-clause-in-a-report-footing-85-control", "test-digest": "c875517cf080b6a0", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "3555f263838a3880",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "other-level-names-a-group", "text": "a subject that is no level 77 item may name a group item: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-same-as-77-group", "test-digest": "06a3685fe2b33c7a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-same-as-77-group", "test-digest": "06a3685fe2b33c7a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "same_as_a_working_storage_group_beside_reports", "test-digest": "a5f0635d75e5ea92", "shows": ["other-level-names-a-group"], "how": "read", "reader": "opus"}]}

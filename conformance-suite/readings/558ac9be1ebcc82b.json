@@ -12,6 +12,7 @@
   {"test": "c13d-occurs-depending-not-global-control", "test-digest": "674781291f1c279c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-depending-outer-division", "test-digest": "0eca3fcb7d458d1d", "shows": ["same-division"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-depending-outer-division-control", "test-digest": "9d644211767e693c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "counter-within-an-external-or-a-global-record-85", "test-digest": "80356c03395183ab", "shows": ["counter-within-a-global-record"], "how": "read", "reader": "opus"},
   {"test": "occurs-depending-on-the-counter-of-a-container", "test-digest": "8c60c0f62ac7797f", "shows": ["no-global-entry"], "how": "read", "reader": "opus"},
   {"test": "pb1261-report-depending-not-global", "test-digest": "49ec9fb6d4f17385", "shows": ["format-3"], "how": "read", "reader": "opus"},
   {"test": "pb1261-report-depending-not-global-ok", "test-digest": "5af6784dacfc877e", "shows": [], "how": "read", "reader": "opus"},

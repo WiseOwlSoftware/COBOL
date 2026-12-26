@@ -6,4 +6,6 @@
   {"id": "duplicate-set-by-collating-sequence", "text": "a changed alternate key is positioned last within the set of records whose key value is equal \"based on the collating sequence for the file\"", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2rw08_alt_key_order", "test-digest": "c77275b41600cd37", "shows": ["unchanged", "changed", "duplicate-last"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7032_indexed_duplicate_keys_85", "test-digest": "d2a563a4c90a0638", "shows": ["unchanged", "changed", "duplicate-last"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "g85_bf18_08", "test-digest": "6077fdb5dd9fc826", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_duplicate_keys_85", "test-digest": "d2a563a4c90a0638", "shows": ["unchanged", "changed", "duplicate-last"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "rewrite_last_of_duplicates_equal_by_collating", "test-digest": "3f1699ba02ac815d", "shows": ["changed", "duplicate-last", "duplicate-set-by-collating-sequence"], "how": "read", "reader": "opus"}]}

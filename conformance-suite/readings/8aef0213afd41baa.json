@@ -5,6 +5,7 @@
   {"id": "data-debugging-line-without-mode", "text": "without the clause any debugging lines are compiled as if they were comment lines, one in the Data Division too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_4_3_4-5", "test-digest": "998c560fa3b00520", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "debugging-line-in-the-data-division-no-mode-85", "test-digest": "cbce30701ac9997c", "shows": ["rule", "data-debugging-line-without-mode"], "how": "read", "reader": "opus"},
   {"test": "pb1705_debugging_lines_per_unit", "test-digest": "f0895235b056ddc4", "shows": ["rule", "contained"], "how": "read", "reader": "opus"},
   {"test": "pb5214-debugging-line-copy-mode", "test-digest": "e09a3337ab0f35cb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5214-debugging-line-copy-no-mode", "test-digest": "334a73681517acac", "shows": ["rule"], "how": "read", "reader": "opus"},

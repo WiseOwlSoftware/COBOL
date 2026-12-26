@@ -20,4 +20,5 @@
   {"test": "e85-seq-write-advancing-zero-item", "test-digest": "57d9464dd9993a34", "shows": ["lines-identifier", "zero-identifier"], "how": "read", "reader": "opus"},
   {"test": "pb1023_write_advancing_count", "test-digest": "6887e970e06212d1", "shows": ["zero", "lines-identifier"], "how": "read", "reader": "opus"},
   {"test": "pb1027_plain_write_is_after_advancing_85", "test-digest": "9f45c4825d779693", "shows": ["line-before-or-after-the-advance"], "how": "read", "reader": "opus"},
-  {"test": "pb7031_write_advancing_forms_85", "test-digest": "3ed9897f7d5488c8", "shows": ["page-linage"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7031_write_advancing_forms_85", "test-digest": "3ed9897f7d5488c8", "shows": ["page-linage"], "how": "read", "reader": "opus"},
+  {"test": "write-before-and-after-advancing-page-85", "test-digest": "9c05aefa10cfcde5", "shows": ["page-linage", "before-page", "page-advance-before-or-after"], "how": "read", "reader": "opus"}]}
