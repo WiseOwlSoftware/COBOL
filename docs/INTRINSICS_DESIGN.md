@@ -945,7 +945,7 @@ user-defined word may be used as only one type of user-defined word*" is asked a
 §2023:8.4.6.1). A program's `DataBinder` is one element and owns one census (`OwnWords`); a class binder also hosts its
 METHODS, each a source element of its own (§2023:10.5), so each method has its own census, which the class table keeps for its
 symbol (`SourceElementScopes.CensusOf(OoMethodSymbol)`, binder state), and `DataBinder.WordCensus` selects it while `OoDataBinder.EnterMethodDeclarations` is open — around the method's data
-entries and METHOD-ID (`OoDataBinder.BindMethodData`) and its procedure-names (`StatementBinder.BindClassBody`). ⛔ A new
+entries and METHOD-ID (`OoDataBinder.BindMethodData`) and its procedure-names (`ProcedureDivisionBinder.BindMethodRoster`). ⛔ A new
 declaration site inside a method runs under `OoDataBinder.EnterMethodDeclarations`, or its word lands in the class's census.
 Every element's census is the one `SourceElementScopes.CensusOf` keeps for it (a method's is its symbol's;
 a program's, a class's, a factory's and an interface's are kept by parse node and passed to their binder as

@@ -16,7 +16,7 @@ using CobolNames = WiseOwl.Cobol.Runtime.CobolNames;
 /// <summary>The INVOKE statement (ISO §2023:14.9.23): what its receiver is — a class-name, an object reference, SELF, SUPER, NULL, a universal
 /// reference — and so where its method is searched. An inline invocation (§2023:8.4.3.4.4 GR1) takes the same dispatch
 /// (<see cref="OoBindByReceiver"/>).</summary>
-internal sealed class InvokeBinder(BinderContext ctx, StatementBinder host)
+internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
 {
     // ── INVOKE (ISO §2023:14.9.23; deep-dive D5) ─────────────────────────────────────────────────────────────────
 

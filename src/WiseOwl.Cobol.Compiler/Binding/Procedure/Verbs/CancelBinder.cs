@@ -12,7 +12,7 @@ using Core = CobolParserCore;
 
 /// <summary>The CANCEL statement (ISO §2023:14.9.5). Its operands name programs as CALL's do, so <see cref="CallTargetResolver"/> reads
 /// them; the category rule of identifier-1 is CANCEL's own.</summary>
-internal sealed class CancelBinder(BinderContext ctx, StatementBinder host, CallTargetResolver program)
+internal sealed class CancelBinder(BinderContext ctx, StatementBindContext host, CallTargetResolver program)
 {
     /// <summary>Bind <c>CANCEL {literal|identifier}…</c> (ISO §2023:14.9.5 — targets resolved like CALL's, §2023:8.4.6.3).</summary>
     public BoundStatement BindCancel(Core.CancelStatementContext cancel)

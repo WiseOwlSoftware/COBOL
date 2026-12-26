@@ -15,10 +15,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// then, and that is no statement the subscript was written in.
 /// <para>The data phase reads each such subscript (<c>DataNameOccurrences.ResolveClauseOccurrence</c>), which screens it and lets the clause's own
 /// rules ask its arity. It cannot finish two forms: one the direct walk cannot read (a function, a division, a power, which bind
-/// through the ONE expression binder into the §2023:15.4 temporary, <see cref="BindPositionTemporary"/>), and one that reads an item whose
+/// through the ONE expression binder into the §2023:15.4 temporary, <see cref="StatementSite"/>), and one that reads an item whose
 /// record a later data-phase pass moved into a storage cell (a BY REFERENCE argument, an ADDRESS OF target, a BASED record). Both need
-/// the statement site, which this binder is; so every run-time occurrence is read here again, by the ONE subscript reader, with this
-/// binder as its materializer, before any statement or place reads it.</para>
+/// the statement site (<see cref="StatementSite"/>); so every run-time occurrence is read here again, by the ONE subscript reader, with that
+/// site as its materializer, before any statement or place reads it.</para>
 /// <para>Each occurrence is read inside its own window (<see cref="OperandEvaluationWindow.DrainPerEvaluation"/>, the report CODE
 /// clause's precedent), and the steps it drained — the temporary's store and any activation it needs — are kept beside the position
 /// that reads the temporary (<see cref="PositionEvaluated"/>), so they run each time the clause evaluates the position, as
@@ -27,13 +27,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// (<c>ReportWriterBinder.Presenting</c>), and a reference to an item under or over such an occurs-depending table
 /// (<see cref="ReferenceResolver"/>).</para>
 /// </summary>
-public sealed partial class StatementBinder
+internal sealed class ClauseOccurrenceBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Read every clause-operand occurrence the data phase registered (the type's remarks), and record the items an evaluated
     /// occurs-depending count reaches (<see cref="DataNameOccurrences.EvaluatedOdoItems"/>). Asked once, as the unit's procedure phase begins.</summary>
-    private void BindClauseOccurrences()
+    internal void BindClauseOccurrences()
     {
-        var data = Ctx.Data;
+        var data = ctx.Data;
         var global = GlobalClauseOccurrences.Of(data.State.Files.Declared, data.State.Forest.Roots).ToHashSet<ClauseOccurrence>(ReferenceEqualityComparer.Instance);
         foreach (var pending in data.DataNameOccurrences.TakeRunTimeOccurrences())
         {
@@ -43,10 +43,10 @@ public sealed partial class StatementBinder
             using var evaluations = data.Procedure.OperandEvaluations.Enter(default);
             var temporaries = new List<DataItem>();
             using var owner = data.Procedure.TemporaryOwner.Enter(temporaries);
-            var mark = Window.Mark;
-            var failure = Ctx.Refs.Subscripts.ReadSubscripts(pending.Written, pending.Item, SubscriptBinder.SubscriptGroupOf(pending.Written),
+            var mark = host.Window.Mark;
+            var failure = ctx.Refs.Subscripts.ReadSubscripts(pending.Written, pending.Item, SubscriptBinder.SubscriptGroupOf(pending.Written),
                 out var positions);
-            var steps = Window.DrainPerEvaluation(mark);
+            var steps = host.Window.DrainPerEvaluation(mark);
             if (failure is null)
             {
                 var evaluated = Evaluated(positions, steps, temporaries);
@@ -65,7 +65,7 @@ public sealed partial class StatementBinder
     }
 
     /// <summary>⛔ EACH STEP GOES WITH THE POSITION IT COMPUTES. The subscripts are read in written order, and a position the direct walk
-    /// cannot read is, as a whole, the read of its own §2023:15.4 temporary (<see cref="BindPositionTemporary"/>), whose store is the LAST
+    /// cannot read is, as a whole, the read of its own §2023:15.4 temporary (<see cref="StatementSite"/>), whose store is the LAST
     /// step that position registered (an inner function's temporary and any activation precede it). So the steps split after each store
     /// into a temporary one of <paramref name="positions"/> reads, and each run belongs to that position: a clause that reads its positions
     /// in any order still runs every position's steps exactly when it reads it. A step after the last such store has no position, which
@@ -100,7 +100,7 @@ public sealed partial class StatementBinder
     /// <summary>The occurs-depending <paramref name="table"/>, its ancestors and its descendants (<see cref="DataNameOccurrences.EvaluatedOdoItems"/>).</summary>
     private void MarkEvaluatedOdo(DataItem table)
     {
-        var set = Ctx.Data.DataNameOccurrences.EvaluatedOdoItems;
+        var set = ctx.Data.DataNameOccurrences.EvaluatedOdoItems;
         for (var n = table.Parent; n is not null; n = n.Parent) set.Add(n);
         var stack = new Stack<DataItem>([table]);
         while (stack.TryPop(out var n))

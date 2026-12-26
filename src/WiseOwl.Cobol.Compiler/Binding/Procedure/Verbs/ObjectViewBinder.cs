@@ -27,7 +27,7 @@ using Core = CobolParserCore;
 /// operand, so nothing can write through it. The pre-op runs where every identifier's activation runs — at its place
 /// in the statement, before the statement's own action (the <c>PendingPreOps</c> hoist, §2023:8.4.3.1.4 GR1's order).</para>
 /// </summary>
-internal sealed class ObjectViewBinder(BinderContext ctx, StatementBinder host)
+internal sealed class ObjectViewBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind one object-view and return the expression that READS it — a <see cref="BoundNumRef"/> over the
     /// view's temporary. Each AS phrase applies to the identifier on its left (§2023:8.4.3.1.4 GR1c), so a repeated phrase

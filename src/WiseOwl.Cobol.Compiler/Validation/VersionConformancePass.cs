@@ -40,7 +40,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// tell apart (object-reference vs pointer arithmetic vs dynamic-length SIZE, all spelled <c>SET x TO y</c>),
 /// the PicInfo USAGE/PICTURE-category gates and the prototype gate. A parse-arm
 /// home would over- or under-fire exactly these. No bound node carries a raw parse context — the
-/// <c>BoundTree.cs</c> invariant stands.
+/// bound tree's invariant (the header of <c>BoundProgram.cs</c>) stands.
 /// <para>⛔ THE TEST FOR THIS ARM IS "WHICH RESOLVED FACT?", AND IT IS ENFORCED, NOT REMEMBERED.
 /// <c>EditionGateArmDriftTests</c> derives both arms' construct ids from this file and requires every bound-arm
 /// id to carry an adjudicated reason naming that fact — because for four gates the classification was simply

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.3.1.2.4.3-2",
  "rule-digest": "70b02872227a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#ClassOf; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundStringLiteral; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#QuotedLiteralOperand",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#ClassOf; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundOperand.cs#BoundStringLiteral; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#QuotedLiteralOperand",
  "test-ref": "conformance:cases/8.3.3.5-National-literals/l1c19-national-literal-not-alphanumeric; conformance:cases/8.3.3.5-National-literals/l1c19-national-hex-literal-not-alphanumeric; conformance:cases/14.9.22-INSPECT/pb980-inspect-national-mix",
  "notes": "A national literal of another class would lose COBOL1546 (NATIONAL-OF(N\"AB\") and the NX twin) and COBOL2306 (N\";\" beside an alphanumeric item). Arms: class for format 1 and format 2 (the two l1c19 refusals); a national operand in a class match (pb980). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#QuotedLiteralOperand (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

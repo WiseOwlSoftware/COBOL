@@ -42,7 +42,7 @@ internal sealed class ProcedureBindState
     /// <summary>The OPTIONS model the statement now binding is governed by: the unit's own (<see cref="ConfigurationSlice.Options"/>,
     /// the root the reader passes to <see cref="Scoped{T}.Over"/>), or, while a method's sentences bind, the method's own
     /// OPTIONS model pushed over it
-    /// (<c>StatementBinder.BindClassBody</c>; §2023:11.9.4 GR1). Read per statement: the default rounding
+    /// (<c>ProcedureDivisionBinder.BindMethodRoster</c>; §2023:11.9.4 GR1). Read per statement: the default rounding
     /// (<c>LiteralOperandBinder</c>) and the arithmetic mode (<c>IntrinsicBinder</c>, <c>SetBinder</c>).</summary>
     public Scoped<OptionsModel> Options { get; } = new();
 
@@ -67,7 +67,7 @@ internal sealed class ProcedureBindState
     ///   <item>a user-defined function activation (<c>UdfBinder</c>, ISO §2023:8.4.3.2.4 GR1 — the caller-side
     ///         <c>BoundCallProgram</c> into the result temp), and an inline method invocation (§2023:8.4.3.4.4 GR1);</item>
     ///   <item>a function-bearing subscript or reference-modifier segment's §2023:15.4 temporary store
-    ///         (<c>StatementBinder.BindPositionTemporary</c>);</item>
+    ///         (<c>StatementSite.BindPositionTemporary</c>);</item>
     ///   <item>a function argument's held value and its object-property GETs, placed at the argument's position by
     ///         <c>OperandOrder</c> (§2023:8.4.3.2.4 GR2).</item>
     /// </list>

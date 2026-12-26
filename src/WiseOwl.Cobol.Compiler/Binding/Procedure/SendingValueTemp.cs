@@ -71,7 +71,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 internal sealed class SendingValueTemp(BinderContext ctx)
 {
     /// <summary>The §2023:15.4 temporary's description for a NUMERIC function-identifier value (a function-bearing
-    /// subscript's temporary is a different item — <c>StatementBinder.SegmentTempPic</c>, the saturated integer
+    /// subscript's temporary is a different item — <c>StatementSite.SegmentTempPic</c>, the saturated integer
     /// POSITION). §2023:15.4.1: "When native arithmetic is in effect, the
     /// characteristics and representation of the returned value are defined by the implementor."
     /// <para>21 integer digits × 9 fraction digits — 30 total, so the item takes the <c>Int128</c> wide tier

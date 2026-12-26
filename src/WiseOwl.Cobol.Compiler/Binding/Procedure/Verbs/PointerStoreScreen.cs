@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// performs such a store asks it: the SET Format 7, 8 and 9 binders, and the implicit SET of INITIALIZE … REPLACING
 /// (§2023:14.9.20.4 GR4). It holds pointer rules only, so neither a SET format binder nor INITIALIZE owns a rule the
 /// other asks (DESIGN-architecture-review §8.3).</summary>
-internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host)
+internal sealed class PointerStoreScreen(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>§2023:14.9.39.3 SR19's first and THIRD sentences over ONE identifier-5 receiver of a Format-7
     /// statement whose sender is a pointer item or a data-address-identifier. Both directions are asked here

@@ -18,7 +18,7 @@ using Core = CobolParserCore;
 /// evaluated once, §2023:14.9.13.4 GR3) and each WHEN phrase's objects <see cref="WhenPhraseBinder"/>'s (the Table 15
 /// pairing, §2023:14.9.13.3 SR10, through <see cref="EvaluateOperandCombinations"/>,
 /// docs/rearchitecture/DESIGN-architecture-review.md §8.3).</para></summary>
-internal sealed class EvaluateBinder(BinderContext ctx, StatementBinder host)
+internal sealed class EvaluateBinder(BinderContext ctx, StatementBindContext host)
 {
     private readonly EvaluateSubjectBinder _subjects = new(ctx, host);
     private readonly WhenPhraseBinder _whens = new(ctx, host);
@@ -45,7 +45,7 @@ internal sealed class EvaluateBinder(BinderContext ctx, StatementBinder host)
 
         foreach (var clause in ev.evaluateWhenClause())
         {
-            var body = host.BindBlocks([clause.statementBlock()]);
+            var body = host.Statements.BindBlocks([clause.statementBlock()]);
             // Consecutive WHEN phrases share the body: each keeps its own match, OR-ed at emission so a phrase an earlier one
             // short-circuited is never evaluated or flagged evaluated (§2023:14.9.13.4 GR4: each WHEN phrase is processed left to right; the 1985 form; USE FOR DEBUGGING rules 5 and 6).
             var phraseMatches = new List<BoundCondition>();
@@ -58,7 +58,7 @@ internal sealed class EvaluateBinder(BinderContext ctx, StatementBinder host)
         // `other = body` assignment inside this loop would let a second WHEN OTHER overwrite
         // the first, and the first's imperative-statement-2 would be dead source, never emitted and never
         // reported; §2023:14.9.13.4 GR5b is written for exactly one such phrase and says nothing about two.
-        var other = ev.evaluateWhenOther() is { } o ? host.BindBlocks([o.statementBlock()]) : null;
+        var other = ev.evaluateWhenOther() is { } o ? host.Statements.BindBlocks([o.statementBlock()]) : null;
         return new BoundEvaluate(whens, other);
     }
 }

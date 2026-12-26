@@ -30,7 +30,7 @@ using Core = CobolParserCore;
 /// <para>Stage five (GR6 e): every entry whose VALIDATE-STATUS clause names an element of the operand (§2002:13.16.60), in data-division order, with
 /// the elements it names marked in the walk (<see cref="ValidateStatusMark"/>) so the emitter keeps an indicator per occurrence of each.</para>
 /// </summary>
-internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
+internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>The entries whose DEFAULT or DESTINATION clause <see cref="ScreenClauses"/> refused: reported there, once, and left out of every
     /// statement's stage two under the failed compile.</summary>
@@ -904,7 +904,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     {
         var members = new List<BoundStatement>();
         foreach (var dref in v.dataReference())
-            if (host.ImplicitStatement(() => BindOperand(dref)) is { } node) members.Add(node);
+            if (host.Statements.ImplicitStatement(() => BindOperand(dref)) is { } node) members.Add(node);
         return BoundImplicitSeries.Of(members);
     }
 
@@ -1735,7 +1735,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             entries.Add((entry.Values, bound));
         }
         return new ContentChecks(tests, entries, activations, declared?.ContentEntries is [{ Valid: true }, ..],
-            ctx.EcState.Turn.Enabled("EC-RANGE-INVALID", null, host.StatementLine ?? int.MaxValue));
+            ctx.EcState.Turn.Enabled("EC-RANGE-INVALID", null, host.Statements.StatementLine ?? int.MaxValue));
     }
 
     /// <summary>How a group's CLASS test applies to <paramref name="place"/>, a subordinate elementary item or a group below it (§2023:13.18.11.4 GR4:

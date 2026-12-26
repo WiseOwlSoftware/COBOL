@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>The INVOKE through a universal object reference (ISO §2023:14.9.23), whose method is found when the statement runs: each operand crosses with its
 /// description.</summary>
-internal sealed class UniversalInvokeBinder(BinderContext ctx, StatementBinder host)
+internal sealed class UniversalInvokeBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind an INVOKE through a UNIVERSAL receiver (D10/D-U5; §2023:14.9.23.4 GR7c): no compile-time
     /// conformance — each argument and the RETURNING item carry their CONFORMANCE DESCRIPTOR for the

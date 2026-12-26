@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.23.2-7",
  "rule-digest": "a2d17decfa92",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMergeOf",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MergeBinder.cs#BindMergeOf",
  "test-ref": "conformance:cases/14.9.24-MERGE/pb1139-merge-file-repeated; conformance:cases/14.9.24-MERGE/pb1139-merge-file-in-using-and-giving; conformance:cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-7",
  "notes": "§2002:14.8.23.2 SR7: 'File-names shall not be repeated within the MERGE statement.' Both pb1139 cases (refuse-at 2002) are refused at 2002 with COBOL1757 'MERGE file ... is repeated' citing §2002:14.8.23.2 SR7: F1 twice in USING, and F2 in USING and GIVING. Control 2002-SR-14_8_23_2-7 (distinct files) MATCHes at 2002. BindMergeOf checks every USING/GIVING file-name against the others."
 }

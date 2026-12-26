@@ -128,7 +128,7 @@ internal enum SetDirections
 /// <c>SET N4 TO U</c> reached the ARITHMETIC screen and was reported as "'U' is not a numeric operand"
 /// (COBOL0844) — true of §2023:8.8.1.1 and silent about §2023:14.9.39.3 SR8, which is the rule the program broke.
 /// <see cref="SelectForTo"/> is that arm; <see cref="Select"/> stays the receiving-list-only answer.</para></summary>
-internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host)
+internal sealed class SetFormatSelection(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>The receiving data references of a SET format, in source order — every one a data reference once
     /// <c>SetBinder.RefuseNonReceivable</c> has passed the statement.</summary>

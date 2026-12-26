@@ -259,7 +259,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
 
         // The function-identifier's head token IS an activation site (ISO §2023:7.3.14.4 GR4 b reads it back from
         // DataBindState.ActivationSites — the subscript has no FunctionCall parse node of its own). A clause's subscript is recorded where the
-        // procedure phase reads it again (StatementBinder.BindClauseOccurrences); the data phase has no statement site and records nothing.
+        // procedure phase reads it again (ClauseOccurrenceBinder.BindClauseOccurrences); the data phase has no statement site and records nothing.
         bool Activation(IToken head)
         {
             if (refs.Site is not null) data.State.ActivationSites.Add(head);

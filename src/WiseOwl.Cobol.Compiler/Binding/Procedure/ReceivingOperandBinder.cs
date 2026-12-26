@@ -12,7 +12,7 @@ using Core = CobolParserCore;
 /// <summary>The receiving operands. <c>ResolveReceiving</c> is the one place a receiving identifier resolves, so what may not receive a value
 /// (a constant, a literal's name, a register the program does not store, an identifier that references no data item) is refused there for
 /// every statement.</summary>
-internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBinder host)
+internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Resolve a RECEIVING data reference to its <see cref="Place"/> — the ONE receiving-side
     /// chokepoint (MOVE targets, arithmetic resultants, SET receivers). A report counter here is rejected at

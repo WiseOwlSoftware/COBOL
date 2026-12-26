@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.23.3-11",
  "rule-digest": "f89a6eb9ed0a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBinder.BindMerge",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MergeBinder.cs#SortBinder.BindMerge",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.8.23.3-11",
  "notes": "CONFORMS on the definitional derivation DRV-2002-GR-14.8.23.3-11 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row restricts what the user's implicitly invoked USE procedure may do to file-name-2, file-name-3 and file-name-4 and states no outcome. A violating program has undefined results (§2002:3.3), so there is nothing for a case to require. Cite §2002:14.8.23.3 GR11."
 }

@@ -33,7 +33,7 @@ using Core = CobolParserCore;
 /// no keyed verb names it. Those rules are <see cref="FileControlKeyRules"/>'s, which
 /// <c>FileResolver.ResolveFiles</c> runs over every declared file. Nothing about a key clause belongs here; a rule
 /// belongs here only if the standard states it about a STATEMENT.</para></summary>
-internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, FileLockBinder fileLock)
+internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host, FileLockBinder fileLock)
 {
     /// <summary>The READ phrases every organization shares, bound once for this arm and the sequential one.</summary>
     internal ReadPhraseBinder ReadPhrases { get; } = new(ctx, host, fileLock);
@@ -310,9 +310,9 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             // it previously compiled and the statement's TWO status channels answered oppositely.
             if (ctx.Validation.ScreenSortMergeFile(file, "DELETE FILE") is not null)
                 continue;   // the screen REPORTED; a loud runtime stage on top would re-answer it
-            steps.Add(host.ImplicitStatement(() =>
+            steps.Add(host.Statements.ImplicitStatement(() =>
             {
-                var (on, notOn) = PhraseBlocks.Bind(df.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
+                var (on, notOn) = PhraseBlocks.Bind(df.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.Statements.BindBlocks([b]));
                 return new BoundKeyedDeleteFile(file, on, notOn)
                 {
                     Retry = fileLock.BindVerbRetry(df.retryPhrase()),   // §2023:14.7.9 / §2023:14.9.10.4 GR15 — the '62' re-attempt
@@ -670,7 +670,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
     /// rather than each writing the split out.</summary>
     internal KeyedInvalidKey? KeyedInvalidPhrase(Core.ConditionalPhrasesContext phrases)
     {
-        var (inv, not) = PhraseBlocks.Bind(phrases, ConditionalPhraseFamily.InvalidKey, b => host.BindBlocks([b]));
+        var (inv, not) = PhraseBlocks.Bind(phrases, ConditionalPhraseFamily.InvalidKey, b => host.Statements.BindBlocks([b]));
         return inv is null && not is null ? null : new KeyedInvalidKey(inv, not);
     }
 

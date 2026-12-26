@@ -274,7 +274,7 @@ public sealed class GlobalReportScopeTests
             // BindReportGroupClauses binds the DECLARING unit's PRESENT WHEN / SOURCE / SUM expressions.
             ["ReportWriterBinder.cs"] = 1,
             // The guard that calls BindReportGroupClauses.
-            ["StatementBinder.cs"] = 1,
+            ["ProcedureDivisionBinder.cs"] = 1,
         };
         var found = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         foreach (string root in roots)

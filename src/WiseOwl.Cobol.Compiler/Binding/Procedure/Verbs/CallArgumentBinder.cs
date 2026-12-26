@@ -15,7 +15,7 @@ using WiseOwl.Cobol.Frontend.Expressions;
 /// <summary>The USING phrase of one CALL statement (ISO §2023:14.9.4.4 GR5, GR8, GR9): each argument bound in the order written, with the
 /// mode it crosses in. One instance binds one statement, because the mode of a phrase carries over to the arguments that write none and
 /// the position of an argument finds its formal parameter.</summary>
-internal sealed class CallArgumentBinder(BinderContext ctx, StatementBinder host, CallOperandScreens screens, CallArgumentSpellings spellings,
+internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext host, CallOperandScreens screens, CallArgumentSpellings spellings,
     CallTarget target, OperandOrder.Sequence order)
 {
     private readonly List<BoundCallArg> _args = [];

@@ -11,7 +11,7 @@ using Core = CobolParserCore;
 
 /// <summary>The SET Formats 14 and 16, a dynamic table's capacity and a dynamic-capacity item's size (ISO §2023:14.9.39.2): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
 /// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
-internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host, SetFormatSelection fmt)
+internal sealed class SetCapacityBinder(BinderContext ctx, StatementBindContext host, SetFormatSelection fmt)
 {
     /// <summary>SET Format 14 (ISO §2023:14.9.39.2; OCCURS DYNAMIC, data-model D9) — <c>SET data-name-2
     /// {TO | UP BY | DOWN BY} {integer-1 | arithmetic-expression-4}</c> changes the table's current capacity.

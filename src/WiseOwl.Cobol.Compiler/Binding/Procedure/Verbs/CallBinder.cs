@@ -17,7 +17,7 @@ using Core = CobolParserCore;
 /// (<see cref="CallTargetResolver"/>), the arguments (<see cref="CallArgumentBinder"/>), the RETURNING item, their conformance with the
 /// callee's signature (<see cref="CallConformanceScreen"/>) and the exception phrases. Where an edition lacks a construct the
 /// diagnostic names it (INTERPROGRAM_DESIGN, "Edition gating"). The bound types are in <c>Binding/Bound/BoundCall.cs</c>.</summary>
-internal sealed class CallBinder(BinderContext ctx, StatementBinder host, CallTargetResolver program)
+internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, CallTargetResolver program)
 {
     private readonly CallOperandScreens _screens = new(ctx, host, program);
     private readonly CallArgumentSpellings _spellings = new(ctx, host, program);
@@ -49,8 +49,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host, CallTa
         }
         void BindExceptionPhrases()
         {
-            _ = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
-            _ = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
+            _ = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.Statements.BindBlocks([b]));
+            _ = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.Statements.BindBlocks([b]));
         }
 
         var args = arguments.Arguments;
@@ -89,8 +89,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host, CallTa
         // (ConditionalPhraseAssociation) admits the 85–2014 format's ON OVERFLOW only ALONE, as that format prints it:
         // never beside an EXCEPTION phrase and never as a NOT ON OVERFLOW, which no CALL format prints at any edition, nor on a
         // CALL that names a program prototype (the AS phrase or the bare program-prototype-name).
-        var (onExc, notOnExc) = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
-        var (onOverflow, _) = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
+        var (onExc, notOnExc) = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.Statements.BindBlocks([b]));
+        var (onOverflow, _) = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.Statements.BindBlocks([b]));
         bool usedOverflow = onOverflow is not null;
         onExc ??= onOverflow;
 
@@ -144,7 +144,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host, CallTa
     /// element's prototype table, <paramref name="symbols"/>). The CALL statement and the user-defined function reference
     /// (<c>UdfBinder</c>) both describe their arguments through it whenever the element they activate is not a definition
     /// this compilation group compiles (<see cref="BoundCallProgram.CalleeCompiledHere"/>).</summary>
-    internal static BoundCallArg Described(StatementBinder host, SymbolTable symbols, BoundCallArg arg, EditionInfo edition) => arg with
+    internal static BoundCallArg Described(StatementBindContext host, SymbolTable symbols, BoundCallArg arg, EditionInfo edition) => arg with
     {
         Description = ActivationDescriptions.OfCallArgument(arg, symbols.Prototypes.RestrictionOf(arg.Address), host.OoClasses),
     };

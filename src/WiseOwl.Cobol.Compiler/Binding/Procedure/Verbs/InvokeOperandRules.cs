@@ -14,7 +14,7 @@ using CobolNames = WiseOwl.Cobol.Runtime.CobolNames;
 
 /// <summary>The rules of the INVOKE statement's operands that every form of receiver asks alike (ISO §2023:14.9.23.3), the name literal-1 gives the
 /// method, and the numbers those rules have in the edition in force.</summary>
-internal sealed class InvokeOperandRules(BinderContext ctx, StatementBinder host)
+internal sealed class InvokeOperandRules(BinderContext ctx, StatementBindContext host)
 {
     /// <summary><see cref="InvokeSyntaxRule"/> with its standard's name.</summary>
     private string InvokeRule(string sr) => EditionInfo.Designated(InvokeSyntaxRule(sr));

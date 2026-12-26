@@ -13,7 +13,7 @@ using Core = CobolParserCore;
 
 /// <summary>The SET Formats 8 and 9 with an address sender: ENTRY, ADDRESS OF FUNCTION and ADDRESS OF PROGRAM (ISO §2023:8.4.3.12, §2023:8.4.3.13): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
 /// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
-internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
+internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary><c>SET function-pointer… TO ADDRESS OF FUNCTION {function-prototype-name-1 | identifier-1}</c> —
     /// ISO §2023:14.9.39.2 Format 8 with the §2023:8.4.3.12 function-address-identifier as its sender. Without this the

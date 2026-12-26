@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 
 /// <summary>The arithmetic expression (ISO §2023:8.8.1): its operators, and the descent to each operand. An entry point names the position the
 /// expression stands in (<see cref="OperandContext"/>); <see cref="ArithmeticOperandScreen"/> judges the operand found there.</summary>
-internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBinder host)
+internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind a data reference in a numeric-expression position: an INDEXED BY index-name reads its
     /// occurrence number (valid in SET/SEARCH/relations, ISO §2023:13.18.38); the LINAGE-COUNTER register reads its

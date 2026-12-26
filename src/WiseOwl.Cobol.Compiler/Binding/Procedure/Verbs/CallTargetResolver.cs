@@ -62,7 +62,7 @@ internal sealed record CallTarget
 /// <summary>Resolves the program a CALL statement names (ISO §2023:14.9.4.3 SR1, SR2, SR13, SR15, SR16; §2023:14.9.4.4 GR3b, GR7), and holds
 /// the readings of a program-name operand that CANCEL shares: literal-1, a program-prototype-name, and the category of
 /// identifier-1.</summary>
-internal sealed class CallTargetResolver(BinderContext ctx, StatementBinder host)
+internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>⛔ WHETHER THIS EDITION HAS PROGRAM-PROTOTYPE-NAMES AT ALL — the ONE edition read that routes a
     /// bare word written where CALL's identifier-1 or CANCEL's identifier-1 stands. ISO/IEC 1989:2002 introduced them
@@ -463,7 +463,7 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBinder host
     }
 
     /// <summary>The signature a Format-2 CALL activates, asked WITHOUT binding the statement: the statement funnel
-    /// (<see cref="StatementBinder"/>'s gated-message-tag question) needs it before <see cref="Resolve"/> runs, and a
+    /// (<see cref="GatedMessageTagScreen"/>) needs it before <see cref="Resolve"/> runs, and a
     /// pure question reports nothing. The same three producers <see cref="Resolve"/> reads into the target's callee -- AS NESTED
     /// literal-1 through the contained-program table (§2023:14.9.4.3 SR15), AS program-prototype-name-1 and a bare
     /// program-prototype-name-1 (§2023:14.9.4.4 GR7, spelling (b) of §2023:14.9.4.2) through the prototype table -- so the

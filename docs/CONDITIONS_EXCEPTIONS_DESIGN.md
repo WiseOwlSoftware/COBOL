@@ -862,7 +862,7 @@ split, so a method with no declaratives emits the bare guard unchanged).
 *METHOD-SCOPED SELECTION.* §2023:14.2.2 SR10 admits the declaratives format in a method definition, and
 §2023:14.9.49.4 GR3/GR4 a) select over "the USE statements in the source element" containing the raising statement — the
 METHOD, which is contained in no source element with a procedure division of its own (§2023:14.2.2 SR12/SR13), so no
-GR4 b) GLOBAL walk exists for it. Binding: `StatementBinder.BindMethodRoster` collects each method's declarative
+GR4 b) GLOBAL walk exists for it. Binding: `ProcedureDivisionBinder.BindMethodRoster` collects each method's declarative
 sections through `ProcedureTableBuilder.CollectMethodDeclaratives` — the SAME `DeclCollectSection` a program's take,
 with the SR7/SR8/SR9/SR14 registers re-made per method procedure division and the sections declared in the method
 scope — at the head of the method's pc slice (`OoMethodBinding.DeclStartPc .. EntryPc−1`, §2023:14.2.3 GR1), onto
@@ -886,7 +886,7 @@ words — CLOSE (§2023:14.9.6.4 GR10), FREE (§2023:14.9.15.4 GR2), INITIALIZE 
 OPEN (§2023:14.9.27.4 GR20), TERMINATE (§2023:14.9.46.4 GR4) and VALIDATE (§2023:14.9.50.4 GR3): a multi-operand statement IS a
 separate statement per operand in source order, and "processing resumes at the next implicit … statement, if
 any". The resume protocol addresses STATEMENT SITES (the `-2` action falls out of the statement's own guard), so
-the boundary exists exactly where each operand owns a site. `BoundImplicitSeries` (Binding/Bound/BoundTree.cs) IS
+the boundary exists exactly where each operand owns a site. `BoundImplicitSeries` (Binding/Bound/BoundStatement.cs) IS
 that and nothing more: each verb binder builds ONE bound node per operand, `EcNameSetBinder.EcWrap` DISTRIBUTES the
 `BoundEcChecked` wrapper over the members (one written statement ⇒ one `EcStatementInfo`, one >>TURN scope, one
 Table-12 name, one §2023:15.30.3 RV2 location), and `StatementEmitter` renders the members consecutively. `Of` returns

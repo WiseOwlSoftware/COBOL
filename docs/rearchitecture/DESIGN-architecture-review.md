@@ -157,7 +157,7 @@ in 71 families and 1 unreachable type; 266 test-only members in 64 families and 
 234 findings. They are filed as notes: the leaf findings as Delete, Move/rename and Unify notes, and the 52 god-class
 findings as Extract notes (one per finding, from §8.3's shapes). Other notes name the later steps of the seven designed
 extraction orders of §8.3 and the designed changes no R0 finding names (the removals of §8.1's tolerated rows and
-the report models' parse-context extract they need, `BoundTree.cs`'s steps, the grammar regroup of §8.4, the NumX
+the report models' parse-context extract they need, the bound tree's file split, the grammar regroup of §8.4, the NumX
 re-model of §8.5, the four namespace-root flips of §8.2). The 67 test-only findings are judged by the rule of §8.7.
 
 ### 8.1 Layers and allowed edges
@@ -535,7 +535,7 @@ the group tail's `ProcedureBinding` `Requires`). And four facts ACCUMULATE acros
 And procedure binding itself keeps state on the binder that is no fact at all, in three shapes the data pipeline has
 no word for:
 - a **scoped override**: `Options` is swapped, per METHOD, to the method's own OPTIONS model for that method's
-  sentences and restored after (`Procedure/StatementBinder.cs`, `BindClassBody`; §2023:11.9.4 GR1), and read per
+  sentences and restored after (`ProcedureDivisionBinder.BindMethodRoster`; §2023:11.9.4 GR1), and read per
   statement (`ArithmeticReceiverBinder.RoundingOf`, the default rounding; `IntrinsicBinder.cs:2598`, the arithmetic mode). Frozen
   as a value slice, a method's bare ROUNDED would take the class's mode: different emitted C#, and a wrong answer;
 - an **ordered drain queue**: `PendingPreOps` and `PropertyOps` (`Binding/OoPendingPropertyOp.cs`, the queue's entry type) are
@@ -543,7 +543,7 @@ no word for:
   only the entries registered after its mark, removing them (`ReferenceResolver.ObjectProperty.cs:266`, `RemoveRange`),
   so a reference in an IF condition belongs to the IF, not to an arm that binds later; neither append-only nor frozen;
 - a **scope cursor**: `OperandEvaluations` is saved, zeroed and restored around each statement
-  (`StatementBinder.cs:432-498`), and `ActiveMethodScope` is set per procedure-table entry (`Binding/Model/OoMethodDataScope.cs`, the scope it holds;
+  (`StatementBinder.BindStatement`), and `ActiveMethodScope` is set per procedure-table entry (`Binding/Model/OoMethodDataScope.cs`, the scope it holds;
   `BinderContext.cs:150`).
 And around a unit's data phases `BinderDriver` writes three more kinds of state, none of them an `IBindPass` (R1
 Draft 6 re-modelled them from the code after the fifth refuter, G2):
@@ -620,14 +620,14 @@ no data pass reads and which is never in `DataBindResult`, in its three shapes: 
 `Push(value)` returns the scope whose disposal restores the previous value, and `Over(root)` reads the innermost pushed
 value, else the root its reader passes, so the override holds no reference to the state it overrides; it holds
 `Options`, whose root is the unit's OPTIONS slice and whose pushed value is the method symbol's own `MethodOptions`, pushed by
-`StatementBinder.BindClassBody`); an **ordered drain queue** (`DrainQueue<T>`: `Add`, `Mark()` and `DrainFrom(mark)`,
+`ProcedureDivisionBinder.BindMethodRoster`); an **ordered drain queue** (`DrainQueue<T>`: `Add`, `Mark()` and `DrainFrom(mark)`,
 which returns and removes the entries after the mark in registration order, plus the two operations the binders
 proved they need: `InsertAt(position, …)`, the evaluation-order placement a freeze makes ahead of a later operand's
-entries (`SendingValueTemp.Positioned`, `StatementBinder.FreezeOdoExtentBeforeRefMod`; §2023:14.6.4), and `Since(mark)`,
+entries (`SendingValueTemp.Positioned`, `StatementSite.FreezeOdoExtentBeforeRefMod`; §2023:14.6.4), and `Since(mark)`,
 the read of an operand's entries without taking them (the reference resolver's enclosing-occurrence capture); it holds
 `PendingPreOps` and `PropertyOps`, the former `OoPendingPropertyOps`, and the window protocol over the two, mark on
 entry, drain the suffix, stamp each step an operand evaluation, hoist it or attach it per evaluation, has ONE owner,
-`OperandEvaluationWindow` (`StatementBinder.Window`), never one of its four producers: every `DrainFrom` of
+`OperandEvaluationWindow` (`StatementBindContext.Window`), never one of its four producers: every `DrainFrom` of
 the two lists is the window's (`TakeOperandSteps`, `Capture`, `TakePropertyOps`, `PlacePropertyGetsAtArgument`), save two hand-offs that stamp nothing, `SendingValueTemp.Positioned`'s reorder (a `DrainFrom` put back with
 `InsertAt`) and the property prelude (`ObjectPropertyResolver.ResolveObjectProperty` moves identifier-3's own pre-ops into the
 `OoPendingPropertyOp` it registers, and they travel with that reference's GET)); and a **scope cursor** (`Cursor<T>`:
@@ -1061,9 +1061,9 @@ PAGE-COUNTER and LINE-COUNTER for `CounterResolver`, but the resolver holds no a
 stops at `SpecialRegister` and the statement binder routes them to `BoundLinageCounterRef` / `BoundReportCounterRef`); the code that
 was a counter in the resolver is the REPORT SECTION SUM counter (§2023:13.18.54.4 GR5), which is what the type owns.
 `ReferenceResolver` stays the funnel (`Identify`, the three `RefResolution` entries, the CAPACITY, EXCEPTION-OBJECT and DEBUG-ITEM
-register views, and the per-resolution state `SegmentDeferred`). *What a resolution may do is fixed at construction*: the statement site is ONE immutable interface, `IStatementSite` (`Binding/IStatementSite.cs`:
+register views, and the per-resolution state `SegmentDeferred`). *What a resolution may do is fixed at construction*: the statement site is ONE immutable interface, `IStatementSite` (`Binding/IStatementSite.cs`, implemented by `StatementSite`:
 the D18 materializer, the §2023:14.6.4 ODO pin, the EC-BOUND-REF-MOD checking query, the property object, the object view),
-passed to the funnel's constructor by the statement binder that owns it (`StatementBinder.Refs`), absent for a data-division
+passed to the funnel's constructor by the composition root that owns both (`StatementBindContext.Ctx`), absent for a data-division
 resolver, so the two are two constructions and no part holds a settable delegate; a PROBE is a second construction of the
 funnel over the same site (`ReferenceResolver.Prober`), so `Probing` is a constant every part reads and nothing saves, sets or
 restores it (a commit asked while probing goes back to the committer); and one report per written reference is ONE ledger,
@@ -1200,19 +1200,15 @@ it from its caller, and the emitted call passes the captured run unit's engine t
 handle Cut 3 introduces, which is why the threading lands with Cut 3 and not before it. `LocaleCollation` takes the current
 LC_COLLATE locale from its caller (`Snapshot` and the current-locale resolve receive the `LocaleState`).
 
-**(8) `src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs`** — a god FILE, not a god type (its measures are on its Extract note): the seven `[BoundNode]` roots (`BoundExpr`, `BoundOperand`, `BoundBoolExpr`, `BoundCondition`,
-`BoundStatement`, `BoundPerformControl`, `BoundSetTarget`) and their records; the folder's other files already split by
-verb family. Also in `Bound/` and not nodes: `MoveClassifier`,
-`MoveOverlap` and `BoundStores`' visitor (`StatementBinder` moved to `Binding/Procedure/`, PB2347).
-*Target.* One family file per root, named for it (`BoundExpr.cs`, `BoundOperand.cs`, `BoundBoolExpr.cs`,
-`BoundCondition.cs`, `BoundPerformControl.cs`, `BoundSetTarget.cs`), `BoundStatement`'s leaves absorbed by the
-verb-family files that exist (`BoundCall.cs`, `BoundSort.cs`, …) plus the ones the arithmetic, MOVE, control-flow,
-pointer and program-shell leaves need; the rule tables in the file (`ImplicitMovePhrase`, `IntoPhraseRules`,
-`EcFeatures`) to `compiler.model`; `StatementBinder`'s fields as a `StatementBindContext`. *Seam:* the node families themselves (the unit §8.5 converts) and
-`StatementBindContext`. *Steps* (no R0 god-class finding names the file, so they are designed records):
-`StatementBinder` out (done, PB2347) and its `StatementBindContext`; `BoundStores` out (`MoveClassifier` and `MoveOverlap`
-stay, §8.1's bound-tree computations); the rule tables; the six small families; and `BoundStatement`'s leaves. The
-families step closes the file's §8.2 rule 2–3 findings.
+**(8) The bound tree's files, `Binding/Bound/`.** Each of the seven `[BoundNode]` roots has a file named for it (`BoundExpr.cs`,
+`BoundOperand.cs`, `BoundBoolExpr.cs`, `BoundCondition.cs`, `BoundStatement.cs`, `BoundPerformControl.cs`, `BoundSetTarget.cs`), with the leaves of the six
+small ones. `BoundFailure.cs` holds the error node's contract. The leaves of `BoundStatement` are in a file per verb family: `BoundArithmetic.cs`, `BoundMove.cs`,
+`BoundControlFlow.cs`, `BoundFileIo.cs`, `BoundPointer.cs`, `BoundSet.cs`, `BoundSearch.cs`, `BoundReportWriter.cs`, `BoundDisplay.cs`, `BoundExceptions.cs` (the
+exception-condition statements), `BoundOperandEvaluation.cs` (activation sites and receiver brackets), and `BoundCall.cs`, `BoundSort.cs` and their like. The program shell is
+`BoundProgram.cs`, the debugging targets `BoundDebug.cs`. A new leaf goes to its family's file.
+Also in `Bound/` and not nodes, and staying there: the bound-tree computations `BoundStores`, `BoundReferences`, `MoveClassifier` and `MoveOverlap`, which read
+the tree and the model alone and which nodes, `DebugTriggerPlanner` and the emitters ask (§8.1; PB2391). A rule table that names no node is the model's:
+`ImplicitMovePhrase`, `IntoPhraseRules` and `EcFeatures` are in `Binding/Model/`.
 
 **(9) The runtime catalogue: `RuntimeRefs` and `RuntimeMembers`.** No lowering spells a runtime member as text. `RuntimeMembersGenerator`
 (`Compiler.SourceGen`) reads every `[GeneratedCodeCallable]` member of the runtime assembly from its compiled symbols, and
@@ -1821,7 +1817,7 @@ notes name. A verdict of *not a god class* files no note: the measurement lists 
 record kb/Work PB7051 lists each entry's step notes.
 
 **(14) `WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder`** (its partial: `PerformVarying`).
-*Responsibilities, from the members.* Six statements behind one constructor (`BinderContext`, `StatementBinder`), in three
+*Responsibilities, from the members.* Six statements behind one constructor (`BinderContext`, `StatementBindContext`), in three
 concerns that share no member: the statements that end or transfer control, one short entry each (`BindStop` with
 `BindStopWord` and `ScreenStopLiteral`, `BindContinue`, `BindGoTo`, `BindExit` with `BindExitFunction` and `ElementNoun`,
 `BindIf`); the termination status of STOP RUN and GOBACK (`BindTerminationStatus`, `StatusOperand`, `ScreenStatusOperand`,
@@ -1841,12 +1837,12 @@ STOP, CONTINUE, GO TO, EXIT and IF.
 *Seams:* `PerformVaryingBinder.BindVarying(Core.PerformVaryingContext)` → `BoundPerformControl`;
 `TerminationStatusBinder.BindTerminationStatus(Core.StatusPhraseContext?)` and `ReturningAsStatus(Place)`;
 `PerformBinder.BindPerform(Core.PerformStatementContext)` → `BoundStatement`. Each is constructed over (`BinderContext`,
-`StatementBinder`) as every verb binder is, and no member of `ControlFlowBinder` forwards to one.
+`StatementBindContext`) as every verb binder is, and no member of `ControlFlowBinder` forwards to one.
 *Order:* the VARYING phrase, then the termination status, then the statement, the third after `StatementBinder`'s move out
 of `Binding/Bound/` (PB2347), so its composition root names the new collaborators inside its own layer. Every moved member
 keeps its name. The inventory code-locations that name a moved member are re-pointed with it. The termination-status members
 read only `ctx`, `host` and each other.
-*Extracted* (kb/Work PB7052, PB7053, PB7054): `StatementBinder` composes `PerformBinder` (`Perform`, its PERFORM arm's
+*Extracted* (kb/Work PB7052, PB7053, PB7054): `StatementBindContext` composes `PerformBinder` (`Perform`, its PERFORM arm's
 binder) and `TerminationStatusBinder` (`TerminationStatus`, which `ControlFlowBinder.BindStop` and `GobackBinder` ask);
 `PerformBinder` composes `PerformVaryingBinder`; no caller reaches a binder through `ControlFlowBinder`, which keeps STOP,
 CONTINUE, GO TO, EXIT and IF.
@@ -2182,14 +2178,14 @@ carries its order and blockers):
 | `Binding.Procedure.EvaluateBinder` | subjects and objects (`Subject`), WHEN phrases | `EvaluateSubjectBinder`; `WhenPhraseBinder` (`EvaluateBinder` keeps the statement, `EvaluateOperands` the one bare-operand classification and operand bind both sides share) | EvaluateOperandCombinations (existing) pairs subjects and objects |
 | `CodeGen.SortEmitter` | keys, INPUT/OUTPUT PROCEDURE ranges, MERGE | `SortKeyEmitter`; `SortProcedureEmitter`; `MergeEmitter` | Emit(BoundSort or BoundMerge, EmitContext); SortKeyEmitter.Render(keys) |
 | `Validation.FlagConformancePass` | the directive-axis flags; the `FileStatus` partial | `FlagConformancePass`; `FileStatusFlagRules` | FlagState (existing) |
-| `Binding.Procedure.SortBinder` | SORT and MERGE (`Sort`) | `SortBinder`; `MergeBinder` (`SortMergePhraseBinder` binds the KEY, COLLATING, USING, GIVING and procedure phrases and the file screens both verbs state, once. `MergeBinder` waited on the statement dispatch's move out of `compiler.bound`, which PB2347 made: `StatementBinder` is in `Binding/Procedure/`, so its MERGE arm may name a `MergeBinder`; a `SortBinder.BindMerge` that only forwarded would be a forwarder) | SortKeyAdmission (existing) |
+| `Binding.Procedure.SortBinder` | SORT and MERGE (`Sort`) | `SortBinder` (SORT, RELEASE, RETURN); `MergeBinder` (MERGE); `SortMergePhraseBinder` (the KEY, COLLATING, USING, GIVING and procedure phrases and the file screens both verbs state, once) — **landed** (PB2341, PB2347) | SortKeyAdmission (existing) |
 | `Runtime.IO.IndexedConnector` | random and sequential access over an unindexed store  | KeyIndex; the connector keeps the access modes | KeyIndex: find, insert, remove and ordered scan by key |
 | `CodeGen.ReportWriterEmitter` | groups, controls | `ReportGroupEmitter`; `ReportControlEmitter` | Emit(ReportGroupModel, EmitContext) |
 | `CodeGen.MoveEmitter` | the MOVE statement (receivers, overlap stores, zero-length routing, the GR9 group move, element moves); the one elementary MOVE conversion (`Convert`) that INITIALIZE, Report Writer, INVOKE and CALL share; the §2023:14.2.3 GR9 record a MOVE fills at the activation boundary | `MoveEmitter` (the statement; it takes the converter by constructor); `ElementaryMoveConverter` (Convert, CharacterStore, AllLiteralNumber, SendersSign, RaisingImage, SenderContext, GroupSenderImage, SendingCharacters, FillNumber, IsNumericOperand; its `ctx` and `NumericRenderer` the only collaborators, and the implicit COMPUTE's rounding and raising an explicit option of `Convert`); `MovedRecordBuilder` (RecordValue, MovedRecord, EditedValue) | ElementaryMoveConverter.Convert(source, receiver description, width, transfer options); MovedRecordBuilder.RecordValue / MovedRecord(record, sending) |
 | `Binding.Procedure.InitializeBinder` | categories (`InitializeCategories` in `Bound/` is a rule table), REPLACING | the INITIALIZE category rows as data; `ReplacingPhraseBinder` (`InitializeCategories` holds the item and slice category rows, `ReplacingPhraseBinder` the REPLACING phrase and its SR3/SR4/SR6 screens) | InitializeCategories (existing rows) and ReplacingPhraseBinder.Bind(ctx) → the REPLACING phrase node |
 | `Binding.Procedure.ProcedureTableBuilder` | pc indices and ranges; the procedure-name scope | `ProcedureTableBuilder`; `ProcedureScopeRecorder` (landed, as two named by what they record: `UseStatementBinder`, a USE statement's trigger scope with the SR7/SR8/SR9/SR14 repeat screens, and `DebugDeclarativeResolver`, the USE FOR DEBUGGING subjects and targets; the table keeps the pc space, sections, declarative scopes and procedure-name resolution) | the procedure table it returns (pc index → range), unchanged |
 | `Runtime.CobolDate` | calendar arithmetic (`Of`, `To`), FORMATTED-* rendering (`Datetime`), parsing | `CobolDate`; `DateTimeFormatter`; `DateTimeParser` | emitted entries unchanged; the formatter and parser are owned collaborators |
-| `Binding.Procedure.StatementBinder` | dispatch and composition root; its fields; the `SubscriptSegments` partial dies with the D10 binding wave | StatementBinder in Binding/Procedure (**moved**, PB2347); StatementBindContext (its fields) | StatementBindContext, passed to the verb binders in place of StatementBinder's fields |
+| `Binding.Procedure.StatementBinder` | composition root; the statement funnel and its dispatch; the pc space of a procedure division; the statement site; the clause operands' subscripts; the message-tag gate question | **landed** (PB2347), all in Binding/Procedure: `StatementBindContext` (the composition root: one instance of every binder, and the unit facts only they read); `StatementBinder` (`BindStatement`, its dispatch, nested blocks, implicit statements); `ProcedureDivisionBinder` (a program's and a method roster's one pc space); `StatementSite` (the one `IStatementSite`: the position temporary, the occurs-depending pin); `ClauseOccurrenceBinder`; `GatedMessageTagScreen` | `StatementBindContext`, passed to the verb binders beside `BinderContext`: `BinderContext` answers what is in scope and where binding stands, `StatementBindContext` who binds what. A binder that asks no other binder takes `BinderContext` alone |
 | `CodeGen.Emit.OperandText` | the operand character text (`AsString` and its two visitors, `AsTransferString`, the 1985 comparison temporaries); the record-area channel; the storage-representation codec; DISPLAY's device form | `OperandText` (the character text); `RecordAreaImage` (with `AreaUse`) beside the input-output, sort, messaging, communication and debug emitters; `StorageImage` (the storage bytes, the group-move sender, the representation-by-usage codec); `DisplayDeviceText` beside `FunctionDeviceText`, the one home of DISPLAY's §2023:14.9.11.4 GR1 device form | RecordAreaImage.Of / Extents / SendImage / SendExtents / CurrentRecord (a Place or the bound current record, an `AreaUse`); StorageImage.Of(Place, context, transfer) and StorageImage.GroupMoveSender(BoundOperand, NumericRenderer, context); DisplayDeviceText.Of(operand, renderer, form, context), which reaches the field text through the one entry `OperandText.FieldDeviceImage`. Landed; a non-zoned windowed leaf's text decodes through NumericRenderer.WindowedNum, the one windowed reader |
 | `Frontend.Pipeline.FrontendDriver` (landed: `FrontendResult`, `FrontendOptions`, `ImplicitOpFixedPoint`, `TextStages`, `GroupParse`, `DebuggingLineSyntax`) | six concerns, each now its own type: the §2023:14.9.28.4 GR14 implicit-op fixed point (`ImplicitOpFixedPoint`: `Run`, `SpeculationBound`; `EndPerformLocator`: `Read`; `OpenStatements`: `Follow`), the comment-entry fixed point and the text stages (`TextStages`: `Run`, `Normalize`, `Preprocess`, `LeftDirectives`), the lex-and-parse stage with the post-lex screens (`GroupParse`: `LexAndParse`, `LexAndParseOnce`, `NewParser`, `ParseCopyOf`, `ReportTokenScreens`), the §1985:VI.7.3 debugging-line both-ways rules (`DebuggingLineSyntax`: `ReportMisplaced`, `ReportBreakingTheProgram`, `ReportBreakingTheProgramAsSource`), the options (`FrontendOptions`) and the listing capture; its output was eleven mutable last-parsed-source properties set unevenly on three exit arms | step 1 (landed): `FrontendResult` (Tree or null, `LineMap`, `Directives`, `Areas`, `CopyNames`, `ListedPass`) returned from every exit of `Parse`, beside the one decision `DebuggingModeUnits` the tree carries (`DebuggingLineRewriter` decides WITH DEBUGGING MODE once, the binder's slice and `ProcedureTableBuilder.DeclCollectSection` read it); step 2 (landed, one extraction per commit): `FrontendOptions` (the one immutable options record: the six former init properties and `CopySearchPaths`, replacing `AddCopySearchPath`), then `DebuggingLineSyntax`, `GroupParse`, `TextStages`, `ImplicitOpFixedPoint` (in dependency order, so no forwarder stood between them); `FrontendDriver` keeps only the composition | `FrontendDriver(FrontendOptions).Parse(path, diagnostics)` returns `FrontendResult`; `ImplicitOpFixedPoint` is constructed over the options, a `TextStages` and a `GroupParse` and called by `Parse`, with no member of `FrontendDriver` forwarding to any of them |
 
@@ -2490,7 +2486,7 @@ Cut 3 (with the `ExceptionEngine` split; R69 §1). "Leaves first" stays as the O
 3. **Extract, Unify and data-ize** — the leaves' (`CobolDec`, `CobolEdit`, `CobolDate`; `DebugLineCarrier`;
    `DiagnosticCatalog`, the frontend catalog and `EditionCodes` as one data file; the runtime I-O, control and
    report-writer extracts; the preprocessor and parser-superclass extracts), then binding's and code generation's by
-   the notes' `blocked_by` order: the moves out of `Bound/` and the `BoundTree.cs` family split, the parse-arm split of
+   the notes' `blocked_by` order: the moves out of `Bound/` and its family split, the parse-arm split of
    §8.3 (6) after the grammar regroup, the `ReferenceResolver` → `DataBinder` hand-off that removes §8.1's largest
    refusal, the runtime extracts that rename emitted entries (`CobolIntrinsics`, `CobolNum`), Cut 3 with the
    `ExceptionEngine` split at v1.0, the rest. The tests re-home is a change of this kind too.

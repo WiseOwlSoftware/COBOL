@@ -12,7 +12,7 @@ using WiseOwl.Cobol.Frontend.Expressions;
 /// <summary>Which CALL format prints an argument as it is written (ISO §2023:14.9.4.2), and the report of a spelling the format in hand
 /// does not print: the two formats share the grammar's <c>callArgument</c>, so the narrowing is asked here and by no arm that binds an
 /// argument.</summary>
-internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBinder host, CallTargetResolver program)
+internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindContext host, CallTargetResolver program)
 {
     /// <summary>The arguments refused before the target or any operand resolves, or null when the format is not known yet and the
     /// argument loop asks (<see cref="Format2OnlySpellingOf"/>).</summary>

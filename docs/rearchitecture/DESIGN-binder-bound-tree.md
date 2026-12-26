@@ -8,7 +8,7 @@ is built in the tree: the DAG-validated pass framework, the immutable `BoundComp
 the hand-rolled intrinsic argument parser is deleted). The §7 open questions were resolved during execution (the
 source generator was adopted).
 Scope: the binding middle-end of the greenfield compiler (`src/WiseOwl.Cobol.Compiler/Binding/**`) and the
-bound-tree contract it produces (`Binding/Bound/BoundTree.cs`). Dimension: **Target binder pipeline &
+bound-tree contract it produces (`Binding/Bound/`). Dimension: **Target binder pipeline &
 bound-tree/IR design**. Sibling design docs own the data model (`DataItem`/`PicInfo`/`Place`/`StorageForm`),
 the emitter decomposition, the editions framework, and the driver/pipeline shell; this doc cites them where
 they meet the binder and declares the dependencies explicitly at the end.
@@ -22,7 +22,7 @@ semantic-normalization-on-the-bound-tree, and the structured **emit tree** below
 > **The binder is edition-agnostic (save the documented exception ledger, DESIGN-version-conformance-pipeline §1.1).** Version conformance is one mechanism, and this doc's binder contract reflects it
 > in three ways: (1) the binder makes ZERO `ConstructRegistry.Check` calls — edition gating is a single
 > `VersionConformancePass` over the bound tree (the sole syntactic+semantic gate). (2) NO
-> `.Syntax` back-reference is added to any bound node — the `BoundTree.cs` invariant stands. The pass identifies
+> `.Syntax` back-reference is added to any bound node — the bound tree's invariant (the header of `BoundProgram.cs`) stands. The pass identifies
 > syntactic introduction/removal/phrase gates via a PRESENCE-based parse-tree arm (over `GroupBindContext.Tree`, running
 > after bind) — introduction gates must fire on the construct's RECOGNITION, not its bound node, which a below-edition +
 > semantically-invalid construct never produces; semantic gates use bound-node type/attribute. (3) Bind and emit are separate driver-gated
@@ -89,7 +89,7 @@ rather than a compile error. The same bound tree is walked by ≥5 more independ
 zero compiler help; a forgotten arm ships as a runtime throw.
 
 ### 1.5 Smart emitter / semantics leaking past the bound tree
-The bound tree is supposed to be the SSOT (`BoundTree.cs:7-13` — "the backend renders the bound tree, it never
+The bound tree is supposed to be the SSOT (the header of `BoundProgram.cs` — "the backend renders the bound tree, it never
 re-walks the parse tree"). In practice the emitter re-derives semantics the binder resolved: `EmitMove`'s
 `ConvertSource` re-classifies MOVE category at emit time; the emitter reads
 binder-set `DataItem.StoreAsImage`/`IsStrongGroup`/`ImageWidth` — a binder→emitter channel OUTSIDE the bound
@@ -286,7 +286,7 @@ tree" or "the IR":
   C# output. Not introduced.
 - **Semantic normalization ON the bound tree (ADOPTED):** the bound node carries the fully-resolved *semantic
   classification* of the operation, so no consumer re-derives it. This is not a new IR layer — it is completing
-  the bind-once contract that §2/`BoundTree.cs:16` already promises but the emitter violates (§1.5).
+  the bind-once contract that §2 and the header of `BoundProgram.cs` already promises but the emitter violates (§1.5).
 - **The emit tree BELOW the bound tree (ADOPTED, kb/Work PB6838):** the .NET program the lowering
   decides (typed expressions, exact runtime members, explicit conversions, places, structured control, exception
   regions, closure environments, metadata declarations), printed as C# by one printer and as IL by another. It holds
@@ -386,7 +386,7 @@ leak (§1.5) and lets the CIL backend render the same structured Place different
 by the data-model sibling design; this doc requires only that Place carry structure, not text, so the binder
 produces no C# strings.)
 
-**Dispatch: source-generated exhaustive visitor.** Add to `BoundTree.cs`:
+**Dispatch: source-generated exhaustive visitor.** The generator adds, from the `[BoundNode]` roots:
 
 ```csharp
 public interface IBoundStatementVisitor<out T> { T VisitMove(BoundMove n); /* … one per node … */ }
@@ -1007,7 +1007,7 @@ one — what the evaluate-once identification asks before it hoists).
   → `PositionLocal(AsLong)`; a data item with a position overload → `PositionItemRead`, with the §2023:8.8.1.1 class screen
   queued to the commit point;
 - anything else, at any depth, routes the WHOLE position to the D18 temporary: the statement site's `IStatementSite.MaterializeSegment`
-  (`StatementBinder.BindPositionTemporary`) takes the position's own `arithmeticExpression` node and binds it through
+  (`StatementSite.BindPositionTemporary`) takes the position's own `arithmeticExpression` node and binds it through
   the expression binder. A `functionArgument` that is not an `arithmeticExpression` (a nonnumeric literal, a boolean
   expression, `OMITTED`, an address identifier, a phrase word) and the word ALL outside §2023:8.4.2.3.3 SR6's two contexts
   never reach the hook: the resolver refuses them by name — COBOL2363.
@@ -1189,10 +1189,10 @@ the Roslyn backend spells `__idn<serial>` (`LocalNames`), so a family's move ren
 | split | `DataBinder` (7 partials, 3.9k LOC) | `FileControlBinder`, `SpecialNamesBinder`, `ReportSectionBinder`, `RedefinesClassifier`, `TypedefExpander`, `LinkageBinder`, `PointerBinder`, `OoMethodDataBinder` | God-class → focused pass collaborators over the model |
 | split | `StatementBinder` (23 partials, 9.4k LOC) | `ProcedureTableBuilder`, `ArithmeticExpressionBinder`, `ConditionBinder`, + per-verb `*Binder` classes | Real class boundaries over `BinderContext`; kill shared-private-state coupling |
 | create | — | `Binding/Validation/StatementValidation.cs` | Move inline `data.Edition.Error` SR/edition gates out of the binder |
-| create | — | `Binding/Bound/BoundVisitor.g` (source generator) + `IBoundStatementVisitor<T>` etc. in `BoundTree.cs` | Exhaustive dispatch; missing arm = compile error |
+| create | — | `Binding/Bound/BoundVisitor.g` (source generator) + `IBoundStatementVisitor<T>` etc. in namespace `Binding.Bound` | Exhaustive dispatch; missing arm = compile error |
 | refactor | `BindStatementCore` switch (`StatementBinder.cs:170-231`) | thin `Accept`-dispatching binder table (parse→bound stays a switch; it is the ONE parse-tree seam) | Parse dispatch is inherently a switch; only the BOUND-tree consumers become visitors |
 | refactor | the emitter's `EmitStatement` switch, `BoundStores.StoreKindOf`, `NumericRenderer`, `ConditionRenderer`, `OperandText` | `IBoundStatementVisitor<T>` implementations | Delete the loud `_ =>` defaults; exhaustiveness by type system |
-| add | `BoundMove` (`BoundTree.cs:317`) et al. | `MoveKind` + `StorageForm` fields on the node | MOVE classification computed once in binder; `EmitMove`/`ConvertSource` become pure renderers |
+| add | `BoundMove` (`BoundMove.cs`) et al. | `MoveKind` + `StorageForm` fields on the node | MOVE classification computed once in binder; `EmitMove`/`ConvertSource` become pure renderers |
 | create | — | `Binding/Pipeline/StorageFormPass.cs` | Single owner of the storage-form decision, after procedure binding |
 | delete | the emitter's `MarkStoreAsImage`, `CompilerTemps.Clones` re-sync, FILE whole-group loop (`DataBinder.cs:238-257`) | folded into `StorageFormPass` | Remove the emitter→binder write-back; one StoreAsImage rule |
 | rename | `StatementBinder.Accept.cs` and the emitter's ACCEPT partial (the ACCEPT *verb*) | `Binding/Procedure/Verbs/AcceptDisplayBinder.cs` + `Lowering/Verbs/AcceptDisplayEmitter.cs` (the AcceptDisplay* names) | End the Visitor-term collision once a real visitor exists |

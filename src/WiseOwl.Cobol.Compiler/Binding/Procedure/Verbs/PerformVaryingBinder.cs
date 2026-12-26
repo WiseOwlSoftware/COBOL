@@ -22,7 +22,7 @@ using Core = CobolParserCore;
 /// §2023:14.9.28.4 GR3 guard re-derived the kind in the EMITTER from a bound-node C# type, which is one identifier
 /// SHAPE and not the rule's question.</para>
 /// </summary>
-internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder host)
+internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind a VARYING phrase (ISO §2023:14.9.28, the VARYING phrase of Formats 1 and 2 — §2023:14.9.28.4
     /// GR12/GR13; §2023:14.9.28.2 prints three formats and none of them is "VARYING") into its ordered induction

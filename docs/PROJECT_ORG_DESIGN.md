@@ -66,8 +66,8 @@ src/WiseOwl.Cobol.Compiler/
                    RedefinesModel.cs, RecordLayout.cs, StorageForm.cs, StrongTypeModel.cs, OdoModel.cs, SymbolTable.cs,
                    BoundCompilation.cs, BoundUnit.cs, OoClassUnit.cs
     Passes/        BindPipeline.cs, IBindPass.cs, GroupBindPass.cs, StorageFormPass.cs, UsageCollectionPass.cs
-    Bound/         BoundTree.cs + the Bound*.cs node records, MoveClassifier.cs, and StatementBinder.cs (dispatch +
-                   mark/drain wrap + composition root) — the backend-neutral bound tree. ALL semantics bind here; there
+    Bound/         the Bound*.cs node records, one file per root (BoundExpr.cs, BoundStatement.cs, …) and per verb family
+                   (BoundMove.cs, BoundFileIo.cs, …), and the computations over them (MoveClassifier.cs) — the backend-neutral bound tree. ALL semantics bind here; there
                    is NO shared branch-level IR (DESIGN §1.1): `WiseOwl.Cobol.Lowering` lowers the bound tree into
                    one structured emit tree (kb/Work PB6838), and structure→branch lowering is PRIVATE to the IL emitter.
     Procedure/     the decomposed statement binder: BinderContext.cs (the spine), ArithmeticExpressionBinder.cs, the operand binders,
@@ -148,7 +148,7 @@ The legacy `CilEmitter` reached 2600 lines before being split into 11 `Cil*Emitt
 ### 2.2 Concrete decomposition of the single C# emitter (the class list)
 
 > **Note:** read the table below for the target file granularity, not for method signatures. Dispatch is over **bound
-> nodes** (`BoundDisplay`, `BoundMove`, … from `Binding/Bound/BoundTree.cs`), not the parse-tree `*Context` types shown
+> nodes** (`BoundDisplay`, `BoundMove`, … from `Binding/Bound/`), not the parse-tree `*Context` types shown
 > in the "Lifted from" column — emitters only render the bound tree, so that column names each responsibility's original
 > home, not the emitter's input. The realized family emitters live under `Lowering/Verbs/*Emitter.cs` (see §1.2).
 

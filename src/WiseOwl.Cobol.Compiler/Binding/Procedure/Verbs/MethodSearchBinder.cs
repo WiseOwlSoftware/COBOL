@@ -15,7 +15,7 @@ using CobolPassMode = WiseOwl.Cobol.Runtime.CobolPassMode;
 /// <see cref="MethodRoster.Resolve"/>'s; this class answers how the invocation meets one method, by binding it against that method
 /// without a word (<see cref="EditionContext.Probing"/>). The universal INVOKE asks the same steps of the object at run time.
 /// </summary>
-internal sealed class MethodSearchBinder(BinderContext ctx, StatementBinder host)
+internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Where the methods of an invocation are searched (§2023:14.9.23.3 SR3, SR4): the factory or instance interface of
     /// <paramref name="Class"/>, for SUPER the class its search starts in (§2023:8.4.3.8.4 GR3, GR4), or the prototypes of

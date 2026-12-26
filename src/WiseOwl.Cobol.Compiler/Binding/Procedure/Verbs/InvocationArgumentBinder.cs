@@ -16,7 +16,7 @@ using CobolPassMode = WiseOwl.Cobol.Runtime.CobolPassMode;
 /// <summary>One argument of an invocation, bound against the formal parameter at its position. The rule it conforms by is the passing mode's
 /// (ISO §2023:14.9.23.4 GR6), so the mode is settled first, then what the operand is: it can be written in a parse node that is not its
 /// meaning. One instance binds one argument.</summary>
-internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBinder host, InvocationArg arg, OoFormal oof, string methodName,
+internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindContext host, InvocationArg arg, OoFormal oof, string methodName,
     string verb, ObjectRefDescriptor invokedWith)
 {
     private readonly DataItem _formal = oof.Item;

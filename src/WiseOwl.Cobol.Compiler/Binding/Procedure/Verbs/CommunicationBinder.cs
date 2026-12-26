@@ -19,7 +19,7 @@ using Core = CobolParserCore;
 /// edition fact read here is <see cref="ItemHasAClassRule"/>, which text the program's edition prints: the class rules ISO 2002 added on the RECEIVE and SEND identifier-1,
 /// and the numbering and wording every diagnostic quotes (<see cref="SyntaxRule"/>).
 /// </summary>
-internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder host)
+internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>⛔ ONE SYNTAX RULE AS EACH EDITION PRINTS IT. X3.23-1985's §1985:XIV.3 and ISO/IEC 1989:2002's Annex A.2 state the same rules
     /// under different numbers and words: 85 writes "must" where 2002 writes "shall", and 2002 inserted SEND's SR2, so SEND's 85 SR2 to SR6 are its SR3 to SR7. A
@@ -158,8 +158,8 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
             using (ctx.Edition.At(s.receivingIdentifier()))
                 ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"RECEIVE INTO {WrittenSource.Of(s.receivingIdentifier())}: the item is not of category alphanumeric; "
                     + "§2002:A.2.5.2 SR2: \"Identifier-1 shall reference a data item of category alphanumeric.\"");
-        var noData = s.receiveNoDataPhrase() is { } no ? host.BindBlocks([no.statementBlock()]) : null;
-        var withData = s.receiveWithDataPhrase() is { } yes ? host.BindBlocks([yes.statementBlock()]) : null;
+        var noData = s.receiveNoDataPhrase() is { } no ? host.Statements.BindBlocks([no.statementBlock()]) : null;
+        var withData = s.receiveWithDataPhrase() is { } yes ? host.Statements.BindBlocks([yes.statementBlock()]) : null;
         if (cd is null) return BoundRejected.Reported(ctx.Edition);
         // §1985:IV.4.3.8: identifier-1's subscripts and reference modifiers are evaluated once, as the first operation of the statement
         // (BoundIdentify) — before the MCS updates the CD (a subscript may read TEXT LENGTH), so the receipt lands in the place the statement identified.

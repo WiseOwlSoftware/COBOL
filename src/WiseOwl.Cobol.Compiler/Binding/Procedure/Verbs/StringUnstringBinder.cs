@@ -22,7 +22,7 @@ using Core = CobolParserCore;
 /// operand spine is reached through transitional host edges until 10q). The SR rejections here are
 /// CONTROL FLOW (each aborts the statement with a placeholder), so none lift to StatementValidation.
 /// The five bound records stayed in <c>Binding/Bound/BoundStringUnstring.cs</c>.</summary>
-internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder host)
+internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind STRING (ISO §2023:14.9.43). Each <c>stringSendingPhrase</c> carries ONE sender and optionally the
     /// DELIMITED phrase that closes its run; the phrase governs every phraseless sender back to the previous
@@ -111,7 +111,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             // The chokepoint reported it — not a deferral. The POINTER phrase and the ON OVERFLOW statements report their own faults.
             if (st.stringWithPointer()?.receivingIdentifier() is { } pointerBeside && host.Receiving.ResolveReceiving(pointerBeside) is { } besidePlace)
                 _ = OperandClassScreen.Screen(ctx.Edition, OperandPositions.StringPointer, besidePlace, WrittenSource.Of(pointerBeside));
-            _ = PhraseBlocks.Bind(st.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
+            _ = PhraseBlocks.Bind(st.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.Statements.BindBlocks([b]));
             return new BoundUnsupported("STRING INTO operand");
         }
         using var atInto = ctx.Edition.At(st.stringIntoPhrase().receivingIdentifier());
@@ -158,7 +158,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             using var atPointer = ctx.Edition.At(pd);
             if (order.Receiving(() => host.Receiving.ResolveReceiving(pd)) is not { } pp)
             {
-                _ = PhraseBlocks.Bind(st.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
+                _ = PhraseBlocks.Bind(st.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.Statements.BindBlocks([b]));
                 return new BoundUnsupported("STRING POINTER operand");   // identifier-4 is a receiver — the chokepoint reported it
             }
             if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.StringPointer, pp, WrittenSource.Of(pd)))
@@ -169,7 +169,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             pointer = pp;
         }
 
-        var (onOvf, notOvf) = PhraseBlocks.Bind(st.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
+        var (onOvf, notOvf) = PhraseBlocks.Bind(st.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.Statements.BindBlocks([b]));
         // StringEmitter identifies identifier-3 and identifier-4 at the start and stores each before ON OVERFLOW, so an
         // object-property receiver's accessors go there.
         ctx.Data.Procedure.ClaimInterleavedReceiver(into, pointer);
@@ -407,7 +407,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             tallying = tp;
         }
 
-        var (onOvf, notOvf) = PhraseBlocks.Bind(un.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
+        var (onOvf, notOvf) = PhraseBlocks.Bind(un.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.Statements.BindBlocks([b]));
         if (refusal is not null) return refusal;
 
         // ⛔ GR11 c) / d) ARE MOVES. "The characters examined … shall be treated as an elementary

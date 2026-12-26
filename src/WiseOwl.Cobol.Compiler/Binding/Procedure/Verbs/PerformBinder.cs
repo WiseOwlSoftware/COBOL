@@ -11,9 +11,9 @@ using Core = CobolParserCore;
 /// <summary>The PERFORM statement (ISO §2023:14.9.28): its three formats — out-of-line (Format 1), inline (Format 2) and,
 /// through <see cref="ExceptionPerformBinder"/>, exception-checking (Format 3) — the one control-phrase resolver covering every
 /// grammar shape (the NC106A/NC176A lesson), the TIMES count, the inline head's cardinality and the §2023:14.9.28.3 SR8
-/// UNTIL EXIT placement. It composes <see cref="PerformVaryingBinder"/>, the VARYING phrase. <c>StatementBinder</c> composes
+/// UNTIL EXIT placement. It composes <see cref="PerformVaryingBinder"/>, the VARYING phrase. <see cref="StatementBindContext"/> composes
 /// it and its PERFORM arm calls <see cref="BindPerform"/>.</summary>
-internal sealed class PerformBinder(BinderContext ctx, StatementBinder host)
+internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host)
 {
     private PerformVaryingBinder? _varying;
     /// <summary>The PERFORM statement's VARYING phrase.</summary>
@@ -56,7 +56,7 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBinder host)
             bool varyingOrTest = PerformFormat.SpecifiesVaryingOrTest(p);
             IReadOnlyList<BoundStatement> body;
             using (ctx.EnterConstruct(EnclosingConstruct.InlinePerform, varyingOrTest))
-                body = host.BindBlocks([p.statementBlock()]);
+                body = host.Statements.BindBlocks([p.statementBlock()]);
             // §2023:14.9.28.3 SR8's out-of-line "under": every procedure this body performs and returns from is in this
             // PERFORM's range (§2023:14.9.28.4 GR1), so an UNTIL EXIT anywhere in those procedures is under it.
             if (varyingOrTest)

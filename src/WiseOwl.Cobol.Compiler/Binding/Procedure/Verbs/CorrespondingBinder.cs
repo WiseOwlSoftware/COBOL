@@ -17,19 +17,19 @@ using Core = CobolParserCore;
 /// <see cref="BinderContext"/>): the ONE <c>_corrCounter</c> owner — hoist-local numbering spans all three
 /// verbs' statements of the unit, so exactly ONE instance exists per unit (the byte-exact-snapshot hazard
 /// the census flagged). The four bound types stayed in <c>Binding/Bound/BoundCorresponding.cs</c>.</summary>
-internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder host)
+internal sealed class CorrespondingBinder(BinderContext ctx, StatementBindContext host)
 {
     private int _corrCounter;   // the statement ordinal of its two anchor locals (StatementLocalRole.Corresponding*Anchor)
 
     /// <summary>Bind <c>ADD {CORRESPONDING|CORR} id-4 TO id-5 [ROUNDED] [ON SIZE ERROR …] [END-ADD]</c>
     /// (ISO §2023:14.9.2.2 Format 3; SR5 — CORR and CORRESPONDING are equivalent, BOTH tokens tested). The one
     /// rounded-phrase follows the receiving group and applies to every implied statement; <c>ROUNDED MODE IS</c>
-    /// is edition-gated inside <c>RoundingOf</c> (2014+, §2023:14.7.4). Reached from <c>StatementBinder.BindAdd</c> when
+    /// is edition-gated inside <c>RoundingOf</c> (2014+, §2023:14.7.4). Reached from <see cref="ArithmeticBinder.BindAdd"/> when
     /// the operand-list alternative is absent — i.e. exactly the Format-3 parse.</summary>
     public BoundStatement BindAddCorresponding(Core.AddStatementContext add) =>
         add.CORRESPONDING() is not null || add.CORR() is not null
             ? Bind(CorrVerb.Add, add.sendingIdentifier(), add.receivingIdentifier(), host.Resultant.RoundingOf(add.roundedPhrase()),
-                add.roundedPhrase() is not null, host.BindSizeError(add.conditionalPhrases()))
+                add.roundedPhrase() is not null, host.Statements.BindSizeError(add.conditionalPhrases()))
             : BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "ADD: the statement matches no ADD format (ISO §2023:14.9.2.2)");
 
     /// <summary>Bind <c>SUBTRACT {CORRESPONDING|CORR} id-4 FROM id-5 [ROUNDED] [ON SIZE ERROR …] [END-SUBTRACT]</c>
@@ -37,7 +37,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     public BoundStatement BindSubtractCorresponding(Core.SubtractStatementContext sub) =>
         sub.CORRESPONDING() is not null || sub.CORR() is not null
             ? Bind(CorrVerb.Subtract, sub.sendingIdentifier(), sub.receivingIdentifier(), host.Resultant.RoundingOf(sub.roundedPhrase()),
-                sub.roundedPhrase() is not null, host.BindSizeError(sub.conditionalPhrases()))
+                sub.roundedPhrase() is not null, host.Statements.BindSizeError(sub.conditionalPhrases()))
             : BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "SUBTRACT: the statement matches no SUBTRACT format (ISO §2023:14.9.44.2)");
 
     /// <summary>

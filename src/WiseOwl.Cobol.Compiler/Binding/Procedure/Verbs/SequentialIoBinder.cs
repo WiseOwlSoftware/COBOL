@@ -19,7 +19,7 @@ using Core = CobolParserCore;
 /// <c>MoveBinder.BindFromPhrase</c> / <c>BindIntoPhrase</c> — the former <c>WriteSource</c>
 /// operand hand-off, which applied none of the three verbs' phrase rules, is gone. The WRITE SR13/SR18/SR19 + OPEN SR8 checks live in <c>StatementValidation</c> (pure checks);
 /// <c>BindRetry</c> stays a shared spine member on the host.</summary>
-internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host, KeyedIoBinder keyedIo,
+internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext host, KeyedIoBinder keyedIo,
     FileLockBinder fileLock)
 {
     private ReadPhraseBinder readPhrases => keyedIo.ReadPhrases;
@@ -51,7 +51,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             List<BoundStatement>? retrySteps;
             using (ctx.Data.Procedure.OperandEvaluations.Enter(default))
             {
-                retry = clause.retryPhrase() is { } rp ? host.BindRetry(rp) : null;
+                retry = fileLock.BindVerbRetry(clause.retryPhrase());
                 retrySteps = host.Window.DrainPerEvaluation(retryMark);
             }
             foreach (var spec in clause.openFileSpec())
@@ -96,7 +96,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
                 // for Table 14's N/A cells — and what keeps REVERSED off the LINE SEQUENTIAL medium that has
                 // no backward walk (§2023:14.9.30.3 SR7).
                 if (!ctx.Validation.CheckOpenTapePhrase(file, mode, tape)) tape = BoundOpenTapePhrase.None;
-                opens.Add(host.ImplicitStatement(() => new BoundOpen([new BoundOpenFile(file, mode, sharing, retry, tape, UnsupportedOrg(file, "OPEN"))]), retrySteps)!);
+                opens.Add(host.Statements.ImplicitStatement(() => new BoundOpen([new BoundOpenFile(file, mode, sharing, retry, tape, UnsupportedOrg(file, "OPEN"))]), retrySteps)!);
             }
         }
         // ISO §2023:14.9.27.4 GR20 — one implicit OPEN statement per file-name, in source order, each carrying its own
@@ -272,7 +272,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             // (and its imperative never runs: ADVANCING PAGE is a page overflow, GR7 c) 1 → GR26 a)).
             ctx.Validation.CheckWriteEopAdvancingPage(AnyAdvancePage(adv) && ConditionalPhrases.Find(w.conditionalPhrases(),
                 new(ConditionalPhraseFamily.EndOfPage, Negated: false)) is not null);   // SR18 — pure check
-            (atEop, notAtEop) = PhraseBlocks.Bind(w.conditionalPhrases(), ConditionalPhraseFamily.EndOfPage, b => host.BindBlocks([b]));
+            (atEop, notAtEop) = PhraseBlocks.Bind(w.conditionalPhrases(), ConditionalPhraseFamily.EndOfPage, b => host.Statements.BindBlocks([b]));
         }
         // SR13: with a LINAGE clause, the ADVANCING phrase shall not name a SPECIAL-NAMES mnemonic (the
         // implementor positioning rules and the logical-page model are mutually exclusive).

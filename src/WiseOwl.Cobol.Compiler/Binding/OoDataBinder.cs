@@ -65,7 +65,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
 
     /// <summary>The PROCEDURE DIVISION of the method <paramref name="m"/> this binder bound (<see cref="BindMethodData"/>), or null for a
     /// method written with none: what the data-pointer pre-scan walks for a class unit and what the class body binds
-    /// (<c>StatementBinder.BindMethodRoster</c>). Kept here, from the definition the binder was handed, because the method symbol carries
+    /// (<c>ProcedureDivisionBinder.BindMethodRoster</c>). Kept here, from the definition the binder was handed, because the method symbol carries
     /// no parse context; asking about a method this binder never bound is a compiler fault, never a body-less method.</summary>
     internal Core.ProcedureDivisionContext? BodyOf(OoMethodSymbol m) => _bodies.TryGetValue(m, out var body)
         ? body
@@ -112,7 +112,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     internal OptionsModel EntryOptions => BindingMethod?.MethodOptions ?? Options;
 
     /// <summary>Declare into <paramref name="method"/> until the returned token is disposed: its data entries and METHOD-ID
-    /// (<see cref="BindMethodData"/>) and its procedure-names (the class-body collection, <c>StatementBinder.BindClassBody</c>)
+    /// (<see cref="BindMethodData"/>) and its procedure-names (the class-body collection, <c>ProcedureDivisionBinder.BindMethodRoster</c>)
     /// join its name scope and its census. One method source element at a time, so no scope nests. A method's symbol is
     /// made by the class table, so a binder that declares one always has that table.</summary>
     internal MethodDeclarationScope EnterMethodDeclarations(OoMethodSymbol method)

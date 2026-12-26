@@ -15,7 +15,7 @@ using Core = CobolParserCore;
 
 /// <summary>A data reference written as a sending operand: which of its forms the word names (<see cref="ClassifyBareReference"/>: a data item, an
 /// index-name, a special register, a literal's name, a function), the operand it binds to, and the screens of an operand's class.</summary>
-internal sealed class OperandBinder(BinderContext ctx, StatementBinder host)
+internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>The C# <c>long</c> index cell when <paramref name="dref"/> is an INDEXED BY index-name reference
     /// — bare or QUALIFIED (§2023:8.4.2.2.2 Format 3; §2023:8.4.2.2.3 SR6 — <c>SET IX OF T TO 1</c>) — else
