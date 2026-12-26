@@ -1708,7 +1708,7 @@ public sealed class FileRegistry
             ? RetryAttempt.InRunUnit(FileStatusCode.DeleteFileSharing)
             : RetryAttempt.OutsideRunUnit(FileStatusCode.DeleteFileSharing);
 
-    /// <summary>⛔ TEST SEAM: run, with the connector's name, before each attempt of a governed READ's
+    /// <summary>⛔ TEST SEAM: run, with the connector's name, before each attempt of a governed statement's
     /// record-lock grant (<c>GovernedStatement.GrantReadLockBeforeRetrieval</c>; and before the post-retrieval grant of GR22's skip-scan)
     /// — the instants another run unit's statement can take or give back the record on a connector with no store statement.
     /// A case uses it to run that statement at the exact point, as <c>FaultHostMedium.BeforeOperation</c> does for the

@@ -1429,10 +1429,47 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         if (!_lineSequential && RecordDataHasCharacterWithoutByteImage(image.AsSpan(0, Math.Min(image.Length, len)), national))
             return Status = FileStatusCode.CharacterWithoutByteImage;   // '91' §2023:9.1.13.11 (DOC-A.1-110)
         if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check
-        // '51': another transaction holds the end (2.2.2.3; 2.2.2.10: the print stream is covered); R3 written
-        if (JournalAppend(out releaseStep) is { } held) return Status = held;
+        // '51': another transaction holds the end (2.2.2.3; 2.2.2.10: the print stream is covered), or another file connector
+        // the record's lock; R3 written
+        if (EnterAppend(out releaseStep) is { } held) return Status = held;
         EndTheLineTheFileEndsIn();
         return null;
+    }
+
+    /// <summary>The append step of a WRITE (<see cref="JournalAppend"/>) and, under it, the lock a WRITE WITH LOCK sets, on the record
+    /// that will follow the last one in the file. The step keeps every other run unit's writer out until the release, so the record's
+    /// place is known before the record is there: no connector can lock it first, and one that meets it finds it locked
+    /// (<see cref="FileConnector.RecordLockAttempt"/>). A refused attempt gives the step back before its RETRY waits.</summary>
+    private string? EnterAppend(out IDisposable? releaseStep)
+    {
+        if (RecordLockAttempt is not { } attempt) return JournalAppend(out releaseStep);
+        string? refused = null;
+        IDisposable? kept = null;
+        string status = FileRegistry.RetryLoop(() =>
+        {
+            if ((refused = JournalAppend(out var step)) is not null) return RetryAttempt.InRunUnit(FileStatusCode.Success);   // its RETRY is spent
+            bool taken = false;
+            try
+            {
+                var answer = attempt(NextRecordId());
+                taken = answer.Status == FileStatusCode.Success;
+                return answer;
+            }
+            finally { if (taken) kept = step; else step?.Dispose(); }
+        }, StatementRetry.Kind, StatementRetry.Amount, waiter: this);
+        releaseStep = kept;
+        return refused ?? (status == FileStatusCode.Success ? null : status);
+    }
+
+    /// <summary>The §2023:9.1.16 identity of the record the WRITE in its append step will release: the ordinal
+    /// <see cref="ReleaseRecord"/> will give it, from the same count.</summary>
+    private string NextRecordId()
+    {
+        if (SharedPhysical is not { } shared) return "";
+        long ordinal = HostFile.AdmitsAnotherWriter(HostShare) && OtherConnectorsMayShare && FileLock is { CanRead: true } file
+            ? _recordsBefore + CountRecords(_countedTo, file.Length) + 1
+            : shared.ReleasedOrdinal + 1;
+        return ordinal.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
     /// <summary>Where the device stood when the WRITE in execution began (<see cref="WriteRefused"/>).</summary>
@@ -2077,6 +2114,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     {
         // Every REWRITE arm's validation has run; the lock request is the last check, asked here once.
         if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53'
+        // '51': another connector locked the record after the statement's own test. The lock is held from here, before the change.
+        if (RecordLockRefusal(LastReadRecordId, out _) is { } locked) return Status = locked;
         // ⛔ The REWRITE arm's §2023:13.18.13.4 GR6 b boundary, for the same reason EmitRecord is the WRITE arm's:
         // `content` is the record's data in the NATIVE character set, and what goes on the medium is the file's
         // coded character set. Being the ONE in-place overwrite makes this the one place either arm converts.

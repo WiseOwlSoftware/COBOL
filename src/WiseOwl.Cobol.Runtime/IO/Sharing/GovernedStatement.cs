@@ -162,10 +162,10 @@ internal readonly struct GovernedStatement : IDisposable
         // A file of FIXED-length records carries a variable-length record in its fixed form (D-FRA (vi)).
         var (medium, mediumExtents) = c.Area.FixedForm(image, extents);
         string status;
-        using (new RecordStaging(c, wantLock ? LockCeilingRefusal : null, namedEntry, implicitRecord ? image : null))
+        using var requested = wantLock ? new RequestedLock(this) : null;   // GR11 — the record's lock, held before the record is there
+        using (new RecordStaging(c, requested, namedEntry, implicitRecord ? image : null))
             status = c.WriteOperation(medium, length, page, advance, mediumExtents, nationalRecord);
-        if (wantLock && Succeeded(status) && c.LastWrittenRecordId is { Length: > 0 } recId)
-            _file.Locks.Acquire(_name, recId, c);   // GR11 — the just-released record's lock is set
+        if (Succeeded(status)) requested?.Keep();
         return status;
     }
 
@@ -189,11 +189,13 @@ internal readonly struct GovernedStatement : IDisposable
         // lock is gated.
         bool newLock = setsLock && !_file.Locks.IsHeld(target);
         string status;
-        using (new RecordStaging(c, newLock ? LockCeilingRefusal : null, namedEntry, implicitRecord ? image : null))
+        using var requested = newLock ? new RequestedLock(this) : null;      // GR12c — taken before the change, kept at completion
+        using (new RecordStaging(c, requested, namedEntry, implicitRecord ? image : null))
             status = c.RewriteOperation(medium, length, mediumExtents, nationalRecord);
         if (target.Length == 0 || !Succeeded(status)) return status;
-        if (setsLock) _file.Locks.Acquire(_name, target, c);                 // GR12c — set at completion
-        else if (!_share.Multiple || phrase == FileRecordLock.WithNoLock)
+        requested?.Keep();
+        if (setsLock) return status;
+        if (!_share.Multiple || phrase == FileRecordLock.WithNoLock)
             _file.Locks.Release(_name, target);                              // GR12a1 (single) / GR12b (multiple + NO LOCK)
         return status;
     }
@@ -215,8 +217,41 @@ internal readonly struct GovernedStatement : IDisposable
         return status;
     }
 
+    /// <summary>⛔ THE NEW RECORD LOCK A WRITE OR REWRITE REQUESTS (§2023:14.9.51.4 GR11, §2023:14.9.35.4 GR12 c)). The organization takes it on
+    /// the record it is about to change (<see cref="FileConnector.RecordLockAttempt"/>), and it stands only if the statement succeeds.
+    /// Setting it is part of the statement's operation (§2023:12.4.5.9.4 GR8): no statement answers success without the lock it was
+    /// to set, and a lock that is refused refuses the statement.</summary>
+    private sealed class RequestedLock(GovernedStatement statement) : IDisposable
+    {
+        private string? _taken;
+
+        /// <summary>The ceiling of §2023:12.4.5.9.4 GR7, which a statement evaluated again after a wait does not meet in its own lock.</summary>
+        public string? Ceiling() => _taken is null ? statement.LockCeilingRefusal() : null;
+
+        /// <summary>Take the lock on <paramref name="recId"/>; a statement evaluated again may name another record.</summary>
+        public RetryAttempt Attempt(string recId)
+        {
+            if (recId.Length == 0 || _taken == recId) return RetryAttempt.InRunUnit(FileStatusCode.Success);
+            Dispose();
+            var answer = statement.GrantAttempt(recId);
+            if (answer.Status == FileStatusCode.Success) _taken = recId;
+            return answer;
+        }
+
+        /// <summary>The statement succeeded: the lock is set.</summary>
+        public void Keep() => _taken = null;
+
+        /// <summary>Give back a lock the statement did not keep.</summary>
+        public void Dispose()
+        {
+            if (_taken is { } recId) statement._file.Locks.Release(statement._name, recId);
+            _taken = null;
+        }
+    }
+
     /// <summary>What a WRITE or REWRITE hands its organization beside the record, cleared when the operation ends:
-    /// <para>the <paramref name="gate"/> of a statement that requests a NEW record lock (<see cref="FileConnector.CommitGate"/>).
+    /// <para>the lock it <paramref name="requested"/>: its ceiling (<see cref="FileConnector.CommitGate"/>) and its grant
+    /// (<see cref="FileConnector.RecordLockAttempt"/>).
     /// ⛔ §2023:12.4.5.9.4 GR7's ceiling ('54' / '53') is the LAST check of such a statement, and the statement still fails BEFORE
     /// the file changes (§2023:14.9.51.4 GR15, §2023:14.9.35.4 GR14): the organization asks the gate once its own rules have passed,
     /// immediately before it changes the file. It is not asked ahead of the organization: a record that breaks GR14's size rule
@@ -228,10 +263,11 @@ internal readonly struct GovernedStatement : IDisposable
     {
         private readonly FileConnector _connector;
 
-        public RecordStaging(FileConnector connector, Func<string?>? gate, int namedEntry, string? implicitRecord)
+        public RecordStaging(FileConnector connector, RequestedLock? requested, int namedEntry, string? implicitRecord)
         {
             _connector = connector;
-            connector.CommitGate = gate;
+            connector.CommitGate = requested is null ? null : requested.Ceiling;
+            connector.RecordLockAttempt = requested is null ? null : requested.Attempt;
             connector.NamedRecordEntry = namedEntry;
             connector.ImplicitRecord = implicitRecord;
         }
@@ -239,6 +275,7 @@ internal readonly struct GovernedStatement : IDisposable
         public void Dispose()
         {
             _connector.CommitGate = null;
+            _connector.RecordLockAttempt = null;
             _connector.NamedRecordEntry = RecordFormat.BySelectWhen;
             _connector.ImplicitRecord = null;
         }
@@ -514,15 +551,17 @@ internal readonly struct GovernedStatement : IDisposable
     private string GrantAfterRetries(string peek)
     {
         var statement = this;
-        return FileRegistry.RetryLoop(() =>
-            {
-                statement._registry.ReadLockWindow?.Invoke(statement._name);   // the test seam at each attempt
-                string status = statement._file.Locks.Acquire(statement._name, peek, statement._connector);
-                // A '51' this run unit's table does not explain is the host's: another run unit holds the record.
-                return status == FileStatusCode.RecordLocked && !statement._file.Locks.IsHeld(peek)
-                    ? RetryAttempt.OutsideRunUnit(status) : RetryAttempt.InRunUnit(status);
-            },
-            _retryKind, _retryAmount, waiter: _connector);
+        return FileRegistry.RetryLoop(() => statement.GrantAttempt(peek), _retryKind, _retryAmount, waiter: _connector);
+    }
+
+    /// <summary>One attempt to take the lock on <paramref name="recId"/>, with who refuses it.</summary>
+    private RetryAttempt GrantAttempt(string recId)
+    {
+        _registry.ReadLockWindow?.Invoke(_name);   // the test seam at each attempt
+        string status = _file.Locks.Acquire(_name, recId, _connector);
+        // A '51' this run unit's table does not explain is the host's: another run unit holds the record.
+        return status == FileStatusCode.RecordLocked && !_file.Locks.IsHeld(recId)
+            ? RetryAttempt.OutsideRunUnit(status) : RetryAttempt.InRunUnit(status);
     }
 
     /// <summary>Give back a lock <see cref="GrantReadLockBeforeRetrieval"/> took for a record the retrieval then did not make
