@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.4.2-11",
  "rule-digest": "f599fce46826",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#ScreenCallOperand",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallOperandScreens.cs#ScreenCallOperand",
  "test-ref": "conformance:cases/14.9.4@2014-CALL-statement/2014-SR-14_9_4_2-11; conformance:cases/14.9.4-CALL/pb240-call-any-length-format1; conformance:cases/14.9.4@2014-CALL-statement/2014-SR-14_9_4_2-11-2",
  "notes": "§2014:14.9.4.2 SR11. An ANY LENGTH item BY REFERENCE (pb240-call-any-length-format1), BY CONTENT (content draft) and as RETURNING identifier-3 (returning draft) is refused in Format 1 (COBOL5981); the control passes and returns fixed items."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.17.2-1",
  "rule-digest": "f6877b4c7666",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindGoback; src/WiseOwl.Cobol.Compiler/Binding/Procedure/EnclosingContext.cs#RefusedInGlobalDeclarative",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/GobackBinder.cs#BindGoback; src/WiseOwl.Cobol.Compiler/Binding/Procedure/EnclosingContext.cs#RefusedInGlobalDeclarative",
  "test-ref": "conformance:cases/14.9.18-GOBACK/pb409-goback-in-global-declarative",
  "notes": "§2002:14.8.17.2 SR1 \"The GOBACK statement shall not be specified in a declarative procedure for which the GLOBAL phrase ...\" Observed at 2002: GOBACK in a GLOBAL declarative, file or reporting, is refused COBOL2102; without GLOBAL it compiles. Link right: SR-14.9.18.3-1 has the same words and effect.",
  "next": {

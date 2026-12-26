@@ -2537,7 +2537,7 @@ internal sealed class VersionConformancePass
         /// <summary>CALL phrases: ON OVERFLOW (the COBOL-74 synonym for ON EXCEPTION, REMOVED at 2023), RETURNING and the AS
         /// phrase. OVERFLOW fires on the ON OVERFLOW phrase (matching BoundCallProgram.UsedOverflowSpelling). An ARGUMENT's
         /// spelling (BY VALUE, OMITTED, a literal or expression) is judged in ONE place at every edition,
-        /// CallBinder.Format1Narrowing, which reports the 2002 introduction below 2002 and the format from 2002 on:
+        /// CallArgumentSpellings.Format1Narrowing, which reports the 2002 introduction below 2002 and the format from 2002 on:
         /// gating it here too would report it twice.</summary>
         public override object? VisitCallStatement(CobolParserCore.CallStatementContext ctx)
         {
@@ -3305,7 +3305,7 @@ internal sealed class VersionConformancePass
 
         /// <summary>The omitted-argument facility's callee surfaces — COBOL-2002 introductions on
         /// one construct row: the OPTIONAL formal-parameter phrase (§2023:14.2.2) and the §2023:8.8.4.8 omitted-argument condition.
-        /// The CALL's OMITTED argument is CallBinder.Format1Narrowing's.</summary>
+        /// The CALL's OMITTED argument is CallArgumentSpellings.Format1Narrowing's.</summary>
         public override object? VisitUsingParameter(CobolParserCore.UsingParameterContext ctx)
         {
             if (ctx.OPTIONAL() is not null)

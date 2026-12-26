@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.17.3-2",
  "rule-digest": "f36c2a8400f3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindGoback; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#Goback",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/GobackBinder.cs#BindGoback; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#Goback",
  "test-ref": "conformance:cases/14.8.17@2002-GOBACK-STATEMENT/2002-GR-14_8_17_3-2; conformance:cases/14.9.18-GOBACK/goback_raising_main",
  "notes": "§2002:14.8.17.3 GR2: in a program not under a calling runtime element GOBACK operates as STOP without optional phrases, and 'A RAISING phrase, if specified, is ignored.' 2002-GR-14_8_17_3-2: GOBACK inside a PERFORMed paragraph of the main program ends the run (START LEAVING, no NOT REACHED; MATCH). goback_raising_main (accept 2002): GOBACK RAISING EXCEPTION EC-STORAGE-NOT-AVAIL (fatal) in a main program prints BEFORE and exits 0 (MATCH), so the RAISING phrase is ignored. Draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w1/drafts/w1s04/2002-GR-14.8.17.3-2.cob adds checking on and a USE AFTER EC-SIZE-OVERFLOW declarative: GOBACK RAISING EXCEPTION EC-SIZE-OVERFLOW prints START LEAVING, no declarative, exit 0 (MATCH). TerminationNodes.Goback stages RAISING only under the as-called test and otherwise returns as STOP. The refuter's MCS purge on run-unit end (via STOP and 14.5.10 rule 2) cannot be seen from a program and adds no observable obligation to this row."
 }

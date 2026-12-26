@@ -218,7 +218,7 @@ public enum DialectBehavior
     /// executed an EXIT PROGRAM statement", and the run unit's main program is active without having been called, so at
     /// <c>--std 85</c> a CANCEL naming it is §1985:X.5.3.4 GR8's "No action is taken when an explicit or implicit CANCEL
     /// statement is executed naming a program that has not been called in this run unit" (VCR row 7.66).
-    /// Both editions are QUOTED. The consumer is <c>CallBinder</c>'s CANCEL arm, which sets
+    /// Both editions are QUOTED. The consumer is <c>CancelBinder</c>, which sets
     /// <c>BoundCancel.RefusesEveryActiveProgram</c> for <c>CallEmitter.EmitCancel</c> and so for
     /// <c>ProgramTable.Cancel</c>.</summary>
     CancelRefusesEveryActiveProgram = 16,
@@ -618,7 +618,7 @@ public enum DialectBehavior
     /// in the definition of identifier-1 if it is defined as a restricted program-pointer, is used to determine the
     /// characteristics of the called program" (§2002:14.8.4.3 GR7), so at <c>--std 2002</c> <c>CALL PA AS PRB</c> compiles
     /// whatever the two signatures are (VCR row 7.121). Both editions are QUOTED. The consumer is
-    /// <c>CallBinder.Identifier1Screen</c>.</summary>
+    /// <c>CallTargetResolver.Identifier1Screen</c>.</summary>
     CallRestrictedPointerSignatureSame = 65,
     /// <summary>§2014:14.9.4.2 SR11 (FORMATS 1 AND 2) — "Identifier-2 and identifier-3 shall not be described with the ANY
     /// LENGTH clause" — and SR18 (FORMAT 3) — "Identifier-4 shall not be described with the ANY LENGTH clause"
@@ -626,7 +626,7 @@ public enum DialectBehavior
     /// RETURNING item may be ANY LENGTH. COBOL-2002 states the rule once, under ALL FORMATS: "Identifier-2, identifier-3, and
     /// identifier-4 shall not be described with the ANY LENGTH clause" (§2002:14.8.4.2 SR10), so at <c>--std 2002</c> every
     /// USING operand and the RETURNING item of every format is refused (VCR row 7.122). Both editions are
-    /// QUOTED. The consumer is <c>CallBinder.ScreenCallOperand</c>.</summary>
+    /// QUOTED. The consumer is <c>CallOperandScreens.ScreenCallOperand</c>.</summary>
     CallAnyLengthOperandRuleByFormat = 66,
     /// <summary>§2002:14.8.29.3 GR18c.2 (and §2014:14.9.29.3 GR19c.2) — for a file position indicator "established by a prior OPEN or
     /// START statement", PREVIOUS selects "the first existing record in the physical file whose record number or key value is less

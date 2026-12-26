@@ -612,7 +612,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         }
         // SR16: "If literal-2 or its corresponding formal parameter is specified with the BY VALUE phrase, literal-2
         // shall be a numeric literal" — the ONE predicate CALL's SR23 asks.
-        if (arg.ByValueWritten && arg.Literal is { } byValueLit && !CallBinder.ByValueLiteralAdmitted(byValueLit))
+        if (arg.ByValueWritten && arg.Literal is { } byValueLit && !CallOperandScreens.ByValueLiteralAdmitted(byValueLit))
         {
             ReportByValueLiteral(subject, ConcatFolder.Spelling(byValueLit));
             return false;
@@ -1433,7 +1433,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // literal-2 shall be a numeric literal" — CALL's SR23 word for word, so it is asked of THE ONE
             // predicate: a numeric literal, ZERO without ALL (§2023:8.3.3.6.3 SR1a), or NULL,
             // which is identifier-5 rather than literal-2 (§2023:8.4.3.1.3 SR7) and whose class §2023:14.9.23.3 SR15 admits.
-            if (arg.Literal is { } byValueLit && !CallBinder.ByValueLiteralAdmitted(byValueLit))
+            if (arg.Literal is { } byValueLit && !CallOperandScreens.ByValueLiteralAdmitted(byValueLit))
             {
                 ReportByValueLiteral($"{verb} \"{methodName}\"", ConcatFolder.Spelling(byValueLit));
                 return null;
@@ -2615,7 +2615,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// <para>⛔ IT TAKES THE DECODED PHRASES, NEVER THE PARSE NODE. While it took the
     /// <c>GobackStatementContext</c> it re-decided which phrases existed and read only two of the three, so the
     /// 2023 status phrase was dropped in silence here — §2023:14.9.18.3 SR6/SR7/SR8 and the COBOL-2023 introduction
-    /// gate never ran on a method's GOBACK. <c>CallBinder.DecodeGobackPhrases</c> now reads the rule ONCE, before
+    /// gate never ran on a method's GOBACK. <c>GobackBinder.DecodeGobackPhrases</c> now reads the rule ONCE, before
     /// the §2023:14.9.18.4 GR2/GR4 fork, so this arm cannot be reached without every phrase having been decoded and
     /// screened.</para>
     /// <para>THE STATUS PHRASE IS SCREENED AND THEN INERT, and that is the standard's own division: §2023:14.9.18.3's
@@ -2623,8 +2623,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// GR7, GR8, GR9 and GR10 — opens "If the GOBACK … is executing in a main program". A method is never a main
     /// program, so there is no operating-system indication for this return to carry and nothing to put on
     /// <see cref="BoundMethodReturn"/>; the phrase's whole force in a method is its syntax rules, which
-    /// <c>CallBinder.GobackPhrases.Status</c> has already applied.</para></summary>
-    public BoundStatement OoBindMethodGoback(in CallBinder.GobackPhrases p)
+    /// <c>GobackBinder.GobackPhrases.Status</c> has already applied.</para></summary>
+    public BoundStatement OoBindMethodGoback(in GobackBinder.GobackPhrases p)
     {
         if (p.Returning is not null)
             return new BoundUnsupported("GOBACK with a RETURNING/GIVING phrase inside a method "

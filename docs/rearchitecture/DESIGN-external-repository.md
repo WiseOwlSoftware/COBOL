@@ -1494,7 +1494,7 @@ The steps of determination D-R3 (§8.3), for a program:
    externalized name is that program's, so CALL, CANCEL and ADDRESS OF PROGRAM reach it, and the run-time list of the programs that have a
    program-specifier (`ConfigurationFacts.ProgramSpecifierNames`, §2023:14.2.3 GR9) holds it. A program selected by its
    externalized name while another declares the word draws REPO-13.
-5. None → REPO-1; the prototype is not registered (a CALL, CANCEL or CALL … AS through it is COBOL1760, whose sentence says the word is declared but unanswered — `CallBinder.ResolvePrototype` — not that it is undeclared).
+5. None → REPO-1; the prototype is not registered (a CALL, CANCEL or CALL … AS through it is COBOL1760, whose sentence says the word is declared but unanswered — `CallTargetResolver.ResolvePrototype` — not that it is undeclared).
 `ProgramPrototype.Signature` is non-nullable (every prototype is resolved with a signature, c) included). The CALL it
 binds is the existing one (§4.2), describing its operands when the callee is compiled elsewhere.
 A CALL or CANCEL through the prototype locates that ONE program, not its name in the scope of the calling program: it passes
