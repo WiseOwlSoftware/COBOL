@@ -37,7 +37,7 @@ public interface ICobolProgram : INonfatalSelector
     /// INITIAL or RECURSIVE activation, whose fresh instance dies with it, and at a CANCEL of the program — so every
     /// pointer taken into that storage is thereafter "not a valid address of storage" (§2023:13.18.5.4 GR4). A unit with no
     /// instance-owned ADDRESS-OF cell emits no override and takes this no-op (zero scaffolding); a STATIC cell is
-    /// ended by the unit's <c>__ResetStatics</c> (<see cref="StorageCell.Reinitialize"/>), and a LOCAL-STORAGE cell by
+    /// ended by the reset of the unit's static storage (<see cref="StorageCell.Reinitialize"/>), and a LOCAL-STORAGE cell by
     /// the end of each activation inside <see cref="Call"/> itself.</summary>
     void EndStorage(StorageEnd reason) { }
 

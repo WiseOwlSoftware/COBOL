@@ -74,28 +74,29 @@ internal sealed class ProgramClassEmitter
                 b.Stamp(new FieldDecl(name, type, type is ModuleType ? Nullability.NotNull : Nullability.Oblivious, isStatic, isReadOnly, Visibility.Private, []));
             var flag = new PrimitiveType(Primitive.Boolean);
             var self = new ModuleType(QualifiedClassName(unit));
-            // the containing program's instance (GLOBAL storage lives there, ISO §2023:13.18.27)
+            // What the instance is created over (StaticStorage.NewInstance): the containing program's instance (GLOBAL storage lives there, ISO §2023:13.18.27), and the
+            // unit's static storage, the one copy of a run unit (§2023:8.6.4). The constructor stores each.
+            var over = new List<(ParameterDecl Parameter, string Field)>();
             if (unit.Parent is { } container)
-            {
-                var outer = new ModuleType(QualifiedClassName(container));
-                members.Add(Field(MemberNames.OuterField, outer, isReadOnly: true));
-                // its constructor, which stores the instance (the registrar's factory passes it)
-                var instance = b.Stamp(new ParameterDecl("__o", outer, Nullability.NotNull, null));
-                members.Add(b.Stamp(new ConstructorDecl([instance], Visibility.Public, b.Block(
-                    b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, MemberNames.OuterField, outer, false)), b.Load(b.ParamAt(0, "__o", outer))))))));
-            }
+                over.Add((b.Stamp(new ParameterDecl("__o", new ModuleType(QualifiedClassName(container)), Nullability.NotNull, null)), MemberNames.OuterField));
+            if (data.HasStaticStorage)
+                over.Add((b.Stamp(new ParameterDecl("__s", StaticStorage.TypeOf(self), Nullability.NotNull, null)), MemberNames.StaticStorageField));
+            foreach (var (parameter, field) in over) members.Add(Field(field, parameter.Type, isReadOnly: true));
+            if (over.Count > 0)
+                members.Add(b.Stamp(new ConstructorDecl([.. over.Select(static o => o.Parameter)], Visibility.Public, b.Block([.. over.Select((o, i) =>
+                    b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, o.Field, o.Parameter.Type, false)), b.Load(b.ParamAt(i, o.Parameter.Name, o.Parameter.Type)))))]))));
             // true during a CALL activation: EXIT PROGRAM is CONTINUE otherwise (ISO §2023:14.9.14.4 GR2)
             members.Add(Field("__asCalled", flag));
             // The guard's storage duration IS the connector's scope: §2023:14.6.2.3.2 action 3 puts internal connectors in no open mode only when data
             // enters the INITIAL state (for a non-INITIAL unit's static data that is cases 1 to 3), and §2023:14.6.2.3.3 keeps them LAST-USED otherwise. A RECURSIVE unit's
-            // fresh per-activation instances therefore share ONE registration (static; __ResetStatics returns it to false on the initial-state cases), while an INITIAL
+            // fresh per-activation instances therefore share ONE registration (its guard is in the unit's static storage), while an INITIAL
             // or canceled unit re-registers per fresh instance.
-            if (data.Files.Declared.Count > 0) members.Add(Field("__filesRegistered", flag, isStatic: data.UnitStaticWs));
+            if (data.Files.Declared.Count > 0 && !data.UnitStaticWs) members.Add(Field(MemberNames.FilesRegisteredField, flag));
             // The report ENGINES are per-INSTANCE objects with their own per-INSTANCE guard (riding the sometimes static registration
             // guard would let a RECURSIVE unit's second activation skip the block and NRE on a null __RPT_n). One guard per scope.
             if (data.Reports.Declared.Count > 0) members.Add(Field("__reportsConstructed", flag));
             // The screen engines likewise: one per instance, because their callbacks read the instance's data. The attribute settings an engine reads are the
-            // instance's own, or in a unit with static working storage the record's static field (ScreenSectionEmitter.EmitScreenConstruction; §2023:8.6.4).
+            // instance's own, or the record's in the static storage of a unit that has one (ScreenSectionEmitter.EmitScreenConstruction; §2023:8.6.4).
             if (data.Screens.Declared.Count > 0) members.Add(Field("__screensConstructed", flag));
 
             // The OBJECT-COMPUTER members — __COLLATE / __COLLATE_NAT / the __CLASSIFY field — from the ONE helper the OO
@@ -110,13 +111,10 @@ internal sealed class ProgramClassEmitter
             // the physical model again for every program (DeepNestingTests pins one model per program).
             var dataEmitter = new DataEmitter(_owner.Current.Ctx);
             members.AddRange(dataEmitter.Emit());
-            // BASED bridges + ADDRESS-OF cells — the ONE renderer the OO type-half shares. AFTER the
-            // data fields: a RECURSIVE unit's cell is STATIC, and C# runs static field initializers in TEXTUAL order,
-            // so a cell declared above the NumProfile fields its seed image reads encoded every numeric leaf through a
-            // still-default profile — the type initializer threw (a RECURSIVE program's ADDRESS-OF-taken
-            // `01 R. 05 N PIC 9.` would fail before its first statement; every group such a program
-            // passes by reference gets one).
+            // BASED bridges + ADDRESS-OF cells — the ONE renderer the OO type-half shares.
             foreach (var member in ObjectCellEmitter.PointerBackings(_owner.Current.Ctx, b, data, self)) members.Add(member);
+
+            if (data.HasStaticStorage) members.Add(StaticStorage.Declaration(_owner.Current.Ctx, b, unit, self, dataEmitter) with { BlankLinesBefore = 1 });
 
             foreach (var (f, _, crossing) in formals)
             {
@@ -313,13 +311,12 @@ internal sealed class ProgramClassEmitter
     {
         var (container, declaring, receiver) = Anchored(unit, bridge, b);
         string name = bridge.MemberClrName;
-        bool isStatic = receiver is null;
         if (bridge.Kind == CallBridgeKind.Cell)
         {
             var cell = RuntimeRefs.Types.StorageCell;
             EmitExpr value = ObjectCellEmitter.CellIsProperty(container.Data, bridge.Item!.Class!)   // a property where the backing renderers declare one
-                ? b.Call(new MethodRef(declaring, "get_" + name, [], cell, isStatic, 0, MethodRole.Getter, [], false), receiver)
-                : b.Load(b.FieldAt(receiver, new FieldRef(declaring, name, cell, isStatic)));
+                ? b.Call(new MethodRef(declaring, "get_" + name, [], cell, false, 0, MethodRole.Getter, [], false), receiver)
+                : b.Load(b.FieldAt(receiver, new FieldRef(declaring, name, cell, false)));
             return b.Stamp(new PropertyDecl(name, cell, Nullability.Oblivious, false, Visibility.Private, b.Block(b.Return(value))));
         }
         EmitType type = bridge.Kind switch
@@ -336,7 +333,7 @@ internal sealed class ProgramClassEmitter
             _ => throw new InvalidOperationException($"the GLOBAL bridge '{name}' is of kind {bridge.Kind}, which no member form aliases by reference"),
         };
         var byRef = new ByRefType(type, EmitRefKind.Ref);
-        EmitPlace target = b.FieldAt(receiver, new FieldRef(declaring, name, type, isStatic));
+        EmitPlace target = b.FieldAt(receiver, new FieldRef(declaring, name, type, false));
         // a declaration carries a reference type's possibly-null annotation as its nullability, never inside its type (D10): an object-reference field (held as possibly null,
         // StorageTypes.ElementTreeType) is aliased as `ref T?` the way RecordStructEmitter declares the field itself
         var (declared, nullability) = type is NullableType { Inner: var reference } ? (new ByRefType(reference, EmitRefKind.Ref), Nullability.Nullable)
@@ -344,28 +341,34 @@ internal sealed class ProgramClassEmitter
         return b.Stamp(new PropertyDecl(name, declared, nullability, false, Visibility.Private, b.Block(b.Return(b.AddressOf(target)))));
     }
 
-    /// <summary>⛔ THE ONE FORM OF A <see cref="ContainerAnchor"/>: the program that declares <paramref name="bridge"/>'s member, its
-    /// class, and the receiver its instance member is read through, the chain of containing instances out of <paramref name="unit"/> (<c>__outer.__outer</c>), or null for a
-    /// static member, which is reached through its class (a RECURSIVE program's WORKING-STORAGE is static data, ISO §2023:13.5.4 GR1).</summary>
-    private static (BoundUnit Container, ModuleType Declaring, EmitExpr? Receiver) Anchored(BoundUnit unit, CallBridge bridge, EmitBuilder b) => bridge.Anchor switch
+    /// <summary>⛔ THE ONE FORM OF A <see cref="ContainerAnchor"/>: the program that declares <paramref name="bridge"/>'s member, the class
+    /// that declares it, and the receiver it is read through: the chain of containing instances out of <paramref name="unit"/> (<c>__outer.__outer</c>), and for a
+    /// static item the static storage of the last (<c>__outer.__statics</c>; a RECURSIVE program's WORKING-STORAGE is static data, ISO §2023:13.5.4 GR1).</summary>
+    private static (BoundUnit Container, ModuleType Declaring, EmitExpr Receiver) Anchored(BoundUnit unit, CallBridge bridge, EmitBuilder b)
     {
-        ContainerAnchor.Instance { Depth: var depth } => OutTo(unit, bridge, depth, b),
-        ContainerAnchor.Static { Depth: var depth } => OutTo(unit, bridge, depth, null),
-    };
+        return bridge.Anchor switch
+        {
+            ContainerAnchor.Instance { Depth: var depth } => OutTo(unit, bridge, depth, b),
+            ContainerAnchor.Static { Depth: var depth } => InStaticStorage(OutTo(unit, bridge, depth, b)),
+        };
 
-    /// <summary>The containing program <paramref name="depth"/> levels out of <paramref name="unit"/> (1, the directly containing one), its class, and, when <paramref name="b"/>
-    /// builds it (an instance member), its instance, read through each class's <c>__outer</c> field in turn; a static member has no receiver.</summary>
-    private static (BoundUnit Container, ModuleType Declaring, EmitExpr? Receiver) OutTo(BoundUnit unit, CallBridge bridge, int depth, EmitBuilder? b)
+        (BoundUnit, ModuleType, EmitExpr) InStaticStorage((BoundUnit Container, ModuleType Type, EmitExpr Instance) at) =>
+            (at.Container, StaticStorage.TypeOf(at.Type), b.Load(StaticStorage.Holder(b, at.Type, at.Instance)));
+    }
+
+    /// <summary>The containing program <paramref name="depth"/> levels out of <paramref name="unit"/> (1, the directly containing one), its class, and its instance, read
+    /// through each class's <c>__outer</c> field in turn.</summary>
+    private static (BoundUnit Container, ModuleType Declaring, EmitExpr Receiver) OutTo(BoundUnit unit, CallBridge bridge, int depth, EmitBuilder b)
     {
         if (depth <= 0) throw new InvalidOperationException($"the GLOBAL bridge '{bridge.MemberClrName}' is anchored {depth} levels out of '{unit.Name}': a bridge names a containing program's member");
         var type = new ModuleType(QualifiedClassName(unit));
-        EmitExpr? receiver = b?.Load(b.ThisAt(type));
+        EmitExpr receiver = b.Load(b.ThisAt(type));
         var at = unit;
         for (int level = 0; level < depth; level++)
         {
             at = at.Parent ?? throw new InvalidOperationException($"the GLOBAL bridge '{bridge.MemberClrName}' is anchored {depth} levels out of '{unit.Name}'");
             var outer = new ModuleType(QualifiedClassName(at));
-            if (b is not null) receiver = b.Load(b.FieldAt(receiver, new FieldRef(type, MemberNames.OuterField, outer, false)));
+            receiver = b.Load(b.FieldAt(receiver, new FieldRef(type, MemberNames.OuterField, outer, false)));
             type = outer;
         }
         return (at, type, receiver);

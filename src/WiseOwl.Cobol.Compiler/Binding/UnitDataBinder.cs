@@ -22,10 +22,9 @@ internal static class UnitDataBinder
         // The static-WS discriminator (ISO §2023:13.5.4 GR1 + §2023:14.6.2.3.2/.3; the full derivation is on
         // DataBinder.UnitStaticWs): a RECURSIVE-and-not-INITIAL unit — including every FUNCTION-ID unit
         // (§2023:8.6.6 :8821 / §2023:9.4 :12529, the implicit attribute set in ProgramIdParagraphBinder) — owns ONE last-used WS copy
-        // shared across activations, so its WS roots emit STATIC — with or without contained programs. A
-        // containee's GLOBAL bridges alias the container's members (§2023:13.18.27.4 GR2): an INSTANCE member is reached
-        // through the `__outer` chain, a STATIC one through the container's class name, which C# requires
-        // (CS0176: `instance.staticField` is not a C# expression). BoundUnit.AnchorOf chooses per member, so the
+        // shared across activations, so its WS roots are in its static storage — with or without contained programs. A
+        // containee's GLOBAL bridges alias the container's members (§2023:13.18.27.4 GR2) through the `__outer` chain, and a
+        // static item from there through the container's static storage. BoundUnit.AnchorOf chooses per member, so the
         // composition is one rule in one place.
         // The unit's own §2023:8.3.2.2 census is its identification division's, the one its class-name references record into
         // too; >>LEAP-SECOND is asked at its first line.

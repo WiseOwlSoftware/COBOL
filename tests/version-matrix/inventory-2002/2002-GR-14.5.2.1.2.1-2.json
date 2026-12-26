@@ -2,9 +2,9 @@
  "rule-id": "2002-GR-14.5.2.1.2.1-2",
  "rule-digest": "45aee69372f3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#__ResetStatics",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Lowering/StaticStorage.cs#StaticStorage",
  "test-ref": "conformance:cases/14.6.2.3.2-Initial-state/l1c15_initial_container_resets_nested",
- "notes": "§2002:14.5.2.1.2.1 GR2 \"The first time the program in which it is described is activated after the execution of ...\" Observed at 2002: programs contained, directly and at two levels, in an INITIAL program restarted at their initial values on each call of it, kept them within it. Link right: GR-14.6.2.3.2-2 has the same words and effect.",
+ "notes": "§2002:14.5.2.1.2.1 GR2 \"The first time the program in which it is described is activated after the execution of ...\" Observed at 2002: programs contained, directly and at two levels, in an INITIAL program restarted at their initial values on each call of it, kept them within it. Link right: GR-14.6.2.3.2-2 has the same words and effect. retired-witness: src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#__ResetStatics (the static items of a unit are the fields of a storage object the run unit owns, which nothing resets at its start or end (kb/Work PB9767))",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
