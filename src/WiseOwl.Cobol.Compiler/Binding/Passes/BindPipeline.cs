@@ -7,14 +7,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The declared, asserted order of the bind pipeline (rearchitecture phase 05 Step 3 / phase 06 Step 3). Replaces
-/// the two formerly-hidden pipelines (<c>DataBinder.BindResolve</c>'s comment-ordered method calls and the
-/// middle-end sequence the fused emitter ran) with explicit manifests whose phase contract
+/// The declared, asserted order of the bind pipeline: the per-unit resolve passes that
+/// <c>DataBinder.BindResolve</c> runs and the whole-group middle end, as explicit manifests whose phase contract
 /// (<see cref="IPassInfo.Requires"/>/<see cref="IPassInfo.Produces"/>) is verified at startup by
-/// <see cref="ValidateDag"/> over the FULL chain (<see cref="ValidateFullChainOnce"/>).
-/// <para><b>Two sections, one chain:</b> <see cref="Build"/> is the per-UNIT resolve prefix (run by
+/// <see cref="ValidateDag"/> over the full chain (<see cref="ValidateFullChainOnce"/>).
+/// <para><b>Two sections, one chain:</b> <see cref="Build"/> is the per-unit resolve prefix (run by
 /// <c>DataBinder.BindResolve</c> against each unit/class forest, up to <see cref="PassPhase.FileRecordImageLeavesMarked"/>);
-/// <see cref="GroupTail"/> is the whole-GROUP middle-end (run by <c>CompilationGroupBinder.Bind</c> once per compilation,
+/// <see cref="GroupTail"/> is the whole-group middle-end (run by <c>CompilationGroupBinder.Bind</c> once per compilation,
 /// procedure binding, usage collection, the storage-form computation; the passes that need every unit's bound
 /// tree), after which the composer runs the edition gate (<c>CompilationGroupBinder.GroupTail</c>). The concatenation is validated as one monotone chain, so a group pass reading a resolve-produced fact
 /// too early is a startup error exactly like a mis-ordered resolve pass.</para>
@@ -27,7 +26,7 @@ internal static class BindPipeline
     /// the parse tree: a trivial allocation; the SSOT for the pass order lives here.</summary>
     public static IReadOnlyList<IBindPass> Build(Core.ProgramUnitContext program) => new IBindPass[]
     {
-        // ── The per-unit resolution passes, in the exact pre-P5 BindResolve order (DataBinder.cs). ──
+        // ── The per-unit resolution passes, in the order BindResolve runs them (DataBinder.cs). ──
         new SynthesizeImpliedPicturesPass(),
         new ExpandTypesPass(program),
         // The implicitly shared record areas (FD, SD, SAME RECORD AREA, CD) are linked over the composed records.
@@ -74,8 +73,8 @@ internal static class BindPipeline
         new MarkFileRecordImageLeavesPass(),
     };
 
-    /// <summary>The whole-GROUP middle-end manifest (P6 Steps 3-4, the formerly-hidden second pipeline, now
-    /// declared): run by <c>CompilationGroupBinder.Bind</c> once per compilation, in this order, after every unit/class DATA
+    /// <summary>The whole-group middle-end manifest: run by <c>CompilationGroupBinder.Bind</c> once per compilation,
+    /// in this order, after every unit/class DATA
     /// division is bound. Each body needs every unit's bound tree or the settled whole-group facts. The composer appends the
     /// edition gate, which is a validation pass, as the terminal one (<c>CompilationGroupBinder.GroupTail</c>).</summary>
     public static IReadOnlyList<GroupBindPass> GroupTail() => new GroupBindPass[]
@@ -92,7 +91,7 @@ internal static class BindPipeline
                     FactSetKind.ResolvedOperands],
                 readsEarly: [FactSetKind.ImageForcedItems], readsWhole: []),
         },
-        // Whole-group operand collection from the bound trees + boundary formals (DEVLOG 752/753).
+        // Whole-group operand collection from the bound trees + boundary formals.
         new("UsageCollectionPass", PassPhase.ProcedureBound, PassPhase.UsageCollected, PassFacility.Always, UsageCollectionPass.Run)
         {
             Views = PassViews.Appends(FactSetKind.WholeGroupReferenced, FactSetKind.CharacterChannelItems,
@@ -137,14 +136,14 @@ internal static class BindPipeline
         }
     }
 
-    /// <summary>Assert the FULL declared chain (the per-unit resolve prefix + the group tail) is a monotone phase
+    /// <summary>Assert the full declared chain (the per-unit resolve prefix + the group tail) is a monotone phase
     /// chain, once per process: the pass-list shape is compile-time-fixed, so validating once suffices ("startup
-    /// assert"; a benign race merely re-validates). Called from the first <c>BindResolve</c> AND by
+    /// assert"; a benign race merely re-validates). Called from the first <c>BindResolve</c> and by
     /// <c>CompilationGroupBinder.GroupTail</c>, which then checks the chain with its terminal pass; whichever runs first.</summary>
     public static void ValidateFullChainOnce()
     {
         if (_chainValidated) return;
-        // Build's two declaration-context passes capture the program, but ValidateDag only reads the
+        // Build's program-context passes capture the program, but ValidateDag only reads the
         // Name/Requires/Produces metadata (never runs a pass), so a null program is safe here.
         ValidateDag([.. Build(program: null!), .. GroupTail()]);
         ValidateDescriptionCompletion(DescriptionCompletion);

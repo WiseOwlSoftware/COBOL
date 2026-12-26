@@ -16,26 +16,26 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// Resolves a <c>dataReference</c> parse node to a <see cref="Place"/>: the single entry point every verb uses to
-/// turn a COBOL operand into a typed C# lvalue. Two phases:
+/// Resolves a written data reference to a <see cref="Place"/>: the single entry point every verb uses to
+/// turn a COBOL operand into a typed C# lvalue. The work has two phases:
 /// <list type="number">
-///   <item><b>Syntactic flatten</b>, walk <c>cobolWord dataReferenceSuffix*</c> into the base name, its OF/IN
-///         qualifiers, its subscript list (<c>subscriptPart</c>, one parsed item per subscript) and
-///         its reference modifier (<c>refModPart</c>).</item>
-///   <item><b>Semantic resolve</b>, resolve the (optionally qualified) name to a <see cref="DataItem"/>, interpret
-///         the subscripts to C# index expressions, and build the member-access path with each subscript attached to
+///   <item><b>Syntactic decomposition</b> (<see cref="ReadWritten"/>): <c>cobolWord dataReferenceSuffix*</c> is read into a
+///         <see cref="WrittenReference"/>, the base word followed by its OF/IN qualifiers, subscript lists
+///         (<c>subscriptPart</c>), reference modifiers (<c>refModPart</c>) and property objects.</item>
+///   <item><b>Semantic resolution</b>: the (optionally qualified) name is resolved to a <see cref="DataItem"/>, the
+///         subscripts are bound to positions, and the place is built with each subscript attached to
 ///         its OCCURS level (outer→inner).</item>
 /// </list>
-/// Returns <see langword="null"/> when the reference cannot be resolved in this slice, an unknown name, a special
-/// register, a reference-modified reference (<c>(s:l)</c>, G2-1c), or a subscript form not yet handled, so the
-/// caller emits a loud not-implemented guard rather than silently mis-binding.
+/// The answer is a closed <see cref="RefResolution"/> (a place, a reported refusal, or a deferred shape), so a
+/// reference that cannot be resolved is never silently mis-bound.
 /// <para><b>This type is the funnel, and the rules live in the parts it composes</b>:
 /// <see cref="Names"/> (§2023:8.4.2.2 qualification), <see cref="Subscripts"/> (§2023:8.4.2.3),
 /// <see cref="Positions"/> (the ordinal-position binder subscripts and reference modifiers share), <see cref="RefMods"/> (§2023:8.4.3.3), <see cref="ObjectProperties"/> (§2023:8.4.3.9),
 /// <see cref="Counters"/> (the REPORT SECTION sum counters, §2023:13.18.54.4 GR5) and <see cref="Places"/> (the model-layer item-to-Place
-/// builder). What stays here is the order they are asked in (the one identification step <c>Identify</c>) the three entries that
-/// answer a closed <see cref="RefResolution"/> and the register views that are no data item (CAPACITY, EXCEPTION-OBJECT, DEBUG-ITEM).</para>
-/// <para><b>what a resolution sees and may do is fixed when the resolver is constructed</b>, so neither it nor a part holds
+/// builder). What stays here is the order they are asked in (the one identification step <c>Identify</c>), the entries that
+/// answer a <see cref="RefResolution"/> or an ADDRESS OF operand, and the register views that are no data item (CAPACITY,
+/// EXCEPTION-OBJECT, DEBUG-ITEM).</para>
+/// <para><b>What a resolution sees and may do is fixed when the resolver is constructed</b>, so neither it nor a part holds
 /// anything a caller sets, saves or restores; what one resolution finds out on its way (a position whose own operand is
 /// deferred) is a value its readers return:</para>
 /// <list type="bullet">
@@ -103,12 +103,10 @@ public sealed class ReferenceResolver
 
     /// <summary>The ONE-REPORT-PER-REFERENCE ledger this resolver and its <see cref="Prober"/> share.</summary>
     internal ReferenceReports Reports { get; }
-    /// <summary>Resolve <paramref name="reference"/> to a <see cref="Place"/>, or <see langword="null"/> if unsupported
-    /// here, the DEMANDING form: a name that identifies no declared item reports <c>COBOL1639</c> (§2023:8.4.2.1: "a statement shall contain a reference that uniquely identifies that resource"; before
-    /// this, a typo in any reference position compiled clean and threw at RUN time).
-    /// Every OTHER null return
-    /// (a special register routed by the caller, an unsupported subscript/RENAMES/Tier-C shape) is feature-debt
-    /// staging and stays silent, so the caller's loud posture is unchanged. A caller asking "IS this a data
+    /// <summary>Resolve <paramref name="reference"/> to a <see cref="RefResolution"/>, the demanding form: a name that
+    /// identifies no declared item reports <c>COBOL1639</c> (§2023:8.4.2.1: "a statement shall contain a reference that uniquely identifies that resource").
+    /// A shape that is legal but not built (a special register the caller should have routed, an unsupported
+    /// shape) is answered as deferred rather than reported as an error here. A caller asking "is this a data
     /// item?" with a legal alternative on no (the SET format sniffs, the INVOKE class-name receiver, the
     /// boolean/float reroutes) reads <see cref="Probe"/> instead.</summary>
     internal RefResolution Resolve(WrittenReference reference) => ResolveImpl(reference, report: true);
@@ -117,20 +115,14 @@ public sealed class ReferenceResolver
     /// no item returns null silently, for type-discriminating probes whose null arm continues to a legal
     /// alternative reading (INVOKE's class-name receiver, SET's format sniffs, EXCEPTION-OBJECT, the
     /// boolean-operand predicate that is documented diagnostic-free). Never use it where a data item is
-    /// REQUIRED, that silence is exactly the R30 defect.
-    /// <para>It returns a sniff, not a <see cref="Place"/>, and the type is the fix. The
-    /// documented contract has always been "a probe is a TYPE-DISCRIMINATING sniff whose Place is DISCARDED
-    /// after reading its Item", but it returned a <c>Place</c>, and four callers (CallBinder's BY CONTENT arm,
-    /// InvokeBinder's receiver and SetObjectReferenceBinder's sender, PtrBinder's SET UP/DOWN first target) simply
-    /// committed it into the bound tree. Everything <c>Probing</c> suppresses to keep a probe pure then went
-    /// missing from the committed bind: the §2023:8.8.1.1 position screen and the §2023:13.18.38.3 SR7 index-name screen
-    /// never ran (<c>CALL "S" USING BY CONTENT E(XE)</c> with <c>XE PIC X(4)</c> compiled clean while the
-    /// adjacent <c>BY REFERENCE</c> operand drew COBOL0844, one statement, two verdicts), and the D18
-    /// materializer's <c>return "1"</c> short-circuit made <c>E(FUNCTION INTEGER(2))</c> bind occurrence one, a
-    /// wrong answer. A comment cannot hold that invariant; a return type can.
+    /// required, because it says nothing when the name is wrong.
+    /// <para>It returns a sniff, not a <see cref="Place"/>, on purpose: a probe's place is unscreened and must not enter
+    /// the bound tree. Everything <see cref="Probing"/> suppresses to keep a probe free of side effects would be
+    /// missing from a committed bind, among it the §2023:8.8.1.1 position screen, the §2023:13.18.38.3 SR7 index-name
+    /// screen and the activation of a function written in a subscript.
     /// A caller that has finished discriminating asks <see cref="Resolve"/> for the Place that enters the tree,
     /// which is the pattern <c>SetLocaleBinder.BindSetLocale</c> uses.</para>
-    /// <para>it answers what the item is, so a refused description has no answer: null, as for a name that identifies nothing. A
+    /// <para>It answers what the item is, so a refused description has no answer: null, as for a name that identifies nothing. A
     /// caller that finds "not an object reference", "not a pointer" or "not a condition" from a probe reports it, and an entry whose
     /// PICTURE, TYPE or SAME AS clause was refused (<see cref="PicInfo.IsPlaceholder"/>) gives nothing to find it from; on null the caller
     /// goes on to <see cref="Resolve"/>, which answers for the entry (<see cref="Described"/>). A caller that asks only which KIND OF NAME
@@ -177,11 +169,11 @@ public sealed class ReferenceResolver
 
     /// <summary>What a <see cref="Probe"/> may tell its caller: the resolved <see cref="DataItem"/>, the
     /// operand category of the reference (§2023:8.4.3.3.4 GR6 for a reference-modified one, <see cref="RefModPlace"/>'s
-    /// own reader, else <see cref="DataItem.OperandPic"/>, the D20 one reader, so a GROUP-USAGE group sniffs as
+    /// own reader, else <see cref="DataItem.OperandPic"/>, so a GROUP-USAGE group sniffs as
     /// the boolean / national operand it is), and, <paramref name="NonSectionKind"/>, what the reference is when
-    /// it is NOT "a data item defined in the file, working-storage, local-storage, or linkage section" (the
-    /// <see cref="SectionDataItem"/> question an activation's keyword-less argument asks BEFORE it chooses its
-    /// passing mode). Deliberately NOT a <see cref="Place"/>: a probe is unscreened, so a Place it
+    /// it is not "a data item defined in the file, working-storage, local-storage, or linkage section" (the
+    /// <see cref="SectionDataItem"/> question an activation's keyword-less argument asks before it chooses its
+    /// passing mode). Deliberately not a <see cref="Place"/>: a probe is unscreened, so a place it
     /// produced must never reach the bound tree.</summary>
     public readonly record struct ProbeResult(DataItem Item, PicCategory? OperandCategory, string? NonSectionKind);
 
@@ -189,17 +181,18 @@ public sealed class ReferenceResolver
     /// receiving chokepoint reports an undiagnosed null itself (recognized-not-implemented shape).</summary>
     internal bool WasDiagnosed(WrittenReference reference) => Reports.WasReported(reference.Node);
 
-    /// <summary>True on the probing construction (<see cref="Prober"/>): the R30 purity contract. A
-    /// probe is a TYPE-DISCRIMINATING sniff whose Place is discarded after reading its Item, so a probing resolver is
-    /// SIDE-EFFECT-FREE: no diagnostics, no OO property temp/op registration (the orphan op made OoWrapPropertyOps prepend
-    /// a GET §2023:8.4.3.9.4 GR2 forbids, or reject a WITH NO GET property), and no D18 subscript materialization (a
-    /// function-bearing subscript would bind, and later activate, twice). A constant of the object: a
+    /// <summary>True on the probing construction (<see cref="Prober"/>), which is side-effect free. A
+    /// probe is a type-discriminating sniff whose place is discarded after reading its item, so a probing resolver emits
+    /// no diagnostics, registers no object-property temporary or operation (an orphan operation would make
+    /// <c>OoWrapPropertyOps</c> prepend a GET that §2023:8.4.3.9.4 GR2 forbids, or reject a WITH NO GET property), and
+    /// materializes no subscript into a temporary (a function-bearing subscript would bind, and later activate, twice).
+    /// A constant of the object: a
     /// COMMIT asked while probing is asked of the committer (<see cref="ResolveImpl"/>), so nothing saves or restores it.</summary>
     internal bool Probing { get; }
 
     /// <summary>The one question a report asks first: may this resolution report about
     /// <paramref name="written"/> under <paramref name="rule"/>? False on the <see cref="Prober"/> (a probe never
-    /// reports, R30) and for a written reference already reported under the rule (one report per source node, even when a
+    /// reports) and for a written reference already reported under the rule (one report per source node, even when a
     /// statement binder resolves the same node more than once); true exactly once otherwise.</summary>
     internal bool ReportOnce(object written, ReferenceReportRule rule = ReferenceReportRule.Reference) =>
         !Probing && Reports.First(rule, written);
@@ -286,7 +279,7 @@ public sealed class ReferenceResolver
         var answer = Described(reference, ResolveImplCore(reference, report));
         // A deferral goes on the ledger here, before any caller sees it: the statement
         // funnel announces it (COBOL1756) whatever the caller then does with the answer, a caller that
-        // drops it (`.OfType<Place>()`) cannot make it silent. A probe records nothing (R30 purity).
+        // drops it (`.OfType<Place>()`) cannot make it silent. A probe records nothing.
         if (report && answer.Outcome == RefOutcome.Deferred) _data.Edition.NoteUnbuilt(answer.Feature);
         // A reference under or over an OCCURS DEPENDING on TABLE whose data-name-1 subscript runs steps evaluates them at each
         // reference (§2002:13.16.36.3 GR7), as operand evaluations of the statement that writes it, which takes the activation site
@@ -361,16 +354,14 @@ public sealed class ReferenceResolver
     {
         var id = Identify(reference, report, forAddressOf: false);
         if (id.Answer is { } answer) return answer;
-        // What follows the identification is the PLACE half: the item's place, then the reference-modification tail.
+        // What follows the identification is the place half: the item's place, then the reference-modification tail.
         var item = id.Item!;
 
-        // Every named item takes the same tail: a level-66 RENAMES alias included. The alias's
+        // Every named item takes the same tail, a level-66 RENAMES alias included. The alias's
         // place is built by PlaceForItem, the one item→place builder, and then meets the reference-modification
-        // tail below like any other identifier. It is not composed in an arm of its own that returns
-        // before that tail: `RN(2:3)` would bind the whole alias, ISO §2023:8.4.3.3.4 GR5's "unique data item that is a
-        // subset of the data item referenced by identifier-1" would never be created, `MOVE RN(2:3) TO X` would move every
-        // character of the span, and `RN(2:N)` with N = 0 would overwrite the span instead of raising EC-BOUND-REF-MOD
-        // (§2023:7.3.23.3 GR1, directive omitted). That holds for the THROUGH form's RenamesPlace AND the
+        // tail below like any other identifier, so that `RN(2:3)` creates ISO §2023:8.4.3.3.4 GR5's "unique data item that is a
+        // subset of the data item referenced by identifier-1" and not the whole alias, and `RN(2:N)` with N = 0 raises
+        // EC-BOUND-REF-MOD (§2023:7.3.23.3 GR1, directive omitted). That holds for the THROUGH form's RenamesPlace and the
         // no-THROUGH form's place of data-name-2.
         // An implicitly-defined name that is no storage item (DEBUG-CONTENTS) brings its own place; every other item's is built.
         PlaceGap gap = default;
@@ -386,7 +377,7 @@ public sealed class ReferenceResolver
         DataItem described = inner.Item;
         int preOpMark = _data.Procedure.PendingPreOps.Mark();   // the reference modifier's own pre-ops (function activations) start here
         if (RefMods.ReadScreenedRefMod(reference, described, out var refusal) is not { } spec) return refusal!;
-        // §2023:14.6.4 steps 6 → 7: an occurs-depending group's length is evaluated BEFORE the reference modifier, so when
+        // §2023:14.6.4 steps 6 → 7: an occurs-depending group's length is evaluated before the reference modifier, so when
         // the modifier registered pre-ops (a function whose side effect may change the DEPENDING ON object) the length
         // is pinned ahead of them.
         if (_data.Procedure.PendingPreOps.AnyAfter(preOpMark) && Site is { } site
@@ -397,18 +388,14 @@ public sealed class ReferenceResolver
             : RefResolution.Deferred(DeferredShape.NumericRefModSubstrate, reference.Text);
     }
 
-    /// <summary>The one identification step of a written data reference, every entry that
-    /// resolves an <i>identifier</i> asks it, so a screen added here reaches them all: <see cref="ResolveImplCore"/>
+    /// <summary>The one identification step of a written data reference, which every entry that
+    /// resolves an <i>identifier</i> asks, so a screen added here reaches them all: <see cref="ResolveImplCore"/>
     /// (<see cref="Resolve"/> and <see cref="Probe"/>) takes the place half after it, and
     /// <see cref="ResolveForAddressOf"/> the ADDRESS OF half. The steps, in the order the name classes are asked: the
     /// special registers and the implicitly-defined names that are no storage item (CAPACITY register, EXCEPTION-OBJECT,
     /// DEBUG-ITEM, a REPORT SECTION sum counter), the §2023:8.4.3.3.3 SR3 reference-modification count, the §2023:8.4.2.2
-    /// qualified or unqualified lookup with its one report (<see cref="ReportUnidentified"/>), the §2023:13.7.3 SR4 LINKAGE
-    /// screen (<see cref="ScreenLinkageReference"/>) and the written subscripts (<see cref="ReadSubscripts"/>).
-    /// <para>The second copy of this sequence is what this replaced. ResolveForAddressOf re-sequenced the front half
-    /// by hand and dropped two of its screens: <c>SET P TO ADDRESS OF L-REC</c> over a LINKAGE record the procedure
-    /// division may not reference (§2023:13.7.3 SR4) compiled clean, and an ambiguous or index-name operand was told it
-    /// "names none" where <c>MOVE</c> drew COBOL1639 / COBOL1637.</para>
+    /// qualified or unqualified lookup with its one report (<see cref="NameResolution.ReportUnidentified"/>), the §2023:13.7.3 SR4 LINKAGE
+    /// screen (<see cref="NameResolution.ScreenLinkageReference"/>) and the written subscripts (<see cref="SubscriptBinder.ReadSubscripts"/>).
     /// <para><paramref name="forAddressOf"/> is the one place the operand differs: §2023:8.4.3.11.3 SR1 admits only a data
     /// item of the file, working-storage, local-storage or linkage section, so an object-property or object-view
     /// chain (§2023:8.4.3.9, §2023:8.4.3.5) is not tried (it would synthesize a property temp, and register a pending
@@ -447,24 +434,21 @@ public sealed class ReferenceResolver
         // data item, and as a universal object reference") so the STANDARD declares this name, no data
         // description entry does, and it is resolved here (before ordinary name lookup, the CAPACITY / DEBUG-ITEM
         // pattern) to a read-only view over the run unit's one instance (§2023:8.4.3.6.4 GR2).
-        // It is resolved in the one resolver so every caller inherits it. Before this, only SET asked the
-        // question (SetObjectReferenceBinder's own arm), so every OTHER reference (`IF EXCEPTION-OBJECT = NULL`, an INVOKE
-        // receiver, a function argument, and even the illegal `MOVE U TO EXCEPTION-OBJECT`) drew COBOL1639
-        // "'EXCEPTION-OBJECT' is not defined … Check the spelling, or declare the item", advice the very next
-        // diagnostic (COBOL0901, "is a reserved word … cannot be used as a user-defined word") forbids taking.
+        // It is resolved in the one resolver so every caller inherits it: a comparison, an INVOKE receiver and a
+        // function argument alike, and the illegal `MOVE U TO EXCEPTION-OBJECT`.
         // The receiving half of SR1 is screened at the one receiving chokepoint (ReceivingOperandBinder.ResolveReceiving);
         // this arm is what makes the sending half legal source rather than a typo.
         // The predicate is <see cref="IsExceptionObjectRegister"/>: the one answer every caller asks for.
         if (IsExceptionObjectRegister(reference)) return Ends(Resolved(new ExceptionObjectPlace(_data.State.Implicit.ExceptionObjectRegister)));
 
-        // The X3.23-1985 DEBUG-ITEM special register / member (VCR Table 7 row 7.17): an IMPLICITLY-defined read-only
+        // The X3.23-1985 DEBUG-ITEM special register / member: an IMPLICITLY-defined read-only
         // view over the program-instance __dbgItem, not in ByName, so resolved here (before ordinary name lookup) to
         // a DebugRegisterPlace. Registered ONLY when a procedure-subject debugging declarative is active under WITH
         // DEBUGGING MODE (DebugRegisters empty otherwise → this never fires for a non-debug program). The unqualified,
         // unsubscripted form is covered, with or without a reference modifier: DEBUG-CONTENTS (1:12) is the reference
         // modification of an alphanumeric item like any other (§2023:8.4.3.3.3 SR1; X3.23-1985 USE FOR DEBUGGING general rule 10
         // describes DEBUG-CONTENTS as PICTURE X(n)), so the register's place meets the reference-modification
-        // tail below. A qualified DEBUG-* falls through to loud.
+        // tail below. A qualified DEBUG-* falls through to the ordinary lookup.
         if (_data.State.Implicit.DebugRegisters.Count > 0 && reference.WritesOnlyModifiers
             && _data.Symbols.Identify(reference.Head, NameClasses.DebugRegister, report) is { Symbol: var dbg })
         {
@@ -485,10 +469,7 @@ public sealed class ReferenceResolver
 
         // ISO §2023:8.4.3.3.3 SR3: "Identifier-1 shall not be a reference-modification format identifier." The
         // grammar cannot express this (dataReferenceSuffix* and qualification's own (subscriptPart|refModPart)*
-        // both admit unlimited ref-mods), so it is counted (WrittenReference.RefModCount). Before that count,
-        // `??=` kept the FIRST of each of the two carriers a ref-mod then had and one outranked the other, so
-        // `MOVE A (3:4)(2:2)` compiled clean and returned A(2:2): a silent wrong value, not a composition and not
-        // a rejection.
+        // both admit unlimited ref-mods), so it is counted (WrittenReference.RefModCount): `MOVE A (3:4)(2:2)` is rejected.
         if (!RefMods.ScreenRefModCount(reference.RefModCount, reference.Node, name)) return Ends(Refused());
 
         // A reference whose chain ends in a non-word object (SELF, SUPER, a view, a function, NULL) is never a data name.
@@ -521,8 +502,8 @@ public sealed class ReferenceResolver
         }
         if (item is null)
         {
-            // The NAME resolves to nothing: a typo or a mis-qualification, never a feature gap.
-            // Every later null in this method is an unsupported-shape staging of a name that did resolve.
+            // The name resolves to nothing: a typo or a mis-qualification, never a feature gap.
+            // Every later null in this method is an unbuilt shape of a name that did resolve.
             if (report) Names.ReportUnidentified(reference, named);
             return Ends(Refused());
         }
@@ -557,14 +538,14 @@ public sealed class ReferenceResolver
         return answer;
     }
 
-    /// <summary>The PLACE half's one tail for a written reference: the item's <paramref name="built"/> place linked to
+    /// <summary>The place half's one tail for a written reference: the item's <paramref name="built"/> place linked to
     /// the occurrence the symbol table recorded at the reference (<see cref="Linked{T}(T, Antlr4.Runtime.IToken)"/>), then, when this
     /// resolver commits (<paramref name="report"/>), the implicit half of the LINKAGE screen: an OCCURS DEPENDING ON object the
     /// operand's extent reads is a reference to that object (§2023:8.4.5, "contributes to, or is affected by, the execution of the
     /// statement"), and a LINKAGE item the procedure division may not reference draws COBOL2746 (§2023:13.7.3 SR4).
     /// Every entry that builds a committed place for a written reference ends here (<see cref="ResolveImplCore"/> for an
-    /// identifier and <see cref="ResolveForItem"/> for a condition-name's conditional variable) so a third entry cannot drop the
-    /// screen again. Null when the place could not be built.</summary>
+    /// identifier and <see cref="ResolveForItem"/> for a condition-name's conditional variable), so the screen applies to all
+    /// of them. Null when the place could not be built.</summary>
     private Place? WrittenPlace(WrittenReference reference, Place? built, bool report)
     {
         var place = Linked(built, reference.Node.Start);
@@ -572,7 +553,7 @@ public sealed class ReferenceResolver
         return place;
     }
 
-    /// <summary>The one decomposition of A <c>dataReference</c> as written, the only member of the funnel that walks the suffix chain:
+    /// <summary>The one decomposition of a <c>dataReference</c> as written, the only member of the funnel that walks the suffix chain:
     /// every resolution reads the <see cref="WrittenReference"/> it makes, and the §2023:8.4.2.2 lookup and every shape rule are
     /// predicates over that.
     /// <para>Mirrors the grammar exactly: <c>dataReference : cobolWord dataReferenceSuffix*</c> with
@@ -618,22 +599,19 @@ public sealed class ReferenceResolver
     /// <param name="IsReferenceModified">True when the reference carries a reference modification.</param>
     public readonly record struct TableOperand(DataItem Item, int SubscriptCount, bool IsReferenceModified);
 
-    /// <summary>The one resolution of a reference written where a general format prints A <b>TABLE</b> operand,
+    /// <summary>The one resolution of a reference written where a general format prints a <b>table</b> operand:
     /// SEARCH's and SEARCH ALL's identifier-1, the Format-2 SORT's data-name-2 and, for the same
-    /// reason, a SORT/MERGE KEY: a statement whose rule is about the named item, whether it may be a
-    /// key at all, asks what the name denotes before any occurrence of it is resolved. It is deliberately NOT <see cref="Resolve"/>: a
-    /// table operand names the TABLE, not one occurrence of it, and ISO §2023:14.9.37.3 SR2 says identifier-1 "shall
+    /// reason, a SORT/MERGE KEY. A statement whose rule is about the named item (whether it may be a
+    /// key at all) asks what the name denotes before any occurrence of it is resolved. It is deliberately not <see cref="Resolve"/>: a
+    /// table operand names the table, not one occurrence of it, and ISO §2023:14.9.37.3 SR2 says identifier-1 "shall
     /// not be subscripted at the level for which the SEARCH is applicable", so there is no subscript for the
     /// searched level and therefore no <see cref="Place"/> to build. What such a statement needs is the data item
     /// plus the reference as written.
-    /// <para>The qualification is the ordinary one, and that is the whole point. Before this, SEARCH reduced
-    /// identifier-1 to <c>drefs[0].cobolWord()</c>, its base word, and took
-    /// <c>candidates.FirstOrDefault(i =&gt; i.IsTable)</c>, so with two groups each declaring a table <c>E</c>,
-    /// <c>SEARCH E IN G2</c> searched whichever <c>E</c> was declared FIRST: a wrong answer on legal, unambiguous
-    /// COBOL, decided by declaration order, with the qualifier that would have settled it thrown away unread
-    /// (§2023:8.4.2.2, qualification establishes uniqueness; §2023:14.9.37.4 GR1, the search varies the first index
-    /// associated with identifier-1, and for a qualified reference identifier-1 is the qualified table).</para>
-    /// <para>Reporting posture, the DEMANDING one of <see cref="Resolve"/>: a name that identifies no item, or
+    /// <para>The qualification is the ordinary one: <c>SEARCH E IN G2</c> searches the table <c>E</c> of <c>G2</c> even when
+    /// another group declares an <c>E</c> first (§2023:8.4.2.2, qualification establishes uniqueness; §2023:14.9.37.4 GR1, the
+    /// search varies the first index associated with identifier-1, and for a qualified reference identifier-1 is the qualified
+    /// table).</para>
+    /// <para>Reporting is the demanding form of <see cref="Resolve"/>: a name that identifies no item, or
     /// that qualification cannot single out, draws COBOL1639 here, so a null the caller gets back is already
     /// reported (<see cref="WasDiagnosed"/> answers true). A special register returns null having reported
     /// nothing: it identifies a resource, just not one with a data description, and the verdict that belongs to
@@ -651,7 +629,7 @@ public sealed class ReferenceResolver
 
     /// <summary>Build the <see cref="Place"/> for a by-name reference with ALREADY-RENDERED C# index expressions
     /// (one per OCCURS level, outermost first). A level-66 RENAMES entry is built by the same
-    /// <see cref="PlaceForItem"/> as every other item; it is never a table element, so a written
+    /// <see cref="PlaceBuilder.PlaceForItem"/> as every other item; it is never a table element, so a written
     /// subscript on one builds no place.</summary>
     internal Place? ResolveByName(WrittenQualifiedName written, IReadOnlyList<Position> indexExprs) =>
         Names.DataItemNamed(written) is { } item ? Linked(Places.PlaceForItem(item, indexExprs), written.Head) : null;
@@ -672,11 +650,10 @@ public sealed class ReferenceResolver
         !_data.Symbols.Entries.Group.RecordsReferences ? target
             : _data.Symbols.Entries.Group.Link(target, _data.Symbols.Entries.OccurrenceOf(head));
 
-    /// <summary>The one builder of a whole TABLE the program wrote (<see cref="PlaceBuilder.WholeTable"/>, linked): SEARCH's identifier-1,
+    /// <summary>The one builder of a whole table the program wrote (<see cref="PlaceBuilder.WholeTable"/>, linked): SEARCH's identifier-1,
     /// a table SORT's data-name-2 and each key data-name, INITIALIZE of a whole dynamic table. The place is the written reference's, so it is
     /// linked to the occurrence at <paramref name="head"/> and the statement's store into the table (<c>SORT</c>, <c>INITIALIZE</c>) is that
-    /// occurrence's store kind: a statement that names a whole table asks here, never the place builder
-    /// (<c>ReferenceOccurrenceDriftTests.NoWholeTableIsBuiltOutsideTheResolver</c>).</summary>
+    /// occurrence's store kind: a statement that names a whole table asks here, never the place builder.</summary>
     internal TableAllPlace? WholeTable(DataItem item, IReadOnlyList<Position> outer, Antlr4.Runtime.IToken head) =>
         Linked(Places.WholeTable(item, outer), head);
 
@@ -684,15 +661,15 @@ public sealed class ReferenceResolver
     /// of its subscripts: the <c>(idx − 1) × width</c> character-position terms (<see cref="OffsetTerm"/>) within
     /// the item's storage class, or a null displacement for an unsubscripted (possibly OF/IN-qualified) reference. The
     /// address of occurrence k is the class cell displaced by the same in-class occurrence law the Tier-B view
-    /// window uses (<see cref="PlaceForItem"/>, a table lays its occurrences end-to-end in the one cell
+    /// window uses (<see cref="PlaceBuilder.PlaceForItem"/>, a table lays its occurrences end-to-end in the one cell
     /// image), so the two share one formula, <see cref="PositionOffset"/>.
     /// <para>A reference-modified operand is legal: §2023:8.4.3.11.3 SR4a itself speaks of
     /// "subscripting and reference modification in identifier-1", and identifier-1 is a general identifier. It goes
-    /// through the one ref-mod admission <see cref="ReadScreenedRefMod"/> that <see cref="Resolve"/> uses (SR3
+    /// through the one ref-mod admission <see cref="RefModBinder.ReadScreenedRefMod"/> that <see cref="Resolve"/> uses (SR3
     /// count, SR1 exclusion, the spec, the literal range screen); the address is that of its leftmost position,
     /// which the caller adds to the item's.</para>
-    /// Null overall = an unresolvable name, a subscript-count mismatch, or a reference refused by one of those
-    /// screens: the caller reports loud, never a wrong address.</summary>
+    /// <para>Null overall = an unresolvable name, a subscript-count mismatch, or a reference refused by one of those
+    /// screens: the caller reports loud, never a wrong address.</para></summary>
     internal AddressOfOperand? ResolveForAddressOf(WrittenReference reference)
     {
         // The one identification step: the special-register and implicit-name screens, the §2023:8.4.2.2
@@ -718,7 +695,7 @@ public sealed class ReferenceResolver
             {
                 if (RefMods.ReadScreenedRefMod(reference, inner?.Item ?? item, out _) is not { } spec) return null;
                 refMod = spec;
-                // §2023:8.4.3.3.4 GR5 / 5): the area a position is tested against is identifier-1's CURRENT size, and an
+                // §2023:8.4.3.3.4 GR5 / 5): the area a position is tested against is identifier-1's current size, and an
                 // occurs-depending group's is a run-time value (§2023:13.18.38.4 GR8), the same extent a read of the
                 // reference measures through its sending image.
                 extent = inner as OdoGroupPlace;
@@ -814,18 +791,12 @@ public sealed class ReferenceResolver
     /// registers, or a method's own) with no side effects (unlike
     /// the full <see cref="Resolve"/> pipeline, which routes an unresolved qualified name through the
     /// property-reference hook and enqueues a pending op). The SET Format 14 reroute peek uses this so it never
-    /// mints a spurious property temp/op for a non-capacity target (OCCURS DYNAMIC review #7).
+    /// mints a spurious property temp/op for a non-capacity target.
     /// <see langword="null"/> means the base name names no register; a non-null result with a null
     /// <see cref="CapacityRef.Place"/> is a rule violation the reporting caller states.
-    /// <para>It matches the reference, not a bare NAME. The prior shape was
-    /// <c>r.HasNoSuffix &amp;&amp; CapacityRegisters.TryGetValue(...) &amp;&amp; BuildTablePath(table) is { }</c>:
-    /// two conjuncts that each deleted a reference form instead of judging it. <c>HasNoSuffix</c> is a test on the
-    /// PARSE shape and <c>dataReferenceSuffix</c> carries qualification as well as subscripts, so the legal
-    /// <c>SET WS-CAP OF WS-TABLE TO 7</c> (§2023:13.18.38.3 SR30 with §2023:8.4.2.2.3 SR2, "A name may be qualified even
-    /// though it does not need qualification") failed it; the zero-index <c>BuildTablePath</c> returned null for
-    /// every table with a table ancestor. Because the register is off <c>ByName</c>, failing either conjunct was
-    /// not a fallback but the END of resolution, and the general resolver then said COBOL1639 "is not defined",
-    /// false about a name the OCCURS clause declares.</para>
+    /// <para>It matches the reference, not a bare name, so a qualified register is found: <c>SET WS-CAP OF WS-TABLE TO 7</c>
+    /// is legal (§2023:13.18.38.3 SR30 with §2023:8.4.2.2.3 SR2, "A name may be qualified even
+    /// though it does not need qualification").</para>
     /// <para>The qualifier test is the one §2023:8.4.2.2 matcher (<see cref="QualifierChains.QualifierChainMatches"/>), read
     /// off the register's real <see cref="DataItem.Parent"/>, SR30's "treated as though implicitly defined at the
     /// same level as the entry containing the OCCURS clause", set where the register is minted
@@ -835,7 +806,7 @@ public sealed class ReferenceResolver
     /// qualifiers reach in the nearest declaring element are counted, and more than one is §2023:8.4.2.2.3 SR1's
     /// ambiguity (<see cref="CapacityRefFault.Ambiguous"/>), judged by the one verdict
     /// <see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>.</para>
-    /// <para>across source elements it is §2023:8.4.6.2.1. A contained program also sees every
+    /// <para>Across source elements it is §2023:8.4.6.2.1. A contained program also sees every
     /// container's GLOBAL record's registers, nearest container first after its own (the symbol table's register table),
     /// and rule 1 applies "the normal rules for qualification" over that whole set before rule 3 picks the nearest
     /// declaring element: the first register the written qualifiers reach is the candidate (the nearest one when
@@ -845,7 +816,7 @@ public sealed class ReferenceResolver
     internal CapacityRef? CapacityRegisterFor(WrittenReference reference, bool report)
     {
         // The word is identified before its text is read: a token's text is a new string at each read, and every data reference
-        // asks this arm first (section 9's budget).
+        // asks this arm first.
         if (reference.Head is not { } word
             || _data.Symbols.Identify(word, NameClasses.CapacityRegister, report) is not { Symbol: { Tables: var tables } })
             return null;
@@ -871,7 +842,7 @@ public sealed class ReferenceResolver
     /// <paramref name="table"/>'s CAPACITY register, or <see langword="null"/> when the table is subordinate to a
     /// table (<see cref="CapacityRefFault.UnderATable"/>: §2023:13.18.38.3 SR30 puts the register inside that outer table,
     /// where §2023:8.4.2.3.3 SR3 requires the subscript §2023:13.18.38.3 SR31 forbids). It is asked of the register a unique
-    /// reference names AND of the one the <c>--permissive</c> disposition of an ambiguous reference picks, because
+    /// reference names and of the one the <c>--permissive</c> disposition of an ambiguous reference picks, because
     /// ambiguity is a fault of the written reference and does not excuse the register it resolves to (were only the unique arm to ask it,
     /// the permissive arm would hand back a null place with no diagnostic, COBOL2362).</summary>
     private CapacityRegisterPlace? CapacityRegisterPlaceOf(DataItem table) =>
@@ -884,13 +855,11 @@ public sealed class ReferenceResolver
     /// answers the same shape of question for the other implicitly-declared name, and because the resolver is where
     /// the answer belongs: §2023:8.4.3.6.3 SR2 declares the name, no data description entry does, and a caller that does
     /// not ask gets "not defined" about a name the standard itself declares.
-    /// <para>The EDITION is part of the question, and leaving it out of one arm rejected legal source. The
+    /// <para>The edition is part of the question. The
     /// object-orientation facility (and with it §2023:8.9's reservation of the word) arrived in COBOL-2002, so at
     /// <c>--std 85</c> EXCEPTION-OBJECT is an ordinary user-defined word: <c>01 EXCEPTION-OBJECT PIC X(4).</c>
-    /// followed by <c>MOVE "ABCD" TO EXCEPTION-OBJECT</c> is conforming '85 source. When only the resolver arm
-    /// carried the gate and the receiving screen compared the spelling by itself, that program drew
-    /// COBOL2196: SR1 quoted at a program that never referenced the register
-    /// (feedback_two_arm_dispatch, feedback_edition_gate_sweep). From 2002 the reservation makes the name
+    /// followed by <c>MOVE "ABCD" TO EXCEPTION-OBJECT</c> is conforming '85 source, which every caller must accept.
+    /// From 2002 the reservation makes the name
     /// undeclarable, so there is nothing left for the interception to shadow.</para>
     /// <para>Only the plain unqualified / unsubscripted / unreference-modified form is the register:
     /// §2023:8.4.3.6.2's general format is the bare word, so a suffixed occurrence is some other (undefined)
@@ -927,7 +896,7 @@ public sealed class ReferenceResolver
     private Place? CapacityPlaceOf(WrittenReference reference, CapacityRef cap)
     {
         if (cap.Fault is CapacityRefFault.None) return cap.Place;
-        // R30 purity: a probe never diagnoses, and a written reference is reported once. Every fault
+        // A probe never diagnoses, and a written reference is reported once. Every fault
         // but Ambiguous yields null at every ask; Ambiguous's --permissive pick must be the same place at every ask,
         // reported or not.
         bool report = ReportOnce(reference);

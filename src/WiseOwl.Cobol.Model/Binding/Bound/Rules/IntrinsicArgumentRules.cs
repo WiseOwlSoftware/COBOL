@@ -12,64 +12,50 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Why this exists. The catalog row's <c>ArgKinds</c> string (a column that does not exist) would declare each argument's
-/// required class on every catalog row, and nothing would read it. A consumer of such a string would be only <c>IntrinsicBinder</c>'s <c>== "p"</c> MAX/MIN polymorphism test, so
-/// the table built to enforce §15's argument rules enforced nothing, and class checking survived only as
-/// hand-written arms for a handful of functions (the repertoire pair, CONVERT, CHAR, the algebraic family). The
-/// Phase-B traceability review surfaced it as 11 separate DIVERGES rows over 11 functions; it is one defect
-/// (fix-queue <c>PB1</c>). Two reproductions, both silently accepted before this screen existed:
-/// <c>MOVE FUNCTION REVERSE(N) TO R</c> with <c>N PIC 9(4)</c> printed <c>4321</c>, and
-/// <c>COMPUTE R = FUNCTION ABS(A)</c> with <c>A PIC X(4) VALUE "ABCD"</c> printed <c>0000000{</c>.
+/// The screen is driven by the catalog row's per-argument schema (<c>IntrinsicSig.Schema</c>): each position declares an <see cref="ArgClass"/>,
+/// which <see cref="Admissible"/> turns into the set of Table 2 classes the operand may have, and optionally predicates and a cross-argument rule.
+/// A sole argument written as a bare operand is bound under <c>OperandContext.FunctionArgument</c>, which applies no §2023:8.8.1.1
+/// arithmetic class screen because the function's own §15.x argument rule governs it, so an alphanumeric operand may be perfectly legal. This
+/// class is that per-function rule. An argument that is an arithmetic expression by its written shape is screened by the arithmetic contexts
+/// (<c>OperandContext.Arithmetic</c> and <c>GroupedFunctionArgument</c>).
 /// </para>
 /// <para>
-/// <c>OperandContext.FunctionArgument</c> is not the bug and is unchanged. Its doc comment always said "the
-/// function's own §15.x argument rule governs, so an alphanumeric operand may be perfectly legal here", which is
-/// correct, and is exactly why the §2023:8.8.1.1 arithmetic screen must stay suppressed for a sole argument (an argument that is
-/// an arithmetic expression by its written shape is screened: <c>OperandContext.Arithmetic</c> and
-/// <c>GroupedFunctionArgument</c>). The design was
-/// right; the per-function rule it promised was the missing half. This is that half.
-/// </para>
-/// <para>
-/// <b>ERROR, with the leniency dialect-gated.</b> ISO §2023:4.2.2 paragraph 3: "There are rules in standard COBOL that
+/// <b>Error, with the leniency dialect-gated.</b> ISO §2023:4.2.2 paragraph 3: "There are rules in standard COBOL that
 /// are not identified as general formats or syntax rules, but nevertheless specify elements that are syntactically
 /// distinguishable. This warning mechanism shall indicate violations of such rules."
+/// </para>
 /// <para>
-/// Read that paragraph to its END, because it is a DISCRETION clause wrapped around an obligation and the first
-/// draft of this comment stated only the obligation: it closes "For elements not specified in general formats or
+/// The paragraph is a discretion clause wrapped around an obligation: it closes "For elements not specified in general formats or
 /// in explicit syntax rules, it is left to the implementor's discretion to determine what is syntactically
 /// distinguishable." So the standard does not decree that an argument rule is compile-time checkable, we
 /// determine that, and having determined it, the mechanism "shall indicate violations of such rules". An
-/// argument rule qualifies on its merits: it constrains the CLASS of an operand, which is a static property of
+/// argument rule qualifies on its merits: it constrains the class of an operand, which is a static property of
 /// the source. The obligation is real; it is just downstream of a judgement that is ours to make and to defend.
-/// (Caught by an adversarial reviewer reading the clause past the sentence this comment had quoted.)
 /// </para>
 /// <para>
-/// The disposition follows DA6, which settled the
-/// sibling §2023:8.8.1.1 question (a wrong-class ARITHMETIC operand) one wave earlier: reject under strict conformance,
-/// keep the leniency behind <c>--permissive</c>. Two mechanisms for one question would be the anti-pattern.
+/// The disposition is the one the sibling §2023:8.8.1.1 question (a wrong-class arithmetic operand) takes: reject under strict
+/// conformance, keep the leniency behind <c>--permissive</c>. Two mechanisms for one question would be an anti-pattern.
 /// </para>
 /// <para>
-/// <b>CLASS, not category.</b> §15's rules say "shall be of CLASS numeric", and §2023:8.5.2.1 closes with "Use of the
+/// <b>Class, not category.</b> §15's rules say "shall be of class numeric", and §2023:8.5.2.1 closes with "Use of the
 /// name of a data class or data category in the rules of COBOL refers to the category unless class is
-/// specifically indicated", so they resolve through Table 2's CLASS column.
+/// specifically indicated", so they resolve through Table 2's class column.
 /// </para>
 /// <para>
 /// <b>Fail-open by construction.</b> An operand whose class cannot be determined statically is never rejected.
-/// A false reject turns legal COBOL away, which CLAUDE.md rule 4 forbids outright; a missed one leaves an open
-/// inventory row that a later pass revisits. The asymmetry is deliberate.
+/// A false reject turns legal COBOL away, which is worse than a missed one. The asymmetry is deliberate.
 /// </para>
 /// </remarks>
 internal static class IntrinsicArgumentRules
 {
-    /// <summary>§15's "shall be of class NUMERIC" rows (Numeric and Integer): <see cref="OperandClass.ByClass"/>-derived, so
-    /// numeric-edited stays excluded BY ITS CLASS (Table 2 puts it under alphanumeric) rather than by absence,
-    /// which is what preserves the owner decision by construction.</summary>
+    /// <summary>§15's "shall be of class numeric" rows (Numeric and Integer): <see cref="OperandClass.ByClass"/>-derived, so
+    /// numeric-edited stays excluded by its class (Table 2 puts it under alphanumeric) rather than by being left out of a list.</summary>
     private static readonly Table2Class[] ClassNumeric = OperandClass.ByClass(Table2Class.Numeric);
 
-    /// <summary>§2023:15.45.3 AR1's "shall be of class BOOLEAN" row (Boolean).</summary>
+    /// <summary>§2023:15.45.3 AR1's "shall be of class boolean" row (Boolean).</summary>
     private static readonly Table2Class[] ClassBoolean = OperandClass.ByClass(Table2Class.Boolean);
 
-    /// <summary>The CLASS-worded string rows (AlphabeticAlphanumericOrNational): "class alphabetic, alphanumeric, or national".</summary>
+    /// <summary>The class-worded string rows (AlphabeticAlphanumericOrNational): "class alphabetic, alphanumeric, or national".</summary>
     private static readonly Table2Class[] ClassStringRules =
         OperandClass.ByClass(Table2Class.Alphabetic, Table2Class.Alphanumeric, Table2Class.National);
 
@@ -79,10 +65,10 @@ internal static class IntrinsicArgumentRules
         Table2Class.Alphabetic, Table2Class.Alphanumeric, Table2Class.National, Table2Class.Numeric,
         Table2Class.Boolean);
 
-    /// <summary>The AlphanumericOrNational rows: "class alphanumeric or national", with class ALPHABETIC left out (Table 2 gives it
+    /// <summary>The AlphanumericOrNational rows: "class alphanumeric or national", with class alphabetic left out (Table 2 gives it
     /// its own row, and §2023:15.93.3 AR1 / §2023:15.52.3 AR1 write "alphanumeric or national" where §2023:15.96.3 AR1 writes
     /// "alphabetic, alphanumeric, or national"). <see cref="OperandClass.ByClass"/>-derived, so a refined member (the
-    /// numeric-edited ones) is admitted by its class. The CATEGORY-worded rows (NUMVAL, NUMVAL-F, NUMVAL-C) share
+    /// numeric-edited ones) is admitted by its class. The category-worded rows (NUMVAL, NUMVAL-F, NUMVAL-C) share
     /// this set and add the <see cref="ArgPredicateKind.CharacterCategory"/> predicate on top.</summary>
     private static readonly Table2Class[] ClassAlphanumericOrNational =
         OperandClass.ByClass(Table2Class.Alphanumeric, Table2Class.National);
@@ -93,71 +79,57 @@ internal static class IntrinsicArgumentRules
         [Table2Class.Boolean, Table2Class.MessageTag, Table2Class.Object, Table2Class.Pointer];
 
     /// <summary>The classes a verified class code admits, or <see langword="null"/> for "no general screen",
-    /// the function's rule is a NEGATIVE list and its own arm owns it.</summary>
+    /// no set applies (for a polymorphic position the rule is a negative list, which <see cref="Violation"/> screens).</summary>
     /// <remarks>Every arm returns a shared, PRE-COMPUTED array: a <see cref="OperandClass.ByClass"/>-derived set must be
     /// computed once, and the screen runs per argument of every intrinsic call in the compilation unit.</remarks>
     public static Table2Class[]? Admissible(ArgClass cls) => cls switch
     {
-        // Numeric is for a rule that says CLASS NUMERIC in those words: §2023:15.7.3 AR1 (ABS), §2023:15.9.3 AR1, §2023:15.74.3 AR1,
-        // §2023:15.75.3 AR1, §2023:15.76.3 AR1, §2023:15.77.3 AR1 and the trig family. Table 2 puts NUMERIC-EDITED under class
-        // ALPHANUMERIC, so such an operand is excluded, however numeric it looks.
-        // This was CHALLENGED AND the CHALLENGE was wrong: recorded so it is not re-argued a third time.
-        // The argument for widening it to match Integer runs: §2023:15.3's type 10 "Numeric" admits "an ARITHMETIC
-        // EXPRESSION or a numeric data item" (--check verified), which is verbatim what type 6 admits for Integer,
-        // so a numeric-edited item should de-edit and be admissible here too. It does not follow, because
-        // §2023:8.8.1.1 defines what an arithmetic expression may be: "an identifier referencing a NUMERIC DATA ITEM,
-        // a numeric literal, the figurative constant ZERO …" (--check verified). A numeric-edited item is
-        // category numeric-edited and class alphanumeric (not a numeric data item) so it is neither of type
-        // 10's two alternatives. The exclusion is correct and `pb1-numeric-arg-numeric-edited` pins it.
+        // Numeric is for a rule that says class numeric in those words: §2023:15.7.3 AR1 (ABS), §2023:15.9.3 AR1, §2023:15.74.3 AR1,
+        // §2023:15.75.3 AR1, §2023:15.76.3 AR1, §2023:15.77.3 AR1 and the trig family. Table 2 puts numeric-edited under class
+        // alphanumeric, so such an operand is excluded, however numeric it looks.
+        // It is not admitted through §2023:15.3 type 10 ("Numeric": an arithmetic expression or a numeric data item) either:
+        // §2023:8.8.1.1 builds an arithmetic expression from identifiers referencing a numeric data item, numeric literals and
+        // the figurative constant ZERO, and a numeric-edited item is category numeric-edited and class alphanumeric, so it is neither.
+        // The conformance case `pb1-numeric-arg-numeric-edited` pins the exclusion.
         ArgClass.Numeric => ClassNumeric,
-        // Boolean: class BOOLEAN, and §2023:15.45.3 AR1 (INTEGER-OF-BOOLEAN) is the only rule in the catalogue that
-        // names it. Without this arm the function would be
-        // unscreened rather than merely unlisted: a screen cannot reject what its vocabulary cannot describe.
-        // It depends on the ref-mod CLASS rule. §2023:8.4.3.3.4 GR6 preserves a reference-modified item's class, so
-        // `FUNCTION INTEGER-OF-BOOLEAN (bit-item (1:6))` (the standard's own Annex D worked example) passes.
-        // A rule that typed every ref-mod result class alphanumeric on the authority of a
-        // clause that does not exist would make this arm reject that example, and the screen would reject
-        // the specification's own sample program.
+        // Boolean: class boolean. §2023:15.45.3 AR1 (INTEGER-OF-BOOLEAN) is the only rule in the catalogue that
+        // names it. Without this arm the function would be unscreened rather than merely unlisted: a screen cannot
+        // reject what its vocabulary cannot describe.
+        // It depends on the reference-modification class rule. §2023:8.4.3.3.4 GR6 preserves a reference-modified item's class, so
+        // `FUNCTION INTEGER-OF-BOOLEAN (bit-item (1:6))` (the standard's own Annex D worked example) passes. Typing every
+        // reference-modified result as class alphanumeric would make this arm reject the specification's own sample program.
         ArgClass.Boolean => ClassBoolean,
-        // Integer screens exactly as Numeric does. The reading that §2023:15.3 type 6 "admits an ARITHMETIC EXPRESSION — and a numeric-edited item is a legal
-        // arithmetic operand, because it DE-EDITS to a defined numeric value" is refuted, as it is for the Numeric arm below:
-        // two arms cannot rest on readings of §2023:8.8.1.1 that cannot both be right, and the
-        // agreement of a golden and a test is not independent evidence when both are written from the same
-        // premise. All three citations `--check`ed:
-        //   · §2023:8.8.1.1 admits "an identifier referencing a NUMERIC DATA ITEM"; §2023:8.5.2.13 says a numeric-edited
-        //     item "is referred to as a NUMERIC-EDITED data item", a distinct defined term, and §2023:8.5.2.1
-        //     Table 2 puts category numeric-edited in class ALPHANUMERIC or NATIONAL, never numeric;
-        //   · type 6's only other alternative is "an INTEGER DATA ITEM", which it also is not;
+        // Integer screens exactly as Numeric does: §2023:15.3 type 6 admits an arithmetic expression that always results in an
+        // integer value, or an integer data item, and a numeric-edited item is neither:
+        //   · §2023:8.8.1.1 admits an identifier referencing a numeric data item; §2023:8.5.2.13 says a numeric-edited
+        //     item is referred to as a numeric-edited data item, a distinct defined term, and §2023:8.5.2.1
+        //     Table 2 puts category numeric-edited in class alphanumeric or national, never numeric;
+        //   · type 6's only other alternative is an integer data item, which it also is not;
         //   · de-editing is granted by the MOVE rules (§2023:14.9.25.4 GR6d.1) and nowhere extended to arithmetic, a
         //     grant that would be unnecessary if de-editing were generally available.
-        // So `FUNCTION CHAR(WS-ED)` over a `PIC Z9` is not conforming. The distinction between a CLASS rule and
-        // §2023:15.3's integer TYPE is still real: it is just not a distinction about numeric-edited.
+        // So `FUNCTION CHAR(WS-ED)` over a `PIC Z9` is not conforming. The integer test itself is IntegerArgumentRules' (see Violation).
         ArgClass.Integer => ClassNumeric,
-        // The CLASS-worded string rows (a split of the old union): "class alphabetic,
-        // alphanumeric, or national", UPPER-CASE §2023:15.97.3 AR1, LOWER-CASE §2023:15.57.3 AR1, TRIM §2023:15.96.3 AR1 (whose
-        // "data item" half is its DataItemOnly predicate),
+        // The class-worded string rows: "class alphabetic, alphanumeric, or national", UPPER-CASE §2023:15.97.3 AR1,
+        // LOWER-CASE §2023:15.57.3 AR1, TRIM §2023:15.96.3 AR1 (whose "data item" half is its DataItemOnly predicate),
         // SUBSTITUTE §2023:15.87.3 AR1, ORD §2023:15.70.3 AR1, REVERSE §2023:15.78.3 AR1, FIND-STRING §2023:15.37.3, STANDARD-COMPARE
         // §2023:15.85.3, LOCALE-COMPARE §2023:15.51.3, Table 21's cells all print Alph1. Table 2 makes numeric-edited
-        // (display) class ALPHANUMERIC, so a class rule admits it as such, and it is ByClass that says so now,
-        // not a remembered member.
+        // (display) class alphanumeric, so a class rule admits it as such, and it is ByClass that says so.
         ArgClass.AlphabeticAlphanumericOrNational => ClassStringRules,
         // AlphanumericOrNational: "class alphanumeric or national" (LOCALE-DATE §2023:15.52.3 AR1, LOCALE-TIME §2023:15.53.3 AR1, TEST-NUMVAL
         // §2023:15.93.3 AR1, TEST-NUMVAL-F §2023:15.95.3 AR1) and the string positions of the NUMVAL family and the
-        // formatted-* / format-literal functions. Class ALPHABETIC is out (Table 21 prints no Alph in any of their
-        // cells; a single union would admit PIC A at every one of these positions, AR-15.3-1's
-        // over-admission). There is no category-worded kind: a hand-listed
-        // category set would admit the edited items its own category-worded clauses exclude while a
-        // bespoke IntrinsicBinder arm rejected them for NUMVAL-C alone, two mechanisms for one rule. A category-worded
-        // position is this class set PLUS the CharacterCategory predicate, so the finer axis is declared in the
-        // row beside the clause that states it and screened in one place (PredicateViolation).
+        // formatted-* / format-literal functions. Class alphabetic is out (Table 21 prints no Alph in any of their
+        // cells; a single union with the set above would admit PIC A at every one of these positions). There is no
+        // category-worded kind: a category-worded position is this class set plus the CharacterCategory predicate, so the
+        // finer axis is declared in the row beside the clause that states it and screened in one place
+        // (PredicateViolation).
         ArgClass.AlphanumericOrNational => ClassAlphanumericOrNational,
         // Concat, CONCAT (§2023:15.18.3 AR1): "class alphabetic, alphanumeric, boolean, numeric or national", everything
-        // Table 2 names but index, object and pointer (the r2/r3 USAGE halves are
-        // IntrinsicCallTail.CheckConcatArgs', a class kind cannot carry them). Alphabetic is a member of the class set: the rule names it, and a fold would make it unreachable.
+        // Table 2 names but index, object and pointer (the AR2/AR3 USAGE halves are
+        // IntrinsicCallTail.CheckConcatArgs', which a class kind cannot carry). Alphabetic is a member of the class set because the rule names it.
         ArgClass.Concat => ClassConcat,
         // Unscreened: a declared position whose rule is not a class (BASECONVERT argument-1's usage): no set.
         // NumericDataItem: the algebraic family's category rule, BindAlgebraicFold's in full: no set.
-        // Polymorphic: MAX/MIN/ORD-MAX/ORD-MIN, whose rule (§2023:15.71.3 AR1 and siblings) is a NEGATIVE list. An
+        // Polymorphic: MAX/MIN/ORD-MAX/ORD-MIN, whose rule (§2023:15.71.3 AR1 and siblings) is a negative list. An
         // admissible-set cannot express it without also excluding classes the rule permits.
         // None, OrderingName, LocaleName: no operand stands there.
         ArgClass.Unscreened or ArgClass.NumericDataItem or ArgClass.Polymorphic
@@ -169,8 +141,7 @@ internal static class IntrinsicArgumentRules
     /// (0-based) of <paramref name="function"/>, or <see langword="null"/> when the position admits it or has no general class
     /// screen (fail open, like every screen here). The data division has no bound operand for a constant-name written in a
     /// constant entry's subscript, so the class is read from the constant's category through the same
-    /// <see cref="IntrinsicSig.Schema"/> schema and <see cref="Admissible"/> set the procedure division's <see cref="Violation"/> uses
-    ///.</summary>
+    /// <see cref="IntrinsicSig.Schema"/> schema and <see cref="Admissible"/> set the procedure division's <see cref="Violation"/> uses.</summary>
     public static string? ConstantArgumentClause(IntrinsicFunction function, int position, PicCategory category, EditionInfo edition)
     {
         if (IntrinsicCatalog.Of(function).Schema is not { } schema
@@ -185,12 +156,11 @@ internal static class IntrinsicArgumentRules
     /// <summary>Why this operand is inadmissible for an argument declaring <paramref name="kind"/>, or
     /// <see langword="null"/> when it is admissible or not statically decidable.</summary>
     /// <remarks>
-    /// the test is an intersection, not an equality, and that is what admits a figurative constant. An operand
-    /// is inadmissible only when NONE of the classes it is capable of presenting
+    /// The test is an intersection, not an equality, and that is what admits a figurative constant. An operand
+    /// is inadmissible only when none of the classes it is capable of presenting
     /// (<see cref="OperandClass.CandidateClasses"/>) is one the rule permits, so ZERO passes both a class-numeric rule and a
     /// class-alphanumeric one (§2023:8.3.3.6.4 GR4, "depending on context"), while SPACE passes only the second.
-    /// For every operand with a fixed class the set is a singleton and the intersection is the old equality, so
-    /// no previously-screened shape changes verdict.
+    /// For every operand with a fixed class the set is a singleton and the intersection is a plain equality.
     /// <para>The edition axis. At COBOL-2002 an alphabetic operand "may be specified wherever an elementary
     /// alphanumeric data item is permitted as an operand" (§2002:8.5.2.1), so a position whose set holds class alphanumeric
     /// admits class alphabetic there (<see cref="EditionInfo.AlphabeticIsAlphanumeric"/>), the one place the edition enters
@@ -199,7 +169,7 @@ internal static class IntrinsicArgumentRules
     public static string? Violation(ArgRule rule, BoundOperand op, EditionInfo edition, ArithmeticMode arithmetic, IntrinsicFunction function)
     {
         ArgClass cls = rule.Class;
-        // §2023:15.3 TYPE 6 IS "INTEGER", AND INTEGER IS NOT A CLASS, so the class test below
+        // §2023:15.3 type 6 is "Integer", and integer is not a class, so the class test below
         // cannot express it. Both an integer function and a numeric function are class NUMERIC
         // (§2023:15.2 items 5 and 6, "these are of the class and category numeric"), so `Integer` would admit both and
         // `FUNCTION CHAR(FUNCTION ABS(<scaled item>))` would compile clean. This arm is the other half.
@@ -210,7 +180,7 @@ internal static class IntrinsicArgumentRules
 
         if (cls == ArgClass.Polymorphic)
         {
-            // §2023:15.59.3 AR1 and siblings are a NEGATIVE list, so the operand is rejected only when every class it
+            // §2023:15.59.3 AR1 and siblings are a negative list, so the operand is rejected only when every class it
             // could present is excluded. A figurative that can be alphanumeric is therefore fine here, which is
             // right: `FUNCTION MAX(SPACE "A")` is two alphanumeric arguments (§2023:15.59.3 AR2, the same class).
             // The clause is the row's (for MAX it is §2023:15.59.3 AR1, never §2023:15.71.3).
@@ -256,12 +226,12 @@ internal static class IntrinsicArgumentRules
         // (a parenthesised function-identifier or bare data reference or literal is written as one, and is refused: the
         // argument binder wraps it as the computed operand it is, IntrinsicArgumentBinder.BindArgOperandCore). A
         // nested function-identifier is a data item (§2023:8.4.3.2.4 GR1: "a temporary data item"; an integer function's
-        // is an integer one, §2023:15.2 GR5) and so is admitted here; whether its function is INTEGER is the class
+        // is an integer one, §2023:15.2 GR5) and so is admitted here; whether its function is integer is the class
         // kind's integer test, not this predicate's (this predicate does not bar the function outright).
-        // The position's class kind says INTEGER where the rule does (§2023:15.37.3 AR3, §2023:15.12.3 AR1's bases) and class numeric, alphanumeric...
-        // where it does not (CONCAT, BASECONVERT argument-1), so the shape verdict names the shape alone. A BOOLEAN expression is refused
+        // The position's class kind says integer where the rule does (§2023:15.37.3 AR3, §2023:15.12.3 AR1's bases) and class numeric, alphanumeric...
+        // where it does not (CONCAT, BASECONVERT argument-1), so the shape verdict names the shape alone. A boolean expression is refused
         // as the arithmetic one is: §2023:15.18.3 AR1 says "data items or literals of class ... boolean", and §2023:15.3 type 3's
-        // "a boolean expression or literal" belongs to the positions whose class kind is BOOLEAN, which CONCAT's is not; a boolean data item or
+        // "a boolean expression or literal" belongs to the positions whose class kind is Boolean, which CONCAT's is not; a boolean data item or
         // boolean literal is admitted (IsBooleanExpression).
         ArgPredicateKind.DataItemOrLiteralOnly or ArgPredicateKind.IntegerDataItemOrLiteralOnly
                 when (op is BoundComputedOperand && !IsDataItem(op)) || IsBooleanExpression(op) =>
@@ -271,7 +241,7 @@ internal static class IntrinsicArgumentRules
             + "(§2023:8.3.3.3.2; both functions that state the rule are COBOL-2023's), which "
             + $"{EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, p.Clause))} requires",
         // §2023:15.48.3 AR3 "shall be a data item": the literal that rule was written to exclude, and an arithmetic or
-        // boolean expression, are not one; a nested function-identifier IS (§2023:8.4.3.2.4 GR1).
+        // boolean expression, are not one; a nested function-identifier is (§2023:8.4.3.2.4 GR1).
         ArgPredicateKind.DataItemOnly when !IsDataItem(op) =>
             $"is {OperandShapeName(op)}, not a data item, which {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, p.Clause))} requires",
         ArgPredicateKind.NotStrongGroup when op is BoundFieldOperand { Place.DescribedItem: { } it }
@@ -283,10 +253,10 @@ internal static class IntrinsicArgumentRules
     };
 
     /// <summary>Does <c>--permissive</c> offer a coercion for a violation of this predicate at this position? A "data item" rule is
-    /// about the operand's shape, which no coercion relaxes (§2023:15.48.3 AR3). A "data item or literal" rule at an INTEGER
-    /// position reads the expression's VALUE, which the computed operand has, so the coercion exists (FIND-STRING argument-3,
-    /// BASECONVERT's bases); at a CHARACTER-reading position (CONCAT, BASECONVERT argument-1) it reads an image of characters, which an
-    /// arithmetic or boolean expression does not have, so the shape stays an error. A BOOLEAN expression
+    /// about the operand's shape, which no coercion relaxes (§2023:15.48.3 AR3). A "data item or literal" rule at an integer
+    /// position reads the expression's value, which the computed operand has, so the coercion exists (FIND-STRING argument-3,
+    /// BASECONVERT's bases); at a character-reading position (CONCAT, BASECONVERT argument-1) it reads an image of characters, which an
+    /// arithmetic or boolean expression does not have, so the shape stays an error. A boolean expression
     /// has no numeric value at an integer position either, so it stays an error there too.</summary>
     public static bool IsCoercible(ArgPredicate p, ArgRule rule, BoundOperand op) => p.Kind switch
     {
@@ -296,7 +266,7 @@ internal static class IntrinsicArgumentRules
         _ => true,
     };
 
-    /// <summary>Does <c>--permissive</c> offer a coercion for an operand of another CLASS than the position's? Only where the generated program
+    /// <summary>Does <c>--permissive</c> offer a coercion for an operand of another class than the position's? Only where the generated program
     /// can read the operand as what the position takes, or the program compiles with a warning and stops at the call. A numeric position reads
     /// digits (<see cref="OperandClass.IsDigitDecodable"/>, the question the §2023:8.8.1.1 operand screen asks) and a character position
     /// characters (<see cref="OperandClass.HasCharacters"/>). A MAX family position refuses only a class whose values have no order
@@ -317,7 +287,7 @@ internal static class IntrinsicArgumentRules
         && !WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsFloatingPointForm(WiseOwl.Cobol.Frontend.Common.NumericLiteral.Normalize(nl.Text, decimalPointIsComma: true, out _))
         && nl.Text[(nl.Text.IndexOfAny(['.', ',']) + 1)..].All(c => c == '0');
 
-    /// <summary>The one "IS THIS OPERAND A DATA ITEM" question of the argument screens. A data
+    /// <summary>The one "is this operand a data item" question of the argument screens. A data
     /// reference (a field operand, its reference-modified view and a user function's synthesized result item included),
     /// a LINAGE-/LINE-/PAGE-COUNTER register (§2023:8.4.3.14.4 GR1 / §2023:8.4.3.15.4 GR1: "a temporary ... data item"), an
     /// address-identifier (§2023:8.4.3.11.4 GR1: "a unique data item of class pointer") and a function-identifier
@@ -344,7 +314,7 @@ internal static class IntrinsicArgumentRules
     /// parentheses", §2023:8.8.2).</summary>
     private static bool IsBooleanExpression(BoundOperand op) => op is BoundBoolOperand;
 
-    /// <summary>What a non-data-item operand IS, in the words a diagnostic names it with.</summary>
+    /// <summary>What a non-data-item operand is, in the words a diagnostic names it with.</summary>
     private static string OperandShapeName(BoundOperand op) => op switch
     {
         BoundComputedOperand => "an arithmetic expression",
@@ -374,12 +344,10 @@ internal static class IntrinsicArgumentRules
 
     /// <summary>The first argument that violates the schema's cross-argument rule and why, or <see langword="null"/>.</summary>
     /// <remarks>
-    /// the CANDIDATE-SET model makes this an intersection, and that is the whole reason it is three lines
-    /// rather than a special case per figurative. "All arguments shall be of the same class" is exactly "some
+    /// The candidate-set model makes this an intersection, with no special case per figurative. "All arguments shall be of the same class" is exactly "some
     /// class is available to every argument": <c>MAX(ZERO 5)</c> intersects to {numeric} because §2023:8.3.3.6.4 GR4
     /// lets ZERO be either; <c>MAX(SPACE "A")</c> intersects to {alphanumeric}; <c>MAX(SPACE 5)</c> and
-    /// <c>MAX(1 "A")</c> intersect to empty and are rejected. The set model was built for a different
-    /// question and answers this one for free (the shape that makes the next case automatic).
+    /// <c>MAX(1 "A")</c> intersect to empty and are rejected.
     /// <para>
     /// Fail-open, like every other arm here: an operand whose class is not statically decidable contributes no
     /// constraint rather than an empty intersection, so an undecidable argument can never turn a legal list into
@@ -400,10 +368,9 @@ internal static class IntrinsicArgumentRules
             if (governed?.Contains(i) is false || refusedPositions.Contains(i)) continue;
             var cs = OperandClass.CandidateClasses(operand);
             if (cs.Length == 0) continue;                       // not statically decidable (contributes nothing
-            // two NORMALIZATIONS, and they are different things) conflating them into the one-case fold
-            // would make ten catalogued functions inherit it. See
-            // CrossBlock: the §2023:8.5.2.1 Table-2 CLASS projection runs FIRST, the cross rules' own
-            // alphabetic|alphanumeric merge second. Normalizing the candidate keeps the intersection model intact.
+            // CrossBlock applies two different normalizations to each candidate: the §2023:8.5.2.1 Table 2 class
+            // projection first, the cross rules' own alphabetic/alphanumeric merge second. Normalizing the candidates
+            // keeps the intersection model intact.
             cs = [.. cs.Select(CrossBlock).Distinct()];
             common = common is null ? cs : [.. common.Intersect(cs)];
             if (common.Length == 0)
@@ -417,13 +384,13 @@ internal static class IntrinsicArgumentRules
     }
 
     /// <summary>
-    /// The BLOCK a candidate class occupies for a CROSS-argument rule: its §2023:8.5.2.1 Table-2 class
+    /// The block a candidate class occupies for a cross-argument rule: its §2023:8.5.2.1 Table-2 class
     /// (<see cref="ItemClass.TableTwoClass"/>), with class alphabetic and class alphanumeric then merged.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// The order is load-bearing (project FIRST, merge second) because the two steps rest on different
-    /// authorities. The projection is a CLASS fact: EVERY cross clause in the catalogue is class-worded, so the
+    /// The order is load-bearing (project first, merge second) because the two steps rest on different
+    /// authorities. The projection is a class fact: every cross clause in the catalogue is class-worded, so the
     /// operand must be read through Table 2's class column before anything else happens to it. §2023:15.37.3 AR2 makes
     /// argument-2 "a data item or literal of either class alphabetic or alphanumeric"; §2023:15.96.3 AR2 makes it "a
     /// single character that is either class alphabetic or class alphanumeric"; §2023:15.87.3 AR2 says it per
@@ -432,16 +399,13 @@ internal static class IntrinsicArgumentRules
     /// category-worded; and §2023:15.48.3 AR3 / §2023:15.79.3 AR3 / §2023:15.92.3 AR2's "the same type as argument-1" is read as
     /// the class (each schema row cites it). The merge is a rule-level exception, not a class fact: §2023:15.59.3 AR2
     /// writes it outright ("with the exception that mixing of arguments of alphabetic and alphanumeric classes
-    /// is allowed") and §2023:15.87.3 AR2 / §2023:15.96.3 AR2 spell the same two blocks per pair. Alphabetic IS its own
-    /// Table-2 class; numeric-edited is NOT.
+    /// is allowed") and §2023:15.87.3 AR2 / §2023:15.96.3 AR2 spell the same two blocks per pair. Alphabetic is its own
+    /// Table 2 class; numeric-edited is not.
     /// </para>
     /// <para>
-    /// A merge that ran on the UNPROJECTED member (the one-case fold this replaced) left
-    /// <see cref="Table2Class.NumericEditedDeEditing"/> alone in a block of its own, which is how a screen that
-    /// had already been told "Table 2 makes numeric-edited (display) class ALPHANUMERIC" (the AlphabeticAlphanumericOrNational arm's own
-    /// comment, and the member's own doc) came to reject an alphanumeric literal standing beside it. Written the
-    /// other way round the message even said so: "argument-2 is of class alphanumeric (numeric-edited), which
-    /// cannot agree with argument-1" (<c>feedback_two_arm_dispatch</c>).
+    /// Merging on the unprojected member would leave <see cref="Table2Class.NumericEditedDeEditing"/> alone in a block of
+    /// its own, although Table 2 makes numeric-edited (display) class alphanumeric, and so would reject an alphanumeric
+    /// literal standing beside a numeric-edited item.
     /// </para>
     /// </remarks>
     private static Table2Class CrossBlock(Table2Class c) =>

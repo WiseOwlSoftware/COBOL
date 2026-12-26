@@ -5,8 +5,8 @@
 // entry; clauses §2023:13.18.12 CODE, .14 COLUMN, .16 CONTROL, .29 GROUP-USAGE, .35 LINE, .37 NEXT GROUP,
 // .39 PAGE, .41 PRESENT WHEN, .53 SOURCE, .54 SUM, .57 TYPE, .64 VARYING).
 // The COBOL-85 surface plus the 2002 additions (PRESENT WHEN, VARYING, the multiple/relative COLUMN and
-// multiple LINE operand forms): superset parse; the 2002 forms are introduction-gated post-bind by the
-// ConformanceWalk (0900 below 2002). Imported by CobolParserCore.g4: no options block of
+// multiple LINE operand forms): superset parse; the 2002 forms are introduction-gated post-bind by
+// ReportWriterConstructGate (0900 below 2002). Imported by CobolParserCore.g4: no options block of
 // its own beyond tokenVocab.
 
 parser grammar CobolReportWriter;
@@ -25,7 +25,7 @@ reportSection
 
 // RD report-name [report-description-clause]... .  { constant-entry | report-group-description-entry } ...
 // (§2023:13.8.2). The brace group's ellipsis is "one or more", and §2023:13.8.4 says "An RD entry shall be followed by one
-// or more report group description entries": the grammar admits the list empty and ReportSectionBinder.BindReportSection
+// or more report group description entries": the grammar admits the list empty and ReportEntryScreens
 // reports the RD with no report group entry (COBOL2708), exactly as the sort-merge twin's "one or more record
 // description entries" is a bind-time rule (COBOL1837), a rule-named diagnostic, not a parse error.
 reportDescriptionEntry
@@ -61,8 +61,8 @@ reportCodeClause
     : CODE IS? sendingOperand
     ;
 
-// {CONTROL IS | CONTROLS ARE} {FINAL | data-name}... (§2023:13.18.16) — the control hierarchy (major→minor).
-// The synonyms are written INTERCHANGEABLY. §2023:13.18.16.3 SR1 (§2002:13.16.15.2 SR1): "CONTROL and
+// {CONTROL IS | CONTROLS ARE} {FINAL | data-name}... (§2023:13.18.16): the control hierarchy (major→minor).
+// The synonyms are written interchangeably. §2023:13.18.16.3 SR1 (§2002:13.16.15.2 SR1): "CONTROL and
 // CONTROLS are synonyms", and §2023:5.3.2 (§2002:5.2.1): synonymous words "may be written interchangeably and have the
 // same meaning", so either word may stand in either alternative of the brace: CONTROL ARE and CONTROLS IS are legal from
 // COBOL-2002. ANSI X3.23-1985 prints the same brace with no synonym rule, so there the brace is closed: the two crossed
@@ -70,7 +70,7 @@ reportCodeClause
 reportControlClause
     // §2023:13.18.16.2 prints `FINAL [ data-name-1 ] …`: FINAL once, first. The binder refuses a FINAL written again or
     // after a data-name (COBOL2421), and the grammar audit reports it as decided:
-    // audit:repeated-word FINAL decided-by ReportSectionBinder.BindReportDescriptionClauses
+    // audit:repeated-word FINAL decided-by ReportDescriptionBinder.BindReportDescriptionClauses
     : (CONTROL | CONTROLS) (IS | ARE)? (FINAL | refDataReference1=dataReference)+
     ;
 
@@ -83,18 +83,17 @@ reportControlClause
 // grammar's own (an empty brace group has no alternative). SR3 (the five trailing phrases "may be specified only
 // if integer-1 is specified") is a bind-time rule (COBOL2709), because the grammar cannot see which
 // alternative preceded a repeated phrase list without duplicating it.
-// All four words of `[ LIMIT IS | LIMITS ARE ]` are OPTIONAL words. On the printed format
+// All four words of `[ LIMIT IS | LIMITS ARE ]` are optional words. On the printed format
 // (PDF p468 / folio 438) only PAGE carries an underline, and §2023:8.3.2.4.3 makes each un-underlined uppercase word
 // one that "may be specified at the user's option", so a chosen alternative may drop either of its words:
-// `PAGE IS 60`, `PAGE LIMIT 60` and `PAGE ARE 60` are conforming source. The rule demanded LIMIT before is and
-// LIMITS before ARE: the words of an optional GROUP written as required inside it, the shape the optional-word
-// audit judges as a unit of its own since kb/Work PB715. GnuCOBOL demands LIMIT too; the printed page controls.
+// `PAGE IS 60`, `PAGE LIMIT 60` and `PAGE ARE 60` are conforming source. GnuCOBOL demands LIMIT; the printed page
+// controls.
 // A word of one alternative never joins the other's (`PAGE LIMIT ARE` stays refused).
 reportPageClause
     // §2023:13.18.39.3 SR4 frees the ORDER of the five trailing phrases, so `reportPageSubclause*` spells any order; each is
     // still a bracket with no ellipsis, written once, which the binder enforces (COBOL2423, UnrepeatedElements). The
     // grammar audit reads the next line and reports the phrases' words as decided:
-    // audit:repeated-word HEADING FIRST DETAIL DE LAST CONTROL CH FOOTING decided-by ReportSectionBinder.BindReportDescriptionClauses
+    // audit:repeated-word HEADING FIRST DETAIL DE LAST CONTROL CH FOOTING decided-by ReportDescriptionBinder.BindReportDescriptionClauses
     : PAGE (LIMIT IS? | IS | LIMITS ARE? | ARE)?
       ( refIntegerOperand1=integerOperand (LINE | LINES) reportPageWidth?
       | refIntegerOperand2=integerOperand
@@ -110,7 +109,7 @@ reportPageWidth
 // The five trailing phrases, each its own bracket with no ellipsis (SR4 gives the order licence; §2023:5.2.7 the
 // at-most-once). SR1: FIRST DE = FIRST DETAIL, LAST CH = LAST CONTROL HEADING, LAST DE = LAST DETAIL.
 // HEADING is a terminal of two alternatives (the HEADING phrase and LAST CONTROL HEADING): a reader classifies
-// a phrase by ReportSectionBinder.PagePhraseOf (its first token and the one after it), never by `HEADING()`.
+// a phrase by ReportDescriptionBinder.PagePhraseOf (its first token and the one after it), never by `HEADING()`.
 reportPageSubclause
     : HEADING IS? refIntegerOperand1=integerOperand
     | FIRST (DETAIL | DE) IS? refIntegerOperand2=integerOperand
@@ -133,8 +132,8 @@ reportPageSubclause
 // The entry-name slot yields to the clause a reserved word begins, here as in the data description entry.
 // §2023:13.15.2 prints `[ USAGE IS ] { DISPLAY | NATIONAL }`, so `10 NATIONAL COLUMN 1 PIC N(3) VALUE N"ABC".` is a
 // conforming unnamed usage NATIONAL item wherever §2023:8.9 reserves NATIONAL. The name slot admits a reservation-gated word
-// (dataName's reservedGatedWord), so without the predicate ANTLR took the name and the funnel's COBOL0901 refused legal
-// source. entryNameHere asks the grammar whether the entry's clauses read the rest of the entry, which is why the clause
+// (dataName's reservedGatedWord), so without the predicate ANTLR would take the name and the funnel's COBOL0901 would
+// refuse legal source. entryNameHere asks the grammar whether the entry's clauses read the rest of the entry, which is why the clause
 // list is its own rule (reportGroupBody, the probe's rule, followed by the period alone: ReadingParsesFollowDriftTests).
 reportGroupEntry
     : levelNumber ({Readings.entryNameHere(RULE_reportGroupBody)}? defDataName1=dataName)? reportGroupBody DOT
@@ -193,7 +192,7 @@ reportControlName
 // (§2023:13.18.35.2 Format 1, the PDF diagram rendered). The keyword prefix is a closed three-way brace over the
 // NUMBER words, not a cross product: NUMBER / NUMBERS / is / are are underlined in no alternative, so
 // §2023:5.2.6.3 admits [NUMBER] [is], [NUMBERS] [are] and [are] after the spelling, and never NUMBER with are or NUMBERS
-// with is. But LINE AND LINES ARE written INTERCHANGEABLY: §2023:13.18.35.3 SR2 (§2002:13.16.33.2 SR2)
+// with is. But LINE and LINES are written interchangeably: §2023:13.18.35.3 SR2 (§2002:13.16.33.2 SR2)
 // "LINE and LINES are synonyms", and §2023:5.3.2 (§2002:5.2.1) makes synonymous words ones that "may be written
 // interchangeably and have the same meaning", so either spelling opens any of the three alternatives: `LINES NUMBER IS 3`,
 // `LINES IS 3` and `LINES NUMBERS ARE 3` are legal, `LINE NUMBER ARE 3` and `LINE NUMBERS IS 3` are not. The spelling is
@@ -212,17 +211,16 @@ reportLineOperand
 
 // The one spelling of a report-writer relative operand. The same sentence is printed at three
 // clauses, ISO §2023:13.18.35.3 SR1 (LINE), §2023:13.18.14.3 SR2 (COLUMN) and §2023:13.18.37.3 SR2 (NEXT GROUP): "PLUS and + are
-// synonyms.", and each general format prints the pair as a nested brace (PDF pp. 386/420/427, rendered). The three
-// productions each wrote the word alone, so `LINE + 1` was a bare COBOL0001; one fragment referenced by every
-// relative operand makes the next clause that takes one unable to regress to a single spelling
-// (GrammarRelativeSignDriftTests pins it). PLUSWORD is the reserved word PLUS, PLUS the '+' symbol (CobolLexer.g4).
+// synonyms.", and each general format prints the pair as a nested brace (PDF pp. 386/420/427, rendered). One
+// fragment referenced by every relative operand keeps any clause that takes one from accepting a single spelling
+// only (GrammarRelativeSignDriftTests pins it). PLUSWORD is the reserved word PLUS, PLUS the '+' symbol (CobolLexer.g4).
 reportRelativeSign
     : PLUSWORD
     | PLUS
     ;
 
-// NEXT GROUP IS {integer-1 | {PLUS|+} integer-2 | NEXT PAGE [WITH RESET]}  (§2023:13.18.37.2, PDF p427 rendered — both
-// the outer and the inner delimiters are braces). Bound by ReportSectionBinder BindNextGroupClauses.
+// NEXT GROUP IS {integer-1 | {PLUS|+} integer-2 | NEXT PAGE [WITH RESET]}  (§2023:13.18.37.2, PDF p427 rendered: both
+// the outer and the inner delimiters are braces). Bound by ReportNextGroupBinder.BindNextGroupClauses.
 reportNextGroupClause
     : NEXT GROUP IS? (reportRelativeSign refIntegerOperand1=integerOperand | refIntegerOperand2=integerOperand | NEXT PAGE (WITH? RESET)?)
     ;
@@ -253,7 +251,7 @@ reportColumnClause
       ) reportColumnOperand+
     ;
 
-// {LEFT | CENTER | RIGHT} — the COLUMN clause's alignment word (§2023:13.18.14.4 GR6), its own rule so that both halves of
+// {LEFT | CENTER | RIGHT}: the COLUMN clause's alignment word (§2023:13.18.14.4 GR6), its own rule so that both halves of
 // the closed keyword prefix above read one spelling of it.
 reportColumnAlignment
     : LEFT
@@ -266,7 +264,7 @@ reportColumnOperand
     ;
 
 // {SOURCE IS | SOURCES ARE} {identifier-1 | arithmetic-expression-1}... [rounded-phrase]  (§2023:13.18.53.2)
-// the keyword prefix is the printed two-way brace, not a cross product (kb/Work PB1221's sibling sweep): SOURCE
+// the keyword prefix is the printed two-way brace, not a cross product: SOURCE
 // pairs with is and SOURCES with ARE (IS and ARE not underlined, so each is optional within its alternative), so
 // {SOURCE IS | SOURCES ARE}: §2023:13.18.53.3 SR1 (§2002:13.16.51.2 SR1) "SOURCE and SOURCES are synonyms", written
 // interchangeably (§2023:5.3.2), so `SOURCE ARE X` and `SOURCES IS X` are legal, as CONTROL ARE and
@@ -277,7 +275,7 @@ reportColumnOperand
 // written a second time for SOURCE, with §2023:13.18.53.4 GR4 the twin of §2023:13.18.63.4 GR23. SOURCES/ARE are the
 // 2002 spellings (§2023:13.18.53.3 SR1, SOURCE and SOURCES are synonyms); the multi-operand form and the plural
 // spellings are introduction-gated post-bind by ReportWriterConstructGate.CheckReportSourceClause.
-// What stops the greedy operand list is the §2023:8.9 reservation gate on cobolWord (the PB792 argument): every
+// What stops the greedy operand list is the §2023:8.9 reservation gate on cobolWord: every
 // clause that can follow opens with a reserved word.
 // The operand is `reportValueOperand`: identifier-1 AND arithmetic-expression-1, one production.
 // The `[ rounded-phrase ]` closing the general format sits outside the ellipsis (PDF p485 rendered), so
@@ -299,17 +297,18 @@ reportSourceClause
 // multiplicativeExpression)*` loop is greedy): `SOURCES ARE A + B` is one operand. §2023:13.18.53.3 SR7 is what makes
 // that unambiguous, with more than one operand and any of them an expression, "each operand shall be enclosed
 // in parentheses", and the binder enforces it (COBOL2142) rather than inferring it from this shape.
-// What stops the greedy list is unchanged: the §2023:8.9 reservation gate on cobolWord (the PB792 argument), every
+// What stops the greedy list is the §2023:8.9 reservation gate on cobolWord, every
 // clause that can follow opens with a reserved word, and so does ROUNDED.
 reportValueOperand
     : arithmeticExpression
     ;
 
 // SUM OF {data-name-1|identifier-1|arithmetic-expression-1}... [UPON data-name-2...]
+// SUM OF {data-name-1|identifier-1|arithmetic-expression-1}... [UPON data-name-2...]
 //   [RESET ON {FINAL|data-name-3}] [rounded-phrase]   (§2023:13.18.54.2)
-// `OF` is an OPTIONAL word: the printed general format (§2023:13.18.54.2, PDF p487 rendered) underlines SUM, UPON,
+// `OF` is an optional word: the printed general format (§2023:13.18.54.2, PDF p487 rendered) underlines SUM, UPON,
 // RESET and FINAL and leaves OF and ON plain, and §2023:8.3.2.4.3 makes an un-underlined uppercase word optional.
-// Without it `SUM OF WS-A` (conforming source) was a raw COBOL0001 parse error.
+// So `SUM OF WS-A` is conforming source.
 // The addend is `reportValueOperand`, the same production SOURCE uses: §2023:13.18.54.3 SR1 ("Each data-name-1,
 // identifier-1 or arithmetic-expression-1 is an addend") and §2023:13.18.54.4 GR3 gives an expression addend the
 // COMPUTE-with-ON-SIZE-ERROR accumulation. The RESET GROUP and the rounded-phrase sit outside
@@ -318,7 +317,7 @@ reportValueOperand
 // exactly that and no more: the repeated `reportSumGroup`, then at most one RESET and at most one
 // rounded-phrase for the whole clause. A phrase written between two SUM groups ends the clause, so the second group
 // is a second `reportSumClause` in the entry, which the binder refuses (a SUM clause is written once, SR1's "whole
-// clause"). Before this the two phrases hung on each group and the binder could only count them.
+// clause").
 reportSumClause
     : reportSumGroup+ reportSumReset? roundedPhrase?
     ;
@@ -327,11 +326,10 @@ reportSumGroup
     : SUM OF? reportValueOperand (COMMA? reportValueOperand)*
       (UPON refDataReference1=dataReference (COMMA? refDataReference2=dataReference)*)?
     ;
-// `sumOperand : dataReference (OF reportName)?` Is gone, and this comment stands where it was so the trailing
-// qualifier is not re-added. It was dead: `dataReference`'s own `dataReferenceSuffix*` swallows `OF word` as an
-// ordinary qualification before the optional tail is ever tried, the binder read only `op.dataReference()`, and
-// §2023:13.18.54.2's general format prints no qualifier on the addend at all. A cross-report addend's report-name
-// qualifier is recognised where it is resolved (ReportSectionBinder ResolveSumAddend, SR4 g).
+// The addend has no trailing report-name qualifier of its own: `dataReference`'s `dataReferenceSuffix*` takes
+// `OF word` as an ordinary qualification, and §2023:13.18.54.2's general format prints no qualifier on the addend.
+// A cross-report addend's report-name qualifier is recognised where it is resolved
+// (ReportSumResolver.ResolveSumAddend, SR4 g).
 
 reportSumReset
     : RESET ON? (FINAL | refDataReference1=dataReference)
@@ -374,7 +372,7 @@ initiateStatement
 // The operand is a detail report-group name (SR1, detail reporting) or a report-name (SR2, summary
 // reporting); the binder distinguishes by resolving the name against the report model. SR1's second sentence
 // ("It may be qualified by a report-name") is why the operand is a `reportGroupReference` and not a bare
-// `reportName`: `GENERATE DET-A OF R-B` is legal COBOL and used to be COBOL0001. A qualified
+// `reportName`: `GENERATE DET-A OF R-B` is legal COBOL. A qualified
 // operand can only be the data-name form (a report-name has no qualifier), which the binder relies on.
 generateStatement
     : GENERATE refReportGroupReference1=reportGroupReference

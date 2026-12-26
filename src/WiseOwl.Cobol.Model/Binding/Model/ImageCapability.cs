@@ -13,13 +13,13 @@ public static class ImageCapability
     {
         /// <summary>
         /// True if this item's storage is a pure character image (a C# <see cref="string"/> at every leaf), so the group
-        /// has a clean <c>AsImage()</c>/<c>FromImage()</c> (design §14.4 / Tier-B §2023:4.2). A leaf qualifies when it
+        /// has a clean <c>AsImage()</c>/<c>FromImage()</c>. A leaf qualifies when it
         /// is alphanumeric / numeric-edited (string-stored), OR a numeric-DISPLAY leaf flagged <see cref="DataItem.StoreAsImage"/>
         /// (also string-stored, its zoned image). An OCCURS table of a character-image element qualifies too: its image
         /// is every occurrence's image concatenated (ISO §2023:14.9 group move includes every OCCURS position; the count is the
-        /// fixed/max occurrence count, the only OCCURS form the data model tracks today). A group with a
-        /// COMP/COMP-3/COMP-5/float leaf (native non-character storage) is the genuine mixed-usage byte-island (Tier-C),
-        /// deferred.
+        /// fixed or maximum occurrence count). A group with a
+        /// COMP/COMP-3/COMP-5/float leaf (native non-character storage) is not a character image, though it can still be
+        /// image-capable (<see cref="extension(DataItem).IsImageCapable"/>).
         /// </summary>
         public bool IsCharacterImage =>
             // A DYNAMIC-capacity table is out-of-line (non-contiguous, variable size, §2023:8.5.1.9.1) so it has no static
@@ -38,20 +38,20 @@ public static class ImageCapability
         /// DISPLAY (native <c>long</c>/<c>Int128</c>, its image is its zoned digit form) and BINARY/PACKED, whose
         /// image is its TRUE BYTES: radix-2 two's complement or BCD of exactly <see cref="Model.PicInfo.StorageWidth"/>
         /// (ISO/IEC 1989:2023 §2023:13.18.60.4 GR4/GR11 leave the representation, including the sign, to the implementor,
-        /// see <see cref="NumericByteForm"/>; V59). COMP-5 and BINARY-CHAR..double are IN (their Binary byte form and StorageWidth are pinned by V59),
-        /// the float family is IN (the <see cref="NumericByteForm.Ieee32"/>/<c>Ieee64</c> big-endian
-        /// interchange pin, §2023:13.18.60.4 GR13-GR15), and USAGE INDEX is IN (the R40 owner decision, the 8-byte
-        /// big-endian occurrence-number image; §2023:13.18.60.3 SR10 still restricts what may REFERENCE the item).
-        /// Still excluded: a POINTER/PROGRAM-POINTER/FUNCTION-POINTER/OBJECT-REFERENCE leaf (class
+        /// see <see cref="NumericByteForm"/>). COMP-5 and BINARY-CHAR..double are included,
+        /// the float family is included (the <see cref="NumericByteForm.Ieee32"/>/<c>Ieee64</c> big-endian
+        /// interchange form, §2023:13.18.60.4 GR13-GR15), and USAGE INDEX is included (the 8-byte
+        /// big-endian occurrence-number image; §2023:13.18.60.3 SR10 still restricts what may reference the item).
+        /// Excluded: a POINTER/PROGRAM-POINTER/FUNCTION-POINTER/OBJECT-REFERENCE leaf (class
         /// pointer/object, no character image; <see cref="extension(DataItem).ElementImageCapable"/>'s category list) and the
-        /// DYNAMIC axis above (a variable-length group has no fixed record window; DISPLAY alone renders its
+        /// dynamic axis above (a variable-length group has no fixed record window; DISPLAY alone renders its
         /// documented current-extent format, A.1 item 57). A group is
-        /// image-capable when every child is. Width-wise the codec uses <see cref="DataItemLayout.extension(DataItem).ImageWidth"/>, which IS
-        /// <see cref="DataItemLayout.extension(DataItem).ByteWidth"/> for every item that reaches an image: the ONE-WIDTH invariant
+        /// image-capable when every child is. Width-wise the codec uses <see cref="DataItemLayout.extension(DataItem).ImageWidth"/>, which is
+        /// <see cref="DataItemLayout.extension(DataItem).ByteWidth"/> for every item that reaches an image: the one-width invariant
         /// (<c>ImageWidthIsStorageWidthTests</c>).
         /// </summary>
         public bool IsImageCapable =>
-            !item.IsDynamicTable && !item.IsDynamicLength   // out-of-line dynamic table / variable-length string, not in the static record codec (D9 / §2023:8.5.1.10)
+            !item.IsDynamicTable && !item.IsDynamicLength   // out-of-line dynamic table / variable-length string, not in the static record codec (§2023:8.5.1.10)
             && item.ElementImageCapable;
 
         /// <summary>The image capability of this item's shape, ignoring the dynamic axis: i.e. of one occurrence /
@@ -59,8 +59,8 @@ public static class ImageCapability
         /// variable-length DISPLAY half) so the current-extent composer can ask whether a DYNAMIC table's element
         /// has a well-defined image without duplicating the predicate: a dynamic table of image-capable elements
         /// concatenates their images at current capacity (§2023:14.9.11.4 GR7's documented format), while a
-        /// pointer/object-class leaf keeps its group imageless under either axis (an INDEX leaf images since
-        /// R40).</summary>
+        /// pointer/object-class leaf keeps its group imageless under either axis (an INDEX leaf has an
+        /// image).</summary>
         public bool ElementImageCapable =>
             item.IsElementary
                 // The leaf arm is defined directly on Pic (a pure declared-shape fact, phase-stable at every
@@ -76,7 +76,7 @@ public static class ImageCapability
         /// GR4). It is <see cref="extension(DataItem).IsImageCapable"/> widened by exactly one leaf kind: a class pointer/object leaf
         /// (<see cref="SlotWindow.CarriedBySlot"/>), which contributes its <see cref="DataItemLayout.extension(DataItem).ByteWidth"/> (8)
         /// positions (a pointer's storage image; an object's reserved placeholder), the same positions it occupies in a byte-addressed storage area under D-SLOT
-        /// (DATA_MODEL_DESIGN; the managed reference itself has no byte form, so it is not rendered).
+        /// (the managed reference itself has no byte form, so it is not rendered).
         /// <para>Why a separate capability and not a wider <see cref="extension(DataItem).IsImageCapable"/>: the placeholder image is
         /// not injective (two groups differing only in a pointer render alike) and has no inverse (a pointer cannot
         /// be decoded from placeholder characters). So every consumer that compares an image (§2023:8.8.4.2.12 equality
@@ -92,14 +92,14 @@ public static class ImageCapability
 
         /// <summary>The element-shape half of <see cref="extension(DataItem).TransferImageCapable"/>: the twin of
         /// <see cref="extension(DataItem).ElementImageCapable"/>, and the gate on which the record struct emits its one-way
-        /// <c>AsImage()</c> (<c>GroupImageCodec.EmitImageMethods</c>).</summary>
+        /// <c>AsImage()</c> (<c>GroupImageCodec.ImageMembers</c>).</summary>
         public bool ElementTransferImageCapable =>
             item.ElementImageCapable
             || (item.IsElementary ? SlotWindow.CarriedBySlot(item) : item.IsGroup && item.Children.All(c => c.TransferImageCapable));
 
-        /// <summary>The FILE record image capability: <see cref="extension(DataItem).IsImageCapable"/> widened by exactly the leaf kinds
+        /// <summary>The file record image capability: <see cref="extension(DataItem).IsImageCapable"/> widened by exactly the leaf kinds
         /// whose positions hold a TOKEN that decodes back (<see cref="SlotWindow.CarriesTokenImage"/>: a pointer of the three
-        /// categories and a message tag) - the capability of a record a FILE carries. By owner decision a file
+        /// categories and a message tag) - the capability of a record a file carries. A file
         /// holds a pointer or message-tag leaf as its 8-position token and READ, RETURN and SORT GIVING restore the reference it
         /// names within the run unit, so the record's image is two-way for these leaves and its struct emits <c>FromImage</c>.
         /// <para>Why not a wider <see cref="extension(DataItem).IsImageCapable"/>: the consumers that ask that one compare an image (§2023:8.8.4.2.12 equality of
@@ -112,7 +112,7 @@ public static class ImageCapability
             item.IsImageCapable || (!item.IsDynamicTable && !item.IsDynamicLength && item.ElementRecordImageCapable);
 
         /// <summary>The element-shape half of <see cref="extension(DataItem).RecordImageCapable"/> - the twin of <see cref="extension(DataItem).ElementTransferImageCapable"/>, and
-        /// the gate on which the record struct emits its two-way <c>FromImage</c> over a token leaf (<c>GroupImageCodec.EmitImageMethods</c>).</summary>
+        /// the gate on which the record struct emits its two-way <c>FromImage</c> over a token leaf (<c>GroupImageCodec.ImageMembers</c>).</summary>
         public bool ElementRecordImageCapable =>
             item.ElementImageCapable
             || (item.IsElementary ? SlotWindow.CarriesTokenImage(item) : item.IsGroup && item.Children.All(c => c.RecordImageCapable));
@@ -127,14 +127,12 @@ public static class ImageCapability
         /// MOVE and the §2023:8.8.4.2.17 comparison. One capability, because they need exactly the same thing: every
         /// component's extent known to the group's own struct (the OCCURS DEPENDING count arrives as the <c>__odo</c>
         /// parameter of its methods).
-        /// <para>A dynamic-capacity table of variable-length elements is in. It is not an image-only
-        /// shape (a second capability admitting it to DISPLAY and LENGTH alone would be needed if the
-        /// carrier's component for a dynamic table were its occurrences' concatenated images, which cannot be split back into
-        /// elements that each hold components of their own, leaving MOVE, comparison and CALL a run-time loud on source
-        /// §2023:14.6.9.2 and §2023:14.6.9.3 define). The carrier holds such a table as one nested component whose occurrences ride
-        /// as their own carriers (<c>VarComponent.Elements</c>), so the one-way image and the carrier admit exactly the same
-        /// groups and are one capability. (No leaf kind excludes a group, only the shapes here
-        /// do.)</para>
+        /// <para>A dynamic-capacity table of variable-length elements is included. The carrier holds such a table as one
+        /// nested component whose occurrences ride as their own carriers (<c>VarComponent.Elements</c>), because the
+        /// occurrences' concatenated images could not be split back into elements that each hold components of their own,
+        /// which MOVE, comparison and CALL need (§2023:14.6.9.2 and §2023:14.6.9.3). So the one-way image and the carrier
+        /// admit exactly the same groups and are one capability. No leaf kind excludes a group, only the shapes here
+        /// do.</para>
         /// <para>A record is the same capability. A file or sort record (WRITE, REWRITE, RELEASE, READ,
         /// RETURN, a sort or indexed key) does not ask a narrower one that would refuse an OCCURS DEPENDING table of
         /// variable-length elements, although a record read back is decomposed by a component layout and its length cannot
@@ -142,11 +140,10 @@ public static class ImageCapability
         /// describes), the fixed form states the maximum, and with neither the READ / RETURN supplies data-name-1's value
         /// (<c>PlaceTree.WriteVarGroupContiguous</c>; determination D-FRA (viii)), so every group whose current extent
         /// composes is a record type too.</para>
-        /// <para>it lives here, NOT IN <c>GroupImageCodec</c> (a codegen class): a
-        /// BIND-time screen has to ask it (§2023:14.8.2.2's compatibility sentence admits the crossing, so the binder
-        /// must know whether this compiler can carry it); a bind phase consulting a codegen class is the layering
-        /// inversion, and copying the predicate would be the second copy this repo's two-arm-dispatch rule
-        /// forbids. It is a pure declared-shape fact, so the data model is where it belongs.</para></summary>
+        /// <para>It lives here and not in <c>GroupImageCodec</c> (a code-generation class): a bind-time screen has to ask it
+        /// (§2023:14.8.2.2's compatibility sentence admits the crossing, so the binder must know whether this compiler can
+        /// carry it). A bind phase consulting a code-generation class would invert the layering, and copying the predicate
+        /// would make two copies of one rule. It is a pure declared-shape fact, so the data model is where it belongs.</para></summary>
         public bool CurrentExtentImageCapable => item.ComposesCurrentExtent(transfer: false);
 
         /// <summary>The one-way current-extent image capability: <see cref="extension(DataItem).CurrentExtentImageCapable"/> widened
@@ -207,19 +204,19 @@ public static class ImageCapability
     /// instance method, and data-name-1 may live outside the group, which is why the count is a parameter.</item>
     /// <item>A dynamic-length elementary item (its current content is its image).</item>
     /// <item>A dynamic-capacity table of image-capable elements, or of elements that are themselves variable-length
-    /// groups the law admits: the carrier holds such a table as one NESTED component, its occurrences'
+    /// groups the law admits: the carrier holds such a table as one nested component, its occurrences'
     /// own carriers (§2023:14.6.9.2 moves "Correspondingly numbered elements … according to the rules of the MOVE
     /// statement"), and its image is each occurrence's own current image up to the current capacity (§2023:8.5.1.9.1).</item>
     /// <item>A nested scalar variable-length group. Discriminated by <c>!IsDynamicTable</c>, not by
     /// <c>Occurs is null</c> alone, a Format-4 dynamic-capacity table also carries <c>Occurs == null</c> (that
     /// test alone would re-admit through this arm the dynamic-table-with-runtime-length-
     /// element shape arm 3 rejects, and the emission would be uncompilable C# on legal source).</item>
-    /// <item>A FIXED-OCCURS table of variable-length group elements (§2023:8.5.1.12.1 "has at least one dynamic-length
+    /// <item>A fixed-OCCURS table of variable-length group elements (§2023:8.5.1.12.1 "has at least one dynamic-length
     /// elementary item … as a subordinate item" does not exempt a table element): every occurrence is its own
     /// variable-length group and carries its own components, so the table contributes <c>Occurs</c> times the
     /// element's components, a count known at compile time.</item>
     /// </list>
-    /// An OCCURS DEPENDING table of such elements is the same flattening at a count that is a PARAMETER: the SR22
+    /// An OCCURS DEPENDING table of such elements is the same flattening at a count that is a parameter: the SR22
     /// trailing table contributes the first <c>__odo</c> occurrences' components at a statement (§2023:13.18.38.4 GR8),
     /// all of them at an activation boundary ("the maximum length is used", §2023:14.8.2.2), and a receiver takes every
     /// occurrence it has from whatever the carrier holds - the ones past the carried components are the

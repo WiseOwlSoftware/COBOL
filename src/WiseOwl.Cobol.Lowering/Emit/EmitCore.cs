@@ -11,11 +11,8 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// <summary>
 /// The shared spine the decomposed backend emitters/renderers cooperate over: the
 /// bound DATA DIVISION model (<see cref="Data"/>), plus the derived
-/// SPECIAL-NAMES render config. Immutable since P7 Step 3 (renamed from <c>EmissionContext</c>, ending the
-/// legacy-tree name collision): the four mutable receiver fields (<c>TargetScale</c>/<c>TargetReal</c>/
-/// <c>TargetRounding</c>/<c>InSizeErrorContext</c>) and their manual set/reset discipline are deleted, the
-/// receiver a numeric render is computed for now travels BY PARAMETER (<see cref="ReceiverContext"/>), killing
-/// the H1 staleness class by construction.
+/// SPECIAL-NAMES render config and the run-unit-scoped tables. It holds no receiver state: the receiver a numeric
+/// render is computed for travels by parameter (<see cref="ReceiverContext"/>), so it cannot go stale here.
 /// </summary>
 internal sealed class EmitContext(DataBindResult data, NameAllocator names, GroupAtomTable atoms, EditMaskTable masks,
     Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope unitElement, TreeEmission? tree = null, string? unitType = null)
@@ -25,8 +22,7 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
     /// and a seed that names a profile there is refused.</summary>
     public string? UnitType { get; } = tree?.SelfType ?? unitType;
 
-    /// <summary>The unit's emit-tree builder and place builder (<see cref="TreeEmission"/>), or null for a unit that stands in no program class: a converted
-    /// family writes its nodes through it and keeps its text where it is null.</summary>
+    /// <summary>The unit's emit-tree builder and place builder (<see cref="TreeEmission"/>), or null for a unit that stands in no program class.</summary>
     public TreeEmission? Tree { get; } = tree;
 
     /// <summary>The unit's emit tree, for a member that builds only as nodes: every program class and OO class half lowers one, so its absence is a defect <paramref name="who"/>
@@ -41,9 +37,9 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
 
     /// <summary>The COMPILATION-scoped WHEN-COMPILED stamp (§2023:15.99.3 RV2), captured once per
     /// <see cref="ProgramEmitter"/> (one compilation of one run unit), so every unit of the run unit, the
-    /// containing compilation unit and its contained source units alike, bakes the same constant (r2's second
+    /// containing compilation unit and its contained source units alike, bakes the same constant (that rule's second
     /// sentence), while the next compilation in the same process gets a fresh capture (a
-    /// process-static Lazy would hand every subsequent compilation the FIRST one's timestamp). Read lazily: the clock is consulted only by a compilation that renders WHEN-COMPILED, so only that compilation's
+    /// process-static Lazy would hand every subsequent compilation the first one's timestamp). Read lazily: the clock is consulted only by a compilation that renders WHEN-COMPILED, so only that compilation's
     /// output (and its recorded inputs) depend on when it ran.</summary>
     public string WhenCompiledStamp => whenCompiledStamp.Value;
 
@@ -71,8 +67,8 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
     /// arithmetic in force for the statement or operation now emitted when it is native.</summary>
     public OptionsModel CurrentOptions => Options.Over(Data.Configuration.Options).InForce(NativeArithmeticOperation.Over(false));
 
-    /// <summary>Whether the statement now emitted performs an operation with a native operand under ARITHMETIC IS STANDARD
-    ///: <c>StatementEmitter.EmitStatement</c> pushes the flag the binder stamped
+    /// <summary>Whether the statement now emitted performs an operation with a native operand under ARITHMETIC IS STANDARD:
+    /// <c>StatementEmitter.EmitStatement</c> pushes the flag the binder stamped
     /// (<see cref="BoundStatement.NativeArithmeticOperation"/>), so the renderers read the arithmetic the binder bound the
     /// statement under through <see cref="CurrentOptions"/> (<see cref="OptionsModel.InForce"/>, §2002:8.8.1.3).</summary>
     public Scoped<bool> NativeArithmeticOperation { get; } = new();
@@ -197,20 +193,20 @@ internal static class EmitText
     public static string RepeatToWidth(string literal, int width) => WiseOwl.Cobol.Runtime.CobolString.FigToWidth(literal, width);
 
     // The ALL literal-1 form (ISO §2023:8.3.3.6.2 Format 6 / §2023:8.3.3.6.4 GR9) is not forwarded from here: every
-    // CodeGen reader of a VALUE / level-88 operand asks FigurativeConstants.Classify, which parts Formats 1-5
+    // reader of a VALUE / level-88 operand asks FigurativeConstants.Classify, which parts Formats 1-5
     // from Format 6 in one place and delegates the Format-6 half to CobolLiteral.AllLiteralRaw.
-    // A forward is a second name for a rule.
+    // A forwarding method here would be a second name for the rule.
 
     /// <summary>Render a numeric literal as a scaled integer: its digits as the unscaled value, its fractional
     /// digit count as the scale (e.g. <c>"3.5"</c> → <c>(35L, 1)</c>, <c>"-12"</c> → <c>(-12L, 0)</c>). A literal
     /// wider than 18 digits (legal to 31, ISO §2023:8.3.3.3.2, the 2002+ wide tier) emits an <c>Int128.Parse</c>
     /// since C# has no Int128 literal form.
     /// <para>A floating-point literal is a scaled integer too (<c>NumericLiteral.TryUnscaledParts</c>, ISO §2023:8.3.3.3.3
-    /// rule 5) and this helper's contract is that pair. Returning the literal's own source text as a
+    /// rule 5) and this helper's contract is that pair. The literal's own source text as a
     /// binary64 <c>Real</c> NumX is not a scaled integer at all, and the two consumers that render an
     /// operand through this helper (the CALL argument lane and the INVOKE argument lane) would then hand a C#
     /// <c>double</c> to a <c>ManagedPointer&lt;long|Int128&gt;.Cell(…)</c>: the generated C# would not compile, so
-    /// conforming source would be rejected by a raw roslyn CS1503 with no COBOL diagnostic at all.</para>
+    /// conforming source would be rejected by a raw Roslyn CS1503 with no COBOL diagnostic at all.</para>
     /// <para>It is the arithmetic lane too: <c>NumericRenderer.LiteralNum</c> is this rendering, except for a floating-point literal whose
     /// exponent places it past the <c>Int128</c> lane. Only a literal that is not canonical at all (which the binder has already
     /// diagnosed) falls through to the <c>Real</c> form.</para></summary>

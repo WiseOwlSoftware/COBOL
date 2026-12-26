@@ -7,7 +7,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>What the dead-owner probe of a transaction's liveness byte answers (<see cref="KeyedStore.OwnerOf"/>; 2.2.1.10).</summary>
+/// <summary>What the dead-owner probe of a transaction's liveness byte answers (<see cref="KeyedStore.OwnerOf"/>).</summary>
 internal enum OwnerLiveness
 {
     /// <summary>The byte is free: the owner gave it back, or died. Its transaction is the dead-owner step's to roll back.</summary>
@@ -18,20 +18,20 @@ internal enum OwnerLiveness
     Unknowable,
 }
 
-/// <summary>⭐ The run unit's handle on one physical FILE's keyed store engine:
+/// <summary>The run unit's handle on one physical file's keyed store engine:
 /// one paged store (<see cref="PagedFile"/>, its page cache, its ledger) opened through the
 /// handles of the run unit's connectors on the file (<see cref="RunUnitPageMedium"/>), and its trees, which the
 /// organization's view names (<see cref="RelativeStore"/>: one tree keyed by the relative record number;
 /// <see cref="IndexedStore"/>: the prime tree and one tree per alternate key). Every connector of the run unit over the path
 /// attaches to it (<see cref="StoreTable"/>), so a sibling's change is visible at once. Nothing is
 /// loaded at OPEN and nothing is persisted at CLOSE: a statement reads the pages it touches and writes the pages it
-/// changes, then page 2 (2.2.1.6), in one statement of the page layer however many trees it changes
+/// changes, then page 2, in one statement of the page layer however many trees it changes
 /// (<see cref="Change"/>).
 /// <para>It also carries what the run unit knows about the cross-run-unit mutex of its physical file
 /// (ISO §2023:9.1.15, <i>"Multiple paths of access may exist in the same runtime element, contained elements, separate runtime
 /// elements within the same run unit, or runtime elements in different run units"</i>): whether a statement of this run
 /// unit is already inside it and through which endpoint it is held (<see cref="Statement"/>). Within the run unit the store is the truth; across run units the file is,
-/// and the store follows it through page 2 (2.2.1.7).</para></summary>
+/// and the store follows it through page 2.</para></summary>
 internal closed class KeyedStore
 {
     private readonly RunUnitPageMedium _handles = new();
@@ -51,7 +51,7 @@ internal closed class KeyedStore
 
     /// <summary>Attach a connector's handle (its §2023:9.1.15 file lock) and its input-output areas, the page cache's floor
     /// (§2023:12.4.5.14.3 GR1: <i>"If the RESERVE clause is specified, the number of input-output areas allocated is equal to
-    /// the value of integer-1"</i>; 2.2.1.13).</summary>
+    /// the value of integer-1"</i>).</summary>
     public void AttachHandle(SafeFileHandle handle, bool writable, int areaPages)
     {
         _handles.Attach(handle, writable);
@@ -59,10 +59,10 @@ internal closed class KeyedStore
         File?.ReserveCache(areaPages);
     }
 
-    /// <summary>The OPEN's adoption rule (2.2.1.6 R6), run by the caller under the store mutex. A live store is the truth
+    /// <summary>The OPEN's adoption rule, run by the caller under the store mutex. A live store is the truth
     /// for every connector of the run unit and is not re-read, unless this connector's handle is writable
     /// and the store was opened through no writable handle, or its writable handles all detached and the reader's
-    /// re-adoption was refused (<see cref="_fenceOwed"/>): then the store is opened again through it, which FENCES as
+    /// re-adoption was refused (<see cref="_fenceOwed"/>): then the store is opened again through it, which fences as
     /// every writable OPEN does. A file of no bytes holds no store yet: a writable connector creates the empty one (three
     /// meta pages, §2023:14.9.27.4 GR17's creation), a reader reads no records.</summary>
     public StoreStatus Open(bool writable, bool coherent, FixedFileAttributes attributes, IKeyOrder holdingsOrder)
@@ -74,7 +74,7 @@ internal closed class KeyedStore
         return Adopt(writable, holdingsOrder);
     }
 
-    /// <summary>Read the physical file's store through the run unit's handles (2.2.1.6 R6) and make it the live <see cref="File"/>; a
+    /// <summary>Read the physical file's store through the run unit's handles (the adoption rule) and make it the live <see cref="File"/>; a
     /// writable adoption fences, which clears <see cref="_fenceOwed"/>. A refused read leaves the store as it was.</summary>
     private StoreStatus Adopt(bool writable, IKeyOrder holdingsOrder)
     {
@@ -86,11 +86,11 @@ internal closed class KeyedStore
         return status;
     }
 
-    /// <summary>Whether the last <see cref="Open"/> read the file and gave up its last statements, whose pages did not verify (R6 step 3's rejected
-    /// DESCENDANT): the connector's to report (<see cref="LostRecords.ReportOlderState"/>).</summary>
+    /// <summary>Whether the last <see cref="Open"/> read the file and gave up its last statements, whose pages did not verify (a
+    /// work slot descending from the committed one was rejected): the connector's to report (<see cref="LostRecords.ReportOlderState"/>).</summary>
     internal bool OpenedAnOlderState { get; private set; }
 
-    /// <summary>A store that holds a standing transaction and no FILE, through a writable handle, adopts its FILE again before the
+    /// <summary>A store that holds a standing transaction and no file, but has a writable handle, adopts its file again before the
     /// COMMIT or the ROLLBACK reaches it (§2023:14.9.7.4 GR3, §2023:14.9.36.4 GR3): a re-OPEN that gave the kept handle back
     /// detached the store's last handle, and its unsuccessful end retook the handle though the medium refused the store's
     /// adoption (<c>KeyedConnector.RetakeKeptHandle</c>), so the state a CLOSE kept has its handle, its file lock, its
@@ -125,9 +125,9 @@ internal closed class KeyedStore
     public bool FileReplaced { get; private set; }
 
     /// <summary>Detach a connector's handle. The last detach leaves the store with no file; a store left with readers
-    /// only is opened again as a reader's (R6 in memory, nothing written), so no reader's statement writes through a
-    /// handle that cannot. The caller holds the store mutex (2.2.1.7). Returns the reader's adoption status, which the
-    /// detaching connector's CLOSE answers: a refused read ('30', 2.2.1.16's refused READ row) leaves the store on the
+    /// only is opened again as a reader's (the adoption rule in memory, nothing written), so no reader's statement writes through a
+    /// handle that cannot. The caller holds the store mutex. Returns the reader's adoption status, which the
+    /// detaching connector's CLOSE answers: a refused read ('30') leaves the store on the
     /// meta it holds, the last completed statement's trees, which a reader's entry reads and never writes
     /// (<see cref="PagedFile.Enter"/>'s shared entry), with its fence owed (<see cref="_fenceOwed"/>), so the run unit's
     /// next writable OPEN opens it again and fences rather than taking it as a live writable store.</summary>
@@ -149,13 +149,13 @@ internal closed class KeyedStore
 
     /// <summary>The store's <see cref="File"/> is writable but no writable handle has opened it since its last writable
     /// handle detached: the reader's re-adoption was refused (<see cref="DetachHandle"/>). The writable state names the
-    /// last completed statement's trees, which the readers left keep reading, but no writable OPEN's fence (2.2.1.6 R6)
-    /// stands behind it any more (another run unit may have died over the file since) so the next writable OPEN of the
+    /// last completed statement's trees, which the remaining readers keep reading, but no writable OPEN's fence
+    /// stands behind it (another run unit may have died over the file since), so the next writable OPEN of the
     /// run unit opens the store again, which fences, and clears this.</summary>
     private bool _fenceOwed;
 
-    /// <summary>One change is one statement of the page layer, however many trees it changes (2.2.1.6; 2.2.1.4, <i>"An
-    /// INDEXED record is n + 1 entries, one per tree"</i>). The statement's entry first, unless the caller's coherent entry
+    /// <summary>One change is one statement of the page layer, however many trees it changes (an INDEXED record is
+    /// n + 1 entries, one per tree). The statement's entry first, unless the caller's coherent entry
     /// already read page 2 for it (<paramref name="entered"/>), so every tree the edit builds is rooted in the file as it is
     /// now; then <paramref name="edit"/> edits the trees in memory, handed the file and the first release ordinal the
     /// statement mints (<see cref="PagedFile.ReleaseMint"/>; <paramref name="ordinals"/> of them, §2023:14.9.51.4 GR40); then
@@ -212,7 +212,7 @@ internal closed class KeyedStore
         return StoreStatus.Ok;
     }
 
-    // ── Transactions: APPLY COMMIT, COMMIT and ROLLBACK on the engine (2.2.1.10) ─────────────────────
+    // ── Transactions: APPLY COMMIT, COMMIT and ROLLBACK on the engine ─────────────────────
 
     /// <summary>What a record statement through a connector under commit control adds to its page statement: the
     /// endpoint whose writable handle draws (and then holds) the transaction's liveness byte, the record's identity (the
@@ -220,15 +220,15 @@ internal closed class KeyedStore
     /// it), and the HOLDINGS keys of every unique alternate key value the change frees (<see cref="TransactionKeys.Value"/>).</summary>
     internal sealed record TransactionWork(RegionLocks Drawer, byte[] Identity, byte[]? BeforeImage, IReadOnlyList<byte[]> FreedValues);
 
-    /// <summary>This run unit's OPEN transaction on the physical FILE: one per (run unit, physical file), 0 while none
-    /// (2.2.1.10, "A TRANSACTION is one run unit's open unit of work on one physical file"). Its liveness byte is held
+    /// <summary>This run unit's open transaction on the physical file (its unit of work on that file): one per (run unit,
+    /// physical file), 0 while none. Its liveness byte is held
     /// through <see cref="_liveness"/> until COMMIT or ROLLBACK ends it.</summary>
     public ulong Transaction { get; private set; }
 
-    /// <summary>The store's place in the run unit's order of OPEN stores (<see cref="StoreTable"/>, which stamps it when the
+    /// <summary>The store's place in the run unit's order of open stores (<see cref="StoreTable"/>, which stamps it when the
     /// store becomes the run unit's for its physical file; 0 for a store no table holds): the order COMMIT and ROLLBACK take
-    /// the run unit's transactions in (2.2.1.10, <i>"Files are committed one at a time, in the order of the run unit's open
-    /// stores"</i>; <c>TransactionCoordinator.TransactionHolders</c>). A transaction's store stays in the table from its first change
+    /// the run unit's transactions in, one file at a time
+    /// (<c>TransactionCoordinator.TransactionHolders</c>). A transaction's store stays in the table from its first change
     /// to its COMMIT or ROLLBACK (a CLOSE under commit control keeps the attachment), so the place is stable for as long as
     /// a transaction stands, whoever holds it: a live connector, or what a CLOSE kept (<see cref="KeptFile"/>).</summary>
     internal long OpenOrder { get; set; }
@@ -236,11 +236,11 @@ internal closed class KeyedStore
     /// <summary>The endpoint holding <see cref="Transaction"/>'s liveness byte.</summary>
     private RegionLocks? _liveness;
 
-    /// <summary>The file is marked UNACKNOWLEDGED (2.2.1.10 region 3, the reversal refused too; the UNACKNOWLEDGED row of
-    /// 2.2.1.15): until a promotion of this run unit lands, every ROLLBACK answers by a promotion's sync.</summary>
+    /// <summary>The file is marked unacknowledged (a COMMIT's final sync was refused and the reversal was refused too):
+    /// until a promotion of this run unit lands, every ROLLBACK answers by a promotion's sync.</summary>
     public bool Unacknowledged { get; private set; }
 
-    /// <summary>Draw a transaction id (2.2.1.10): the lowest value from the store's
+    /// <summary>Draw a transaction id: the lowest value from the store's
     /// <see cref="PagedFile.TransactionMint"/> whose liveness byte <paramref name="drawer"/> can take exclusively through
     /// its writable handle, a held byte is a live transaction's or a refused attempt's, and is skipped. 0 when no byte
     /// can be taken (a host that cannot carry the lock at all keeps no liveness, so it draws the mint as it stands).</summary>
@@ -258,7 +258,7 @@ internal closed class KeyedStore
     }
 
     /// <summary>The transaction's liveness byte is held through <paramref name="to"/> from here, the endpoint of the
-    /// handle a connector's re-OPEN took after its CLOSE under commit control (2.2.1.10): the byte the handle the CLOSE kept
+    /// handle a connector's re-OPEN took after its CLOSE under commit control: the byte the handle the CLOSE kept
     /// still holds moves, and a byte that went with a kept handle given back early (one whose share mode refused the new
     /// handle, <see cref="LivenessGoneWith"/>) is taken again. The caller holds the store mutex, so no other run unit's
     /// dead-owner probe, lock test or draw can find the byte free in between. A handle the host lets hold no exclusive lock
@@ -287,15 +287,15 @@ internal closed class KeyedStore
         if (drawn != 0) drawer?.Release(HostRegionLocks.TransactionLivenessByte(drawn));
     }
 
-    /// <summary>End this run unit's transaction: its liveness byte given back (after the entry's removal and its
-    /// promotion, 2.2.1.17, "B removes the entry (statement) and promotes before releasing the byte").</summary>
+    /// <summary>End this run unit's transaction: its liveness byte given back (only after the transaction's entry has been
+    /// removed and that removal promoted).</summary>
     private void EndTransaction()
     {
         GiveBack(_liveness, Transaction);
         (Transaction, _liveness, Unacknowledged) = (0, null, false);
     }
 
-    /// <summary>The run unit's transaction lived in a FILE that is gone: an
+    /// <summary>The run unit's transaction lived in a file that is gone: an
     /// OPEN OUTPUT or a DELETE FILE under commit control captured the physical file into the run unit's transaction journal and
     /// replaced or removed it, so the pages this transaction's UNDO tree lives in are the before file's now, not the file's. A
     /// COMMIT makes the replacement permanent and has nothing of this transaction to promote; a ROLLBACK restores the before
@@ -303,14 +303,14 @@ internal closed class KeyedStore
     /// ends here: its liveness byte (already gone with the handle given back for the removal, or the creation's) is released.</summary>
     internal void ForgetTransaction() => EndTransaction();
 
-    /// <summary>Adopt the physical FILE a ROLLBACK restored from its before FILE:
+    /// <summary>Adopt the physical file a ROLLBACK restored from its before file:
     /// the journal wrote the bytes the file held at its capture back through <paramref name="through"/>, so every page this store
     /// holds in memory describes a file that is gone. The run unit's transaction in it ends (<see cref="ForgetTransaction"/>), the
-    /// store adopts the restored file again (2.2.1.6 R6, through a writable handle), and then the dead-owner step runs on it
+    /// store adopts the restored file again (the adoption rule, through a writable handle), and then the dead-owner step runs on it
     /// (<see cref="RollBackDeadOwners"/>): the restored file holds, as it stood at the capture, the run unit's own uncommitted
     /// changes of before the capture (whose liveness byte went with the handle the capture's verb gave back, so its owner reads
     /// as dead to <paramref name="prober"/>) and any dead run unit's, and §2023:14.9.36.4 GR3 restores <i>"the state they were in at
-    /// the execution of the last COMMIT statement"</i>. Run under the journal's entry mutex, BEFORE the journal's decision
+    /// the execution of the last COMMIT statement"</i>. Run under the journal's entry mutex, before the journal's decision
     /// <c>D R</c> (a death between them leaves the journal open, and the next settle restores the file again and the next writable
     /// OPEN's dead-owner step reads it). <paramref name="through"/> is attached for the adoption alone when no connector of the
     /// run unit holds the file (a DELETE FILE removed it), and <paramref name="prober"/> is then made over it.</summary>
@@ -345,18 +345,17 @@ internal closed class KeyedStore
         }
     }
 
-    /// <summary>The witnesses' seam of a death the operating environment delivers at an instant of another run unit's
-    /// statement (DESIGN-runtime-library.md 2.2.1.17's round-4 table: "the test lock host releasing A's byte at that
-    /// point"): the transaction's liveness byte released as a dead process's handle releases it, and nothing else of the
-    /// run unit touched, its holdings are pages of the file, and an idle run unit holds no mutex.</summary>
+    /// <summary>A seam for tests that simulate a death the operating environment delivers at an instant of another run
+    /// unit's statement: the transaction's liveness byte is released as a dead process's handle releases it, and nothing
+    /// else of the run unit is touched (its holdings are pages of the file, and an idle run unit holds no mutex).</summary>
     internal void ReleaseLivenessForWitness()
     {
         GiveBack(_liveness, Transaction);
         _liveness = null;
     }
 
-    /// <summary>The transaction holding HOLDINGS key <paramref name="key"/> (0: none), the lookup of the lock TEST (2.2.1.10,
-    /// "The lock TEST, for every writer and every reader not IGNORING LOCK"): nothing to read while page 2's holdings root
+    /// <summary>The transaction holding HOLDINGS key <paramref name="key"/> (0: none), the lookup of the lock test (made by
+    /// every writer and by every reader not IGNORING LOCK): nothing to read while page 2's holdings root
     /// is empty.</summary>
     internal StoreStatus HolderOf(byte[] key, out ulong owner)
     {
@@ -367,7 +366,7 @@ internal closed class KeyedStore
         return status;
     }
 
-    /// <summary>The dead-owner probe (2.2.1.10): transaction <paramref name="id"/>'s
+    /// <summary>The dead-owner probe: transaction <paramref name="id"/>'s
     /// liveness byte asked through <paramref name="prober"/> now, and the host's three answers read in this one place, free
     /// is <see cref="OwnerLiveness.Dead"/> (its owner gave the byte back explicitly, or the operating environment released
     /// it with a dead process's handle), held is <see cref="OwnerLiveness.Alive"/>, and a host that cannot carry the lock is
@@ -391,10 +390,10 @@ internal closed class KeyedStore
         _ => throw new InvalidOperationException("an owner liveness the dead-owner step does not read"),
     };
 
-    /// <summary>The ROLLBACK STATEMENT (§2023:14.9.36.4 GR3; 2.2.1.10): transaction <paramref name="id"/>'s UNDO tree walked
+    /// <summary>The rollback statement of the page layer (§2023:14.9.36.4 GR3): transaction <paramref name="id"/>'s UNDO tree walked
     /// once (every R before-image written back under its identity through the organization's
     /// <paramref name="restoring"/> trees, every key the walk met removed from the HOLDINGS tree, the entry removed, the
-    /// UNDO pages released) as one statement of the page layer (one generation, atomic under 2.2.1.6). No promotion: lost
+    /// UNDO pages released) as one statement of the page layer (one generation, atomic). No promotion: lost
     /// to a power loss, the committed state still carries the transaction and the next writable statement or OPEN rolls
     /// it back again; the operation is idempotent (no entry: nothing to do). Run by the owner's ROLLBACK, and by any
     /// writable connector for a dead owner (the dead-owner step and the lock test). The caller's entry ran.</summary>
@@ -424,8 +423,8 @@ internal closed class KeyedStore
 
     /// <summary>The dead-owner step (§2023:9.1.18.5: <i>"When a run unit terminates abnormally, all file changes made since
     /// the previous commit or, if none, the beginning of the run unit are rolled back for all files for which there are
-    /// active APPLY COMMIT clauses."</i>; 2.2.1.10): at the coherent entry of every statement through a
-    /// writable handle and at a writable OPEN (R6 step 5), under the mutex, once a PROMOTING flag has been resolved, when
+    /// active APPLY COMMIT clauses."</i>): at the coherent entry of every statement through a
+    /// writable handle and at a writable OPEN, under the mutex, once a PROMOTING flag has been resolved, when
     /// page 2's transactions root is not empty, every transaction of another run unit whose liveness byte is free is
     /// rolled back before the entering statement proceeds; one whose byte is held is left exactly as it stands.</summary>
     internal StoreStatus RollBackDeadOwners(RegionLocks prober, RestoringTreesFactory restoring)
@@ -467,15 +466,15 @@ internal closed class KeyedStore
         return status;
     }
 
-    /// <summary>COMMIT this run unit's transaction on the file (§2023:14.9.7.4 GR3; 2.2.1.10): the promotion that decides it
+    /// <summary>COMMIT this run unit's transaction on the file (§2023:14.9.7.4 GR3): the promotion that decides it
     /// (<see cref="PagedFile.Commit"/>). Committed, or reversed by a refused sync 2: the transaction is over and its byte
     /// given back. Refused before the slot write: the transaction stands, intact, for the unconditional ROLLBACK
-    /// (§2023:14.6.13.1.3 GR8). The reversal refused too: the file is marked UNACKNOWLEDGED. The caller holds the mutex.</summary>
+    /// (§2023:14.6.13.1.3 GR8). The reversal refused too: the file is marked unacknowledged. The caller holds the mutex.</summary>
     internal CommitOutcome Commit(RestoringTreesFactory reverse, IKeyOrder holdingsOrder)
     {
         if (Transaction == 0) return CommitOutcome.Committed;
         if (AdoptAgainForTransaction(holdingsOrder) != StoreStatus.Ok) return CommitOutcome.Refused;
-        // A transaction a ROLLBACK is owed (one refused, or its COMMIT left the file UNACKNOWLEDGED) never reaches this
+        // A transaction a ROLLBACK is owed (one refused, or its COMMIT left the file unacknowledged) never reaches this
         // promotion: the registry refuses its COMMIT for every storage engine in one place (TransactionCoordinator.CommitHolder).
         // Nor is a transaction whose file the run unit does not hold a writable handle on committed (a
         // re-OPEN refused in its share-mode window): only the dead-owner step can settle it.
@@ -488,10 +487,10 @@ internal closed class KeyedStore
 
     /// <summary>ROLLBACK this run unit's transaction on the file (§2023:14.9.36.4 GR3, <i>"restored to the state they were in at
     /// the execution of the last COMMIT statement or the start of the run unit if no COMMIT statements had previously been
-    /// executed"</i>; 2.2.1.10): the ROLLBACK statement, or on a file marked UNACKNOWLEDGED the reversal again and a
+    /// executed"</i>): the ROLLBACK statement, or on a file marked unacknowledged the reversal again and a
     /// promotion answered by its sync (<see cref="PagedFile.RollBackUnacknowledged"/>). Success ends the transaction and
-    /// gives the byte back; a refusal ('30'), the statement's entry (which unwinds a COMMIT's unlanded claim, R5's restart
-    /// rule), the rollback itself, or a store with no handle left, leaves it standing for the next attempt or the
+    /// gives the byte back. A refusal ('30'), whether of the statement's entry (which unwinds the claim of a COMMIT that
+    /// never landed), of the rollback itself, or because the store has no handle left, leaves it standing for the next attempt or the
     /// dead-owner step, and never committed (<c>TransactionCoordinator.CommitHolder</c>). The caller holds the mutex.</summary>
     internal StoreStatus Rollback(RestoringTreesFactory restoring, IKeyOrder holdingsOrder)
     {
@@ -500,13 +499,13 @@ internal closed class KeyedStore
         var status = adopted != StoreStatus.Ok ? adopted
             : File is not { Writable: true } file ? StoreStatus.PermanentError   // no writable handle left: refused
             : Unacknowledged ? file.RollBackUnacknowledged(Transaction, restoring)
-            : file.Enter() != StoreStatus.Ok ? StoreStatus.PermanentError   // the statement's entry (R5's restart rule)
+            : file.Enter() != StoreStatus.Ok ? StoreStatus.PermanentError   // the statement's entry (unwinds an unlanded COMMIT)
             : RollBack(Transaction, restoring);
         if (status == StoreStatus.Ok) EndTransaction();
         return status;
     }
 
-    /// <summary>The UNDO and HOLDINGS edits one record statement under commit control adds (2.2.1.10): the run unit's UNDO
+    /// <summary>The UNDO and HOLDINGS edits one record statement under commit control adds: the run unit's UNDO
     /// tree with the record's before-image and the V entries, the HOLDINGS tree with the same keys, and the
     /// TRANSACTIONS entry naming the UNDO tree, given a placeholder of the pointer's size before the statement begins, so
     /// its page is counted, and the UNDO tree's real root once that tree is flushed (the leaf is already this edit's, so
@@ -556,7 +555,7 @@ internal closed class KeyedStore
             return StoreStatus.Ok;
         }
 
-        /// <summary>One holding: the UNDO entry unless one exists (the FIRST image is the one to restore) and the HOLDINGS
+        /// <summary>One holding: the UNDO entry unless one exists (the first image is the one to restore) and the HOLDINGS
         /// entry, in the same breath, the two trees carry the same keys.</summary>
         private static StoreStatus Hold(BTree undo, BTree holdings, byte[] key, byte[] undoValue, byte[] owner)
         {
@@ -607,14 +606,13 @@ internal closed class KeyedStore
     }
 }
 
-/// <summary>⭐ The run unit's relative store for one physical FILE, the keyed store engine's view of it:
+/// <summary>The run unit's relative store for one physical file, the keyed store engine's view of it:
 /// one B+ tree keyed by the relative record
-/// number, 8 bytes big-endian, so the ordinal byte order is numeric order (2.2.1.4, <i>"A RELATIVE record is one
-/// entry"</i>), whose value is the record's frame (<see cref="RecordFraming.EncodeFrame"/>, the one codec).
+/// number, 8 bytes big-endian, so the ordinal byte order is numeric order (a RELATIVE record is one
+/// entry), whose value is the record's frame (<see cref="RecordFraming.EncodeFrame"/>, the one codec).
 /// <para>The sparse key space costs nothing: an empty slot is no entry, and a record at a key in the
 /// billions is one leaf. Every positional question (the first record at or after a position, the last before it, the
-/// highest record number) is a seek on the tree, O(log n) pages, where the map it replaced walked every key from the
-/// lowest.</para></summary>
+/// highest record number) is a seek on the tree, O(log n) pages, not a walk over every key.</para></summary>
 internal sealed class RelativeStore : KeyedStore
 {
     // ── Reads ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -684,10 +682,10 @@ internal sealed class RelativeStore : KeyedStore
     private BTree Tree() => new PagedTree(File!, KeyOrders.Ordinal, File!.Meta.PrimeRoot);
 
     /// <summary>A record's identity in the transaction trees and its key in the record-number tree: the 8-byte big-endian
-    /// relative record number (2.2.1.4).</summary>
+    /// relative record number.</summary>
     public static byte[] Key(long rrn) => KeyOrders.RecordNumberKey((ulong)rrn);
 
-    /// <summary>A ROLLBACK's view of a relative file (2.2.1.10): one tree, a before-image written back under its record
+    /// <summary>A ROLLBACK's view of a relative file: one tree, a before-image written back under its record
     /// number, the absent marker a delete.</summary>
     public static RestoringTreesFactory Restoring { get; } =
         (file, meta) => new RecordNumberRestoring(new PagedTree(file, KeyOrders.Ordinal, meta.PrimeRoot));
@@ -707,15 +705,15 @@ internal sealed class RelativeStore : KeyedStore
 /// the key's order, then the release ordinal).</summary>
 internal sealed record IndexedKeyOrders(IKeyOrder Prime, IKeyOrder[] Alternates, IKeyOrder[] Trees);
 
-/// <summary>⭐ The run unit's INDEXED store for one physical FILE, the keyed store engine's view of it:
+/// <summary>The run unit's INDEXED store for one physical file, the keyed store engine's view of it:
 /// the prime tree (the
 /// prime key's channel bytes → the record's frame, which carries its ordinal vector) at root[0], and per alternate key a
 /// composite tree ((the alternate key's bytes, its 8-byte big-endian release ordinal) → the prime key's bytes) whose root
 /// follows that key's descriptor in the meta page. A record is n + 1 entries, one per tree, none in an alternate tree
 /// whose key equals its SUPPRESS WHEN value (§2023:12.4.5.6.4 GR6), and every change to them is one statement of the page
 /// layer (<see cref="KeyedStore.Change"/>). The release mint (§2023:14.9.51.4 GR40) is the meta page's
-/// (<see cref="PagedFile.ReleaseMint"/>), so a WRITE in either run unit takes the next ordinal of the FILE.
-/// <para>The FILE's key table is the trees' (DOC-A.1-129): a store has exactly one alternate tree per alternate key its
+/// (<see cref="PagedFile.ReleaseMint"/>), so a WRITE in either run unit takes the next ordinal of the file.
+/// <para>The file's key table is the trees' (DOC-A.1-129): a store has exactly one alternate tree per alternate key its
 /// meta page records (<see cref="AlternateTrees"/>) and every frame carries one ordinal per recorded key
 /// (<see cref="FrameSlots"/>). Under the <c>WISEOWL_COBOL_KEYCHECK</c> opt-out a connector whose description declares a
 /// different key table drives these trees by key NUMBER: a declared alternate key with no tree provides no access path,
@@ -742,7 +740,7 @@ internal sealed class IndexedStore : KeyedStore
     public StoreStatus Get(IndexedKeyOrders orders, ReadOnlySpan<byte> prime, out byte[]? frame) =>
         Get(orders, prime, out _, out frame);
 
-    /// <summary>The frame of the record whose prime key is <paramref name="prime"/> AND the key image its prime tree holds
+    /// <summary>The frame of the record whose prime key is <paramref name="prime"/> and the key image its prime tree holds
     /// it under (<paramref name="stored"/>): under a collating sequence that makes two key images one, the record is named
     /// by the spelling it was written with, whichever spelling a statement asked for it by (§2023:12.4.5.12.4 GR1). It is the
     /// record's identity for the transactions' holdings and the §2023:9.1.16 record lock; null with no record.</summary>
@@ -777,14 +775,14 @@ internal sealed class IndexedStore : KeyedStore
         return status;
     }
 
-    /// <summary>The key part and the release ordinal of an alternate tree's entry key (2.2.1.4).</summary>
+    /// <summary>The key part and the release ordinal of an alternate tree's entry key.</summary>
     public static (byte[] KeyPart, ulong Ordinal) Split(byte[] entry) =>
         (entry[..^CompositeKeyOrder.OrdinalBytes],
          BinaryPrimitives.ReadUInt64BigEndian(entry.AsSpan(entry.Length - CompositeKeyOrder.OrdinalBytes)));
 
     // ── Changes: one statement each, n + 1 entries ──────────────────────────────────────────────────────────────
 
-    /// <summary>RELEASE a record (§2023:14.9.51.4 GR40): its frame under its prime key and, for every alternate key with a
+    /// <summary>Release a record (§2023:14.9.51.4 GR40): its frame under its prime key and, for every alternate key with a
     /// value in <paramref name="alternates"/> (null: the key's SUPPRESS WHEN value, §2023:12.4.5.6.4 GR6, or a key the file has
     /// no tree for), the entry (that value, the one fresh ordinal) → the prime key, n + 1 inserts in one statement, the
     /// ordinal minted with it. <paramref name="frameOf"/> builds the frame from the ordinal; <paramref name="done"/> is
@@ -809,7 +807,7 @@ internal sealed class IndexedStore : KeyedStore
             return new Edit(StoreStatus.Ok, true, trees);
         }, out done, work);
 
-    /// <summary>REPLACE a record (§2023:14.9.35.4 GR24): its prime entry's frame and, per alternate key the REWRITE changed
+    /// <summary>Replace a record (§2023:14.9.35.4 GR24): its prime entry's frame and, per alternate key the REWRITE changed
     /// (<paramref name="moves"/>), the old entry deleted (null: there was none, the old value was suppressed) and the new
     /// one inserted under the one fresh ordinal when <paramref name="ordinals"/> mints it (null: the new value is
     /// suppressed). A key the REWRITE did not change keeps its entry and its place among its duplicates (GR24 a)) because
@@ -857,12 +855,12 @@ internal sealed class IndexedStore : KeyedStore
             }
             return new Edit(StoreStatus.Ok, true, trees);
         }, out done, work);
-    /// <summary>A ROLLBACK's view of an indexed file (2.2.1.10): the prime tree and the alternate trees under
+    /// <summary>A ROLLBACK's view of an indexed file: the prime tree and the alternate trees under
     /// <paramref name="orders"/>. A before-image is written back under its prime key with its old ordinal vector, and the
     /// alternate trees' composite entries are rebuilt from that vector, the record's current entries removed (found from
     /// its current frame) and the image's inserted, so the duplicate order of §2023:14.9.35.4 GR24 is the one at the last
     /// COMMIT (the release mint only ever grows). <paramref name="entriesOf"/> is the connector's: a frame's alternate
-    /// entries (its key values and ordinals, suppression applied) given the number of release ordinals the FILE's frames
+    /// entries (its key values and ordinals, suppression applied) given the number of release ordinals the file's frames
     /// carry (its meta page's key table, which the file being restored states), null for a frame it cannot decode ('30').</summary>
     public static RestoringTreesFactory Restoring(IndexedKeyOrders orders,
         Func<int, byte[], IReadOnlyList<(int Key, byte[] Entry)>?> entriesOf) =>

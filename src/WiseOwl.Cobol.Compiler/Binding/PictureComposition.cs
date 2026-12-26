@@ -76,11 +76,11 @@ internal enum PicRole
 /// <summary>
 /// The composition validator for a Format-1 PICTURE character-string: ISO/IEC 1989:2023 §2023:13.18.40.3's
 /// composition syntax rules plus §2023:13.18.40.6's Table 10 precedence, as one pass over the repeat-expanded symbol
-/// string. It answers the second obligation of SR2 ("Character-string-1 shall consist of an ALLOWABLE
-/// COMBINATION of characters used as picture symbols. The allowable combinations of symbols for a PICTURE clause
-/// are specified in 13.18.40.6, Precedence rules") which <see cref="PictureAnalyzer"/>'s symbol loop, testing
-/// membership only, never reached.
-/// <para>The shape is deliberate (data-model design D24). Table 10 is DATA (the 24×24 matrix
+/// string. It answers the second obligation of SR2 ("Character-string-1 shall consist of an allowable
+/// combination of characters used as picture symbols. The allowable combinations of symbols for a PICTURE clause
+/// are specified in 13.18.40.6, Precedence rules"), which <see cref="PictureAnalyzer"/>'s symbol loop, testing
+/// membership only, does not test.
+/// <para>The shape is deliberate. Table 10 is data (the 24×24 matrix
 /// transcribed cell-for-cell in the standard's own printed order, drift-tested against
 /// <c>specs/ISO_COBOL_2023.md</c>) and the composition rules are a fixed, cited sequence of declarative checks.
 /// Symbol ORDER is decided by assigning each occurrence its Table-10 role and asking the matrix about every
@@ -99,9 +99,9 @@ internal static class PictureComposition
     /// <summary>
     /// Test seam: when set, every Table-10 walk (<see cref="Precedence"/>) reports how many role
     /// tests it made, one per live symbol per candidate assignment, plus the culprit scan on a refusal. The scale
-    /// gate asserts that COUNT grows linearly with the symbol count; it replaced a stopwatch ratio that a loaded
-    /// runner turned red with no code change. <see cref="AsyncLocal{T}"/>, so only the observing test's own
-    /// analysis reports here while the Unit assembly runs in parallel.
+    /// test asserts that count grows linearly with the symbol count, which a wall-clock measurement cannot do
+    /// reliably. <see cref="AsyncLocal{T}"/>, so only the observing test's own analysis reports here while the Unit
+    /// assembly runs in parallel.
     /// </summary>
     internal static readonly AsyncLocal<Action<long>?> WalkObserver = new();
 
@@ -198,8 +198,8 @@ internal static class PictureComposition
     /// holds as many symbols as the item has positions, while the composition rules ask only which symbols occur, how
     /// often, and in what order. Every rule here is a question about runs: a count is a sum of run lengths, a position the
     /// ordinal of a run's first or last symbol, adjacency the order of runs, and Table 10 is asked once per run, plus once
-    /// more where a run repeats a role whose own row may refuse it. One symbol per element cost 30 s for a 64 M-position
-    /// PICTURE (a string allocated per character, and each rule a pass over 64 M elements).</para></summary>
+    /// more where a run repeats a role whose own row may refuse it. One element per symbol would make each rule a pass
+    /// over 64 M elements for a 64 M-position PICTURE.</para></summary>
     internal readonly record struct Sym(string Text, char Kind, int At, int Count)
     {
         /// <summary>The ordinal of the run's last symbol.</summary>
@@ -213,9 +213,7 @@ internal static class PictureComposition
     /// interchanged") decide which character plays the decimal separator in every rule that names "the symbol
     /// period" (SR12 b in both of its forms, SR17, SR20, Table 10's period row). Every consumer asks this pair
     /// instead of spelling <c>decimalPointIsComma ? ',' : '.'</c> itself: the composition validator, the
-    /// floating-string detector, the FOR-form symbol screen and the floating-point significand each had their
-    /// own copy, and the last two forgot the swap. <c>PictureSeparatorDriftTests</c> fails if a literal ternary
-    /// returns.</summary>
+    /// floating-string detector, the FOR-form symbol screen and the floating-point significand.</summary>
     internal static char DecimalSeparator(bool decimalPointIsComma) => decimalPointIsComma ? ',' : '.';
 
     /// <summary>The grouping separator: the symbol <see cref="DecimalSeparator"/> is not (SR13).</summary>
@@ -269,13 +267,10 @@ internal static class PictureComposition
         // The one definition of the digit positions (§2023:13.18.40.4 GR14): 9, the zero-suppression
         // symbols, every 'P' ("not counted in the size of the item, but each symbol 'P' is counted in the maximum number
         // of digit positions") and each occurrence of a floating insertion string, of every floating insertion symbol
-        // §2023:13.18.40.5 GR6 names: "The currency symbol, the extended editing sign control symbols, if specified,
-        // and the fixed editing sign control symbols '+' and '-' are used as the floating insertion symbols", each
         // string's second symbol "the leftmost limit of the numeric data". SR16 asks only for the leftmost and the
-        // rightmost, and the P split below (which the analyzer's scale reads from the shape) is decided from them. This
-        // list once left out the extended symbols while the analyzer's own copy counted them, so `PIC LLLPPV EDITING L
-        // FOR NEGATIVE IS "-"` was refused (the 'P's read as LEADING) and `PIC LLPP99` bound with the 'P's between two
-        // digit positions.
+        // rightmost, and the P split below (which the analyzer's scale reads from the shape) is decided from them. The
+        // extended symbols must be counted, or `PIC LLLPPV EDITING L FOR NEGATIVE IS "-"` reads its 'P's as leading
+        // and `PIC LLPP99` binds with the 'P's between two digit positions.
         int firstDigit = -1, lastDigit = -1;
         for (int r = 0; r < runs; r++)
             if (syms[r].Kind is '9' or 'Z' or '*' or 'P' || IsFloating(r))
@@ -474,10 +469,10 @@ internal static class PictureComposition
             }
         }
 
-        // SR12 a) "Character-string-1 shall contain: — at least on[e] one of the symbols from the set 'A', 'N',
+        // SR12 a) "Character-string-1 shall contain: — at least on one of the symbols from the set 'A', 'N',
         // 'X', 'Z', '1', '9', *', or — at least two occurrences of one of the symbols from the set character-1,
-        // 'x', '+', '-', and the currency symbol." (The two printed defects ("at least on one" and the
-        // lowercase "'x'", which is the symbol 'X' and is already covered by the first bullet) are the printed
+        // 'x', '+', '-', and the currency symbol." (The two printed defects, "at least on one" and the
+        // lowercase "'x'" (which is the symbol 'X' and is already covered by the first bullet), are the printed
         // standard's, verified against the canonical PDF; the transcription is faithful.) Without one of these a
         // character-string describes no digit position and no character position, so it defines no category at
         // all (§2023:13.18.40.4 GR5-GR13).
@@ -501,12 +496,12 @@ internal static class PictureComposition
 
         // SR29 "For floating insertion, at least one insertion symbol shall be specified to the left of the
         // decimal point position." A floating string is anchored left of the point by definition: §2023:13.18.40.5
-        // rule 6 a) represents "any or all of the leading numeric character positions TO THE LEFT of the decimal
-        // point position by the same insertion symbol", and rule 6 b) "ALL of the numeric character positions",
+        // rule 6 a) represents "any or all of the leading numeric character positions to the left of the decimal
+        // point position by the same insertion symbol", and rule 6 b) "all of the numeric character positions",
         // whose result "is the same as if the floating insertion editing were defined only to the left of the
         // decimal point position". A string lying wholly to the right of the point matches neither, so the
-        // standard defines no image for it: `PIC .$$` and `PIC V--` are not merely unrejected today, they
-        // render one the rules do not derive. Table 10 refuses most of these shapes already,
+        // standard defines no image for it: `PIC .$$` and `PIC V--` would render an image the rules do not
+        // derive. Table 10 refuses most of these shapes already,
         // because a '9' may not precede a right-of-point floating symbol; what it cannot refuse is the string
         // that has nothing to its left but the point itself (`PIC .$$`, `PIC V$$`, `PIC B.++`), which is exactly
         // the residue this rule names.
@@ -530,8 +525,8 @@ internal static class PictureComposition
 
         // ── §2023:13.18.40.6 Table 10: the ORDER question SR2 delegates ("The allowable combinations of symbols for
         // a PICTURE clause are specified in 13.18.40.6, Precedence rules"). Assign every occurrence its role,
-        // then require an 'x' for every ordered pair: an 'x' means the column symbol "may precede (BUT NOT
-        // NECESSARILY IMMEDIATELY)" the row symbol, so the relation binds non-adjacent pairs too.
+        // then require an 'x' for every ordered pair: an 'x' means the column symbol "may precede (but not
+        // necessarily immediately)" the row symbol, so the relation binds non-adjacent pairs too.
         if (!Precedence(syms, cs, char1, char1Extended, dp, decimalSep, grouping, IsFloating, leadingP,
                 edition.DialectLevel, $"invalid {Shown()} — {where}", m => Fail(m)))
             return null;
@@ -578,36 +573,35 @@ internal static class PictureComposition
     /// The one definition of a floating insertion STRING (ISO §2023:13.18.40.5 GR6): which RUN belongs to one. The
     /// composition rules read it here and <see cref="PictureAnalyzer"/>'s geometry and EDITING rules read it from the
     /// <see cref="PictureShape"/> <see cref="Validate"/> returns, so the two can never disagree.
-    /// "Floating insertion editing is indicated by specifying a string of at least two IDENTICAL floating
+    /// "Floating insertion editing is indicated by specifying a string of at least two identical floating
     /// insertion editing symbols. Any of the simple insertion editing symbols embedded in this string or to the
     /// immediate right of this string are part of the string" - and rule 6 b) lets the string span the decimal
-    /// point ("The second way is to represent ALL of the numeric character positions by the same insertion
+    /// point ("The second way is to represent all of the numeric character positions by the same insertion
     /// symbol"), so what states the point, the decimal separator or the symbol 'V', continues a run as well:
     /// <c>PIC $$V$</c> is one string, as <c>PIC $$.$</c> is. Floating-ness is therefore an adjacency
     /// property, never a bare occurrence count: <c>PIC +999+</c>, <c>PIC $999$</c> and <c>PIC L999L</c> hold two
-    /// FIXED occurrences each (rule 5), which SR24 bounds to one for '+', '-' and the currency symbol.
+    /// fixed occurrences each (rule 5), which SR24 bounds to one for '+', '-' and the currency symbol.
     /// </summary>
     private static bool[] MarkFloating(List<Sym> syms, char cs, IReadOnlySet<char> char1,
         IReadOnlySet<char> char1Extended, char decimalSep, char grouping)
     {
         int n = syms.Count;
         var floating = new bool[n];
-        // "Any of the SIMPLE INSERTION editing symbols embedded in this string or to the immediate right of this
+        // "Any of the simple insertion editing symbols embedded in this string or to the immediate right of this
         // string are part of the string" (ISO §2023:13.18.40.5 GR6), plus, by rule 6 b), which represents all the
-        // numeric character positions, the decimal point, written or implied ('V'). The simple-insertion SET is CobolEdit's, read and not
+        // numeric character positions, the decimal point, written or implied ('V'). The simple-insertion set is CobolEdit's, read and not
         // re-spelled (a copy written out at several sites would drift, for instance to {',', 'B'}).
         // A PICTURE EDITING character-1 stays transparent to this walk in either form, for the reason the role map
         // below records: it constrains no neighbour, and breaking a floating run on one would answer a Table-10
         // question the standard does not ask here.
         bool Embedded(char c) => IsEmbedded(c, char1, decimalSep, grouping);
         // The floating insertion symbols are §2023:13.18.40.5 GR6's own list, all four kinds: "The currency
-        // symbol, the EXTENDED EDITING SIGN CONTROL SYMBOLS, if specified, and the fixed editing sign control
+        // symbol, the extended editing sign control symbols, if specified, and the fixed editing sign control
         // symbols '+' and '-' are used as the floating insertion symbols." The extended ones are exactly the
         // character-1 letters declared with a FOR phrase (SR12), which is why they arrive as their own set
         // rather than being guessed from the character-string: an IS-form character-1 is a simple insertion
         // symbol (rule 3) and stays transparent to this walk, an extended one is a candidate for the ≥2 test
-        // below. Leaving them out is what made `PIC LLLL9.99F` a render gap: its LLLL is a
-        // floating string that no detector saw.
+        // below. Without them the LLLL of `PIC LLLL9.99F`, a floating string, would go undetected.
         var floatSymbols = new List<char>(3 + char1Extended.Count) { '+', '-', cs };
         floatSymbols.AddRange(char1Extended);
         foreach (char sym in floatSymbols)
@@ -655,7 +649,7 @@ internal static class PictureComposition
         yield return cs;
     }
 
-    /// <summary>The Table-10 walk. Two symbol kinds are POSITION-AMBIGUOUS (a non-floating '+'/'−' is either
+    /// <summary>The Table-10 walk. Two symbol kinds are position-ambiguous (a non-floating '+'/'−' is either
     /// the leading or the trailing sign, and a non-floating currency symbol either the leading or the trailing
     /// one) so the assignment is searched rather than guessed: the string is an allowable combination when some
     /// assignment satisfies the matrix. SR24 has already bounded each to one occurrence, so the search is at most
@@ -702,8 +696,8 @@ internal static class PictureComposition
             //    position before it (`PIC 99LL`) is the blank cell `PIC 99++` and `PIC 99$$` hit, and the string
             //    is asked of the matrix as a floating symbol, left or right of the point, but never enters the
             //    walk's set of seen roles: what may follow it is not Table 10's to say (Annex D.24's fixed trailing
-            //    `F` in `LLLL9.99F`, the adjudicated `PIC LLLZZ9` of SR12 b);
-            //  - the ORDER of one currency-like SYMBOL against another is not the matrix's: the blank
+            //    `F` in `LLLL9.99F`, and `PIC LLLZZ9` of SR12 b);
+            //  - the order of one currency-like symbol against another is not the matrix's: the blank
             //    leading-currency-before-trailing-currency cell would refuse the very pairs SR25 ("the first
             //    occurrence of the EDITING phrase shall be for the leftmost symbol … the second … for the rightmost
             //    symbol": Annex D.24's `PIC L9999.99F`) and SR26 (a currency symbol "optionally preceded by
@@ -772,7 +766,7 @@ internal static class PictureComposition
         // micro-optimization: `ExpandRepeats` turns `PIC X(30000)` into a 30 000-symbol string (SR4's
         // 63-character limit is on character-string-1 as written, which `X(30000)` obeys), and a pair loop over
         // that is 9x10^8 comparisons inside the binder.
-        // A RUN is asked of the matrix once for its first symbol and, when it repeats, once more for its second: by then
+        // A run is asked of the matrix once for its first symbol and, when it repeats, once more for its second: by then
         // its own role is in `seen`, and a role whose own row refuses it (the empty S and leading-sign rows) may not
         // repeat. Every later symbol of the run asks the same question again with the same `seen`, so the answer is the
         // second's.
@@ -801,12 +795,12 @@ internal static class PictureComposition
                         mayPrecede |= MayPrecede[(int)(role[j] == PicRole.FloatCurrencyLeft ? PicRole.FloatSignLeft : PicRole.FloatSignRight)];
                     int refused = seen & ~mayPrecede;
                     // The pair-of-currency-likes exemption (see the role map above): a fixed currency symbol is bounded to
-                    // one by SR24, so before extended symbols took these roles a currency role was never in `seen` when
-                    // a currency role was asked and the exemption removed nothing.
+                    // one by SR24, so unless an extended symbol has taken these roles, no currency role is in `seen` when
+                    // a currency role is asked and the exemption removes nothing.
                     if (role[j] is PicRole.CurrencyLeading or PicRole.CurrencyTrailing) refused &= ~CurrencyLikeRoles;
                     if (refused != 0)
                     {
-                        // Report the lowest refused role's FIRST occurrence: deterministic, and the symbol a
+                        // Report the lowest refused role's first occurrence: deterministic, and the symbol a
                         // reader would name (the earliest one the row forbids). The run itself holds it when the
                         // refusal is the run's own repetition.
                         var culprit = (PicRole)System.Numerics.BitOperations.TrailingZeroCount(refused);
@@ -880,7 +874,7 @@ internal static class PictureComposition
 /// <summary>
 /// The resolved shape of a legal Format-1 character-string: what <see cref="PictureComposition.Validate"/> derived to
 /// decide the composition, handed to <see cref="PictureAnalyzer"/>'s geometry and EDITING rules so neither derives it
-/// a second time (the PictureParser seam of DESIGN-architecture-review §8.3). It holds the symbol runs,
+/// a second time. It holds the symbol runs,
 /// which of them belong to a floating insertion string (§2023:13.18.40.5 GR6, <see cref="PictureComposition"/>'s
 /// one definition), and the split of the 'P' string between the leftmost and the rightmost digit positions
 /// (§2023:13.18.40.4 GR14), all counted from the one list of digit positions the composition rules read.
@@ -926,9 +920,9 @@ internal sealed class PictureShape
     /// the character-string has none.</summary>
     public (char Symbol, int Occurrences) FloatingString { get; }
 
-    /// <summary>Is any occurrence of <paramref name="letter"/> part of a floating insertion string?, rule 6's own
+    /// <summary>Is any occurrence of <paramref name="letter"/> part of a floating insertion string? This is rule 6's
     /// adjacency test, which is what <c>CobolEdit.EditRule.Floating</c> records for an extended character-1: a bare
-    /// occurrence count is not that test, since <c>PIC L999L</c> holds two FIXED occurrences, each rendering its own
+    /// occurrence count is not that test, since <c>PIC L999L</c> holds two fixed occurrences, each rendering its own
     /// sign literal.</summary>
     public bool IsFloating(char letter)
     {

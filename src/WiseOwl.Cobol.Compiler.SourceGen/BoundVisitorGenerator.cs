@@ -7,7 +7,8 @@ using Microsoft.CodeAnalysis.Text;
 namespace WiseOwl.Cobol.Compiler.SourceGen;
 
 /// <summary>
-/// Emits the one exhaustive dispatch over the compiler's bound tree (rearchitecture EXEC STEP A / PHASE-07 Step 6).
+/// Emits the one exhaustive dispatch over the compiler's bound tree, and the generated walks over it (statement
+/// children, value parts, the operand-model walk and rewrite).
 /// For every abstract root marked <c>[BoundNode]</c> (e.g. <c>BoundStatement</c>), it emits a typed
 /// <c>I{Root}Visitor&lt;out T&gt;</c> with one <c>Visit</c> per sealed leaf, plus a <c>BoundVisitor.Accept&lt;T&gt;</c>
 /// extension that dispatches each leaf to its <c>Visit</c>. The exhaustiveness guarantee: a consumer that implements
@@ -17,8 +18,7 @@ namespace WiseOwl.Cobol.Compiler.SourceGen;
 ///
 /// The leaf set is discovered through the Roslyn semantic model (<see cref="INamedTypeSymbol.BaseType"/>), never a
 /// text/regex scan: a base-less helper record cannot be mistaken for a leaf, and the generated file cannot drift
-/// from the source (it is regenerated from the live type graph on every build). This is the canonical C#→C# tooling;
-/// it replaces the ~205 hand-maintained <c>case Bound…</c> arms once the consumers are converted (Step 6b→6f).
+/// from the source (it is regenerated from the live type graph on every build).
 /// </summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class BoundVisitorGenerator : IIncrementalGenerator
@@ -75,7 +75,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
             if (serves) spc.AddSource("BoundNodeAttribute.g.cs", SourceText.From(AttributeSource, Encoding.UTF8));
         });
 
-        // Regenerate from the whole compilation: the bound hierarchy is ~120 types, so a full-model pass every build
+        // Regenerate from the whole compilation: the bound hierarchy is small enough that a full-model pass every build
         // is negligible and keeps the discovery semantic (correctness over micro-incrementality).
         var source = context.CompilationProvider.Select(static (compilation, _) => compilation.AssemblyName == ModelAssemblyName ? BuildSource(compilation) : "");
         context.RegisterSourceOutput(source, static (spc, text) =>
@@ -84,7 +84,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         });
     }
 
-    /// <summary>Walk the compiler assembly's own types, group the non-abstract leaves under each [BoundNode] root
+    /// <summary>Walk the model assembly's own types, group the non-abstract leaves under each [BoundNode] root
     /// (by base-chain), and render the interfaces + Accept dispatch.</summary>
     private static string BuildSource(Compilation compilation)
     {
@@ -166,29 +166,26 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     /// <summary>
     /// Emit <c>BoundStatementTree.OwnValueParts(this BoundStatement) : IEnumerable&lt;object&gt;</c>: every
     /// BoundExpr / BoundCondition / BoundOperand / BoundBoolExpr a statement holds directly (through its own
-    /// properties, its lists, and its single-depth helper records), and not the ones inside its nested statements.
+    /// properties, its lists, and its helper records), and not the ones inside its nested statements.
     ///
-    /// <para><b>Why this exists.</b> The former <c>EcBinder.DirectIntrinsic</c> hand-listed ~17 statement
-    /// kinds and defaulted to <c>false</c>, so the EC-ARGUMENT-FUNCTION ambient gate was emitted for a statement
-    /// only if someone had remembered to add its arm. <b>ISO §2023:15.3 AR14 attaches that condition to the FUNCTION
-    /// REFERENCE, with no statement-kind qualification anywhere</b>, so the identical reference raised in COMPUTE
-    /// and was silent in STRING. A hand-maintained list where a structure belongs; this is the structure, and a
-    /// statement kind added tomorrow is covered without an edit.</para>
+    /// <para><b>Why this exists.</b> <b>ISO §2023:15.3 AR14 attaches the EC-ARGUMENT-FUNCTION condition to the function
+    /// reference, with no statement-kind qualification anywhere</b>, so whether a statement needs that guard must not
+    /// depend on which kind of statement holds the reference. A hand-maintained list of statement kinds can miss one;
+    /// this walk is generated from the types, so a statement kind added later is covered without an edit.</para>
     ///
-    /// <para>The value roots are exactly the <c>[BoundNode]</c> roots that are not <c>BoundStatement</c>: read
-    /// from the semantic model, so a new value hierarchy joins the walk by existing.</para>
+    /// <para>The value roots are the roots named in <see cref="ValueRootNames"/>. Every other <c>[BoundNode]</c> root
+    /// except <c>BoundStatement</c> is a container that the walk goes through to reach the values it holds.</para>
     /// </summary>
     private static void EmitOwnValueParts(StringBuilder sb, List<INamedTypeSymbol> roots, List<INamedTypeSymbol> allTypes)
     {
         var boundStatement = roots.FirstOrDefault(r => r.Name == "BoundStatement");
         if (boundStatement is null) return;
-        // A [BoundNode] root is not automatically a VALUE, some are containers, and treating them as values is
-        // the bug this walk shipped with. `BoundPerformControl` holds a PERFORM's UNTIL condition and
-        // `BoundSetTarget` a SET's target; yielding the container and stopping meant `PERFORM UNTIL FUNCTION
-        // LOG10(0)` still never reached the EC gate, the same silence this walk exists to remove, one level in.
-        // TERMINAL roots are the hierarchies a consumer INTERPRETS directly (BoundValueWalk descends each through
-        // ValueChildren); every other root is walked THROUGH. This is the one place the distinction is written
-        // down, and BoundNodeRootPartitionDriftTests fails if a new root appears without a decision here.
+        // A [BoundNode] root is not automatically a value: some are containers. `BoundPerformControl` holds a
+        // PERFORM's UNTIL condition and `BoundSetTarget` a SET's target; yielding the container and stopping would
+        // keep `PERFORM UNTIL FUNCTION LOG10(0)` from ever reaching the EC gate.
+        // Terminal (value) roots are the hierarchies a consumer interprets directly (BoundValueWalk descends each
+        // through ValueChildren); every other root is walked through. ValueRootNames is where the distinction is
+        // written down, so a new root is treated as a container unless its name is added there.
         var valueRoots = roots.Where(r => ValueRootNames.Contains(r.Name)).ToList();
         var containerRoots = roots
             .Where(r => !SymbolEqualityComparer.Default.Equals(r, boundStatement) && !ValueRootNames.Contains(r.Name))
@@ -266,7 +263,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
 
     /// <summary>The value-side twin of <see cref="CollectSources"/>: accumulate the C# expressions yielding every
     /// value node a property contributes. Mirrors its structure deliberately: a value node, a list of them, or the
-    /// value properties of a single-depth helper record (a SizeErrorPhrase's condition, a BoundSearchWhen's match).
+    /// value properties of a helper record (a BoundSearchWhen's condition).
     /// It does not descend into nested BoundStatements: those belong to the caller's StatementChildren recursion,
     /// and descending here would double-count them.</summary>
     private static void CollectValueSources(string access, ITypeSymbol type, INamedTypeSymbol boundStatement,
@@ -280,10 +277,9 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
             sources.Add($"V({access})");
             return;
         }
-        // A container root (BoundPerformControl, BoundSetTarget) is walked THROUGH via its generated helper, which
-        // pattern-matches the root's leaves. Yielding the container itself and stopping is what left
-        // `PERFORM UNTIL FUNCTION LOG10(0)` silent after the first cut of this walk: the container is not a value,
-        // it holds one.
+        // A container root (BoundPerformControl, BoundSetTarget) is walked through via its generated helper, which
+        // pattern-matches the root's leaves. Yielding the container itself and stopping would miss what it holds
+        // (`PERFORM UNTIL FUNCTION LOG10(0)`): the container is not a value, it holds one.
         if (containerRoots.FirstOrDefault(r => IsDerivedFrom(type, r) || SymbolEqualityComparer.Default.Equals(type, r))
             is { } croot)
         {
@@ -299,7 +295,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
                 return;
             }
             // A list of a container root's nodes (an INITIALIZE loop's body, a VALIDATE loop's steps): each element is walked
-            // THROUGH, as a single one is above.
+            // through, as a single one is above.
             if (containerRoots.FirstOrDefault(r => IsDerivedFrom(elem, r) || SymbolEqualityComparer.Default.Equals(elem, r))
                 is { } listRoot)
             {
@@ -328,7 +324,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     }
 
     /// <summary>
-    /// Emit <c>BoundOperandWalk</c> (DESIGN-architecture-review §8.5 (b)): the state every type of the operand
+    /// Emit <c>BoundOperandWalk</c> and <c>BoundOperandRewrite</c>: the state every type of the operand
     /// model holds, handed one value at a time to a caller's policy. The operand model is every type of the bound namespace and
     /// every type deriving from one marked <c>[OperandModel]</c> (a place, an access path, an access segment, a position, a
     /// window coding, a current occurrence count, an offset term); the walk covers the ones reachable from the bound tree's
@@ -845,9 +841,9 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         SymbolEqualityComparer.Default.Equals(t, boundStatement) || IsDerivedFrom(t, boundStatement);
 
     /// <summary>The members a walk reads: a tuple's elements (a <c>ValueTuple</c> declares fields, no
-    /// properties, so <see cref="InstanceProps"/> saw none and a value node held in a tuple, as
-    /// <c>BoundCancel.Targets</c> holds its dynamic name, was invisible to every walk), otherwise the public instance
-    /// properties. One enumeration for the statement walk and the value walk, so neither can skip a shape the other reads.</summary>
+    /// properties, so <see cref="InstanceProps"/> would see none of them, and a value node can be held in a tuple, as
+    /// <c>BoundCancel.Targets</c> holds its dynamic name), otherwise the public instance properties the type itself
+    /// declares. One enumeration for the statement walk and the value walk, so neither can skip a shape the other reads.</summary>
     private static IEnumerable<(string Name, ITypeSymbol Type)> Members(INamedTypeSymbol t) =>
         t.IsTupleType
             ? t.TupleElements.Select(f => (f.Name, f.Type))

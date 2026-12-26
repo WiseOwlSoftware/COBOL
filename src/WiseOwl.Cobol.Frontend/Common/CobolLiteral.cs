@@ -15,22 +15,20 @@ public enum LiteralRule { Repertoire, HexGrouping, Length }
 
 /// <summary>
 /// The one COBOL string-literal codec (ISO/IEC 1989:2023 §2023:8.3.3.1, the quotation-mark (<c>"…"</c>) and
-/// apostrophe (<c>'…'</c>) delimiter forms are EQUAL-STANDING; the delimiters are not part of the value, and a
+/// apostrophe (<c>'…'</c>) delimiter forms are equal-standing; the delimiters are not part of the value, and a
 /// doubled opening delimiter inside is one embedded delimiter). National / boolean literals (<c>N"…"</c>/<c>B"…"</c>
-/// and their apostrophe forms, ISO §2023:8.3.3.5/§2023:8.3.3.4) carry the prefix letter as part of the token. This single
-/// codec (rearchitecture phase 05, Step 1) replaces the three per-layer <c>DecodeCobolString</c>/<c>DecodeString</c>
-/// twins AND the hard-coded <c>'"'</c>-only guards that gate whether
-/// to decode: such a guard would let an apostrophe-delimited <c>VALUE 'x'</c> fall through to raw text.
+/// and their apostrophe forms, ISO §2023:8.3.3.5/§2023:8.3.3.4) carry the prefix letter as part of the token. Every
+/// layer decodes through this class, so no guard that tests only for <c>'"'</c> can let an apostrophe-delimited
+/// <c>VALUE 'x'</c> fall through to raw text.
 /// </summary>
 public static class CobolLiteral
 {
     /// <summary>The prefix letters a quoted literal may carry: <c>N</c> national (§2023:8.3.3.5), <c>B</c> boolean
     /// (§2023:8.3.3.4), <c>X</c> hexadecimal-format alphanumeric (§2023:8.3.3.2).</summary>
     /// <remarks>
-    /// one list, read by both <see cref="IsStringLiteral"/> and <see cref="Decode"/>. It was written down in
-    /// both of them, and both copies omitted <c>X</c>, so a hexadecimal literal was neither recognised as a
-    /// literal nor decoded as one, and every caller that pairs those two methods (all of them) mishandled it in
-    /// two different ways at once. Adding a prefix is now an edit to this string.
+    /// One list, read through <see cref="OpeningDelimiterAt"/> by both <see cref="IsStringLiteral"/> and
+    /// <see cref="Decode"/>, so a literal is recognised and decoded by the same prefixes. <c>X</c> belongs to it: a
+    /// hexadecimal literal is a literal. Adding a prefix is an edit to this string.
     /// </remarks>
     private const string PrefixLetters = "NnBbXx";
 
@@ -41,8 +39,8 @@ public static class CobolLiteral
         int open = OpeningDelimiterAt(raw);
         if (open < 0) return null;
         string body = raw[open..];
-        // One literal, well-formed: the former first/last-character test answered "a literal" for
-        // `"A"&"B"` (a concatenation's source text) and Decode then produced `A"&"B`. Inside the delimiters an
+        // One literal, well-formed: a test of the first and last character alone would answer "a literal" for
+        // `"A"&"B"` (a concatenation's source text) and Decode would then produce `A"&"B`. Inside the delimiters an
         // embedded delimiter shall be doubled (§2023:8.3.3.2.3 SR3), so an undoubled one before the end is not this literal.
         if (body.Length < 2 || body[^1] != body[0]) return null;
         char d = body[0];
@@ -55,11 +53,11 @@ public static class CobolLiteral
     /// its prefix (0 for <c>"…"</c>, 1 for <c>N"…"</c> / <c>B"…"</c> / <c>X"…"</c>, 2 for <c>NX"…"</c> / <c>BX"…"</c>),
     /// or -1 when <paramref name="raw"/> does not open one. Whether a closing delimiter follows is not asked here.</summary>
     private static int OpeningDelimiterAt(string raw) =>
-        // The TWO-LETTER prefixes are tested first, and the order is the whole CORRECTNESS argument.
+        // The two-letter prefixes are tested first, and the order is what makes this correct.
         // `NX"…"` is §2023:8.3.3.5.2 Format 2 (hexadecimal-national) and `BX"…"` is §2023:8.3.3.4.2
-        // Format 2 (hexadecimal-boolean). Both open with a letter that is ALSO a single-letter prefix, so a
-        // single-letter test running first sees `N` followed by `X` rather than a quote, concludes "not a
-        // literal", and hands back the raw source text, which is precisely how the token would degrade.
+        // Format 2 (hexadecimal-boolean). Both open with a letter that is also a single-letter prefix, so a
+        // single-letter test running first would see `N` followed by `X` rather than a quote, conclude "not a
+        // literal", and hand back the raw source text.
         raw.Length >= 3 && raw[0] is 'N' or 'n' or 'B' or 'b' && raw[1] is 'X' or 'x' && raw[2] is '"' or '\'' ? 2
         : raw.Length >= 2 && PrefixLetters.Contains(raw[0]) && raw[1] is '"' or '\'' ? 1
         : raw.Length >= 1 && raw[0] is '"' or '\'' ? 0
@@ -84,8 +82,7 @@ public static class CobolLiteral
     }
 
     /// <summary>True when <paramref name="raw"/> is a quoted literal in either ISO delimiter, optionally with an
-    /// <c>N</c>/<c>B</c>/<c>X</c> prefix letter. This is the delimiter-agnostic replacement for the former
-    /// <c>raw[0] == '"'</c> guards.</summary>
+    /// <c>N</c>/<c>B</c>/<c>X</c> prefix letter or <c>NX</c>/<c>BX</c> prefix. It accepts either delimiter.</summary>
     /// <remarks>
     /// A hexadecimal literal answers true, because §2023:8.3.3.2 makes it one form of an alphanumeric literal rather
     /// than a separate kind of thing. Every caller pairs this with <see cref="Decode"/>, so the two agreeing is
@@ -98,19 +95,18 @@ public static class CobolLiteral
     /// "If the opening and closing delimiters are contiguous, the length of the literal is zero"), asked of the
     /// quoted body AFTER the prefix letters, so every spelling the four formats admit (<c>""</c>, <c>''</c>,
     /// <c>N""</c>, <c>B""</c>, <c>X""</c>, <c>NX""</c>, <c>BX""</c>) answers true and nothing else does.
-    /// <para>NOT <c>Decode(raw).Length == 0</c>: <see cref="Decode"/> yields the empty string for an ILL-FORMED
+    /// <para>Not <c>Decode(raw).Length == 0</c>: <see cref="Decode"/> yields the empty string for an ill-formed
     /// hexadecimal literal too (<c>X"414"</c>, the §2023:8.3.3.2.3 SR6 grouping violation <see cref="HexGroupViolation"/>
     /// reports), so that spelling of the question would answer "zero-length" for a literal that is not one, and the
     /// several syntax rules that forbid a zero-length literal (§2023:14.9.37.3 SR13, §2023:12.3.7.3 SR11, …) would report the
     /// wrong rule.</para></summary>
     public static bool IsZeroLength(string raw) => SplitLiteral(raw) is { Body.Length: 2 };
 
-    /// <summary>The CLASS of a quoted literal by its prefix, ISO §2023:8.3.3.2 (<c>"…"</c> / <c>X"…"</c> alphanumeric),
+    /// <summary>The class of a quoted literal by its prefix, ISO §2023:8.3.3.2 (<c>"…"</c> / <c>X"…"</c> alphanumeric),
     /// §2023:8.3.3.5 (<c>N"…"</c> / <c>NX"…"</c> national), §2023:8.3.3.4 (<c>B"…"</c> / <c>BX"…"</c> boolean), or
-    /// <see langword="null"/> when <paramref name="raw"/> is not a quoted literal. The one classifier:
-    /// the VALUE-clause validator computed the class from <c>raw[0]</c>/<c>raw[1]</c> and so refused the
-    /// Format-2 hexadecimal spellings (<c>NX"…"</c>, <c>BX"…"</c>) and every <c>ALL literal</c>; the ALL-figurative
-    /// binder tested two token kinds of four. Both ask this now.</summary>
+    /// <see langword="null"/> when <paramref name="raw"/> is not a quoted literal. The one classifier: the VALUE-clause
+    /// validator and the ALL-figurative binder both ask it, so the Format-2 hexadecimal spellings (<c>NX"…"</c>,
+    /// <c>BX"…"</c>) and <c>ALL literal</c> get their class.</summary>
     public static LiteralClass? ClassOf(string raw) => SplitLiteral(raw) is { } lit ? ClassOfPrefix(lit.Prefix) : null;
 
     /// <summary>The class and format of a delimited literal TOKEN by its written prefix: the question
@@ -170,20 +166,12 @@ public static class CobolLiteral
     /// <summary>Decode a <c>STRINGLIT</c> (or an <c>N</c>/<c>B</c>/<c>X</c>-prefixed national, boolean or
     /// hexadecimal literal) to its character value; returns <paramref name="raw"/> unchanged when it is not a
     /// quoted literal. Unwraps either delimiter and collapses a doubled opening delimiter to one embedded
-    /// delimiter (§2023:8.3.3.1). Body ported verbatim from the retired <c>EmitText.DecodeCobolString</c> twin.</summary>
+    /// delimiter (§2023:8.3.3.1).</summary>
     /// <remarks>
-    /// the <c>X</c> arm is the fourth COPY of a dispatch DA3 found three of, and it belongs here rather than
-    /// at the call sites. This decoder handled the <c>N</c> and <c>B</c> prefixes and silently returned a
-    /// hexadecimal literal as its own source text, so every caller that did not separately think to call
-    /// <see cref="DecodeHex"/> got the characters <c>X"4142"</c> where the standard gives <c>AB</c>. The VALUE
-    /// path was exactly such a caller: <c>01 B PIC X(2) VALUE X"4142"</c> initialized the item to <c>X"</c> (the
-    /// literal's source text, truncated to the picture) with no diagnostic, while <c>MOVE X"4142" TO B</c>
-    /// correctly stored <c>AB</c>. Silent data corruption, and the two paths disagreed with each other.
-    /// <para>
-    /// Adding a hex arm at <c>ValueInitializer</c> would have made it the fifth copy. §2023:8.3.3.2 makes a
+    /// The hexadecimal (<c>X</c>) form is decoded here and not left to the callers: §2023:8.3.3.2 makes a
     /// hexadecimal literal one form of an alphanumeric literal, not a separate kind of thing, so the decoder that
-    /// owns "literal text → characters" owns this too (<c>feedback_one_rule_one_place</c>).
-    /// </para>
+    /// owns "literal text → characters" owns this too. So <c>VALUE X"4142"</c> and <c>MOVE X"4142" TO B</c>
+    /// both store <c>AB</c>.
     /// <para>
     /// Delegation is keyed on the parsed prefix from <see cref="SplitLiteral"/>, never on a leading <c>X</c>
     /// alone: <see cref="DecodeHex"/> returns the empty string for anything it does not recognise, so a bare
@@ -201,7 +189,7 @@ public static class CobolLiteral
         if (lit.Prefix == "NX") return DecodeHexGroups(lit.Body[1..^1], 4);
         // §2023:8.3.3.4.2 Format 2: hexadecimal-boolean. §2023:8.3.3.4.4 GR5 spells the mapping out digit by digit
         // ("'0' is B\"0000\" … 'F' is B\"1111\""), i.e. each hexadecimal digit is four boolean characters, and a
-        // boolean item stores those as the '0'/'1' characters of the D-B1 bit-string world.
+        // boolean item stores those as '0'/'1' characters.
         if (lit.Prefix == "BX")
         {
             if (!IsInRepertoire(lit.Body[1..^1])) return "";   // §2023:8.3.3.4.3 SR3: reported by RepertoireViolation
@@ -215,7 +203,7 @@ public static class CobolLiteral
     }
 
     /// <summary>
-    /// ⭐ The §2023:8.3.3 hexadecimal grouping rule, for all three literal forms: a message naming the offending
+    /// The §2023:8.3.3 hexadecimal grouping rule, for all three literal forms: a message naming the offending
     /// clause, or <see langword="null"/> when the literal is well formed or is not a hexadecimal literal at all.
     /// </summary>
     /// <remarks>
@@ -226,12 +214,12 @@ public static class CobolLiteral
     /// <item><c>NX"…"</c>, §2023:8.3.3.5.3 <b>r5</b>: the same sentence for national, and D-N1 stores one UTF-16 code
     /// unit per national position, so it is four.</item>
     /// <item><c>BX"…"</c>, §2023:8.3.3.4.3 <b>r3</b> says only "Hexadecimal-digit-1 shall be a hexadecimal digit".
-    /// <b>There is no grouping rule</b>, because §2023:8.3.3.4.4 GR5 maps each digit individually to four boolean
-    /// characters. Any digit count is well formed, so this returns null for BX always (writing a group check
-    /// for it "for symmetry" would reject legal source.</item>
+    /// There is no grouping rule, because §2023:8.3.3.4.4 GR5 maps each digit individually to four boolean
+    /// characters. Any digit count is well formed, so this returns null for BX always (a group check
+    /// for it "for symmetry" would reject legal source).</item>
     /// </list>
     /// <para>
-    /// an ILL-FORMED hex literal must not decode to the empty STRING with no diagnostic) <c>X"414"</c> and
+    /// An ill-formed hex literal must not decode to the empty string with no diagnostic: <c>X"414"</c> and
     /// <c>NX"041"</c> would both make <c>FUNCTION LENGTH</c> answer 1, silently, on source the standard rejects. The
     /// decoders return "" for a malformed shape and every caller takes that as the value, so this rule screens it first.
     /// </para>
@@ -255,12 +243,12 @@ public static class CobolLiteral
     }
 
     /// <summary>
-    /// ⭐ A literal's own syntax rules, asked in their one order: the first violated of <see cref="RepertoireViolation"/>,
+    /// A literal's own syntax rules, asked in their one order: the first violated of <see cref="RepertoireViolation"/>,
     /// <see cref="HexGroupViolation"/> and <see cref="LengthViolation"/>, or <see langword="null"/>. Content outside the
     /// repertoire has no digit count to group, and a malformed hexadecimal literal has no value to measure, so the first
-    /// violation is the one to report. Every consumer that meets a literal TOKEN asks this, never the three predicates:
-    /// <c>LiteralScreen</c>, which walks the unit's tree and each compiler-directive operand's fragment (lexed apart
-    /// from the unit and so never on that tree) and nothing else.
+    /// violation is the one to report. Literal tokens are screened through this and not through the three predicates:
+    /// <c>LiteralScreen</c> asks it as it walks the unit's tree and each compiler-directive operand's fragment (which is
+    /// lexed apart from the unit and so is never on that tree).
     /// </summary>
     public static (LiteralRule Rule, string Message)? SyntaxViolation(string raw, int dialectLevel) =>
         RepertoireViolation(raw, dialectLevel) is { } repertoire ? (LiteralRule.Repertoire, repertoire)
@@ -278,7 +266,7 @@ public static class CobolLiteral
     public static string Abbreviated(string raw) => raw.Length <= 40 ? raw : raw[..24] + "…" + raw[^8..];
 
     /// <summary>
-    /// ⭐ The §2023:8.3.3 CONTENT-REPERTOIRE rule of the four prefixed formats whose content is not free text: a message
+    /// The §2023:8.3.3 content-repertoire rule of the four prefixed formats whose content is not free text: a message
     /// naming the offending character and clause, or <see langword="null"/> when the content is within the format's
     /// repertoire or <paramref name="raw"/> is not such a literal.
     /// </summary>
@@ -289,7 +277,7 @@ public static class CobolLiteral
     /// <item><c>BX"…"</c>, §2023:8.3.3.4.3 SR3: "Hexadecimal-digit-1 shall be a hexadecimal digit".</item>
     /// <item><c>B"…"</c>, §2023:8.3.3.4.3 SR2: "Boolean-character-1 shall be a boolean character, '0' or '1'".</item>
     /// </list>
-    /// <para>the lexer does not decide this, and must not. Were its bodies to spell each repertoire, a body
+    /// <para>The lexer does not decide this, and must not. Were its bodies to spell each repertoire, a body
     /// outside it would not be a literal at all and would fall back to IDENTIFIER + Format 1 literal: a silent wrong answer
     /// beside a data item of the prefix's name. Every prefixed body is any quoted content (CobolLexer.g4
     /// HEX_BODY), and this rule is asked of every literal token by <c>LiteralScreen</c>. It precedes the
@@ -330,7 +318,7 @@ public static class CobolLiteral
 
     /// <summary>True when every character of <paramref name="digits"/> is a hexadecimal digit: the precondition every
     /// hexadecimal decoder checks before converting, so a literal <see cref="RepertoireViolation"/> reports decodes to
-    /// "" (the malformed-literal posture <see cref="HexGroupViolation"/> established) rather than throwing.</summary>
+    /// "" (the same posture as for a bad grouping, <see cref="HexGroupViolation"/>) rather than throwing.</summary>
     private static bool IsInRepertoire(string digits) => FirstOutsideRepertoire(digits, hex: true) < 0;
 
     /// <summary>The largest number of character positions a literal of any of the three classes may hold, and the
@@ -347,7 +335,7 @@ public static class CobolLiteral
     /// character positions to 8,191 character positions".</summary>
     public const int MaxLiteralPositionsBeforeRelaxation = 160;
 
-    /// <summary>⭐ The EDITION-KEYED literal bound, in one place beside <see cref="CobolWordRule.MaxLength"/>: how many
+    /// <summary>The edition-keyed literal bound, in one place beside <see cref="CobolWordRule.MaxLength"/>: how many
     /// character positions a literal (and a concatenation's result) of <paramref name="dialectLevel"/> may hold,
     /// <see cref="MaxLiteralPositions"/> where the relaxation is in force, <see cref="MaxLiteralPositionsBeforeRelaxation"/>
     /// before it. The edge is the one the construct registry row <see cref="Constructs.LiteralLength81912014"/> carries
@@ -376,7 +364,7 @@ public static class CobolLiteral
     private static int RelaxedIn { get; } = ConstructRegistry.Find(Constructs.LiteralLength81912014)!.IntroducedIn;
 
     /// <summary>
-    /// ⭐ The §2023:8.3.3 literal length rule, for all three classes and every format of each: a message naming the
+    /// The §2023:8.3.3 literal length rule, for all three classes and every format of each: a message naming the
     /// offending clause, or <see langword="null"/> when the literal is within bounds or is not a quoted literal.
     /// </summary>
     /// <remarks>
@@ -390,7 +378,7 @@ public static class CobolLiteral
     /// </remarks>
     public static string? LengthViolation(string raw, int dialectLevel)
     {
-        // Fast path for the overwhelmingly common short literal (this is asked of EVERY literal token): no format but
+        // Fast path for the overwhelmingly common short literal (this is asked of every literal token): no format but
         // BX"…" decodes to more positions than it has source characters, and BX"…" gives four boolean characters per
         // digit, so a token this short cannot exceed the edition's bound, and no decode is allocated for it.
         if (raw.Length <= MaxLiteralPositionsBeforeRelaxation / 4) return null;   // under the lowest bound's quarter: no lookup
@@ -446,8 +434,7 @@ public static class CobolLiteral
     /// each pair of hexadecimal digits is one character) to its character value; an odd digit count or a non-hexadecimal
     /// digit (both reported by the literal screen) yields the empty string. The
     /// one hex decoder, reached through <see cref="Decode"/> by every literal consumer, the INVOKE
-    /// method name (<c>InvokeOperandRules.OoMethodNameOf</c>, which once kept a private copy that read NX"…" as alphanumeric
-    /// hex) included, and by the §2023:8.8.3 concatenation fold.</summary>
+    /// method name (<c>InvokeOperandRules.OoMethodNameOf</c>) included, and by the §2023:8.8.3 concatenation fold.</summary>
     public static string DecodeHex(string raw)
         => SplitLiteral(raw) is { Prefix: "X" } lit ? DecodeHexGroups(lit.Body[1..^1], 2) : "";
 
@@ -460,8 +447,7 @@ public static class CobolLiteral
     /// <summary>If <paramref name="raw"/> is the figurative <c>ALL "literal"</c> / <c>ALL 'literal'</c> form (a
     /// VALUE / level-88 operand text), the decoded literal; otherwise <see langword="null"/> (e.g. <c>ALL ZEROS</c>,
     /// a figurative word, is handled elsewhere). The decoded twin of <see cref="AllLiteralRaw"/> and not a second
-    /// copy of its test (the ALL prefix was parted in seven places and no two of them the same
-    /// way): tolerant of whether the front-end preserved the space between <c>ALL</c> and the literal, and
-    /// delimiter-agnostic (the former <c>'"'</c>-only guard was the miscompile) because that one test is.</summary>
+    /// copy of its test: tolerant of whether the front-end preserved the space between <c>ALL</c> and the literal, and
+    /// delimiter-agnostic because that one test is.</summary>
     public static string? AllLiteralText(string raw) => AllLiteralRaw(raw) is { } lit ? Decode(lit) : null;
 }

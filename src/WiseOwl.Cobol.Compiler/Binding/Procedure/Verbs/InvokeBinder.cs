@@ -21,10 +21,8 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
     // ── INVOKE (ISO §2023:14.9.23) ─────────────────────────────────────────────────────────────────
 
     /// <summary>Bind one INVOKE: resolve the receiver (identifier-1 first, class-name-1 second, a data-name
-    /// shadows a class-name at reference resolution), the literal method name, and the call form against the
-    /// pass-1 symbol table. Part-2 spine scope: <c>Class "NEW" RETURNING obj</c> and the no-arg instance call
-    /// are live; SELF/SUPER (slice 3b), factory calls (§2023:11.4 slice), USING/RETURNING marshaling,
-    /// universal/dynamic dispatch (D10 wave) stage loud.</summary>
+    /// shadows a class-name at reference resolution), the method name (a literal, or identifier-2 through a universal
+    /// receiver), and the USING and RETURNING operands against the pass-1 symbol table.</summary>
     public BoundStatement OoBindInvoke(Core.InvokeStatementContext inv)
     {
         // The INVOKE statement's own reading of the one invocation site (InvocationSite):
@@ -34,7 +32,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         var site = InvocationSite.OfInvokeStatement(inv);
         // §2023:14.9.23.3 SR9, "Identifier-3 shall be an address-identifier or shall reference a data item defined in the
         // file, working-storage, local-storage, or linkage section": BY REFERENCE NULL is neither, refused by that rule
-        // (it drew the §2023:8.9 reserved-word diagnostic through `dataReference`), CallBinder's SR3 arm is the twin.
+        // (not by the §2023:8.9 reserved-word rule); CallBinder's SR3 arm is the twin.
         // BY CONTENT / BY VALUE NULL are the §2023:8.4.3.10.3 SR1a method-invocation argument.
         // Every other identifier-3 BY REFERENCE is a receiving operand (§2023:14.9.23.3 SR20: "If identifier-3 does not
         // reference an address-identifier, identifier-3 is a receiving operand"), so SELF, SUPER or an object-view written
@@ -60,11 +58,11 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
             _ = host.Receiving.ResolveReceiving(returning);
             return BoundRejected.Reported(ctx.Edition);
         }
-        // INVOKE (§2023:14.9.23, OO) is a COBOL-2002 introduction; the edition gate fires on RECOGNITION in the
-        // VersionConformancePass parse arm (VisitInvokeStatement), never on the BoundInvoke node this method
+        // INVOKE (§2023:14.9.23, OO) is a COBOL-2002 introduction; the edition gate fires on the parsed statement
+        // (OoConstructGate.CheckInvokeStatement), never on the BoundInvoke node this method
         // builds. Keying on the node would be wrong both ways: an INVOKE whose target
         // resolves to neither a data item nor a class returns COBOL0823 before any node exists (so a
-        // below-2002 INVOKE named no edition at all), and BoundInvoke is equally the bound form of a synthesized
+        // below-2002 INVOKE would name no edition at all), and BoundInvoke is equally the bound form of a synthesized
         // property get/set and of NEW / SELF-NEW, none of which is "the INVOKE statement".
         var target = inv.invokeTarget().objectReference();
         using var atReceiver = ctx.Edition.At(target);
@@ -81,7 +79,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
 
         // The method selector: an alphanumeric/national literal binds statically (§2023:14.9.23.3 SR2);
         // identifier-2 (a method name held in a data item) is legal only through a UNIVERSAL receiver
-        // (§2023:14.9.23.3 SR7), the D10 dynamic path. A constant-name is literal-1, never
+        // (§2023:14.9.23.3 SR7), the dynamic path. A constant-name is literal-1, never
         // identifier-2: it "may be used anywhere that a format specifies a literal" (§2023:13.10.3 SR2), so it is asked of
         // the one literal-alias resolution BEFORE the identifier-2 arm (`INVOKE C K` must not draw SR3's
         // COBOL0866 as though K were a data item).
@@ -92,7 +90,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         {
             // §2023:14.9.23.3 SR3: "If object-class-name-1 is specified, literal-1 shall be specified": asked BEFORE the
             // receiver resolves as identifier-1, because a class-name is not a data item and resolving it as one
-            // drew the resolver's false "is not defined". A data-name shadows a class-name, so the
+            // would draw the resolver's false "is not defined". A data-name shadows a class-name, so the
             // class-name reading is taken only for a name that is not a data item (the OoBindByReceiver partition).
             // A parameter-name declared CLASS is an object-class-name in every expansion (§2023:11.3.4 GR6), so SR3 holds for
             // it in the definition bound as itself too.
@@ -110,8 +108,8 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeUniversalReferenceRule.Identifier2MethodNameHeldData);
             }
-            // The resolver reported (or, for a deferred shape, PlaceOrReported reported) why it did not resolve,
-            // a second "not resolvable to storage" error on top named no rule.
+            // The resolver reported (or, for a deferred shape, PlaceOrReported reported) why it did not resolve;
+            // a second "not resolvable to storage" error on top would name no rule.
             // identifier-2 may reference a temporary item: a function's or a method's result that holds the name.
             var temporary = host.SendingId.Temporary(identifier2, "INVOKE");
             if (temporary is BoundOperandError || temporary is null && methodRef is null) return BoundRejected.Reported(ctx.Edition);
@@ -173,7 +171,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         Core.CobolWordContext? superQualifier = target.dataReference() is { } qref ? ctx.Refs.ObjectProperties.QualifiedSuperClass(qref) : null;
         if (target.selfAndSuper() is not null || superQualifier is not null)
         {
-            // Slice 3b: §2023:8.4.3.8: SELF/SUPER are the predefined object references of the CURRENT method's
+            // §2023:8.4.3.8: SELF/SUPER are the predefined object references of the current method's
             // object; legal only within a method body.
             bool isSuper = superQualifier is not null || target.selfAndSuper()!.SUPER() is not null;
             // The word's own token: the bare SELF / SUPER term, or the SUPER that ends `object-class-name-1 OF SUPER`.
@@ -287,8 +285,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
     /// argument carries (an inline invocation, a user-defined function, an object view) are hoisted by the argument
     /// binding ahead of the statement exactly as on the typed path, and they RUN before the raise; what the exception withholds
     /// (GR7 a)) is only the values that would be made available to a method. The node is therefore the raise alone
-    /// (<see cref="BoundInvokeNull"/>): it passes nothing and delivers nothing, and the argument evaluations precede it
-    /// (pinned by conformance case pb1136_invoke_null_receiver, line evaluated).</summary>
+    /// (<see cref="BoundInvokeNull"/>): it passes nothing and delivers nothing, and the argument evaluations precede it.</summary>
     private BoundStatement OoBindNullInvoke(InvocationSite site)
     {
         foreach (var a in site.Args)
@@ -447,8 +444,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         // SR4 a)/b)/e) select the method there (§2023:9.3.8.2.4).
         if (rdesc.Formal) return OoBindDeferredInvoke(site, $"INVOKE '{recvName}' \"{method}\"");
         if (rdesc.IsUniversal)
-            // A UNIVERSAL receiver with a literal selector (SR4 permits literal-1; it still cannot bind
-            // statically, no roster exists at compile time): the D10 dynamic path.
+            // statically, no roster exists at compile time): the dynamic path.
             return host.UniversalInvoke.OoBindUniversalInvoke(site, receiver, methodLiteral: method, methodSource: null);
         if (rdesc.NameRefused && ctx.Edition.NoteCauseReportedAtEntry(receiver.Item)) return BoundRejected.Reported(ctx.Edition);
         string className = rdesc.Name!;

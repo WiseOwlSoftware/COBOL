@@ -15,12 +15,12 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// RELATIVE + INDEXED file-I/O emission (ISO/IEC 1989:2023 §2023:14.9.10/.30/.35/.41/.51; P7
-/// Step 9e, a real collaborator over the per-unit <see cref="EmitContext"/>): every keyed verb renders the SSOT
+/// RELATIVE + INDEXED file-I/O emission (ISO/IEC 1989:2023 §2023:14.9.10/.30/.35/.41/.51; a
+/// collaborator over the per-unit <see cref="EmitContext"/>): every keyed verb renders the
 /// <b>status-first</b> shape, perform the operation, capture the two-character I-O status, store the FILE STATUS
 /// item, then branch: AT END on first character <c>'1'</c> (statuses 10/14, §2023:9.1.13.4), INVALID KEY on <c>'2'</c>
-/// ONLY (§2023:9.1.13.5/§2023:9.1.14, a 3x/4x failure routes to exception processing, never the INVALID KEY imperative;
-/// the legacy's any-failure IsInvalidKey is a known deviation, pinned to spec), and the NOT-phrases on success
+/// ONLY (§2023:9.1.13.5/§2023:9.1.14, a 3x/4x failure routes to exception processing, never the INVALID KEY imperative),
+/// and the NOT-phrases on success
 /// (<c>'0'</c>, §2023:9.1.14 final rule). OPEN/CLOSE flow through the existing <c>BoundOpen</c>/<c>BoundClose</c>
 /// emission: the runtime file facade dispatches to the keyed connectors.
 /// </summary>
@@ -37,11 +37,10 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     /// layout).</summary>
     public ImmutableArray<EmitStmt> Registration(EmitBuilder b, FileModel file)
     {
-        // No record-less early return here. `if (file.Records.Count == 0) return;` would treat
-        // an FD with no record description entries as "a SELECT with no FD", which the standard refutes twice: such an FD
-        // is NOT "a SELECT with no FD", and §2023:13.4.5.3 SR3 makes it legal on this very format, SR7 takes
-        // the permission back only for INDEXED. A legal RELATIVE file written without a level-01 would get no
-        // connector at all and every verb on it would abort the run unit. The record-less decision belongs to the
+        // No record-less early return here. §2023:13.4.5.3 SR3 makes an FD with no record description entries
+        // legal on this very format (SR7 takes the permission back only for INDEXED), so returning early would leave
+        // a legal RELATIVE file written without a level-01 with no connector at all, and every verb on it
+        // would abort the run unit. The record-less decision belongs to the
         // one caller (FileRegistrationEmitter.FileRegistration), above the organization split, and every FD that
         // reaches emission carries a record area: §2023:14.9.30.4 GR6's implied description when none was written.
         var key = UseTierEmitter.FileKey(b, file, ctx.Tree?.Self);
@@ -211,7 +210,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // (KeyWindow.MaxEnd less the key's own width), and registers as a plain window, exactly the window a
             // second program describing the same file with plain fields declares (§2023:9.1.6, §2023:14.9.27.4 GR10).
             return fixedForm ? ((int)(win.MaxEnd - key.ByteWidth), null) : (win.Offset, place);
-        // Every other key keeps the area offset it has always registered (§2023:12.4.5.12.4 GR4's byte positions).
+        // Every other key registers its area offset (§2023:12.4.5.12.4 GR4's byte positions).
         return Binding.Model.RecordLayout.OffsetOf(key, occurrence) is { } off ? (off, null) : null;
     }
 
@@ -244,14 +243,14 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         var img = b.NewLocal(NameStems.KeyedImage.At(id), Str);
         // The RECORD AREA is the largest record description (PlaceTable.RecordArea, §2023:13.18.33.4
         // GR3, multi-01 FDs share one area; a READ makes the record available in the whole area, so a shorter Records[0] must not
-        // truncate the splice, RL106A's 56/102-char pair left a stale tail).
+        // truncate the splice; the 56/102-char pair of NIST RL106A would leave a stale tail).
         Place? area = places.RecordArea(file);
 
         if (rd.Kind == ReadKind.Random && file.Organization == FileOrganization.Relative)
         {
             // §2023:14.9.30.4 GR29: the random read positions to the RRN held by the RELATIVE KEY item. The slot number
             // travels through the typed field (PIC-aware by construction, the field is a scaled long), never a
-            // byte decode (the legacy proved byte-decoding COMP relative keys breaks).
+        // byte decode (which would break a COMP relative key).
             if (Rrn(file) is not { } rrn)
             {
                 body.Add(LoudStmt(b, $"relative READ on '{file.DisplayName}' without a resolvable RELATIVE KEY item"));
@@ -403,7 +402,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         }
         int id = ctx.Names.Ordinal(NameSequence.Keyed);
         var st = b.NewLocal(NameStems.KeyedStatus.At(id), Str);
-        // §2023:9.1.16/§2023:14.9.51.4 GR10-GR11: EVERY keyed WRITE routes through the governed entry, single
+        // §2023:9.1.16/§2023:14.9.51.4 GR10-GR11: every keyed WRITE routes through the governed entry, single
         // locking releases the connector's prior lock, WITH LOCK locks the record written. Unconditional:
         // only the runtime can see an OPEN's own SHARING phrase (§2023:9.1.15), and it governs
         // every connector. §2023:13.18.43.4 GR13a rides in `lenArg`.
@@ -411,8 +410,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         var lenArg = LengthArg(b, file, wr.Record);   // an 85 format 3 record no shorter than its keys
         // The LINAGE page rides the governed entry through the same helper the sequential surface uses; for a
         // keyed FD it renders `null` because ISO §2023:13.4.5.2 Format 2 (relative-or-indexed) carries no
-        // linage-clause (derived from the file model, never a hand-written null here.
-        // §2023:14.9.51.4 GR4) the released record is also available as a record of the other files of a SAME RECORD AREA
+        // linage-clause (derived from the file model, never a hand-written null here).
+        // By §2023:14.9.51.4 GR4 the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause: held in a local so the statement and the store after it see the same record.
         body.AddRange(seqIo.Released.BeginReleasedRecord(file, wr.Record, ref wimg, out var released));
         var write = RuntimeRefs.CobolFile.WriteShared;
@@ -458,7 +457,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         }
         int id = ctx.Names.Ordinal(NameSequence.Keyed);
         var st = b.NewLocal(NameStems.KeyedStatus.At(id), Str);
-        // §2023:9.1.16/§2023:14.9.35.4 GR11-GR12: EVERY keyed REWRITE routes through the governed entry,
+        // §2023:9.1.16/§2023:14.9.35.4 GR11-GR12: every keyed REWRITE routes through the governed entry,
         // another connector's lock on the target blocks it (RETRY re-checks, else 51; the record is unrewritten).
         // Unconditional: the OPEN's own SHARING phrase (§2023:9.1.15) is invisible here, and the
         // runtime body (§2023:13.18.43.4 GR13a / §2023:14.9.35.4 GR20) governs every connector, opted in or not.
@@ -505,13 +504,13 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // no record operand, so the key value is sliced from the record area image (GR8, the area is unchanged).
         // The RECORD AREA is the largest record description (PlaceTable.RecordArea, §2023:13.18.33.4
         // GR3, multi-01 FDs share one area; a READ makes the record available in the whole area, so a shorter Records[0] must not
-        // truncate the splice, RL106A's 56/102-char pair left a stale tail).
+        // truncate the splice; the 56/102-char pair of NIST RL106A would leave a stale tail).
         Place? area = places.RecordArea(file);
         var image = seqIo.Released.RecordAreaSendImage(file) ?? b.Constant(Str, "");   // the whole area
         var areaExtents = area is not null ? seqIo.Released.SentExtents(area) : null;
         int id = ctx.Names.Ordinal(NameSequence.Keyed);
         var st = b.NewLocal(NameStems.KeyedStatus.At(id), Str);
-        // §2023:9.1.16/§2023:14.9.10.4 GR6-GR7: EVERY DELETE routes through the governed entry, a record
+        // §2023:9.1.16/§2023:14.9.10.4 GR6-GR7: every DELETE routes through the governed entry, a record
         // locked by another connector shall not be deleted (RETRY re-checks, else 51). Unconditional: the runtime governs the removal for every connector, opted in or not, which
         // is what stops a clause-less connector deleting a record another one holds locked.
         var (retryKind, retryAmount) = seqIo.Retry(b, del.Retry);
@@ -532,15 +531,14 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         var key = FileOperands.Key(ctx, b, df.File);
-        // §2023:14.9.10 Format 2 applies to every organization (GR13/GR14/GR16): the sequential connector now
-        // exposes its host path, so the runtime DeleteFile handles it uniformly with relative/indexed (DEVLOG
-        // 612, Phase-4 track d). After a successful delete, the same name's next OPEN INPUT reports '35'
-        // (file not available): the golden's round-trip. GR12's multiple file-names are bound as one
-        // BoundKeyedDeleteFile per name, so this emitter always sees exactly one.
+        // §2023:14.9.10 Format 2 applies to every organization (GR13/GR14/GR16): the sequential connector
+        // exposes its host path, so the runtime DeleteFile handles it uniformly with relative/indexed. After a successful
+        // delete, the same name's next OPEN INPUT reports '35' (file not available). GR12's multiple file-names are
+        // bound as one BoundKeyedDeleteFile per name, so this emitter always sees exactly one.
         int id = ctx.Names.Ordinal(NameSequence.Keyed);
         var st = b.NewLocal(NameStems.KeyedStatus.At(id), Str);
         // A RETRY phrase re-attempts the §2023:14.9.10.4 GR15 file-sharing-conflict check ('62', the physical file
-        // open by another connector); the plain form keeps the existing single-attempt entry. The OVERRIDE
+        // open by another connector); the plain form takes the single-attempt entry. The OVERRIDE
         // phrase (GR18) travels to the runtime as the flag that suppresses the fixed-file-attribute match:
         // it must be carried even while the validated set is empty, or a future non-empty set silently checks
         // a program that wrote OVERRIDE precisely to opt out.
@@ -591,23 +589,23 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         }
         else
         {
-            // §2023:14.9.41.4 GR17a SOURCES THE SEARCH KEY FROM THE RECORD AREA, NOT FROM data-name-1:
+            // §2023:14.9.41.4 GR17a sources the search key from the record area, not from data-name-1:
             // "The specified key is set up by moving the relevant parts of the record area into
             // a temporary data area." The "specified key" is GR16's KEY OF REFERENCE ("The key specified in the
             // KEY phrase, or that shares a leftmost character with the data item specified in the KEY phrase,
             // becomes the key of reference") so the relevant parts are that key's character positions in the
             // area, and data-name-1's role ends at naming the key and (GR17 b)) supplying a default length.
             // The area image therefore travels, and the connector slices the key of reference out of it with the
-            // SAME `KeyOf` the random READ (§2023:14.9.30.4 GR32) and DELETE (§2023:14.9.10.4 GR3) use: one extraction,
+            // same `KeyOf` the random READ (§2023:14.9.30.4 GR32) and DELETE (§2023:14.9.10.4 GR3) use: one extraction,
             // three verbs, and a SOURCE-phrase key's several "parts" (§2023:12.4.5.12.4 GR2) fall out of it.
             // Sending `StorageImage.Of(sta.Operand)` instead would agree with the rule only while the
             // temporary area is at most as long as data-name-1: a LENGTH count that reaches past the operand into
-            // the rest of the key would invent SPACES for the characters the record area actually holds.
+            // the rest of the key would invent spaces for the characters the record area actually holds.
             // GR17 b) fixes only the LENGTH of that area, "the length specified in the LENGTH clause, if
             // specified, or else the length of record-key-name-1, if specified, or else the length of
             // data-name-1", which is what `len` below renders, and GR14 bounds it by the key's own length.
-            // The key comparison collates NATIVE at COBOL-85 (§2023:12.4.5.7 file collating; the program collating
-            // sequence does not silently apply to keys, brief risk note).
+            // The key comparison collates native at COBOL-85 (§2023:12.4.5.7 file collating; the program collating
+            // sequence does not silently apply to keys).
             // §2023:14.9.41.4 GR13 counts the operand's own character positions, and the connector slices bytes:
             // "If data-name-1 or record-key-name-1 is of class alphanumeric,
             // arithmetic-expression-1 is the number of alphanumeric character positions; if data-name-1 or
@@ -618,15 +616,15 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // GR17e's comparison per §2023:8.8.4.2.9 is satisfied by the byte compare: UTF-16BE pair order is code-unit
             // order over the BMP repertoire §2023:8.5.1.4 admits (docs/conformance items 33/188).
             // A record-key-name (sta.NamedKey) has the class of data-name-2 (§2023:12.4.5.12.3 SR5 / §2023:12.4.5.6.3 SR6) and
-            // its length is the concatenation's (GR17 b): kb/Work PB1099.
+            // its length is the concatenation's (GR17 b).
             int natBytes = NationalWindow.PositionsOf(sta.NamedKey?.CategorySource ?? sta.Operand!.Item) is not null
                 ? NationalImage.BytesPerNational : 1;
-            // §2023:14.9.41.4 GR14 is asked of arithmetic-expression-1 itself, so the VALUE travels UNNARROWED:
+            // §2023:14.9.41.4 GR14 is asked of arithmetic-expression-1 itself, so the value travels unnarrowed:
             // "If arithmetic-expression-1 does not evaluate to a positive nonzero integer that is
-            // less than or equal to the length of the associated key, the I-O status value … is set to '23'". The
-            // former int cast of `Align(expr, 0)` truncated 2.5 to 2 and wrapped 4294967297 to 1 before the connector's
-            // bound test ran, so both positioned with '00'. The lanes are the SET landing's (SetNodes): the exact
-            // scaled Int128 with its scale, the SDIDI value, or the native double, the fraction and the magnitude both survive.
+            // less than or equal to the length of the associated key, the I-O status value … is set to '23'". An
+            // int cast would truncate 2.5 to 2 and wrap 4294967297 to 1 before the connector's
+            // bound test ran, so both would position with '00'. The lanes are the SET landing's (SetNodes): the exact
+            // scaled Int128 with its scale, the SDIDI value, or the native double, so the fraction and the magnitude both survive.
             var len = sta.Length is { } le
                 ? StartLength(b, num.LandedAmount(num.Render(le, ReceiverContext.None)), natBytes)
                 : b.Call(RuntimeRefs.StartKeyLength.OfWidth, null, b.Constant(Int, sta.NamedKey?.ByteWidth ?? sta.Operand!.Item.ByteWidth));

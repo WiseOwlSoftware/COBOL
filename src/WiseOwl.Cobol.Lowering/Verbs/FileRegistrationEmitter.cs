@@ -52,14 +52,13 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         {
             if (file.IsSortMerge) continue;   // an SD is the runtime's sort work (ISO §2023:13.4.6; D-SWK), never a host file
             // the record-less arm is decided once, above the organization split. Asking it
-            // twice would answer differently (the sequential arm registering only a REPORT file, and
-            // KeyedIoEmitter.Registration returning outright), so a legal record-description-less FD
-            // (ISO §2023:13.4.5.3 SR3) would produce no file connector on either arm and its first I-O verb would abort
+            // once per arm could answer differently, and a legal record-description-less FD
+            // (ISO §2023:13.4.5.3 SR3) would then produce no file connector on either arm and its first I-O verb would abort
             // the run unit. Every such FD carries §2023:14.9.30.4 GR6's implied record description, synthesized at
             // bind time (FileSectionBinder.MaterializeImpliedRecord), so exactly two shapes reach here with no record:
             //   • a REPORT FILE, which legally has none (ISO §2023:9.1.22 / §2023:13.18.46 / §2023:13.4.5.3 SR8) and must still
             //     register, or its OPEN falls through to the keyed registries and the report engine's writes go
-            //     into a void (the silent-OPEN-no-op hazard, REPORT_WRITER_DESIGN §7); its record width
+            //     into a void (an OPEN that silently does nothing); its record width
             //     is the widest hosted report's line width;
             //   • a SELECT with no file description entry at all, which §2023:13.4.5.4 GR1 leaves connector-less and
             //     the front end has already diagnosed, there is nothing to register.
@@ -215,7 +214,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
 
     /// <summary>The <c>int</c> value of one LINAGE clause operand (ISO §2023:13.18.34.4 GR6): the fixed literal (GR6 a), or the data item's current value (GR6 b, scale 0
     /// by SR2's elementary-unsigned-integer rule), landed as an integer and narrowed by the one saturating narrowing (a bare <c>(int)</c> would wrap a 10-digit LINAGE value
-    /// back into a small page); zero for an absent TOP or BOTTOM phrase (GR1). A declared data-name that does not resolve to storage fails loud (§1.4).</summary>
+    /// back into a small page); zero for an absent TOP or BOTTOM phrase (GR1). A declared data-name that does not resolve to storage fails loud.</summary>
     private EmitExpr LinageOperand(EmitBuilder b, LinageOperand? op)
     {
         if (op is null) return b.Constant(Int, 0);
@@ -233,15 +232,15 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     /// exactly when a record description is (<see cref="FileModel.RecordAreaIsNational"/> over
     /// <see cref="FileModel.IsNationalRecord"/>, the one category reader, never a re-derivation from the leaves).
     /// Registered only for a national area.
-    /// <para>ANY record description of the FD, not merely the widest one. §2023:13.18.33.4 GR3,
+    /// <para>Any record description of the FD, not merely the widest one. §2023:13.18.33.4 GR3,
     /// "Multiple level 1 entries subordinate to a FD or SD entry represent implicit redefinitions of the same
     /// area" (§2023:9.1.2's NOTE says the same), makes every record description of an FD describe the same record
     /// area, so an area one of them declares national IS "specified … as national", which is what the READ's pad and
-    /// decoding key on. Keying on <see cref="FileModel.AreaRecord"/> alone read the
+    /// decoding key on. Keying on <see cref="FileModel.AreaRecord"/> alone would read the
     /// category off whichever description happened to be widest: <c>01 L-REC PIC N(4). 01 L-BYTES PIC X(8).</c>
-    /// (the shape of golden <c>conformance:cases/12.4.5.10-ORGANIZATION/pb327_national_line_sequential_fill</c>) registered nothing, so that file's
-    /// READ padded alphanumerically and the record area held half a national position.</para>
-    /// <para>the flag is the area's, never A WRITE'S. §2023:14.9.51.4 GR21/GR22 and §2023:14.9.35.4 GR17 key on
+    /// would register nothing, so that file's
+    /// READ would pad alphanumerically and the record area would hold half a national position.</para>
+    /// <para>The flag is the area's, never a write's. §2023:14.9.51.4 GR21/GR22 and §2023:14.9.35.4 GR17 key on
     /// <i>record-name-1</i>, which an FD carrying both a national and an alphanumeric record description does not
     /// share with its area, so a WRITE / REWRITE names its own category (<c>nationalRecord:</c>) and the connector's trailing-space strip, space fill,
     /// character-set screen and on-medium encoding of a written record never read this flag.</para></summary>
@@ -274,7 +273,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         return list.ToImmutable();
     }
 
-    /// <summary>The FILE'S RECORD FORMAT, told to the connector (ISO §2023:13.18.24 FORMAT clause, §2023:13.18.51 SELECT WHEN clause; ISO/IEC
+    /// <summary>The file's record format, told to the connector (ISO §2023:13.18.24 FORMAT clause, §2023:13.18.51 SELECT WHEN clause; ISO/IEC
     /// 1989:2002 §2002:13.16.22, §2002:13.16.49): the FORMAT clause's kinds, one <c>RecordPlan</c> per record description entry in the order written (the
     /// order SELECT WHEN GR3 evaluates), the byte offset of the conditional variable all the clauses share (SR4), and the CODE-SET alphabet,
     /// which a file translated item by item carries here and not in <see cref="CodeSetRegistration"/>'s whole-record conversion. A file
@@ -455,17 +454,18 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         file.CodeSetCorrespondence is not { } map || file.TranslatesByRecord ? null
             : b.Do(b.Call(RuntimeRefs.CobolFile.RegisterCodeSet, null, Key(b, file), CodeSet(b, map)));
 
-    /// <summary>The record-locking registration for a file that declares a SHARING and/or LOCK MODE clause
-    /// (Phase 4d M2-FILE-1): it routes the file's READs through record-lock governance (§2023:9.1.16) and records the
+    /// <summary>The record-locking registration for a file that declares a SHARING and/or LOCK MODE clause:
+    /// it routes the file's READs through record-lock governance (§2023:9.1.16) and records the
     /// SHARING clause's mode. Files with neither clause register nothing: they have no LOCK MODE, so §2023:12.4.5.9.4 GR1
     /// sets no record locks for them. They are not outside the sharing arbitration: every OPEN is arbitrated
     /// against ISO §2023:14.9.27.4 Table 19 by <c>OpenStatement.Attempt</c> whether this call is emitted or
     /// not.
     /// <para>A LOCK-MODE-ONLY FILE has no SHARING mode of its own, so it registers <c>null</c>: the
-    /// UNDETERMINED implementor default of §2023:9.1.15 (<i>"If no specification is made in either location, the
+    /// implementor default of §2023:9.1.15 (<i>"If no specification is made in either location, the
     /// implementor defines the sharing mode in which the file is opened"</i>; a LOCK MODE clause is not such a
-    /// specification). It does not register ALL OTHER: that would answer the implementor default here, in
-    /// the emitter, for one file shape only, while a clause-less file's default stays undecided.</para></summary>
+    /// specification). It does not register ALL OTHER: the implementor default depends on the open mode
+    /// (docs/conformance DOC-A.1-77), so answering ALL OTHER here, in
+    /// the emitter, for one file shape only, would be wrong.</para></summary>
     private ImmutableArray<EmitStmt> SharingRegistration(EmitBuilder b, FileModel file)
     {
         if (file.Sharing is null && file.LockMode is null) return [];

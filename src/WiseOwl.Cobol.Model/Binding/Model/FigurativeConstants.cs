@@ -6,16 +6,12 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// The figurative-constant service (DESIGN-codegen-backend §2.5 rationale #6): the one
-/// word-recognition table and the one fill-character computation, consolidating the divergent copies
-/// (<c>EmitText.FigurativeFill</c>, <c>EmitContext.FigFill</c> ×2, <c>FieldEmitter.FillCharFor</c>,
-/// <c>ConditionRenderer.FigurativeFillChar</c>, the emitter's figurative word fill, and the Report-Writer
-/// word map). ISO §2023:8.3.3.6: HIGH-/LOW-VALUE under a PROGRAM COLLATING SEQUENCE are the sequence's extreme
-/// CHARACTERS (GR6/GR7 + §2023:12.3.7.4 GR8/GR9, character identity, not just comparison weight), natively
-/// U+FFFF/U+0000 (WiseOwl.Cobol.Runtime.NativeCollatingSequence, owner R52); category national/boolean use their own sequence, so the alphanumeric
-/// PCS never applies to them (the D-N3 pin). It is also the operand classifier (<see cref="Classify"/>): five ALL-strip variants at the call sites (whitespace-only, whitespace-or-letter,
-/// glued-only, unconditional) would each recognize a different subset of the spellings §2023:8.3.3.6.2 admits, so the SET
-/// store, the VALUE initializer and the condition TEST would disagree about the same operand text.
+/// The figurative-constant service: the one word-recognition table and the one fill-character computation.
+/// ISO §2023:8.3.3.6: HIGH-/LOW-VALUE under a PROGRAM COLLATING SEQUENCE are the sequence's extreme
+/// characters (GR6/GR7 + §2023:12.3.7.4 GR8/GR9, character identity, not just comparison weight), natively
+/// U+FFFF/U+0000 (<c>WiseOwl.Cobol.Runtime.NativeCollatingSequence</c>); category national/boolean use their own sequence, so the alphanumeric
+/// PCS never applies to them. It is also the operand classifier (<see cref="Classify"/>): the ALL strip is written once, so that the SET
+/// store, the VALUE initializer and the condition test cannot disagree about the spellings §2023:8.3.3.6.2 admits.
 /// </summary>
 internal static class FigurativeConstants
 {
@@ -31,17 +27,16 @@ internal static class FigurativeConstants
 
     /// <summary>The one reader of a VALUE-clause / level-88 VALUE operand's figurative form (ISO §2023:8.3.3.6.2). §2023:14.9.39.4 GR6 stores a <c>SET condition-name TO TRUE</c> value "<i>according to the rules
     /// for the VALUE clause</i>", and §2023:8.8.4.5.3 GR2 compares the condition against that same value, so the store,
-    /// the initializer and the test are required to read the operand identically: they did not, and a
-    /// <c>SET</c> whose whole purpose is to make a condition true stored the parse text <c>ALL"*"</c> and left
-    /// its own condition FALSE.
-    /// <para>In Formats 1-5 the word <c>ALL</c> is an OPTIONAL word (the printed diagrams underline only
-    /// <c>ZERO</c>/<c>SPACE</c>/…, never <c>ALL</c>), so <c>ALL SPACES</c> IS the Format-2 constant and takes the
-    /// §2023:8.3.3.6.4 GR2 fill; in Format 6 <c>ALL</c> is REQUIRED and underlined, and literal-1 is repeated to the
+    /// the initializer and the test are required to read the operand identically: a <c>SET</c> whose purpose is to make a
+    /// condition true would otherwise store the parse text <c>ALL"*"</c> and leave its own condition false.
+    /// <para>In Formats 1-5 the word <c>ALL</c> is an optional word (the printed diagrams underline only
+    /// <c>ZERO</c>/<c>SPACE</c>/…, never <c>ALL</c>), so <c>ALL SPACES</c> is the Format-2 constant and takes the
+    /// §2023:8.3.3.6.4 GR2 fill; in Format 6 <c>ALL</c> is required and underlined, and literal-1 is repeated to the
     /// receiver's size by that same GR2. The parse tree's <c>GetText()</c> glues the two words, so the operand
     /// arrives spelled <c>ALLSPACES</c> / <c>ALL"*"</c>, both spellings are accepted here, once, because a
     /// strip that admits only one of them is a rule that fires for half its inputs.</para></summary>
     /// <param name="includeNull">Whether the pointer figurative NULL/NULLS is admitted as a character fill,
-    /// see <see cref="KindOf"/>. The VALUE/level-88 value producers pass true (the historical map); the
+    /// see <see cref="KindOf"/>. The VALUE/level-88 value producers pass true; the
     /// §2023:13.18.63.3 class validator and the SR9 implied-picture reader pass false, because NULL names no
     /// character class and implies no picture.</param>
     public static FigurativeOperand Classify(string raw, bool includeNull = true)
@@ -57,8 +52,8 @@ internal static class FigurativeConstants
     /// <summary>The figurative KIND of a figurative-constant word (already ALL-stripped by the caller), or
     /// <see langword="null"/> when the text is not a figurative word: Z(ERO/S/ES), S(PACE/S), Q(UOTE/S),
     /// H(IGH-VALUE/S), L(OW-VALUE/S), and, where the caller's context admits the pointer figurative as a
-    /// character fill (<paramref name="includeNull"/>, ISO §2023:8.3.3.6.4, the VALUE-init and SET-TO-TRUE word
-    /// maps historically accept NULL/NULLS as LOW-VALUE), N(ULL/S).</summary>
+    /// character fill (<paramref name="includeNull"/>, ISO §2023:8.3.3.6.4; the VALUE-init and SET-TO-TRUE word
+    /// maps accept NULL/NULLS as LOW-VALUE), N(ULL/S).</summary>
     public static char? KindOf(string word, bool includeNull = false) => CobolNames.UpperFold(word) switch
     {
         "ZERO" or "ZEROS" or "ZEROES" => 'Z',
@@ -66,23 +61,23 @@ internal static class FigurativeConstants
         "QUOTE" or "QUOTES" => 'Q',
         "HIGH-VALUE" or "HIGH-VALUES" => 'H',
         "LOW-VALUE" or "LOW-VALUES" => 'L',
-        "NULL" or "NULLS" when includeNull => 'L',   // fills like LOW-VALUE (the FieldEmitter/SET-TO-TRUE maps)
+        "NULL" or "NULLS" when includeNull => 'L',   // fills like LOW-VALUE (the VALUE-init and SET-TO-TRUE maps)
         _ => null,
     };
 
     /// <summary>The raw fill character for a figurative kind: the PCS extremes for H/L when a collating
     /// sequence is active and no category pin applies. National/boolean anchors never take the alphanumeric
-    /// PCS (§2023:8.3.3.6.4 GR6/GR7, each category reads its own sequence): a NATIONAL anchor under an explicit
-    /// non-native NATIONAL program collating sequence (<paramref name="natCollate"/>, an <c>ALPHABET … FOR
-    /// NATIONAL</c> literal phrase, §2023:12.3.7.4 GR8/GR9) takes that sequence's extremes; otherwise the NATIVE
+    /// PCS (§2023:8.3.3.6.4 GR6/GR7, each category reads its own sequence): a national anchor under an explicit
+    /// non-native national program collating sequence (<paramref name="natCollate"/>, an <c>ALPHABET … FOR
+    /// NATIONAL</c> literal phrase, §2023:12.3.7.4 GR8/GR9) takes that sequence's extremes; otherwise the native
     /// sequence's extremes, U+FFFF / U+0000 for both classes (<see cref="WiseOwl.Cobol.Runtime.NativeCollatingSequence"/>).
-    /// <para><paramref name="cat"/> Is a character context, NOT A PICTURE category: a caller
+    /// <para><paramref name="cat"/> is a character context, not a PICTURE category: a caller
     /// anchored on a data item passes <c>ItemClass.CharacterContext</c> of the item's Table 2 class, so
     /// a numeric-edited USAGE NATIONAL item (category numeric-edited, class national) is National here, as
     /// §2023:14.9.25.4 Table 17 and §2023:8.3.3.6.4 GR1 require.</para>
-    /// <para><b>determination D-B2, the figurative SPACE against a BOOLEAN receiving operand is the boolean
+    /// <para><b>Determination D-B2: the figurative SPACE against a boolean receiving operand is the boolean
     /// character '0'</b> (docs/conformance/3). The standard leaves this undefined and the gap is
-    /// reachable: §2023:14.9.25.4 Table 17 gives SPACE against a Boolean receiving operand the category BOOLEAN, but
+    /// reachable: §2023:14.9.25.4 Table 17 gives SPACE against a Boolean receiving operand the category boolean, but
     /// §2023:8.3.3.6.4 GR5 defines the space format only as "one or more of the character space in the computer's
     /// runtime coded character set" and names no boolean value, while §2023:8.3.3.4.3 SR2 admits only '0' and '1' in a
     /// boolean item. §2023:14.9.25.4 GR2's substitution reaches it, <c>MOVE "" TO PIC 1(4)</c> is legal (Table 16

@@ -11,9 +11,9 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The one compile-time expression evaluator (ISO/IEC 1989:2023 §2023:7.3.6 arithmetic; §2023:7.3.7/§2023:8.8.2 boolean is added
-/// with the frontend directive rewire). It walks a parsed <c>arithmeticExpression</c> and returns its value,
-/// reachable by both consumers of a compile-time expression (the singular-pattern requirement, ledger C2): the
+/// The one compile-time expression evaluator (ISO/IEC 1989:2023 §2023:7.3.6 arithmetic; §2023:7.3.7/§2023:8.8.2 boolean).
+/// It walks a parsed expression and returns its value,
+/// reachable by both consumers of a compile-time expression, so there is one set of rules: the
 /// frontend conditional-compilation stage (which fragment-parses a directive operand) and the CONSTANT-entry
 /// binder (§2023:13.10.4 GR4, which already has the parse tree). It reads no consumer state, everything specific is
 /// injected: how a name resolves to a numeric value, where diagnostics go (code-preserving), the per-consumer
@@ -53,7 +53,7 @@ public sealed class CompileTimeExpressionEvaluator
     /// a currently-defined constant/compilation-variable, else <see langword="null"/>. An arithmetic operand uses
     /// only the NUMERIC case (§2023:7.3.6.2 SR1b, a non-numeric or undefined name is rejected); a boolean operand uses
     /// the BOOLEAN case (§2023:7.3.7 substitution); a defined-condition uses mere presence (§2023:7.3.8.4.4).</param>
-    /// <param name="diag">The code-preserving diagnostic sink (§2023:5.2 of the design).</param>
+    /// <param name="diag">The code-preserving diagnostic sink.</param>
     /// <param name="vocab">Per-consumer operand wording + citation.</param>
     /// <param name="decimalPointIsComma">The active §2023:12.3.7.4 GR14a mode (binder: the real SPECIAL-NAMES setting;
     /// frontend: false, a directive operand is processed before SPECIAL-NAMES is bound, so it is dot-decimal).</param>
@@ -251,7 +251,7 @@ public sealed class CompileTimeExpressionEvaluator
                 // adds that none of the literals of arithmetic-expression-1 shall be a figurative constant (an arm that returned 0 would let
                 // `AS ZERO + 1` compile). The rule lives here, in the one
                 // raw-value recursion, so every consumer of an arithmetic operand inherits it; the directive entry's
-                // earlier §2023:7.3.3 SR10 scan states that master constraint under its own code and stays in front.
+                // §2023:7.3.3 SR10 scan states that master constraint under its own code and runs first.
                 if (pe.ZERO_ARITH() is not null)
                 {
                     _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the figurative constant ZERO (ZEROS, ZEROES) is not a numeric literal, and "
@@ -318,8 +318,7 @@ public sealed class CompileTimeExpressionEvaluator
     }
 
     /// <summary>Report a §2023:12.3.7.4 GR14a decimal-separator violation through the code-preserving sink (the consumer
-    /// routes <see cref="CtDiagCode.NumericSeparator"/> to COBOL0895 / its own code). The message matches the
-    /// binder's historical wording so its diagnostic is unchanged.</summary>
+    /// routes <see cref="CtDiagCode.NumericSeparator"/> to COBOL0895 / its own code).</summary>
     private void ReportSeparator(NumericSeparatorIssue issue, string text)
     {
         switch (issue)
@@ -338,16 +337,13 @@ public sealed class CompileTimeExpressionEvaluator
     /// <summary>The single (possibly signed) numeric literal an arithmetic expression consists of, as written, or
     /// null: the §2023:13.10.3 SR1 / §2023:7.3.11.4 GR5 re-classification probe ("if the operand consists of a single numeric
     /// literal, that operand is treated as a literal, not as an arithmetic-expression").
-    /// <para>The literal is returned as written: its '+' is not dropped. Canonicalizing
-    /// <c>+5</c> to <c>5</c> here made <c>CONSTANT AS +5</c> substitute <c>5</c>, so the constant DISPLAYed '5' where
-    /// the literal +5 displays '+5', not §2023:13.10.4 GR1's "as if literal-1 … were written". Equal values are
-    /// <see cref="CtNumber.Value"/>'s question, never the text's.</para>
-    /// <para>the descent is <see cref="SoleOperand.NumericLiteral"/>, not a local copy. This
-    /// does not walk its own spine and toggle the sign through a stacked unary chain, which would reclassify
-    /// <c>- -5</c> (an operand that does not CONSIST OF a single literal) as the literal 5. The shared descent
-    /// applies §2023:8.3.3.3.2 SR2's contiguity test instead, so exactly one adjacent sign is part of the literal
-    /// and everything else is an arithmetic-expression operand (and is therefore §2023:7.3.6.3 GR3-truncated, which
-    /// a toggling walk would silently skip).</para></summary>
+    /// <para>The literal is returned as written: its '+' is not dropped, so <c>CONSTANT AS +5</c> substitutes
+    /// <c>+5</c> and the constant DISPLAYs '+5', as §2023:13.10.4 GR1's "as if literal-1 … were written" requires.
+    /// Equal values are <see cref="CtNumber.Value"/>'s question, never the text's.</para>
+    /// <para>The descent is <see cref="SoleOperand.NumericLiteral"/>, not a local copy. It applies
+    /// §2023:8.3.3.3.2 SR2's contiguity test, so exactly one adjacent sign is part of the literal
+    /// and everything else (<c>- -5</c>, which does not consist of a single literal) is an arithmetic-expression operand
+    /// and is therefore §2023:7.3.6.3 GR3-truncated.</para></summary>
     private static string? SoleNumericLiteral(Core.ArithmeticExpressionContext expr) => SoleOperand.NumericLiteral(expr);
 
     // ══ Directive-context operand dispatch (§2023:7.3.3 SR10 master constraint) ═══════════════════════════════════════
@@ -517,8 +513,8 @@ public sealed class CompileTimeExpressionEvaluator
     /// previously-defined NUMERIC compilation variable (§2023:7.3.11.4 GR1, the name stands for its literal, whose
     /// text <see cref="CtValue.Text"/> keeps; an expression-valued variable's text is its §2023:7.3.6.3 GR3 integer), its
     /// <see cref="CtNumber.IsInteger"/> the one integer-literal form test over that text. <see langword="null"/>
-    /// (reported) otherwise: a name is never GR3-truncated here, which is what let a variable holding 1.5 shift
-    /// by 1.</summary>
+    /// (reported) otherwise: a name is never GR3-truncated here, so a variable holding 1.5 is refused rather than
+    /// shifting by 1.</summary>
     private CtNumber? ShiftCount(Core.ArithmeticExpressionContext count, string where)
     {
         if (SoleOperand.DataRef(count) is not { } dref) return EvaluateDirectiveArithmetic(count, where);
@@ -649,7 +645,7 @@ public sealed class CompileTimeExpressionEvaluator
 
     /// <summary>A constant-conditional relation (§2023:7.3.8.2 SR1a / §2023:7.3.8.3 GR2): SR1a.1 both operands same category;
     /// SR1a.2 non-numeric operands admit only equal/unequal; numeric compared by value; non-numeric compared by
-    /// binary character/bit value, LENGTH-SENSITIVE (unequal length ⇒ unequal, no collating). The relation-level
+    /// binary character/bit value, length-sensitive (unequal length ⇒ unequal, no collating). The relation-level
     /// <c>NOT</c> is part of the relational operator (§2023:8.8.4.2.2), so <see cref="RelationalOperators.Of"/>, the one fold of
     /// a written relational operator, folds it.</summary>
     private bool? CceRelation(CtValue left, CtValue right, Core.ComparisonOperatorContext opCtx, string where)
@@ -678,8 +674,9 @@ public sealed class CompileTimeExpressionEvaluator
                 _ => throw new ArgumentOutOfRangeException(nameof(opCtx), op, "not a relational operator"),
             };
         }
-        // §2023:7.3.8.3 GR2 (Alphanumeric/National binary + LENGTH-sensitive; §2023:8.8.4.2.8) Boolean right-zero-extends
-        // the shorter operand (GR2's length-sensitivity is for operands "not numeric or boolean").
+        // §2023:7.3.8.3 GR2: alphanumeric and national operands compare by binary value and are length-sensitive
+        // (§2023:8.8.4.2.8); boolean operands right-zero-extend the shorter one (GR2's length-sensitivity is for
+        // operands "not numeric or boolean").
         bool eq = left.RelationalEquals(right);
         return op == RelationalOperator.Equal ? eq : !eq;
     }

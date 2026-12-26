@@ -5,11 +5,11 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
 /// <summary>
-/// The typed identity of the members a generated record struct declares for a whole-group transfer. A record struct is
-/// still declared as text (<see cref="GroupImageCodec.EmitImageMethods"/>, <c>BitImageCodec.EmitBitGroupFaces</c>, <c>RecordStructEmitter.EmitLeafMethods</c>), so the module
-/// holds no <c>TypeDecl</c> of it yet; a converted family names these members through <c>PlaceTree</c>'s group channel, which reads them here, and the declarations spell their names from the same constants, so the
-/// name a node calls and the name the text declares are one. <c>GroupMoveTests.TheRecordStructDeclaresTheMembersTheTreeNames</c> holds the declared signatures to
-/// these references.
+/// The typed identity of the members a generated record struct declares for a whole-group transfer. A node that calls
+/// one of these members names it through the references here, and the declarations
+/// (<see cref="GroupImageCodec.ImageMembers"/>, <c>BitImageCodec.BitGroupFaces</c>, <c>RecordStructEmitter.LeafMembers</c>) spell their
+/// names from the same constants, so the name a node calls and the name the struct declares are one.
+/// <c>GroupMoveTests.TheRecordStructDeclaresTheMembersTheTreeNames</c> checks the declared signatures of <c>AsImage</c> and <c>FromImage</c>.
 /// </summary>
 internal static class RecordStructMembers
 {
@@ -81,7 +81,7 @@ internal static class RecordStructMembers
     public static MethodRef FromNat(ModuleType structType) => new(structType, FromNatName, [Text], Void, false, 0);
 
     /// <summary><c>CurrentImage()</c> of the variable-length group's record struct <paramref name="structType"/>, or <c>CurrentImage(int)</c> when <paramref name="odo"/>: the group
-    /// holds an OCCURS DEPENDING table whose current count the caller passes (<see cref="GroupImageCodec.OdoParameter"/>).</summary>
+    /// holds an OCCURS DEPENDING table whose current count the caller passes (<c>GroupImageCodec.OdoParameters</c>).</summary>
     public static MethodRef CurrentImage(ModuleType structType, bool odo) => new(structType, CurrentImageName, odo ? [Int] : [], Text, false, 0);
 
     /// <summary><c>AsVarImage(bool, bool)</c> of the variable-length group's record struct <paramref name="structType"/>, or <c>AsVarImage(int, bool, bool)</c> when
@@ -110,7 +110,7 @@ internal static class RecordStructMembers
             [new ParameterDefault(1, "__e", null), new ParameterDefault(2, "__fixedForm", false), new ParameterDefault(3, "__odo", int.MaxValue)], false);
 
     /// <summary>The name of the property through which a variable-length group's record struct hands out its record layout (<c>CobolContiguousLayout</c>,
-    /// <see cref="GroupVarMembers"/>).</summary>
+    /// <c>GroupImageCodec.LayoutMembers</c>).</summary>
     public const string ContiguousLayoutName = "__Contiguous";
 
     /// <summary>The getter of <c>__Contiguous</c> of the variable-length group's record struct <paramref name="structType"/>: the one layout object of the record type, which

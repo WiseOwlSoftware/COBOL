@@ -12,10 +12,9 @@ using System.Collections.Immutable;
 namespace WiseOwl.Cobol.Lowering;
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
-//  The emitter's mutable state model (the phase doc's AS-BUILT plan). The emitters' shared
-//  mutable fields are cohesive objects, so the collaborator
-//  emitters receive their shared state explicitly (ctor-threaded), never through a god class's private fields. The two
-//  here are run-unit lifetime (fields of ProgramEmitter since Step 9n, like NameAllocator) and hold only what is
+//  The emitter's mutable state. The emitters' shared mutable fields are cohesive objects, so the collaborator
+//  emitters receive their shared state explicitly (ctor-threaded), never through another class's private fields.
+//  DispatchState and EcState are run-unit lifetime (fields of ProgramEmitter, like NameAllocator) and hold only what is
 //  written while an element's code is emitted (the pc, the transfer scope, the statement's checking state); the facts of
 //  the source element itself are one immutable ElementEmissionScope per element, the root of its unit's EmitContext
 //  or a method's scope pushed over it, so no fact of one element is left over for the next.
@@ -37,7 +36,7 @@ namespace WiseOwl.Cobol.Lowering;
 internal enum F3Region { None, Imp1, Handler, Finally, Inline }
 
 /// <summary>The PC-dispatcher state the statement emitters cooperate over: which paragraph
-/// is being emitted, the NEXT SENTENCE label, the dispatch-method name, the one way a statement leaves the
+/// is being emitted, the NEXT SENTENCE label, the one way a statement leaves the
 /// current paragraph body (<see cref="TransferOutNodes"/>), and the USE-declaratives hooks.</summary>
 internal sealed partial class DispatchState
 {
@@ -74,7 +73,7 @@ internal sealed partial class DispatchState
     /// the method in a COBOL-class method body), which <see cref="UseGuards"/> reads.</summary>
     public const string UseActiveField = "__useActive";
 
-    /// <summary>The program class's <c>bool</c> field that is true during a CALL activation (declared by <c>ProgramClassEmitter</c>, whose line the traceability inventory cites as written): EXIT PROGRAM is CONTINUE otherwise
+    /// <summary>The program class's <c>bool</c> field that is true during a CALL activation (declared by <c>ProgramClassEmitter</c>): EXIT PROGRAM is CONTINUE otherwise
     /// (§2023:14.9.14.4 GR2), and a GOBACK passes its status only when it is false (§2023:14.9.18.4 GR3).</summary>
     public const string AsCalledField = "__asCalled";
 
@@ -94,10 +93,10 @@ internal sealed partial class DispatchState
     /// <c>(int __startPc, int __exitPc, bool __direct = false, …)</c>, the order <c>DispatchEmitter</c> and <c>MethodEmitter</c> write and the tree's parameter place names.</summary>
     public const int DirectParamIndex = 2;
 
-    /// <summary>The SAME RETURN AS EMIT-TREE nodes (a method's too): <c>if (__direct) return ElementReturn.Returned;</c> then <c>throw new ProgramReturn()</c>
-    /// (<c>MethodReturn</c> in a method, <paramref name="inMethod"/>), and the throw alone inside an operand-evaluation step. <see cref="DirectParam"/> is the dispatch method's parameter, which the program shell's text declares, so the
+    /// <summary>The return to the activator as emit-tree nodes (a method's too): <c>if (__direct) return ElementReturn.Returned;</c> then <c>throw new ProgramReturn()</c>
+    /// (<c>MethodReturn</c> in a method, <paramref name="inMethod"/>), and the throw alone inside an operand-evaluation step. <see cref="DirectParam"/> is the dispatch method's parameter, which the program shell declares, so the
     /// tree names it by index and name; <c>ElementReturn.Returned</c> is a <c>const</c>, a constant of the tree, commented with its name. <paramref name="comment"/> is the
-    /// throw's trailing citation. The text twin above keeps the callers no family has converted.</summary>
+    /// throw's trailing citation.</summary>
     public ImmutableArray<EmitStmt> ReturnToActivatorNodes(EmitBuilder b, string? comment, bool inMethod = false)
     {
         EmitStmt signal = b.Throw(b.New(inMethod ? RuntimeRefs.MethodReturn.New : RuntimeRefs.ProgramReturn.New));
@@ -114,10 +113,8 @@ internal sealed partial class DispatchState
     /// path there is (<c>__IoCheck</c>, <c>__IoCheckEc</c>, <c>__EcDispatch</c>, <c>__EcObjDispatch</c>,
     /// <c>__RunGlobalUse</c> and the report engine's BEFORE REPORTING hook). The pair handed to
     /// <c>__RunUse</c> is the declarative section's own range and nothing else: ISO §2023:14.9.49.3 SR1 makes the use
-    /// procedure "the remainder of the section", and §2023:14.9.14.4 GR7's NOTE puts the USE return mechanism after
-    /// that section's last paragraph. Deriving a shorter end from paragraph shape ran the selected declarative
-    /// only in part, and the way that stayed invisible was that six call sites each spelled the
-    /// pair out themselves, so the pair is spelled once, here.
+    /// that section's last paragraph. A shorter end derived from paragraph shape would run the selected declarative
+    /// only in part, so the pair is spelled once, here, and no selection site can differ.
     /// <para>The exception-checking (Format-3) PERFORM's <c>imp-2</c>/<c>imp-3</c>/<c>imp-4</c> handlers
     /// (<c>DeclarativeDispatchEmitter.EmitEcPerformMember</c>) also go through the generated <c>__RunUse</c>, and they do not
     /// come through here: deliberately. They are not declaratives: they are single-pc synthetic ranges appended
@@ -181,14 +178,13 @@ internal sealed partial class DispatchState
     //  A transfer of control out of the current paragraph is spelled `__pc = <target>; goto <TransferLabel>;`
     //  and nowhere spelled as a bare C# `break;`. C# binds `break` to the innermost enclosing breakable
     //  statement, and the emitter lowers COBOL containers to real C# breakables, an inline PERFORM is a
-    //  for/while/do (ControlFlowEmitter.EmitPerformLoop), GO TO … DEPENDING is a switch, so a `break` written
-    //  for the dispatcher's `switch (__pc)` was captured by any such container the statement happened to sit in:
-    //  the transfer was silently discarded and the paragraph's fall-through epilogue then overwrote the target
-    //  (§2023:14.9.14.4 GR6/GR7 and §2023:14.9.19.4 GR4/GR6 all measured wrong that way). A `goto` cannot be captured, so
-    //  the NEXT container the emitter learns to lower is correct by construction rather than by review.
-    //  The same reasoning already governed EXIT PERFORM, which has
-    //  used planted __pexit/__pcont labels since CA31/CA32: this is that reasoning applied to the statements
-    //  that leave the dispatcher instead of a PERFORM.
+    //  for/while/do (ControlFlowEmitter.Perform), GO TO … DEPENDING is a switch, so a `break` written
+    //  for the dispatcher's `switch (__pc)` would be captured by any such container the statement happened to sit in:
+    //  the transfer would be silently discarded and the paragraph's fall-through epilogue would then overwrite the target
+    //  (§2023:14.9.14.4 GR6/GR7 and §2023:14.9.19.4 GR4/GR6). A `goto` cannot be captured, so
+    //  a container the emitter lowers is correct by construction rather than by review.
+    //  EXIT PERFORM follows the same reasoning: it uses planted __pexit/__pcont labels, as the statements
+    //  that leave the dispatcher use this one.
 
     /// <summary>The label planted immediately after the dispatcher's <c>switch (__pc)</c> (before the at-exit
     /// return test): the one landing point for every transfer of control out of a paragraph body. Scoped per
@@ -198,11 +194,11 @@ internal sealed partial class DispatchState
 
     /// <summary>Whether the dispatch method currently being emitted rendered at least one
     /// transfer (<see cref="MarkTransfer"/>): the label is planted only then, so a program with no transfers
-    /// emits no unreferenced label (and its generated source is unchanged).</summary>
+    /// emits no unreferenced label.</summary>
     public bool TransferUsed { get; private set; }
 
     /// <summary>A label of a dispatch method that is declared where a statement first names it, or where the dispatcher plants it, whichever comes first: a label no statement jumps to
-    /// is declared where it stands, so a unit whose statements never name it builds the tree it built before the labels were nodes.</summary>
+    /// is declared where it stands.</summary>
     internal sealed class PendingLabel(EmitBuilder builder, string name)
     {
         private LabelRef? _label;
@@ -214,7 +210,7 @@ internal sealed partial class DispatchState
     /// <summary>What <see cref="BeginTransferScope"/> saves: the scope of the dispatch method being left, restored by <see cref="EndTransferScope"/>.</summary>
     internal readonly record struct TransferScope(string Label, bool Used, DispatchFrame? Frame);
 
-    /// <summary>The nodes a dispatch method's statements NAME (kb/Work PB6838 package 2-7): the builder that made the method's body, its two locals
+    /// <summary>The nodes a dispatch method's statements name: the builder that made the method's body, its two locals
     /// <c>__pc</c> and <c>__atExit</c>, and the labels the paragraph bodies jump to (<see cref="TransferTarget"/>, the sentence ends, the PERFORMs'). A statement that is
     /// nodes states a transfer as stores to those locals and a <see cref="Goto"/> of those labels, so the dispatcher, which declares them, and the statement agree on one
     /// declaration instead of a spelling.</summary>
@@ -304,7 +300,7 @@ internal sealed partial class DispatchState
         return b.If(isTransfer, b.Block([.. owed, .. ExplicitTransferOutNodes(result)]));
     }
 
-    // ── The same transfers as emit-tree nodes (kb/Work PB6838 package 2-7) ─────────────────────────────
+    // ── The same transfers as emit-tree nodes ─────────────────────────────
 
     /// <summary><c>__pc = <paramref name="pc"/>;</c>, the store the transfers share. The caller's open family stamps it.</summary>
     public EmitStmt SetPcNode(EmitExpr pc)
@@ -316,8 +312,8 @@ internal sealed partial class DispatchState
     /// <summary><c>__pc = <paramref name="pc"/>;</c> of a compile-time pc.</summary>
     public EmitStmt SetPcNode(int pc) => SetPcNode(Builder.Constant(new PrimitiveType(Primitive.Int32), pc));
 
-    /// <summary>The jump half of a transfer, as a node: <c>goto __xfer;</c>. The twin of <see cref="TransferJump"/>, which it keeps in step (the same refusal inside an
-    /// operand-evaluation step, the same <see cref="TransferUsed"/> mark).</summary>
+    /// <summary>The jump half of a transfer, as a node: <c>goto __xfer;</c>. It is refused inside an
+    /// operand-evaluation step and sets <see cref="TransferUsed"/> (<see cref="MarkTransfer"/>).</summary>
     public EmitStmt TransferJumpNode()
     {
         MarkTransfer();
@@ -342,7 +338,7 @@ internal sealed partial class DispatchState
     /// and GR6, every RESUME AT landing §2023:14.9.33.4 GR3), marking <see cref="TransferUsed"/> so the dispatch emission plants the label.</summary>
     public ImmutableArray<EmitStmt> TransferOutNodes(EmitExpr pc) => [SetPcNode(pc), TransferJumpNode()];
 
-    /// <summary>The twin of <see cref="ExplicitTransferJump"/>: <c>__atExit = false; goto __xfer;</c>.</summary>
+    /// <summary>The jump half of an explicit transfer: <c>__atExit = false; goto __xfer;</c>.</summary>
     public ImmutableArray<EmitStmt> ExplicitTransferJumpNodes()
     {
         var b = Builder;
@@ -412,11 +408,11 @@ internal sealed partial class DispatchState
     /// entry from another segment (§1985:XVI.1.4.3): the program has an
     /// independent segment holding an alterable GO TO, which only COBOL-85 can write. Gates the <c>__seg</c> scaffolding,
     /// so every other program's generated source is unchanged. Set per unit by the dispatcher emission
-    /// (<see cref="AlterSwitchEmitter.EmitSegmentState"/>).</summary>
+    /// (<see cref="AlterSwitchEmitter.SegmentState"/>).</summary>
     public bool SegmentEntry { get; set; }
 
-    /// <summary>The same assignments as EMIT-TREE nodes (the dispatcher's own transfers: a paragraph's fall-through and the first activation's START PROGRAM): the
-    /// fields of the program class <paramref name="self"/> that the dispatcher declares (<see cref="DebugCauseField"/> and its siblings), in the order the text writes them. None
+    /// <summary>The assignments that record a debug trigger's cause, as emit-tree nodes (the dispatcher's own transfers: a paragraph's fall-through and the first activation's START PROGRAM): the
+    /// fields of the program class <paramref name="self"/> that the dispatcher declares (<see cref="DebugCauseField"/> and its siblings). None
     /// when the debug facility is not active.</summary>
     public ImmutableArray<EmitStmt> DebugCauseNodes(ElementEmissionScope element, EmitBuilder b, ModuleType? self, string cause, int causingLine = 0, PcRange? performed = null)
     {
@@ -530,7 +526,7 @@ internal sealed class StatusStores
 /// arithmetic size-error emission, the I/O hooks, CALL propagation, and pointer checks.</summary>
 internal sealed class EcState
 {
-    /// <summary>Group-level: ANY EC feature in use (gates every machinery emission). Restored once per run unit
+    /// <summary>Group-level: any EC feature in use (gates every machinery emission). Set once per run unit
     /// from the immutable <c>BoundCompilation</c>.</summary>
     public bool Active { get; set; }
 

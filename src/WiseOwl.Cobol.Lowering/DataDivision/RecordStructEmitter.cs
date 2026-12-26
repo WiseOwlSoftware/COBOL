@@ -20,15 +20,15 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         var members = ImmutableArray.CreateBuilder<EmitMember>();
         foreach (var root in ctx.Data.Forest.Roots) StructTypeDecls(root, members);
         // Floats included: a float leaf's profile carries the Ieee byte form its image
-        // lanes dispatch on, an IsFloat:false filter would leave a float leaf in a group referencing a `_P_n`
+        // code dispatches on, so filtering floats out would leave a float leaf in a group referencing a `_P_n`
         // the emitter never declared (CS0103 in generated code).
         // Internal (not private): an INVOKE BY CONTENT conversion composes the formal's value/image at
         // the call site, qualifying the profile by its owner class ({owner}._P_n), same assembly, one
-        // generated file (the cross-class-profile rule).
+        // generated file.
         // Each profile and root field is a member node of its item's data family, the family its initializer was built under.
         foreach (var item in ProfiledItems(ctx.Data))
             members.Add(Field(item.ProfileName, RuntimeRefs.Types.NumProfile, NumProfileTree.Of(item.Pic!, ctx.SignEncoding), isStatic: true, isReadOnly: true, Visibility.Internal));
-        // Programs are instantiable classes (interprogram design D3): root + index fields are instance fields,
+        // Programs are instantiable classes: root + index fields are instance fields,
         // a fresh instance is the §2023:14.6.2.3.2 initial state; the registry's cached singleton is last-used state.
         // Except the static channel (StaticRootFields/StaticIndexCells): a RECURSIVE unit's WS is static data
         // (ISO §2023:13.5.4 GR1), one copy in last-used state across all activations (§2023:14.6.2.3.3), while its
@@ -44,7 +44,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
                 // a last-used table with per-activation indexes would silently lose SET positions).
                 members.Add(IndexCell(idx));
         // (A METHOD's table cells are never here: a method owns no WORKING-STORAGE, §2023:13.5.3 SR1, and its local/LINKAGE
-        // table cells are per-activation method locals, emitted in OoEmitMethod.)
+        // table cells are per-activation method locals, emitted by MethodEmitter.)
         foreach (var f in phys.RootPhysicals())
             if (!ctx.Data.Linkage.SuppressedRootFields.Contains(f.Name))
                 // A static-channel root is a static field: a RECURSIVE unit's WS (§2023:13.5.4 GR1, see
@@ -82,7 +82,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
 
     /// <summary>Emit the <c>__ResetStatics</c> of a unit with static data, a RECURSIVE program or a function
     /// (static working-storage, §2023:13.5.4 GR1), the
-    /// §2023:14.6.2.3.2 initial-state action for that static data AND a unit's file-registration guard. A program
+    /// §2023:14.6.2.3.2 initial-state action for that static data and a unit's file-registration guard. A program
     /// registers it with the run-unit ProgramTable; a class's factory adopts it when the run unit first creates the
     /// factory object (<c>ClassUnitEmitter.EmitClassUnit</c>); either way the run unit runs it at its start AND at its
     /// termination (<c>RunUnit.AdoptStaticStorage</c> / <c>RunUnit.Terminate</c>; §2023:14.6.11 items 3, 4 and 6, a
@@ -107,8 +107,8 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         foreach (var root in ctx.Data.Forest.WorkingStorageRoots)
         {
             // §2023:14.6.2.3.2 action 5: "The address of each based item is set to null": the static bridge
-            // field (the DATA lives in the allocated cell, so there is no value to re-seed).
-            // FIRST in the chain: a BASED root's class can be any tier (a plain X(n) BASED is Tier-B), and
+            // field (the data lives in the allocated cell, so there is no value to re-seed).
+            // First in the chain: a BASED root's class can be any tier (a plain X(n) BASED is Tier-B), and
             // BASED-ness decides its reset shape before tier does. Emitted from this source-ordered walk,
             // like every other reset line, never by iterating the membership set (a HashSet's enumeration
             // order is not generated-source-worthy).
@@ -154,16 +154,17 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         return b.Commented(b.Do(b.Store(b.FieldAt(null, new FieldRef(unit, field, declared, true)), value)), comment);
     }
 
-    /// <summary>The C# (type, initializer) pair for declaring one root as a METHOD local (the OO slice-2
-    /// LINKAGE/LOCAL-STORAGE mapping), the same composed initializer a field declaration gets, so a group
+    /// <summary>The C# (type, initializer) pair for declaring one root as a method local (a method's
+    /// LINKAGE and LOCAL-STORAGE records, and a compiler temporary), the same composed initializer a field declaration gets, so a group
     /// local's OCCURS arrays and VALUE seeds are identical to field semantics (§2023:8.6.4: LOCAL-STORAGE
     /// re-initializes on every activation, a C# local declaration does exactly that).</summary>
     public (EmitType Type, EmitExpr Init) RootDecl(DataItem item) => (item.FieldTreeType(), fields.FieldInit(item));
 
     /// <summary>The (name, init) of a method-scoped Tier-B REDEFINES class's one character area when
-    /// <paramref name="root"/> is that class's canonical (M2-OO-1h step 3). The class-level field loop suppresses
-    /// this backing (it is method-scoped), so <c>OoEmitMethod</c> emits it as a method local of type
-    /// <c>string</c>: the members are windows over it (via <see cref="RedefViewPlace"/>). Null otherwise.</summary>
+    /// <paramref name="root"/> is that class's canonical. The class-level field loop suppresses
+    /// this backing (it is method-scoped), so <c>MethodEmitter</c> declares it as a method local of type
+    /// <c>CharacterArea</c>: the members are windows over it (via <see cref="RedefViewPlace"/>). Null otherwise,
+    /// including for a cell-backed class.</summary>
     public (string Name, EmitExpr Init)? MethodRedefinesBackingDecl(DataItem root) =>
         // A cell-backed class (BASED / ADDRESS OF) has no stored string: its backing is the
         // class-level `ref` bridge over the cell, and a local of the same name would shadow it, splitting the
@@ -175,15 +176,12 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
     private void StructTypeDecls(DataItem item, ImmutableArray<EmitMember>.Builder members)
     {
         if (!item.IsGroup) return;
-        // A group collapsed into A TIER-B REDEFINES backing has no type, because it has no field: the whole
+        // A group collapsed into a Tier-B REDEFINES backing has no type, because it has no field: the whole
         // class is one character area and every member (the canonical included) is a window over it
-        // (PhysicalModel.BuildPhysicals). Emitting a type anyway was the crash half of
-        // the type's members come from the PHYSICAL model (empty for a collapsed group) while
-        // BitImageCodec.EmitBitMethods composes AsBits()/FromBits() from group.Children, so a GROUP-USAGE BIT
-        // member of a redefines class emitted `AsBits() => BV1 + BV2` over fields that do not exist: four
-        // CS0103 on legal source. The two arms are reconciled by not emitting the dead type at all: its
-        // AsImage()/AsBits() could only ever have been "", which is a FALSE contract for a group that occupies
-        // storage, and the place builder never calls them for a view (a RedefViewPlace's Read is its window).
+        // (PhysicalModel.BuildPhysicals). A type for it could not be right: its fields come from the physical
+        // model (empty for a collapsed group), while BitImageCodec composes a bit group's AsBits()/FromBits()
+        // from group.Children, so those methods would name fields that do not exist (CS0103 on legal source).
+        // Nothing calls them for a view, whose read is its window (RedefViewPlace).
         if (item.Class is { Tier: RedefinesTier.StringCanonical }) return;
         foreach (var child in item.Children) StructTypeDecls(child, members);   // nested types first (any order is fine)
         members.Add(StructDecl(item));
@@ -203,23 +201,23 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         // fixed-point leaf (DISPLAY/BINARY/PACKED) its zoned digit image (trailing-overpunch sign, the
         // §2023:13.18.60 USAGE GR4 implementor representation), and FromImage distributes a character image back
         // into them. Used by whole-group MOVE / DISPLAY / compare / WRITE / RELEASE and the READ / RETURN
-        // record-area distribution; the SD/FD record codec is this pair (§2023:8.2). Only a variable-length
-        // group or a group with a pointer/object-class leaf stays outside the static codec
-        // (DataItem.IsImageCapable + R40, every NUMERIC leaf kind is in the image).
-        // Gated on the element shape (ElementImageCapable), not IsImageCapable: a dynamic-capacity
-        // TABLE's element struct has a well-defined per-occurrence image the current-extent composer
-        // concatenates (CS1061 without it), the static record codec still consults IsImageCapable at
-        // every consumer, so no dynamic group joins a record window; methods emitted ⊇ methods used.
-        // A group with a class pointer/object leaf gets the one-way AsImage only (the
-        // DISPLAY / MOVE-sender transfer image; EmitImageMethods withholds FromImage).
-        // A VARIABLE-LENGTH group instead carries CurrentImage(), the §2023:14.9.11.4 GR7 documented DISPLAY
+        // record-area distribution; the SD/FD record codec is this pair (§2023:8.2). A variable-length
+        // group, or a group with a pointer/object-class leaf, stays outside the static record codec
+        // (DataItem.IsImageCapable; every numeric leaf kind is in the image).
+        // The test is on the element shape (ElementTransferImageCapable), not IsImageCapable: a dynamic-capacity
+        // table's element struct has a well-defined per-occurrence image that the current-extent composer
+        // concatenates (CS1061 without it). The static record codec still consults IsImageCapable at
+        // every consumer, so no dynamic group joins a record window: the methods emitted cover the methods used.
+        // A group with a class object leaf gets the one-way AsImage only (the
+        // DISPLAY / MOVE-sender transfer image; GroupImageCodec.ImageMembers withholds FromImage).
+        // A variable-length group instead carries CurrentImage(), the §2023:14.9.11.4 GR7 documented DISPLAY
         // format (A.1 item 57): fixed members by the one member-image law, dynamic members
-        // at their current extent. DISPLAY-only: such a group stays out of the static record codec.
-        // AND the AsVarImage()/FromVarImage() pair its activation-boundary crossing needs (§2023:14.8.2.2 /
-        // §2023:14.8.3.2 admit such a group subject to §2023:8.5.1.12 compatibility). Both come from
-        // the same capability and the same member-image law, so a group that displays is a group that
-        // crosses; it still stays out of the static record codec (D9, a record window has a fixed width
-        // and this group does not).
+        // at their current extent. Such a group stays out of the static record codec.
+        // Where it is also current-extent or message image capable it gets the AsVarImage()/FromVarImage() pair
+        // (with the record layout members) that an activation-boundary crossing needs (§2023:14.8.2.2 /
+        // §2023:14.8.3.2 admit such a group subject to §2023:8.5.1.12 compatibility). They use
+        // the same member-image law. The group still stays out of the static record codec (a record window has
+        // a fixed width and this group does not).
         // A variable-length group holding a class pointer/object leaf has the one-way CurrentImage()
         // alone: the carrier's receiving side stores components back and a placeholder has no inverse, so the pair
         // is withheld exactly as FromImage is for a fixed group (DataItem.CurrentExtentTransferImageCapable).
@@ -301,7 +299,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         return false;
     }
 
-    /// <summary>The items whose <c>NumProfile</c> A unit's class declares, in declaration order: every elementary numeric item of the unit's own data division, and the
+    /// <summary>The items whose <c>NumProfile</c> a unit's class declares, in declaration order: every elementary numeric item of the unit's own data division, and the
     /// register of each OCCURS DYNAMIC CAPACITY table, an implicit view over the table's Capacity with no storage field whose DISPLAY and MOVE to alphanumeric
     /// still format through its own profile (§2023:13.18.38.4 GR15). The one answer for the declarations above and for the emit tree
     /// (<c>TreeEmission.ProfileOwners</c>), which names each profile by the class that declares it: a GLOBAL item of a containing program

@@ -16,10 +16,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>
-/// User-defined function invocation (ISO §2023:9.4 / §2023:8.4.3.2; M2-UDF-1).
+/// User-defined function invocation (ISO §2023:9.4 / §2023:8.4.3.2).
 /// A <c>FUNCTION user-name(args)</c> reference lowers at bind time onto the
-/// program-activation machinery the group already has: a caller-side result temporary cloned from the
-/// callee's RETURNING description (§2023:8.4.3.2.4 GR1 :6963), a <see cref="BoundCallProgram"/> = CALL
+/// program-activation machinery: a caller-side result temporary cloned from the
+/// callee's RETURNING description (§2023:8.4.3.2.4 GR1), a <see cref="BoundCallProgram"/> = CALL
 /// "name" USING «args» RETURNING «temp» registered on a statement-scoped pending list, and the reading
 /// expression/operand over the temp. <see cref="OperandEvaluationWindow.Hoist"/> (the statement funnel's window) drains the list at the BindStatement
 /// chokepoint into a <see cref="BoundSequence"/> that hoists each activation before the carrying
@@ -35,30 +35,25 @@ using Core = CobolParserCore;
 /// (<see cref="OperandEvaluationWindow.AttachPerEvaluation(BoundCondition, OperandEvaluationWindow.PendingMark)"/>, §2023:8.8.4.13 GR2 "if and when the conditions containing them are
 /// evaluated"); every repeatedly-evaluated operand window, a PERFORM VARYING BY operand and an AFTER level's
 /// FROM operand, §2023:14.9.28.4 GR12's "each time … is used in a setting or augmenting operation", drains its
-/// suffix into the expression twin <see cref="BoundUdfEvaluatedExpr"/>. No window stages
-/// loud: an EVALUATE selection subject binds once for the statement, a <b>value</b> subject's value
-/// materialized into §2023:14.9.25.4 GR1's intermediate result item, a <b>condition</b> subject's
 /// truth value into a one-position boolean intermediate (§2023:14.9.13.4 GR3e), and a
 /// partial-expression object splices that one value in rather than re-binding the subject, so the statement
 /// hoist is exact for every subject.
-/// Emission is
-/// 100% existing surface:
-/// <c>CallEmitCall</c> → <c>ProgramRegistry.CallProgram</c>; FUNCTION-ID units already emit as callable
+/// Emission uses the CALL surface (<c>ProgramRegistry.CallProgram</c>); FUNCTION-ID units emit as callable
 /// program classes with the RETURNING carrier.
-/// A real collaborator over <see cref="BinderContext"/>, landed together with
-/// <see cref="IntrinsicBinder"/> (the argument bind reaches back into its <c>BindArgOperand</c>). The
-/// user functions a reference names are the symbol table's (<c>RepositoryPrototypeBinder.ResolveFunctions</c>, docs/rearchitecture/
-/// DESIGN-listing.md section 6.7.1), handed in as the reference's identified prototype; the statement-scoped mark/drain
+/// A collaborator over <see cref="BinderContext"/>; the argument bind reaches into
+/// <see cref="IntrinsicBinder"/>'s <c>BindArgOperand</c>. The
+/// user functions a reference names are the symbol table's (<c>RepositoryPrototypeBinder.ResolveFunctions</c>), handed in as
+/// the reference's identified prototype; the statement-scoped mark/drain
 /// suffix protocol over the pending list is <see cref="OperandEvaluationWindow"/>'s, which the host's BindStatement
-/// and BindFlatSequence chokepoints ask. The line-65 <c>ConstructRegistry.Check</c> stays the documented bind-time
-/// gate exception (fires on RECOGNITION, pre-hoist), moved verbatim.</summary>
+/// and BindFlatSequence chokepoints ask. The <c>ConstructRegistry.Check</c> in <see cref="UdfBindCall"/> is a bind-time
+/// edition gate: it fires on recognition, before the hoist.</summary>
 internal sealed class UdfBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>The statement-scoped pre-op list this binder registers each activation on: the shared
     /// <see cref="ProcedureBindState.PendingPreOps"/>, which <see cref="OperandEvaluationWindow"/> marks and drains.</summary>
     private DrainQueue<BoundStatement> Pending => ctx.Data.Procedure.PendingPreOps;
 
-    /// <summary>Bind one user-function reference (the <see cref="BindIntrinsicCore"/> dispatch target for a
+    /// <summary>Bind one user-function reference (the <c>IntrinsicBinder.BindFunctionResult</c> dispatch target for a
     /// REPOSITORY-declared name, which per §2023:12.3.8.4 GR12 refers to the user function and never a same-named
     /// intrinsic): resolve the signature, bind the arguments in the §2023:8.4.3.2.4 GR5 manner, synthesize the
     /// result temporary, register the hoisted activation, and return the temp-reading expression. <paramref name="function"/> is
@@ -67,10 +62,10 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBindContext host)
     {
         string name = function.Word;
         // Introduction gate: user-defined functions are COBOL-2002+ (§2023:9.4 / §2023:12.3.8; 0900 below 2002). It fires on
-        // RECOGNITION: a below-2002 UDF reference is an edition violation independent of whether the function is
-        // DEFINED (a locate miss is 1505 / EC-FUNCTION-NOT-FOUND). A bound-arm gate on the hoisted BoundCallProgram
-        // loses it when the reference errors before the hoist (UdfInvocationTests.BinderGate_0900_At85), so it stays
-        // bind-time here until Step 14h moves ALL introduction gates to the presence-based post-bind parse-arm.
+        // recognition: a below-2002 UDF reference is an edition violation independent of whether the function is
+        // defined (a locate miss is 1505 / EC-FUNCTION-NOT-FOUND). A bound-tree gate on the hoisted BoundCallProgram
+        // would lose it when the reference errors before the hoist (UdfInvocationTests.BinderGate_0900_At85_CallerOnly), so it is
+        // bind-time here.
         ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition, Constructs.UserFunctionInvocation2002,
             $"FUNCTION {name.ToUpperInvariant()}");
 
@@ -153,12 +148,11 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBindContext host)
         // chokepoint maps the read to a BoundFieldOperand (category drives MOVE Table-16 legality, relation class
         // dispatch, DISPLAY rendering, the boolean-expression channel and the LENGTH fold), and the CALL-ABI
         // RETURNING delivery (ActivationCrossing.Of / CobolArgAdapt.StoreReturn) places the value by the
-        // receiver's own crossing form. No list of "named residues" refuses whole
-        // categories of legal source as COBOL1510 here: the CALL path the activation shares handles
+        // receiver's own crossing form. The CALL path the activation shares handles
         // every one of them.
 
-        // Arguments: one typed operand per argument parse tree, through the SAME BindArgOperand the intrinsic
-        // path uses (the one argument pipeline). No table(ALL) expansion here: §2023:9.4 (:12529): "arguments and
+        // Arguments: one typed operand per argument parse tree, through the same BindArgOperand the intrinsic
+        // path uses (the one argument pipeline). No table(ALL) expansion here: §2023:9.4: "arguments and
         // returned values for user-defined functions may not use the word ALL as a subscript" (an ALL subscript
         // fails resolution and stays a loud named operand). An OMITTED argument (the third arm of
         // the omitted-argument model, beside CALL's and INVOKE's) is a null operand here, checked against
@@ -206,7 +200,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBindContext host)
             {
                 // §2023:8.4.3.2.3 SR9: "If the word OMITTED is specified, the OPTIONAL phrase shall be specified for the
                 // corresponding formal parameter." The argument then crosses as the null carrier (§2023:14.9.4.4 GR11's
-                // shape, which CallEmitter renders for every Omitted BoundCallArg) and GR7 holds in the function.
+                // shape, which CallArgumentRenderer renders for every Omitted BoundCallArg) and GR7 holds in the function.
                 if (!fn.Formals[i].Optional)
                 {
                     ctx.Edition.Error(DiagnosticArms.FunctionOmittedNeedsOptional.OmittedCorrespondsFormalParameterFunctionProcedure,
@@ -263,10 +257,10 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBindContext host)
                 if (operands[i] is { } written && frozen.TryGetValue(written, out var held))
                     callArgs[i] = callArgs[i].Holding(held);
 
-        // The caller-side result temporary (§2023:8.4.3.2.4 GR1 :6963, "the description, class, and category of
+        // The caller-side result temporary (§2023:8.4.3.2.4 GR1, "the description, class, and category of
         // the temporary data item is that specified by the description in the linkage section of the item
-        // specified in the RETURNING phrase"), declared like any other item via the Roots pipeline. A GROUP
-        // model deep-clones its subtree (CompilerTemps.Create's group leg) so the FieldEmitter declares the
+        // specified in the RETURNING phrase"), declared like any other item via the Roots pipeline. A group
+        // model deep-clones its subtree (CompilerTemps.Create's group leg) so the data declarations emit the
         // struct with its AsImage/FromImage codec: the CALL boundary's group crossing form.
         bool calleeCompiledHere = pointer is null && fn.DefinitionCompiledHere;
         var temp = ctx.Data.Temps.ForFunction(fn.Returning, name,
@@ -339,7 +333,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBindContext host)
                 => new BoundCallArg(formal.ByValue ? CobolPassMode.Value : CobolPassMode.Content, null, op),
             // §2023:8.4.3.10.3 SR1a: the predefined NULL "as an argument in … a function-prototype format function
             // activation", it references no storage-section item, so it crosses BY CONTENT (BY VALUE to a BY VALUE
-            // formal) as the storage-free NULL carrier CallEmitter renders for every lane.
+            // formal) as the storage-free NULL carrier CallArgumentRenderer renders for every lane.
             BoundPredefinedNull => new BoundCallArg(formal.ByValue ? CobolPassMode.Value : CobolPassMode.Content, null, op),
             // An address-identifier (§2023:8.4.3.1.2 Format 9) is "any identifier that is not permitted as
             // a receiving operand" (GR5 b) (a unique pointer item created at the reference) so it crosses BY

@@ -7,7 +7,7 @@
 // (classDefinition in compilationGroup, invokeStatement in statement, objectReferenceUsage in usageKeyword) are added
 // to the rules they extend (CobolParserCore.g4, CobolProcedure.g4, CobolData.g4), each parsing at every edition and
 // introduction-gated after the parse through
-// ConstructRegistry (VersionConformancePass for the class/interface definitions and INVOKE, PicInfo.ParseUsage
+// ConstructRegistry (OoConstructGate for the class/interface definitions and INVOKE, DataDescriptionGates
 // for USAGE OBJECT REFERENCE), no parse-time edition read.
 // Shares CobolLexer's tokens and references the other fragments' rules (environmentDivision, dataDivision,
 // procedureDivision, cobolWord, objectReference, literal, dataReference, arithmeticExpression).
@@ -16,7 +16,7 @@ parser grammar CobolOO;
 
 options { tokenVocab = CobolLexer; }
 
-// ── Class definition (ISO §2023:11.2 composition, §12739) ──
+// ── Class definition (ISO §2023:11.2 composition) ──
 // A class compilation unit: the CLASS-ID paragraph (with its INHERITS and USING phrases, classIdParagraph), the
 // optional OPTIONS paragraph and ENVIRONMENT DIVISION (the REPOSITORY paragraph among it), the optional factory
 // definition (factoryParagraph), the optional instance definition (objectParagraph), and END CLASS.
@@ -29,11 +29,11 @@ classDefinition
       endClassHeader
     ;
 
-// FACTORY definition (ISO §2023:11.4 :13069; order per the §2023:10.6 class-definition format :12745-12748): factory
+// FACTORY definition (ISO §2023:11.4; order per the §2023:10.6 class-definition format): factory
 // data (DATA DIVISION → the factory singleton's instance fields) + factory methods (same
 // methodDefinition rule as the OBJECT paragraph, so the whole method machinery reuses verbatim). IMPLEMENTS rides
 // the FACTORY paragraph header with its own trailing period (implementsClause), exactly as on objectParagraph.
-// END FACTORY carries no name (§2023:10.6 :12760).
+// END FACTORY carries no name (§2023:10.6).
 factoryParagraph
     : (IDENTIFICATION DIVISION DOT)? FACTORY DOT implementsClause?
       optionsParagraph?    // §2023:10.6.1
@@ -43,17 +43,15 @@ factoryParagraph
       END FACTORY DOT
     ;
 
-// FROM IS AN OPTIONAL word (kb/Work PB695 family 3 sibling sweep): a word REQUIRED inside an optional group was
-// invisible to `audit_grammar_optional_words.py`, which excused it by the enclosing `( … )?`, until kb/Work PB715
-// made the audit judge each group as a unit of its own. Measured on printed page 294 / folio 264: INHERITS' box
+// FROM is an optional word. Measured on printed page 294 / folio 264: INHERITS' box
 // 90.94-136.92 carries a rule at 92.40-136.05 (95.0% cover) while FROM's box 140.01-168.09 has no rule in its band, so
-// `CLASS-ID. C INHERITS B.` is conforming source (§2023:8.3.2.4.3) that this rule refused with COBOL0001. FROM is
+// `CLASS-ID. C INHERITS B.` is conforming source (§2023:8.3.2.4.3). FROM is
 // §2023:8.9-reserved at every edition, so it can never be a className and `FROM?` cannot mis-bind one.
 classIdParagraph
     : CLASS_ID DOT defClassName1=className externalizedNamePhrase? (IS? FINAL)? (INHERITS FROM? refClassName1=className+)?
       (USING defOoParameterName1=ooParameterName+)?   // §2023:11.3.2: a parameterized class (see ooParameterName)
       DOT
-    ;   // [AS literal-1] sits between object-class-name-1 and [IS FINAL] per the §2023:11.3.2 format; [IS FINAL] precedes INHERITS per the §2023:10.6 format (:12742-12744); a FINAL class shall not be a superclass (§2023:11.3.4 GR3; an INHERITS naming one is §2023:11.3.3 SR5, bind-gated COBOL2791).
+    ;   // [AS literal-1] sits between object-class-name-1 and [IS FINAL] per the §2023:11.3.2 format; [IS FINAL] precedes INHERITS per the §2023:10.6 format; a FINAL class shall not be a superclass (§2023:11.3.4 GR3; an INHERITS naming one is §2023:11.3.3 SR5, bind-gated COBOL2791).
         // INHERITS repetition: multiple class inheritance (§2023:11.3.2 format), resolved by OoClassTable
         // and emitted by the copy model.
 
@@ -65,7 +63,7 @@ className
 // interface (§2023:9.3.12 / §2023:9.3.13). USING is underlined on both printed pages (folios 264 and 268,
 // each measured on its own). Its own rule, never `className`/`interfaceName`: those rules' positional accessors
 // (`className(0)` = the class, `className().Skip(1)` = the INHERITS bases; `interfaceName()` = name, INHERITS,
-// END INTERFACE) are read by OoClassTable and OoRepositoryScope, and a parameter-name is neither. A
+// END INTERFACE) are read by OoClassTableBuilder and other binders, and a parameter-name is neither. A
 // parameterized definition is a skeleton: it binds and emits nothing of its own; each REPOSITORY `EXPANDS`
 // phrase creates a class or interface from it (Oo/OoExpansion.cs, §2023:12.3.8.4 GR5/GR8).
 ooParameterName
@@ -73,8 +71,8 @@ ooParameterName
     ;
 
 // OBJECT (instance) definition: instance data (DATA DIVISION) + instance methods (in the PROCEDURE DIVISION).
-// IMPLEMENTS rides the paragraph header with its own trailing period (§2023:11.8.2 :13305; instance-definition
-// format :12765), never the CLASS-ID (the dead sketch put it there; spec-wrong).
+// IMPLEMENTS rides the paragraph header with its own trailing period (§2023:11.8.2; instance-definition
+// format), never the CLASS-ID.
 objectParagraph
     : (IDENTIFICATION DIVISION DOT)? OBJECT DOT implementsClause?
       optionsParagraph?    // §2023:10.6.1
@@ -92,18 +90,17 @@ interfaceName
     : nameCobolWord1=cobolWord
     ;
 
-// INTERFACE definition (§2023:11.6 :13157; §2023:10.6 :12783-12796, no data division at the interface level; methods
+// INTERFACE definition (§2023:11.6; §2023:10.6, no data division at the interface level; methods
 // are prototypes: header + optional LINKAGE-only data division, no procedure body, enforced at bind,
-// COBOL2272, the one §2023:10.6.2 SR4 prototype-body screen). INHERITS repetition is supported (C# interface lists are native, the deliberate asymmetry
-// with the class-side single-inheritance restriction, SSOT §18.18).
+// COBOL2272, the one §2023:10.6.2 SR4 prototype-body screen). INHERITS may name several interfaces (a C#
+// interface list carries them directly).
 interfaceDefinition
     : (IDENTIFICATION DIVISION DOT)? INTERFACE_ID DOT defInterfaceName1=interfaceName
       // The INTERFACE-ID paragraph general format (§2023:11.6.2) prints [AS literal-1] between interface-name-1
       // and the INHERITS clause.
       externalizedNamePhrase?
       // FROM is an optional word here too, measured on printed page 298 / folio 268, where INHERITS carries a
-      // rule at 95.0% cover and FROM's box 139.98-168.06 carries none (§2023:8.3.2.4.3; the same sweep that fixed
-      // classIdParagraph above, one rule, two sites, both measured rather than assumed from the other).
+      // rule at 95.0% cover and FROM's box 139.98-168.06 carries none (§2023:8.3.2.4.3), as on classIdParagraph above.
       (INHERITS FROM? refInterfaceName1=interfaceName+)?
       (USING defOoParameterName1=ooParameterName+)?   // §2023:11.6.2: a parameterized interface (see ooParameterName)
       DOT
@@ -113,7 +110,7 @@ interfaceDefinition
       END INTERFACE refInterfaceName2=interfaceName DOT
     ;
 
-// METHOD-ID … END METHOD: a method definition (its own DATA/PROCEDURE divisions). ISO §2023:11.7 / §12798.
+// METHOD-ID … END METHOD: a method definition (its own DATA/PROCEDURE divisions). ISO §2023:11.7.
 methodDefinition
     : (IDENTIFICATION DIVISION DOT)? METHOD_ID DOT
       ( defMethodName1=methodName externalizedNamePhrase? | methodPropertySelector )   // §2023:11.7.2 prints [AS literal-1] on the method-name-1 arm only: a GET/SET PROPERTY method's name is implementor-defined (§2023:11.7.4 GR1a), so it has none
@@ -123,13 +120,13 @@ methodDefinition
       dataDivision?
       procedureDivision?
       END methodKeyword refMethodName1=methodName? DOT
-    ;   // the ONLY ISO method attributes: [OVERRIDE] [IS FINAL] (§2023:10.6 :12798-12821; Spec corrections #4, abstract is NOT ISO); SR4a/SR3/FINAL enforced at bind (0837/0838/0839)
+    ;   // the only ISO method attributes: [OVERRIDE] [IS FINAL] (§2023:10.6; abstract is not ISO); SR4a/SR3/FINAL enforced at bind (0837/0838/0839)
 
 methodName
     : nameCobolWord1=cobolWord
     ;
 
-// METHOD-ID. GET|SET PROPERTY prop-name: the explicit property-accessor selector (§2023:10.6 :12810-12814;
+// METHOD-ID. GET|SET PROPERTY prop-name: the explicit property-accessor selector (§2023:10.6;
 // §2023:11.7.3 SR6/SR7 shape checks are pass-1, COBOL0842).
 methodPropertySelector
     : (GET | SET) PROPERTY defPropertyName1=propertyName
@@ -144,8 +141,9 @@ endClassHeader
     ;
 
 // ── INVOKE statement (ISO §2023:14.9.23) ──
-// INVOKE {class-name | object-ref} "method" [USING …] [RETURNING id]. objectReference (dataReference | NULL_ | SELF |
-// SUPER) is the identifier rule in CobolExpressions.g4; a class-name and an object reference are both data-references
+// INVOKE {class-name | object-ref} "method" [USING …] [RETURNING id]. objectReference (an inline method invocation,
+// an object-view, or a term: function call, SELF / SUPER, data reference, NULL) is the identifier rule in
+// CobolExpressions.g4; a class-name and an object reference are both data-references
 // syntactically (the binder distinguishes them by resolved symbol kind).
 invokeStatement
     : INVOKE invokeTarget invokeMethodName invokeUsing? invokeReturning?
@@ -165,44 +163,40 @@ invokeUsing
     : USING invokeArgument+
     ;
 
-// By CONTENT takes an expression, and omitting it MIS-PARSED rather than failing to parse.
-// The §2023:14.9.23.2 general format's BY CONTENT branch admits `arithmetic-expression-1 | boolean-expression-1 |
-// identifier-5 | literal-2` — read off the rendered figure, not the prose. With only `(dataReference | literal)`
-// here, `INVOKE O "M" USING BY CONTENT N + 1` did not fail: `N` matched dataReference and `+ 1` started a
-// second invokeArgument, so the statement reported `COBOL0828: 2 USING argument(s) for 1 formal parameter(s)`,
-// an arity diagnostic about a rule the program does not violate, which sends the reader at the method
-// signature. A silent mis-parse is worse than a parse error.
+// By CONTENT takes an expression. The §2023:14.9.23.2 general format's BY CONTENT branch admits
+// `arithmetic-expression-1 | boolean-expression-1 | identifier-5 | literal-2` (read off the rendered figure, not the
+// prose). A `(dataReference | literal)` operand would mis-parse rather than fail: in
+// `INVOKE O "M" USING BY CONTENT N + 1`, `N` would match dataReference and `+ 1` start a second invokeArgument,
+// giving an argument-count diagnostic about a rule the program does not violate.
 // The BY CONTENT operand and the keyword-less operand are therefore the one `expressionArgument` (CobolExpressions.g4),
 // the brace CALL and the inline method invocation share: its order (`literal` before the expression,
 // no `dataReference` arm) and its two predicates are measured there, once.
-// BY VALUE keeps `arithmeticExpression` alone and does not gain the boolean arm: the format's BY VALUE branch
+// BY VALUE keeps `arithmeticExpression` alone and has no boolean arm: the format's BY VALUE branch
 // is `arithmetic-expression-1 | identifier-5 | literal-2`, the two phrases genuinely differ, and only
 // BY CONTENT carries boolean-expression-1.
-// Three arms, AND PB130 relaxed only one of them (the repo's most reproducible
-// defect shape: a dispatch with two-or-more arms, one arm fixed). BY is un-underlined in all three printed
-// phrases, so `USING REFERENCE X` and `USING CONTENT X` are conforming source that reached COBOL0001 while
-// `USING VALUE N` already compiled. Measured on printed page 681 / folio 651, all three occurrences of BY:
-// boxes 325.97-336.30, 325.96-336.30 and 325.90-336.24, NONE of them has a horizontal rule in its band,
+// BY is un-underlined in all three printed
+// phrases, so `USING REFERENCE X`, `USING CONTENT X` and `USING VALUE N` are all conforming source.
+// Measured on printed page 681 / folio 651, all three occurrences of BY:
+// boxes 325.97-336.30, 325.96-336.30 and 325.90-336.24, none of them has a horizontal rule in its band,
 // while REFERENCE (96.3%), CONTENT (95.4%), VALUE (92.9%), OMITTED (95.0%), USING (92.8%) and RETURNING
-// (96.2%) all carry one. §2023:8.3.2.4.3. The same shape is already spelled `BY?` in CALL's three phrases
+// (96.2%) all carry one. §2023:8.3.2.4.3. The same shape is spelled `BY?` in CALL's three phrases
 // (CobolProcedure.g4 callByReference / callByValue / callByContent) and in the procedure-division header
-// (CobolData.g4), so this brings the last copy into line rather than inventing a posture.
+// (CobolData.g4).
 // Nothing downstream keys on `BY`: InvocationArg.OfInvokeArgument selects the passing mode from `arg.VALUE()`,
-// `arg.REFERENCE()` and `arg.CONTENT()` (the underlined words) and VersionConformancePass
-// .VisitInvokeArgument gates the boolean operators, not the phrase word. Verified by grep, not assumed.
+// `arg.REFERENCE()` and `arg.CONTENT()` (the underlined words) and ExpressionConstructGate.CheckExpressionArgument
+// gates the boolean operators, not the phrase word.
 // OMITTED is a brace alternative outside the [BY REFERENCE] bracket. §2023:14.9.23.2 prints
 // `[ BY REFERENCE ] { identifier-3 | OMITTED }`, measured on printed folio 651: OMITTED underlined (95.0%), and
 // the brace sits outside the bracket, so both `USING BY REFERENCE OMITTED` and bare `USING OMITTED` are printed
 // spellings (§2023:5.2.6.2 brackets / §2023:5.2.6.3 braces). §2023:14.9.23.3 SR18 legislates the phrase by name. CALL's
-// callByReference / callArgument have carried the same pair since PB130; this was the one consumer without it.
+// callByReference / callArgument carry the same pair.
 // OMITTED is a reserved word (§2023:8.9), so neither arm shadows a data-name.
-// The address-identifier arm, in every phrase (the INVOKE twin of PB239's CALL fix).
+// The address-identifier arm, in every phrase (as in CALL).
 // §2023:14.9.23.3 SR9: "Identifier-3 shall be an address-identifier or shall reference a data item defined in the file,
 // working-storage, local-storage, or linkage section", and SR19 makes it a sending operand. identifier-5 (the
 // BY CONTENT / BY VALUE operand) is an identifier too, and §2023:8.4.3.1.2 identifier FORMAT 9 is an identifier, so
 // the one `addressIdentifier` rule joins all four operand slots, exactly the four CALL's callArgument gives it.
-// ADDRESS is reserved and heads no other alternative, so each arm is unambiguous and every spelling that parsed
-// before parses identically.
+// ADDRESS is reserved and heads no other alternative, so each arm is unambiguous.
 invokeArgument
     // BY optional (only VALUE is underlined). `literal` is the printed literal-2 of the BY VALUE brace
     // and the carrier of the predefined NULL object reference (§2023:8.4.3.7, an identifier-5, which `figurativeConstant`
@@ -211,7 +205,7 @@ invokeArgument
     // predefinedNull: admitted only so InvokeBinder refuses it by §2023:14.9.23.3 SR9's name, the CALL twin.
     // Every other identifier-3 is a receiving operand (§2023:14.9.23.3 SR20: "If identifier-3 does not reference an
     // address-identifier, identifier-3 is a receiving operand"), so the slot is `receivingIdentifier` and SELF, SUPER or
-    // an object-view written here is refused by its own §2023:8.4.3 rule, callByReference's twin (kb/Work PB1551 review R1-1).
+    // an object-view written here is refused by its own §2023:8.4.3 rule, as for callByReference.
     | BY? REFERENCE (addressIdentifier | predefinedNull | receivingIdentifier | OMITTED)
     // SELF is identifier-5 (§2023:8.4.3.8, an identifier format whose only role bar is "shall not be a receiving
     // operand"), so the BY CONTENT / BY VALUE braces and the keyword-less form admit it. It is an
@@ -222,7 +216,7 @@ invokeArgument
     // The keyword-less expression arms: the twin of `callArgument`'s. §2023:14.9.23.2 prints BY CONTENT
     // and BY VALUE as OPTIONAL over {arithmetic-expression-1 | boolean-expression-1 | identifier-5 | literal-2}, so
     // an expression written with no BY is a legal argument (§2023:14.9.23.4 GR6a 2 makes it BY CONTENT).
-    // A keyword-less `N + 1` is one argument (reversing PB130's list reading, see `callArgument`).
+    // A keyword-less `N + 1` is one argument, not a list (see `callArgument`).
     // There is no bare `dataReference` arm: `arithmeticExpression` subsumes the identifier, which the binder recovers
     // from a sole-dataReference expression (InvocationArg.OfInvokeArgument's `Ref`, through SoleOperand.DataRef, the path BY CONTENT
     // already takes), so nothing wins the ambiguity over the greedy expression. The `literal` arm is guarded by
@@ -243,24 +237,18 @@ invokeReturning
 //
 //     OBJECT REFERENCE ⎡ interface-name-1                            ⎤
 //                      ⎢ [ FACTORY OF ] ACTIVE-CLASS                 ⎥
-//                      ⎣ [ FACTORY OF ] object-class-name-1 [ ONLY ] ⎦
-//
 // One bracket pair enclosing three stacked alternatives, so at most one is written, and the bare
 // `OBJECT REFERENCE` is GR22 b)'s universal object reference. FACTORY, ACTIVE-CLASS and only are underlined
 // (required words of their alternatives); OF is not, so it is an OPTIONAL word (§2023:5.2.3) and
-// `OBJECT REFERENCE FACTORY ACTIVE-CLASS` is conforming: the rule required OF until kb/Work PB848's sibling sweep
-// (the same REQUIRED-INSIDE-AN-OPTIONAL-GROUP shape as the pointer usages' TO). Four independent axes: kind ×
+// `OBJECT REFERENCE FACTORY ACTIVE-CLASS` is conforming. Four independent axes: kind ×
 // FACTORY × ONLY × name.
 //
-// Until PB389 this rule had three alternatives carrying one axis (`FACTORY OF className` / `className` / bare),
-// so ACTIVE-CLASS lexed as a user word and drew COBOL0813+0901, and a trailing only was a raw COBOL0307.
-//
 // FACTORY/ONLY vs interface-name-1: the grammar cannot separate an interface-name from an object-class-name
-// (both are one cobolWord), so the `[FACTORY OF] className [ONLY]` alternative is the superset parse (P3
-// doctrine) and the binder makes the general-format rejection once the name resolves, COBOL1925.
+// (both are one cobolWord), so the `[FACTORY OF] className [ONLY]` alternative is the superset parse
+// and the binder makes the general-format rejection once the name resolves, COBOL1925.
 // ACTIVE-CLASS is its own alternative because it is its own token.
 // `FACTORY OF?` is the same printed `[ FACTORY OF ]` bracket the PROCEDURE DIVISION header's `raisingTarget`
-// carries: PB848's and PB815's sibling sweeps each found it independently.
+// carries.
 objectReferenceUsage
     : OBJECT REFERENCE (FACTORY OF?)? ACTIVE_CLASS         // GR22 e): the active class; SR16 placement checked in the binder
     | OBJECT REFERENCE (FACTORY OF?)? refClassName1=className ONLY?      // GR22 c)/d): interface-name-1 or object-class-name-1
@@ -268,12 +256,9 @@ objectReferenceUsage
     ;
 
 // ── Inline method invocation: ISO §2023:8.4.3.4, an IDENTIFIER format (§2023:8.4.3.1.2 Format 4) ──
-// this rule used to WEAR the name and match a different shape. It read
-// `inlineMethodInvocationStatement : dataReference LPAREN argumentList? RPAREN` and was dispatched from
-// `statement` under {is2023()}?: i.e. `id(args)` as a STATEMENT. The standard defines no such statement
-// (§2023:14.9's roster has none, and §2023:8.4.3.4 sits in §2023:8.4.3 *Identifiers*), and the real construct carries the
-// §2023:8.7.4 invocation operator, which had no lexer token at all. So the whole of Format 4 was a raw parse error
-// in every position, and the misnamed statement shape accepted source the standard does not define.
+// An inline method invocation is an identifier, never a statement: §2023:8.4.3.4 sits in §2023:8.4.3 *Identifiers*,
+// §2023:14.9's statement roster has no `id(args)` statement, and the construct carries the §2023:8.7.4 invocation
+// operator `::`.
 //
 // Measured off the canonical PDF (printed page 133 / PDF page 163, the general-format diagram is load-bearing
 // and `scripts/render-spec-page.py 163` is what settled it):
@@ -288,12 +273,12 @@ objectReferenceUsage
 // makes the whole parenthesised argument list optional and the `…` repeats the brace group inside the one pair.
 //
 // The receiver is `objectReferenceAtom`, the rule INVOKE's receiver (`objectReference`) is built on, one activation
-// mechanism, never a second (the dispatch's own words). §2023:8.4.3.4.4 GR1 defines this construct as the INVOKE statement it is
+// mechanism, never a second. §2023:8.4.3.4.4 GR1 defines this construct as the INVOKE statement it is
 // equivalent to, so the two must not be able to disagree about what a receiver is: object-class-name-1 and
 // identifier-1 are both one `dataReference` syntactically (the binder partitions them by resolved symbol kind,
 // ObjectClassNames.Lookup), and SELF/SUPER are §2023:8.4.3.1.2 Format 6 identifiers of class object and therefore
 // legal identifier-1s. NULL rides in too and is rejected loudly by the binder per §2023:8.4.3.4.3 SR2 ("neither the
-// predefined object reference NULL nor a universal object reference shall be specified"): the P3 superset
+// predefined object reference NULL nor a universal object reference shall be specified"): the superset
 // parse, never a general-format rejection dressed as a syntax error.
 //
 // The `::` segment repeats, because §2023:8.4.3.1.3 SR1 says identifier is defined recursively ("whenever the
@@ -324,16 +309,16 @@ inlineMethodInvocation
     ;
 
 // Literal-1 may be spelled by a constant-name: §2023:13.10.3 SR2 lets constant-name-1 "be used anywhere
-// that a format specifies a literal", and §2023:8.4.3.4.2 writes literal-1 here, so `O :: K (X)` is conforming source and drew
-// COBOL0001. The alternative is `cobolWord`, never `dataReference`: no identifier stands after `::`, and a data
+// that a format specifies a literal", and §2023:8.4.3.4.2 writes literal-1 here, so `O :: K (X)` is conforming
+// source. The alternative is `cobolWord`, never `dataReference`: no identifier stands after `::`, and a data
 // reference would swallow the argument list as a subscript. The binder reads the word through the one literal-alias
 // resolution (LiteralOperandBinder.LiteralAliasOf) and refuses a word that names no constant by the INVOKE statement's
 // literal-1 rule (§2023:8.4.3.4.3 SR3 makes the inline form that INVOKE; §2023:14.9.23.3 SR2).
 // The argument-list parens are FNARG_LPAREN / FNARG_RPAREN, the function-identifier's: the lexer knows that the '('
 // after `:: literal-1` opens an argument list, never a grouping parenthesis (CobolLexerBase.PreviousIsInvocationName), and
 // only a list region keeps the separators and the signed literals of a list (§2023:8.3.5 SR1, SR2; §2023:8.3.3.3.2 SR2): as a
-// plain LPAREN, `O :: "F" (N, (A + B))` read N (A + B) and `O :: "F" (N -1)` one subtraction, and inside a function's
-// arguments or a subscript the comma was a token the list did not take.
+// plain LPAREN, `O :: "F" (N, (A + B))` would read N (A + B) and `O :: "F" (N -1)` one subtraction, and inside a function's
+// arguments or a subscript the comma would be a token the list did not take.
 inlineInvocationSegment
     : COLONCOLON (literal | refCobolWord1=cobolWord) (FNARG_LPAREN argumentList FNARG_RPAREN)?
     ;

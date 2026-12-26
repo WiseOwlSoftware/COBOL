@@ -11,14 +11,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-/// <summary>The ALTER + SPECIAL-NAMES-switch binder (P7 Step 10n, the LAST plain verb, exactly one
-/// instance per unit: the lazy whole-program ALTER prepass latches <c>_alterSwFields</c> against the
-/// complete procedure table, which it reads through host edges (Paragraphs/ParaSections/CurrentSection,
-/// the §2023:8.4.2.2 in-section-first save/mutate/restore preserved verbatim; the ALTER prepass reads the table
-/// through <c>ctx.Table</c> since the 10t ProcedureTableBuilder hoist). <c>SwitchCondOf</c> keeps the
-/// level-88-first caller contract (a container's switch name yields to the element's own level-88, §2023:8.4.6.1). The five bound types live in
-/// <c>Binding/Bound/BoundAlterSwitches.cs</c>: BoundAlter/BoundGoToAlterable are VersionConformancePass
-/// gate anchors.</summary>
+/// <summary>The ALTER and SPECIAL-NAMES-switch binder, one instance per unit: the lazy whole-program ALTER prepass
+/// (<see cref="AlterEnsureScan"/>) latches <c>_alterSwFields</c> against the complete procedure table, which it reads
+/// through <c>ctx.Table</c>, setting <c>ctx.CurrentSection</c> for the §2023:8.4.2.2 in-section-first resolution and
+/// restoring it afterwards. <c>SwitchCondOf</c> keeps the level-88-first caller contract (a container's switch name yields
+/// to the element's own level-88, §2023:8.4.6.1). The bound node types live in the model project's
+/// <c>Binding/Bound/BoundAlterSwitches.cs</c>.</summary>
 internal sealed class SetAlterBinder(BinderContext ctx)
 {
     // ── ALTER + the 85-only target-less GO TO (ANSI X3.23-1985; deleted by ISO/IEC 1989:2002) ────────────────
@@ -30,8 +28,8 @@ internal sealed class SetAlterBinder(BinderContext ctx)
     /// <summary>Paragraph parse context → its pc, so a GO TO locates its owning paragraph without re-walking.</summary>
     private Dictionary<Core.SentenceContext, int>? _alterSwParaPc;   // sentence -> owning paragraph pc
 
-    /// <summary>The whole-program ALTER prepass (port of the legacy <c>ScanAlterTargets</c> behavior): collect
-    /// every <c>ALTER proc-1 TO …</c> target paragraph and assign it its D4 field, BEFORE any GO TO binds, a GO TO
+    /// <summary>The whole-program ALTER prepass: collect
+    /// every <c>ALTER proc-1 TO …</c> target paragraph and assign it its <c>_alter_</c> field, before any GO TO binds: a GO TO
     /// in a target paragraph must bind alterable regardless of whether its ALTER appears earlier or later in the
     /// source. Runs once, on first demand (after <c>CollectParagraphs</c>, so the procedure table is complete);
     /// each target name resolves with the ALTER site's own section context (ISO §2023:8.4.2.2 in-section-first).</summary>
@@ -93,20 +91,14 @@ internal sealed class SetAlterBinder(BinderContext ctx)
     /// 1989:2002; §2023:14.9.17 of the 2023 standard requires procedure-name-1): it may appear only in a single-GO-TO
     /// paragraph referenced by an ALTER and must be ALTERed before execution, else execution is undefined, bound
     /// as the alterable transfer with default −1 (dispatcher exit) when ALTERed somewhere, or a constant −1
-    /// transfer when no ALTER ever names the paragraph (the legacy's NIST-proven realization of "undefined").</summary>
+    /// transfer when no ALTER ever names the paragraph.</summary>
     public BoundStatement AlterBindBareGoTo(Core.GoToStatementContext g)
     {
-        // No MALFORMED-SHAPE arm here. This method does not open with
-        // `if (g.dataReference() is not null) return new BoundUnsupported("GO TO DEPENDING without
-        // procedure-names …")`: a shape §2023:14.9.17.2 prints no format for, answered by emitting A PROGRAM that
-        // aborts at run time on the loud stage. `goToStatement` spells one alternative per printed format,
-        // so that shape is a syntax error in the parser and an arm here would be unreachable code pinning the wrong
-        // stage for an illegal source construct.
-        // The bare-GO-TO removal gate (BareGotoRemoved2002) fires on RECOGNITION in the VersionConformancePass
-        // parse-arm (VisitGoToStatement, GoToFormat.AnsiAlterable, the same classifier this method's caller
-        // dispatched on); Step 14h.4a.
-        // At 85 the construct is an obsolete element: accepted with no failing diagnostic (the obsolete-element
-        // flag awaits the EditionContext warning channel, it must not fail the 85 compile).
+        // There is no malformed-shape arm here: `goToStatement` spells one alternative per printed format (§2023:14.9.17.2),
+        // so any other shape is a syntax error in the parser.
+        // The bare-GO-TO removal gate (BareGotoRemoved2002) fires on the parsed statement
+        // (ControlFlowConstructGate.CheckGoToStatement).
+        // At 85 the construct is an obsolete element: accepted with no failing diagnostic.
         AlterEnsureScan();
         return AlterOwningPc(g) is { } pc && _alterSwFields!.TryGetValue(pc, out var field)
             ? new BoundGoToAlterable(field, -1, ctx.SourceLine(g))
@@ -119,9 +111,8 @@ internal sealed class SetAlterBinder(BinderContext ctx)
     /// proc-2 (a section proc-2 transfers to its first paragraph, the §2023:14.9.17.4 GR1 GO TO rule).</summary>
     public BoundStatement BindAlter(Core.AlterStatementContext al)
     {
-        // ALTER was removed by ISO 2002; the edition gate moved to the post-bind VersionConformancePass,
-        // firing on the self-identifying BoundAlter node. At 85: obsolete element, accepted
-        // with no failing diagnostic (warning channel pending, as above).
+        // ALTER was removed by ISO 2002; the edition gate is ControlFlowConstructGate.CheckAlterStatement.
+        // At 85 it is an obsolete element, accepted with no failing diagnostic.
         AlterEnsureScan();
         var entries = new List<BoundAlterEntry>();
         bool bad = false;   // screen every entry, so a second bad one is not hidden by the first
@@ -135,8 +126,8 @@ internal sealed class SetAlterBinder(BinderContext ctx)
             // WiseOwl COBOL. proc-1 additionally has to be a PARAGRAPH: "Procedure-name-1 is the name of a paragraph
             // that contains a single sentence consisting of a GO TO statement without the DEPENDING phrase"
             // (§1985:VI.6.7.3 SR1). Whether the name is a section's is the resolution's own answer (IsSection), never
-            // the shape of its range: a section that holds one paragraph is one pc as well, and ALTER S7, S7 such a
-            // section, altered its paragraph's GO TO. A resolved section takes the shape arm below
+            // the shape of its range: a section that holds one paragraph is one pc as well, so a range test would let
+            // ALTER S7 alter that paragraph's GO TO. A resolved section takes the shape arm below
             // rather than the name arm: telling the user "that is a section" beats "unknown procedure".
             using var atProcedure = ctx.Edition.At(names[0]);
             if (ctx.Table.ResolveProcedureOperand(names[0], "ALTER") is not { } target) { bad = true; continue; }
@@ -204,25 +195,20 @@ internal sealed class SetAlterBinder(BinderContext ctx)
     /// diagnostic's sake rather than for a bound condition: §2023:14.9.39.3 SR6's discriminating
     /// operand is a condition-name associated with a switch instead of a conditional variable, and a message
     /// can only say so if it can tell the two apart. It goes THROUGH <see cref="SwitchCondOf"/> rather than
-    /// re-reading <c>SwitchConditions</c>, so "what is a switch-status condition-name" stays one predicate.</summary>
+    /// re-reading the switch conditions, so "what is a switch-status condition-name" stays one predicate.</summary>
     public string? SwitchNameOf(Core.DataReferenceContext dref) =>
         SwitchCondOf(dref) is BoundSwitchCondition sw ? sw.ImplementorName : null;
 
     /// <summary>Bind <c>SET {{mnemonic-name-1}… TO {ON|OFF}}…</c> (ISO §2023:14.9.39 Format 3).
-    /// <para>The groups are READ, not re-derived. The grammar does not write the printed outer
-    /// repetition as an inline <c>SET (dataReference+ TO (ON|OFF))+</c> group, which would flatten every phrase into
-    /// one receiver list and one <c>TO()</c> list, so this method would reassemble the grouping by
-    /// comparing token indices, a hand-written re-assembly. <c>setSwitchPhrase</c> is the printed unit, so a phrase IS a node and the loop is the
-    /// rule: one group, its receivers, its ON/OFF.</para>
-    /// <para>Every receiver must name a settable external switch's mnemonic (SR5), an unresolvable name fails
+    /// <para>Each <c>setSwitchPhrase</c> node is one printed group: its receivers and its ON/OFF.</para>
+    /// <para>Every receiver must name a settable external switch's mnemonic (SR5); an unresolvable name fails
     /// loud, never a silent skip.</para>
-    /// <para>the operand is looked up in the one mnemonic registry and its row's KIND decides.
-    /// This does not read a second, switch-only map built by a second walk of
-    /// the same SPECIAL-NAMES entries, and that second walk is where an Option-2 switch clause (status phrases,
-    /// no mnemonic) could enter the switch-NAME itself as a mnemonic, so <c>SET SWITCH-1 TO ON</c> would bind. One
-    /// walk (<see cref="MnemonicRegistry"/>, which also carries the §2023:12.3.4 GR1 inheritance into contained units
+    /// <para>The operand is looked up in the one mnemonic registry and its row's kind decides. One
+    /// walk of SPECIAL-NAMES (<see cref="MnemonicRegistry"/>, which also carries the §2023:12.3.4 GR1 inheritance into contained units
     /// and the OO scopes) answers every mnemonic question (SET's, WRITE ADVANCING's, ACCEPT/DISPLAY's and the
-    /// condition binder's) so the switch/device/feature distinction is decided in one place.</para></summary>
+    /// condition binder's) so the switch/device/feature distinction is decided in one place. A second, switch-only
+    /// map would let an Option-2 switch clause (status phrases, no mnemonic) enter the switch-name itself as a mnemonic,
+    /// so that <c>SET SWITCH-1 TO ON</c> would bind.</para></summary>
     public BoundStatement SwitchBindSet(Core.SetSwitchStatementContext sw)
     {
         var switches = new List<(string Name, bool On)>();

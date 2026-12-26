@@ -12,12 +12,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The one procedure table + its builders (the plan's `ProcedureTableBuilder`, per-unit on
-/// <see cref="BinderContext.Table"/>): the pc space (`_paras ∥ _paraSection ∥ _paraMethod` in LOCKSTEP,
-/// every AddParagraph appends to all three), the section map (ISO §2023:14.4.3), the method-local scope maps
+/// The one procedure table and its builders, per unit on
+/// <see cref="BinderContext.Table"/>: the pc space (<c>_paras</c>, <c>_paraSection</c>, <c>_paraMethod</c> and the line lists are
+/// parallel: every added paragraph appends to all of them), the section map (ISO §2023:14.4.3), the method-local scope maps
 /// (a method definition is its own source element, §2023:3.164 with §2023:3.165 and §2023:11.7.1, so §2023:8.4.6.1 confines
 /// its paragraph-names to it; registered through the ambient
-/// <see cref="BinderContext.CurrentMethodScope"/> collection cursor), <see cref="ResolveProcedureOperand"/> (§2023:8.4.2.2, explicit OF/IN → in-section → global → section-name,
+/// <see cref="BinderContext.CurrentMethodScope"/> collection cursor), <see cref="ResolveProcedureOperand"/> (§2023:8.4.2.2: an explicit OF/IN
+/// qualifier, else a paragraph of the containing section, else the whole source element's paragraphs and sections,
 /// method-confined inside a method), and the DECLARATIVES half (ISO §2023:14.3 / §2023:14.9.49 USE, each
 /// declarative section joins the same pc space; the USE sentence binds into a <see cref="BoundDeclarative"/>
 /// scope, never a bound statement; the use procedure's range is that section's own
@@ -32,27 +33,26 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     // The paragraph-names and section-names are the one store of names' (ProcedureNames.DeclareParagraph, DeclareSection), which
     // remembers a repeated spelling: §2023:8.4.2.2.1 asks whether a spelling is unique.
     private readonly List<SectionInfo?> _paraSection = [];   // per-pc owning section (parallel to _paras;
-                                                              // the ambient CURRENT section lives on Ctx, 10s)
+                                                              // the ambient CURRENT section lives on the context)
 
 
     private readonly List<OoMethodScope?> _paraMethod = [];   // per-pc owning method (parallel to _paras; the
-                                                              // ambient CURRENT scope lives on Ctx, 10s)
+                                                              // ambient CURRENT scope lives on the context)
 
     private readonly List<int> _paraLine = [];   // per-pc source line (parallel to _paras), the X3.23-1985
-                                                 // DEBUG-LINE register value for a debug-subject procedure (VCR 7.17)
-    // per-pc line of the paragraph-NAME (parallel to _paras; 0 for a paragraph-name-OMITTED paragraph), the line a
-    // diagnostic that names a declaration points the user to. NOT _paraLine: that is the first sentence's line, kept
-    // for DEBUG-LINE, and it named the statement under the header, or no line for a paragraph of no sentences, in
-    // every "declared N times" message.
+                                                 // DEBUG-LINE register value for a debug-subject procedure
+    // per-pc line of the paragraph-name (parallel to _paras; 0 for a paragraph-name-omitted paragraph), the line a
+    // diagnostic that names a declaration points the user to. _paraLine cannot serve: it is the first sentence's line,
+    // kept for DEBUG-LINE, and a paragraph of no sentences has none.
     private readonly List<int> _paraHeaderLine = [];
 
     // ── Procedure table (paragraphs + sections, ISO §2023:14.4.3 / §2023:8.4.2.2) ─────────────────────────────────────
 
     /// <summary>Register one paragraph (name + uniquified method key + its sentences) at the next pc. Inside a
-    /// METHOD body (<see cref="_currentMethodScope"/> set, the class-body collection) the name declares
-    /// METHOD-LOCALLY (ISO §2023:8.4.6.1 over the method's own source element, §2023:3.164, sibling methods may reuse
-    /// names and cross-method resolution must FAIL), so it registers in the method's own map, never the
-    /// program-global fallback.</summary>
+    /// method body (<see cref="BinderContext.CurrentMethodScope"/> set, the class-body collection) the name declares
+    /// method-locally (ISO §2023:8.4.6.1 over the method's own source element, §2023:3.164: sibling methods may reuse
+    /// names and cross-method resolution must fail), so it registers in the method's own map, never the
+    /// program-wide one.</summary>
     public void AddParagraph(Core.ProcedureNameContext header, Core.SentenceContext[] sentences, SectionInfo? section, HashSet<string> used)
     {
         string name = HeaderName(header, "paragraph");
@@ -60,15 +60,14 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         string baseName = "P_" + CsNames.IdentifierCharacters(name);   // extended letters too
         string method = baseName;
         for (int n = 2; !used.Add(method); n++) method = $"{baseName}_{n}";
-        // Declare, never TryAdd: a repeated spelling is kept, so §2023:8.4.2.2.1's "No other name
-        // has the identical spelling" stays answerable at the reference. The FIRST definition is still what an
-        // unambiguous lookup returns; what changed is that the map now knows there was a second.
+        // Every declaration is kept, including a repeated spelling, so §2023:8.4.2.2.1's "No other name
+        // has the identical spelling" stays answerable at the reference.
         // Method-local inside a method body (§2023:8.4.6.1 / §2023:3.164), else program-wide; and in its section's own map, for a
         // qualified or same-section reference.
         ctx.Symbols.Procedures.DeclareParagraph(name, header, _paras.Count, section, ctx.CurrentMethodScope);
         _paraSection.Add(section);
         _paraMethod.Add(ctx.CurrentMethodScope);
-        _paraLine.Add(sentences.Length > 0 ? ctx.SourceLine(sentences[0]) : 0);   // DEBUG-LINE source line (VCR 7.17)
+        _paraLine.Add(sentences.Length > 0 ? ctx.SourceLine(sentences[0]) : 0);   // DEBUG-LINE source line
         _paraHeaderLine.Add(ctx.SourceLine(header));
         _paras.Add((name, method, sentences));
     }
@@ -76,16 +75,16 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// <summary>Add the ISO §2023:14.4.3 paragraph-name-OMITTED paragraph: "one or more successive sentences
     /// following the procedure division header or a section header". It takes a pc like any other paragraph so
     /// the dispatcher executes it, but it is deliberately registered in no name map: having no paragraph-name it
-    /// can never be the target of PERFORM / GO TO (§2023:8.4.2.2 resolves procedure-NAMES only), and inventing a
-    /// synthetic name would make it referenceable and collide with a user word. The display name carries spaces
-    /// so it is not a well-formed COBOL word; the C# method name is generated independently.</summary>
+    /// can never be the target of PERFORM / GO TO (§2023:8.4.2.2 resolves procedure-names only), and inventing a
+    /// synthetic name would make it referenceable and collide with a user word. Its COBOL name is the empty string;
+    /// the C# method name (<c>P__Anon</c>, uniquified) is generated independently.</summary>
     public void AddAnonymousParagraph(Core.SentenceContext[] sentences, SectionInfo? section, HashSet<string> used)
     {
         if (sentences.Length == 0) return;
         AddUnnamedParagraph(sentences, section, used);
     }
 
-    /// <summary>The one pc a section with ZERO paragraphs owns where its execution must be a point the dispatcher can
+    /// <summary>The one pc a section with zero paragraphs owns where its execution must be a point the dispatcher can
     /// see: a declarative section (§2023:14.9.49.3 SR1: "zero, one, or more procedural paragraphs", the section is still
     /// selected, §2023:14.9.49.4 GR3, so it needs a pc to dispatch to), and any section of a program that compiles a USE FOR
     /// DEBUGGING section (§1985:XV.3.2.4 GR3 a: the debugging section runs "Immediately before each execution of the named
@@ -94,8 +93,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// (registering it under the SECTION's own name would declare a paragraph
     /// its source never wrote, and <c>PERFORM</c> of the section would be ambiguous with it). Its DEBUG-LINE is the section header's
     /// line where §1985:XV.3.2.4 GR16a asks for "the first statement of that procedure" (an empty first section's START
-    /// PROGRAM): the section has none, and GR12 leaves the identification to the implementor (the golden
-    /// pb5633_debug_line_empty_section_85 pins it).</summary>
+    /// PROGRAM): the section has none, and GR12 leaves the identification to the implementor.</summary>
     public void AddEmptyAnonymousParagraph(SectionInfo section, HashSet<string> used)
     {
         AddUnnamedParagraph([], section, used);
@@ -110,7 +108,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         _paraMethod.Add(ctx.CurrentMethodScope);
         _paraLine.Add(sentences.Length > 0 ? ctx.SourceLine(sentences[0]) : 0);
         _paraHeaderLine.Add(0);   // no paragraph-name, so no declaration to point at
-        // The paragraph-name-OMITTED paragraph (§2023:14.4.3) has no name: the empty string, never a display
+        // The paragraph-name-omitted paragraph (§2023:14.4.3) has no name: the empty string, never a display
         // placeholder (EXCEPTION-LOCATION's r2b2 field carries an empty procedure field or the bare section-name,
         // as the standard defines, not a placeholder).
         _paras.Add(("", method, sentences));
@@ -119,7 +117,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     // ── Exception-checking (Format-3) PERFORM handler pc-ranges (ISO §2023:14.9.28.4 GR17) ───────────────────────
     // The WHEN / WHEN OTHER / WHEN COMMON handler bodies (imp-2/3/4) are bound in lexical context (in
     // EcBindExceptionPerform, correct §2023:8.4.2.2 scope + the GR14 overlay already popped) and registered here as
-    // synthetic, UNREFERENCEABLE pc-range paragraphs. They are appended above the whole main pc space by
+    // synthetic, unreferenceable pc-range paragraphs. They are appended above the whole main pc space by
     // ProcedureDivisionBinder after the main bind loop (so `_paras.Count` is the frozen main count throughout binding),
     // then walled off the top-level fall-through by the dispatcher. imp-1 and imp-5 (FINALLY) stay
     // inline in the host paragraph; only imp-2/3/4 become pc-ranges (run via the reused __RunUse).
@@ -127,13 +125,13 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     private readonly List<int> _f3Owners = [];   // owning PerformId per handler (parallel to _f3Handlers)
     private readonly List<OoMethodScope?> _f3HandlerMethod = [];   // owning method scope per handler (null for a
                                                                     // program unit; parallel to _f3Handlers, the
-                                                                    // per-method slice source, design SSOT §9.10)
+                                                                    // source of each method's handler slice)
 
     public IReadOnlyList<BoundParagraph> F3Handlers => _f3Handlers;
     public IReadOnlyList<int> F3HandlerOwners => _f3Owners;
 
     /// <summary>The owning method scope of each appended Format-3 handler (parallel to <see cref="F3Handlers"/>;
-    /// null in a program unit): the source of each method's contiguous handler sub-range (design SSOT §9.10).</summary>
+    /// null in a program unit): the source of each method's contiguous handler sub-range.</summary>
     public IReadOnlyList<OoMethodScope?> F3HandlerMethods => _f3HandlerMethod;
 
     /// <summary>Register one already-bound Format-3 handler body (imp-2/3/4) as a synthetic pc-range paragraph and
@@ -156,9 +154,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// <summary>The nondeclarative portion's walk, one for a program's procedure division (<see cref="CollectParagraphs"/>)
     /// and a method's (<c>ProcedureDivisionBinder.BindMethodRoster</c>, with <see cref="BinderContext.CurrentMethodScope"/> set, so
     /// every name registers method-locally): the unnamed lead sentences at the next pc, then each paragraph and section
-    /// at its header's position, every procedure-name declared through the one funnel. The method arm kept its own copy
-    /// of this walk, which declared no section-name and reported a procedure-name's §2023:8.3.2.2 conflict without a
-    /// position.</summary>
+    /// at its header's position, every procedure-name declared through the one funnel.</summary>
     public void CollectNondeclaratives(Core.ProcedureDivisionContext pd, HashSet<string> used)
     {
         // §2023:14.4.3: sentences written directly after the PROCEDURE DIVISION header, with no paragraph-name.
@@ -204,10 +200,10 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// sequence, so the section is a pc range: GO TO section transfers to its first paragraph (ISO §2023:14.9.17), PERFORM section
     /// runs the first statement of its first paragraph through the last statement of its last (ISO §2023:14.9.28). The sentences
     /// written directly after the header (<paramref name="lead"/>) are the section's first paragraph, §2023:14.4.3's
-    /// paragraph-name-OMITTED one, named nowhere, so GO TO / PERFORM section enters them; then each named paragraph;
+    /// paragraph-name-omitted one, named nowhere, so GO TO / PERFORM section enters them; then each named paragraph;
     /// then, for a section with zero paragraphs, one no-op pc when <paramref name="emptySectionOwnsPc"/>; then, for a section that an EXIT
     /// SECTION leaves, the unnamed empty paragraph at its end (§2023:14.9.14.4 GR7); then the range is closed
-    /// and the section declared in the scope the caller entered (a METHOD's section in the method's procedure division,
+    /// and the section declared in the scope the caller entered (a method's section in the method's procedure division,
     /// §2023:8.3.2.2.28).</summary>
     private void CollectSectionBody(SectionInfo info, Core.ProcedureNameContext header, Core.SentenceContext[] lead,
         IEnumerable<(Core.ProcedureNameContext Name, Core.SentenceContext[] Sentences)> paragraphs, bool emptySectionOwnsPc,
@@ -217,8 +213,8 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         foreach (var (paragraph, sentences) in paragraphs)
             AddParagraph(paragraph, sentences, info, used);
         if (_paras.Count == info.StartPc && emptySectionOwnsPc) AddEmptyAnonymousParagraph(info, used);
-        // The unnamed empty PARAGRAPH is a PARAGRAPH (§2023:14.9.14.4 GR7), so the exit pc of every statement that executes a range says
-        // which return mechanisms come after it: a range that ends with the SECTION ends at this pc, one that ends with the section's
+        // The unnamed empty paragraph is a paragraph (§2023:14.9.14.4 GR7), so the exit pc of every statement that executes a range says
+        // which return mechanisms come after it: a range that ends with the section ends at this pc, one that ends with the section's
         // last named paragraph ends at that paragraph's (§2023:14.9.28.4 GR5 a, b). It stands only where an EXIT SECTION can enter it.
         if (_paras.Skip(info.StartPc).SelectMany(p => p.Sentences).Any(HasExitSection))
         {
@@ -268,16 +264,16 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     {
         var used = new HashSet<string>(StringComparer.Ordinal);
 
-        // DECLARATIVES first (ISO §2023:14.2.3 GR1, execution begins with the first NONdeclarative procedure; the
+        // DECLARATIVES first (ISO §2023:14.2.3 GR1, execution begins with the first nondeclarative procedure; the
         // declarative sections share the one pc space, entered only via the USE dispatch or an explicit PERFORM,
         // §2023:14.9.49.3 SR4 admits no other reference into a declarative section from outside it, and
         // ResolveProcedureOperand enforces it). The walk records the BoundDeclarative scopes
-        // (StatementBinder.Declaratives.cs).
+        // (DeclCollectSection).
         CollectDeclaratives(pd, used);
         _entryPc = _paras.Count;
         CollectNondeclaratives(pd, used);
 
-        // X3.23-1985 USE FOR DEBUGGING (VCR Table 7 row 7.17): resolve the debug subjects now that every
+        // X3.23-1985 USE FOR DEBUGGING: resolve the debug subjects now that every
         // nondeclarative procedure is in the pc space, the ALL PROCEDURES / procedure-name legs bind to real
         // trigger points; the data-name, ALL REFERENCES OF, file-name and cd-name targets are collected for the statement
         // binder's funnel to plan against. No-op unless WITH DEBUGGING MODE collected a debug declarative.
@@ -285,19 +281,17 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
             .FinalizeDebug(_pendingDebug);
     }
 
-    /// <summary>The one <c>procedure-name</c> operand resolution for a STATEMENT: resolve, or
-    /// REPORT COBOL1639 and return null. Every statement whose general format prints procedure-name, PERFORM,
-    /// GO TO (both formats), ALTER, RESUME AT, SORT/MERGE INPUT and OUTPUT PROCEDURE, enters here, so a name that
-    /// resolves to nothing is a compile-time diagnostic by construction and not a per-site habit.
-    /// <para>This exists because the silent twin was used eight times. Each site turned the null into a
-    /// <c>BoundUnsupported</c> (which the emitter renders as <c>NotImplemented.Run(...)</c>) so a misspelled
-    /// PERFORM compiled, produced an assembly, and aborted the run unit claiming WiseOwl COBOL had not implemented a
-    /// feature; on a path the flow skipped it said nothing at all. ISO §2023:4.2.2 ¶2 requires the compile-time
-    /// mechanism. The message itself lives in the one syntax-rule catalog
+    /// <summary>The one <c>procedure-name</c> operand resolution for a statement: resolve, or
+    /// report a diagnostic (COBOL1639 when the name identifies nothing) and return null. Every statement whose general format
+    /// prints procedure-name, PERFORM, GO TO (both formats), ALTER, RESUME AT, SORT/MERGE INPUT and OUTPUT PROCEDURE,
+    /// enters here, so a name that resolves to nothing is a compile-time diagnostic by construction and not a per-site habit.
+    /// <para>ISO §2023:4.2.2 ¶2 requires the compile-time mechanism: a site that only turned the null into a
+    /// <c>BoundUnsupported</c> would compile a misspelled PERFORM into a run-time "not implemented" abort, or into nothing
+    /// visible on a path the flow skips. The message itself lives in the one syntax-rule catalog
     /// (<see cref="ProcedureReferenceRules.RejectProcedureName"/>), never here.</para>
-    /// <para>the DECLARATIVES boundary is tested here, once, FOR EVERY STATEMENT. ISO §2023:14.9.49.3
-    /// SR3 and SR4 restrict every procedure-name REFERENCE, and this is the funnel every statement reference passes
-    /// through, so a verb that takes a procedure-name inherits both rules by construction. The quiet prescan
+    /// <para>The declaratives boundary is tested here, once, for every statement. ISO §2023:14.9.49.3
+    /// SR3 and SR4 restrict every procedure-name reference, and this is the funnel every statement reference passes
+    /// through, so a verb that takes a procedure-name inherits both rules by construction. The quiet resolution
     /// (<see cref="ResolveProcedureQuiet"/>) is not a reference of its own and is not tested.</para></summary>
     /// <param name="pn">The procedure-name as written.</param>
     /// <param name="verb">The statement or phrase for the message, e.g. "PERFORM", "SORT INPUT PROCEDURE".</param>
@@ -316,7 +310,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
             return ctx.ProcedureReferences.CheckDeclarativesBoundary(procedure, ctx.CurrentSection, ProcedureNameShape.AsWritten(pn), verb, kind)
                 ? procedure : null;
         string head = ProcedureNameShape.Head(pn);
-        // "IDENTIFIES MORE THAN ONE" IS NOT "IDENTIFIES NONE". Both fail §2023:8.4.2.1's "a
+        // "Identifies more than one" is not "identifies none". Both fail §2023:8.4.2.1's "a
         // reference that uniquely identifies that resource", but they are different rules with different
         // repairs, so the ambiguous case gets its own message and its own code rather than being folded into
         // COBOL1639's "no paragraph or section carries that name", which would be a false statement about
@@ -333,15 +327,15 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// <summary>Resolve a procedure-name reference to its inclusive pc range (ISO §2023:8.4.2.2): a section name is its
     /// paragraph range; a paragraph is (pc, pc). The head/qualifier are taken from the context's children, never
     /// <c>GetText()</c> of the whole context, which concatenates <c>PAR-1A OF SEC-1</c> into an unmatchable key.
+    /// <c>GetText()</c> of the whole context, which concatenates <c>PAR-1A OF SEC-1</c> into an unmatchable key.
     /// Resolution order: explicit <c>OF/IN section</c> qualifier → the named section's own map; unqualified → a
-    /// paragraph of the CURRENT section (implicit qualification of duplicated names), then the global first-defined
-    /// paragraph, then a section name. Null when unknown.
-    /// <para>Quiet, AND THE NAME says so: this arm reports nothing, so it belongs only to a
-    /// PRESCAN that is not the statement's own bind, the ALTER switch-field prescan and the USE FOR DEBUGGING
-    /// SORT/MERGE-overlap scan, each of which runs before (or beside) the bind that will report. A STATEMENT
-    /// operand goes through <see cref="ResolveProcedureOperand"/>, which cannot resolve to nothing in
-    /// silence.</para>
-    /// <para>An ambiguous name resolves to nothing here, exactly as an unknown one does: a prescan has no use
+    /// paragraph of the current section (implicit qualification of duplicated names), then the whole source element's
+    /// paragraph and section names together. Null when unknown.
+    /// <para>Quiet, as the name says: this arm reports nothing, so it belongs only to a caller that is not the
+    /// statement's own reporting bind: the ALTER target prescan (<c>SetAlterBinder</c>) and the ranges a refused SORT or
+    /// MERGE records (<c>SortMergePhraseBinder.MarkRefusedSortMerge</c>). A statement operand goes through
+    /// <see cref="ResolveProcedureOperand"/>, which cannot resolve to nothing in silence.</para>
+    /// <para>An ambiguous name resolves to nothing here, exactly as an unknown one does: these callers have no use
     /// for "some procedure with this spelling", and the statement's own operand bind reports the ambiguity and
     /// fails the compile either way.</para></summary>
     public ResolvedProcedure? ResolveProcedureQuiet(Core.ProcedureNameContext pn) => Resolve(pn, report: false).Procedure;
@@ -413,13 +407,13 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     public IReadOnlyList<SectionInfo?> ParaSections => _paraSection;
 
     /// <summary>The source line of each pc's first sentence (the section header's for an empty section's pc): the
-    /// X3.23-1985 DEBUG-LINE of a debug-subject procedure (VCR 7.17), read by <see cref="DebugDeclarativeResolver"/>.</summary>
+    /// X3.23-1985 DEBUG-LINE of a debug-subject procedure, read by <see cref="DebugDeclarativeResolver"/>.</summary>
     internal IReadOnlyList<int> ParaLines => _paraLine;
 
     /// <summary>The COBOL-85 segment-number of each of <paramref name="count"/> pcs (a paragraph outside every
     /// section, and an appended handler paragraph, is segment 0), or null when no section is an independent segment: the run
     /// time needs the map only to return an independent segment to its initial state (§1985:XVI.1.4.3), so a program without
-    /// one keeps the generated source it had.</summary>
+    /// one needs none.</summary>
     public IReadOnlyList<int>? SegmentsPerPc(int count)
     {
         if (!_paraSection.Any(s => s is { } section && SegmentNumber.IsIndependent(section.Segment))) return null;
@@ -435,8 +429,8 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// division, so a method's declaratives take a fresh one).</summary>
     private UseStatementBinder _use = new(ctx);
 
-    /// <summary>The narrow declarative surface EcBinder's RESUME SR1-SR3 checks read (10r; hoists to
-    /// ProcedureTableBuilder at 10t and these host edges delete).</summary>
+    /// <summary>The pc at which execution begins (the first nondeclarative procedure's) and the declarative scopes
+    /// collected so far.</summary>
     public int EntryPc => _entryPc;
     public IReadOnlyList<BoundDeclarative> Declaratives => _declaratives;
 
@@ -444,7 +438,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// specified in a source element if and only if that source element is a function definition, a function
     /// prototype definition, a method definition, a program definition, or a program prototype definition"), at
     /// the current end of the class's one pc space and under the method scope the caller has entered
-    /// (<see cref="BinderContext.CurrentMethodScope"/>), through the SAME <see cref="DeclCollectSection"/> a
+    /// (<see cref="BinderContext.CurrentMethodScope"/>), through the same <see cref="DeclCollectSection"/> a
     /// program's declaratives take. Returns the method's own <see cref="BoundDeclarative"/>s in source order:
     /// §2023:14.9.49.4 GR3 analyzes "the USE statements in the source element", and a method is the source element
     /// that contains its statements (GR4 a)), so the emitter selects over exactly this list for them.</summary>
@@ -478,7 +472,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         else if (use.DEBUGGING() is not null)
         {
             // X3.23-1985 USE FOR DEBUGGING (the '85 debug facility, deleted by ISO 2002, 0902-gated ≥2002 by
-            // the version-conformance pass, VCR Table 7 row 7.17). Accepted-inert at 85 per the '85 rules: without
+            // the version-conformance pass). Accepted-inert at 85 per the '85 rules: without
             // SOURCE-COMPUTER … WITH DEBUGGING MODE the whole debugging section is compiled as if it were
             // comment lines (skip it, nothing binds, its names leave the pc space). WITH the switch the section
             // is compiled and, with the object-time switch ON (RunUnit.DebugMode default true, the CCVS posture),
@@ -507,8 +501,8 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         }
 
         // Leading sentences past the USE form an anonymous paragraph at the section start (handler bodies that
-        // CCVS writes directly under the section header): §2023:14.4.3's paragraph-name-OMITTED paragraph, named
-        // nowhere. Registering it through AddParagraph under the SECTION's own name would
+        // CCVS writes directly under the section header): §2023:14.4.3's paragraph-name-omitted paragraph, named
+        // nowhere. Registering it through AddParagraph under the section's own name would
         // declare a paragraph the source never wrote: a legal `PERFORM handler-section` would draw COBOL2121 "declared 2
         // times (paragraph 'H' in section 'H'; section 'H')", and §2023:8.3.2.2's one-type-per-word census would find the section
         // name used as a paragraph-name.
@@ -532,7 +526,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
                 name, info.Range, s.Files, s.Mode, s.Global, s.Report, s.EcEntries, s.Eo));
     }
 
-    // ── X3.23-1985 USE FOR DEBUGGING (VCR Table 7 row 7.17) ────────────────────────────────────────────────
+    // ── X3.23-1985 USE FOR DEBUGGING ────────────────────────────────────────────────
     // The debug declaratives collected under WITH DEBUGGING MODE (section info + the USE statement), pending
     // subject resolution once every nondeclarative procedure is in the pc space (DebugDeclarativeResolver.FinalizeDebug).
     private readonly List<(SectionInfo Section, Core.UseStatementContext Use)> _pendingDebug = [];
@@ -546,7 +540,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// position fact the "not in the declaratives" placement rules ask through <see cref="EnclosingContext.InDeclarative"/>.</summary>
     public bool InDebuggingSection(int pc) => _pendingDebug.Exists(p => pc >= p.Section.StartPc && pc <= p.Section.EndPc);
 
-    /// <summary>The X3.23-1985 debug-facility trigger subjects (VCR Table 7 row 7.17): each a nondeclarative
+    /// <summary>The X3.23-1985 debug-facility trigger subjects: each a nondeclarative
     /// procedure whose entry the emitter instruments to populate DEBUG-ITEM and run the debugging declarative;
     /// empty unless a procedure-subject USE FOR DEBUGGING was collected under WITH DEBUGGING MODE.</summary>
     public IReadOnlyList<BoundDebugSubject> DebugSubjects => _debugSubjects;

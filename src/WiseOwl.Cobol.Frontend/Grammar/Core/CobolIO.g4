@@ -26,14 +26,14 @@ fileControlParagraph
     ;
 
 // ISO §2023:12.4.5.2 SR1: SELECT comes first; all following clauses (including ASSIGN) may appear in
-// ANY ORDER. So ASSIGN is just one of the order-free fileControlClauses, not a fixed-position slot.
+// any order. So ASSIGN is just one of the order-free fileControlClauses, not a fixed-position slot.
 // The SELECT file-name is the file's definition (§2023:12.4.5.1 general format `SELECT [OPTIONAL] file-name-1`) and
 // the third IsProvableUserWordPosition slot. `reservedGatedWord` is the declaration re-admission the reservation
-// gate needs (the dataName/programName precedent): a §2023:8.9-reserved word is gated out of cobolWord
+// gate needs (as for dataName and programName): a §2023:8.9-reserved word is gated out of cobolWord
 // at the editions that reserve it, so without this alternative `SELECT DEFAULT …` at --std 2002 answers a raw
-// COBOL0001 instead of the targeted COBOL0901. It sits here and not in `fileName`, which every REFERENCE uses:
+// COBOL0001 instead of the targeted COBOL0901. It sits here and not in `fileName`, which every reference uses:
 // OPEN/CLOSE take file-name lists, and re-admitting the word there would let a list absorb the next
-// statement's leading keyword again (the PB693 defect). DataBinder reads `grp.fileName()` null-safely.
+// statement's leading keyword. FileControlBinder reads `grp.fileName()` null-safely.
 fileControlClauseGroup
     : SELECT OPTIONAL? (defFileName1=fileName | defReservedGatedWord1=reservedGatedWord) { Declared.declareName(TokenStream.LT(-1)); }   // keywordContinuesHere
       fileControlClauses*
@@ -43,19 +43,19 @@ fileControlClauseGroup
 // ASSIGN [TO] {device-name-1 | literal-1} … [USING data-name-1] | ASSIGN USING data-name-1 (ISO §2023:12.4.5.1, every
 // format). The ellipsis is on the inner brace pair (rendered, folios 312-314), so the TO phrase
 // is a LIST and `assignTarget+` is the general format. What the list means, and which lists are allowed, is the
-// implementor's (§2023:12.4.5.2 SR5): WiseOwl COBOL's determination (docs/conformance/7 row DOC-A.1-71) is applied BY
-// NAME at bind, in `AssignTargetRule`, never by a one-operand grammar that answered a legal list with COBOL0308.
+// implementor's (§2023:12.4.5.2 SR5): WiseOwl COBOL's determination (docs/conformance/7 row DOC-A.1-71) is applied by
+// name at bind, in `AssignTargetRule`; a one-operand grammar would answer a legal list with COBOL0308.
 assignClause
     : ASSIGN TO? refAssignTarget1=assignTarget+ (USING refDataReference1=dataReference)?
     | ASSIGN USING refDataReference2=dataReference
     ;
 
-// literal-1 is written as ANY literal token or concatenation expression here: the alphanumeric-only,
-// non-figurative, non-zero-length rule is §2023:12.4.5.2 SR4, screened BY NAME at bind (AssignTargetRule).
-// A NUMERIC literal is admitted too: the general formats print plain `literal-1`, and §1985:XI.2.3.3 (sort-merge) has no rule that
+// literal-1 is written as any literal token or concatenation expression here: the alphanumeric-only,
+// non-figurative, non-zero-length rule is §2023:12.4.5.2 SR4, screened by name at bind (AssignTargetRule).
+// A numeric literal is admitted too: the general formats print plain `literal-1`, and §1985:XI.2.3.3 (sort-merge) has no rule that
 // makes it nonnumeric as §1985:VII.2.3.3 SR3 does, so whether it is refused (COBOL2645) is the entry's, decided at bind.
-// A grammar that admitted only STRINGLIT refused the hexadecimal-alphanumeric X"..." literal and a concatenation
-// expression (§2023:8.8.3.3 GR3 "may be used anywhere a literal of that class may be used") anonymously, and admitted ""
+// A grammar that admitted only STRINGLIT would refuse the hexadecimal-alphanumeric X"..." literal and a concatenation
+// expression (§2023:8.8.3.3 GR3 "may be used anywhere a literal of that class may be used") anonymously.
 assignTarget
     : refCobolWord1=cobolWord
     | numericLiteral
@@ -83,7 +83,7 @@ fileControlClauses
     | fileReserveClause
     | paddingCharacterClause
     // COBOL-2002 file sharing / record locking (ISO §2023:12.4.5.15 / §2023:12.4.5.9): unique leading tokens
-    // (SHARING / LOCK), additive (the DEVLOG 621/622 lesson).
+    // (SHARING / LOCK), so the two clauses are purely additive.
     | sharingClause   // COBOL-2002; parses at all editions (superset), introduction-gated post-bind by IoConstructGate.CheckSharingClause
     | lockModeClause   // LOCK MODE (LOCK/MODE hard-reserved) introduction-gated post-bind by IoConstructGate.CheckLockModeClause
     | fileCollatingSequenceClause   // §2023:12.4.5.7 INDEXED per-key collating; parses at all editions (superset), introduction-gated post-bind by VersionConformancePass
@@ -105,14 +105,13 @@ fileControlClauses
 // and SR1-8 (alphabet class, single file-level clause, key existence, no subscript, single clause per key) are
 // enforced by the binder: the grammar is a permissive shape (the sharing/lock precedent). `OF` disambiguates
 // Format 2 from Format 1; list it first so the parser commits on the OF token.
-// FORMAT 2's operand is A dataReference, NOT A cobolWord. data-name-1 is a user-defined word
+// Format 2's operand is a dataReference, not a cobolWord. data-name-1 is a user-defined word
 // that takes qualification wherever a name is not unique (§2023:8.4.2.2.1: "uniqueness shall be established through
 // qualification for each user-defined name explicitly referenced"), so `OF IX-KEY IN IX-REC IS REV` is legal
-// source, the bare-word shape was a parse error on it. The binder captures each operand through the one
-// data-name-n capture (DataNameOperands.ClauseDataName), which refuses SR6's subscript by name, and resolves it to the
-// key item, so two files' same-named keys cannot be confused. The Format 1 FOR phrases stay a `+` superset; their
-// "each alternative at most once" half (§2023:5.2.6.4) is ChoiceIndicators.ForPhrasePair's, shared with the other four
-// clauses that print the same pair (ForPhrasePairDriftTests).
+// source. The binder captures each operand through the one data-name-n capture (DataNameOperands.ClauseDataName),
+// which refuses SR6's subscript by name, and resolves it to the key item, so two files' same-named keys cannot be
+// confused. The Format 1 FOR phrases stay a `+` superset; their "each alternative at most once" half
+// (§2023:5.2.6.4) is ChoiceIndicators.ForPhrasePair's, shared with the other four clauses that print the same pair.
 fileCollatingSequenceClause
     : COLLATING? SEQUENCE
       ( OF ({!EditionWords.keywordContinuesHere()}? refDataReference1=dataReference)+ IS? refCobolWord1=cobolWord             // Format 2: OF {data-name-1 | record-key-name-1}… IS alphabet-name-3
@@ -133,20 +132,19 @@ sharingMode
 
 // COBOL-2002 LOCK MODE clause (ISO §2023:12.4.5.9): MANUAL / AUTOMATIC (no exclusive), with an optional
 // single/multiple record-lock granularity.
-// MODE IS AN OPTIONAL word (§2023:8.3.2.4.3), so `LOCK IS MANUAL` and the bare
-// `LOCK MANUAL` are conforming source this rule used to refuse with COBOL0001. Measured on printed page 355 /
+// MODE IS is made of optional words (§2023:8.3.2.4.3), so `LOCK IS MANUAL` and the bare
+// `LOCK MANUAL` are conforming source. Measured on printed page 355 /
 // folio 325: LOCK's box 86.56-112.03 carries a rule at 87.96-111.07 (90.8% cover) while MODE's box
 // 115.12-144.04 has no rule under it at all, and neither does IS. LOCK heads no other file-control clause, so
-// dropping MODE introduces no new prediction ambiguity. The COBOL-2002 introduction gate keys on the clause
-// (IoConstructGate.CheckLockModeClause), never on `ctx.MODE()`, so it survives the omission:
-// probed, `lock85-bare-gated` → COBOL0900.
+// leaving MODE optional introduces no prediction ambiguity. The COBOL-2002 introduction gate keys on the clause
+// (IoConstructGate.CheckLockModeClause), never on `ctx.MODE()`, so it applies when MODE is omitted.
 lockModeClause
     : LOCK MODE? IS? (MANUAL | AUTOMATIC) lockOnPhrase?
     ;
 // §2023:12.4.5.9.2's second half: [ [WITH] LOCK ON [MULTIPLE] {RECORD | RECORDS} ]. WITH is un-underlined (measured
 // p355: its box 251.70-278.69 has no rule; the rule at 283.11-306.22 belongs to the LOCK that follows it).
 // On is underlined there (83.5% cover: box 311.09-325.35, rule 312.52-324.43), so it is REQUIRED (§2023:5.2.2:
-// keywords "are shown in uppercase and underlined in general formats"); `ON?` admitted `WITH LOCK MULTIPLE
+// keywords "are shown in uppercase and underlined in general formats"); `ON?` would admit `WITH LOCK MULTIPLE
 // RECORDS`, a spelling no edition prints. MULTIPLE is underlined too (95.0%) and optional only
 // because the printed format brackets it.
 // MULTIPLE through `multipleKeyword`: §2023:8.9 reserves it at 85 only and §2023:8.10 lists it as the
@@ -162,15 +160,14 @@ fileReserveClause
 
 // PADDING CHARACTER: PADDING [CHARACTER] IS {data-name-1 | literal-1}, the ANSI X3.23-1985 Sequential I-O
 // block-fill character. The 2023 standard has no such clause: the file control entry's clauses are
-// §2023:12.4.5.4 (the ACCESS MODE clause) through §2023:12.4.5.15 (the SHARING clause) and none of them is PADDING
-// (§2023:12.4.5.9, which this comment once cited, is the LOCK MODE
-// clause), and the word occurs nowhere in the 2023 text, §2023:8.9's list runs PACKED-DECIMAL → PAGE.
-// Superset parse at every edition, gated post-bind from 2014 by ConformanceWalk
-// .VisitPaddingCharacterClause (registry row `padding-character-removed-2014`, COBOL0902, an error under
-// strict, a warning with the pre-removal no-op reading under --permissive). Deleting the rule was measured and
-// rejected: NIST SQ216A writes `PADDING CHARACTER IS "9"` and SQ217A the operand form `PADDING PADDING-CHARACTER`
-// (both compiled at --std 85), so the 85/2002 reading has to stay. WiseOwl COBOL has no blocking model, so the
-// padding character changes no I-O, but the clause IS captured (FileModel.Padding) for its two
+// §2023:12.4.5.4 (the ACCESS MODE clause) through §2023:12.4.5.15 (the SHARING clause) and none of them is PADDING,
+// and the word occurs nowhere in the 2023 text, §2023:8.9's list runs PACKED-DECIMAL → PAGE.
+// Superset parse at every edition, gated post-bind from 2014 by
+// IoConstructGate.CheckPaddingCharacterClause (registry row `padding-character-removed-2014`, COBOL0902, an error under
+// strict, a warning with the pre-removal no-op reading under --permissive). The rule has to stay for the 85/2002
+// reading: NIST SQ216A writes `PADDING CHARACTER IS "9"` and SQ217A the operand form `PADDING PADDING-CHARACTER`
+// (both compiled at --std 85). WiseOwl COBOL has no blocking model, so the
+// padding character changes no I-O, but the clause is captured (FileModel.Padding) for its two
 // readers: its own syntax rules (§1985:VII.2.7.3 SR1, SR3; PaddingClauseBinder.CapturePadding, COBOL6848) and the external file
 // connector's entry identity (§1985:VII.2.7.4 GR6; FileEntryIdentity.Segments, ExternalFileConnectorRules).
 // Two arms, one token (the second arm is why a decline may not cost the user the word):
@@ -222,25 +219,23 @@ accessMode
     | DYNAMIC
     ;
 
-// KEY AND IS ARE OPTIONAL WORDS, RECORD (and ALTERNATE) ARE NOT, measured, not a leniency. §2023:5.2.2: keywords
+// KEY and IS are optional words, RECORD (and ALTERNATE) are not; this is measured, not a leniency. §2023:5.2.2: keywords
 // "are shown in uppercase and underlined in general formats"; §2023:8.3.2.4.3: "uppercase words that are not underlined
 // are called optional words". The printed pages (§2023:12.4.5.12.2 = p359, §2023:12.4.5.6.2 = p350) underline RECORD,
-// ALTERNATE and SOURCE and leave KEY and is plain, so `RECORD IX-FS1-KEY` (CCVS IX103A) is conforming source and
-// `RECORD KEY? IS?` is the format exactly. `ALTERNATE RECORD? KEY?` was NOT: RECORD's box 131.86-171.34 carries a
-// rule at 133.25-170.36 (94.0% cover), so `ALTERNATE KEY IS k` (a spelling no edition prints) compiled at exit 0.
-// This comment used to call the no-KEY form "Leniency L3", diagnosed under named-strict modes by
-// a check in the legacy SemanticBuilder; KEY was never required, and that check is gone. Disambiguation from
-// recordDelimiterClause holds: DELIMITER is a reserved token, so `RECORD DELIMITER …` cannot match dataReference
-// and falls through to recordDelimiterClause (likewise RECORD CONTAINS/VARYING in an FD).
+// ALTERNATE and SOURCE and leave KEY and IS plain, so `RECORD IX-FS1-KEY` (CCVS IX103A) is conforming source and
+// `RECORD KEY? IS?` is the format exactly. RECORD in ALTERNATE RECORD KEY is required too (its box 131.86-171.34
+// carries a rule at 133.25-170.36, 94.0% cover), so `ALTERNATE KEY IS k`, a spelling no edition prints, is not
+// accepted. Disambiguation from recordDelimiterClause holds: DELIMITER is a reserved token, so `RECORD DELIMITER …`
+// cannot match dataReference and falls through to recordDelimiterClause (likewise RECORD CONTAINS/VARYING in an FD).
 //
-// Both clauses carry A **REQUIRED choice of two KEY forms**, each a distinct parse alternative the binder
-// captures by its own arm (kb/Work PB358 gave the second its surface; kb/Work PB1099 provides it). The general
+// Both clauses carry a **required choice of two KEY forms**, each a distinct parse alternative the binder
+// captures by its own arm. The general
 // formats, rendered from the printed pages rather than read off the OCR (§2023:12.4.5.12.2 = PDF p359/folio 329,
 // §2023:12.4.5.6.2 = p350/folio 320):
 //     <u>RECORD</u> KEY IS { data-name-1 | record-key-name-1 <u>SOURCE</u> IS { data-name-2 } … }
 //     <u>ALTERNATE</u> <u>RECORD</u> KEY IS { … same brace … } [ WITH <u>DUPLICATES</u> ] [ <u>SUPPRESS</u> WHEN literal-1 ]
-// Underlining measured on both pages: RECORD / ALTERNATE / SOURCE carry rules, KEY and both occurrences of is
-// do not, so `SOURCE IS?` and the pre-existing `KEY? IS?` are the conforming spellings. The inner
+// Underlining measured on both pages: RECORD / ALTERNATE / SOURCE carry rules, KEY and both occurrences of IS
+// do not, so `SOURCE IS?` and `KEY? IS?` are the conforming spellings. The inner
 // `{ data-name-2 } …` brace pair takes the ellipsis, hence `dataReference+` (one or more), and §2023:12.4.5.12.4
 // GR2 / §2023:12.4.5.6.4 GR2 say what the repetition means: "Record-key-name-1 defines a record key consisting of
 // the concatenation of all occurrences of data-name-2 in the order specified." Annex A.3 item 40 makes the
@@ -250,9 +245,8 @@ accessMode
 // rule (IoConstructGate.CheckRecordKeySourcePhrase, record-key-source-2002).
 // One rule, used by both clauses. A.3 item 40 names RECORD KEY and ALTERNATE RECORD KEY in one sentence and
 // the two general formats print the same brace group, so they get one shared sub-rule, one capture and one gate;
-// a change touching only `recordKeyClause` would be this repo's most reproducible defect shape
-// (feedback_two_arm_dispatch) repeating on the clause that already has a twin.
-// The SOURCE arm is listed FIRST so ANTLR tries the more specific alternative first (feedback_grammar_precedence);
+// a change made to only one of the two clauses would leave its twin behind.
+// The SOURCE arm is listed first so ANTLR tries the more specific alternative first;
 // `dataReference` cannot swallow `SOURCE` in any case, because SOURCE is a reserved token at every edition
 // (tests/version-matrix/reserved-words.json: r85/r2002/r2014/r2023 all true) and is not in `cobolWord`.
 recordKeyClause
@@ -283,17 +277,17 @@ recordKeyName
 // key suppression value: a record's alternate access path is withheld when the key equals literal-1 (§2023:12.4.5.6.4
 // GR6). Fixed order: DUPLICATES precedes SUPPRESS. Parses at all editions (superset); introduction-gated at 2023
 // by IoConstructGate.CheckAlternateKeySuppressWhen (recognition-fire on this dedicated rule, not
-// on the WHEN token, so the gate survives the omission; probed, `alt85-suppress-bare-gated` → COBOL0900).
-// WHEN IS AN OPTIONAL word (§2023:8.3.2.4.3: an un-underlined uppercase word "may be specified at the user's option
+// on the WHEN token, so the gate applies when WHEN is omitted).
+// WHEN is an optional word (§2023:8.3.2.4.3: an un-underlined uppercase word "may be specified at the user's option
 // with no effect on the semantics of the format"). Measured on printed page 350 / folio
 // 320 off the PDF's vector rectangles, not read off the OCR: SUPPRESS carries a rule at x 254.17-299.45 under a
 // box of 252.66-300.40 (94.8% cover) and DUPLICATES one at 95.8%, while WHEN's box 303.50-334.12 has no
 // horizontal rule anywhere in its band, the nearest ends 4 pt to its left. SUPPRESS stays the required anchor,
 // so the phrase can never match empty, and the operand cannot begin with the WHEN token.
-// literal-1 is a literal position, so it is the VALUE clause's operand rule, NOT `literal`.
+// literal-1 is a literal position, so it is the VALUE clause's operand rule, not `literal`.
 // §2023:13.10.3 SR2 lets a constant-name stand "anywhere that a format specifies a literal", and §2023:12.4.5.6.3 SR7 admits
-// every figurative constant, the Format-7 symbolic-character among them, both are spelled as ordinary WORDS, which
-// `literal` refused at parse time (COBOL0309). `valueClauseOperand` is the deliberate superset the data division's
+// every figurative constant, the Format-7 symbolic-character among them; both are spelled as ordinary words, which
+// `literal` would refuse at parse time (COBOL0309). `valueClauseOperand` is the deliberate superset the data division's
 // one literal-position chokepoint (ValueOperandReader.RawValueOperandText) screens by the symbol tables, exactly as it does
 // for the VALUE clause and the PICTURE EDITING phrase.
 alternateKeySuppressWhen
@@ -307,10 +301,9 @@ fileStatusClause
     ;
 
 // ISO §2023:12.4.5.13.2 prints `<u>RELATIVE</u> KEY IS data-name-1`: only RELATIVE is underlined (measured, p360), so KEY
-// and is are optional words (§2023:8.3.2.4.3) and `RELATIVE RL-FR1-KEY` (CCVS RL109A) is conforming source, not a
-// leniency. This comment used to call it "Leniency L2", diagnosed under named-strict modes by a check in the legacy
-// SemanticBuilder; KEY was never required, and that check is gone. The dataReference is captured as
-// the relative key either way, so random/dynamic WRITE/REWRITE/DELETE position correctly.
+// and IS are optional words (§2023:8.3.2.4.3) and `RELATIVE RL-FR1-KEY` (CCVS RL109A) is conforming source, not a
+// leniency. The dataReference is captured as the relative key, so random/dynamic WRITE/REWRITE/DELETE position
+// correctly.
 relativeKeyClause
     : RELATIVE KEY? IS? refDataReference1=dataReference
     ;
@@ -332,7 +325,7 @@ ioControlParagraph
     ;
 
 // ISO §2023:12.4.6.3.2: APPLY COMMIT ON [ [ file-name-1 ] [ identifier-1 ] ] ….
-// ON IS AN OPTIONAL word: measured on printed page 363 / folio 333, APPLY's box
+// ON is an optional word: measured on printed page 363 / folio 333, APPLY's box
 // 145.21-175.84 carries a rule at 143.99-177.13 (100% cover) and COMMIT's 180.64-224.64 one at 182.04-225.22
 // (96.8%), while ON's box 228.49-243.51 has no horizontal rule in its band at all.
 // The operand LIST may be empty in the grammar. The format repeats an ALL-OPTIONAL pair, so
@@ -348,21 +341,21 @@ applyCommitClause
 ioControlClause
     : sameClause
     // The APPLY COMMIT clause (ISO §2023:12.4.6.3). It must precede unrecognizedClause, which would
-    // otherwise match the bare word APPLY and then die on COMMIT with an unnamed error. UNGATED, the union grammar
-    // (replacing the {is2023()}? construct gate PB2291 recorded): the commit-and-rollback facility is a
+    // otherwise match the bare word APPLY and then die on COMMIT with an unnamed error. It is ungated in the grammar
+    // (the union grammar): the commit-and-rollback facility is a
     // COBOL-2023 addition (§2023:E.3.2 item 2), and below 2023 IoConstructGate.CheckApplyCommitClause names
-    // the edition (COBOL0900) where the gate made it the closed-format refusal (COBOL1970). No earlier edition has an
-    // APPLY clause, and no other I-O-CONTROL clause begins with a user-defined word, so `APPLY COMMIT` has no other
-    // reading here; APPLY (a §2023:8.10 context-sensitive word) and COMMIT (reserved from 2023) as user-defined words of
-    // an earlier edition are the token-level reservation gate's (Parsing/ReservationGateRewriter.cs), never this arm's.
+    // the edition (COBOL0900), where an edition predicate here would make it the closed-format refusal (COBOL1970).
+    // No earlier edition has an APPLY clause, and no other I-O-CONTROL clause begins with a user-defined word, so
+    // `APPLY COMMIT` has no other reading here; APPLY (a §2023:8.10 context-sensitive word) and COMMIT (reserved from
+    // 2023) as user-defined words of an earlier edition are the token-level reservation gate's
+    // (Parsing/ReservationGateRewriter.cs), never this arm's.
     | applyCommitClause
     | multipleFileClause
     | rerunClause
-    // The §2023:12.4.6.2 general FORMAT is closed (rendered from the printed page, PDF p363 /
+    // The §2023:12.4.6.2 general format is closed (rendered from the printed page, PDF p363 /
     // folio 333): `I-O-CONTROL. [[apply-commit-clause].] [[{same-clause}…].]` and nothing else, plus the
     // COBOL-85 RERUN and MULTIPLE FILE TAPE clauses removed at COBOL-2002 (superset-parsed, removal-gated
-    // post-bind). This is the alternative kb/Work PB487's sibling sweep missed: it is inline, not a named
-    // `xxxClause : genericClause` wrapper, so a grep read by rule NAME skips it. It is not a vendor hook (see
+    // post-bind). So anything else is the error production. It is not a vendor hook (see
     // CobolExpressions.g4#unrecognizedClause).
     | unrecognizedClause   // LAST: refused BY NAME by ClosedFormatPass (COBOL1970)
     ;
@@ -376,12 +369,11 @@ sameClause
 
 // MULTIPLE FILE TAPE clause (obsolete; removed from later standards). Describes several files sharing
 // one physical reel: irrelevant to disk storage, so parsed and ignored.
-// The file list is optional here on purpose: a required list would send `MULTIPLE FILE TAPE.` to
-// the I-O-CONTROL error production (COBOL1970 "not a clause", false) and lose the clause's COBOL0902 from 2002 on;
-// IoControlBinder.ScreenMultipleFileClause refuses the empty list by name (COBOL5944).
-// §1985:VII.2.11.2 `MULTIPLE FILE TAPE CONTAINS {file-name-1 [POSITION integer-1]} ...`: the file list is required, but
-// it is optional here, and CONTAINS optional on its own, so `MULTIPLE FILE [TAPE] [CONTAINS].` with no file parses and
-// reaches IoControlBinder.ScreenMultipleFileClause, which reports the missing file-name as COBOL5944.
+// The file list is optional here on purpose. §1985:VII.2.11.2 `MULTIPLE FILE TAPE CONTAINS {file-name-1 [POSITION
+// integer-1]} ...` requires it, but a required list would send `MULTIPLE FILE TAPE.` to the I-O-CONTROL error
+// production (COBOL1970 "not a clause", false) and lose the clause's COBOL0902 from 2002 on. With the list optional,
+// and CONTAINS optional on its own, `MULTIPLE FILE [TAPE] [CONTAINS].` with no file parses and reaches
+// IoControlBinder.ScreenMultipleFileClause, which reports the missing file-name as COBOL5944.
 multipleFileClause
     : multipleKeyword FILE TAPE? CONTAINS? (refMultipleFileTapeEntry1=multipleFileTapeEntry ({!EditionWords.keywordContinuesHere()}? COMMA? refMultipleFileTapeEntry2=multipleFileTapeEntry)*)?
     ;
@@ -390,10 +382,10 @@ multipleFileTapeEntry
     : refFileName1=fileName (POSITION integerLiteral)?
     ;
 
-// X3.23-1985 RERUN clause (I-O-CONTROL), states WHEN rerun records are written; the implementor provides at
+// X3.23-1985 RERUN clause (I-O-CONTROL), states when rerun records are written; the implementor provides at
 // least one of its seven forms (§1985:VII.2.12.4 GR2): the integer-1 RECORDS form is provided (
 // docs/conformance §3.11) and the others are parsed and ignored. Obsolete '85 element deleted by ISO 2002 (RERUN is absent from
-// the 2023 text entirely, §2023:8.9 included); the EditionValidator flags it COBOL0902 ≥2002
+// the 2023 text entirely, §2023:8.9 included); IoConstructGate.CheckRerunClause flags it COBOL0902 ≥2002
 // (`rerun-removed-2002`, VCR Table 7 row 7.15).
 // The format as the printed page draws it (§1985:VII.2.12.2, page VII-17; the Relative and Indexed I-O modules print
 // a subset and point to it, §1985:VIII.2.6.3 GR1):
@@ -403,7 +395,8 @@ multipleFileTapeEntry
 //               | condition-name-1 }
 // Only RERUN, ON, END, REEL, UNIT, RECORDS and CLOCK-UNITS are underlined: every and both OFs are optional words,
 // and file-name-2 is REQUIRED after integer-1 RECORDS as after REEL/UNIT, because one brace pair shares the trailing
-// `OF file-name-2`. The RECORDS arm keeps file-name-2 optional here on purpose, the MULTIPLE FILE
+// `OF file-name-2`. The RECORDS arm keeps file-name-2 optional here on purpose, for the same reason as the MULTIPLE FILE
+// list above: a required file-name sends `RERUN ON X EVERY 100 RECORDS.` to a bare "unexpected '.'", so
 // posture above: a required file-name sends `RERUN ON X EVERY 100 RECORDS.` to a bare "unexpected '.'", so
 // IoControlBinder.ScreenRerunClauses refuses the missing file by name (COBOL6496).
 // The ON operand and condition-name-1 (a switch-status condition) are both plain words → cobolWord.
@@ -427,7 +420,7 @@ openStatement
     ;
 
 openClause
-    : openMode (sharingPhrase)? ({EditionWords.editionHasRetryPhrase() || Lookahead.retryPhraseAhead()}? retryPhrase)? openFileSpec+   // both phrases superset-parsed, gated in the VersionConformancePass parse arm (Check(FileSharingClause2002) / VisitRetryPhrase → Check(RetryPhrase2002)). SHARING is unambiguous; RETRY sits in the openFileSpec+ name-list, so below 2002 (where RETRY is a legal §2023:8.9 user word) the forward-detect retryPhraseAhead() only enters the phrase on an unambiguous numeric tail (n TIMES | FOR? n SECONDS, an integer can never be a file name) with a file name still to follow; RETRY FOREVER / bare RETRY stay file names (fail-safe).
+    : openMode (sharingPhrase)? ({EditionWords.editionHasRetryPhrase() || Lookahead.retryPhraseAhead()}? retryPhrase)? openFileSpec+   // both phrases superset-parsed, gated post-bind (IoConstructGate.CheckOpenStatement → FileSharingClause2002; CheckRetryPhrase → RetryPhrase2002). SHARING is unambiguous; RETRY sits in the openFileSpec+ name-list, so below 2002 (where RETRY is a legal §2023:8.9 user word) the forward-detect retryPhraseAhead() only enters the phrase on an unambiguous numeric tail (n TIMES | FOR? n SECONDS, an integer can never be a file name) with a file name still to follow; RETRY FOREVER / bare RETRY stay file names (fail-safe).
     ;
 
 // COBOL-2002 OPEN SHARING phrase (ISO §2023:14.9.27): overrides the file-control SHARING clause for this OPEN.
@@ -447,12 +440,11 @@ retryPhrase
 // (`figure_extract.py` reports `WITH _LOCK_` / `WITH _NO_ _LOCK_`), so it is an optional word (§2023:5.2.3).
 // Order: WITH? NO LOCK before WITH? LOCK so `WITH NO LOCK` is not shadowed by `WITH LOCK`.
 //
-// `IGNORING LOCK` Was an alternative here UNTIL kb/Work PB331, and that collapse inverted two CARDINALITIES
-// at once. IGNORING LOCK belongs to READ's OTHER bracket (`readLockContentionPhrase` below), which §2023:5.2.6.1
-// makes independent of this one ("a unique combination of possibilities from a series of brackets") so the
-// merge made the legal `IGNORING LOCK WITH NO LOCK` a syntax error while leaving `ADVANCING ON LOCK RETRY 3
-// TIMES IGNORING LOCK` (three alternatives out of one bracket, which §2023:5.2.6.2 admits one of) accepted. It also
-// offered IGNORING LOCK on WRITE and REWRITE, whose printed formats do not have it at all.
+// `IGNORING LOCK` is not an alternative here. It belongs to READ's other bracket (`readLockContentionPhrase` below),
+// which §2023:5.2.6.1 makes independent of this one ("a unique combination of possibilities from a series of
+// brackets"): `IGNORING LOCK WITH NO LOCK` is legal, `ADVANCING ON LOCK RETRY 3 TIMES IGNORING LOCK` is not
+// (§2023:5.2.6.2 admits one alternative out of one bracket), and WRITE and REWRITE have no IGNORING LOCK in their
+// printed formats.
 recordLockPhrase
     : WITH? NO LOCK
     | WITH? LOCK
@@ -507,20 +499,17 @@ closeOption
 //                          [ KEY IS { data-name-1 | record-key-name-1 } ]
 //                          [| INVALID KEY … | NOT INVALID KEY … |]   [ END-READ ]
 //
-// The KEY phrase follows the two LOCK brackets; it preceded them here UNTIL kb/Work PB331, and because
-// ANTLR takes the first matching alternative in written order, the parser had already passed the `readKey`
-// slot by the time it consumed a lock phrase, so the spec spelling `READ IXF RECORD WITH NO LOCK KEY IS
-// IX-KEY` was `error COBOL0001: no viable alternative at input 'KEY'` while the unprinted reverse compiled.
+// The KEY phrase follows the two LOCK brackets, so `READ IXF RECORD WITH NO LOCK KEY IS IX-KEY` is the printed
+// spelling; ANTLR takes the first matching alternative in written order, so the slots must be in the printed order.
 // This rule is the superset of both formats (the format is decided at bind time from the file's organization
 // and access mode, §2023:14.9.30.3 SR6/SR8/SR9 in KeyedIoBinder.BindRead), which is why one ordering has to serve
 // both; the two formats agree on the order of every phrase they share, so the superset is unambiguous.
 //
 // The FILE NAME is bare: both formats print `READ file-name-1`, and no EDITION prints `READ FILE file-name-1`.
-// The `{ record-name-1 | FILE file-name-1 }` choice belongs to WRITE (§2023:14.9.51.2) and REWRITE (§2023:14.9.35.2) alone,
-// (Annex A.4.13, SequentialIoBinder.BindFileFormat). This rule carried a copy of that two-arm head, `READ (fileName | FILE fileName)`, that nothing
-// refused, so `READ FILE F1` compiled clean at every --std and ran as a plain READ. Without the
-// arm, FILE (a reserved word, never a fileName) is a syntax error here: §2023:5.2.1 admits only the words a general
-// format prints, "in the sequence given in the general format", and neither READ format prints FILE.
+// The `{ record-name-1 | FILE file-name-1 }` choice belongs to WRITE (§2023:14.9.51.2) and REWRITE (§2023:14.9.35.2)
+// alone (Annex A.4.13, SequentialIoBinder.BindFileFormat). FILE (a reserved word, never a fileName) is therefore a
+// syntax error here: §2023:5.2.1 admits only the words a general format prints, "in the sequence given in the general
+// format", and neither READ format prints FILE.
 readStatement
     : READ refFileName1=fileName
       readDirection?
@@ -547,25 +536,23 @@ readStatement
 readLockContentionPhrase
     : readAdvancingOnLock
     | readIgnoringLock
-    | retryPhrase   // COBOL-2002 (§2023:14.7.9); superset-parsed, introduction-gated in the VersionConformancePass parse arm (VisitRetryPhrase → Check(RetryPhrase2002))
+    | retryPhrase   // COBOL-2002 (§2023:14.7.9); superset-parsed, introduction-gated post-bind (IoConstructGate.CheckRetryPhrase → RetryPhrase2002)
     ;
 
 // COBOL-2002 READ … ADVANCING ON LOCK (ISO §2023:14.9.30.4 GR22): skip-scan locked records on NEXT/PREVIOUS.
-// Introduction-gated in the VersionConformancePass parse arm (VisitReadAdvancingOnLock -> Check(RecordLockPhrase2002)),
-// beside its two printed siblings; it was gated on BoundRead/BoundKeyedRead.AdvancingOnLock until kb/Work PB353,
-// which measured that a READ the binder refuses never builds the node and so never named the edition.
-// `ON` is an OPTIONAL word: printed page 722 underlines ADVANCING and LOCK and NOT ON (`figure_extract.py 722`
+// Introduction-gated post-bind (IoConstructGate.CheckReadAdvancingOnLock -> Check(RecordLockPhrase2002)),
+// beside its two printed siblings. The gate reads the parse node, not the bound node, so a READ the binder refuses
+// still names the edition.
+// `ON` is an optional word: printed page 722 underlines ADVANCING and LOCK and not ON (`figure_extract.py 722`
 // → `_ADVANCING_ ON _LOCK_`), and §2023:5.2.3 makes a non-underlined word one that "may be specified", so
-// `READ … ADVANCING LOCK` is conforming source. It was rejected `error COBOL0001: missing token before 'LOCK'`
-// until kb/Work PB331 measured the page.
+// `READ … ADVANCING LOCK` is conforming source.
 readAdvancingOnLock
     : ADVANCING ON? LOCK
     ;
 
 // COBOL-2002 READ … IGNORING LOCK (ISO §2023:14.9.30.4 GR12): make the record available even if it is locked.
-// Both words are underlined on p722 (`_IGNORING_ _LOCK_`), so both are required. Introduction-gated in the
-// VersionConformancePass parse arm (VisitReadIgnoringLock → Check(RecordLockPhrase2002)), which is where its
-// former host `recordLockPhrase` gates the retention bracket: the split must not lose the 2002 gate.
+// Both words are underlined on p722 (`_IGNORING_ _LOCK_`), so both are required. Introduction-gated post-bind
+// (IoConstructGate.CheckReadIgnoringLock → Check(RecordLockPhrase2002)).
 readIgnoringLock
     : IGNORING LOCK
     ;
@@ -576,9 +563,7 @@ readIgnoringLock
 // explicitly specified", which is why the whole rule is optional at the call site and why §2023:14.9.30.3 SR8/SR9
 // say the NEXT phrase is implied.
 // `RECORD` is not part of this rule. It is the statement's own optional word, printed once after the braces,
-// and `readStatement` already carries it. Writing it here as well put one optional word in two places, and the
-// grammar then accepted it twice: `READ SQF NEXT RECORD RECORD … END-READ` compiled clean (kb/Work PB331's
-// sweep of §2023:14.9.30.2, the same figure whose lock brackets that note repaired).
+// and `readStatement` carries it. Writing it here as well would make `READ SQF NEXT RECORD RECORD … END-READ` parse.
 readDirection
     : NEXT | PREVIOUS
     ;
@@ -594,13 +579,6 @@ readKey
 // ==========================================
 // WRITE (§2023:14.9.51, full expansion)
 // ==========================================
-// the clause number here READ "§2023:14.9.46" UNTIL 2026-09-02, and §2023:14.9.46 is the **TERMINATE** STATEMENT
-// (`cite.py --check 14.9.46` → "TERMINATE statement"). The WRITE statement is §2023:14.9.51
-// (`--check 14.9.51.1` → "The WRITE statement releases a logical record for an output or input-output
-// file."). The same file's body comments cite §2023:14.9.51 correctly throughout, the header was the one stale
-// copy, which is exactly CLAUDE.md rule 1's inherited-citation failure: never re-derived, and it propagated
-// into the A.4.13 module survey. Its REWRITE twin below carried the same defect.
-//
 // `FILE fileName` is Annex A.4.13's element (item 2), claimed from COBOL-2002: the binder
 // (SequentialIoBinder.BindFileFormat) takes the FROM operand as the implicit record, and the 1985 edition's refusal is the
 // parse-arm gate IoConstructGate.CheckWriteStatement (COBOL0900). Both printed formats, Format 1 (sequential) and
@@ -612,7 +590,7 @@ readKey
 // §2023:14.9.51.2); the 2002 Format 1 prints it AFTER them (§2002:14.8.47.1, measured on the rendered PDF page 580:
 // ADVANCING, the AT/NOT AT END-OF-PAGE bracket, then `[ retry-phrase ]`, then WITH LOCK / WITH NO LOCK). Every
 // edition's Format 2 prints it before INVALID KEY. With only the leading place, `… AT END-OF-PAGE … WITH LOCK` (the one
-// spelling the 2002 text prints) was COBOL2269 at --std 2002. The two alternatives below are the two printed places of
+// spelling the 2002 text prints) would be COBOL2269 at --std 2002. The two alternatives below are the two printed places of
 // one `retryLockPhrases`, so a WRITE writes the pair once, in one place, and splitting it around the phrases (RETRY
 // before END-OF-PAGE, WITH LOCK after) is printed by no edition and stays a syntax error. A WRITE with no conditional
 // phrase takes the first alternative (the two places are then adjacent). Which place the edition prints is asked in one
@@ -632,33 +610,29 @@ writeStatement
 // and REWRITE (§2023:14.9.35.2) print together, written once so the two statements cannot drift apart and so WRITE can
 // place the pair in either of its edition's printed places as one element. Neither bracket is required, but the rule
 // writes at least one of them (its use sites make it optional), so an empty match never stands for "the pair was
-// written". RETRY is a COBOL-2002 phrase (§2023:14.7.9), introduction-gated in the VersionConformancePass parse arm
-// (VisitRetryPhrase → Check(RetryPhrase2002)); the retention phrase likewise (VisitRecordLockPhrase →
-// Check(RecordLockPhrase2002)). The file is already named before RETRY on both statements, so the phrase has none of
+// written". RETRY is a COBOL-2002 phrase (§2023:14.7.9), introduction-gated post-bind
+// (IoConstructGate.CheckRetryPhrase → Check(RetryPhrase2002)); the retention phrase likewise
+// (IoConstructGate.CheckRecordLockPhrase → Check(RecordLockPhrase2002)). The file is already named before RETRY on both statements, so the phrase has none of
 // OPEN's name-list ambiguity.
 retryLockPhrases
     : retryPhrase recordLockPhrase?
     | recordLockPhrase
     ;
 
-// The `FROM { identifier-1 | literal-1 }` phrase OF WRITE, REWRITE and RELEASE is one rule.
+// The `FROM { identifier-1 | literal-1 }` phrase of WRITE, REWRITE and RELEASE is one rule.
 // §2023:14.9.51.2, §2023:14.9.35.2 and §2023:14.9.32.2 print the same phrase, and each statement's general rules make it the same
 // implicit MOVE to record-name-1 (§2023:14.9.51.4 GR5a, §2023:14.9.35.4 GR7a, §2023:14.9.32.4 GR4a), so its operand is MOVE's
-// sending operand, function-identifier included. One rule is what lets the phrase's
-// edition edge (literal-1 is post-1985: IoConstructGate.CheckRecordFromPhrase) be asked once: it was
-// three copies, and the gate sat on RELEASE's alone while WRITE and REWRITE took a literal at --std 85.
+// sending operand, function-identifier included. One rule lets the phrase's
+// edition edge (literal-1 is post-1985: IoConstructGate.CheckRecordFromPhrase) be asked once for all three verbs.
 // Each verb's own syntax rules for the phrase are its row in FromPhraseRules (MoveBinder.BindFromPhrase).
 recordFromPhrase
     : FROM sendingOperand
     ;
 
-// This rule READ `writeAdvancePhrase writeAdvancePhrase?` (the whole phrase repeated) UNTIL kb/Work PB712,
-// and it was wrong in both directions: it rejected the only spelling §2023:14.9.51.2 prints for the combination
-// (`WRITE R BEFORE AFTER ADVANCING 4 LINES` → COBOL0001 "no viable alternative at input 'AFTER'") and accepted
-// a two-ADVANCING-operand form the standard never prints and its general rules cannot interpret
-// (`WRITE R BEFORE ADVANCING 4 LINES AFTER ADVANCING 0 LINES`). The 2023 introduction gate fired correctly on
-// the second phrase, which is exactly what kept the over-acceptance invisible: the EDITION was checked, so the
-// spelling never was.
+// §2023:14.9.51.2 prints one optional print-control phrase with a single ADVANCING and a single operand, in which
+// BEFORE and AFTER may both be written (`WRITE R BEFORE AFTER ADVANCING 4 LINES`). A two-ADVANCING-operand form
+// (`WRITE R BEFORE ADVANCING 4 LINES AFTER ADVANCING 0 LINES`) is not printed and its general rules cannot interpret
+// it, so it does not parse.
 //
 // Measured off the canonical PDF, not read from the transcription (`python scripts/spec/clause_page.py
 // 14.9.51.2` → PDF page 815, printed folio 785; `python scripts/render-spec-page.py 815`). Format 1's
@@ -676,7 +650,7 @@ recordFromPhrase
 //
 // The combined form is a COBOL-2023 addition (Annex §2023:E.3.3 item 2, "Both BEFORE and AFTER are allowed together
 // in WRITE ADVANCING") and is introduction-gated on the CO-OCCURRENCE OF THE TWO WORDS in
-// IoConstructGate.CheckWriteBeforeAfter, never on a second phrase, which no longer exists. §2023:14.9.51.3
+// IoConstructGate.CheckWriteBeforeAfter, never on a second phrase (there is none). §2023:14.9.51.3
 // SR17 then forbids PAGE with the pair (WriteRules.CheckWriteBeforeAfterPage). A single BEFORE or a
 // single AFTER is edition-invariant (85+).
 // identifier-2 is an IDENTIFIER, so it is the one sendingIdentifier. §2023:14.9.51.3 SR14's "an integer data
@@ -698,18 +672,11 @@ recordName
 // ==========================================
 // REWRITE (§2023:14.9.35)
 // ==========================================
-// this header READ "§2023:14.9.36" UNTIL 2026-09-02, AND §2023:14.9.36 IS the **ROLLBACK** STATEMENT
-// (`cite.py --check 14.9.36` → "ROLLBACK statement"). REWRITE is §2023:14.9.35 (`--check 14.9.35.1` → "The
-// REWRITE statement logically replaces a record existing in a mass storage file."). The WRITE twin above
-// carried the identical defect: one stale citation written down twice.
 //
-// `RECORD` is an OPTIONAL word of §2023:14.9.35.2's printed general format (rendered, PDF p710: `REWRITE
-// { record-name-1 | FILE file-name-1 } RECORD [ FROM … ]`, with RECORD NOT underlined). It was absent from
-// this rule, so `REWRITE REC RECORD FROM WS` (legal source at every edition, on the mandatory record-name
-// arm) was rejected outright. That is an under-accept independent of A.4.13 and is fixed here rather than
-// only on the FILE arm, because half a fix on a two-arm construct is the shape that keeps coming back
-// (feedback_two_arm_dispatch). WRITE's two formats carry no such word: do not mirror it there.
-
+// `RECORD` is an optional word of §2023:14.9.35.2's printed general format (rendered, PDF p710: `REWRITE
+// { record-name-1 | FILE file-name-1 } RECORD [ FROM … ]`, with RECORD not underlined), on both arms, so
+// `REWRITE REC RECORD FROM WS` is legal source at every edition. WRITE's two formats carry no such word: do not
+// mirror it there.
 rewriteStatement
     : REWRITE (recordName | FILE refFileName1=fileName) RECORD?
       recordFromPhrase?
@@ -725,7 +692,7 @@ rewriteStatement
 
 deleteStatement
     : DELETE refFileName1=fileName RECORD?
-      (retryPhrase)?   // COBOL-2002 (§2023:14.7.9); superset-parsed, introduction-gated in the VersionConformancePass parse arm (VisitRetryPhrase → Check(RetryPhrase2002)). The file is already named before RETRY here, so no name-list ambiguity (unlike OPEN).
+      (retryPhrase)?   // COBOL-2002 (§2023:14.7.9); superset-parsed, introduction-gated post-bind (IoConstructGate.CheckRetryPhrase → RetryPhrase2002). The file is already named before RETRY here, so no name-list ambiguity (unlike OPEN).
       conditionalPhrases
       END_DELETE?
 
@@ -740,9 +707,9 @@ deleteFileStatement
       // §2023:14.9.10.2 Format 2's {file-name-1}… repetition (GR12, as-if one statement per
       // name). A phrase keyword (RETRY …) ends the list through the one generated `{!keywordContinuesHere()}?`
       // on cobolWord's keyword alternatives (this loop's follow set holds the RETRY / ON
-      // EXCEPTION / END-DELETE phrases) never through the five-word hand predicate that stood here.
+      // EXCEPTION / END-DELETE phrases).
       refFileName2=fileName*
-      (retryPhrase)?   // COBOL-2002 (§2023:14.7.9); superset-parsed, introduction-gated in the VersionConformancePass parse arm (VisitRetryPhrase → Check(RetryPhrase2002)). The file is already named before RETRY here, so no name-list ambiguity (unlike OPEN).
+      (retryPhrase)?   // COBOL-2002 (§2023:14.7.9); superset-parsed, introduction-gated post-bind (IoConstructGate.CheckRetryPhrase → RetryPhrase2002). The file is already named before RETRY here, so no name-list ambiguity (unlike OPEN).
       conditionalPhrases
       END_DELETE?
 
@@ -766,25 +733,22 @@ startStatement
     ;
 
 // ISO §2023:14.9.41.2 prints `KEY relational-operator { data-name-1 | record-key-name-1 }`: the operator carries no
-// brackets on the printed page (measured at 600 dpi, PDF page 784 / printed folio 754), so it is REQUIRED
-// whenever the KEY phrase is written. It was `comparisonOperator?` under a comment asserting "the operator may
-// be omitted (then EQUAL is assumed)" on a §2023:14.9.41 citation, and §2023:14.9.41.4 GR15 says the opposite of what that
-// comment claimed: EQUAL is implied only "If the KEY phrase is not specified", never when the operator alone
-// is. So `START f KEY IS K` compiled and ran, an UNDER-REJECTION of a spelling the format does not print.
-// The separate `IS?` went with it: every `comparisonOperator` alternative already absorbs its
-// own leading IS (§2023:8.8.4.2.2), so the outer one added nothing but `KEY IS IS = K`.
-// The operand SET is a different question: `comparisonOperator` is the condition language's whole operator
+// brackets on the printed page (measured at 600 dpi, PDF page 784 / printed folio 754), so it is required
+// whenever the KEY phrase is written. §2023:14.9.41.4 GR15 implies EQUAL only "If the KEY phrase is not specified",
+// never when the operator alone is omitted.
+// There is no separate `IS?`: every `comparisonOperator` alternative already absorbs its
+// own leading IS (§2023:8.8.4.2.2), so an outer one would only admit `KEY IS IS = K`.
+// The operand set is a different question: `comparisonOperator` is the condition language's whole operator
 // list, wider than the §2023:8.8.4.2 general-relation format SR3 admits here.
 startKeyPhrase
-    : KEY comparisonOperator refDataReference1=dataReference startWithLength?   // WITH LENGTH introduction-gated in the VersionConformancePass parse arm (VisitStartWithLength → Check(StartWithLength2002))
+    : KEY comparisonOperator refDataReference1=dataReference startWithLength?   // WITH LENGTH introduction-gated post-bind (IoConstructGate.CheckStartWithLength → StartWithLength2002)
     ;
 
 // ISO §2023:14.9.41.2 prints `[ WITH LENGTH arithmetic-expression-1 ]` with LENGTH underlined and WITH NOT
 // underlined (measured off the vector rectangles, `figure_extract.py 784` → `[ WITH _LENGTH_ … ]`, confirmed on
 // the 600 dpi render of PDF page 784 / printed folio 754; the transcription's own figure note says the same).
-// §2023:5.2.3 makes a non-underlined uppercase word an OPTIONAL word that "may be written to add clarity", so
-// `START f KEY IS >= K LENGTH 3` is conforming source; it was rejected `COBOL0001: missing token before '3'`
-// with a COBOL0306/COBOL0307 cascade behind it until kb/Work PB332. The whole phrase stays optional at its use
+// §2023:5.2.3 makes a non-underlined uppercase word an optional word that "may be written to add clarity", so
+// `START f KEY IS >= K LENGTH 3` is conforming source. The whole phrase stays optional at its use
 // site (that is the printed bracket) and LENGTH remains required inside it.
 startWithLength
     : WITH? LENGTH arithmeticExpression
@@ -803,7 +767,7 @@ startWithLength
 // braced at-least-one), never by the parser. MERGE has no table format, so mergeKeyPhrase+ is correct as it is.
 // Neither SORT nor MERGE has an explicit scope terminator: Table 12 (§2023:14.5.1) leaves both cells of their rows empty,
 // and END-SORT / END-MERGE occur nowhere in ISO/IEC 1989:2023, so `SORT … END-SORT` is the ordinary syntax error and
-// both words are user-defined words (R58 removed END-INVOKE on the same ISO text).
+// both words are user-defined words.
 sortStatement
     : SORT sortFileName
       sortKeyPhrase*
@@ -825,7 +789,7 @@ sortKeyPhrase
 // release order for records equal on every key, in place of GR4's undefined one).
 // Measured on the printed PAGE, not inferred: of the four words only DUPLICATES carries an
 // underline rule, so WITH, IN and ORDER are all OPTIONAL words (§2023:5.2.3) and every subset spelling is conforming.
-// ORDER is a token here and may not borrow `cobolWord` (the PB693 shape).
+// ORDER is a token here and may not borrow `cobolWord`.
 // Every edition reserves ORDER (§2023:8.9;
 // reserved-words.json r85 true, since the 2002 Annex F.1 item 6 does not name it among the words 2002 added),
 // and the funnel checks IDENTIFIER occurrences position-blind, so a phrase reaching it through the user-word
@@ -837,21 +801,20 @@ sortDuplicatesPhrase
     ;
 
 sortCollatingPhrase
-    // COLLATING is an OPTIONAL word: the printed formats (§2023:14.9.40.2, §2023:14.9.24.2) underline only
+    // COLLATING is an optional word: the printed formats (§2023:14.9.40.2, §2023:14.9.24.2) underline only
     // SEQUENCE in `COLLATING SEQUENCE`, and §2023:5.2.2 / §2023:5.2.3 make the underlining (not the absence of brackets) what
     // requires a word. `SEQUENCE alphabet-name` (the CCVS85 suite's ST139A spelling) is therefore the standard's own
-    // form, not a leniency to flag; the retired CBL3617/CBL3618 premise ("unbracketed so required") was the
-    // misreading, and both codes are retired.
+    // form, not a leniency to flag.
     // COLLATING SEQUENCE {IS alphabet-name-1 [alphabet-name-2] | {FOR ALPHANUMERIC IS alphabet-name-1 |
     // FOR NATIONAL IS alphabet-name-2}…} (ISO §2023:14.9.40.2 / §2023:14.9.24.2). alphabet-name-2 + the FOR forms
-    // are the 2002 national class: gated on recognition (VisitSortCollatingPhrase).
+    // are the 2002 national class: gated on recognition (IoConstructGate.CheckSortCollatingPhrase).
     : COLLATING? SEQUENCE (collatingForPhrase+ | IS? refCobolWord1=cobolWord (refCobolWord2=cobolWord)?)
     ;
 
 // The one FOR-class collating subrule (ISO §2023:12.3.6.2 OBJECT-COMPUTER / §2023:14.9.40.2 SORT, the PROGRAM
 // COLLATING SEQUENCE clause
 // and the SORT/MERGE COLLATING SEQUENCE phrase share it).
-// For is an OPTIONAL word in every FORMAT that prints this phrase, measured, not inferred,
+// FOR is an optional word in every format that prints this phrase, measured, not inferred,
 // because this one rule serves three of them: OBJECT-COMPUTER §2023:12.3.6.2 (folio 285 rules {ALPHANUMERIC,
 // classification, locale, national, OBJECT-COMPUTER., SEQUENCE, SYSTEM-DEFAULT, USER-DEFAULT}), the file-control
 // COLLATING SEQUENCE clause §2023:12.4.5.7.2 (folio 322 rules {ALPHANUMERIC, national, of, SEQUENCE}) and SORT/MERGE
@@ -990,8 +953,8 @@ unstringDelimiterItem
 
 // One into, then the repeated receiver group. §2023:14.9.48.2 prints `INTO { identifier-4
 // [ DELIMITER IN identifier-5 ] [ COUNT IN identifier-6 ] } …`: the ellipsis follows the braced group, so it repeats
-// the receivers and never the keyword. `unstringStatement` once read `unstringIntoPhrase+`, which admitted
-// `INTO A INTO B` (a spelling no edition prints) at every --std; the repetition lives in `unstringIntoTarget+`.
+// the receivers and never the keyword. `INTO A INTO B` is a spelling no edition prints; the repetition lives in
+// `unstringIntoTarget+`.
 unstringIntoPhrase
     : INTO unstringIntoTarget+
     ;
@@ -1022,7 +985,7 @@ unstringTallying
 // concession that would be unnecessary if it were generally sending) and GR7 has each match "tallied (format 1)
 // or replaced by literal-3 (format 2)", while GR20 makes format 4 execute AS a format 2 over the same
 // identifier-1. So Formats 2/3/4 MODIFY it and bar a function-identifier. The binder screens per FORMAT
-// (InspectBinder, COBOL1632); widening the grammar alone would ACCEPT ILLEGAL SOURCE.
+// (InspectBinder, COBOL1632); widening the grammar alone would accept illegal source.
 inspectStatement
     : INSPECT BACKWARD? sendingIdentifier
       ( inspectTallyingPhrase inspectReplacingPhrase?
@@ -1040,8 +1003,7 @@ inspectTallyingPhrase
 //   { identifier-2 FOR { CHARACTERS [abp] | ALL { {identifier-3|literal-1} [abp] } … | LEADING { … } … } … } …
 // one for per identifier-2 (the outer ellipsis repeats `identifier-2 FOR …`, the middle one repeats the selected
 // CHARACTERS/ALL/LEADING phrase, the inner one the operand), and the adjective is REQUIRED on the first operand of a
-// phrase, only the operands AFTER it are bare. The grammar used to spell `identifier-2 (FOR phrase+)+` with an
-// adjective-less alternative at every position, so `N FOR ALL "A" FOR ALL "B"` and `N FOR "A"` were accepted.
+// phrase, only the operands after it are bare. So `N FOR ALL "A" FOR ALL "B"` and `N FOR "A"` do not parse.
 inspectTallyingItem
     : receivingIdentifier FOR inspectCountPhrase+
     ;
@@ -1058,11 +1020,11 @@ inspectCountPhrase
     | (ALL | LEADING | FIRST | TRAILING) inspectCountOperand ({Lookahead.IsBareInspectOperand() && !EditionWords.keywordContinuesHere()}? inspectCountOperand)*
     ;
 
-// EVERY INSPECT OPERAND AFTER identifier-1 is a sending operand. §2023:14.9.22.2 writes each as `identifier-n |
+// Every INSPECT operand after identifier-1 is a sending operand. §2023:14.9.22.2 writes each as `identifier-n |
 // literal-n`: the TALLYING pattern, both sides of a REPLACING pair, both CONVERTING operands and the BEFORE/AFTER
 // delimiters; identifier-1, the item inspected, is the only receiver and is its own rule. So each is the one
 // `sendingOperand`, function-identifier included (`INSPECT S TALLYING N FOR ALL
-// FUNCTION TRIM(X)` was a parse error). The figurative constants arrive through its `literal` arm. FUNCTION heads
+// FUNCTION TRIM(X)`). The figurative constants arrive through its `literal` arm. FUNCTION heads
 // no other alternative, so the function arm cannot meet the {IsBareInspectOperand()}? bare form above.
 inspectCountOperand
     : sendingOperand inspectDelimiters?
@@ -1075,9 +1037,9 @@ inspectReplacingPhrase
     ;
 
 // The REPLACING-PHRASE as printed (§2023:14.9.22.2): CHARACTERS, ALL, LEADING and FIRST are all
-// underlined and sit in one choice, so the adjective is REQUIRED on the first pair of an ALL/LEADING/FIRST phrase
-// and only the pairs AFTER it are bare (GR16's transitivity); a CHARACTERS phrase repeats nothing. The grammar used
-// to make the adjective optional at every pair, so `REPLACING "A" BY "Z"` and a bare pair after CHARACTERS parsed.
+// underlined and sit in one choice, so the adjective is required on the first pair of an ALL/LEADING/FIRST phrase
+// and only the pairs after it are bare (GR16's transitivity); a CHARACTERS phrase repeats nothing. So
+// `REPLACING "A" BY "Z"` and a bare pair after CHARACTERS do not parse.
 inspectReplacingItem
     : CHARACTERS BY sendingOperand inspectDelimiters?
     | (ALL | LEADING | FIRST | TRAILING) inspectReplacingPair ({Lookahead.IsBareInspectReplacingPair()}? inspectReplacingPair)*
@@ -1090,8 +1052,7 @@ inspectReplacingPair
 // ----- CONVERTING -----
 
 // The after-before-phrase is one rule (§2023:5.2.6.4's choice indicators: AFTER and BEFORE each at most once, in either
-// order), the same inspectDelimiters the TALLYING and REPLACING phrases use. CONVERTING used to spell its own
-// `inspectBeforeAfterPhrase*`, which let BEFORE or AFTER repeat (the last one silently won).
+// order), the same inspectDelimiters the TALLYING, REPLACING and CONVERTING phrases use.
 inspectConvertingPhrase
     : CONVERTING sendingOperand
       TO sendingOperand

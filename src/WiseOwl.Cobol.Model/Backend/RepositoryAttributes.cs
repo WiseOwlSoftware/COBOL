@@ -16,17 +16,16 @@ namespace WiseOwl.Cobol.Compiler.Backend;
 /// interface, its facts on the unit's <see cref="CobolUnitAttribute"/>, each method's <see cref="CobolMethodAttribute"/> on the
 /// CLR method that implements it with its formals and returning item anchored as a program's are, and each property's
 /// <see cref="CobolPropertyAttribute"/> on the type that holds its accessors.
-/// <para><b>Values here, a spelling per back end (§17.4).</b> Each record becomes <see cref="AttributeApplication"/>s:
-/// the attribute type, its constructor arguments and its named arguments as VALUES. Every rule of DESIGN-external-repository §6.2 (what is
-/// written, what is a presence marker, what is left to its default) lives here, once for every back end: the C# back end
-/// spells an application as attribute text (the lowering's <c>RepositoryAttributeNodes</c>, printed by the C# printer), a CIL back end encodes it as a
-/// custom-attribute blob, and the reader decodes both equal (<c>RepositoryReaderTests</c>' <c>MetadataBuilder</c> fixture
-/// is such a writer).</para>
+/// <para><b>Values here, a spelling per back end.</b> Each record becomes <see cref="AttributeApplication"/>s:
+/// the attribute type, its constructor arguments and its named arguments as values. Every encoding rule (what is
+/// written, what is a presence marker, what is left to its default) lives here, once for every back end. The lowering's
+/// <c>RepositoryAttributeNodes</c> turns an application into an attribute node of the emit tree; the C# printer spells that node as
+/// attribute text, and a CIL back end encodes it as a custom-attribute blob.</para>
 /// <para>It is a pure transcription of <see cref="RepositoryRecord"/>: every value is already in the persisted
 /// vocabulary, so nothing here translates a compiler type. The reader of what this writes is
 /// the binder's <c>RepositoryReader</c> over the runtime's <see cref="RepositoryIndex"/>; <see cref="RepositoryIndex.EncodeUnit"/>
 /// is the one encoding of an index row, so the writer calls it rather than restating it.</para>
-/// <para><b>Encoding (DESIGN-external-repository §6.2 rules 2 and 3).</b> A named argument is written only when it has something to say: a nullable
+/// <para><b>Encoding.</b> A named argument is written only when it has something to say: a nullable
 /// value exactly when it has one (nullability is presence, whatever the value: <c>Occurs = 0</c> is written when the record
 /// holds 0), a non-nullable number, flag or enum only when it is not its default (the reader takes an absent one as the
 /// default), and a non-nullable string always. A structured value is flattened into named arguments prefixed by its member
@@ -60,6 +59,8 @@ internal static class RepositoryAttributes
     /// <param name="units">The index rows (<see cref="IndexOf"/>).</param>
     /// <param name="edition">The ISO edition the group was bound under (<c>EditionContext.DialectLevel</c>).</param>
     /// <param name="hasSignatures">Whether the module carries the signature attributes (<c>--repository-update on</c>).</param>
+    /// <param name="signEncoding">The module's over-punch sign convention, written only when it is given (the module holds a numeric
+    /// item whose operational sign shares a character position with a digit).</param>
     internal static AttributeApplication ModuleAttribute(string registrarClrName, IReadOnlyList<RepositoryUnitRow> units, int edition, bool hasSignatures, SignEncoding? signEncoding = null)
     {
         var named = new Arguments();
@@ -77,8 +78,8 @@ internal static class RepositoryAttributes
     /// <summary>A unit's <c>[CobolUnit(kind, name, externalizedName)]</c>, written on its host-entry class, its class's
     /// type or its interface; with the unit's <paramref name="signature"/> (a module built with <c>--repository-update on</c>)
     /// it also states the signature facts of §2023:8.13 that belong to the unit rather than to a formal: the entry convention,
-    /// DECIMAL-POINT IS COMMA, the currency symbols and the RAISING phrase, the last two as parallel arrays, and
-    /// for a class or an interface its <see cref="ClassRecord"/>'s own facts.</summary>
+    /// DECIMAL-POINT IS COMMA, the currency symbols and the RAISING phrase, the last two as parallel arrays,
+    /// for a class or an interface its <see cref="ClassRecord"/>'s own facts, and for an expansion what it expands.</summary>
     internal static AttributeApplication UnitAttribute(RepositoryUnitKind kind, string name, string externalizedName, RepositoryRecord? signature)
     {
         var named = new Arguments();
@@ -199,11 +200,11 @@ internal static class RepositoryAttributes
                 (nameof(CobolPropertyAttribute.ExternalizedName), p.ExternalizedName));
         });
 
-    /// <summary>The record's own tables, as the attributes of the unit's host-entry class, in the order of DESIGN-external-repository §6.5: every type
+    /// <summary>The record's own tables, as the attributes of the unit's host-entry class, in this order: every type
     /// declaration's entries (<see cref="CobolTypeDeclarationAttribute"/>, preorder), every dynamic-length structure
     /// (<see cref="CobolStructureAttribute"/>), every referenced prototype with its formals and their description trees
     /// (<see cref="CobolPrototypeAttribute"/>, <see cref="CobolPrototypeFormalAttribute"/>,
-    /// <see cref="CobolPrototypeDescriptionAttribute"/>). One attribute per line.</summary>
+    /// <see cref="CobolPrototypeDescriptionAttribute"/>).</summary>
     internal static IEnumerable<AttributeApplication> TableAttributes(RepositoryRecord record)
     {
         foreach (var (declaration, index) in record.TypeDeclarations.Select((d, i) => (d, i)))
@@ -292,7 +293,7 @@ internal static class RepositoryAttributes
     }
 
     /// <summary>The named arguments of one description entry (<see cref="CobolDescriptionFieldsAttribute"/>): every field of
-    /// <see cref="DescriptionRecord"/> and of its <see cref="PicRecord"/>, by DESIGN-external-repository §6.2 rules 2 and 3.</summary>
+    /// <see cref="DescriptionRecord"/> and of its <see cref="PicRecord"/>, encoded as this class's summary states.</summary>
     private static Arguments Description(DescriptionRecord d)
     {
         var a = new Arguments();
@@ -401,7 +402,8 @@ internal static class RepositoryAttributes
         Enum.IsDefined(value) ? value
             : throw new InvalidOperationException($"RepositoryAttributes: {typeof(TEnum).Name} value {value} is not a member of the persisted vocabulary");
 
-    /// <summary>The named arguments of one attribute, in the order written; each writer states DESIGN-external-repository §6.2 rule 2 for its type.</summary>
+    /// <summary>The named arguments of one attribute, in the order written; each writer method applies the rule for when its type of value
+    /// is written.</summary>
     private sealed class Arguments
     {
         public List<KeyValuePair<string, object>> Written { get; } = [];
@@ -438,8 +440,8 @@ internal static class RepositoryAttributes
     }
 }
 
-/// <summary>One application of a repository schema attribute as VALUES: the attribute
+/// <summary>One application of a repository schema attribute as values: the attribute
 /// type, its constructor arguments and its named arguments in the order written, each an <see cref="int"/>, a
 /// <see cref="bool"/>, a <see cref="string"/>, a <see cref="char"/>, a member of a persisted enum, or a one-dimensional array of
-/// those. The C# back end spells it as attribute text; a metadata writer encodes it directly.</summary>
+/// those. The lowering turns it into an attribute node of the emit tree, which each back end spells in its own form.</summary>
 internal sealed record AttributeApplication(Type Type, IReadOnlyList<object> Arguments, IReadOnlyList<KeyValuePair<string, object>> Named);

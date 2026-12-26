@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-/// <summary>An INVOKE's resolved call form (the binder chooses; both backends render).</summary>
+/// <summary>An INVOKE's resolved call form (the binder chooses it; code generation renders it).</summary>
 public enum InvokeForm
 {
     /// <summary>The standard class BASE's New (ISO §2023:16.2.1) on a named factory object: <c>INVOKE Class "New"
@@ -18,15 +18,14 @@ public enum InvokeForm
     /// class (§2023:9.3.6) behind the §2023:14.9.23.4 GR5 null guard.</summary>
     Instance,
     /// <summary><c>INVOKE SELF "M" …</c> → <c>this.M(…)</c>, Virtual dispatch on the runtime class
-    /// (§2023:8.4.3.8.4 GR2: a subclass override wins even when the SELF call sits in an inherited base method,
-    /// oo_self_polymorphic). Never null: no guard (slice 3b).</summary>
+    /// (§2023:8.4.3.8.4 GR2: a subclass override wins even when the SELF call sits in an inherited base method).
+    /// Never null: no guard.</summary>
     Self,
     /// <summary><c>INVOKE SUPER "M" …</c>, an unqualified SUPER: §2023:8.4.3.8.4 GR3 bases the restricted search on the methods of
     /// the runtime class, ignoring the containing class and its subclasses, so the call dispatches on the runtime class through
-    /// the containing class's SUPER ENTRY (<c>NamingConvention.SuperEntryName</c>), whose body reaches the selected method
+    /// the containing class's SUPER entry (<c>NamingConvention.SuperEntryName</c>), whose body reaches the selected method
     /// non-virtually (a base call or a SUPER target) and which each runtime class whose answer differs overrides
-    /// (<c>OoClassSymbol.SuperEntryOverrides</c>). An override calling its superclass's method cannot recurse
-    /// (slice 3b).</summary>
+    /// (<c>OoClassSymbol.SuperEntryOverrides</c>). An override calling its superclass's method cannot recurse.</summary>
     Super,
     /// <summary><c>INVOKE object-class-name-1 OF SUPER "M" …</c>, a qualified SUPER: §2023:8.4.3.8.4 GR4 searches
     /// object-class-name-1's methods alone, whatever the runtime class, so the call reaches the selected method non-virtually
@@ -42,8 +41,9 @@ public enum InvokeForm
     /// call: a subclass's <c>NEW OVERRIDE</c> runs.</summary>
     NewSelf,
     /// <summary><c>INVOKE SUPER "New" RETURNING r</c> inside a FACTORY method: the standard class BASE's own New as
-    /// §2023:8.4.3.8.4 GR3 selects it on the runtime class (<see cref="Super"/>), reached NON-virtually from there, so a
-    /// <c>NEW OVERRIDE</c> that delegates to it creates the object instead of recursing into itself The object it creates is still the runtime factory's class (the virtual <c>__Create</c>).</summary>
+    /// §2023:8.4.3.8.4 GR3 selects it on the runtime class (<see cref="Super"/>), reached non-virtually from there, so a
+    /// <c>NEW OVERRIDE</c> that delegates to it creates the object instead of recursing into itself. The object it creates
+    /// is still the runtime factory's class (the virtual <c>__Create</c>).</summary>
     NewSuper,
     /// <summary><c>INVOKE object-class-name-1 OF SUPER "New" RETURNING r</c> inside a FACTORY method: New as GR4 selects it
     /// (<see cref="SuperOf"/>), reached non-virtually.</summary>
@@ -51,12 +51,12 @@ public enum InvokeForm
 }
 
 /// <summary>A bound INVOKE (ISO §2023:14.9.23): the resolved call form plus everything the backend
-/// needs to render it, no name lookup happens at emit time. <paramref name="ClassClrName"/> is the emitted C#
+/// needs to render it: no name lookup happens at emit time. <paramref name="ClassClrName"/> is the emitted C#
 /// type (New form); <paramref name="Receiver"/>/<paramref name="MethodClrName"/> drive the Instance form (the
 /// method name is the roster's exact spelling, COBOL names compare case-insensitively, §2023:8.3.2.2, and the
-/// C# override chain must reuse one spelling, the legacy trap-#2 rule); <paramref name="Returning"/> receives
+/// C# override chain must reuse one spelling); <paramref name="Returning"/> receives
 /// the invocation result (NEW's created object, or the method's <paramref name="ReturningSource"/> item per
-/// §2023:14.9.23.4 GR8); <paramref name="Args"/> carries the positionally-bound USING arguments (D6, GR3).
+/// §2023:14.9.23.4 GR8); <paramref name="Args"/> carries the positionally-bound USING arguments (GR3).
 /// <paramref name="Method"/> is the method the binder selected, when it selected one of a class: a SUPER call's code
 /// generator asks whether the emitted derivation reaches it by a base call (<c>OoClassSymbol.SuperCallReaches</c>).</summary>
 public sealed record BoundInvoke(
@@ -145,7 +145,7 @@ public sealed record InvocationMatch(string Elementary, string Group, WiseOwl.Co
 /// so the crossing is type-preserving), the identifier source place OR the literal (the bound nonnumeric literal,
 /// which keeps its category, or the raw numeric text), and whether the argument writes back (BY REFERENCE identifier,
 /// changes visible to the caller; BY CONTENT and the §2023:14.9.23.3 SR 10 object-data auto-CONTENT case do not).
-/// <para>The nonnumeric literal is the bound literal, NOT ITS DECODED STRING: a national literal is
+/// <para>The nonnumeric literal is the bound literal, not its decoded string: a national literal is
 /// "usage NATIONAL" (§2023:8.3.3.5.4 GR3a), and the crossing into a plain-group formal is §2023:14.9.25.4 GR4's unconverted move,
 /// which sends the sender's representation - a fact the characters alone do not state. (A boolean literal rides
 /// <see cref="ContentBool"/>.)</para></summary>
@@ -175,9 +175,9 @@ public sealed record BoundInvokeArg(
     /// operand shape the format's BY CONTENT branch admits, and the one BY VALUE deliberately does not.</summary>
     /// <remarks>
     /// It is its own value channel, not a spelling of <see cref="ContentExpr"/>: a boolean expression evaluates
-    /// to a '0'/'1' bit-string value (§2023:8.8.2; D-B1) whose length is fixed by §2023:8.8.2 GR10, never to an
+    /// to a '0'/'1' bit-string value (§2023:8.8.2) whose length is fixed by §2023:8.8.2 GR10, never to an
     /// algebraic value, so it can neither be rendered by the numeric renderer nor stored by the numeric store.
-    /// A bare boolean literal argument rides this same slot: it is a boolean VALUE with no storage, which is
+    /// A bare boolean literal argument uses this same property: it is a boolean value with no storage, which is
     /// exactly what this channel carries. BY CONTENT by construction, like <see cref="ContentExpr"/>.
     /// </remarks>
     public BoundBoolExpr? ContentBool { get; init; }
@@ -187,7 +187,7 @@ public sealed record BoundInvokeArg(
     /// appears in a format"). Its own channel, not a spelling of <see cref="StringLiteral"/>: its
     /// value has no length of its own, §2023:14.2.3 GR9's MOVE into the formal's allocated record sizes it
     /// (§2023:8.3.3.6.4 GR2) and the formal's category picks HIGH-/LOW-VALUE's sequence, so the emitter renders it
-    /// through the one argument fill the CALL and function lanes use (<c>ParameterRecord.Fill</c>).
+    /// through the one argument fill the CALL and function lanes use (<c>ParameterRecord.FillOf</c>).
     /// BY CONTENT by construction: a literal never meets SR9 (§2023:14.9.23.4 GR6a.2).</summary>
     public BoundOperand? ContentFill { get; init; }
 
@@ -198,7 +198,7 @@ public sealed record BoundInvokeArg(
     public bool Omitted { get; init; }
 
     /// <summary>An address-identifier argument (§2023:14.9.23.3 SR9): no <see cref="Source"/>, no
-    /// literal, the pointer VALUE §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 create, a sending operand whatever the
+    /// literal, the pointer value §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 create, a sending operand whatever the
     /// written phrase (SR19), so <see cref="WriteBack"/> is always false for it.</summary>
     public BoundAddressOperand? Address { get; init; }
 
@@ -257,7 +257,7 @@ public sealed record BoundInvokeArg(
 
 /// <summary>A bound UNIVERSAL-receiver INVOKE: there is no formal roster at compile
 /// time, so the bound facts differ in KIND from <see cref="BoundInvoke"/>, the method selector is a
-/// literal, as the source writes it, OR a data-item Place read at runtime (§2023:14.9.23.3 SR7), and every argument
+/// literal, as the source writes it, or a data-item Place read at runtime (§2023:14.9.23.3 SR7), and every argument
 /// carries its caller-side description (<see cref="WiseOwl.Cobol.Runtime.ActivationDescription"/>, built by
 /// <c>ActivationDescriptions</c>), which the callee's generated switch hands to the run-time
 /// relations: no §2023:9.3.6 match is EC-OO-METHOD after the INHERITS walk, a bound method's §2023:14.8 violation is
@@ -294,16 +294,16 @@ public sealed record BoundInvokeNull : BoundStatement;
 public sealed record BoundUniversalArg(Place? Source, WiseOwl.Cobol.Runtime.ActivationDescription Description)
 {
     /// <summary>An address-identifier argument (ISO §2023:14.9.23.3 SR9): no <see cref="Source"/>, the
-    /// pointer VALUE §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 create crosses in the box under its class-pointer
+    /// pointer value §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 create crosses in the box under its class-pointer
     /// <see cref="Description"/>, and SR19 makes it a sending operand, so the box is never copied back.</summary>
     public BoundAddressOperand? Address { get; init; }
 }
 
-/// <summary>SET Format 5: object-reference assignment (ISO §2023:14.9.39 :31162; D-U7): copy one sender
+/// <summary>SET Format 5: object-reference assignment (ISO §2023:14.9.39): copy one sender
 /// reference into each target in order (GR9/GR10). The sender is a Place, the NULL figurative, SELF
-/// (legal only inside a method; renders <c>this</c>), a class-name (SR13, renders the D11 factory
-/// singleton <c>{SourceFactoryCs}.__Instance</c>), or the EXCEPTION-OBJECT register (§2023:8.4.3.6, the
-/// EC-OO wave; implicitly UNIVERSAL, so every receiver is a universal object reference).</summary>
+/// (legal only inside a method; renders <c>this</c>), a class-name (SR13, renders the class's factory
+/// singleton <c>{SourceFactoryCs}.__Instance</c>), or the EXCEPTION-OBJECT register (§2023:8.4.3.6;
+/// implicitly UNIVERSAL, so every receiver is a universal object reference).</summary>
 public sealed record BoundSetObjectRef(IReadOnlyList<Place> Targets, Place? Source, bool SourceIsNull, bool SourceIsSelf) : BoundStatement
 {
     public ClrTypeName? SourceFactoryCs { get; init; }
@@ -336,13 +336,13 @@ public sealed record BoundObjectView(Place Target, Place? Source, ObjectRefDescr
 /// <param name="Target">The temporary (a USAGE OBJECT REFERENCE ACTIVE-CLASS item).</param>
 public sealed record BoundSelfReference(Place Target) : BoundStatement;
 
-/// <summary>A method-context <c>GOBACK</c> / (pre-2023) <c>EXIT METHOD</c> (ISO §2023:14.9.18.4 GR4; the one decision that silently miscompiles if missed):
-/// terminates the executing METHOD only, returning
+/// <summary>A method-context <c>GOBACK</c> / (pre-2023) <c>EXIT METHOD</c> (ISO §2023:14.9.18.4 GR4):
+/// terminates the executing method only, returning
 /// control to the INVOKE site, never the run unit (<see cref="BoundStop"/>) and never the program activation
-/// (<see cref="BoundGoback"/>). Rendered by <c>DispatchState.ReturnToActivator</c>: <c>ElementReturn.Returned</c> returned up
+/// (<see cref="BoundGoback"/>). Missing the difference would silently miscompile. Rendered by <c>DispatchState.ReturnToActivatorNodes</c>: <c>ElementReturn.Returned</c> returned up
 /// the nested bounded <c>__MDispatch</c> frames an out-of-line PERFORM stacks, each of which tests for it, or, below a frame
 /// that does not, <c>throw new MethodReturn()</c>, caught at the method's public entry.</summary>
 public sealed record BoundMethodReturn(BoundRaising? Raising = null) : BoundStatement, IBoundTransfersControl;
 // Raising: GOBACK/EXIT METHOD … RAISING from a method (§2023:14.9.18.4 GR1b), staged before
-// the method's return; the INVOKE site's pickup applies the §2023:14.6.13.1.5 activator rules AFTER the
+// the method's return; the INVOKE site's pickup applies the §2023:14.6.13.1.5 activator rules after the
 // RETURNING delivery + copy-outs (GR1b's result-before-exception ordering falls out of the method entry).
