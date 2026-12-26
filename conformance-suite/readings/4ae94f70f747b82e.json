@@ -1,12 +1,1 @@
-{"rule-digest": "4ae94f70f747b82e",
- "parts": [
-  {"id": "same", "text": "in an entry that contains an OCCURS clause", "observable": "yes", "restricts": "no"},
-  {"id": "subordinate", "text": "in an entry subordinate to an OCCURS clause", "observable": "yes", "restricts": "no"},
-  {"id": "value-in-two-dimensional-table", "text": "VALUE in an entry within two OCCURS clauses: every occurrence of the inner and of the outer table", "observable": "yes", "restricts": "no"},
-  {"id": "value-in-two-dimensional-table-2023", "text": "VALUE in an entry within two OCCURS clauses: every occurrence of the inner and of the outer table", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "1985-SR-II_4_2-3", "test-digest": "53a661e36da266ed", "shows": ["same", "subordinate", "value-in-two-dimensional-table", "value-in-two-dimensional-table-2023"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-13_16_61_3-9", "test-digest": "6ab862f8bab33906", "shows": ["same", "subordinate"], "how": "read", "reader": "opus"},
-  {"test": "GR-13_18_63_4-9", "test-digest": "33cf11a6388c4ada", "shows": ["same", "subordinate"], "how": "read", "reader": "opus"},
-  {"test": "pb1279_redefines_within_occurs", "test-digest": "fb7c5c153ffccca3", "shows": ["subordinate", "value-in-two-dimensional-table", "value-in-two-dimensional-table-2023"], "how": "read", "reader": "opus"},
-  {"test": "pb577_odo_value_initial_state", "test-digest": "a80073ceb4f6da50", "shows": ["same", "subordinate"], "how": "read", "reader": "opus"}]}
+{"rule-digest": "4ae94f70f747b82e", "parts": [{"id": "same", "text": "in an entry that contains an OCCURS clause", "observable": "yes", "restricts": "no"}, {"id": "subordinate", "text": "in an entry subordinate to an OCCURS clause", "observable": "yes", "restricts": "no"}, {"id": "value-in-two-dimensional-table", "text": "VALUE in an entry within two OCCURS clauses: every occurrence of the inner and of the outer table", "observable": "yes", "restricts": "no"}], "pairs": [{"test": "1985-SR-II_4_2-3", "test-digest": "53a661e36da266ed", "shows": ["same", "subordinate", "value-in-two-dimensional-table"], "how": "read", "reader": "opus"}, {"test": "2002-GR-13_16_61_3-9", "test-digest": "6ab862f8bab33906", "shows": ["same", "subordinate"], "how": "read", "reader": "opus"}, {"test": "GR-13_18_63_4-9", "test-digest": "33cf11a6388c4ada", "shows": ["same", "subordinate"], "how": "read", "reader": "opus"}, {"test": "pb1279_redefines_within_occurs", "test-digest": "fb7c5c153ffccca3", "shows": ["subordinate", "value-in-two-dimensional-table"], "how": "read", "reader": "opus"}, {"test": "pb577_odo_value_initial_state", "test-digest": "a80073ceb4f6da50", "shows": ["same", "subordinate"], "how": "read", "reader": "opus"}]}

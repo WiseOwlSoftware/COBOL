@@ -1,16 +1,1 @@
-{"rule-digest": "96b7e3ffda9fbf08",
- "parts": [
-  {"id": "term", "text": "A zero-length item is a data item or a literal whose minimum length is zero and whose length at runtime is zero.", "observable": "no", "restricts": "no", "clause": "§2023:8.5.4", "quote": "A zero-length item is a data item or a literal whose minimum length is zero and whose length at runtime is zero."},
-  {"id": "g122b-zero-length-function-value", "text": "an intrinsic function that returns a zero-length value (repaired: DISPLAY-OF of a national group with no occurrences in place of UPPER-CASE)", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "2002-GR-8_5_4-3", "test-digest": "8d83dadd1b502cd6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-8_5_4-4", "test-digest": "9c1440f7fc93f922", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-8_5_4-5", "test-digest": "2e48f363c430b02c", "shows": ["g122b-zero-length-function-value"], "how": "read", "reader": "opus"},
-  {"test": "GR-8_5_4-1", "test-digest": "93d58e0aec4cfa42", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "GR-8_5_4-2", "test-digest": "cd0c79cff471dcc2", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "GR-8_5_4-3", "test-digest": "4fcaa2e4ab7449b7", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "GR-8_5_4-4", "test-digest": "7dfd7629a9149335", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "GR-8_5_4-7", "test-digest": "dbf100cd480e4ac5", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "dynamic_length_item", "test-digest": "0332156f84501e05", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb425_zero_length_sender_shapes", "test-digest": "921e317f76e497b7", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb721_zero_length_record", "test-digest": "0330d44ed52415c2", "shows": [], "how": "read", "reader": "opus"}]}
+{"rule-digest": "96b7e3ffda9fbf08", "parts": [{"id": "term", "text": "A zero-length item is a data item or a literal whose minimum length is zero and whose length at runtime is zero.", "observable": "no", "restricts": "no", "clause": "§2023:8.5.4", "quote": "A zero-length item is a data item or a literal whose minimum length is zero and whose length at runtime is zero."}], "pairs": [{"test": "2002-GR-8_5_4-3", "test-digest": "8d83dadd1b502cd6", "shows": [], "how": "read", "reader": "opus"}, {"test": "2002-GR-8_5_4-4", "test-digest": "9c1440f7fc93f922", "shows": [], "how": "read", "reader": "opus"}, {"test": "2002-GR-8_5_4-5", "test-digest": "2e48f363c430b02c", "shows": [], "how": "read", "reader": "opus"}, {"test": "GR-8_5_4-1", "test-digest": "93d58e0aec4cfa42", "shows": [], "how": "read", "reader": "opus"}, {"test": "GR-8_5_4-2", "test-digest": "cd0c79cff471dcc2", "shows": [], "how": "read", "reader": "opus"}, {"test": "GR-8_5_4-3", "test-digest": "4fcaa2e4ab7449b7", "shows": [], "how": "read", "reader": "opus"}, {"test": "GR-8_5_4-4", "test-digest": "7dfd7629a9149335", "shows": [], "how": "read", "reader": "opus"}, {"test": "GR-8_5_4-7", "test-digest": "dbf100cd480e4ac5", "shows": [], "how": "read", "reader": "opus"}, {"test": "dynamic_length_item", "test-digest": "0332156f84501e05", "shows": [], "how": "read", "reader": "opus"}, {"test": "pb425_zero_length_sender_shapes", "test-digest": "921e317f76e497b7", "shows": [], "how": "read", "reader": "opus"}, {"test": "pb721_zero_length_record", "test-digest": "0330d44ed52415c2", "shows": [], "how": "read", "reader": "opus"}]}
