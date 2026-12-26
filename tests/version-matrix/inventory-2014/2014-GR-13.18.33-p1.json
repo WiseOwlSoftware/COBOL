@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.33-p1",
  "rule-digest": "5c4e24efa5c2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#Classify",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LevelNumberRules.cs#Classify",
  "test-ref": "conformance:cases/13.18.33-Level-number/pb1246_level_hierarchy_legal; conformance:cases/13.16-Data-description/l1_renames_through_thru; conformance:cases/13.16@2002-Data-division-clauses/2002-GR-13_16_61-p1; conformance:cases/13.18.12-CODE/pb1050_reports_share_file",
  "notes": "§2014:13.18.33 p1. Arms: levels 1 to 49 place items in the hierarchy and 77 is noncontiguous (pb1246 prints [Z][ABC4E][Y][K]); 66 (l1_renames_through_thru R1=[ABCD]); 88 (13_16_61-p1 ONE / NOT ONE); report group levels (pb1050); screen item levels are part of the screen module, which docs/conformance declines."
 }

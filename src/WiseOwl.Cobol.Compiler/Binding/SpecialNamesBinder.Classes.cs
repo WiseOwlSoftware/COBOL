@@ -297,10 +297,10 @@ public sealed partial class SpecialNamesBinder
                 ordinals.Add(child switch
                 {
                     Core.IntegerLiteralContext il => (il.GetText(),
-                        (int?)WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(il)),
+                        (int?)IntegerOperandRules.HostValue(il)),
                     Core.IntegerOperandContext io => (io.GetText(), _host.IntegerOperands.IntegerOperandValue(io, where)),
                     _ => (word!.GetText(), _host.IntegerOperands.ConstantIntegerText(word, word, where) is { } digits
-                        ? WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(digits) : null),
+                        ? IntegerOperandRules.HostValue(digits) : null),
                 });
             }
         }

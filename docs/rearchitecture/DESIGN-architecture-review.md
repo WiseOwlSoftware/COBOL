@@ -299,7 +299,7 @@ edge inside a layer is always allowed; every product namespace is placed in exac
     { "from": "compiler.model", "to": "compiler.binding", "sites": "the binding value types the model names: LinkageFormal, AlphabetDef, ExternalizedName, CellLifetime, CallExternalBacking, RangeCollationCarrier, PrototypeSignatures, RestrictedPrototype, ProgramPrototype, ReportScope, Table16Operand, TurnState, IntrinsicArgumentRules", "removedBy": "PB2399, PB2405, PB2420" },
     { "from": "compiler.model", "to": "compiler.bound", "sites": "BoundUnit and OoClassUnit hold the bound tree", "removedBy": "PB2400" },
     { "from": "compiler.bound", "to": "compiler.binding", "sites": "bound nodes name EditionContext, SortCollation, the MOVE, intrinsic and report rule families", "removedBy": "PB2405, PB2420" },
-    { "from": "compiler.binding", "to": "compiler.validation", "sites": "BinderDriver's pass schedule, BindPipeline's VersionConformancePass row, IntegerOperandRules, the report section's PICTURE screen", "removedBy": "PB2320, PB2404, PB2418" },
+    { "from": "compiler.binding", "to": "compiler.validation", "sites": "BinderDriver's pass schedule, BindPipeline's VersionConformancePass row, the report section's PICTURE screen", "removedBy": "PB2320, PB2418" },
     { "from": "lowering", "to": "compiler.binding", "sites": "the rule and value families the emitters read: the report models, ClassConditionModel and the collating classes, AlgebraicRanges, IntrinsicArgumentRules, FigurativeConstants, LinkageFormal, AlphabetDef, CellLifetime", "removedBy": "PB2405, PB2420" }
   ]
 }
@@ -879,8 +879,10 @@ The code generator and the symbol table read `ReportScope`, a type in `WiseOwl.C
 `ReportModel`, so their new pairs are tolerated in §8.1's list, and the report-model Move removes them: it names
 `ReportScope.cs` in its Sites and moves the type to compiler.model with the report model types it holds (after the parse-context Extract cuts
 the parse-context key of its refused PRESENT WHEN set into a verdict on the report model, and `DataBinder.QualifierWalk`, the one SR4 qualifier walk it called, out of the binder: since listing step 6b's remainder slice 3 it is `SymbolTable.QualifierWalk`, private to the table, and the report-entry lookups are the table's too), while the Extract makes `DataBindResult` the
-carrier and leaves the type where it is; `StatementBinder`, in `Binding/Procedure/` (PB2347), reads it inside its own layer. `ReportSectionBinder` replaces `DataBinder` as the owner of the two `Validation` pairs
-(`VersionConformancePass`, `IntegerOperandRules`).
+carrier and leaves the type where it is; `StatementBinder`, in `Binding/Procedure/` (PB2347), reads it inside its own layer. `ReportSectionBinder` replaces `DataBinder` as the owner of the `Validation` pair
+(`VersionConformancePass`). The rules of an integer operand and of a level-number are binding's (`Binding/IntegerOperandRules.cs`,
+`Binding/IntegerSlot.cs`, `Binding/LevelNumberRules.cs`): the binder reads them, and the two passes that screen the raw tree
+(`IntegerOperandPass`, `LevelNumberPass`) read them from there.
 *`LinkageBinder` (step 9).* `Binding/LinkageBinder.cs`, reached as `DataBinder.Linkage`, owns the LINKAGE /
 EXTERNAL / GLOBAL facts (the linkage roots, the USING formals, the RETURNING item, the EXTERNAL backings, the GLOBAL roots,
 the root fields the emitter must not declare, and the §2023:13.7.3 SR4/SR5 referenceability sets) and every writer of them; it

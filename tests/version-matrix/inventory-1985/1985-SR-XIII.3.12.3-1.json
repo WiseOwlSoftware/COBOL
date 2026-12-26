@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-XIII.3.12.3-1",
  "rule-digest": "387bc8fa220c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataName; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#EntryName",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataName; src/WiseOwl.Cobol.Compiler/Binding/LevelNumberRules.cs#EntryName",
  "test-ref": "conformance:cases/XIII.3.12@1985-DATA-NAME-CLAUSE/g85_bf09_06",
  "notes": "§1985:XIII.3.12.3 SR1 \"In the Report Section data-name-1 need not appear in a data description ...\". Observed at 85: entries with and without a data-name accepted; FILLER is refused as not yet in the 1985 format. The named suite cases were run at 85 and pass. The code location is that of the linked rule (FMT-13.15.2, SR-13.18.20.3-2).",
  "next": {
