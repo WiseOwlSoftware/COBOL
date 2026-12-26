@@ -1,6 +1,11 @@
 {"rule-digest": "0e7b759872b4dabc",
  "parts": [
   {"id": "rewrite", "text": "21 when the prime key was changed between READ and REWRITE", "observable": "yes", "restricts": "no"},
-  {"id": "write", "text": "21 when a WRITE breaks the ascending order", "observable": "yes", "restricts": "no"}],
+  {"id": "write", "text": "21 when a WRITE breaks the ascending order", "observable": "yes", "restricts": "no"},
+  {"id": "not-sequential", "text": "the indexed file is not sequentially accessed: a WRITE with a lower key gives 00", "observable": "yes", "restricts": "no"},
+  {"id": "equal-key", "text": "a sequential WRITE whose key equals that of the record last written gives 21, not 22", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_35_4-22", "test-digest": "6ad1a7837f485f43", "shows": ["rewrite"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-9_1_12_4-1", "test-digest": "6c7a7139f56a3fb4", "shows": ["equal-key"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_35_4-22", "test-digest": "6ad1a7837f485f43", "shows": ["rewrite"], "how": "read", "reader": "opus"},
+  {"test": "l1_open_extend_position", "test-digest": "bd26a61b8bf58798", "shows": ["write"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "26ab89caefaba2a4", "shows": ["rewrite", "write", "not-sequential"], "how": "read", "reader": "opus"}]}

@@ -31,7 +31,11 @@
   {"test": "cce-ordering-of-alphanumeric-literals", "test-digest": "118069358e68f6c5", "shows": ["operators"], "how": "read", "reader": "opus"},
   {"test": "cce-ordering-of-national-literals", "test-digest": "55b3dd5e3d095ece", "shows": ["operators-national"], "how": "read", "reader": "opus"},
   {"test": "cce-sign-condition", "test-digest": "3f21442a59128ade", "shows": ["one-of"], "how": "read", "reader": "opus"},
+  {"test": "cce_boolean_condition_of_length_one", "test-digest": "2dc0018828769afd", "shows": ["boolean-condition"], "how": "read", "reader": "opus"},
+  {"test": "cce_compilation_variable_operand", "test-digest": "63fa6c59bd84ccf8", "shows": ["literals"], "how": "read", "reader": "opus"},
+  {"test": "cce_national_and_boolean_literals", "test-digest": "56fa80c61a3f1371", "shows": ["literals", "equal-sign", "not-equal-sign", "boolean-condition"], "how": "read", "reader": "opus"},
   {"test": "cce_relations_well_formed", "test-digest": "017eed954c72d9cd", "shows": ["literals", "arithmetic", "equal-sign", "not-equal-sign", "complex"], "how": "read", "reader": "opus"},
+  {"test": "constant_condition_unequal_operator", "test-digest": "004f6edfb2dde47c", "shows": ["literals", "equal-sign", "unequal"], "how": "read", "reader": "opus"},
   {"test": "g2cce01_nonnumeric_relation", "test-digest": "c20ebafb6017e93a", "shows": ["literals", "is-equal-to", "is-not-equal-to", "equal-sign", "not-equal-sign"], "how": "read", "reader": "opus"},
   {"test": "g2cce01_permitted_forms", "test-digest": "f85684eb6013bf6d", "shows": ["literals", "arithmetic", "boolean-terms", "is-not-equal-to", "equal-sign", "boolean-condition", "defined", "complex"], "how": "read", "reader": "opus"},
   {"test": "g2cce08_boolean_condition_length_refused", "test-digest": "8c016faaf2795d95", "shows": ["boolean-condition-length"], "how": "read", "reader": "opus"}]}

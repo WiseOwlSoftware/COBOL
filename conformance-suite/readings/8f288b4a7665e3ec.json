@@ -1,5 +1,4 @@
 {"rule-digest": "8f288b4a7665e3ec",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:8.4.3.14.3", "quote": "Qualification requirements for LINAGE-COUNTER are defined by 8.4.2.2, Qualification."}],
- "pairs": [
-]}
+ "pairs": []}

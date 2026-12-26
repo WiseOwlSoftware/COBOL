@@ -31,7 +31,11 @@
   {"id": "f-no-key", "text": "format 1: the word KEY left out", "observable": "yes", "restricts": "no"},
   {"id": "f-repeated", "text": "format 1: the KEY phrase repeated", "observable": "yes", "restricts": "no"},
   {"id": "t-no-key", "text": "format 2: the word KEY left out before a data-name", "observable": "yes", "restricts": "no"},
-  {"id": "t-several-names", "text": "format 2: several data-names in one KEY phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "t-several-names", "text": "format 2: several data-names in one KEY phrase", "observable": "yes", "restricts": "no"},
+  {"id": "f-national-words", "text": "format 1: SEQUENCE NATIONAL alphabet-name-2, FOR and IS left out", "observable": "yes", "restricts": "no"},
+  {"id": "t-national-words", "text": "format 2: SEQUENCE NATIONAL alphabet-name-2, FOR and IS left out", "observable": "yes", "restricts": "no"},
+  {"id": "t-collating-two", "text": "format 2: COLLATING SEQUENCE IS alphabet-name-1 alphabet-name-2", "observable": "yes", "restricts": "no"},
+  {"id": "t-duplicates-words", "text": "format 2: DUPLICATES with WITH, IN and ORDER left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_36_2-3", "test-digest": "ab5785025482615d", "shows": ["f-ascending", "f-collating", "input-one", "output-one"], "how": "read", "reader": "opus"},
   {"test": "2014-FMT-14_9_36_1-legal", "test-digest": "e30c97ffdf2897ef", "shows": ["f-ascending", "f-no-on", "f-duplicates-words", "using-several", "giving-several", "procedure-no-is", "t-ascending", "t-no-on", "t-collating", "collating-words", "f-no-key"], "how": "read", "reader": "opus"},
@@ -43,7 +47,9 @@
   {"test": "pb5641_table_sort_nested_subject_all", "test-digest": "0299af79b0797bd0", "shows": ["t-ascending", "t-no-on", "t-no-name"], "how": "read", "reader": "opus"},
   {"test": "pb704_sort_duplicates_in_order_2023", "test-digest": "96402f0844ea6165", "shows": ["f-duplicates"], "how": "read", "reader": "opus"},
   {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["t-ascending", "t-descending", "t-no-key-phrase", "t-repeated"], "how": "read", "reader": "opus"},
+  {"test": "sort_file_national_sequence_without_for_and_is", "test-digest": "7e26a10c082c3b29", "shows": ["f-ascending", "f-no-on", "input-one", "output-one", "procedure-no-is", "collating-words", "f-no-key", "f-national-words"], "how": "read", "reader": "opus"},
   {"test": "sort_merge_collating_precedence", "test-digest": "c591b27eec132c57", "shows": ["f-ascending", "f-collating", "f-collating-for", "using-several", "output-one"], "how": "read", "reader": "opus"},
-  {"test": "sort_table_key_collating_by_class", "test-digest": "46c1031e7f1c6836", "shows": ["t-ascending", "t-collating", "t-collating-for"], "how": "read", "reader": "opus"},
+  {"test": "sort_optional_words_left_out", "test-digest": "27dc394722bb24f6", "shows": ["t-ascending", "t-descending", "t-no-on", "collating-words", "t-no-key", "t-national-words", "t-duplicates-words"], "how": "read", "reader": "opus"},
+  {"test": "sort_table_key_collating_by_class", "test-digest": "46c1031e7f1c6836", "shows": ["t-ascending", "t-collating", "t-collating-for", "t-collating-two"], "how": "read", "reader": "opus"},
   {"test": "suite14-sort-output-procedure-and-giving", "test-digest": "2267218e027df213", "shows": ["alternatives"], "how": "read", "reader": "opus"},
   {"test": "suite14_sort_key_and_format_control", "test-digest": "30d92bfa8262d749", "shows": ["f-ascending", "using-one", "giving-one"], "how": "read", "reader": "opus"}]}

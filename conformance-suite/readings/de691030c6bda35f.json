@@ -7,5 +7,6 @@
  "pairs": [
   {"test": "2002-GR-14_8_5_3-9", "test-digest": "ce1355ce68045b80", "shows": ["closes"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_5_3-9", "test-digest": "9bf1768efa62d8ec", "shows": ["external-file-connector-open-canceled"], "how": "read", "reader": "opus"},
+  {"test": "cancel_leaves_a_file_of_an_external_connector_open", "test-digest": "9bc226b2e4322d6e", "shows": ["closes", "external-file-connector-open-canceled"], "how": "read", "reader": "opus"},
   {"test": "g2can07_cancel_active_report_close", "test-digest": "debb7723613f1b4d", "shows": ["closes", "all-even-error"], "how": "read", "reader": "opus"},
   {"test": "pb5847_cancel_implicit_close_status", "test-digest": "14a1eb9da693d683", "shows": ["closes"], "how": "read", "reader": "opus"}]}

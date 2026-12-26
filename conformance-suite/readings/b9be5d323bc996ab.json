@@ -20,6 +20,7 @@
   {"test": "2014-SR-12_3_7_2-2-4-control", "test-digest": "7e36fff37533d53d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_3_7_2-2-5", "test-digest": "2f2e1fff64c50f9f", "shows": ["type", "program-specifier"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_3_7_2-2-5-control", "test-digest": "529a19501cc3feac", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_3_7_2-2-6", "test-digest": "7da820389a47be4c", "shows": ["zero-length", "class-specifier"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_3_7_2-2-6-control", "test-digest": "13d69fa4069def49", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_8_3-2", "test-digest": "2f4c204b70211c22", "shows": [], "how": "read", "reader": "opus"},
   {"test": "as_phrase_of_each_specifier", "test-digest": "643036b17044c01a", "shows": ["alphanumeric-literal-accepted"], "how": "read", "reader": "opus"},
@@ -30,4 +31,5 @@
   {"test": "g2002-repository-interface-numeric-literal", "test-digest": "6495871506d080ec", "shows": ["type", "interface-specifier"], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-interface-numeric-literal-control", "test-digest": "da5173886b506440", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-property-figurative-literal", "test-digest": "25e1b6d9b0af1f18", "shows": ["figurative", "property-specifier"], "how": "read", "reader": "opus"},
-  {"test": "g2002-repository-property-figurative-literal-control", "test-digest": "5b4ac2a2eb49eed0", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-repository-property-figurative-literal-control", "test-digest": "5b4ac2a2eb49eed0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02_repository_national_literals", "test-digest": "759cf1d547bfc1a2", "shows": ["national"], "how": "read", "reader": "opus"}]}

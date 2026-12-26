@@ -1,7 +1,9 @@
 {"rule-digest": "d19d9a5c350422e7",
  "parts": [
-  {"id": "rule", "text": "a record-name of a Communication Section may be referenced only in that program", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "a record-name of a Communication Section may be referenced only in that program", "observable": "yes", "restricts": "yes"},
+  {"id": "own-program", "text": "the program whose Communication Section declares the record-name may reference it", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-XIV_2_2_4-16", "test-digest": "62a0a6961624e235", "shows": ["own-program"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_1_3_8-L3_3", "test-digest": "2dda3de3a1c77c5b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_1_3_8-L3_3-control", "test-digest": "ee9be208e5f9a6ef", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7033_cd_names_local_85", "test-digest": "55f3db3a9dc8d3d0", "shows": [], "how": "read", "reader": "opus"}]}

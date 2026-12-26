@@ -6,4 +6,5 @@
   {"id": "standard-float-without-is", "text": "format 2 with the optional word IS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-8_8_4_7_2", "test-digest": "a5f39bfab9e63798", "shows": ["expression"], "how": "read", "reader": "opus"},
-  {"test": "l1c32_sign_condition_format1", "test-digest": "cce58a402322d37b", "shows": ["expression", "expression-without-is"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c32_sign_condition_format1", "test-digest": "cce58a402322d37b", "shows": ["expression", "expression-without-is"], "how": "read", "reader": "opus"},
+  {"test": "l1c32_sign_condition_format2", "test-digest": "61ac1f0bf10eced9", "shows": ["standard-float", "standard-float-without-is"], "how": "read", "reader": "opus"}]}

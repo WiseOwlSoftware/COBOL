@@ -9,4 +9,5 @@
  "pairs": [
   {"test": "1985-SR-X_1_3_8_1-2", "test-digest": "0026f1cafb5d526d", "shows": ["containing", "contained", "outside"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_5_2-2-2", "test-digest": "89389770a7c660fe", "shows": ["outer-container"], "how": "read", "reader": "opus"},
+  {"test": "common-program-not-from-within-itself-85", "test-digest": "2390f151e1741d97", "shows": ["contained", "except"], "how": "read", "reader": "opus"},
   {"test": "e85-common-program-calls-its-own-name", "test-digest": "09acad1a77491259", "shows": ["containing", "except-self"], "how": "read", "reader": "opus"}]}

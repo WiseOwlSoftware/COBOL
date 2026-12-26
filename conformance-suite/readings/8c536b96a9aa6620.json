@@ -28,7 +28,9 @@
   {"id": "sharing-bare", "text": "SHARING without the optional words WITH and OTHER", "observable": "yes", "restricts": "no"},
   {"id": "suppress-when-omitted", "text": "format 1: SUPPRESS without the optional word WHEN", "observable": "yes", "restricts": "no"},
   {"id": "delimiter-feature", "text": "format 3: RECORD DELIMITER IS feature-name-1, the word IS written", "observable": "yes", "restricts": "no"},
-  {"id": "format-1-indexed-lock-mode", "text": "format 1 (indexed): the LOCK MODE clause without MODE, IS and WITH", "observable": "yes", "restricts": "no"}],
+  {"id": "format-1-indexed-lock-mode", "text": "format 1 (indexed): the LOCK MODE clause without MODE, IS and WITH", "observable": "yes", "restricts": "no"},
+  {"id": "format-3-words-omitted", "text": "format 3 (sequential): ASSIGN without TO, ACCESS without MODE IS, STATUS without FILE IS, LOCK without MODE IS and WITH", "observable": "yes", "restricts": "no"},
+  {"id": "format-4-to-omitted", "text": "format 4 (sort-merge): ASSIGN without the optional word TO", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_4_5_3-7", "test-digest": "a342fd543c398c86", "shows": ["f2-random"], "how": "read", "reader": "opus"},
   {"test": "GR-12_4_5_3-9", "test-digest": "7899400b94098ce7", "shows": ["sort"], "how": "read", "reader": "opus"},
@@ -38,6 +40,7 @@
   {"test": "SR-12_4_5_9_3-2", "test-digest": "648b0f73ead843b6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "assign_using_in_sort_and_merge", "test-digest": "ce8e330698bc9687", "shows": ["assign-to", "assign-using", "sequential", "sort"], "how": "read", "reader": "opus"},
   {"test": "assign_using_in_the_other_formats", "test-digest": "a3eb2d06daa15e42", "shows": ["assign-using"], "how": "read", "reader": "opus"},
+  {"test": "entries_with_the_organization_word_alone", "test-digest": "9846e6f82d25c4e5", "shows": ["to-omitted", "sort", "lock-sharing", "f1-bare", "f2-bare", "f4-bare", "lock-records", "reserve-bare", "f2-sharing", "sharing-bare", "format-3-words-omitted", "format-4-to-omitted"], "how": "read", "reader": "opus"},
   {"test": "external_file_control_entries_that_differ", "test-digest": "cd107e51cfb27cb1", "shows": ["assign-to", "indexed", "indexed-other", "relative", "lock-sharing", "f1-random"], "how": "read", "reader": "opus"},
   {"test": "fixed_records_without_record_delimiter", "test-digest": "391f87b449554000", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1_open_optional_create", "test-digest": "8cadcc0612b35dda", "shows": ["assign-to", "optional", "f1-optional", "f2-optional"], "how": "read", "reader": "opus"},
@@ -53,5 +56,7 @@
   {"test": "record_delimiter_of_a_feature_name", "test-digest": "37ff1b3710962d4c", "shows": ["assign-to", "delimiter-feature"], "how": "read", "reader": "opus"},
   {"test": "record_delimiter_standard_1_varying", "test-digest": "7b5ddf1a7d925bbd", "shows": ["sequential"], "how": "read", "reader": "opus"},
   {"test": "sharing_clause_each_mode", "test-digest": "12e4b977a6c6ab9c", "shows": ["lock-sharing", "sharing-bare"], "how": "read", "reader": "opus"},
+  {"test": "suite14_file_control_optional_words", "test-digest": "d54f75ff3d5c4ca9", "shows": ["assign-to", "to-omitted", "relative", "lock-records", "f1-lock-multiple", "format-1-indexed-lock-mode"], "how": "read", "reader": "opus"},
   {"test": "suite23_assign_using_data_item", "test-digest": "4cb3409bcfc6a153", "shows": ["assign-using"], "how": "read", "reader": "opus"},
+  {"test": "suite23_suppress_when_literals", "test-digest": "03bedd58f7e9b6c9", "shows": ["assign-to"], "how": "read", "reader": "opus"},
   {"test": "write_indexed_key_collating_uniqueness", "test-digest": "8877a62e5405f1b7", "shows": ["to-omitted", "indexed"], "how": "read", "reader": "opus"}]}

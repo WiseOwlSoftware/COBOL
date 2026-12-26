@@ -2,10 +2,12 @@
  "parts": [
   {"id": "directly", "text": "takes effect at a VALIDATE statement that directly references identifier-2", "observable": "yes", "restricts": "no"},
   {"id": "indirectly", "text": "takes effect at a VALIDATE statement that references it indirectly, through its group", "observable": "yes", "restricts": "no"},
-  {"id": "ignored", "text": "ignored during the execution of any statement other than a VALIDATE statement", "observable": "yes", "restricts": "no"}],
+  {"id": "ignored", "text": "ignored during the execution of any statement other than a VALIDATE statement", "observable": "yes", "restricts": "no"},
+  {"id": "final-stage", "text": "takes effect during the final stage: a sending item that the input distribution stage changes has its new content", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_60_3-1", "test-digest": "b1dd185c6d38d12a", "shows": ["indirectly", "ignored"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_60_3-2", "test-digest": "78934a9a2000a5ac", "shows": ["indirectly"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_60_3-6", "test-digest": "2c7130d92781192a", "shows": ["directly"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_31_3-1", "test-digest": "8d443aa77fbeb7ee", "shows": ["indirectly"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["directly", "indirectly"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["directly", "indirectly"], "how": "read", "reader": "opus"},
+  {"test": "validate_stage_for_all_elements_first", "test-digest": "a2e9e71b1f449aa9", "shows": ["indirectly", "final-stage"], "how": "read", "reader": "opus"}]}

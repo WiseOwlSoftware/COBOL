@@ -9,4 +9,5 @@
   {"test": "pb550_redefines_value_placement", "test-digest": "efb5c4a947156596", "shows": [], "how": "read", "reader": "opus"},
   {"test": "table85-initial-values-of-parts-and-dimensions", "test-digest": "30df6e90cc51e5bd", "shows": ["series", "part-of-element", "clauses", "redefines"], "how": "read", "reader": "opus"},
   {"test": "table85-initial-values-ok", "test-digest": "224db478825b8aec", "shows": ["series", "redefines"], "how": "read", "reader": "opus"},
+  {"test": "table85-value-beside-occurs-under-redefines", "test-digest": "9dfdd60157ba43cb", "shows": ["no-lower-value"], "how": "read", "reader": "opus"},
   {"test": "table85-value-under-redefines", "test-digest": "c5deb10eccf1fc16", "shows": ["no-lower-value"], "how": "read", "reader": "opus"}]}

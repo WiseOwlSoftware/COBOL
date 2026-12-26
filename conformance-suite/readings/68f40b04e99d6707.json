@@ -4,9 +4,11 @@
   {"id": "national", "text": "and of a national group", "observable": "yes", "restricts": "no"},
   {"id": "present-when", "text": "except an item not processed because of PRESENT WHEN", "observable": "yes", "restricts": "no"},
   {"id": "depending", "text": "and except occurrences not processed because of DEPENDING", "observable": "yes", "restricts": "no"},
-  {"id": "format-invalid", "text": "rule 2 for each of them: an item invalid on format is not checked for its class", "observable": "yes", "restricts": "no"}],
+  {"id": "format-invalid", "text": "rule 2 for each of them: an item invalid on format is not checked for its class", "observable": "yes", "restricts": "no"},
+  {"id": "inner-group", "text": "each of its subordinate elementary items: one that stands in a group inside the group with the CLASS clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_11_3-4", "test-digest": "17ef5bf8a413b3bc", "shows": ["alphanumeric", "depending"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-13_18_11_3-4", "test-digest": "47c2802f4b2a5793", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-13_18_11_3-4-2", "test-digest": "16b1ff3f20965ad2", "shows": ["present-when"], "how": "read", "reader": "opus"},
+  {"test": "class_clause_reaches_the_items_of_an_inner_group", "test-digest": "be838282b8b9cbd3", "shows": ["alphanumeric", "inner-group"], "how": "read", "reader": "opus"},
   {"test": "suite14_validate_group_class", "test-digest": "e08fa30922033715", "shows": ["alphanumeric", "format-invalid"], "how": "read", "reader": "opus"}]}

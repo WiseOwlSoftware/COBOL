@@ -7,4 +7,5 @@
  "pairs": [
   {"test": "delete_retry_makes_more_attempts", "test-digest": "f41944d09f97139c", "shows": ["conflict", "retry-succeeds"], "how": "read", "reader": "opus"},
   {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["conflict", "retry-fails"], "how": "read", "reader": "opus"},
-  {"test": "pb142_retry_open_sharing", "test-digest": "760a29674adab360", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb142_retry_open_sharing", "test-digest": "760a29674adab360", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb242_delete_record_lock_release", "test-digest": "f3fd31f658fd45b0", "shows": ["conflict", "own-lock"], "how": "read", "reader": "opus"}]}

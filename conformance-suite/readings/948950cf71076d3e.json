@@ -1,6 +1,9 @@
 {"rule-digest": "948950cf71076d3e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-merge-entry-accepted", "text": "a file-name-1 that is described in a sort-merge file description entry is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1c18-merge-file-not-sort-merge", "test-digest": "32f8784b7eb07ca5", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "l1c29-sort-file-not-sd", "test-digest": "2972de8f4db1b06f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c18-merge-file-not-sort-merge-control", "test-digest": "c9c353e54168e2ab", "shows": ["sort-merge-entry-accepted"], "how": "read", "reader": "opus"},
+  {"test": "l1c29-sort-file-not-sd", "test-digest": "2972de8f4db1b06f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c29-sort-file-not-sd-control", "test-digest": "8d8185a7402a2ad5", "shows": ["sort-merge-entry-accepted"], "how": "read", "reader": "opus"}]}

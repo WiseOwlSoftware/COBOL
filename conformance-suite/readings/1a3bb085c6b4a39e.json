@@ -8,9 +8,7 @@
   {"id": "picture", "text": "the receiving operand shall have the same PICTURE clause", "observable": "yes", "restricts": "yes"},
   {"id": "outside-qualifier-sending-operand-object", "text": "outside the qualifier: the sending operand is an object reference and the USAGE clauses differ (ACTIVE-CLASS into a class): accepted", "observable": "yes", "restricts": "no"},
   {"id": "both-operands-have-same-clause", "text": "both operands have the same clause (SIGN LEADING SEPARATE): accepted", "observable": "yes", "restricts": "no"},
-  {"id": "clause-stands-on-sending-operand", "text": "the clause stands on the sending operand alone: refused", "observable": "yes", "restricts": "yes"},
-  {"id": "justified-on-sending-item-alone", "text": "JUSTIFIED on the sending item alone is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "items-same-picture-usage-sign", "text": "items with the same PICTURE, USAGE and SIGN clauses are accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "clause-stands-on-sending-operand", "text": "the clause stands on the sending operand alone: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_2-2-ok", "test-digest": "2da74cd2244049b5", "shows": ["outside-qualifier-sending-operand-object"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_2_2-L2_1", "test-digest": "c58b299f87ac3fda", "shows": [], "how": "read", "reader": "opus"},
@@ -18,11 +16,14 @@
   {"test": "2002-SR-14_7_2_2-L2_3", "test-digest": "159270434d6833b5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_2_2-L3_1", "test-digest": "2b4cc7f893c54bf8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_2_2-L3_5", "test-digest": "8a38bc0e63e30712", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-14_7_2_2-p2", "test-digest": "0391787eaef49669", "shows": ["both-operands-have-same-clause", "items-same-picture-usage-sign"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_7_2_2-p2", "test-digest": "0391787eaef49669", "shows": ["both-operands-have-same-clause"], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p2-2", "test-digest": "7bcc8e08cd671dc8", "shows": ["blank-when-zero"], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p2-3", "test-digest": "5747d412706f78f8", "shows": ["dynamic-length"], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p2-4", "test-digest": "5dfbb381f1200bf7", "shows": ["justified"], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p2-5", "test-digest": "3a234cfe4ac8465c", "shows": ["sign"], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p2-6", "test-digest": "d09384c83be77e3d", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p2-7", "test-digest": "40906edd455da692", "shows": ["picture"], "how": "read", "reader": "opus"},
-  {"test": "returning-justified-on-the-sender-alone", "test-digest": "26a852f92677b066", "shows": ["clause-stands-on-sending-operand", "justified-on-sending-item-alone"], "how": "read", "reader": "opus"}]}
+  {"test": "returning-blank-when-zero-on-the-sender-alone", "test-digest": "f23b4d22bb5127f2", "shows": ["blank-when-zero", "clause-stands-on-sending-operand"], "how": "read", "reader": "opus"},
+  {"test": "returning-dynamic-length-on-the-sender-alone", "test-digest": "c84dd8d71cd1cfb5", "shows": ["dynamic-length", "clause-stands-on-sending-operand"], "how": "read", "reader": "opus"},
+  {"test": "returning-justified-on-the-sender-alone", "test-digest": "26a852f92677b066", "shows": ["justified", "clause-stands-on-sending-operand"], "how": "read", "reader": "opus"},
+  {"test": "returning-sign-on-the-sender-alone", "test-digest": "767cb488a4fb6c66", "shows": ["sign", "clause-stands-on-sending-operand"], "how": "read", "reader": "opus"}]}

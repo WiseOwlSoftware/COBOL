@@ -3,9 +3,11 @@
   {"id": "group", "text": "of a group only the elementary items of the named category are initialized", "observable": "yes", "restricts": "no"},
   {"id": "elementary", "text": "an elementary identifier-1 only if it belongs to the category", "observable": "yes", "restricts": "no"},
   {"id": "move", "text": "as an implicit MOVE of identifier-2 or literal-1 to the item", "observable": "yes", "restricts": "no"},
-  {"id": "occurrences", "text": "all occurrences of table items are affected", "observable": "yes", "restricts": "no"}],
+  {"id": "occurrences", "text": "all occurrences of table items are affected", "observable": "yes", "restricts": "no"},
+  {"id": "exceptions", "text": "with the REPLACING phrase the fields of general rules 3 and 4 stay as they are", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["group", "elementary", "move", "occurrences"], "how": "read", "reader": "opus"},
+  {"test": "initialize-replacing-leaves-the-excepted-items", "test-digest": "2702f66b1a092f74", "shows": ["group", "exceptions"], "how": "read", "reader": "opus"},
   {"test": "pb5813_initialize_refmod_alphabetic", "test-digest": "907f7be9d4b60c9c", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "pb6230_initialize_receiver_identified_at_store_85", "test-digest": "e436d00c86c1336c", "shows": ["move"], "how": "read", "reader": "opus"},
   {"test": "r85-initialize-group-in-order-of-definition", "test-digest": "12b2b02f9f0b3520", "shows": ["group", "move"], "how": "read", "reader": "opus"}]}

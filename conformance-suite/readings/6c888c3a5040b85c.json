@@ -7,13 +7,14 @@
   {"id": "repeat", "text": "more than one operand", "observable": "yes", "restricts": "no"},
   {"id": "screen", "text": "format 2: PLUS, +, MINUS, -, identifier-1 or integer-3", "observable": "yes", "restricts": "no"},
   {"id": "on-left-out-after-integer", "text": "ON left out after integer-1: LINE integer-1 NEXT PAGE", "observable": "yes", "restricts": "no"},
-  {"id": "integer-1-next-page-without", "text": "integer-1 NEXT PAGE without the optional word ON", "observable": "yes", "restricts": "no"}],
+  {"id": "next-page-alone-without-on", "text": "ON left out where no integer stands before it: LINE NEXT PAGE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-13_18_35_4-9", "test-digest": "e4341052eea184d9", "shows": ["relative", "repeat"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-13_18_35_4-9", "test-digest": "e4341052eea184d9", "shows": ["relative", "repeat"], "how": "read", "reader": "opus"},
   {"test": "multiple_line_clause_and_page_fit", "test-digest": "fab022e95bf7cc55", "shows": ["integer", "relative", "repeat"], "how": "read", "reader": "opus"},
-  {"test": "pb1221_report_keyword_prefixes", "test-digest": "6da50448a3bdcfa8", "shows": ["words"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7608-report-synonym-spellings-2002", "test-digest": "5788fd89fd357695", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1221_report_keyword_prefixes", "test-digest": "6da50448a3bdcfa8", "shows": ["words"], "how": "read", "reader": "opus"},
+  {"test": "pb7608-report-synonym-spellings-2002", "test-digest": "5788fd89fd357695", "shows": [], "how": "read", "reader": "opus"},
   {"test": "report_upper_limits", "test-digest": "ea04c2a5e18c8519", "shows": ["on-left-out-after-integer"], "how": "read", "reader": "opus"},
-  {"test": "scr-fmt-screen-description-entry", "test-digest": "983f09fa63a2d24d", "shows": ["screen"], "how": "read", "reader": "opus-screen-6"},
-  {"test": "suite02_next_group_saved_then_line_next_page", "test-digest": "55b183d86a5f1471", "shows": ["integer-1-next-page-without"], "how": "read", "reader": "opus"},
-  {"test": "suite23_page_fit_test_every_form", "test-digest": "10d67414ea9d55e0", "shows": ["integer"], "how": "read", "reader": "sonnet"}]}
+  {"test": "scr-fmt-screen-description-entry", "test-digest": "983f09fa63a2d24d", "shows": ["screen"], "how": "read", "reader": "opus"},
+  {"test": "suite02_line_of_each_report_group", "test-digest": "55d7eb033eff16d0", "shows": ["integer", "relative", "next-page", "next-page-alone-without-on"], "how": "read", "reader": "opus"},
+  {"test": "suite02_next_group_saved_then_line_next_page", "test-digest": "55b183d86a5f1471", "shows": ["on-left-out-after-integer"], "how": "read", "reader": "opus"},
+  {"test": "suite23_page_fit_test_every_form", "test-digest": "10d67414ea9d55e0", "shows": ["integer"], "how": "read", "reader": "opus"}]}

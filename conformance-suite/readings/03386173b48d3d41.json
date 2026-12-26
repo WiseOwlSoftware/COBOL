@@ -3,6 +3,7 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb620_combined_datetime_eae", "test-digest": "cafe538fc42d1fc3", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb6266_combined_datetime_unsigned_wide_comp5", "test-digest": "91f908aafd80dcf0", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "pb65_wide_values", "test-digest": "c067dcd4137866aa", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "pb8360_combined_datetime_of_a_float_integer", "test-digest": "da535c27434b373b", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

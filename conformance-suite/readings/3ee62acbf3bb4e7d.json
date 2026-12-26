@@ -1,6 +1,7 @@
 {"rule-digest": "3ee62acbf3bb4e7d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "ALL FORMATS: text-2 of the EVALUATE TRUE directive (format 2) too", "observable": "yes", "restricts": "yes", "open-at": ["2002-SR-7.2.13.2-4", "2014-SR-7.3.14.2-4", "SR-7.3.16.3-4"], "clause": "§2023:7.3.16.3", "quote": "Text-2 shall begin on a new line", "reason": "These rows are of the IF directive, which has one format; the part is of the EVALUATE directive, whose rule reads alike."}],
  "pairs": [
   {"test": "2002-SR-7_2_10_2-6", "test-digest": "8f4206ef7ae4a8c4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-7_2_13_2-4", "test-digest": "729ae12ed133509f", "shows": [], "how": "read", "reader": "opus"},
@@ -11,4 +12,5 @@
   {"test": "if_directive_each_phrase_on_its_line", "test-digest": "cd74423c011c2444", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb806-else-trailing-word", "test-digest": "f6150c1201a7ee3c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "text-after-the-else-directive", "test-digest": "36f9e163ab0d2624", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "text-after-the-when-other-directive", "test-digest": "9557f0a45111e4bb", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "text-after-the-when-other-directive", "test-digest": "9557f0a45111e4bb", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "text-after-when-other-of-evaluate-true", "test-digest": "3ebc6eca95d11597", "shows": ["format-2"], "how": "read", "reader": "opus"}]}

@@ -5,8 +5,9 @@
   {"id": "more-digits", "text": "more than one s, in the extended format", "observable": "yes", "restricts": "no"},
   {"id": "fewer", "text": "a format of fewer than ten characters, without an s, is refused", "observable": "implementor", "restricts": "yes", "clause": "§2014:3.2.1", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable", "reason": "The content of a format literal: no syntax rule takes it up, so a refusal and the exception are both open."},
   {"id": "data-without-decimal-separator-do", "text": "data without the decimal separator do not match (part appear has no test)", "observable": "yes", "restricts": "no"},
-  {"id": "more-than-one-s-extended", "text": "more than one s in the extended format (part more-digits has no test)", "observable": "yes", "restricts": "no"},
-  {"id": "extended-format-more-than-one", "text": "the extended format with more than one s", "observable": "yes", "restricts": "no"}],
+  {"id": "missing-colons", "text": "data with another character in the place of the first or of the second colon do not match the format", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-15_3_1_2_1_3-p1", "test-digest": "c972ce5182344d6f", "shows": ["appear", "data-without-decimal-separator-do"], "how": "read", "reader": "opus"},
-  {"test": "time_format_fraction_of_nine_digits", "test-digest": "2b0409185f3b2a3e", "shows": ["shape", "appear", "more-digits", "more-than-one-s-extended", "extended-format-more-than-one"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14-time-format-extended-no-fraction-digit", "test-digest": "e805c18952777d20", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_time_format_fraction_shapes", "test-digest": "c438a99b8947713e", "shows": ["shape", "appear", "missing-colons"], "how": "read", "reader": "opus"},
+  {"test": "time_format_fraction_of_nine_digits", "test-digest": "2b0409185f3b2a3e", "shows": ["shape", "appear", "more-digits"], "how": "read", "reader": "opus"}]}

@@ -10,4 +10,5 @@
   {"id": "mcs", "text": "the values that need a queue, source, destination or password the MCS knows: 00, 10, 15, 40, 65, 70, 80", "observable": "implementor", "restricts": "no", "clause": "§1985:XIV.2.2.4", "quote": "must have been previously defined to the message control system (MCS)."}],
  "pairs": [
   {"test": "r85-status-key-of-unknown-names", "test-digest": "3ae9e936fb91a6e7", "shows": ["unknown-destination", "unknown-queue", "unknown-source"], "how": "read", "reader": "opus"},
-  {"test": "status-key-of-purge-enable-and-disable-85", "test-digest": "5cf983c0089b9b4b", "shows": ["count-others"], "how": "read", "reader": "opus"}]}
+  {"test": "status-key-of-purge-enable-and-disable-85", "test-digest": "5cf983c0089b9b4b", "shows": ["count-others"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7175_destination_count_invalid", "test-digest": "69f2cd6e990fc575", "shows": ["count-send"], "how": "read", "reader": "opus"}]}

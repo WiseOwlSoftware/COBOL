@@ -6,4 +6,5 @@
   {"id": "refused", "text": "not both", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "FMT-12_4_5_14_2", "test-digest": "71cc34035f89df5c", "shows": ["areas", "bare"], "how": "read", "reader": "opus"},
-  {"test": "suite14-reserve-area-areas", "test-digest": "e8cf8e89e8dbdb2d", "shows": ["refused"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14-reserve-area-areas", "test-digest": "e8cf8e89e8dbdb2d", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "suite14_file_control_optional_words", "test-digest": "d54f75ff3d5c4ca9", "shows": ["area"], "how": "read", "reader": "opus"}]}

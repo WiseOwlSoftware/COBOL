@@ -1,8 +1,10 @@
 {"rule-digest": "84327f8068fe38d4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "previous", "text": "READ PREVIOUS, the other sequential READ, gives 14 as READ NEXT does", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-9_1_13_4-2", "test-digest": "ea6ea973fa96501d", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g85_bf29_01", "test-digest": "a1753a0773ce74b6", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g85_bf29_02-use-85", "test-digest": "17b4ddcac056e49c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g85_bf29_03", "test-digest": "02d7047d9ad3a7bd", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf29_03", "test-digest": "02d7047d9ad3a7bd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "relative_key_too_small_read_previous_14", "test-digest": "e04939fa707eb107", "shows": ["previous"], "how": "read", "reader": "opus"}]}

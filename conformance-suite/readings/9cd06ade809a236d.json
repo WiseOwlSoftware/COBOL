@@ -9,9 +9,11 @@
   {"id": "run-unit", "text": "implicit CLOSE when the run unit terminates", "observable": "no", "restricts": "no", "clause": "§2023:9.1.4", "quote": "the COBOL runtime system executes an implicit CLOSE statement without any optional phrases for a file connector that is in the open mode"},
   {"id": "object", "text": "implicit CLOSE when an object is deleted", "observable": "no", "restricts": "no", "clause": "§2023:9.3.14.3", "quote": "when it is determined that the object cannot take part in the continued execution of the run unit"},
   {"id": "open-unsuccessful", "text": "an unsuccessful OPEN puts the connector in no open mode", "observable": "yes", "restricts": "no"},
-  {"id": "external-file-connector-stays-open", "text": "an external file connector stays open when a program that describes it is canceled", "observable": "yes", "restricts": "no"}],
+  {"id": "external-file-connector-stays-open", "text": "an external file connector stays open when a program that describes it is canceled", "observable": "yes", "restricts": "no"},
+  {"id": "external-in-initial-program", "text": "a file connector that is not initial, an external one described in an initial program, stays open at its GOBACK", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-14_9_5_3-9", "test-digest": "9bf1768efa62d8ec", "shows": ["external-file-connector-stays-open"], "how": "read", "reader": "opus"},
+  {"test": "an_external_file_stays_open_after_an_initial_program", "test-digest": "2ba5c14b656b75a5", "shows": ["external-in-initial-program"], "how": "read", "reader": "opus"},
   {"test": "an_unsuccessful_open_sets_no_open_mode", "test-digest": "e96223096f5f6752", "shows": ["open", "open-unsuccessful"], "how": "read", "reader": "opus"},
   {"test": "pb5847_cancel_implicit_close_status", "test-digest": "14a1eb9da693d683", "shows": ["open", "cancel", "cancel-contained"], "how": "read", "reader": "opus"},
   {"test": "pb5847_initial_exit_implicit_close_status", "test-digest": "2246d0229b221df2", "shows": ["open", "initial-goback", "initial-exit"], "how": "read", "reader": "opus"},

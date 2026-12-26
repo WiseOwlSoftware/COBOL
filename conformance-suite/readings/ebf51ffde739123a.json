@@ -3,4 +3,5 @@
   {"id": "one", "text": "one argument-2 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "many", "text": "argument-2 may be repeated", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf42_03", "test-digest": "baee44b726539802", "shows": ["one", "many"], "how": "read", "reader": "opus"},
   {"test": "pb1_intrinsic_formats", "test-digest": "e16ea0714c8d633c", "shows": ["one", "many"], "how": "read", "reader": "sonnet"}]}

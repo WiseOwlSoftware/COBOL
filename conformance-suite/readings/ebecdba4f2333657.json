@@ -4,7 +4,8 @@
   {"id": "absolute-center", "text": "with CENTER, all the operands are absolute", "observable": "yes", "restricts": "yes"},
   {"id": "absolute-right", "text": "with RIGHT, all the operands are absolute", "observable": "yes", "restricts": "yes"},
   {"id": "all", "text": "all the operands: one absolute operand does not excuse a relative one", "observable": "yes", "restricts": "yes"},
-  {"id": "left-assumed", "text": "with an absolute operand and neither LEFT, CENTER nor RIGHT, LEFT is assumed", "observable": "yes", "restricts": "no"}],
+  {"id": "left-assumed", "text": "with an absolute operand and neither LEFT, CENTER nor RIGHT, LEFT is assumed", "observable": "yes", "restricts": "no"},
+  {"id": "mixed-without-alignment", "text": "the first sentence holds only if LEFT, CENTER or RIGHT is specified: an absolute and a relative operand without them are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_14_3-1", "test-digest": "c9bfdc096fc0c809", "shows": ["left-assumed"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_14_2-9-legal", "test-digest": "076f07df305ca8b8", "shows": [], "how": "read", "reader": "opus"},
@@ -15,5 +16,6 @@
   {"test": "column-left-with-a-relative-operand", "test-digest": "d24ea673c7c75fda", "shows": ["absolute-left"], "how": "read", "reader": "opus"},
   {"test": "column-left-with-a-relative-operand-control", "test-digest": "edab3c9b9e667eb1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "column-right-with-one-relative-operand-control", "test-digest": "d35027974a4070e3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "column_absolute_and_relative_without_alignment", "test-digest": "114a005c7b28a874", "shows": ["left-assumed", "mixed-without-alignment"], "how": "read", "reader": "opus"},
   {"test": "pb1220-column-alignment-relative", "test-digest": "0095a1cfe5c55112", "shows": ["absolute-right"], "how": "read", "reader": "opus"},
   {"test": "pb1220-column-alignment-relative-ok", "test-digest": "301e65313d0edaad", "shows": [], "how": "read", "reader": "opus"}]}

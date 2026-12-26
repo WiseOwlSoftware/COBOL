@@ -1,7 +1,11 @@
 {"rule-digest": "14c08a686534c035",
  "parts": [
   {"id": "level-1", "text": "shall not be specified in level 1 entries in the file section", "observable": "yes", "restricts": "yes"},
-  {"id": "format", "text": "or in any entry subordinate to a file description entry that contains a FORMAT clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "format", "text": "or in any entry subordinate to a file description entry that contains a FORMAT clause", "observable": "yes", "restricts": "yes"},
+  {"id": "level-1-elsewhere", "text": "in the file section: the clause in a level 1 entry of the working-storage section is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-SR-13_18_44_2-3", "test-digest": "66d141fcf5b63f4f", "shows": ["level-1"], "how": "read", "reader": "opus"},
   {"test": "pb1280-redefines-level-01-file-section", "test-digest": "5a06c7475016c761", "shows": ["level-1"], "how": "read", "reader": "opus"},
-  {"test": "redefines-in-record-of-format-file", "test-digest": "d30bc3c971535c4b", "shows": ["format"], "how": "read", "reader": "opus"}]}
+  {"test": "redefines-in-record-of-format-file", "test-digest": "d30bc3c971535c4b", "shows": ["format"], "how": "read", "reader": "opus"},
+  {"test": "redefines_same_level_numbers", "test-digest": "bdf252c1bc682077", "shows": ["level-1-elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "redefines_sort_file_records_implicitly", "test-digest": "b1975b40c4ab0dc6", "shows": [], "how": "read", "reader": "opus"}]}

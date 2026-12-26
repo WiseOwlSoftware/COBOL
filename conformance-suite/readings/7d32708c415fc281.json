@@ -13,6 +13,7 @@
  "pairs": [
   {"test": "1985-GR-VI_6_3_1_2-1", "test-digest": "f41092c41d444cc2", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "alphabetic_lower_of_lowercase_letters_and_a_digit", "test-digest": "e4a4373812632278", "shows": ["lower-digit"], "how": "read", "reader": "opus"},
+  {"test": "class_condition_of_national_items_and_functions", "test-digest": "579f2fc42702e18a", "shows": ["numeric-national", "alphabet"], "how": "read", "reader": "opus"},
   {"test": "classification_from_locale_ctype", "test-digest": "90a221ed189bbbf4", "shows": ["alphabetic", "locale", "lower-digit"], "how": "read", "reader": "opus"},
   {"test": "g2_class_truth_values", "test-digest": "2ed68ab291d4b372", "shows": ["numeric", "numeric-usage", "alphabetic", "boolean-class", "alphabet"], "how": "read", "reader": "opus"},
   {"test": "pb109_class_condition_alphabet", "test-digest": "74787b6d7f4aab0f", "shows": ["alphabet", "outside-alphabet"], "how": "read", "reader": "opus"}]}

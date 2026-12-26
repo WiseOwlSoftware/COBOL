@@ -8,8 +8,10 @@
   {"id": "after-absent", "text": "AFTER without an occurrence: nothing takes part", "observable": "yes", "restricts": "no"},
   {"id": "before-fixed", "text": "b) the position of the first occurrence of literal-2 is determined before the first cycle, so a replacement does not move it", "observable": "yes", "restricts": "no"},
   {"id": "after-long", "text": "AFTER with a delimiter of more than one character: from the position after its rightmost character", "observable": "yes", "restricts": "no"},
-  {"id": "both-before-after", "text": "both BEFORE and AFTER", "observable": "yes", "restricts": "no"}],
+  {"id": "both-before-after", "text": "both BEFORE and AFTER", "observable": "yes", "restricts": "no"},
+  {"id": "before-straddling", "text": "b) a literal-1 that begins in the BEFORE portion and ends past it does not match", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_21_3-8", "test-digest": "cd928e6a29e539ba", "shows": ["before", "before-absent", "after", "after-absent", "after-long"], "how": "read", "reader": "opus"},
   {"test": "g2-inspect-comparison-cycle", "test-digest": "9dd6d390a294d343", "shows": ["neither", "zero-length", "before", "before-absent", "after", "after-absent", "before-fixed"], "how": "read", "reader": "opus"},
+  {"test": "inspect_literal_across_the_before_boundary", "test-digest": "ea218013bad8f827", "shows": ["before", "before-straddling"], "how": "read", "reader": "opus"},
   {"test": "pb5120_before_after_intersection", "test-digest": "b1d9c09652af824d", "shows": ["both-before-after"], "how": "read", "reader": "opus"}]}

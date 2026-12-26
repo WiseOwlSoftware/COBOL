@@ -1,5 +1,7 @@
 {"rule-digest": "b1505185f7d557ef",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "no-match", "text": "an argument-1 in which nothing matches argument-2 is returned unchanged", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb81_substitute_table_all", "test-digest": "23ebe21b61ae31b7", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb81_substitute_table_all", "test-digest": "23ebe21b61ae31b7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "substitute", "test-digest": "0feba47903c8962d", "shows": ["rule", "no-match"], "how": "read", "reader": "opus"}]}

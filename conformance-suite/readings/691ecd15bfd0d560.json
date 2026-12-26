@@ -4,13 +4,19 @@
   {"id": "giving-operand", "text": "the GIVING operand is counted: a composite that exceeds the limit only through identifier-3 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "not-native", "text": "when standard arithmetic is in effect the composite is not limited: such a statement is accepted", "observable": "yes", "restricts": "no"},
   {"id": "composite-exactly-31-digits-accepted", "text": "a composite of exactly 31 digits is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "composite-exactly-at-limit-accepted", "text": "a composite exactly at the limit is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "later-giving-item", "text": "all of the operands: a composite that exceeds the limit only through a later item after GIVING is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "later-receiver", "text": "all of the operands: a composite that exceeds the limit only through a later item after BY (format 1) is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-operand", "text": "all of the operands: a composite that exceeds the limit only because a literal operand is counted is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_26_3-4", "test-digest": "c70689143b04c09d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c19-multiply-composite-giving-counted", "test-digest": "8b39f2ef78c6c9b0", "shows": ["rule", "giving-operand"], "how": "read", "reader": "opus"},
   {"test": "l1c19-multiply-composite-giving-counted-control", "test-digest": "841d8db7309f3b80", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c19_multiply_standard_decimal", "test-digest": "a4a18fbebe298387", "shows": ["not-native"], "how": "read", "reader": "opus"},
+  {"test": "multiply-composite-literal-and-later-giving-item", "test-digest": "d68417e9d22eeec3", "shows": ["rule", "giving-operand", "later-giving-item", "literal-operand"], "how": "read", "reader": "opus"},
   {"test": "multiply-composite-of-32-digits", "test-digest": "9106204007c6d9c3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "multiply-composite-with-a-later-giving-item", "test-digest": "5d2e4631310b6373", "shows": ["rule", "giving-operand", "later-giving-item"], "how": "read", "reader": "opus"},
+  {"test": "multiply-composite-with-a-later-giving-item-control", "test-digest": "1387d4a6c541ee4b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "multiply-composite-with-the-giving-item", "test-digest": "6b9e674ab9c494e6", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "multiply-composite-with-the-giving-item-control", "test-digest": "5995c7bf382371de", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "multiply_composite_of_31_digits", "test-digest": "d26a179777b42198", "shows": ["composite-exactly-31-digits-accepted", "composite-exactly-at-limit-accepted"], "how": "read", "reader": "opus"}]}
+  {"test": "multiply_composite_of_31_digits", "test-digest": "d26a179777b42198", "shows": ["composite-exactly-31-digits-accepted"], "how": "read", "reader": "opus"},
+  {"test": "s14-composite-multiply", "test-digest": "49696967b49eade0", "shows": ["rule", "later-receiver"], "how": "read", "reader": "opus"}]}

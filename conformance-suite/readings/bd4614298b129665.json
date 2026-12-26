@@ -27,6 +27,7 @@
   {"test": "repository-returning-item-of-another-external-locale", "test-digest": "6bc6b56213d94163", "shows": ["locale-returning"], "how": "read", "reader": "opus"},
   {"test": "repository-type-of-a-returning-item-of-another-name", "test-digest": "4f069ec504d77760", "shows": ["type-returning"], "how": "read", "reader": "opus"},
   {"test": "repository-type-of-another-name", "test-digest": "3618777b70c517d0", "shows": ["type-parameter"], "how": "read", "reader": "opus"},
+  {"test": "repository_currency_symbols_of_one_string", "test-digest": "b60d7b35df657b77", "shows": ["currency"], "how": "read", "reader": "opus"},
   {"test": "repository_exceptions_of_a_method", "test-digest": "de052fba1bc9c8b9", "shows": ["exceptions"], "how": "read", "reader": "opus"},
   {"test": "repository_externalized_names", "test-digest": "4a4e0d965c17beed", "shows": ["externalized-name", "method-name"], "how": "read", "reader": "opus"},
   {"test": "repository_of_a_function_an_interface_and_a_class", "test-digest": "bb068fc7e0caedd9", "shows": ["unit-function", "unit-class", "unit-interface", "object", "method-name"], "how": "read", "reader": "opus"},

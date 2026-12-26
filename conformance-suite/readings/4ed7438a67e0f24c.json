@@ -32,6 +32,7 @@
   {"test": "pb7235-validate-condition-reads-run-time-occurrence", "test-digest": "15a0944ac6deed6d", "shows": ["spaces"], "how": "read", "reader": "opus"},
   {"test": "pb7235-validate-contained-conditions", "test-digest": "392df75e0c25846b", "shows": ["spaces"], "how": "read", "reader": "opus"},
   {"test": "pb7235-validate-run-time-occurrence-storage-forms", "test-digest": "3404ef84f881ad3c", "shows": ["spaces"], "how": "read", "reader": "opus"},
+  {"test": "pb7606-default-all-spaces-edited-and-mixed-group", "test-digest": "511e2cc8ab15a5af", "shows": ["spaces", "group", "group-not"], "how": "read", "reader": "opus"},
   {"test": "pb8127_default_established_in_order", "test-digest": "2fed7203efd50805", "shows": ["invalid"], "how": "read", "reader": "opus"},
   {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": ["invalid", "spaces", "group", "unchanged"], "how": "read", "reader": "opus"},
   {"test": "suite02_default_of_a_national_group", "test-digest": "a6d7e46860a17342", "shows": ["national-group", "unchanged"], "how": "read", "reader": "opus"}]}

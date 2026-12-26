@@ -1,5 +1,7 @@
 {"rule-digest": "0e2748b04180b43b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "each", "text": "each of the subordinate items: three in a row, not only the first or the last", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7874_sync_group_of_bit_items", "test-digest": "35a8c74cf5322680", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7874_sync_group_of_bit_items", "test-digest": "35a8c74cf5322680", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "synchronized_group_applies_to_its_items", "test-digest": "ec6330d672ce95c6", "shows": ["rule", "each"], "how": "read", "reader": "opus"}]}

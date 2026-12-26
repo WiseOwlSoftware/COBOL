@@ -6,10 +6,12 @@
   {"id": "one", "text": "a function with one argument", "observable": "yes", "restricts": "no"},
   {"id": "more", "text": "a function with more than one argument", "observable": "yes", "restricts": "no"},
   {"id": "variable", "text": "the number of arguments may be variable", "observable": "yes", "restricts": "no"},
-  {"id": "fewer-arguments-than-definition-requires", "text": "fewer arguments than the definition requires", "observable": "yes", "restricts": "yes"}],
+  {"id": "fewer-arguments-than-definition-requires", "text": "fewer arguments than the definition requires", "observable": "yes", "restricts": "yes"},
+  {"id": "more-arguments-than-definition-allows", "text": "more arguments than the definition allows are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-AR-15_2-p1", "test-digest": "a9dca7442d724bde", "shows": ["values", "order", "more", "variable"], "how": "read", "reader": "opus"},
   {"test": "GR-14_6_4-2", "test-digest": "b08fd1bf45d08254", "shows": ["values", "order", "one", "more"], "how": "read", "reader": "opus"},
   {"test": "intrinsic-function-with-one-argument-of-two", "test-digest": "9b07449faa6c07c8", "shows": ["fewer-arguments-than-definition-requires"], "how": "read", "reader": "opus"},
+  {"test": "l1-tan-two-arguments", "test-digest": "055a548de46aacb0", "shows": ["more-arguments-than-definition-allows"], "how": "read", "reader": "opus"},
   {"test": "numeric_type_functions_return_fractions", "test-digest": "56e280ffded88205", "shows": ["zero", "one", "more"], "how": "read", "reader": "opus"},
   {"test": "repeated_arguments_of_statistic_functions", "test-digest": "ac76bf89ebf66302", "shows": ["values", "order", "one", "more", "variable"], "how": "read", "reader": "opus"}]}

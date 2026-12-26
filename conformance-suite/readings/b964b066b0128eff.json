@@ -3,5 +3,6 @@
   {"id": "term", "text": "a term is argument-2 / (1 + argument-1) ** n", "observable": "yes", "restricts": "no"},
   {"id": "series", "text": "one term for each argument-2, with n increased by one", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf42_03", "test-digest": "baee44b726539802", "shows": ["term", "series"], "how": "read", "reader": "opus"},
   {"test": "pb1000_present_value_rate_near_minus_one", "test-digest": "70253ed301ceb62e", "shows": ["term"], "how": "read", "reader": "opus"},
   {"test": "pb1565_variadic_exact_argument_list", "test-digest": "0b4c5630ee1a3883", "shows": ["term", "series"], "how": "read", "reader": "opus"}]}

@@ -6,4 +6,5 @@
   {"id": "words-omitted", "text": "the optional words KEY and IS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-12_4_5_12_2", "test-digest": "3bcbd262dff44bb9", "shows": ["source-several"], "how": "read", "reader": "opus"},
-  {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["source-several"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["source-several"], "how": "read", "reader": "opus"},
+  {"test": "suite14_file_control_optional_words", "test-digest": "d54f75ff3d5c4ca9", "shows": ["data-name", "source-one", "words-omitted"], "how": "read", "reader": "opus"}]}

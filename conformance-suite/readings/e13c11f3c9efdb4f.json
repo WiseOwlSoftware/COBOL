@@ -4,4 +4,5 @@
   {"id": "contained", "text": "so are the programs it contains directly", "observable": "yes", "restricts": "no"},
   {"id": "contained-indirect", "text": "so are the programs it contains indirectly", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f02_03", "test-digest": "bafffec3b55c54e3", "shows": ["initial", "contained"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f02_03", "test-digest": "bafffec3b55c54e3", "shows": ["initial", "contained"], "how": "read", "reader": "opus"},
+  {"test": "l1c15_initial_container_resets_nested", "test-digest": "213efce4d55d4c05", "shows": ["contained", "contained-indirect"], "how": "read", "reader": "opus"}]}

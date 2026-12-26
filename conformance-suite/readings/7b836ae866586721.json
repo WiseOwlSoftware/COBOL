@@ -4,4 +4,5 @@
   {"id": "range-ends", "text": "the letters run from a to z, both included", "observable": "yes", "restricts": "no"},
   {"id": "no-letter", "text": "a character that is no letter makes the operand not alphabetic-lower", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_3_1_2-3", "test-digest": "703226f5eb0bc21f", "shows": ["content", "no-letter"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_3_1_2-3", "test-digest": "703226f5eb0bc21f", "shows": ["content", "no-letter"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_3_1_2-p1", "test-digest": "b77892c576650f0a", "shows": ["content", "range-ends"], "how": "read", "reader": "opus"}]}

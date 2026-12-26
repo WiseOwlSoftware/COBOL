@@ -1,7 +1,9 @@
 {"rule-digest": "91d9542178562f45",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
-  {"id": "phrases-nearest-away-from-zero", "text": "the phrases NEAREST-AWAY-FROM-ZERO, PROHIBITED, NEAREST-TOWARD-ZERO, TOWARD-GREATER, TOWARD-LESSER", "observable": "yes", "restricts": "no"}],
+  {"id": "phrases-nearest-away-from-zero", "text": "the phrases NEAREST-AWAY-FROM-ZERO, PROHIBITED, NEAREST-TOWARD-ZERO, TOWARD-GREATER, TOWARD-LESSER", "observable": "yes", "restricts": "no"},
+  {"id": "nearest-even", "text": "the NEAREST-EVEN phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-FMT-11_9_5_1", "test-digest": "12c1ad2cb32a6419", "shows": ["phrases-nearest-away-from-zero"], "how": "read", "reader": "opus"},
-  {"test": "pb5575_standard_rounded_truncation_is_a_phrase", "test-digest": "89361d31f6314174", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-11_9_6_3-1", "test-digest": "0a7094386bff508b", "shows": ["nearest-even"], "how": "read", "reader": "opus"},
+  {"test": "pb5575_standard_rounded_truncation_is_a_phrase", "test-digest": "89361d31f6314174", "shows": ["rule"], "how": "read", "reader": "opus"}]}

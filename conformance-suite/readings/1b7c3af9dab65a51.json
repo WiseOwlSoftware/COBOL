@@ -7,6 +7,8 @@
  "pairs": [
   {"test": "2002-GR-13_16_20_3-2", "test-digest": "eb32b8614791d011", "shows": ["file"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_20_2-1", "test-digest": "2d5b5cb69d13b9fc", "shows": ["record"], "how": "read", "reader": "opus"},
+  {"test": "external-in-a-linkage-record", "test-digest": "2a44634aec3ba579", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "external-in-a-record-of-a-file", "test-digest": "0629d0271f43a0b1", "shows": ["section"], "how": "read", "reader": "opus"},
   {"test": "suite14-external-level-5", "test-digest": "ceb008f1229db015", "shows": ["level"], "how": "read", "reader": "opus"},
   {"test": "suite14-external-level-77", "test-digest": "df300eb7f4415a69", "shows": ["level"], "how": "read", "reader": "opus"},
   {"test": "suite14-external-local-storage", "test-digest": "37da7d48015a5cf4", "shows": ["section"], "how": "read", "reader": "opus"},

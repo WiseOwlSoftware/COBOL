@@ -2,11 +2,13 @@
  "parts": [
   {"id": "none", "text": "under FUNCTION ALL INTRINSIC the name of an intrinsic function is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
   {"id": "outside", "text": "outside the scope of the paragraph the words are free", "observable": "yes", "restricts": "no"},
-  {"id": "name-of-the-edition", "text": "the name of a function that the edition itself added is refused as well", "observable": "yes", "restricts": "yes"}],
+  {"id": "name-of-the-edition", "text": "the name of a function that the edition itself added is refused as well", "observable": "yes", "restricts": "yes"},
+  {"id": "contained", "text": "within the scope of the paragraph: the name is refused as a user-defined word in a contained program as well", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-12_2_7_2-13", "test-digest": "ffbcbf1fa8994544", "shows": ["none"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_2_7_2-13-control", "test-digest": "0686940a84f708d0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_3_7_2-13", "test-digest": "c56d025ea0c69fdc", "shows": ["none", "name-of-the-edition"], "how": "read", "reader": "opus"},
+  {"test": "all-intrinsic-name-in-a-contained-program", "test-digest": "d5410ac5de539c27", "shows": ["none", "contained"], "how": "read", "reader": "opus"},
   {"test": "g2rep01_all_intrinsic_later_names_are_user_words", "test-digest": "bd6dc0a36da5f2f0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2rep02-all-intrinsic-2002-name-as-user-word", "test-digest": "ee3227cbeb912f47", "shows": ["none", "name-of-the-edition"], "how": "read", "reader": "opus"},
   {"test": "g2rep02-all-intrinsic-2002-name-as-user-word-control", "test-digest": "02336ba2338d73a2", "shows": [], "how": "read", "reader": "opus"},

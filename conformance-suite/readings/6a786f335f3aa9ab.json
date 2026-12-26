@@ -3,9 +3,11 @@
   {"id": "subject", "text": "a SAME AS clause that references the subject of the entry", "observable": "yes", "restricts": "yes"},
   {"id": "group", "text": "or any group item to which this entry is subordinate", "observable": "yes", "restricts": "yes"},
   {"id": "indirectly", "text": "or indirectly contain a SAME AS clause that references them", "observable": "yes", "restricts": "yes"},
-  {"id": "outer-group", "text": "any group item: an outer group, with another group between it and the entry", "observable": "yes", "restricts": "yes"}],
+  {"id": "outer-group", "text": "any group item: an outer group, with another group between it and the entry", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate-item", "text": "the SAME AS clause stands in an item subordinate to data-name-1, not in its own entry", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_47_2-3", "test-digest": "1a3972074141a6e4", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "g2-same-as-cycle-ancestor", "test-digest": "62adcd5039cb2964", "shows": ["group", "subordinate-item"], "how": "read", "reader": "opus"},
   {"test": "g2-same-as-cycle-subject", "test-digest": "956595ab14fd4ca7", "shows": ["subject"], "how": "read", "reader": "opus"},
   {"test": "same-as-cycle-through-a-third-entry", "test-digest": "747b18c03cfad9f1", "shows": ["indirectly"], "how": "read", "reader": "opus"},
   {"test": "same-as-the-group-two-levels-above", "test-digest": "6606838e13d75011", "shows": ["group", "outer-group"], "how": "read", "reader": "opus"}]}

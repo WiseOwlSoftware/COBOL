@@ -4,4 +4,6 @@
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_44", "test-digest": "2dc4aa5d8508c81d", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "2002-GR-14_5_12_1_5-T14_44-2", "test-digest": "3727f4c80b1c5c98", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "pb2985_active_class_formal_universal_invocation", "test-digest": "2a1564efe0b00fb9", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb2985_active_class_formal_universal_invocation", "test-digest": "2a1564efe0b00fb9", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

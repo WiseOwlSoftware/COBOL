@@ -1,4 +1,6 @@
 {"rule-digest": "655862ba94d4b7be",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "rule", "text": "a nonnumeric literal with its opening and closing quotation marks is one text word", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "a numeric literal, with its decimal point and its sign, is one text word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1350_text_words_85", "test-digest": "568b6061f7c393b5", "shows": ["rule", "numeric"], "how": "read", "reader": "opus"}]}

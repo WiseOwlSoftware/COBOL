@@ -2,4 +2,6 @@
  "parts": [
   {"id": "subtract", "text": "SUBTRACT CORRESPONDING: the imperative statement runs after all the subtractions", "observable": "yes", "restricts": "no"},
   {"id": "add", "text": "ADD CORRESPONDING: the imperative statement runs after all the additions", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-VI_6_4_2-3", "test-digest": "7113e05e520315f4", "shows": ["add"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "4e685a88802ce5f5", "shows": ["subtract"], "how": "read", "reader": "opus"}]}

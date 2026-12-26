@@ -3,10 +3,12 @@
   {"id": "one-character", "text": "one-character data item", "observable": "yes", "restricts": "yes"},
   {"id": "category", "text": "category alphanumeric", "observable": "yes", "restricts": "yes"},
   {"id": "section", "text": "defined in the working-storage, local-storage, or linkage section", "observable": "yes", "restricts": "yes"},
-  {"id": "item-each-three-sections-accepted", "text": "an item of each of the three sections is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "item-each-three-sections-accepted", "text": "an item of each of the three sections is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "category-national", "text": "category alphanumeric: a national item of one character", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-12_3_4_10_2-3", "test-digest": "b988a49ee5b2f345", "shows": ["one-character"], "how": "read", "reader": "opus"},
   {"test": "g2002-padding-item-in-cd-record", "test-digest": "65cf54d1884717f4", "shows": ["section"], "how": "read", "reader": "opus"},
   {"test": "g2002-padding-item-in-file-section", "test-digest": "9c83a94e39ed2dcb", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "g2002-padding-item-national", "test-digest": "6e33099c42640a6a", "shows": ["category-national"], "how": "read", "reader": "opus"},
   {"test": "g2002-padding-item-numeric", "test-digest": "a7e73a4c124f3c8a", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "padding_character_literal_and_data_names", "test-digest": "a2aa0d0cc9102ec2", "shows": ["item-each-three-sections-accepted"], "how": "read", "reader": "opus"}]}

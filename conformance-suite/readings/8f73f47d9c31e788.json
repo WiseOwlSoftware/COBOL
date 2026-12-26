@@ -3,4 +3,5 @@
   {"id": "format-1", "text": "Format 1 (expression)", "observable": "yes", "restricts": "no"},
   {"id": "format-2", "text": "Format 2 (standard-float)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c32_sign_condition_format1", "test-digest": "cce58a402322d37b", "shows": ["format-1"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c32_sign_condition_format1", "test-digest": "cce58a402322d37b", "shows": ["format-1"], "how": "read", "reader": "opus"},
+  {"test": "l1c32_sign_condition_format2", "test-digest": "61ac1f0bf10eced9", "shows": ["format-2"], "how": "read", "reader": "opus"}]}

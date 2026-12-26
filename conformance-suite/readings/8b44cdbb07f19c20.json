@@ -5,11 +5,13 @@
   {"id": "strong-group", "text": "a strongly-typed group item", "observable": "yes", "restricts": "yes"},
   {"id": "strong-subordinate", "text": "an item subordinate to a strongly-typed group item", "observable": "yes", "restricts": "yes"},
   {"id": "variable-occurrence", "text": "a variable-occurrence data item", "observable": "yes", "restricts": "yes"},
-  {"id": "renames-without-thru-data-name", "text": "a RENAMES without THRU (data-name-2 alone) of a prohibited item is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "renames-without-thru-data-name", "text": "a RENAMES without THRU (data-name-2 alone) of a prohibited item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "outside-range", "text": "only the items within the range: a variable-occurrence item of the record that stands after data-name-3 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13r-type-strong-renamed-part-flagged", "test-digest": "166347428af982f9", "shows": ["renames-without-thru-data-name"], "how": "read", "reader": "opus"},
   {"test": "g2-renames-strong-object", "test-digest": "b3cfb09feef7e3ee", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "g2-renames-strong-pointer", "test-digest": "ac2d3272df797e4b", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "g2-renames-strong-record", "test-digest": "7f82a8534f2bad0b", "shows": ["strong-subordinate"], "how": "read", "reader": "opus"},
   {"test": "g2-renames-strong-subgroup", "test-digest": "346cfa6119f69059", "shows": ["strong-group"], "how": "read", "reader": "opus"},
-  {"test": "pb1284-renames-odo-in-range", "test-digest": "a7b11f8e47b1f9b4", "shows": ["variable-occurrence"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1284-renames-odo-in-range", "test-digest": "a7b11f8e47b1f9b4", "shows": ["variable-occurrence"], "how": "read", "reader": "opus"},
+  {"test": "renames_with_a_variable_table_after_the_range", "test-digest": "4164db8cc0994f0f", "shows": ["outside-range"], "how": "read", "reader": "opus"}]}

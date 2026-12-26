@@ -1,4 +1,6 @@
 {"rule-digest": "950b84ce87623373",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "index-data-items", "text": "an index data item is compared with another index data item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_8_4_2_1-8", "test-digest": "53700a8c841afb3b", "shows": ["rule", "index-data-items"], "how": "read", "reader": "opus"}]}

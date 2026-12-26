@@ -4,7 +4,9 @@
   {"id": "line-clauses", "text": "no processing of its LINE clauses", "observable": "yes", "restricts": "no"},
   {"id": "next-group", "text": "no processing of its NEXT GROUP clause", "observable": "yes", "restricts": "no"},
   {"id": "line-counter", "text": "LINE-COUNTER does not change", "observable": "yes", "restricts": "no"},
-  {"id": "suppressed-group-whose-line-clause", "text": "a suppressed group whose LINE clause would not fit the page: no page advance", "observable": "yes", "restricts": "no"}],
+  {"id": "suppressed-group-whose-line-clause", "text": "a suppressed group whose LINE clause would not fit the page: no page advance", "observable": "yes", "restricts": "no"},
+  {"id": "every-line-clause", "text": "b, all LINE clauses: neither LINE clause of a suppressed group with two of them is processed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1c31_suppress_inhibits_advance_nextgroup_lc", "test-digest": "09864c0a36d00014", "shows": ["suppressed-group-whose-line-clause"], "how": "read", "reader": "opus"},
-  {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["lines", "line-clauses", "line-counter"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["lines", "line-clauses", "line-counter"], "how": "read", "reader": "opus"},
+  {"test": "rw85-suppressed-group-with-next-group", "test-digest": "9173697d9aab140d", "shows": ["line-clauses", "next-group", "line-counter", "every-line-clause"], "how": "read", "reader": "opus"}]}

@@ -7,12 +7,15 @@
   {"id": "later-sentence", "text": "a later sentence begins in area B of the same line or of the next one", "observable": "yes", "restricts": "no"},
   {"id": "later-entry", "text": "the like for a later entry of a paragraph", "observable": "yes", "restricts": "no"},
   {"id": "first-area", "text": "a first sentence or entry that starts in area A is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "later-sentence-area", "text": "a later sentence that starts in area A is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-sentence-area", "text": "a later sentence that starts in area A is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "later-entry-area", "text": "a later entry of a paragraph that starts in area A is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-IV_7_4-p3", "test-digest": "f3ab76e9483a08c1", "shows": ["first-entry-next", "later-entry"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_7_3_3-p1", "test-digest": "4e8d5eacf20657ac", "shows": ["first-sentence-same", "first-sentence-next", "first-entry-same", "first-entry-next", "later-sentence"], "how": "read", "reader": "opus"},
   {"test": "first-entry-that-starts-in-area-a-85", "test-digest": "8ed414ce4ec6261b", "shows": ["first-area"], "how": "read", "reader": "opus"},
   {"test": "first-entry-that-starts-in-area-a-85-control", "test-digest": "f98738f8753f2fe3", "shows": ["first-sentence-next", "first-entry-next", "later-sentence"], "how": "read", "reader": "opus"},
+  {"test": "later-entry-that-starts-in-area-a-85", "test-digest": "4a68c77d933e5726", "shows": ["later-entry-area"], "how": "read", "reader": "opus"},
+  {"test": "later-entry-that-starts-in-area-a-85-control", "test-digest": "687c32cb7efb86e2", "shows": ["first-entry-next", "later-entry"], "how": "read", "reader": "opus"},
   {"test": "pb6011-value-list-continued-in-area-b-85", "test-digest": "e018790b53c27800", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sentence-that-starts-in-area-a-85", "test-digest": "c1ff4250e24e2fec", "shows": ["later-sentence-area"], "how": "read", "reader": "opus"},
   {"test": "sentence-that-starts-in-area-a-85-control", "test-digest": "03d1ff78a7a72c93", "shows": ["first-sentence-next", "later-sentence"], "how": "read", "reader": "opus"}]}

@@ -7,4 +7,5 @@
  "pairs": [
   {"test": "1985-GR-IX_1_3_5-3", "test-digest": "390c20e3589886dd", "shows": ["procedure", "ignored"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IX_4_9_3-3", "test-digest": "7cd842cc5ef58884", "shows": ["must-use"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-IX_4_9_3-3-control", "test-digest": "f2b448f039f4d6e6", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-IX_4_9_3-3-control", "test-digest": "f2b448f039f4d6e6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "fbed7a77090026bc", "shows": ["procedure", "ignored", "neither-phrase"], "how": "read", "reader": "opus"}]}

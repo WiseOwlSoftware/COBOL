@@ -4,4 +4,5 @@
   {"id": "variable-length-group", "text": "a variable-length group", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-13_18_5_2-2", "test-digest": "8a0e985bd95e5bb0", "shows": ["dynamic-length"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_5_2-2-2", "test-digest": "83aa74e2e1d6f7ad", "shows": ["variable-length-group"], "how": "read", "reader": "opus"},
   {"test": "pb1213-based-variable-length-group", "test-digest": "01307891431ac2fe", "shows": ["variable-length-group"], "how": "read", "reader": "opus"}]}

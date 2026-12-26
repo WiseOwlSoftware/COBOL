@@ -2,5 +2,6 @@
  "parts": [
   {"id": "expo", "text": "a violated exponentiation rule with no SIZE ERROR phrase sets EC-SIZE-EXPONENTIATION", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_6_4-L3_1-2", "test-digest": "6a02bb678094c258", "shows": ["expo"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_8_1_1-6", "test-digest": "102c2393ba3ea26d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1_sdidi_pow_zero_exponent", "test-digest": "5a1247dd269a2eed", "shows": ["expo"], "how": "read", "reader": "opus"}]}

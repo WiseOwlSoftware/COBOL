@@ -7,10 +7,11 @@
   {"id": "object", "text": "object", "observable": "yes", "restricts": "yes"},
   {"id": "pointer", "text": "or pointer", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-2-another-class-accepted", "text": "an identifier-2 of another class is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "identifier-2-permitted-class-accepted", "text": "an identifier-2 of a permitted class is accepted (alphanumeric receiving item)", "observable": "yes", "restricts": "no"}],
+  {"id": "program-pointer", "text": "a second member of class pointer: a program-pointer is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_1_3-3", "test-digest": "618952a6cf73b043", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "accept_date_to_an_alphanumeric_item", "test-digest": "d40725a02ed22fe4", "shows": ["identifier-2-another-class-accepted", "identifier-2-permitted-class-accepted"], "how": "read", "reader": "opus"},
+  {"test": "accept-from-date-to-a-program-pointer", "test-digest": "09c6b59c9ce69eff", "shows": ["pointer", "program-pointer"], "how": "read", "reader": "opus"},
+  {"test": "accept_date_to_an_alphanumeric_item", "test-digest": "d40725a02ed22fe4", "shows": ["identifier-2-another-class-accepted"], "how": "read", "reader": "opus"},
   {"test": "g2-accept-sr3-alphabetic", "test-digest": "1a6c2093a5e2a4e4", "shows": ["alphabetic"], "how": "read", "reader": "opus"},
   {"test": "g2-accept-sr3-boolean", "test-digest": "af1531d1576af98d", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "g2-accept-sr3-index", "test-digest": "beb12a9589b390ab", "shows": ["index"], "how": "read", "reader": "opus"},

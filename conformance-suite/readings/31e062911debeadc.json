@@ -2,4 +2,5 @@
  "parts": [
   {"id": "expo", "text": "a violated exponentiation rule sets EC-SIZE-EXPONENTIATION", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_6_4-L3_1", "test-digest": "d8e15bba0af14968", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_6_4-L3_1", "test-digest": "d8e15bba0af14968", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_6_4-L3_1-2", "test-digest": "6a02bb678094c258", "shows": ["expo"], "how": "read", "reader": "opus"}]}

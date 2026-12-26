@@ -3,8 +3,10 @@
   {"id": "display", "text": "identifier-1 references a data item whose usage is DISPLAY", "observable": "yes", "restricts": "yes"},
   {"id": "function", "text": "a function-identifier references an alphanumeric function", "observable": "yes", "restricts": "yes"},
   {"id": "zero-length", "text": "without NOT, the test of a zero-length group item is false", "observable": "yes", "restricts": "no"},
-  {"id": "group-usage", "text": "the usage that an item has implicitly, by the USAGE clause of its group, counts: not DISPLAY is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "group-usage", "text": "the usage that an item has implicitly, by the USAGE clause of its group, counts: not DISPLAY is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "explicit-display", "text": "an item whose usage is explicitly DISPLAY, by a USAGE clause, is accepted and tested as one whose usage is implicitly DISPLAY", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_3_1_2-p1", "test-digest": "b77892c576650f0a", "shows": ["zero-length", "explicit-display"], "how": "read", "reader": "opus"},
   {"test": "numeric-test-of-an-item-comp-by-its-group-85", "test-digest": "e43b339d2e980f93", "shows": ["display", "group-usage"], "how": "read", "reader": "opus"},
   {"test": "numeric-test-of-an-item-comp-by-its-group-85-control", "test-digest": "a7c9f52e08f6c829", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5122-numeric-comp-item-at-85", "test-digest": "f4926b0ff1ac9744", "shows": ["display"], "how": "read", "reader": "opus"},

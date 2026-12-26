@@ -14,6 +14,7 @@
   {"test": "formal_parameters_of_a_division_with_sections", "test-digest": "32fd16a9b955f57c", "shows": ["outside-qualifier-formal-parameter-not"], "how": "read", "reader": "opus"},
   {"test": "message-tag-call-by-reference", "test-digest": "218d3cc5e9a454d9", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "message-tag-invoke-by-value", "test-digest": "2c8a2aabc233fd7a", "shows": ["message-tag"], "how": "read", "reader": "opus"},
+  {"test": "pb1051_method_by_value", "test-digest": "f8abe5daaffac4c1", "shows": ["numeric", "object", "pointer"], "how": "read", "reader": "opus"},
   {"test": "pb3222-by-value-formal-index", "test-digest": "494a9049625e9fb3", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "pb3222-by-value-formal-type-numeric", "test-digest": "3f7e5bd805b110b5", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "signature_from_a_prototype_and_from_a_definition", "test-digest": "ab2c1a8bc38137e1", "shows": ["reference-formal-another-class-header"], "how": "read", "reader": "opus"},

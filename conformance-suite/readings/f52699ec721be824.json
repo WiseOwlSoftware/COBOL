@@ -4,4 +4,6 @@
   {"id": "arg2", "text": "uppercase letters of argument-2 match as lowercase", "observable": "yes", "restricts": "no"},
   {"id": "without", "text": "without ANYCASE uppercase and lowercase letters do not match", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb81_substitute_table_all", "test-digest": "23ebe21b61ae31b7", "shows": ["arg1", "arg2"], "how": "read", "reader": "opus"}]}
+  {"test": "find_string", "test-digest": "c8a04d1d4a944844", "shows": ["arg1", "arg2", "without"], "how": "read", "reader": "opus"},
+  {"test": "pb81_substitute_table_all", "test-digest": "23ebe21b61ae31b7", "shows": ["arg1", "arg2"], "how": "read", "reader": "opus"},
+  {"test": "substitute", "test-digest": "0feba47903c8962d", "shows": ["arg1", "without"], "how": "read", "reader": "opus"}]}

@@ -2,4 +2,5 @@
  "parts": [
   {"id": "range", "text": "01 through 28/29/30/31 by month and year", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-15_3_1_1_2-p3", "test-digest": "4e64e48692651e89", "shows": ["range"], "how": "read", "reader": "opus"},
   {"test": "GR-15_3_1_3-p3", "test-digest": "0f0285dbd3818deb", "shows": ["range"], "how": "read", "reader": "sonnet"}]}

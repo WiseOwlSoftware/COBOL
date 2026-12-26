@@ -2,8 +2,11 @@
  "parts": [
   {"id": "trailing", "text": "trailing spaces are truncated", "observable": "yes", "restricts": "no"},
   {"id": "all-equal", "text": "all-space operands compare equal to each other", "observable": "yes", "restricts": "no"},
-  {"id": "single", "text": "an all-space operand keeps one space: it does not compare equal to an empty operand", "observable": "yes", "restricts": "no"}],
+  {"id": "single", "text": "an all-space operand keeps one space: it does not compare equal to an empty operand", "observable": "yes", "restricts": "no"},
+  {"id": "leading", "text": "only trailing spaces are truncated: an operand with a leading space is not equal to the operand without it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "RV-15_85_4-4", "test-digest": "aabda5a7faa7ca39", "shows": ["trailing", "all-equal"], "how": "read", "reader": "sonnet"},
-  {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["trailing", "all-equal"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_standard_compare_order_table", "test-digest": "fe3c573f5e8df693", "shows": ["trailing", "all-equal"], "how": "read", "reader": "sonnet"}]}
+  {"test": "RV-15_85_4-4", "test-digest": "aabda5a7faa7ca39", "shows": ["trailing", "all-equal"], "how": "read", "reader": "opus"},
+  {"test": "locale_compare_in_every_locale", "test-digest": "2cb19e0527d8866e", "shows": ["trailing", "all-equal", "single", "leading"], "how": "read", "reader": "opus"},
+  {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["trailing", "all-equal"], "how": "read", "reader": "opus"},
+  {"test": "standard_compare_by_the_level_of_the_table", "test-digest": "e899a6ce333c0fb8", "shows": ["trailing", "all-equal", "single", "leading"], "how": "read", "reader": "opus"},
+  {"test": "suite14_standard_compare_order_table", "test-digest": "fe3c573f5e8df693", "shows": ["trailing", "all-equal"], "how": "read", "reader": "opus"}]}

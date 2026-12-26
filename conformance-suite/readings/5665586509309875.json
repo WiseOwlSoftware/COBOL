@@ -1,7 +1,8 @@
 {"rule-digest": "5665586509309875",
  "parts": [
   {"id": "same-name", "text": "identifier-1 is a record of the file by its own name, the only record: refused", "observable": "yes", "restricts": "yes"},
-  {"id": "other-name", "text": "identifier-1 names the record area under another name: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-name", "text": "identifier-1 names the record area under another name: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "same-record-area", "text": "identifier-1 is the record of another file to which SAME RECORD AREA gives the same storage area: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_29_2-2", "test-digest": "99b98ac654ea9a78", "shows": ["same-name"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_29_2-2-legal", "test-digest": "b71089863df354d1", "shows": [], "how": "read", "reader": "opus"},
@@ -9,7 +10,11 @@
   {"test": "2002-SR-14_8_32_2-1-legal", "test-digest": "edf6f097d1c1abeb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2rd01_read_into_own_record_area", "test-digest": "527d576578e18e99", "shows": ["other-name"], "how": "read", "reader": "opus"},
   {"test": "g2rd01_read_into_own_record_area-control", "test-digest": "c92a8fd306ae0b15", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "read-into-a-record-of-the-same-record-area", "test-digest": "d8b13cbf6f0b33f3", "shows": ["same-record-area"], "how": "read", "reader": "opus"},
+  {"test": "read-into-a-record-of-the-same-record-area-control", "test-digest": "f284c7ceb9fc64a7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "read-into-own-record-area", "test-digest": "0cb43f01168ec49f", "shows": ["other-name"], "how": "read", "reader": "opus"},
   {"test": "read-into-own-record-area-control", "test-digest": "1a2ce5383ffb471f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "return-into-a-record-of-the-same-record-area", "test-digest": "4e5a660eff326f2b", "shows": ["same-record-area"], "how": "read", "reader": "opus"},
+  {"test": "return-into-a-record-of-the-same-record-area-control", "test-digest": "1ee325713b0e9eb3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "return-into-own-record-area", "test-digest": "6551b41c91a6a7e2", "shows": ["other-name"], "how": "read", "reader": "opus"},
   {"test": "return-into-own-record-area-control", "test-digest": "0b7094ff1fdf5bc0", "shows": [], "how": "read", "reader": "opus"}]}

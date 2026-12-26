@@ -3,7 +3,9 @@
   {"id": "varying", "text": "The identifier in the associated VARYING or AFTER phrase", "observable": "yes", "restricts": "yes"},
   {"id": "by-item", "text": "The identifier in the associated BY phrase", "observable": "yes", "restricts": "yes"},
   {"id": "by-literal", "text": "The literal in the associated BY phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "format-2", "text": "FORMATS 1 AND 2: inline: with an index-name in FROM, a VARYING, AFTER or BY identifier that is no integer and BY 1.5 are refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-2", "text": "FORMATS 1 AND 2: inline: with an index-name in FROM, a VARYING, AFTER or BY identifier that is no integer and BY 1.5 are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "no-index-name", "text": "without an index-name in the FROM phrase a varied item and a BY operand that are no integers are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "by-negative", "text": "a negative literal is an integer: with an index-name in the FROM phrase it is accepted in the BY phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_28_3-5", "test-digest": "25dde36c35b639fb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2prf01_cd_operands", "test-digest": "b2987da30530baee", "shows": [], "how": "read", "reader": "opus"},
@@ -20,4 +22,6 @@
   {"test": "perform-inline-from-index-by-noninteger-item", "test-digest": "a9d030d2594334d9", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "perform-inline-from-index-by-noninteger-literal", "test-digest": "6f774778a008180f", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "perform-inline-noninteger-from-index", "test-digest": "6cadba0c8f6f601c", "shows": ["format-2"], "how": "read", "reader": "opus"},
-  {"test": "perform_inline_varying_operands", "test-digest": "c8d6562290c2a804", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "perform_inline_varying_operands", "test-digest": "c8d6562290c2a804", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "perform_operands_numeric_elementary", "test-digest": "6497d81fdae1d87f", "shows": ["no-index-name"], "how": "read", "reader": "opus"},
+  {"test": "perform_varying_literals_with_and_without_an_index_name", "test-digest": "7de808f5d0cd43d1", "shows": ["no-index-name", "by-negative"], "how": "read", "reader": "opus"}]}

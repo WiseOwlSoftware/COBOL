@@ -1,6 +1,8 @@
 {"rule-digest": "ad6c4e678138ff02",
  "parts": [
   {"id": "usage", "text": "no SIZE ERROR phrase, standard floating-point usage resultant: EC-SIZE-TRUNCATION", "observable": "yes", "restricts": "no"},
-  {"id": "edited", "text": "no SIZE ERROR phrase, floating-point numeric-edited resultant: EC-SIZE-TRUNCATION", "observable": "yes", "restricts": "no"}],
+  {"id": "edited", "text": "no SIZE ERROR phrase, floating-point numeric-edited resultant: EC-SIZE-TRUNCATION", "observable": "yes", "restricts": "no"},
+  {"id": "neither", "text": "a resultant that is neither floating-point numeric-edited nor of a standard floating-point usage, under native arithmetic: a result nearer to zero than it permits sets no EC-SIZE-TRUNCATION", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7711_standard_float_underflow", "test-digest": "8d07c38a4bebb84d", "shows": ["usage"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7711_standard_float_underflow", "test-digest": "8d07c38a4bebb84d", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "suite14_edited_float_underflow_without_the_phrase", "test-digest": "2ee455c0db31e003", "shows": ["edited", "neither"], "how": "read", "reader": "opus"}]}

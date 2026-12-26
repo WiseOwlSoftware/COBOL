@@ -1,7 +1,9 @@
 {"rule-digest": "e6e7e054b6237b73",
  "parts": [
   {"id": "exception", "text": "a column used for two items sets EC-REPORT-COLUMN-OVERLAP to exist", "observable": "yes", "restricts": "no"},
-  {"id": "undefined", "text": "the line", "observable": "no", "restricts": "no", "clause": "§2023:13.18.14.4", "quote": "the results are undefined"}],
+  {"id": "undefined", "text": "the line", "observable": "no", "restricts": "no", "clause": "§2023:13.18.14.4", "quote": "the results are undefined"},
+  {"id": "adjacent", "text": "if this rule is violated: two items that adjoin and share no column set no exception condition to exist", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_14_4-4", "test-digest": "fc385458b147b321", "shows": ["exception"], "how": "read", "reader": "opus"},
-  {"test": "column_overlap_page_width_and_national_columns", "test-digest": "134d74fa59d0e062", "shows": ["exception"], "how": "read", "reader": "opus"}]}
+  {"test": "arrangement_under_different_present_when", "test-digest": "3a3fd57809fb0e48", "shows": ["adjacent"], "how": "read", "reader": "opus"},
+  {"test": "column_overlap_page_width_and_national_columns", "test-digest": "134d74fa59d0e062", "shows": ["exception", "adjacent"], "how": "read", "reader": "opus"}]}

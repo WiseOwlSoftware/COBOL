@@ -1,11 +1,12 @@
 {"rule-digest": "ab5430460de20c85",
  "parts": [
   {"id": "sequential-refused", "text": "the KEY phrase is refused where the organization is sequential", "observable": "yes", "restricts": "yes"},
-  {"id": "relative-refused", "text": "the KEY phrase is refused for a relative file", "observable": "yes", "restricts": "yes"}],
+  {"id": "relative-refused", "text": "the KEY phrase is refused for a relative file", "observable": "yes", "restricts": "yes"},
+  {"id": "indexed-accepted", "text": "the KEY phrase is accepted for an indexed file", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_29_2-8", "test-digest": "ecbdfddcc167ce04", "shows": ["relative-refused"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_29_2-8-control", "test-digest": "00e645b88671e415", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "SR-14_9_30_3-10", "test-digest": "ae1ad8a5b503a9e6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb331_read_lock_brackets", "test-digest": "498a65b2a8866808", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_30_3-10", "test-digest": "ae1ad8a5b503a9e6", "shows": ["indexed-accepted"], "how": "read", "reader": "opus"},
+  {"test": "pb331_read_lock_brackets", "test-digest": "498a65b2a8866808", "shows": ["indexed-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb334-read-key-sequential-org", "test-digest": "cc97c2219c36ea06", "shows": ["sequential-refused"], "how": "read", "reader": "opus"},
   {"test": "pb334-read-key-sequential-org-control", "test-digest": "fcee03714fa8c945", "shows": [], "how": "read", "reader": "opus"}]}

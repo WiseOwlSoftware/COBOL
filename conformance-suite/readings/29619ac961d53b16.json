@@ -4,10 +4,11 @@
   {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
   {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"},
   {"id": "error-later-file", "text": "the error is in the later file", "observable": "yes", "restricts": "no"},
-  {"id": "sequence-error-second-file-raises", "text": "a sequence error in the second file raises", "observable": "yes", "restricts": "no"}],
+  {"id": "absent", "text": "the USING files are in sequence: the condition does not exist", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1_5-T14_112", "test-digest": "82faf822b699d49e", "shows": ["condition"], "how": "read", "reader": "sonnet"},
-  {"test": "2014-GR-14_9_23_3-6-2", "test-digest": "befb0f5321361252", "shows": ["error-later-file", "sequence-error-second-file-raises"], "how": "read", "reader": "opus"},
-  {"test": "suite14_ec_sort_merge_sequence_is_fatal", "test-digest": "b4a68d45ed55bd7e", "shows": ["category"], "how": "read", "reader": "sonnet"},
-  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
-  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-14_5_12_1_5-T14_112", "test-digest": "82faf822b699d49e", "shows": ["condition"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_23_3-6-2", "test-digest": "befb0f5321361252", "shows": ["condition", "error-later-file"], "how": "read", "reader": "opus"},
+  {"test": "merge_sequence_is_checked_in_the_named_alphabet", "test-digest": "d9db9d62ca4081bb", "shows": ["name", "condition", "absent"], "how": "read", "reader": "opus"},
+  {"test": "suite14_ec_sort_merge_sequence_is_fatal", "test-digest": "b4a68d45ed55bd7e", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "opus"},
+  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "category"], "how": "read", "reader": "opus"}]}

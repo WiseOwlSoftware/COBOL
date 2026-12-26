@@ -16,6 +16,7 @@
   {"test": "implements-parameter-active-class-factory-added-control", "test-digest": "78718d718464bc62", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-active-class-factory-dropped", "test-digest": "36fa8ef9e33600f2", "shows": ["active-factory-dropped"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-active-class-factory-dropped-control", "test-digest": "974b7d0534ade5ab", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implements-parameter-active-class-named", "test-digest": "7cb3a961d0cf06cd", "shows": ["active"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-alphanumeric-for-universal", "test-digest": "8b86a11ee0581584", "shows": ["universal-other-usage"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-class-for-universal", "test-digest": "77f82d4f20a31372", "shows": ["universal"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-class-for-universal-control", "test-digest": "12a7ebce0dcc1205", "shows": [], "how": "read", "reader": "opus"},

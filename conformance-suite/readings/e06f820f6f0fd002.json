@@ -5,8 +5,10 @@
   {"id": "locale-separators", "text": "LC_MONETARY of a locale gives the grouping and the decimal separator", "observable": "yes", "restricts": "no"},
   {"id": "locale-currency", "text": "LC_MONETARY of a locale gives the currency string", "observable": "yes", "restricts": "no"},
   {"id": "locale-sign", "text": "LC_MONETARY of a locale gives the sign convention", "observable": "yes", "restricts": "no"},
-  {"id": "currency-string-argument-1-without", "text": "no currency string in argument-1, without LOCALE", "observable": "yes", "restricts": "no"}],
+  {"id": "currency-string-argument-1-without", "text": "no currency string in argument-1, without LOCALE", "observable": "yes", "restricts": "no"},
+  {"id": "several-separators", "text": "more than one grouping separator before the decimal separator, without LOCALE: each is ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1989-RV-A_2_30_4-2", "test-digest": "bd7058daa0ce68e5", "shows": ["value", "several-separators"], "how": "read", "reader": "opus"},
   {"test": "2002-AR-15_55_2-5", "test-digest": "47f0236f4b03e10e", "shows": ["currency-string-argument-1-without"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_55-p1", "test-digest": "cf1c5bb9821f0c16", "shows": ["value", "arg2"], "how": "read", "reader": "opus"},
   {"test": "numval_c_reads_what_the_locale_edits", "test-digest": "2b99a52af69670dc", "shows": ["value", "arg2", "locale-separators", "locale-currency", "locale-sign"], "how": "read", "reader": "opus"}]}

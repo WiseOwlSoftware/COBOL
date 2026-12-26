@@ -14,4 +14,5 @@
   {"test": "pb3794_multiple_data_item_lock_on_multiple", "test-digest": "956463338b401f72", "shows": ["manual", "multiple"], "how": "read", "reader": "opus"},
   {"test": "pb695_lock_mode_optional_words", "test-digest": "bcf34fc06d9c10e6", "shows": ["with-omitted"], "how": "read", "reader": "opus"},
   {"test": "suite14-lock-mode-third-word", "test-digest": "a6e92dfaee1ec68e", "shows": ["refused"], "how": "read", "reader": "opus"},
-  {"test": "suite14-lock-mode-without-a-mode", "test-digest": "29612de29cc5817a", "shows": ["refused"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14-lock-mode-without-a-mode", "test-digest": "29612de29cc5817a", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "suite14_file_control_optional_words", "test-digest": "d54f75ff3d5c4ca9", "shows": ["manual", "automatic", "multiple", "record", "mode-is-omitted", "with-omitted"], "how": "read", "reader": "opus"}]}

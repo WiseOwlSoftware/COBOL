@@ -11,8 +11,10 @@
  "pairs": [
   {"test": "SR-14_9_14_3-5", "test-digest": "fada72b6581e7466", "shows": ["raising-object"], "how": "read", "reader": "opus"},
   {"test": "archaic-2023-exit-program", "test-digest": "92d6875527f7feeb", "shows": ["program", "archaic"], "how": "read", "reader": "opus"},
+  {"test": "archaic-2023-exit-program-control", "test-digest": "4ef42aa98b4316d1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit_leaves_when_from_any_nesting", "test-digest": "a17ebca7b7233f2d", "shows": ["perform", "procedure"], "how": "read", "reader": "opus"},
   {"test": "exit_perform_cycle", "test-digest": "4b785ac117e64a04", "shows": ["perform"], "how": "read", "reader": "opus"},
   {"test": "exit_program_raising_last", "test-digest": "2872625cfad9f39d", "shows": ["program", "raising-last"], "how": "read", "reader": "sonnet"},
   {"test": "l1_exit_format1_common_endpoint", "test-digest": "5f0ad51411075786", "shows": ["simple"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_exit_raising_ecuser_listed", "test-digest": "80e161ecc575b071", "shows": ["program", "raising-name"], "how": "read", "reader": "opus"},
   {"test": "pb4305_exit_program_not_last_2002", "test-digest": "6bf50e705eadf0f6", "shows": ["program"], "how": "read", "reader": "sonnet"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "f41a342ad793a608",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "<> is true where the left operand is the smaller and false for equal operands", "observable": "yes", "restricts": "no"},
+  {"id": "left-greater", "text": "<> is true where the left operand is the greater", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "FMT-8_7_5_1", "test-digest": "6a6a4048ab9dbde7", "shows": ["left-greater"], "how": "read", "reader": "opus"},
   {"test": "SR-8_7_5_2-11", "test-digest": "81bc7401416b6f6f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

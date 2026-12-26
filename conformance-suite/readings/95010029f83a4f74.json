@@ -3,4 +3,5 @@
   {"id": "characters", "text": "the value of a literal is its characters", "observable": "yes", "restricts": "no"},
   {"id": "figurative", "text": "or that of a figurative constant", "observable": "yes", "restricts": "no"},
   {"id": "types", "text": "a literal is nonnumeric or numeric", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.2.2.2", "quote": "Every literal belongs to one of two types: nonnumeric or numeric"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb7028_literal_types_85", "test-digest": "c369a6d58f8f1c7a", "shows": ["characters", "figurative"], "how": "read", "reader": "opus"}]}

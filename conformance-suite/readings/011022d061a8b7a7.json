@@ -5,11 +5,14 @@
   {"id": "identifier-3", "text": "identifier-3 shall not reference a variable-length group", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-4", "text": "identifier-4 shall not reference a variable-length group", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-5", "text": "identifier-5 shall not reference a variable-length group", "observable": "yes", "restricts": "yes"},
-  {"id": "group-fixed-length-accepted-as", "text": "a group of fixed length is accepted as each of the five operands", "observable": "yes", "restricts": "no"}],
+  {"id": "group-fixed-length-accepted-as", "text": "a group of fixed length is accepted as each of the five operands", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic-capacity-table", "text": "the group is of variable length by a dynamic-capacity table, the second kind of the definition", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_44_2-10", "test-digest": "253416041fbffa1e", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_44_2-10-2", "test-digest": "6bfe0ad539f6be95", "shows": ["identifier-4"], "how": "read", "reader": "opus"},
+  {"test": "unstring-dynamic-table-group-sender", "test-digest": "4a306ed5639caf26", "shows": ["identifier-1", "dynamic-capacity-table"], "how": "read", "reader": "opus"},
   {"test": "unstring-fixed-group-refusal-control", "test-digest": "17b3b712b4abba06", "shows": ["group-fixed-length-accepted-as"], "how": "read", "reader": "opus"},
+  {"test": "unstring-group-with-a-dynamic-table", "test-digest": "68f84a0ba012b96f", "shows": ["identifier-1", "dynamic-capacity-table"], "how": "read", "reader": "opus"},
   {"test": "unstring-variable-group-delimiter", "test-digest": "058ae862f9f3b44a", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
   {"test": "unstring-variable-group-delimiter-in", "test-digest": "2d3ebd59a95d8b76", "shows": ["identifier-5"], "how": "read", "reader": "opus"},
   {"test": "unstring-variable-group-second-delimiter", "test-digest": "bce83dfe85861f87", "shows": ["identifier-3"], "how": "read", "reader": "opus"}]}

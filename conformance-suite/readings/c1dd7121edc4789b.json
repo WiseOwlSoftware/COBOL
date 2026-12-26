@@ -7,6 +7,11 @@
  "pairs": [
   {"test": "1985-SR-X_4_5_3-1", "test-digest": "3812702912f45644", "shows": ["section"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_4_5_3-1-control", "test-digest": "496e81fbccf7964d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "external-in-a-linkage-record", "test-digest": "2a44634aec3ba579", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "external-in-a-linkage-record-control", "test-digest": "c4a971a163a89eea", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "external-in-a-record-of-a-file", "test-digest": "0629d0271f43a0b1", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "external-in-a-record-of-a-file-control", "test-digest": "2fcc7ac7b9102dc0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_external_record_rules_85", "test-digest": "7b9f3a0562c21985", "shows": ["file-entry", "record-entry"], "how": "read", "reader": "opus"},
   {"test": "r85-external-in-file-section-record", "test-digest": "1b0e6e9edc2d4dff", "shows": ["section"], "how": "read", "reader": "opus"},
   {"test": "r85-external-in-file-section-record-control", "test-digest": "9e41c75742a35ae2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-external-level-5", "test-digest": "ceb008f1229db015", "shows": ["level"], "how": "read", "reader": "opus"},

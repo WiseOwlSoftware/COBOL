@@ -1,5 +1,7 @@
 {"rule-digest": "8c1b0ee865dda83e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "only-named", "text": "the state of the directive: that of no other directive is saved", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb941_push_pop_directive_state", "test-digest": "c8d427e33c54a94c", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "pb941_push_pop_directive_state", "test-digest": "c8d427e33c54a94c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "push_with_a_name_saves_no_other_directive", "test-digest": "b07bfa4b803fec84", "shows": ["only-named"], "how": "read", "reader": "opus"}]}

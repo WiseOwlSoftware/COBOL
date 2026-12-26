@@ -5,4 +5,6 @@
   {"id": "national", "text": "a national position when identifier-1 references a national data item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_4_2_3_3-1", "test-digest": "bff33b4f6c766277", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
+  {"test": "national_items_between_alphanumeric_items", "test-digest": "c3b8efa4f5cfcfd2", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "reference_modification_of_every_class", "test-digest": "b5a88f8151da31ab", "shows": ["boolean", "alphanumeric", "national"], "how": "read", "reader": "opus"},
   {"test": "refmod_of_boolean_items", "test-digest": "e5fb203a816e5997", "shows": ["boolean"], "how": "read", "reader": "opus"}]}

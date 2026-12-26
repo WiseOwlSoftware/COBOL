@@ -1,9 +1,11 @@
 {"rule-digest": "477434238ace0559",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "whole-expression", "text": "NOT reverses the whole of a boolean expression with a binary operator, not its first operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-8_8_4_1_2_1", "test-digest": "137db68c212eb832", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1_search_when_boolean_omitted", "test-digest": "fa88b0f30874908e", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1412_shift_only_boolean_conditions", "test-digest": "510e3cf151f2e9d8", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1464_parenthesized_boolean_operands", "test-digest": "d4d59154dcdd5774", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1465_boolean_paren_after_operator", "test-digest": "0697288e0b5e86d1", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb1465_boolean_paren_after_operator", "test-digest": "0697288e0b5e86d1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8050_bnot_before_a_function_identifier", "test-digest": "9f9f320f8d703a6c", "shows": ["rule", "whole-expression"], "how": "read", "reader": "opus"}]}

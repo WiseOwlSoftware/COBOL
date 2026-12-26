@@ -16,7 +16,8 @@
   {"id": "f3-after", "text": "format 3 with the optional word AFTER left out", "observable": "yes", "restricts": "no"},
   {"id": "f4-object", "text": "format 4 written EXCEPTION OBJECT and EO", "observable": "yes", "restricts": "no"},
   {"id": "f4-name", "text": "format 4 with a class-name and with an interface-name", "observable": "yes", "restricts": "no"},
-  {"id": "f4-after", "text": "format 4 with the optional word AFTER left out", "observable": "yes", "restricts": "no"}],
+  {"id": "f4-after", "text": "format 4 with the optional word AFTER left out", "observable": "yes", "restricts": "no"},
+  {"id": "f3-names-with-file", "text": "format 3 with a second exception-name and its FILE phrase after a first one with its own", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_6_4-p2-2", "test-digest": "ceaf0fc5ce8a311b", "shows": ["f3-name", "f3-names"], "how": "read", "reader": "opus"},
   {"test": "l1_use_error_exception_synonym", "test-digest": "9c94c809471517b8", "shows": ["f1-file", "f1-exception", "f1-error", "f1-short"], "how": "read", "reader": "opus"},
@@ -29,4 +30,5 @@
   {"test": "pb369_global_report_use_selection", "test-digest": "ebb4574b95002414", "shows": ["f2-reporting", "f2-global"], "how": "read", "reader": "opus"},
   {"test": "suite02-debugging-removed-control", "test-digest": "034223524c78862c", "shows": ["f1-error"], "how": "read", "reader": "opus"},
   {"test": "use_global_and_file_name_2023", "test-digest": "73f1800860dfb338", "shows": ["f1-file", "f1-exception", "f1-global"], "how": "read", "reader": "opus"},
-  {"test": "use_global_procedure_selected_at_end_of_file", "test-digest": "b271d16c2072f48c", "shows": ["f1-file", "f1-global"], "how": "read", "reader": "opus"}]}
+  {"test": "use_global_procedure_selected_at_end_of_file", "test-digest": "b271d16c2072f48c", "shows": ["f1-file", "f1-global"], "how": "read", "reader": "opus"},
+  {"test": "use_second_exception_name_with_its_file", "test-digest": "de3026d42a7f47ff", "shows": ["f3-name", "f3-names", "f3-names-with-file"], "how": "read", "reader": "opus"}]}

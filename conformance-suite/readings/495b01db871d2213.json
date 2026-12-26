@@ -4,5 +4,9 @@
   {"id": "after", "text": "it is executed after all implied statements are completed", "observable": "yes", "restricts": "no"},
   {"id": "several", "text": "more than one implied statement raises a size error condition, and the SIZE ERROR statement is executed once", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_26_4-5", "test-digest": "217c3a7947e5720e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_4_2-3", "test-digest": "7113e05e520315f4", "shows": ["after"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "4e685a88802ce5f5", "shows": ["exec", "after"], "how": "read", "reader": "opus"},
   {"test": "g85_bf15_03", "test-digest": "c65e4dccbe320c8e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": ["exec", "several"], "how": "read", "reader": "opus"}]}
+  {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": ["exec", "several"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_add_size_error_forms_85", "test-digest": "b2a1eed0cd30f2bd", "shows": ["exec"], "how": "read", "reader": "opus"}]}

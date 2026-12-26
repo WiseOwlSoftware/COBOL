@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "18 digits are returned", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-RV-A_2_29_4-2", "test-digest": "4fb820d45ec46fbe", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-RV-A_2_29_4-2", "test-digest": "4fb820d45ec46fbe", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1989-RV-A_2_30_4-2", "test-digest": "bd7058daa0ce68e5", "shows": ["rule"], "how": "read", "reader": "opus"}]}

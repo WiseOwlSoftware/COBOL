@@ -3,6 +3,7 @@
   {"id": "legal", "text": "the moves the table shows as legal", "observable": "yes", "restricts": "no"},
   {"id": "illegal", "text": "the moves the table shows as not legal", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g85_f13_04", "test-digest": "5ce31487eadaf180", "shows": ["legal"], "how": "read", "reader": "opus"},
   {"test": "r85-move-alphabetic-to-numeric", "test-digest": "6c12c4efde28ba70", "shows": ["illegal"], "how": "read", "reader": "opus"},
   {"test": "r85-move-alphabetic-to-numeric-control", "test-digest": "814eb2fbbeed0635", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-move-alphanumeric-edited-to-numeric-edited", "test-digest": "ab6d3ea3238e481e", "shows": ["illegal"], "how": "read", "reader": "opus"},

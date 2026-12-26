@@ -11,14 +11,17 @@
   {"id": "occurs-depending", "text": "b) the size of the released record does not follow the DEPENDING ON item of an OCCURS clause in the sort file", "observable": "yes", "restricts": "no"},
   {"id": "closed-before", "text": "c) the file is closed before the sort file is sequenced: it is not open when the output procedure runs", "observable": "yes", "restricts": "no"},
   {"id": "fatal", "text": "a fatal exception condition of the implicit statements terminates the SORT", "observable": "yes", "restricts": "no"},
-  {"id": "open-no-use", "text": "a) a nonfatal exception condition of the implicit OPEN and no applicable USE procedure: the SORT statement continues", "observable": "yes", "restricts": "no"}],
+  {"id": "open-no-use", "text": "a) a nonfatal exception condition of the implicit OPEN and no applicable USE procedure: the SORT statement continues", "observable": "yes", "restricts": "no"},
+  {"id": "smaller-fixed", "text": "b) a sort file of fixed length has no smallest record: a shorter record read is released, without the EC", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_36_3-11", "test-digest": "84a2bb8ebd6575c8", "shows": ["transferred"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_36_3-12-2", "test-digest": "e71092454ae22367", "shows": ["transferred", "ignoring-lock"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_36_3-9-2", "test-digest": "f566d0cc27a7dea8", "shows": ["closed-before"], "how": "read", "reader": "opus"},
   {"test": "pb714_sort_using_sharing_read_only", "test-digest": "30c980fef99cb81f", "shows": ["sharing"], "how": "read", "reader": "opus"},
+  {"test": "pb8111_sort_using_record_size", "test-digest": "f2cdb0294fa616f9", "shows": ["transferred", "size", "larger", "smaller", "smaller-fixed"], "how": "read", "reader": "opus"},
   {"test": "r85-sort-merge-keep-sizes-occurs-depending", "test-digest": "a1db930ee996eebc", "shows": ["transferred", "several-files", "size", "occurs-depending"], "how": "read", "reader": "opus"},
   {"test": "sort_using_file_not_opened", "test-digest": "4cdaabfe4f56ead8", "shows": ["open-fails"], "how": "read", "reader": "opus"},
+  {"test": "sort_using_not_opened_without_use", "test-digest": "800f23c6e4fe1c54", "shows": ["open-no-use"], "how": "read", "reader": "opus"},
   {"test": "sort_using_open_fatal_without_use", "test-digest": "b91ec1fd1e957511", "shows": ["fatal"], "how": "read", "reader": "opus"},
   {"test": "sort_using_open_nonfatal_without_use", "test-digest": "e8390e7f0a573105", "shows": ["open-no-use"], "how": "read", "reader": "opus"},
   {"test": "suite14_sort_giving_keeps_record_size", "test-digest": "eea7ad9f538871db", "shows": ["transferred", "several-files", "size"], "how": "read", "reader": "opus"}]}

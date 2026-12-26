@@ -3,11 +3,16 @@
   {"id": "name", "text": "EC-OO-NULL is an exception-name of the table", "observable": "yes", "restricts": "no"},
   {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
   {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"},
-  {"id": "inline", "text": "an inline method invocation with a null object reference raises it, as an INVOKE statement does", "observable": "yes", "restricts": "no"}],
+  {"id": "inline", "text": "an inline method invocation with a null object reference raises it, as an INVOKE statement does", "observable": "yes", "restricts": "no"},
+  {"id": "absent", "text": "the object reference is not null: the condition does not exist", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_44-2", "test-digest": "3727f4c80b1c5c98", "shows": ["fatality"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_5_12_1_5-T14_49", "test-digest": "beca30d2d902538a", "shows": ["name", "meaning"], "how": "read", "reader": "opus"},
   {"test": "GR-8_4_3_4_4-2", "test-digest": "22216e8ddd8a4349", "shows": ["name", "inline"], "how": "read", "reader": "opus"},
   {"test": "ec_oo_null_invoke", "test-digest": "aa6d5c41c127d567", "shows": ["name", "meaning"], "how": "read", "reader": "opus"},
+  {"test": "g2inv43-cd-null-receiver", "test-digest": "5c03f83aee0f9bb3", "shows": ["name", "meaning", "absent"], "how": "read", "reader": "opus"},
+  {"test": "pb2985_active_class_formal_universal_invocation", "test-digest": "2a1564efe0b00fb9", "shows": ["absent"], "how": "read", "reader": "opus"},
+  {"test": "pb7491_typed_group_argument_no_match", "test-digest": "9446f0d80328c1a4", "shows": ["name", "meaning", "absent"], "how": "read", "reader": "opus"},
+  {"test": "pb7811_covariant_override_universal_2002", "test-digest": "f02531ad5ff047e3", "shows": ["absent"], "how": "read", "reader": "opus"},
   {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "opus"},
   {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "fatality"], "how": "read", "reader": "opus"}]}

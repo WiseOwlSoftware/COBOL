@@ -2,4 +2,5 @@
  "parts": [
   {"id": "forms", "text": "identifier-1, literal-1 and program-prototype-name-1", "observable": "yes", "restricts": "no"},
   {"id": "several", "text": "several operands in one statement", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g2can06_three_operand_forms", "test-digest": "8de71bfee8d91d12", "shows": ["forms", "several"], "how": "read", "reader": "opus"}]}

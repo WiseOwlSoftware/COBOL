@@ -1,6 +1,8 @@
 {"rule-digest": "504653e17d80e0ae",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "level-77", "text": "at level-number 1: an entry with level-number 77 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "GR-13_18_22_4-2", "test-digest": "869a6c51f253b1b2", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "external-type-through-a-type-below-level-1", "test-digest": "87a7d4d48d592232", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-13_18_22_4-2", "test-digest": "869a6c51f253b1b2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "external-type-at-level-77", "test-digest": "c423bc2be71bc50d", "shows": ["level-77"], "how": "read", "reader": "opus"},
+  {"test": "external-type-through-a-type-below-level-1", "test-digest": "87a7d4d48d592232", "shows": ["rule"], "how": "read", "reader": "opus"}]}

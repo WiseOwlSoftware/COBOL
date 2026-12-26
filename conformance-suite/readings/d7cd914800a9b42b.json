@@ -5,4 +5,5 @@
   {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-RV-15_5-T22_48", "test-digest": "c6cf05fc2065a767", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "national_of_with_or_without_correspondence", "test-digest": "b80294d8f404fe56", "shows": ["arg2"], "how": "read", "reader": "opus"},
   {"test": "table_national_functions_from_2002", "test-digest": "6c87165a74c5ef28", "shows": ["value", "type"], "how": "read", "reader": "opus"}]}

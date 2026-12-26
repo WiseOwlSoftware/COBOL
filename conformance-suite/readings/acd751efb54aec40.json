@@ -7,5 +7,6 @@
   {"id": "when-phrase-level-3-name", "text": "a WHEN phrase with a level-3 name enables checking without a TURN directive", "observable": "yes", "restricts": "no"},
   {"id": "when-phrase-ec-all-enables", "text": "a WHEN phrase with EC-ALL enables checking without a TURN directive", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "checking_enabled_by_turn_or_when", "test-digest": "14bdd7e9232dca80", "shows": ["off", "turn", "when", "specific", "when-phrase-ec-all-enables"], "how": "read", "reader": "opus"},
   {"test": "pb9228_when_enables_operand_conditions", "test-digest": "edf7b64e627a436b", "shows": ["when-phrase-ec-all-enables"], "how": "read", "reader": "opus"},
   {"test": "suite23_user_exception_checked_by_turn_or_when", "test-digest": "85de25eec73dbed6", "shows": ["when-phrase-level-3-name"], "how": "read", "reader": "opus"}]}

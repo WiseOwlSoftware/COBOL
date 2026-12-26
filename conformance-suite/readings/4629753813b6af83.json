@@ -23,4 +23,5 @@
   {"test": "pb1123_returning_item_identification_once", "test-digest": "19a639c8b6ac3ae8", "shows": ["evaluate-first", "transfer", "return"], "how": "read", "reader": "opus"},
   {"test": "pb7491_typed_group_argument_by_name", "test-digest": "bf9b546cf4bd0ec6", "shows": ["transfer", "return"], "how": "read", "reader": "opus"},
   {"test": "pb7811_covariant_override_universal_2002", "test-digest": "f02531ad5ff047e3", "shows": ["transfer", "return"], "how": "read", "reader": "opus"},
+  {"test": "pb8292_condition_in_an_argument_of_invoke", "test-digest": "1d2fdae4dfa9fe27", "shows": ["condition-in-argument", "transfer", "return", "propagated", "declarative"], "how": "read", "reader": "opus"},
   {"test": "universal_reference_and_the_rules_of_conformance", "test-digest": "f7a686ad1b44d76f", "shows": ["universal", "any-length-parameter", "any-length-returning", "transfer", "return", "declarative"], "how": "read", "reader": "opus"}]}

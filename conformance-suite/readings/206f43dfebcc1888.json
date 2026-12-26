@@ -1,4 +1,7 @@
 {"rule-digest": "206f43dfebcc1888",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "context", "text": "ACTIVATING is reserved in the context: MODULE-NAME intrinsic function", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "function_argument_words_as_data_names_2023", "test-digest": "53b4863f08f5b1d9", "shows": ["context", "elsewhere"], "how": "read", "reader": "opus"}]}

@@ -8,4 +8,5 @@
   {"test": "2002-SR-8_4_5-p4-2-control", "test-digest": "db7de047c3ba81d5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_1-p3", "test-digest": "e723c2786c2575c7", "shows": ["section"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_1-p3-control", "test-digest": "be3f0808f61eb2a8", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "SR-8_4_6_1-p3-paragraph", "test-digest": "4cef76b46047618c", "shows": ["paragraph"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-8_4_6_1-p3-paragraph", "test-digest": "4cef76b46047618c", "shows": ["paragraph"], "how": "read", "reader": "opus"},
+  {"test": "paragraph-of-another-method-of-the-class", "test-digest": "a655e36f0ef32639", "shows": ["paragraph"], "how": "read", "reader": "opus"}]}

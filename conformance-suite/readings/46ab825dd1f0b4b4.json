@@ -2,10 +2,12 @@
  "parts": [
   {"id": "hexadecimal", "text": "a hexadecimal literal, not a plain alphanumeric one", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric", "text": "a hexadecimal-alphanumeric literal, not a hexadecimal-national one", "observable": "yes", "restricts": "yes"},
-  {"id": "one-byte", "text": "one-byte", "observable": "yes", "restricts": "yes"}],
+  {"id": "one-byte", "text": "one-byte", "observable": "yes", "restricts": "yes"},
+  {"id": "no-byte", "text": "one-byte: a literal of no byte", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-11_9_10_3-1", "test-digest": "d35ab2362e0378bb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "options-initialize-fill-literal-national-hex", "test-digest": "706729258de70395", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "options-initialize-fill-literal-of-no-byte", "test-digest": "a2a13ae58ff36d1c", "shows": ["no-byte"], "how": "read", "reader": "opus"},
   {"test": "pb152-options-initialize-fill-literal-not-hex", "test-digest": "5b54894b8461df06", "shows": ["hexadecimal"], "how": "read", "reader": "opus"},
   {"test": "pb152-options-initialize-fill-literal-not-hex-control", "test-digest": "81de25b62222be3f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb152-options-initialize-fill-literal-two-bytes", "test-digest": "f1f4d82ebcd072a3", "shows": ["one-byte"], "how": "read", "reader": "opus"},

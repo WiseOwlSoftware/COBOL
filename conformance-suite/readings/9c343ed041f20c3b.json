@@ -2,10 +2,12 @@
  "parts": [
   {"id": "size", "text": "the size of an operand is its total number of standard data format characters", "observable": "yes", "restricts": "no"},
   {"id": "same-usage", "text": "numeric and nonnumeric operands may be compared only when their usage is the same", "observable": "yes", "restricts": "yes"},
-  {"id": "same-usage-object", "text": "the numeric operand of another usage is the object: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "same-usage-object", "text": "the numeric operand of another usage is the object: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "nonnumeric-group", "text": "the nonnumeric operand is a group item: the numeric operand of another usage is refused too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_6_3_1_1_2-p2", "test-digest": "2e2fdf2d0b5b73e2", "shows": ["size"], "how": "read", "reader": "opus"},
   {"test": "pb5924-rel-usage-comp-alnum-85", "test-digest": "b901456b347306ff", "shows": ["same-usage"], "how": "read", "reader": "opus"},
   {"test": "pb5924-rel-usage-comp-alnum-85-control", "test-digest": "73c646fe6a26a658", "shows": [], "how": "read", "reader": "opus"},
   {"test": "relation-comp-item-as-the-object-85", "test-digest": "d7bd595848352fa6", "shows": ["same-usage", "same-usage-object"], "how": "read", "reader": "opus"},
-  {"test": "relation-comp-item-as-the-object-85-control", "test-digest": "59c9297941508f63", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "relation-comp-item-as-the-object-85-control", "test-digest": "59c9297941508f63", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "relation-comp-item-with-a-group-85", "test-digest": "a92555d4716a6982", "shows": ["same-usage", "nonnumeric-group"], "how": "read", "reader": "opus"}]}

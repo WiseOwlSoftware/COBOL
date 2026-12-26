@@ -10,6 +10,8 @@
  "pairs": [
   {"test": "2002-FMT-13_16_38_1", "test-digest": "2878f6f6a829a7fb", "shows": ["basic"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_38_3-16", "test-digest": "8bcffc650a53a98e", "shows": ["locale-without-name", "size-short"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_38_4-10", "test-digest": "eb571a0af2c06345", "shows": ["locale-without-name", "size-is"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_38_4-14", "test-digest": "f1df28cfe2f0f83e", "shows": ["locale-without-name", "picture-locale", "size-short"], "how": "read", "reader": "opus"},
   {"test": "g2-fmt-cd-record-data-clauses", "test-digest": "774d2bfa2e82af1f", "shows": ["locale-without-name", "size-is", "picture-locale"], "how": "read", "reader": "opus"},
   {"test": "g2002-pic-cd-p-scaling-legal-forms-ws", "test-digest": "6708332931e8d710", "shows": ["basic"], "how": "read", "reader": "opus"},
   {"test": "suite14_picture_locale_declared", "test-digest": "2754859a3882bc44", "shows": ["locale-is-name", "size-is"], "how": "read", "reader": "opus"},

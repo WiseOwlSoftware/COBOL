@@ -7,8 +7,13 @@
   {"id": "crdb-national", "text": "c) national CR/DB in any case", "observable": "yes", "restricts": "no"},
   {"id": "separators", "text": "d) period decimal and comma grouping", "observable": "yes", "restricts": "no"},
   {"id": "dp-comma", "text": "d) DECIMAL-POINT IS COMMA swaps them", "observable": "yes", "restricts": "no"},
-  {"id": "spaces", "text": "e) leading and trailing spaces ignored", "observable": "yes", "restricts": "no"}],
+  {"id": "spaces", "text": "e) leading and trailing spaces ignored", "observable": "yes", "restricts": "no"},
+  {"id": "fraction", "text": "a) digits after the period, a period alone at the end, and . digit", "observable": "yes", "restricts": "no"},
+  {"id": "neither-format", "text": "a) an argument-1 of neither format (a sign before and after the digits, a currency string after the digits or before the sign) is an incorrect argument", "observable": "yes", "restricts": "no"},
+  {"id": "default-only-without", "text": "a) argument-2 specified: the default currency sign is no currency string, and the argument is incorrect", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-AR-15_55_2-2", "test-digest": "ef6b54b1c165fe55", "shows": ["currency-argument-2", "spaces"], "how": "read", "reader": "opus"},
   {"test": "2002-AR-15_55_2-5", "test-digest": "47f0236f4b03e10e", "shows": ["formats", "currency-default", "crdb-alnum", "separators", "spaces"], "how": "read", "reader": "opus"},
   {"test": "numval_c_letters_and_decimal_comma", "test-digest": "9b2d880b6390ba36", "shows": ["currency-default", "crdb-alnum", "crdb-national", "separators", "dp-comma", "spaces"], "how": "read", "reader": "opus"},
+  {"test": "numval_c_separators_of_the_two_formats", "test-digest": "3adba76272f310e0", "shows": ["formats", "currency-default", "currency-argument-2", "crdb-alnum", "crdb-national", "separators", "dp-comma", "spaces", "fraction", "neither-format", "default-only-without"], "how": "read", "reader": "opus"},
   {"test": "pb33_numval_c_format_validation", "test-digest": "42852b89b33ec517", "shows": ["formats", "currency-default", "separators"], "how": "read", "reader": "opus"}]}

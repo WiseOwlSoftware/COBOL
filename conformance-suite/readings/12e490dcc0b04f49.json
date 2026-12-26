@@ -2,7 +2,9 @@
  "parts": [
   {"id": "phrase", "text": "the NOT INVALID KEY phrase runs after a successful completion, then control goes to the end of the statement", "observable": "yes", "restricts": "no"},
   {"id": "end", "text": "without the phrase control goes to the end of the statement", "observable": "yes", "restricts": "no"},
-  {"id": "branch", "text": "a transfer of control in the phrase is obeyed", "observable": "yes", "restricts": "no"}],
+  {"id": "branch", "text": "a transfer of control in the phrase is obeyed", "observable": "yes", "restricts": "no"},
+  {"id": "status-02", "text": "a successful completion with a status other than 00 (02) executes the NOT INVALID KEY phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf26_05", "test-digest": "8b49c71e83dc0660", "shows": ["phrase", "end"], "how": "read", "reader": "opus"},
-  {"test": "go_to_in_the_not_invalid_key_phrase", "test-digest": "c2b59f2490d56cb2", "shows": ["phrase", "end", "branch"], "how": "read", "reader": "opus"}]}
+  {"test": "go_to_in_the_not_invalid_key_phrase", "test-digest": "c2b59f2490d56cb2", "shows": ["phrase", "end", "branch"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "26ab89caefaba2a4", "shows": ["phrase", "status-02"], "how": "read", "reader": "opus"}]}

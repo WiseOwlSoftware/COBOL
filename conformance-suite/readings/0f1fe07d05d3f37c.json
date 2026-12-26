@@ -9,7 +9,8 @@
   {"id": "integer", "text": "identifier-1 that is not an integer is refused", "observable": "yes", "restricts": "yes"},
   {"id": "times-numeric", "text": "identifier-1 that is not numeric is refused", "observable": "yes", "restricts": "yes"},
   {"id": "inline-varying", "text": "FORMATS 1 AND 2: inline: identifier-2 of the VARYING phrase that is not numeric is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "inline-times", "text": "FORMATS 1 AND 2: inline: identifier-1 of the TIMES phrase that is not an integer is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "inline-times", "text": "FORMATS 1 AND 2: inline: identifier-1 of the TIMES phrase that is not an integer is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "later-after", "text": "each identifier: one in a later AFTER phrase that is not numeric is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2prf01_cd_operands", "test-digest": "b2987da30530baee", "shows": [], "how": "read", "reader": "opus"},
   {"test": "integers_in_occurs_and_perform", "test-digest": "6198353b58f27e2a", "shows": [], "how": "read", "reader": "opus"},
@@ -30,6 +31,7 @@
   {"test": "perform-varying-operand-by-alphanumeric", "test-digest": "5269ab574240d1f3", "shows": ["by"], "how": "read", "reader": "opus"},
   {"test": "perform-varying-operand-from-alphanumeric", "test-digest": "b833c8aaa06d06f2", "shows": ["from"], "how": "read", "reader": "opus"},
   {"test": "perform-varying-operand-group", "test-digest": "4cbeae36701e87e6", "shows": ["from", "elementary"], "how": "read", "reader": "opus"},
+  {"test": "perform-varying-second-after-from-alphanumeric", "test-digest": "7e334cf8a3c77002", "shows": ["after", "later-after"], "how": "read", "reader": "opus"},
   {"test": "perform_times_integer_function_and_item", "test-digest": "10ce4f814e69e340", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform_varying_every_operand_numeric", "test-digest": "b6bc233091ebad46", "shows": ["legal"], "how": "read", "reader": "opus"},
   {"test": "perform_varying_item_numeric", "test-digest": "44a4a98bf5a121d4", "shows": [], "how": "read", "reader": "opus"}]}

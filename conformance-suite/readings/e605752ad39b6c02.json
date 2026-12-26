@@ -1,8 +1,11 @@
 {"rule-digest": "e605752ad39b6c02",
  "parts": [
   {"id": "close", "text": "no CLOSE statement while the report is active", "observable": "yes", "restricts": "no"},
-  {"id": "open", "text": "no OPEN statement while the report is active", "observable": "yes", "restricts": "no"}],
+  {"id": "open", "text": "no OPEN statement while the report is active", "observable": "yes", "restricts": "no"},
+  {"id": "other-file", "text": "that reference the report file: a CLOSE of another file while a report is active raises nothing", "observable": "yes", "restricts": "no"},
+  {"id": "after-terminate", "text": "before the execution of a TERMINATE statement: a CLOSE of the report file after it raises nothing", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-report-clause-one-each", "test-digest": "1057dae74dedf995", "shows": ["close"], "how": "read", "reader": "opus"},
+  {"test": "g2-report-clause-one-each", "test-digest": "1057dae74dedf995", "shows": ["close", "other-file", "after-terminate"], "how": "read", "reader": "opus"},
   {"test": "pb1050_close_with_active_report_of_two", "test-digest": "e0383084752438f9", "shows": ["close"], "how": "read", "reader": "opus"},
+  {"test": "pb893_close_report_completes", "test-digest": "e2ef175796c4b3b2", "shows": ["close", "after-terminate"], "how": "read", "reader": "opus"},
   {"test": "report_file_open_while_the_report_is_active", "test-digest": "80d85ef5d072d0b2", "shows": ["open"], "how": "read", "reader": "opus"}]}

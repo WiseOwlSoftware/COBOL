@@ -2,9 +2,11 @@
  "parts": [
   {"id": "entry", "text": "the entry with the EXTERNAL clause has no VALUE clause", "observable": "yes", "restricts": "yes"},
   {"id": "subordinate", "text": "an entry subordinate to it has no VALUE clause", "observable": "yes", "restricts": "yes"},
-  {"id": "condition-name", "text": "a condition-name entry of it may have one", "observable": "yes", "restricts": "no"}],
+  {"id": "condition-name", "text": "a condition-name entry of an entry subordinate to it may have one", "observable": "yes", "restricts": "no"},
+  {"id": "condition-name-of-the-entry", "text": "a condition-name entry of the very entry that includes the EXTERNAL clause may have one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-X_4_5_3-3", "test-digest": "7c46be475e3925c6", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_4_5_3-3-control", "test-digest": "42bf75a2be87ccb5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_external_record_rules_85", "test-digest": "7b9f3a0562c21985", "shows": ["condition-name", "condition-name-of-the-entry"], "how": "read", "reader": "opus"},
   {"test": "r85-value-in-external-entry", "test-digest": "8569506ebbfbbfcd", "shows": ["entry"], "how": "read", "reader": "opus"},
   {"test": "r85-value-in-external-entry-control", "test-digest": "a2f65f0833150036", "shows": [], "how": "read", "reader": "opus"}]}

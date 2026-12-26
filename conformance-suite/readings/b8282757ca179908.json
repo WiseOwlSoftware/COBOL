@@ -1,6 +1,8 @@
 {"rule-digest": "b8282757ca179908",
  "parts": [
   {"id": "ten", "text": "YYYY-Www-D, ten characters", "observable": "yes", "restricts": "no"},
-  {"id": "appear", "text": "the hyphens and W appear in the data", "observable": "yes", "restricts": "no"}],
+  {"id": "appear", "text": "the hyphens and W appear in the data", "observable": "yes", "restricts": "no"},
+  {"id": "missing-hyphens-or-w", "text": "data without the first hyphen, without the uppercase W or without the second hyphen are rejected", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["ten", "appear"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2014-GR-15_3_1_1_2-p3", "test-digest": "4e64e48692651e89", "shows": ["ten", "appear", "missing-hyphens-or-w"], "how": "read", "reader": "opus"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["ten", "appear"], "how": "read", "reader": "opus"}]}

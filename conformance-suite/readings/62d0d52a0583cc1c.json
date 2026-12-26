@@ -3,4 +3,6 @@
   {"id": "position", "text": "the ordinal position in the program collating sequence", "observable": "yes", "restricts": "no"},
   {"id": "lowest", "text": "the lowest position is 1", "observable": "yes", "restricts": "no"},
   {"id": "type", "text": "the type is integer", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1989-RV-A_2_9_4-1", "test-digest": "4f6556b880decedb", "shows": ["position", "lowest"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_char_ord", "test-digest": "f25ae265e1b2eca6", "shows": ["position", "lowest", "type"], "how": "read", "reader": "opus"}]}

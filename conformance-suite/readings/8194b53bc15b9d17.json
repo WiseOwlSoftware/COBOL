@@ -3,4 +3,6 @@
   {"id": "position", "text": "the data-name clause, which when present must immediately follow the level-number", "observable": "yes", "restricts": "yes"},
   {"id": "any-order", "text": "Except for the data-name clause, the clauses may be written in any sequence.", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13d-rgd-entry-name-after-clause", "test-digest": "e70a03f42b796b82", "shows": ["position"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-rgd-entry-name-after-clause", "test-digest": "e70a03f42b796b82", "shows": ["position"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-entry-name-after-clause-control", "test-digest": "36d665ed82289348", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf09_04", "test-digest": "f823369de2e3be02", "shows": ["any-order"], "how": "read", "reader": "opus"}]}

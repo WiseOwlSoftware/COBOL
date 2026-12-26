@@ -3,4 +3,5 @@
   {"id": "plus", "text": "a plus sign marks a time to be adjusted downward to UTC", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["plus"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_fdt_utc_adjust_vs_offset_direct", "test-digest": "bf1ae71e3d48301d", "shows": ["plus"], "how": "read", "reader": "opus"},
   {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["plus"], "how": "read", "reader": "sonnet"}]}

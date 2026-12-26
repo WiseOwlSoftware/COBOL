@@ -9,5 +9,6 @@
   {"test": "display-later-literal-signed-85", "test-digest": "60f41fc266a0669c", "shows": ["unsigned", "later-operand"], "how": "read", "reader": "opus"},
   {"test": "r85-display-signed-literal", "test-digest": "3adc81703e5dc655", "shows": ["unsigned"], "how": "read", "reader": "opus"},
   {"test": "r85-display-signed-literal-control", "test-digest": "0c837e47655a2f7a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "stop-literal-with-a-plus-sign-85", "test-digest": "85199fe72dbedba6", "shows": ["unsigned"], "how": "read", "reader": "opus"},
   {"test": "stop-non-integer-literal-85", "test-digest": "58356e752e0e9029", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "stop-signed-literal-85", "test-digest": "6df32c7656565fd7", "shows": ["unsigned"], "how": "read", "reader": "opus"}]}

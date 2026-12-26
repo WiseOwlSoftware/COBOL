@@ -1,6 +1,9 @@
 {"rule-digest": "1e3691a508db4b95",
  "parts": [
   {"id": "begins", "text": "area B begins at margin B", "observable": "yes", "restricts": "no"},
-  {"id": "end", "text": "where it ends", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.7.2", "quote": "Area B occupies a finite number of character positions"}],
+  {"id": "end", "text": "where it ends", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.7.2", "quote": "Area B occupies a finite number of character positions"},
+  {"id": "left-of-margin-b", "text": "character position 11, immediately to the left of margin B, is not in area B: a sentence that begins there is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-SR-IV_7_2-p5", "test-digest": "2b12194feb365d00", "shows": ["left-of-margin-b"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_7_2-p5-control", "test-digest": "71306151c8de13d3", "shows": ["begins"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_reference_format", "test-digest": "4b185b17d115b803", "shows": ["begins"], "how": "read", "reader": "opus"}]}

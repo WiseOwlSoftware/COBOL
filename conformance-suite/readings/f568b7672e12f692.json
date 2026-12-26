@@ -19,6 +19,8 @@
   {"test": "pb183-usage-progptr-in-group", "test-digest": "65cd1c172bd2a430", "shows": ["program-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb183_usage_index_in_group_ok", "test-digest": "b4e8eca7e9289831", "shows": ["accepted-usage-not-named-index"], "how": "read", "reader": "opus"},
   {"test": "pb183_usage_pointer_placement_ok", "test-digest": "44c28b93b87b784f", "shows": ["level-1", "strong"], "how": "read", "reader": "opus"},
+  {"test": "pb3129-type-pointer-in-weak-group", "test-digest": "e32dcbc456e908e2", "shows": ["program-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb3129-type-pointer-in-weak-group-control", "test-digest": "4ea2a6886c01f792", "shows": ["level-1"], "how": "read", "reader": "opus"},
   {"test": "usage-function-pointer-in-group", "test-digest": "b2e10e0c5797db87", "shows": ["function-pointer"], "how": "read", "reader": "opus"},
   {"test": "usage-message-tag-in-group", "test-digest": "080f280d0cb78ed9", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "usage-pointer-on-group-item", "test-digest": "a6f69636c9652d58", "shows": ["elementary"], "how": "read", "reader": "opus"},

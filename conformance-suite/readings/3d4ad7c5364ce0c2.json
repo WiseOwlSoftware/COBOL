@@ -4,7 +4,8 @@
   {"id": "truncation", "text": "must not have a value which would require truncation of nonzero digits", "observable": "yes", "restricts": "yes"},
   {"id": "nonnumeric-size", "text": "Nonnumeric literals in a VALUE clause of an item must not exceed the size indicated by the PICTURE clause", "observable": "yes", "restricts": "yes"},
   {"id": "all-literals", "text": "a literal after one that complies has a value outside the range: all numeric literals", "observable": "yes", "restricts": "yes"},
-  {"id": "nonnumeric-size-88", "text": "a nonnumeric literal of a condition-name longer than its conditional variable is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "nonnumeric-size-88", "text": "a nonnumeric literal of a condition-name longer than its conditional variable is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "data-item-too-many-integer-digits", "text": "a numeric literal of a data item (no condition-name) with more integer digits than the PICTURE has is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13n2-value-alphanumeric-too-long", "test-digest": "d891659aca86ba6c", "shows": ["nonnumeric-size"], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-alphanumeric-too-long-ok", "test-digest": "4eec6e25af664fa9", "shows": [], "how": "read", "reader": "opus"},
@@ -18,4 +19,5 @@
   {"test": "pb586-level88-literal-out-of-range-ok", "test-digest": "1142374ba5a82beb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "value-later-literals-comply-ok", "test-digest": "6cfa21e6d3e9eb81", "shows": [], "how": "read", "reader": "opus"},
   {"test": "value-second-literal-out-of-range", "test-digest": "7571e18e894a1155", "shows": ["all-literals"], "how": "read", "reader": "opus"},
-  {"test": "value-thru-end-beyond-the-picture", "test-digest": "881a3351cee3fb03", "shows": ["all-literals"], "how": "read", "reader": "opus"}]}
+  {"test": "value-thru-end-beyond-the-picture", "test-digest": "881a3351cee3fb03", "shows": ["all-literals"], "how": "read", "reader": "opus"},
+  {"test": "value-with-too-many-digits-for-a-data-item-85", "test-digest": "5ca931a2084da7ab", "shows": ["range", "truncation", "data-item-too-many-integer-digits"], "how": "read", "reader": "opus"}]}

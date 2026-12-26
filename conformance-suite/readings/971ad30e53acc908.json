@@ -2,6 +2,10 @@
  "parts": [
   {"id": "switch", "text": "the condition-names of the paragraph name switch statuses", "observable": "implementor", "restricts": "no", "clause": "§1985:III.2", "quote": "assigned to a status of an implementor-defined switch or device"},
   {"id": "other-clauses", "text": "the DECIMAL-POINT, CURRENCY, CLASS and SYMBOLIC CHARACTERS clauses apply to the contained program", "observable": "yes", "restricts": "no"},
-  {"id": "alphabet", "text": "the ALPHABET clause applies to the contained program", "observable": "yes", "restricts": "no"}],
+  {"id": "alphabet", "text": "the ALPHABET clause applies to the contained program", "observable": "yes", "restricts": "no"},
+  {"id": "not-contained", "text": "a program that is not contained: DECIMAL-POINT and CURRENCY do not apply to a separately compiled program that follows", "observable": "yes", "restricts": "no"},
+  {"id": "not-contained-class", "text": "a program that is not contained: a class-name of the first program is unknown in a separately compiled one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g85_f06_04", "test-digest": "30680784f4233021", "shows": ["other-clauses", "not-contained"], "how": "read", "reader": "opus"},
+  {"test": "separate-program-names-class-85", "test-digest": "ac43285c5021433f", "shows": ["not-contained-class"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_global_local_names", "test-digest": "fb069f544aa926b1", "shows": ["alphabet"], "how": "read", "reader": "opus"}]}

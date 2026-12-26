@@ -5,6 +5,7 @@
   {"id": "methods", "text": "and for the methods that follow", "observable": "yes", "restricts": "no"},
   {"id": "until-on", "text": "until a directive with ON", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-7_3_18_3-1-2", "test-digest": "4cc751faf8eece2b", "shows": ["programs", "until-on"], "how": "read", "reader": "opus"},
   {"test": "GR-7_3_21_4-3", "test-digest": "44520b522ddeb9f7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "propagate_off_for_a_function", "test-digest": "58b1e62844319726", "shows": ["functions"], "how": "read", "reader": "opus"},
   {"test": "propagate_off_for_a_method", "test-digest": "5d20bb8208ff9f70", "shows": ["methods"], "how": "read", "reader": "opus"},

@@ -1,6 +1,8 @@
 {"rule-digest": "92235f8305bda71a",
  "parts": [
-  {"id": "comma", "text": "the DECIMAL-POINT IS COMMA clause takes part in the match", "observable": "yes", "restricts": "no"}],
+  {"id": "comma", "text": "the DECIMAL-POINT IS COMMA clause takes part in the match", "observable": "yes", "restricts": "no"},
+  {"id": "no-symbol", "text": "the clause in effect for one element alone and no comma or period in the PICTURE clauses: the method matches", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-9_3_5_3-3", "test-digest": "1a1ed0df92481f65", "shows": ["comma"], "how": "read", "reader": "opus"},
+  {"test": "signature_clauses_of_the_invoking_program_alone", "test-digest": "b7397fe11c9fca82", "shows": ["comma", "no-symbol"], "how": "read", "reader": "opus"},
   {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": [], "how": "read", "reader": "opus"}]}

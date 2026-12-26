@@ -1,8 +1,10 @@
 {"rule-digest": "0438625c9aefd619",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "group-has-usage", "text": "an item without a USAGE clause in a group that has one other than DISPLAY is not implicitly DISPLAY", "observable": "yes", "restricts": "no", "open-at": ["1985-GR-XIII.3.21.4-4"], "clause": "§1985:XIII.3.21.3 SR3", "quote": "The USAGE clause for a report group item can specify only USAGE IS DISPLAY", "reason": "no group of a report group can have another usage"}],
  "pairs": [
   {"test": "1985-GR-VI_5_14_4-6", "test-digest": "a1e8e37facceef6d", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_3_21_4-4", "test-digest": "8ba0bd2625ec1ec1", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g85_bf13_01", "test-digest": "453c11d0644a333e", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf13_06", "test-digest": "1d08c7bb229a9a52", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf13_06", "test-digest": "1d08c7bb229a9a52", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_f10_01", "test-digest": "c978c8a868d173b6", "shows": ["group-has-usage"], "how": "read", "reader": "opus"}]}

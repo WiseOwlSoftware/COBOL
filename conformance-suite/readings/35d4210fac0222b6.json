@@ -10,4 +10,5 @@
  "pairs": [
   {"test": "1985-GR-III_2-L4_1", "test-digest": "2f7fe713518ed6ea", "shows": ["parens-source"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-III_2-p229", "test-digest": "a19fb8da7ac226c4", "shows": ["space", "pseudo-text-delimiter"], "how": "read", "reader": "opus"},
+  {"test": "pb1350_text_words_85", "test-digest": "568b6061f7c393b5", "shows": ["separator", "literal-delimiters", "parens-source"], "how": "read", "reader": "opus"},
   {"test": "pb6963-pseudo-text-2-separator-space", "test-digest": "1531a4dded0c47d9", "shows": ["parens-source", "parens-library", "parens-pseudo-text"], "how": "read", "reader": "opus"}]}

@@ -3,8 +3,10 @@
   {"id": "one-character", "text": "one-character", "observable": "yes", "restricts": "yes"},
   {"id": "integer", "text": "integer", "observable": "yes", "restricts": "yes"},
   {"id": "no-sign", "text": "without an operational sign", "observable": "yes", "restricts": "yes"},
-  {"id": "accepted-one-character-unsigned-integer", "text": "accepted: a one-character unsigned integer as identifier-2", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted-one-character-unsigned-integer", "text": "accepted: a one-character unsigned integer as identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "fraction", "text": "a numeric unsigned one-character item with a decimal place is no integer: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "send-indicator-fraction-85", "test-digest": "abb7230c8b9b9cf6", "shows": ["fraction"], "how": "read", "reader": "opus"},
   {"test": "send-indicator-not-integer-85", "test-digest": "46fde46829f2c1a3", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "send-indicator-signed-85", "test-digest": "e4f4bb6cb3be8751", "shows": ["no-sign"], "how": "read", "reader": "opus"},
   {"test": "send-indicator-two-digits-85", "test-digest": "ff8009c448e091ee", "shows": ["one-character"], "how": "read", "reader": "opus"},

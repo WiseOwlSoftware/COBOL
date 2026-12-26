@@ -6,4 +6,5 @@
   {"id": "zero-length", "text": "operands of zero length: the result is of zero length", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_8_2-7", "test-digest": "009a381de3df6ea0", "shows": ["unequal-length"], "how": "read", "reader": "opus"},
-  {"test": "boolean_operation_on_zero_length_operands", "test-digest": "0999dbde100bb6d6", "shows": ["unequal-length", "zero-length"], "how": "read", "reader": "opus"}]}
+  {"test": "boolean_operation_on_zero_length_operands", "test-digest": "0999dbde100bb6d6", "shows": ["unequal-length", "zero-length"], "how": "read", "reader": "opus"},
+  {"test": "suite14_boolean_operands_of_each_usage", "test-digest": "872b15ad3d7f0716", "shows": ["usage", "equal-length", "unequal-length"], "how": "read", "reader": "opus"}]}

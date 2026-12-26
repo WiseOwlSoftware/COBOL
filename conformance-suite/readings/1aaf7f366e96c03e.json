@@ -3,4 +3,5 @@
   {"id": "content", "text": "uppercase letters and space alone; another character makes the operand not alphabetic-upper", "observable": "yes", "restricts": "no"},
   {"id": "range-ends", "text": "the letters run from A to Z, both included", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_3_1_2-4", "test-digest": "2e42030598e80772", "shows": ["content"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_3_1_2-4", "test-digest": "2e42030598e80772", "shows": ["content"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_3_1_2-p1", "test-digest": "b77892c576650f0a", "shows": ["content", "range-ends"], "how": "read", "reader": "opus"}]}

@@ -3,10 +3,12 @@
   {"id": "more", "text": "a) the receiver is longer: the data is stored to the left and more data is requested", "observable": "yes", "restricts": "no"},
   {"id": "less", "text": "b) the receiver is shorter: the leftmost characters are stored, the rest is ignored", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "a zero-length receiver: all the characters are ignored", "observable": "yes", "restricts": "no"},
-  {"id": "portion", "text": "b) a transfer longer than the portion of the receiver not yet occupied: its leftmost characters fill the portion, the rest is ignored", "observable": "yes", "restricts": "no"}],
+  {"id": "portion", "text": "b) a transfer longer than the portion of the receiver not yet occupied: its leftmost characters fill the portion, the rest is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "more-again", "text": "a) the portion not yet occupied still exceeds the size of the second transfer: data is requested again and stored in the next positions", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_1_3-4", "test-digest": "ad04866b01d386d4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_1_3-4-zero", "test-digest": "1f3ace3943f35f5b", "shows": ["zero"], "how": "read", "reader": "opus"},
   {"test": "accept_leftmost_characters", "test-digest": "17386c18fa23fe11", "shows": ["less"], "how": "read", "reader": "opus"},
   {"test": "accept_more_than_the_portion_remaining", "test-digest": "faf360a79b62b89c", "shows": ["more", "portion"], "how": "read", "reader": "opus"},
-  {"test": "accept_second_transfer_longer_than_the_portion", "test-digest": "fed79ddca30d0d61", "shows": ["more", "portion"], "how": "read", "reader": "opus"}]}
+  {"test": "accept_second_transfer_longer_than_the_portion", "test-digest": "fed79ddca30d0d61", "shows": ["more", "portion"], "how": "read", "reader": "opus"},
+  {"test": "accept_three_transfers", "test-digest": "6d0f3f1d19ba76ff", "shows": ["more", "more-again"], "how": "read", "reader": "opus"}]}

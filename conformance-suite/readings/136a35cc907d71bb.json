@@ -4,4 +4,5 @@
  "pairs": [
   {"test": "g85_f19_01", "test-digest": "bf3d056a2d209ea5", "shows": ["order"], "how": "read", "reader": "sonnet"},
   {"test": "g85_f19_03", "test-digest": "f90c1d4658bcca59", "shows": ["order"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f19_04", "test-digest": "1c8debaac54d276d", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "g85_f19_05", "test-digest": "608ceacf6b4b26bd", "shows": ["order"], "how": "read", "reader": "sonnet"}]}

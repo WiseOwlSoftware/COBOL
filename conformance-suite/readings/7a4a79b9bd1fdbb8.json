@@ -26,7 +26,9 @@
   {"id": "minus-absent", "text": "a fixed '-' accepts a space for a value that is not negative", "observable": "yes", "restricts": "no"},
   {"id": "db-absent", "text": "DB accepts two spaces for a value that is not negative", "observable": "yes", "restricts": "no"},
   {"id": "s-trailing", "text": "S with SIGN TRAILING SEPARATE: the last position is the corresponding one, checked for + or -", "observable": "yes", "restricts": "no"},
-  {"id": "usage-national-numeric-item-checked", "text": "A usage national numeric item is checked symbol by symbol like a display item", "observable": "yes", "restricts": "no"}],
+  {"id": "usage-national-numeric-item-checked", "text": "A usage national numeric item is checked symbol by symbol like a display item", "observable": "yes", "restricts": "no"},
+  {"id": "nine-with-sign", "text": "9: with the possible inclusion of an operational sign: a negative value that MOVE stored in an item with S and no SEPARATE phrase is valid", "observable": "yes", "restricts": "no"},
+  {"id": "alphabetic-space", "text": "A: as the ALPHABETIC class condition: a space and a lowercase letter are valid", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_3-14", "test-digest": "3ac44ce201b21bbe", "shows": ["z"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_38_3-14-2", "test-digest": "f5a0fb9c125454e6", "shows": ["a", "nine", "b", "slant", "comma", "point", "s-plus", "plus-fixed", "cr", "currency"], "how": "read", "reader": "opus"},
@@ -34,9 +36,10 @@
   {"test": "pb5577-validate-format-stage", "test-digest": "60929269deaa6c15", "shows": ["a", "nine", "direct"], "how": "read", "reader": "opus"},
   {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture_validated_exponent_debit_and_editing_character", "test-digest": "dce40e15c6c2e4f7", "shows": ["db", "z", "star-zero", "es", "db-absent"], "how": "read", "reader": "opus"},
+  {"test": "picture_validated_zero_minus_and_fraction", "test-digest": "b4cd17f239efaf24", "shows": ["s-plus", "s-minus", "minus-fixed", "cr", "zero-fixed", "z-zero", "minus-absent", "s-trailing", "nine-with-sign", "alphabetic-space"], "how": "read", "reader": "opus"},
   {"test": "suite14_validate_floating_insertion_formats", "test-digest": "a6cde39291c79ee0", "shows": ["boolean", "floating"], "how": "read", "reader": "opus"},
   {"test": "validate-checks-zero-and-minus-of-a-named-item", "test-digest": "09940e8f61e8da79", "shows": ["plus-fixed", "minus-fixed", "zero-fixed", "direct", "minus-absent"], "how": "read", "reader": "opus"},
   {"test": "validate_checks_n_and_e_positions", "test-digest": "dfbe367ebdb4f932", "shows": ["e-n"], "how": "read", "reader": "opus"},
-  {"test": "validate_checks_sign_and_usage", "test-digest": "75f261dc54baa6e9", "shows": ["usage-national-numeric-item-checked"], "how": "read", "reader": "opus"},
+  {"test": "validate_checks_sign_and_usage", "test-digest": "75f261dc54baa6e9", "shows": ["s-minus", "usage-national-numeric-item-checked"], "how": "read", "reader": "opus"},
   {"test": "validate_comma_and_period_each_alone", "test-digest": "ab9a31c0a6cbd2f1", "shows": ["comma", "point"], "how": "read", "reader": "opus"},
   {"test": "validate_the_period_of_a_suppressed_fraction", "test-digest": "8bd19bdab5244ecd", "shows": ["point"], "how": "read", "reader": "opus"}]}

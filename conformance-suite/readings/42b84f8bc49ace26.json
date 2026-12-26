@@ -3,4 +3,5 @@
   {"id": "condition", "text": "EC-FUNCTION-NOT-FOUND exists", "observable": "yes", "restricts": "no"},
   {"id": "null", "text": "the address is null", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "function_address_of_a_prototype_without_its_function", "test-digest": "02bc182c87ea6fe7", "shows": ["condition", "null"], "how": "read", "reader": "opus"},
   {"test": "pb452_function_address_runtime", "test-digest": "42fec5bab09ad17f", "shows": ["condition", "null"], "how": "read", "reader": "opus"}]}

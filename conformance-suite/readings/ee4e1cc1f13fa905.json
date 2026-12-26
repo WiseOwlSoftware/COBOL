@@ -3,9 +3,11 @@
   {"id": "not-a-group", "text": "the other operand shall be a group", "observable": "yes", "restricts": "yes"},
   {"id": "incompatible-group", "text": "and a compatible one", "observable": "yes", "restricts": "yes"},
   {"id": "one-fixed-group", "text": "one is fixed group", "observable": "yes", "restricts": "no"},
-  {"id": "tells-this-mutant-rule-applied", "text": "the case that tells this mutant: the rule is applied to a move without a variable-length group", "observable": "yes", "restricts": "no"}],
+  {"id": "tells-this-mutant-rule-applied", "text": "the case that tells this mutant: the rule is applied to a move without a variable-length group", "observable": "yes", "restricts": "no"},
+  {"id": "compatible-groups", "text": "two compatible variable-length groups are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb2689-dynamic-table-inside-shorter-group", "test-digest": "badca95361455289", "shows": ["incompatible-group"], "how": "read", "reader": "opus"},
+  {"test": "pb393_move_varlen_group", "test-digest": "411e8b23c712b4be", "shows": ["compatible-groups"], "how": "read", "reader": "opus"},
   {"test": "pb7913-variable-elements-do-not-match-move", "test-digest": "581be3ddb6a72816", "shows": ["incompatible-group"], "how": "read", "reader": "opus"},
   {"test": "pb7913-variable-elements-do-not-match-move-control", "test-digest": "89daf7b93cf304c5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-variable-length-group-elementary", "test-digest": "b26adae5458bbff7", "shows": ["not-a-group"], "how": "read", "reader": "opus"},

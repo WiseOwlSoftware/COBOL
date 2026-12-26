@@ -11,4 +11,5 @@
   {"test": "address-of-a-strongly-typed-group-control", "test-digest": "1f96baa5ab971aff", "shows": ["strong-group"], "how": "read", "reader": "opus"},
   {"test": "address-of-a-strongly-typed-group-in-a-pointer-to-another-type", "test-digest": "ee82a24215bc7120", "shows": ["strong-group-refused"], "how": "read", "reader": "opus"},
   {"test": "address-of-a-strongly-typed-group-in-an-unrestricted-pointer", "test-digest": "d9e65b961c83d59d", "shows": ["strong-group-refused"], "how": "read", "reader": "opus"},
+  {"test": "pb665_restricted_pointer_conforming", "test-digest": "da2793b32b960d49", "shows": ["strong-group", "address-weakly-typed-group-strong"], "how": "read", "reader": "opus"},
   {"test": "pb7702_null_where_admitted", "test-digest": "263413fe054edecc", "shows": ["address-weakly-typed-group-strong"], "how": "read", "reader": "opus"}]}

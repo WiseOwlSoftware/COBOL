@@ -1,6 +1,8 @@
 {"rule-digest": "73a11b9693467ba4",
  "parts": [
   {"id": "edited", "text": "a floating-point numeric-edited resultant: a result nearer to zero than permitted is a size error", "observable": "yes", "restricts": "no"},
-  {"id": "usage", "text": "a standard floating-point usage resultant: the same", "observable": "yes", "restricts": "no"}],
+  {"id": "usage", "text": "a standard floating-point usage resultant: the same", "observable": "yes", "restricts": "no"},
+  {"id": "neither", "text": "a resultant of neither kind, under native arithmetic: a result nearer to zero than it permits is no size error", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7711_standard_float_underflow", "test-digest": "8d07c38a4bebb84d", "shows": ["edited", "usage"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7711_standard_float_underflow", "test-digest": "8d07c38a4bebb84d", "shows": ["edited", "usage"], "how": "read", "reader": "opus"},
+  {"test": "suite14_edited_float_underflow_without_the_phrase", "test-digest": "2ee455c0db31e003", "shows": ["neither"], "how": "read", "reader": "opus"}]}

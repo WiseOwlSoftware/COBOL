@@ -2,7 +2,9 @@
  "parts": [
   {"id": "positive", "text": "POSITIVE: true if greater than zero, false if zero or less", "observable": "yes", "restricts": "no"},
   {"id": "negative", "text": "NEGATIVE: true if less than zero, false if zero or greater", "observable": "yes", "restricts": "no"},
-  {"id": "zero", "text": "ZERO: true if zero, false otherwise", "observable": "yes", "restricts": "no"}],
+  {"id": "zero", "text": "ZERO: true if zero, false otherwise", "observable": "yes", "restricts": "no"},
+  {"id": "arithmetic-in-effect", "text": "the expression is evaluated according to the rules of the arithmetic in effect: with standard-decimal arithmetic to 34 digits", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2_sign_condition", "test-digest": "63bee2b4269cd92f", "shows": ["positive", "negative", "zero"], "how": "read", "reader": "opus"},
-  {"test": "pb171_sign_condition_operands", "test-digest": "1dd296a4a3c220f8", "shows": ["positive"], "how": "read", "reader": "opus"}]}
+  {"test": "pb171_sign_condition_operands", "test-digest": "1dd296a4a3c220f8", "shows": ["positive"], "how": "read", "reader": "opus"},
+  {"test": "sign_condition_in_standard_decimal_arithmetic", "test-digest": "189a4319b1ea7f44", "shows": ["arithmetic-in-effect"], "how": "read", "reader": "opus"}]}

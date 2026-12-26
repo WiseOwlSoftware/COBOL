@@ -3,7 +3,9 @@
   {"id": "legal", "text": "argument-1 read as seconds past midnight", "observable": "yes", "restricts": "no"},
   {"id": "low", "text": "argument-1 below zero is an incorrect argument", "observable": "yes", "restricts": "no"},
   {"id": "high", "text": "argument-1 of 86,400 is an incorrect argument (LEAP-SECOND OFF)", "observable": "yes", "restricts": "no"},
-  {"id": "class", "text": "argument-1 that is not numeric is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "class", "text": "argument-1 that is not numeric is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "zero", "text": "zero, the lowest value of the form, is accepted and gives midnight", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "AR-15_54_3-1", "test-digest": "267ceaf4f8639f4d", "shows": ["legal", "zero"], "how": "read", "reader": "opus"},
   {"test": "locale-time-from-seconds-of-an-alphanumeric-literal", "test-digest": "0a095f75e6f6cb3d", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "pb1379_time_form_floor_float_carriers_off", "test-digest": "cd6ca07a6ca4da6d", "shows": ["low", "high"], "how": "read", "reader": "opus"}]}

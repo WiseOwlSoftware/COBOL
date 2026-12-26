@@ -3,9 +3,11 @@
   {"id": "allowed", "text": "OMITTED may be the argument of an OPTIONAL formal", "observable": "yes", "restricts": "no"},
   {"id": "forbidden", "text": "OMITTED shall not be written for a formal without OPTIONAL", "observable": "yes", "restricts": "yes"},
   {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: OMITTED for a formal parameter with OPTIONAL", "observable": "yes", "restricts": "no"},
-  {"id": "format-1-refused", "text": "FORMATS 1 AND 2: in a division with sections: OMITTED for a formal parameter without OPTIONAL is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-1-refused", "text": "FORMATS 1 AND 2: in a division with sections: OMITTED for a formal parameter without OPTIONAL is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "optional-of-another", "text": "\"specified for data-name-1\": the OPTIONAL phrase of one data-name does not carry to the next: OMITTED for the next is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-14_1_3-3", "test-digest": "26e8534d5f4d1905", "shows": ["allowed"], "how": "read", "reader": "opus"},
   {"test": "call-omitted-not-optional-with-sections", "test-digest": "d2d449da9caf321b", "shows": ["forbidden", "format-1-refused"], "how": "read", "reader": "opus"},
   {"test": "call-omitted-not-optional-with-sections-control", "test-digest": "207a3057ab781d3d", "shows": ["allowed", "format-1"], "how": "read", "reader": "opus"},
+  {"test": "invoke-second-argument-omitted-not-optional", "test-digest": "1a5026f85101c729", "shows": ["forbidden", "optional-of-another"], "how": "read", "reader": "opus"},
   {"test": "pb757-invoke-omitted-not-optional", "test-digest": "c511351f4dc03a56", "shows": ["forbidden"], "how": "read", "reader": "opus"}]}

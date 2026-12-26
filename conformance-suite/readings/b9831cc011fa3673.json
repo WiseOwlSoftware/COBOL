@@ -1,5 +1,9 @@
 {"rule-digest": "b9831cc011fa3673",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "with-parentheses", "text": "a function-pointer-name with its parentheses is accepted, with an argument and without one", "observable": "yes", "restricts": "no"},
+  {"id": "prototype-without", "text": "if function-pointer-name-1 is specified: a function-prototype-name needs no parentheses", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb847-function-pointer-no-parentheses", "test-digest": "cfba265e8ceb5140", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7994_function_word_omitted_everywhere", "test-digest": "1c655ec9106ea4ed", "shows": ["prototype-without"], "how": "read", "reader": "opus"},
+  {"test": "pb847-function-pointer-no-parentheses", "test-digest": "cfba265e8ceb5140", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb847_function_pointer_call", "test-digest": "b81582129e4ddb72", "shows": ["with-parentheses"], "how": "read", "reader": "opus"}]}

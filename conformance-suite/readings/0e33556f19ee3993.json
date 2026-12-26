@@ -1,5 +1,7 @@
 {"rule-digest": "0e33556f19ee3993",
  "parts": [
   {"id": "no-restriction", "text": "an expression has no restriction on the composite of operands", "observable": "yes", "restricts": "no"},
-  {"id": "techniques", "text": "the techniques used", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.6.2.3", "quote": "Each implementor will indicate the techniques used in handling arithmetic expressions."}],
- "pairs": []}
+  {"id": "techniques", "text": "the techniques used", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.6.2.3", "quote": "Each implementor will indicate the techniques used in handling arithmetic expressions."},
+  {"id": "receiving-items", "text": "an arithmetic expression is without the restriction on the composite of the receiving data items", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_2_3-6", "test-digest": "293aba3925299e74", "shows": ["no-restriction", "receiving-items"], "how": "read", "reader": "opus"}]}

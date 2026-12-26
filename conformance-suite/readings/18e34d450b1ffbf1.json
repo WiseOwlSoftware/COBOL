@@ -3,6 +3,8 @@
   {"id": "rule", "text": "a format 1 REPLACE statement must be terminated by a separator period", "observable": "yes", "restricts": "yes"},
   {"id": "off", "text": "a REPLACE OFF statement must be terminated by a separator period", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "r85-replace-off-without-period", "test-digest": "159b054dba3248fa", "shows": ["off"], "how": "read", "reader": "opus"},
   {"test": "r85-replace-off-without-period-control", "test-digest": "cd832533fb656a1b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-replace-without-period", "test-digest": "ecb56866a5f0e4e2", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "r85-replace-without-period-control", "test-digest": "6a9468343be44397", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w73a_separator_context_conforming", "test-digest": "29198786287345c3", "shows": [], "how": "read", "reader": "opus"}]}

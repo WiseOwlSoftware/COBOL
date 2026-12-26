@@ -4,7 +4,9 @@
   {"id": "no-hyphen", "text": "it must not be continued by the hyphen in the indicator area", "observable": "yes", "restricts": "yes"},
   {"id": "lines", "text": "it may be contained on one or more lines", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-SR-IV_4_2_2_4-p1", "test-digest": "e9a8e67435fa0537", "shows": ["any-character", "lines"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_3_2_1_2-1", "test-digest": "391d4d2ba0228442", "shows": ["any-character", "lines"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-SR-VI_3_4_3-1", "test-digest": "47875ab87a066e28", "shows": ["any-character", "lines"], "how": "read", "reader": "opus"},
   {"test": "pb5169-comment-entry-hyphen-continuation", "test-digest": "b09b029874dbd557", "shows": ["no-hyphen"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5169-comment-entry-hyphen-continuation-control", "test-digest": "cece6c7cac18e3e7", "shows": ["lines"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5169-date-compiled-hyphen-continuation", "test-digest": "1eb4bfe164fe4bc6", "shows": ["no-hyphen"], "how": "read", "reader": "claude-opus-5-6"},

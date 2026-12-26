@@ -12,5 +12,6 @@
   {"test": "2014-GR-14_9_47_3-38", "test-digest": "cce2897a3812b555", "shows": ["prime-22", "alternate-22", "locks-ignored"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_51_4-42", "test-digest": "f4e7fcf647227a48", "shows": ["output-21", "prime-22", "alternate-22"], "how": "read", "reader": "opus"},
   {"test": "merge_continues_after_a_write_that_is_not_successful", "test-digest": "1410ca5eea5916b7", "shows": ["equal-key"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "26ab89caefaba2a4", "shows": ["output-21", "extend-21"], "how": "read", "reader": "opus"},
   {"test": "write_indexed_key_collating_uniqueness", "test-digest": "8877a62e5405f1b7", "shows": ["output-21", "extend-21", "prime-22", "alternate-22", "collating", "equal-key"], "how": "read", "reader": "opus"},
   {"test": "write_indexed_uniqueness_by_the_collating_sequence", "test-digest": "0fd478c8226968d1", "shows": ["prime-22", "alternate-22", "collating"], "how": "read", "reader": "opus"}]}

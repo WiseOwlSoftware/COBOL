@@ -5,4 +5,5 @@
   {"id": "identifier", "text": "the same with identifier-1 and identifier-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_11_4-6", "test-digest": "f86753eca378bb6c", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf14_04", "test-digest": "a312f2159976c7fc", "shows": ["late", "literal"], "how": "read", "reader": "opus"},
   {"test": "pb5386_arith_receiver_identified_at_store", "test-digest": "ec32a0d9b600d6df", "shows": ["late"], "how": "read", "reader": "opus"}]}

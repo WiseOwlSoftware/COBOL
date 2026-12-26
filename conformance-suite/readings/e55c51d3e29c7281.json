@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "2002-GR-14_8_35_3-18", "test-digest": "193cb59a4f1aa77f", "shows": ["valid"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_35_3-23", "test-digest": "cd406711ba195aa8", "shows": ["valid"], "how": "read", "reader": "opus"},
-  {"test": "GR-14_9_39_4-21", "test-digest": "405e421972bbd420", "shows": ["valid"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_9_39_4-21", "test-digest": "405e421972bbd420", "shows": ["valid"], "how": "read", "reader": "opus"},
+  {"test": "set_locale_from_saved_locale", "test-digest": "deec7d57adc5810c", "shows": ["valid", "null", "no-saved-locale"], "how": "read", "reader": "opus"}]}

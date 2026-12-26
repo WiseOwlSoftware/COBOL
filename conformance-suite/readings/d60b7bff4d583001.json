@@ -22,6 +22,7 @@
   {"test": "1985-GR-IV_4_3_8-p2", "test-digest": "2546a83d9c3b8a77", "shows": ["contained"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_3_8_1-p3", "test-digest": "aaa4e7244793834b", "shows": ["f1-data-file", "f1-file", "f1-condition", "f2", "f4"], "how": "read", "reader": "opus"},
   {"test": "condition-name-qualified-by-its-cd-name-85", "test-digest": "9f2eafe2cf509342", "shows": ["f1-cd", "f1-condition"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf09_04", "test-digest": "f823369de2e3be02", "shows": ["f6-group"], "how": "read", "reader": "opus"},
   {"test": "g85_f29_03", "test-digest": "f7a0c66101a3dfd8", "shows": ["f5-line", "f5-in"], "how": "read", "reader": "opus"},
   {"test": "pb1456_other_report_counters_85", "test-digest": "ff2139dddfcc0378", "shows": ["f5-page", "f5-line"], "how": "read", "reader": "opus"},
   {"test": "pb5427-external-record-name-reused-sibling-85", "test-digest": "2780682f76464e44", "shows": [], "how": "read", "reader": "opus"},

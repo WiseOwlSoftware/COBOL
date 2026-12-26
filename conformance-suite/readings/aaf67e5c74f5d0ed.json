@@ -8,4 +8,6 @@
  "pairs": [
   {"test": "2002-GR-8_4_2_3_3-1", "test-digest": "bff33b4f6c766277", "shows": ["alphanumeric", "national", "sending"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "2002-SR-8_4_2_3_2-5", "test-digest": "b34b5da229344456", "shows": ["alphanumeric", "sending", "receiving"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb4305_unstring_sender_reference_modified_2002", "test-digest": "0ccb2bb83f595806", "shows": ["alphanumeric", "sending"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb202_odo_refmod_national_group", "test-digest": "db6c64dc49b8cc5c", "shows": ["national", "sending", "receiving"], "how": "read", "reader": "opus"},
+  {"test": "pb4305_unstring_sender_reference_modified_2002", "test-digest": "0ccb2bb83f595806", "shows": ["alphanumeric", "sending"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reference_modification_of_every_class", "test-digest": "b5a88f8151da31ab", "shows": ["alphanumeric", "boolean", "national", "sending", "receiving"], "how": "read", "reader": "opus"}]}

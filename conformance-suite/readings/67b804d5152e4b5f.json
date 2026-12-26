@@ -6,4 +6,5 @@
   {"id": "contained-files", "text": "so are the file connectors of a program contained in the initial program", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-11_10_4-3", "test-digest": "81843627743374f7", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "l1c15_initial_container_resets_nested", "test-digest": "213efce4d55d4c05", "shows": ["contained", "contained-files"], "how": "read", "reader": "opus"},
   {"test": "l1c21_initial_program_state", "test-digest": "a2b3499d6e6847ea", "shows": ["data", "files", "contained"], "how": "read", "reader": "opus"}]}

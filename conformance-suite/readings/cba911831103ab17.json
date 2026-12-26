@@ -5,6 +5,7 @@
   {"id": "space-after", "text": "and followed by a space", "observable": "yes", "restricts": "yes"},
   {"id": "two-characters", "text": "the operator of two characters, **, needs the spaces too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_2_2-T1_1", "test-digest": "52e39c6b0afce528", "shows": ["operators"], "how": "read", "reader": "opus"},
   {"test": "arithmetic_operators_with_spaces_control", "test-digest": "5284627621aefc84", "shows": [], "how": "read", "reader": "opus"},
   {"test": "binary-operator-no-space-before", "test-digest": "3e791687adea92e2", "shows": ["space-before"], "how": "read", "reader": "opus"},
   {"test": "binary-operator-no-space-before-parenthesis", "test-digest": "a49eee0387bae571", "shows": ["space-after"], "how": "read", "reader": "opus"},

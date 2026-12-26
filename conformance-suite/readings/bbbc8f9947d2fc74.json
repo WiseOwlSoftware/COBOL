@@ -1,5 +1,7 @@
 {"rule-digest": "bbbc8f9947d2fc74",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "usage-and-sign", "text": "the usage and the SIGN clause of data-name-2 are among the attributes that data-name-1 takes: all of the data attributes", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf11_05", "test-digest": "863d7a524e266f23", "shows": ["rule", "usage-and-sign"], "how": "read", "reader": "opus"},
   {"test": "pb7029-renames-ranges-and-attributes-85", "test-digest": "a9ffad626c51ee48", "shows": ["rule"], "how": "read", "reader": "opus"}]}

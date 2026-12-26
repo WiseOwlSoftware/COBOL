@@ -1,9 +1,11 @@
 {"rule-digest": "7f807d1fe5fc1c6b",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "later-name", "text": "a later data-name of the clause is not the name of an 01 record description, the first one is", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-name", "text": "a later data-name of the clause is not the name of an 01 record description, the first one is", "observable": "yes", "restricts": "yes"},
+  {"id": "no-record-of-the-file", "text": "an 01 item of the Working-Storage Section is not the name of a data record of the file: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-VII_3_5_3-1", "test-digest": "c053ba8dab877f17", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VII_3_5_3-1-control", "test-digest": "7c529a5e5a26b13c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "data-records-name-of-a-working-storage-record-85", "test-digest": "6725ad82f51a6f86", "shows": ["no-record-of-the-file"], "how": "read", "reader": "opus"},
   {"test": "data-records-second-name-of-level-02-85", "test-digest": "b4dffdb020c0b32f", "shows": ["rule", "later-name"], "how": "read", "reader": "opus"},
   {"test": "pb7031_code_set_data_records_fd_85", "test-digest": "33d590b8a41d3234", "shows": [], "how": "read", "reader": "opus"}]}

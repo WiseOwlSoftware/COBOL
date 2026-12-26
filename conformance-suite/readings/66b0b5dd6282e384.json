@@ -6,4 +6,5 @@
   {"id": "length", "text": "an argument of another length makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"}],
  "pairs": [
   {"test": "g85_bf03_08", "test-digest": "44c5b4279109c840", "shows": ["alphabetic"], "how": "read", "reader": "sonnet"},
-  {"test": "ord-numeric-argument", "test-digest": "400309f0c606e6a5", "shows": ["class"], "how": "read", "reader": "sonnet"}]}
+  {"test": "ord-numeric-argument", "test-digest": "400309f0c606e6a5", "shows": ["class"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb7024_char_ord", "test-digest": "f25ae265e1b2eca6", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

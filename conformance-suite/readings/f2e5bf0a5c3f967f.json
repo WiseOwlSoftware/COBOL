@@ -10,7 +10,9 @@
   {"id": "initialized-communication", "text": "an item of the Communication Section with a VALUE clause is initialized to the value", "observable": "yes", "restricts": "no"},
   {"id": "initial-state", "text": "VALUE clauses of the Working-Storage Section take effect only when the program is placed into its initial state", "observable": "yes", "restricts": "no"},
   {"id": "initial-state-communication", "text": "the same for the Communication Section", "observable": "yes", "restricts": "no"},
-  {"id": "undefined", "text": "the initial value of the other items is undefined", "observable": "no", "restricts": "no", "clause": "§1985:VI.5.15.6", "quote": "If the VALUE clause is not associated with a data item, the initial value of that data item is undefined."}],
+  {"id": "undefined", "text": "the initial value of the other items is undefined", "observable": "no", "restricts": "no", "clause": "§1985:VI.5.15.6", "quote": "If the VALUE clause is not associated with a data item, the initial value of that data item is undefined."},
+  {"id": "file-subordinate", "text": "no VALUE clause on a data item subordinate to a record of the File Section: only in condition-name entries", "observable": "yes", "restricts": "yes"},
+  {"id": "linkage-subordinate", "text": "no VALUE clause on a data item subordinate to a record of the Linkage Section: only in condition-name entries", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_5_15_6-1", "test-digest": "76101ef91ca98282", "shows": ["initialized"], "how": "read", "reader": "opus"},
   {"test": "cond-name-without-value-in-cd-85", "test-digest": "581f3043ac0d65d6", "shows": ["88-communication"], "how": "read", "reader": "opus"},
@@ -22,4 +24,6 @@
   {"test": "r85-value-in-the-file-section-control", "test-digest": "b9a590cededc7aac", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-value-in-the-linkage-section", "test-digest": "a228ba39610ad089", "shows": ["linkage"], "how": "read", "reader": "opus"},
   {"test": "r85-value-in-the-linkage-section-control", "test-digest": "c6ccb4a363eb36f5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-below-level-01-in-the-file-section-85", "test-digest": "cf90dfd097496e07", "shows": ["file-subordinate"], "how": "read", "reader": "opus"},
+  {"test": "value-below-level-01-in-the-linkage-section-85", "test-digest": "0e2fc374dee6eaf2", "shows": ["linkage-subordinate"], "how": "read", "reader": "opus"},
   {"test": "value-clauses-of-the-communication-section-85", "test-digest": "1ebdecf9176161ad", "shows": ["initialized-communication", "initial-state-communication"], "how": "read", "reader": "opus"}]}

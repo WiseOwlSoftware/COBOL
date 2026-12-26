@@ -19,7 +19,8 @@
   {"id": "exp-sign", "text": "the exponent has + or -", "observable": "yes", "restricts": "no"},
   {"id": "exp-sign-missing", "text": "NUMVAL-F of an exponent without a sign is in error", "observable": "yes", "restricts": "no"},
   {"id": "spaces", "text": "space-strings stand before and after the sign, after the E, after the sign of the exponent and at the end", "observable": "yes", "restricts": "no"},
-  {"id": "space-before-e", "text": "a space-string between the significand and E", "observable": "yes", "restricts": "no"}],
+  {"id": "space-before-e", "text": "a space-string between the significand and E", "observable": "yes", "restricts": "no"},
+  {"id": "exp-no-digit", "text": "an exponent with a sign and no digit is an incorrect argument: n has at least one digit", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "argument_classes_control", "test-digest": "4546dedb5f19a0cd", "shows": ["alnum-literal", "no-sign", "no-exponent"], "how": "read", "reader": "opus"},
   {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": ["alnum-item", "no-sign", "no-exponent"], "how": "read", "reader": "opus"},
@@ -30,4 +31,5 @@
   {"test": "numvalf_decimal_comma_and_spaces", "test-digest": "b803f94df89d30f2", "shows": ["alnum-literal", "no-sign", "lead-plus", "e-alnum-upper", "exp-sign"], "how": "read", "reader": "opus"},
   {"test": "pb3952_numval_f_exponent_sign_required", "test-digest": "a6e8ef481f54ef47", "shows": ["alnum-item", "no-sign", "e-alnum-upper", "e-alnum-lower", "exp-sign"], "how": "read", "reader": "opus"},
   {"test": "pb4096_test_numval_f_exponent_char_in_error", "test-digest": "15f1f58a02027ab6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["alnum-literal", "lead-minus", "e-alnum-upper", "exp-sign"], "how": "read", "reader": "opus"}]}
+  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["alnum-literal", "lead-minus", "e-alnum-upper", "exp-sign"], "how": "read", "reader": "opus"},
+  {"test": "suite14_numval_f_national_and_exponent_digits", "test-digest": "7b4d9999601fc3a2", "shows": ["alnum-item", "national-item", "no-sign", "exp-digits", "e-alnum-upper", "e-national-lower", "exp-sign", "exp-no-digit"], "how": "read", "reader": "opus"}]}

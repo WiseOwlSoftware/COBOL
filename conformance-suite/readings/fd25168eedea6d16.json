@@ -9,7 +9,8 @@
   {"id": "relative-key", "text": "the relative key item gets 1, 2, ... and keeps the number of the last record", "observable": "yes", "restricts": "no"},
   {"id": "termination", "text": "c) The termination is performed as if a CLOSE statement without optional phrases had been executed", "observable": "yes", "restricts": "no"},
   {"id": "terminate", "text": "b) an exception condition of the implicit WRITE without an applicable USE procedure that completes normally: the MERGE statement is terminated", "observable": "yes", "restricts": "no"},
-  {"id": "second-file-name-4-already", "text": "a second file-name-4 already in the open mode sets EC-SORT-MERGE-FILE-OPEN", "observable": "yes", "restricts": "no"}],
+  {"id": "second-file-name-4-already", "text": "a second file-name-4 already in the open mode sets EC-SORT-MERGE-FILE-OPEN", "observable": "yes", "restricts": "no"},
+  {"id": "sharing", "text": "a) the implicit OPEN has the phrase SHARING WITH NO OTHER", "observable": "no", "restricts": "no", "clause": "§2002:14.8.23.3 GR12", "quote": "the execution of such a USE procedure shall not cause the execution of any statement manipulating the file referenced by, or accessing the record area associated with, file-name-4", "reason": "an OPEN OUTPUT of a file that another connector has open is unsuccessful in every sharing mode, and with GIVING no other statement of the run unit may open the file while the MERGE writes it"}],
  "pairs": [
   {"test": "g2mrg-format-arms", "test-digest": "e44b638b440d7554", "shows": ["records", "termination"], "how": "read", "reader": "opus"},
   {"test": "merge_continues_after_a_write_that_is_not_successful", "test-digest": "1410ca5eea5916b7", "shows": ["use-write", "termination"], "how": "read", "reader": "opus"},

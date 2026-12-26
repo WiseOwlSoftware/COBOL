@@ -1,5 +1,10 @@
 {"rule-digest": "28d0b47039896e00",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "relative-key-item-accepted", "text": "data-name-1 that is the data item of the RELATIVE KEY clause is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "data-name-1-omitted", "text": "\"if specified\": START of a relative file without data-name-1 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_8_37_2-5", "test-digest": "a26c61af558ed0e9", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_37_2-5", "test-digest": "a26c61af558ed0e9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_37_2-5-control", "test-digest": "909447ac797724f9", "shows": ["relative-key-item-accepted"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_41_3-5", "test-digest": "7e8d532066740880", "shows": ["relative-key-item-accepted"], "how": "read", "reader": "opus"},
+  {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["data-name-1-omitted"], "how": "read", "reader": "opus"}]}

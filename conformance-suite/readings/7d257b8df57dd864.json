@@ -1,6 +1,8 @@
 {"rule-digest": "7d257b8df57dd864",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "not-at-end", "text": "a READ with the NOT AT END phrase alone is a sequential retrieval too: without NEXT it is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-VIII_4_5_3-3", "test-digest": "86b5ac2d76eabebd", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-VIII_4_5_3-3-control", "test-digest": "b78b5125a73d30a1", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-VIII_4_5_3-3-control", "test-digest": "b78b5125a73d30a1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5525-relative-not-at-end-85", "test-digest": "0526a53ff9d2d679", "shows": ["rule", "not-at-end"], "how": "read", "reader": "opus"}]}

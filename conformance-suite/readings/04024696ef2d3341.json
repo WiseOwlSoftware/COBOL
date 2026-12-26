@@ -2,9 +2,11 @@
  "parts": [
   {"id": "after", "text": "a line after the SOURCE-COMPUTER paragraph may be a free-form debugging line", "observable": "yes", "restricts": "no"},
   {"id": "before", "text": "a line before it may not", "observable": "yes", "restricts": "yes"},
-  {"id": "own-unit", "text": "in a source unit after the SOURCE-COMPUTER paragraph: a debugging line in the second source unit of the group, before the paragraph of that unit, is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "own-unit", "text": "in a source unit after the SOURCE-COMPUTER paragraph: a debugging line in the second source unit of the group, before the paragraph of that unit, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "contained", "text": "in a contained program, after the SOURCE-COMPUTER paragraph of the program that contains it, a debugging line is accepted and compiled", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-6_3_4-p1", "test-digest": "ab3aec3a1f7d97f9", "shows": ["after"], "how": "read", "reader": "opus"},
+  {"test": "debugging_line_of_a_contained_program_free", "test-digest": "9fd7cd8ddd557ea1", "shows": ["contained"], "how": "read", "reader": "opus"},
   {"test": "floating-debugging-line-after-source-computer-control", "test-digest": "d7f42a732a7c5267", "shows": ["after"], "how": "read", "reader": "opus"},
   {"test": "floating-debugging-line-in-the-second-program", "test-digest": "b4c520e73eb6363a", "shows": ["before", "own-unit"], "how": "read", "reader": "opus"},
   {"test": "floating-debugging-line-in-the-second-program-control", "test-digest": "dd4406b04f77f8f3", "shows": ["after"], "how": "read", "reader": "opus"},

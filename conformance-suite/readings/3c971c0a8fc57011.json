@@ -11,9 +11,16 @@
   {"id": "national-ordinal-accepted", "text": "c 1) an unsigned ordinal within the set is accepted FOR NATIONAL", "observable": "yes", "restricts": "no"},
   {"id": "repeat-national", "text": "a) a character specified twice in a national alphabet", "observable": "yes", "restricts": "yes"},
   {"id": "repeat-by-ordinal", "text": "a) a character specified once by a literal and once by its ordinal position", "observable": "yes", "restricts": "yes"},
-  {"id": "national-literal-several-characters-without", "text": "a national literal of several characters without THROUGH or ALSO is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "national-literal-several-characters-without", "text": "a national literal of several characters without THROUGH or ALSO is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "repeat-in-one-literal", "text": "a) a character twice inside one literal", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric-length-before-also", "text": "b 3) two characters in the literal before ALSO", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric-literal-several-characters", "text": "b 3) an alphanumeric literal of several characters without THROUGH or ALSO is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "same-character-two-alphabet-clauses", "text": "a) in that ALPHABET clause: the same character in two ALPHABET clauses is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "alphabet-character-and-its-ordinal", "test-digest": "bdff26f98d1523ef", "shows": ["repeat", "repeat-by-ordinal"], "how": "read", "reader": "opus"},
+  {"test": "alphabet-character-twice-in-one-literal", "test-digest": "ca4039fd09929c3b", "shows": ["repeat-in-one-literal"], "how": "read", "reader": "opus"},
+  {"test": "alphabet-literal-with-also-control", "test-digest": "440543b5ffa64efd", "shows": ["alphanumeric-literal-several-characters"], "how": "read", "reader": "opus"},
+  {"test": "alphabet-literals-control", "test-digest": "0dfb9ddf602b88c6", "shows": ["ordinal-accepted", "alphanumeric-literal-several-characters"], "how": "read", "reader": "opus"},
   {"test": "alphabet-national-literal", "test-digest": "4cfa3663884745a0", "shows": ["alphanumeric-literal"], "how": "read", "reader": "opus"},
   {"test": "alphabet-national-ordinal-above-the-native-set", "test-digest": "36b9998e84bdf6e4", "shows": ["national-numeric"], "how": "read", "reader": "opus"},
   {"test": "alphabet-national-ordinal-above-the-set", "test-digest": "01ca8db2990729e8", "shows": ["national-numeric"], "how": "read", "reader": "opus"},
@@ -21,6 +28,7 @@
   {"test": "alphabet-ordinal-with-a-sign", "test-digest": "0381de08b3a8a6d9", "shows": ["alphanumeric-numeric"], "how": "read", "reader": "opus"},
   {"test": "alphabet-two-characters-after-also", "test-digest": "ff020edb0cf00786", "shows": ["alphanumeric-length"], "how": "read", "reader": "opus"},
   {"test": "alphabet-two-characters-after-through", "test-digest": "f3eaa9ba37aa5ee5", "shows": ["alphanumeric-length"], "how": "read", "reader": "opus"},
+  {"test": "alphabet-two-characters-before-also", "test-digest": "3fe43e5764874906", "shows": ["alphanumeric-length-before-also"], "how": "read", "reader": "opus"},
   {"test": "file_collating_national_phrase_first", "test-digest": "84cc9bdb9a7c53fe", "shows": ["national-literal-several-characters-without"], "how": "read", "reader": "opus"},
   {"test": "pb1091-alphabet-ordinal-beyond-int32", "test-digest": "6263ae5d7a29e070", "shows": ["alphanumeric-numeric"], "how": "read", "reader": "opus"},
   {"test": "pb770-alphabet-duplicate-character", "test-digest": "f387e3776ee30683", "shows": ["repeat"], "how": "read", "reader": "opus"},
@@ -34,4 +42,5 @@
   {"test": "suite14-alphabet-national-two-characters-also", "test-digest": "708252ac3fed9bc2", "shows": ["national-length"], "how": "read", "reader": "opus"},
   {"test": "suite14-alphabet-national-two-characters-through", "test-digest": "05a2d744bca00456", "shows": ["national-length"], "how": "read", "reader": "opus"},
   {"test": "suite14-alphabet-national-zero-ordinal", "test-digest": "2ec7217872b2cee5", "shows": ["national-numeric"], "how": "read", "reader": "opus"},
-  {"test": "suite14_alphabet_national_literal_phrases", "test-digest": "548ac7ec0aacc804", "shows": ["national-ordinal-accepted"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_alphabet_national_literal_phrases", "test-digest": "548ac7ec0aacc804", "shows": ["national-ordinal-accepted"], "how": "read", "reader": "opus"},
+  {"test": "suite14_symbolic_characters_in_alphabets", "test-digest": "41c094d7189e5eec", "shows": ["same-character-two-alphabet-clauses"], "how": "read", "reader": "opus"}]}

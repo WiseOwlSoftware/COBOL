@@ -5,10 +5,14 @@
   {"id": "exit-method", "text": "an EXIT METHOD in the range ends it", "observable": "yes", "restricts": "no"},
   {"id": "exit-program", "text": "an EXIT PROGRAM in the range ends it: the PERFORM is not active when the program is entered again", "observable": "yes", "restricts": "no"},
   {"id": "goback", "text": "a GOBACK in the range ends it: the PERFORM is not active when the program is entered again", "observable": "yes", "restricts": "no"},
-  {"id": "declaratives", "text": "the declarative procedures executed as a result of the statements in the range are included", "observable": "yes", "restricts": "no"}],
+  {"id": "declaratives", "text": "the declarative procedures executed as a result of the statements in the range are included", "observable": "yes", "restricts": "no"},
+  {"id": "other-element", "text": "an EXIT PROGRAM or GOBACK of another source element (a program called from within the range) does not end the PERFORM", "observable": "yes", "restricts": "no"},
+  {"id": "other-instance", "text": "an EXIT or GOBACK of ANOTHER INSTANCE of the same source element (a recursive activation from within the range) does not end the PERFORM", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-X_5_4_4-2", "test-digest": "b1d085e4015b978b", "shows": ["exit-program"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_2_1_1-p5", "test-digest": "fa412a498141655c", "shows": ["exit-program", "goback", "other-element"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_27_3-10", "test-digest": "9f35f099734297d4", "shows": ["exit-function", "exit-method"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_27_3-10-2", "test-digest": "22a1bf6741d498c3", "shows": ["transfer"], "how": "read", "reader": "opus"},
+  {"test": "ec_range_perform_varying", "test-digest": "bdff84b03c3919e6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb440_perform_range_composition", "test-digest": "caaa5f1efe1f6aa1", "shows": ["transfer"], "how": "read", "reader": "opus"},
   {"test": "perform_range_includes_a_use_procedure", "test-digest": "066d5932db505a87", "shows": ["declaratives"], "how": "read", "reader": "opus"}]}

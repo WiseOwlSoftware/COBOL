@@ -2,7 +2,15 @@
  "parts": [
   {"id": "fixed", "text": "two fixed-length groups are compatible", "observable": "yes", "restricts": "no"},
   {"id": "typed", "text": "two strongly-typed groups of one type are compatible", "observable": "yes", "restricts": "no"},
-  {"id": "types", "text": "two strongly-typed groups of different types are not", "observable": "yes", "restricts": "yes"}],
+  {"id": "types", "text": "two strongly-typed groups of different types are not", "observable": "yes", "restricts": "yes"},
+  {"id": "weak-types", "text": "unless they are strongly typed: two groups of different type definitions without STRONG are compatible", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_5_1_12_1-p4-types", "test-digest": "a618cd68af4da9b1", "shows": ["types"], "how": "read", "reader": "opus"},
-  {"test": "GR-8_5_1_12_1-p4-types-control", "test-digest": "8f1b97a643aabbe4", "shows": ["typed"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-8_5_1_12_1-p4-types-control", "test-digest": "8f1b97a643aabbe4", "shows": ["typed"], "how": "read", "reader": "opus"},
+  {"test": "call_with_compatible_variable_length_groups", "test-digest": "bd67eb381129ad76", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb204-nested-vlg-element-width", "test-digest": "fabb4ef718042c71", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb204-nested-vlg-position", "test-digest": "abf17db0b24ed23f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb204-nested-vlg-table-correspondence", "test-digest": "718caa21168846fb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8332-national-element-opposite-one-byte", "test-digest": "31cb43b9e00207ba", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8332-national-element-opposite-one-byte-ok", "test-digest": "a73667d90fd461b3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_fixed_length_groups_compatible", "test-digest": "01f4694952d3d12d", "shows": ["fixed", "typed", "weak-types"], "how": "read", "reader": "opus"}]}

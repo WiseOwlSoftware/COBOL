@@ -2,8 +2,10 @@
  "parts": [
   {"id": "free", "text": "the word is no longer reserved and may be used as a data-name", "observable": "yes", "restricts": "no"},
   {"id": "function-name", "text": "may be used as a user-defined intrinsic name", "observable": "yes", "restricts": "no"},
-  {"id": "withdrawn", "text": "any syntax requiring the word is not available", "observable": "yes", "restricts": "yes"}],
+  {"id": "withdrawn", "text": "any syntax requiring the word is not available", "observable": "yes", "restricts": "yes"},
+  {"id": "other-user-word", "text": "or any other user-defined word: the word is a paragraph-name and a section-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "cobol_words_undefine_a_procedure_name", "test-digest": "ccc96cd0035d4a6e", "shows": ["other-user-word"], "how": "read", "reader": "opus"},
   {"test": "cobol_words_undefine_function_name", "test-digest": "6f6f6722b7c479f7", "shows": ["function-name"], "how": "read", "reader": "opus"},
   {"test": "cobol_words_undefine_picture_leaves_pic", "test-digest": "21889a7e0ad9699f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1372-cobol-words-undefined-picture-syntax-withdrawn", "test-digest": "8669656ec97e134c", "shows": ["withdrawn"], "how": "read", "reader": "opus"},

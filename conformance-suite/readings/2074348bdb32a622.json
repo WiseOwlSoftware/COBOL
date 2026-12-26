@@ -1,9 +1,11 @@
 {"rule-digest": "2074348bdb32a622",
  "parts": [
   {"id": "created", "text": "each formal parameter is replaced by its actual parameter", "observable": "yes", "restricts": "no"},
-  {"id": "number", "text": "as many parameters as the CLASS-ID paragraph has", "observable": "yes", "restricts": "yes"}],
+  {"id": "number", "text": "as many parameters as the CLASS-ID paragraph has: more are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "number-fewer", "text": "as many parameters as the CLASS-ID paragraph has: fewer are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "GR-12_3_8_4-5", "test-digest": "72d903cd5d089a11", "shows": ["created"], "how": "read", "reader": "opus"},
+  {"test": "expands-too-few-parameters", "test-digest": "86a26212b7f414ea", "shows": ["number-fewer"], "how": "read", "reader": "opus"},
   {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["created"], "how": "read", "reader": "opus"},
   {"test": "pb759-expands-parameter-count", "test-digest": "3fca86ebdf967883", "shows": ["number"], "how": "read", "reader": "opus"},
   {"test": "pb759-expands-parameter-count-control", "test-digest": "9dd38c8a7954fd26", "shows": [], "how": "read", "reader": "opus"}]}

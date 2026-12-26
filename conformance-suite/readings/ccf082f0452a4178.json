@@ -6,4 +6,5 @@
   {"id": "without-finally-phrase-control-goes", "text": "without a FINALLY phrase control goes to the end of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_28_4-15", "test-digest": "65547432b4f70d2d", "shows": ["without-finally-phrase-control-goes"], "how": "read", "reader": "opus"},
-  {"test": "pb434_finally_exit_perform_admitted", "test-digest": "9f698604dda494ab", "shows": ["finally", "exit"], "how": "read", "reader": "opus"}]}
+  {"test": "pb434_finally_exit_perform_admitted", "test-digest": "9f698604dda494ab", "shows": ["finally", "exit"], "how": "read", "reader": "opus"},
+  {"test": "perform_exception_in_handlers_2023", "test-digest": "0d4307b66baea35e", "shows": ["finally"], "how": "read", "reader": "opus"}]}

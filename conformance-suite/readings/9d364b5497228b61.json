@@ -2,7 +2,9 @@
  "parts": [
   {"id": "next", "text": "NEXT specified or implied and the record that follows duplicates the alternate record key: '02'", "observable": "yes", "restricts": "no"},
   {"id": "previous", "text": "PREVIOUS specified and the record that precedes duplicates the alternate record key: '02'", "observable": "yes", "restricts": "no"},
-  {"id": "random", "text": "a random READ by an alternate key with duplicates, no sequential access: the status is not 02", "observable": "yes", "restricts": "no"}],
+  {"id": "random", "text": "a random READ by an alternate key with duplicates, no sequential access: the status is not 02", "observable": "yes", "restricts": "no"},
+  {"id": "no-duplicate-beside", "text": "the key has duplicates, but the record that follows (NEXT) or precedes (PREVIOUS) has another key value: the status is 00", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_29_3-24", "test-digest": "c78a1bd87d16ac38", "shows": ["next"], "how": "read", "reader": "opus"},
-  {"test": "pb5117_random_read_dup_status", "test-digest": "e896f35ff32a5d93", "shows": ["next", "random"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5117_random_read_dup_status", "test-digest": "e896f35ff32a5d93", "shows": ["next", "random"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "26ab89caefaba2a4", "shows": ["next", "previous", "no-duplicate-beside"], "how": "read", "reader": "opus"}]}

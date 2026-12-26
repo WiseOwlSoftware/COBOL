@@ -2,7 +2,8 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: RAISING object-class-name-1 that is in the REPOSITORY paragraph is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "format-1-refused", "text": "FORMATS 1 AND 2: in a division with sections: RAISING object-class-name-1 that is not in the REPOSITORY paragraph is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-1-refused", "text": "FORMATS 1 AND 2: in a division with sections: RAISING object-class-name-1 that is not in the REPOSITORY paragraph is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "not-a-class", "text": "the name is in the REPOSITORY paragraph but is that of an interface: refused after FACTORY OF", "observable": "yes", "restricts": "yes", "open-at": ["SR-14.9.49.3-16"], "clause": "§2023:14.9.49.3", "quote": "shall be the name of an interface specified in the REPOSITORY paragraph", "reason": "The USE statement permits an interface-name in the same place, so a name of an interface breaks no rule there."}],
  "pairs": [
   {"test": "2014-SR-14_2_2-8", "test-digest": "bd82d445b19ffc61", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "SR-14_2_2-8", "test-digest": "bf7ca78d60174185", "shows": [], "how": "read", "reader": "opus"},
@@ -12,6 +13,7 @@
   {"test": "pb365_use_eo_interface_two_pass", "test-digest": "33bd73b3bdebd7a5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pd-raising-class-not-in-repository-with-sections", "test-digest": "82e98392417e9b60", "shows": ["rule", "format-1-refused"], "how": "read", "reader": "opus"},
+  {"test": "pd-raising-factory-of-an-interface", "test-digest": "5a6d3046a36b2fe1", "shows": ["not-a-class"], "how": "read", "reader": "opus"},
   {"test": "pd-raising-with-sections-control", "test-digest": "43b03af096195f4c", "shows": ["format-1"], "how": "read", "reader": "opus"},
   {"test": "strong14-pd-raising-class-legal", "test-digest": "45bafea472b9ceb6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "use-eo-class-not-in-repository", "test-digest": "b1db75dce5815f8f", "shows": ["rule", "format-1-refused"], "how": "read", "reader": "opus"},

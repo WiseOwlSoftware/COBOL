@@ -8,7 +8,8 @@
   {"id": "exp-digits", "text": "the exponent has one to four digits", "observable": "yes", "restricts": "no"},
   {"id": "e-alnum", "text": "alphanumeric E in either case", "observable": "yes", "restricts": "no"},
   {"id": "e-national", "text": "national E in either case", "observable": "yes", "restricts": "no"},
-  {"id": "spaces", "text": "space-strings stand before and after the sign, after the E, after the sign of the exponent and at the end", "observable": "yes", "restricts": "no"}],
+  {"id": "spaces", "text": "space-strings stand before and after the sign, after the E, after the sign of the exponent and at the end", "observable": "yes", "restricts": "no"},
+  {"id": "exp-no-digit", "text": "an exponent with a sign and no digit is an incorrect argument: n has at least one digit", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-AR-15_56_2-3", "test-digest": "0c2b0bedc37643d7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_56_3-1", "test-digest": "470774484d858fbf", "shows": ["significand"], "how": "read", "reader": "opus"},
@@ -18,4 +19,5 @@
   {"test": "numval-f-of-a-numeric-item", "test-digest": "5b90cada51c10fb0", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "numval_f_letter_case_national_and_native_value", "test-digest": "5c5adfdcb101712c", "shows": ["significand", "point-first", "point-last", "exp-sign", "e-alnum", "e-national", "spaces"], "how": "read", "reader": "opus"},
   {"test": "numvalf_decimal_comma_and_spaces", "test-digest": "b803f94df89d30f2", "shows": ["significand"], "how": "read", "reader": "opus"},
-  {"test": "pb3952_numval_f_exponent_sign_required", "test-digest": "a6e8ef481f54ef47", "shows": ["e-alnum"], "how": "read", "reader": "opus"}]}
+  {"test": "pb3952_numval_f_exponent_sign_required", "test-digest": "a6e8ef481f54ef47", "shows": ["e-alnum"], "how": "read", "reader": "opus"},
+  {"test": "suite14_numval_f_national_and_exponent_digits", "test-digest": "7b4d9999601fc3a2", "shows": ["exp-digits", "exp-no-digit"], "how": "read", "reader": "opus"}]}

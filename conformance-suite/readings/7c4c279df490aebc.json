@@ -4,4 +4,6 @@
   {"id": "mode", "text": "with MODE it is that of the phrase, whatever the clause", "observable": "yes", "restricts": "no"},
   {"id": "rounded-mode-phrase-program-default", "text": "ROUNDED with no MODE phrase in a program with no DEFAULT ROUNDED clause (the rounding is that 11.9.6 gives for the absent clause)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-11_9_6_3-2", "test-digest": "c75d183af15d9814", "shows": ["rounded-mode-phrase-program-default"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-11_9_6_3-1", "test-digest": "0a7094386bff508b", "shows": ["default", "mode"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_9_6_3-2", "test-digest": "c75d183af15d9814", "shows": ["rounded-mode-phrase-program-default"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_7_4_3-1", "test-digest": "c94c2f17e40edb0c", "shows": ["default"], "how": "read", "reader": "opus"}]}

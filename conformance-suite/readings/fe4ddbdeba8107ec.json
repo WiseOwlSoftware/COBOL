@@ -6,5 +6,6 @@
   {"id": "alone", "text": "a SIZE ERROR phrase without a NOT SIZE ERROR phrase: control goes to the end of the statement", "observable": "yes", "restricts": "no"},
   {"id": "not-size-error-alone-size", "text": "NOT SIZE ERROR alone, no size error: its statement is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "4e685a88802ce5f5", "shows": ["ignored", "notse", "end", "alone"], "how": "read", "reader": "opus"},
   {"test": "2002-FMT-14_8_40_1", "test-digest": "ce4429e0961a1665", "shows": ["not-size-error-alone-size"], "how": "read", "reader": "opus"},
   {"test": "suite14_size_error_phrases", "test-digest": "8f2b1d7b5193d2ec", "shows": ["ignored", "notse", "end"], "how": "read", "reader": "opus"}]}

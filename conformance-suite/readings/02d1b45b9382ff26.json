@@ -11,4 +11,5 @@
   {"id": "value", "text": "the character that states the result of the comparison", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "AR-15_51_3-3", "test-digest": "848883fc271a60d1", "shows": ["alph1", "anum1", "alph2", "anum2", "type"], "how": "read", "reader": "opus"},
-  {"test": "RV-15_51_4-1", "test-digest": "f00a1c57b49ff7e0", "shows": ["anum1", "nat1", "anum2", "nat2", "type"], "how": "read", "reader": "opus"}]}
+  {"test": "RV-15_51_4-1", "test-digest": "f00a1c57b49ff7e0", "shows": ["anum1", "nat1", "anum2", "nat2", "type"], "how": "read", "reader": "opus"},
+  {"test": "locale_compare_in_every_locale", "test-digest": "2cb19e0527d8866e", "shows": ["anum1", "nat1", "alph2", "anum2", "nat2", "loc", "type", "value"], "how": "read", "reader": "opus"}]}

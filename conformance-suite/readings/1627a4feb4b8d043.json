@@ -4,8 +4,11 @@
   {"id": "extend-first", "text": "in the extend mode the first record has a key greater than the highest key in the file", "observable": "yes", "restricts": "no"},
   {"id": "extend-subsequent", "text": "and each later record has a higher key than the one before", "observable": "yes", "restricts": "no"},
   {"id": "collating", "text": "the order is that of the collating sequence of the file", "observable": "yes", "restricts": "no"},
-  {"id": "equal-key", "text": "a key equal to the highest one is not greater: the WRITE is unsuccessful", "observable": "yes", "restricts": "no"}],
+  {"id": "equal-key", "text": "a key equal to the highest one is not greater: the WRITE is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "refused-key-not-counted", "text": "the key to exceed is the highest one written: the key of a refused WRITE does not take its place", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-12_4_5_7_3-8", "test-digest": "87dfa68526c4a86d", "shows": ["collating"], "how": "read", "reader": "opus"},
+  {"test": "l1_open_extend_position", "test-digest": "bd26a61b8bf58798", "shows": ["extend-first"], "how": "read", "reader": "opus"},
   {"test": "merge_continues_after_a_write_that_is_not_successful", "test-digest": "1410ca5eea5916b7", "shows": ["equal-key"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "26ab89caefaba2a4", "shows": ["ascending", "extend-first", "extend-subsequent", "refused-key-not-counted"], "how": "read", "reader": "opus"},
   {"test": "pb7903_rollback_write_position", "test-digest": "000f398a04169e0a", "shows": [], "how": "read", "reader": "opus"}]}

@@ -2,7 +2,10 @@
  "parts": [
   {"id": "a", "text": "22 for a record that exists in a relative file", "observable": "yes", "restricts": "no"},
   {"id": "b", "text": "22 for a duplicate prime key", "observable": "yes", "restricts": "no"},
-  {"id": "c", "text": "22 for a duplicate alternate key without DUPLICATES, on WRITE and REWRITE", "observable": "yes", "restricts": "no"}],
+  {"id": "c", "text": "22 for a duplicate alternate key without DUPLICATES, on WRITE and REWRITE", "observable": "yes", "restricts": "no"},
+  {"id": "later-alternate-key", "text": "the duplicate stands in an alternate key without DUPLICATES that is not the first one, on WRITE and on REWRITE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_12_4-2", "test-digest": "b3a7805b0ce43c12", "shows": ["a"], "how": "read", "reader": "opus"},
-  {"test": "pb344_use_mode_invalid_key_2023", "test-digest": "dd8fa4aa1a627692", "shows": ["b"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-9_1_12_4-2-2", "test-digest": "156f64c7a3a2a9b4", "shows": ["b", "c", "later-alternate-key"], "how": "read", "reader": "opus"},
+  {"test": "pb344_use_mode_invalid_key_2023", "test-digest": "dd8fa4aa1a627692", "shows": ["b"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "26ab89caefaba2a4", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,8 @@
 {"rule-digest": "f6c144177e59f364",
  "parts": [
   {"id": "recv", "text": "an unassociated based entry or a type declaration takes the length of a receiving item", "observable": "yes", "restricts": "no"},
-  {"id": "send", "text": "otherwise the length is that of a sending item", "observable": "yes", "restricts": "no"}],
+  {"id": "send", "text": "otherwise the length is that of a sending item", "observable": "yes", "restricts": "no"},
+  {"id": "nested", "text": "any subordinate entry: the entry with the DEPENDING phrase stands in a group inside argument-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_12_3-2-2", "test-digest": "84031dc4137633e1", "shows": ["recv", "send"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_12_3-2", "test-digest": "fd0201d2e7bbec9b", "shows": ["send", "nested"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_12_3-2-2", "test-digest": "84031dc4137633e1", "shows": ["recv", "send"], "how": "read", "reader": "opus"}]}

@@ -6,4 +6,5 @@
   {"id": "not-ignored", "text": "NOT SIZE ERROR is ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_6_4-L3_4", "test-digest": "e71b114a89b5e7f5", "shows": ["fatal", "not-ignored"], "how": "read", "reader": "sonnet"},
+  {"test": "standard_arithmetic_underflow_is_fatal_2002", "test-digest": "1554022a05ab4d27", "shows": ["fatal", "not-ignored"], "how": "read", "reader": "opus"},
   {"test": "suite02_size_error_condition_names", "test-digest": "9e170ded1dddb495", "shows": ["overflow", "underflow"], "how": "read", "reader": "sonnet"}]}

@@ -2,8 +2,11 @@
  "parts": [
   {"id": "declaratives", "text": "a section in the declaratives with the segment-number 50", "observable": "yes", "restricts": "yes"},
   {"id": "highest", "text": "49 is accepted in the declaratives", "observable": "yes", "restricts": "no"},
-  {"id": "elsewhere", "text": "a section outside the declaratives may have 50 or more", "observable": "yes", "restricts": "no"}],
+  {"id": "elsewhere", "text": "a section outside the declaratives may have 50 or more", "observable": "yes", "restricts": "no"},
+  {"id": "later-section", "text": "a later section of the declaratives has the segment-number 50 and the first complies: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-XVI_3_2_3-1-control", "test-digest": "c0437a783cee157c", "shows": ["highest", "elsewhere"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_2_3-3", "test-digest": "34ac2a9309d0d137", "shows": ["declaratives"], "how": "read", "reader": "opus"},
+  {"test": "segment-50-in-the-second-declarative-section", "test-digest": "a45d4830d82018a3", "shows": ["declaratives", "later-section"], "how": "read", "reader": "opus"},
+  {"test": "segment-50-in-the-second-declarative-section-control", "test-digest": "5910a20a320ba519", "shows": ["highest"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7035_segment_number_range_and_declaratives", "test-digest": "ae06f6627a8db7a8", "shows": ["highest", "elsewhere"], "how": "read", "reader": "opus"}]}

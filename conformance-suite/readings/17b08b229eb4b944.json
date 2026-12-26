@@ -18,6 +18,7 @@
   {"test": "numeric-edited-value-decimal-truncation", "test-digest": "92b42ebbe5389e86", "shows": ["digits"], "how": "read", "reader": "opus"},
   {"test": "numeric-edited-value-digit-truncation", "test-digest": "03265f9f2dc07802", "shows": ["digits"], "how": "read", "reader": "opus"},
   {"test": "numeric-edited-value-literal-control", "test-digest": "c0f06e0442cfb32d", "shows": ["format-1"], "how": "read", "reader": "opus"},
+  {"test": "numeric-edited-value-one-digit-too-many", "test-digest": "21910b179aef76ef", "shows": ["digits"], "how": "read", "reader": "opus"},
   {"test": "numeric-edited-value-sign-truncation", "test-digest": "35d9670fb74835af", "shows": ["sign"], "how": "read", "reader": "opus"},
   {"test": "pb3566_numeric_edited_value_zero_2023", "test-digest": "d8ace4937feb6159", "shows": ["zero"], "how": "read", "reader": "opus"},
   {"test": "pb3566_numeric_edited_value_zero_figurative", "test-digest": "adac2f72d243925c", "shows": ["zero"], "how": "read", "reader": "opus"},

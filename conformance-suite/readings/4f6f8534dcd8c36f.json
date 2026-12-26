@@ -1,5 +1,12 @@
 {"rule-digest": "4f6f8534dcd8c36f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted", "text": "a literal of whole groups is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "each", "text": "Each: a later sequence is short and the first complies", "observable": "yes", "restricts": "yes"},
+  {"id": "even-not-whole", "text": "the number that map to a national character: six digits, an even number that is no whole number of groups, are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2002-hex-national-literal-misgrouped", "test-digest": "c9221026d79555cc", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-hex-national-literal-misgrouped", "test-digest": "c9221026d79555cc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2002-hex-national-literal-misgrouped-control", "test-digest": "ae6aed4709ca0a53", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "hexadecimal-national-literal-of-six-digits", "test-digest": "2c048308c5469ce3", "shows": ["rule", "each", "even-not-whole"], "how": "read", "reader": "opus"},
+  {"test": "hexadecimal-national-literal-one-digit-too-long", "test-digest": "1aa5af37f08a7a5f", "shows": ["rule", "each"], "how": "read", "reader": "opus"},
+  {"test": "hexadecimal-national-literal-with-an-incomplete-last-group", "test-digest": "62bf342c47436516", "shows": ["rule", "each"], "how": "read", "reader": "opus"}]}

@@ -11,5 +11,5 @@
   {"test": "pb965_odo_group_argument_length", "test-digest": "b60e95abe0ebe422", "shows": ["argument-group"], "how": "read", "reader": "opus"},
   {"test": "suite14-group-formal-longer-than-argument", "test-digest": "27a1089a2742c38c", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "suite14-odo-formal-longer-than-argument", "test-digest": "efa3788157684fa6", "shows": ["length"], "how": "read", "reader": "opus"},
-  {"test": "suite14_group_formal_shorter_than_argument", "test-digest": "54a5cee4f14cfb11", "shows": ["formal-parameter-shorter-than-argument"], "how": "read", "reader": "opus"},
+  {"test": "suite14_group_formal_shorter_than_argument", "test-digest": "54a5cee4f14cfb11", "shows": ["argument-group", "formal-parameter-shorter-than-argument"], "how": "read", "reader": "opus"},
   {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": [], "how": "read", "reader": "opus"}]}

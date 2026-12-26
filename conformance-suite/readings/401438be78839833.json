@@ -6,14 +6,17 @@
   {"id": "nonzero", "text": "and nonzero", "observable": "yes", "restricts": "yes"},
   {"id": "otherwise", "text": "unless otherwise specified in the associated rules", "observable": "yes", "restricts": "no"},
   {"id": "no-decimal-point", "text": "an integer literal has no decimal point: one with only zeros after the point is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "unsigned-nonzero-integer-literal-accepted", "text": "an unsigned nonzero integer literal is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "unsigned-nonzero-integer-literal-accepted", "text": "an unsigned nonzero integer literal is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "later-integer", "text": "integer-n (n = 1, 2, ...): integer-2 of a clause is held to the rule as integer-1 is", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-III_2-p141", "test-digest": "3a69355c3cbe2d25", "shows": ["no-decimal-point"], "how": "read", "reader": "opus"},
   {"test": "occurs-integer-floating-literal", "test-digest": "565c982870a1d2ca", "shows": ["fixed-point"], "how": "read", "reader": "opus"},
   {"test": "occurs-integer-floating-literal-control", "test-digest": "2448b572717cd80a", "shows": ["unsigned-nonzero-integer-literal-accepted"], "how": "read", "reader": "opus"},
   {"test": "occurs-integer-with-a-fraction", "test-digest": "2d7605cc6edb6b02", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "occurs-signed-integer", "test-digest": "e2dc53f6906d6bd6", "shows": ["unsigned"], "how": "read", "reader": "opus"},
+  {"test": "occurs-signed-second-integer", "test-digest": "6b21881dae777133", "shows": ["unsigned", "later-integer"], "how": "read", "reader": "opus"},
   {"test": "pb859-occurs-zero-times", "test-digest": "cd208ad13425bf30", "shows": ["nonzero"], "how": "read", "reader": "opus"},
   {"test": "pb859_integer_n_zero_permitted", "test-digest": "6ace0d8dffc45d42", "shows": ["otherwise"], "how": "read", "reader": "opus"},
   {"test": "pb9186-signed-constant-as-occurs", "test-digest": "b2d79af470dd5a9b", "shows": ["unsigned"], "how": "read", "reader": "opus"},
+  {"test": "pb9186-signed-constant-as-perform-times", "test-digest": "5235f389b0f27d7e", "shows": ["unsigned"], "how": "read", "reader": "opus"},
   {"test": "pb9186_constant_of_an_expression_is_unsigned", "test-digest": "5d783bccee48ada9", "shows": [], "how": "read", "reader": "opus"}]}

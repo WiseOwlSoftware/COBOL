@@ -2,9 +2,13 @@
  "parts": [
   {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"},
+  {"id": "absent", "text": "the check at run time succeeds: the condition does not exist", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_51", "test-digest": "70268af47999cbc8", "shows": ["name", "category", "condition"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-14_6_12_1_5-T14_62", "test-digest": "292a468cfb943b4f", "shows": ["condition"], "how": "read", "reader": "sonnet"},
-  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
-  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2014-GR-14_6_12_1_5-T14_62", "test-digest": "292a468cfb943b4f", "shows": ["condition"], "how": "read", "reader": "opus"},
+  {"test": "pb2985_active_class_formal_universal_invocation", "test-digest": "2a1564efe0b00fb9", "shows": ["name", "condition", "absent"], "how": "read", "reader": "opus"},
+  {"test": "pb7811_covariant_override_universal_2002", "test-digest": "f02531ad5ff047e3", "shows": ["absent"], "how": "read", "reader": "opus"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "opus"},
+  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "category"], "how": "read", "reader": "opus"},
+  {"test": "universal_reference_and_the_rules_of_conformance", "test-digest": "f7a686ad1b44d76f", "shows": ["name", "condition", "absent"], "how": "read", "reader": "opus"}]}

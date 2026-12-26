@@ -11,7 +11,9 @@
  "pairs": [
   {"test": "1985-GR-VI_6_19_4-3", "test-digest": "df86277fe07080d2", "shows": ["not-to-numeric"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_19_4-3-control", "test-digest": "1755c4d41497bbeb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f13_04", "test-digest": "5ce31487eadaf180", "shows": ["others"], "how": "read", "reader": "opus"},
   {"test": "move-space-to-a-later-receiver-85", "test-digest": "b2a4ec54ef1b43f8", "shows": ["later-receiver-category-sender-may"], "how": "read", "reader": "opus"},
+  {"test": "move-space-to-a-later-receiver-85-control", "test-digest": "cf0559ca26e03c48", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb510_figurative_keyword_spellings", "test-digest": "1452382fec357ff1", "shows": ["zero"], "how": "read", "reader": "opus"},
   {"test": "pb5677_figurative_digit_to_noninteger_85", "test-digest": "15acaf14bbee7013", "shows": ["figurative"], "how": "read", "reader": "opus"},
   {"test": "r85-move-alphabetic-to-numeric", "test-digest": "6c12c4efde28ba70", "shows": ["not-to-numeric"], "how": "read", "reader": "opus"},

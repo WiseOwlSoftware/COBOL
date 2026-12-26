@@ -3,9 +3,11 @@
   {"id": "group-item", "text": "only if the subject of the entry is a group item", "observable": "yes", "restricts": "yes"},
   {"id": "not-strong", "text": "that is not strongly typed", "observable": "yes", "restricts": "yes"},
   {"id": "group-item-accepted", "text": "a group item is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "type-declaration-without-strong-accepted", "text": "a type declaration without STRONG is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "type-declaration-without-strong-accepted", "text": "a type declaration without STRONG is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "not-strong-subordinate", "text": "that is not strongly typed: a group item subordinate to a type declaration with STRONG", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-13_18_29_2-1", "test-digest": "39b270c41b9e64f3", "shows": ["not-strong"], "how": "read", "reader": "opus"},
+  {"test": "group-usage-below-a-strong-type", "test-digest": "16a6c5ee49e67248", "shows": ["not-strong", "not-strong-subordinate"], "how": "read", "reader": "opus"},
   {"test": "group_usage_on_a_group", "test-digest": "8ac55cee204caff8", "shows": ["group-item-accepted"], "how": "read", "reader": "opus"},
   {"test": "group_usage_on_a_weakly_typed_group", "test-digest": "4db5977507cff368", "shows": ["type-declaration-without-strong-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb79-group-usage-not-a-group", "test-digest": "06c237d4c870c220", "shows": ["group-item"], "how": "read", "reader": "opus"}]}

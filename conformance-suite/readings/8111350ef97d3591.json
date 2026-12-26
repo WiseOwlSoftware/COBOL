@@ -7,7 +7,8 @@
   {"id": "implied", "text": "the same where the BY REFERENCE phrase is implied", "observable": "yes", "restricts": "yes"},
   {"id": "content", "text": "without BY REFERENCE such an item is accepted", "observable": "yes", "restricts": "no"},
   {"id": "report-section", "text": "a data item of a section that is not listed (the report section) is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "format-3", "text": "the rule in format 3, a CALL with AS", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-3", "text": "the rule in format 3, a CALL with AS", "observable": "yes", "restricts": "yes"},
+  {"id": "object-local", "text": "in a method an item of its local-storage section is accepted BY REFERENCE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_4_2-3", "test-digest": "64d3b185656b4118", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_4_2-3-2", "test-digest": "a3fb607e632625c6", "shows": ["instance"], "how": "read", "reader": "opus"},
@@ -18,6 +19,7 @@
   {"test": "g2call08_operand_sections", "test-digest": "b741583212e28d98", "shows": ["sections"], "how": "read", "reader": "opus"},
   {"test": "g2call10_report_operand_refused", "test-digest": "2a37ebeecbe87da4", "shows": ["report-section"], "how": "read", "reader": "opus"},
   {"test": "g2call10_report_operand_refused-ok", "test-digest": "84df80b612ab3cc0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7984_call_object_data_with_content", "test-digest": "b1ee0e66b28f3e39", "shows": ["content", "object-local"], "how": "read", "reader": "opus"},
   {"test": "pb7985-call-content-function-identifier", "test-digest": "40aaad1a12194417", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "pb7985-call-content-function-identifier-ok", "test-digest": "8b43ca5912e984eb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "strong02-call-implied-reference-factory-item", "test-digest": "c4bc2808ff489e94", "shows": ["implied"], "how": "read", "reader": "opus"}]}

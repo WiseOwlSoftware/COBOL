@@ -5,4 +5,5 @@
   {"id": "repeated", "text": "the comment-entry repeated on a further line", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_3_4_2", "test-digest": "15a2bae85ec3ca1f", "shows": ["entry"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-III_2-p212", "test-digest": "df43eb30ecef8e06", "shows": ["empty"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-III_2-p212", "test-digest": "df43eb30ecef8e06", "shows": ["empty"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_3_4_3-1", "test-digest": "47875ab87a066e28", "shows": ["entry", "repeated"], "how": "read", "reader": "opus"}]}

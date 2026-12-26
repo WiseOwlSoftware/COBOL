@@ -6,8 +6,11 @@
   {"id": "fixed-shorter", "text": "fixed length records: only the largest size is limited, a shorter record of file-name-2 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "at-smallest", "text": "a record exactly as large as the smallest record is accepted", "observable": "yes", "restricts": "no"},
   {"id": "at-largest", "text": "a record exactly as large as the largest record is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "at-fixed", "text": "fixed length records: a record exactly as large as that of file-name-1 is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "at-fixed", "text": "fixed length records: a record exactly as large as that of file-name-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "largest-of-several", "text": "the largest of several record descriptions of file-name-1 counts, neither the first nor the last: a USING record below it is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf33_01", "test-digest": "9408c6fa501e5dfa", "shows": ["fixed-shorter", "at-fixed"], "how": "read", "reader": "opus"},
+  {"test": "sort-merge-using-below-a-later-larger-record-85", "test-digest": "7bf9fb8eb3776e4e", "shows": ["largest-of-several"], "how": "read", "reader": "opus"},
   {"test": "sort-using-record-above-fixed", "test-digest": "066917889df7958e", "shows": ["fixed"], "how": "read", "reader": "opus"},
   {"test": "sort-using-record-above-fixed-control", "test-digest": "7c884eae0f021c25", "shows": ["at-fixed"], "how": "read", "reader": "opus"},
   {"test": "sort-using-record-above-largest", "test-digest": "3af186a595a01c86", "shows": ["largest"], "how": "read", "reader": "opus"},

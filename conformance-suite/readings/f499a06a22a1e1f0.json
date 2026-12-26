@@ -12,6 +12,7 @@
   {"test": "2002-GR-9_1_8-p2-legal", "test-digest": "549b8182a782e5dd", "shows": ["relative", "dynamic-access"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_8-p2-ok", "test-digest": "59b887e1b4098a6a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf21_07", "test-digest": "573a4dfb1a6e8fa6", "shows": ["indexed", "sequential-access", "random-access"], "how": "read", "reader": "opus"},
+  {"test": "l1_open_extend_position", "test-digest": "bd26a61b8bf58798", "shows": ["relative", "indexed", "sequential-access"], "how": "read", "reader": "opus"},
   {"test": "pb338_random_read_conflict_position", "test-digest": "82b6d8abbf5be260", "shows": ["relative", "indexed", "random-access", "dynamic-access"], "how": "read", "reader": "opus"},
   {"test": "pb692-access-dynamic-organization-sequential", "test-digest": "45e3b29cbda0994d", "shows": ["seq-file-dynamic"], "how": "read", "reader": "opus"},
   {"test": "pb692-access-dynamic-organization-sequential-control", "test-digest": "954b6dba134fc25e", "shows": [], "how": "read", "reader": "opus"},

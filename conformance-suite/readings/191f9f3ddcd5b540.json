@@ -8,6 +8,7 @@
   {"test": "2002-SR-12_3_4_12_2-1", "test-digest": "d2f65df17c3c8374", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_3_4_5_2-1", "test-digest": "636dc452e7d45756", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_36_2-2", "test-digest": "fcfb58a762f097c6", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "constant_lengths_of_qualified_names", "test-digest": "d7a6238b9f4b6193", "shows": ["data-name-1", "data-name-2"], "how": "read", "reader": "opus"},
   {"test": "g2-occurs-report-depending-qualified", "test-digest": "db7d180886c41137", "shows": ["report-occurs"], "how": "read", "reader": "opus"},
   {"test": "g2002_constant_entries_under_cd", "test-digest": "1f6acdfd50fd73c7", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
   {"test": "g2akq01_qualified_key_names", "test-digest": "396c6c4ea667b233", "shows": ["data-name-1", "data-name-2"], "how": "read", "reader": "opus", "places": 2},

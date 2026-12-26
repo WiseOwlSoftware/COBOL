@@ -2,6 +2,8 @@
  "parts": [
   {"id": "first", "text": "the text of the first true WHEN is included", "observable": "yes", "restricts": "no"},
   {"id": "others", "text": "that of the other WHEN phrases is omitted", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "that of WHEN OTHER is omitted", "observable": "yes", "restricts": "no"}],
+  {"id": "other", "text": "that of WHEN OTHER is omitted", "observable": "yes", "restricts": "no"},
+  {"id": "all-lines", "text": "all lines: a text of more than one line is included as a whole and omitted as a whole", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-7_2_10_3-8", "test-digest": "5242cec0c80f52b4", "shows": ["first", "others", "other", "all-lines"], "how": "read", "reader": "opus"},
   {"test": "g2ev21_cce_formation_truth", "test-digest": "d701627831b81ceb", "shows": ["first", "others", "other"], "how": "read", "reader": "opus"}]}

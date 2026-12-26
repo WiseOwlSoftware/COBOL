@@ -9,14 +9,17 @@
   {"id": "phrases-out", "text": "without INVALID KEY, without NOT INVALID KEY and without END-START", "observable": "yes", "restricts": "no"},
   {"id": "words", "text": "the optional words IS, TO, THAN and KEY (of INVALID KEY) each left out", "observable": "yes", "restricts": "no"},
   {"id": "relative-than-or-equal-to", "text": "GREATER THAN OR EQUAL TO with its optional words THAN and TO, relative file", "observable": "yes", "restricts": "no"},
-  {"id": "indexed-greater-sign", "text": "IS > for an indexed file finds the next greater key", "observable": "yes", "restricts": "no"}],
+  {"id": "indexed-greater-sign", "text": "IS > for an indexed file finds the next greater key", "observable": "yes", "restricts": "no"},
+  {"id": "other-operator", "text": "a relational operator that the format does not print is refused: NOT EQUAL TO (relative), LESS THAN (indexed)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-FMT-IX_4_7_2", "test-digest": "d6ef1c8f484575a3", "shows": ["equal", "greater", "greater-equal", "phrases", "words", "indexed-greater-sign"], "how": "read", "reader": "opus", "places": 2},
   {"test": "1985-FMT-VIII_4_7_2", "test-digest": "d8e14d6dd14800a3", "shows": ["greater", "greater-equal", "phrases", "relative-than-or-equal-to"], "how": "read", "reader": "opus", "places": 2},
   {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["equal", "greater", "phrases-out"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_37_2-3", "test-digest": "8d60511b5a3ba1d8", "shows": ["other-operator"], "how": "read", "reader": "opus"},
   {"test": "e85-rel-start-without-invalid-key", "test-digest": "5c5e64708065e4d2", "shows": ["equal", "greater", "phrases-out"], "how": "read", "reader": "opus"},
   {"test": "pb333_start_general_relation_operators", "test-digest": "a058c75bf73d6999", "shows": ["equal", "greater", "not-less", "greater-equal"], "how": "read", "reader": "opus"},
   {"test": "pb358_start_no_key_phrase", "test-digest": "95e76ccbe7e9ba27", "shows": ["no-key"], "how": "read", "reader": "opus"},
   {"test": "pb370_start_forward_operators", "test-digest": "97f79cfb7e31e252", "shows": ["equal", "greater", "not-less"], "how": "read", "reader": "opus"},
   {"test": "pb602_start_key_identity", "test-digest": "53cb80336ffb739e", "shows": ["equal"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "7b05db32e7a44fce", "shows": ["equal", "not-less", "greater-equal", "no-key", "phrases", "words"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "7b05db32e7a44fce", "shows": ["equal", "not-less", "greater-equal", "no-key", "phrases", "words"], "how": "read", "reader": "opus"},
+  {"test": "start-indexed-key-less-than-85", "test-digest": "b98d8c74d73462ef", "shows": ["other-operator"], "how": "read", "reader": "opus"}]}

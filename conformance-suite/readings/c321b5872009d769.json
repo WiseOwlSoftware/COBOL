@@ -1,4 +1,6 @@
 {"rule-digest": "c321b5872009d769",
  "parts": [
-  {"id": "rule", "text": "alphanumeric-position length of a non-integral number of positions rounds up", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "rule", "text": "alphanumeric-position length of a non-integral number of positions rounds up", "observable": "yes", "restricts": "no"},
+  {"id": "whole-positions", "text": "a group with a bit item that occupies an integral number of positions is not rounded up", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-length-boolean-and-fractional-positions", "test-digest": "2a9390d823f0da02", "shows": ["rule", "whole-positions"], "how": "read", "reader": "opus"}]}

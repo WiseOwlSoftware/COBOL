@@ -4,7 +4,8 @@
   {"id": "container", "text": "b.1 Otherwise the object in program A if the name is declared in program A", "observable": "yes", "restricts": "no"},
   {"id": "outer", "text": "b.2 the object in the program containing program A if the name is not declared in program A", "observable": "yes", "restricts": "no"},
   {"id": "further", "text": "b.2 applied to further containing programs", "observable": "yes", "restricts": "no"},
-  {"id": "outer-nearest", "text": "b.2 the object in the program containing program A, not the one of a further container that declares the name too", "observable": "yes", "restricts": "no"}],
+  {"id": "outer-nearest", "text": "b.2 the object in the program containing program A, not the one of a further container that declares the name too", "observable": "yes", "restricts": "no"},
+  {"id": "two-local", "text": "no more than one of the objects can have a name local to program B: with two local ones besides a global one the reference is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-GR-8_4_5_1-3", "test-digest": "668b8b6b69ce4b62", "shows": ["outer", "further", "outer-nearest"], "how": "read", "reader": "opus"},
   {"test": "e85-global-names-of-the-outermost-program", "test-digest": "fe7d650061f241e5", "shows": ["own", "further"], "how": "read", "reader": "opus"},
@@ -13,4 +14,5 @@
   {"test": "pb1047_nearest_declaring_element", "test-digest": "fa841e845bcd63d7", "shows": ["own", "container"], "how": "read", "reader": "opus"},
   {"test": "pb5310_nested_sum_counter_hides_global", "test-digest": "c72a1cd1e9d08faf", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "pb5973-global-sum-counter-qualified-85", "test-digest": "4b916c3754117fb0", "shows": ["own"], "how": "read", "reader": "opus"},
-  {"test": "pb5973-hidden-global-names-qualify-counters-85", "test-digest": "7c91b446dbdf3870", "shows": ["own"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5973-hidden-global-names-qualify-counters-85", "test-digest": "7c91b446dbdf3870", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "two-local-names-beside-a-global-one-85", "test-digest": "dbdb6fa1d686b161", "shows": ["two-local"], "how": "read", "reader": "opus"}]}

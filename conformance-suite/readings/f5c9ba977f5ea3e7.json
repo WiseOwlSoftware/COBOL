@@ -2,9 +2,11 @@
  "parts": [
   {"id": "record", "text": "the record description entries for these files shall not include the GLOBAL clause", "observable": "yes", "restricts": "yes"},
   {"id": "file", "text": "or the file description entries for these files", "observable": "yes", "restricts": "yes"},
-  {"id": "later-file", "text": "these files: only a later file of the SAME RECORD AREA clause has the GLOBAL clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-file", "text": "these files: only a later file of the SAME RECORD AREA clause has the GLOBAL clause", "observable": "yes", "restricts": "yes"},
+  {"id": "same-area", "text": "only the SAME RECORD AREA clause: a global file that a SAME AREA clause without RECORD names is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "global-fd-with-same-record-area", "test-digest": "d99e673675c7925f", "shows": ["file"], "how": "read", "reader": "opus"},
   {"test": "global-record-with-same-record-area", "test-digest": "7a09d3ef46303684", "shows": ["record"], "how": "read", "reader": "opus"},
   {"test": "global-second-file-of-same-record-area", "test-digest": "2659b455edfe853d", "shows": ["file", "later-file"], "how": "read", "reader": "opus"},
+  {"test": "global_file_in_a_same_area_clause", "test-digest": "a07254b6ffe80582", "shows": ["same-area"], "how": "read", "reader": "opus"},
   {"test": "same_record_area_of_two_files_neither_global", "test-digest": "512f749922c889bc", "shows": [], "how": "read", "reader": "opus"}]}

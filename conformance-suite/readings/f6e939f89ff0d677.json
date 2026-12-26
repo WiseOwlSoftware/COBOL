@@ -4,4 +4,6 @@
   {"id": "property-on-object-reference-without", "text": "PROPERTY on an object reference without an ACTIVE-CLASS phrase is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-property-implicit-accessor-arms", "test-digest": "a1ddaaf61a6b6f69", "shows": ["property-on-object-reference-without"], "how": "read", "reader": "opus"},
-  {"test": "pb1273-property-active-class", "test-digest": "ce91f56f9c0268c0", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1273-property-active-class", "test-digest": "ce91f56f9c0268c0", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "property-of-a-factory-of-active-class", "test-digest": "c9ca59ba6606b7c6", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "property_of_an_object_reference", "test-digest": "6f7aacbc84bfcb01", "shows": ["property-on-object-reference-without"], "how": "read", "reader": "opus"}]}

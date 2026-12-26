@@ -1,7 +1,10 @@
 {"rule-digest": "0c8d62e18d172d14",
  "parts": [
   {"id": "function", "text": "only in a program definition (not in a function definition)", "observable": "yes", "restricts": "yes"},
-  {"id": "method", "text": "only in a program definition (not in a method definition)", "observable": "yes", "restricts": "yes"}],
+  {"id": "method", "text": "only in a program definition (not in a method definition)", "observable": "yes", "restricts": "yes"},
+  {"id": "program", "text": "the NESTED phrase in a program definition is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-14_9_4_3-13", "test-digest": "f702c4ab0255b051", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "g2call12_as_nested", "test-digest": "4bd83db66ff88c84", "shows": ["program"], "how": "read", "reader": "opus"},
   {"test": "s14-call-nested-in-function", "test-digest": "bbaf8f91a52e661c", "shows": ["function"], "how": "read", "reader": "opus"},
   {"test": "s14-call-nested-in-method", "test-digest": "da07b0ef74d2a338", "shows": ["method"], "how": "read", "reader": "opus"}]}

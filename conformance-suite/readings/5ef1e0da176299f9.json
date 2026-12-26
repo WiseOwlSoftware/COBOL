@@ -1,5 +1,7 @@
 {"rule-digest": "5ef1e0da176299f9",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "another-operator", "text": "two ALL literals are refused at a second binary boolean operator (B-XOR) as at B-AND", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-8_8_2-4", "test-digest": "5a2878e1e1e057cf", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_8_2-4", "test-digest": "5a2878e1e1e057cf", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "boolean-xor-of-two-all-literals", "test-digest": "76f3e8913731321f", "shows": ["another-operator"], "how": "read", "reader": "opus"}]}

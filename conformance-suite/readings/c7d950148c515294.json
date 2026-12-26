@@ -6,12 +6,14 @@
   {"id": "each-line", "text": "the first non-blank character of each continuation line: of the second and later ones too", "observable": "yes", "restricts": "yes"},
   {"id": "literal-opened-apostrophe-continued-apostrop", "text": "a literal opened by an apostrophe is continued with an apostrophe and accepted", "observable": "yes", "restricts": "no"},
   {"id": "fixed-continuation-line-begins-quotation", "text": "a fixed continuation line that begins with the quotation symbol is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "apostrophe-delimited-literal-continued-apost", "text": "an apostrophe-delimited literal continued with an apostrophe is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "other-symbol", "text": "the quotation symbol used in the opening delimiter: an alphanumeric literal continued with the other quotation symbol is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-6_1_2_1-6", "test-digest": "501c84ec42fe240a", "shows": ["fixed-continuation-line-begins-quotation"], "how": "read", "reader": "opus"},
   {"test": "boolean-continuation-without-quotation-symbol", "test-digest": "535c1ca98901e94a", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "fixed-continuation-with-the-other-quotation-symbol", "test-digest": "0e9054420acf8888", "shows": ["alphanumeric", "other-symbol"], "how": "read", "reader": "opus"},
+  {"test": "g2002-continued-literal-without-quotation-symbol", "test-digest": "6f3ea6578f74b1db", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "g2002-continued-literal-without-quotation-symbol-control", "test-digest": "1b9f57a18c3c9f81", "shows": [], "how": "read", "reader": "opus"},
   {"test": "national-continuation-with-the-other-symbol", "test-digest": "6d0fe7e3f89db4f4", "shows": ["national"], "how": "read", "reader": "opus"},
-  {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": ["literal-opened-apostrophe-continued-apostrop", "apostrophe-delimited-literal-continued-apost"], "how": "read", "reader": "opus"},
+  {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": ["literal-opened-apostrophe-continued-apostrop"], "how": "read", "reader": "opus"},
   {"test": "pb7683_debugging_lines_continue_debugging_literal", "test-digest": "9a995470ce41a108", "shows": [], "how": "read", "reader": "opus"},
   {"test": "second-continuation-line-without-quotation-symbol", "test-digest": "6ba463632ca259a7", "shows": ["each-line"], "how": "read", "reader": "opus"}]}

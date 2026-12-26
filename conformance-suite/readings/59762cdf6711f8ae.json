@@ -10,4 +10,5 @@
  "pairs": [
   {"test": "GR-14_2_3-12", "test-digest": "789f94b8d920f752", "shows": ["goback", "use", "turn"], "how": "read", "reader": "opus"},
   {"test": "exception_names_are_user_words_elsewhere", "test-digest": "4e68d73a0681a91b", "shows": ["raise", "use", "turn", "elsewhere"], "how": "read", "reader": "opus"},
-  {"test": "fatal_when_level_3_name", "test-digest": "9d000d0cc5cb6e2c", "shows": ["when"], "how": "read", "reader": "opus"}]}
+  {"test": "fatal_when_level_3_name", "test-digest": "9d000d0cc5cb6e2c", "shows": ["when"], "how": "read", "reader": "opus"},
+  {"test": "l1_exit_raising_ecuser_listed", "test-digest": "80e161ecc575b071", "shows": ["exit-program"], "how": "read", "reader": "opus"}]}

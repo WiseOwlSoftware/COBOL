@@ -69,6 +69,7 @@
   {"test": "pb8201_item_identification_when_phrase", "test-digest": "2655d845aa05aabb", "shows": ["when-name", "when-names"], "how": "read", "reader": "opus"},
   {"test": "pb86_perform_times_function_count", "test-digest": "17b6afd9b7dfd088", "shows": ["times-identifier"], "how": "read", "reader": "opus"},
   {"test": "pb9242_when_open_mode_enables_no_other_mode", "test-digest": "56c601578a61676e", "shows": ["when-file", "when-input", "when-output", "when-io", "when-extend", "other", "common"], "how": "read", "reader": "opus"},
+  {"test": "perform_common_without_the_word_when", "test-digest": "15d1996daff8be5f", "shows": ["when-name", "common-no-when"], "how": "read", "reader": "opus"},
   {"test": "perform_exception_in_handlers_2023", "test-digest": "0d4307b66baea35e", "shows": ["procedure", "when-name", "when-repeated", "other", "common", "finally"], "how": "read", "reader": "opus"},
   {"test": "perform_exception_phrases_with_several_names", "test-digest": "ea4c0c398ceefabd", "shows": ["location-no-with", "when-files", "when-name-file", "when-name-files", "other-exception"], "how": "read", "reader": "opus"},
   {"test": "perform_until_exit", "test-digest": "b933fc2abacc5f70", "shows": ["until-exit"], "how": "read", "reader": "opus"}]}

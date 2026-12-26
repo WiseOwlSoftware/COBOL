@@ -6,8 +6,13 @@
   {"id": "end", "text": "otherwise the end of the SEND statement", "observable": "yes", "restricts": "no"},
   {"id": "format-2", "text": "format 2 without ON EXCEPTION: the applicable WHEN phrase, and the applicable USE declarative", "observable": "yes", "restricts": "no"},
   {"id": "on-exception-first", "text": "ON EXCEPTION is specified and a USE declarative applies as well: the declarative is not executed", "observable": "yes", "restricts": "no"},
-  {"id": "when-first", "text": "an applicable WHEN phrase and an applicable USE declarative: only the WHEN phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "when-first", "text": "an applicable WHEN phrase and an applicable USE declarative: only the WHEN phrase", "observable": "yes", "restricts": "no"},
+  {"id": "when-not-applicable", "text": "a WHEN phrase that names another condition is not applicable: the USE declarative, then the end of the SEND", "observable": "yes", "restricts": "no"},
+  {"id": "format-2-end", "text": "format 2: no phrase, no WHEN phrase and no declarative: the end of the SEND statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_6_13_1_6-T13_70", "test-digest": "682d3537254274aa", "shows": ["declarative"], "how": "read", "reader": "opus"},
   {"test": "send-no-server", "test-digest": "ee4801cee24ed859", "shows": ["on-exception"], "how": "read", "reader": "opus"},
-  {"test": "send-response-to-a-null-tag", "test-digest": "4d106c280a2f3b03", "shows": ["on-exception"], "how": "read", "reader": "opus"}]}
+  {"test": "send-response-to-a-null-tag", "test-digest": "4d106c280a2f3b03", "shows": ["on-exception"], "how": "read", "reader": "opus"},
+  {"test": "send_one_phrase_and_optional_words", "test-digest": "67771801870250af", "shows": ["on-exception", "end", "format-2-end"], "how": "read", "reader": "opus"},
+  {"test": "send_response_unsuccessful_without_phrase", "test-digest": "2e28e4885ff4876b", "shows": ["on-exception", "when", "declarative", "format-2", "on-exception-first", "when-first", "when-not-applicable"], "how": "read", "reader": "opus"},
+  {"test": "send_unsuccessful_without_phrase", "test-digest": "230f5f39761682c7", "shows": ["when", "end", "format-2-end"], "how": "read", "reader": "opus"}]}

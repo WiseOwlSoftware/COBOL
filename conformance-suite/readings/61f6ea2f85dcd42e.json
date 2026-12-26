@@ -12,6 +12,7 @@
   {"id": "system-sum", "text": "SUM may not be a system-name", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_19_4-1", "test-digest": "c41f226978975ccd", "shows": ["reserved-sum"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XIV_2_2_4-2", "test-digest": "23db36a24ba894eb", "shows": ["reserved-length"], "how": "read", "reader": "opus"},
   {"test": "g85_f03_02", "test-digest": "daed777534fa8707", "shows": ["functions", "reserved-random"], "how": "read", "reader": "opus"},
   {"test": "length-as-a-data-name-85", "test-digest": "fec59f92c69294d3", "shows": ["user-length"], "how": "read", "reader": "opus"},
   {"test": "pb5848-copy-text-name-ordinary", "test-digest": "6bc68d34f922f081", "shows": [], "how": "read", "reader": "opus"},

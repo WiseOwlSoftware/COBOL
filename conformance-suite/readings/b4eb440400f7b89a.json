@@ -8,4 +8,5 @@
   {"test": "pb1549_set_program_address_fatal_resume", "test-digest": "3e505dafd1d40733", "shows": ["exception", "null"], "how": "read", "reader": "opus"},
   {"test": "pb239_call_address_identifier", "test-digest": "12876991db9ff0ec", "shows": ["null"], "how": "read", "reader": "opus"},
   {"test": "pb5615-program-address-alphabetic-name-2002", "test-digest": "7a94e74d5ffcb3b2", "shows": ["null"], "how": "read", "reader": "opus"},
-  {"test": "pb8104_call_address_not_located", "test-digest": "a0410fbfadd8bfc5", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb8104_call_address_not_located", "test-digest": "a0410fbfadd8bfc5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "program_address_of_a_prototype_without_its_program", "test-digest": "6044ea70c37c5268", "shows": ["exception", "null", "null-replaces"], "how": "read", "reader": "opus"}]}

@@ -9,6 +9,7 @@
   {"test": "1985-GR-IX_4_5_4-7", "test-digest": "856982f42771b53d", "shows": ["several"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VIII_4_5_4-7", "test-digest": "bbc4e4f0cd27860f", "shows": ["single", "several", "single-any"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_4_4_4-7", "test-digest": "53719d043ffee98e", "shows": ["several"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_4_4_4-8-varying-numeric-record", "test-digest": "3302fd2b750f3659", "shows": ["single", "single-any"], "how": "read", "reader": "opus"},
   {"test": "e85-idx-read-into-numeric-item", "test-digest": "bf52dc3c240b365a", "shows": ["neither-identifier"], "how": "read", "reader": "opus"},
   {"test": "e85-idx-read-into-numeric-item-control", "test-digest": "d99858c0b0cc6219", "shows": ["several"], "how": "read", "reader": "opus"},
   {"test": "e85-idx-read-into-numeric-record", "test-digest": "73276c8b60b44aa4", "shows": ["neither-record"], "how": "read", "reader": "opus"},

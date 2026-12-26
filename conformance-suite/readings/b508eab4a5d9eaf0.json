@@ -1,5 +1,8 @@
 {"rule-digest": "b508eab4a5d9eaf0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "global-accepted", "text": "with the GLOBAL clause in the file description entry the reference in the contained program is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1193-rewrite-global-record-local-fd", "test-digest": "ee88c2c443ad0347", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_33_2-4", "test-digest": "5dfd308b0a618ab8", "shows": ["global-accepted"], "how": "read", "reader": "opus"},
+  {"test": "pb1193-rewrite-global-record-local-fd", "test-digest": "ee88c2c443ad0347", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "rewrite_of_a_record_of_a_global_file_from_a_contained_program", "test-digest": "2a9c8273b821125b", "shows": ["global-accepted"], "how": "read", "reader": "opus"}]}

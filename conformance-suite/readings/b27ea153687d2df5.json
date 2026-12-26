@@ -5,6 +5,7 @@
   {"id": "same", "text": "If the same method is inherited from one superclass through two or more intermediate superclasses, it may be specified with the FINAL clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-11_2_2-6", "test-digest": "29182f9b923905b3", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "factory-final-method-inherited-twice", "test-digest": "ba429a92305f184a", "shows": ["different"], "how": "read", "reader": "opus"},
   {"test": "final-method-of-the-second-superclass", "test-digest": "5ea3cadbd6b1e14a", "shows": ["different-second"], "how": "read", "reader": "opus"},
   {"test": "oo-inherits-diamond", "test-digest": "43c798f831a19bbd", "shows": ["same"], "how": "read", "reader": "opus"},
   {"test": "pb1505_final_method_through_intermediates", "test-digest": "54198522c3099578", "shows": [], "how": "read", "reader": "opus"},

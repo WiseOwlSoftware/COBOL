@@ -2,9 +2,11 @@
  "parts": [
   {"id": "under", "text": "a nonzero result nearer to zero than the resultant permits, after alignment and rounding, is a size error", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "a result of zero is no size error", "observable": "yes", "restricts": "no"},
-  {"id": "result-too-small-for-fixed", "text": "a result too small for a fixed-point item: no size error", "observable": "yes", "restricts": "no"}],
+  {"id": "result-too-small-for-fixed", "text": "a result too small for a fixed-point item: no size error", "observable": "yes", "restricts": "no"},
+  {"id": "rounded", "text": "a result that the rounding brings to a value the resultant permits is no size error; without the ROUNDED phrase it is one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb2638_float_edited_rounded_store", "test-digest": "a1c874f11765a1f4", "shows": ["zero"], "how": "read", "reader": "opus"},
+  {"test": "pb66_float_edited_picture", "test-digest": "616d32d252916a93", "shows": ["under", "rounded"], "how": "read", "reader": "opus"},
   {"test": "pb7711_standard_decimal_underflow", "test-digest": "d5574494fb2e2758", "shows": ["under"], "how": "read", "reader": "opus"},
   {"test": "pb7711_standard_float_underflow", "test-digest": "8d07c38a4bebb84d", "shows": ["under"], "how": "read", "reader": "opus"},
   {"test": "suite14_small_result_in_fixed_point_item", "test-digest": "8e9720c7177b06ba", "shows": ["result-too-small-for-fixed"], "how": "read", "reader": "opus"},

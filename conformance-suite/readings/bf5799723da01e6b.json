@@ -1,11 +1,16 @@
 {"rule-digest": "bf5799723da01e6b",
  "parts": [
   {"id": "with-lock", "text": "If automatic locking has been specified for the write file, the WITH LOCK phrase shall not be specified", "observable": "yes", "restricts": "yes"},
-  {"id": "with-no-lock", "text": "nor the WITH NO LOCK phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "with-no-lock", "text": "nor the WITH NO LOCK phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "sequential-file", "text": "the rule holds for a sequential write file (format 1) too: a lock phrase with automatic locking is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "manual-accepted", "text": "where the locking is manual, both the LOCK and the NO LOCK phrase are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-14_8_47_2-21", "test-digest": "6808ced07d1608bf", "shows": ["with-lock", "sequential-file"], "how": "read", "reader": "opus"},
   {"test": "2014-FMT-14_9_47_1-2", "test-digest": "012bbac83d9d6988", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_51_3-22", "test-digest": "376b121452b6f9c6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2_write_random_lock_phrase_manual", "test-digest": "74e717808f7b0e52", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2_write_sequential_lock_phrase_manual", "test-digest": "aa4e00e928c41641", "shows": ["manual-accepted"], "how": "read", "reader": "opus"},
   {"test": "l1c37-write-auto-with-lock", "test-digest": "241201d80af5468b", "shows": ["with-lock"], "how": "read", "reader": "opus"},
   {"test": "w-automatic-with-no-lock", "test-digest": "4bc5b403fd3beab8", "shows": ["with-no-lock"], "how": "read", "reader": "opus"},
-  {"test": "write-lock-phrase-refusal-control", "test-digest": "4c2c5776a77d17c8", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "write-lock-phrase-refusal-control", "test-digest": "4c2c5776a77d17c8", "shows": ["manual-accepted"], "how": "read", "reader": "opus"},
+  {"test": "write_sequential_lock_phrase_control", "test-digest": "530bc47f5eeadd01", "shows": ["manual-accepted"], "how": "read", "reader": "opus"}]}

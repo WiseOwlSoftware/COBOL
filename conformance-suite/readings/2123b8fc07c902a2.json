@@ -5,6 +5,7 @@
  "pairs": [
   {"test": "2002-GR-13_16_15_3-6", "test-digest": "af42d0df1e9a47d1", "shows": ["control"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_15_2-1", "test-digest": "297b6b16bc525f15", "shows": ["controls"], "how": "read", "reader": "opus"},
+  {"test": "control_with_two_operands", "test-digest": "02b95249125b1c00", "shows": ["control"], "how": "read", "reader": "opus"},
   {"test": "pb205_control_ref_mod", "test-digest": "e2715f0b3542b7a5", "shows": ["controls"], "how": "read", "reader": "opus"},
   {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7608-report-synonym-spellings-2002", "test-digest": "5788fd89fd357695", "shows": [], "how": "read", "reader": "opus"},

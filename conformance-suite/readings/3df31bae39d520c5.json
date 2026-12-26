@@ -14,9 +14,11 @@
   {"id": "redefines-object", "text": "c) an item with a REDEFINES clause whose object satisfies none of the conditions may not be referenced", "observable": "yes", "restricts": "yes"},
   {"id": "renames-object", "text": "c) an item with a RENAMES clause whose object satisfies none of the conditions may not be referenced", "observable": "yes", "restricts": "yes"},
   {"id": "condition-name-item", "text": "e) a condition-name of an item that satisfies none of the conditions may not be referenced", "observable": "yes", "restricts": "yes"},
-  {"id": "index-name-item", "text": "e) an index-name of an item that satisfies none of the conditions may not be referenced", "observable": "yes", "restricts": "yes"}],
+  {"id": "index-name-item", "text": "e) an index-name of an item that satisfies none of the conditions may not be referenced", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate-item", "text": "b) an item subordinate to a group that is no operand of the header may not be referenced", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13n2-linkage-returning-conformance-ok", "test-digest": "208958038d8057a7", "shows": ["returning"], "how": "read", "reader": "opus"},
+  {"test": "linkage-item-below-a-non-formal-group", "test-digest": "8e5c79092c887cee", "shows": ["conditions", "subordinate-item"], "how": "read", "reader": "opus"},
   {"test": "linkage-renames-of-non-formal", "test-digest": "e3d7a6722b661f1b", "shows": ["renames-object"], "how": "read", "reader": "opus"},
   {"test": "pb1249-linkage-condition-name-not-referenceable", "test-digest": "c972ea84e6d48658", "shows": ["condition-name-item"], "how": "read", "reader": "opus"},
   {"test": "pb1249-linkage-index-name-not-referenceable", "test-digest": "09003775ac80d138", "shows": ["index-name-item"], "how": "read", "reader": "opus"},

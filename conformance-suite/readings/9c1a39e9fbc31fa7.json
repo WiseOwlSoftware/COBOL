@@ -11,7 +11,9 @@
   {"id": "exponent-binary", "text": "standard-binary arithmetic: the fifth digit of the exponent", "observable": "yes", "restricts": "no"},
   {"id": "magnitude", "text": "standard-decimal arithmetic: a value beyond the intermediate data item gives the first digit of the exponent", "observable": "yes", "restricts": "no"},
   {"id": "magnitude-binary", "text": "standard-binary arithmetic: a value beyond the intermediate data item of that mode gives the first digit of the exponent", "observable": "yes", "restricts": "no"},
-  {"id": "incomplete", "text": "otherwise LENGTH + 1", "observable": "yes", "restricts": "no"}],
+  {"id": "incomplete", "text": "otherwise LENGTH + 1", "observable": "yes", "restricts": "no"},
+  {"id": "magnitude-bound", "text": "6: standard-decimal arithmetic: values on each side of the capacity of the standard intermediate data item, one beyond it by its significand", "observable": "yes", "restricts": "no"},
+  {"id": "magnitude-bound-binary", "text": "6: standard-binary arithmetic: values on each side of the capacity of the standard intermediate data item, with the same exponent", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["position"], "how": "read", "reader": "opus"},
   {"test": "l1_numval_family_cap_discriminators", "test-digest": "2fe61680c5f4cf3b", "shows": ["native-cap"], "how": "read", "reader": "opus"},
@@ -21,5 +23,7 @@
   {"test": "pb4096_test_numval_f_exponent_char_in_error", "test-digest": "15f1f58a02027ab6", "shows": ["zero", "position", "incomplete"], "how": "read", "reader": "opus"},
   {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["position"], "how": "read", "reader": "opus"},
   {"test": "pb7654_test_numval_f_lone_point", "test-digest": "dd1a994a83878113", "shows": ["position", "incomplete"], "how": "read", "reader": "opus"},
+  {"test": "test_numval_f_exponent_beyond_standard_binary", "test-digest": "f1cc0e1ba17596cb", "shows": ["zero", "exponent-binary", "magnitude-binary", "magnitude-bound-binary"], "how": "read", "reader": "opus"},
+  {"test": "test_numval_f_exponent_beyond_standard_decimal", "test-digest": "1dc93cc1e838ae57", "shows": ["zero", "exponent", "magnitude", "magnitude-bound"], "how": "read", "reader": "opus"},
   {"test": "test_numval_f_thirty_second_digit_of_the_significand", "test-digest": "d788af96df57aa88", "shows": ["zero", "position", "native-cap", "cap-position", "cap-prior-error"], "how": "read", "reader": "opus"},
   {"test": "test_numval_family_36_digits_standard_binary", "test-digest": "75a5e0e0e3340dad", "shows": ["zero", "cap-binary"], "how": "read", "reader": "opus"}]}

@@ -10,6 +10,7 @@
   {"test": "2014-SR-14_8_2_1-p2", "test-digest": "3190147ed03afb74", "shows": ["strongly-typed-sender-opposite-plain"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_8_2_1-p2-2", "test-digest": "cdd465f361b726ea", "shows": ["strongly-typed-receiver-opposite-plain"], "how": "read", "reader": "opus"},
   {"test": "pb8110-call-nested-returning-shorter-slice", "test-digest": "0426874220cfa775", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "pb8110-invoke-returning-shorter-slice", "test-digest": "7d8b4bf91c956971", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "returning-group-length-differs", "test-digest": "87283323a64f23a0", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "strong02-returning-numeric-into-group", "test-digest": "f14651cb35fc7eb6", "shows": ["category"], "how": "read", "reader": "opus"},

@@ -18,4 +18,5 @@
   {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["content", "value"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-present-when", "test-digest": "f768b1bde814e1f6", "shows": ["present-when"], "how": "read", "reader": "opus"},
   {"test": "pb8127_default_established_in_order", "test-digest": "2fed7203efd50805", "shows": ["distribution", "default"], "how": "read", "reader": "opus"},
-  {"test": "validate_checks_sign_and_usage", "test-digest": "75f261dc54baa6e9", "shows": ["error", "sign-usage"], "how": "read", "reader": "opus"}]}
+  {"test": "validate_checks_sign_and_usage", "test-digest": "75f261dc54baa6e9", "shows": ["error", "sign-usage"], "how": "read", "reader": "opus"},
+  {"test": "validate_stage_for_all_elements_first", "test-digest": "a2e9e71b1f449aa9", "shows": ["distribution", "relation", "error", "stages"], "how": "read", "reader": "opus"}]}

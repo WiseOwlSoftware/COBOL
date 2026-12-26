@@ -1,5 +1,7 @@
 {"rule-digest": "77e9cb4dabbbe08b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "shorter-second", "text": "the shorter operand is the second one", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-8_8_4_1_1_7-2", "test-digest": "2157772d95b5135a", "shows": ["rule", "shorter-second"], "how": "read", "reader": "opus"},
   {"test": "GR-8_8_4_2_8-2", "test-digest": "b8dd5c8e4d2b2676", "shows": ["rule"], "how": "read", "reader": "opus"}]}

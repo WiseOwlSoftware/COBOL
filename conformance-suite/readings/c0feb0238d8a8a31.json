@@ -4,8 +4,10 @@
   {"id": "ascending", "text": "the ascending sequence of the record keys is violated", "observable": "yes", "restricts": "no"},
   {"id": "random-dynamic-access-write-any", "text": "random or dynamic access: WRITE in any order of the keys is successful", "observable": "yes", "restricts": "no"},
   {"id": "dynamic-access-rewrite-another-prime", "text": "dynamic access: REWRITE with another prime key than the record last read is successful", "observable": "yes", "restricts": "no"},
-  {"id": "q1-same-out-order-writes", "text": "q1: the same out-of-order writes in random or dynamic access give no sequence error", "observable": "yes", "restricts": "no"}],
+  {"id": "equal-key", "text": "a sequential WRITE whose key equals that of the record last written gives 21, not 22", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-9_1_12_4-1", "test-digest": "6c7a7139f56a3fb4", "shows": ["ascending", "equal-key"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_12_4-1-2", "test-digest": "49bc0afe4704215a", "shows": ["key-changed"], "how": "read", "reader": "opus"},
   {"test": "l1c26_rewrite_indexed_prime_key", "test-digest": "90e5a489526f4789", "shows": ["dynamic-access-rewrite-another-prime"], "how": "read", "reader": "opus"},
-  {"test": "l1c38_write_key_any_order", "test-digest": "d214e70a13a29672", "shows": ["random-dynamic-access-write-any", "q1-same-out-order-writes"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c38_write_key_any_order", "test-digest": "d214e70a13a29672", "shows": ["random-dynamic-access-write-any"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "26ab89caefaba2a4", "shows": ["key-changed", "ascending"], "how": "read", "reader": "opus"}]}

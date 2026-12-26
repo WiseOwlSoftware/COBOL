@@ -1,5 +1,8 @@
 {"rule-digest": "380aec6869b82217",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "control-footing-alone", "text": "a report whose only body group is a control footing is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "control-heading-alone", "text": "a report whose only body group is a control heading is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13r-type-report-no-body-group-flagged", "test-digest": "2db0b06f9ee47c67", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-type-report-no-body-group-flagged", "test-digest": "2db0b06f9ee47c67", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1299_report_summary_control_footing_only", "test-digest": "804d84aae3f74aa2", "shows": ["control-footing-alone"], "how": "read", "reader": "opus"}]}

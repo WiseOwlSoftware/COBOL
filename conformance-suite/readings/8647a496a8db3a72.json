@@ -8,4 +8,5 @@
   {"test": "2014-GR-7_1-T1_10-flag-native-stage", "test-digest": "b2640b2c210a9537", "shows": ["rule", "compilation-stage"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-7_1-T1_8-flag-02-stage", "test-digest": "358799b756dc6bf5", "shows": ["rule", "compilation-stage"], "how": "read", "reader": "opus"},
   {"test": "pb4488_cobol_words_directing_statements_precede_the_directive", "test-digest": "5a62ab2b306a0cba", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite23_flag_02_acts_on_the_replaced_text", "test-digest": "14608b68ae0b018c", "shows": ["rule", "compilation-stage"], "how": "read", "reader": "opus"},
   {"test": "suite23_flag_14_acts_on_the_replaced_text", "test-digest": "8f1e152b582c6190", "shows": ["rule", "compilation-stage"], "how": "read", "reader": "opus"}]}

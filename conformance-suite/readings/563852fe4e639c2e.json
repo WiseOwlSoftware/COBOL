@@ -6,4 +6,5 @@
   {"id": "second-conditional-phrase-on-size", "text": "a second conditional phrase: ON SIZE ERROR with checking enabled", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_6_4-p2-2", "test-digest": "ceaf0fc5ce8a311b", "shows": ["second-conditional-phrase-on-size"], "how": "read", "reader": "opus"},
+  {"test": "l1_read_into_unsuccessful", "test-digest": "1b9aa4d9f7ca861c", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "pb233_call_exception_partition", "test-digest": "f51d3ee802e92de7", "shows": ["phrase", "not-only"], "how": "read", "reader": "opus"}]}

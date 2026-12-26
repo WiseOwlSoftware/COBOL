@@ -2,7 +2,8 @@
  "parts": [
   {"id": "values", "text": "at TERMINATE the footings have the values of the prior controls", "observable": "yes", "restricts": "no"},
   {"id": "highest", "text": "the footings of all levels are presented as for a break of the highest level", "observable": "yes", "restricts": "no"},
-  {"id": "restored", "text": "the result is that of a control break: after the TERMINATE statement the control data item has its current value again", "observable": "yes", "restricts": "no"}],
+  {"id": "restored", "text": "the result is that of a control break: after the TERMINATE statement the control data item has its current value again", "observable": "yes", "restricts": "no"},
+  {"id": "no-footing", "text": "only if any control footing is defined: TERMINATE of a report without one leaves the changed control item as it is", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_15_3-5", "test-digest": "e9e0aee169a96d57", "shows": ["values", "restored"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_16_4-2", "test-digest": "e6fbfa1f8880534e", "shows": ["values", "highest"], "how": "read", "reader": "opus"},
@@ -10,4 +11,5 @@
   {"test": "pb205_control_ref_mod", "test-digest": "e2715f0b3542b7a5", "shows": ["highest"], "how": "read", "reader": "opus"},
   {"test": "pb5128_terminate_footing_control_values", "test-digest": "e4c1d52b5a410350", "shows": ["values"], "how": "read", "reader": "opus"},
   {"test": "pb5128_terminate_page_footing_control_values", "test-digest": "be0176a8502703b2", "shows": ["values"], "how": "read", "reader": "opus"},
-  {"test": "rw_suppress", "test-digest": "c2f173185400c97f", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "rw_suppress", "test-digest": "c2f173185400c97f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02_control_values_in_a_break", "test-digest": "8b54bb976ab55fd5", "shows": ["values", "no-footing"], "how": "read", "reader": "opus"}]}

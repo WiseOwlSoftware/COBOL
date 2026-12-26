@@ -3,4 +3,5 @@
   {"id": "files", "text": "a, records of USING files with equal keys are returned in the order of the files and within a file in the order of access", "observable": "yes", "restricts": "no"},
   {"id": "procedure", "text": "b, records released by an input procedure in the order of release", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "e85-sort-duplicates-order-of-using", "test-digest": "1f36b7113002a38a", "shows": ["files"], "how": "read", "reader": "opus"},
   {"test": "w85_pb704_sort_duplicates_in_order_85", "test-digest": "56e94ffb00a61622", "shows": ["procedure"], "how": "read", "reader": "opus"}]}

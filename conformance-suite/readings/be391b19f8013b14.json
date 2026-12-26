@@ -5,4 +5,5 @@
   {"id": "other-program", "text": "in the same program: another program may give the name to an external record", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13d-external-name-twice", "test-digest": "368ed3307a5f283f", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "c13d-external-name-twice-control", "test-digest": "dd4808c8b7fcecd9", "shows": ["without-the-clause"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-external-name-twice-control", "test-digest": "dd4808c8b7fcecd9", "shows": ["without-the-clause"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_external_record_rules_85", "test-digest": "7b9f3a0562c21985", "shows": ["other-program"], "how": "read", "reader": "opus"}]}

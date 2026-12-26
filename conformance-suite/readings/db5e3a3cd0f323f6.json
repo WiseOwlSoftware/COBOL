@@ -8,4 +8,6 @@
   {"id": "locale", "text": "argument-3, a locale-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-AR-15_40_2-1", "test-digest": "bd9d905e7b2475f6", "shows": ["alph1", "alph2"], "how": "read", "reader": "opus"},
-  {"test": "2002-RV-15_5-T22_35", "test-digest": "0d6adb0d1022683c", "shows": ["value"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-RV-15_5-T22_35", "test-digest": "0d6adb0d1022683c", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_5-T22_35-2", "test-digest": "9a80e6ce6066fd13", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "locale_compare_in_every_locale", "test-digest": "2cb19e0527d8866e", "shows": ["value", "nat1", "alph2", "nat2", "locale"], "how": "read", "reader": "opus"}]}

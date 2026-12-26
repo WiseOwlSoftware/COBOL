@@ -5,7 +5,8 @@
   {"id": "identifier-4", "text": "identifier-4 (the operand of a condition after AND) shall be neither a key nor subscripted by the first index-name", "observable": "yes", "restricts": "yes"},
   {"id": "expression-1", "text": "an identifier in arithmetic-expression-1 shall be neither a key nor subscripted by the first index-name", "observable": "yes", "restricts": "yes"},
   {"id": "expression-2", "text": "an identifier in arithmetic-expression-2 shall be neither a key nor subscripted by the first index-name", "observable": "yes", "restricts": "yes"},
-  {"id": "identifier-3-neither-key-nor", "text": "an identifier-3 neither a key nor subscripted by the first index-name is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "identifier-3-neither-key-nor", "text": "an identifier-3 neither a key nor subscripted by the first index-name is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "second-index", "text": "an identifier-3 or an identifier of an expression subscripted by another index-name of the table than the first is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_34_2-8", "test-digest": "777398f51078a479", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb445-search-all-sending-is-key", "test-digest": "e5a28cc6276d95f8", "shows": ["in-key"], "how": "read", "reader": "opus"},
@@ -16,4 +17,5 @@
   {"test": "search-all-expression-uses-index", "test-digest": "a02bf86230ca5f54", "shows": ["expression-1"], "how": "read", "reader": "opus"},
   {"test": "search-all-second-expression-holds-key", "test-digest": "842e9b266b3bdb6c", "shows": ["expression-2"], "how": "read", "reader": "opus"},
   {"test": "search-all-second-sending-operand-is-key", "test-digest": "770ea5fb9c72439c", "shows": ["identifier-4"], "how": "read", "reader": "opus"},
+  {"test": "search-all-sending-operand-by-second-index", "test-digest": "f770451db70a8852", "shows": ["identifier-3-neither-key-nor", "second-index"], "how": "read", "reader": "opus"},
   {"test": "search-all-two-conditions-control", "test-digest": "0f9bdc2fda73befb", "shows": [], "how": "read", "reader": "opus"}]}

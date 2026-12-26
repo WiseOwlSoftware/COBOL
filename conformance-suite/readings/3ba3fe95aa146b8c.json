@@ -2,8 +2,10 @@
  "parts": [
   {"id": "beyond", "text": "a key that lies beyond the minimum record size is refused", "observable": "yes", "restricts": "yes"},
   {"id": "within", "text": "one that ends at or before the minimum record size is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "straddles", "text": "a key that begins within the first x positions and ends beyond them is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "straddles", "text": "a key that begins within the first x positions and ends beyond them is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "fixed-length", "text": "a file of fixed length records: a prime key beyond a shorter record description is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "keys-past-a-short-description-of-fixed-length-records-85", "test-digest": "beda8f78aba6af8c", "shows": ["fixed-length"], "how": "read", "reader": "opus"},
   {"test": "pb1025-indexed-key-beyond-minimum-85", "test-digest": "ff0bb209642dddea", "shows": ["beyond", "straddles"], "how": "read", "reader": "opus"},
   {"test": "pb1025-indexed-key-beyond-minimum-85-control", "test-digest": "dd2570f83dbfbc19", "shows": ["within"], "how": "read", "reader": "opus"},
   {"test": "pb5731_indexed_key_format3_odo_minimum_at_maximum", "test-digest": "d36b8ef416420af9", "shows": ["within"], "how": "read", "reader": "opus"},

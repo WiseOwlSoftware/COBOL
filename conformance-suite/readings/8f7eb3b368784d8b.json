@@ -10,6 +10,8 @@
   {"test": "l1c11-select-not-first", "test-digest": "c51fb22559369492", "shows": ["clause-not-statement-phrase-written"], "how": "read", "reader": "opus"},
   {"test": "optional-phrases-out-of-sequence-85", "test-digest": "dc65cb85c45e6f5b", "shows": ["optional"], "how": "read", "reader": "opus"},
   {"test": "optional-phrases-out-of-sequence-85-control", "test-digest": "80782b4cbb38d009", "shows": ["legal"], "how": "read", "reader": "opus"},
+  {"test": "pb5171-special-names-out-of-order-85", "test-digest": "b415313bef93823e", "shows": ["sequence", "optional"], "how": "read", "reader": "opus"},
+  {"test": "pb5171-special-names-out-of-order-85-control", "test-digest": "aeb504192946d65b", "shows": ["legal"], "how": "read", "reader": "opus"},
   {"test": "pb5924-clause-sequence-legal-85", "test-digest": "49b41ee7892da627", "shows": ["legal"], "how": "read", "reader": "opus"},
   {"test": "pb5924-clause-sequence-refused-85", "test-digest": "22a82ce71b4315f6", "shows": ["sequence"], "how": "read", "reader": "opus"},
   {"test": "pb5924-clause-sequence-refused-85-control", "test-digest": "53683d011bc1a24b", "shows": ["legal"], "how": "read", "reader": "opus"},

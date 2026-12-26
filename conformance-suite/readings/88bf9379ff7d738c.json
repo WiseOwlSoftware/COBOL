@@ -3,4 +3,5 @@
   {"id": "library", "text": "the implementor allows words of 1 to 322 characters in library text", "observable": "yes", "restricts": "no"},
   {"id": "pseudo-text", "text": "and in pseudo-text", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-XII_2_3-8", "test-digest": "2ccdbf75516b6382", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-XII_2_3-8", "test-digest": "2ccdbf75516b6382", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-copy-text-words-of-322-characters", "test-digest": "3073635bf436beee", "shows": ["library", "pseudo-text"], "how": "read", "reader": "opus"}]}

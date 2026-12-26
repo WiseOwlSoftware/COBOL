@@ -4,7 +4,8 @@
   {"id": "implicit", "text": "the usage may be DISPLAY implicitly", "observable": "yes", "restricts": "no"},
   {"id": "explicit", "text": "it may be written", "observable": "yes", "restricts": "no"},
   {"id": "group-sign", "text": "the SIGN clause stands on the group and applies to a subordinate item of another usage", "observable": "yes", "restricts": "yes", "open-at": ["1985-SR-XIII.3.17.3-2"], "clause": "§1985:XIII.3.21.3 SR3", "quote": "The USAGE clause for a report group item can specify only USAGE IS DISPLAY", "reason": "only format 3 of the report group description entry, an elementary item, has a SIGN clause, and no item of a report group can have another usage"},
-  {"id": "group-usage", "text": "the item with the SIGN clause takes another usage than DISPLAY from its group", "observable": "yes", "restricts": "yes", "open-at": ["1985-SR-XIII.3.17.3-2"], "clause": "§1985:XIII.3.21.3 SR3", "quote": "The USAGE clause for a report group item can specify only USAGE IS DISPLAY", "reason": "the USAGE clause of the group is itself refused in a report group description entry"}],
+  {"id": "group-usage", "text": "the item with the SIGN clause takes another usage than DISPLAY from its group", "observable": "yes", "restricts": "yes", "open-at": ["1985-SR-XIII.3.17.3-2"], "clause": "§1985:XIII.3.21.3 SR3", "quote": "The USAGE clause for a report group item can specify only USAGE IS DISPLAY", "reason": "the USAGE clause of the group is itself refused in a report group description entry"},
+  {"id": "clause-does-not-apply", "text": "an item in a group with a SIGN clause to which the clause does not apply (no S in its PICTURE) may have another usage", "observable": "yes", "restricts": "no", "open-at": ["1985-SR-XIII.3.17.3-2"], "clause": "§1985:XIII.3.21.3 SR3", "quote": "The USAGE clause for a report group item can specify only USAGE IS DISPLAY", "reason": "no item of a report group can have another usage"}],
  "pairs": [
   {"test": "1985-SR-XIII_3_17_3-2", "test-digest": "11b6fa8e8777f6b2", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XIII_3_17_3-2-control", "test-digest": "daa9d79a0782abf6", "shows": ["explicit"], "how": "read", "reader": "opus"},
@@ -13,4 +14,5 @@
   {"test": "pb7029-sign-display-items-85", "test-digest": "fa7c976262ca9faa", "shows": ["implicit", "explicit"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["implicit"], "how": "read", "reader": "opus"},
   {"test": "sign-of-a-group-with-a-comp-item-85", "test-digest": "72c8aebbb18201e6", "shows": ["group-sign"], "how": "read", "reader": "opus"},
+  {"test": "sign-of-a-group-with-an-unsigned-comp-item-85", "test-digest": "8b588c3a9918b425", "shows": ["clause-does-not-apply"], "how": "read", "reader": "opus"},
   {"test": "sign-of-an-item-of-a-comp-group-85", "test-digest": "ee47397ea0e0fc0c", "shows": ["group-usage"], "how": "read", "reader": "opus"}]}

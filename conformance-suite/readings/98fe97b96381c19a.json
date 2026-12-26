@@ -1,6 +1,7 @@
 {"rule-digest": "98fe97b96381c19a",
  "parts": [
-  {"id": "rule", "text": "the text a COPY statement produces must not contain a COPY statement", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the text a COPY statement produces must not contain a COPY statement", "observable": "yes", "restricts": "yes"},
+  {"id": "made-by-the-replacement", "text": "a COPY statement that the replacement makes, and the library text does not hold, is refused too: the text produced by the complete processing", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-XII_2_4-12", "test-digest": "8fd7388c62a2ab40", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XII_2_4-12-control", "test-digest": "bc989b370fa1739a", "shows": [], "how": "read", "reader": "opus"},

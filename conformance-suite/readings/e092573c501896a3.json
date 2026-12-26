@@ -6,10 +6,12 @@
   {"id": "record-area", "text": "the same SAME RECORD AREA clause are those associated with the GIVING phrase", "observable": "yes", "restricts": "yes"},
   {"id": "giving", "text": "two files of the GIVING phrase in one SAME RECORD AREA clause are accepted", "observable": "yes", "restricts": "no"},
   {"id": "using-record-area", "text": "two files of the USING phrase in one SAME RECORD AREA clause are refused", "observable": "yes", "restricts": "yes"},
-  {"id": "giving-area", "text": "no pair: two files of the GIVING phrase in one SAME AREA clause are refused too", "observable": "yes", "restricts": "yes"}],
+  {"id": "giving-area", "text": "no pair: two files of the GIVING phrase in one SAME AREA clause are refused too", "observable": "yes", "restricts": "yes"},
+  {"id": "merge-file-record-area", "text": "file-name-1, the sort-merge file, and a file of the USING phrase in one SAME RECORD AREA clause are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_23_2-11", "test-digest": "d11467df3d03c66c", "shows": ["giving"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_24_3-11", "test-digest": "864086a9819e19a3", "shows": ["giving"], "how": "read", "reader": "opus"},
+  {"test": "merge-file-and-using-file-in-one-same-record-area", "test-digest": "bc330758c1f9ad4f", "shows": ["record-area", "merge-file-record-area"], "how": "read", "reader": "opus"},
   {"test": "merge-files-in-same-sort-area", "test-digest": "3f612c0a5bda848d", "shows": ["sort-area"], "how": "read", "reader": "opus"},
   {"test": "merge-files-in-same-sort-merge-area", "test-digest": "168a227991dda267", "shows": ["sort-merge-area"], "how": "read", "reader": "opus"},
   {"test": "merge-files-in-same-sort-merge-area-control", "test-digest": "538a13bb7f4b1fad", "shows": [], "how": "read", "reader": "opus"},

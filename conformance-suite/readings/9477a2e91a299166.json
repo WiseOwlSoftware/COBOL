@@ -1,5 +1,7 @@
 {"rule-digest": "9477a2e91a299166",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "i-o-without-terminal", "text": "the format prints TERMINAL without brackets after I-O: I-O without the word is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-FMT-A_2_2_1-forms", "test-digest": "1ec756d6e11d4049", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-FMT-A_2_2_1-forms", "test-digest": "1ec756d6e11d4049", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "disable-i-o-without-terminal", "test-digest": "51880684af7bc3a1", "shows": ["i-o-without-terminal"], "how": "read", "reader": "opus"}]}

@@ -3,6 +3,7 @@
   {"id": "signed", "text": "an entry whose PICTURE contains S is a signed numeric entry", "observable": "yes", "restricts": "no"},
   {"id": "conversion", "text": "with a SIGN clause, conversion for computation or comparisons takes place automatically", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb6842_default_operational_sign_value_85", "test-digest": "0404e496a97f7080", "shows": ["signed"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["signed"], "how": "read", "reader": "opus"},
   {"test": "r85-report-signed-counter-in-computation", "test-digest": "491f1b07274e9ca9", "shows": ["conversion"], "how": "read", "reader": "opus"},
   {"test": "w85_l1_sign_signed_item_conversion", "test-digest": "9014aefdcda51acc", "shows": ["signed", "conversion"], "how": "read", "reader": "opus"}]}

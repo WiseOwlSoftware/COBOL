@@ -1,6 +1,8 @@
 {"rule-digest": "55e63309a8d8a7ba",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "other-declarative", "text": "a procedure-name of a declarative section that is no debugging section is accepted in a USE FOR DEBUGGING statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-XV_3_2_3-5", "test-digest": "6cd3ddba75f15229", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "debugging-85-on-debugging-section-name", "test-digest": "112604205b299e99", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "debugging-85-on-debugging-section-name", "test-digest": "112604205b299e99", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "debugging-85-own-paragraph-and-use-exempt", "test-digest": "8fd2db78cb8a81bd", "shows": ["other-declarative"], "how": "read", "reader": "opus"}]}

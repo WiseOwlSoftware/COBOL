@@ -9,8 +9,12 @@
   {"id": "typedef", "text": "TYPEDEF", "observable": "yes", "restricts": "yes"},
   {"id": "validation-clauses", "text": "validation-clauses", "observable": "yes", "restricts": "yes"},
   {"id": "validation-clauses-other", "text": "validation-clauses: a validation clause other than CLASS", "observable": "yes", "restricts": "yes"},
-  {"id": "clauses-accepted-record-without-constant", "text": "the clauses are accepted in a record without CONSTANT RECORD, beside a constant record", "observable": "yes", "restricts": "no"}],
+  {"id": "clauses-accepted-record-without-constant", "text": "the clauses are accepted in a record without CONSTANT RECORD, beside a constant record", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate-inner", "text": "or in any data description entry subordinate to a data description entry with the CONSTANT RECORD clause: an entry of an inner group, two levels below", "observable": "yes", "restricts": "yes"},
+  {"id": "same-entry", "text": "in the same data description entry with the CONSTANT RECORD clause: a clause of an elementary item (BLANK WHEN ZERO) in the level 1 entry itself", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "constant-record-blank-when-zero-same-entry", "test-digest": "2d9585f478f8348f", "shows": ["blank", "same-entry"], "how": "read", "reader": "opus"},
+  {"test": "constant-record-inner-group-blank-when-zero", "test-digest": "c775df9bbb11c627", "shows": ["blank", "subordinate-inner"], "how": "read", "reader": "opus"},
   {"test": "dde-constant-record-any-length", "test-digest": "f2212d0852c8d892", "shows": ["any-length"], "how": "read", "reader": "opus"},
   {"test": "dde-constant-record-any-length-ok", "test-digest": "2d37b540cec7db10", "shows": [], "how": "read", "reader": "opus"},
   {"test": "dde-constant-record-based", "test-digest": "abfefadf3a27ba36", "shows": ["based"], "how": "read", "reader": "opus"},

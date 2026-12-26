@@ -1,6 +1,8 @@
 {"rule-digest": "b990632833bf5341",
  "parts": [
   {"id": "eight", "text": "YYYY-DDD, eight characters", "observable": "yes", "restricts": "no"},
-  {"id": "appear", "text": "the hyphen appears in the data", "observable": "yes", "restricts": "no"}],
+  {"id": "appear", "text": "the hyphen appears in the data", "observable": "yes", "restricts": "no"},
+  {"id": "missing-hyphen", "text": "data with another character in the place of the hyphen are rejected", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["eight", "appear"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2014-GR-15_3_1_1_2-p3", "test-digest": "4e64e48692651e89", "shows": ["eight", "appear", "missing-hyphen"], "how": "read", "reader": "opus"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["eight", "appear"], "how": "read", "reader": "opus"}]}

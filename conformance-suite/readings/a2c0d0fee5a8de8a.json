@@ -1,5 +1,7 @@
 {"rule-digest": "a2c0d0fee5a8de8a",
  "parts": [
   {"id": "inside", "text": "a position of the collating sequence is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "outside", "text": "a value outside the positions makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"}],
- "pairs": []}
+  {"id": "outside", "text": "a value outside the positions makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"},
+  {"id": "upper-bound", "text": "the number of positions of the collating sequence itself is accepted and gives the last character", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_char_ord", "test-digest": "f25ae265e1b2eca6", "shows": ["inside", "upper-bound"], "how": "read", "reader": "opus"}]}

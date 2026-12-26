@@ -7,6 +7,7 @@
   {"id": "ec-all-as-higher-level", "text": "EC-ALL as the higher level of a USE statement for a nonfatal condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "category-of-level-1-name", "test-digest": "1397f3c84161d8af", "shows": ["ec-all-as-higher-level"], "how": "read", "reader": "opus"},
+  {"test": "checking_enabled_by_turn_or_when", "test-digest": "14bdd7e9232dca80", "shows": ["cont", "ec-all-as-higher-level"], "how": "read", "reader": "opus"},
   {"test": "nonfatal_condition_skips_every_not_phrase", "test-digest": "7fb04852b4ec0f9b", "shows": ["use", "cont", "not"], "how": "read", "reader": "sonnet"},
   {"test": "nonfatal_use_procedure_ends_the_statement", "test-digest": "2710bdef24fbe446", "shows": ["use", "cont"], "how": "read", "reader": "sonnet"},
   {"test": "pb1120_handled_warning_by_use_declarative_skips_not_invalid_key", "test-digest": "4180a266e1097a75", "shows": ["use", "cont", "not"], "how": "read", "reader": "sonnet"},

@@ -17,7 +17,8 @@
   {"id": "random-alone", "text": "FUNCTION-ARGUMENT: no flag for RANDOM that no expression in parentheses follows, in a function with multiple arguments", "observable": "yes", "restricts": "no"},
   {"id": "corresponding-not", "text": "CORRESPONDING: no flag where the subscript is a constant", "observable": "yes", "restricts": "no"},
   {"id": "move-sending-operand-exactly-31", "text": "MOVE: a sending operand of exactly 31 characters is not flagged", "observable": "yes", "restricts": "no"},
-  {"id": "divide-quotient-item-has-sign", "text": "DIVIDE: the quotient item has a sign: no flag", "observable": "yes", "restricts": "no"}],
+  {"id": "divide-quotient-item-has-sign", "text": "DIVIDE: the quotient item has a sign: no flag", "observable": "yes", "restricts": "no"},
+  {"id": "corresponding-phrase-not", "text": "CORRESPONDING: no flag for a statement without the CORRESPONDING phrase, although an operand has a subscript that is no constant", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_2_11_3-1-numval", "test-digest": "a9ef64233d1913d8", "shows": ["numval"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-7_2_11_3-4-all", "test-digest": "0f39e483fe1b5cb6", "shows": ["all"], "how": "read", "reader": "opus"},
@@ -34,6 +35,8 @@
   {"test": "flag_85_corresponding_data_item", "test-digest": "07c5af54842f3c3a", "shows": ["corresponding", "corresponding-not"], "how": "read", "reader": "opus"},
   {"test": "flag_85_corresponding_move", "test-digest": "81f2e78379378fa1", "shows": ["corresponding"], "how": "read", "reader": "opus"},
   {"test": "flag_85_corresponding_move_control", "test-digest": "88d5b066ab6a90e4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "flag_85_corresponding_phrase", "test-digest": "c891b0e7685247a4", "shows": ["corresponding"], "how": "read", "reader": "opus"},
+  {"test": "flag_85_corresponding_phrase_control", "test-digest": "2a7e8f44cd3eaa52", "shows": ["corresponding-phrase-not"], "how": "read", "reader": "opus"},
   {"test": "flag_85_corresponding_subtract", "test-digest": "241a5dd2700619a6", "shows": ["corresponding"], "how": "read", "reader": "opus"},
   {"test": "flag_85_corresponding_subtract_control", "test-digest": "d48534477f18bbe2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "flag_85_de_editing", "test-digest": "d94cade8168a3997", "shows": ["de-editing"], "how": "read", "reader": "opus"},

@@ -3,9 +3,11 @@
   {"id": "direct", "text": "the entries apply to a directly contained source unit", "observable": "yes", "restricts": "no"},
   {"id": "indirect", "text": "the entries apply to an indirectly contained source unit", "observable": "yes", "restricts": "no"},
   {"id": "paragraphs", "text": "the entries of the OBJECT-COMPUTER, SPECIAL-NAMES and REPOSITORY paragraphs, as those of SOURCE-COMPUTER", "observable": "yes", "restricts": "no"},
-  {"id": "class", "text": "the containing source unit is a class: its entries apply in the methods it contains", "observable": "yes", "restricts": "no"}],
+  {"id": "class", "text": "the containing source unit is a class: its entries apply in the methods it contains", "observable": "yes", "restricts": "no"},
+  {"id": "not-contained", "text": "a source unit that is not contained in the one with the entries does not have them", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-12_2_3-1", "test-digest": "5cb9315e8d24105e", "shows": ["direct"], "how": "read", "reader": "opus"},
   {"test": "class_configuration_applies_to_its_methods", "test-digest": "cbdfd45513ddf065", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "g2cfg02_contained_inherit", "test-digest": "809dbb54d042db9c", "shows": ["direct", "indirect", "paragraphs"], "how": "read", "reader": "opus"},
-  {"test": "g2src01_debugging_mode_contained", "test-digest": "03d42819361e6743", "shows": ["direct", "indirect"], "how": "read", "reader": "opus"}]}
+  {"test": "g2src01_debugging_mode_contained", "test-digest": "03d42819361e6743", "shows": ["direct", "indirect"], "how": "read", "reader": "opus"},
+  {"test": "pb1705_debugging_lines_per_unit", "test-digest": "f0895235b056ddc4", "shows": ["direct", "indirect", "not-contained"], "how": "read", "reader": "opus"}]}

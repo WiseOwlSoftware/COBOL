@@ -19,4 +19,8 @@
   {"test": "report_varying_name_of_its_own", "test-digest": "78d78b98e6781feb", "shows": ["own-entry"], "how": "read", "reader": "opus"},
   {"test": "report_varying_with_distinct_names", "test-digest": "e4e21e7eca28d8b8", "shows": ["own-entry"], "how": "read", "reader": "opus"},
   {"test": "validate-varying-counter-in-the-procedure-division", "test-digest": "b1158b4234c6f23e", "shows": ["reference-within"], "how": "read", "reader": "opus"},
-  {"test": "validate-varying-name-is-a-data-item", "test-digest": "3ae6f29ebf5ea130", "shows": ["not-elsewhere"], "how": "read", "reader": "opus"}]}
+  {"test": "validate-varying-counter-in-the-procedure-division-control", "test-digest": "cfc75e4be0aa8bec", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-varying-name-is-a-data-item", "test-digest": "3ae6f29ebf5ea130", "shows": ["not-elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "validate-varying-name-is-a-data-item-control", "test-digest": "fb531624aeca50e7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "varying-two-names-in-one-clause-control", "test-digest": "64deb814658c960f", "shows": ["own-entry"], "how": "read", "reader": "opus"},
+  {"test": "varying_value_persists_in_its_occurrence", "test-digest": "98f0c82cd6fff9f6", "shows": ["own-entry", "subordinate-entry"], "how": "read", "reader": "opus"}]}

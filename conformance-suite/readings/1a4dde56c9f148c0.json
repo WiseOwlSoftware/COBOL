@@ -1,7 +1,9 @@
 {"rule-digest": "1a4dde56c9f148c0",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
-  {"id": "switch-declared-on-status-alone", "text": "a switch declared with ON STATUS alone (no OFF STATUS), its condition-name tested", "observable": "yes", "restricts": "no"}],
+  {"id": "switch-declared-on-status-alone", "text": "a switch declared with ON STATUS alone (no OFF STATUS), its condition-name tested", "observable": "yes", "restricts": "no"},
+  {"id": "switch-declared-off-status-alone", "text": "a switch declared with OFF STATUS alone, its condition-name true and false", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-12_3_7_4-2", "test-digest": "4facc858c6269a29", "shows": ["rule", "switch-declared-off-status-alone"], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_7_3-5", "test-digest": "65e8baf9475eb785", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite14_switch_mnemonic_in_set", "test-digest": "28fdd9c6fcff0165", "shows": ["switch-declared-on-status-alone"], "how": "read", "reader": "opus"}]}

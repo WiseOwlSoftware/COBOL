@@ -5,4 +5,5 @@
   {"id": "protect", "text": "* is check protection", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-III_2-T7_1", "test-digest": "b58da056b41c580e", "shows": ["protect"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-III_2-p83", "test-digest": "940c13ed41dff857", "shows": ["fixed"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-III_2-p83", "test-digest": "940c13ed41dff857", "shows": ["fixed"], "how": "read", "reader": "opus"},
+  {"test": "pb1350_text_words_85", "test-digest": "568b6061f7c393b5", "shows": ["suppress"], "how": "read", "reader": "opus"}]}

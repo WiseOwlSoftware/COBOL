@@ -36,6 +36,7 @@
   {"test": "SR-14_9_27_3-8", "test-digest": "25dfcdf815c4f1f5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "assign_using_in_sort_and_merge", "test-digest": "ce8e330698bc9687", "shows": ["assign", "sequential", "sort"], "how": "read", "reader": "opus"},
   {"test": "assign_using_in_the_other_formats", "test-digest": "a3eb2d06daa15e42", "shows": ["using-indexed-relative", "using-sort-merge"], "how": "read", "reader": "opus"},
+  {"test": "entries_with_the_organization_word_alone", "test-digest": "9846e6f82d25c4e5", "shows": ["sort", "lock-sharing", "optional-words", "organization-left-out", "reserve-bare", "lock-records", "format-3-sequential-lock-mode"], "how": "read", "reader": "opus"},
   {"test": "g2_read_selection_fpi", "test-digest": "59edc3d92a462764", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf21_07", "test-digest": "573a4dfb1a6e8fa6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_f17_01", "test-digest": "647843ce6e5f5ad9", "shows": [], "how": "read", "reader": "opus"},
@@ -68,4 +69,5 @@
   {"test": "pb773-record-delimiter-on-indexed-file-control", "test-digest": "701306a8be04b165", "shows": [], "how": "read", "reader": "opus"},
   {"test": "record_delimiter_of_a_feature_name", "test-digest": "37ff1b3710962d4c", "shows": ["delimiter-feature-name"], "how": "read", "reader": "opus"},
   {"test": "record_delimiter_standard_1_varying", "test-digest": "7b5ddf1a7d925bbd", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "suite14_file_control_optional_words", "test-digest": "d54f75ff3d5c4ca9", "shows": ["relative", "optional-words", "multiple-indexed", "lock-records"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_native_media_round_trip", "test-digest": "67c06d4bd891569c", "shows": [], "how": "read", "reader": "opus"}]}

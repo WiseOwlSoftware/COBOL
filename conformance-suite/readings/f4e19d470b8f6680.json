@@ -1,10 +1,16 @@
 {"rule-digest": "f4e19d470b8f6680",
  "parts": [
   {"id": "user-default", "text": "USER-DEFAULT in the TO phrase is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "system-default", "text": "SYSTEM-DEFAULT in the TO phrase is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "system-default", "text": "SYSTEM-DEFAULT in the TO phrase is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "locale-name", "text": "USER-DEFAULT as the first operand, locale-name-1 in the TO phrase: accepted", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "USER-DEFAULT as the first operand, identifier-10 in the TO phrase: accepted", "observable": "yes", "restricts": "no"},
+  {"id": "category-user-default", "text": "a locale category as the first operand: TO USER-DEFAULT is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "category-system-default", "text": "a locale category as the first operand: TO SYSTEM-DEFAULT is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_8_35_2-24", "test-digest": "b600a844f9d4a60a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_35_2-24", "test-digest": "b600a844f9d4a60a", "shows": ["locale-name", "identifier", "category-user-default"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_35_2-25", "test-digest": "309b63c6c9b0e8e3", "shows": ["user-default"], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-14_9_35_2-25-control", "test-digest": "315d512791cab1bf", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "SR-14_9_39_3-25", "test-digest": "5a3a17f5cfb91ce2", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "set-user-default-locale-to-system-default", "test-digest": "180a454c4a6c8315", "shows": ["system-default"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-14_9_35_2-25-control", "test-digest": "315d512791cab1bf", "shows": ["locale-name"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_39_3-25", "test-digest": "5a3a17f5cfb91ce2", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "locale_defaults_and_switches", "test-digest": "30a5a28bd452938b", "shows": ["locale-name", "category-user-default", "category-system-default"], "how": "read", "reader": "opus"},
+  {"test": "set-user-default-locale-to-system-default", "test-digest": "180a454c4a6c8315", "shows": ["system-default"], "how": "read", "reader": "opus"},
+  {"test": "set_locale_of_a_category_to_the_user_default", "test-digest": "9860bf976b881118", "shows": ["category-user-default"], "how": "read", "reader": "opus"}]}

@@ -4,8 +4,10 @@
   {"id": "category", "text": "category alphanumeric", "observable": "yes", "restricts": "yes"},
   {"id": "section", "text": "defined in the working-storage, local-storage, or linkage section", "observable": "yes", "restricts": "yes"},
   {"id": "too-short", "text": "an item of one character", "observable": "yes", "restricts": "yes"},
-  {"id": "item-working-storage-local-storage", "text": "an item of the working-storage, of the local-storage and of the linkage section is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "item-working-storage-local-storage", "text": "an item of the working-storage, of the local-storage and of the linkage section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "category-national", "text": "category alphanumeric: a national item of two characters", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "file-status-national", "test-digest": "98d3d12b596098f3", "shows": ["category-national"], "how": "read", "reader": "opus"},
   {"test": "file-status-one-character", "test-digest": "2ab8d6a791ba6ab0", "shows": ["too-short"], "how": "read", "reader": "opus"},
   {"test": "g2fst01_status_item_sections", "test-digest": "50afcfd8b437a3d1", "shows": ["item-working-storage-local-storage"], "how": "read", "reader": "opus"},
   {"test": "g2fst02-status-item-in-cd-record", "test-digest": "1c1861007ff78c29", "shows": ["section"], "how": "read", "reader": "opus"},

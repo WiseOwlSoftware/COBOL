@@ -1,4 +1,5 @@
 {"rule-digest": "41d8053e9d4bdf27",
  "parts": [
   {"id": "rule", "text": "represents one or more of the character of the symbolic-character", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb7028_literal_types_85", "test-digest": "c369a6d58f8f1c7a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

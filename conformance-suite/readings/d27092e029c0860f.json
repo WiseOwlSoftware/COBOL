@@ -5,4 +5,6 @@
  "pairs": [
   {"test": "2002-GR-13_16_62_3-1", "test-digest": "8dbccff04e5096cd", "shows": ["large"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["independent"], "how": "read", "reader": "opus"},
-  {"test": "report_varying_counter_beyond_99999", "test-digest": "2461f18267e69d3c", "shows": ["large"], "how": "read", "reader": "opus"}]}
+  {"test": "report_varying_counter_beyond_99999", "test-digest": "2461f18267e69d3c", "shows": ["large"], "how": "read", "reader": "opus"},
+  {"test": "validate_varying_counter_beyond_99999", "test-digest": "d80ee3abe85b8898", "shows": ["large"], "how": "read", "reader": "opus"},
+  {"test": "varying_value_persists_in_its_occurrence", "test-digest": "98f0c82cd6fff9f6", "shows": ["independent"], "how": "read", "reader": "opus"}]}

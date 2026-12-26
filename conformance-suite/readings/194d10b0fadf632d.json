@@ -5,7 +5,9 @@
   {"id": "retry-attempts", "text": "with the RETRY phrase more attempts are made and the record is deleted", "observable": "yes", "restricts": "no"},
   {"id": "retry-fails", "text": "a RETRY phrase that does not remove the record: the condition exists", "observable": "yes", "restricts": "no"},
   {"id": "not-removed", "text": "the record is not removed and may be accessed", "observable": "yes", "restricts": "no"},
-  {"id": "unsuccessful", "text": "the DELETE statement is unsuccessful", "observable": "yes", "restricts": "no"}],
+  {"id": "unsuccessful", "text": "the DELETE statement is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "same-connector", "text": "the record is locked by the file connector of the DELETE statement itself, not by another one: the statement is successful", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "delete_retry_makes_more_attempts", "test-digest": "f41944d09f97139c", "shows": ["conflict", "status", "retry-attempts"], "how": "read", "reader": "opus"},
-  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["conflict", "status", "retry-fails", "not-removed", "unsuccessful"], "how": "read", "reader": "opus"}]}
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["conflict", "status", "retry-fails", "not-removed", "unsuccessful"], "how": "read", "reader": "opus"},
+  {"test": "pb242_delete_record_lock_release", "test-digest": "f3fd31f658fd45b0", "shows": ["conflict", "status", "not-removed", "unsuccessful", "same-connector"], "how": "read", "reader": "opus"}]}

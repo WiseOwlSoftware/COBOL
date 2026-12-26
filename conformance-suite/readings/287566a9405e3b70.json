@@ -1,8 +1,10 @@
 {"rule-digest": "287566a9405e3b70",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
-  {"id": "class", "text": "the containing source unit is a class: its clauses apply in the methods it contains", "observable": "yes", "restricts": "no"}],
+  {"id": "class", "text": "the containing source unit is a class: its clauses apply in the methods it contains", "observable": "yes", "restricts": "no"},
+  {"id": "not-contained", "text": "a source unit that is not contained in the one with the clause does not have it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-12_2_4_3-1", "test-digest": "fb01010da1e9fc94", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "class_configuration_applies_to_its_methods", "test-digest": "cbdfd45513ddf065", "shows": ["class"], "how": "read", "reader": "opus"},
-  {"test": "g2src01_debugging_mode_contained", "test-digest": "03d42819361e6743", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2src01_debugging_mode_contained", "test-digest": "03d42819361e6743", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1705_debugging_lines_per_unit", "test-digest": "f0895235b056ddc4", "shows": ["rule", "not-contained"], "how": "read", "reader": "opus"}]}

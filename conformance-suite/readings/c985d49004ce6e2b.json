@@ -3,4 +3,5 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
   {"id": "line-format-3-perform-whose", "text": "an in-line format 3 PERFORM whose statements are executed (the FMT test has only an in-line UNTIL that is true at entry)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-FMT-VI_6_21_2", "test-digest": "6569b63473df006e", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g85_bf17_01", "test-digest": "4ed8e9fb54240138", "shows": ["line-format-3-perform-whose"], "how": "read", "reader": "opus"}]}

@@ -6,7 +6,13 @@
   {"id": "elementary-under-weak", "text": "an elementary item subordinate to a typed group item that is not strongly typed is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_2_11_2-2-2-of-2002", "test-digest": "6f6d2f3a471d159f", "shows": ["strong-elementary"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_2_11_2-2-2-of-2002-control", "test-digest": "46e954f8054b0cc5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_2_11_2-2-of-2002", "test-digest": "222195842a4e82d7", "shows": ["object-reference"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_2_11_2-2-of-2002-control", "test-digest": "a87bdad730cab69f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_4_2_11_2-2", "test-digest": "9bf1bd322b46ffc3", "shows": ["object-reference"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_4_2_11_2-2-2", "test-digest": "6440dba431c7eca4", "shows": ["strong-elementary"], "how": "read", "reader": "opus"},
-  {"test": "address-of-a-strong-group-inside-a-strong-group", "test-digest": "2ba3a6e0795b08e0", "shows": ["strong-inner-group"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-8_4_2_11_2-2-2-control", "test-digest": "96944f751f9633a6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_4_2_11_2-2-control", "test-digest": "f1f5ba5d54310f4f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_3_11_3-2", "test-digest": "eb5568ae7ee5b103", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "address-of-a-strong-group-inside-a-strong-group", "test-digest": "2ba3a6e0795b08e0", "shows": ["strong-inner-group"], "how": "read", "reader": "opus"},
+  {"test": "pb665_restricted_pointer_conforming", "test-digest": "da2793b32b960d49", "shows": ["elementary-under-weak"], "how": "read", "reader": "opus"}]}

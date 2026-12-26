@@ -2,9 +2,11 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "within-statement", "text": "also where directive-name may stand only between statements: refused inside a statement", "observable": "yes", "restricts": "yes"},
-  {"id": "accepted", "text": "accepted where directive-name may be specified", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted", "text": "accepted where directive-name may be specified", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-within-statement", "text": "a PUSH of a directive that may stand inside a statement (TURN) is accepted inside a statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-7_3_22_3-2", "test-digest": "106fdb379d3c287f", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "push_turn_inside_a_statement", "test-digest": "392b062e9b1816b7", "shows": ["accepted-within-statement"], "how": "read", "reader": "opus"},
   {"test": "suite23-push-flag-14-inside-a-statement", "test-digest": "96a7aaa782b2ddd2", "shows": ["within-statement"], "how": "read", "reader": "opus"},
   {"test": "suite23-push-propagate-inside-the-program", "test-digest": "53774dd622b37f73", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite23_push_and_pop_of_further_directives", "test-digest": "1ad5c89826c71fd7", "shows": ["accepted"], "how": "read", "reader": "opus"},

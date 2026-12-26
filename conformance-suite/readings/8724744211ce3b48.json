@@ -1,8 +1,11 @@
 {"rule-digest": "8724744211ce3b48",
  "parts": [
   {"id": "input", "text": "the INPUT phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "i-o", "text": "the I-O phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "i-o", "text": "the I-O phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "other-modes-accepted", "text": "a mode that the rule does not name, OUTPUT or EXTEND, is accepted for a report file", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-initiate-file-mode", "test-digest": "779bbe74fef6af67", "shows": [], "how": "read", "reader": "opus"},
   {"test": "open-report-file-i-o", "test-digest": "288c29e6f03c833b", "shows": ["i-o"], "how": "read", "reader": "opus"},
-  {"test": "open-report-file-input", "test-digest": "0ebbf34bd9808494", "shows": ["input"], "how": "read", "reader": "opus"}]}
+  {"test": "open-report-file-input", "test-digest": "0ebbf34bd9808494", "shows": ["input"], "how": "read", "reader": "opus"},
+  {"test": "open-report-file-input-control", "test-digest": "9814972bbb832943", "shows": ["other-modes-accepted"], "how": "read", "reader": "opus"},
+  {"test": "pb326_ec_report_file_mode", "test-digest": "a3f4b8edd56cc5a2", "shows": ["other-modes-accepted"], "how": "read", "reader": "opus"}]}

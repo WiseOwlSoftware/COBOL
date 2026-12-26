@@ -2,8 +2,10 @@
  "parts": [
   {"id": "not", "text": "B-NOT before B-AND", "observable": "yes", "restricts": "no"},
   {"id": "and-or", "text": "B-AND before B-OR", "observable": "yes", "restricts": "no"},
-  {"id": "xor", "text": "B-XOR between B-AND and B-OR", "observable": "yes", "restricts": "no"}],
+  {"id": "xor", "text": "B-XOR between B-AND and B-OR", "observable": "yes", "restricts": "no"},
+  {"id": "parentheses", "text": "an expression within parentheses is evaluated first", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_2_6_2-1", "test-digest": "a2ce2c7ea3569444", "shows": ["not", "and-or", "xor"], "how": "read", "reader": "opus"},
-  {"test": "boolean_expression_formation", "test-digest": "aa04fc647e2a457a", "shows": ["not", "and-or", "xor"], "how": "read", "reader": "refute-tests-a1-c4-7"},
+  {"test": "boolean_expression_formation", "test-digest": "aa04fc647e2a457a", "shows": ["not", "and-or", "xor"], "how": "read", "reader": "opus"},
+  {"test": "compile_time_boolean_parentheses", "test-digest": "b87395a6598cccca", "shows": ["parentheses"], "how": "read", "reader": "opus"},
   {"test": "l1c07_evaldir_boolean_operands", "test-digest": "655719b0922bcb78", "shows": ["and-or", "xor"], "how": "read", "reader": "opus"}]}

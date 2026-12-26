@@ -2,6 +2,8 @@
  "parts": [
   {"id": "positions", "text": "the clauses define the items at the stated positions of the record area", "observable": "yes", "restricts": "no"},
   {"id": "description", "text": "with the stated class and size", "observable": "yes", "restricts": "no"},
-  {"id": "second", "text": "the second way of naming them defines the same record", "observable": "yes", "restricts": "no"}],
+  {"id": "second", "text": "the second way of naming them defines the same record", "observable": "yes", "restricts": "no"},
+  {"id": "no-sign", "text": "the message date, message time, text length and message count carry no operational sign", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-XIV_2_2_4-2", "test-digest": "23db36a24ba894eb", "shows": ["positions", "description", "second", "no-sign"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7196_cd_input_optional_phrases", "test-digest": "1039cd4145c119a9", "shows": [], "how": "read", "reader": "opus"}]}

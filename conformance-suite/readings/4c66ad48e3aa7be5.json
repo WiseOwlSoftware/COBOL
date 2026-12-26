@@ -3,8 +3,10 @@
   {"id": "literal", "text": "If the NESTED phrase is specified, literal-1 shall be specified", "observable": "yes", "restricts": "yes"},
   {"id": "program-name", "text": "Literal-1 shall be the same as the program-name specified in a PROGRAM-ID paragraph of a common program or of a program that is directly contained in the calling program", "observable": "yes", "restricts": "yes"},
   {"id": "program-directly-contained-calling-program", "text": "a program directly contained in the calling program is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "common-program-accepted", "text": "a common program is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "common-program-accepted", "text": "a common program is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "no-literal-and-no-identifier", "text": "NESTED with neither literal-1 nor identifier-1 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "call-nested-without-literal", "test-digest": "d69cbf7d72adc59b", "shows": ["literal", "no-literal-and-no-identifier"], "how": "read", "reader": "opus"},
   {"test": "g2002-call-as-nested-identifier", "test-digest": "86bd05a6625a2ea8", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "pb46_call_format2_as_nested", "test-digest": "65c0ab50034ddbf7", "shows": ["program-directly-contained-calling-program"], "how": "read", "reader": "opus"},
   {"test": "s14-call-nested-grandchild", "test-digest": "124060c9b6bd880e", "shows": ["program-name"], "how": "read", "reader": "opus"},

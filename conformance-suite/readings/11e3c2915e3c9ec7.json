@@ -17,7 +17,9 @@
   {"id": "second-expression", "text": "an identifier in arithmetic-expression-2 must not be referenced in the KEY IS phrase or subscripted by the first index-name", "observable": "yes", "restricts": "yes"},
   {"id": "every-preceding-key", "text": "ALL preceding data-names must be referenced, one that is not the first too", "observable": "yes", "restricts": "yes"},
   {"id": "second-single-value", "text": "condition-name-2, after AND, must have only a single value", "observable": "yes", "restricts": "yes"},
-  {"id": "second-condition-name-in-key", "text": "the data-name associated with condition-name-2, after AND, must appear in the KEY IS phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "second-condition-name-in-key", "text": "the data-name associated with condition-name-2, after AND, must appear in the KEY IS phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "format-1", "text": "the rule binds format 2 only: in format 1 a WHEN on an item that is not in the KEY IS phrase is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "sender-other-index", "text": "a sending operand subscripted by an index-name of the table that is not the first is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-VI_6_22_3-4-relative-subscript", "test-digest": "af4bc5d553fdaddf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb443-search-all-condition-name-skips-preceding-key", "test-digest": "e4eaa95f5b9375ba", "shows": ["preceding-keys"], "how": "read", "reader": "opus"},
@@ -37,6 +39,7 @@
   {"test": "pb445-search-all-when-not-a-key", "test-digest": "ea9fe03a3e6d4778", "shows": ["in-key"], "how": "read", "reader": "opus"},
   {"test": "pb445-search-all-when-not-a-key-control", "test-digest": "8c8859363839688a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb4577_search_bare_nested_table_85", "test-digest": "fffc158d0341a10e", "shows": ["other-subscripts"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_search_forms_85", "test-digest": "dd14ba906e2271d1", "shows": ["format-1"], "how": "read", "reader": "opus"},
   {"test": "search-all-key-second-index", "test-digest": "a77d6df99823cf8f", "shows": ["first-index"], "how": "read", "reader": "opus"},
   {"test": "search-all-key-second-index-control", "test-digest": "bb3ba387d0d4c8d1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "search-all-middle-key-left-out", "test-digest": "f7c8f5707e1f5bff", "shows": ["every-preceding-key"], "how": "read", "reader": "opus"},
@@ -48,4 +51,7 @@
   {"test": "search-all-second-sending-operand-is-key", "test-digest": "770ea5fb9c72439c", "shows": ["second-sender"], "how": "read", "reader": "opus"},
   {"test": "search-all-three-keys-control", "test-digest": "b02b4dc565f86ed4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "search-all-two-condition-names-control", "test-digest": "f659c583aed243f5", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "search-all-two-conditions-control", "test-digest": "0f9bdc2fda73befb", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "search-all-two-conditions-control", "test-digest": "0f9bdc2fda73befb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "search-all-with-a-key-in-the-expression", "test-digest": "23092fa59e81edab", "shows": ["expression-in-key"], "how": "read", "reader": "opus"},
+  {"test": "search-all-with-an-expression-control", "test-digest": "bc5b09359b4f6751", "shows": ["sender-other-index"], "how": "read", "reader": "opus"},
+  {"test": "search-all-with-the-index-in-the-expression", "test-digest": "486659ea8480f95e", "shows": ["expression-uses-index"], "how": "read", "reader": "opus"}]}

@@ -4,9 +4,11 @@
   {"id": "pointer-object", "text": "operands of class pointer or object", "observable": "yes", "restricts": "no"},
   {"id": "general", "text": "otherwise, a general-relation condition", "observable": "yes", "restricts": "no"},
   {"id": "boolean-order", "text": "a relation of operands of class boolean is no general relation: an ordering operator is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "pointer-order", "text": "a relation of operands of class pointer is no general relation: an ordering operator is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "pointer-order", "text": "a relation of operands of class pointer is no general relation: an ordering operator is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "object-order", "text": "a relation of operands of class object is no general relation: an ordering operator is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-8_8_4_1_1-p2", "test-digest": "e26d9bdbd2d11b8d", "shows": ["pointer-order"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_8_4_1_1-p2-legal", "test-digest": "a489c5c249370f45", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "boolean-items-in-an-order-relation", "test-digest": "4f7808e283b41bb4", "shows": ["boolean-order"], "how": "read", "reader": "opus"},
-  {"test": "g2_relation_formats", "test-digest": "0440704efba5e975", "shows": ["pointer-object", "general"], "how": "read", "reader": "opus"}]}
+  {"test": "g2_relation_formats", "test-digest": "0440704efba5e975", "shows": ["pointer-object", "general"], "how": "read", "reader": "opus"},
+  {"test": "object-references-in-an-order-relation", "test-digest": "f43b1ad3abeea090", "shows": ["object-order"], "how": "read", "reader": "opus"}]}

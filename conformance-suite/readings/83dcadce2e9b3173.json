@@ -5,4 +5,5 @@
   {"test": "FMT-13_18_46_2", "test-digest": "4d5b8e5ab739d1d4", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "GR-13_18_46_4-1", "test-digest": "02c37a4c25096f2e", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "g2-report-clause-one-each", "test-digest": "1057dae74dedf995", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "report_group_clauses_in_any_order", "test-digest": "770694c3d7bb4f6e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -3,9 +3,12 @@
   {"id": "output", "text": "ENABLE OUTPUT", "observable": "yes", "restricts": "no"},
   {"id": "input", "text": "ENABLE INPUT", "observable": "yes", "restricts": "no"},
   {"id": "input-terminal", "text": "ENABLE INPUT TERMINAL", "observable": "yes", "restricts": "no"},
-  {"id": "i-o-terminal", "text": "ENABLE I-O TERMINAL", "observable": "yes", "restricts": "no"}],
+  {"id": "i-o-terminal", "text": "ENABLE I-O TERMINAL", "observable": "yes", "restricts": "no"},
+  {"id": "i-o-without-terminal", "text": "the format prints TERMINAL without brackets after I-O: I-O without the word is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-A_2_3_2-1", "test-digest": "ee32b475bde2fd3d", "shows": ["input"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-SR-A_2_3_2-2", "test-digest": "4ebfaae15b08b2f5", "shows": ["i-o-terminal"], "how": "read", "reader": "sonnet"},
-  {"test": "communication_status_input", "test-digest": "edf6d588e5b2a333", "shows": ["input", "input-terminal"], "how": "read", "reader": "sonnet"},
-  {"test": "communication_status_input_output", "test-digest": "3958afdd4e7978f7", "shows": ["i-o-terminal"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-FMT-A_2_3_1", "test-digest": "45851b4a8e10bf44", "shows": ["i-o-without-terminal"], "how": "read", "reader": "opus"},
+  {"test": "2002-FMT-A_2_3_1-legal", "test-digest": "ee3329ec75d2f976", "shows": ["output", "i-o-terminal"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_2_3_2-1", "test-digest": "ee32b475bde2fd3d", "shows": ["input"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_2_3_2-2", "test-digest": "4ebfaae15b08b2f5", "shows": ["i-o-terminal"], "how": "read", "reader": "opus"},
+  {"test": "communication_status_input", "test-digest": "edf6d588e5b2a333", "shows": ["input", "input-terminal"], "how": "read", "reader": "opus"},
+  {"test": "communication_status_input_output", "test-digest": "3958afdd4e7978f7", "shows": ["i-o-terminal"], "how": "read", "reader": "opus"}]}

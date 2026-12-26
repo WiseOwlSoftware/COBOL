@@ -1,8 +1,9 @@
 {"rule-digest": "16b6fbdac0fee91b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "conditional-position", "text": "CONTINUE where a conditional statement may be used: as a sentence of its own or as a branch of an IF statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_8_3-1", "test-digest": "8ba856c5ef2e5ed6", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-14_8_8_2-1", "test-digest": "768994ff5fa8a0d7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_8_3-1", "test-digest": "8ba856c5ef2e5ed6", "shows": ["rule", "conditional-position"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_8_2-1", "test-digest": "768994ff5fa8a0d7", "shows": ["rule", "conditional-position"], "how": "read", "reader": "opus"},
   {"test": "altkey_suppress_when", "test-digest": "f96ceb9d9f5fce29", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g85_y91", "test-digest": "3b3ea6dd05d759ad", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_y91", "test-digest": "3b3ea6dd05d759ad", "shows": ["rule", "conditional-position"], "how": "read", "reader": "opus"}]}

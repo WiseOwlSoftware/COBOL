@@ -7,7 +7,9 @@
   {"id": "by-nonzero", "text": "BY phrase must be a nonzero", "observable": "yes", "restricts": "yes"},
   {"id": "by-integer", "text": "nonzero integer", "observable": "yes", "restricts": "yes"},
   {"id": "a-negative-by-literal-with-an-index-name-is-lega", "text": "a negative BY literal with an index-name is legal", "observable": "yes", "restricts": "no"},
-  {"id": "without-an-index-name-noninteger-from-and-by-ite", "text": "without an index-name noninteger FROM and BY items are legal", "observable": "yes", "restricts": "no"}],
+  {"id": "without-an-index-name-noninteger-from-and-by-ite", "text": "without an index-name noninteger FROM and BY items are legal", "observable": "yes", "restricts": "no"},
+  {"id": "from-negative", "text": "a negative integer literal in the FROM phrase is not positive: refused, not only zero", "observable": "yes", "restricts": "yes"},
+  {"id": "without-index-name-literals", "text": "without an index-name noninteger FROM and BY literals are legal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_22_4-10", "test-digest": "42495e18fed9911d", "shows": ["a-negative-by-literal-with-an-index-name-is-lega"], "how": "read", "reader": "opus"},
   {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": [], "how": "read", "reader": "opus"},
@@ -24,4 +26,7 @@
   {"test": "perform-index-varying-zero-by", "test-digest": "3db7bd46a5ee1dd1", "shows": ["by-nonzero"], "how": "read", "reader": "opus"},
   {"test": "perform-index-varying-zero-by-control", "test-digest": "858996d62122d69a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-index-varying-zero-from", "test-digest": "5eb1bbc89ea5ef5f", "shows": ["from-positive"], "how": "read", "reader": "opus"},
-  {"test": "perform-index-varying-zero-from-control", "test-digest": "244073d43370bcfc", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "perform-index-varying-zero-from-control", "test-digest": "244073d43370bcfc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "perform-inline-index-varying-negative-from", "test-digest": "b6c6b940acfca501", "shows": ["from-positive", "from-negative"], "how": "read", "reader": "opus"},
+  {"test": "perform-inline-index-varying-negative-from-control", "test-digest": "c34b73306d74f4fb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "perform_operands_numeric_elementary", "test-digest": "6497d81fdae1d87f", "shows": ["without-an-index-name-noninteger-from-and-by-ite", "without-index-name-literals"], "how": "read", "reader": "opus"}]}

@@ -9,10 +9,17 @@
   {"id": "universal-formal", "text": "c) with a universal object reference a formal parameter of the method shall not be ANY LENGTH: EC-OO-UNIVERSAL", "observable": "yes", "restricts": "no"},
   {"id": "universal-conformance", "text": "c) with a universal object reference a violation of the rules of conformance sets EC-OO-UNIVERSAL", "observable": "yes", "restricts": "no"},
   {"id": "universal-checking", "text": "c) the condition exists only if checking for it is enabled in both the invoked method and the activating runtime element", "observable": "yes", "restricts": "no"},
-  {"id": "tells-this-mutant-checking-invoking", "text": "the case that tells this mutant: the checking of the invoking element alone decides", "observable": "yes", "restricts": "no"}],
+  {"id": "tells-this-mutant-checking-invoking", "text": "the case that tells this mutant: the checking of the invoking element alone decides", "observable": "yes", "restricts": "no"},
+  {"id": "condition-in-identifier-1", "text": "a) an exception condition in the evaluation of identifier-1: no method is invoked", "observable": "yes", "restricts": "no"},
+  {"id": "condition-in-identifier-2-and-boolean-expression", "text": "a) an exception condition in the evaluation of identifier-2 or of a boolean expression: no method is invoked", "observable": "yes", "restricts": "no"},
+  {"id": "condition-in-identifier-4", "text": "a) an exception condition in the item identification of identifier-4: no method is invoked", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-14_9_22_3-7", "test-digest": "961f223e291a69db", "shows": ["exception-first", "condition-in-identifier-4"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_22_3-7-2", "test-digest": "923639dcbbf79496", "shows": ["exception-first", "condition-in-identifier-2-and-boolean-expression"], "how": "read", "reader": "opus"},
   {"test": "invoke_universal_checking_off_in_the_method", "test-digest": "1a91c78a88428138", "shows": ["tells-this-mutant-checking-invoking"], "how": "read", "reader": "opus"},
+  {"test": "invoke_universal_checking_off_in_the_program", "test-digest": "abcfa2c5c191557f", "shows": ["universal-checking"], "how": "read", "reader": "opus"},
   {"test": "pb1123_returning_item_identification_once", "test-digest": "19a639c8b6ac3ae8", "shows": ["identify", "transfer"], "how": "read", "reader": "opus"},
   {"test": "pb2985_active_class_formal_universal_invocation", "test-digest": "2a1564efe0b00fb9", "shows": ["not-found", "universal-conformance", "universal-checking"], "how": "read", "reader": "opus"},
+  {"test": "pb8292_condition_in_an_argument_of_invoke", "test-digest": "1d2fdae4dfa9fe27", "shows": ["exception-first", "transfer", "propagated", "condition-in-identifier-1"], "how": "read", "reader": "opus"},
   {"test": "universal_reference_and_the_rules_of_conformance", "test-digest": "f7a686ad1b44d76f", "shows": ["transfer", "universal-returning", "universal-formal", "universal-conformance"], "how": "read", "reader": "opus"},
   {"test": "w67q_pb1405_universal_externalized_name", "test-digest": "f48fbb0628b97252", "shows": ["not-found", "transfer"], "how": "read", "reader": "opus"}]}

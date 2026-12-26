@@ -2,5 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_2_2-T1_1", "test-digest": "52e39c6b0afce528", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_7_1-T1_3", "test-digest": "47e9954e753dd451", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb2017_arithmetic_operator_spacing", "test-digest": "9d45c9ae5fdfc511", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,8 @@
 {"rule-digest": "014f21543dd9ef78",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "in-repository", "text": "a program-prototype-name specified in a program-specifier of the REPOSITORY paragraph is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "s14-call-prototype-not-in-repository", "test-digest": "09148d3677f5a348", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb237_program_prototype", "test-digest": "c0eed1360630ce32", "shows": ["in-repository"], "how": "read", "reader": "opus"},
+  {"test": "s14-call-prototype-not-in-repository", "test-digest": "09148d3677f5a348", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "s14-call-prototype-not-in-repository-ok", "test-digest": "64bf3215d7c8fe1d", "shows": ["in-repository"], "how": "read", "reader": "opus"}]}

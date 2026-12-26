@@ -3,4 +3,5 @@
   {"id": "order", "text": "character j is character n-j+1 of argument-1", "observable": "yes", "restricts": "no"},
   {"id": "length", "text": "the result has the length n", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_f33_01", "test-digest": "cbc74d3761b8e761", "shows": ["order", "length"], "how": "read", "reader": "opus"},
   {"test": "g85_f39_03", "test-digest": "5f8af3d3395d20cc", "shows": ["order"], "how": "read", "reader": "opus"}]}

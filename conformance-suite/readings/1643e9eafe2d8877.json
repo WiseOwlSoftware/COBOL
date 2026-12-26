@@ -1,5 +1,8 @@
 {"rule-digest": "1643e9eafe2d8877",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "one-status-alone", "text": "a condition-name for the on status alone, and one for the off status alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-12_3_7_3-5", "test-digest": "65e8baf9475eb785", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-12_3_7_3-5", "test-digest": "65e8baf9475eb785", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "special_names_optional_words_and_switch_forms", "test-digest": "071d1b545e52507e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "switch_condition_name_of_one_status_alone", "test-digest": "1262b084b7e2c725", "shows": ["one-status-alone"], "how": "read", "reader": "opus"}]}

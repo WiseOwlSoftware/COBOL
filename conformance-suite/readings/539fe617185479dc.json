@@ -1,9 +1,11 @@
 {"rule-digest": "539fe617185479dc",
  "parts": [
   {"id": "same-word-still-reserved", "text": "The same COBOL word shall not be contained in a literal in more than one COBOL-WORDS directive, where no other rule refuses the second", "observable": "yes", "restricts": "yes"},
-  {"id": "two-options", "text": "in more than one COBOL-WORDS directive: the two directives have different options", "observable": "yes", "restricts": "yes"}],
+  {"id": "two-options", "text": "in more than one COBOL-WORDS directive: the two directives have different options", "observable": "yes", "restricts": "yes"},
+  {"id": "new-word", "text": "in a literal: the shared word is the new word (literal-2) of both directives", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-7_3_10_3-5", "test-digest": "a04e90762a37b668", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "cobol-words-one-new-word-in-two-directives", "test-digest": "5c4858b8f2f84fe3", "shows": ["new-word"], "how": "read", "reader": "opus"},
   {"test": "cobol-words-one-word-in-two-options-and-cases", "test-digest": "d03fbc26d541c7d6", "shows": ["same-word-still-reserved", "two-options"], "how": "read", "reader": "opus"},
   {"test": "suite23-one-word-equated-in-two-directives", "test-digest": "7bb6c1955e1f4f04", "shows": ["same-word-still-reserved"], "how": "read", "reader": "opus"},
   {"test": "suite23-one-word-in-two-cobol-words-directives", "test-digest": "f37501298ba3632c", "shows": [], "how": "read", "reader": "opus"},

@@ -1,5 +1,8 @@
 {"rule-digest": "8c759e760a793e70",
  "parts": [
-  {"id": "default", "text": "without MODE the rounding is that of the DEFAULT ROUNDED clause", "observable": "yes", "restricts": "no"}],
+  {"id": "default", "text": "without MODE the rounding is that of the DEFAULT ROUNDED clause in effect", "observable": "yes", "restricts": "no"},
+  {"id": "mode", "text": "with MODE it is that of the phrase, whatever the clause", "observable": "yes", "restricts": "no"},
+  {"id": "rounded-mode-phrase-program-default", "text": "ROUNDED with no MODE phrase in a program with no DEFAULT ROUNDED clause (the rounding is that 11.9.5 gives for the absent clause)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "rounded_modes", "test-digest": "bbd1f2e1d284d8b2", "shows": ["default"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-11_9_6_3-1", "test-digest": "0a7094386bff508b", "shows": ["default", "mode"], "how": "read", "reader": "opus"},
+  {"test": "rounded_modes", "test-digest": "bbd1f2e1d284d8b2", "shows": ["rounded-mode-phrase-program-default"], "how": "read", "reader": "opus"}]}

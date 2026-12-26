@@ -2,9 +2,13 @@
  "parts": [
   {"id": "factory", "text": "a property of class-name-1 whose factory object has no set property method is refused as a receiving item", "observable": "yes", "restricts": "yes"},
   {"id": "instance", "text": "a property of identifier-1 whose object has no set property method is refused as a receiving item", "observable": "yes", "restricts": "yes"},
-  {"id": "exists", "text": "with the method the property is a receiving item", "observable": "yes", "restricts": "no"}],
+  {"id": "exists", "text": "with the method the property is a receiving item", "observable": "yes", "restricts": "no"},
+  {"id": "sending-and-receiving", "text": "a property without a set property method is refused as an operand that is both sending and receiving", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g2opr03_property_accessor_present", "test-digest": "7bde565f94827b3e", "shows": ["exists"], "how": "read", "reader": "opus"},
   {"test": "g2opr05-factory-property-receiver-no-set", "test-digest": "731339a24cd480f4", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "g2opr05-factory-property-receiver-no-set-control", "test-digest": "c6e7bb675bfb9449", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2opr07-instance-property-receiver-no-set", "test-digest": "5390090104754244", "shows": ["instance"], "how": "read", "reader": "opus"},
-  {"test": "g2opr07-instance-property-receiver-no-set-control", "test-digest": "a722a17f76d6b960", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g2opr07-instance-property-receiver-no-set-control", "test-digest": "a722a17f76d6b960", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "property-without-set-is-added-to", "test-digest": "dca57d906a4900d3", "shows": ["instance", "sending-and-receiving"], "how": "read", "reader": "opus"},
+  {"test": "property-without-set-is-added-to-control", "test-digest": "49a06c973f5fe109", "shows": ["exists"], "how": "read", "reader": "opus"}]}

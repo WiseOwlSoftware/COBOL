@@ -16,7 +16,8 @@
   {"id": "class-itself", "text": "the same class-name without ONLY", "observable": "yes", "restricts": "no"},
   {"id": "active-factory-dropped", "text": "FACTORY dropped beside ACTIVE-CLASS", "observable": "yes", "restricts": "yes"},
   {"id": "universal-for-class", "text": "a universal returning item does not correspond to one described with a class-name", "observable": "yes", "restricts": "yes"},
-  {"id": "universal-for-interface", "text": "a universal returning item does not correspond to one described with an interface-name", "observable": "yes", "restricts": "yes"}],
+  {"id": "universal-for-interface", "text": "a universal returning item does not correspond to one described with an interface-name", "observable": "yes", "restricts": "yes"},
+  {"id": "only-added", "text": "c) 2. a returning item without ONLY corresponds to one of the same class-name with ONLY", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_3_7_1_2-5", "test-digest": "a5a1827f1109e8a9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-returning-item-active-class-factory-dropped", "test-digest": "79aacb63fe89c078", "shows": ["active-factory-dropped"], "how": "read", "reader": "opus"},
@@ -27,6 +28,7 @@
   {"test": "implements-returning-item-universal-for-interface", "test-digest": "7f0dffe4e902f87e", "shows": ["universal-for-interface"], "how": "read", "reader": "opus"},
   {"test": "implements-returning-item-unrelated-interface", "test-digest": "078251958c657284", "shows": ["interface-unrelated"], "how": "read", "reader": "opus"},
   {"test": "implements-returning-item-unrelated-interface-control", "test-digest": "534c7765333f24b9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implements_returning_item_only_added", "test-digest": "c599f4ce27178396", "shows": ["only-added"], "how": "read", "reader": "opus"},
   {"test": "l1c05-oo-returning-only-dropped", "test-digest": "796359a3cad84670", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "l1c05-oo-returning-only-dropped-control", "test-digest": "bd29ff7a406305ca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c05-oo-returning-only-subclass", "test-digest": "a99f8e5814eba86f", "shows": ["only-class"], "how": "read", "reader": "opus"},

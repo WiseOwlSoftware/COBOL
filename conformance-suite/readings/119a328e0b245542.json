@@ -1,5 +1,7 @@
 {"rule-digest": "119a328e0b245542",
  "parts": [
-  {"id": "greatest", "text": "without integer-3 the maximum is the size of the largest record description", "observable": "yes", "restricts": "no"}],
+  {"id": "greatest", "text": "without integer-3 the maximum is the size of the largest record description", "observable": "yes", "restricts": "no"},
+  {"id": "integer-3-specified", "text": "integer-3 is specified (the condition is false): it is the maximum, and not the greatest record description", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf23_01-use-85", "test-digest": "265455f18cc64ceb", "shows": ["greatest"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf23_01-use-85", "test-digest": "265455f18cc64ceb", "shows": ["greatest"], "how": "read", "reader": "opus"},
+  {"test": "record_maximum_beyond_the_descriptions_85", "test-digest": "4719871abf811ea7", "shows": ["integer-3-specified"], "how": "read", "reader": "opus"}]}

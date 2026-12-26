@@ -2,9 +2,12 @@
  "parts": [
   {"id": "positions", "text": "the characters go one at a time into the positions the pointer designates, from its initial value on", "observable": "yes", "restricts": "no"},
   {"id": "plus-one", "text": "the pointer is increased by one for each character moved, the last one included", "observable": "yes", "restricts": "no"},
-  {"id": "stops", "text": "only while the pointer does not exceed the length of identifier-3: with a receiver that fills first the pointer stops at its length plus one and no further character is moved", "observable": "yes", "restricts": "no"}],
+  {"id": "stops", "text": "only while the pointer does not exceed the length of identifier-3: with a receiver that fills first the pointer stops at its length plus one and no further character is moved", "observable": "yes", "restricts": "no"},
+  {"id": "unchanged", "text": "the pointer is changed only by that behavior: it keeps its value when no character is transferred", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_39_3-6", "test-digest": "c75de6886933822e", "shows": ["positions", "plus-one", "stops"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_43_4-4", "test-digest": "e44d0c73ca5131b2", "shows": ["positions", "plus-one", "unchanged"], "how": "read", "reader": "opus"},
+  {"test": "pb1179_string_into_national_receiver", "test-digest": "6ecd84cdc4b39a53", "shows": ["positions", "plus-one"], "how": "read", "reader": "opus"},
   {"test": "pb4089_string_into_numeric_display", "test-digest": "a4778ac7375caea4", "shows": ["positions", "plus-one"], "how": "read", "reader": "opus"},
   {"test": "pb664_string_operand_screen", "test-digest": "32c324513192bdd7", "shows": ["plus-one"], "how": "read", "reader": "opus"},
   {"test": "pb7030_string_forms_85", "test-digest": "80ca649ff1fd863d", "shows": ["positions", "plus-one"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,8 @@
 {"rule-digest": "21730437858e85f4",
  "parts": [
   {"id": "zero", "text": "a group of dynamic-capacity tables whose capacity is zero is a zero-length item", "observable": "yes", "restricts": "no"},
-  {"id": "each", "text": "each table counts: one table of a capacity above zero, and the group is no zero-length item", "observable": "yes", "restricts": "no"}],
+  {"id": "each", "text": "each table counts: one table of a capacity above zero, and the group is no zero-length item", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "containing only: a group with a fixed item beside the empty dynamic-capacity table is no zero-length item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-8_5_4-7", "test-digest": "dbf100cd480e4ac5", "shows": ["zero", "each"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-8_5_4-7", "test-digest": "dbf100cd480e4ac5", "shows": ["zero", "each"], "how": "read", "reader": "opus"},
+  {"test": "length_of_a_group_with_a_dynamic_table", "test-digest": "4544b24876e76c74", "shows": ["only"], "how": "read", "reader": "opus"}]}

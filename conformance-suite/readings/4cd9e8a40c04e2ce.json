@@ -2,6 +2,8 @@
  "parts": [
   {"id": "align", "text": "aligned by the decimal point, truncated at either end", "observable": "yes", "restricts": "no"},
   {"id": "zerofill", "text": "zero filled", "observable": "yes", "restricts": "no"},
-  {"id": "edit", "text": "except where editing replaces leading zeros", "observable": "yes", "restricts": "no"}],
+  {"id": "edit", "text": "except where editing replaces leading zeros", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "an item with the LOCALE phrase of the PICTURE clause is aligned and truncated by its editing rules, to its SIZE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_8-3", "test-digest": "7d598a6730d00f55", "shows": ["align", "zerofill", "edit"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-13_16_38_4-14", "test-digest": "f1df28cfe2f0f83e", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_8-3", "test-digest": "7d598a6730d00f55", "shows": ["align", "zerofill", "edit"], "how": "read", "reader": "opus"}]}

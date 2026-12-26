@@ -4,7 +4,7 @@
   {"id": "factory-object-class-given-instance", "text": "the factory object is that of the class of the given instance, where the reference is described with a superclass (an instance of D in a reference of A)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-16_1_2-p1", "test-digest": "b75615cb9e8e2da3", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1548_standard_class_base", "test-digest": "c4b91f3430a1500c", "shows": ["rule", "factory-object-class-given-instance"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1548_standard_class_base", "test-digest": "c4b91f3430a1500c", "shows": ["rule", "factory-object-class-given-instance"], "how": "read", "reader": "opus"},
   {"test": "pb5580-super-through-copy", "test-digest": "f2ef2fc7989236a1", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7270_base_named_by_a_program", "test-digest": "c041e27b441698b7", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7676_factory_new_no_match", "test-digest": "a7bfce8da8543ed5", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

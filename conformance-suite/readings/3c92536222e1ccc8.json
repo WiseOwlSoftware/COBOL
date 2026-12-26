@@ -4,6 +4,9 @@
   {"id": "not-found", "text": "a method that only another inherited class defines is not found by the search of class-name-1", "observable": "yes", "restricts": "no"},
   {"id": "method-class-name-1-itself", "text": "a method that class-name-1 itself inherits is found by the search of class-name-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-8_4_2_8_3-4", "test-digest": "ca0c0d1e2f44b1d5", "shows": ["rule", "not-found"], "how": "read", "reader": "opus"},
   {"test": "pb1425_qualified_super", "test-digest": "6858652c1f23da6c", "shows": ["method-class-name-1-itself"], "how": "read", "reader": "opus"},
   {"test": "pb5580_multiple_inheritance", "test-digest": "e78106fad21395ac", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb5580_super_reaches_shadowed_method", "test-digest": "d3edd6d48daca49b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5580_super_reaches_shadowed_method", "test-digest": "d3edd6d48daca49b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "super_of_a_class_without_the_method", "test-digest": "57d988aee2546b25", "shows": ["rule", "not-found"], "how": "read", "reader": "opus"},
+  {"test": "super_of_a_class_without_the_property", "test-digest": "107d310d63e4f780", "shows": ["rule", "not-found", "method-class-name-1-itself"], "how": "read", "reader": "opus"}]}

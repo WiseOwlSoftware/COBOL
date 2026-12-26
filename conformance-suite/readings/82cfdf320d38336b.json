@@ -4,7 +4,8 @@
   {"id": "not-currency", "text": "except those specified in a CURRENCY-SIGN clause", "observable": "yes", "restricts": "yes"},
   {"id": "not-listed", "text": "or a basic letter character A, B, C, D, E, N, P, R, S, V, X, Z", "observable": "yes", "restricts": "yes"},
   {"id": "other-letters", "text": "each other letter of the list A, B, C, D, E, N, P, S, V, X, Z, and a lowercase one, is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "accepted", "text": "a basic letter outside the list, upper or lower case, is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted", "text": "a basic letter outside the list, upper or lower case, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "currency-other-case", "text": "the letter of a CURRENCY SIGN clause in the other case is refused as character-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13r-picture-currency-editing-legal", "test-digest": "7349463de60a9fe5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-editing-currency-letter-flagged", "test-digest": "a4a12d6094628740", "shows": ["not-currency"], "how": "read", "reader": "opus"},
@@ -12,6 +13,7 @@
   {"test": "c13r-picture-editing-extended-letter-flagged", "test-digest": "a622e3b0ffe304df", "shows": ["basic"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-editing-legal", "test-digest": "5b437b2fe372833a", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "pb533_editing_char1_basic_letters", "test-digest": "b8243cf161869bf7", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-currency-letter-other-case", "test-digest": "a5df52487e907b33", "shows": ["currency-other-case"], "how": "read", "reader": "opus"},
   {"test": "picture-editing-letter-a-excluded", "test-digest": "a54b7bed1a9dd51a", "shows": ["other-letters"], "how": "read", "reader": "opus"},
   {"test": "picture-editing-letter-a-excluded-control", "test-digest": "7fc91ffb8c1adbe6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture-editing-letter-b-excluded", "test-digest": "f056ee4e4d6f1643", "shows": ["other-letters"], "how": "read", "reader": "opus"},

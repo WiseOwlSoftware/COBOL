@@ -19,6 +19,7 @@
   {"test": "2002-SR-13_16_15_2-3", "test-digest": "909f1e8e31ffb3cf", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "assign_using_in_the_other_formats", "test-digest": "a3eb2d06daa15e42", "shows": ["rule", "format-1", "format-2", "format-4"], "how": "read", "reader": "opus"},
   {"test": "g2-control-forms-cd", "test-digest": "a3d03b4c580a38c6", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-same-as-qualified", "test-digest": "325c8bbc8d924ef1", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g2aql01_assign_using_qualified", "test-digest": "08a7f34b4ba373b4", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g2fsq01_qualified_file_status", "test-digest": "27ec018fb130dca7", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g2rkq01_qualified_relative_key", "test-digest": "c0d4cb68eb7a7c03", "shows": ["rule"], "how": "read", "reader": "opus"},

@@ -3,4 +3,5 @@
   {"id": "align", "text": "boolean data aligned at the leftmost position with zero fill or truncation on the right", "observable": "yes", "restricts": "no"},
   {"id": "just", "text": "JUSTIFIED changes the alignment", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_8-6", "test-digest": "f9942b5ad5f9725a", "shows": ["align"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_8-6", "test-digest": "f9942b5ad5f9725a", "shows": ["align"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_boolean_alignment", "test-digest": "c21342fc3a1d10bf", "shows": ["align", "just"], "how": "read", "reader": "opus"}]}

@@ -2,8 +2,10 @@
  "parts": [
   {"id": "x", "text": "X with one of B, 0, /", "observable": "yes", "restricts": "no"},
   {"id": "a", "text": "A without X, with one of B, 0, /", "observable": "yes", "restricts": "no"},
-  {"id": "alphanumeric-edited-item-whose-only", "text": "an alphanumeric-edited item whose only insertion symbol is 0, and one whose only insertion symbol is / (B alone is shown by XXBXX)", "observable": "yes", "restricts": "no"}],
+  {"id": "alphanumeric-edited-item-whose-only", "text": "an alphanumeric-edited item whose only insertion symbol is 0, and one whose only insertion symbol is / (B alone is shown by XXBXX)", "observable": "yes", "restricts": "no"},
+  {"id": "a-with-b", "text": "the symbol A with the symbol B alone, which older standards called alphabetic", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_38_3-7", "test-digest": "4bb3e692ffc7124b", "shows": ["x"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-13_16_38_3-7", "test-digest": "4bb3e692ffc7124b", "shows": ["x"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_38_4-2", "test-digest": "fff423c60a83b497", "shows": ["alphanumeric-edited-item-whose-only"], "how": "read", "reader": "opus"},
-  {"test": "g2002u-pic-cd-symbols-categories", "test-digest": "ee1c6257545dcb27", "shows": ["x", "a"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "g2002u-pic-cd-symbols-categories", "test-digest": "ee1c6257545dcb27", "shows": ["x", "a"], "how": "read", "reader": "opus"},
+  {"test": "suite14_picture_a_edited", "test-digest": "dbfa71aad8bce615", "shows": ["x", "a", "a-with-b"], "how": "read", "reader": "opus"}]}

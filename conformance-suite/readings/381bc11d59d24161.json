@@ -1,9 +1,12 @@
 {"rule-digest": "381bc11d59d24161",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "key-phrase", "text": "the KEY phrase, which format 2 alone has, is refused for a file in sequential access mode", "observable": "yes", "restricts": "yes", "open-at": ["1985-SR-VIII.4.5.3-2"], "clause": "§1985:VIII.4.5.2", "quote": "READ file-name-1 RECORD [ INTO identifier-1 ]", "reason": "The formats of the READ statement of a relative file have no KEY phrase; only the indexed READ (§1985:IX.4.5.2) has one."}],
+  {"id": "key-phrase", "text": "the KEY phrase, which format 2 alone has, is refused for a file in sequential access mode", "observable": "yes", "restricts": "yes", "open-at": ["1985-SR-VIII.4.5.3-2"], "clause": "§1985:VIII.4.5.2", "quote": "READ file-name-1 RECORD [ INTO identifier-1 ]", "reason": "The formats of the READ statement of a relative file have no KEY phrase; only the indexed READ (§1985:IX.4.5.2) has one."},
+  {"id": "not-invalid-key", "text": "the NOT INVALID KEY phrase alone, which format 2 alone has, is refused for a file in sequential access mode", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "read-invalid-key-on-sequential-indexed", "test-digest": "63e1679e6d1e97d5", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "read-invalid-key-on-sequential-relative", "test-digest": "54dfcab8909372c1", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "read-key-phrase-on-sequential-indexed", "test-digest": "b0e8ebbbd1f99138", "shows": ["key-phrase"], "how": "read", "reader": "opus"},
-  {"test": "read-key-phrase-on-sequential-indexed-control", "test-digest": "b90068204a2437cc", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "read-key-phrase-on-sequential-indexed-control", "test-digest": "b90068204a2437cc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "read-not-invalid-key-on-sequential-indexed", "test-digest": "67ef816b13ed3b91", "shows": ["rule", "not-invalid-key"], "how": "read", "reader": "opus"},
+  {"test": "read-not-invalid-key-on-sequential-relative", "test-digest": "dbbe008c6a768f41", "shows": ["rule", "not-invalid-key"], "how": "read", "reader": "opus"}]}

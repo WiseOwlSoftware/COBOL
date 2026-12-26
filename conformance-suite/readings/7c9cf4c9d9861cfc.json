@@ -6,4 +6,5 @@
   {"id": "not-ignored", "text": "the NOT END-OF-PAGE phrase is ignored", "observable": "yes", "restricts": "no"},
   {"id": "transfer", "text": "b) a statement of imperative-statement-1 that transfers control: control goes by its rules", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_47_3-23", "test-digest": "c45ac5d6daf27d25", "shows": ["phrase", "not-ignored", "transfer"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_47_3-23", "test-digest": "c45ac5d6daf27d25", "shows": ["phrase", "not-ignored", "transfer"], "how": "read", "reader": "opus"},
+  {"test": "pb854_write_eop_exception_conditions", "test-digest": "852543af950b3039", "shows": ["ec-overflow", "ec-eop", "phrase"], "how": "read", "reader": "opus"}]}

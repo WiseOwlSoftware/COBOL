@@ -5,4 +5,5 @@
   {"id": "next-page", "text": "c) zero", "observable": "yes", "restricts": "no"},
   {"id": "none", "text": "d) the last line", "observable": "yes", "restricts": "no"},
   {"id": "nonprintable", "text": "e) a nonprintable group leaves LINE-COUNTER", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_bf36_01", "test-digest": "2ccc12a18020a1f2", "shows": ["absolute", "relative", "next-page", "none", "nonprintable"], "how": "read", "reader": "opus"}]}

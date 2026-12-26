@@ -3,9 +3,13 @@
   {"id": "exists", "text": "the exception exists when an operation exceeds the expected capacity", "observable": "yes", "restricts": "no"},
   {"id": "already", "text": "no exception when an implicit change starts above the expected capacity", "observable": "yes", "restricts": "no"},
   {"id": "unchecked", "text": "without checking the operation continues", "observable": "yes", "restricts": "no"},
-  {"id": "declarative", "text": "a declarative with RESUME NEXT STATEMENT lets the operation continue", "observable": "yes", "restricts": "no"}],
+  {"id": "declarative", "text": "a declarative with RESUME NEXT STATEMENT lets the operation continue", "observable": "yes", "restricts": "no"},
+  {"id": "no-expected-capacity", "text": "when the table has an expected capacity: a table without the TO phrase grows and no exception exists", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_5_1_9_6-1", "test-digest": "1f633011cf26d51d", "shows": ["unchecked"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_9_6-1-already-exceeded", "test-digest": "bd59b2b9f94638e5", "shows": ["exists", "already", "declarative", "no-expected-capacity"], "how": "read", "reader": "opus"},
+  {"test": "ec_bound_overflow", "test-digest": "68c5033f605581c1", "shows": ["exists", "already", "no-expected-capacity"], "how": "read", "reader": "opus"},
   {"test": "pb8040_call_overflow", "test-digest": "94854ceba6607520", "shows": ["exists", "declarative"], "how": "read", "reader": "opus"},
   {"test": "pb8201_table_overflow_continues", "test-digest": "599c50796243b7ec", "shows": ["exists", "declarative"], "how": "read", "reader": "opus"},
+  {"test": "suite14_expected_capacity_exceeded", "test-digest": "c50781c5d1691215", "shows": [], "how": "read", "reader": "opus"},
   {"test": "table_overflow_skips_the_not_phrase", "test-digest": "8ffb6d8abe08f9d5", "shows": ["exists"], "how": "read", "reader": "opus"}]}

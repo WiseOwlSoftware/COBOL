@@ -5,6 +5,8 @@
   {"id": "until-on", "text": "until a TURN directive with ON", "observable": "yes", "restricts": "no"},
   {"id": "file", "text": "with file-name-1 only for that file", "observable": "yes", "restricts": "no"},
   {"id": "within", "text": "not for the statement it stands within", "observable": "yes", "restricts": "no"},
-  {"id": "only-named", "text": "only for the exception condition associated with exception-name-1: another condition stays checked", "observable": "yes", "restricts": "no"}],
+  {"id": "only-named", "text": "only for the exception condition associated with exception-name-1: another condition stays checked", "observable": "yes", "restricts": "no"},
+  {"id": "later-unit", "text": "that follow in the compilation group: checking is off in a later source unit too", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2trn06_off_disables_following", "test-digest": "d6f547e75f1e0116", "shows": ["following", "until-on", "file", "within", "only-named"], "how": "read", "reader": "opus"}]}
+  {"test": "g2trn06_off_disables_following", "test-digest": "d6f547e75f1e0116", "shows": ["following", "until-on", "file", "within", "only-named"], "how": "read", "reader": "opus"},
+  {"test": "turn_off_reaches_the_next_source_unit", "test-digest": "cd8a2ecd61a484f9", "shows": ["later-unit"], "how": "read", "reader": "opus"}]}

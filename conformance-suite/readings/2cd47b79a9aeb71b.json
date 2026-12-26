@@ -7,7 +7,8 @@
   {"id": "c-sort-merge", "text": "c, only partly in a SAME SORT-MERGE AREA clause", "observable": "yes", "restricts": "yes"},
   {"id": "b-both", "text": "b, a sort or merge file in one SAME SORT AREA clause and in one SAME SORT-MERGE AREA clause", "observable": "yes", "restricts": "yes"},
   {"id": "b-other-file", "text": "b binds a sort or merge file only: another file may be in more than one SAME SORT AREA or SAME SORT-MERGE AREA clause", "observable": "yes", "restricts": "no"},
-  {"id": "several", "text": "more than one SAME clause may be included: one file-name in SAME clauses of different kinds", "observable": "yes", "restricts": "no"}],
+  {"id": "several", "text": "more than one SAME clause may be included: one file-name in SAME clauses of different kinds", "observable": "yes", "restricts": "no"},
+  {"id": "c-second-clause", "text": "c, the files of a SAME clause all in one SAME SORT AREA clause and only partly in a second one: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g85-same-area-partly-in-same-sort-area", "test-digest": "96349fb79f06fb24", "shows": ["c"], "how": "read", "reader": "opus"},
   {"test": "g85-same-area-partly-in-same-sort-area-control", "test-digest": "af8e7a5563b7ca04", "shows": ["several"], "how": "read", "reader": "opus"},
@@ -22,5 +23,6 @@
   {"test": "r85-same-area-partly-in-same-sort-merge-area-control", "test-digest": "7ea0c27eab28c0e3", "shows": ["several"], "how": "read", "reader": "opus"},
   {"test": "r85-sort-file-in-two-same-sort-merge-areas", "test-digest": "835e84fc33cee866", "shows": ["b-sort-merge"], "how": "read", "reader": "opus"},
   {"test": "r85-sort-file-in-two-same-sort-merge-areas-control", "test-digest": "4717c0099bc54f96", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "same-area-partly-in-a-second-same-sort-area-85", "test-digest": "e4f1e12c0db63fc5", "shows": ["c-second-clause"], "how": "read", "reader": "opus"},
   {"test": "sort-file-in-sort-and-sort-merge-areas-85", "test-digest": "f086b02ec29547c8", "shows": ["b-both"], "how": "read", "reader": "opus"},
   {"test": "sort-file-in-sort-and-sort-merge-areas-85-control", "test-digest": "0be33611f381b3dd", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,10 @@
 {"rule-digest": "7d88c86daf894ed9",
  "parts": [
   {"id": "characters", "text": "digits, signs and the decimal point form a numeric literal", "observable": "yes", "restricts": "no"},
-  {"id": "length", "text": "1 through 18 digits are allowed", "observable": "yes", "restricts": "no"}],
+  {"id": "length", "text": "1 through 18 digits are allowed", "observable": "yes", "restricts": "no"},
+  {"id": "other-character", "text": "a numeric literal with a character outside the digits, the signs and the decimal point (the E of an exponent) is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "numeric-literal-with-an-exponent-85", "test-digest": "8b3f0e2262922547", "shows": ["other-character"], "how": "read", "reader": "opus"},
+  {"test": "numeric-literal-with-an-exponent-85-control", "test-digest": "faa567e8669535d8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1445_signed_literal_forms", "test-digest": "86b7cf86a3ebe42c", "shows": ["characters"], "how": "read", "reader": "opus"},
   {"test": "pb5924-numeric-literal-18-digits-85", "test-digest": "0ab281e7fc0d8697", "shows": ["length"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "e9007cc5ec9df330",
  "parts": [
-  {"id": "rule", "text": "superfluous elements are not moved and no exception exists", "observable": "yes", "restricts": "no"}],
+  {"id": "not-moved", "text": "superfluous elements are not moved", "observable": "yes", "restricts": "no"},
+  {"id": "no-exception", "text": "no exception exists, with checking enabled", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_6_9_2-1", "test-digest": "d5373e6973a40b75", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-14_6_9_2-1", "test-digest": "d5373e6973a40b75", "shows": ["not-moved"], "how": "read", "reader": "opus"},
+  {"test": "l1c20_move_dyn_table_superfluous", "test-digest": "e6e57359d7448f7d", "shows": ["not-moved", "no-exception"], "how": "read", "reader": "opus"}]}

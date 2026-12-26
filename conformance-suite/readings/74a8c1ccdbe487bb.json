@@ -11,6 +11,7 @@
   {"test": "pb211-search-varying-noninteger-control", "test-digest": "4d053a92a2ecf29b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb211-search-varying-self-subscript", "test-digest": "198519ff81da8bc7", "shows": ["subscript"], "how": "read", "reader": "opus"},
   {"test": "pb211-search-varying-self-subscript-control", "test-digest": "971fe5b98cb6ac41", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "search-varying-an-alphanumeric-item", "test-digest": "26994718d3abc3e1", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "search-varying-subscripted-by-first-of-two-indexes", "test-digest": "5474266991ce3659", "shows": ["subscript-first"], "how": "read", "reader": "opus"},
   {"test": "search-varying-subscripted-by-first-of-two-indexes-control", "test-digest": "0a111efe5bcb2d18", "shows": ["other-index"], "how": "read", "reader": "opus"},
   {"test": "w85_pb212_operand_class_screens", "test-digest": "f5468ddef2289c21", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

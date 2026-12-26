@@ -1,10 +1,12 @@
 {"rule-digest": "67f29541657aeee7",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "directive-indicator", "text": "the two characters of the compiler directive indicator >> on two lines are refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "directive-indicator", "text": "the two characters of the compiler directive indicator >> on two lines are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-indicator", "text": "the quotation symbol and the hyphen of the floating literal continuation indicator on two lines are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-6_1_2_1-3", "test-digest": "fc797347fb5de7bc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-6_2_2_1-3", "test-digest": "44889af797b68757", "shows": ["rule", "directive-indicator"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-6_2_2_1-3-2", "test-digest": "1c88455420f7ea3d", "shows": ["rule", "literal-indicator"], "how": "read", "reader": "opus"},
   {"test": "SR-6_2_3_2-3", "test-digest": "a0f54052d29060ea", "shows": [], "how": "read", "reader": "opus"},
   {"test": "floating-comment-indicator-on-two-lines", "test-digest": "e51c81b942aa5022", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "floating_comment_indicators", "test-digest": "8e5043b4f70a671d", "shows": [], "how": "read", "reader": "opus"}]}

@@ -6,4 +6,6 @@
   {"id": "floating", "text": "floating insertion", "observable": "yes", "restricts": "no"},
   {"id": "spaces", "text": "zero suppression and replacement with spaces", "observable": "yes", "restricts": "no"},
   {"id": "asterisks", "text": "zero suppression and replacement with asterisks", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb490_simple_insertion_strings_85", "test-digest": "de621607db52da83", "shows": ["simple", "floating", "spaces", "asterisks"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-edited-with-each-symbol", "test-digest": "d2776e5f2e8e27db", "shows": ["simple", "special", "fixed", "floating", "spaces", "asterisks"], "how": "read", "reader": "opus"}]}

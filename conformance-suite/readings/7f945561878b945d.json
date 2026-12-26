@@ -1,7 +1,6 @@
 {"rule-digest": "7f945561878b945d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
-  {"id": "two-operands-class-numeric-at", "text": "two operands of class numeric at 2014: a fixed-point item with one of another usage (DISPLAY, BINARY, PACKED-DECIMAL)", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_8_4_1_1-1", "test-digest": "a380823e25381c1c", "shows": ["rule", "two-operands-class-numeric-at"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_8_4_1_1-1", "test-digest": "a380823e25381c1c", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "float_compare", "test-digest": "6118a57a56155993", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -7,8 +7,12 @@
   {"id": "every-page", "text": "b) after EVERY page advance: a second one", "observable": "yes", "restricts": "no"},
   {"id": "break", "text": "c) the first presentation after a control break", "observable": "yes", "restricts": "no"},
   {"id": "every-break", "text": "c) after EVERY control break: a second one", "observable": "yes", "restricts": "no"},
-  {"id": "own-group", "text": "each detail group has first presentations of its own", "observable": "yes", "restricts": "no"}],
+  {"id": "own-group", "text": "each detail group has first presentations of its own", "observable": "yes", "restricts": "no"},
+  {"id": "break-of-each-control", "text": "c) of two controls, a break of the minor one alone and a break of the major one alone each count: every control break", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_13_4-1", "test-digest": "71bb46643d6b27c3", "shows": ["spaces-value", "first", "page", "every-page", "break", "every-break", "own-group"], "how": "read", "reader": "opus"},
+  {"test": "g85_f30_02", "test-digest": "69ac89199347b62d", "shows": ["spaces-source", "spaces-value", "first", "break"], "how": "read", "reader": "opus"},
+  {"test": "group_indicate_minor_and_major_break_85", "test-digest": "556f7124e0b77e53", "shows": ["spaces-value", "first", "break", "every-break", "break-of-each-control"], "how": "read", "reader": "opus"},
+  {"test": "group_indicate_page_without_control_85", "test-digest": "40c9e9d8e89f4b35", "shows": ["spaces-value", "first", "page"], "how": "read", "reader": "opus"},
   {"test": "pb5246_group_indicate_suppressed_generate_85", "test-digest": "76187d478e126974", "shows": ["spaces-value", "first", "break"], "how": "read", "reader": "opus"},
   {"test": "pb5495_group_indicate_only_line_85", "test-digest": "2ede74f620bda164", "shows": ["spaces-value"], "how": "read", "reader": "opus"}]}

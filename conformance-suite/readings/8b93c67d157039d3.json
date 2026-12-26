@@ -6,7 +6,8 @@
   {"id": "d", "text": "An OCCURS clause shall not also be present in the same entry", "observable": "yes", "restricts": "yes"},
   {"id": "a-first", "text": "NEXT PAGE with the first operand of several is accepted", "observable": "yes", "restricts": "no"},
   {"id": "b-middle", "text": "b) an absolute operand after a relative one is refused also when the clause begins with an absolute operand", "observable": "yes", "restricts": "yes"},
-  {"id": "c-later", "text": "c) a third integer-1 that is less than the second is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "c-later", "text": "c) a third integer-1 that is less than the second is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "c-equal", "text": "c) ascending: two equal integer-1 operands are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_33_2-10", "test-digest": "bcea2bcecaba22fe", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_35_3-10", "test-digest": "0b3cb91c0b31b244", "shows": [], "how": "read", "reader": "opus"},
@@ -16,4 +17,5 @@
   {"test": "c13r-line-paged-multiple-relative-before-absolute-flagged", "test-digest": "1dba7a252846478f", "shows": ["b"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-multiple-with-occurs-flagged", "test-digest": "6c439c80f1349c54", "shows": ["d"], "how": "read", "reader": "opus"},
   {"test": "line-multiple-absolute-after-a-relative-in-the-middle", "test-digest": "506dd71fe668c654", "shows": ["b", "b-middle"], "how": "read", "reader": "opus"},
-  {"test": "line-multiple-third-operand-not-ascending", "test-digest": "b18fb57a0f9c1c27", "shows": ["c", "c-later"], "how": "read", "reader": "opus"}]}
+  {"test": "line-multiple-third-operand-not-ascending", "test-digest": "b18fb57a0f9c1c27", "shows": ["c", "c-later"], "how": "read", "reader": "opus"},
+  {"test": "line-multiple-two-equal-absolute-operands", "test-digest": "e095bdcc8ca835dd", "shows": ["c", "c-equal"], "how": "read", "reader": "opus"}]}

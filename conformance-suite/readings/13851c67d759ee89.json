@@ -2,9 +2,11 @@
  "parts": [
   {"id": "same", "text": "with NONE the default value is as without the clause", "observable": "yes", "restricts": "no"},
   {"id": "spaces", "text": "DESTINATION is ignored if the item is all spaces", "observable": "yes", "restricts": "no"},
-  {"id": "invalid", "text": "DESTINATION is ignored if the elementary item is invalid on format", "observable": "yes", "restricts": "no"}],
+  {"id": "invalid", "text": "DESTINATION is ignored if the elementary item is invalid on format", "observable": "yes", "restricts": "no"},
+  {"id": "group-with-invalid-item", "text": "only an elementary item is excepted when invalid on format: a group not all spaces that holds an invalid item keeps its DESTINATION clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_16_3-4", "test-digest": "99cfdea239d2d0ad", "shows": ["spaces"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-13_16_17_3-4", "test-digest": "f6c193944fbae968", "shows": ["invalid"], "how": "read", "reader": "sonnet"},
-  {"test": "2014-GR-13_18_17_3-3", "test-digest": "3ac968c2b52c572c", "shows": ["same"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7235-default-variable-length-group", "test-digest": "fe1191c44a2d379d", "shows": ["spaces"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_17_3-4", "test-digest": "f6c193944fbae968", "shows": ["invalid"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_17_3-3", "test-digest": "3ac968c2b52c572c", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-default-variable-length-group", "test-digest": "fe1191c44a2d379d", "shows": ["spaces"], "how": "read", "reader": "opus"},
+  {"test": "pb7606-default-all-spaces-edited-and-mixed-group", "test-digest": "511e2cc8ab15a5af", "shows": ["spaces", "group-with-invalid-item"], "how": "read", "reader": "opus"}]}

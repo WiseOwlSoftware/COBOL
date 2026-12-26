@@ -7,10 +7,12 @@
   {"id": "literal-1-zero-length", "text": "literal-1 shall not be a zero-length literal", "observable": "yes", "restricts": "yes"},
   {"id": "literal-2-zero-length", "text": "literal-2 shall not be a zero-length literal", "observable": "yes", "restricts": "yes"},
   {"id": "other-figurative", "text": "a figurative constant that does not begin with the word ALL is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "national-literal-as-literal-1", "text": "a national literal as literal-1 is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "national-literal-as-literal-1", "text": "a national literal as literal-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national-literal-as-literal-2", "text": "a national literal as literal-2 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_44_2-1", "test-digest": "07d2b0474c064867", "shows": ["literal-2-category"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_48_3-1", "test-digest": "716fe96b6093d9de", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_48_3-3", "test-digest": "8e795212328b0c18", "shows": ["national-literal-as-literal-1", "national-literal-as-literal-2"], "how": "read", "reader": "opus"},
   {"test": "class_of_each_kind_of_literal", "test-digest": "4643c6abbf72451b", "shows": ["other-figurative"], "how": "read", "reader": "opus"},
   {"test": "pb1181-unstring-numeric-literal-delimiter", "test-digest": "a01e4e192f67f37f", "shows": ["literal-1-category"], "how": "read", "reader": "opus"},
   {"test": "pb1545_hex_alphanumeric_literal_2023", "test-digest": "ecba70cbf54b3516", "shows": [], "how": "read", "reader": "opus"},

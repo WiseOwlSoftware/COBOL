@@ -1,6 +1,8 @@
 {"rule-digest": "6e54fded4959feec",
  "parts": [
   {"id": "file-lock", "text": "the file lock is released", "observable": "yes", "restricts": "no"},
-  {"id": "record-locks", "text": "the record locks are released", "observable": "yes", "restricts": "no"}],
+  {"id": "record-locks", "text": "the record locks are released", "observable": "yes", "restricts": "no"},
+  {"id": "other-connector-kept", "text": "the locks associated with another file connector on the same physical file are not released", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_6_3-9", "test-digest": "2134449c6fe06d49", "shows": ["file-lock"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_6_3-9", "test-digest": "2134449c6fe06d49", "shows": ["file-lock"], "how": "read", "reader": "opus"},
+  {"test": "pb242_delete_record_lock_release", "test-digest": "f3fd31f658fd45b0", "shows": ["file-lock", "record-locks", "other-connector-kept"], "how": "read", "reader": "opus"}]}

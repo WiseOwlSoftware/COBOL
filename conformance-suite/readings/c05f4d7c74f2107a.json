@@ -3,8 +3,11 @@
   {"id": "infinity", "text": "the content is a canonical representation of infinity, not a finite value", "observable": "yes", "restricts": "no"},
   {"id": "sign-negative", "text": "SIGN NEGATIVE", "observable": "yes", "restricts": "no"},
   {"id": "sign-positive", "text": "SIGN POSITIVE", "observable": "yes", "restricts": "no"},
-  {"id": "sign-omitted", "text": "no SIGN phrase: positive", "observable": "yes", "restricts": "no"}],
+  {"id": "sign-omitted", "text": "no SIGN phrase: positive", "observable": "yes", "restricts": "no"},
+  {"id": "decimal-format", "text": "the format that corresponds to the usage: a standard decimal floating-point item gets the infinity of its format", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-14_9_39_4-33", "test-digest": "3d845c7c581912b0", "shows": ["sign-negative", "sign-positive", "sign-omitted"], "how": "read", "reader": "opus"},
   {"test": "pb452-set-content-not-standard-float", "test-digest": "65019045b214f9e1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb452-set-content-not-standard-float-control", "test-digest": "c7bd084f9c9e4c84", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set_content_special_values_of_float_decimal_34", "test-digest": "4a64ca5cc493bde7", "shows": ["infinity", "sign-negative", "decimal-format"], "how": "read", "reader": "opus"},
   {"test": "standard_float_class_conditions", "test-digest": "06d3635d19b6ef12", "shows": ["infinity"], "how": "read", "reader": "opus"}]}

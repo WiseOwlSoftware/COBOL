@@ -2,6 +2,8 @@
  "parts": [
   {"id": "literal", "text": "literal-1 is divided into each identifier-2", "observable": "yes", "restricts": "no"},
   {"id": "identifier", "text": "the value of identifier-1 is divided into each identifier-2", "observable": "yes", "restricts": "no"},
-  {"id": "temporary", "text": "the divisor is kept in a temporary item while the receivers change, left to right", "observable": "yes", "restricts": "no"}],
+  {"id": "temporary", "text": "the divisor is kept in a temporary item while the receivers change, left to right", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "the receivers are served in the left-to-right order: a subscript of a later identifier-2 that an earlier one changes", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VI_6_11_2", "test-digest": "2ade7458a9bba193", "shows": ["literal"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VI_6_11_2", "test-digest": "2ade7458a9bba193", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf14_04", "test-digest": "a312f2159976c7fc", "shows": ["literal", "identifier", "temporary", "order"], "how": "read", "reader": "opus"}]}

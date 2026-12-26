@@ -4,12 +4,14 @@
   {"id": "national", "text": "the national program sequence orders national keys", "observable": "yes", "restricts": "no"},
   {"id": "phrase", "text": "unless a COLLATING SEQUENCE phrase is specified", "observable": "yes", "restricts": "no"},
   {"id": "merge", "text": "the same for the keys of a MERGE", "observable": "yes", "restricts": "no"},
-  {"id": "set", "text": "unless the sequence was modified by a SET statement", "observable": "yes", "restricts": "no"}],
+  {"id": "set", "text": "unless the sequence was modified by a SET statement", "observable": "yes", "restricts": "no"},
+  {"id": "table", "text": "the same for the keys of a SORT of a table", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_4_4_4-8", "test-digest": "0c1cdda8ea3a75ff", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "GR-12_3_6_4-13", "test-digest": "7a5fad4c56817fcc", "shows": ["alphanumeric", "phrase"], "how": "read", "reader": "opus"},
   {"test": "g85_bf07_03", "test-digest": "9731a51725f1bd52", "shows": ["alphanumeric", "phrase"], "how": "read", "reader": "opus"},
   {"test": "program_sequence_of_a_locale", "test-digest": "62939614e1e4c69d", "shows": ["set"], "how": "read", "reader": "opus"},
   {"test": "sort_merge_collating_precedence", "test-digest": "c591b27eec132c57", "shows": ["alphanumeric", "national", "phrase", "merge"], "how": "read", "reader": "opus"},
+  {"test": "table_sort_by_the_program_collating_sequences", "test-digest": "8c4a6ceaa6b9c7bb", "shows": ["alphanumeric", "national", "table"], "how": "read", "reader": "opus"},
   {"test": "w85_1985-GR-XI_4_4_4-5a", "test-digest": "6888cb7570915d76", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w85_1985-GR-XI_4_4_4-5b", "test-digest": "cc56872748459c40", "shows": ["phrase"], "how": "read", "reader": "opus"}]}

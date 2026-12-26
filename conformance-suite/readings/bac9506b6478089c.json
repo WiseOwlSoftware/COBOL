@@ -10,7 +10,8 @@
   {"id": "none", "text": "when no record is found, status 10 and the at end condition", "observable": "yes", "restricts": "no"},
   {"id": "duplicates-end", "text": "e) 1.b with NEXT, after the last of a set of duplicates, the first record with a greater key", "observable": "yes", "restricts": "no"},
   {"id": "previous-open-indexed", "text": "c) 2 READ PREVIOUS directly after the OPEN of an indexed file: no key value is as low as the file position indicator, the at end condition", "observable": "yes", "restricts": "no"},
-  {"id": "read-previous-after-earlier-read", "text": "READ PREVIOUS after an earlier READ on an indexed file whose key has no duplicates", "observable": "yes", "restricts": "no"}],
+  {"id": "read-previous-after-earlier-read", "text": "READ PREVIOUS after an earlier READ on an indexed file whose key has no duplicates", "observable": "yes", "restricts": "no"},
+  {"id": "previous-relative", "text": "PREVIOUS on a relative file: after OPEN and START the first existing record at or below the indicator, after READ the one below it, across an empty position", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_29_3-18", "test-digest": "de4d19cf88fae07a", "shows": ["none"], "how": "read", "reader": "opus"},
   {"test": "GR-12_4_5_7_4-1", "test-digest": "39ab079aaef912fe", "shows": ["collating"], "how": "read", "reader": "opus"},
@@ -20,4 +21,5 @@
   {"test": "read_next_after_failure_46", "test-digest": "c0500b078eb545f8", "shows": ["invalid", "none"], "how": "read", "reader": "opus"},
   {"test": "read_previous_after_start", "test-digest": "78c2af4240a11712", "shows": ["open-start", "after-read", "none"], "how": "read", "reader": "opus"},
   {"test": "read_previous_after_start_sequential", "test-digest": "4eb81a04d003879c", "shows": ["open-start", "after-read", "none"], "how": "read", "reader": "opus"},
-  {"test": "read_previous_at_the_beginning_10", "test-digest": "6d4410991210196a", "shows": ["read-previous-after-earlier-read"], "how": "read", "reader": "opus"}]}
+  {"test": "read_previous_at_the_beginning_10", "test-digest": "6d4410991210196a", "shows": ["after-read", "none", "read-previous-after-earlier-read"], "how": "read", "reader": "opus"},
+  {"test": "read_previous_of_a_relative_file", "test-digest": "6259e13970e85a0e", "shows": ["open-start", "after-read", "none", "previous-relative"], "how": "read", "reader": "opus"}]}

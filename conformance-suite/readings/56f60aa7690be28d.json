@@ -8,4 +8,5 @@
   {"test": "2002-AR-15_55_2-3-2", "test-digest": "472bc72adb9e16d1", "shows": ["insensitive", "sensitive"], "how": "read", "reader": "opus"},
   {"test": "2002-AR-15_76_2-4", "test-digest": "3009812005722fbf", "shows": ["insensitive", "sensitive", "capitals-in-argument-1"], "how": "read", "reader": "opus"},
   {"test": "anycase_finds_the_currency_code_of_a_locale", "test-digest": "c6a8785e26a0b2c6", "shows": ["insensitive", "sensitive"], "how": "read", "reader": "opus"},
+  {"test": "anycase_with_national_arguments", "test-digest": "fe1f007059f1794b", "shows": ["insensitive", "sensitive", "capitals-in-argument-1"], "how": "read", "reader": "opus", "places": 2},
   {"test": "pb4359_numval_c_anycase_2002", "test-digest": "beae4b74ab6e0f13", "shows": ["insensitive", "capitals-in-argument-1"], "how": "read", "reader": "opus"}]}

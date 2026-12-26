@@ -6,7 +6,9 @@
   {"id": "nonzero", "text": "b) every position Z, value not zero: as a)", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "b) every position Z, value zero: spaces", "observable": "yes", "restricts": "no"},
   {"id": "nonzero-below-one", "text": "b) every position Z, right of the point too, value not zero: the zeros right of the point stay", "observable": "yes", "restricts": "no"},
-  {"id": "zero-with-point", "text": "b) every position Z, value zero: the position of the decimal separator is a space too", "observable": "yes", "restricts": "no"}],
+  {"id": "zero-with-point", "text": "b) every position Z, value zero: the position of the decimal separator is a space too", "observable": "yes", "restricts": "no"},
+  {"id": "zero-sign-currency", "text": "b) every digit position Z, value zero: all character positions, those of the sign and the currency string too, are spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_3-17", "test-digest": "984edebc145fe875", "shows": ["stop-digit", "stop-position"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-13_16_38_4-15", "test-digest": "b1b76ffe18679abe", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_38_4-15", "test-digest": "b1b76ffe18679abe", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "locale_picture_symbols_and_their_order", "test-digest": "99e6a7c46f2f2c30", "shows": ["stop-digit", "stop-position", "stop-point", "nonzero", "zero", "nonzero-below-one", "zero-with-point", "zero-sign-currency"], "how": "read", "reader": "opus"}]}

@@ -11,7 +11,8 @@
   {"id": "format-2", "text": "ALL FORMATS: the rule in format 2", "observable": "yes", "restricts": "yes"},
   {"id": "format-3", "text": "ALL FORMATS: the rule in format 3", "observable": "yes", "restricts": "yes"},
   {"id": "format-4", "text": "ALL FORMATS: the rule in format 4", "observable": "yes", "restricts": "yes"},
-  {"id": "format-5", "text": "ALL FORMATS: the rule in format 5", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-5", "text": "ALL FORMATS: the rule in format 5", "observable": "yes", "restricts": "yes"},
+  {"id": "truncation-leading", "text": "without truncation of leading nonzero digits", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13n2-value-p-position", "test-digest": "e8e0c0cb87a1d832", "shows": ["truncation"], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-p-position-ok", "test-digest": "ad85f83174a979d0", "shows": [], "how": "read", "reader": "opus"},
@@ -30,6 +31,7 @@
   {"test": "pb94-value-alphanumeric-on-numeric-ok", "test-digest": "ecb8074d46270e17", "shows": [], "how": "read", "reader": "opus"},
   {"test": "value-later-literals-comply-ok", "test-digest": "6cfa21e6d3e9eb81", "shows": [], "how": "read", "reader": "opus"},
   {"test": "value-literal-fits-report-item-ok", "test-digest": "ba6da26739327af3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-loses-its-leading-digit", "test-digest": "8839bb2554223897", "shows": ["truncation-leading"], "how": "read", "reader": "opus"},
   {"test": "value-nonnumeric-literal-numeric-report-item", "test-digest": "b082195c6523774a", "shows": ["numeric", "format-4"], "how": "read", "reader": "opus"},
   {"test": "value-one-of-several-literals-not-numeric", "test-digest": "d8b858ceaaf7d859", "shows": ["numeric-each", "format-2"], "how": "read", "reader": "opus"},
   {"test": "value-one-of-several-literals-not-numeric-control", "test-digest": "d2b012f045809c18", "shows": [], "how": "read", "reader": "opus"},

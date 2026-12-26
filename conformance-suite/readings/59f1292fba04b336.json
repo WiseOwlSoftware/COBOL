@@ -32,6 +32,7 @@
   {"test": "GR-14_9_39_4-27", "test-digest": "ac40a00bd02c4f89", "shows": ["save-user-default"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_39_4-28", "test-digest": "f2724419a8f17265", "shows": ["exception"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_39_4-30", "test-digest": "389fb6ccde875011", "shows": ["capacity"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_39_4-33", "test-digest": "3d845c7c581912b0", "shows": ["non-numeric", "infinity-positive"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_39_4-9", "test-digest": "23eda86ed23391c7", "shows": ["object-identifier"], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_7_3-5", "test-digest": "65e8baf9475eb785", "shows": ["switch"], "how": "read", "reader": "opus"},
   {"test": "locale_date_time_and_category_switch", "test-digest": "427027dabb227b73", "shows": ["locale", "repeated-category"], "how": "read", "reader": "opus"},

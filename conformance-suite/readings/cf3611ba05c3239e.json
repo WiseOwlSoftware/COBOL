@@ -2,4 +2,7 @@
  "parts": [
   {"id": "repertoire", "text": "the equivalence of 8.1.3: the two cases of a letter are one currency symbol", "observable": "yes", "restricts": "no"},
   {"id": "other", "text": "a symbol outside the repertoire", "observable": "implementor", "restricts": "no", "clause": "§2023:12.3.7.3 SR20", "quote": "is defined by the implementor"}],
- "pairs": []}
+ "pairs": [
+  {"test": "currency-symbol-national-and-alphanumeric", "test-digest": "66177eecb40b35ea", "shows": ["repertoire"], "how": "read", "reader": "opus"},
+  {"test": "l1_picture_currency_equivalent", "test-digest": "758b27864ffce259", "shows": ["repertoire"], "how": "read", "reader": "opus"},
+  {"test": "pb5707-currency-picture-symbol-national-literal-8", "test-digest": "baeda53e1e17fbbe", "shows": [], "how": "read", "reader": "opus"}]}

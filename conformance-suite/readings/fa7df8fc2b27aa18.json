@@ -4,5 +4,7 @@
  "pairs": [
   {"test": "2002-GR-7_1-p5", "test-digest": "7763feca6419c249", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "GR-7_2_1-p5", "test-digest": "dede24cf89888605", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c24_replace_after_conditional_2023", "test-digest": "d9e62332fdf6e429", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c24_replace_source_text_is_cc_group", "test-digest": "56c551d2e2be633a", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb4488_cobol_words_directing_statements_precede_the_directive", "test-digest": "5a62ab2b306a0cba", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7902_copy_replacing_selected_lines_2002", "test-digest": "f5b69ae174c56e60", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,5 +1,10 @@
 {"rule-digest": "db12e70e9f93fbde",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "second-argument", "text": "a second argument is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "no-argument", "text": "a reference without an argument is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1989-FMT-A_2_19_2", "test-digest": "84a03eefdf591b9a", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1989-FMT-A_2_19_2", "test-digest": "84a03eefdf591b9a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-FMT-15_39_1", "test-digest": "b5a395546ae53947", "shows": ["second-argument"], "how": "read", "reader": "opus"},
+  {"test": "2002-FMT-15_39_1-legal", "test-digest": "654946e84955d1db", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "length-without-an-argument", "test-digest": "754b567490757b0d", "shows": ["no-argument"], "how": "read", "reader": "opus"}]}
