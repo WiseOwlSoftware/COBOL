@@ -12,6 +12,7 @@
   {"id": "expression-operand", "text": "an arithmetic expression that has a data item among its operands is refused as a subscript or a leftmost position", "observable": "yes", "restricts": "yes"},
   {"id": "not-bit", "text": "the rule binds only an identifier-2 that is a bit data item: another one keeps a variable subscript or position BY REFERENCE", "observable": "yes", "restricts": "no"},
   {"id": "bit-item-literal-subscripts-aligned", "text": "a bit item with literal subscripts, aligned on a byte boundary, is accepted BY REFERENCE", "observable": "yes", "restricts": "no"},
+  {"id": "call-using-bit-described-unaligned", "text": "identifier-2 without reference modification whose description leaves it unaligned (it follows a bit item in its byte) is refused", "observable": "yes", "restricts": "yes"},
   {"id": "call-bit-item-described-unaligned", "text": "identifier-2, a bit data item passed by reference, is described such that it is not aligned on a byte boundary (no reference modification)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_4_2-6", "test-digest": "ee045147730b34b8", "shows": [], "how": "read", "reader": "opus"},
@@ -21,7 +22,7 @@
   {"test": "call-nested-by-reference-bit-variable-subscript-ok", "test-digest": "1913aa2b19194894", "shows": [], "how": "read", "reader": "opus"},
   {"test": "call_bit_item_of_literal_expressions_or_by_content", "test-digest": "90463d5b69204ab8", "shows": ["expression", "by-content"], "how": "read", "reader": "opus"},
   {"test": "call_by_reference_variable_subscript_of_no_bit_item", "test-digest": "aa15cda38fe1f225", "shows": ["not-bit"], "how": "read", "reader": "opus"},
-  {"test": "pb132-call-bit-unaligned", "test-digest": "34b4be3f80c7211d", "shows": ["call-bit-item-described-unaligned"], "how": "read", "reader": "opus"},
+  {"test": "pb132-call-bit-unaligned", "test-digest": "421771bc55dacb44", "shows": ["aligned", "call-using-bit-described-unaligned"], "how": "read", "reader": "opus"},
   {"test": "s14-bit-use-exponent", "test-digest": "9a50a982229d75b7", "shows": ["exponent"], "how": "read", "reader": "opus"},
   {"test": "s14-bit-use-float", "test-digest": "d7314a944a548ef8", "shows": ["fixed-point"], "how": "read", "reader": "opus"},
   {"test": "s14-bit-use-length", "test-digest": "ad82f445f4d6c546", "shows": ["length"], "how": "read", "reader": "opus"},

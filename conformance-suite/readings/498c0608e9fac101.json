@@ -9,7 +9,8 @@
   {"id": "format-1-later-receiving", "text": "in format 1 all of the operands count: a second receiving item that makes the composite longer than 18 digits is refused", "observable": "yes", "restricts": "yes"},
   {"id": "each-pair", "text": "in format 3 each pair counts: a second pair whose composite is longer than 18 digits is refused though the first complies", "observable": "yes", "restricts": "yes"},
   {"id": "add-composite-with-a-literal", "text": "a. in format 1 the composite of operands is determined by using all of the operands in a given statement: a literal among them", "observable": "yes", "restricts": "yes"},
-  {"id": "eighteen-digits-accepted", "text": "The composite of operands must not contain more than 18 digits: a composite of exactly 18 digits is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "eighteen-digits-accepted", "text": "The composite of operands must not contain more than 18 digits: a composite of exactly 18 digits is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "add-composite-format-2-to-operand", "text": "in format 2 the operand after TO is one of all of the operands in a given statement: one that makes the composite longer than 18 digits is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-VI_6_6_3-3", "test-digest": "cfbba0c6dcf2012e", "shows": ["format-1"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_6_6_3-3-ok", "test-digest": "877b3e9a45c1c815", "shows": ["eighteen-digits-accepted"], "how": "read", "reader": "opus"},
@@ -18,6 +19,7 @@
   {"test": "add-1985-composite-format-1-second-sender", "test-digest": "497b1c426e764bdb", "shows": ["format-1", "format-1-later-sending"], "how": "read", "reader": "opus"},
   {"test": "add-1985-composite-format-2", "test-digest": "fab7474d2457bae2", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "add-1985-composite-format-2-ok", "test-digest": "2a3ae2c056e7ec1a", "shows": ["giving-excluded", "eighteen-digits-accepted"], "how": "read", "reader": "opus"},
+  {"test": "add-1985-composite-format-2-operand-after-to", "test-digest": "20ca7ea1412937a4", "shows": ["format-2", "add-composite-format-2-to-operand"], "how": "read", "reader": "opus"},
   {"test": "add-1985-composite-format-3", "test-digest": "5fb08ac5ed9c1142", "shows": ["format-3"], "how": "read", "reader": "opus"},
   {"test": "add-1985-composite-format-3-ok", "test-digest": "81bf16dff28c5b07", "shows": ["pairs-separate", "eighteen-digits-accepted"], "how": "read", "reader": "opus"},
   {"test": "add-1985-composite-format-3-second-pair", "test-digest": "d8aca7a4ab33e1e7", "shows": ["format-3", "each-pair"], "how": "read", "reader": "opus"},

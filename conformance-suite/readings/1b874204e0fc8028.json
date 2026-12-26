@@ -4,5 +4,4 @@
   {"id": "only", "text": "format 1 without the VARYING phrase: the only index-name is used", "observable": "yes", "restricts": "no"},
   {"id": "others", "text": "any other index-names remain unchanged", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_22_4-2", "test-digest": "c1911ef21b34f4cf", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "w85_l1_search_index_default", "test-digest": "ab2f3978ee4c368e", "shows": ["first", "others"], "how": "read", "reader": "opus"}]}

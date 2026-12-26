@@ -488,17 +488,11 @@ public sealed class FileModel
         return $"{FileRegistryKey.ExternalRecordAreaPrefix}{file}#{k}";
     }
 
-    /// <summary>The record <c>FileControlBinder.MaterializeImpliedRecord</c> synthesized for an FD with NO record description
-    /// entries (ISO §2023:14.9.30.4 GR6), or null when the entry wrote its own. It is in
-    /// <see cref="Records"/> because it is real storage; it is NOT a record description entry, and a syntax rule whose
-    /// antecedent is "if there are record description entries associated with the file" (§2023:13.18.13.3 SR3) asks
-    /// <see cref="WrittenRecords"/>, never <see cref="Records"/>.</summary>
-    public DataItem? ImpliedRecord { get; set; }
-
     /// <summary>The record description entries the program WROTE under this FD — <see cref="Records"/> without the
-    /// <see cref="ImpliedRecord"/>. The one answer to "which records does a rule about record description entries
-    /// range over".</summary>
-    public IEnumerable<DataItem> WrittenRecords => Records.Where(r => !ReferenceEquals(r, ImpliedRecord));
+    /// record implied for an FD that has none (<see cref="DataItem.IsImpliedRecord"/>). The one answer to "which records does a
+    /// rule about record description entries range over": a syntax rule whose antecedent is "if there are record description
+    /// entries associated with the file" (§2023:13.18.13.3 SR3) asks it, never <see cref="Records"/>.</summary>
+    public IEnumerable<DataItem> WrittenRecords => Records.Where(r => !r.IsImpliedRecord);
 
     /// <summary>True for a file description entry of a sequential, relative or indexed file (the "FORMATS 1 AND 2"
     /// heading SR3 is written under) that specifies NO record description entries — the antecedent of ISO §2023:13.4.5.3 SR3, "When no record description

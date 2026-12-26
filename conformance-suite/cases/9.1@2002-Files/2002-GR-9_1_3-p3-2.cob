@@ -1,15 +1,18 @@
       *>--- conformance-case
       *> id: 2002-GR-9_1_3-p3-2
-      *> rules: [2002-GR-9.1.3-p3, 2014-GR-9.1.3-p3]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-9.1.3-p3, 2014-GR-9.1.3-p3, GR-9.1.3-p3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2002:9.1.3 p3 (Files). An output test: the program must
-      *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by inventory-2002 w4 by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2002:9.1.3 p3 (§2014:9.1.3 p3, §2023:9.1.3 p3 the same): "For
+      *> internal file connectors, one file connector is associated with
+      *> each file description entry." A program and the program that it
+      *> contains describe a file F each. The connector of the outer F
+      *> is open when INI runs, and INI's F is not: its WRITE has the
+      *> status 48, its OPEN 00, and the outer WRITE after the CALL 00.
+      *> Fails if one connector serves both names. The run goes on past
+      *> the critical status 48, which the implementor decides.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OUTI.
        ENVIRONMENT DIVISION.

@@ -1,6 +1,8 @@
 {"rule-digest": "37aac25e88408986",
  "parts": [
   {"id": "lowest", "text": "after OPEN the first READ takes the record with the lowest key", "observable": "yes", "restricts": "no"},
-  {"id": "prime", "text": "the prime key is the key of reference", "observable": "yes", "restricts": "no"}],
+  {"id": "prime", "text": "the prime key is the key of reference", "observable": "yes", "restricts": "no"},
+  {"id": "open-i-o-resets-key-of-reference", "text": "the I-O phrase: the prime record key is the key of reference again after an alternate key was", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf24_12", "test-digest": "95cb4ef9f40d5c11", "shows": ["lowest", "prime"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_bf24_12", "test-digest": "95cb4ef9f40d5c11", "shows": ["lowest", "prime"], "how": "read", "reader": "opus"},
+  {"test": "open-i-o-resets-key-of-reference-85", "test-digest": "bafd37554c8783e5", "shows": ["open-i-o-resets-key-of-reference"], "how": "read", "reader": "opus"}]}

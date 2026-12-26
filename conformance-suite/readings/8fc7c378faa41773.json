@@ -7,7 +7,8 @@
   {"id": "nat-3", "text": "a national argument-3 of an alphanumeric argument-1 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "alnum-2", "text": "an alphanumeric argument-2 of a national argument-1 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "alnum-3", "text": "an alphanumeric argument-3 of a national argument-1 is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "later-pair", "text": "the first pair of argument-2 and argument-3 is of the class of argument-1 and a later pair is not: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-pair", "text": "the first pair of argument-2 and argument-3 is of the class of argument-1 and a later pair is not: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "substitute-alphabetic-with-national-argument", "text": "argument-1 of class alphabetic with national argument-2 and argument-3 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "argument_classes_of_character_functions", "test-digest": "c56719ff5580a9f5", "shows": ["alph", "alnum", "nat"], "how": "read", "reader": "opus"},
   {"test": "one_class_of_the_arguments_of_trim_and_substitute", "test-digest": "bcf0b4fd08287f86", "shows": ["alnum", "nat"], "how": "read", "reader": "opus"},
@@ -16,4 +17,5 @@
   {"test": "substitute-alphanumeric-argument-2", "test-digest": "249d63d8be778275", "shows": ["alnum-2"], "how": "read", "reader": "opus"},
   {"test": "substitute-alphanumeric-argument-3", "test-digest": "b8e7a319a1cc9c16", "shows": ["alnum-3"], "how": "read", "reader": "opus"},
   {"test": "substitute-national-argument-2", "test-digest": "11cb97012c3f4383", "shows": ["nat-2"], "how": "read", "reader": "opus"},
-  {"test": "substitute-national-argument-3", "test-digest": "bb23c0819fedc541", "shows": ["nat-3"], "how": "read", "reader": "opus"}]}
+  {"test": "substitute-national-argument-3", "test-digest": "bb23c0819fedc541", "shows": ["nat-3"], "how": "read", "reader": "opus"},
+  {"test": "substitute-national-arguments-of-alphabetic-item", "test-digest": "1b0e0709f38a1d1f", "shows": ["substitute-alphabetic-with-national-argument"], "how": "read", "reader": "opus"}]}

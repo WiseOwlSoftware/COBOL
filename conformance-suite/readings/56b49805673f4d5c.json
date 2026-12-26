@@ -1,5 +1,7 @@
 {"rule-digest": "56b49805673f4d5c",
  "parts": [
-  {"id": "rule", "text": "a numeric value that is the arithmetic mean", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "a numeric value that is the arithmetic mean", "observable": "yes", "restricts": "no"},
+  {"id": "mean-as-an-integer", "text": "the type of the function is numeric, not integer: refused where an integer operand is required, though its arguments and its value are integers", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1989-GR-A_2_24_1-p1", "test-digest": "dd4c90d64f3419e1", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-GR-A_2_24_1-p1", "test-digest": "dd4c90d64f3419e1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "fn85-mean-of-integers-as-an-integer", "test-digest": "8349d4222e3f5c4b", "shows": ["mean-as-an-integer"], "how": "read", "reader": "opus"}]}

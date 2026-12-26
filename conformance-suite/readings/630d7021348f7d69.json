@@ -9,11 +9,13 @@
   {"id": "removed-blank", "text": "blank lines are removed", "observable": "yes", "restricts": "no"},
   {"id": "removed-fixed", "text": "they are removed from the fixed format", "observable": "yes", "restricts": "no"},
   {"id": "removed-free", "text": "they are removed from the free format", "observable": "yes", "restricts": "no"},
-  {"id": "no-limit", "text": "There is no restriction on the maximum line length of the text resulting from logical conversion", "observable": "yes", "restricts": "no"}],
+  {"id": "no-limit", "text": "There is no restriction on the maximum line length of the text resulting from logical conversion", "observable": "yes", "restricts": "no"},
+  {"id": "continued-library-text-before-replacing", "text": "library text in fixed form is converted, its continued and continuation lines concatenated, before the application of replacing", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-6_4-p1", "test-digest": "4a3075f9a31b7928", "shows": ["before-replacing", "joined-fixed"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-6_4-p1-2", "test-digest": "d40542b36a49f6c2", "shows": ["joined-fixed", "no-limit"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-7_1-1-2", "test-digest": "3f181d528fc78cc8", "shows": ["before-conditional"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-6_3_1-p2", "test-digest": "4566ffc8610f24f9", "shows": ["joined-free"], "how": "read", "reader": "opus"},
+  {"test": "continued_library_text_before_replacing", "test-digest": "bdad03ef6641e51d", "shows": ["before-replacing", "library", "joined-fixed", "continued-library-text-before-replacing"], "how": "read", "reader": "opus"},
   {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": ["joined-free", "removed-comments", "removed-blank", "removed-free"], "how": "read", "reader": "opus"},
   {"test": "suite14_copy_matching_literals_and_comments", "test-digest": "78b544472e215ef5", "shows": ["library", "removed-comments", "removed-fixed"], "how": "read", "reader": "opus"}]}

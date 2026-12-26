@@ -14,5 +14,4 @@
   {"test": "2002-GR-13_16_39_3-3-2", "test-digest": "0df2119c3193948f", "shows": ["lines", "columns"], "how": "read", "reader": "opus"},
   {"test": "arrangement_under_different_present_when", "test-digest": "3a3fd57809fb0e48", "shows": ["first-line", "columns"], "how": "read", "reader": "opus"},
   {"test": "present_when_items_lines_and_groups", "test-digest": "373436fddf2654dd", "shows": ["lines", "columns", "sum-not-printed", "sum-not-reset"], "how": "read", "reader": "opus"},
-  {"test": "suite02_absent_lines_and_items_pass_no_limit", "test-digest": "8ae3666fc8637de4", "shows": ["lines", "lower-limit", "page-width"], "how": "read", "reader": "opus"},
   {"test": "suite02_sum_size_error_and_line_overlap", "test-digest": "437aa0c1d3aa777b", "shows": ["sum-not-reset"], "how": "read", "reader": "opus"}]}

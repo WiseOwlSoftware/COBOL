@@ -5,10 +5,12 @@
   {"id": "optional", "text": "fewer arguments match when the parameters to the right are OPTIONAL", "observable": "yes", "restricts": "no"},
   {"id": "optional-all", "text": "and only when all of them are", "observable": "yes", "restricts": "no"},
   {"id": "extra-returning", "text": "an invocation with a returning item does not match a method without one", "observable": "yes", "restricts": "no"},
-  {"id": "no-returning", "text": "an invocation without a returning item does not match a method with one", "observable": "yes", "restricts": "no"}],
+  {"id": "no-returning", "text": "an invocation without a returning item does not match a method with one", "observable": "yes", "restricts": "no"},
+  {"id": "all-trailing-parameters-optional", "text": "more than one parameter to the right, all of them OPTIONAL: the invocation matches", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-9_3_6-L3_1-4", "test-digest": "7332e12351c4f850", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_3_6-L3_1-5", "test-digest": "a65edc5679be9014", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": ["optional"], "how": "read", "reader": "opus"},
   {"test": "pb7676_factory_new_no_match", "test-digest": "a7bfce8da8543ed5", "shows": ["no-returning"], "how": "read", "reader": "opus"},
+  {"test": "trailing_arguments_left_out_of_an_invocation", "test-digest": "b6af4a501cadeca0", "shows": ["count", "optional", "optional-all", "all-trailing-parameters-optional"], "how": "read", "reader": "opus"},
   {"test": "w67q_pb1500_universal_no_match", "test-digest": "53cc51637aaf4453", "shows": ["count", "more", "optional-all", "extra-returning"], "how": "read", "reader": "opus"}]}

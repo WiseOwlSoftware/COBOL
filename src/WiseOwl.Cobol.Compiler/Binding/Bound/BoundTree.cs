@@ -1713,7 +1713,8 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
 /// <para><b>What is NOT on this row.</b> The second sentence of SR2 / SR3 — <i>"shall be a strongly-typed group
 /// item of the same type as identifier-1"</i> — is the same predicate over the same pair that §2023:14.9.25.3 SR2
 /// applies to this phrase's implicit-move SENDER, which IS the record area. It is checked once, by
-/// <c>StatementValidation.CheckStrongMove</c> (COBOL1533), and writing it here too would be one rule in two
+/// <c>MoveTable16.Validity</c> (COBOL1533), which leaves out the implied record of an FD with no record description entry
+/// (READ's "if specified"), and writing it here too would be one rule in two
 /// places.</para>
 /// </summary>
 /// <param name="Statement">The phrase as the programmer wrote it, for every diagnostic.</param>

@@ -1,10 +1,12 @@
 {"rule-digest": "c4005bcb86d62876",
  "parts": [
   {"id": "rule", "text": "the rule in its plain case", "observable": "yes", "restricts": "no"},
-  {"id": "other-section", "text": "the section of the reference does not contain the paragraph and two others do: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-section", "text": "the section of the reference does not contain the paragraph and two others do: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "go-to-paragraph-of-own-section", "text": "the reference is the procedure-name of a GO TO statement, and another section has a paragraph of the same name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-8_4_2_2_1-6", "test-digest": "9b6b6f7277f2df10", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "ambiguous-paragraph-name-ends-a-perform-range", "test-digest": "9005e15e692c77ac", "shows": ["other-section"], "how": "read", "reader": "opus"},
   {"test": "ambiguous-paragraph-name-of-a-go-to", "test-digest": "e733812788d926e1", "shows": ["other-section"], "how": "read", "reader": "opus"},
+  {"test": "go_to_a_paragraph_of_its_own_section", "test-digest": "648ff32abb292a7a", "shows": ["rule", "go-to-paragraph-of-own-section"], "how": "read", "reader": "opus"},
   {"test": "pb466-ambiguous-procedure-name-control", "test-digest": "156886e83d9dea52", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb466_procedure_name_uniqueness", "test-digest": "705d64a6fe134528", "shows": ["rule"], "how": "read", "reader": "opus"}]}

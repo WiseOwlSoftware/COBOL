@@ -13,6 +13,7 @@
   {"id": "outside-condition-identifier-2-bit", "text": "outside the condition: an identifier-2 that is no bit data item may have a variable subscript and leftmost position", "observable": "yes", "restricts": "no"},
   {"id": "subscript-arithmetic-expression-data-item", "text": "a subscript that is an arithmetic expression with a data item is refused", "observable": "yes", "restricts": "yes"},
   {"id": "leftmost-position-arithmetic-expression-data", "text": "a leftmost position that is an arithmetic expression with a data item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "call-using-bit-described-unaligned", "text": "identifier-2 without reference modification whose description leaves it unaligned (it follows a bit item in its byte) is refused", "observable": "yes", "restricts": "yes"},
   {"id": "call-by-content-bit-unaligned", "text": "BY CONTENT is specified: the bit data item need not be aligned on a byte boundary", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "call-bit-position-expression-with-a-data-item", "test-digest": "e93e5afe49a7705c", "shows": ["leftmost-position-arithmetic-expression-data"], "how": "read", "reader": "opus"},
@@ -24,6 +25,7 @@
   {"test": "call_bit_item_of_literal_expressions_or_by_content", "test-digest": "90463d5b69204ab8", "shows": ["legal", "content"], "how": "read", "reader": "opus"},
   {"test": "call_by_content_of_an_unaligned_bit_item", "test-digest": "eaa19208687f4fce", "shows": ["call-by-content-bit-unaligned"], "how": "read", "reader": "opus"},
   {"test": "call_by_reference_variable_subscript_of_no_bit_item", "test-digest": "aa15cda38fe1f225", "shows": ["outside-condition-identifier-2-bit"], "how": "read", "reader": "opus"},
+  {"test": "pb132-call-bit-unaligned", "test-digest": "421771bc55dacb44", "shows": ["aligned", "call-using-bit-described-unaligned"], "how": "read", "reader": "opus"},
   {"test": "pb240_call_operand_screens", "test-digest": "683117be996db59d", "shows": ["legal"], "how": "read", "reader": "opus"},
   {"test": "pb5640-call-bit-refmod-data-length-2023", "test-digest": "96ae336f8618bdc5", "shows": ["legal", "length"], "how": "read", "reader": "opus"},
   {"test": "s14-bit-use-exponent", "test-digest": "9a50a982229d75b7", "shows": ["exponent"], "how": "read", "reader": "opus"},

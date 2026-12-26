@@ -182,7 +182,7 @@ FIRSTSECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-125 conformance-suite test(s) name a rule of this entry in their header:
+126 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.33-Level-number/pb1246-level-number-three-digits`
 - `conformance-suite/cases/13.18.33-Level-number/pb1246_level_number_two_digits`
@@ -200,6 +200,7 @@ FIRSTSECOND
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/continued-literal-and-word-at-any-margin-r-85`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/g85-continuation-line-text-in-area-a`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/g85-continuation-line-text-in-area-a-control`
+- `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/hyphen-line-that-opens-a-literal-85`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/line-that-ends-at-margin-r-85`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb5924-continuation-literal-area-a-85`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb5924-continuation-no-quote-85`

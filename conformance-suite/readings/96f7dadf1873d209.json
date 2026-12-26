@@ -5,9 +5,11 @@
   {"id": "merge", "text": "they do so while a merge is active", "observable": "yes", "restricts": "no"},
   {"id": "procedure", "text": "they do so in a procedure invoked under that control, not only in a runtime element", "observable": "yes", "restricts": "no"},
   {"id": "function", "text": "they do so under the control of a function, which is always recursive", "observable": "yes", "restricts": "no"},
-  {"id": "recursive-program", "text": "they do so under the control of a program with the RECURSIVE attribute", "observable": "yes", "restricts": "no"}],
+  {"id": "recursive-program", "text": "they do so under the control of a program with the RECURSIVE attribute", "observable": "yes", "restricts": "no"},
+  {"id": "indirectly-under-recursive-element", "text": "a commit or rollback attempted while under the control of a recursive runtime element that is not the direct activator", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "commit_and_rollback_in_a_program_called_by_sort_and_merge", "test-digest": "cb8039168a65d160", "shows": ["sort", "merge"], "how": "read", "reader": "opus"},
+  {"test": "commit_and_rollback_indirectly_under_a_recursive_program", "test-digest": "5bdb68142a16cf81", "shows": ["recursive", "recursive-program", "indirectly-under-recursive-element"], "how": "read", "reader": "opus"},
   {"test": "ec_flow_under_a_function_and_a_method", "test-digest": "18e956ba9068611e", "shows": ["recursive", "function"], "how": "read", "reader": "opus"},
   {"test": "pb3540_commit_rollback_under_method", "test-digest": "ea695510c818e2d0", "shows": ["recursive"], "how": "read", "reader": "opus"},
   {"test": "pb3540_commit_under_factory_method_unchecked", "test-digest": "f99a56f8d71ce0ca", "shows": [], "how": "read", "reader": "opus"},

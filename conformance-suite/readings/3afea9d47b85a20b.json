@@ -3,9 +3,13 @@
   {"id": "clauses", "text": "outside the procedure division only between clauses", "observable": "yes", "restricts": "yes"},
   {"id": "statements", "text": "in the procedure division only between statements", "observable": "yes", "restricts": "yes"},
   {"id": "clauses-ok", "text": "between clauses it is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "statements-ok", "text": "between statements it is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "statements-ok", "text": "between statements it is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "flag-14-between-environment-clauses", "text": "between clauses of a second division, the environment division, it is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "flag-directive-inside-environment-clause", "text": "inside a clause of a second division, the environment division, it is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-7_3_15_3-1", "test-digest": "66b4ca9c444c2d5d", "shows": ["statements-ok"], "how": "read", "reader": "opus"},
+  {"test": "flag_14_between_environment_clauses", "test-digest": "f0ff5c5c06c96013", "shows": ["clauses-ok", "flag-14-between-environment-clauses"], "how": "read", "reader": "opus"},
+  {"test": "flag_14_inside_an_environment_clause", "test-digest": "3868e08bcd6666de", "shows": ["clauses", "flag-directive-inside-environment-clause"], "how": "read", "reader": "opus"},
   {"test": "suite23-flag-14-inside-a-clause", "test-digest": "2567cc34e8a25d66", "shows": ["clauses"], "how": "read", "reader": "opus"},
   {"test": "suite23-flag-14-inside-a-statement", "test-digest": "2673fafa6cc89b2b", "shows": ["statements"], "how": "read", "reader": "opus"},
   {"test": "suite23_flag_14_between_clauses_and_statements", "test-digest": "ba29b50573f03732", "shows": ["clauses-ok", "statements-ok"], "how": "read", "reader": "opus"}]}

@@ -55,5 +55,4 @@
   {"test": "implements_comma_symbols_without_the_clause", "test-digest": "4d79c3d7218d8758", "shows": ["parameter-comma-clause-in-neither"], "how": "read", "reader": "opus"},
   {"test": "implements_currency_symbol_differs", "test-digest": "53647706c80d6611", "shows": ["currency-same"], "how": "read", "reader": "opus"},
   {"test": "implements_locale_name_differs", "test-digest": "a53747b2c71cdf43", "shows": ["locale-same"], "how": "read", "reader": "opus"},
-  {"test": "implements_with_another_currency_symbol_of_the_same_string", "test-digest": "8591fe042779c356", "shows": ["currency-same"], "how": "read", "reader": "opus"},
-  {"test": "suite14_any_length_parameter_of_a_method", "test-digest": "84e1e6c4486c0a0d", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "implements_with_another_currency_symbol_of_the_same_string", "test-digest": "8591fe042779c356", "shows": ["currency-same"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,10 @@
 {"rule-digest": "f026a4c3db630581",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "rule", "text": "a data item of class numeric with a usage other than national or display is selected for formatting", "observable": "yes", "restricts": "no"},
   {"id": "not-display", "text": "a numeric item of usage display is not selected", "observable": "yes", "restricts": "no"},
-  {"id": "not-national", "text": "a numeric item of usage national is not selected", "observable": "yes", "restricts": "no"}],
+  {"id": "not-national", "text": "a numeric item of usage national is not selected", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-leaves-a-bit-item", "text": "an item of another class (boolean) with a usage other than national or display is not selected", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "format_numeric_leaves_a_bit_item", "test-digest": "2118515521ad0b20", "shows": ["numeric-leaves-a-bit-item"], "how": "read", "reader": "opus"},
   {"test": "format_presents_the_sign_ahead", "test-digest": "1de55d9f29e85d4f", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite02_format_numeric_leaves_display_items", "test-digest": "a0cdf53b8e1ca4d4", "shows": ["not-display", "not-national"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+ABX = ABX
+ABX NOT = AB
+AB NOT = ABX
+ABX > AB
+AB < ABX

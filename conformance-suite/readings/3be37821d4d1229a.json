@@ -2,11 +2,13 @@
  "parts": [
   {"id": "expression-1", "text": "Data-name-1 shall not be referenced in arithmetic-expression-1 of the same VARYING clause", "observable": "yes", "restricts": "yes"},
   {"id": "own-expression-2", "text": "it may be referenced in arithmetic-expression-2 of the same clause", "observable": "yes", "restricts": "no"},
-  {"id": "subordinate", "text": "it may be referenced in a VARYING clause of a subordinate entry", "observable": "yes", "restricts": "no"}],
+  {"id": "subordinate", "text": "it may be referenced in a VARYING clause of a subordinate entry", "observable": "yes", "restricts": "no"},
+  {"id": "varying-from-names-sibling-counter", "text": "data-name-1 referenced in the arithmetic-expression-1 that belongs to another data-name of the same VARYING clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_62_2-3", "test-digest": "d03dfcca56c519d1", "shows": ["own-expression-2"], "how": "read", "reader": "opus"},
   {"test": "pb1306-varying-from-names-its-own-counter", "test-digest": "ea62bdc3cf84184d", "shows": ["expression-1"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-varying-from-own-counter", "test-digest": "958045ab708c6d7d", "shows": ["expression-1"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-varying-from-own-counter-control", "test-digest": "3f59604af3fd1050", "shows": ["own-expression-2"], "how": "read", "reader": "opus"},
   {"test": "report_varying_from_names_no_counter_of_its_clause", "test-digest": "a756475eac2d0cce", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "varying-from-names-another-counter", "test-digest": "9dcab4d094bd5f12", "shows": ["varying-from-names-sibling-counter"], "how": "read", "reader": "opus"},
   {"test": "varying_value_persists_in_its_occurrence", "test-digest": "98f0c82cd6fff9f6", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

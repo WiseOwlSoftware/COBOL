@@ -1,5 +1,7 @@
 {"rule-digest": "5fd2db2f3d7ae19e",
  "parts": [
-  {"id": "rule", "text": "a numeric value that approximates the logarithm to the base 10", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "a numeric value that approximates the logarithm to the base 10", "observable": "yes", "restricts": "no"},
+  {"id": "log10-as-an-integer", "text": "the type of the function is numeric, not integer: refused where an integer operand is required, though its value is an integer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1989-GR-A_2_21_1-p1", "test-digest": "cf98a5dc5fe9aaad", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-GR-A_2_21_1-p1", "test-digest": "cf98a5dc5fe9aaad", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "fn85-log10-as-an-integer", "test-digest": "0c4c6666f4cea99e", "shows": ["log10-as-an-integer"], "how": "read", "reader": "opus"}]}

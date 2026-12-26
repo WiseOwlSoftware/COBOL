@@ -1,5 +1,7 @@
 {"rule-digest": "f1e3dd6aa76a2a5a",
  "parts": [
-  {"id": "rule", "text": "a numeric value that approximates the natural logarithm", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "a numeric value that approximates the natural logarithm", "observable": "yes", "restricts": "no"},
+  {"id": "log-as-an-integer", "text": "the type of the function is numeric, not integer: refused where an integer operand is required, though its value is an integer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1989-GR-A_2_20_1-p1", "test-digest": "cc0618b96d96ba63", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-GR-A_2_20_1-p1", "test-digest": "cc0618b96d96ba63", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "fn85-log-as-an-integer", "test-digest": "62ef14668db875ed", "shows": ["log-as-an-integer"], "how": "read", "reader": "opus"}]}

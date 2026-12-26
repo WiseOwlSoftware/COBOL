@@ -1,6 +1,8 @@
 {"rule-digest": "52588977675aec96",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
-  {"id": "national-first", "text": "the national operand first and the alphanumeric one second", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the alphanumeric operand is treated as converted to class national, and the comparison proceeds by the rules for two national operands", "observable": "yes", "restricts": "no"},
+  {"id": "national-first", "text": "the national operand first and the alphanumeric one second", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-longer-than-national", "text": "the national item has the same length as the alphanumeric operand, where that is longer than the national operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_8_4_1_1_5-p1", "test-digest": "dc7f2c3765c49dae", "shows": ["rule", "national-first"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_8_4_1_1_5-p1", "test-digest": "dc7f2c3765c49dae", "shows": ["rule", "national-first"], "how": "read", "reader": "opus"},
+  {"test": "alphanumeric_longer_than_the_national_operand", "test-digest": "13b8ff9536d6a45c", "shows": ["rule", "national-first", "alphanumeric-longer-than-national"], "how": "read", "reader": "opus"}]}

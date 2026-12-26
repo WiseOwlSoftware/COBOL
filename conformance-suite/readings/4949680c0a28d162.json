@@ -7,7 +7,8 @@
   {"id": "groups", "text": "All subordinate group items shall be explicitly or implicitly described as GROUP-USAGE NATIONAL.", "observable": "yes", "restricts": "yes"},
   {"id": "implicit-usage", "text": "USAGE NATIONAL may be implicitly specified", "observable": "yes", "restricts": "no"},
   {"id": "elementary-later", "text": "\"All elementary items\": the first item is of usage national and a later one is not: refused", "observable": "yes", "restricts": "yes"},
-  {"id": "sign-later", "text": "\"Any signed numeric data items\": the first signed item has SIGN IS SEPARATE and a later one does not: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "sign-later", "text": "\"Any signed numeric data items\": the first signed item has SIGN IS SEPARATE and a later one does not: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "national-group-sign-without-separate", "text": "a signed numeric item with a SIGN clause without the SEPARATE phrase is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2-group-usage-national-sign-separate", "test-digest": "13d2cc6a8bd4934c", "shows": ["implied"], "how": "read", "reader": "opus"},
   {"test": "g2-gu-ws-national-signed-not-separate", "test-digest": "270fb8b9bdf892db", "shows": ["sign"], "how": "read", "reader": "opus"},
@@ -22,4 +23,5 @@
   {"test": "group_usage_national_signed_separate", "test-digest": "0a30f490dcf5a1bf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "group_usage_national_two_separate_signs", "test-digest": "ea0cfdceac2ba342", "shows": [], "how": "read", "reader": "opus"},
   {"test": "group_usage_national_without_usage", "test-digest": "60f03630ba19deb4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5711-national-group-sign-not-separate", "test-digest": "ac0279458e0d1a18", "shows": ["sign", "national-group-sign-without-separate"], "how": "read", "reader": "opus"},
   {"test": "suite23_group_usage_both_forms", "test-digest": "451498b421695f28", "shows": ["implied", "implicit-usage"], "how": "read", "reader": "opus"}]}

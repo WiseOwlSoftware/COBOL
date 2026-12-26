@@ -1,7 +1,6 @@
 *>--- conformance-case
 *> id: pb1139-merge-same-area
-*> rules: [SR-14.9.24.3-11, 2014-SR-14.9.23.2-11, 2002-SR-14.8.23.2-11,
-*>    ]
+*> rules: [SR-14.9.24.3-11, 2014-SR-14.9.23.2-11, 2002-SR-14.8.23.2-11]
 *> source-format: free
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: pb1139-merge-same-area-control

@@ -1,6 +1,8 @@
 {"rule-digest": "9a7e9994e6f5926b",
  "parts": [
   {"id": "header", "text": "the Communication Section header is followed by CD entries", "observable": "yes", "restricts": "no"},
-  {"id": "entry", "text": "an entry is CD, a cd-name and clauses, ended by a period", "observable": "yes", "restricts": "no"}],
+  {"id": "entry", "text": "an entry is CD, a cd-name and clauses, ended by a period", "observable": "yes", "restricts": "no"},
+  {"id": "cd-entry-without-period", "text": "a CD entry that no period terminates is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "r85-cd-entry-without-period", "test-digest": "522c23c934d9bfc8", "shows": ["cd-entry-without-period"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "ad7c70cc3f5ca1c8", "shows": ["header", "entry"], "how": "read", "reader": "opus"}]}

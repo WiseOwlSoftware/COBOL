@@ -8,7 +8,8 @@
   {"id": "not-bit", "text": "an argument-1 that is no bit data item may have a data item in its subscripting and reference modification", "observable": "yes", "restricts": "no"},
   {"id": "pointer", "text": "or function-pointer-name-1: the restriction holds also for a call through a function-pointer", "observable": "yes", "restricts": "yes"},
   {"id": "intrinsic", "text": "the bit argument of an intrinsic function, which has no prototype, may be subscripted by a data item", "observable": "yes", "restricts": "no"},
-  {"id": "refmod-length", "text": "the length of the reference modification consists of no data item either", "observable": "yes", "restricts": "yes"}],
+  {"id": "refmod-length", "text": "the length of the reference modification consists of no data item either", "observable": "yes", "restricts": "yes"},
+  {"id": "function-bit-subscript-expression-with-item", "text": "all operands: a subscript that is an arithmetic expression with one operand that is a data item, beside a numeric literal, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_4_2_2_2-12", "test-digest": "bf2daf5401cd0bac", "shows": ["intrinsic"], "how": "read", "reader": "opus"},
   {"test": "function-bit-argument-inside-a-byte", "test-digest": "9c9e29eb65ebb9e7", "shows": ["aligned"], "how": "read", "reader": "opus"},
@@ -16,6 +17,7 @@
   {"test": "function-bit-argument-subscripted-by-a-floating-point-literal", "test-digest": "eedda10be507a0f4", "shows": ["fixed-point"], "how": "read", "reader": "opus"},
   {"test": "function-bit-slice-leftmost-position-is-an-item", "test-digest": "a7f34ee2b5be43aa", "shows": ["refmod-literal"], "how": "read", "reader": "opus"},
   {"test": "function-bit-slice-not-byte-aligned", "test-digest": "5a7e60faff6c5dbd", "shows": ["aligned"], "how": "read", "reader": "opus"},
+  {"test": "function-bit-subscript-literal-and-item", "test-digest": "377118c6589f7c96", "shows": ["function-bit-subscript-expression-with-item"], "how": "read", "reader": "opus"},
   {"test": "function_bit_argument_reference_modified_control", "test-digest": "d50bd38f35bdb17a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5669-function-arg-bit-slice-length-data-name-refused", "test-digest": "ac8452a7934986bb", "shows": ["refmod-length"], "how": "read", "reader": "opus"},
   {"test": "pb8330_no_function_is_activated", "test-digest": "df1c8d218198725c", "shows": ["not-bit"], "how": "read", "reader": "opus"},

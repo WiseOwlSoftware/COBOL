@@ -31,7 +31,6 @@
   {"test": "implements-parameter-currency-string-differs-control", "test-digest": "9f7e079f1cf74a61", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-decimal-point-differs", "test-digest": "ba56b8a2a2ce8063", "shows": ["comma"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-decimal-point-differs-control", "test-digest": "7bd56e2a87cfc769", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "implements-parameter-decimal-point-of-the-class-alone", "test-digest": "55ef3228a4e445b4", "shows": ["comma", "interface-1-only"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-dynamic-length-differs", "test-digest": "91ef89e679c17aa2", "shows": ["dynamic"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-dynamic-length-differs-control", "test-digest": "bec3a9bbbf79f143", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-justified-added", "test-digest": "71f9f68218667a59", "shows": ["clause-added"], "how": "read", "reader": "opus"},
@@ -60,5 +59,4 @@
   {"test": "implements_locale_name_differs", "test-digest": "a53747b2c71cdf43", "shows": ["locale-other-name"], "how": "read", "reader": "opus"},
   {"test": "implements_with_another_currency_symbol_of_the_same_string", "test-digest": "8591fe042779c356", "shows": ["currency-other-symbol"], "how": "read", "reader": "opus"},
   {"test": "l1c09-factory-implements-nonconforming-method", "test-digest": "06db0f6e5d5ad925", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "l1c09-factory-implements-nonconforming-method-control", "test-digest": "7c9e0e89c05043ce", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_any_length_parameter_of_a_method", "test-digest": "84e1e6c4486c0a0d", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "l1c09-factory-implements-nonconforming-method-control", "test-digest": "7c9e0e89c05043ce", "shows": [], "how": "read", "reader": "opus"}]}

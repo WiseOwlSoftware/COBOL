@@ -5,5 +5,4 @@
  "pairs": [
   {"test": "pb1467-variable-length-group-incompatible-relation", "test-digest": "cc7933da3b0f3a10", "shows": [], "how": "read", "reader": "opus"},
   {"test": "relation-of-two-variable-length-groups-incompatible", "test-digest": "1d45af94256663cb", "shows": ["not-compatible"], "how": "read", "reader": "opus"},
-  {"test": "relation_of_two_compatible_variable_length_groups", "test-digest": "351c78edf995afe8", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "variable_length_group_relation", "test-digest": "c77e3cdca7f592ce", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "relation_of_two_compatible_variable_length_groups", "test-digest": "351c78edf995afe8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -4,7 +4,8 @@
   {"id": "not-strong", "text": "the record area shall be a strongly-typed group item", "observable": "yes", "restricts": "yes"},
   {"id": "same-type", "text": "the record area shall be of the same type as identifier-1", "observable": "yes", "restricts": "yes"},
   {"id": "two-areas-of-the-type", "text": "two record areas, both of the type of identifier-1, are refused", "observable": "yes", "restricts": "yes"},
-  {"id": "one-area-of-the-type", "text": "one record area, a strongly-typed group of the type of identifier-1, is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "one-area-of-the-type", "text": "one record area, a strongly-typed group of the type of identifier-1, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "read-random-into-strong-group", "text": "ALL FORMATS: the rule holds in a random READ (format 2): a record area of another type is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_29_2-1", "test-digest": "bc92c6b9d7e393a3", "shows": ["one-area-of-the-type"], "how": "read", "reader": "opus"},
   {"test": "pb337-read-into-strong-record-areas", "test-digest": "564d34e602123534", "shows": ["one-area"], "how": "read", "reader": "opus"},
@@ -15,4 +16,5 @@
   {"test": "read-into-strong-group-from-other-record-control", "test-digest": "ab2b05b2302b2017", "shows": [], "how": "read", "reader": "opus"},
   {"test": "read-into-strong-group-of-another-type", "test-digest": "346c928f1c8d6224", "shows": ["same-type"], "how": "read", "reader": "opus"},
   {"test": "read-into-strong-group-two-areas-of-its-type", "test-digest": "a8b425259bf45c0e", "shows": ["one-area", "two-areas-of-the-type"], "how": "read", "reader": "opus"},
-  {"test": "read-into-strong-group-two-areas-of-its-type-control", "test-digest": "5d76bbfac37c1d31", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "read-into-strong-group-two-areas-of-its-type-control", "test-digest": "5d76bbfac37c1d31", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "read-random-into-strong-group-from-other-record", "test-digest": "3acda8f0cdbde8c8", "shows": ["not-strong", "read-random-into-strong-group"], "how": "read", "reader": "opus"}]}

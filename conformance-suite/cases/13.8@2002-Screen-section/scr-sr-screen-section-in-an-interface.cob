@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: scr-sr-screen-section-in-an-interface
-*> rules: [2002-SR-13.8.2-1, 2014-SR-13.9.2-1, SR-13.9.3-1, 2002-SR-10.5.2-5, 2014-SR-10.6.2-4, SR-10.6.2-4]
+*> rules: [2002-SR-13.8.2-1, 2014-SR-13.9.2-1, SR-13.9.3-1]
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: scr-sr-screen-section-in-an-interface-control
 *> requires: [A.4.2, A.4.10]

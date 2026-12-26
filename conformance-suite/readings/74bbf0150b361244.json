@@ -14,6 +14,7 @@
   {"test": "2014-SR-14_8_2_1-p2", "test-digest": "79221183edbaccd3", "shows": ["returning-group-rule-strong-exempt"], "how": "read", "reader": "opus"},
   {"test": "pb204-nested-returning-incompatible", "test-digest": "0b41b28faa314d73", "shows": ["returning-group-rule-variable-exempt"], "how": "read", "reader": "opus"},
   {"test": "pb8110-call-nested-returning-shorter-slice", "test-digest": "0426874220cfa775", "shows": ["receiver-shorter"], "how": "read", "reader": "opus"},
+  {"test": "pb8110-invoke-returning-shorter-slice", "test-digest": "7d8b4bf91c956971", "shows": ["receiver-shorter"], "how": "read", "reader": "opus"},
   {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb965_vlg_into_fixed_boundary", "test-digest": "e4641264a9a66e14", "shows": ["variable-length-group-exempt"], "how": "read", "reader": "opus"},
   {"test": "returning-group-length-differs", "test-digest": "87283323a64f23a0", "shows": ["length"], "how": "read", "reader": "opus"},

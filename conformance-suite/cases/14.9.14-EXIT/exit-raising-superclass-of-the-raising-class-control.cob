@@ -7,7 +7,8 @@
       *>---
       *> The control of
       *> exit-raising-superclass-of-the-raising-class:
-      *> the same program without the violation.
+      *> the same program without the violation. The marked line holds
+      *> the operand alone, as there.
        IDENTIFICATION DIVISION.
        CLASS-ID. EXSUKA INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -39,7 +40,7 @@
            IF W = "Y"
                EXIT PROGRAM
                    RAISING
-                   P
+<<                 P
            END-IF.
            DISPLAY "OK".
            STOP RUN.

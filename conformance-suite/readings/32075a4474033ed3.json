@@ -19,6 +19,7 @@
   {"test": "g85_bf36_04", "test-digest": "c1ac817e422fe548", "shows": ["report-footing"], "how": "read", "reader": "opus"},
   {"test": "g85_f01_02", "test-digest": "7bf3b3c7961f7560", "shows": ["unpaged-report-footing-line"], "how": "read", "reader": "opus"},
   {"test": "g85_f29_06", "test-digest": "831fcfb2791b373d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "page_footing_two_lines_below_the_footing_integer", "test-digest": "0632154d9f2f7c6b", "shows": ["page-footing"], "how": "read", "reader": "opus"},
   {"test": "pb5789_page_heading_nonprintable_85", "test-digest": "5b2d67071d9f66dd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5853_unpaged_first_line_zero_85", "test-digest": "e74002221a12aae3", "shows": ["unpaged"], "how": "read", "reader": "opus"},
   {"test": "pb5853_unpaged_report_heading_line_zero_85", "test-digest": "034a967aca5d1b7b", "shows": ["unpaged"], "how": "read", "reader": "opus"},

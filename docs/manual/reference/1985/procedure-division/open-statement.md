@@ -460,7 +460,7 @@ THREE
 ## Proven by
 
 <!-- generated:proven-by -->
-201 conformance-suite test(s) name a rule of this entry in their header:
+202 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input`
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input-control`
@@ -506,6 +506,7 @@ THREE
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/open-extend-indexed-dynamic`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/open-extend-indexed-random`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/open-extend-indexed-random-control`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/open-i-o-resets-key-of-reference-85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/open_extend_indexed_after_the_highest_key`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/suite85_length_conflict_indexed`

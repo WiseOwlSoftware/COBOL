@@ -3,8 +3,10 @@
   {"id": "test", "text": "the CHARACTER CLASSIFICATION locale's LC_CTYPE classifies in the class test", "observable": "yes", "restricts": "no"},
   {"id": "case", "text": "and in UPPER-CASE and LOWER-CASE", "observable": "yes", "restricts": "no"},
   {"id": "class-test-national-data-locale", "text": "class test of national data by the locale of the clause", "observable": "yes", "restricts": "no"},
-  {"id": "upper-lower-national-arguments-locale", "text": "UPPER-CASE and LOWER-CASE of national arguments by the locale of the clause", "observable": "yes", "restricts": "no"}],
+  {"id": "upper-lower-national-arguments-locale", "text": "UPPER-CASE and LOWER-CASE of national arguments by the locale of the clause", "observable": "yes", "restricts": "no"},
+  {"id": "classification-fixed-at-activation", "text": "the locale is taken on activation of the runtime element: a SET LOCALE that the element executes afterwards does not change its classification", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "classification_from_locale_ctype", "test-digest": "90a221ed189bbbf4", "shows": ["class-test-national-data-locale"], "how": "read", "reader": "opus"},
+  {"test": "classification_is_fixed_at_the_activation", "test-digest": "2a99513e1b0738fa", "shows": ["classification-fixed-at-activation"], "how": "read", "reader": "opus"},
   {"test": "classification_of_each_locale_phrase", "test-digest": "dbd566cfb2c28690", "shows": ["upper-lower-national-arguments-locale"], "how": "read", "reader": "opus"},
-  {"test": "strong14_character_classification_of_a_locale", "test-digest": "0d662b6341032193", "shows": ["test", "case"], "how": "read", "reader": "sonnet"}]}
+  {"test": "strong14_character_classification_of_a_locale", "test-digest": "0d662b6341032193", "shows": ["test", "case"], "how": "read", "reader": "opus"}]}

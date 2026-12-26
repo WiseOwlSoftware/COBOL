@@ -97,7 +97,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
+7 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.56-LOG10/log10-alphanumeric-argument`
 - `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/w85_pb1041_trig_log_arc_exact_argument`
@@ -105,4 +105,5 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/A.2.21@1985-LOG10-FUNCTION/g85_bf38_05`
 - `conformance-suite/cases/A.2.21@1985-LOG10-FUNCTION/g85_bf39_02`
 - `conformance-suite/cases/A.2.5@1985-ACOS-FUNCTION/trig_log_arc_and_annuity_to_five_decimals`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-log10-as-an-integer`
 <!-- /generated:proven-by -->

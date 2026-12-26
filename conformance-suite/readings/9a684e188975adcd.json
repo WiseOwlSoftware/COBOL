@@ -2,8 +2,10 @@
  "parts": [
   {"id": "no-retry", "text": "without RETRY a record locked by another file connector gives the record operation conflict", "observable": "yes", "restricts": "no"},
   {"id": "retry", "text": "with RETRY the conflict exists when the attempts fail, with the status of 14.7.9", "observable": "yes", "restricts": "no"},
-  {"id": "retry-succeeds-record-read-status", "text": "a RETRY that succeeds: the record is read with status 00", "observable": "yes", "restricts": "no"}],
+  {"id": "retry-succeeds-record-read-status", "text": "a RETRY that succeeds: the record is read with status 00", "observable": "yes", "restricts": "no"},
+  {"id": "retry-succeeds-on-sequential-read", "text": "a RETRY that succeeds on a sequential READ (format 1): the record is read with status 00", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb346_read_retry_record_conflict_2023", "test-digest": "1beb82461abe1b38", "shows": ["no-retry", "retry"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb346_read_retry_record_conflict_2023", "test-digest": "1beb82461abe1b38", "shows": ["no-retry", "retry"], "how": "read", "reader": "opus"},
   {"test": "read_lock_phrases_run_every_format", "test-digest": "0e8bacfc52914768", "shows": ["no-retry", "retry"], "how": "read", "reader": "opus"},
+  {"test": "read_next_retry_succeeds", "test-digest": "eab81fc1aae8d799", "shows": ["retry-succeeds-record-read-status", "retry-succeeds-on-sequential-read"], "how": "read", "reader": "opus"},
   {"test": "read_retry_makes_more_attempts", "test-digest": "21eef3479059a63b", "shows": ["retry-succeeds-record-read-status"], "how": "read", "reader": "opus"}]}

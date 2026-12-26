@@ -1,7 +1,9 @@
 {"rule-digest": "1cb1439cf23bafe2",
  "parts": [
   {"id": "item", "text": "The data description entry for the data item referenced by identifier-1 shall not contain a VALIDATE-STATUS clause", "observable": "yes", "restricts": "yes"},
-  {"id": "subordinate", "text": "or any data item subordinate to identifier-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "subordinate", "text": "or any data item subordinate to identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "destination-validate-status-two-levels-down", "text": "any data item subordinate to identifier-1: the VALIDATE-STATUS clause is in an item of a group inside identifier-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "destination-names-a-validate-status-item", "test-digest": "9732889c9d2f0577", "shows": ["item"], "how": "read", "reader": "opus"},
+  {"test": "destination-over-an-inner-validate-status-item", "test-digest": "c9895e99522fefca", "shows": ["subordinate", "destination-validate-status-two-levels-down"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-status-destination-receiver", "test-digest": "d81598caeeb47e57", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

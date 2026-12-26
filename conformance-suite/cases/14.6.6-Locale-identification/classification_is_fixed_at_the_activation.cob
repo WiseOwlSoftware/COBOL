@@ -1,0 +1,99 @@
+*>--- conformance-case
+*> id: classification_is_fixed_at_the_activation
+*> rules: [2002-GR-14.5.6-2, 2014-GR-14.6.6-2, GR-14.6.6-2]
+*> accept: {from: 2002}
+*> requires: [A.4.9]
+*> source-format: free
+*>---
+*> §2002:14.5.6 GR2 (§2014:14.6.6 GR2, §2023:14.6.6 GR2): "On activation of a runtime element, if the CHARACTER
+*> CLASSIFICATION clause is specified in the OBJECT-COMPUTER paragraph, category LC_CTYPE in the specified locale is used
+*> for character classification in the class test and the UPPER-CASE and LOWER-CASE intrinsic functions." The classification
+*> is "effective with the initial state of the runtime modules" (§2023:12.3.6.4 GR8), so a SET LOCALE that the element
+*> executes afterwards does not change it. The harness promises that SUITE-LOCALE and SUITE-OTHER-LC-CTYPE map the basic
+*> letters differently, in both functions.
+*> CLFFIX is activated with L1 current. It takes both mappings, makes L2 current, and takes them again: they are the same,
+*> and an uppercase letter of L1 is still one for the class test. CLFNEXT is activated after that, with L2 current
+*> (§2023:14.6.6 GR9), and its mappings are others.
+*> Fails if the current locale is asked at each function or class test: the mappings of CLFFIX then change.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. CLFMAIN2.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    LOCALE L1 IS SUITE-LOCALE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 U1 PIC X(80).
+01 D1 PIC X(80).
+01 U2 PIC X(80).
+01 D2 PIC X(80).
+PROCEDURE DIVISION.
+MAIN-P.
+    SET LOCALE LC_CTYPE TO L1
+    CALL "CLFFIX" USING U1 D1
+    CALL "CLFNEXT" USING U2 D2
+    IF U1 NOT = U2 AND D1 NOT = D2
+        DISPLAY "THE NEXT ELEMENT HAS THE NEW LOCALE"
+    ELSE
+        DISPLAY "THE NEXT ELEMENT HAS THE OLD LOCALE"
+    END-IF
+    STOP RUN.
+END PROGRAM CLFMAIN2.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. CLFFIX.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+OBJECT-COMPUTER. SUITE-COMPUTER CHARACTER CLASSIFICATION IS LOCALE.
+SPECIAL-NAMES.
+    LOCALE L2 IS SUITE-OTHER-LC-CTYPE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 LOW-A PIC X(26) VALUE "abcdefghijklmnopqrstuvwxyz".
+01 UPP-A PIC X(26) VALUE "ABCDEFGHIJKLMNOPQRSTUVWXYZ".
+01 U-AFTER PIC X(80).
+01 D-AFTER PIC X(80).
+LINKAGE SECTION.
+01 U PIC X(80).
+01 D PIC X(80).
+PROCEDURE DIVISION USING U D.
+SUB-P.
+    MOVE FUNCTION UPPER-CASE (LOW-A) TO U
+    MOVE FUNCTION LOWER-CASE (UPP-A) TO D
+    SET LOCALE LC_CTYPE TO L2
+    MOVE FUNCTION UPPER-CASE (LOW-A) TO U-AFTER
+    MOVE FUNCTION LOWER-CASE (UPP-A) TO D-AFTER
+    IF U-AFTER = U
+        DISPLAY "UPPER-CASE KEEPS ITS LOCALE"
+    ELSE
+        DISPLAY "UPPER-CASE CHANGES"
+    END-IF
+    IF D-AFTER = D
+        DISPLAY "LOWER-CASE KEEPS ITS LOCALE"
+    ELSE
+        DISPLAY "LOWER-CASE CHANGES"
+    END-IF
+    IF FUNCTION UPPER-CASE (LOW-A) IS ALPHABETIC-UPPER
+        DISPLAY "THE CLASS TEST KEEPS ITS LOCALE"
+    ELSE
+        DISPLAY "THE CLASS TEST CHANGES"
+    END-IF
+    GOBACK.
+END PROGRAM CLFFIX.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. CLFNEXT.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+OBJECT-COMPUTER. SUITE-COMPUTER CHARACTER CLASSIFICATION IS LOCALE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 LOW-A PIC X(26) VALUE "abcdefghijklmnopqrstuvwxyz".
+01 UPP-A PIC X(26) VALUE "ABCDEFGHIJKLMNOPQRSTUVWXYZ".
+LINKAGE SECTION.
+01 U PIC X(80).
+01 D PIC X(80).
+PROCEDURE DIVISION USING U D.
+SUB-P.
+    MOVE FUNCTION UPPER-CASE (LOW-A) TO U
+    MOVE FUNCTION LOWER-CASE (UPP-A) TO D
+    GOBACK.
+END PROGRAM CLFNEXT.

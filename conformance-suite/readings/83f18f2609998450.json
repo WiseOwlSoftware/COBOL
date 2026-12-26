@@ -17,8 +17,10 @@
   {"id": "standard-float", "text": "an item of a standard floating-point usage is left out of the composite", "observable": "yes", "restricts": "no"},
   {"id": "not-native", "text": "the limit does not apply when arithmetic is not native", "observable": "yes", "restricts": "no"},
   {"id": "compute", "text": "the statement outside the list of four: a COMPUTE under native arithmetic whose operands span more than 31 digits is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "composite-exactly-31-digits-accepted", "text": "a composite of exactly 31 digits is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "composite-exactly-31-digits-accepted", "text": "a composite of exactly 31 digits is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "composite-beside-floating-point-literal", "text": "b) when an operand is a floating-point literal, the composite of all other operands shall not contain more than 31 digits", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-14_7_6-2", "test-digest": "4e08783e898a5c02", "shows": ["beside", "composite-beside-floating-point-literal"], "how": "read", "reader": "opus"},
   {"test": "SR-14_7_7-2", "test-digest": "26a8fbe9908e0ad6", "shows": ["composite-exactly-31-digits-accepted"], "how": "read", "reader": "opus"},
   {"test": "composite-beside-an-intrinsic-function", "test-digest": "01737fc9ce503404", "shows": ["beside"], "how": "read", "reader": "opus"},
   {"test": "composite-beside-an-intrinsic-function-control", "test-digest": "0569e2f6abceb6a8", "shows": [], "how": "read", "reader": "opus"},

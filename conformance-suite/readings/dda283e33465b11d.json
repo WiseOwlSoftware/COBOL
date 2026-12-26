@@ -2,6 +2,8 @@
  "parts": [
   {"id": "value", "text": "the numeric value of the string", "observable": "yes", "restricts": "no"},
   {"id": "spaces", "text": "leading and trailing spaces are ignored", "observable": "yes", "restricts": "no"},
-  {"id": "type", "text": "the type is numeric", "observable": "yes", "restricts": "no"}],
+  {"id": "type", "text": "the type is numeric", "observable": "yes", "restricts": "no"},
+  {"id": "numval-as-an-integer", "text": "the type of the function is numeric, not integer: refused where an integer operand is required, though the string holds an integer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1989-GR-A_2_29_1-p1", "test-digest": "18d66af998c82ca6", "shows": ["value", "spaces", "type"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-GR-A_2_29_1-p1", "test-digest": "18d66af998c82ca6", "shows": ["value", "spaces", "type"], "how": "read", "reader": "opus"},
+  {"test": "fn85-numval-as-an-integer", "test-digest": "ae59fe8f10394179", "shows": ["numval-as-an-integer"], "how": "read", "reader": "opus"}]}

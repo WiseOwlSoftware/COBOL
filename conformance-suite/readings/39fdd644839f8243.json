@@ -2,9 +2,11 @@
  "parts": [
   {"id": "after", "text": "with no SIZE ERROR phrase the condition is set after all implied statements complete", "observable": "yes", "restricts": "no"},
   {"id": "last", "text": "it is the level-3 condition of the last implied statement that raised one", "observable": "yes", "restricts": "no"},
-  {"id": "several", "text": "more than one implied statement raises a size error condition, and one condition is set", "observable": "yes", "restricts": "no"}],
+  {"id": "several", "text": "more than one implied statement raises a size error condition, and one condition is set", "observable": "yes", "restricts": "no"},
+  {"id": "subtract-corresponding-raises-after-all", "text": "the arithmetic statements with the CORRESPONDING phrase: SUBTRACT without the SIZE ERROR phrase, the condition is set after all implied statements complete", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_6_5-p5", "test-digest": "a6a1612ccb03aa2a", "shows": ["after"], "how": "read", "reader": "opus"},
   {"test": "corresponding_size_error_condition_is_level_3", "test-digest": "4e66b41db11a1a93", "shows": ["after", "last"], "how": "read", "reader": "opus"},
   {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": ["after", "several"], "how": "read", "reader": "opus"},
-  {"test": "strong14_corresponding_raises_the_last_size_error", "test-digest": "74054567aaa3aba4", "shows": ["last", "several"], "how": "read", "reader": "opus"}]}
+  {"test": "strong14_corresponding_raises_the_last_size_error", "test-digest": "74054567aaa3aba4", "shows": ["last", "several"], "how": "read", "reader": "opus"},
+  {"test": "subtract_corresponding_size_error_after_all_items", "test-digest": "4e087428939aeef6", "shows": ["after", "subtract-corresponding-raises-after-all"], "how": "read", "reader": "opus"}]}

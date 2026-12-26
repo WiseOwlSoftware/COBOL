@@ -131,7 +131,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-9 conformance-suite test(s) name a rule of this entry in their header:
+10 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.29@1985-NUMVAL-FUNCTION/1989-AR-A_2_29_3-1`
 - `conformance-suite/cases/A.2.29@1985-NUMVAL-FUNCTION/1989-AR-A_2_29_3-2`
@@ -140,6 +140,7 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/A.2.29@1985-NUMVAL-FUNCTION/g85_bf41_03`
 - `conformance-suite/cases/A.2.29@1985-NUMVAL-FUNCTION/g85_f38_04`
 - `conformance-suite/cases/A.2.29@1985-NUMVAL-FUNCTION/w85_pb7035_numval_decimal_point_comma`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numval-as-an-integer`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numval-of-a-numeric-item`
 - `conformance-suite/wiseowl/cases/15.67.3-Argument-rules/pb9203_numval_of_19_digits_at_85`
 <!-- /generated:proven-by -->

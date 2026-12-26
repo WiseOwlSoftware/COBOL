@@ -3,7 +3,9 @@
   {"id": "media", "text": "the selected items are written in external media format", "observable": "yes", "restricts": "no"},
   {"id": "area", "text": "output formatting does not appear in the record area", "observable": "yes", "restricts": "no"},
   {"id": "sign", "text": "signs are presented as SIGN IS LEADING SEPARATE", "observable": "yes", "restricts": "no"},
-  {"id": "rewrite", "text": "the same for a REWRITE statement", "observable": "no", "restricts": "no", "clause": "§2023:14.9.27.3", "quote": "The I-O phrase shall not be specified if the FORMAT clause is specified in the file description entry for file-name-1."}],
+  {"id": "rewrite", "text": "the same for a REWRITE statement", "observable": "no", "restricts": "no", "clause": "§2023:14.9.27.3", "quote": "The I-O phrase shall not be specified if the FORMAT clause is specified in the file description entry for file-name-1."},
+  {"id": "sign-of-a-trailing-separate-item", "text": "signs are presented as SIGN IS LEADING SEPARATE also for a selected item described with SIGN IS TRAILING SEPARATE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-13_18_24_3-8", "test-digest": "9910ffbdfc351b30", "shows": ["area"], "how": "read", "reader": "opus"},
+  {"test": "format_moves_a_trailing_sign_ahead", "test-digest": "0730556818307c0e", "shows": ["media", "sign", "sign-of-a-trailing-separate-item"], "how": "read", "reader": "opus"},
   {"test": "format_presents_the_sign_ahead", "test-digest": "1de55d9f29e85d4f", "shows": ["media", "area", "sign"], "how": "read", "reader": "opus"}]}

@@ -8,5 +8,4 @@
  "pairs": [
   {"test": "l1_open_optional_create", "test-digest": "8cadcc0612b35dda", "shows": ["creates", "status", "opened-afterwards"], "how": "read", "reader": "opus"},
   {"test": "l1_use_four_mode_phrases", "test-digest": "a8d1c89703ecbfad", "shows": ["not-optional"], "how": "read", "reader": "opus"},
-  {"test": "open_optional_file_that_is_present", "test-digest": "9de683a0429d45c7", "shows": ["present"], "how": "read", "reader": "opus"},
   {"test": "pb323_open_presence_arms", "test-digest": "6148d237cd4b0371", "shows": ["creates", "status", "not-optional", "opened-afterwards"], "how": "read", "reader": "opus"}]}

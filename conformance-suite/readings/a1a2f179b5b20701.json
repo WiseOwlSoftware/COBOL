@@ -14,5 +14,4 @@
   {"test": "1985-FMT-VI_6_13_2", "test-digest": "01679e0165dd3693", "shows": ["numeric-value", "numeric-range", "nonnumeric-range", "truth", "any", "every", "order"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_13_4-2", "test-digest": "1c6821eefb8a96db", "shows": ["numeric-value", "nonnumeric-value", "truth", "any", "every", "order", "comparison-rules"], "how": "read", "reader": "opus"},
   {"test": "pb9161_numeric_edited_content_copied_85", "test-digest": "35a6e67486e827f5", "shows": ["nonnumeric-value"], "how": "read", "reader": "opus"},
-  {"test": "r85-evaluate-consecutive-when-phrases", "test-digest": "040c30a90be161fe", "shows": ["numeric-value", "numeric-range"], "how": "read", "reader": "opus"},
-  {"test": "r85-evaluate-literal-subject-and-expression-range", "test-digest": "c79bc25c38e17f3f", "shows": ["value-in-nonnumeric-range"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-evaluate-consecutive-when-phrases", "test-digest": "040c30a90be161fe", "shows": ["numeric-value", "numeric-range"], "how": "read", "reader": "opus"}]}

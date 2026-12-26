@@ -6,4 +6,5 @@
   {"id": "outside", "text": "a group screen item of level-number 0, or of one above 49, is refused", "observable": "no", "restricts": "yes", "clause": "§2023:13.18.33.3 SR6", "quote": "Screen description entries shall have level-numbers 1 through 49.", "reason": "The same level-number breaks this rule, which is for every screen description entry, at the same line."}],
  "pairs": [
   {"test": "2002-SR-13_15_2-3", "test-digest": "0b4c33fa8b225aeb", "shows": ["one", "forty-eight"], "how": "read", "reader": "opus-screen-21"},
-  {"test": "scr-legal-level-numbers-1-48-and-49", "test-digest": "03e6187b1d22711a", "shows": ["one", "forty-eight"], "how": "read", "reader": "opus-screen-21"}]}
+  {"test": "scr-legal-level-numbers-1-48-and-49", "test-digest": "03e6187b1d22711a", "shows": ["one", "forty-eight"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "scr-sr-group-item-at-level-0", "test-digest": "5ca9e764fd8cb643", "shows": [], "how": "read", "reader": "opus"}]}

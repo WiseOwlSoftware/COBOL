@@ -9,10 +9,12 @@
   {"id": "value", "text": "data items with a VALUE clause are initialized to the specified value", "observable": "yes", "restricts": "no"},
   {"id": "null-object", "text": "data items of class object are initialized to null", "observable": "yes", "restricts": "no"},
   {"id": "null-pointer", "text": "data items of class pointer are initialized to null", "observable": "yes", "restricts": "no"},
-  {"id": "undefined", "text": "the values of other data items and indexes are undefined", "observable": "no", "restricts": "no", "clause": "§2014:13.18.63.3 GR4", "quote": "the values of other data items and indexes are undefined"}],
+  {"id": "undefined", "text": "the values of other data items and indexes are undefined", "observable": "no", "restricts": "no", "clause": "§2014:13.18.63.3 GR4", "quote": "the values of other data items and indexes are undefined"},
+  {"id": "external-value-not-at-activation", "text": "a) for external items the VALUE clause does not take effect when a runtime element that describes the item is placed in initial state", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_61_3-4", "test-digest": "8fabfeef10ef8999", "shows": ["initial-state", "initialize", "value"], "how": "read", "reader": "opus"},
   {"test": "GR-14_6_2_3_2-L2_2", "test-digest": "29cb4370f8963f72", "shows": ["initial-state", "local-storage", "value"], "how": "read", "reader": "opus"},
   {"test": "g2-value-ext-based-initialize", "test-digest": "4245410227e67077", "shows": ["external", "based"], "how": "read", "reader": "opus"},
   {"test": "pb8180_group_value_object_data", "test-digest": "d1f6a0ca1ef2ae59", "shows": ["initial-state", "local-storage", "object", "value"], "how": "read", "reader": "opus"},
-  {"test": "suite14_pointer_and_object_items_null", "test-digest": "abc54333692e4fe5", "shows": ["based", "initial-state", "null-object", "null-pointer"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_pointer_and_object_items_null", "test-digest": "abc54333692e4fe5", "shows": ["based", "initial-state", "null-object", "null-pointer"], "how": "read", "reader": "opus"},
+  {"test": "value_of_an_external_item_waits_for_initialize", "test-digest": "d9bcbc19e85249a1", "shows": ["external", "initial-state", "value", "external-value-not-at-activation"], "how": "read", "reader": "opus"}]}

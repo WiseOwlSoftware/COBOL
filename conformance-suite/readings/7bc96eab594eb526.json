@@ -4,10 +4,12 @@
   {"id": "occurs-2", "text": "the group with OCCURS is subordinate to D2 alone", "observable": "yes", "restricts": "no"},
   {"id": "redefines-1", "text": "the group with REDEFINES is subordinate to D1", "observable": "yes", "restricts": "no"},
   {"id": "redefines-2", "text": "the group with REDEFINES is subordinate to D2", "observable": "yes", "restricts": "no"},
-  {"id": "d1-d2-itself-has-occurs", "text": "D1 (or D2) itself has OCCURS or REDEFINES: its subordinate items still correspond (only groups subordinate to D1 or D2 are excluded)", "observable": "yes", "restricts": "no"}],
+  {"id": "d1-d2-itself-has-occurs", "text": "D1 (or D2) itself has OCCURS or REDEFINES: its subordinate items still correspond (only groups subordinate to D1 or D2 are excluded)", "observable": "yes", "restricts": "no"},
+  {"id": "corresponding-two-levels-below-occurs", "text": "a data item subordinate to a group item with an OCCURS or REDEFINES clause through another group that has neither", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_4_3-4", "test-digest": "d0dffc67536c05c7", "shows": ["occurs-1", "redefines-1", "redefines-2"], "how": "read", "reader": "opus"},
   {"test": "GR-14_7_6-5", "test-digest": "1b4133ddeb331360", "shows": ["redefines-1"], "how": "read", "reader": "opus"},
+  {"test": "corresponding_items_two_levels_below_occurs_or_redefines", "test-digest": "b49432455b705fe3", "shows": ["occurs-1", "occurs-2", "redefines-1", "redefines-2", "corresponding-two-levels-below-occurs"], "how": "read", "reader": "opus"},
   {"test": "corresponding_occurs_and_redefines_in_the_receiver_alone", "test-digest": "c3b879035aa37002", "shows": ["occurs-2", "redefines-2"], "how": "read", "reader": "opus"},
   {"test": "g85_bf04_05", "test-digest": "7f31b96cb37b5815", "shows": ["occurs-1", "redefines-1"], "how": "read", "reader": "opus"},
   {"test": "l1c04_corr_occurs_redefines_subordinate", "test-digest": "c5474ab9e4e71c57", "shows": ["occurs-1", "redefines-1", "redefines-2"], "how": "read", "reader": "opus"},

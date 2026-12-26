@@ -13,6 +13,7 @@
   {"id": "interface-conforming", "text": "an interface that conforms to the listed one without being the same is accepted", "observable": "yes", "restricts": "no"},
   {"id": "function", "text": "EXIT FUNCTION: identifier-1 is subject to the constraints", "observable": "yes", "restricts": "yes", "open-at": ["2014"], "clause": "§2014:14.9.17.2 SR4", "quote": "Identifier-1 shall be an object reference", "reason": "the 2014 row is the rule of GOBACK, whose one format is no EXIT FUNCTION"},
   {"id": "subclass-in-raising", "text": "a) the RAISING phrase names only a subclass of the class of identifier-1: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "raising-object-of-indirect-subclass", "text": "a) one of the superclasses: the class of the RAISING phrase is a superclass of the class of identifier-1, but not the immediate one: accepted", "observable": "yes", "restricts": "no"},
   {"id": "exit-raising-remote-superclass", "text": "a) one of the superclasses of that class is specified in the RAISING phrase: a superclass above the direct one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_17_2-4-2", "test-digest": "28ab7cce4e693001", "shows": ["class"], "how": "read", "reader": "opus"},
@@ -35,6 +36,7 @@
   {"test": "exit-raising-superclass-of-the-raising-class", "test-digest": "6d95b535229453a8", "shows": ["class", "subclass-in-raising"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-universal-reference", "test-digest": "7112f2351268ae25", "shows": ["universal"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-universal-reference-ok", "test-digest": "912859a1b8e5db59", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "exit_goback_raising_object_of_indirect_subclass", "test-digest": "17434bb34d17e156", "shows": ["superclass", "raising-object-of-indirect-subclass"], "how": "read", "reader": "opus"},
   {"test": "exit_program_raising_a_conforming_interface", "test-digest": "d96f863ebb0d2012", "shows": ["interface-conforming"], "how": "read", "reader": "opus"},
   {"test": "exit_program_raising_object_of_a_remote_subclass", "test-digest": "909caf253da00b3b", "shows": ["exit-raising-remote-superclass"], "how": "read", "reader": "opus"},
   {"test": "exit_program_raising_subclass_object", "test-digest": "d8a368729193e810", "shows": ["superclass"], "how": "read", "reader": "opus"},

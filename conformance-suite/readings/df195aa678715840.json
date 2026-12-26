@@ -1,6 +1,8 @@
 {"rule-digest": "df195aa678715840",
  "parts": [
   {"id": "ends", "text": "the first and last character of every range of the row, in words", "observable": "yes", "restricts": "no"},
-  {"id": "inside", "text": "the characters inside the ranges", "observable": "yes", "restricts": "no"}],
+  {"id": "inside", "text": "the characters inside the ranges", "observable": "yes", "restricts": "no"},
+  {"id": "digit-outside-the-digits-list", "text": "a digit of a script whose range the row does not list is not permitted in a word", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-GR-B_3_1-T1_57", "test-digest": "34d1f724eec2a912", "shows": ["ends", "inside"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2014-GR-B_3_1-T1_57", "test-digest": "34d1f724eec2a912", "shows": ["ends", "inside"], "how": "read", "reader": "opus"},
+  {"test": "digit_outside_the_digits_list_of_2014", "test-digest": "55da8147c4c44d33", "shows": ["digit-outside-the-digits-list"], "how": "read", "reader": "opus"}]}

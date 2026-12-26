@@ -7,11 +7,13 @@
   {"id": "ignored", "text": "a, b) the details in the external repository are ignored", "observable": "yes", "restricts": "no"},
   {"id": "later-definition", "text": "a) a program definition that only follows in the compilation group does not give the details", "observable": "yes", "restricts": "yes"},
   {"id": "program-prototype-whose-externalized-name", "text": "a program prototype whose externalized name (literal-3) differs from the word: the program called and the details follow the externalized name", "observable": "yes", "restricts": "no"},
+  {"id": "program-literal-names-previous-definition", "text": "a) the externalized name of the prototype, given by the literal, is that of a definition earlier in the group: that program is called", "observable": "yes", "restricts": "no"},
   {"id": "program-literal-names-repository-program", "text": "c) the details are taken from the external repository for the program with the same name as the externalized name (the literal) of the prototype", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_3_8_4-10", "test-digest": "f3d3b2e7f1ff779d", "shows": ["definition"], "how": "read", "reader": "opus"},
   {"test": "GR-12_3_8_4-2", "test-digest": "48000eafb48f418f", "shows": ["program-prototype-whose-externalized-name"], "how": "read", "reader": "opus"},
   {"test": "pb894_program_prototype_2002", "test-digest": "898375b2a734f86d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "program_literal_names_a_previous_definition", "test-digest": "c76a6decea3ec53d", "shows": ["definition", "program-prototype-whose-externalized-name", "program-literal-names-previous-definition"], "how": "read", "reader": "opus"},
   {"test": "repository-program-definition-follows", "test-digest": "159da09313827cac", "shows": ["later-definition"], "how": "read", "reader": "opus"},
   {"test": "repository_details_of_a_program_ignored", "test-digest": "428a54b2277e1f79", "shows": ["definition", "prototype", "ignored"], "how": "read", "reader": "opus"},
   {"test": "repository_names_in_a_contained_program", "test-digest": "5f8a58747a516d2b", "shows": ["definition", "scope"], "how": "read", "reader": "opus"},

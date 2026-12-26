@@ -323,7 +323,7 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 ## Proven by
 
 <!-- generated:proven-by -->
-165 conformance-suite test(s) name a rule of this entry in their header:
+166 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions`
 - `conformance-suite/cases/12.4.4-FILE-CONTROL/l1c10-file-control-no-period`
@@ -460,6 +460,7 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/III@1985-section-preamble/perform-times-item-with-a-trailing-v-85`
 - `conformance-suite/cases/III@1985-section-preamble/w85_pb7024_character_set`
 - `conformance-suite/cases/III@1985-section-preamble/w85_pb7024_text_word`
+- `conformance-suite/cases/III@1985-section-preamble/word-differs-from-quoted-literal-85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-literal-that-is-negative-control`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/function-as-a-receiving-operand`
 - `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/data-division-sections-without-entries-85`

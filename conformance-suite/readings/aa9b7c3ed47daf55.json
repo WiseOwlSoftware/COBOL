@@ -4,8 +4,10 @@
   {"id": "stop-position", "text": "a) or the first position with no suppression", "observable": "yes", "restricts": "no"},
   {"id": "stop-point", "text": "a) or the decimal point position", "observable": "yes", "restricts": "no"},
   {"id": "nonzero", "text": "b) every position Z, value not zero: as a) (positions right of the point among them)", "observable": "yes", "restricts": "no"},
-  {"id": "zero", "text": "b) every position Z, value zero: spaces (positions right of the point among them)", "observable": "yes", "restricts": "no"}],
+  {"id": "zero", "text": "b) every position Z, value zero: spaces (positions right of the point among them)", "observable": "yes", "restricts": "no"},
+  {"id": "z-suppresses-the-grouping-separator", "text": "a) the space is placed into any character position before the stop: the position of a grouping separator of the locale among the suppressed zeros too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_40_5-15", "test-digest": "ac835323f68ed3f3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "locale_picture_symbols_and_their_order", "test-digest": "99e6a7c46f2f2c30", "shows": ["stop-position", "stop-point", "nonzero", "zero"], "how": "read", "reader": "opus"},
+  {"test": "locale_picture_z_suppresses_the_separator", "test-digest": "d8cf41778c9e2f99", "shows": ["stop-digit", "z-suppresses-the-grouping-separator"], "how": "read", "reader": "opus"},
   {"test": "suite23_locale_picture_every_pair", "test-digest": "957f701a546c9f91", "shows": ["stop-digit"], "how": "read", "reader": "opus"}]}
