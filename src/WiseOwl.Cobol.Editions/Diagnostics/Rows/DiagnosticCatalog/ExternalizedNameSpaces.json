@@ -13,7 +13,7 @@
   "citation": "DOC-A.1-68",
   "no1985Reason": "No1985Externalized",
   "doc": [
-    "COBOL2642 — an AS literal's leading or trailing spaces are removed when the externalized name is",
+    "COBOL2642: an AS literal's leading or trailing spaces are removed when the externalized name is",
     "formed (§2023:8.3.2.2 2) leaves formation to the implementor; DOC-A.1-68 fixes it)."
   ],
   "arms": [

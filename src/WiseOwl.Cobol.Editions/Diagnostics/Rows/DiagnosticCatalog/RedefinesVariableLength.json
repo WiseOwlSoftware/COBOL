@@ -11,16 +11,10 @@
   ],
   "no1985Reason": "No1985Dynamic",
   "comment": [
-    "The §2023:13.18.44.3 SR17 REDEFINES screen (the decision-free half). SR17 is a",
-    "SYMMETRIC rule naming BOTH sides of the entry, and only its dynamic-CAPACITY half was screened (as",
-    "COBOL1525, and under SR5's number — SR5's own sentence is \"Neither the original definition nor the",
-    "redefinition shall include an occurs-depending table\", a DIFFERENT rule, which COBOL0855 already",
-    "enforces). The dynamic-LENGTH half was not merely unscreened but SILENTLY MIS-MODELLED: StorageFormPass",
-    "classifies IsDynamicLength BEFORE the Tier-B view arm, so `01 A PIC X(8). 01 B REDEFINES A. 05 D PIC X",
-    "DYNAMIC LENGTH.` gave the view its OWN disjoint native string — two storages for one shared area, no",
-    "diagnostic (measured: MOVE \"ZZ\" TO D left A unchanged, violating §2023:13.18.44.4 GR1). \"Variable-length",
-    "group\" is §2023:8.5.1.12.1's defined term: a group with a dynamic-length elementary item or a",
-    "dynamic-capacity table subordinate."
+    "The §2023:13.18.44.3 SR17 REDEFINES screen. SR17 names both sides of the entry and covers dynamic-length ",
+    "elementary items as well as variable-length groups: a dynamic-length item has its own storage, so it cannot share ",
+    "the redefined area as §2023:13.18.44.4 GR1 requires. \"Variable-length group\" is §2023:8.5.1.12.1's defined term: ",
+    "a group with a dynamic-length elementary item or a dynamic-capacity table subordinate."
   ],
   "arms": [
     {

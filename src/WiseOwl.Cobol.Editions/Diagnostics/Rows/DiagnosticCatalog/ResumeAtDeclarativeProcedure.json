@@ -9,7 +9,7 @@
     "program.\""
   ],
   "no1985Reason": "No1985Exception",
-  "doc": "COBOL0714 — RESUME AT a procedure in the declarative portion.",
+  "doc": "COBOL0714: RESUME AT names a procedure in the declarative portion (§2023:14.9.33.3 SR3).",
   "arms": [
     {
       "name": "ProcedureNondeclarativePortionProgram",

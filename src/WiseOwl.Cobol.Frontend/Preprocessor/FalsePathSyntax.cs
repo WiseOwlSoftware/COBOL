@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// ⛔ THE SYNTAX OF THE TEXT IN THE FALSE PATH OF AN IF OR EVALUATE DIRECTIVE. "The following elements and the separators
+/// The syntax of the text in the false path of an if or EVALUATE directive. "The following elements and the separators
 /// required to distinguish them shall be syntactically correct in the initial source text and library text: COPY statements,
 /// compiler directives, alphanumeric, boolean, and national literals, fixed and floating indicators, constant entries
 /// specifying a FROM phrase" (§2002:7.1; §2014:7.2; §2023:7.2.1, the same words). The false path is part of the initial

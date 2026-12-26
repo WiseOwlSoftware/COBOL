@@ -9,7 +9,7 @@
     "an imperative statement in a WHEN phrase of an exception-checking PERFORM statement.\""
   ],
   "no1985Reason": "No1985Exception",
-  "doc": "COBOL0712 — RESUME outside a declarative or a WHEN phrase.",
+  "doc": "COBOL0712: RESUME outside a declarative and outside a WHEN phrase of an exception-checking PERFORM.",
   "arms": [
     {
       "name": "ResumeMaySpecifiedOnlyDeclarativeWhen",

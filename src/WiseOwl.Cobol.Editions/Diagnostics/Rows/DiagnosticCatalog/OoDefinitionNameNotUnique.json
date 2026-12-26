@@ -11,10 +11,10 @@
   ],
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL0820 — two OO definitions of the compilation group declare one name: two",
+    "COBOL0820: two OO definitions of the compilation group declare one name: two",
     "class definitions (§2023:8.4.6.4 \"Object class definitions within a compilation group shall have unique",
-    "object-class-names\"), two interface definitions (its interface-name twin), or a class and an interface — two",
-    "different kinds of entity under one externalized name (§2023:8.3.2.2). Asked by <c>OoClassTableBuilder.Build</c> of the",
+    "object-class-names\"), two interface definitions (its interface-name twin), or a class and an interface (two",
+    "different kinds of entity under one externalized name, §2023:8.3.2.2). Asked by <c>OoClassTableBuilder.Build</c> of the",
     "plain definitions and by <c>OoExpansion</c> of the parameterized ones."
   ],
   "arms": [

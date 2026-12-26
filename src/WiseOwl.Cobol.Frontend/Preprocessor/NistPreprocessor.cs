@@ -10,28 +10,28 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// Replaces XXXXX### site-specific placeholders with WiseOwl COBOL-appropriate values.
 ///
 /// NIST X-card convention (from CCVS85 executive routine):
-///   XXXXX001     — Sequential file ASSIGN target (POPULATION-FILE)
-///   XXXXX002     — Sequential file ASSIGN target (SOURCE-COBOL-PROGRAMS)
-///   XXXXX051     — SPECIAL-NAMES implementor switch name 1
-///   XXXXX052     — SPECIAL-NAMES implementor switch name 2
-///   XXXXX053     — Implementor's own I-O-CONTROL entry (the obsolete RERUN clause) — DELETED
-///   XXXXX055     — System printer file name (ASSIGN TO target for PRINT-FILE)
-///   XXXXX056     — SPECIAL-NAMES display output device implementor-name
-///   XXXXX057     — SPECIAL-NAMES accept input device implementor-name
-///   XXXXX073     — SPECIAL-NAMES WRITE ADVANCING feature-name (→ CSP)
-///   XXXXX070     — RECORD DELIMITER clause implementor-name (→ BINARY-SEQUENTIAL)
-///   XXXXX058     — Control card file ASSIGN target
-///   XXXXX068     — OBJECT-COMPUTER MEMORY SIZE value (obsolete clause)
-///   XXXXX069     — Implementor's own ADDITIONAL FILE DESCRIPTION clause — DELETED
-///   XXXXX081     — Non-COBOL characters string value
-///   XXXXX030-043 — The MCS's symbolic names and passwords of the CM module (tests/nist/data/mcs.json defines them)
-///   XXXXX082     — SOURCE-COMPUTER name
-///   XXXXX083     — OBJECT-COMPUTER name
-///   XXXXX075-079 — The VALUE OF clause's object (literal-1)
-///   XXXXX084     — Implementor-specific label clause value (LABEL RECORDS)
-///   XXXXX086-088 — Implementor's own DATA DESCRIPTION of a file/label identifier item
-///   XXXXX090     — CLASS definition: single character value ("A")
-///   XXXXX091     — CLASS definition: character range end value ("D")
+///   XXXXX001, Sequential file ASSIGN target (POPULATION-FILE)
+///   XXXXX002, Sequential file ASSIGN target (SOURCE-COBOL-PROGRAMS)
+///   XXXXX051, SPECIAL-NAMES implementor switch name 1
+///   XXXXX052, SPECIAL-NAMES implementor switch name 2
+///   XXXXX053, Implementor's own I-O-CONTROL entry (the obsolete RERUN clause), DELETED
+///   XXXXX055, System printer file name (ASSIGN TO target for PRINT-FILE)
+///   XXXXX056, SPECIAL-NAMES display output device implementor-name
+///   XXXXX057, SPECIAL-NAMES accept input device implementor-name
+///   XXXXX073, SPECIAL-NAMES WRITE ADVANCING feature-name (→ CSP)
+///   XXXXX070, RECORD DELIMITER clause implementor-name (→ BINARY-SEQUENTIAL)
+///   XXXXX058, Control card file ASSIGN target
+///   XXXXX068, OBJECT-COMPUTER MEMORY SIZE value (obsolete clause)
+///   XXXXX069, Implementor's own ADDITIONAL FILE DESCRIPTION clause, DELETED
+///   XXXXX081, Non-COBOL characters string value
+///   XXXXX030-043, The MCS's symbolic names and passwords of the CM module (tests/nist/data/mcs.json defines them)
+///   XXXXX082, SOURCE-COMPUTER name
+///   XXXXX083, OBJECT-COMPUTER name
+///   XXXXX075-079, The VALUE OF clause's object (literal-1)
+///   XXXXX084, Implementor-specific label clause value (LABEL RECORDS)
+///   XXXXX086-088, Implementor's own data description of a file/label identifier item
+///   XXXXX090, CLASS definition: single character value ("A")
+///   XXXXX091, CLASS definition: character range end value ("D")
 /// </summary>
 public static partial class NistPreprocessor
 {
@@ -77,21 +77,21 @@ public static partial class NistPreprocessor
 
     /// <summary>
     /// Per-test allow-list of (NIST test name, X-card number) pairs whose SELECT OPTIONAL
-    /// RELATIVE/INDEXED file's permanent <c>XXXXX###</c> ASSIGN target must STILL be mapped to the
-    /// shared <c>"TF###"</c> physical file — i.e. the OPTIONAL file is read from a file a SEPARATE
+    /// RELATIVE/INDEXED file's permanent <c>XXXXX###</c> ASSIGN target must still be mapped to the
+    /// shared <c>"TF###"</c> physical file: i.e. the OPTIONAL file is read from a file a SEPARATE
     /// producer program wrote. By default an OPTIONAL RELATIVE/INDEXED target is left implementor-name-
     /// qualified for per-program absent-file isolation (IX216A/217A/218A, SQ202A/203A); this list is the
     /// narrow set of cross-program consumers that legitimately need the producer's shared file instead.
-    ///   • ("RL213A","021") — RL212A writes 500 records to RL-FS1 (non-OPTIONAL XXXXP021 → "TF021");
-    ///     RL213A SELECT OPTIONAL RL-FS1 ASSIGN TO XXXXX021 OPENs EXTEND, appends 501–520, re-reads 520.
+    ///   • ("RL213A","021"): RL212A writes 500 records to RL-FS1 (non-OPTIONAL XXXXP021 → "TF021");
+    ///     RL213A SELECT OPTIONAL RL-FS1 ASSIGN TO XXXXX021 OPENs EXTEND, appends 501-520, re-reads 520.
     /// </summary>
     private static readonly System.Collections.Generic.HashSet<(string Test, string XCard)> OptionalSharedAssign =
         new() { ("RL213A", "021") };
 
     /// <summary>
-    /// Replace NIST XXXXX placeholders in COBOL source text. A MAPPED stage (DESIGN-cc-in-copy.md
-    /// §2023:3.5): a placeholder and its substitute differ in length (<c>XXXXX058</c> is 8 characters, <c>"CONTROL"</c> 9), so
-    /// every substitution is written through <see cref="OriginWriter"/> — the characters to its right keep the physical
+    /// Replace NIST XXXXX placeholders in COBOL source text. A mapped stage:
+    /// a placeholder and its substitute differ in length (<c>XXXXX058</c> is 8 characters, <c>"CONTROL"</c> 9), so
+    /// every substitution is written through <see cref="OriginWriter"/>, the characters to its right keep the physical
     /// column they were written at, and a substitute takes the position of the placeholder it stands for. The line count
     /// never changes: no substitute holds a line terminator, and the <see cref="MappedText"/> constructor asserts it.
     /// </summary>
@@ -106,32 +106,32 @@ public static partial class NistPreprocessor
         // XXXXX055: printer assignment → string literal with test name
         source = Literal(source, "XXXXX055", $"\"{testName}\"");
 
-        // XXXXX001 / XXXXX002 are data-file ASSIGN targets. They are NOT special-cased to a shared literal
-        // here — they flow through the organization-aware mapping below (line 72) like every other
+        // XXXXX001 / XXXXX002 are data-file ASSIGN targets. They are not special-cased to a shared literal
+        // here, they go through the organization-aware per-SELECT mapping below like every other
         // XXXXX### data file: a RELATIVE/INDEXED file maps to a shared "TF###" (so producer/consumer run
         // units share one physical file), while a SEQUENTIAL file's target is left as the implementor-name
-        // so the Binder qualifies it per program-id for test isolation (DEVLOG 244/255). A blanket
-        // `XXXXX001 → "TFIL1"` literal here previously defeated that isolation, so an OPEN-INPUT-on-an-
-        // absent-file test (SQ141A/SQ142A) saw a leftover shared file and got status 00 instead of 35.
+        // so the Binder qualifies it per program-id for test isolation. A blanket
+        // `XXXXX001 → "TFIL1"` literal would defeat that isolation: an OPEN-INPUT-on-an-absent-file test
+        // (SQ141A/SQ142A) would see a leftover shared file and get status 00 instead of 35.
 
         // XXXXX058: control card file assignment
         source = Literal(source, "XXXXX058", "\"CONTROL\"");
 
         // XXXXX065: "4-digit integer for the NUMBER OF RECORDS" the ST115A/ST117A SORT chain builds into its
         // input file (used as a PROCEDURE-division loop bound `… GREATER THAN XXXXX065` and divided by 51 to
-        // get NUMBER-OF-SETS — ST117A `DIVIDE XXXXX065 BY 51`). Left unsubstituted it is a bogus loop bound
+        // get NUMBER-OF-SETS, ST117A `DIVIDE XXXXX065 BY 51`). Left unsubstituted it is a bogus loop bound
         // and the file-build loop never terminates. Must be a multiple of 51 (51 records per set); 204 = 4
-        // sets keeps the test meaningful and fast. Match only the STANDALONE token (alphanumeric boundaries
-        // both sides) — IX106A embeds the 5-char string "XXXXX065" inside a longer test-data literal
+        // sets keeps the test meaningful and fast. Match only the standalone token (alphanumeric boundaries
+        // both sides): IX106A embeds the 5-char string "XXXXX065" inside a longer test-data literal
         // ("…XXXXXXXXXX065ALTKEY1…", i.e. preceded by 'X' and followed by 'A'); a plain .Replace would
         // corrupt that baselined literal, so the lookbehind/lookahead excludes it.
         source = Rewrite(source, Xxxxx065(), _ => "204");
 
-        // XXXXX063: the implementor's native collating sequence as a 51-character nonnumeric literal — the
+        // XXXXX063: the implementor's native collating sequence as a 51-character nonnumeric literal, the
         // 51 distinct key characters the ST sort/merge tests use, listed in ascending native-collating order.
         // WiseOwl COBOL's native sequence is ASCII, so this is those characters sorted by ASCII code: a leading
         // space, then "$$", then "()*+,-./", then "0-9", then ";<=>", then "A-Z" (51 chars total). ST137A
-        // redefines it as ASCIIS — the expected post-sort key order it compares the sorted file against;
+        // redefines it as ASCIIS: the expected post-sort key order it compares the sorted file against;
         // ST147A uses it for both its key source and its expected order (a MERGE of already-collated inputs).
         // Left unsubstituted the expected-order item is blank and every collation check has nothing to compare
         // against (ST137A's SRT-TEST-003..005 fail). Token-boundary anchored so it never matches the embedded
@@ -140,12 +140,11 @@ public static partial class NistPreprocessor
         source = Rewrite(source, Xxxxx063(),
             _ => "\" $$()*+,-./0123456789;<=>ABCDEFGHIJKLMNOPQRSTUVWXYZ\"");
 
-        // XXXXX064: the implementor's native collating sequence in DESCENDING order as a 51-character
-        // nonnumeric literal — the exact character mirror of XXXXX063 (ST144A's own source comments carry this
+        // XXXXX064: the implementor's native collating sequence in descending order as a 51-character
+        // nonnumeric literal, the exact character mirror of XXXXX063 (ST144A's own source comments carry this
         // ASCII sample). ST144A merges pre-collated inputs and checks the merged key order against it; left
-        // unsubstituted the expected-order items held the raw token text (the pre-substitution golden encoded
-        // the legacy's blank placeholder — ST144A re-baselined with this change, the ST137A/ST147A precedent,
-        // DEVLOG ~293). Token-boundary anchored + MatchEvaluator exactly as for 063 (IX106A embeds "…064…"
+        // unsubstituted the expected-order items would hold the raw token text.
+        // Token-boundary anchored + MatchEvaluator exactly as for 063 (IX106A embeds "…064…"
         // inside a baselined test-data literal; '$' must not act as a replacement template).
         source = Rewrite(source, Xxxxx064(),
             _ => "\"ZYXWVUTSRQPONMLKJIHGFEDCBA>=<;9876543210/.-,+*)($$ \"");
@@ -153,33 +152,33 @@ public static partial class NistPreprocessor
         // Data-file ASSIGN targets shared across run units by X-card number, mapped (per SELECT…period
         // entry, after COPY expansion) to one "TF###" literal so a producer's output is read by the matching
         // consumer in a shared directory:
-        //   • XXXXD### (consume) — ALWAYS shared. It deliberately reads a file another program produced
+        //   • XXXXD### (consume), always shared. It deliberately reads a file another program produced
         //     (XXXXP002 written by SM203A ↔ XXXXD002 read by SM204A; ST104A's XXXXP001 ↔ ST105A's XXXXD001),
         //     including an OPTIONAL consumer that expects the file present (SQ203A's "FILE PRESENT" test).
-        //   • XXXXP### (produce) and the RELATIVE/INDEXED XXXXX### (permanent) variant — shared too, but
-        //     ONLY for a non-OPTIONAL SELECT (e.g. RL108A creates XXXXX061, RL109A/RL110A consume it).
+        //   • XXXXP### (produce) and the RELATIVE/INDEXED XXXXX### (permanent) variant: shared too, but
+        //     only for a non-OPTIONAL SELECT (e.g. RL108A creates XXXXX061, RL109A/RL110A consume it).
         // A SEQUENTIAL XXXXX### is left as an implementor-name so the Binder qualifies it per program-id for
-        // absent-file isolation (DEVLOG 244 — SQ130A's XXXXX014/062). A SELECT OPTIONAL file tests
-        // presence/absence PER PROGRAM, so its own/produce target (XXXXP###, or a RELATIVE/INDEXED XXXXX###)
-        // is likewise left implementor-name-qualified — otherwise another run unit's leftover TF### makes an
+        // absent-file isolation (SQ130A's XXXXX014/062). A SELECT OPTIONAL file tests
+        // presence/absence per program, so its own/produce target (XXXXP###, or a RELATIVE/INDEXED XXXXX###)
+        // is likewise left implementor-name-qualified, otherwise another run unit's leftover TF### makes an
         // "absent optional" file appear present (IX216A/217A/218A: OPEN INPUT/EXTEND of an absent optional
         // indexed file must give 05 / READ → AT END 10, not 00 from a producer's shared TF###).
         // Region pattern: a SELECT entry runs from the SELECT keyword to its terminating period. Two
-        // hazards drive the exact shape of this regex. The §2023:6.5 logical conversion leaves a comment line EMPTY,
-        // so both guard only the one "*>" line that survives into this text — the debugging-line carrier
+        // hazards drive the exact shape of this regex. The §2023:6.5 logical conversion leaves a comment line empty,
+        // so both guard only the one "*>" line that survives into this text, the debugging-line carrier
         // (indicator 'D'), which can sit inside a SELECT entry:
-        //   (1) It must NOT stop at the first literal '.', because CCVS routinely interposes "*> …" comment
-        //       lines (e.g. SM203A/SM204A's "…DURING EXTRACTION." note) BETWEEN `SELECT TEST-FILE ASSIGN TO`
+        //   (1) It must not stop at the first literal '.', because CCVS routinely interposes "*> …" comment
+        //       lines (e.g. SM203A/SM204A's "…DURING EXTRACTION." note) between `SELECT TEST-FILE ASSIGN TO`
         //       and the `XXXXD002.` operand. A naive `[\s\S]*?\.` stops at the comment's period, leaving the
         //       operand (which sits AFTER the comments) unmapped → producer and consumer then qualify TF002
         //       per-program and stop sharing a file (SM204A read an empty file). So the alternation consumes
-        //       whole "*> …" comment lines (periods and all), terminating only at the entry's REAL period.
-        //   (2) But (1) makes the body skip comment periods, so it MUST be anchored to a real-code SELECT —
-        //       `(?m)^ *SELECT` — never a "SELECT" sitting INSIDE a "*> …" comment. The file-I/O suites
+        //       whole "*> …" comment lines (periods and all), terminating only at the entry's real period.
+        //   (2) But (1) makes the body skip comment periods, so it must be anchored to a real-code SELECT
+        // (`(?m)^ *SELECT`) never a "SELECT" sitting inside a "*> …" comment. The file-I/O suites
         //       comment out an optional scratch-file SELECT (indicator 'P', e.g. SQ130A/141A/142A's INDEXED
         //       RAW-DATA on X-card 62). Matching that commented "SELECT" would let the comment-skipping body
         //       run past the whole comment block into real code (no real period until then), and because the
-        //       comment says INDEXED it would wrongly map the following SEQUENTIAL XXXXX001/014 — destroying
+        //       comment says INDEXED it would wrongly map the following SEQUENTIAL XXXXX001/014: destroying
         //       the per-program isolation those absent-file status tests depend on.
         source = RewriteRegions(source, SelectEntry(),
             region => MapSelectDataFiles(region, testName));
@@ -215,15 +214,15 @@ public static partial class NistPreprocessor
         // XXXXX057: accept input device implementor-name
         source = Literal(source, "XXXXX057", "CONSOLE");
 
-        // XXXXX073: the feature-name of a WRITE ... ADVANCING mnemonic-name (SQ207M). CSP — "suppress spacing", a
-        // zero-line advance — is the feature-name whose rule the SQ207M golden encodes (the record lands on the
+        // XXXXX073: the feature-name of a WRITE ... ADVANCING mnemonic-name (SQ207M). CSP ("suppress spacing", a
+        // zero-line advance) is the feature-name whose rule the SQ207M golden encodes (the record lands on the
         // current line). Substituted because the SPECIAL-NAMES binder refuses an arbitrary word as a system-name
         // (§2023:12.3.7.3 SR8), so an unsubstituted placeholder cannot stand as a "device".
         source = Literal(source, "XXXXX073", "CSP");
 
         // XXXXX070: the implementor-name of a RECORD DELIMITER clause (SQ219A, "RECORD DELIMITER IS IMPLEMENTOR-NAME").
         // BINARY-SEQUENTIAL is this implementation's name for the record sequential file's own method, the 4-byte length
-        // prefix (docs/CONFORMANCE.md §7, Annex A.1 item 150), so the program's file is framed the same way.
+        // prefix (docs/conformance/7, Annex A.1 item 150), so the program's file is framed the same way.
         // Substituted because an arbitrary word is not accepted there, so the placeholder must be a real
         // implementor-name.
         source = Literal(source, "XXXXX070", "BINARY-SEQUENTIAL");
@@ -250,35 +249,32 @@ public static partial class NistPreprocessor
         // card is a literal. Labels are not processed, so its value is never compared.
         source = Rewrite(source, Xxxxx075To079(), m => "\"" + m.Value + "\"");
 
-        // XXXXX086/087/088: the implementor's own DATA DESCRIPTION of a file/label identifier item. The card is
-        // written `01 IX-FD1-ID1` / `XXXXX086.` — the whole clause list is the X-card, and the implementor
-        // supplies it. WiseOwl COBOL provides NO implementor-defined data description clause (§2023:13.16.2 Format 1 is a
+        // XXXXX086/087/088: the implementor's own data description of a file/label identifier item. The card is
+        // written `01 IX-FD1-ID1` / `XXXXX086.`: the whole clause list is the X-card, and the implementor
+        // supplies it. WiseOwl COBOL provides no implementor-defined data description clause (§2023:13.16.2 Format 1 is a
         // closed list), so the description it supplies is a plain alphanumeric item; §2023:13.16.3 SR8
         // requires an elementary entry to carry a PICTURE, which is exactly what these cards exist to provide.
-        // ⛔ Behaviour-preserving for the whole corpus, verified per site: IX206A declares its three
-        // (IX-FD1-ID1/IX-FD1-ID2/IX-FS1-ID2) and NEVER references them; IX205A's is a `*`-indicator comment
+        // IX206A declares its three
+        // (IX-FD1-ID1/IX-FD1-ID2/IX-FS1-ID2) and never references them; IX205A's is a `*`-indicator comment
         // card; SQ401M's `03 VKEY XXXXX086.` is the operand of the obsolete, inert `VALUE OF` FD clause. If
-        // left unsubstituted, these cards would be taken by the §2023:13.16.2 vendor catch-all, which would eat the raw
-        // token — the items would bind with no description at all and no diagnostic, which is the silent misbind that
-        // closing the clause list exists to end. Token-boundary anchored, the XXXXX063/064/065 discipline (IX106A
+        // left unsubstituted, these cards would be refused by name as unrecognized data clauses (ClosedFormatPass).
+        // Token-boundary anchored, the XXXXX063/064/065 discipline (IX106A
         // embeds these digit runs inside a baselined test-data literal).
         source = Rewrite(source, Xxxxx086To088(), _ => "PICTURE X(10)");
 
-        // XXXXX069 / XXXXX053: the two X-cards that name a construct WiseOwl COBOL DOES NOT PROVIDE, so the card is
-        // DELETED — which is the CCVS-documented action for an optional card the implementor does not supply,
-        // and the same treatment XXXXX086-088 get above.
-        //   • XXXXX069 — the corpus states its own contract on the next line: "REPLACE WITH ADDITIONAL INFO
+        // XXXXX069 / XXXXX053: the two X-cards that name a construct WiseOwl COBOL does not provide, so the card is
+        // deleted (which is the CCVS-documented action for an optional card the implementor does not supply).
+        //   • XXXXX069, where the corpus states its own contract on the next line: "REPLACE WITH ADDITIONAL INFO
         //     (*OPT G ONLY)" (DB104A, DB202A-204A), and the card sits inside an FD clause list (ST139A:147,
-        //     ST147A:170, between BLOCK CONTAINS and RECORD CONTAINS). It is an IMPLEMENTOR'S OWN FILE
-        //     DESCRIPTION CLAUSE, and ISO §2023:13.4.5.2 is a CLOSED list with no slot for one.
-        //   • XXXXX053 — the whole I-O-CONTROL entry of IX302M:30 / RL302M:30 / SQ302M:29, written `XXXXX053.`
+        //     ST147A:170, between BLOCK CONTAINS and RECORD CONTAINS). It is an implementor's own file
+        //     description clause, and ISO §2023:13.4.5.2 is a closed list with no slot for one.
+        //   • XXXXX053, the whole I-O-CONTROL entry of IX302M:30 / RL302M:30 / SQ302M:29, written `XXXXX053.`
         //     with "Message expected for above statement: OBSOLETE" beneath it: the implementor's own RERUN
         //     clause, the obsolete §2023:12.4.6.2 entry removed at COBOL-2002. WiseOwl COBOL supplies none, and an empty
         //     I-O-CONTROL paragraph is legal (the format brackets both of its clauses), so the card and its
-        //     separator period go together — leaving the period behind would strand a clause-less DOT.
-        // ⛔ Left unsubstituted, both cards would be taken by the vendor catch-all, which would eat the raw token,
-        // so an FD and an I-O-CONTROL paragraph would bind a description the program never wrote, with no diagnostic
-        // — the same silent misbind as under XXXXX086-088. Token-boundary anchored, the
+        //     separator period go together: leaving the period behind would strand a clause-less DOT.
+        // Left unsubstituted, both cards would be refused by name as unrecognized clauses (ClosedFormatPass), since
+        // the FD and I-O-CONTROL formats are closed. Token-boundary anchored, the
         // XXXXX063/064/065 discipline (IX106A embeds these digit runs inside a baselined test-data literal).
         source = Rewrite(source, Xxxxx069(), _ => "");
         source = Rewrite(source, Xxxxx053Period(), _ => "");
@@ -313,14 +309,14 @@ public static partial class NistPreprocessor
         else if (RelativeOrIndexed().IsMatch(sel.Text))
         {
             // A SELECT OPTIONAL RELATIVE/INDEXED file normally keeps its implementor-name (so the
-            // Binder qualifies it per program-id) — that isolation is REQUIRED by the self-producing
+            // Binder qualifies it per program-id), that isolation is REQUIRED by the self-producing
             // "absent optional" family (IX216A/217A/218A OPEN INPUT/EXTEND of an absent optional
-            // indexed file expects status 05/AT-END 10, NOT 00 from a leftover shared TF###; likewise
-            // SQ202A/203A). But a HANDFUL of OPTIONAL consumers legitimately read a file a SEPARATE
-            // producer program created and therefore MUST share that producer's "TF###". RL213A is
+            // indexed file expects status 05/at-end 10, NOT 00 from a leftover shared TF###; likewise
+            // SQ202A/203A). But a handful of OPTIONAL consumers legitimately read a file a SEPARATE
+            // producer program created and therefore must share that producer's "TF###". RL213A is
             // one: RL212A (a distinct program) writes 500 records to RL-FS1 via the non-OPTIONAL
             // `ASSIGN TO XXXXP021` → "TF021", then RL213A `SELECT OPTIONAL RL-FS1 ASSIGN TO XXXXX021`
-            // OPENs EXTEND, appends 501–520, and re-reads all 520. Left implementor-name-qualified,
+            // OPENs EXTEND, appends 501-520, and re-reads all 520. Left implementor-name-qualified,
             // RL213A's RL-FS1 resolves to its own empty per-program file and every record-number check
             // FAILs (ISO §2023:13.18.43 OPTIONAL phrase governs only presence semantics, not the physical
             // assignment target). The allow-list maps the OPTIONAL XXXXX### → "TF###" for exactly the
@@ -332,7 +328,7 @@ public static partial class NistPreprocessor
     }
 
     /// <summary>Replace every match of <paramref name="pattern"/> in <paramref name="text"/> by the string
-    /// <paramref name="replacement"/> yields (never a template — a <c>$</c> is a character), keeping the origin of every
+    /// <paramref name="replacement"/> yields (never a template, a <c>$</c> is a character), keeping the origin of every
     /// character that stays and giving a replacement the position of the text it replaced.</summary>
     private static MappedText Rewrite(MappedText text, Regex pattern, Func<Match, string> replacement) =>
         RewriteMatches(text, pattern, (w, m) =>
@@ -341,7 +337,7 @@ public static partial class NistPreprocessor
             if (r.Length > 0) w.Append(r, text.PointAt(m.Index));
         });
 
-    /// <summary>Replace every match of <paramref name="pattern"/> in <paramref name="text"/> by the MAPPED text
+    /// <summary>Replace every match of <paramref name="pattern"/> in <paramref name="text"/> by the mapped text
     /// <paramref name="rewrite"/> makes of the match's own slice (a region whose inner substitutions are mapped).</summary>
     private static MappedText RewriteRegions(MappedText text, Regex pattern, Func<MappedText, MappedText> rewrite) =>
         RewriteMatches(text, pattern, (w, m) => w.AppendMapped(rewrite(text.Slice(m.Index, m.Length))));
@@ -370,7 +366,7 @@ public static partial class NistPreprocessor
         return w.Finish();
     }
 
-    /// <summary>THE mapped substitution loop: the text between matches is appended as a slice (it keeps its origins), each
+    /// <summary>The mapped substitution loop: the text between matches is appended as a slice (it keeps its origins), each
     /// match is handed to <paramref name="write"/> to append what stands in its place. A pattern that matches nowhere
     /// returns <paramref name="text"/> itself.</summary>
     private static MappedText RewriteMatches(MappedText text, Regex pattern, Action<OriginWriter, Match> write)

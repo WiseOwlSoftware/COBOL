@@ -9,21 +9,22 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// ⛔ THE ONE COMPILE-TIME FOLD OF AN INTRINSIC-FUNCTION CALL (the compiler folds anything it can at
-/// compile time, rather than at runtime; <c>docs/INTRINSICS_DESIGN.md</c> section "Compile-time fold").
+/// The one compile-time fold of an intrinsic-function call (the compiler folds anything it can at
+/// compile time, rather than at runtime).
 /// <para>The renderer has already decided everything about a call: which runtime body, at which argument carrier, with which arguments. The call node
 /// it builds (<see cref="IntrinsicNodes"/>) is read as the C# a constant call is written in (<see cref="ConstantHoles"/>) and parsed (<see cref="ConstantExpressionParser"/>),
-/// and when every part of it is a constant it is EVALUATED BY THE RUNTIME BODY ITSELF, by reflection over the runtime assembly the program will
+/// and when every part of it is a constant it is evaluated by the runtime body itself, by reflection over the runtime assembly the program will
 /// run against, and the call is replaced by the constant node of the same static type (<see cref="Fold"/>). There is no second implementation of any function in the
 /// compiler, and a function added to the runtime folds with no edit here.</para>
 /// <para>What keeps a fold the run-time behaviour, not an approximation of it:
-/// (1) the body runs with NO ambient run unit (<see cref="RunUnit.TryRunAmbientFree"/>), so a body that reads the clock, the random sequence, the
+/// (1) the body runs with no ambient run unit (<see cref="RunUnit.TryRunAmbientFree"/>), so a body that reads the clock, the random sequence, the
 /// locale, the last-exception register, the activation's edition or the exception-checking flags an argument error consults, is seen to have
 /// touched it and keeps its run-time call; (2) a body that throws (a size error, a domain breach under COBOL-85) is not folded and raises at run
-/// time as it always did, so SQRT(-1), CHAR out of range and the other argument errors keep their EC-ARGUMENT-FUNCTION behaviour exactly, whatever
-/// the statement's checking turns out to be; (3) the body runs under three cultures and a result that differs is not folded; (4) a call or
-/// argument typed <c>double</c> or <c>float</c> is never folded (a transcendental function is the C library's of the machine that runs it, and the
-/// compiling machine need not be that one); (5) the literal carries the call's declared C# type, so every consumer sees the type it saw before.
+/// time, so SQRT(-1), CHAR out of range and the other argument errors keep their EC-ARGUMENT-FUNCTION behaviour exactly, whatever
+/// the statement's checking turns out to be; (3) the body runs under three cultures and a result that differs is not folded; (4) a body returning
+/// <c>double</c> or <c>float</c> runs only when it is marked <see cref="CorrectlyRoundedAttribute"/> (a transcendental function is the C library's of the
+/// machine that runs it, and the compiling machine need not be that one), and a <c>float</c> result has no literal; (5) the literal carries the call's
+/// declared C# type, so every consumer sees the same type.
 /// Any construct this fold does not recognise leaves the call as it is.</para>
 /// </summary>
 internal static class ConstantFold
@@ -198,9 +199,9 @@ internal static class ConstantFold
 }
 
 /// <summary>
-/// ⛔ THE C# A CONSTANT CALL IS (DESIGN-emit-tree.md section 7): the text <see cref="ConstantExpressionParser"/> reads for a runtime call node whose arguments are constants.
-/// A <see cref="Constant"/>, an <c>Int128</c> widening and <c>Int128.Parse</c>/<c>UInt128.Parse</c> of constants are written out; any other node makes the call no constant, so
-/// it is left as it is.
+/// The C# a constant call is: the text <see cref="ConstantExpressionParser"/> reads for a runtime call node whose arguments are constants.
+/// Constants, the conversions, arrays, static runtime fields, constructions and calls over them that <c>Constant</c> names are written out; any other node makes the
+/// call no constant, so it is left as it is.
 /// </summary>
 internal static class ConstantHoles
 {
@@ -222,7 +223,7 @@ internal static class ConstantHoles
                 return $"new string({CSharpLiteral.Format(fill, quote: true)}, {count.ToString(CultureInfo.InvariantCulture)})";   // a figurative constant's one occurrence (§2023:8.3.3.6.4)
             case Constant { Value: string v }: return CSharpLiteral.Format(v, quote: true);
             case Conversion { Operand: { Type: PrimitiveType { Kind: Primitive.Int64 or Primitive.Int32 } } widened, To: PrimitiveType { Kind: Primitive.Int128 }, Kind: ConversionKind.UserDefined }:
-                return Expand(widened);   // a long entering an Int128 parameter folds as the long it is, as the text the call used to be
+                return Expand(widened);   // a long entering an Int128 parameter folds as the long it is
             case Conversion { Operand: var operand, To: PrimitiveType { Kind: Primitive.Int128 }, Kind: ConversionKind.UserDefined }:
                 return Expand(operand) is { } inner ? $"((global::System.Int128){inner})" : null;
             case Conversion { Operand: var real, To: PrimitiveType { Kind: Primitive.Double }, Kind: ConversionKind.Identity or ConversionKind.NumericWiden }:
@@ -238,7 +239,7 @@ internal static class ConstantHoles
             case Constant { Value: double real }:
                 return ConstantFold.Binary64(real);
             case New { Ctor.DeclaringType: GenericInstance { Args: [PrimitiveType { Kind: Primitive.Int32 or Primitive.Int64 }] }, Args: [var present] } when Expand(present) is { } presentText:
-                return presentText;   // an int entering an int? parameter (a long a long?) folds as the number it is, as the text the call used to be
+                return presentText;   // an int entering an int? parameter (a long a long?) folds as the number it is
             case DefaultValue { ValueType: GenericInstance { Args: [PrimitiveType { Kind: Primitive.Int64 }] } }:
                 return "null";
             case DefaultValue { ValueType: GenericInstance { Definition: RuntimeType { Type.Name: "Nullable`1" } } }:
@@ -261,11 +262,11 @@ internal static class ConstantHoles
 
     private static string? Expand(EmitExpr operand) => Constant(operand);
 
-    /// <summary>The argument texts of a call as the text it used to be wrote them: an argument that states the parameter's own default is left out, and the arguments after a left-out one are named
+    /// <summary>The argument texts of a call as written: an argument that states the parameter's own default is left out, and the arguments after a left-out one are named
     /// (the parser reads no <c>default(T)</c>); null when an argument is no constant.</summary>
     private static List<string>? ArgumentTexts(MethodRef method, System.Collections.Immutable.ImmutableArray<EmitExpr> arguments)
     {
-        // a params call's expanded form: the elements are the last arguments, as the text the call used to be wrote them
+        // a params call's expanded form: the elements are written as the last arguments
         if (method.IsParams && arguments is [.., ArrayInit expanded])
         {
             var fixedTexts = ArgumentTexts(method, arguments[..^1]);

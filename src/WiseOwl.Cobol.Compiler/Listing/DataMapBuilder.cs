@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Listing;
 namespace WiseOwl.Cobol.Compiler.Listing;
 
 /// <summary>
-/// ⛔ THE DATA MAP AND THE FILE MAP, A VIEW OF THE SYMBOL TABLE (docs/rearchitecture/DESIGN-listing.md section 6.6): each data,
+/// The data map and the file map, a view of the symbol table: each data,
 /// condition, index, constant, report and cd entry of the finished table becomes a <see cref="ListingDataItem"/> and each file entry a
 /// <see cref="ListingFileEntry"/>, in the table's declaration order, each placed on its listing line through the one index. It
 /// reads only the snapshot (<see cref="SymbolTableSnapshot"/>) and the source's lines: no binder type, no second walk of the data
@@ -37,7 +37,7 @@ internal static class DataMapBuilder
     private static bool Listed(SymbolAttributes attributes) => attributes is DataAttributes or ConditionAttributes or IndexAttributes
         or ConstantAttributes or ReportAttributes or CommunicationAttributes;
 
-    /// <summary>⛔ THE DATA MAP'S IDS: each entry the data map lists (<see cref="Listed"/>), by its symbol-table id, to its 1-based
+    /// <summary>The data map's ids: each entry the data map lists (<see cref="Listed"/>), by its symbol-table id, to its 1-based
     /// place among the data map's own entries (<see cref="ListingDataItem.Id"/>).</summary>
     private static Dictionary<int, int> ItemIds(SymbolTableSnapshot symbols)
     {
@@ -47,7 +47,7 @@ internal static class DataMapBuilder
         return itemIds;
     }
 
-    /// <summary>The data map of <paramref name="symbols"/> (DESIGN-listing.md section 6.6) and the numbering it assigns, which every
+    /// <summary>The data map of <paramref name="symbols"/> and the numbering it assigns, which every
     /// item's Id and every link in it read.</summary>
     public static DataMap Build(SymbolTableSnapshot symbols, ListingLineIndex index, FrontendFacts frontend,
         IReadOnlyList<LineDraft> drafts)

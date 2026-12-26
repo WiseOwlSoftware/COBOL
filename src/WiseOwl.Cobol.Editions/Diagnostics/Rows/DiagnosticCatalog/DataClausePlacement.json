@@ -13,14 +13,12 @@
   "rule1985": "§1985:VI.5.10.3 SR1 / §1985:VI.5.3.4 GR1 / §1985:VI.5.8.3 SR1 / §1985:X.4.3.3 SR2 / §1985:X.4.3.3 SR3 / §1985:X.4.3.3 SR5 / §1985:X.4.6.3 SR1",
   "doc": [
     "The OCCURS clause's own level rule is a row here (§2023:13.18.38.3 SR1a): no OCCURS",
-    "at level 01 or 77). Below that: the EXTERNAL / GLOBAL clause's RESIDENCE rules: the level-number (§2023:13.16.3 SR6, §2023:13.18.22.3 SR1,",
-    "§2023:13.18.27.3 SR1b), the section (§2023:13.18.22.3 SR1 — EXTERNAL only in WORKING-STORAGE), the data-name format",
+    "at level 01 or 77. Also the EXTERNAL / GLOBAL clause's residence rules: the level-number (§2023:13.16.3 SR6, §2023:13.18.22.3 SR1,",
+    "§2023:13.18.27.3 SR1b), the section (§2023:13.18.22.3 SR1: EXTERNAL only in WORKING-STORAGE), the data-name format",
     "of the entry-name clause (§2023:13.16.3 SR7, both the entry's own half and the FD-record half), and the",
-    "same-entry exclusion (§2023:13.16.3 SR5 — EXTERNAL with REDEFINES or BASED).",
-    "<para>They had no clause-site screen: the post-bind registration scan wrote the level and name tests as",
-    "<c>continue</c> filters, so a misplaced clause was accepted and then silently annulled, and",
-    "EXTERNAL on a REDEFINES entry was accepted and then re-based the redefines ANCHOR onto the run-unit cell,",
-    "discarding the anchor's VALUE.</para>"
+    "same-entry exclusion (§2023:13.16.3 SR5: EXTERNAL with REDEFINES or BASED).",
+    "<para>They are screened at the clause: otherwise a misplaced clause would be silently annulled, and EXTERNAL",
+    "on a REDEFINES entry would move the redefines anchor onto the run-unit cell, discarding the anchor's VALUE.</para>"
   ],
   "arms": [
     {

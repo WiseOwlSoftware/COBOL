@@ -15,9 +15,9 @@ internal enum NameLifetime
 }
 
 /// <summary>
-/// ⛔ THE ONE ALLOCATOR OF THE NAMES THE LOWERING NUMBERS (DESIGN-emit-tree.md §4, "Generated names"): every local, lambda parameter and label a construct may repeat or nest
+/// The one allocator of the names the lowering numbers: every local, lambda parameter and label a construct may repeat or nest
 /// gets its name from <see cref="Next"/>, or from <see cref="Ordinal"/> and the stems of <see cref="NameStems"/> when one number names a construct's several variables. A stem
-/// draws from its <see cref="NameSequence"/>; the sequences keep the numbering the names have always had, so a name, the PDB's local and a display-class field do not move.
+/// draws from its <see cref="NameSequence"/>; the sequences number independently, so a name, the PDB's local and a display-class field do not move when another family numbers more.
 /// A name the lowering spells with no number is legal only where its construct cannot repeat or nest in one function (a member it generates whole, a frame a method declares
 /// once); checker rule B22 proves every name of every body on every lowering, so a collision of either kind is refused under every back end.
 /// </summary>

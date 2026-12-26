@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// The ResolveRecordFormat pass (FilesResolved to FileRecordsScreened): the syntax rules of the FORMAT clause (ISO §2023:13.18.24.3; ISO/IEC
 /// 1989:2002 §13.16.22.2) and of the SELECT WHEN clause (§2023:13.18.51.3; §2002:13.16.49.2), and the resolution of each SELECT WHEN
 /// clause's condition-name to its level-88 entry.
-/// <para><b>Placement.</b> The rules ask about a file's WHOLE record list (SR1 of both clauses, SR2 - SR6 of SELECT WHEN), the level-88 entries
+/// <para><b>Placement.</b> The rules ask about a file's whole record list (SR1 of both clauses, SR2 - SR6 of SELECT WHEN), the level-88 entries
 /// beneath it (every condition-name exists only after the forest is built), the position, usage and size of the conditional variables
 /// (the layout) and the file's RECORD clause (<see cref="FileModel.RecordSizeVaries"/>), so none can be asked while one entry binds. The
 /// pass sits after <c>ResolveFilesPass</c>, which settles the file's RECORD clause and its records' association with the file.</para>
@@ -48,7 +48,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             foreach (var record in file.WrittenRecords) inFiles.Add(record);
             Screen(binder, file);
         }
-        // §2023:13.18.51.4 GR2: a SELECT WHEN clause in the working-storage, local-storage or linkage section has no effect — but its
+        // §2023:13.18.51.4 GR2: a SELECT WHEN clause in the working-storage, local-storage or linkage section has no effect, but its
         // condition-name is a name, and a name that names nothing is refused wherever it is written.
         foreach (var root in binder.State.Forest.Roots)
             if (root.SelectWhen is { IsOther: false } sw && !inFiles.Contains(root))
@@ -252,10 +252,10 @@ internal sealed class ResolveRecordFormatPass : IBindPass
     private static DataItem? FirstElementary(DataItem item) =>
         item.IsElementary ? item : item.Children.Select(FirstElementary).FirstOrDefault(x => x is not null);
 
-    /// <summary>⛔ THE THREE THINGS SR4 COMPARES, AND NOTHING ELSE: "a conditional variable defined at the same position in the record, with the
+    /// <summary>The three things SR4 compares, and nothing else: "a conditional variable defined at the same position in the record, with the
     /// same usage, and with the same size" (§2023:13.18.51.3 SR4). Class, category, sign, scale and group-or-elementary are not in the sentence, so
     /// a <c>PIC X</c> and a <c>PIC 9</c> of usage display at one byte agree.
-    /// <para>All three are held in BITS: a usage bit item can begin inside a byte and end inside one (§2023:8.5.1.6.3), so two of them in one byte
+    /// <para>All three are held in bits: a usage bit item can begin inside a byte and end inside one (§2023:8.5.1.6.3), so two of them in one byte
     /// can be at different positions or of different sizes. Every other usage takes whole bytes.</para></summary>
     private readonly record struct VariableShape(long StartBit, Usage Usage, long Bits)
     {

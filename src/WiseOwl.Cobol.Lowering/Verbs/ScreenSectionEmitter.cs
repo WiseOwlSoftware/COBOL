@@ -14,7 +14,7 @@ using WiseOwl.Cobol.Runtime.Screens;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// The SCREEN SECTION (ISO/IEC 1989:2023 §2023:13.9, §2023:13.17; docs/rearchitecture/DESIGN-screen-facility.md section 3.4) as emit-tree nodes of the family
+/// The SCREEN SECTION (ISO/IEC 1989:2023 §2023:13.9, §2023:13.17) as emit-tree nodes of the family
 /// <see cref="EmitFamily.ReportScreenCommunicationSections"/>. A screen record is a description, not storage, so it becomes one engine and five methods of the class of
 /// the program that declares it:
 /// <list type="bullet">
@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// the store's own function reference (<see cref="ScaledFunctionRenderer.ArgumentTestOf"/>), so the editor and the transfer ask one rule with one set of arguments;</item>
 /// <item><c>__SCR_n_Operand</c>, the value of an identifier operand of LINE, COLUMN or a color clause, read when the engine asks;</item>
 /// <item><c>__SCR_n_Unchanged</c>, the characters that stand for a field the operator does not change: the item's whole device form, which for a numeric-edited
-/// item is the numeric form of its value (row I4 of the design's section 2.14).</item>
+/// item is the numeric form of its value.</item>
 /// </list>
 /// The engine receives the five methods as delegates. The statements that drive it are <see cref="ScreenStatementEmitter"/>'s.
 /// </summary>

@@ -7,24 +7,24 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The CheckGroupValueDeclarations pass: row 17 of the per-unit resolve pipeline (StrongTypeChecked to StrongTypeChecked).
+/// The CheckGroupValueDeclarations pass: a pass of the per-unit resolve pipeline (StrongTypeChecked to StrongTypeChecked).
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.18.63.3 SR13/SR14 group-level VALUE subordinate screen. Placed HERE because SR14's "explicitly or IMPLICITLY described with usage DISPLAY" needs UsageInheritancePass to have propagated a group-level USAGE down to the leaves (§2023:13.18.60.4 GR1) — an inherited COMP must be caught exactly as a written one is — and nothing later than that: it reads only declared shape.
+/// The §2023:13.18.63.3 SR13/SR14 group-level VALUE subordinate screen. Placed here because SR14's "explicitly or IMPLICITLY described with usage DISPLAY" needs UsageInheritancePass to have propagated a group-level USAGE down to the leaves (§2023:13.18.60.4 GR1) (an inherited COMP must be caught exactly as a written one is) and nothing later than that: it reads only declared shape.
 /// </para>
 /// <para><b>The rule this pass enforces.</b></para>
-/// THE group-level VALUE declaration screen (ISO §2023:13.18.63.3 SR13/SR14) — the syntax rules that
-/// restrict what may sit UNDER an entry carrying a group-level VALUE clause (<see cref="DataItem.HasGroupValue"/>), run
+/// the group-level VALUE declaration screen (ISO §2023:13.18.63.3 SR13/SR14): the syntax rules that
+/// restrict what may sit under an entry carrying a group-level VALUE clause (<see cref="DataItem.HasGroupValue"/>), run
 /// as this declared pass (see <c>BindPipeline</c>).
 ///
 /// <para><b>Why this exists as its own pass.</b> Three rules share one subject, and no other code states them, so a
 /// source that violates them is caught only here. Without this screen each of these compiles clean and runs:</para>
 /// <list type="bullet">
-///   <item><c>01 GV VALUE "40537". 05 GB PIC 9 COMP-5 OCCURS 5.</c> — every occurrence initialized ZERO (the
-///     group VALUE dropped on the floor).</item>
-///   <item><c>01 GJ VALUE "ABCD". 05 J1 PIC X(2) JUSTIFIED RIGHT.</c> — accepted silently.</item>
-///   <item><c>01 GV VALUE "ABCD". 05 B PIC X(2) VALUE "ZZ".</c> — accepted silently, B's own VALUE discarded.</item>
+///   <item><c>01 GV VALUE "40537". 05 GB PIC 9 COMP-5 OCCURS 5.</c>, every occurrence initialized to zero (the
+///     group VALUE dropped).</item>
+///   <item><c>01 GJ VALUE "ABCD". 05 J1 PIC X(2) JUSTIFIED RIGHT.</c>, accepted silently.</item>
+///   <item><c>01 GV VALUE "ABCD". 05 B PIC X(2) VALUE "ZZ".</c>, accepted silently, B's own VALUE discarded.</item>
 /// </list>
 ///
 /// <para><b>Not a §2023:13.18.63.4 GR5 distribution gap.</b> GR5 initializes "the group area … without
@@ -32,16 +32,16 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// that a COMP-5 leaf takes its slice of the literal's BYTES and that the <c>GroupValueSlicer</c> screen that
 /// excludes byte-form leaves is predicate drift. SR14 refutes that reading: an alphanumeric group item is a group for which no
 /// GROUP-USAGE clause is specified or implied, that is not strongly typed and is not a variable-length group
-/// (§2023:13.18.29.4 GR3; §2023:8.5.2.1 — "an alphanumeric group item has class and category alphanumeric"), and SR14
-/// requires EVERY data item subordinate to such a group carrying a VALUE to be usage
-/// DISPLAY. The measured program is therefore NOT CONFORMING; there is no conforming area for the byte-form
-/// distribution to exist over. GR5 is already implemented, correctly, for the whole population SR14 admits —
-/// where every subordinate is usage DISPLAY, so the character image IS the byte image and a positional
-/// character slice IS the area deposit. What was missing was the DIAGNOSTIC on the complement.</para>
+/// (§2023:13.18.29.4 GR3; §2023:8.5.2.1, "an alphanumeric group item has class and category alphanumeric"), and SR14
+/// requires every data item subordinate to such a group carrying a VALUE to be usage
+/// DISPLAY. The measured program is therefore not conforming; there is no conforming area for the byte-form
+/// distribution to exist over. GR5 is already implemented, correctly, for the whole population SR14 admits,
+/// where every subordinate is usage DISPLAY, so the character image is the byte image and a positional
+/// character slice is the area deposit. The complement is diagnosed here.</para>
 ///
 /// <para>A syntax rule is a "shall", so the only conforming response to a violation is a compile-time
-/// diagnostic (the same posture as the §2023:13.18.63.3 SR2/SR3 numeric-VALUE screen, COBOL1625) — never a
-/// silent member-wise substitute, and it is NOT dialect-gated: no edition of the standard permitted this.</para>
+/// diagnostic (the same posture as the §2023:13.18.63.3 SR2/SR3 numeric-VALUE screen, COBOL1625), never a
+/// silent member-wise substitute, and it is not dialect-gated: no edition of the standard permitted this.</para>
 /// </remarks>
 internal sealed class CheckGroupValueDeclarationsPass : IBindPass
 {
@@ -60,34 +60,31 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// <inheritdoc/>
     public PassFacility Serves => PassFacility.GroupValue;
 
-    /// <summary>The §2023:13.18.63.3 SR1/SR13/SR14 group-level VALUE restrictions — ONE verdict per offending
+    /// <summary>The §2023:13.18.63.3 SR1/SR13/SR14 group-level VALUE restrictions: one verdict per offending
     /// entry (the entry the programmer must change), anchored at that entry.
     ///
-    /// <para>⛔ Runs over <see cref="DataForests.CompositionForest"/>, NOT <see cref="DataForests.ConformanceForest"/>. These rules are
-    /// properties of the COMPOSED entry, not of the written clause list: `01 R TYPE T VALUE "ABCD".` composes an
-    /// SR14 violation out of a VALUE the reference site wrote and a usage the TEMPLATE wrote, and neither entry
-    /// carries it alone. The first landing of this screen took the written-entry forest, whose final filter drops
-    /// every item with a non-null <c>TypeAnchor</c> — and <c>ExpandType</c> sets <c>TypeName</c> on the SUBJECT of
-    /// the TYPE clause — so the reference site AND its whole clone subtree fell out. Measured: that program
-    /// compiled clean (A = 0000, B = spaces) while its byte-identical inline spelling was rejected. §2023:13.18.57.4
+    /// <para>Runs over <see cref="DataForests.CompositionForest"/>, not <see cref="DataForests.ConformanceForest"/>. These rules are
+    /// properties of the composed entry, not of the written clause list: `01 R TYPE T VALUE "ABCD".` composes an
+    /// SR14 violation out of a VALUE the reference site wrote and a usage the template wrote, and neither entry
+    /// carries it alone. The written-entry forest drops the subject of a TYPE clause and its whole clone subtree,
+    /// so over it such a program would compile clean while its inline spelling is rejected. §2023:13.18.57.4
     /// GR3 makes the reference-site VALUE meaningful ("the content of the literal associated with that VALUE
     /// clause is used for the initial value associated with the subject of the entry"), and its NOTE points at
     /// the VALUE clause's own syntax rules for exactly this composition.</para>
     ///
-    /// <para><b>Once per WRITTEN VALUE clause.</b> The subject test reads <see cref="DataItem.ValueCopiedFrom"/>:
+    /// <para><b>Once per written VALUE clause.</b> The subject test reads <see cref="DataItem.ValueCopiedFrom"/>:
     /// a template's VALUE assumed by a reference site (§2023:13.18.57.4 GR1) or a SAME AS subject (§2023:13.18.49.4 GR1)
-    /// names the SAME source entry the template already answered for. Measured: `01 A VALUE "ABCD".
-    /// 05 X PIC 9(4) COMP. 01 B SAME AS A.` reported COBOL1702 twice, both anchored at X's one declaration.
-    /// (A SAME AS entry can never carry its OWN VALUE — §2023:13.16.3 SR12, enforced as COBOL1555 — so the SAME AS
-    /// population is covered entirely by its target.) That holds for SR13 and SR14 — properties of the entry that
-    /// wrote the clause — and NOT for SR1, a property of what the subject IS, which a TYPE reference can compose
+    /// names the same source entry the template already answered for: without this, `01 A VALUE "ABCD".
+    /// 05 X PIC 9(4) COMP. 01 B SAME AS A.` would report COBOL1702 twice, both anchored at X's one declaration.
+    /// (A SAME AS entry can never carry its own VALUE, §2023:13.16.3 SR12, enforced as COBOL1555, so the SAME AS
+    /// population is covered entirely by its target.) That holds for SR13 and SR14 (properties of the entry that
+    /// wrote the clause) and not for SR1, a property of what the subject IS, which a TYPE reference can compose
     /// out of a template that conforms alone (<see cref="ScreenAssumedGroupValueSubject"/>).</para>
     ///
-    /// <para><b>SR1, both SR14 conjuncts, and SR13's second sentence.</b> SR14 is a single sentence carrying TWO
-    /// independent restrictions and this repo's most reproducible defect shape is a two-arm rule with one arm
-    /// implemented ([[two_arm_dispatch]], 9 instances); SR13's second sentence restricts the same subject's
-    /// subtree, and SR1 restricts what the subject may BE. All four live here rather than in four places. SR16
-    /// makes SR13/SR14 apply to the format 2 (table) VALUE as well, so the subject test reads BOTH VALUE
+    /// <para><b>SR1, both SR14 conjuncts, and SR13's second sentence.</b> SR14 is a single sentence carrying two
+    /// independent restrictions; SR13's second sentence restricts the same subject's
+    /// subtree, and SR1 restricts what the subject may be. All four live here rather than in four places. SR16
+    /// makes SR13/SR14 apply to the format 2 (table) VALUE as well, so the subject test reads both VALUE
     /// carriers.</para>
     ///
     /// <para><b>SR13 for format 5.</b> §2023:13.18.63.3 SR36 applies SR13 to the content-validation entries, and SR24 leaves it out for the
@@ -107,15 +104,15 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                 foreach (var sub in RecordTree.DescendantsOf(item))
                     ScreenSubordinateValue(binder, item, sub, GroupValueFormat.ContentValidation);
 
-            // The SUBJECT: a GROUP entry that WROTE a VALUE clause — format 1 (RawValue) or, per SR16,
+            // The subject: a group entry that wrote a VALUE clause, format 1 (RawValue) or, per SR16,
             // format 2 (TableValues). A level-88 entry is a condition-name, not a node in the forest
             // (DataBinder's level stack attaches it to its conditional variable), so every descendant
-            // reached below is a real data item — SR13/SR14's "data items subordinate to" exactly.
+            // reached below is a real data item: SR13/SR14's "data items subordinate to" exactly.
             if (!item.HasGroupValue) continue;
             string subject = item.DisplayName;
 
-            // ⛔ A VALUE THE ENTRY ONLY ASSUMED (§2023:13.18.57.4 GR1 / §2023:13.18.49.4 GR1) is screened where it was
-            // WRITTEN for every predicate its source could already answer — but SR1 is not such a predicate when
+            // A VALUE the entry only assumed (§2023:13.18.57.4 GR1 / §2023:13.18.49.4 GR1) is screened where it was
+            // written for every predicate its source could already answer, but SR1 is not such a predicate when
             // the composition is what creates its shape. See ScreenAssumedGroupValueSubject.
             if (item.ValueCopiedFrom is { } assumedFrom)
             {
@@ -123,8 +120,8 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                 continue;
             }
 
-            // SR1 — the subject shall not be a strongly-typed group item or a variable-length group. Reported
-            // at the subject and the subtree walk is SKIPPED: the entry itself has to change, and SR14's usage
+            // SR1: the subject shall not be a strongly-typed group item or a variable-length group. Reported
+            // at the subject and the subtree walk is skipped: the entry itself has to change, and SR14's usage
             // conjunct does not govern either shape (§2023:13.18.29.4 GR3 excludes both from "alphanumeric group
             // item"), so continuing would name a rule that does not apply.
             if (Sr1SubjectShape(binder.Edition.Edition, item) is { } shape)
@@ -137,38 +134,36 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             // SR13 sentence 2 already rejects a VALUE at subordinate levels within a VALUE-carrying group, so a
             // nested subject re-walks ground its ancestor covered: `01 A VALUE "XX". 05 B VALUE "YY".
             // 10 C PIC 9 COMP.` reported C's usage violation once per VALUE-carrying ancestor. One offender,
-            // one verdict — the outer subject's walk reaches the whole subtree.
+            // one verdict: the outer subject's walk reaches the whole subtree.
             if (AncestorIsGroupValueSubject(item, GroupValueFormat.InitialValue)) continue;
 
-            // ⛔ NO BIT-PACKED REFUSAL HERE. A group with a USAGE BIT descendant is not rejected by name on the
+            // No bit-packed refusal here. A group with a USAGE BIT descendant is not rejected by name on the
             // ground that §2023:13.18.63.4 GR5 has no area to deposit into. It has one, in the OTHER UNIT:
-            // §2023:13.18.29.4 GR1b makes a bit group an as-if `PICTURE 1(m)` item, so its area is m BOOLEAN
-            // POSITIONS from the §2023:8.5.1.6.3 walk, and GroupArea.Of composes it for both
+            // §2023:13.18.29.4 GR1b makes a bit group an as-if `PICTURE 1(m)` item, so its area is m boolean
+            // positions from the §2023:8.5.1.6.3 walk, and GroupArea.Of composes it for both
             // initializer lanes.
-            // ⚠ A refusal here would also sit in front of the rule that governs the other half of that
+            // A refusal here would also sit in front of the rule that governs the other half of that
             // population: `01 G VALUE "AB". 05 B1 PIC 1(8) USAGE BIT.` is an ALPHANUMERIC group item with a
-            // subordinate that is not usage DISPLAY — an SR14 violation, reported below. Non-conforming source
-            // named as a compiler gap is the worse of the two errors, so the SR14 arm sees it.
+            // subordinate that is not usage DISPLAY, an SR14 violation, reported below. Naming non-conforming source
+            // as a compiler gap would be the worse of the two errors, so the SR14 arm sees it.
 
-            // ── §2023:13.18.63.3 SR13 sentence 1 + SR4/SR5/SR10 (their group sentences) — the LITERAL, screened
-            //    against the SUBJECT'S OWN category and size. A group HAS both: §2023:8.5.2.1 gives
+            // ── §2023:13.18.63.3 SR13 sentence 1 + SR4/SR5/SR10 (their group sentences): the literal, screened
+            //    against the subject's own category and size. A group has both: §2023:8.5.2.1 gives
             //    it class and category, §2023:13.18.29.4 GR1b/GR2b give a bit / national group its as-if PICTURE, and
             //    SR13 sentence 1 says "literal-1 shall be of the same category as the group item or shall be a
             //    figurative constant that is permitted in a MOVE statement to a receiving item of that
-            //    category". That is the SAME question ValidateValueCategory already answers for every elementary
-            //    subject, so the group asks IT rather than carrying a second copy of the answer.
-            //    ⛔ BOTH VALUE CARRIERS. SR16 — "Syntax rules 10, 11,12,13,14,and 15 above apply" — extends
-            //    SR13 to the format 2 (table) VALUE, and this arm read only the format-1 one. That was harmless
-            //    while a group entry's table VALUE was DISCARDED; it stopped being harmless the moment
-            //    §2023:13.18.63.4 GR5's area deposit reached it, because an unscreened literal then
-            //    reaches storage. MEASURED before this arm: `05 GT OCCURS 2 VALUE "ABCDEFG" FROM (1) TO (2).`
-            //    over two PIC X(2) members deposited a SILENTLY TRUNCATED "ABCD" where SR4's group sentence
-            //    ("Alphanumeric literals in the VALUE clause of an alphanumeric group item shall not exceed the
-            //    size of the group item") rejects it, and `VALUE 42 FROM (1) TO (2)` deposited SPACES where
-            //    SR13 sentence 1 requires literal-1 to be of the group's own category — both diagnosed on the
-            //    format-1 spelling of the identical entry. The ELEMENTARY subject's occurrence-literals ride
-            //    ValueLiteralScreen.ScreenTableValueLiterals; a GROUP subject's ride HERE, through the same
-            //    ValidateValueCategory, because the SUBJECT is the group and its size is the group's.
+            //    category". That is the same question ValidateValueCategory already answers for every elementary
+            //    subject, so the group asks it rather than carrying a second copy of the answer.
+            //    Both VALUE carriers. SR16 ("Syntax rules 10, 11,12,13,14,and 15 above apply") extends
+            //    SR13 to the format 2 (table) VALUE, and §2023:13.18.63.4 GR5's area deposit puts a group's table
+            //    VALUE literal into storage, so it is screened too: unscreened, `05 GT OCCURS 2 VALUE "ABCDEFG"
+            //    FROM (1) TO (2).` over two PIC X(2) members would deposit a silently truncated "ABCD" where SR4's
+            //    group sentence ("Alphanumeric literals in the VALUE clause of an alphanumeric group item shall not
+            //    exceed the size of the group item") rejects it, and `VALUE 42 FROM (1) TO (2)` would deposit
+            //    spaces where SR13 sentence 1 requires literal-1 to be of the group's own category, both diagnosed
+            //    on the format-1 spelling of the identical entry. The elementary subject's occurrence-literals ride
+            //    ValueLiteralScreen.ScreenTableValueLiterals; a GROUP subject's ride here, through the same
+            //    ValidateValueCategory, because the subject is the group and its size is the group's.
             if (item.RawValue is not null || item.TableValues is not null)
             {
                 using var _ = binder.Edition.At(item);
@@ -202,27 +197,27 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                 }
             }
 
-            // SR14's usage conjunct is scoped to an ALPHANUMERIC group item — a group for which no GROUP-USAGE
+            // SR14's usage conjunct is scoped to an ALPHANUMERIC group item: a group for which no GROUP-USAGE
             // clause is specified or implied, that is not strongly typed and is not a variable-length group
             // (§2023:13.18.29.4 GR3; the last two are unreachable here, SR1 rejected them above, and the predicate
             // states the rule rather than the residue). A national group's / bit group's subordinates take
-            // usage NATIONAL / BIT by their OWN rules (§2023:13.18.29.3), which is why §2023:13.18.63.3 SR14 names only the
-            // alphanumeric one. THE predicate is ItemCategory's: a private second copy of GR3 here would drift
+            // usage NATIONAL / BIT by their own rules (§2023:13.18.29.3), which is why §2023:13.18.63.3 SR14 names only the
+            // alphanumeric one. The predicate is ItemCategory's: a private second copy of GR3 here would drift
             // from it.
             bool alphanumericGroup = ItemCategory.IsAlphanumericGroup(item);
 
             foreach (var sub in RecordTree.DescendantsOf(item))
             {
-                // Anchor at the offending entry — except where that entry is a CLONE of a type declaration's (or a
+                // Anchor at the offending entry, except where that entry is a clone of a type declaration's (or a
                 // SAME AS target's) member: its DeclaredAt points into the declaration, which is legal on its own,
-                // and the violation exists only at the reference site that added the VALUE. Anchor there instead —
-                // the ONE answer is DataItem.ReferenceSite, which covers the TYPE
+                // and the violation exists only at the reference site that added the VALUE. Anchor there instead:
+                // the one answer is DataItem.ReferenceSite, which covers the TYPE
                 // clause and a SAME AS copy alike.
                 using var _ = binder.Edition.At(sub.ReferenceSite);
                 string name = sub.DisplayName;
 
-                // SR14 conjunct 1 — no JUSTIFIED, no SYNCHRONIZED anywhere in the subtree. (Unlike the usage
-                // conjunct this one is NOT scoped to alphanumeric groups: the sentence's first clause says
+                // SR14 conjunct 1: no JUSTIFIED, no SYNCHRONIZED anywhere in the subtree. (Unlike the usage
+                // conjunct this one is not scoped to alphanumeric groups: the sentence's first clause says
                 // "subordinate items within that group", full stop.)
                 if (sub.Justified || sub.Synchronized is not null)
                     binder.Edition.Error(DiagnosticArms.GroupValueSubordinate.DataItemSubordinateSpecifiesGroupLevel, name, subject,
@@ -230,13 +225,13 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
 
                 ScreenSubordinateValue(binder, item, sub, GroupValueFormat.InitialValue);
 
-                // SR14 conjunct 2 — every data item subordinate to an ALPHANUMERIC group item carrying a VALUE
+                // SR14 conjunct 2: every data item subordinate to an alphanumeric group item carrying a VALUE
                 // shall be explicitly or implicitly usage DISPLAY. "Implicitly" is why this pass runs after
                 // UsageInheritancePass: a group-level USAGE has already propagated to its leaves (§2023:13.18.60.4
                 // GR1), so an inherited COMP is caught on the leaf exactly as a written one is. A nested GROUP
-                // is itself a data item — it is usage DISPLAY when it is an alphanumeric group ("An
+                // is itself a data item: it is usage DISPLAY when it is an alphanumeric group ("An
                 // alphanumeric group item is treated as though it had a usage of display", §2023:8.5.2), and is
-                // NOT when it carries GROUP-USAGE NATIONAL or BIT.
+                // not when it carries GROUP-USAGE NATIONAL or BIT.
                 if (!alphanumericGroup) continue;
                 if (SubordinateUsageOf(sub) is not { } usage || usage is Usage.Display) continue;
                 binder.Edition.Error(DiagnosticArms.GroupValueSubordinate.DataItemSubordinateAlphanumericGroupItem, name, subject,
@@ -284,25 +279,25 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             groupClause, format is GroupValueFormat.ContentValidation ? ", applied to format 5 by SR36" : "", via);
     }
 
-    /// <summary>The §2023:13.18.63.3 VALUE-clause SUBJECT picture of a GROUP item: its §2023:8.5.2.1 class-and-category and
+    /// <summary>The §2023:13.18.63.3 VALUE-clause subject picture of a GROUP item: its §2023:8.5.2.1 class-and-category and
     /// the size the rules measure a literal against.
     ///
-    /// <para>⛔ NOT <see cref="DataItem.OperandPic"/>, which is deliberately null for an alphanumeric group
-    /// because such a group is not an elementary OPERAND — §2023:14.9.25.4 GR4 makes a MOVE across it a conversion-free
-    /// character copy that Table 16 does not describe. Here the group is the SUBJECT OF A VALUE CLAUSE, a position
+    /// <para>Not <see cref="DataItem.OperandPic"/>, which is deliberately null for an alphanumeric group
+    /// because such a group is not an elementary operand: §2023:14.9.25.4 GR4 makes a MOVE across it a conversion-free
+    /// character copy that Table 16 does not describe. Here the group is the subject of a VALUE clause, a position
     /// in which §2023:8.5.2.1 gives it a category outright ("an alphanumeric group item has class and category
     /// alphanumeric"; "a bit group item has class and category boolean"; "a national group item has class and
     /// category national") and §2023:13.18.63.3 SR4/SR5/SR10 give it a size ("the size of the group item"). The bit and
     /// national arms are §2023:13.18.29.4 GR1b/GR2b's as-if PICTURE, already derived once on the model
-    /// (<see cref="DataItem.AsIfPic"/>) — boolean positions for a bit group, national positions for a national
+    /// (<see cref="DataItem.AsIfPic"/>), boolean positions for a bit group, national positions for a national
     /// one; the alphanumeric arm is GR3's residue, its character positions being
-    /// <see cref="DataItemLayout.extension(DataItem).ImageWidth"/> and its usage display (§2023:8.5.2 — "An alphanumeric group item is treated as
+    /// <see cref="DataItemLayout"/>'s <c>ImageWidth</c> and its usage display (§2023:8.5.2, "An alphanumeric group item is treated as
     /// though it had a usage of display").</para></summary>
     internal static PicInfo GroupSubjectPic(DataItem group) =>
         group.AsIfPic
         ?? new PicInfo(PicCategory.Alphanumeric, Usage.Display, group.ImageWidth, Digits: 0, Scale: 0, Signed: false);
 
-    /// <summary>The §2023:8.5.2.1 name of a group item's category, for the SR13 diagnostic's subject description —
+    /// <summary>The §2023:8.5.2.1 name of a group item's category, for the SR13 diagnostic's subject description:
     /// the words the standard uses for the three kinds of group item, so the message names the rule's own
     /// vocabulary rather than an enum member.</summary>
     private static string GroupCategoryWord(PicCategory category) => category switch
@@ -312,30 +307,29 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
         _ => "an alphanumeric",
     };
 
-    /// <summary>The subject of §2023:13.18.63.3 SR13/SR14 (and of SR1 as written): a GROUP entry that WROTE a VALUE
-    /// clause of <paramref name="format"/>. A VALUE this entry only ASSUMED from a type declaration or a SAME AS target belongs to the entry
+    /// <summary>The subject of §2023:13.18.63.3 SR13/SR14 (and of SR1 as written): a GROUP entry that wrote a VALUE
+    /// clause of <paramref name="format"/>. A VALUE this entry only assumed from a type declaration or a SAME AS target belongs to the entry
     /// that wrote it (see <see cref="DataItem.ValueCopiedFrom"/>), which is screened where it is declared.</summary>
     private static bool IsGroupValueSubject(DataItem item, GroupValueFormat format) => format is GroupValueFormat.InitialValue
         ? item.HasGroupValue && item.ValueCopiedFrom is null
         : item.IsGroup && item.ContentEntryValues.Any(static e => e.ClonedFrom is null);
 
-    /// <summary>SR1 for a group whose VALUE clause was ASSUMED from <paramref name="source"/> — the TYPE template's
+    /// <summary>SR1 for a group whose VALUE clause was assumed from <paramref name="source"/>: the TYPE template's
     /// group, the cloned member it reproduces, or the SAME AS target (§2023:13.18.57.4 GR1, §2023:13.18.58.4 GR1,
     /// §2023:13.18.49.4 GR1).
     ///
-    /// <para>⛔ <b>Suppress only a predicate the source could already answer</b> (the same hazard
-    /// as for a TYPEDEF template member). SR13 and SR14 are properties of the entry that wrote the clause and the entries under it, and the
+    /// <para><b>Suppress only a predicate the source could already answer.</b> SR13 and SR14 are properties of the entry that wrote the clause and the entries under it, and the
     /// source answered for them. SR1 is a property of what the subject IS, and §2023:8.5.3.1 makes a group strongly
     /// typed only when it is described with, or subordinate to an item described with, a TYPE clause naming a
-    /// STRONG declaration — so the group inside <c>01 U IS TYPEDEF STRONG. 05 G VALUE "AB".</c> conforms (a
+    /// STRONG declaration, so the group inside <c>01 U IS TYPEDEF STRONG. 05 G VALUE "AB".</c> conforms (a
     /// template is not a typed item) and <c>01 V TYPE U.</c> is what composes the violation: V.G is a
     /// strongly-typed group item (§2023:8.5.3.1 second case) that carries the VALUE (§2023:13.18.58.4 GR3). The screen
-    /// therefore asks the composed entry, and stays silent only when the source was already in the same shape —
+    /// therefore asks the composed entry, and stays silent only when the source was already in the same shape:
     /// a chained declaration (<c>01 S2 TYPEDEF TYPE S</c>) or a SAME AS target already reported where the
     /// strength was first composed.</para>
     ///
-    /// <para>Anchored at the entry whose TYPE clause composed the shape — the outermost strongly-typed entry
-    /// (<see cref="StrongTypeModel.StrongRoot"/>), which for a nested reference is NOT the nearest TYPE clause
+    /// <para>Anchored at the entry whose TYPE clause composed the shape: the outermost strongly-typed entry
+    /// (<see cref="StrongTypeModel.StrongRoot"/>), which for a nested reference is not the nearest TYPE clause
     /// (<c>01 Q IS TYPEDEF STRONG. 05 H2 TYPE S. 01 R TYPE Q.</c> is strong through R's clause, not H2's). The
     /// declaration is legal on its own, exactly as the SR14 arm's clone anchoring reasons, and the message names
     /// the subject because one reference site can compose several VALUE-carrying groups.</para></summary>
@@ -348,7 +342,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             anchor.DisplayName);
     }
 
-    /// <summary>Whether any ancestor of <paramref name="item"/> is itself a group-level VALUE subject of <paramref name="format"/> — the
+    /// <summary>Whether any ancestor of <paramref name="item"/> is itself a group-level VALUE subject of <paramref name="format"/>: the
     /// SR13-sentence-2 shape, already rejected once at the outer subject, whose subtree walk covers this one.</summary>
     private static bool AncestorIsGroupValueSubject(DataItem item, GroupValueFormat format)
     {
@@ -358,9 +352,9 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     }
 
     /// <summary>The §2023:13.18.63.3 SR1 shapes barred from being the subject of a VALUE clause, as the clause of the
-    /// diagnostic naming which one was found, or null. A "variable-length group" is §2023:8.5.1.12.1's — "a group item
+    /// diagnostic naming which one was found, or null. A "variable-length group" is §2023:8.5.1.12.1's ("a group item
     /// whose data description has at least one dynamic-length elementary item or dynamic-capacity table as a
-    /// subordinate item" — NOT an occurs-depending group, whose size is its maximum.</summary>
+    /// subordinate item") not an occurs-depending group, whose size is its maximum.</summary>
     internal static string? Sr1SubjectShape(EditionInfo edition, DataItem item) =>
         StrongTypeModel.IsStrongGroup(item) ? "a strongly-typed group item (ISO §2023:8.5.3)"
         : RecordTree.HasVariableLengthSubordinate(item)
@@ -370,7 +364,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
 
     /// <summary>The effective USAGE of one subordinate entry for §2023:13.18.63.3 SR14: an elementary item's own
     /// (already inherited) usage; a nested group's <c>DISPLAY</c> unless it carries GROUP-USAGE NATIONAL or BIT.
-    /// Null for an entry with neither (a recovery leaf with no PICTURE and no children) — SR14 cannot speak
+    /// Null for an entry with neither (a recovery leaf with no PICTURE and no children): SR14 cannot speak
     /// about an item the binder failed to describe, and a second diagnostic there would be noise.</summary>
     private static Usage? SubordinateUsageOf(DataItem sub) =>
         sub.IsGroup
@@ -378,7 +372,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             {
                 GroupUsage.National => Usage.National,
                 GroupUsage.Bit => Usage.Bit,
-                _ => Usage.Display,     // §2023:8.5.2 — an alphanumeric group is treated as though usage display
+                _ => Usage.Display,     // §2023:8.5.2: an alphanumeric group is treated as though usage display
             }
             : sub.Pic?.Usage;
 

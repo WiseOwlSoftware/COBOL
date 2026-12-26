@@ -18,9 +18,9 @@
   "citation": "ISO §2023:13.18.38.3 SR30/SR31",
   "no1985Reason": "No1985Dynamic",
   "doc": [
-    "COBOL2126 — a CAPACITY register whose table is itself subordinate to a table: §2023:13.18.38.3 SR30",
+    "COBOL2126: a CAPACITY register whose table is itself subordinate to a table: §2023:13.18.38.3 SR30",
     "places the register inside that outer table, so §2023:8.4.2.3.3 SR3/SR5 require a subscript that §2023:13.18.38.3",
-    "SR31 forbids, and no reference form is writable. ⚠ A DETERMINATION — see ReferenceResolver.CapacityPlaceOf",
+    "SR31 forbids, and no reference form is writable. This is a determination: see ReferenceResolver.CapacityPlaceOf",
     "for the reading chosen and the reading rejected."
   ],
   "arms": [

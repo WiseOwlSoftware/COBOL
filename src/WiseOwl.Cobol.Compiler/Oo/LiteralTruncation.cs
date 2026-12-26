@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Oo;
 
-/// <summary>⛔ THE TWO SIDES OF THE QUESTION WHETHER THE MOVE OF A LITERAL ARGUMENT TO A FORMAL PARAMETER TRUNCATES IT (§2023:9.3.6 match rules 4 d) and 5 d);
+/// <summary>The two sides of the question whether the MOVE of a literal argument to a formal parameter truncates it (§2023:9.3.6 match rules 4 d) and 5 d);
 /// <see cref="LiteralCapacity.Truncates"/>), as the compiler reads them from the literal and from the formal parameter. Resolution step 5 repeats the search without the requirement
 /// (<see cref="MethodRoster.Resolve"/>).
 /// <para>A figurative constant or an ALL literal has the length of the parameter (§2023:8.3.3.6.4 GR2), and the parameter of an ANY LENGTH clause has the length of the argument

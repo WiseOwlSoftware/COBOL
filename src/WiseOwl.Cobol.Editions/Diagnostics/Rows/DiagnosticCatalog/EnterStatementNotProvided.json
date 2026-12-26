@@ -13,7 +13,7 @@
   "doc": [
     "COBOL7240 - the X3.23-1985 ENTER statement, which this implementation does not provide.",
     "§1985:I.1.5.2.5.5 leaves it to the implementor; ISO 2023 has no ENTER, so GnuCOBOL decides and it refuses the statement",
-    "(CLAUDE.md rule 1; docs/conformance/3.7.1). Emitted by <c>StatementBinder.BindEnter</c> at COBOL-85, where the statement",
+    "(docs/conformance/3.7.1). Emitted by <c>StatementBinder.BindEnter</c> at COBOL-85, where the statement",
     "parses; from 2002 the edition gate refuses it as removed (COBOL0902) and the binder adds nothing, except under",
     "<c>--permissive</c>, where that refusal is a warning."
   ],

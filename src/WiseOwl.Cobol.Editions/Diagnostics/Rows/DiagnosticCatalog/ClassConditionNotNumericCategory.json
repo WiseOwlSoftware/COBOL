@@ -10,8 +10,8 @@
   ],
   "rule1985": "§1985:IV.4.3.3 / §1985:VI.6.3.1.2",
   "doc": [
-    "COBOL2216 — a FARTHEST-FROM-ZERO / IN-ARITHMETIC-RANGE / NEAREST-TO-ZERO class condition over",
-    "an operand whose category is not numeric (ISO §2023:8.8.4.4.3 SR6) — a reference-modified slice",
+    "COBOL2216: a FARTHEST-FROM-ZERO / IN-ARITHMETIC-RANGE / NEAREST-TO-ZERO class condition over",
+    "an operand whose category is not numeric (ISO §2023:8.8.4.4.3 SR6), a reference-modified slice",
     "included, whose category §2023:8.4.3.3.4 GR6c makes alphanumeric or national."
   ],
   "arms": [

@@ -12,13 +12,12 @@ namespace WiseOwl.Cobol.Lowering;
 
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
-//  The PROCEDURE-DIVISION statement dispatch (PHASE-07 Step 6b; a real collaborator since Step 9n). This class
-//  is the ONE IBoundStatementVisitor<bool> — the exhaustive generated interface (WiseOwl.Cobol.Compiler.SourceGen).
-//  Every bound statement leaf has a Visit below (bool = "unconditionally transfers control out of the paragraph
-//  case"); the hand-maintained 79-arm switch + its loud `default` are GONE, so a NEW BoundStatement leaf is a
-//  COMPILE error here (a missing Visit), never a silent runtime LoudStmt. Constructed per unit by UnitEmitters
-//  as the FIRST collaborator, before the emitters that take it as their IStatementSink, so it reads
-//  its own collaborators out of the root when it emits, never when it is constructed.
+//  The procedure-division statement dispatch. This class is the one IBoundStatementVisitor<Lowered>: the
+//  exhaustive generated interface (WiseOwl.Cobol.Compiler.SourceGen). Every bound statement leaf has a Visit
+//  below (Lowered.Transfers = "unconditionally transfers control out of the paragraph case"), so a new
+//  BoundStatement leaf is a compile error here (a missing Visit), never a silent runtime LoudStmt. Constructed
+//  per unit by UnitEmitters as the first collaborator, before the emitters that take it as their
+//  IStatementSink, so it reads its own collaborators out of the root when it emits, never when it is constructed.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
 internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IStatementSink
@@ -72,13 +71,13 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     /// <inheritdoc/>
     public EmitExpr? NothingHandled() => _checking.NothingHandled();
 
-    /// <summary>The bounded dispatch that runs ONE procedure range from inside a statement — an out-of-line
-    /// PERFORM, a SORT/MERGE INPUT or OUTPUT PROCEDURE, as the nodes of <see cref="DispatchState.DispatchCallNodes"/> (the ONE caller of them:
-    /// <c>ProcedureRangeCheckingDriftTests</c> pins that): the range's paragraphs are OTHER source statements, so
+    /// <summary>The bounded dispatch that runs one procedure range from inside a statement, an out-of-line
+    /// PERFORM, a SORT/MERGE INPUT or OUTPUT PROCEDURE, as the nodes of <see cref="DispatchState.DispatchCallNodes"/> (this is their one
+    /// caller): the range's paragraphs are other source statements, so
     /// when the enclosing statement's guard has run-time checking flags standing they run inside an all-off
     /// <see cref="CheckingScopeEmitter.CheckingBaseline"/> scope and set only what their own lines enable (§2023:7.3.25.4
     /// GR6). Nothing is emitted around the call when no flag guard encloses it. <paramref name="lastUsed"/> is the per-PERFORM <c>bool</c> local an
-    /// ITERATIVE out-of-line PERFORM declared before its loop (null for every other call): the call passes it as the dispatch method's <c>__lastUsed</c>
+    /// iterative out-of-line PERFORM declared before its loop (null for every other call): the call passes it as the dispatch method's <c>__lastUsed</c>
     /// argument and sets it, so the PERFORM's first execution of the range is the explicit transfer it is and every later one is the implicit transfer
     /// from the control mechanism, which enters an independent segment in its last-used state (§1985:XVI.1.4.3, the last-used case (1); §1985:IV.4.4.2 GR1).</summary>
     public ImmutableArray<EmitStmt> EmitProcedureRange(PcRange range, string comment = "", Local? lastUsed = null) =>
@@ -91,10 +90,11 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
 
     /// <summary>Lower a statement list (a paragraph case, an IF branch, or an inline-PERFORM body), suppressing dead code after an unconditional transfer; its
     /// <see cref="Lowered.Transfers"/> says whether the list ends by transferring control out of the case.
-    /// <para>⛔ THE LIST IS A REGION BOUNDARY. Every member is a source statement of its own and
-    /// carries its own <c>BoundEcChecked</c> — or none, because §2023:7.3.25.4 GR6 enables nothing at ITS line — so the
+    /// <para>The list is a region boundary. Every member is a source statement of its own and
+    /// carries its own <c>BoundEcChecked</c> (or none, because §2023:7.3.25.4 GR6 enables nothing at its line) so the
     /// enclosing statement's EC region must not stay ambient across it. See
-    /// <see cref="CheckingScopeEmitter.NestedStatements"/> for what leaving it ambient cost §2023:14.9.28.4 GR14.</para></summary>
+    /// <see cref="CheckingScopeEmitter.NestedStatements"/>: a member that enables nothing would otherwise read the enclosing
+    /// statement's region, inside §2023:14.9.28.4 GR14's <c>TURN OFF ALL</c> window for one.</para></summary>
     public Lowered EmitStatementList(IReadOnlyList<BoundStatement> stmts) =>
         _scopes.NestedStatements(() =>
         {
@@ -113,13 +113,13 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     private readonly List<StatementSpan> _mappings = [];   // the statements being lowered that map a span of their own, innermost last
 
     /// <summary>Lower one statement: its nodes, and whether it unconditionally transfers control out of the paragraph case.
-    /// Dispatch is the generated exhaustive <see cref="IBoundStatementVisitor{T}"/> (PHASE-07 Step 6b): every bound
-    /// statement leaf has a <c>Visit</c> below, so a missing arm is a COMPILE error. An operand-evaluation step (<see cref="BoundStatement.OperandEvaluation"/>)
+    /// Dispatch is the generated exhaustive <see cref="IBoundStatementVisitor{T}"/>: every bound
+    /// statement leaf has a <c>Visit</c> below, so a missing arm is a compile error. An operand-evaluation step (<see cref="BoundStatement.OperandEvaluation"/>)
     /// is lowered inside <c>DispatchState</c>'s operand-evaluation scope, so every RESUME
-    /// landing its raise sites build unwinds to the carrying statement's <see cref="BoundActivationSite"/> — one
+    /// landing its raise sites build unwinds to the carrying statement's <see cref="BoundActivationSite"/>: one
     /// decision, here, for the hoisted step, the lambda-captured step (<c>ConditionRenderer.PreOps</c>) and the
     /// per-operation step (<c>ControlFlowEmitter.RenderPerEvaluation</c>) alike.
-    /// <para>⛔ THE STATEMENT'S BOUNDARY (DESIGN-listing.md section 6.9): a statement written at a place of its own is one <see cref="StatementScope"/> around its
+    /// <para>The statement's boundary: a statement written at a place of its own is one <see cref="StatementScope"/> around its
     /// nodes, stamped with the statement's family, whose sequence point is at its first code. A nested statement at the same span (a wrapper's inner statement) is
     /// the same statement and maps nothing of its own, and a statement with no position of its own belongs to the statement enclosing it.</para></summary>
     public Lowered EmitStatement(BoundStatement s)
@@ -174,7 +174,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     public Lowered Visit(BoundStop n)
     {
         // STOP RUN … WITH {NORMAL|ERROR} STATUS [value] (§2023:14.9.42.4 GR5): pass the status to the OS (the process
-        // exit code) before unwinding. No status phrase ⇒ no SetExitStatus (exit stays 0 — byte-identical default).
+        // exit code) before unwinding. No status phrase ⇒ no SetExitStatus (exit stays 0).
         return Lowered.Transfer(TerminationNodes.StopRun(_ctx, _num, n));
     }
 
@@ -185,8 +185,8 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     }
 
     // X3.23-1985 USE FOR DEBUGGING (VCR 7.17): a GO TO transfer is DEBUG-CONTENTS SPACES (Transfer); EXIT PARAGRAPH returns to the paragraph end
-    // (a controlled fall-through into pc+1) — DEBUG-CONTENTS "FALL THROUGH". DEBUG-LINE is the transferring statement's own source line.
-    // ⛔ Every one of these leaves the paragraph body through the dispatcher's transfer label (DispatchState.TransferOutNodes) and never through a bare `break;`,
+    // (a controlled fall-through into pc+1), DEBUG-CONTENTS "FALL THROUGH". DEBUG-LINE is the transferring statement's own source line.
+    // Every one of these leaves the paragraph body through the dispatcher's transfer label (DispatchState.TransferOutNodes) and never through a bare `break;`,
     // which C# binds to the innermost lowered container (an inline PERFORM's loop, a DEPENDING switch) rather than to the dispatcher (see EmitterState.cs).
     public Lowered Visit(BoundGoTo n) => Lowered.Transfer(_controlFlow.EmitGoTo(n));
     public Lowered Visit(BoundExitParagraph n) => Lowered.Transfer(_controlFlow.EmitExitParagraph(n));
@@ -195,11 +195,11 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
 
     public Lowered Visit(BoundGoToDepending n) => Lowered.Through(_controlFlow.EmitGoToDepending(n));
     public Lowered Visit(BoundNop n) => Lowered.Through([]);
-    // COMMIT/ROLLBACK (ISO §2023:14.9.7, §2023:14.9.36): the run unit's commit control — GR1's CONTINUE when no
+    // COMMIT/ROLLBACK (ISO §2023:14.9.7, §2023:14.9.36): the run unit's commit control, GR1's CONTINUE when no
     // clause is active is the runtime's answer, because a clause of ANY element of the run unit makes it act.
     public Lowered Visit(BoundCommitRollback n) => Lowered.Through(_transactions.EmitStatement(n));
     public Lowered Visit(BoundCommunicationStatement n) => Lowered.Through(_communication.Emit(n));
-    // The asynchronous messaging facility's statements (ISO §2023:14.9.38, §2023:14.9.31; DESIGN-message-control.md §4.4).
+    // The asynchronous messaging facility's statements (ISO §2023:14.9.38, §2023:14.9.31).
     public Lowered Visit(BoundSendToServer n) => Lowered.Through(_messaging.Emit(n));
     public Lowered Visit(BoundSendResponse n) => Lowered.Through(_messaging.Emit(n));
     public Lowered Visit(BoundReceiveMessage n) => Lowered.Through(_messaging.Emit(n));
@@ -207,16 +207,16 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
 
     public Lowered Visit(BoundImplicitSeries n)
     {
-        // The implicit statements of a multi-operand verb, rendered consecutively — ISO §2023:14.9.20.4 GR3 and its six
-        // siblings (see BoundImplicitSeries). There is NOTHING to emit for the boundary itself: the boundary IS
+        // The implicit statements of a multi-operand verb, rendered consecutively: ISO §2023:14.9.20.4 GR3 and its six
+        // siblings (see BoundImplicitSeries). There is nothing to emit for the boundary itself: the boundary is
         // each member's own statement site, which EcNameSetBinder.EcWrap gave it by distributing the checked wrapper, and
         // a declarative's RESUME … NEXT STATEMENT then falls out of that member's guard into the next member.
-        // "Terminates" iff the last member does — a member that transfers control behaves exactly as the separate
+        // "Terminates" iff the last member does: a member that transfers control behaves exactly as the separate
         // statement the standard says it is.
         return Consecutive(n.Members);
     }
 
-    /// <summary>Statements lowered one after another, every one of them, as the parts of ONE source statement (a desugar's steps, an implicit series): the result transfers
+    /// <summary>Statements lowered one after another, every one of them, as the parts of one source statement (a desugar's steps, an implicit series): the result transfers
     /// control iff the last part does.</summary>
     private Lowered Consecutive(IEnumerable<BoundStatement> parts)
     {
@@ -235,7 +235,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
 
     public Lowered Visit(BoundSequence n)
     {
-        // Render children consecutively (D-P2); "terminates" iff the last child does (a GET/SET
+        // Render children consecutively; "terminates" iff the last child does (a GET/SET
         // wrapper never changes the wrapped statement's fall-through shape).
         var steps = Consecutive(n.Steps);
         return n.OwnScope ? steps with { Statements = [_ctx.RequiredTree("a sequence with a scope of its own").Builder.Block(steps.Statements)] } : steps;
@@ -249,7 +249,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
 
     /// <summary>A refusal can never be compiled into a program: <see cref="BoundRejected.Report"/>
     /// recorded an error, and an error fails the compile before code generation. Arriving here means that
-    /// invariant broke, and emitting anything — a no-op, a loud stage — would ship a statement the source got wrong.</summary>
+    /// invariant broke, and emitting anything (a no-op, a loud stage) would ship a statement the source got wrong.</summary>
     public Lowered Visit(BoundRejected n) => throw BinderResidueNodes.Rejected(n);
 
     // ── DISPLAY / MOVE / arithmetic ──────────────────────────────────────────────────────────────────────────
@@ -319,7 +319,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     public Lowered Visit(BoundUnstringStmt n) => Lowered.Through(_strings.EmitUnstring(n));
     public Lowered Visit(BoundAccept n) => Lowered.Through(_acceptDisplay.EmitAccept(n));
 
-    // ── Screen handling (docs/rearchitecture/DESIGN-screen-facility.md section 3.4) ───────────────────────────
+    // ── Screen handling ───────────────────────────
     // The lowering of each screen statement is
     // ScreenStatementEmitter's.
     public Lowered Visit(BoundAcceptScreen n) => Lowered.Through(_u.ScreenStatements.Emit(n));
@@ -340,7 +340,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     public Lowered Visit(BoundExitProgram n) => Lowered.Through(TerminationNodes.ExitProgram(_ctx, _dispatchState, _u.EcState, _u.Raises, _debug, n));
 
     /// <summary>GOBACK (ISO §2023:14.9.18): the statements before the RETURNING move into the header RETURNING item (GR2, the activation result), the move, then the RAISING
-    /// staging, the main program's status and the return to THIS program's activation entry (<see cref="TerminationNodes.Goback"/>).</summary>
+    /// staging, the main program's status and the return to this program's activation entry (<see cref="TerminationNodes.Goback"/>).</summary>
     public Lowered Visit(BoundGoback n)
     {
         var (before, after) = TerminationNodes.Goback(_ctx, _dispatchState, _u.EcState, _u.Raises, _num, n);
@@ -348,19 +348,19 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
         return Lowered.Transfer([.. before, .. returning, .. after]);
     }
 
-    // ── OO: INVOKE / SET object ref (ISO §2023:14.9.23/§2023:14.9.39; deep-dive D5/D8/D10) ─────────────────────────────
+    // ── OO: INVOKE / SET object ref (ISO §2023:14.9.23/§2023:14.9.39) ─────────────────────────────
     public Lowered Visit(BoundInvoke n) => Lowered.Through(_invoke.EmitInvoke(n));                 // §2023:14.9.23
-    public Lowered Visit(BoundInvokeUniversal n) => Lowered.Through(_universalInvoke.EmitUniversalInvoke(n));   // D10 universal dispatch (GR7c)
+    public Lowered Visit(BoundInvokeUniversal n) => Lowered.Through(_universalInvoke.EmitUniversalInvoke(n));   // universal dispatch (§2023:14.9.23.4 GR7c)
     public Lowered Visit(BoundInvokeNull n) => Lowered.Through(_objectReferences.EmitNullInvoke(n));          // INVOKE NULL → EC-OO-NULL (§2023:14.9.23.4 GR5)
-    public Lowered Visit(BoundSetObjectRef n) => Lowered.Through(_objectReferences.EmitSetObjectRef(n));      // SET F5 (§2023:14.9.39; D-U7)
+    public Lowered Visit(BoundSetObjectRef n) => Lowered.Through(_objectReferences.EmitSetObjectRef(n));      // SET F5 (§2023:14.9.39)
     public Lowered Visit(BoundObjectView n) => Lowered.Through(_objectReferences.EmitObjectView(n));          // object-view pre-op (§2023:8.4.3.5)
     public Lowered Visit(BoundSelfReference n) => Lowered.Through(_objectReferences.EmitSelfReference(n));    // SELF as an identifier operand (§2023:8.4.3.8)
 
-    // ── Pointers: SET / ALLOCATE / FREE (ISO §2023:14.9.39/§2023:14.9.3/§2023:14.9.15; Phase-4b) ────────────────────────────
+    // ── Pointers: SET / ALLOCATE / FREE (ISO §2023:14.9.39/§2023:14.9.3/§2023:14.9.15) ────────────────────────────
     public Lowered Visit(BoundSetPointer n) => Lowered.Through(_set.EmitSetPointer(n));               // SET F7 (the whole printed receiving list)
-    public Lowered Visit(BoundSetLocale n) => Lowered.Through(_set.EmitSetLocale(n));                 // SET LOCALE F11 (T1)
-    public Lowered Visit(BoundSaveLocale n) => Lowered.Through(_set.EmitSaveLocale(n));               // SET … TO LOCALE F12 (T1)
-    public Lowered Visit(BoundSetProgramPointer n) => Lowered.Through(_set.EmitSetProgramPointer(n)); // SET program-pointer F9 (P10 Step 7)
+    public Lowered Visit(BoundSetLocale n) => Lowered.Through(_set.EmitSetLocale(n));                 // SET LOCALE F11
+    public Lowered Visit(BoundSaveLocale n) => Lowered.Through(_set.EmitSaveLocale(n));               // SET … TO LOCALE F12
+    public Lowered Visit(BoundSetProgramPointer n) => Lowered.Through(_set.EmitSetProgramPointer(n)); // SET program-pointer F9
     public Lowered Visit(BoundSetFunctionPointer n) => Lowered.Through(_set.EmitSetFunctionPointer(n)); // SET function-pointer F8
     public Lowered Visit(BoundSetMessageTag n) => Lowered.Through(_set.EmitSetMessageTag(n));         // SET message-tag F17
     public Lowered Visit(BoundSetFunctionAddress n) => Lowered.Through(_ptr.EmitSetFunctionAddress(n)); // SET … TO ADDRESS OF FUNCTION (ISO §2023:8.4.3.12)
@@ -375,8 +375,8 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     public Lowered Visit(BoundRaiseObject n) => _raise.EmitRaiseObject(n);   // EC-OO (§2023:14.9.29; §2023:14.6.13.1.5)
     public Lowered Visit(BoundEcChecked n) => _checking.EmitChecked(n);         // TURN scope (§2023:7.3.25)
     public Lowered Visit(BoundActivationSite n) => _checking.EmitActivationSite(n);   // §2023:14.9.33.4 GR2a.2
-    public Lowered Visit(BoundDebugTriggered n) => _debug.Emit(n, EmitStatement);   // X3.23-1985 USE FOR DEBUGGING general rules 5-8 (D20)
+    public Lowered Visit(BoundDebugTriggered n) => _debug.Emit(n, EmitStatement);   // X3.23-1985 USE FOR DEBUGGING general rules 5-8
     public Lowered Visit(BoundRaise n) => _raise.EmitRaise(n);               // RAISE (§2023:14.9.29)
-    public Lowered Visit(BoundResume n) => _raise.EmitResume(n);   // RESUME (§2023:14.9.33) — unwinds, unless GR1 makes it a CONTINUE
+    public Lowered Visit(BoundResume n) => _raise.EmitResume(n);   // RESUME (§2023:14.9.33): unwinds, unless GR1 makes it a CONTINUE
     public Lowered Visit(BoundSetLastException n) => Lowered.Through([SetNodes.ClearException(_ctx)]);
 }

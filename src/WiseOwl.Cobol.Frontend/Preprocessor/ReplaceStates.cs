@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
-/// <summary>The states of the REPLACE statements met so far (§2023:7.2.4.4 GR4): the ACTIVE statement's operands (null
-/// when none is active) and the last-in first-out queue of INACTIVE ones; a canceled statement is simply gone.
+/// <summary>The states of the REPLACE statements met so far (§2023:7.2.4.4 GR4): the active statement's operands (null
+/// when none is active) and the last-in first-out queue of inactive ones; a canceled statement is simply gone.
 /// A single flat operand list would be cleared by every REPLACE, and ALSO / LAST could not be
 /// represented.</summary>
 internal sealed class ReplaceStates

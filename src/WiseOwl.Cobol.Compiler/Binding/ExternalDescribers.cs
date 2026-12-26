@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <param name="Symbols">Its declared names.</param>
 internal readonly record struct ExternalDescriber(BoundUnit? Unit, DataBindResult Data, SymbolTable Symbols);
 
-/// <summary>⛔ THE ONE POPULATION THE RUN UNIT'S EXTERNAL RULES ARE ASKED OF: every source element of the compilation group, the programs and functions first and then each class's
+/// <summary>The one population the run unit's external rules are asked of: every source element of the compilation group, the programs and functions first and then each class's
 /// object and factory halves, in source order. An external file connector "may be referenced from any runtime element that describes that file connector" (§2023:9.1.5 GR1), and
 /// §2023:12.4.5.3 GR1 binds "all file control entries in the run unit that reference this file connector", whichever source element holds them; an external record's descriptions are
 /// the source elements' alike (§2023:13.18.22.4 GR6). The driver builds it once, when every element's data has bound, and <see cref="ExternalFileConnectorRules"/>,

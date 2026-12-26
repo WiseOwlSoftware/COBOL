@@ -9,7 +9,7 @@
   ],
   "citation": "ISO §2023:13.18.57 / §2023:13.18.60.4 GR23",
   "no1985Reason": "No1985Type",
-  "doc": "COBOL5999 — type name undefined.",
+  "doc": "COBOL5999: the type-name of a TYPE clause or a USAGE POINTER TO phrase has no TYPEDEF entry.",
   "arms": [
     {
       "name": "Message2",

@@ -16,7 +16,7 @@ internal enum TerminalChoice
     None,
 }
 
-/// <summary>The environment settings of the terminal layer (docs/rearchitecture/DESIGN-screen-facility.md section 5.2), registered
+/// <summary>The environment settings of the terminal layer, registered
 /// in <see cref="RuntimeConfig"/>. A value the runtime cannot read stops the run, as for every other setting.</summary>
 internal static class TerminalSettings
 {
@@ -35,14 +35,14 @@ internal static class TerminalSettings
     /// <summary><c>TERM</c>: the operating system's name of the terminal's type; <c>dumb</c> is a terminal without color.</summary>
     public const string TermVariable = "TERM";
 
-    /// <summary>Whether the terminal is monochrome (row I6 of the design's section 2.14): <see cref="NoColorVariable"/> is set to
+    /// <summary>Whether the terminal is monochrome: <see cref="NoColorVariable"/> is set to
     /// anything, or <see cref="TermVariable"/> is <c>dumb</c>. The colors of a screen are then left out and its other
     /// attributes stay.</summary>
     internal static bool Monochrome() =>
         (Environment.GetEnvironmentVariable(NoColorVariable) ?? "").Length > 0
         || string.Equals(Environment.GetEnvironmentVariable(TermVariable), "dumb", StringComparison.Ordinal);
 
-    /// <summary>The size when no device reports one and the setting gives none (row I12 of the design's section 2.14).</summary>
+    /// <summary>The size when no device reports one and the setting gives none (docs/conformance, D-SCREEN-TERMINAL-SIZE).</summary>
     internal static readonly TerminalSize DefaultSize = new(24, 80);
 
     /// <summary>The most lines or columns a setting may give: three digits each, which is what a cursor locator of six
@@ -86,7 +86,7 @@ internal static class TerminalSettings
 }
 
 /// <summary>
-/// The dump of the virtual screen (docs/rearchitecture/DESIGN-screen-facility.md sections 5.2 and 6.2): after every screen
+/// The dump of the virtual screen: after every screen
 /// statement the engine hands the screen here, and when <see cref="TerminalSettings.DumpVariable"/> names a file the screen is
 /// appended to it as text. A test of what a statement draws reads the file.
 /// </summary>

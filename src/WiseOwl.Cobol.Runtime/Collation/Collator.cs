@@ -5,17 +5,17 @@ using System.Buffers;
 namespace WiseOwl.Cobol.Runtime.Collation;
 
 /// <summary>
-/// The SETTINGS of a comparison over a <see cref="CollationTable"/> — the UTS #35 collation settings this engine
+/// The settings of a comparison over a <see cref="CollationTable"/>, the UTS #35 collation settings this engine
 /// implements, in one immutable value: <see cref="Strength"/> (how many levels decide), <see cref="Alternate"/> (how
 /// variable elements take part), <see cref="MaxVariable"/> (which groups are variable), <see cref="CaseFirst"/> (case
-/// before the other tertiary distinctions), <see cref="BackwardsSecondary"/> (level 2 compared from the end —
+/// before the other tertiary distinctions), <see cref="BackwardsSecondary"/> (level 2 compared from the end,
 /// Canadian French), <see cref="CaseLevel"/> (a level of case alone between level 2 and level 3) and
 /// <see cref="NumericOrdering"/> (a run of decimal digits ordered by its numeric value). A CLDR collation's own
 /// settings (<c>[caseFirst upper]</c>, <c>[backwards 2]</c>, <c>[alternate shifted]</c>, <c>[strength n]</c>,
 /// <c>[maxVariable g]</c>, <c>[caseLevel on]</c>, <c>[numericOrdering on]</c>) and the BCP 47 <c>-u-</c> keys
 /// (<c>ks</c>, <c>ka</c>, <c>kv</c>, <c>kf</c>, <c>kc</c>, <c>kn</c>, <c>kb</c>) both resolve to this. <see cref="Default"/> is the CLDR default.
 /// <para>Not represented, because the engine does not implement it (documented in Collation/Cldr/README.md; a CLDR
-/// file that asks for it is loaded with the setting reported as unsupported): <c>hiraganaQuaternary</c>.</para>
+/// file that asks for it is loaded with the setting reported as unsupported): <c>[hiraganaQ on]</c>.</para>
 /// </summary>
 public sealed record CollationOptions(
     CollationStrength Strength = CollationStrength.Tertiary,
@@ -37,19 +37,19 @@ public sealed record CollationOptions(
     /// (<see cref="MaxVariable.Punct"/>) leaves the symbols out, the reordering groups say how far the DUCET's reaches.</summary>
     public static CollationOptions Standard { get; } = new(CollationStrength.Quaternary, AlternateHandling.Shifted, MaxVariable.Ducet);
 
-    /// <summary>True when only <see cref="Strength"/> and <see cref="Alternate"/> may differ from the defaults —
+    /// <summary>True when only <see cref="Strength"/> and <see cref="Alternate"/> may differ from the defaults:
     /// the configurations the fast paths and the shared caches are keyed on.</summary>
     public bool IsPlain => MaxVariable == MaxVariable.Punct && CaseFirst == CaseFirst.Off && !BackwardsSecondary && !CaseLevel && !NumericOrdering;
 }
 
 /// <summary>
 /// A configured comparison over one <see cref="CollationTable"/>: the table (root or tailored) and the
-/// <see cref="CollationOptions"/> (strength, alternate handling, maxVariable, caseFirst, backwards secondaries).
-/// Immutable and thread-safe; <see cref="With"/> derives variants. <see cref="Root"/> is the CLDR-default
+/// <see cref="CollationOptions"/> (strength, alternate handling, maxVariable, caseFirst, backwards secondaries, case
+/// level, numeric ordering). Immutable and thread-safe. <see cref="Root"/> is the CLDR-default
 /// configuration (root table, tertiary, non-ignorable); <see cref="CollationEngine"/> is the static façade that hands
-/// out the standard configurations (root, ISO/IEC 14651-style, per-locale).
+/// out cached collators (ISO/IEC 14651-style ordering levels, or any table at full settings).
 /// <para>Comparison is STREAMED level by level (UTS #10 S3/S4 without materializing the key): level 1 walks both
-/// strings' collation elements comparing the non-zero primaries; only on a tie is level 2 walked, and so on — the
+/// strings' collation elements comparing the non-zero primaries; only on a tie is level 2 walked, and so on, the
 /// common unequal-at-primary case costs one pass and no allocation. <see cref="GetKey"/> materializes the same
 /// weights into a <see cref="CollationKey"/> for callers that compare one string many times (a SORT, an index).</para>
 /// </summary>
@@ -58,18 +58,19 @@ public sealed class Collator
     private static readonly Lazy<Collator> s_root = new(() => new Collator(CollationTable.Root), LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>The CLDR root collation at its defaults: root table, <see cref="CollationStrength.Tertiary"/>,
-    /// <see cref="AlternateHandling.NonIgnorable"/> — the order ICU and CLDR give an untailored locale.</summary>
+    /// <see cref="AlternateHandling.NonIgnorable"/>, the order ICU and CLDR give an untailored locale.</summary>
     public static Collator Root => s_root.Value;
 
     // The primary ranges (table scale) that decide "variable" when MaxVariable is not the table's own marking (Punct):
-    // Space narrows the marked set to the space group; Symbol / Currency widen it by the symbol (and currency) groups.
+    // Space narrows the marked set to the space group; Symbol / Currency widen it by the symbol (and currency) groups;
+    // Ducet widens it by the part of each group the DUCET marks variable.
     private readonly (int First, int Last)[] _variableRanges;
-    private readonly bool _variableByFlag;       // MaxVariable.Punct — the element's own flag is the answer
+    private readonly bool _variableByFlag;       // MaxVariable.Punct: the element's own flag is the answer
     private readonly bool _level4;                // a fourth level exists: variables shifted into it, or tailored <<<< weights
     private readonly int[] _levels;               // the weight levels that decide, in comparison order (see ActiveLevels)
 
-    /// <summary>The pseudo-level number of the CASE LEVEL (UTS #35 <c>caseLevel</c>): its place in the comparison is
-    /// between level 2 and level 3, its number outside 1–4 so the four weight levels keep theirs.</summary>
+    /// <summary>The pseudo-level number of the case level (UTS #35 <c>caseLevel</c>): its place in the comparison is
+    /// between level 2 and level 3, its number outside 1-4 so the four weight levels keep theirs.</summary>
     internal const int CaseLevelNumber = 5;
 
     public Collator(CollationTable table, CollationStrength strength = CollationStrength.Tertiary,
@@ -140,9 +141,9 @@ public sealed class Collator
     private int CompareNormalized(ReadOnlySpan<char> a, ReadOnlySpan<char> b)
     {
         // Identical-prefix skip: an identical prefix yields identical elements at every level, so the walks may
-        // start at its end — provided the boundary is CONTEXT-SAFE (see SafeBoundary). Under Shifted the level-4
+        // start at its end, provided the boundary is context-safe (see SafeBoundary). Under Shifted the level-4
         // "following a variable" state depends on the prefix, and under backwards secondaries the level-2 sequence
-        // is compared from its END (the prefix's weights are compared last, after the differing tail — a shorter
+        // is compared from its end (the prefix's weights are compared last, after the differing tail, a shorter
         // tail then meets the prefix's weights, not "end of text"), so the skip is taken only for the state-free
         // forward non-ignorable collators (every default locale sequence; STANDARD-COMPARE's arguments are short).
         // Nor under numeric ordering, where a digit run is one number whichever side of the boundary its digits are on.
@@ -160,7 +161,7 @@ public sealed class Collator
 
     /// <summary>The weight levels that decide a comparison under <paramref name="options"/>, in the order they are
     /// compared: 1 always; 2 from secondary strength; the case level (<see cref="CaseLevelNumber"/>) when
-    /// <see cref="CollationOptions.CaseLevel"/> is on — whatever the strength, as UTS #35 has it ("a level consisting
+    /// <see cref="CollationOptions.CaseLevel"/> is on, whatever the strength, as UTS #35 has it ("a level consisting
     /// only of case characteristics will be inserted in front of the tertiary level"; primary strength with it ignores
     /// accents but not case); 3 from tertiary; 4 from quaternary when the collation has one.</summary>
     private static int[] ActiveLevels(CollationOptions options, bool level4)
@@ -175,8 +176,8 @@ public sealed class Collator
 
     /// <summary>Back the common-prefix length <paramref name="p"/> of two (normalized) texts up to a boundary at
     /// which the element sequences on either side cannot depend on each other: not inside a surrogate pair, between
-    /// two STARTERS (a combining-mark run is never split — a discontiguous contraction may reach across marks), and
-    /// with no contraction START within <see cref="CollationTable.MaxContractionLength"/> code points before it (a
+    /// two starters (a combining-mark run is never split, a discontiguous contraction may reach across marks), and
+    /// with no contraction start within <see cref="CollationTable.MaxContractionLength"/> code points before it (a
     /// contraction, contiguous or discontiguous, extends forward from its first code point only). Returns 0 when no
     /// safe boundary exists in the prefix.</summary>
     private int SafeBoundary(ReadOnlySpan<char> a, ReadOnlySpan<char> b, int p)
@@ -187,7 +188,7 @@ public sealed class Collator
         {
             // Never split a surrogate pair.
             if (char.IsHighSurrogate(a[p - 1]) && p < a.Length) { p--; continue; }
-            // Between two starters: the char before p and the (first differing) chars at p in BOTH texts.
+            // Between two starters: the char before p and the (first differing) chars at p in both texts.
             if (t.IsNonStarter(CodePointBefore(a, p)) || (p < a.Length && t.IsNonStarter(CodePointAt(a, p))) || (p < b.Length && t.IsNonStarter(CodePointAt(b, p))))
             { p--; continue; }
             // No contraction may start within reach of the boundary.
@@ -217,7 +218,7 @@ public sealed class Collator
         return char.IsHighSurrogate(c) && index + 1 < s.Length && char.IsLowSurrogate(s[index + 1]) ? char.ConvertToUtf32(c, s[index + 1]) : c;
     }
 
-    /// <summary>Ordinal comparison by CODE POINT (not UTF-16 code unit — a supplementary character must sort after
+    /// <summary>Ordinal comparison by code point (not UTF-16 code unit, a supplementary character must sort after
     /// every BMP character, where code-unit order would put its surrogates before U+E000..U+FFFF): the tie-break of
     /// <see cref="CollationStrength.Identical"/> and of the UCA conformance ordering.</summary>
     public static int CompareCodePoints(ReadOnlySpan<char> a, ReadOnlySpan<char> b)
@@ -238,8 +239,8 @@ public sealed class Collator
         }
     }
 
-    /// <summary>The materialized sort key of <paramref name="text"/> under this collator — compare keys built by the
-    /// SAME collator with <see cref="CollationKey.CompareTo"/>; the order equals <see cref="Compare(ReadOnlySpan{char},ReadOnlySpan{char})"/>.
+    /// <summary>The materialized sort key of <paramref name="text"/> under this collator: compare keys built by the
+    /// same collator with <see cref="CollationKey.CompareTo"/>; the order equals <see cref="Compare(ReadOnlySpan{char},ReadOnlySpan{char})"/>.
     /// (Under <see cref="CollationOptions.BackwardsSecondary"/> the level-2 weights are stored reversed, so the key
     /// order stays a plain level-by-level comparison.)</summary>
     public CollationKey GetKey(string? text)
@@ -263,16 +264,16 @@ public sealed class Collator
         return new CollationKey(perLevel, Strength == CollationStrength.Identical ? walked : null, this);
     }
 
-    /// <summary>⛔ THE PREFIX SHAPE of <paramref name="text"/> (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4, the
-    /// partial-key START): how far the level-1 weights of a LEADING PART of the text, walked on its own,
-    /// can fall short of its length, and how far one mapping can reach across a cut — the two numbers that bound which
-    /// level-1 weights of a text its truncation keeps (<see cref="PrefixShape"/>). A CUT is a position of the text that no
-    /// mapping straddles — UTS #10 S2.1's single code point, Hangul syllable or longest contraction, a discontiguous one
-    /// to its furthest mark — and that begins with a starter, so the walk of the text before it is the walk of that part
+    /// <summary>The prefix shape of <paramref name="text"/> (the
+    /// partial-key START): how far the level-1 weights of a leading part of the text, walked on its own,
+    /// can fall short of its length, and how far one mapping can reach across a cut, the two numbers that bound which
+    /// level-1 weights of a text its truncation keeps (<see cref="PrefixShape"/>). A cut is a position of the text that no
+    /// mapping straddles (UTS #10 S2.1's single code point, Hangul syllable or longest contraction, a discontiguous one
+    /// to its furthest mark) and that begins with a starter, so the walk of the text before it is the walk of that part
     /// on its own (S2.1 takes the longest match, which a text that ends at the cut still offers, and a discontiguous scan
-    /// stops at a starter). The DEFICIT is the largest (cut − level-1 weights before it): an ignorable character (a
+    /// stops at a starter). The deficit is the largest (cut − level-1 weights before it): an ignorable character (a
     /// control, a soft hyphen, a variable under <see cref="AlternateHandling.Shifted"/>) raises it, an expansion lowers
-    /// it, and it is 0 for text whose characters each weigh one primary. The OVERHANG is the longest run between two
+    /// it, and it is 0 for text whose characters each weigh one primary. The overhang is the longest run between two
     /// consecutive cuts, less one: 0 when no mapping spans more than one character, 1 for a two-character contraction
     /// ("ch" under Czech). A text that needs normalization is walked in NFD with each walked character mapped back to the
     /// character it came from, so both numbers count positions of <paramref name="text"/> itself.</summary>
@@ -314,7 +315,7 @@ public sealed class Collator
         return new PrefixShape(deficit, overhang);
     }
 
-    /// <summary>True when <paramref name="text"/> is well-formed UTF-16 — the derived table orders every well-formed
+    /// <summary>True when <paramref name="text"/> is well-formed UTF-16: the derived table orders every well-formed
     /// text; an unpaired surrogate is walked as a code unit (deterministically) but has no defined collation, which
     /// is what the COBOL layer's EC-LOCALE-INCOMPATIBLE reports.</summary>
     public static bool IsWellFormed(ReadOnlySpan<char> text)
@@ -329,7 +330,7 @@ public sealed class Collator
         return true;
     }
 
-    /// <summary>Does the text need canonical decomposition before it is walked under this collator — it holds a
+    /// <summary>Does the text need canonical decomposition before it is walked under this collator: it holds a
     /// non-starter (a combining mark, so canonical reordering may apply), or, at <see cref="CollationStrength.Identical"/>,
     /// any decomposable character (the tie-break compares NFD forms)?</summary>
     public bool NeedsNormalization(ReadOnlySpan<char> text) =>
@@ -349,8 +350,8 @@ public sealed class Collator
         }
     }
 
-    /// <summary>Level 2 compared from the END of each text (UTS #35 <c>backwards</c> level 2 — Canadian French,
-    /// where the LAST accent difference decides): the non-zero level-2 weights of both texts are gathered into pooled
+    /// <summary>Level 2 compared from the end of each text (UTS #35 <c>backwards</c> level 2, Canadian French,
+    /// where the last accent difference decides): the non-zero level-2 weights of both texts are gathered into pooled
     /// buffers and compared right to left, a shorter sequence still sorting first when it is a (reversed) prefix.</summary>
     private int CompareLevelBackwards(ReadOnlySpan<char> a, ReadOnlySpan<char> b)
     {
@@ -394,7 +395,7 @@ public sealed class Collator
         }
     }
 
-    /// <summary>The next NON-ZERO weight of <paramref name="level"/> from the iterator, or −1 at the end.</summary>
+    /// <summary>The next non-zero weight of <paramref name="level"/> from the iterator, or −1 at the end.</summary>
     private int NextWeight(ref CollationElementIterator it, int level, ref bool afterVariable)
     {
         while (it.TryNext(out var ce))
@@ -405,7 +406,7 @@ public sealed class Collator
         return -1;
     }
 
-    /// <summary>Is the element VARIABLE under this collator's <see cref="MaxVariable"/>: its own marking (spaces and
+    /// <summary>Is the element variable under this collator's <see cref="MaxVariable"/>: its own marking (spaces and
     /// punctuation) for the default, else membership of the chosen groups' primary ranges.</summary>
     private bool IsVariable(in CollationElement element)
     {
@@ -440,13 +441,13 @@ public sealed class Collator
         return ranges.ToArray();
     }
 
-    /// <summary>The weight of <paramref name="element"/> at <paramref name="level"/> under this collator's settings —
+    /// <summary>The weight of <paramref name="element"/> at <paramref name="level"/> under this collator's settings,
     /// UTS #10 Table 12 for <see cref="AlternateHandling.Shifted"/>: a variable element moves its primary to level 4
-    /// and is 0 at levels 1–3; a primary-ignorable element FOLLOWING a variable one is 0 everywhere; every other
+    /// and is 0 at levels 1-3; a primary-ignorable element following a variable one is 0 everywhere; every other
     /// element keeps its three weights and takes the maximum ("no variable here") at level 4, raised by its tailored
     /// <see cref="CollationElement.Quaternary"/> weight. Under <see cref="AlternateHandling.NonIgnorable"/> the three
     /// weights are used as they are and level 4 (present only when the table has tailored quaternary weights) gives every
-    /// element that is not completely ignorable the same common weight raised by its tailored one, so the POSITION of a
+    /// element that is not completely ignorable the same common weight raised by its tailored one, so the position of a
     /// quaternary difference counts (ICU's <c>compareUpToQuaternary</c> does the same).
     /// With <see cref="CaseFirst"/> on, the level-3 weight is prefixed by the case bit (upper-first: uppercase 0,
     /// other 1; lower-first: the reverse) so case decides before width/compat/font/circled variants.</summary>
@@ -495,9 +496,9 @@ public sealed class Collator
     private int CaseRank(in CollationElement element) =>
         Options.CaseFirst == CaseFirst.Upper ? 2 - (int)element.Case : (int)element.Case;
 
-    /// <summary>The weight of <paramref name="element"/> at the CASE LEVEL (UTS #35 <c>caseLevel</c>): its
-    /// <see cref="CaseRank"/> plus one, for every element that has a weight at the level before it — a primary at
-    /// primary strength, a secondary above it, each under this collator's alternate handling — and 0 for the rest
+    /// <summary>The weight of <paramref name="element"/> at the case level (UTS #35 <c>caseLevel</c>): its
+    /// <see cref="CaseRank"/> plus one, for every element that has a weight at the level before it (a primary at
+    /// primary strength, a secondary above it, each under this collator's alternate handling) and 0 for the rest
     /// (the case bits of a primary-ignorable element at primary strength, and of an ignorable one, are not compared;
     /// ICU's <c>compareUpToQuaternary</c> skips them the same way).</summary>
     private int CaseWeight(in CollationElement element, ref bool afterVariable) =>

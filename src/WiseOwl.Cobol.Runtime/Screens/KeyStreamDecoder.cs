@@ -4,8 +4,8 @@
 namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
-/// The keys a character stream carries, for a standard input that is not a terminal
-/// (docs/rearchitecture/DESIGN-screen-facility.md section 5.4, "The key stream"). A line feed, a carriage return, and a carriage
+/// The keys a character stream carries, for a standard input that is not a terminal.
+/// A line feed, a carriage return, and a carriage
 /// return with its line feed are each one Enter; a horizontal tab is Tab; backspace and delete (U+007F) are Backspace; the xterm
 /// and VT220 sequences are the named keys; an escape that begins no such sequence is Escape, and the character after it stays in
 /// the stream; any other control character is a key the editor refuses; any other character is itself; the end of the stream is

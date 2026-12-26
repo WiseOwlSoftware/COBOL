@@ -8,7 +8,7 @@
     "argument literal and, through §2023:8.4.3.4.3 SR3, every argument of an inline method invocation."
   ],
   "no1985Reason": "No1985Oo",
-  "doc": "COBOL2454 — a zero-length literal-2 INVOKE argument.",
+  "doc": "COBOL2454: a zero-length literal-2 INVOKE argument.",
   "arms": [
     {
       "name": "ZeroLengthLiteral",

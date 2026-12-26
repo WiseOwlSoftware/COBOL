@@ -10,7 +10,7 @@ internal enum NameTier
     /// <summary>The method's own table of the class declares it: that declaration is the one the word names.</summary>
     Method,
 
-    /// <summary>The method declares the word in ANOTHER class: the element's declaration of it is inaccessible, and the word names
+    /// <summary>The method declares the word in another class: the element's declaration of it is inaccessible, and the word names
     /// nothing of this class.</summary>
     Hidden,
 
@@ -19,8 +19,7 @@ internal enum NameTier
 }
 
 /// <summary>
-/// ⛔ THE ONE METHOD-OVERLAY PRECEDENCE of a name class that a method and its element both declare (docs/rearchitecture/
-/// DESIGN-architecture-review.md section 8.3 (10), "The method tier"): in a method, the class's table of
+/// The one method-overlay precedence of a name class that a method and its element both declare: in a method, the class's table of
 /// the method's <see cref="MethodTier"/> answers first (§2023:11.7.4 GR5, "the use of that word in this method refers to the
 /// declaration in this method"); a method declaration of the spelling in any other class (<see cref="MethodTiers.Declares(
 /// OoMethodDataScope, CobolName)"/>) leaves nothing, because the containing object's declaration is then "inaccessible to this

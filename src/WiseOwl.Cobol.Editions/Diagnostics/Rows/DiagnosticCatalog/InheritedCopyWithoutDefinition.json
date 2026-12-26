@@ -13,7 +13,7 @@
   "citation": "§2002:9.3.9 / §2023:11.3.2",
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL9467 — a class of several superclasses needs a copy of a class imported from the external repository whose module",
+    "COBOL9467: a class of several superclasses needs a copy of a class imported from the external repository whose module",
     "was compiled without <c>--repository-definitions on</c> (or withheld it, COBOL9437): a copy is made from the class's definition",
     "(§2002:9.3.9 NOTE: \"as if their source code had a copy of the superclass definitions\"), and the importer has only its signatures.",
     "Raised only when no class of the lineage serves as the emitted base without that copy (the standard class BASE alone always",

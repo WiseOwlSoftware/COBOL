@@ -5,20 +5,20 @@ using WiseOwl.Cobol.Runtime.IO.Host;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ WHAT THE RUN UNIT KNOWS ABOUT THE CROSS-RUN-UNIT MUTEX OF ONE KEYED STORE (ISO §2023:9.1.15, <i>"Multiple
+/// What the run unit knows about the cross-run-unit mutex of one keyed store (ISO §2023:9.1.15, <i>"Multiple
 /// paths of access may exist in the same runtime element, contained elements, separate runtime elements within the same run
 /// unit, or runtime elements in different run units"</i>): how many of its statements are inside it, and through which endpoint
 /// it is held. One per <see cref="KeyedStore"/> (<see cref="KeyedStore.Statement"/>), so every connector of the run unit on the
 /// physical file shares it: a run unit is one thread of control, so a nested entry re-enters rather than deadlocking against
 /// itself. This type owns the count and the hold and nothing else; what a coherent entry reads and settles once it holds the
-/// mutex is the connector's statement entry (<c>KeyedConnector.Enter</c>; DESIGN-runtime-library.md 2.2.1.7).
+/// mutex is the connector's statement entry (<c>KeyedConnector.Enter</c>).
 /// </summary>
 internal sealed class StoreStatementMutex
 {
     /// <summary>How many statements of this run unit are inside the store's cross-run-unit mutex.</summary>
     private int _depth;
 
-    /// <summary>The endpoint holding the mutex while <see cref="_depth"/> is non-zero — null when no statement is inside it, or
+    /// <summary>The endpoint holding the mutex while <see cref="_depth"/> is non-zero: null when no statement is inside it, or
     /// when the host cannot carry the lock.</summary>
     private RegionLocks? _holder;
 
@@ -28,7 +28,7 @@ internal sealed class StoreStatementMutex
     /// <summary>Whether the mutex is held through an endpoint (the host carries the lock).</summary>
     internal bool Held => _holder is not null;
 
-    /// <summary>Count one more statement inside; true when it is the OUTERMOST, which must take the mutex (<see cref="Hold"/>).</summary>
+    /// <summary>Count one more statement inside; true when it is the outermost, which must take the mutex (<see cref="Hold"/>).</summary>
     internal bool EnterOutermost() => _depth++ == 0;
 
     /// <summary>Take the mutex through <paramref name="regions"/> (<see cref="HostRegionLocks.HoldStoreMutex"/>), waiting for another

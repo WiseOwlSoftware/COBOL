@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.Communication;
 [GeneratedCodeCallable]
 public sealed class CdActivation
 {
-    /// <summary>The parameterless constructor generated code calls (kb/Work PB6850).</summary>
+    /// <summary>The parameterless constructor generated code calls.</summary>
     [GeneratedCodeCallable]
     public CdActivation() { }
 

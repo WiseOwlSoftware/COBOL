@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Compiler.Binding.NameTables;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The configuration and OPTIONS a CLASS DEFINITION establishes, which its OBJECT and FACTORY halves inherit (ISO §2023:12.3.4
+/// The configuration and OPTIONS a CLASS definition establishes, which its OBJECT and FACTORY halves inherit (ISO §2023:12.3.4
 /// GR1: "The entries explicitly or implicitly specified in the configuration section of a source unit that contains other
 /// source units apply to each directly or indirectly contained source unit"; §2023:11.9.4 GR1 for the OPTIONS paragraph; a half
 /// is a source unit the class definition contains, §2023:3.165). Produced once per class by <see cref="ConfigurationStep"/>'s
@@ -17,12 +17,12 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// </summary>
 /// <param name="Slice">The class definition's frozen configuration slice.</param>
 /// <param name="Names">The class definition's symbol table, whose configuration-section names the halves inherit
-/// (<see cref="SymbolTable.InheritConfigurationNames"/>; docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 4").</param>
+/// (<see cref="SymbolTable.InheritConfigurationNames"/>).</param>
 internal sealed record ClassConfiguration(ConfigurationSlice Slice, SymbolTable Names);
 
 /// <summary>
-/// Where a unit's configuration slice comes from — a closed union with one arm per kind of unit the standard gives a
-/// configuration (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)). The arms are nested
+/// Where a unit's configuration slice comes from: a closed union with one arm per kind of unit the standard gives a
+/// configuration. The arms are nested
 /// sealed records of an abstract record whose only constructor is private, so no other arm can exist;
 /// <see cref="ConfigurationStep.Produce"/> switches over them.
 /// </summary>
@@ -40,7 +40,7 @@ internal closed record ConfigurationSource
     /// from the container's model (§2023:11.9.4 GR1).</summary>
     internal sealed record Contained(ConfigurationSlice Container, SymbolTable ContainerNames) : ConfigurationSource;
 
-    /// <summary>An OBJECT or FACTORY half: its class definition's configuration (§2023:12.3.4 GR1 — the class contains the half)
+    /// <summary>An OBJECT or FACTORY half: its class definition's configuration (§2023:12.3.4 GR1, the class contains the half)
     /// overlaid clause by clause by the half's own SPECIAL-NAMES, the one configuration paragraph §2023:12.3.3 SR3 leaves it
     /// ("The SOURCE-COMPUTER, OBJECT-COMPUTER, and REPOSITORY paragraphs shall not be specified in a factory definition
     /// or an instance definition"). <paramref name="HalfOptions"/> is the half's own OPTIONS paragraph.</summary>
@@ -48,12 +48,12 @@ internal closed record ConfigurationSource
 }
 
 /// <summary>
-/// ⛔ THE ONE PRODUCER OF A UNIT'S CONFIGURATION SLICE (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)). Every unit, outermost or contained or a class half, gets its slice here, before its first data phase (the
+/// The one producer of a unit's configuration slice. Every unit, outermost or contained or a class half, gets its slice here, before its first data phase (the
 /// unit's first literal and PICTURE already read it), from the arm its kind names (<see cref="ConfigurationSource"/>): the
 /// container's whole configuration-derived state and OPTIONS baseline, the OPTIONS paragraph an OO definition carries on its
-/// skeleton, the class definition's configuration for a half. What the unit's OWN CONFIGURATION SECTION and OPTIONS
+/// skeleton, the class definition's configuration for a half. What the unit's own configuration section and OPTIONS
 /// paragraph add is bound over the seeded slice by <c>DataBinder.BindDeclarations</c>.
-/// <para>The REPOSITORY class- and interface-specifiers (<see cref="Compiler.Oo.OoRepositoryScope"/>) are not in the slice:
+/// <para>The REPOSITORY class- and interface-specifiers (<c>RepositoryScope</c>) are not in the slice:
 /// the class table resolves them in pass 1, before any binder exists (<c>SourceElementScopes.RepositoryScopeFor</c>), so that scope
 /// stays the pre-bind product of the source elements' parse trees.</para>
 /// </summary>
@@ -91,15 +91,15 @@ internal static class ConfigurationStep
     public static ClassConfiguration ForClass(DataBinder classUnit) => new(classUnit.State.Configuration, classUnit.Symbols);
 
     /// <summary>
-    /// ⛔ ISO §2023:12.3.4 GR1 — "The entries explicitly or implicitly specified in the configuration section of a source unit
-    /// that contains other source units apply to each directly or indirectly contained source unit" — and §2023:12.3.3 SR1
-    /// forbids the containee a configuration section of its own, so a contained program CANNOT restate DECIMAL-POINT IS
+    /// ISO §2023:12.3.4 GR1 ("The entries explicitly or implicitly specified in the configuration section of a source unit
+    /// that contains other source units apply to each directly or indirectly contained source unit") and §2023:12.3.3 SR1
+    /// forbids the containee a configuration section of its own, so a contained program cannot restate DECIMAL-POINT IS
     /// COMMA, CURRENCY SIGN, a CLASS, an ALPHABET, the PROGRAM COLLATING SEQUENCE or a switch and is entitled to inherit every
-    /// one of them. The container itself inherited from ITS container first (units bind container-first), so one level carries
-    /// the whole ancestry. ONE method, the WHOLE configuration-derived state:
+    /// one of them. The container itself inherited from its container first (units bind container-first), so one level carries
+    /// the whole ancestry. One method, the whole configuration-derived state:
     /// inheriting only the REPOSITORY sets would leave, inside a contained program of a DECIMAL-POINT IS COMMA
-    /// unit, NUMVAL("123,45") valuing 0 while NUMVAL("123.45") values 123.45 — the exact inversion of §2023:15.67.3 AR5, with no
-    /// diagnostic (AR-15.67.3-5). The SYMBOLIC CHARACTERS figurative constants (§2023:12.3.7.4 GR11 a; §2023:8.4.6.1 lists
+    /// unit, NUMVAL("123,45") valuing 0 while NUMVAL("123.45") values 123.45, the exact inversion of §2023:15.67.3 AR5, with no
+    /// diagnostic. The SYMBOLIC CHARACTERS figurative constants (§2023:12.3.7.4 GR11 a; §2023:8.4.6.1 lists
     /// symbolic-character among the names a configuration section declares for "any source element contained within that
     /// source element") carry their containment distance, so a nearer
     /// declaration of the spelling hides them (<see cref="ConfigurationNames.HidesSymbolic"/>). The names a
@@ -114,23 +114,22 @@ internal static class ConfigurationStep
         foreach (var (k, v) in from.DeclaredCurrencySigns) into.DeclaredCurrencySigns.TryAdd(k, v);
         into.ExplicitCurrencyStrings.UnionWith(from.ExplicitCurrencyStrings);
         into.DollarSpecified = from.DollarSpecified;
-        // OBJECT-COMPUTER … PROGRAM COLLATING SEQUENCE (§2023:12.3.6.4 GR9–GR11) and CHARACTER CLASSIFICATION (GR1 — every
+        // OBJECT-COMPUTER … PROGRAM COLLATING SEQUENCE (§2023:12.3.6.4 GR9-GR11) and CHARACTER CLASSIFICATION (GR1, every
         // OBJECT-COMPUTER clause applies to the contained units)
         into.CollatingSequence = from.CollatingSequence;
         into.Classification = from.Classification;
         into.NationalCollating = from.NationalCollating;
-        // REPOSITORY (§2023:12.3.8). The containee's OWN specifier wins on a name clash — TryAdd, the sibling posture, and the one
+        // REPOSITORY (§2023:12.3.8). The containee's own specifier wins on a name clash, TryAdd, the sibling posture, and the one
         // §2023:12.3.8.3 SR15 shape that matters here (the containee may re-specify a name the container also declares).
         // §2023:12.3.8.2's program-specifiers reach contained units on the same rule: §2023:12.3.8.4 GR10 scopes
         // program-prototype-name-1 "throughout the scope of the containing environment division". They, and the user-defined-function
-        // specifiers, are the symbol table's, inherited beside this call (SymbolTable.InheritConfigurationNames; DESIGN-listing.md
-        // section 6.7.1, step 6b slices 6 and 7).
+        // specifiers, are the symbol table's, inherited beside this call (SymbolTable.InheritConfigurationNames).
         into.RepositoryIntrinsics.UnionWith(from.RepositoryIntrinsics);
         if (from.RepositoryAllIntrinsic) into.RepositoryAllIntrinsic = true;
         // CURSOR and CRT STATUS (§2023:12.3.7.3 SR4 makes the two items GLOBAL so that a contained program's ACCEPT stores into them):
         // the one instance, which the container's resolve pass completes.
         into.ScreenClauses = from.ScreenClauses;
-        // OPTIONS (§2023:11.9.4 GR1) — the unit's own OPTIONS paragraph overrides clause by clause when it binds.
+        // OPTIONS (§2023:11.9.4 GR1): the unit's own OPTIONS paragraph overrides clause by clause when it binds.
         into.InheritedOptions = from.Options;
     }
 }

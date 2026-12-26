@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.Cil.Emission;
 
 /// <summary>
-/// ⛔ THE MEMBERS C# SYNTHESIZES FOR A RECORD STRUCT (C# 10 record structs, the "Members of a record struct" rules; the Roslyn image of a published COBOL record is the
+/// The members C# synthesizes for a record struct (C# 10 record structs, the "Members of a record struct" rules; the Roslyn image of a published COBOL record is the
 /// reference): a <see cref="TypeDeclKind.RecordStruct"/> states only its own members, and the IL emitter adds what the C# compiler adds, with Roslyn's names, flags,
 /// attributes and bodies, so a host sees the same type whichever back end wrote it.
 /// <list type="bullet">
@@ -23,7 +23,8 @@ namespace WiseOwl.Cobol.Backend.Cil.Emission;
 /// <c>", "</c>; a value type's value by its own <c>ToString()</c> (a constrained call, no box), a reference's by <c>Append(object)</c>; true when it appended any.</item>
 /// </list>
 /// Each is <c>CompilerGenerated</c>; the instance ones are readonly members (<c>IsReadOnly</c>), since a record struct's synthesized members do not change the instance. A record
-/// struct that declares one of these itself is refused, loudly: C# then synthesizes the rest around it, a rule the lowering has no record struct that needs.
+/// struct that declares a member with one of these names is refused with an exception: C# would synthesize the other members around it, and no record struct the
+/// lowering makes needs that rule.
 /// </summary>
 internal sealed class IlRecordStructMembers(IlReferences refs, TypeDecl type, IlTypeDef def)
 {
@@ -216,7 +217,7 @@ internal sealed class IlRecordStructMembers(IlReferences refs, TypeDecl type, Il
     /// <summary>The public instance fields and readable properties, in the order the declaration holds them, each with how its value is loaded onto the stack from <c>this</c>.</summary>
     private IEnumerable<(string Name, IlType Type, Action<IlBodyBuilder> Load)> Printed()
     {
-        // each field and property by its name, once: a COBOL record is a record struct of hundreds of members, and a search of them per member is quadratic (kb/Work PB7254)
+        // each field and property by its name, once: a COBOL record is a record struct of hundreds of members, and a search of them per member is quadratic
         Dictionary<string, IlFieldDef> fields = def.Fields.ToDictionary(static d => d.Name, StringComparer.Ordinal);
         Dictionary<string, IlPropertyDef> properties = def.Properties.ToDictionary(static p => p.Name, StringComparer.Ordinal);
         foreach (EmitMember member in type.Members)

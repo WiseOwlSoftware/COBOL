@@ -10,7 +10,6 @@
     "forms of the clause, and both forms of the condition-name-1 phrase (f and g) specify an ON phrase, naming ",
     "implementor-name-1 or file-name-1: condition-name-1 without one is no form of the clause."
   ],
-  "comment": "`RERUN EVERY 100 RECORDS OF F` and `RERUN ON F EVERY 10 CLOCK-UNITS` compiled clean at --std 85.",
   "arms": [
     {
       "name": "WhenEitherInteger1RecordsPhrase",

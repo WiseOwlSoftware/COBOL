@@ -5,12 +5,12 @@ using System.Buffers;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ IDENTIFIER-1 OF AN UNSTRING, EXAMINED WHERE ITS CHARACTERS STAND (ISO §2023:14.9.48.4 GR11): the characters of a string, or the positions of a view of a storage area
+/// Identifier-1 of an UNSTRING, examined where its characters stand (ISO §2023:14.9.48.4 GR11): the characters of a string, or the positions of a view of a storage area
 /// (<see cref="CharacterArea.UnstringFrom"/>, <see cref="CharacterArea.NationalUnstringFrom"/>). An examination costs the positions it examines and never the sender, so a loop
 /// that takes a long item apart by a POINTER is linear in the item, whatever holds it. Its two operations are what <see cref="CobolStringOps.UnstringExtract"/> and
 /// <see cref="CobolStringOps.UnstringSkipRun"/> state.
 /// <para>A value over an area sees the stores made into the area's characters until the area is given a new image, so a statement whose own stores can reach its sender takes
-/// the value again after them, as it reads a string again (docs/CONFORMANCE.md D-UNS1).</para>
+/// the value again after them, as it reads a string again (docs/conformance D-UNS1).</para>
 /// </summary>
 [GeneratedCodeCallable]
 public readonly struct UnstringSender
@@ -49,13 +49,13 @@ public readonly struct UnstringSender
         matched = -1;
         int pos = (int)(pointer - 1);
         if (pos >= length)
-            // GR11g — sender exhausted: not acted upon. The INITIATING receiving area is the exception: §1985:VI.6.27.4 GR13 makes the
+            // GR11g: sender exhausted: not acted upon. The INITIATING receiving area is the exception: §1985:VI.6.27.4 GR13 makes the
             // transfer at initiation unconditional, so a sender of size 0 with no POINTER phrase (the one way the initiation
             // reaches here; a written pointer past the end is the GR17a overflow, 2002+ ends at GR2) examines ZERO characters,
             // delimited by the end of the sender, and the receiving area is acted upon with an empty field.
             return initiating ? 0 : -1;
 
-        bool anyDelim = false;                                       // GR9 — all zero-length ⇒ as if DELIMITED absent
+        bool anyDelim = false;                                       // GR9: all zero-length ⇒ as if DELIMITED absent
         for (int d = 0; d < delimiters.Length; d++)
             if (delimiters[d].Length > 0) { anyDelim = true; break; }
 
@@ -64,7 +64,7 @@ public readonly struct UnstringSender
         if (!anyDelim)
         {
             int size = receiverSize < 0 ? 0 : receiverSize;
-            extractLen = Math.Min(size, length - pos);               // GR11b — size-bounded examination
+            extractLen = Math.Min(size, length - pos);               // GR11b: size-bounded examination
         }
         else
         {
@@ -73,18 +73,18 @@ public readonly struct UnstringSender
             {
                 extractLen = best;
                 string del = delimiters[bestIdx];
-                delimiter = del;                                     // ONE occurrence for DELIMITER IN (GR7 / GR11d)
+                delimiter = del;                                     // One occurrence for DELIMITER IN (GR7 / GR11d)
                 matched = bestIdx;
                 consumed = del.Length;                               // the ALL repeats are SkipRun's (GR7)
             }
             else
-                extractLen = length - pos;                           // GR11b — sender end ends the examination
+                extractLen = length - pos;                           // GR11b: sender end ends the examination
         }
 
         field = extractLen == 0 ? ""
             : national ? NationalImage.ReadWindow(storage, pos * NationalImage.BytesPerNational, extractLen) : new string(storage.Slice(pos, extractLen));
-        pointer = pos + extractLen + consumed + 1;                    // GR13 — per character examined, delimiters included
-        return extractLen;                                            // GR11e / GR4 — delimiter characters excluded
+        pointer = pos + extractLen + consumed + 1;                    // GR13: per character examined, delimiters included
+        return extractLen;                                            // GR11e / GR4: delimiter characters excluded
     }
 
     /// <summary>Consume the repeats of an ALL delimiter (<see cref="CobolStringOps.UnstringSkipRun"/>).</summary>

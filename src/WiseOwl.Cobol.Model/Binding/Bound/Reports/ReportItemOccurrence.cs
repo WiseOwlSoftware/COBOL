@@ -4,10 +4,10 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 
 /// <summary>
-/// ⛔ ONE OCCURRENCE OF A VALUE-CARRYING REPORT ENTRY — what one rolled addition adds. It is the
+/// One occurrence of a value-carrying report entry: what one rolled addition adds. It is the
 /// entry's counter occurrence (<see cref="Sum"/>), or the operand of its SOURCE or VALUE clause for this occurrence
-/// (<see cref="Source"/> — §2023:13.18.63.4 GR23 / §2023:13.18.53.4 GR4: successive operands to successive repeating items, so
-/// occurrence n takes operand n mod count), and it carries the FULL presence chain §2023:13.18.54.4 GR11 asks ("declared
+/// (<see cref="Source"/>, §2023:13.18.63.4 GR23 / §2023:13.18.53.4 GR4: successive operands to successive repeating items, so
+/// occurrence n takes operand n mod count), and it carries the full presence chain §2023:13.18.54.4 GR11 asks ("declared
 /// to be absent as a result of a PRESENT WHEN clause or an OCCURS clause with the DEPENDING phrase"): every condition
 /// from the 01 entry down to the entry, and this replay's DEPENDING tests.
 /// </summary>
@@ -25,12 +25,12 @@ public sealed class ReportItemOccurrence : IReportPresence
     /// with the rest of the report's clause operands; null for a SUM entry.</summary>
     public ReportFieldSource? Source { get; init; }
 
-    /// <summary>The VARYING counters in scope at the entry (§2023:13.18.64.3 SR2) — what its SOURCE operand may name.</summary>
+    /// <summary>The VARYING counters in scope at the entry (§2023:13.18.64.3 SR2): what its SOURCE operand may name.</summary>
     public List<ReportVaryingUse> Varyings { get; } = [];
 
     /// <summary>The VARYING counters a PRESENT WHEN condition of this entry's chain (a SUM entry's occurrence reads its counter's) names, as the uses to declare when the
-    /// chain is evaluated (§2023:13.18.64.3 SR2 — a counter is referenced "within the current entry or a subordinate entry";
-    /// §2023:13.18.38.4 GR11 — with a VARYING clause "the action of these clauses may vary from one repetition to
+    /// chain is evaluated (§2023:13.18.64.3 SR2, a counter is referenced "within the current entry or a subordinate entry";
+    /// §2023:13.18.38.4 GR11, with a VARYING clause "the action of these clauses may vary from one repetition to
     /// another"). Empty when no condition names a counter: the chain then reads the same at every repetition and the
     /// presence probe declares nothing.</summary>
     public IReadOnlyList<ReportVaryingUse> PresentCounters
@@ -40,13 +40,13 @@ public sealed class ReportItemOccurrence : IReportPresence
     }
     private IReadOnlyList<ReportVaryingUse> _presentCounters = [];
 
-    /// <summary>Those of the counters the SOURCE operand names — whose value is the entry's own occurrence's
+    /// <summary>Those of the counters the SOURCE operand names, whose value is the entry's own occurrence's
     /// (§2023:13.18.64.4 GR3: FROM for the first, BY added for each later one), a compose-local when the entry prints. The
     /// emitter gives a rolled addition of such an operand the same locals for the occurrence it adds.</summary>
     internal IReadOnlyList<ReportVaryingModel> CountersNamed() =>
         Source?.Words is { } operand ? [.. Varyings.Select(u => u.Counter).Where(c => operand.Contains(c.Name))] : [];
 
-    // A SUM entry's chain IS its counter occurrence's (the same lists, so the engine's reset and a rolled addition
+    // A SUM entry's chain is its counter occurrence's (the same lists, so the engine's reset and a rolled addition
     // read one answer); a SOURCE / VALUE entry owns its own.
     private readonly List<ReportPresentWhen> _presentWhenClauses = [];
     private readonly List<BoundCondition> _presentWhen = [];

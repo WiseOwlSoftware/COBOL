@@ -6,21 +6,21 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
-/// <summary>⛔ THE ONE EMIT OF A TABLE'S INITIAL CONTENT FROM ITS OCCURRENCE RUNS. Every lane that
-/// writes the initial state of a table — the record-struct arrays (<see cref="FieldInitializer.FieldInit"/>), the
+/// <summary>The one emit of a table's initial content from its occurrence runs. Every lane that
+/// writes the initial state of a table, the record-struct arrays (<see cref="FieldInitializer.FieldInit"/>), the
 /// character-image and bit-carrier seeds (<see cref="ImageInitializer"/>), the dynamic-capacity seed switch
-/// (<see cref="ValueInitializer.DynTableNew"/>) and the group-VALUE slicer (<see cref="GroupValueSlicer"/>) — composes
-/// ONE element per run period and emits the run, never one element per occurrence. The runs come from
+/// (<see cref="ValueInitializer.DynTableNew"/>) and the group-VALUE slicer (<see cref="GroupValueSlicer"/>), composes
+/// one element per run period and emits the run, never one element per occurrence. The runs come from
 /// <see cref="TableValueRuns.Of"/> (or, for the slicer, <see cref="TableValueRuns.OfRepeats"/>), so the emitted text is
-/// proportional to the table's DESCRIPTION, not to its element count: a `10000 x 10000` table does not compile to an
+/// proportional to the table's description, not to its element count: a `10000 x 10000` table does not compile to an
 /// array literal of one hundred million element initializers.
-/// <para>⛔ EMIT-TREE NODES (kb/Work PB6882, decision 8): each form is a node of the Tables family built with <see cref="EmitBuilder"/> and <c>RuntimeRefs</c>, and an element is a node too, composed by a producer that
+/// <para>EMIT-TREE nodes: each form is a node of the Tables family built with <see cref="EmitBuilder"/> and <c>RuntimeRefs</c>, and an element is a node too, composed by a producer that
 /// states nodes. Elements are compared by their canonical dump (<see cref="EmitTreeDump"/>), the one equality of nodes.</para></summary>
 internal static class OccurrenceRunEmit
 {
     private static readonly PrimitiveType IntType = SeedNodes.IntType;
 
-    /// <summary>Every occurrence 1..<paramref name="n"/> in one uniform run — a table whose occurrences all
+    /// <summary>Every occurrence 1..<paramref name="n"/> in one uniform run: a table whose occurrences all
     /// initialize alike (§2023:13.18.63.4 GR9).</summary>
     public static IReadOnlyList<OccurrenceRun> Uniform(int n) => n > 0 ? [new OccurrenceRun(1, n, 1)] : [];
 
@@ -45,7 +45,7 @@ internal static class OccurrenceRunEmit
     }
 
     /// <summary>A DYNAMIC-capacity table's per-occurrence seed, <c>(int __i) =&gt; …</c> over occurrences
-    /// 1..cap (the runs), and <paramref name="beyond"/> for every other occurrence number — the element as it
+    /// 1..cap (the runs), and <paramref name="beyond"/> for every other occurrence number: the element as it
     /// stands with no table VALUE keyed to it. A run that composes exactly <paramref name="beyond"/> needs no arm.</summary>
     public static EmitExpr Switch(EmitBuilder b, EmitType elementType, IReadOnlyList<OccurrenceRun> runs, Func<int, EmitExpr> elementAt, EmitExpr beyond)
     {
@@ -62,7 +62,7 @@ internal static class OccurrenceRunEmit
         return Lambda(b, new GenericInstance(RuntimeRefs.Types.Func_2, [IntType, elementType]), [parameter], body);
     }
 
-    /// <summary>A table's initial IMAGE (a string expression): each run's period of element images concatenated
+    /// <summary>A table's initial image (a string expression): each run's period of element images concatenated
     /// once and repeated (<c>CobolString.Repeat</c>), the remainder of a periodic run appended.</summary>
     public static EmitExpr Image(EmitBuilder b, IReadOnlyList<OccurrenceRun> runs, Func<int, EmitExpr> elementAt)
     {
@@ -91,7 +91,7 @@ internal static class OccurrenceRunEmit
 
     private readonly record struct Arm(int First, int Last, bool Uniform, string Key, EmitExpr Expr);
 
-    /// <summary>One expression per (merged) run: its one element, or — for a periodic run — a switch on the
+    /// <summary>One expression per (merged) run: its one element, or (for a periodic run) a switch on the
     /// occurrence's phase within the run.</summary>
     private static List<Arm> Arms(EmitBuilder b, ParameterDecl parameter, IReadOnlyList<OccurrenceRun> runs, Func<int, EmitExpr> elementAt)
     {
@@ -113,7 +113,7 @@ internal static class OccurrenceRunEmit
         public int Length => Last - First + 1;
     }
 
-    /// <summary>Each run with its period's elements composed ONCE, adjacent uniform runs of identical element merged (an occurrence range two phrases split for no visible difference is one run).
+    /// <summary>Each run with its period's elements composed once, adjacent uniform runs of identical element merged (an occurrence range two phrases split for no visible difference is one run).
     /// Elements are compared by their canonical dump (<see cref="EmitTreeDump"/>), the one equality of nodes.</summary>
     private static List<ComposedRun> Merged(IReadOnlyList<OccurrenceRun> runs, Func<int, EmitExpr> elementAt)
     {

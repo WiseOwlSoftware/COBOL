@@ -3,26 +3,26 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE DESCRIPTION OF A BOUNDARY ITEM THAT BOTH SIDES OF A RUN-TIME-LOCATED CALL CAN STATE: the
-/// facts <see cref="CobolArg"/> carries for the activating element's storage (<see cref="CobolArg.Num"/> — a numeric item's
-/// whole PICTURE, SIGN and USAGE —, <see cref="CobolArg.Length"/> — its storage length — and
-/// <see cref="CobolArg.Description"/> — its whole §2023:14.8.2 description) and the same facts an activated unit REGISTERS for
-/// its own RETURNING item and for each of its FORMALS (<see cref="ProgramTable.Register"/>), so §2023:14.9.4.4 GR3d has
-/// something to compare at call initiation when the callee is located by name at run time. ONE description, and TWO
+/// The description of a boundary item that both sides of a run-time-located CALL can state: the
+/// facts <see cref="CobolArg"/> carries for the activating element's storage (<see cref="CobolArg.Num"/>, a numeric item's
+/// whole PICTURE, SIGN and USAGE, <see cref="CobolArg.Length"/>, its storage length, and
+/// <see cref="CobolArg.Description"/>, its whole §2023:14.8.2 description) and the same facts an activated unit registers for
+/// its own RETURNING item and for each of its formals (<see cref="ProgramTable.Register"/>), so §2023:14.9.4.4 GR3d has
+/// something to compare at call initiation when the callee is located by name at run time. One description, and two
 /// rules over it that live beside it and nowhere else: <see cref="ReturningViolation"/> for a RETURNING pair and
-/// <see cref="ArgumentViolation"/> for an argument and its formal. Each asks <see cref="ArgumentConformance"/> / <see cref="ReturningConformance"/> — the
-/// relations a universal INVOKE asks too — whenever both sides state a <see cref="Description"/>, and keeps for itself
+/// <see cref="ArgumentViolation"/> for an argument and its formal. Each asks <see cref="ArgumentConformance"/> / <see cref="ReturningConformance"/> (the
+/// relations a universal INVOKE asks too) whenever both sides state a <see cref="Description"/>, and keeps for itself
 /// only what a description does not hold: §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1's storage LENGTH.
 /// </summary>
 /// <param name="Num">The numeric item's profile; null for an item that is not numeric (character, group, pointer).</param>
 /// <param name="Length">The item's fixed storage length (see <see cref="CobolArg.Length"/>); <see cref="CobolArg.Unstated"/> otherwise.</param>
 /// <param name="Description">The item's §2023:14.8.2 / §2023:14.8.3 description (<see cref="ActivationDescription"/>), stated where
 /// the run-time check needs it; null when unstated.</param>
-/// <param name="Landing">⛔ THE FORMAL'S LANDING: what fills a record of the formal's description
-/// when the activating element could not at compile time (<see cref="Land"/>) — a NUMERIC formal's typed carrier
+/// <param name="Landing">the formal's landing: what fills a record of the formal's description
+/// when the activating element could not at compile time (<see cref="Land"/>), a NUMERIC formal's typed carrier
 /// (<see cref="CarrierLanding{T}"/>, ISO §2023:14.2.3 GR9 and GR10's "COMPUTE statement without the ROUNDED phrase" into
 /// <see cref="Num"/>'s description) or a non-numeric elementary formal's record builder (<see cref="MoveLanding"/>, GR9's
-/// "otherwise, a MOVE statement"). Stated by EVERY unit for each such formal, whatever its checking state, because the
+/// "otherwise, a MOVE statement"). Stated by every unit for each such formal, whatever its checking state, because the
 /// crossing's conversion is not a check; null for every other item (a group formal, whose GR4 move is its text adapter's
 /// character copy, and a formal of class index, object or pointer).</param>
 [method: GeneratedCodeCallable]
@@ -30,21 +30,21 @@ namespace WiseOwl.Cobol.Runtime;
 public readonly record struct BoundaryItem(NumProfile? Num, int Length = CobolArg.Unstated, ActivationDescription? Description = null,
     CarrierLanding? Landing = null)
 {
-    /// <summary>True when the item states anything to COMPARE — a native cell of a category with no profile, a pointer, a
+    /// <summary>True when the item states anything to compare: a native cell of a category with no profile, a pointer, a
     /// DYNAMIC LENGTH item and an ANY LENGTH item may state nothing, and nothing is comparable against them. A formal
     /// registered by a unit that does not check EC-PROGRAM-ARG-MISMATCH states its <see cref="Num"/> for its
     /// <see cref="Landing"/> only, and is never compared (the check runs only when both sides enable it).</summary>
     public bool IsStated => Num is not null || Length != CobolArg.Unstated || Description is not null;
 
-    /// <summary>⛔ ISO §2023:14.2.3 GR9's SECOND REGIME AND GR10 AT A RUN-TIME-LOCATED CALL, AND A COMPUTED BY CONTENT VALUE IN THE FIRST: the argument
+    /// <summary>ISO §2023:14.2.3 GR9's second regime and GR10 at a run-time-located CALL, and a computed by content value in the first: the argument
     /// <paramref name="arg"/> landed into "a data item with the same description and the same number of bytes as the formal
-    /// parameter" — by "a COMPUTE statement without the ROUNDED phrase" when this formal is numeric, by "otherwise, a MOVE
-    /// statement" when it is a non-numeric elementary item — so the activated element reads the allocated record "as if it
+    /// parameter" (by "a COMPUTE statement without the ROUNDED phrase" when this formal is numeric, by "otherwise, a MOVE
+    /// statement" when it is a non-numeric elementary item) so the activated element reads the allocated record "as if it
     /// were the argument and it were passed by reference". The SAME fill the activating element performs when it knows the
     /// formal at compile time (<see cref="CarrierLanding{T}"/> runs <see cref="CobolArgAdapt.LandForFormal{T}"/>, and
     /// <see cref="MoveLanding"/> the record builder the compiler renders from the receiving half of that MOVE), so the two
     /// lanes cannot answer differently; <paramref name="checking"/> is the activating CALL statement's EC-SIZE-TRUNCATION
-    /// state, as there. The argument unchanged when this formal states no landing — a formal of class index, object or
+    /// state, as there. The argument unchanged when this formal states no landing: a formal of class index, object or
     /// pointer, whose SET is the activated element's adapter's.</summary>
     public CobolArg Land(in CobolArg arg, bool checking) => Landing is { } landing ? landing.Land(arg, Num, checking) : arg;
 
@@ -60,12 +60,12 @@ public readonly record struct BoundaryItem(NumProfile? Num, int Length = CobolAr
             _ => "no stated description",
         };
 
-    /// <summary>Why a SENDING item <paramref name="sent"/> (the activated program's RETURNING item) and this RECEIVING item
+    /// <summary>Why a sending item <paramref name="sent"/> (the activated program's RETURNING item) and this receiving item
     /// do not conform, or null when they do. Both described: ISO §2023:14.8.3 whole
     /// (<see cref="ReturningConformance.CallReturningViolation"/>). Otherwise what both state is compared: an item with a
     /// numeric profile never conforms to one without (category), two profiles conform when they state one PICTURE, SIGN and
     /// USAGE (<see cref="NumProfile.ConformsTo"/>), and two lengths conform when equal. An item that states nothing is not
-    /// compared — its conformance is a compile-time fact.</summary>
+    /// compared: its conformance is a compile-time fact.</summary>
     public string? ReturningViolation(in BoundaryItem sent)
     {
         if (Description is { } receiving && sent.Description is { } sending)
@@ -78,10 +78,10 @@ public readonly record struct BoundaryItem(NumProfile? Num, int Length = CobolAr
             : "they are not described with the same PICTURE, SIGN and USAGE clauses (ISO §2023:14.8.3.3)";
     }
 
-    /// <summary>Why this ARGUMENT and the FORMAL it meets do not conform at a CALL whose activated program is located by
+    /// <summary>Why this argument and the formal it meets do not conform at a CALL whose activated program is located by
     /// name at run time, or null when they do. <paramref name="specifiedProgram"/> is true when the activating element has
-    /// a program-specifier for the program (§2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 2 — the clause identity, or the COMPUTE, SET
-    /// or MOVE validity), false for the dynamic lane (rule 1 — "the formal parameter shall be of the same length as the
+    /// a program-specifier for the program (§2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 2, the clause identity, or the COMPUTE, SET
+    /// or MOVE validity), false for the dynamic lane (rule 1, "the formal parameter shall be of the same length as the
     /// corresponding argument"). Both described: <see cref="ArgumentConformance.CallArgumentViolation"/> answers every
     /// rule but rule 1's length, which this item's <see cref="Length"/> answers for a pair of elementary items. A side that
     /// states no description is compared by length alone.</summary>

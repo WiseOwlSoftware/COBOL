@@ -3,8 +3,8 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE HANDLE A CLOSE UNDER COMMIT CONTROL KEPT, GIVEN BACK FOR A HOST QUESTION ITS OWN SHARE MODE WOULD REFUSE, AND PUT BACK
-/// UNLESS THE QUESTION'S ANSWER LETS IT GO (DESIGN-runtime-library.md 2.2.2.14).
+/// The handle a CLOSE under COMMIT control kept, given back for a host question its own share mode would refuse, and put back
+/// unless the question's answer lets it go.
 /// The kept handle is the connector's own (§2023:9.1.13.9 GR1e speaks of a file <i>"currently open by another file connector"</i>; §2023:14.9.10.4
 /// GR15 of a file <i>"locked by another file connector"</i>), yet its share mode refuses the host's probe of another handle, and a
 /// Windows handle not opened for deletion blocks a removal. Two questions give it back, both asked by <see cref="FileConnector"/> in
@@ -13,10 +13,10 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// (<see cref="TakeBackAfterTheProbe"/>) and otherwise leaves it to the OPEN in progress; and a DELETE FILE's removal
 /// (<c>FileConnector.GiveBackForRemoval</c>), whose Table 19 file lock goes too once the capture is about to run
 /// (<see cref="SuspendFileLock"/>), because a column the host publishes through a handle on the file refuses the removal. Disposed
-/// before <see cref="Removed"/> — the DELETE FILE was unsuccessful anywhere before the file was removed — both are taken back, so the
+/// before <see cref="Removed"/> (the DELETE FILE was unsuccessful anywhere before the file was removed) both are taken back, so the
 /// file, and the run unit's transaction on it, stay as the CLOSE under commit control left them; <see cref="Removed"/> makes the
 /// give-back final. One instance per attempt; settled exactly once.
-/// <para>The organization says only how ITS kept handle goes and comes back (<see cref="GiveHandleBack"/>,
+/// <para>The organization says only how its kept handle goes and comes back (<see cref="GiveHandleBack"/>,
 /// <see cref="TakeHandleBack"/>) and what ends with a removal (<see cref="HandleLanded"/>); the order and the file-lock half are here.</para>
 /// </summary>
 internal closed class KeptHandleGiveBack(KeptFileLockSlot? slot) : IDisposable

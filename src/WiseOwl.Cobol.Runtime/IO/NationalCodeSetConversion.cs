@@ -17,7 +17,7 @@ public enum NationalMediumCode
 }
 
 /// <summary>
-/// ⛔ THE CODE-SET CONVERSION OF NATIONAL RECORDS (ISO §2023:13.18.13.4 GR6) for the two national coded character sets whose
+/// The CODE-SET conversion of national records (ISO §2023:13.18.13.4 GR6) for the two national coded character sets whose
 /// characters do not have the size they have in the record area. It converts a record whole, so the compiler registers it only
 /// for a file whose elementary items are all described as usage national (§2023:13.18.13.3 SR3 b).
 /// <para><b>The size of a record on the medium</b> (§2023:13.18.43.4 GR2: the RECORD clause specifies the size in the record area, and

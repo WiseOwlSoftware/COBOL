@@ -20,16 +20,11 @@
     "(§1985:VI.5.14.2), so it states no rule about where one may be written."
   ],
   "comment": [
-    "The §2023:13.18.60.3 USAGE DECLARATION-PLACEMENT family",
-    "Three syntax rules about WHERE a usage phrase may be written, none of which existed anywhere in the",
-    "compiler. SR14 is the headline: measured on 41bf3492, `01 G. 05 P USAGE POINTER.` compiled and ran, as",
-    "did a pointer member of a WEAK typedef template and a `05 Q SAME AS P` copy of a level-1 pointer. The",
-    "rule was verified against the PRINTED page (folio 505, PDF 535) before the screen was written — the",
-    "reading is restrictive enough that the falsely-restrictive-OCR hazard had to be excluded, and it was:",
-    "the transcription is character-for-character the printed rule.",
-    "⛔ SR14's list OMITS INDEX while the neighbouring SR4 INCLUDES it. That is deliberate drafting, not an",
-    "oversight to \"unify\": `05 IX USAGE INDEX.` inside an ordinary group is LEGAL and a positive golden pins",
-    "it. The two rules take two descriptors and two predicates for exactly that reason."
+    "The §2023:13.18.60.3 rules about where a usage phrase may be written. Under SR14 `01 G. 05 P USAGE POINTER.` is",
+    "refused, as are a pointer member of a weak typedef and a `05 Q SAME AS P` copy of a level-1 pointer.",
+    "SR14's list omits INDEX while the neighbouring SR4 includes it. That is how the standard is drafted, so do not unify",
+    "them: `05 IX USAGE INDEX.` inside an ordinary group is legal, and the two rules have separate descriptors and",
+    "predicates for that reason."
   ],
   "arms": [
     {

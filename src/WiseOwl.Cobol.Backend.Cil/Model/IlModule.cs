@@ -37,7 +37,7 @@ public sealed record IlNamespaceImport(string Namespace) : IlImport;
 public sealed record IlTypeAliasImport(string Alias, IlNamedType Type) : IlImport;
 
 /// <summary>
-/// AN IMPORT SCOPE (Portable PDB v1.0, ImportScope table): its imports and the scope that encloses it, the root having none. The
+/// An import scope (Portable PDB v1.0, ImportScope table): its imports and the scope that encloses it, the root having none. The
 /// chain from a method's scope to the root is the lexical nesting the method's code stands in, innermost first, as a C#
 /// compiler writes it: the root holds the module's own imports, then the compilation unit's, then one scope per segment of
 /// the namespace the code is declared in (Roslyn writes <c>namespace A.B;</c> as A's scope and B's inside it). Every local
@@ -69,7 +69,7 @@ public sealed class IlImportScope
 }
 
 /// <summary>
-/// ONE ASSEMBLY AS THE WRITER SEAM STATES IT (kb/Work PB6834; DESIGN-backend-abstraction section 3.5): the definitions in
+/// One assembly as the writer seam states it: the definitions in
 /// the order they are to be written, every reference interned, every method body finished (<see cref="IlBody"/>). The
 /// lowering builds it; a writer (<see cref="IIlWriter"/>) reads it and changes nothing. The same object is handed to
 /// both writers by the differential, so anything that differs between their outputs is a writer's doing.
@@ -149,7 +149,7 @@ public sealed class IlModule
         }
     }
 
-    /// <summary>What the types the module references state that the type loader reads (kb/Work PB7483; <see cref="ReferencedTypeShapes"/>): the classes and interfaces
+    /// <summary>What the types the module references state that the type loader reads (<see cref="ReferencedTypeShapes"/>): the classes and interfaces
     /// its own types extend and implement, so <see cref="Finish"/> refuses a type the runtime would not load (<see cref="IlTypeLoadRules"/>). The IL emitter states the
     /// compilation's references. Null: the module states nothing of them, and the type-load rules hold its types only to what the module itself defines (a
     /// referenced interface then demands nothing, and a referenced base class may supply any method).</summary>
@@ -171,7 +171,7 @@ public sealed class IlModule
     public string PdbFileName => AssemblyName + ".pdb";
 
     /// <summary>
-    /// CHECK THE MODULE ONCE AND FREEZE IT (kb/Work PB6834): <see cref="IlModuleValidator"/> runs here and nowhere else,
+    /// Check the module once and freeze it: <see cref="IlModuleValidator"/> runs here and nowhere else,
     /// and its success is the only way to the <see cref="IlFinishedModule"/> a writer (<see cref="IIlWriter"/>) accepts.
     /// After it every mutator of this module and of the types, fields and methods it defines throws, so the module a
     /// writer reads is the module that was checked. A second call returns the same finished module.
@@ -352,7 +352,7 @@ public sealed class IlModule
 
     private enum ShapeKind : byte { GenericType, Method, MethodInstance, Field, Modified }
 
-    /// <summary>The identity of a composed reference: its parts BY REFERENCE (each part is itself interned), so two
+    /// <summary>The identity of a composed reference: its parts compared by reference (each part is itself interned), so two
     /// requests for one shape find one object.</summary>
     private readonly struct ShapeKey(ShapeKind kind, object head, IlType? second, string name, bool hasThis, int arity, ImmutableArray<IlType> types)
         : IEquatable<ShapeKey>
@@ -414,7 +414,7 @@ public abstract record IlAttributeValue;
 public sealed record IlAttributePrimitive(IlPrimitive Kind, object? Value) : IlAttributeValue;
 
 /// <summary>An enumeration value. It carries the enumeration's underlying type, so no writer loads the enumeration's
-/// assembly to encode it (Mono.Cecil would; kb/Work PB6834).</summary>
+/// assembly to encode it (Mono.Cecil would).</summary>
 /// <param name="EnumType">The enumeration.</param>
 /// <param name="Underlying">Its underlying integer type.</param>
 /// <param name="Value">The value, widened.</param>
@@ -443,7 +443,7 @@ public sealed record IlAttributeEnum(IlNamedType EnumType, IlPrimitive Underlyin
 public sealed record IlAttributeArray(IlAttributeValue Element, ImmutableArray<IlAttributeValue> Elements) : IlAttributeValue;
 
 /// <summary>
-/// A MODULE THAT PASSED <see cref="IlModuleValidator"/> AND IS NEVER CHANGED AGAIN: the one thing a writer
+/// A module that passed <see cref="IlModuleValidator"/> and is never changed again: the one thing a writer
 /// (<see cref="IIlWriter"/>) accepts, made only by <see cref="IlModule.Finish"/>. It states the module read-only; the
 /// types, fields and methods it lists refuse every change, so what a writer reads is what was checked. A writer that
 /// needs to intern does so in its own tables.
@@ -493,7 +493,7 @@ public sealed class IlFinishedModule
 }
 
 /// <summary>
-/// THE WRITER SEAM (kb/Work PB6834; DESIGN-backend-abstraction section 3.5). A writer serializes one
+/// The writer seam. A writer serializes one
 /// <see cref="IlFinishedModule"/> to a PE image and, when asked, a portable PDB that the image's debug directory names
 /// <see cref="IlFinishedModule.PdbFileName"/>. It writes exactly what the module states: every instruction in the form
 /// given (<see cref="IlBody"/>), every body under the header form given (<see cref="IlBody.TinyHeader"/>), every definition

@@ -4,8 +4,8 @@ using WiseOwl.Cobol.Compiler.Binding.Model;        // PicInfo / Usage / UsageFam
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-/// <summary>⛔ WHICH OPERANDS NATIVE ARITHMETIC APPLIES TO (§2002:8.8.1.3): the usages, and the questions asked of a description and of a bound
-/// operand. Which OPERATIONS use native arithmetic is <c>NativeArithmeticOperations</c>, which reads this.</summary>
+/// <summary>Which operands native arithmetic applies to (§2002:8.8.1.3): the usages, and the questions asked of a description and of a bound
+/// operand. Which operations use native arithmetic is <c>NativeArithmeticOperations</c>, which reads this.</summary>
 internal static class NativeOperands
 {
     internal static bool IsNativeUsage(Usage usage) =>
@@ -16,7 +16,7 @@ internal static class NativeOperands
     /// <summary>Whether an operand of this description makes its operation use native arithmetic (§2002:8.8.1.3).</summary>
     internal static bool IsNativeOperand(PicInfo? pic) => pic is { } p && IsNativeUsage(p.Usage);
 
-    /// <summary>⛔ WHETHER A COMPARED OPERAND IS ONE "FOR WHICH NATIVE ARITHMETIC APPLIES": "one or both of the operands is an
+    /// <summary>Whether a compared operand is one "for which native arithmetic applies": "one or both of the operands is an
     /// operand for which native arithmetic applies, the comparison proceeds by the rules of native arithmetic regardless of the mode
     /// of arithmetic in effect" (§2002:8.8.4.1.1.3, §2014:8.8.4.1.1.3). It is an item of a native usage
     /// (<see cref="IsNativeOperand(PicInfo?)"/>), or an expression or function evaluated by native arithmetic

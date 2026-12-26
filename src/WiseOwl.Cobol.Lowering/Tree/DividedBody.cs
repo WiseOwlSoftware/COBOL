@@ -190,7 +190,7 @@ internal sealed class DividedBody
         }
     }
 
-    /// <summary>⛔ WHERE A RUN MUST END: the statements from <paramref name="first"/> up to the returned index (at most <paramref name="end"/>) can be moved. A statement stays when
+    /// <summary>Where a run must end: the statements from <paramref name="first"/> up to the returned index (at most <paramref name="end"/>) can be moved. A statement stays when
     /// <list type="bullet">
     /// <item>it declares a local a statement after the run names, or a label a statement outside the run jumps to: the declaration stays in the block, where both sides reach it;</item>
     /// <item>it names a local the run does not declare and C# passes to no method as this pass would: a reference, a pattern's variable (assigned only where the pattern matched) or one a lambda reads
@@ -267,7 +267,7 @@ internal sealed class DividedBody
         var localIndex = new Dictionary<int, int>();
         void Pass(EmitPlace place, string name, bool stored)
         {
-            // a declaration states that its variable may be null beside its type, never in it (rule D10)
+            // a declaration states that its variable may be null beside its type, never in it
             var (type, annotation) = place.Type is NullableType annotated ? (annotated.Inner, Nullability.Nullable) : (place.Type, Nullability.Oblivious);
             parameters.Add(b.Stamp(new ParameterDecl(name, type, annotation, null, RefKind: stored ? EmitRefKind.Ref : EmitRefKind.None)));
             arguments.Add(stored ? b.AddressOf(place) : b.Load(place));

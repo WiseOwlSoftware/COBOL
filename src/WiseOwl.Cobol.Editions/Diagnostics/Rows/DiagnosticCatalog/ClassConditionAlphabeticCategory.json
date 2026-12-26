@@ -11,8 +11,8 @@
   ],
   "rule1985": "§1985:IV.4.3.3 / §1985:VI.6.3.1.2",
   "doc": [
-    "COBOL6000 — the ALPHABETIC / class-name class condition over a boolean, numeric or numeric-edited item;",
-    "split from COBOL0844."
+    "COBOL6000: the ALPHABETIC / class-name class condition over a boolean, numeric or numeric-edited item",
+    "(§2023:8.8.4.4.3 SR4)."
   ],
   "arms": [
     {

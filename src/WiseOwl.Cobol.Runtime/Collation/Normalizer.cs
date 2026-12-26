@@ -5,22 +5,22 @@ using System.Buffers;
 namespace WiseOwl.Cobol.Runtime.Collation;
 
 /// <summary>
-/// Canonical decomposition (Unicode Normalization Form D) computed from the collation table's OWN data — the
-/// canonical decomposition mappings and combining classes of the UCD version the table was generated from — so the
+/// Canonical decomposition (Unicode Normalization Form D) computed from the collation table's own data (the
+/// canonical decomposition mappings and combining classes of the UCD version the table was generated from) so the
 /// engine's notion of canonical equivalence never depends on the Unicode version of the host's ICU. (That dependence
 /// is not hypothetical: a Windows-bundled ICU that predates Unicode 16 leaves U+1ADB and U+10D6A unordered, and the
-/// CLDR conformance test then fails on this host while passing on a newer one.)
-/// <para>The engine normalizes only when it must (UTS #10 S1.1): a text with a NON-STARTER may need canonical
-/// REORDERING and its precomposed bases must decompose so their marks take part in it; at
+/// CLDR conformance test then fails on such a host while passing on a newer one.)
+/// <para>The engine normalizes only when it must (UTS #10 S1.1): a text with a non-starter may need canonical
+/// reordering and its precomposed bases must decompose so their marks take part in it; at
 /// <see cref="CollationStrength.Identical"/> the tie-break compares NFD forms, so any decomposable character counts.
-/// Everything else is walked as-is — the derived table's explicit mapping of a precomposed character equals its
+/// Everything else is walked as-is, the derived table's explicit mapping of a precomposed character equals its
 /// decomposition's element sequence by construction (the CLDR/UCA data is canonically closed, and
 /// <see cref="CollationTable.Rebuild"/> closes every tailored table, whichever front-end built it).</para>
 /// <para>NFD here means: replace every code point by its full canonical decomposition (Hangul syllables through the
 /// arithmetic L V T mapping), then stable-sort every maximal run of non-starters by combining class (The Unicode
-/// Standard §2023:3.11, Canonical Ordering Algorithm). No composition step — collation never needs NFC.</para>
-/// <para>The working arrays are pooled, so a normalization allocates nothing but the string it returns — and not even
-/// that in the span form, which a comparison uses (a table-driven NFD would cost 394 B on accented text
+/// Standard, section 3.11, Canonical Ordering Algorithm). No composition step (collation never needs NFC).</para>
+/// <para>The working arrays are pooled, so a normalization allocates nothing but the string it returns, and not even
+/// that in the span form, which a comparison uses (an allocating table-driven NFD would cost 394 B on accented text
 /// against the host's 32 B).</para>
 /// </summary>
 internal static class Normalizer
@@ -48,7 +48,7 @@ internal static class Normalizer
 
     /// <summary>The NFD of <paramref name="text"/>, and in <paramref name="origin"/> (when given) the char index of
     /// <paramref name="text"/> each char of the result came from: a character's decomposition all comes from it, and the
-    /// canonical reordering carries each origin with its mark — what a caller needs to map a position of the walked text
+    /// canonical reordering carries each origin with its mark, what a caller needs to map a position of the walked text
     /// back to the text it was given (<see cref="Collator.PrefixShapeOf"/>).</summary>
     public static string ToNfd(ReadOnlySpan<char> text, CollationTable table, List<int>? origin)
     {
@@ -67,7 +67,7 @@ internal static class Normalizer
     }
 
     /// <summary>The NFD of <paramref name="text"/> as a span: in <paramref name="scratch"/> when it fits (a caller's
-    /// <c>stackalloc</c> — the common, short text), else in a pooled array returned in <paramref name="rented"/>, which
+    /// <c>stackalloc</c>, the common, short text), else in a pooled array returned in <paramref name="rented"/>, which
     /// the caller hands to <see cref="Return"/> when it is done with the span. Allocates nothing on the heap either way;
     /// <see cref="ToNfd(ReadOnlySpan{char}, CollationTable)"/> is the form that must outlive the call.</summary>
     public static ReadOnlySpan<char> ToNfd(ReadOnlySpan<char> text, CollationTable table, Span<char> scratch, out char[]? rented)
@@ -92,7 +92,7 @@ internal static class Normalizer
     }
 
     /// <summary>The code points of <paramref name="text"/> fully decomposed and canonically ordered (the Canonical
-    /// Ordering Algorithm: a stable insertion sort of every run of non-starters by combining class), in pooled arrays —
+    /// Ordering Algorithm: a stable insertion sort of every run of non-starters by combining class), in pooled arrays,
     /// with the char index each came from when <paramref name="withOrigin"/>.</summary>
     private static Decomposed Decompose(ReadOnlySpan<char> text, CollationTable table, bool withOrigin)
     {

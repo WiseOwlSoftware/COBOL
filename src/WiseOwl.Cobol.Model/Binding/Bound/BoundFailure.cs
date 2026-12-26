@@ -3,17 +3,16 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-/// <summary>⛔ THE ONE FAILURE A BOUND ERROR NODE CARRIES, IN EVERY VALUE CHANNEL. An error node
-/// can never compile SILENTLY into a run-time abort: it is obtained only as a REFUSAL (the source is wrong and the site
+/// <summary>The one failure a bound error node carries, in every value channel. An error node
+/// can never compile silently into a run-time abort: it is obtained only as a refusal (the source is wrong and the site
 /// reported the rule; the one statement funnel fails the compile with the ledger's descriptor if the statement drew no
-/// error), as an UNBUILT shape (WiseOwl COBOL's gap, announced by that funnel as COBOL1756), or CARRIED from another channel's
+/// error), as an unbuilt shape (WiseOwl COBOL's gap, announced by that funnel as COBOL1756), or carried from another channel's
 /// node already on the ledger. The rule is written here once; each channel's error node (<see cref="BoundExprError"/>,
 /// <see cref="BoundOperandError"/>, <see cref="BoundBoolError"/>, <see cref="BoundConditionError"/>) wraps one and keeps a
-/// private constructor, so every channel has the same four factories and the same unbuilt mark. The four copies this
-/// replaced had drifted: the boolean channel had no Report or Unbuilt, and the condition node no unbuilt mark at all.</summary>
+/// private constructor, so every channel has the same four factories and the same unbuilt mark.</summary>
 public readonly record struct BoundFailure
 {
-    /// <summary>What could not be bound — the text of the run-time guard.</summary>
+    /// <summary>What could not be bound: the text of the run-time guard.</summary>
     public string Feature { get; }
 
     /// <summary>True for a shape WiseOwl COBOL has not built; false for a refusal of the source.</summary>
@@ -30,7 +29,7 @@ public readonly record struct BoundFailure
         return TNode.Of(new(feature, unbuilt: false));
     }
 
-    /// <summary>Report the message <paramref name="arm"/> states, with the site's <paramref name="values"/>, and return the refusal — the
+    /// <summary>Report the message <paramref name="arm"/> states, with the site's <paramref name="values"/>, and return the refusal: the
     /// operand twin of <see cref="BoundRejected.Report(IRefusalLedger, Editions.Diagnostics.DiagnosticArm, ReadOnlySpan{object?})"/>.</summary>
     public static TNode Report<TNode>(IRefusalLedger edition, Editions.Diagnostics.DiagnosticArm arm, string feature,
         params ReadOnlySpan<object?> values) where TNode : IBoundErrorNode<TNode>
@@ -39,14 +38,14 @@ public readonly record struct BoundFailure
         return Refused<TNode>(edition, feature);
     }
 
-    /// <summary>A legal shape WiseOwl COBOL has not built — announced by the statement funnel (COBOL1756).</summary>
+    /// <summary>A legal shape WiseOwl COBOL has not built: announced by the statement funnel (COBOL1756).</summary>
     public static TNode Unbuilt<TNode>(IRefusalLedger edition, string feature) where TNode : IBoundErrorNode<TNode>
     {
         edition.NoteUnbuilt(feature);
         return TNode.Of(new(feature, unbuilt: true));
     }
 
-    /// <summary>The SAME failure carried into another value channel — already on the ledger, so not re-noted.</summary>
+    /// <summary>The same failure carried into another value channel: already on the ledger, so not re-noted.</summary>
     public static TNode Carry<TNode>(string feature, bool unbuilt) where TNode : IBoundErrorNode<TNode> =>
         TNode.Of(new(feature, unbuilt));
 }

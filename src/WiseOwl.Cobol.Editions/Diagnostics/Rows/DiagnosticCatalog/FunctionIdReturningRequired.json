@@ -13,7 +13,7 @@
     "A function definition (FUNCTION-ID) and a function prototype are not in ANSI X3.23-1985: it has no ",
     "user-defined functions, so there is no 1985 rule to cite; the facility begins in COBOL-2002."
   ],
-  "doc": "COBOL1507 — function id returning required.",
+  "doc": "COBOL1507: function id returning required.",
   "arms": [
     {
       "name": "FunctionSpecifiesNoReturningPhraseDelivers",

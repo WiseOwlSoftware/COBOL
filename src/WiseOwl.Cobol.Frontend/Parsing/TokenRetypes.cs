@@ -6,49 +6,49 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ THE TOKEN DECISIONS OF ONE COMPILATION GROUP — the ONE object every parse of that group's text applies: the
-/// <c>&gt;&gt;COBOL-WORDS</c> retype (<see cref="CobolWordsRewriter.Plan"/>, ISO §2023:7.3.10.4 GR2/GR3/GR4), which the LEXER
+/// The token decisions of one compilation group, the one object every parse of that group's text applies: the
+/// <c>&gt;&gt;COBOL-WORDS</c> retype (<see cref="CobolWordsRewriter.Plan"/>, ISO §2023:7.3.10.4 GR2/GR3/GR4), which the lexer
 /// applies to each token as it emits it (<see cref="PrimeLexer"/> hands it over), and the §2023:8.9 reservation gate
 /// (<see cref="ReservationGateRewriter"/>), which retypes the filled stream between lexing and parsing.
 /// <para>It exists because the decisions have more than one reader. The main parse applies them in
-/// <c>GroupParse.LexAndParse</c>, and the binder RE-LEXES source text for the D18 subscript / reference-modifier
-/// segment and the D2 keyword-omitted argument list (<see cref="FragmentParse"/>). A fragment that lexed the text
-/// afresh without them would read <c>T(GOBACK)</c> — GOBACK a declared data item at COBOL-85 — as the GOBACK
+/// <c>GroupParse.LexAndParse</c>, and the binder re-lexes source text for a subscript / reference-modifier
+/// segment and a keyword-omitted argument list (<see cref="FragmentParse"/>). A fragment that lexed the text
+/// afresh without them would read <c>T(GOBACK)</c> (GOBACK a declared data item at COBOL-85) as the GOBACK
 /// keyword, and a <c>&gt;&gt;COBOL-WORDS UNDEFINE</c>d word as its keyword again: the same text, two parses, two
 /// answers. Carrying one value makes the fragment's token stream the main parse's by construction.</para>
 /// </summary>
 /// <param name="CobolWords">The group's <c>&gt;&gt;COBOL-WORDS</c> override (empty when none).</param>
 /// <param name="FreedReservedWords">The reservation-gated words §2023:8.9 leaves free at the compile edition that the
-/// program declares — retyped to <c>IDENTIFIER</c> (upper-case spellings; empty when none).</param>
+/// program declares: retyped to <c>IDENTIFIER</c> (upper-case spellings; empty when none).</param>
 public sealed record TokenRetypes(CobolWordsMap CobolWords, IReadOnlySet<string> FreedReservedWords)
 {
-    /// <summary>No directive and no freed word — every parse's token stream is the lexer's, unchanged.</summary>
+    /// <summary>No directive and no freed word: every parse's token stream is the lexer's, unchanged.</summary>
     public static readonly TokenRetypes None = new(CobolWordsMap.Empty, new HashSet<string>(StringComparer.Ordinal));
 
-    /// <summary>The keyword tokens of a freed word that the retype KEEPS, by their character offset in the source text
+    /// <summary>The keyword tokens of a freed word that the retype keeps, by their character offset in the source text
     /// (<see cref="IToken.StartIndex"/>): the occurrences a parse read in a keyword position and whose user-word reading
     /// then failed (<see cref="ReservationGateRewriter.ParseToFixpoint"/>). Offsets of the whole
     /// source, so only a stream lexed from that text applies them (<see cref="Rewrite"/>); a fragment, a slice of it,
     /// holds no such position (<see cref="RewriteSlice"/>).</summary>
     public IReadOnlySet<int> KeptKeywords { get; init; } = new HashSet<int>();
 
-    /// <summary>Prime <paramref name="lexer"/> BEFORE any tokenization with this compile's decisions about words, which
+    /// <summary>Prime <paramref name="lexer"/> before any tokenization with this compile's decisions about words, which
     /// the lexer must take before any parser predicate runs:
     /// <list type="bullet">
     /// <item>the <c>&gt;&gt;COBOL-WORDS</c> retype: the lexer retypes each synonym to its keyword and
-    /// each de-reserved keyword to <c>IDENTIFIER</c> AS IT EMITS THE TOKEN, so every decision it takes from a keyword
-    /// (PIC's mode switch, the FUNCTION argument region, the SUBSCRIPT trigger) reads the word the directive made of
-    /// it — a de-reserved keyword is a data-name, so its '(' opens a SUBSCRIPT;</item>
-    /// <item>a word <paramref name="edition"/> RESERVES is a data name only where the PROGRAM DECLARES it as one (ISO
+    /// each de-reserved keyword to <c>IDENTIFIER</c> as it emits the token, so every decision it takes from a keyword
+    /// (PIC's mode switch, the FUNCTION argument region, the subscript trigger) reads the word the directive made of
+    /// it, a de-reserved keyword is a data-name, so its '(' opens a subscript;</item>
+    /// <item>a word <paramref name="edition"/> reserves is a data name only where the program declares it as one (ISO
     /// §2023:8.3.2.1 SR1: reserved words shall not be user-defined words, and <c>--permissive</c> admits the word an
     /// edition added as the user-defined word an older program declared). Until a program declares it, a reserved
-    /// word's '(' is no subscript — the '(' after a boolean operator at 2002+ groups a boolean sub-expression (§2023:8.8.2
+    /// word's '(' is no subscript: the '(' after a boolean operator at 2002+ groups a boolean sub-expression (§2023:8.8.2
     /// Table 4). The declaration is the parser's own finding
-    /// (<see cref="FreedReservedWords"/>, the §2023:8.9 gate), so the SAME decision serves the lexer, the parser's
+    /// (<see cref="FreedReservedWords"/>, the §2023:8.9 gate), so the same decision serves the lexer, the parser's
     /// <c>userWordHere</c> gate and the funnel; <see cref="LexesDifferentlyFrom"/> tells the frontend when a parse
-    /// found a declaration that changes which '(' open a SUBSCRIPT, and the text is lexed again.</item>
+    /// found a declaration that changes which '(' open a subscript, and the text is lexed again.</item>
     /// <item>the edition's Annex C: every word is emitted in <paramref name="edition"/>'s spelling
-    /// (<c>CobolNames.EditionSpelling</c>), so the ONE word comparer answers as that edition's case mapping does.</item>
+    /// (<c>CobolNames.EditionSpelling</c>), so the one word comparer answers as that edition's case mapping does.</item>
     /// </list></summary>
     public void PrimeLexer(CobolLexer lexer, EditionInfo edition)
     {
@@ -58,19 +58,19 @@ public sealed record TokenRetypes(CobolWordsMap CobolWords, IReadOnlySet<string>
     }
 
     /// <summary>True when <paramref name="other"/>'s decisions prime the lexer differently from this one's at
-    /// <paramref name="edition"/> — the declared words of a parse (<see cref="FreedReservedWords"/>) include one whose
+    /// <paramref name="edition"/>: the declared words of a parse (<see cref="FreedReservedWords"/>) include one whose
     /// '(' the lexer refused as a subscript trigger. The frontend then lexes and parses the text again with them;
-    /// a program that declares no reserved word — nearly every program — never does.</summary>
+    /// a program that declares no reserved word (nearly every program) never does.</summary>
     public bool LexesDifferentlyFrom(TokenRetypes other, EditionInfo edition) =>
         !ReservedNonDataNames(edition, FreedReservedWords).SetEquals(ReservedNonDataNames(edition, other.FreedReservedWords));
 
-    /// <summary>The SUBSCRIPT-trigger tokens whose word <paramref name="edition"/> RESERVES (§2023:8.9 at the edition's year,
+    /// <summary>The subscript-trigger tokens whose word <paramref name="edition"/> reserves (§2023:8.9 at the edition's year,
     /// <b>both axes off</b>: <c>--permissive</c> does not make an undeclared reserved word a name) and the program has
     /// not declared (<paramref name="declared"/>, upper-case). An intrinsic-function-name token is never in it: its '('
     /// opens a keyword-omitted function call's argument capture (§2023:8.4.3.2.3 SR2) whatever the word's reservation, and
-    /// the set of such tokens is read off the GENERATED parser's <c>intrinsicKeywordName</c> rule — the keyword-token arm
-    /// of <c>functionName</c>, whose other arm (<c>cobolWord</c>, a function-prototype-name) names no intrinsic function
-    /// — never listed here.</summary>
+    /// the set of such tokens is read off the generated parser's <c>intrinsicKeywordName</c> rule, the keyword-token arm
+    /// of <c>functionName</c>, whose other arm (<c>cobolWord</c>, a function-prototype-name) names no intrinsic function,
+    /// never listed here.</summary>
     private static IReadOnlySet<int> ReservedNonDataNames(EditionInfo edition, IReadOnlySet<string> declared)
     {
         var reserved = s_reservedNonDataNames.GetOrAdd(edition.Year, static year =>
@@ -102,7 +102,7 @@ public sealed record TokenRetypes(CobolWordsMap CobolWords, IReadOnlySet<string>
             ? name.TrimEnd('_').Replace('_', '-')
             : null;
 
-    /// <summary>Apply the §2023:8.9 reservation-gate retype to the filled token stream of the WHOLE source text these
+    /// <summary>Apply the §2023:8.9 reservation-gate retype to the filled token stream of the whole source text these
     /// decisions were taken on, keeping <see cref="KeptKeywords"/> (the <c>&gt;&gt;COBOL-WORDS</c> retype is already done:
     /// the lexer applied it as it emitted each token). Byte-identical when <see cref="None"/>.</summary>
     public void Rewrite(CommonTokenStream tokens)
@@ -110,7 +110,7 @@ public sealed record TokenRetypes(CobolWordsMap CobolWords, IReadOnlySet<string>
         ReservationGateRewriter.Retype(tokens, FreedReservedWords, KeptKeywords);
     }
 
-    /// <summary>The retype of a stream lexed from a SLICE of the source (the D18 and D2 fragments): its offsets are the
+    /// <summary>The retype of a stream lexed from a slice of the source (the subscript and argument-list fragments): its offsets are the
     /// slice's, so no kept keyword applies, and a fragment never holds a construct's keyword position anyway (a subscript
     /// or an argument list reads the word as a reference).</summary>
     public void RewriteSlice(CommonTokenStream tokens)

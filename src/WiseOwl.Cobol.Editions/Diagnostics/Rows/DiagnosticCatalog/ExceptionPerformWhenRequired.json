@@ -10,16 +10,14 @@
   ],
   "no1985Reason": "No1985Exception",
   "doc": [
-    "COBOL1597 — a Format-3 PERFORM with no WHEN phrase: the WHEN phrase is a required brace group of the",
+    "COBOL1597: a Format-3 PERFORM with no WHEN phrase: the WHEN phrase is a required brace group of the",
     "Format-3 general format (§2023:14.9.28.2), so WHEN OTHER, WHEN COMMON or FINALLY alone is not a Format-3 PERFORM."
   ],
   "comment": [
-    "THE EXCEPTION-CHECKING (FORMAT-3) PERFORM'S SYNTAX RULES, COBOL1597-1617",
-    "The family was emitted as bare string literals (the semgrep rule wiseowl-cobol-raw-diagnostic-code-literal's",
-    "baseline) and so had no catalogue row, no docs/DIAGNOSTICS.md entry and no suppress key. Every one is an",
-    "ERROR at every edition the Format-3 PERFORM exists (COBOL-2023; the introduction gate is COBOL0900), reported",
-    "by EcBinder (ExceptionPerformBinder.cs, EcBinder.cs) or ControlFlowBinder.BindExit, and positioned at the",
-    "OFFENDING statement or WHEN item rather than at the PERFORM that contains it."
+    "The syntax rules of the exception-checking (Format-3) PERFORM, COBOL1597-1617.",
+    "Every one is an error at every edition in which the Format-3 PERFORM exists (COBOL-2023; the introduction gate",
+    "is COBOL0900), reported by ExceptionPerformBinder or ControlFlowBinder.BindExit, and positioned at the",
+    "offending statement or WHEN item rather than at the PERFORM that contains it."
   ],
   "arms": [
     {

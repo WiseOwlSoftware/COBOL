@@ -7,51 +7,47 @@ namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 /// <summary>
-/// The mutable state of one RD's group build — what the flat entry walk carries from entry to entry, and what
-/// a REPEATING ENTRY's replay (ISO §2023:13.18.38 Format 3) therefore has to carry across its repetitions.
+/// The mutable state of one RD's group build: what the flat entry walk carries from entry to entry, and what
+/// a repeating entry's replay (ISO §2023:13.18.38 Format 3) therefore has to carry across its repetitions.
 /// </summary>
 internal sealed class ReportGroupBuild
 {
     public ReportGroupModel? Group;
     public ReportLineModel? Line;
     /// <summary>The entry scope stack: one frame per entry on the current level path. It carries the
-    /// PRESENT WHEN condition (§2023:13.18.41.4 GR2b) AND the frame entry's REPETITION COUNT (§2023:13.15.4 GR3), so
+    /// PRESENT WHEN condition (§2023:13.18.41.4 GR2b) and the frame entry's repetition count (§2023:13.15.4 GR3), so
     /// §2023:13.18.63.3 SR35 / §2023:13.18.53.3 SR6 can read "the repeating entry, and any number of successive
     /// repeating entries at higher levels" off the stack instead of a hand-maintained special case.</summary>
-    /// <para>The frame also carries the entry's EFFECTIVE usage (ISO §2023:13.18.60.4 GR1 — "If the USAGE
-    /// clause is specified or implied at a group level, it applies only to each elementary item in the
-    /// group"), so a printable item inherits the usage written on a group entry above it instead of the
-    /// clause being discarded.</para>
     public readonly List<(int Level, ReportPresentWhen? Cond, int Reps, string? Name)> Chain = [];
     /// <summary>Stack frames whose conditions the CURRENT line already carries.</summary>
     public int LineChainDepth;
     /// <summary>The repeating entries enclosing the entry being bound, outermost first (§2023:13.18.38 Format 3).</summary>
     public readonly List<ReportRepetitionFrame> Repetitions = [];
-    /// <summary>The VARYING declarations in scope for the entry being bound (§2023:13.18.64.3 SR2 — "only within the
+    /// <summary>The VARYING declarations in scope for the entry being bound (§2023:13.18.64.3 SR2, "only within the
     /// current entry or a subordinate entry"), outermost first: the declaring entry, its counters, and the
     /// repetition frame whose ordinal is the occurrence being bound (null for a leaf that repeats only through
     /// a multiple COLUMN clause, whose occurrences are its placements).</summary>
     public readonly List<(Core.ReportGroupEntryContext Entry, IReadOnlyList<ReportVaryingModel> Counters,
         ReportRepetitionFrame? Frame)> Varying = [];
-    /// <summary>The step-anchor register ids, keyed by (entry, COLUMN-operand index) — one per PRINTABLE
-    /// PLACEMENT of a repeating entry whose base column is relative (see <see cref="ReportColumnKindModel"/>).</summary>
+    /// <summary>The step-anchor register ids, keyed by (entry, COLUMN-operand index, undisplaced ordinals): one per printable
+    /// placement of a repeating entry whose base column is relative (see <see cref="ReportColumnKindModel"/>).</summary>
     public readonly Dictionary<(Core.ReportGroupEntryContext Entry, int Operand, string Undisplaced), int> Anchors = [];
-    /// <summary>The VERTICAL twin, keyed the same way over LINE operands — one slot per report LINE of a
-    /// STEP'd vertically repeating entry whose line is relative (§2023:13.18.38.4 GR12c/GR12d). Separate from
+    /// <summary>The vertical twin, keyed the same way over LINE operands: one slot per report LINE of a
+    /// vertically repeating entry with a STEP phrase whose line is relative (§2023:13.18.38.4 GR12c/GR12d). Separate from
     /// <see cref="Anchors"/> because the two live in different storage: a column anchor is compose-local to
-    /// ONE line, a line anchor spans the whole group presentation and belongs to the engine.</summary>
+    /// one line, a line anchor spans the whole group presentation and belongs to the engine.</summary>
     public readonly Dictionary<(Core.ReportGroupEntryContext Entry, int Operand, string Undisplaced), int> LineAnchors = [];
-    /// <summary>Placements of each entry bound so far — <see cref="ReportFieldModel.RepetitionOrdinal"/>.</summary>
+    /// <summary>Placements of each entry bound so far: <see cref="ReportFieldModel.RepetitionOrdinal"/>.</summary>
     public readonly Dictionary<Core.ReportGroupEntryContext, int> Placements = [];
     /// <summary>The <see cref="ReportSumFamily"/> of each SUM entry, created at the entry's FIRST replay (when its
     /// counter-id block is reserved) and found again by every later one.</summary>
     public readonly Dictionary<Core.ReportGroupEntryContext, ReportSumFamily> SumFamilies = [];
-    /// <summary>The <see cref="ReportSourceFamily"/> of each SOURCE / VALUE entry, found again by every replay
-    /// — the twin of <see cref="SumFamilies"/> for the entries a rolled total may name.</summary>
+    /// <summary>The <see cref="ReportSourceFamily"/> of each SOURCE / VALUE entry, found again by every replay:
+    /// the twin of <see cref="SumFamilies"/> for the entries a rolled total may name.</summary>
     public readonly Dictionary<Core.ReportGroupEntryContext, ReportSourceFamily> SourceFamilies = [];
 
-    /// <summary>Σ ordinalⱼ × integer-3ⱼ over the enclosing repeating entries THAT REPEAT ON
-    /// <paramref name="axis"/> — the displacement §2023:13.18.38.4 GR12 gives this repetition ("integer-3 columns
+    /// <summary>Σ ordinalⱼ × integer-3ⱼ over the enclosing repeating entries that repeat on
+    /// <paramref name="axis"/>: the displacement §2023:13.18.38.4 GR12 gives this repetition ("integer-3 columns
     /// to the right of the column they occupy in the preceding occurrence" horizontally, GR12a/GR12b;
     /// "integer-3 lines vertically beneath the line they occupy in the preceding occurrence" vertically,
     /// GR12c/GR12d), which is additive across nested repeating entries of the same axis. A frame on the OTHER
@@ -63,8 +59,8 @@ internal sealed class ReportGroupBuild
         return shift;
     }
 
-    /// <summary>The ordinals of the enclosing repeating entries that do NOT displace on
-    /// <paramref name="axis"/> — the rest of a step anchor's key, so genuinely distinct items (produced by a
+    /// <summary>The ordinals of the enclosing repeating entries that do not displace on
+    /// <paramref name="axis"/>: the rest of a step anchor's key, so genuinely distinct items (produced by a
     /// repetition that steps on the other axis, or not at all) never share one datum.</summary>
     public string Undisplaced(ReportRepetitionAxis axis) =>
         string.Join(".", Repetitions.Where(r => StepOn(r, axis) == 0).Select(r => r.Ordinal));
@@ -88,11 +84,11 @@ internal sealed class ReportGroupBuild
         return guards;
     }
 
-    /// <summary>⛔ THE ONE WRITER OF AN ENTRY OCCURRENCE'S PRESENCE: a line, a SUM counter, a printable field and a rolled-total occurrence
+    /// <summary>The one writer of an entry occurrence's presence: a line, a SUM counter, a printable field and a rolled-total occurrence
     /// (<see cref="IReportPresence"/>) each take the PRESENT WHEN chain (§2023:13.18.41.4 GR2b, "every ancestor condition" and the entry's own),
     /// the VARYING counters that chain needs declared (<see cref="PresentCountersOf"/>), the entry whose GROUP INDICATE clause gates it
     /// (<paramref name="indicatedBy"/>) and the §2023:13.18.38.4 GR13 guards of the enclosing repeating entries (<see cref="GuardsHere"/>). <paramref name="fromDepth"/> skips the frames whose conditions the target's line already
-    /// carries. No other code adds to these lists or sets the counters, so a new presence input is added here once (kb/Work PB6674).</summary>
+    /// carries. No other code adds to these lists or sets the counters, so a new presence input is added here once.</summary>
     public void Present(IReportPresence target, ReportPresentWhen? ownCond, IReadOnlyList<ReportVaryingUse> inScope, int fromDepth = 0,
         ReportEntry? indicatedBy = null)
     {
@@ -105,7 +101,7 @@ internal sealed class ReportGroupBuild
     }
 
     /// <summary>The uses a PRESENT WHEN chain needs declared when it is evaluated (<see cref="ReportLineModel.PresentCounters"/>):
-    /// all of <paramref name="inScope"/> when some condition of <paramref name="chain"/> names one of their counters, else none —
+    /// all of <paramref name="inScope"/> when some condition of <paramref name="chain"/> names one of their counters, else none,
     /// a chain that names no counter is the same at every repetition (§2023:13.18.38.4 GR11), so its probe declares nothing.</summary>
     private static IReadOnlyList<ReportVaryingUse> PresentCountersOf(IEnumerable<ReportPresentWhen> chain,
         IReadOnlyList<ReportVaryingUse> inScope) =>
@@ -115,7 +111,7 @@ internal sealed class ReportGroupBuild
     /// enclosing entry's, outermost first, each with the occurrence of its declaring entry the placement lies in
     /// (GR3). An enclosing entry's occurrence is its replay's ordinal; this entry's own, when it repeats through a
     /// multiple COLUMN clause as well, is counted per placement (the emitter adds the placement index), after the
-    /// replay ordinal's columns. The ONE reader a printable field and an unprintable SOURCE entry share.</summary>
+    /// replay ordinal's columns. Lines, SUM counters, printable fields and unprintable SOURCE entries all read it here.</summary>
     internal static List<ReportVaryingUse> VaryingUsesOf(Core.ReportGroupEntryContext ge, int columnCount, ReportGroupBuild st)
     {
         var uses = new List<ReportVaryingUse>();

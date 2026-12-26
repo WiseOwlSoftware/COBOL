@@ -4,9 +4,9 @@
 namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
-/// The terminal of a run whose screen is not a console (docs/rearchitecture/DESIGN-screen-facility.md section 5.2): a pipe, a
+/// The terminal of a run whose screen is not a console: a pipe, a
 /// file, a service, or a host's own reader and writer. Its keys are the key stream of a reader (<see cref="KeyStreamDecoder"/>);
-/// its size is the one it is given, because no device reports one (section 5.5). With no writer it draws nothing: the virtual
+/// its size is the one it is given, because no device reports one. With no writer it draws nothing: the virtual
 /// screen is the whole screen, and a device DISPLAY of the program keeps its own lines on standard output. With a writer it
 /// writes the control sequences that show the screen to it (<see cref="ScreenDevice"/>); when the writer is
 /// <see cref="Console.Out"/>, a device DISPLAY is drawn on the screen.
@@ -14,9 +14,8 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// <remarks>
 /// <para>A reader that is <see cref="Console.In"/> is read by the screen ACCEPT and the device ACCEPT statements of the program from
 /// one position (<see cref="LineEndReader.Of"/>).</para>
-/// <para>A writer that fails or is closed is a device that failed: showing throws <see cref="IOException"/>, which is the
-/// statement's CRT status 9002 (row I7 of the design's section 2.14). A reader that fails or is closed is the end of the
-/// input.</para>
+/// <para>A writer that fails or is closed is a device that failed: showing throws <see cref="IOException"/>, after which an
+/// ACCEPT of a screen completes with CRT status 9002. A reader that fails or is closed is the end of the input.</para>
 /// </remarks>
 public sealed class StreamTerminal : ITerminal
 {

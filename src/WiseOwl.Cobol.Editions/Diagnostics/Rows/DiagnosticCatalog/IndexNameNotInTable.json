@@ -15,11 +15,9 @@
   ],
   "rule1985": "§1985:IV.4.3.8.2.3 SR3",
   "doc": [
-    "COBOL1961 — an index-name subscripting a table it is not INDEXED BY (§2023:8.4.2.3.3 SR4).",
-    "§2023:14.9.39.4 GR1 exists so the rest of the SET clause can say \"that table\", and the",
-    "association was built (<c>DataItem.IndexNames</c>) but consumed by nothing outside SEARCH — so",
-    "<c>MOVE 77 TO E2(IX1)</c>, with IX1 the index of a DIFFERENT table, compiled clean and wrote through an",
-    "unrelated table's occurrence number."
+    "COBOL1961: an index-name subscripting a table it is not INDEXED BY (§2023:8.4.2.3.3 SR4), for example",
+    "<c>MOVE 77 TO E2(IX1)</c> with IX1 the index of a different table. Reported by <c>SubscriptBinder</c>, which",
+    "checks the table's <c>DataItem.IndexNames</c>."
   ],
   "arms": [
     {

@@ -16,11 +16,9 @@
   "citation": "§2023:15.2",
   "rule1985": "§1985:IV.4.3.8.3.3 SR2",
   "comment": [
-    "1629 — reference-modifying a FUNCTION result whose function is not alphanumeric/boolean/national (ISO",
-    "§2023:8.4.3.3.3 SR2). Opened by fix-queue PB8, which made the shape PARSE for the first time: before it, every",
-    "ref-modified function-identifier died at COBOL0001 and the class question could not even be asked. The",
-    "rule is edition-invariant — reference modification of a function-identifier is in the 1989 intrinsic",
-    "amendment's model and unchanged since — so no introduction axis of its own."
+    "1629: reference-modifying a function result whose function is not alphanumeric, boolean or national (ISO ",
+    "§2023:8.4.3.3.3 SR2). The rule is the same in every edition (reference modification of a function-identifier is ",
+    "in the 1989 intrinsic amendment's model and unchanged since), so it has no introduction gate of its own."
   ],
   "arms": [
     {

@@ -3,7 +3,7 @@
   "twinOf": "DiagnosticCatalog.InlineInvocationEmptyArguments",
   "template": "{0}",
   "comment": [
-    "COBOL2994: an inline method invocation's empty parenthesis pair — the grammar requires the",
+    "COBOL2994: an inline method invocation's empty parenthesis pair: the grammar requires the",
     "argument list inside the optional parentheses, and CobolErrorStrategy names the refused shape."
   ]
 }

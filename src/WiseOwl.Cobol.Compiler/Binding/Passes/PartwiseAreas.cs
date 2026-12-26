@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// ⛔ A LONG ITEM THAT STATEMENTS TREAT PART BY PART IS HELD IN A CHARACTER AREA. A slice is a subset of its item (ISO §2023:8.4.3.3.4 GR5), and a STRING changes only the positions
+/// A long item that statements treat part by part is held in a character area. A slice is a subset of its item (ISO §2023:8.4.3.3.4 GR5), and a STRING changes only the positions
 /// it writes (§2023:14.9.43.4 GR7), so the statement reaches those positions and no other: in an area it costs them (<c>CharacterArea.StoreSlice</c>, <c>StringTransfer</c>). An
 /// elementary item held as a string would be copied at each store, and a group held as its leaves would be composed at each read and distributed at each store, so a loop over a
 /// long item would be quadratic in its length. The area is the one form of storage several descriptions share (<see cref="RedefinesTier.StringCanonical"/>); here the item, with

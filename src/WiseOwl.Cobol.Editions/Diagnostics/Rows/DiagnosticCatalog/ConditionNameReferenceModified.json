@@ -14,7 +14,7 @@
   ],
   "rule1985": "§1985:IV.4.3.8.6 / §1985:IV.4.3.8.4.3 SR3",
   "doc": [
-    "COBOL3317 — a condition-name reference written with a reference modifier:",
+    "COBOL3317: a condition-name reference written with a reference modifier:",
     "<c>IF CN(1:2)</c>, SEARCH ALL <c>WHEN CN(IX)(1:2)</c>, <c>SET CN(1:2) TO TRUE</c>. It is refused, not resolved to",
     "the level-88 with the modifier silently dropped. Reported once per reference by",
     "<c>ConditionBinder.ConditionOf</c>, the one resolver every condition-name position asks."

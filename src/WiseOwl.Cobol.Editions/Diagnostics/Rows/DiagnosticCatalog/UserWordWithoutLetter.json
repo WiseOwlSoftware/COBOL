@@ -11,10 +11,10 @@
   ],
   "rule1985": "§1985:IV.4.2.2.1.1",
   "doc": [
-    "COBOL2693 — a user-defined word with no letter. §2023:8.3.2.2: \"With the exception of",
+    "COBOL2693: a user-defined word with no letter. §2023:8.3.2.2: \"With the exception of",
     "section-names, paragraph-names, and level-numbers, each user-defined word shall contain at least one basic",
     "letter or extended letter.\" The lexer must admit a letterless token (<c>1-2</c> is a legal paragraph-name), so",
-    "the rule is asked at the ONE declaration funnel (<c>UserWordDeclarations.DeclareUserWord</c>), for every type but",
+    "the rule is asked at the one declaration funnel (<c>UserWordDeclarations.DeclareUserWord</c>), for every type but",
     "those three, and of the user-defined words of a compiler directive, which declares none there; its one body is",
     "<c>CobolWordRule.LetterViolation</c>."
   ],

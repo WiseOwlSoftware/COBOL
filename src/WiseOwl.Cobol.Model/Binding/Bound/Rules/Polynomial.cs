@@ -4,7 +4,7 @@ using System.Numerics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
-/// <summary>⛔ THE VALUE OF A TYPE 6 ARGUMENT AS A POLYNOMIAL WITH RATIONAL COEFFICIENTS IN ITS ATOMS. Monomials are
+/// <summary>The value of a type 6 argument as a polynomial with rational coefficients in its atoms. Monomials are
 /// kept in ordinal order of their key, so every walk over them, and every diagnostic it names, is deterministic. Immutable: every
 /// operation returns a new polynomial.</summary>
 internal sealed class Polynomial
@@ -13,7 +13,7 @@ internal sealed class Polynomial
     /// node's structure, <c>IntegralExpression.ProvablyIntegral</c>).</summary>
     public const int MaxMonomials = 1024;
 
-    /// <summary>⛔ THE CAP OF THE GRID TEST (docs/INTRINSICS_DESIGN.md, the type-6 intake, rule 3): the grid is evaluated only for a
+    /// <summary>The cap of the grid test: the grid is evaluated only for a
     /// degree of at most this in every atom, and for at most <see cref="MaxGridPoints"/> points. Past either,
     /// <see cref="FractionDigits"/> is the coefficients' bound.</summary>
     public const int MaxGridDegree = 12;
@@ -25,7 +25,7 @@ internal sealed class Polynomial
     public readonly record struct Term((int Atom, int Power)[] Factors, ExactRational Coefficient);
 
     /// <summary>A monomial's key: its factors as text (<c>0003^2,0007^1</c>), ordered by ordinal, which orders the monomials. The key
-    /// is no COBOL word, so it is a type of its own, never a string (docs/rearchitecture/DESIGN-listing.md section 6.7.2's last row).</summary>
+    /// is no COBOL word, so it is a type of its own, never a string.</summary>
     private readonly record struct MonomialKey(string Factors) : IComparable<MonomialKey>
     {
         public int CompareTo(MonomialKey other) => string.CompareOrdinal(Factors, other.Factors);
@@ -117,7 +117,7 @@ internal sealed class Polynomial
         return null;
     }
 
-    /// <summary>⛔ THE ONE INTEGER-VALUED TEST: the least f for which 10^f × this is an integer for every integer
+    /// <summary>The one integer-valued test: the least f for which 10^f × this is an integer for every integer
     /// value of its atoms, or null when there is none or the cap stops the test. The polynomial is in integer atoms alone (the caller
     /// has refused a real one). Sound and exact: a polynomial of degree at most d_i in atom i is integer-valued on Z^n exactly when
     /// it is an integer on the grid {0..d1} × … × {0..dn}, because its coefficients in the binomial basis C(x1, k1) … C(xn, kn) are
@@ -128,7 +128,7 @@ internal sealed class Polynomial
     /// non-terminating value, when the grid was evaluated and f is not 0.</summary>
     public int? FractionDigits(out IReadOnlyDictionary<int, BigInteger>? witness)
     {
-        // ⛔ ONCE PER POLYNOMIAL: the value is immutable, so its answer is memoized; the classifier asks it
+        // Once per polynomial: the value is immutable, so its answer is memoized; the classifier asks it
         // only where it reads it, and asks the same node's polynomial at most twice.
         if (!_fractionDigitsKnown)
         {

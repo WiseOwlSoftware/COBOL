@@ -10,10 +10,8 @@
   ],
   "rule1985": "§1985:VI.5.10.3 SR7",
   "comment": [
-    "The REDEFINES operand was captured as the dataReference's GLUED text, so `REDEFINES A OF G`",
-    "reached the resolver as the one word AOFG — refused as COBOL1654 naming the wrong rule when no AOFG existed,",
-    "and bound SILENTLY to an unrelated item AOFG when one did. The base data-name is now what resolves, and the",
-    "qualifier is refused by its own rule (the subscript and reference-modifier arms are COBOL2024's screen)."
+    "The base data-name of the REDEFINES operand is what resolves, and a qualifier is refused by this rule (a subscript ",
+    "or reference-modifier on the operand is COBOL2024's)."
   ],
   "arms": [
     {

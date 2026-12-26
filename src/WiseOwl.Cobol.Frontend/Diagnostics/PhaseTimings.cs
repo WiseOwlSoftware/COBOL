@@ -19,7 +19,7 @@ public enum CompilePhase
     Bind,
     /// <summary>Validation: the edition/version conformance gate.</summary>
     Validate,
-    /// <summary>Lowering the bound tree to the emit tree every back end prints (kb/Work PB6855).</summary>
+    /// <summary>Lowering the bound tree to the emit tree every back end prints.</summary>
     Lower,
     /// <summary>Printing the emit tree as C# text (the C# printer; no Roslyn).</summary>
     PrintCSharp,
@@ -38,10 +38,10 @@ public enum CompilePhase
 }
 
 /// <summary>Per-phase and per-bind-pass wall time of one compilation (<c>cobol --timings</c>). Off by default:
-/// <see cref="Span"/> then reads one thread-static field and returns an empty struct. A phase's time is EXCLUSIVE: a span opened
-/// inside another suspends it, so no time is counted twice. The rows do NOT sum to the total: the total's wall time runs from
+/// <see cref="Span"/> then reads one thread-static field and returns an empty struct. A phase's time is exclusive: a span opened
+/// inside another suspends it, so no time is counted twice. The rows do not sum to the total: the total's wall time runs from
 /// <see cref="Start"/> and also holds the work outside every phase, and its JIT figures count from process start. The per-pass
-/// rows are INCLUSIVE and sit inside Bind or Validate.</summary>
+/// rows are inclusive and sit inside Bind or Validate.</summary>
 public sealed class PhaseTimings
 {
     [ThreadStatic] private static PhaseTimings? _current;

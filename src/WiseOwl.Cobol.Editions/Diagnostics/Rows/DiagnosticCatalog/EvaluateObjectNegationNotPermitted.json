@@ -14,8 +14,8 @@
   ],
   "rule1985": "§1985:VI.6.13.2",
   "comment": [
-    "A GENERAL-FORMAT violation, so a compile-time indication (§2023:4.2.2): `WHEN NOT ANY` would otherwise compile",
-    "clean and bind to the negation of GR4 a) 1.'s constant true, so the arm could never run and nothing said so."
+    "A general-format violation, so a compile-time indication (§2023:4.2.2): `WHEN NOT ANY` would otherwise compile",
+    "clean and bind to the negation of GR4 a) 1.'s constant true, so the arm could never run and nothing would say so."
   ],
   "arms": [
     {

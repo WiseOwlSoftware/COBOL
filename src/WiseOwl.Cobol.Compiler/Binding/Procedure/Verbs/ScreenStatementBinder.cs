@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The binder of the three screen statements (docs/rearchitecture/DESIGN-screen-facility.md section 3.3): ACCEPT format 3
+/// The binder of the three screen statements: ACCEPT format 3
 /// (ISO §2023:14.9.1), DISPLAY format 2 (§2023:14.9.11) and SET format 6 (§2023:14.9.39). <see cref="AcceptDisplayBinder"/> and
 /// <see cref="SetBinder"/> tell the format and call here at an edition that has it.
 /// Each statement names one entry of a screen record; the record's transfers are the record's own, so a statement binds only its
@@ -91,7 +91,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
         return (item, position.Line, position.Column);
     }
 
-    /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13. The statement references the elementary items
+    /// <summary>The overlap warning of a screen statement. The statement references the elementary items
     /// subordinate to screen-name-1 that it transfers (the input items for ACCEPT, the output items for DISPLAY), and "If two or
     /// more of these elementary screen items overlap, the EC-SCREEN-FIELD-OVERLAP exception condition is set to exist"
     /// (§2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). When every LINE and COLUMN operand of the record is an integer the positions

@@ -2,36 +2,36 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>⛔ THE B+ TREE OF THE KEYED STORE ENGINE (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.3 decision 3,
-/// 2.2.1.4): variable-length keys and values over <see cref="PagedFile"/>'s pages, ordered by one
-/// <see cref="IKeyOrder"/>. Every tree of the format is an instance — the prime and alternate trees of an INDEXED file,
-/// the record-number tree of a RELATIVE file, the FREE tree and the LEDGER tree (2.2.1.6 R2), and the TRANSACTIONS,
-/// UNDO and HOLDINGS trees of 2.2.1.10.
-/// <para><b>PATH COPYING, ONE WRITE PER PAGE PER STATEMENT (2.2.1.6 R1, R3).</b> A change never touches a page: it copies
-/// the nodes on its path in memory (the edit), and <see cref="Flush"/> writes each changed node ONCE, children before
+/// <summary>The B+ tree of the keyed store engine:
+/// variable-length keys and values over <see cref="PagedFile"/>'s pages, ordered by one
+/// <see cref="IKeyOrder"/>. Every tree of the format is an instance: the prime and alternate trees of an INDEXED file,
+/// the record-number tree of a RELATIVE file, the FREE tree and the ledger tree, and the TRANSACTIONS,
+/// UNDO and HOLDINGS trees.
+/// <para><b>Path copying, one write per page per statement.</b> A change never touches a page: it copies
+/// the nodes on its path in memory (the edit), and <see cref="Flush"/> writes each changed node once, children before
 /// parents, to pages of the statement's reservation, then hands the statement every page the tree stopped referencing.
 /// So no page either slot references is ever written, and no (page, generation) pair is written twice however many
 /// changes a statement makes to one tree. Because every change is in memory until the flush, the pages a statement will
-/// write (<see cref="PagesToWrite"/>) are known BEFORE it begins, and its reservation is sized exactly.</para>
-/// <para><b>STAMPED POINTERS (R3).</b> Every child reference, root and overflow link is a <see cref="PagePointer"/>; every
+/// write (<see cref="PagesToWrite"/>) are known before it begins, and its reservation is sized exactly.</para>
+/// <para><b>Stamped pointers.</b> Every child reference, root and overflow link is a <see cref="PagePointer"/>; every
 /// read verifies the page against its stamp, and a page that is torn, stale or misplaced answers '30' (§2023:9.1.13.6 GR1)
-/// through <see cref="StoreStatus.PermanentError"/>. A failed read or write DISCARDS the pending edit: the tree is then as
+/// through <see cref="StoreStatus.PermanentError"/>. A failed read or write discards the pending edit: the tree is then as
 /// its last flush left it.</para>
 /// <para><b>No sibling pointers.</b> A leaf's <c>next</c> is 0: a rewritten leaf's left neighbour would still name the
-/// superseded page, and re-pointing it would copy every leaf to its left (R1 forbids the fix in place). A cursor crosses
+/// superseded page, and re-pointing it would copy every leaf to its left (a referenced page is never rewritten in place). A cursor crosses
 /// leaves through its root-to-leaf path instead (<see cref="BTreeCursor"/>).</para>
 /// <para><b>Sizes.</b> A key is at most <see cref="MaxKeyBytes"/>; a value is inline when it is at most
 /// <see cref="MaxInlineValueBytes"/> and its whole entry fits half a page body, otherwise it is an OVERFLOW chain
-/// (<see cref="OverflowChain"/>) — so any two entries fit one page and a split always yields two pages. A node splits when
+/// (<see cref="OverflowChain"/>), so any two entries fit one page and a split yields two pages. A node splits when
 /// it passes a page body and is merged with, or borrows from, a sibling when it falls below a quarter of one.</para>
 /// <para><b>Two arrangements, one engine.</b> This type is the edit engine both share; what differs is whether
 /// a flushed node stays in memory (<see cref="Retained"/>). A <see cref="PagedTree"/> reads the nodes a walk needs and keeps
-/// none past a flush; a <see cref="ResidentTree"/> holds every node in memory — the LEDGER, read whole at every adoption
+/// none past a flush; a <see cref="ResidentTree"/> holds every node in memory: the ledger, read whole at every adoption
 /// anyway. The page codec is <see cref="BTreeNodeCodec"/>, the values and their overflow chains <see cref="ValueStore"/>, and
 /// a walk in key order <see cref="BTreeCursor"/>.</para></summary>
 internal abstract class BTree
 {
-    /// <summary>The longest key a tree holds (2.2.1.4: a longer key is refused at the OPEN with '39').</summary>
+    /// <summary>The longest key a tree holds (a longer key is refused at the OPEN with '39').</summary>
     public const int MaxKeyBytes = 1016;
 
     /// <summary>The longest value kept inline in its leaf (a quarter of a page body); a longer one is an overflow chain.</summary>
@@ -66,8 +66,8 @@ internal abstract class BTree
         _root = _flushed = root;
     }
 
-    /// <summary>⛔ THE ONE DIFFERENCE OF THE TWO ARRANGEMENTS: the reference the tree keeps to a node the flush wrote (and to
-    /// its root after a flush) — the page alone (<see cref="PagedTree"/>), or the page and the node (<see cref="ResidentTree"/>).</summary>
+    /// <summary>The one difference of the two arrangements: the reference the tree keeps to a node the flush wrote (and to
+    /// its root after a flush), the page alone (<see cref="PagedTree"/>), or the page and the node (<see cref="ResidentTree"/>).</summary>
     private protected abstract BTreeChild Retained(BTreeChild flushed);
 
     /// <summary>The file the tree's pages are read from.</summary>
@@ -82,8 +82,8 @@ internal abstract class BTree
     /// <summary>The root as the last flush left it.</summary>
     private protected BTreeChild FlushedRoot => _flushed;
 
-    /// <summary>One more at every change of the tree's view — an edit, a flush, a discard, an adoption. A cursor compares
-    /// it, never the root: an edit to a node this edit already copied changes that node IN PLACE and leaves the root the
+    /// <summary>One more at every change of the tree's view: an edit, a flush, a discard, an adoption. A cursor compares
+    /// it, never the root: an edit to a node this edit already copied changes that node in place and leaves the root the
     /// same.</summary>
     internal long Version => _version;
 
@@ -104,7 +104,7 @@ internal abstract class BTree
     /// <summary>The pages the pending edit stopped referencing, in the order it stopped (tree pages and overflow pages).</summary>
     public IReadOnlyList<PagePointer> Superseded => _superseded;
 
-    /// <summary>Whether a shrunken node is merged with or borrows from a sibling. The LEDGER's own bookkeeping turns it off
+    /// <summary>Whether a shrunken node is merged with or borrows from a sibling. The ledger's own bookkeeping turns it off
     /// while it settles the pages it writes itself (<see cref="Ledger"/>), so its page count only grows.</summary>
     internal bool Rebalancing { get; set; } = true;
 
@@ -132,7 +132,7 @@ internal abstract class BTree
     /// <summary>The value under <paramref name="key"/> (the pending edit's view); <c>null</c> when there is none.</summary>
     public StoreStatus TryGet(ReadOnlySpan<byte> key, out byte[]? value) => TryGet(key, out _, out value);
 
-    /// <summary>The value under <paramref name="key"/> and the key the entry is STORED under: an order that makes two key
+    /// <summary>The value under <paramref name="key"/> and the key the entry is stored under: an order that makes two key
     /// images one (a collating sequence with equal weights) keeps the spelling the entry was inserted with, whichever
     /// spelling asked for it. Both null when there is no entry.</summary>
     public StoreStatus TryGet(ReadOnlySpan<byte> key, out byte[]? storedKey, out byte[]? value)
@@ -157,9 +157,9 @@ internal abstract class BTree
 
     // ── Cursors ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Position a cursor by <paramref name="relation"/> against <paramref name="key"/> — the whole key, or with
+    /// <summary>Position a cursor by <paramref name="relation"/> against <paramref name="key"/>, the whole key, or with
     /// <paramref name="prefix"/> the leading positions of each stored key (a START's partial key, §2023:14.9.41.4 GR17c) to
-    /// e): the LESS relations search <i>"in reverse order"</i>, so they land on the LAST qualifying entry). The cursor has
+    /// e): the LESS relations search <i>"in reverse order"</i>, so they land on the last qualifying entry). The cursor has
     /// no current entry when none qualifies. A prefix the order does not narrow (<see cref="IKeyOrder.PrefixNarrows"/>: a
     /// partial key under a locale-based sequence) is the search GR17 c) and d) state, entry by entry, from the tree's
     /// primary-level bound and through the run that ties it (<see cref="BTreeCursor"/>'s search); a prefix as long as the key is
@@ -230,8 +230,8 @@ internal abstract class BTree
             var marks = found || kind == ChangeKind.Delete ? path[0].Node.Marks : path[0].Node.Marks.Max(_order.MarksOf(key));
             if (found) _values.Supersede(original.Slots[at], _superseded);
             var before = path.ConvertAll(p => p.Node.Bytes);
-            // An APPEND — a new key above every key of the tree — splits off only what it added, so a sequential load
-            // fills its pages (Berkeley DB's rule for a split at the right edge; the 2.2.1.4 fan-out arithmetic).
+            // An append (a new key above every key of the tree) splits off only what it added, so a sequential load
+            // fills its pages (Berkeley DB's rule for a split at the right edge).
             bool append = !found && at == original.Keys.Count
                 && path.Take(path.Count - 1).All(p => p.Index == p.Node.Children.Count - 1);
             _version++;
@@ -260,9 +260,9 @@ internal abstract class BTree
         }
     }
 
-    /// <summary>⛔ DELETE EVERY ENTRY AT ONCE — a transaction's UNDO tree, which its COMMIT, ROLLBACK or a dead owner's
-    /// rollback retires whole (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.10, "releases the UNDO tree's pages"):
-    /// every page the tree references — its nodes and its values' overflow chains, read to be found —
+    /// <summary>Delete every entry at once, as for a transaction's UNDO tree, which its COMMIT, ROLLBACK or a dead owner's
+    /// rollback retires whole:
+    /// every page the tree references, its nodes and its values' overflow chains, read to be found,
     /// is superseded, so the statement that flushes the edit releases them all, and the tree is empty. A torn page
     /// answers '30' and discards the edit.</summary>
     public StoreStatus Clear()
@@ -293,9 +293,9 @@ internal abstract class BTree
             foreach (var child in node.Children) SupersedeAll(child, depth + 1);
     }
 
-    /// <summary>Write the pending edit through <paramref name="sink"/> — overflow chains, then each changed node once,
-    /// children before parents — and release every page it superseded; the new root. A refused write discards the edit
-    /// and answers '30' (the statement is refused; nothing it wrote is reachable, R1).</summary>
+    /// <summary>Write the pending edit through <paramref name="sink"/> (overflow chains, then each changed node once,
+    /// children before parents) and release every page it superseded; the new root. A refused write discards the edit
+    /// and answers '30' (the statement is refused; nothing it wrote is reachable).</summary>
     public StoreStatus Flush(IPageSink sink, out PagePointer root)
     {
         if (!HasPendingChanges)
@@ -420,8 +420,8 @@ internal abstract class BTree
         parent.Children[r] = new BTreeChild(PagePointer.None, newRight);
     }
 
-    /// <summary>Split <paramref name="node"/>, which keeps the left part: where the larger half is smallest, or — for an
-    /// <paramref name="append"/> at the right edge — just past what fitted before the append (a leaf's last entry, an
+    /// <summary>Split <paramref name="node"/>, which keeps the left part: where the larger half is smallest, or (for an
+    /// <paramref name="append"/> at the right edge) just past what fitted before the append (a leaf's last entry, an
     /// internal node's last key with its two children). A leaf's separator is the right part's first key; an internal
     /// node promotes the key between the parts.</summary>
     private static (byte[] Separator, BTreeNode Right) Split(BTreeNode node, bool append)
@@ -496,7 +496,7 @@ internal abstract class BTree
     }
 
     /// <summary>Put <paramref name="marks"/> on the root the edit left: the root is a node the edit changed, except when
-    /// a collapse made an untouched child the root — a page written as a child, so its marks are zeros, and it is copied
+    /// a collapse made an untouched child the root, a page written as a child, so its marks are zeros, and it is copied
     /// to carry the tree's when they are not. An emptied tree keeps none: no key is left for them to bound.</summary>
     private void StampRoot(TreeMarks marks)
     {
@@ -518,7 +518,7 @@ internal abstract class BTree
     /// <summary>The value of a leaf's <paramref name="slot"/>, its overflow chain read and verified when it has one.</summary>
     internal byte[] ValueOf(BTreeSlot slot) => _values.Read(slot);
 
-    /// <summary>The node on the page <paramref name="pointer"/> stamps, read through it (2.2.1.6 R3) — decoded once and
+    /// <summary>The node on the page <paramref name="pointer"/> stamps, read through it: decoded once and
     /// then served by the page cache (<see cref="PagedFile.ReadNode"/>); a page that does not verify, or does
     /// not hold a node, throws <see cref="TornPage"/>. The node carries its page and is never changed.</summary>
     private protected static BTreeNode Fetch(PagedFile file, PagePointer pointer)

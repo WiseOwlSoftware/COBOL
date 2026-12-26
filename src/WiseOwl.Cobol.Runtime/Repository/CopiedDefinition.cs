@@ -8,8 +8,8 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime.Repository;
 
 /// <summary>
-/// ⛔ A COPY OF AN IMPORTED CLASS RUNS ONLY THE DEFINITION IT WAS MADE FROM (docs/OO_DESIGN.md, "A copy of an imported class", review
-/// amendment R2). A class of several superclasses carries a copy of an imported class made at compile time from the definition the
+/// A copy of an imported class runs only the definition it was made from.
+/// A class of several superclasses carries a copy of an imported class made at compile time from the definition the
 /// imported class's module carries (<see cref="CobolDefinitionAttribute"/>), so the copy's bodies are fixed in the subclass's module, while
 /// an object of the imported class itself runs whatever module is deployed. When that module is replaced by one whose class's definition
 /// differs, the copy would run the old definition beside the new: the copied class's methods are not available as the run unit holds them.

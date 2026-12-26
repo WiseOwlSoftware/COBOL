@@ -26,19 +26,18 @@ internal sealed class DateTimeFormatScreen(BinderContext ctx)
             ctx.Edition.Error(DiagnosticArms.FormattedDateFormatNotLiteral.FunctionArgument1NationalAlphanumericLiteral, sig.Name,
                 EditionInfo.Designated(format.LiteralRule));
 
-        // §2023:15.38.3/§2023:15.39.3/§2023:15.40.3/§2023:15.41.3/§2023:15.48.3/§2023:15.79.3/§2023:15.92.3 AR2 — the format's CONTENT.
-        // The literal screen above establishes only that argument-1 IS a literal; this asks
-        // the further question: is it one of the §2023:15.3.1–§2023:15.3.3 formats, and is it a kind THIS
-        // function admits? Character-wise validation cannot answer that — every counter-example is assembled
-        // from individually legal subfields.
-        // §2023:15.40.3 AR6 / §2023:15.41.3 AR5 — the OFFSET ARGUMENT vs the format's ZONE.
+        // §2023:15.38.3/§2023:15.39.3/§2023:15.40.3/§2023:15.41.3/§2023:15.48.3/§2023:15.79.3/§2023:15.92.3 AR2: the format's content.
+        // The literal screen above establishes only that argument-1 is a literal. Whether it is one of the
+        // §2023:15.3.1, §2023:15.3.3 formats, and a kind this function admits, is asked below; character-wise
+        // validation cannot answer that (every counter-example is assembled from individually legal subfields).
+        // First, §2023:15.40.3 AR6 / §2023:15.41.3 AR5: the offset argument against the format's zone.
         // "Argument-4 [argument-3] shall not be specified if the time portion of the format in argument-1 is
-        // neither a UTC format nor an offset format." Decidable HERE because rule 1 above already established
+        // neither a UTC format nor an offset format." Decidable here because rule 1 above already established
         // argument-1 is a literal, so `Describe` knows the zone, and the argument's presence is syntactic.
-        // ⚠ ONE-SIDED, deliberately: the CONVERSE is explicitly legal — omitting the argument for a UTC/offset
+        // One-sided, deliberately: the converse is explicitly legal, omitting the argument for a UTC/offset
         // format "shall be evaluated as though 0 were specified" (§2023:15.40.3 AR7 / §2023:15.41.3 AR6), which the emitter
         // already does by passing an offset of 0. Screening that too would reject conforming source.
-        // Without this the argument would bind cleanly and then be SILENTLY DISCARDED by a local format.
+        // Without this the argument would bind cleanly and then be silently discarded by a local format.
         if (args[0] is BoundStringLiteral { NoValue: false } zoneFmt
             && format is { Offset: (int offIx, string offsetRule) } && args.Count > offIx
             && DateTimeFormatGrammar.Describe(zoneFmt.Value, ctx.Data.State.Configuration.DecimalPointIsComma) is { } zoneInfo

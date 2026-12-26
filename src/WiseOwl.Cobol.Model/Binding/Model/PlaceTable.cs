@@ -4,9 +4,8 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ <b>THE PLACES OF ONE SOURCE ELEMENT'S DATA, BUILT WHEN BINDING IS DONE</b> (DESIGN-architecture-review §8.3 (4),
-/// DESIGN-backend-abstraction §1.3 L6). A statement operand reaches the code generator as a
-/// <see cref="Place"/> in the bound tree; the other places it needs are the ones named by an ITEM and no written
+/// <b>The places of one source element's data, built when binding is done</b>. A statement operand reaches the code generator as a
+/// <see cref="Place"/> in the bound tree; the other places it needs are the ones named by an item and no written
 /// subscript: a file's record area and its RELATIVE KEY, FILE STATUS and ASSIGN USING items, a linkage formal and the
 /// RETURNING item, an OCCURS DEPENDING item, the subject of an object property. The emitters do not build them at emit
 /// time by asking the reference resolver (the backend input would carry the binder). The binder builds every one of them once, in the
@@ -40,19 +39,19 @@ internal sealed class PlaceTable
     /// (<c>DataForests.GlobalPlaceableItems</c>: a global name's, or a root a GLOBAL file's or entry's own clauses name).</summary>
     public bool Holds(DataItem item) => _places.ContainsKey(item);
 
-    /// <summary>The <see cref="Place"/> of <paramref name="item"/> with no subscripts — view-aware, so a REDEFINES view
-    /// resolves to its window or its canonical exactly as a verb operand does — or null for a table element or an
+    /// <summary>The <see cref="Place"/> of <paramref name="item"/> with no subscripts (view-aware, so a REDEFINES view
+    /// resolves to its window or its canonical exactly as a verb operand does) or null for a table element or an
     /// unhandled view form.</summary>
     public Place? Of(DataItem item) =>
         _places.TryGetValue(item, out var place)
             ? place
             : throw new InvalidOperationException(
                 $"no Place was built for data item '{item.DisplayName}' when binding finished — the pass that "
-                + "fills the PlaceTable did not see it (kb/Work PB2375)");
+                + "fills the PlaceTable did not see it");
 
-    /// <summary>⛔ THE PLACE OF A DATA-NAME-n CLAUSE OPERAND AS WRITTEN: <paramref name="item"/> with the
-    /// integer-literal <paramref name="subscripts"/> the clause wrote on it, outermost first — a COBOL-2002 clause operand
-    /// <c>K(2)</c> is ONE occurrence, fixed when the program is compiled. No subscript is the item's own place
+    /// <summary>The place of a data-name-n clause operand as written: <paramref name="item"/> with the
+    /// integer-literal <paramref name="subscripts"/> the clause wrote on it, outermost first, a COBOL-2002 clause operand
+    /// <c>K(2)</c> is one occurrence, fixed when the program is compiled. No subscript is the item's own place
     /// (<see cref="Of"/>). Null when the item has none (a table element, a view the builder does not place), or the count is
     /// not the item's arity: the caller has screened that (<c>DataNameOccurrences.ScreenOperandOccurrence</c>).</summary>
     public Place? OccurrenceOf(DataItem item, IReadOnlyList<int> subscripts) =>
@@ -67,8 +66,8 @@ internal sealed class PlaceTable
     /// names it (§2023:13.18.38.4 GR15), or null when the builder does not place the table.</summary>
     public Place? CapacityOf(DataItem table) => table.OccursSpec?.CapacityRegister is { } register ? _builder.PlaceForItem(register, []) : null;
 
-    /// <summary>The place a file's FILE STATUS clause names — the item at the occurrence the clause's subscripts name
-    /// (<see cref="FileModel.FileStatusOccurrence"/>; COBOL-2002) — or null when the file has no resolved FILE STATUS item. A
+    /// <summary>The place a file's FILE STATUS clause names, the item at the occurrence the clause's subscripts name
+    /// (<see cref="FileModel.FileStatusOccurrence"/>; COBOL-2002), or null when the file has no resolved FILE STATUS item. A
     /// subscript that is not a literal is read where the place is stored into, at each input-output statement (§2002:12.3.4.7.3 GR1).</summary>
     public Place? FileStatusOf(FileModel file) =>
         file.FileStatusItem is { } item ? OccurrenceOf(item, file.FileStatusOccurrence) : null;
@@ -77,20 +76,20 @@ internal sealed class PlaceTable
     public Place? RelativeKeyOf(FileModel file) =>
         file.RelativeKeyItem is { } item ? OccurrenceOf(item, file.RelativeKeyOccurrence) : null;
 
-    /// <summary>⛔ THE ONE RESOLUTION OF AN FD/SD's RECORD AREA. ISO §2023:13.18.33.4 GR3 — "Multiple level 1
-    /// entries subordinate to a FD or SD entry represent implicit redefinitions of the same area" — so the area is ONE
-    /// place, and it is the LARGEST description's view (<see cref="FileModel.AreaRecord"/>). Null only for a file whose
+    /// <summary>The one resolution of an FD/SD's record area. ISO §2023:13.18.33.4 GR3 ("Multiple level 1
+    /// entries subordinate to a FD or SD entry represent implicit redefinitions of the same area") so the area is one
+    /// place, and it is the largest description's view (<see cref="FileModel.AreaRecord"/>). Null only for a file whose
     /// record area could not be resolved at all.</summary>
     public Place? RecordArea(FileModel file) => file.AreaRecord is { } area ? Of(area) : null;
 
-    /// <summary>The <see cref="Place"/> of ONE OCCURRENCE of <paramref name="item"/> — one typed occurrence position per
+    /// <summary>The <see cref="Place"/> of one occurrence of <paramref name="item"/>: one typed occurrence position per
     /// OCCURS level of its path, outermost first. The Format-2 table SORT of a table in shared storage windows its
     /// elements and keys at the element numbers of its own comparator: the positions are the
     /// statement's run-time locals, so they are not known when binding finishes, and the one builder answers them over
     /// the same frozen facts.</summary>
     public Place? Window(DataItem item, IReadOnlyList<Position> occurrence) => _builder.ResolveItemAt(item, occurrence);
 
-    /// <summary>The CURRENT occurrence count of <paramref name="table"/> under the given outer occurrence positions (ISO
+    /// <summary>The current occurrence count of <paramref name="table"/> under the given outer occurrence positions (ISO
     /// §2023:14.6.9.1 via <see cref="OccurrenceCounts"/>) - the other windowed answer the shared-storage table SORT asks at its
     /// comparator's element numbers.</summary>
     public AllCount? CurrentOccurrenceCount(DataItem table, IReadOnlyList<Position> outer) =>

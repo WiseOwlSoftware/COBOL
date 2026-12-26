@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>⛔ THE PAGE I/O OF ONE STORE (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.11): the
+/// <summary>The PAGE I/O of one store: the
 /// <see cref="IPageMedium"/>, the page cache, the counters a witness reads, and the one mapping of every refusal of the medium
 /// to a status. <see cref="PagedFile"/> owns one and every engine of the store reads and writes through it; nothing else of
 /// the store touches the medium.</summary>
@@ -13,7 +13,7 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
     private int _cacheEpoch;
 
     /// <summary>What the last refused write answers at a changing statement: the boundary when the host said the file
-    /// cannot grow further (2.2.1.9), else '30'.</summary>
+    /// cannot grow further, else '30'.</summary>
     public StoreStatus LastRefusal { get; private set; } = StoreStatus.PermanentError;
 
     /// <summary>The page I/O performed so far.</summary>
@@ -95,7 +95,7 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
         catch (Exception e) when (IsRefusal(e)) { return false; }
     }
 
-    /// <summary>Read a page through a stamped pointer (2.2.1.6 R3): <see cref="PageCheck.Whole"/> only when its checksum
+    /// <summary>Read a page through a stamped pointer: <see cref="PageCheck.Whole"/> only when its checksum
     /// holds, its <c>self</c> is the page read and its generation is the stamp; a statement answers anything else as
     /// '30'.
     /// <para>A page the cache holds under the pointer's own <c>self</c> and generation is served from it (verified when
@@ -114,7 +114,7 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
         return check;
     }
 
-    /// <summary>⛔ Read a TREE NODE through a stamped pointer (2.2.1.6 R3): what <see cref="Read"/> would
+    /// <summary>Read a tree node through a stamped pointer: what <see cref="Read"/> would
     /// answer, and on <see cref="PageCheck.Whole"/> the node the page decodes to (<see cref="BTreeNodeCodec.Decode"/>; null
     /// for a body that is not a node: damage). The node is decoded once per cached page and generation and served from the
     /// page cache after that, so a walk over cached pages allocates nothing; it carries <paramref name="pointer"/> as its
@@ -142,16 +142,16 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
         _cache.Get(pointer.Page) is { } cached && PageHeader.Decode(cached.Bytes) is var head
             && head.Self == pointer.Page && head.Generation == pointer.Generation ? cached : null;
 
-    /// <summary>Forget every cached page (2.2.1.7's drop when page 2 is adopted from another run unit; the cold-cache
-    /// seam of 2.2.1.11's witnesses).</summary>
+    /// <summary>Forget every cached page (when page 2 is adopted from another run unit; also the cold-cache
+    /// seam of the performance witnesses).</summary>
     public void DropCache()
     {
         _cache.Clear();
         _cacheEpoch++;
     }
 
-    /// <summary>Raise the page cache's capacity to at least <paramref name="pages"/> — the input-output areas of a
-    /// connector attached with a RESERVE clause (§2023:12.4.5.14.3 GR1, 2.2.1.13).</summary>
+    /// <summary>Raise the page cache's capacity to at least <paramref name="pages"/>: the input-output areas of a
+    /// connector attached with a RESERVE clause (§2023:12.4.5.14.3 GR1).</summary>
     public void ReserveCache(int pages) => _cache.Reserve(pages);
 
     /// <summary><see cref="MetaSlots.HoldsWorkAbove"/> of this medium; true when it refuses to say how long it is.</summary>

@@ -10,7 +10,7 @@
     "group items.\""
   ],
   "no1985Reason": "No1985Boolean",
-  "doc": "COBOL5995 — boolean relation form.",
+  "doc": "COBOL5995: a relation over boolean operands has a form the general format does not define (§2023:8.8.4.2.3).",
   "arms": [
     {
       "name": "BooleanOperandMayComparedOnlyAnother",

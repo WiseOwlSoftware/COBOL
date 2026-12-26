@@ -6,7 +6,7 @@ using Named = WiseOwl.Cobol.Lowering.Emit.IntrinsicNodes.Named;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
-/// <summary>The node kernels the function renderers build their calls from (DESIGN-emit-tree.md section 4): constants, the runtime body calls
+/// <summary>The node kernels the function renderers build their calls from: constants, the runtime body calls
 /// (<see cref="IntrinsicNodes"/>) and the types a body takes. Every member runs under the <see cref="EmitFamily.IntrinsicFunctions"/> scope its caller
 /// holds (<see cref="Own"/>).</summary>
 internal static class FunctionNodes
@@ -30,7 +30,7 @@ internal static class FunctionNodes
 
     internal static EmitExpr Body(RuntimeBody body, params EmitExpr[] arguments) => N.Body(body, arguments);
 
-    /// <summary>A body call of the helpers the renderer wrote as plain text and never folded (the integer intakes, the domain screens): folded only as a part of the call that holds them, as the text twin did.</summary>
+    /// <summary>A body call of the helpers the renderer wrote as plain text and never folded (the integer intakes, the domain screens): folded only as a part of the call that holds them.</summary>
     internal static EmitExpr Plain(RuntimeBody body, params EmitExpr[] arguments) => N.StaticUnfolded(body.Type, body.Method, arguments);
 
     internal static EmitExpr BodyN(RuntimeBody body, EmitExpr[] arguments, params IEnumerable<Named>[] named) => N.BodyNamed(body, arguments, [.. named.SelectMany(n => n)]);

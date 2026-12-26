@@ -6,15 +6,15 @@ using WiseOwl.Cobol.Compiler.Binding.ReportSection;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>⛔ ONE ROW PER §2023:8.4.2.2.2 QUALIFIED-NAME FORMAT — the resolution each routes through, so the uniqueness
-/// obligation ISO §2023:8.4.2.2.3 SR1 places on EVERY user-defined name ("For each non unique user-defined name that is
+/// <summary>One row per §2023:8.4.2.2.2 QUALIFIED-NAME FORMAT: the resolution each routes through, so the uniqueness
+/// obligation ISO §2023:8.4.2.2.3 SR1 places on every user-defined name ("For each non unique user-defined name that is
 /// explicitly referenced, uniqueness shall be established through a sequence of qualifiers that precludes any
 /// ambiguity of reference") has a named enforcement site per name class, or a named reason there is none.
 ///
-/// <para>WHY A REGISTER. The rule was enforced class by class, and one class was never done: index-names had no
-/// candidate set at all, so two tables' <c>INDEXED BY IX</c> silently shared one cell and the Format-3 spelling
-/// that disambiguates them was "not defined". A name class added by a later edition must not be able to repeat
-/// that: <c>QualifiedNameClassDriftTests</c> reads the format list out of the standard's §2023:8.4.2.2.2 text and fails
+/// <para>Why a register. The rule is enforced class by class, and a class with no candidate set fails silently: for
+/// index-names, two tables' <c>INDEXED BY IX</c> would share one cell and the Format-3 spelling
+/// that disambiguates them would be "not defined". A name class added by a later edition must not be able to have that
+/// gap: <c>QualifiedNameClassDriftTests</c> reads the format list out of the standard's §2023:8.4.2.2.2 text and fails
 /// when a format has no row here, when a row names a format the standard does not print, or when a row's
 /// resolution member does not exist.</para></summary>
 internal static class QualifiedNameClasses
@@ -25,7 +25,7 @@ internal static class QualifiedNameClasses
         /// <summary>References are resolved and counted at the named member.</summary>
         Resolved,
         /// <summary>No reference can reach resolution: the facility that declares the name is refused by name at the
-        /// named member (a DECLINED optional module or processor-dependent element).</summary>
+        /// named member (a declined optional module or processor-dependent element).</summary>
         Declined,
     }
 
@@ -35,8 +35,8 @@ internal static class QualifiedNameClasses
     internal sealed record Row(string Format, Disposition Disposition, Type Owner, string Member, string Rule,
         IReadOnlyList<VerdictSite>? VerdictSites = null);
 
-    /// <summary>A resolution of a name class written in a row's format that counts its own candidates — a report group or a sum
-    /// counter is a qualified-data-name (§2023:8.4.2.2.2 Format 1) resolved before, or instead of, the ordinary data-name lookup —
+    /// <summary>A resolution of a name class written in a row's format that counts its own candidates, a report group or a sum
+    /// counter is a qualified-data-name (§2023:8.4.2.2.2 Format 1) resolved before, or instead of, the ordinary data-name lookup,
     /// and hands them to <see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>, never wording or disposing of an ambiguity itself.
     /// <c>QualifiedNameClassDriftTests</c> holds each named member to existing and to calling the verdict.</summary>
     internal sealed record VerdictSite(Type Owner, string Member, string NameClass);
@@ -55,14 +55,14 @@ internal static class QualifiedNameClasses
         new("qualified-condition-name", Disposition.Resolved, typeof(ConditionBinder), "ConditionOf",
             "§2023:8.4.2.2.3 SR1 + SR5"),
         new("qualified-index-name", Disposition.Resolved, typeof(NameResolution), "ResolveIndexName",
-            "§2023:8.4.2.2.3 SR1 + SR6 — counted by ReferenceUniqueness.UniqueOrReportAmbiguous (kb/Work PB919)"),
+            "§2023:8.4.2.2.3 SR1 + SR6 — counted by ReferenceUniqueness.UniqueOrReportAmbiguous"),
         new("qualified-procedure-name", Disposition.Resolved, typeof(ProcedureNames), "ProcedureNamed",
             "§2023:8.4.2.2.3 SR1 + SR7"),
         new("qualified-screen-name", Disposition.Resolved, typeof(ScreenSection.ScreenNames), "Resolve",
             "§2023:8.4.2.2.3 SR1 — the screen items a qualified-screen-name names; ScreenStatementBinder refuses none and several"),
         new("qualified-record-key-name", Disposition.Resolved, typeof(FileNames), "RecordKeyNamesOf",
             "§2023:8.4.2.2.3 SR1 — every file's record-key-names (Format 6: one file-name qualifier) and the data-name reading "
-            + "are one KeyNameReading set, counted by ReferenceUniqueness.UniqueOrReportAmbiguous (kb/Work PB1099)"),
+            + "are one KeyNameReading set, counted by ReferenceUniqueness.UniqueOrReportAmbiguous"),
         new("qualified-linage-counter", Disposition.Resolved, typeof(CounterResolver), "LinageFileOf",
             "§2023:8.4.2.2.3 SR8"),
         new("qualified-report-counter", Disposition.Resolved, typeof(CounterResolver), "ReportOf",

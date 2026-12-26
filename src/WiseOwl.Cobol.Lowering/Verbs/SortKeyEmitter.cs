@@ -19,7 +19,7 @@ internal sealed class SortKeyEmitter(EmitContext ctx)
 
     private TreeEmission Tree => ctx.Tree ?? throw new InvalidOperationException("a SORT's or MERGE's keys is emitted where no unit tree is open");
 
-    /// <summary>The runtime key-descriptor array for a statement's compile-time key descriptors (offset/length BYTE windows into the SD record image, the class that selects the
+    /// <summary>The runtime key-descriptor array for a statement's compile-time key descriptors (offset/length byte windows into the SD record image, the class that selects the
     /// comparator and the numeric profile that decodes a numeric window, ISO §2023:14.9.40.3 SR6e / GR5 / GR8), each with its record type's layout when a variable-length
     /// member precedes it (<see cref="KeyedIoEmitter.ContiguousLayout"/>, the one layout that decomposes the record).</summary>
     public EmitExpr Keys(IReadOnlyList<BoundSortMergeKey> keys)
@@ -37,7 +37,7 @@ internal sealed class SortKeyEmitter(EmitContext ctx)
             k.Unit == 1 ? key : b.ObjectInit(key, b.PropertyInit(RuntimeRefs.CobolSort_Key.Unit, b.Constant(Int, k.Unit)));
     }
 
-    /// <summary>⛔ THE ONE MAPPING between the binder's <see cref="CollatingClass"/> and the runtime's <c>CobolSort.KeyClass</c> — the two enumerations state the SAME ISO rule
+    /// <summary>The one mapping between the binder's <see cref="CollatingClass"/> and the runtime's <c>CobolSort.KeyClass</c>: the two enumerations state the SAME ISO rule
     /// (§2023:14.9.40.4 GR5 / §2023:14.9.24.4 GR5 select a key's comparator by the key's class), and this exhaustive switch makes a member added to one and not the other a
     /// refusal here rather than a silently mis-emitted comparator.</summary>
     private static CobolSort.KeyClass KeyClassOf(CollatingClass cls) => cls switch

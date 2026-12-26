@@ -12,7 +12,7 @@
     "them."
   ],
   "no1985Reason": "No1985Oo",
-  "doc": "COBOL0866 — an INVOKE through a universal object reference, or by a dynamic method name.",
+  "doc": "COBOL0866: an INVOKE through a universal object reference, or by a dynamic method name.",
   "arms": [
     {
       "name": "WhenSpecifiedLiteral1SpecifiedIdentifier",

@@ -9,8 +9,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ A SEPARATOR PERIOD FORGOTTEN BEFORE AN AREA-A OPENING IS A FACT OF THE TOKEN STREAM, NOT A PREDICATE ON EVERY OPERAND
-/// (which moved it off the grammar; which made it a rule). In the COBOL-85 reference
+/// Handles a separator period forgotten before an area-A opening, as a fact of the token stream. In the COBOL-85 reference
 /// format a sentence, entry, phrase or clause is continued "by starting subsequent line(s) in area B" (§1985:IV.7.2.2) and
 /// "successive sentences or entries either begin in area B" (§1985:IV.7.3.3), so a token that begins its fixed-form line in
 /// area A is no more of what stands before it. Two arms, one per division whose text the areas govern:
@@ -21,16 +20,15 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// SECTION follows it) is the next paragraph's or section's name (§1985:IV.7.3.3, §1985:IV.7.3.2): <c>MOVE "B" TO A</c> then
 /// <c>P1.</c> has lost its period before P1.</item>
 /// </list>
-/// The parse does not refuse such a token at every operand position with a left-edge <c>{!nextEntryOpensHere()}?</c>, which
-/// would make every decision whose alternatives can begin with a name adaptive (a third of the cold parse CPU). Here the stream
-/// carries ONE virtual separator period immediately before the opening, so the entry or sentence ends there by the grammar's
+/// The grammar does not refuse such a token with a left-edge predicate at every operand position, which would make every decision
+/// whose alternatives can begin with a name adaptive (a third of the cold parse CPU). Instead the stream
+/// carries one virtual separator period immediately before the opening, so the entry or sentence ends there by the grammar's
 /// own rule, and the missing period is reported once (<see cref="Violations"/>), where the reference format says it is
 /// missing. A token of the virtual period is told by its empty span (<see cref="IsVirtual"/>); the error listener hears no
 /// syntax error AT it, because a position that wanted an operand and finds the virtual period is the one fault already
 /// reported. Nothing is inserted at an edition without areas (<see cref="CobolParserCoreBase.AreaAOpenings"/> is empty), so
 /// the stream there is the lexer's.
-/// <para>THE TOKEN-LEVEL READING OF "IN A SENTENCE". The parser asked inside the rule <c>sentence</c>; the stream asks the
-/// same fact from its tokens: the procedure division's body begins at the separator period that ends the division header, a
+/// <para>"In a sentence" is read from the tokens, since no parse rule is open yet: the procedure division's body begins at the separator period that ends the division header, a
 /// sentence ends only at a separator period, so every token whose previous program-text token is no period is inside one.
 /// The division is told by its header words (<c>PROCEDURE DIVISION</c> opens it; any other division header, or
 /// <c>END PROGRAM</c>, closes it).</para>
@@ -127,11 +125,11 @@ internal static class MissingPeriodStream
     private static IToken Period(IToken opening)
         => new CommonToken(opening) { Type = CobolLexer.DOT, Text = ".", StartIndex = opening.StartIndex, StopIndex = opening.StartIndex - 1 };
 
-    /// <summary>⛔ THE ONE REPORT OF EACH MISSING PERIOD: at the opening that follows each virtual period
-    /// of <paramref name="stream"/>, COBOL0307 "missing token before" the opening (the period IS the missing token, so the
+    /// <summary>The one report of each missing period: at the opening that follows each virtual period
+    /// of <paramref name="stream"/>, COBOL0307 "missing token before" the opening (the period is the missing token, so the
     /// report says so rather than "cannot parse construct"), built by the one message construction every syntax error uses
     /// (<see cref="ParseErrorReport.BuildMessage"/>).
-    /// <para>⛔ A FOREIGN RUN THE VIRTUAL PERIOD ENDS IS REFUSED BY NAME FIRST, in a report of its own.
+    /// <para>A foreign run the virtual period ends is refused by name first, in a report of its own.
     /// With the period carried by the stream the entry before it parses whole, its run in the error production
     /// (<c>01 W-X PIC X FOO</c> then <c>05 W-Y</c> in area A), yet the missing period is a syntax error, so
     /// <c>ClosedFormatPass</c>, which only a unit that parsed reaches, never names it. The run is no clause whichever way the

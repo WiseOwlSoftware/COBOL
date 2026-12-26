@@ -12,8 +12,8 @@ using WiseOwl.Cobol.Runtime.Screens;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ACCEPT format 3 (ISO/IEC 1989:2023 §2023:14.9.1), DISPLAY format 2 (§2023:14.9.11) and SET format 6 (§2023:14.9.39) as emit-tree nodes
-/// (docs/rearchitecture/DESIGN-screen-facility.md section 3.4). Each statement is one call of the screen record's engine (<see cref="ScreenSectionEmitter"/>), which
+/// ACCEPT format 3 (ISO/IEC 1989:2023 §2023:14.9.1), DISPLAY format 2 (§2023:14.9.11) and SET format 6 (§2023:14.9.39) as emit-tree nodes.
+/// Each statement is one call of the screen record's engine (<see cref="ScreenSectionEmitter"/>), which
 /// places the record, draws it and runs the field editor; what the statement itself writes is what the rules give the statement:
 /// <list type="bullet">
 /// <item>the operands of the AT phrase, each evaluated once, as the arguments of the call (line 1 and column 1 when the phrase does not write them);</item>
@@ -37,7 +37,7 @@ internal sealed class ScreenStatementEmitter(EmitContext ctx, NumericRenderer nu
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
 
     /// <summary>The conditions a DISPLAY screen statement can raise, each with the engine's flag for its event (§2023:14.9.11.4 GR13 to GR16, GR19; EC-SCREEN-IMP is
-    /// the terminal that cannot show a screen, row I7 of the design).</summary>
+    /// the terminal that cannot show a screen).</summary>
     internal static readonly ImmutableArray<(string Ec, ScreenConditions Flag)> DisplayConditions =
     [
         ("EC-SCREEN-FIELD-OVERLAP", ScreenConditions.FieldOverlap), ("EC-SCREEN-ITEM-TRUNCATED", ScreenConditions.ItemTruncated),
@@ -148,7 +148,7 @@ internal sealed class ScreenStatementEmitter(EmitContext ctx, NumericRenderer nu
             new NotPhraseNodes(b.Unary(UnaryOp.Not, Exception()), ComplementsPhrase: true, Gate: null));
         if (enabled.Length == 0)
             return Phrases();
-        // One condition is raised: the first the engine detected, when it is enabled (row U7 of the design). The ON EXCEPTION phrase takes it (§2023:14.6.13.1.3 1),
+        // One condition is raised: the first the engine detected, when it is enabled. The ON EXCEPTION phrase takes it (§2023:14.6.13.1.3 1),
         // §2023:14.6.13.1.4 1)); without the phrase the WHEN phrase of an exception-checking PERFORM or a USE declarative is selected (§2023:14.9.1.4 GR25 b,
         // §2023:14.9.11.4 GR18 b), and Table 13's fatality decides what follows when none applies (GR25 c).
         var raised = b.NewLocal(ctx.Names.Next(NameStems.ScreenOutcome), Int);

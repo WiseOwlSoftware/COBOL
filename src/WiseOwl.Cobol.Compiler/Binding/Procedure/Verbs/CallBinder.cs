@@ -13,17 +13,17 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The CALL statement (ISO §2023:14.9.4; INTERPROGRAM_DESIGN). All semantic resolution happens here once: the program called
+/// The CALL statement (ISO §2023:14.9.4). All semantic resolution happens here once: the program called
 /// (<see cref="CallTargetResolver"/>), the arguments (<see cref="CallArgumentBinder"/>), the RETURNING item, their conformance with the
 /// callee's signature (<see cref="CallConformanceScreen"/>) and the exception phrases. Where an edition lacks a construct the
-/// diagnostic names it (INTERPROGRAM_DESIGN, "Edition gating"). The bound types are in <c>Binding/Bound/BoundCall.cs</c>.</summary>
+/// diagnostic names it. The bound types are in <c>WiseOwl.Cobol.Model/Binding/Bound/BoundCall.cs</c>.</summary>
 internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, CallTargetResolver program)
 {
     private readonly CallOperandScreens _screens = new(ctx, host, program);
     private readonly CallArgumentSpellings _spellings = new(ctx, host, program);
     private readonly CallConformanceScreen _conformance = new(ctx, host);
 
-    /// <summary>Bind <c>CALL</c> (ISO §2023:14.9.4; design D2 — the uniform opaque ABI call).</summary>
+    /// <summary>Bind <c>CALL</c> (ISO §2023:14.9.4; the uniform opaque ABI call).</summary>
     public BoundStatement BindCall(Core.CallStatementContext call)
     {
         ctx.Refs.Subscripts.ReadList(call.callUsingPhrase);   // a '(' no table owns begins the next argument
@@ -56,13 +56,13 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
         var args = arguments.Arguments;
         _conformance.CheckArguments(call, target, args);
 
-        // ── RETURNING (CALL side) — COBOL-2002+ (deep-dive "Edition gating"); maps to the activation result
+        // ── RETURNING (CALL side): COBOL-2002+; maps to the activation result
         //    delivered through the opaque ABI's returning carrier (§2023:14.2.3 GR7). ──
         Place? returning = null;
         if (call.callReturningPhrase() is { } rp)
         {
-            // call-returning-2002: the VersionConformancePass owns the edition gate (Exec Step E).
-            // Identifier-3 is a pure receiver — the chokepoint's screens apply.
+            // call-returning-2002: the VersionConformancePass owns the edition gate.
+            // Identifier-3 is a pure receiver: the chokepoint's screens apply.
             // A RETURNING identifier that is no data reference (SELF, NULL, an address-identifier, a view) was refused
             // by its own rule at the chokepoint.
             if (rp.receivingIdentifier().dataReference() is not { } rpRef)
@@ -80,13 +80,12 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
         }
         _conformance.CheckReturning(call, target, returning);
 
-        // ── Exception phrases — edition-gated spellings (deep-dive "Edition gating"; VERSION_CHANGE_REFERENCE
-        //    row 3): [NOT] ON EXCEPTION is ANSI X3.23-1985 surface (CALL Format 2; CCVS-85 IC222A tests both
-        //    phrases — "'ON OVERFLOW' CAN BE USED IN PLACE OF 'ON EXCEPTION'"); ON OVERFLOW is the 74-carried
-        //    synonym, accepted 85–2014 and REMOVED at 2023 (Annex E.2 item 1c). ──
-        // The phrases are the ONE conditionalPhrases rule (kb/Work PB3830), so either order parses — ISO 5.2.6.4 choice
-        // indicators — and each phrase keeps its own role whatever the order of writing. §2023:14.5.3.3's association
-        // (ConditionalPhraseAssociation) admits the 85–2014 format's ON OVERFLOW only ALONE, as that format prints it:
+        // ── Exception phrases, edition-gated spellings: [NOT] ON EXCEPTION is ANSI X3.23-1985 surface (CALL
+        //    Format 2; CCVS-85 IC222A tests both phrases, "'ON OVERFLOW' CAN BE USED IN PLACE OF 'ON EXCEPTION'");
+        //    ON OVERFLOW is the 74-carried synonym, accepted 85-2014 and removed at 2023 (Annex E.2 item 1c). ──
+        // The phrases are the one conditionalPhrases rule, so either order parses, ISO 5.2.6.4 choice
+        // indicators, and each phrase keeps its own role whatever the order of writing. §2023:14.5.3.3's association
+        // (ConditionalPhraseAssociation) admits the 85-2014 format's ON OVERFLOW only alone, as that format prints it:
         // never beside an EXCEPTION phrase and never as a NOT ON OVERFLOW, which no CALL format prints at any edition, nor on a
         // CALL that names a program prototype (the AS phrase or the bare program-prototype-name).
         var (onExc, notOnExc) = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.Statements.BindBlocks([b]));
@@ -94,18 +93,18 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
         bool usedOverflow = onOverflow is not null;
         onExc ??= onOverflow;
 
-        // ON OVERFLOW is the COBOL-74-carried synonym for ON EXCEPTION, REMOVED at ISO 2023; the edition gate
-        // (CallOnOverflowRemoved2023) moved to the post-bind VersionConformancePass (Step 14d), reading the flag.
-        // ⛔ A CALL WHOSE ACTIVATED PROGRAM THIS GROUP DOES NOT COMPILE (a dynamic Format-1 CALL; a §2023:12.3.8.4 GR10 b) / c)
+        // ON OVERFLOW is the COBOL-74-carried synonym for ON EXCEPTION, removed at ISO 2023; the edition gate
+        // (CallOnOverflowRemoved2023) is the version-conformance pass's (ProcedureConstructGate.CheckCallStatement), not this binder's.
+        // A CALL whose activated program this group does not compile (a dynamic Format-1 CALL; a §2023:12.3.8.4 GR10 b) / c)
         // prototype; a pointer target) has §2023:14.8.2 / §2023:14.8.3 asked at run time against the program actually activated
         // (§2023:14.9.4.4 GR3d): each operand's description rides its CobolArg when the site checks
-        // EC-PROGRAM-ARG-MISMATCH — whether or not a signature was also checked here, because the callee may have been
-        // recompiled since (DESIGN-external-repository §4.2).
+        // EC-PROGRAM-ARG-MISMATCH, whether or not a signature was also checked here, because the callee may have been
+        // recompiled since.
         if (!target.CalleeCompiledHere)
             for (int i = 0; i < args.Count; i++)
                 args[i] = Described(host, ctx.Symbols, args[i], ctx.Edition.Edition);
         // The CALL's receivers -- each BY REFERENCE argument and the RETURNING item -- are identified at its start
-        // (§2023:14.9.4.4 GR3a) and stored at the return, before either EXCEPTION phrase runs: CallEmitter places an
+        // (§2023:14.9.4.4 GR3a) and stored at the return, before either EXCEPTION phrase runs: CallSiteEmitter places an
         // object-property receiver's accessors there.
         order.Settle();
         ctx.Data.Procedure.ClaimInterleavedReceiver(BoundCallProgram.Receivers(args, returning));
@@ -124,8 +123,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
     }
 
     /// <summary>§2023:14.9.4.4 GR3a's once-only identification: "item identification is done for identifier-3 at the beginning of the execution of
-    /// the CALL statement" and §2023:14.2.3 GR8 fixes each BY REFERENCE argument's storage area at the same point, so the ALIASING operands' places — each
-    /// BY REFERENCE argument and the RETURNING identifier, in that order — are identified through <paramref name="identification"/>: the one identification
+    /// the CALL statement" and §2023:14.2.3 GR8 fixes each BY REFERENCE argument's storage area at the same point, so the aliasing operands' places (each
+    /// BY REFERENCE argument and the RETURNING identifier, in that order) are identified through <paramref name="identification"/>: the one identification
     /// point of the statement (<see cref="BoundCallProgram.Identify"/>), shared with INSPECT, STRING, UNSTRING and a user-defined function's activation. The value
     /// operands (BY CONTENT / BY VALUE snapshots) are read once when the arguments array is built, and the bounds of one that names a data item are tested here,
     /// where it is written among the others (§2023:14.6.4 GR7).</summary>
@@ -138,7 +137,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
          })],
          identification.IdentifyResult(returning));
 
-    /// <summary>⛔ ONE ARGUMENT, DESCRIBED FOR §2023:14.9.4.4 GR3d's RUN-TIME CHECK: <paramref name="arg"/>
+    /// <summary>One argument, described for §2023:14.9.4.4 GR3d's run-time check: <paramref name="arg"/>
     /// with its §2023:14.8.2 description (<see cref="ActivationDescriptions.OfCallArgument"/>, the builder a universal INVOKE's
     /// operands take; an address-identifier described by its prototype's restriction, through the
     /// element's prototype table, <paramref name="symbols"/>). The CALL statement and the user-defined function reference

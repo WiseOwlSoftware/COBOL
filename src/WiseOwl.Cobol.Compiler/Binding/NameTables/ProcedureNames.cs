@@ -11,9 +11,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 using Core = CobolParserCore;
 
-/// <summary>The procedure-names of ONE source element (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 9):
+/// <summary>The procedure-names of one source element:
 /// the paragraph-names and section-names of the program (or function) and of each of its methods, and each section's own
-/// paragraph-names, with THE ONE §2023:8.4.2.2 procedure-name resolution. The element's table composes it
+/// paragraph-names, with the one §2023:8.4.2.2 procedure-name resolution. The element's table composes it
 /// (<see cref="SymbolTable.Procedures"/>) and its typed funnel <see cref="SymbolTable.IdentifyProcedure"/> asks
 /// <see cref="ProcedureNamed"/>; it enters each declaration through the element's <see cref="ElementEntries"/>.</summary>
 internal sealed class ProcedureNames(ElementEntries entries)
@@ -80,15 +80,15 @@ internal sealed class ProcedureNames(ElementEntries entries)
 
     /// <summary>The procedure-name <paramref name="written"/> denotes from <paramref name="site"/>: a <see cref="ParagraphDefinition"/>
     /// or a <see cref="SectionInfo"/>, the <see cref="ProcedureCandidates"/> when it denotes several, or null when it denotes none.
-    /// ⛔ THE ONE §2023:8.4.2.2 procedure-name resolution, one body for every scope: an explicit
-    /// <c>IN/OF section-name</c> qualifier resolves against the paragraphs of EVERY section carrying that name (§2023:8.4.2.2.2 format 4;
+    /// The one §2023:8.4.2.2 procedure-name resolution, one body for every scope: an explicit
+    /// <c>IN/OF section-name</c> qualifier resolves against the paragraphs of every section carrying that name (§2023:8.4.2.2.2 format 4;
     /// §1985:IV.4.3.8.1 SRL2.1 tests the whole reference, "a sequence of qualifiers which precludes any ambiguity of reference", so a
     /// duplicated section-name qualifies a paragraph that lies in one of them). Unqualified: first a
-    /// paragraph of the CONTAINING section (§2023:8.4.2.2.1 SR6, valid while that section declares it once: §2023:8.4.2.2.3 SR7,
+    /// paragraph of the containing section (§2023:8.4.2.2.1 SR6, valid while that section declares it once: §2023:8.4.2.2.3 SR7,
     /// "If explicitly referenced, a paragraph-name shall not be duplicated within a section", tested here at the reference because
     /// an unreferenced duplicate is legal), then the whole source element, where rule 1 decides over paragraphs and sections
-    /// together, because §2023:14.4.1 makes a procedure-name "a word used to refer to a paragraph or section" — save that a
-    /// nonunique name whose every candidate is a paragraph of ONE section is SR7's duplicate wherever the reference stands
+    /// together, because §2023:14.4.1 makes a procedure-name "a word used to refer to a paragraph or section", save that a
+    /// nonunique name whose every candidate is a paragraph of one section is SR7's duplicate wherever the reference stands
     /// (<see cref="SoleSectionDeclaring"/>).</summary>
     internal ProcedureIdentification? ProcedureNamed(ParserRuleContext written, ProcedureSite site)
     {
@@ -118,11 +118,11 @@ internal sealed class ProcedureNames(ElementEntries entries)
         return scope.Sections.TryResolve(name, out var named) ? new IdentifiedSection(named, entries.EntryOf(named)) : null;
     }
 
-    /// <summary>The one section that declares EVERY candidate of an unqualified, nonunique <paramref name="name"/>, or null. When
-    /// no section-name carries the spelling and all its paragraphs lie in one section, the reference — from wherever it is
-    /// written — breaks §2023:8.4.2.2.3 SR7 (§1985:IV.4.3.8.1 SRL2.6), "If explicitly referenced, a paragraph-name shall not be
+    /// <summary>The one section that declares every candidate of an unqualified, nonunique <paramref name="name"/>, or null. When
+    /// no section-name carries the spelling and all its paragraphs lie in one section, the reference (from wherever it is
+    /// written) breaks §2023:8.4.2.2.3 SR7 (§1985:IV.4.3.8.1 SRL2.6), "If explicitly referenced, a paragraph-name shall not be
     /// duplicated within a section": the rule is conditioned on the reference, not on where it stands, and no qualifier
-    /// repairs it, since the only one a paragraph-name takes is the section-name every candidate shares (kb/Work PB7372).
+    /// repairs it, since the only one a paragraph-name takes is the section-name every candidate shares.
     /// Paragraphs spread over several sections, or a section of the same name, are the rule-1 case a qualifier can resolve.</summary>
     private SectionInfo? SoleSectionDeclaring(ProcedureScope scope, CobolName name)
     {
@@ -137,7 +137,7 @@ internal sealed class ProcedureNames(ElementEntries entries)
 
     /// <summary>The paragraph <c>name IN q</c> denotes (§2023:8.4.2.2.2 format 4): the paragraphs named <paramref name="name"/> in every
     /// section named <paramref name="q"/>. Exactly one is that paragraph; none is null; several are ambiguous, which no qualifier
-    /// separates, since a paragraph-name takes only its section-name and every candidate carries it. Several in ONE section is
+    /// separates, since a paragraph-name takes only its section-name and every candidate carries it. Several in one section is
     /// §2023:8.4.2.2.3 SR7's duplicate; several across sections is a nonunique paragraph reference.</summary>
     private ProcedureIdentification? QualifiedParagraph(ProcedureScope scope, CobolName q, CobolName name, string head)
     {
@@ -163,7 +163,7 @@ internal sealed class ProcedureNames(ElementEntries entries)
 
     /// <summary>Whether <paramref name="name"/> is declared as a paragraph-name or a section-name in the scope of the method whose DATA scope is
     /// <paramref name="active"/> (the program's when null), whatever its qualifiers reach: a declaration question that chooses between two
-    /// MESSAGES (a name of the wrong kind, a name no scope shows), never which declaration a reference names. A method's procedure-names are
+    /// messages (a name of the wrong kind, a name no scope shows), never which declaration a reference names. A method's procedure-names are
     /// its own (§2023:8.4.6.1), so a name only a sibling method declares is not declared here.</summary>
     internal bool Declares(string name, OoMethodDataScope? active)
     {
@@ -177,7 +177,7 @@ internal sealed class ProcedureNames(ElementEntries entries)
     /// <summary>The one paragraph a procedure-name identifies, with the entry its definition made.</summary>
     private IdentifiedParagraph Paragraph(ParagraphDefinition paragraph) => new(paragraph, entries.EntryOf(paragraph));
 
-    /// <summary>The head and the qualifier of a written procedure-name, read from the context's CHILDREN, never its glued text
+    /// <summary>The head and the qualifier of a written procedure-name, read from the context's children, never its glued text
     /// (<c>PAR-1A OF SEC-1</c> would read as one unmatchable word). A <c>procedureName</c> is <c>word</c> or <c>word OF section</c>; a
     /// USE FOR DEBUGGING operand is spelled as a <c>dataReference</c> because the phrase also admits file-, cd- and data-names, so its
     /// procedure-name shapes are its word alone or its word with one qualification and nothing else (a subscript, a reference

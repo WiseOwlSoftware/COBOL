@@ -13,12 +13,11 @@
   "citation": "ISO §2023:4.2.2",
   "rule1985": "§1985:VI.6.21.2",
   "doc": [
-    "COBOL2119 — a PERFORM VARYING FROM or BY operand outside the brace group §2023:14.9.28.2's",
-    "varying-phrase prints: <c>{ identifier-3 | index-name-2 | literal-1 }</c> for FROM,",
-    "<c>{ identifier-4 | literal-2 }</c> for BY. Typing both slots",
-    "<c>arithmeticExpression</c> would be simultaneously WIDER than the group (<c>FROM A + B BY B * 2</c>",
-    "would compile and run at every <c>--std</c>) and, through the token rewriter that mints the arithmetic ZERO by",
-    "adjacency alone, NARROWER (the legal figurative <c>FROM ZERO</c> would be a hard parse error)."
+    "COBOL2119: a PERFORM VARYING FROM or BY operand is outside the brace group §2023:14.9.28.2's ",
+    "varying-phrase prints: <c>{ identifier-3 | index-name-2 | literal-1 }</c> for FROM, ",
+    "<c>{ identifier-4 | literal-2 }</c> for BY. The grammar parses a wider operand than the group, so the binder judges ",
+    "the written shape: an arithmetic expression such as <c>FROM A + B</c> is refused, while the figurative ",
+    "<c>FROM ZERO</c> is accepted."
   ],
   "arms": [
     {

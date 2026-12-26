@@ -13,14 +13,14 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// included, so the records of a report are its pages whatever other report of the file prints between them.
 /// <see cref="_physLine"/> is the line of the last record, independently of LINE-COUNTER, because a NEXT GROUP clause moves
 /// LINE-COUNTER without printing (§2023:8.4.3.15.4 GR4, §2023:13.18.37.4). An owned collaborator of <see cref="CobolReport"/>; the group presentation
-/// decides each line's number and this places it (DESIGN-architecture-review §8.3).
+/// decides each line's number and this places it.
 /// </summary>
 internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, int heading, int firstDetail, int footing)
     : IPrintLineHolder
 {
     private readonly string _fileName = fileName;   // the emit-qualified connector name ("PROG::FILE")
 
-    /// <summary>PAGE clause present (§2023:13.18.39.4 GR2a — absent ⇒ one page of indefinite length).</summary>
+    /// <summary>PAGE clause present (§2023:13.18.39.4 GR2a, absent ⇒ one page of indefinite length).</summary>
     internal bool Paged { get; } = paged;
 
     /// <summary>The PAGE LIMIT integer: the last line of a page (§2023:13.18.39.4 GR2a: integer-1 "defines the last line position on each page").</summary>
@@ -38,13 +38,13 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
     private long _lineCounter;
 
     /// <summary>The report's PAGE-COUNTER (ISO §2023:8.4.3.15): 1 after INITIATE (GR2), +1 at each page advance.
-    /// ⛔ SET BY THE PROCEDURE DIVISION TOO — see <see cref="CobolReport.SetPageCounter"/>.</summary>
+    /// Set by the procedure division too, see <see cref="CobolReport.SetPageCounter"/>.</summary>
     internal long PageCounter { get => _pageCounter; set => _pageCounter = value & CounterMask; }
     private long _pageCounter;
 
-    /// <summary>⛔ THE REGISTERS' CAPACITY, THE RUNTIME'S TWIN OF <c>PicInfo.ReportCounterItem</c>:
+    /// <summary>The registers' capacity, the runtime's twin of <c>PicInfo.ReportCounterItem</c>:
     /// PAGE-COUNTER and LINE-COUNTER are "temporary unsigned integer data items" (§2023:8.4.3.15.4 GR1) of no size or usage
-    /// the standard names, so the latitude order (CLAUDE.md rule 1) takes GnuCOBOL's — an unsigned 32-bit binary
+    /// the standard names, so the latitude order takes GnuCOBOL's, an unsigned 32-bit binary
     /// integer (<c>CB_USAGE_UNSIGNED_INT</c>, cobc/tree.c <c>build_report</c>), which a page advance past 4,294,967,295
     /// wraps to 0 in, exactly as cobc's <c>ADD 1 TO PAGE-COUNTER</c> does. Every assignment of either counter reduces
     /// modulo this, so the carrier cannot hold a value its description does not;
@@ -55,7 +55,7 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
     /// <summary>No body group has been presented since the INITIATE: the §2023:13.18.35.4 GR4 page-fit exemption.</summary>
     internal bool FirstBodySinceInitiate { get; set; }
 
-    /// <summary>⛔ THE ONE PER-PAGE FACT: which kinds of report group have been presented on the current page. INITIATE and
+    /// <summary>The one per-page fact: which kinds of report group have been presented on the current page. INITIATE and
     /// every page feed empty it; <see cref="Presented"/> adds a group's kind once its lines have been placed (a dummy group and
     /// a SUPPRESSed one present nothing and add nothing, §2023:8.4.3.15.4 GR5, §2023:14.9.45.4 GR3). Every placement and
     /// page rule that asks what the page already holds reads it here: there is no second flag per
@@ -98,25 +98,25 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
     internal bool AnyGroupOnThisPage => _onThisPage != PageGroups.None;
 
     /// <summary>The page line number of the last record this report has written on its current page (null = none yet). It is the
-    /// report's own position: a record of another report of the file is a line of that report's page. ⛔ NOT 0 for "empty":
-    /// line 0 is a real line of a report not divided into pages — INITIATE leaves LINE-COUNTER 0
-    /// (§1985:XIII.3.5.6 GR4) and a first LINE PLUS 0 adds zero to it (§1985:XIII.3.10.8 GR4d) — so the empty page
+    /// report's own position: a record of another report of the file is a line of that report's page. Not 0 for "empty":
+    /// line 0 is a real line of a report not divided into pages, INITIATE leaves LINE-COUNTER 0
+    /// (§1985:XIII.3.5.6 GR4) and a first LINE PLUS 0 adds zero to it (§1985:XIII.3.10.8 GR4d), so the empty page
     /// cannot share the value of a line.</summary>
     private long? _physLine;
 
-    /// <summary>The NEXT GROUP SAVE LOCATION (ISO §2023:13.18.37.4 GR4a): integer-1 of a body group's absolute NEXT
+    /// <summary>The next group save location (ISO §2023:13.18.37.4 GR4a): integer-1 of a body group's absolute NEXT
     /// GROUP clause that LINE-COUNTER had already reached; 0 = empty (an absolute integer-1 is ≥ FIRST DETAIL ≥ 1,
     /// SR6b). While it is set, LINE-COUNTER holds the FOOTING integer and the next non-dummy body group is placed
-    /// by GR4a 1–3 instead of the ordinary §2023:13.18.35.4 GR4/GR5 rules. It lasts until that group is presented, also when the group
+    /// by GR4a 1-3 instead of the ordinary §2023:13.18.35.4 GR4/GR5 rules. It lasts until that group is presented, also when the group
     /// fits on the current page and does not read it, which only --std 85 allows (§1985:XIII.3.10.8 GR3).</summary>
     internal int NextGroupSave { get; set; }
 
-    /// <summary>LINE-COUNTER as the group that filled <see cref="NextGroupSave"/> left it — restored when a
+    /// <summary>LINE-COUNTER as the group that filled <see cref="NextGroupSave"/> left it: restored when a
     /// TERMINATE is the next statement for the report, because GR4a says the clause then has "no effect at
     /// all".</summary>
     internal long LineCounterBeforeSave { get; set; }
 
-    /// <summary>ISO §2023:13.18.37.4 GR6 — a NEXT GROUP NEXT PAGE WITH RESET was processed: the next page advance sets
+    /// <summary>ISO §2023:13.18.37.4 GR6: a NEXT GROUP NEXT PAGE WITH RESET was processed: the next page advance sets
     /// PAGE-COUNTER to 1 instead of incrementing it (§2023:14.9.16.4 GR6d, GR4a).</summary>
     internal bool ResetPageCounterAtAdvance { get; set; }
 
@@ -128,11 +128,11 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
         PageCounter = 1;                               // GR1c
         FirstBodySinceInitiate = true;
         EmptyPage();
-        NextGroupSave = 0;                             // §2023:13.18.37.4 — no NEXT GROUP carries across an INITIATE
+        NextGroupSave = 0;                             // §2023:13.18.37.4: no NEXT GROUP carries across an INITIATE
         ResetPageCounterAtAdvance = false;
     }
 
-    /// <summary>The physical page feed and the page model's new page — §2023:14.9.16.4 GR6b, GR6d and GR6e. The form feed ends a line
+    /// <summary>The physical page feed and the page model's new page: §2023:14.9.16.4 GR6b, GR6d and GR6e. The form feed ends a line
     /// of the report whose page it ends: its last line, or, when that line is ended already because another report of the file
     /// has printed since, or the page holds no line, a record of its own that holds only <paramref name="code"/>, the CODE
     /// characters in force (docs/conformance/7/DOC-A.1-159.md).</summary>
@@ -140,19 +140,19 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
     {
         FlushHeldLines();                         // the page is complete
         if (_physLine is null || !CobolFile.OpenLineIsOf(_fileName, this)) WriteRecord((_physLine ?? 0) + 1, code);
-        // ⛔ page: null. A REPORT file has NO LINAGE clause to supply one — ISO §2023:13.4.5.2 Format 3 (report) is
+        // Page: null. A REPORT file has no LINAGE clause to supply one: ISO §2023:13.4.5.2 Format 3 (report) is
         // the file description entry format for a file with a REPORT clause and its clause list carries no
         // linage-clause at all (only Format 1, sequential, does). The Report Writer owns this file's page model
         // through the RD PAGE clause instead (§2023:13.16 / PAGE-COUNTER + LINE-COUNTER above), so there is nothing
         // for §2023:13.18.34.4 GR6 to evaluate here.
-        // ⛔ BEFORE, not AFTER: the feed carries no record, so the empty image is presented FIRST and
-        // the feed ends the open line. An AFTER write would leave the connector standing on an "open" line — a
-        // record presented after the feed — and the new page's line 1 would then be one line too low.
-        CobolFile.WriteAdvancing(_fileName, "", -1, before: true, page: null);   // GR6b — form feed
+        // BEFORE, not AFTER: the feed carries no record, so the empty image is presented first and
+        // the feed ends the open line. An AFTER write would leave the connector standing on an "open" line (a
+        // record presented after the feed) and the new page's line 1 would then be one line too low.
+        CobolFile.WriteAdvancing(_fileName, "", -1, before: true, page: null);   // GR6b: form feed
         EmptyPage();
-        // GR6d — "If the page advance was preceded by the printing of a group whose description has a NEXT GROUP
+        // GR6d, "If the page advance was preceded by the printing of a group whose description has a NEXT GROUP
         // clause with the NEXT PAGE and WITH RESET phrases, PAGE-COUNTER is set to 1; otherwise PAGE-COUNTER is
-        // incremented by 1" (§2023:13.18.37.4 GR6 — "immediately after the page feed caused by the next page advance").
+        // incremented by 1" (§2023:13.18.37.4 GR6, "immediately after the page feed caused by the next page advance").
         PageCounter = ResetPageCounterAtAdvance ? 1 : PageCounter + 1;
         ResetPageCounterAtAdvance = false;
         LineCounter = 0;                                                     // GR6e
@@ -167,7 +167,7 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
         PrecedingLine = null;
     }
 
-    /// <summary>The lines printed on the current page, by line number: the image of a line composed but NOT YET WRITTEN,
+    /// <summary>The lines printed on the current page, by line number: the image of a line composed but not yet written,
     /// null for one the device has written. ISO §2023:13.18.35.4 GR6 and GR7 print each line "on the page at that vertical location",
     /// so its number alone fixes its place: an absolute line may stand above the line before it (§2023:13.18.35.3 SR6 a)
     /// allows line numbers "not in increasing numerical order" under different PRESENT WHEN clauses), and "the non-space
@@ -295,7 +295,7 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
     /// drains this report's.</summary>
     private void ClaimDevice() => CobolFile.ClaimPrintDevice(_fileName, this);
 
-    /// <summary>ISO §2023:13.18.35.4 GR3 — "the non-space characters of a relative line specified with an integer-2 of
+    /// <summary>ISO §2023:13.18.35.4 GR3: "the non-space characters of a relative line specified with an integer-2 of
     /// zero will overwrite the corresponding characters of the preceding line".</summary>
     private static string Overprint(string under, string over)
     {

@@ -30,7 +30,7 @@ public sealed class InterpolatedMethodGroupAnalyzerTests
 
     private static string Message(int line, string method) =>
         $"{line}: This interpolation hole or string concatenation splices the method group '{method}', so it prints a delegate's "
-        + "type name; call the method (kb/Work PB6389)";
+        + "type name; call the method";
 
     /// <summary>An instance method of one parameter whose call's argument is forgotten, a static one, and the same
     /// splice through a string concatenation, on either side.</summary>

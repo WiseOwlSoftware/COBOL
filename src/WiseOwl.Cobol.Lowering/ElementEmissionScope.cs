@@ -19,8 +19,7 @@ internal enum EmittedElementKind
 }
 
 /// <summary>
-/// ⛔ THE FACTS OF THE SOURCE ELEMENT BEING EMITTED, BUILT ONCE PER ELEMENT (DESIGN-architecture-review §8.3,
-/// the ClassUnitEmitter and EcCheckingEmitter rows). A program, a class half and a method are each a source element with its own declaratives
+/// The facts of the source element being emitted, built once per element. A program, a class half and a method are each a source element with its own declaratives
 /// (§2023:14.9.49.4 GR3 selects over "the USE statements in the source element"), its own exception-checking facts (§2023:7.3.21.4
 /// GR1, §2023:14.6.13.1.5) and its own activation (§2023:14.2.3), so what the emitters ask of "the element" is one immutable value
 /// made by one factory with three entries (<see cref="OfProgram"/>, <see cref="OfClassHalf"/>, <see cref="OfMethod"/>). A unit's
@@ -34,7 +33,7 @@ internal enum EmittedElementKind
 /// <param name="Kind">What kind of element this is.</param>
 /// <param name="UseDecls">The element declares USE procedures, or a containing program has USE … GLOBAL ones (drives the
 /// <c>__IoCheck</c> hooks; §2023:14.9.49.4 GR4).</param>
-/// <param name="OuterGlobalUse">A CONTAINING program has USE … GLOBAL declaratives (§2023:14.9.49.4 GR4b: the element's
+/// <param name="OuterGlobalUse">A containing program has USE … GLOBAL declaratives (§2023:14.9.49.4 GR4b: the element's
 /// <c>__IoCheck</c> walks outward on a no-local-match).</param>
 /// <param name="OuterClass">The qualified name of the containing program's class, whose <c>__RunGlobalUse</c> the outward walk calls
 /// through <c>__outer</c>; null outside a contained program.</param>
@@ -44,14 +43,13 @@ internal enum EmittedElementKind
 /// <param name="F3HandlerBasePc">The first appended Format-3 handler pc, null for an element with no exception-checking
 /// PERFORM.</param>
 /// <param name="UnitHasResume">The element contains a RESUME statement, so a PERFORM that enters a declarative needs its
-/// §2023:14.9.33.4 GR2b landing; an element without RESUME emits byte-identical PERFORMs.</param>
+/// §2023:14.9.33.4 GR2b landing; an element without RESUME emits plain PERFORMs.</param>
 /// <param name="GlobalDeclIds">The <c>__useActive</c> ids of the element's <c>USE … GLOBAL</c> declaratives, a method's
 /// own included (§2023:14.2.2 SR10 admits declaratives in a method definition).</param>
 /// <param name="DispatchName">The dispatch-method name the statement emitters call for a bounded range: <c>__Dispatch</c> for a
-/// program's instance method, <c>__MDispatch</c> in a method body, whose dispatcher is a local function of the method (OO
-/// deep-dive D3/D6).</param>
+/// program's instance method, <c>__MDispatch</c> in a method body, whose dispatcher is a local function of the method.</param>
 /// <param name="DebugActive">The element has an active X3.23-1985 USE FOR DEBUGGING facility (VCR Table 7 row 7.17); gates all
-/// debug scaffolding, so a non-debug element is byte-identical.</param>
+/// debug scaffolding, so a non-debug element carries none.</param>
 /// <param name="DebugByPc">The debug trigger subjects grouped by their pc (a section subject and its first paragraph sharing one).</param>
 /// <param name="DebugUseProcedure">A debug subject is a USE procedure (§1985:XV.3.2.4 GR21), so each statement records its line.</param>
 /// <param name="DebugSectionRanges">The pc ranges of the element's debugging sections, whose own statements cause no debugging
@@ -60,8 +58,8 @@ internal enum EmittedElementKind
 /// <param name="UnitHasF3Perform">The element has an exception-checking (Format-3) PERFORM (§2023:14.9.28), so the funnel emits
 /// <c>__EcPerform</c> and the pc-range handler machinery is installed even with no Format-3 declarative.</param>
 /// <param name="UnitHasF4">The element has Format-4 (EXCEPTION OBJECT) declaratives, so <c>__EcObjDispatch</c> exists.</param>
-/// <param name="Propagation">The element runs under AUTOMATIC PROPAGATION (§2023:7.3.21.4 GR1), else null.</param>
-/// <param name="PdRaisingObjectCsTypes">⛔ THE ONE CENSUS of "an applicable class or interface … specified in the RAISING phrase of
+/// <param name="Propagation">The element runs under automatic propagation (§2023:7.3.21.4 GR1), else null.</param>
+/// <param name="PdRaisingObjectCsTypes">The one census of "an applicable class or interface … specified in the RAISING phrase of
 /// the procedure division header" (§2023:14.6.13.1.5 EXIT/GOBACK items 1 and 3): the types an exception
 /// object must be an instance of for this element, built by <see cref="EcState.RaisingObjectCsTypes"/>.</param>
 /// <param name="SelfPath">The element's qualified program path, the CALL/CANCEL calling-path argument (§2023:8.4.6.3);
@@ -69,7 +67,7 @@ internal enum EmittedElementKind
 /// <param name="ReturningPlace">The program's LINKAGE RETURNING item's place, the EXIT PROGRAM / GOBACK result store; null in a
 /// class or method, which deliver results through the method RETURNING.</param>
 /// <param name="Formals">The program's PROCEDURE DIVISION USING formals and the container formals it sees as GLOBAL names, so a
-/// CALL site recognizes an argument that IS a whole formal (§2023:8.8.4.8.4 GR1c).</param>
+/// CALL site recognizes an argument that is a whole formal (§2023:8.8.4.8.4 GR1c).</param>
 /// <param name="FormalCrossings">The crossing of each of <paramref name="Formals"/> (<see cref="ActivatedFormalEmitter.CrossingOf"/>), which types its carrier field.</param>
 /// <param name="MethodFormals">The method's formals, the method arm of the same recognition.</param>
 internal sealed record ElementEmissionScope(
@@ -101,7 +99,7 @@ internal sealed record ElementEmissionScope(
     /// §2023:8.4.6.3 SR3)'s outermost programs are the only ones it can name. No unit's path is empty (an outermost path is
     /// rooted at a non-empty externalized name), so this path names no program. It is not the class name, which would
     /// name any program whose path is spelled like it and expose that program's containees to the method. It is not null: a null calling path is an activator outside every program, the host
-    /// boundary (DESIGN-external-repository §4.1).</summary>
+    /// boundary.</summary>
     public const string NoProgramPath = "";
 
     /// <summary>The dispatch-method name of a program's instance dispatcher.</summary>
@@ -131,7 +129,7 @@ internal sealed record ElementEmissionScope(
         return None with
         {
             Kind = EmittedElementKind.Program,
-            // Hooks are needed for the program's OWN declaratives (GR4a) — or, with none, for the outward GR4b walk to a
+            // Hooks are needed for the program's own declaratives (GR4a), or, with none, for the outward GR4b walk to a
             // containing program's GLOBAL declaratives (IC233A: the contained unit has no declaratives, yet its failing OPEN
             // must fire the outer's USE GLOBAL).
             UseDecls = bound.Declaratives is { Count: > 0 } || outerGlobalUse,
@@ -144,7 +142,7 @@ internal sealed record ElementEmissionScope(
             // whether it is executing within one's RANGE.
             GlobalDeclIds = GlobalIds(bound.Declaratives ?? []),
             // A debugging section compiled under WITH DEBUGGING MODE activates the DEBUG-ITEM registers (DebugSubRegisters) even
-            // when none of its operands is a trigger (USE FOR DEBUGGING ON DEBUG-ITEM, kb/Work PB7367), and its body reads them.
+            // when none of its operands is a trigger (USE FOR DEBUGGING ON DEBUG-ITEM), and its body reads them.
             DebugActive = bound.DebugSubjects is { Count: > 0 } || bound.DebugTargets is { Count: > 0 } || bound.DebugSubRegisters is { Count: > 0 },
             DebugByPc = (bound.DebugSubjects ?? []).ToLookup(s => s.SubjectPc),
             DebugUseProcedure = (bound.DebugSubjects ?? []).Any(s => s.SubjectPc < bound.EntryPc),
@@ -189,10 +187,10 @@ internal sealed record ElementEmissionScope(
     /// <summary>The type of a class's emitted derivation the element is rendered in: a class half's own, and each of its methods'; null outside a class.</summary>
     public DerivationFrame? Derivation { get; init; }
 
-    /// <summary>The facts the members a class half declares for all its methods are emitted under (design SSOT §9.10.1-C1): the
+    /// <summary>The facts the members a class half declares for all its methods are emitted under: the
     /// class-member <c>__IoCheckEc</c>, which serves every method's I-O statements, and the <c>__EcPerform</c> raise-site funnel.
     /// They carry the Format-3 frame-first branch when ANY method of <paramref name="bound"/> has an exception-checking PERFORM,
-    /// and the fatal default takes the METHODS' automatic propagation: §2023:7.3.21.3 SR1 keeps the directive
+    /// and the fatal default takes the methods' automatic propagation: §2023:7.3.21.3 SR1 keeps the directive
     /// out of a class, so every method of one class folds the same state. The header RAISING census is not read there (it
     /// serves GOBACK … RAISING LAST and the INVOKE pickup, emitted inside each method with that method's own header).</summary>
     public ElementEmissionScope OfClassMembers(BoundProgram bound, IReadOnlyList<OoMethodSymbol> roster) => this with
@@ -201,7 +199,7 @@ internal sealed record ElementEmissionScope(
         Propagation = AutomaticPropagation.Of(roster.Any(m => m.Checking.AutomaticPropagation), inMethod: true),
     };
 
-    /// <summary>⛔ THE METHOD IS ITS OWN SOURCE ELEMENT (design SSOT §9.10): the facts of method
+    /// <summary>The method is its own source element: the facts of method
     /// <paramref name="m"/>'s body over its class half's <paramref name="half"/>. §2023:14.9.49.4 GR3 selects over "the USE
     /// statements in the source element" and GR4 a) makes that the element containing the raising statement, this method: its
     /// USE declaratives (§2023:14.2.2 SR10 admits them in a method definition) and its Format-3 PERFORM handlers, whose
@@ -237,11 +235,11 @@ internal sealed record ElementEmissionScope(
     private static IReadOnlyList<int> GlobalIds(IReadOnlyList<BoundDeclarative> declaratives) =>
         [.. Enumerable.Range(0, declaratives.Count).Where(i => declaratives[i].Global)];
 
-    /// <summary>⛔ THE AREA A WHOLE FORMAL OF THIS SOURCE ELEMENT OCCUPIES, when <paramref name="p"/> is one (ISO §2023:14.2.3
+    /// <summary>The area a whole formal of this source element occupies, when <paramref name="p"/> is one (ISO §2023:14.2.3
     /// GR8): where a forward of it BY REFERENCE finds its argument's area, so an area formal of the next activation is laid over the same
     /// positions (<see cref="FormalArea"/>). A program formal: a resident one's kept <c>ArgumentAreaField</c>, an area one's own pointer. A method
     /// formal: a resident BY REFERENCE one's area PARAMETER, an area one's own pointer. <see cref="FormalArea.None"/> when the formal has no area
-    /// (a BY VALUE formal, a formal no cell carries); null when <paramref name="p"/> is not a whole formal (a REFERENCE-MODIFIED view never is).</summary>
+    /// (a BY VALUE formal, a formal no cell carries); null when <paramref name="p"/> is not a whole formal (a reference-modified view never is).</summary>
     public FormalArea? WholeFormalArea(Place p)
     {
         if (p is RefModPlace) return null;
@@ -254,9 +252,9 @@ internal sealed record ElementEmissionScope(
         return null;
     }
 
-    /// <summary>⛔ THE ONE "IS THIS ARGUMENT A WHOLE FORMAL PARAMETER?" RECOGNITION, over BOTH activation ABIs
+    /// <summary>The one "is this argument a whole formal parameter?" recognition, over both activation ABIs
     /// (§2023:8.8.4.8.4 GR1c; a program arm and a method arm): the presence fact to carry on, or null
-    /// when the place is not a whole formal. A REFERENCE-MODIFIED view is never the formal itself (GR1c speaks
+    /// when the place is not a whole formal. A reference-modified view is never the formal itself (GR1c speaks
     /// of an argument that "is itself a formal parameter"); identity against the level-01/77 item is the
     /// whole-item test, since a subitem resolves to its own item and a level-01 entry carries no OCCURS.</summary>
     public OmittedProbe? WholeFormalProbe(Place p)

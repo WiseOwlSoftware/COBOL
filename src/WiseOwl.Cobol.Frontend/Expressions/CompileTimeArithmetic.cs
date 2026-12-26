@@ -7,19 +7,19 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>
-/// THE mode of arithmetic in which a compile-time arithmetic expression is evaluated (ISO/IEC 1989:2023 §2023:7.3.6.3
-/// GR2), SELECTED ONCE PER EDITION by <see cref="For"/> — the one selection every consumer of the shared
+/// The mode of arithmetic in which a compile-time arithmetic expression is evaluated (ISO/IEC 1989:2023 §2023:7.3.6.3
+/// GR2), selected once per edition by <see cref="For"/>: the one selection every consumer of the shared
 /// <see cref="CompileTimeExpressionEvaluator"/> (a constant entry's <c>AS</c>, <c>&gt;&gt;DEFINE</c>,
 /// <c>&gt;&gt;IF</c>/<c>&gt;&gt;EVALUATE</c>) reaches, because the evaluator asks it and nothing else does.
 ///
-/// <para>⛔ THREE MODES, BECAUSE THE STANDARD HAS THREE RULES. §2002:7.2.5.2 GR1 says "Standard arithmetic shall be
-/// used for all arithmetic operations" — <see cref="Standard2002"/>: the 2002 standard intermediate data item of 32
-/// significant digits, each operation's result TRUNCATED to 32 (§2002:8.8.1.3.2, §2002:8.8.1.3.4, §2002:8.8.1.3.5) in the
+/// <para>Three modes, because the standard has three rules. §2002:7.2.5.2 GR1 says "Standard arithmetic shall be
+/// used for all arithmetic operations", <see cref="Standard2002"/>: the 2002 standard intermediate data item of 32
+/// significant digits, each operation's result truncated to 32 (§2002:8.8.1.3.2, §2002:8.8.1.3.4, §2002:8.8.1.3.5) in the
 /// range 10^-999 to 10^1000 - 10^968 (§2002:8.8.1.3.1.1). §2014:7.3.5.2 GR1 says "The results of all arithmetic operations
-/// shall be as if ARITHMETIC IS STANDARD-DECIMAL were in effect at compile time" — <see cref="StandardDecimal"/>, the SDIDI
+/// shall be as if ARITHMETIC IS STANDARD-DECIMAL were in effect at compile time", <see cref="StandardDecimal"/>, the SDIDI
 /// decimal engine this compiler already runs <c>ARITHMETIC IS STANDARD-DECIMAL</c> on (34 digits), while §2014:7.3.5.1 SR1c still
 /// holds each result to the range of §2014:8.8.1.3.1.1, which is 2002's.
-/// From 2023 the mode is the implementor's documented choice, <see cref="SystemDecimal"/> (docs/CONFORMANCE.md
+/// From 2023 the mode is the implementor's documented choice, <see cref="SystemDecimal"/> (docs/conformance
 /// DOC-A.1-29): Annex E.2 item 6 says the mode "is now explicitly implementor defined" and that "The previous COBOL
 /// Standard required the use of an arithmetic mode that is no longer supported". The two edition boundaries are
 /// written once, in <see cref="DialectBehaviors"/> (<see cref="DialectBehavior.CompileTimeArithmeticIsStandardDecimal"/>
@@ -27,15 +27,15 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 /// arithmetic expression (the §2023:7.3 directives and the constant entry are 2002 introductions); an expression reached
 /// there only after its introduction gate has refused it takes the 2002 mode.</para>
 /// <para>Values travel in the mode-independent carrier (<see cref="CtNumeric"/>); a mode governs only what happens
-/// to a value that ENTERS an arithmetic expression and each operation on such values.</para>
+/// to a value that enters an arithmetic expression and each operation on such values.</para>
 /// </summary>
 public closed class CompileTimeArithmetic
 {
     private CompileTimeArithmetic() { }
 
-    /// <summary>COBOL-2002's standard arithmetic — the mode ISO/IEC 1989:2002 prescribes for compile-time arithmetic
+    /// <summary>COBOL-2002's standard arithmetic, the mode ISO/IEC 1989:2002 prescribes for compile-time arithmetic
     /// expressions (§2002:7.2.5.2 GR1): a standard intermediate data item of 32 significant digits whose every operation
-    /// result is the exact result TRUNCATED to 32 digits (§2002:8.8.1.3.2, §2002:8.8.1.3.4, §2002:8.8.1.3.5), magnitude 10^-999
+    /// result is the exact result truncated to 32 digits (§2002:8.8.1.3.2, §2002:8.8.1.3.4, §2002:8.8.1.3.5), magnitude 10^-999
     /// through 10^1000 - 10^968 (§2002:8.8.1.3.1.1), a value outside it a size error (§2002:8.8.1.3.1 GR2; at compile
     /// time the caller's range diagnostic).</summary>
     public static readonly CompileTimeArithmetic Standard2002 = new Standard2002Mode();
@@ -44,7 +44,7 @@ public closed class CompileTimeArithmetic
     /// ARITHMETIC IS STANDARD-DECIMAL were in effect at compile time"), on the SDIDI decimal engine (§2014:8.8.1.5: 34
     /// significant digits) with the standard-decimal default intermediate rounding,
     /// NEAREST-AWAY-FROM-ZERO, which 2014's own rule states: "If the INTERMEDIATE ROUNDING clause is not specified, the
-    /// NEAREST-AWAY-FROM-ZERO phrase is implied" (§2014:11.9.9.2 GR4a; §2023:11.9.11.2 GR3a the same) — a compile-time expression
+    /// NEAREST-AWAY-FROM-ZERO phrase is implied" (§2014:11.9.9.2 GR4a; §2023:11.9.11.2 GR3a the same), a compile-time expression
     /// has no OPTIONS paragraph to name another. The informative §2014:D.16.1 calls TRUNCATION the default of standard-decimal
     /// arithmetic; the normative rule controls (docs/conformance/7/DOC-A.1-29.md).
     /// <para>GR1 says how a result is computed; which expressions are legal is §2014:7.3.5.1 SR1c, "the value of the standard intermediate
@@ -52,12 +52,12 @@ public closed class CompileTimeArithmetic
     /// (<see cref="CobolDec.IsWithinSidiRange"/>). That range lies inside the engine's own, so both rules hold together.</para></summary>
     public static readonly CompileTimeArithmetic StandardDecimal = new StandardDecimalMode();
 
-    /// <summary>The COBOL-2023 implementor-defined mode (§2023:7.3.6.3 GR2; docs/CONFORMANCE.md DOC-A.1-29): .NET
-    /// <see cref="decimal"/> — at most 28 digits after the point, magnitude below about 7.9×10²⁸, an inexact result
+    /// <summary>The COBOL-2023 implementor-defined mode (§2023:7.3.6.3 GR2; docs/conformance DOC-A.1-29): .NET
+    /// <see cref="decimal"/>, at most 28 digits after the point, magnitude below about 7.9×10²⁸, an inexact result
     /// rounded to nearest with a tie to the even digit.</summary>
     public static readonly CompileTimeArithmetic SystemDecimal = new SystemDecimalMode();
 
-    /// <summary>⛔ THE ONE SELECTION: the mode compile-time arithmetic expressions use at <paramref name="edition"/>.</summary>
+    /// <summary>The one selection: the mode compile-time arithmetic expressions use at <paramref name="edition"/>.</summary>
     public static CompileTimeArithmetic For(EditionInfo edition) =>
         DialectBehaviors.IsActive(DialectBehavior.CompileTimeArithmeticImplementorDefined, edition.Year) ? SystemDecimal
         : DialectBehaviors.IsActive(DialectBehavior.CompileTimeArithmeticIsStandardDecimal, edition.Year) ? StandardDecimal
@@ -67,8 +67,8 @@ public closed class CompileTimeArithmetic
     /// mode that actually refused the value.</summary>
     public abstract string RangeDescription { get; }
 
-    /// <summary>A carrier value entering an arithmetic expression as an operand — an operand literal or a
-    /// substituted name — in this mode's intermediate form, or <see langword="null"/> when it lies outside this
+    /// <summary>A carrier value entering an arithmetic expression as an operand (an operand literal or a
+    /// substituted name) in this mode's intermediate form, or <see langword="null"/> when it lies outside this
     /// mode's range.</summary>
     public abstract CobolDec? Enter(CobolDec value);
 
@@ -93,7 +93,7 @@ public closed class CompileTimeArithmetic
 
         /// <summary>An operand not already in a standard intermediate data item is converted into one
         /// (§2002:8.8.1.3.1 GR1); a 2002 fixed-point numeric literal has at most 31 digits, so the truncation only
-        /// serves a value that arrives wider. The item is <see cref="CobolDec.ToSidi"/>, the ONE spelling of the model that
+        /// serves a value that arrives wider. The item is <see cref="CobolDec.ToSidi"/>, the one spelling of the model that
         /// ARITHMETIC IS STANDARD runs at run time too.</summary>
         public override CobolDec? Enter(CobolDec value) => Guard(() => value.ToSidi());
 
@@ -171,7 +171,7 @@ public closed class CompileTimeArithmetic
         }
 
         /// <summary>A value <see cref="Enter"/> or <see cref="Apply"/> produced back as the <see cref="decimal"/> it
-        /// came from — exact, because it IS a decimal's coefficient and scale.</summary>
+        /// came from: exact, because it is a decimal's coefficient and scale.</summary>
         private static decimal ToDecimal(CobolDec v)
         {
             Int128 magnitude = Int128.Abs(v.Sig);

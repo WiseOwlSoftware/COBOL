@@ -10,11 +10,11 @@
   "citation": "ISO §2023:7.3.20.4 GR2",
   "no1985Reason": "No1985Directive",
   "doc": [
-    "COBOL2297 — an UNSUCCESSFUL <c>&gt;&gt;POP directive-name</c>: the named directive's state was",
+    "COBOL2297: an unsuccessful <c>&gt;&gt;POP directive-name</c>: the named directive's state was",
     "never saved by a PUSH in this compilation group, or every saved state was already restored. ISO §2023:7.3.20.4",
-    "GR2 makes the warning an implementor OBLIGATION — \"the POP directive is unsuccessful and the implementor",
-    "shall provide a warning mechanism that the POP directive was unsuccessful\" — and Annex A.1 item 140 marks",
-    "it REQUIRED. A warning, not an error: the standard defines the unsuccessful POP as a processed directive",
+    "GR2 makes the warning an implementor obligation: \"the POP directive is unsuccessful and the implementor",
+    "shall provide a warning mechanism that the POP directive was unsuccessful\", and Annex A.1 item 140 marks",
+    "it required. A warning, not an error: the standard defines the unsuccessful POP as a processed directive",
     "that restores nothing, and the program means exactly that. GR2 speaks of directive-name",
     "only, so a <c>&gt;&gt;POP ALL</c> with nothing stored draws no warning."
   ]

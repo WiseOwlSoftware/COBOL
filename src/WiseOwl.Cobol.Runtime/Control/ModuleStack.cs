@@ -10,26 +10,25 @@ namespace WiseOwl.Cobol.Runtime;
 /// cross-assembly CALL / user-function reference / nested-program CALL) and pops it on return, so the top of
 /// stack is always the currently running runtime element. Each frame carries the element's own name, the
 /// outermost program-id of its compilation unit (§2023:15.65.4 RV7 CURRENT), and whether it is a nested (contained)
-/// program (r8 NESTED). One INSTANCE per run unit on <see cref="RunUnit"/> (was the runtime's ONE
-/// <c>[ThreadStatic]</c> — the ambient run unit's AsyncLocal now carries the activation scope uniformly,
-/// DESIGN-runtime-library §2.1).
+/// program (r8 NESTED). One instance per run unit on <see cref="RunUnit"/>. (The r numbers in this file are the
+/// returned-value rules of §2023:15.65.4.)
 ///
 /// Each frame also records whether its element is RECURSIVE (§2023:8.6.6), so <see cref="AnyRecursive"/> answers COMMIT's
 /// and ROLLBACK's "under the control of a recursive runtime element" for a RECURSIVE program, a function and a method
 /// alike.
 ///
 /// OO method (INVOKE) activation does not funnel through CallProgram (methods are not registry nodes), so the
-/// push is emitted INSIDE the method body — <c>OoEmitter.EmitMethod</c>, in a try/finally — rather than at any
+/// push is emitted inside the method body (<c>MethodEmitter</c>, in a try/finally) rather than at any
 /// call site: a method is reached by a typed direct call, by the universal <c>__CobolInvoke</c> switch, and by
 /// an inline invocation, and a per-site push would be three arms of one dispatch.
 ///
-/// ⛔ OMITTING THE METHOD IS NOT "conformant": §2023:15.65.4 RV3/r4 do not make the returned form for method-id
-/// elements implementor-defined: neither r3 nor r4 governs. r3 is about a
-/// runtime element that is NOT a COBOL runtime element; a COBOL method is one. r4 is about the FORM of the name
-/// and explicitly lists "method-id" among the forms an implementor may return — which presumes the element is on
+/// Leaving a method off the stack would not conform: neither r3 nor r4 (§2023:15.65.4 RV3/r4) leaves to the
+/// implementor what is returned for a method. r3 is about a
+/// runtime element that is not a COBOL runtime element; a COBOL method is one. r4 is about the form of the name
+/// and explicitly lists "method-id" among the forms an implementor may return, which presumes the element is on
 /// the stack. Meanwhile r5 names "an INVOKE statement" as an activation mechanism outright. Omitting the method
-/// gives three wrong answers inside every method: CURRENT returns the CALLER, STACK omits the method, and
-/// ACTIVATING returns the single space r5 reserves for a MAIN PROGRAM.
+/// gives three wrong answers inside every method: CURRENT returns the caller, STACK omits the method, and
+/// ACTIVATING returns the single space r5 reserves for a main program.
 /// </summary>
 [GeneratedCodeCallable]
 public sealed class ModuleStack : IActivationIdentity
@@ -40,12 +39,12 @@ public sealed class ModuleStack : IActivationIdentity
     private readonly List<Frame> _stack = [];
 
     /// <summary>How many of the running activations are RECURSIVE runtime elements (§2023:8.6.6: a program carrying the
-    /// RECURSIVE attribute, and every function and method — "Functions and methods are always recursive"). Kept beside
+    /// RECURSIVE attribute, and every function and method, "Functions and methods are always recursive"). Kept beside
     /// the frames because this stack is the run unit's one record of what is running, and a method is a frame here and
     /// nowhere else (it is no <see cref="ProgramTable"/> node).</summary>
     private int _recursiveFrames;
 
-    /// <summary>The last activation identity handed out — monotonic for the life of the run unit and never
+    /// <summary>The last activation identity handed out: monotonic for the life of the run unit and never
     /// reset, so no two activations, live or finished, ever share one.</summary>
     private long _lastActivation;
 
@@ -64,7 +63,7 @@ public sealed class ModuleStack : IActivationIdentity
 
     /// <summary>Push a CALLed or referenced element (its name, its compilation unit's outermost program-id, and
     /// whether it is a contained/nested program). <paramref name="recursive"/>: the element is a RECURSIVE runtime
-    /// element — a program with the RECURSIVE attribute or a function (§2023:8.6.6; a method's frame is <see cref="PushMethod"/>'s). <paramref name="context"/>:
+    /// element, a program with the RECURSIVE attribute or a function (§2023:8.6.6; a method's frame is <see cref="PushMethod"/>'s). <paramref name="context"/>:
     /// the activation's own facts; null inherits the running context.</summary>
     public void Push(string name, string outermost, bool isNested, bool recursive, ActivationContext? context = null)
         => Add(new(name, outermost, isNested, IsMain: false, recursive, ++_lastActivation, context ?? Running));
@@ -88,27 +87,27 @@ public sealed class ModuleStack : IActivationIdentity
     /// kind of recursive element, because every activation mechanism pushes its frame here.</summary>
     public bool AnyRecursive => _recursiveFrames > 0;
 
-    // ── ACTIVATION IDENTITY (Arm B) ─────────────────────────────────────────────────────────────
-    // This stack is the run unit's ONE record of which activation is running: every activation mechanism
+    // ── Activation identity ─────────────────────────────────────────────────────────────────────
+    // This stack is the run unit's one record of which activation is running: every activation mechanism
     // §2023:15.65.4 RV5 names pushes a frame here (ProgramTable.CallProgram / RunMain for a CALL, a function reference
     // and the main program; the method body itself for an INVOKE and an inline invocation). So it is also the
     // one place that can answer §2023:14.9.18.4 GR1b's question "which activation is the ACTIVATING runtime element
-    // of the element that is returning with RAISING" — a question with no other runtime chokepoint, because a
+    // of the element that is returning with RAISING": a question with no other runtime chokepoint, because a
     // typed INVOKE is a direct .NET call. Each frame therefore carries a unique activation identity.
 
-    /// <summary>The identity of the RUNNING activation (the top frame), or 0 outside any activation.</summary>
+    /// <summary>The identity of the running activation (the top frame), or 0 outside any activation.</summary>
     public long CurrentActivation => _stack.Count > 0 ? _stack[^1].Activation : 0;
 
-    /// <summary>Whether the RUNNING activation is the run unit's main program — the element the operating environment activated to establish the run
+    /// <summary>Whether the running activation is the run unit's main program: the element the operating environment activated to establish the run
     /// unit (pushed by <see cref="PushMain"/>), and so the only one the message control system can have scheduled (§1985:XIV.2.2.4 GR28).</summary>
     public bool RunningIsMain => _stack.Count > 0 && _stack[^1].IsMain;
 
-    /// <summary>The identity of the activation that ACTIVATED the running one (the frame beneath the top), or
-    /// −1 when the running element was activated by the operating environment or a non-COBOL host — an
+    /// <summary>The identity of the activation that activated the running one (the frame beneath the top), or
+    /// −1 when the running element was activated by the operating environment or a non-COBOL host: an
     /// identity no activation ever has, so nothing staged for it can be taken.</summary>
     public long ActivatingActivation => _stack.Count >= 2 ? _stack[^2].Activation : -1;
 
-    // ── ACTIVATION CONTEXT ───────────────────────────────────────────────────────────────────────
+    // ── Activation context ───────────────────────────────────────────────────────────────────────
     // The facts that belong to one activation (ActivationContext) ride on its frame, so the pop that ends the activation
     // restores the activator's with nothing saved by hand at any boundary.
 
@@ -144,23 +143,23 @@ public sealed class ModuleStack : IActivationIdentity
 
 
     /// <summary>Resolve MODULE-NAME for its keyword argument (<see cref="ModuleNameKeyword"/>). Returns the
-    /// §2023:15.65.4-defined value, trimmed (a dynamic-length result — r1, no trailing spaces).</summary>
+    /// §2023:15.65.4-defined value, trimmed (a dynamic-length result, r1, no trailing spaces).</summary>
     public string Name(ModuleNameKeyword keyword)
     {
         var s = _stack;
-        if (s.Count == 0) return " ";                        // no running element — a non-COBOL context (r3)
+        if (s.Count == 0) return " ";                        // no running element: a non-COBOL context (r3)
         Frame top = s[^1];
         switch (keyword)
         {
-            case ModuleNameKeyword.Current:   // CURRENT — the outermost program of the currently running compilation unit (r7)
+            case ModuleNameKeyword.Current:   // CURRENT: the outermost program of the currently running compilation unit (r7)
                 return top.Outermost;
             case ModuleNameKeyword.Activating:   // ACTIVATING (r5/r6)
                 if (top.IsMain) return " ";                  // a main program → a single space (r5)
                 return s.Count >= 2 ? s[^2].Name : " ";      // the element that activated the current one
-            case ModuleNameKeyword.Nested:   // NESTED — the most recently nested currently-running program (r8)
+            case ModuleNameKeyword.Nested:   // NESTED: the most recently nested currently-running program (r8)
                 for (int i = s.Count - 1; i >= 0; i--) if (s[i].IsNested) return s[i].Name;
-                return top.Name;                             // arg-rule-1-violating build — implementor-defined (r3/r4)
-            case ModuleNameKeyword.Stack:   // STACK (r9) — built EXACTLY as r9 defines it, in terms of the other keywords.
+                return top.Name;                             // no nested frame (argument rule 1 violated): implementor-defined (r3/r4)
+            case ModuleNameKeyword.Stack:   // STACK (r9): built exactly as r9 defines it, in terms of the other keywords.
             {
                 // r9: "The first entry is the name of the runtime element that would be returned if the CURRENT
                 // keyword were specified. The penultimate entry is the runtime element name that would be returned
@@ -169,19 +168,19 @@ public sealed class ModuleStack : IActivationIdentity
                 // runtime elements that would have been returned if the ACTIVATING keyword were specified within
                 // the previous module in the list."
                 //
-                // So: entry[0] = CURRENT (r7 — the OUTERMOST of the running unit); every entry after it is the
-                // ACTIVATING chain (r5 — the ELEMENT name of the frame below); the last chain entry is s[0].Name,
+                // So: entry[0] = CURRENT (r7, the outermost of the running unit); every entry after it is the
+                // ACTIVATING chain (r5, the element name of the frame below); the last chain entry is s[0].Name,
                 // which IS TOP-LEVEL (r10) and therefore lands penultimate as r9 requires.
                 //
-                // ⛔ NO COLLAPSE OF CONSECUTIVE SAME-COMPILATION-UNIT FRAMES: IT WOULD LOSE REAL DEPTH (owner decision). A collapse
-                // avoids a "MAIN;MAIN" duplicate for a nested program, but it also swallows every RECURSIVE activation —
+                // No collapse of consecutive same-compilation-unit frames: it would lose real depth. A collapse
+                // would avoid a "MAIN;MAIN" duplicate for a nested program, but it would also swallow every recursive activation:
                 // three nested CALLs of one RECURSIVE program would report `R;MAIN; `, one entry, while ACTIVATING in
                 // the same frame correctly answers `R`. STACK and ACTIVATING would contradict each other on plain
                 // COBOL with no OO involved, and a stack list that silently drops recursion is worse than a
                 // cosmetic repeat: the repeat is visible, the missing frames are not.
                 //
-                // ⚖ THE COST, DOCUMENTED (docs/CONFORMANCE.md DOC-A.1-135): a CONTAINED program now yields
-                // `MAIN;MAIN; ` — CURRENT is outermost-granularity (r7) while ACTIVATING is element-granularity
+                // The cost, documented (docs/conformance DOC-A.1-135): a contained program now yields
+                // `MAIN;MAIN; `, CURRENT is outermost-granularity (r7) while ACTIVATING is element-granularity
                 // (r5), so for a nested program the first two entries coincide. That is r9's own composition, not
                 // a defect; §2023:15.65.1's looser "a list of all the module names" reading was the alternative and it
                 // cannot represent recursion at all.
@@ -192,12 +191,12 @@ public sealed class ModuleStack : IActivationIdentity
                 sb.Append("; ");                             // final entry = a single space (the operating environment)
                 return sb.ToString();
             }
-            case ModuleNameKeyword.TopLevel:   // TOP-LEVEL — "the runtime element that was activated by the operating environment to
+            case ModuleNameKeyword.TopLevel:   // TOP-LEVEL: "the runtime element that was activated by the operating environment to
                       // initiate the run unit" (r10). Frame 0 is that element only when it was pushed as the MAIN
-                      // (ProgramTable.RunMain → PushMain); a host that drives a COBOL element WITHOUT RunMain
-                      // (RunUnit.Run / ProgramTable.CallProgram from .NET) leaves frame 0 an ordinary CALLed frame —
+                      // (ProgramTable.RunMain → PushMain); a host that drives a COBOL element without RunMain
+                      // (RunUnit.Run / ProgramTable.CallProgram from .NET) leaves frame 0 an ordinary CALLed frame,
                       // then the element the environment activated is the non-COBOL host, and r3's documented
-                      // value applies (a single space, docs/CONFORMANCE.md A.1 item 134; RV-15.65.4-10).
+                      // value applies (a single space, docs/conformance A.1 item 134; RV-15.65.4-10).
                 return s[0].IsMain ? s[0].Name : " ";
             default:
                 // Every keyword has its arm; a value outside the enum is a defect of the caller, never a single space.

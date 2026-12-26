@@ -10,7 +10,7 @@
   "citation": "ISO §2023:11.3.3 SR2 / §2023:8.4.6.4",
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL0821 — a CLASS-ID's INHERITS names no class the definition may reference (§2023:11.3.3 SR2, an",
+    "COBOL0821: a CLASS-ID's INHERITS names no class the definition may reference (§2023:11.3.3 SR2, an",
     "instance of §2023:8.4.6.4's scope rule): reported by the <c>OoNameResolution.Resolve</c> funnel,",
     "whose message says whether the class is defined in the group but undeclared, or defined nowhere."
   ]

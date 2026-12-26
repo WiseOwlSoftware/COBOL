@@ -20,13 +20,13 @@ internal sealed class CallConformanceScreen(BinderContext ctx, StatementBindCont
     {
         if (target.Formals is not { } calleeFormals) return;
         // §2023:14.9.4.3 SR25 is the rule that imports §2023:14.8.2 into a Format-2 CALL (the function-identifier's twin is
-        // §2023:8.4.3.2.3 SR13 — UdfBinder).
+        // §2023:8.4.3.2.3 SR13, UdfBinder).
         var conformanceSite = new ActivationSite(target.Where, CallSyntaxRules.Clause(ctx.Edition.Edition, 25), DiagnosticCatalog.CallArgumentConformance);
         // §2023:14.8.2.1 + §2023:14.9.4.3 SR24: with the Format-2 callee's
-        // formals known at BIND time — from the AS NESTED containment table or from the program prototype's
-        // §2023:12.3.8.4 GR10a definition — the argument COUNT (equality, except trailing OPTIONAL formals omitted)
-        // and each written OMITTED's OPTIONAL correspondence are compile-time checks — the design doc's "or
-        // diagnostic" lane; the dynamic Format-1 count check (EC-PROGRAM-ARG-MISMATCH) happens at activation.
+        // formals known at bind time, from the AS NESTED containment table or from the program prototype's
+        // §2023:12.3.8.4 GR10a definition, the argument COUNT (equality, except trailing OPTIONAL formals omitted)
+        // and each written OMITTED's OPTIONAL correspondence are compile-time checks; the dynamic Format-1 count
+        // check (EC-PROGRAM-ARG-MISMATCH) happens at activation.
         if (host.Params.CountViolated(calleeFormals, args.Count, f => f.Optional))
             ctx.Edition.Error(DiagnosticArms.CallArgumentCount.SuppliesArgumentWhereProgramDeclaresFormal, target.Where, args.Count,
                 calleeFormals.Count, EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ArgumentCount));
@@ -34,11 +34,11 @@ internal sealed class CallConformanceScreen(BinderContext ctx, StatementBindCont
         for (int i = 0; i < args.Count && i < calleeFormals.Count; i++)
         {
             var f = calleeFormals[i];
-            // ISO §2023:14.2.3 GR2's positional correspondence, RECORDED. This loop is where the
+            // ISO §2023:14.2.3 GR2's positional correspondence, recorded. This loop is where the
             // activating element learns the formal's description, and GR9's second branch / GR10 make the
-            // ACTIVATING element perform the argument crossing against it — "a COMPUTE statement without the
-            // ROUNDED phrase" for a numeric formal — so the emitter needs the same fact this conformance
-            // screen reads. Recorded for EVERY argument, not only the ones a check below rejects. The same
+            // ACTIVATING element perform the argument crossing against it ("a COMPUTE statement without the
+            // ROUNDED phrase" for a numeric formal) so the emitter needs the same fact this conformance
+            // screen reads. Recorded for every argument, not only the ones a check below rejects. The same
             // formal decides how a figurative ZERO reads (§2023:14.8.2.3.3 2) a)).
             var arg = args[i] with { Formal = f.Item, Value = ParameterConformance.ArgumentForFormal(args[i].Value, f.Item) };
             args[i] = arg;
@@ -50,9 +50,9 @@ internal sealed class CallConformanceScreen(BinderContext ctx, StatementBindCont
                         f.Item.DisplayName, CallSyntaxRules.Rule(ctx.Edition.Edition, 24));
                 continue;
             }
-            // §2023:14.9.4.3 SR19/SR21: the EXPLICIT phrase's mode must match the
-            // corresponding formal's (a keyword-less argument already DERIVED its mode from that formal
-            // — GR9 — so only a written phrase can disagree).
+            // §2023:14.9.4.3 SR19/SR21: the explicit phrase's mode must match the
+            // corresponding formal's (a keyword-less argument already derived its mode from that formal,
+            // GR9, so only a written phrase can disagree).
             if (arg.Mode is CobolPassMode.Reference or CobolPassMode.Content && f.ByValue)
                 ctx.Edition.Error(DiagnosticArms.CallArgumentMode.CallArgumentPassesWhereCorrespondingFormal, i + 1,
                     arg.Mode == CobolPassMode.Content ? "BY CONTENT" : "BY REFERENCE", f.Item.DisplayName,
@@ -61,10 +61,10 @@ internal sealed class CallConformanceScreen(BinderContext ctx, StatementBindCont
                 ctx.Edition.Error(DiagnosticArms.CallArgumentMode.CallArgumentPassesValueWhereCorresponding, i + 1, f.Item.DisplayName,
                     CallSyntaxRules.Rule(ctx.Edition.Edition, 21));
             // §2023:14.8.2.3.2 / §2023:14.8.2.2 (BY REFERENCE) and §2023:14.8.2.3.3 (BY CONTENT / BY VALUE), the address-
-            // identifier's class-pointer paragraph and the restricted-pointer sentence — THE ONE ARGUMENT HALF
-            // OF §2023:14.8.2, shared with the function-identifier's §2023:8.4.3.2.3 SR13 lane so the two
-            // activations cannot drift. Run-time it would be EC-PROGRAM-ARG-MISMATCH; at bind it is the design's
-            // diagnostic lane.
+            // identifier's class-pointer paragraph and the restricted-pointer sentence: the one argument half
+            // of §2023:14.8.2, shared with the function-identifier's §2023:8.4.3.2.3 SR13 lane so the two
+            // activations cannot drift. At run time a mismatch would be EC-PROGRAM-ARG-MISMATCH; at bind time it is
+            // a diagnostic.
             else
                 host.Params.CheckArgument(f.Item, arg, i + 1, conformanceSite);
         }
@@ -74,18 +74,18 @@ internal sealed class CallConformanceScreen(BinderContext ctx, StatementBindCont
     internal void CheckReturning(Core.CallStatementContext call, CallTarget target, Place? returning)
     {
         if (target.Callee is not { } calleeSig) return;
-        // §2023:14.9.4.3 SR25 → §2023:14.8.3, RETURNING ITEMS — the half that had NO home at all. SR25
-        // makes §2023:14.8.3's rules apply to a Format-2 CALL, and wherever the callee's PD header is bound — the
-        // AS NESTED containment table, or a program prototype's §2023:12.3.8.4 GR10a definition —
+        // §2023:14.9.4.3 SR25 → §2023:14.8.3, RETURNING items. SR25
+        // makes §2023:14.8.3's rules apply to a Format-2 CALL, and wherever the callee's PD header is bound (the
+        // AS NESTED containment table, or a program prototype's §2023:12.3.8.4 GR10a definition)
         // §2023:14.8.3.1's "if and only if" and §2023:14.8.3.2/§2023:14.8.3.3's description rules are compile-time facts
-        // rather than the run-time EC-PROGRAM-ARG-MISMATCH a dynamically-resolved callee would need. THE SAME
+        // rather than the run-time EC-PROGRAM-ARG-MISMATCH a dynamically-resolved callee would need. It is the same
         // comparator the USING loop and INVOKE use, so the three can never drift.
         // §2023:14.8.3.1: "The returning item in the activated element is the sending operand, the corresponding
-        // returning item in the activating element is the receiving operand" — hence the callee's item is
+        // returning item in the activating element is the receiving operand", hence the callee's item is
         // parameter 1, which is also what the §2023:14.8.3.3 rule-4/5 ANY LENGTH relaxation keys on. No prefix
         // latitude: §2023:14.8.3.2 asks for "the same length", not §2023:14.8.2.2 SR1's "same or smaller".
         using var atReturning = ctx.Edition.At(calleeSig.Returning is null ? call.callReturningPhrase() : call.callReturningPhrase()?.receivingIdentifier());
-        if ((returning is null) != (calleeSig.Returning is null) && (host.Params.ChecksConformance || returning is not null))   // a RETURNING item the callee does not declare has nothing to deliver from: asked whatever the suboption says (INTERPROGRAM_DESIGN D9)
+        if ((returning is null) != (calleeSig.Returning is null) && (host.Params.ChecksConformance || returning is not null))   // a RETURNING item the callee does not declare has nothing to deliver from: asked whatever the suboption says
         {
             if (returning is null)
                 ctx.Edition.Error(DiagnosticArms.CallReturningConformance.ActivatedProgramProcedureDivisionHeaderDeclares, target.Where,

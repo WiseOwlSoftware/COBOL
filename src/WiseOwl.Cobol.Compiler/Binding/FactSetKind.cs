@@ -4,8 +4,8 @@ using WiseOwl.Cobol.Compiler.Binding.Passes;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>The identity of each append-only fact set of <see cref="DataBindState"/>
-/// (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)): the name a pass uses to DECLARE that it appends to, reads early or reads whole one of them
+/// <summary>The identity of each append-only fact set of <see cref="DataBindState"/>:
+/// the name a pass uses to declare that it appends to, reads early or reads whole one of them
 /// (<see cref="PassViews"/>), which <c>BindPipeline.ValidateDag</c> checks against <see cref="FactSetContract"/> and
 /// <see cref="AppendGate"/> checks against what the pass really does.</summary>
 public enum FactSetKind
@@ -27,8 +27,8 @@ public enum FactSetKind
 }
 
 /// <summary>When each fact set may be appended to, and when it is complete: the contract a pass's declared
-/// <see cref="PassViews"/> is checked against (DESIGN-architecture-review §8.3 (1): "a fact set is appended only in a phase that declares it, read
-/// early only by a pass that says so, and read whole only after its last appender"). One switch per question, so a new
+/// <see cref="PassViews"/> is checked against.
+/// One switch per question, so a new
 /// <see cref="FactSetKind"/> that has no row does not compile.</summary>
 public static class FactSetContract
 {
@@ -49,8 +49,8 @@ public static class FactSetContract
         FactSetKind.CharacterChannelItems => [PassPhase.UsageCollected],
         FactSetKind.ActivationSites => [PassPhase.ProcedureBound],
         FactSetKind.NumericStores => [PassPhase.UsageCollected],
-        // The THROUGH range carriers: a level-88 VALUE THROUGH ... IN alphabet-name-1 makes one in the ENTRY
-        // WALK, before the first resolve pass (PassPhase.None: no pass runs there, so the walk declares no view), and an
+        // The THROUGH range carriers: a level-88 VALUE THROUGH ... IN alphabet-name-1 makes one in the entry
+        // walk, before the first resolve pass (PassPhase.None: no pass runs there, so the walk declares no view), and an
         // EVALUATE WHEN range in procedure binding; code generation reads the set whole, after binding.
         FactSetKind.RangeCollations => [PassPhase.None, PassPhase.ProcedureBound],
         // What each procedure-division operand resolved to and each source element's procedure state: recorded

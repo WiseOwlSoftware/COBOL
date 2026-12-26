@@ -13,35 +13,30 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 internal static class PictureCharacterString
 {
     /// <summary>
-    /// ⛔ ISO §2023:13.18.40.4 GR4 — THE SIZE OF A PICTURE-DESCRIBED ELEMENTARY ITEM, WRITTEN ONCE.
+    /// ISO §2023:13.18.40.4 GR4: the size of a PICTURE-described elementary item, written once.
     /// "The size in boolean positions or character positions of an elementary data item that has been defined
     /// with a PICTURE clause is determined by the number of symbols in character-string-1 that represent either
     /// boolean positions or character positions."
-    /// <para>GR14 says which symbols represent none, and there are exactly three: <c>'P'</c> — "not counted in
+    /// <para>GR14 says which symbols represent none, and there are exactly three: <c>'P'</c>, "not counted in
     /// the size of the item, but each symbol 'P' is counted in the maximum number of digit positions";
-    /// <c>'V'</c> — "not counted in the size of the item"; and <c>'S'</c> — "counted in the size of the item ONLY
+    /// <c>'V'</c>, "not counted in the size of the item"; and <c>'S'</c>, which is, in GR14's words, "counted in the size of the item ONLY
     /// when the subject of the entry is described with a SIGN clause with the SEPARATE phrase" (that one
-    /// character is added by the SIGN pass, not here). EVERY other symbol of every category — 'A' 'B' 'E' 'N' 'X'
+    /// character is added by the SIGN pass, not here). Every other symbol of every category ('A' 'B' 'E' 'N' 'X'
     /// 'Z' '0' '1' '9' '/' ',' '.' '*', each character of 'CR'/'DB', each currency symbol, each EDITING
-    /// character-1 — carries GR14's sentence "is counted in the size of the item".</para>
-    /// <para>⛔ THE POINT OF THE EXTRACTION. This count was spelled FOUR ways across five arms: the national and
-    /// boolean arms as <c>expanded.Length</c>, the float-edited arm as <c>expanded.Length</c> again, the
-    /// numeric-edited arm as this exclusion, the pure-numeric arm as its '9' count, and the alphanumeric arm as
-    /// a hard-coded WHITELIST of the symbols it expected (<c>X A 9</c> plus the insertion set). The whitelist
-    /// is the dangerous spelling, because it answers a symbol it does not know about by DROPPING it: before the
-    /// composition validator existed, <c>PIC XX,XX</c> bound LENGTH 4 and <c>PIC XXCR</c> bound
-    /// 2 — an item SHORTER than its picture, which shifts every following member of a group image — where GR4
-    /// gives 5 and 4. Stated as an exclusion the rule cannot do that: a symbol nobody anticipated is counted,
-    /// because GR14 counts it. <see cref="PictureCategoryDriftTests"/> pins the property over the whole accepted
-    /// set rather than over a list of cases.</para>
+    /// character-1) carries GR14's sentence "is counted in the size of the item".</para>
+    /// <para>The count is stated as an exclusion of those three, not as a list of the symbols a category expects, so that
+    /// every other symbol is counted, as GR14 says. A list would drop a symbol it did not name and leave an item
+    /// shorter than its picture (<c>PIC XX,XX</c> is 5 positions and <c>PIC XXCR</c> is 4), which would shift every
+    /// following member of a group image. <see cref="PictureCategoryDriftTests"/> checks this size over every accepted
+    /// character-string of up to three symbols and a set of longer shapes.</para>
     /// </summary>
     /// <param name="expanded">The repeat-expanded character-string.</param>
     /// <param name="currencyExtra">GR14's currency widening: "the first occurrence of the currency symbol adds
     /// the number of characters in the currency string to the size of the item. Each subsequent occurrence of the
-    /// currency symbol adds one" — i.e. the occurrences are already counted one apiece above, and this is the
+    /// currency symbol adds one", i.e. the occurrences are already counted one apiece above, and this is the
     /// first one's string length minus that one. Zero for a one-character currency string and for every category
     /// whose symbols Table 10 will not let stand beside a currency symbol.</param>
-    /// <param name="editingExtra">GR14's 'es' widening — <see cref="EditingPhraseAnalyzer.EditingPositions"/>.</param>
+    /// <param name="editingExtra">GR14's 'es' widening: <see cref="EditingPhraseAnalyzer.EditingPositions"/>.</param>
     internal static int CharacterPositions(string expanded, int currencyExtra = 0, int editingExtra = 0)
         => CharacterPositions(PictureSymbolRuns.Of(expanded), currencyExtra, editingExtra);
 
@@ -49,23 +44,23 @@ internal static class PictureCharacterString
     internal static int CharacterPositions(PictureSymbolRuns runs, int currencyExtra = 0, int editingExtra = 0)
         => runs.Count(c => c is not ('P' or 'S' or 'V')) + currencyExtra + editingExtra;
 
-    /// <summary>ISO §2023:13.18.40.3 SR4 — "The maximum number of characters allowed in character-string-1 is 63." The
-    /// 2023 text's bound, in force from COBOL-2014; measured on character-string-1 AS WRITTEN; see
+    /// <summary>ISO §2023:13.18.40.3 SR4: "The maximum number of characters allowed in character-string-1 is 63." The
+    /// 2023 text's bound, in force from COBOL-2014; measured on character-string-1 as written; see
     /// <see cref="PictureAnalyzer.Analyze"/>'s prologue.</summary>
     internal const int MaxPictureStringLength = 63;
 
-    /// <summary>The bound at COBOL-2002 — 50 characters. QUOTED: §2002:13.16.38.2 SR4 reads "The maximum
+    /// <summary>The bound at COBOL-2002: 50 characters. Quoted: §2002:13.16.38.2 SR4 reads "The maximum
     /// number of characters allowed in character-string-1 is 50" and its Annex F.2 item 94 records the increase "from 30
-    /// to 50" (docs/VERSION_CHANGE_REFERENCE.md row 7.46).</summary>
+    /// to 50".</summary>
     internal const int MaxPictureStringLength2002 = 50;
 
-    /// <summary>The bound at COBOL-85 — 30 characters (§1985:VI.5.9.3 SR4: "The maximum number of characters allowed in the
+    /// <summary>The bound at COBOL-85: 30 characters (§1985:VI.5.9.3 SR4: "The maximum number of characters allowed in the
     /// character-string is 30."; the "from 30 to 50" of §2002:F.2 item 94).</summary>
     internal const int MaxPictureStringLength85 = 30;
 
-    /// <summary>⭐ THE EDITION-KEYED CHARACTER-STRING BOUND, in one place beside <see cref="CobolWordRule.MaxLength"/> and
+    /// <summary>The edition-keyed character-string bound, in one place beside <see cref="CobolWordRule.MaxLength"/> and
     /// <see cref="CobolLiteral.MaxPositions"/>: how many characters character-string-1 of <paramref name="dialectLevel"/> may
-    /// hold. Two RELAXATIONS, 30 to 50 and 50 to 63, each with the edge its construct registry row carries
+    /// hold. Two relaxations, 30 to 50 and 50 to 63, each with the edge its construct registry row carries
     /// (<see cref="ConstructRegistry.IsAvailable"/>: <see cref="Constructs.PictureString502002"/>,
     /// <see cref="Constructs.PictureString632014"/>), so the number of an edition and the matrix that samples it can never
     /// name different editions. A longer string is a LENGTH error at the older edition, so it draws COBOL2146, also under
@@ -86,22 +81,21 @@ internal static class PictureCharacterString
             : $" at COBOL-{dialectLevel} ({MaxPictureStringLength} from COBOL-{ConstructRegistry.Find(Constructs.PictureString632014)!.IntroducedIn})";
 
     /// <summary>
-    /// Expand <c>symbol(n)</c> repetition factors into a flat symbol run (uppercased), VALIDATING every factor
-    /// against ISO §2023:13.18.40.3 SR6 — "An unsigned nonzero integer that is enclosed in parentheses indicates the
+    /// Expand <c>symbol(n)</c> repetition factors into a flat symbol run (case folded by <see cref="FoldPictureCase(string, int)"/>,
+    /// spaces dropped), validating every factor
+    /// against ISO §2023:13.18.40.3 SR6: "An unsigned nonzero integer that is enclosed in parentheses indicates the
     /// number of consecutive occurrences of the symbol that immediately precedes the left parenthesis. The
     /// integer may be specified by a constant-name, in which case the length of the integer, not the length of
     /// the constant-name, is counted toward the maximum number of characters in character-string-1."
-    /// <para>⛔ THIS IS THE ONE PLACE A REPETITION FACTOR IS READ, and it is why it validates rather than
-    /// parses. Both spellings of the factor arrive here: the literal one, and the constant-name one that
-    /// <c>DataBinder.IntegerOperands.ExpandPicConstants</c> rewrites to <c>(integer)</c> in the SOURCE string before
-    /// calling <see cref="PictureAnalyzer.Analyze"/> — two arms that must share the factor's own syntax rule. Reading the factor
-    /// with a bare <c>int.TryParse</c> (which accepts a LEADING SIGN and zero, and whose FAILURE on an
-    /// overflowing factor would silently fall through to "these are ordinary picture characters", reporting SR2's
-    /// invalid-symbol '(' instead of the rule that was broken) and feeding it straight to
-    /// <c>StringBuilder.Append(char, int)</c> would let <c>PIC X(-3)</c> leave the binder as an unhandled
-    /// <c>ArgumentOutOfRangeException</c> and <c>PIC X(2000000000)</c> as an <c>OutOfMemoryException</c> — a
-    /// compiler crash with no diagnostic and no source location, by either arm.</para>
-    /// <para>A '(' can never be anything BUT a repetition factor's left parenthesis: it is not a picture symbol
+    /// <para>Repetition factors are read and checked here (and by <see cref="IsSingleInstance"/>, through the same
+    /// <see cref="TryRepetitionFactor"/>). Both spellings of the factor arrive here: the literal one, and the constant-name one that
+    /// <c>DataBinder.IntegerOperands.ExpandPicConstants</c> rewrites to <c>(integer)</c> in the source string before
+    /// <see cref="PictureAnalyzer.Analyze"/> is called, so both must obey the factor's one syntax rule. The factor is
+    /// validated rather than just parsed: a bare <c>int.TryParse</c> accepts a leading sign and zero, and fails on an
+    /// overflowing factor, so feeding it to <c>StringBuilder.Append(char, int)</c> would crash the compiler with an
+    /// unhandled <c>ArgumentOutOfRangeException</c> (<c>PIC X(-3)</c>) or <c>OutOfMemoryException</c>
+    /// (<c>PIC X(2000000000)</c>), with no diagnostic and no source location.</para>
+    /// <para>A '(' can never be anything but a repetition factor's left parenthesis: it is not a picture symbol
     /// (SR2), and §2023:12.3.7.3 SR27c excludes '(' and ')' from literal-8, so no CURRENCY SIGN clause can make one
     /// a currency symbol either. That is what lets an unclosed or unparsable factor be reported as the SR6
     /// violation it is instead of being handed on as ordinary text.</para>
@@ -174,7 +168,7 @@ internal static class PictureCharacterString
     /// letters of its symbols: "The lowercase letters corresponding to the uppercase letters representing the PICTURE
     /// symbols A, B, P, S, V, X, Z, CR, and DB are equivalent to their uppercase representations in a PICTURE
     /// character-string. All other lowercase letters are not equivalent to their corresponding uppercase representations."
-    /// (§1985:VI.5.9.3 SR3) — so under CURRENCY SIGN IS "W" the letter w is no symbol, and the SR2 whitelist refuses it.
+    /// (§1985:VI.5.9.3 SR3), so under CURRENCY SIGN IS "W" the letter w is no symbol, and the SR2 whitelist refuses it.
     /// SR3 is about the letters of the COBOL character set; every other character (a currency symbol such as é) folds by
     /// <see cref="CurrencySymbolEquivalence.Fold"/>, the one case equivalence of a currency symbol. The picture symbols are
     /// basic letters, which no character but their own small letters folds to, so <c>ſ</c> is never <c>S</c>.</summary>
@@ -192,7 +186,7 @@ internal static class PictureCharacterString
         EditionInfo.Of(dialectLevel).PictureFoldsEveryLetter || c is (< 'a' or > 'z') or 'a' or 'b' or 'p' or 's' or 'v' or 'x' or 'z' or 'c' or 'r' or 'd'
             ? CurrencySymbolEquivalence.Fold(c, dialectLevel) : c;
 
-    /// <summary>SR6's integer, read ONCE: the digits of the factor with no sign, no space and no other
+    /// <summary>SR6's integer, read once: the digits of the factor with no sign, no space and no other
     /// character, denoting a value of at least one. <paramref name="closed"/> is false for a '(' the string
     /// never closes.</summary>
     private static bool TryRepetitionFactor(string factor, bool closed, out int n)
@@ -202,25 +196,25 @@ internal static class PictureCharacterString
         long value = 0;
         foreach (char d in factor)
         {
-            if (d is < '0' or > '9') return false;                // a sign, a space or any non-digit — not "an unsigned … integer"
+            if (d is < '0' or > '9') return false;                // a sign, a space or any non-digit, not "an unsigned … integer"
             value = value * 10 + (d - '0');
-            // SATURATE rather than overflow: SR4 bounds the factor to 60-odd digits, which still overruns
+            // Saturate rather than overflow: SR4 bounds the factor to 60-odd digits, which still overruns
             // Int64. One past the cap is all the caller needs to report the limit, and it keeps an
-            // arbitrarily long run of digits from wrapping back INSIDE the cap.
+            // arbitrarily long run of digits from wrapping back inside the cap.
             if (value > RecordLayout.MaxCharacterPositions) value = RecordLayout.MaxCharacterPositions + 1L;
         }
-        if (value == 0) return false;                             // "an unsigned NONZERO integer"
+        if (value == 0) return false;                             // SR6: "An unsigned nonzero integer"
         n = (int)value;
         return true;
     }
 
-    /// <summary>⛔ THE ONE "one instance of the picture symbol" PREDICATE — asked by §2023:13.18.2.3 SR1
+    /// <summary>The one "one instance of the picture symbol" predicate, asked by §2023:13.18.2.3 SR1
     /// (ANY LENGTH: "shall be one instance of the picture symbol 'N', 'X', or '1'") and §2023:13.18.19.3 SR1 (DYNAMIC
     /// LENGTH: 'N' or 'X'); the symbol set is the caller's, the COUNT rule is here. A character-string is one
     /// instance when it is a single symbol of <paramref name="symbols"/>, bare or followed by a repetition factor
-    /// whose value is 1 — SR6 of §2023:13.18.40.3: the parenthesized integer "indicates the number of consecutive
-    /// occurrences of the symbol", so <c>X</c>, <c>X(1)</c>, <c>X(01)</c> and <c>N(001)</c> all denote one. The
-    /// factor is read by <see cref="TryRepetitionFactor"/>, the ONE reader of a factor, so a constant-name factor
+    /// whose value is 1 (SR6 of §2023:13.18.40.3: the parenthesized integer "indicates the number of consecutive
+    /// occurrences of the symbol"), so <c>X</c>, <c>X(1)</c>, <c>X(01)</c> and <c>N(001)</c> all denote one. The
+    /// factor is read by <see cref="TryRepetitionFactor"/>, the one reader of a factor, so a constant-name factor
     /// (rewritten to its integer by <c>IntegerOperandConstants.ExpandPicConstants</c> before any caller asks) is covered too.
     /// The two clauses share one spelling of this test: separate ones (a closed list of strings for ANY
     /// LENGTH, a count-1 regex for DYNAMIC LENGTH) would refuse <c>PIC X(01) ANY LENGTH</c> while its DYNAMIC

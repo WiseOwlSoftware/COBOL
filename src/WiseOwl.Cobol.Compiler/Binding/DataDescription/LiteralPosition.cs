@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.DataDescription;
 
-/// <summary>WHICH general format a literal-position operand belongs to — the operand's name and the format's
+/// <summary>Which general format a literal-position operand belongs to, the operand's name and the format's
 /// citation, which is all that differs between the positions sharing the one literal-position chokepoint
 /// (<see cref="ValueOperandReader.RawValueOperandText"/>): the VALUE clause's literal-n, the PICTURE
 /// EDITING phrase's literal-1/-2/-3, and the ALTERNATE RECORD KEY clause's SUPPRESS WHEN
@@ -25,6 +25,6 @@ internal sealed record LiteralPosition(string Operand, string Words, string Cite
         "the ALTERNATE RECORD KEY clause writes SUPPRESS WHEN literal-1", "§2023:12.4.5.6.2", "§2023:12.4.5.6.2",
         "§2023:12.4.5.6.2", "§2023:12.4.5.6.2");
 
-    /// <summary>The format's words and its citation in the edition in force (kb/Work PB4950, PB6488).</summary>
+    /// <summary>The format's words and its citation in the edition in force.</summary>
     public string Format(EditionInfo edition) => $"{Words} ({edition.CiteRule(Cite1985, Cite2023, y2002: Cite2002, y2014: Cite2014)})";
 }

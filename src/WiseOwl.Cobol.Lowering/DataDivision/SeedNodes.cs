@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
 /// <summary>
-/// ⛔ THE NODE LEAVES THE INITIAL-STATE COMPOSERS SHARE (kb/Work PB6882, decision 8): the expressions <see cref="ValueInitializer"/>, <see cref="ImageInitializer"/> and <see cref="GroupValueSlicer"/> state a seed with,
+/// The node leaves the initial-state composers share: the expressions <see cref="ValueInitializer"/>, <see cref="ImageInitializer"/> and <see cref="GroupValueSlicer"/> state a seed with,
 /// each built with <see cref="EmitBuilder"/> and the runtime's <c>RuntimeRefs</c>. A literal is a <see cref="Constant"/>, never text; the runtime call a seed makes (<c>NumericImage.FormatImage</c>, <c>CobolBits.Pack</c>,
 /// <c>NationalImage.Bytes</c>) is stated once here, so the lanes (the record-struct field, the character image, the bit carrier) cannot spell it differently.
 /// </summary>
@@ -34,7 +34,7 @@ internal static class SeedNodes
     private static MethodRef Operator(EmitType declaring, string name, EmitType parameter) =>
         new(declaring, name, [parameter], declaring, true, 0, MethodRole.Operator, [], false);
 
-    /// <summary>The family a field's seed belongs to (the plan's section 2.4 table): by the item's category, and for a number by its storage.</summary>
+    /// <summary>The emit family a field's seed belongs to: by the item's category, and for a number by its storage.</summary>
     public static EmitFamily FamilyOf(PicInfo pic) => pic.Category switch
     {
         PicCategory.Numeric => pic.IsFloat ? EmitFamily.FloatingData : pic.Usage is Usage.Display ? EmitFamily.ZonedIntegerData : EmitFamily.BinaryPackedData,
@@ -56,7 +56,7 @@ internal static class SeedNodes
     /// <summary>A fill run that is the empty string when it is zero wide (no <c>new string(c, 0)</c> allocation).</summary>
     public static EmitExpr FillRunOrEmpty(EmitBuilder b, char fill, int length) => length <= 0 ? Text(b, "") : FillRun(b, fill, length);
 
-    /// <summary>A number's literal in the item's CARRIER, the conversion stated: an unsigned <c>BinaryCapacity</c> item carries <c>ulong</c> or <c>UInt128</c> (kb/Work R10), and its non-negative source literal of
+    /// <summary>A number's literal in the item's carrier, the conversion stated: an unsigned <c>BinaryCapacity</c> item carries <c>ulong</c> or <c>UInt128</c>, and its non-negative source literal of
     /// at most 31 digits (ISO §2023:8.3.3.3.2) converts exactly; a signed item of more than 18 digits carries <c>Int128</c>, which a <c>long</c> literal converts to through <c>Int128</c>'s operator (the
     /// conversion C# applies where the carrier is the target, stated so the value is of its carrier's type wherever it stands: a lambda's returned element).</summary>
     public static EmitExpr AsCarrier(EmitBuilder b, EmitExpr literal, PicInfo pic) =>
@@ -81,8 +81,8 @@ internal static class SeedNodes
     public static EmitExpr ToInt128(EmitBuilder b, EmitExpr literal) =>
         EmitTypeText.Is(literal.Type, Primitive.Int128) ? literal : b.Convert(literal, Int128Type, ConversionKind.UserDefined, false, Int128FromLong);
 
-    /// <summary>⛔ The value of the initial state <paramref name="state"/> (<see cref="PicInfo.InitialState"/>, ISO §2023:13.18.63): a null is of the class its carrier names, the value's own
-    /// type wherever it stands (a lambda's returned element, rule B4), and a zero of its carrier.</summary>
+    /// <summary>The value of the initial state <paramref name="state"/> (<see cref="PicInfo.InitialState"/>, ISO §2023:13.18.63): a null is of the class its carrier names, the value's own
+    /// type wherever it stands (a lambda's returned element), and a zero of its carrier.</summary>
     public static EmitExpr DefaultOf(EmitBuilder b, InitialState state) => state.Kind switch
     {
         InitialStateKind.Null => state.Carrier.Kind switch
@@ -97,7 +97,7 @@ internal static class SeedNodes
         InitialStateKind.Spaces => FillRun(b, ' ', state.Length),
         InitialStateKind.BooleanZeros => FillRun(b, '0', state.Length),
         InitialStateKind.Zero => NumericZero(b, state.Carrier),
-        // a partial function: every category the binder can give a field has a state; anything else is a compiler defect, named loudly (kb/Work PB6882)
+        // a partial function: every category the binder can give a field has a state; anything else is a compiler defect, named loudly
         _ => throw new InvalidOperationException("the description has no initial state"),
     };
 
@@ -140,7 +140,7 @@ internal static class SeedNodes
             : b.Constant(DoubleType, double.Parse(digits, NumberStyles.Float, CultureInfo.InvariantCulture));
     }
 
-    /// <summary>The FLOAT encode lane: <c>NumericImage.FormatImageSingle((float)(value), profile)</c> for a binary32 item, else <c>FormatImageFloat(value, profile)</c>; <paramref name="value"/> is the item's
+    /// <summary>The float encode lane: <c>NumericImage.FormatImageSingle((float)(value), profile)</c> for a binary32 item, else <c>FormatImageFloat(value, profile)</c>; <paramref name="value"/> is the item's
     /// own <see cref="FloatLiteral"/>.</summary>
     public static EmitExpr FormatImageFloat(EmitContext ctx, EmitBuilder b, EmitExpr value, DataItem item, bool single) =>
         b.Call(single ? RuntimeRefs.NumericImage.FormatImageSingle : RuntimeRefs.NumericImage.FormatImageFloat, null, value, ctx.RequiredTree("a seed's profile").Places.Profile(item, b.Current));
@@ -177,8 +177,8 @@ internal static class SeedNodes
         _ => b.Concat([.. parts]),
     };
 
-    /// <summary>The record struct <paramref name="structName"/> initialized member by member: <c>new Struct { A = a, B = b }</c>. A member's field type is its value's (the struct is declared as text until the group family converts,
-    /// and the declaration then states each field's own type, which the checker holds equal to the value's).</summary>
+    /// <summary>The record struct <paramref name="structName"/> initialized member by member: <c>new Struct { A = a, B = b }</c>. A member's field type is taken from its value's (the struct's
+    /// declaration states each field's own type, which the checker holds equal to the value's).</summary>
     public static EmitExpr RecordOf(EmitBuilder b, string structName, IEnumerable<(string Name, EmitExpr Init)> members)
     {
         var type = new ModuleType(structName);
@@ -186,7 +186,7 @@ internal static class SeedNodes
     }
 
     /// <summary>The locale-edited image of the number <paramref name="unscaled"/> at <paramref name="scale"/>: <c>CobolLocaleEdit.Format</c>, run at run time because the locale is the one current at the time of editing
-    /// (§2023:13.18.40.5 GR11, §2023:14.6.6 GR6). The ONE producer for the field initializer, the group-image composer and the level-88 membership value.</summary>
+    /// (§2023:13.18.40.5 GR11, §2023:14.6.6 GR6). The one producer for the field initializer, the group-image composer and the level-88 membership value.</summary>
     public static EmitExpr LocaleEdit(EmitBuilder b, PicInfo pic, Int128 unscaled, int scale, bool blankWhenZero)
     {
         var le = pic.LocaleEdit!;

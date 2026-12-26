@@ -5,19 +5,20 @@ using System.Numerics;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ONE SELECTION RULE OF MAX / MIN / ORD-MAX / ORD-MIN: "the content of the argument-1 having
+/// The one selection rule of MAX / MIN / ORD-MAX / ORD-MIN: "the content of the argument-1 having
 /// the greatest value", the leftmost on a tie (§2023:15.59.4 RV1/RV2, §2023:15.63.4), and ORD-MAX / ORD-MIN the ordinal of
 /// that same argument (§2023:15.71.4, §2023:15.72.4). <see cref="ExtremeIndex{TOrder}"/> owns the empty-list assertion,
 /// the strict-update leftmost rule and the first-ordinal rule; each carrier supplies only its §2023:8.8.4.2 comparison as
-/// an <see cref="ISelectionOrder"/> — the aligned <see cref="Int128"/> and the binary64 by their own operators
+/// an <see cref="ISelectionOrder"/>: the aligned <see cref="Int128"/> and the binary64 by their own operators
 /// (<see cref="ValueOrder{T}"/>), the (unscaled, scale) pair through <see cref="CobolNum.Compare"/>
 /// (<see cref="ScaledOrder"/>), the SDIDI through <see cref="CobolDec.Compare"/> (<see cref="DecOrder"/>), and an
-/// alphanumeric or national argument through the program collating sequence (<see cref="StringOrder"/>), the exact argument values through <see cref="CobolExact.Compare"/> (<see cref="ExactOrder"/>), and the aligned
+/// alphanumeric or national argument through the program collating sequence (<see cref="StringOrder"/>), the exact
+/// argument values through <see cref="CobolExact.Compare"/> (<see cref="ExactOrder"/>), and the aligned
 /// 256-bit values through <see cref="CobolWide.Compare"/> (<see cref="WideOrder"/>).
 /// </summary>
-/// <remarks>⛔ THE …At BODIES SELECT WITHOUT AN ALIGNMENT. Widening every argument to the common scale first can leave the
+/// <remarks>The …At bodies select without an alignment. Widening every argument to the common scale first can leave the
 /// <see cref="Int128"/> intermediate (a <c>PIC 9(24)</c> beside a <c>PIC 9V9(15)</c> is 39 aligned digits), and a selection needs none: the
-/// comparison is <see cref="CobolNum.Compare"/>'s, exact at each argument's own scale, and only the ONE selected value is rescaled to the caller's
+/// comparison is <see cref="CobolNum.Compare"/>'s, exact at each argument's own scale, and only the one selected value is rescaled to the caller's
 /// scale, through <see cref="CobolNum.RescaleEscape"/>, so a result that cannot be represented there is the size error condition, never a wrap
 /// (§2023:15.59.4 RV1, §2023:15.63.4 RV1).</remarks>
 [GeneratedCodeCallable]
@@ -35,7 +36,7 @@ public static class SelectionFunctions
     }
 
     /// <summary>The 0-based position of the greatest (<paramref name="max"/>) or least argument under
-    /// <paramref name="order"/>, the LEFTMOST on a tie (a later argument replaces the selection only when it is strictly
+    /// <paramref name="order"/>, the leftmost on a tie (a later argument replaces the selection only when it is strictly
     /// greater, or strictly less). An empty list is the §2023:15.3 assertion <see cref="IntrinsicArguments.RequireArguments"/> raises.</summary>
     internal static int ExtremeIndex<TOrder>(in TOrder order, bool max, string function) where TOrder : struct, ISelectionOrder, allows ref struct
     {
@@ -49,7 +50,7 @@ public static class SelectionFunctions
         return best;
     }
 
-    /// <summary>Arguments compared by their own ordering operators — the aligned <see cref="Int128"/> lane and binary64.
+    /// <summary>Arguments compared by their own ordering operators: the aligned <see cref="Int128"/> lane and binary64.
     /// An unordered pair (a binary64 NaN against anything) compares equal, so a NaN is selected only when it stands first
     /// and is never moved onto; MAX and ORD-MAX therefore name the same argument whatever the list holds.</summary>
     internal readonly ref struct ValueOrder<T>(ReadOnlySpan<T> xs) : ISelectionOrder where T : IComparisonOperators<T, T, bool>
@@ -78,7 +79,7 @@ public static class SelectionFunctions
 
     /// <summary>Alphanumeric or national arguments under the program collating sequence: the native one
     /// (<see cref="CobolString.Compare"/>, §2023:8.8.4.2.7 GR2's space padding) when <paramref name="collation"/> is null,
-    /// else the alphanumeric or national PCS the emitter passes (CA23).</summary>
+    /// else the alphanumeric or national program collating sequence the emitter passes.</summary>
     internal readonly ref struct StringOrder(ReadOnlySpan<string> xs, CobolCollation? collation) : ISelectionOrder
     {
         private readonly ReadOnlySpan<string> _xs = xs;
@@ -107,10 +108,10 @@ public static class SelectionFunctions
 
     // ── MAX (ISO §2023:15.59) ────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>§2023:15.59 MAX by value selection — the leftmost greatest argument, rescaled to
-    /// <paramref name="toScale"/>. A RECEIVER-BOUND result (<paramref name="store"/>) rescales with the
-    /// store-cap (§2023:14.9.25.4 GR6 high-order truncation semantics — the receiver's own capacity mod finishes
-    /// the job); a receiverless result stays LOUD on the escape check, because a comparison consuming a
+    /// <summary>§2023:15.59 MAX by value selection: the leftmost greatest argument, rescaled to
+    /// <paramref name="toScale"/>. A receiver-bound result (<paramref name="store"/>) rescales with the
+    /// store-cap (§2023:14.9.25.4 GR6 high-order truncation semantics, the receiver's own capacity mod finishes
+    /// the job); a receiverless result stays loud on the escape check, because a comparison consuming a
     /// capped value would silently compare the wrong number.</summary>
     [GeneratedCodeCallable]
     public static Int128 MaxAt(int toScale, bool store, ReadOnlySpan<Int128> v, ReadOnlySpan<int> s)
@@ -120,11 +121,11 @@ public static class SelectionFunctions
                      : CobolNum.RescaleEscape(v[i], s[i], toScale, CobolRounding.Truncation);
     }
 
-    /// <summary>§2023:15.59 MAX — the leftmost argument with the greatest value (the one selection rule).</summary>
+    /// <summary>§2023:15.59 MAX: the leftmost argument with the greatest value (the one selection rule).</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double MaxReal(params ReadOnlySpan<double> xs) => xs[ExtremeIndex(new ValueOrder<double>(xs), true, "MAX")];
 
-    /// <summary>§2023:15.59 MAX — the leftmost argument with the greatest value (§2023:15.59.4 RV1/r2).</summary>
+    /// <summary>§2023:15.59 MAX: the leftmost argument with the greatest value (§2023:15.59.4 RV1/r2).</summary>
     [GeneratedCodeCallable]
     public static CobolDec MaxDec(params ReadOnlySpan<CobolDec> xs) => xs[ExtremeIndex(new DecOrder(xs), true, "MAX")];
 
@@ -136,7 +137,7 @@ public static class SelectionFunctions
     [GeneratedCodeCallable]
     public static CobolWide MaxWide(params ReadOnlySpan<CobolWide> xs) => xs[ExtremeIndex(new WideOrder(xs), true, "MAX")];
 
-    /// <summary>MAX (§2023:15.59) — the greatest argument per the effective collating sequence; the value IS the selected string.</summary>
+    /// <summary>MAX (§2023:15.59): the greatest argument per the effective collating sequence; the value is the selected string.</summary>
     [GeneratedCodeCallable]
     public static string MaxString(params ReadOnlySpan<string> xs) => xs[ExtremeIndex(new StringOrder(xs, null), true, "MAX")];
     [GeneratedCodeCallable]
@@ -144,7 +145,7 @@ public static class SelectionFunctions
 
     // ── MIN (ISO §2023:15.63) ────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>§2023:15.63 MIN by value selection — the leftmost least argument (rescale semantics as
+    /// <summary>§2023:15.63 MIN by value selection: the leftmost least argument (rescale semantics as
     /// <see cref="MaxAt"/>).</summary>
     [GeneratedCodeCallable]
     public static Int128 MinAt(int toScale, bool store, ReadOnlySpan<Int128> v, ReadOnlySpan<int> s)
@@ -154,11 +155,11 @@ public static class SelectionFunctions
                      : CobolNum.RescaleEscape(v[i], s[i], toScale, CobolRounding.Truncation);
     }
 
-    /// <summary>§2023:15.63 MIN — the leftmost argument with the least value.</summary>
+    /// <summary>§2023:15.63 MIN: the leftmost argument with the least value.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double MinReal(params ReadOnlySpan<double> xs) => xs[ExtremeIndex(new ValueOrder<double>(xs), false, "MIN")];
 
-    /// <summary>§2023:15.63 MIN — the leftmost argument with the least value (§2023:15.63.4 RV1/r2).</summary>
+    /// <summary>§2023:15.63 MIN: the leftmost argument with the least value (§2023:15.63.4 RV1/r2).</summary>
     [GeneratedCodeCallable]
     public static CobolDec MinDec(params ReadOnlySpan<CobolDec> xs) => xs[ExtremeIndex(new DecOrder(xs), false, "MIN")];
 
@@ -170,7 +171,7 @@ public static class SelectionFunctions
     [GeneratedCodeCallable]
     public static CobolWide MinWide(params ReadOnlySpan<CobolWide> xs) => xs[ExtremeIndex(new WideOrder(xs), false, "MIN")];
 
-    /// <summary>MIN (§2023:15.63) — the least argument per the effective collating sequence.</summary>
+    /// <summary>MIN (§2023:15.63): the least argument per the effective collating sequence.</summary>
     [GeneratedCodeCallable]
     public static string MinString(params ReadOnlySpan<string> xs) => xs[ExtremeIndex(new StringOrder(xs, null), false, "MIN")];
     [GeneratedCodeCallable]
@@ -178,17 +179,17 @@ public static class SelectionFunctions
 
     // ── ORD-MAX (ISO §2023:15.71) ────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>§2023:15.71 ORD-MAX — the 1-based ordinal of the first greatest argument. Pure selection: no
+    /// <summary>§2023:15.71 ORD-MAX: the 1-based ordinal of the first greatest argument. Pure selection: no
     /// rescale ever, so every legal argument list has its defined answer.</summary>
     [GeneratedCodeCallable]
     public static long OrdMaxAt(ReadOnlySpan<Int128> v, ReadOnlySpan<int> s) => ExtremeIndex(new ScaledOrder(v, s), true, "ORD-MAX") + 1;
 
-    /// <summary>§2023:15.71 ORD-MAX — the 1-based ORDINAL POSITION of the greatest argument, leftmost on a tie
-    /// (§2023:15.71.4 RV3). Returns a position, never a value, so the count — not the arguments — bounds the result.</summary>
+    /// <summary>§2023:15.71 ORD-MAX: the 1-based ordinal position of the greatest argument, leftmost on a tie
+    /// (§2023:15.71.4 RV3). Returns a position, never a value, so the count (not the arguments) bounds the result.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double OrdMaxReal(params ReadOnlySpan<double> xs) => ExtremeIndex(new ValueOrder<double>(xs), true, "ORD-MAX") + 1;
 
-    /// <summary>§2023:15.71 ORD-MAX — the 1-based ordinal of the first greatest argument (§2023:15.71.4 RV1/r2).</summary>
+    /// <summary>§2023:15.71 ORD-MAX: the 1-based ordinal of the first greatest argument (§2023:15.71.4 RV1/r2).</summary>
     [GeneratedCodeCallable]
     public static long OrdMaxDec(params ReadOnlySpan<CobolDec> xs) => ExtremeIndex(new DecOrder(xs), true, "ORD-MAX") + 1;
 
@@ -200,7 +201,7 @@ public static class SelectionFunctions
     [GeneratedCodeCallable]
     public static long OrdMaxWide(params ReadOnlySpan<CobolWide> xs) => ExtremeIndex(new WideOrder(xs), true, "ORD-MAX") + 1;
 
-    /// <summary>ORD-MAX (§2023:15.71) — 1-based position of the greatest; tie = first.</summary>
+    /// <summary>ORD-MAX (§2023:15.71): 1-based position of the greatest; tie = first.</summary>
     [GeneratedCodeCallable]
     public static long OrdMaxString(params ReadOnlySpan<string> xs) => ExtremeIndex(new StringOrder(xs, null), true, "ORD-MAX") + 1;
     [GeneratedCodeCallable]
@@ -208,15 +209,15 @@ public static class SelectionFunctions
 
     // ── ORD-MIN (ISO §2023:15.72) ────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>§2023:15.72 ORD-MIN — the 1-based ordinal of the first least argument.</summary>
+    /// <summary>§2023:15.72 ORD-MIN: the 1-based ordinal of the first least argument.</summary>
     [GeneratedCodeCallable]
     public static long OrdMinAt(ReadOnlySpan<Int128> v, ReadOnlySpan<int> s) => ExtremeIndex(new ScaledOrder(v, s), false, "ORD-MIN") + 1;
 
-    /// <summary>§2023:15.72 ORD-MIN — the 1-based ordinal position of the least argument, leftmost on a tie.</summary>
+    /// <summary>§2023:15.72 ORD-MIN: the 1-based ordinal position of the least argument, leftmost on a tie.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double OrdMinReal(params ReadOnlySpan<double> xs) => ExtremeIndex(new ValueOrder<double>(xs), false, "ORD-MIN") + 1;
 
-    /// <summary>§2023:15.72 ORD-MIN — the 1-based ordinal of the first least argument (§2023:15.72.4 RV1/r2).</summary>
+    /// <summary>§2023:15.72 ORD-MIN: the 1-based ordinal of the first least argument (§2023:15.72.4 RV1/r2).</summary>
     [GeneratedCodeCallable]
     public static long OrdMinDec(params ReadOnlySpan<CobolDec> xs) => ExtremeIndex(new DecOrder(xs), false, "ORD-MIN") + 1;
 
@@ -228,7 +229,7 @@ public static class SelectionFunctions
     [GeneratedCodeCallable]
     public static long OrdMinWide(params ReadOnlySpan<CobolWide> xs) => ExtremeIndex(new WideOrder(xs), false, "ORD-MIN") + 1;
 
-    /// <summary>ORD-MIN (§2023:15.72) — 1-based position of the least; tie = first.</summary>
+    /// <summary>ORD-MIN (§2023:15.72): 1-based position of the least; tie = first.</summary>
     [GeneratedCodeCallable]
     public static long OrdMinString(params ReadOnlySpan<string> xs) => ExtremeIndex(new StringOrder(xs, null), false, "ORD-MIN") + 1;
     [GeneratedCodeCallable]

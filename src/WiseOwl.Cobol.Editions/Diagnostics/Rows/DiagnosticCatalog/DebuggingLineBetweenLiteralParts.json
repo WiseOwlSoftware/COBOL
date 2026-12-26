@@ -13,7 +13,7 @@
   "citation": "ISO §2023:6.3.5 p7",
   "rule1985": "§1985:IV.7.2.2",
   "doc": [
-    "COBOL3473 — a debugging line (indicator <c>D</c>) that is SOURCE, because its source unit's",
+    "COBOL3473: a debugging line (indicator <c>D</c>) that is source, because its source unit's",
     "SOURCE-COMPUTER paragraph says WITH DEBUGGING MODE, written between the parts of a continued literal.",
     "§2023:6.3.5 p7 lets only comment lines and blank lines stand there; ISO 2023 has no debugging line, so the",
     "choice follows rule 1's precedence to GnuCOBOL 3.2.0, which rejects the program with -fdebugging-line",

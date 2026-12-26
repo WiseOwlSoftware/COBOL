@@ -12,9 +12,8 @@
   ],
   "rule1985": "§1985:VI.5.15.3 SR2 / §1985:VI.5.15.3 SR3 / §1985:XIII.3.22.3 SR1, SR2",
   "comment": [
-    "1625 — the fixed-point-numeric VALUE range/sign syntax rules (§2023:13.18.63.3 SR2/SR3; the 08xx value/picture band",
-    "is fully allocated, so the next-free scan lands this in the 16xx band alongside the 1570 numeric-edited VALUE",
-    "check). Edition-invariant (present 85/2002/2014/2023)."
+    "COBOL1625 is the range and sign syntax rules of a fixed-point numeric VALUE (§2023:13.18.63.3 SR2 and SR3). They are",
+    "the same at every edition (85, 2002, 2014 and 2023)."
   ],
   "arms": [
     {

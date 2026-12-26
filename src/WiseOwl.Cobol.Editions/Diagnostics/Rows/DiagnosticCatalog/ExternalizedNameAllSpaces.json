@@ -14,8 +14,8 @@
   "citation": "DOC-A.1-68",
   "no1985Reason": "No1985Externalized",
   "doc": [
-    "COBOL2643 — an AS literal of spaces only forms the zero-length externalized name.",
-    "Refused wherever the clause itself refuses a zero-length literal — every AS clause but CLASS-ID."
+    "COBOL2643: an AS literal of spaces only forms the zero-length externalized name.",
+    "Refused wherever the clause itself refuses a zero-length literal: every AS clause but CLASS-ID."
   ],
   "arms": [
     {

@@ -3,8 +3,8 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ARITHMETIC AN INTRINSIC FUNCTION'S EQUIVALENT ARITHMETIC EXPRESSION IS EVALUATED IN on the <see cref="CobolDec"/>
-/// carrier — the ONE parameter that makes a decimal body (the <c>…Dec</c> bodies of the function families) one of the two standard models:
+/// The arithmetic an intrinsic function's equivalent arithmetic expression is evaluated in on the <see cref="CobolDec"/>
+/// carrier, the one parameter that makes a decimal body (the <c>…Dec</c> bodies of the function families) one of the two standard models:
 ///
 /// <list type="bullet">
 ///   <item><b>The standard-decimal intermediate data item</b> (<see cref="Sdidi"/>; §2023:8.8.1.5.2, and the 2014 STANDARD-DECIMAL
@@ -12,13 +12,13 @@ namespace WiseOwl.Cobol.Runtime;
 ///   <item><b>The standard intermediate data item of ARITHMETIC IS STANDARD</b> (<see cref="Standard"/>; §2002:8.8.1.3, the same in
 ///         §2014:8.8.1.3): each operation's result "the exact sum truncated to 32 significant digits" (§2002:8.8.1.3.2, and
 ///         likewise the product and the quotient, §2002:8.8.1.3.4 and §2002:8.8.1.3.5), in the magnitude range of
-///         §2002:8.8.1.3.1.1 — <see cref="CobolDec.ToSidi"/>, the one spelling of that item, after the engine's own operation at
+///         §2002:8.8.1.3.1.1, <see cref="CobolDec.ToSidi"/>, the one spelling of that item, after the engine's own operation at
 ///         <see cref="Mode"/> (TRUNCATION, or PROHIBITED; truncation composes, so the 34-digit truncation cut to 32 is the exact
 ///         result's 32-digit truncation). An integer power develops as its equivalent expression, each multiplication a
 ///         standard intermediate data item (<see cref="CobolDec.PowStandard"/>, §2002:8.8.1.3.6).</item>
 /// </list>
 /// The returned value of a function under standard arithmetic "shall equal the value of the equivalent arithmetic
-/// expression" (§2002:15.3.1), so a body that spells its expression through these members IS the function's value in both
+/// expression" (§2002:15.3.1), so a body that spells its expression through these members is the function's value in both
 /// models, and the next body written that way is right in both without a second copy.
 /// </summary>
 [GeneratedCodeCallable]

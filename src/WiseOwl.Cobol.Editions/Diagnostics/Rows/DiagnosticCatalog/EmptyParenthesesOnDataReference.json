@@ -11,7 +11,7 @@
   ],
   "rule1985": "§1985:IV.4.3.8.2.2 / §1985:IV.4.3.8.4.2 / §1985:IV.4.3.8.3.2",
   "doc": [
-    "A data reference followed by EMPTY parentheses. The grammar's subscript capture admits",
+    "A data reference followed by empty parentheses. The grammar's subscript capture admits",
     "the empty group because the keyword-omitted function-identifier's zero-argument list rides it."
   ],
   "arms": [

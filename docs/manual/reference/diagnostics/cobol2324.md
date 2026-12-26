@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:14.9.17.3 SR1](../../../standard/2023/clause-14-9-17/#14-9-17-3-sr1)
 - **At `--std 85`:** [§1985:VI.6.15.3 SR1](../../../standard/1985/section-vi-6/#vi-6-15-3-sr1)
 
-The DEPENDING ON operand of a GO TO statement is not a numeric elementary data item that is an integer. ISO [§2023:14.9.17.3 SR1](../../../standard/2023/clause-14-9-17/#14-9-17-3-sr1): "Identifier-1 shall reference a numeric elementary data item that is an integer." An alphanumeric, numeric-edited, group, index, floating-point or scaled item is refused: the statement's transfer is defined only for an integer value ([§2023:14.9.17.4 GR2](../../../standard/2023/clause-14-9-17/#14-9-17-4-gr2)), and before this screen a PIC 9V9 selector holding 2.7 was truncated to 2 and silently selected the second procedure-name. Refused in both dialect lanes.
+The DEPENDING ON operand of a GO TO statement is not a numeric elementary data item that is an integer. ISO [§2023:14.9.17.3 SR1](../../../standard/2023/clause-14-9-17/#14-9-17-3-sr1): "Identifier-1 shall reference a numeric elementary data item that is an integer." An alphanumeric, numeric-edited, group, index, floating-point or scaled item is refused: the statement's transfer is defined only for an integer value ([§2023:14.9.17.4 GR2](../../../standard/2023/clause-14-9-17/#14-9-17-4-gr2)). Refused in both dialect lanes.
 <!-- /generated:summary -->
 
 ## Cause and fix

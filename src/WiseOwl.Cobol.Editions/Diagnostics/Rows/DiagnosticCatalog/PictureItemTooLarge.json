@@ -16,7 +16,7 @@
   "citation": "§2023:13.18.40.3 SR14 / Annex A.1 (no maximum-item-size item)",
   "rule1985": "§1985:VI.5.9.3 SR4",
   "doc": [
-    "COBOL2148 — the repeat-expanded character-string describes more character positions than",
+    "COBOL2148: the repeat-expanded character-string describes more character positions than",
     "WiseOwl COBOL's implementor-defined maximum for one elementary item."
   ],
   "arms": [

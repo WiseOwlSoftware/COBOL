@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
-/// ⛔ RULE B22, THE NAMES OF A BODY'S VARIABLES (DESIGN-emit-tree.md §6): the declaration spaces of one member's body and of every lambda and local function inside it, and the
+/// Rule B22, the names of a body's variables: the declaration spaces of one member's body and of every lambda and local function inside it, and the
 /// locals, catch variables, captured variables and parameters each declares by name. A printer names a variable by its <see cref="Local.Name"/> or
 /// <see cref="ParameterDecl.Name"/> (the C# printer verbatim), so the names follow C#'s rule (ECMA-334 §7.3, §7.7.1):
 /// <list type="bullet">

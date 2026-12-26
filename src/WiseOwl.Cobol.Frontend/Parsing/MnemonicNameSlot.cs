@@ -3,31 +3,29 @@
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ A MNEMONIC-NAME OPERAND IS A WORD — THE ONE STATEMENT OF THAT RULE'S DIAGNOSTIC.
+/// A mnemonic-name operand is a word: the one statement of that rule's diagnostic.
 ///
 /// <para>Four procedure statements print a mnemonic-name-1 operand: ACCEPT Format 1 (<c>FROM mnemonic-name-1</c>,
 /// ISO §2023:14.9.1.2), DISPLAY Format 1 (<c>UPON mnemonic-name-1</c>, §2023:14.9.11.2), SET Format 3
 /// (<c>{ mnemonic-name-1 } … TO { ON | OFF }</c>, §2023:14.9.39.2) and WRITE Format 1 (<c>ADVANCING mnemonic-name-1</c>,
 /// §2023:14.9.51.2).
-/// ISO §2023:8.3.2.2.16: a mnemonic-name "identifies an implementor-defined device-name, feature-name, or switch-name" —
+/// ISO §2023:8.3.2.2.16: a mnemonic-name "identifies an implementor-defined device-name, feature-name, or switch-name",
 /// it is a word with no data description, so it has nothing to subscript or reference-modify, and
 /// no format of §2023:8.4.2.2.2 qualifies one. The first three slots are spelled <c>cobolWord</c> in the grammar, so a
 /// suffix there is a syntax error that <see cref="CobolErrorStrategy"/> names with this text; WRITE's slot shares
 /// identifier-2's <c>dataReference</c> (only the SPECIAL-NAMES registry tells the two apart), so its binder
-/// refuses the suffix with the same text. Before the ACCEPT and SET slots were
-/// <c>dataReference</c>, their binders read only the word, and <c>ACCEPT X FROM MYIN (1)</c> /
-/// <c>SET MYSW (1) TO ON</c> compiled clean with the suffix discarded.</para>
+/// refuses the suffix with the same text.</para>
 /// </summary>
 public static class MnemonicNameSlot
 {
     /// <summary>The COBOL2269 (statement-format-shape) message for a subscript, reference modification or
     /// qualifier written on the word <paramref name="name"/> in the mnemonic-name-1 slot of <paramref name="statement"/>
     /// (for example <c>ACCEPT … FROM</c>), whose general format is <paramref name="format"/> (for example
-    /// <c>§2023:14.9.1.2 Format 1</c>). Worded by POSITION ("stands in the mnemonic-name-1 position"), not by the
-    /// word's declaration, because the parse layer cannot know what the word was declared as — only that a
+    /// <c>§2023:14.9.1.2 Format 1</c>). Worded by position ("stands in the mnemonic-name-1 position"), not by the
+    /// word's declaration, because the parse layer cannot know what the word was declared as, only that a
     /// mnemonic-name is what the slot takes.</summary>
     /// <param name="format">The statement's general format in each edition (<see cref="SlotFormat"/>).</param>
-    /// <param name="cite">Chooses a citation or its words by the edition in force (kb/Work PB4950, PB6488): its arguments are
+    /// <param name="cite">Chooses a citation or its words by the edition in force: its arguments are
     /// <c>EditionInfo.Cite</c>'s (y1985, later, y2002, y2014), and each caller binds it to that one decider.</param>
     public static string SuffixMessage(string statement, string name, SlotFormat format,
         Func<string, string, string, string, string> cite)

@@ -37,7 +37,7 @@ internal sealed partial class PlaceTree
     /// a contained program's GLOBAL bridge over the container's field (§2023:13.18.27.4 GR2), read as <see cref="Member"/> reads every bridge.</summary>
     public EmitPlace FormalCarrierPlace(string field, EmitType type) => Member(field, type);
 
-    /// <summary>The checked ZERO-BASED offset of a reference modifier's leftmost position, an <c>int</c>, for an operand that needs the position and not the slice
+    /// <summary>The checked zero-based offset of a reference modifier's leftmost position, an <c>int</c>, for an operand that needs the position and not the slice
     /// (<c>ADDRESS OF identifier-1(leftmost:length)</c>, §2023:8.4.3.11.4 GR1 over §2023:8.4.3.3.4 GR5): <c>CobolString.RefModStartOffset</c> of the leftmost position and the length
     /// as the slice states them (<see cref="SliceLengthOf"/>), tested against <paramref name="size"/>, identifier-1's positions.</summary>
     public EmitExpr RefModStartOffset(RefModSpec spec, EmitExpr size) =>

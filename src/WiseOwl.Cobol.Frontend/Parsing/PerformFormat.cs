@@ -4,11 +4,11 @@
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ THE FORMAT-3 PERFORM DECISION, WRITTEN ONCE. An inline PERFORM is Format 3 (exception-checking) iff it carries
+/// The Format-3 PERFORM decision, written once. An inline PERFORM is Format 3 (exception-checking) iff it carries
 /// any WHEN phrase (ordinary / OTHER / COMMON), a FINALLY phrase, or a [WITH] LOCATION head (ISO §2023:14.9.28.2
-/// Format 3). Every reader asks THIS predicate — the binder's format dispatch, the COBOL0900 introduction gate
+/// Format 3). Every reader asks this predicate, the binder's format dispatch, the COBOL0900 introduction gate
 /// (<c>ControlFlowConstructGate.CheckPerformStatement</c>) and the front end's §2023:14.9.28.4 GR14 implicit PUSH ALL /
-/// POP ALL placement (<see cref="Preprocessor.ExceptionPerformDirectiveScope"/>) — so the three cannot drift. It
+/// POP ALL placement (<see cref="Preprocessor.ExceptionPerformDirectiveScope"/>), so the three cannot drift. It
 /// lives in the front end because the last of them runs before binding: the implicit POP ALL must reach the
 /// conditional-compilation driver's state, which only the front end holds.
 /// </summary>
@@ -20,12 +20,12 @@ public static class PerformFormat
         || p.performWhenCommon() is not null || p.performFinally() is not null
         || p.performInlineHead()?.performLocationPhrase() is not null;
 
-    // ── §2023:14.9.28.3 SR8 — the two facts the rule asks of a PERFORM statement, written once ──────
+    // ── §2023:14.9.28.3 SR8: the two facts the rule asks of a PERFORM statement, written once ──────
     // "The UNTIL EXIT phrase shall not be specified in a PERFORM statement with or under a PERFORM statement with
     // the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase." The binder asks both of the statement it
     // binds (the "with" arm) and the second of every PERFORM whose range it is inside (the "under" arm).
 
-    /// <summary>Every loop-control phrase WRITTEN on <paramref name="p"/>, in whichever of the three tree shapes the
+    /// <summary>Every loop-control phrase written on <paramref name="p"/>, in whichever of the three tree shapes the
     /// grammar gives it: a direct child (the out-of-line <c>PERFORM proc TIMES|UNTIL|VARYING</c> alternatives), the
     /// THRU form's <c>performOptions</c>, or the inline head's list (a superset: more than one is COBOL2117).</summary>
     private static IEnumerable<Antlr4.Runtime.ParserRuleContext> LoopControlPhrases(CobolParserCore.PerformStatementContext p)
@@ -41,7 +41,7 @@ public static class PerformFormat
         }
     }
 
-    /// <summary>Does <paramref name="p"/> specify the UNTIL EXIT phrase — the until-phrase's EXIT alternative, or the
+    /// <summary>Does <paramref name="p"/> specify the UNTIL EXIT phrase: the until-phrase's EXIT alternative, or the
     /// superset EXIT the grammar admits after a varying-phrase's own UNTIL or an AFTER level's?</summary>
     public static bool SpecifiesUntilExit(CobolParserCore.PerformStatementContext p) =>
         LoopControlPhrases(p).Any(phrase => phrase switch
@@ -53,7 +53,7 @@ public static class PerformFormat
         });
 
     /// <summary>Is <paramref name="p"/> "a PERFORM statement with the VARYING phrase or either the TEST BEFORE or
-    /// TEST AFTER phrase"? ⚠ The TEST phrase must be WRITTEN: §2023:14.9.28.3 SR1 ("If neither the TEST BEFORE nor the
+    /// TEST AFTER phrase"? The TEST phrase must be written: §2023:14.9.28.3 SR1 ("If neither the TEST BEFORE nor the
     /// TEST AFTER phrase is specified, the TEST BEFORE phrase is assumed") cannot make an assumed phrase count here,
     /// because SR1 governs the until-phrase that UNTIL EXIT itself is, so SR8 would then forbid every UNTIL EXIT.</summary>
     public static bool SpecifiesVaryingOrTest(CobolParserCore.PerformStatementContext p) =>

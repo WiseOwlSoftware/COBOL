@@ -14,10 +14,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// (ISO §2023:14.8). The methods of the standard class BASE have a call of their own.</summary>
 internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindContext host)
 {
-    /// <summary>Bind an invocation of a method of the standard class BASE (ISO §2023:16.2) — New or FactoryObject. Their
+    /// <summary>Bind an invocation of a method of the standard class BASE (ISO §2023:16.2): New or FactoryObject. Their
     /// §2023:16.2 signatures take no parameters and return an item described with ACTIVE-CLASS (New: <c>object reference
     /// active-class</c>; FactoryObject: <c>object reference factory of active-class</c>), whose class is the class of
-    /// the object the method runs on. So the RESULT's description is the receiver's own class view with the
+    /// the object the method runs on. So the result's description is the receiver's own class view with the
     /// FACTORY phrase the method implies: <paramref name="classView"/> is that view (the named class, exactly for a
     /// class-name; the declared class or ACTIVE-CLASS of a typed reference, or of SELF/SUPER), and New's result is its
     /// instance description, FactoryObject's its factory description. That description is then delivered by the
@@ -30,8 +30,8 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
             return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeBaseClassMethodRule.MethodStandardClassBaseTakesNo, verb,
                 m.DisplayName);
         // §2023:8.4.3.4.3 SR4: "The data item referenced in the RETURNING phrase of the invoked method's procedure division
-        // header shall not be described with the ANY LENGTH clause or with the ACTIVE-CLASS phrase" — and §2023:16.2
-        // describes BOTH of BASE's returning items with ACTIVE-CLASS, so neither is inline-invocable at 2014 and later.
+        // header shall not be described with the ANY LENGTH clause or with the ACTIVE-CLASS phrase": and §2023:16.2
+        // describes both of BASE's returning items with ACTIVE-CLASS, so neither is inline-invocable at 2014 and later.
         // §2002:8.4.2.4.2 SR4 bans ANY LENGTH alone, so below 2014 the inline form is legal and
         // delivers into a temporary described as the result (below).
         if (site.ReturningImplicit && !ctx.Edition.Edition.InlineInvocationMayReturnActiveClass)
@@ -53,7 +53,7 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
                     verb, m.DisplayName);
             using var atReturning = ctx.Edition.At(retRef);
             if (host.Receiving.ResolveReceiving(retRef) is not { } rp)
-                return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
+                return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it, not a deferral
             if (rp.Item.Pic is not { Category: PicCategory.ObjectReference })
                 return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeBaseClassMethodRule.ReceivingItemUsageObjectReferenceData,
                     verb, WrittenSource.Of(retRef), host.InvokeOperand.InvokeReturningRule,
@@ -69,7 +69,7 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
         }
         return m.Standard switch
         {
-            // Every New form renders through the ONE runtime body (OoEmitter.EmitNew): the class-name form names
+            // Every New form renders through the one emitter body (InvokeEmitter.EmitNew): the class-name form names
             // the factory by class, a FACTORY OF reference is the receiver, SELF/SUPER is `this`.
             StandardMethod.New => host.PropertyAccess.Identified(new BoundInvoke(
                 form switch
@@ -86,22 +86,21 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
         };
     }
 
-    /// <summary>The shared USING + RETURNING binding tail for a RESOLVED method — the Instance / SELF / SUPER
+    /// <summary>The shared USING + RETURNING binding tail for a resolved method: the Instance / SELF / SUPER
     /// forms differ only in receiver resolution and dispatch rendering (§2023:8.4.3.8), never in marshaling.
     /// <paramref name="invokedWith"/> is how the object the method runs on is described (§2023:14.8.3.3 rule 2 b)'s four
     /// cases), which an ACTIVE-CLASS formal or returning item conforms against.</summary>
     internal BoundStatement OoBindResolvedInvoke(
         InvocationSite site, OoMethodSymbol m, InvokeForm form, Place? receiver, ObjectRefDescriptor invokedWith)
     {
-        // ── USING marshaling (slice 2 — D6; §2023:14.9.23.4 GR3: positional correspondence) ──
+        // ── USING marshaling (§2023:14.9.23.4 GR3: positional correspondence) ──
         var argCtxs = site.Args;
         var formals = m.Binding!.Formals;
         // §2023:14.8.2.1: "The number of arguments in the activating element shall be equal to the number of formal
         // parameters in the activated element, with the exception of trailing formal parameters that are specified
         // with an OPTIONAL phrase in the procedure division header of the activated element and omitted from the
-        // list of arguments" (§2023:9.3.6 match rule 1 states the same equality for method resolution). The trap-#3
-        // rule still holds for everything else: an arity mismatch is LOUD — a silently dropped/extra argument
-        // would shift every following slot (the legacy DEVLOG-449 blocker: the first USING bound to RETURNING).
+        // list of arguments" (§2023:9.3.6 match rule 1 states the same equality for method resolution). Any other
+        // arity mismatch is reported: a silently dropped or extra argument would shift every following slot.
         if (host.Params.CountViolated(formals, argCtxs.Count, f => f.Optional))
         {
             string why = argCtxs.Count > formals.Count ? ""
@@ -110,7 +109,7 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
                 DiagnosticArms.InvokeArgumentNotConforming.UsingArgumentFormalParameterMethodCorrespondence, site.Verb, m.DisplayName,
                 argCtxs.Count, formals.Count, EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ArgumentCount), why);
         }
-        // ⛔ §2023:9.3.6 MATCH RULES 1, 6 AND 7 ARE ASKED WHATEVER THE SUBOPTION SAYS (kb/Work PB7520): the suboption suppresses the
+        // §2023:9.3.6 match rules 1, 6 and 7 are asked whatever the suboption says: the suboption suppresses the
         // conformance check above (§2023:4.2.2), never the run-time resolution (§2023:14.9.23.4 GR7b), so a shortfall or a missing
         // RETURNING item compiled with the checking off locates no method, as each argument's non-match does (InvocationArgumentBinder).
         bool matches = host.MethodSearch.ResolvesByMatch;
@@ -157,21 +156,21 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
             return BoundRejected.Reported(ctx.Edition);
         }
         order.Settle();
-        // The trailing omitted arguments (§2023:14.9.23.4 GR9 — "or a trailing argument is omitted"): each takes its
+        // The trailing omitted arguments (§2023:14.9.23.4 GR9, "or a trailing argument is omitted"): each takes its
         // positional slot explicitly, so the emitter renders one argument pair per formal and never infers arity.
         for (int i = argCtxs.Count; i < formals.Count; i++)
             args.Add(InvocationArgumentBinder.OmittedArg(formals[i].Item));
 
-        // ── RETURNING pairing + conformance (GR8; §2023:14.8.3; the deep-dive signature-check edge case:
-        // BOTH mismatch directions are compile-time diagnostics) ──
+        // RETURNING pairing and conformance (GR8; §2023:14.8.3): a mismatch is diagnosed at compile time in both
+        // directions.
         var retRef = site.ReturningRef;
         Place? retPlace = null;
         Place? returningVia = null;
-        // ⛔ THE INLINE FORM'S RETURNING ITEM IS THE §2023:8.4.3.4.4 GR1 b)/c) TEMPORARY, not a written
+        // The inline form's RETURNING item is the §2023:8.4.3.4.4 GR1 b)/c) temporary, not a written
         // identifier: "temp-identifier has the same description, class, and category as the RETURNING
         // parameter in the specification of the method identified by literal-1", and it "is a temporary item
         // that exists for the purpose of effecting the inline invocation in this way and for no other
-        // purpose". Cloning the method's own RETURNING item is what makes the delivery an IDENTITY crossing,
+        // purpose". Cloning the method's own RETURNING item is what makes the delivery an identity crossing,
         // so §2023:14.8.3.3's conformance check below has nothing to reject and is correctly skipped.
         if (site.ReturningImplicit)
         {
@@ -215,9 +214,9 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
         if (retRef is not null)
         {
             if (host.InvokeOperand.OoResolveReturning(retRef, m.DisplayName) is not { } rp) return BoundRejected.Reported(ctx.Edition);
-            // §2023:14.8.3.3 — the ONE returning-item half of §2023:14.8.3, shared with the Format-2 CALL
+            // §2023:14.8.3.3: the one returning-item half of §2023:14.8.3, shared with the Format-2 CALL
             // (ParameterConformance.ReturningConformanceReason): an object reference conforms "as if
-            // a SET statement were performed" (rule 1; rule 2's ACTIVE-CLASS sender is described by the INVOCATION),
+            // a SET statement were performed" (rule 1; rule 2's ACTIVE-CLASS sender is described by the invocation),
             // everything else keeps the strict description check.
             using var atReturning = ctx.Edition.At(retRef);
             string? rerr = host.Params.ReturningConformanceViolation(m.Binding!.Returning!, rp, invokedWith);
@@ -231,7 +230,7 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
             if (matches && returningNoMatch is not null)
                 Unmatched(returningNoMatch, elsewhere: host.MethodSearch.ResolvedByObject);
             retPlace = rp;
-            // ⛔ A RETURNING ITEM THAT MATCHES BUT DOES NOT CONFORM (kb/Work PB7521) — compiled only under --conformance-checking off — has no
+            // A RETURNING item that matches but does not conform (compiled only under --conformance-checking off) has no
             // §2023:14.8.3.3 delivery: that rule's delivery is the identity of two items of one description. The relation the standard does state
             // between the two is §2023:9.3.6 rule 7's: the method's returning item "may be a sending item in a MOVE statement" with identifier-4 as
             // the receiver, so the result is received into a temporary of the method's own description (§2023:8.4.3.4.4 GR1's inline temporary)

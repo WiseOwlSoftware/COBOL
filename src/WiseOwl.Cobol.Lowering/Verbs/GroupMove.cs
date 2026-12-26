@@ -8,8 +8,8 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-/// <summary>Which arm of a MOVE into a whole group (<see cref="MoveKind.Group"/>) a store takes: decided once by <c>MoveEmitter.GroupRoute</c>, read by the text and by
-/// <see cref="GroupMove"/>, so the two cannot take different arms for one MOVE (kb/Work PB6873).</summary>
+/// <summary>Which arm of a MOVE into a whole group (<see cref="MoveKind.Group"/>) a store takes: decided once by <c>MoveEmitter.GroupRoute</c> and built by
+/// <see cref="GroupMove.BuildGroup"/>.</summary>
 internal enum GroupMoveArm
 {
     /// <summary>Two strongly-typed groups of one type with an object-reference or pointer leaf: the leaf vector.</summary>
@@ -28,11 +28,11 @@ internal enum GroupMoveArm
 internal readonly record struct GroupMoveRoute(GroupMoveArm Arm, IReadOnlyList<(Place Source, Place Target)>? Pairs = null);
 
 /// <summary>
-/// ⛔ THE GROUP MOVE AND THE ANCHORS OF MOVE CORRESPONDING, AS EMIT-TREE NODES (kb/Work PB6873; the plan's P1a; DESIGN-emit-tree.md section 4). A MOVE that is not an
+/// The group MOVE and the anchors of MOVE CORRESPONDING, as emit-tree nodes. A MOVE that is not an
 /// elementary move "is treated exactly as if it were an alphanumeric to alphanumeric elementary move, except that there is no conversion of data from one form of
 /// internal representation to another" (§2023:14.9.25.4 GR4): the sending operand's storage image, fitted to the receiver's width, becomes the receiver's storage. It is
-/// built from <see cref="PlaceTree"/> for every place and for a group's image and leaf vector (its group channel), and <c>RuntimeRefs</c> for every runtime member,
-/// with no hole and no text of its own: the MOVE's one store of a group receiver and of a group sender into an elementary receiver (<c>MoveEmitter.Store</c>).
+/// built from <see cref="PlaceTree"/> for every place and for a group's image and leaf vector (its group channel), and <c>RuntimeRefs</c> for every runtime member.
+/// It is the MOVE's one store of a group receiver and of a group sender into an elementary receiver (<c>MoveEmitter.Store</c>).
 /// <para><b>What it converts.</b> Into a group (<see cref="MoveKind.Group"/>) whose place <see cref="PlaceTree"/> builds: the image arm (the receiver's
 /// <c>FromImage</c> of a figurative constant's whole-width fill, an <c>ALL literal</c> repeated to the width (§2023:8.3.3.6.4 GR2), or any other sender's image fitted by
 /// <c>CobolString.Store</c>); the aligned-leaves arm (each leaf pair an elementary store); the leaves arm of two record structs of one strong type
@@ -42,15 +42,14 @@ internal readonly record struct GroupMoveRoute(GroupMoveArm Arm, IReadOnlyList<(
 /// numeric receiver, held as its image or decoded into its native carrier; a receiver of a run-time width: a reference-modified slice over the slice's run-time length, a
 /// dynamic-length item taking the image whole as its content (§2023:8.5.1.10.4), an ANY LENGTH item fitted to its carrier's length (§2023:13.18.2.4 GR1b). A
 /// sending image is a group's <c>AsImage()</c>, an alphanumeric, edited or boolean item's characters, a usage-bit item's packed bits, a national item's UTF-16BE pairs
-/// (D-N1), a native numeric item's <c>NumericImage.FormatImage</c> bytes or a floating-point item's IEEE bytes, a numeric literal's digits (<c>NumericText.GroupDigits</c>, docs/CONFORMANCE.md D-B4), an
+/// (D-N1), a native numeric item's <c>NumericImage.FormatImage</c> bytes or a floating-point item's IEEE bytes, a numeric literal's digits (<c>NumericText.GroupDigits</c>, docs/conformance D-B4), an
 /// alphanumeric literal's characters or a national literal's pairs.</para>
 /// <para><b>Order.</b> §2023:14.9.25.4 GR1: when both operands identify at run time the sending value is evaluated into a local first, through the one node form of that
 /// rule every converted family asks (<c>PlaceIdentification.SenderFirst</c>).</para>
 /// <para><b>MOVE CORRESPONDING.</b> Each pair is an elementary MOVE (§2023:14.9.25.4 GR11), so it is <see cref="AlphanumericMove"/>'s, <see cref="NumericMove"/>'s or this
 /// class's store as the pair's kind decides; what CORRESPONDING adds is the identification of each group operand once at the start of the statement (§2023:14.7.6 GR6), a
 /// <c>ref</c> local over the group (<see cref="Anchor"/>), declared to <see cref="PlaceTree"/> so the pairs' places, which are rooted at it, build.</para>
-/// <para>Every other shape is <see cref="MoveEmitter"/>'s and <see cref="CorrespondingEmitter"/>'s, and kb/Work PB6873 states why for each and names the note that
-/// owns it: a refusal means that and never another meaning.</para>
+/// <para>Every other shape is <see cref="MoveEmitter"/>'s and <see cref="CorrespondingEmitter"/>'s.</para>
 /// </summary>
 internal static class GroupMove
 {
@@ -80,7 +79,7 @@ internal static class GroupMove
         };
     }
 
-    /// <summary>⛔ §2023:14.9.25.4 GR9 as nodes: the receiver takes <c>FromVarImage</c> of the sender's §2023:8.5.1.12 carrier seen in the receiver's shape
+    /// <summary>§2023:14.9.25.4 GR9 as nodes: the receiver takes <c>FromVarImage</c> of the sender's §2023:8.5.1.12 carrier seen in the receiver's shape
     /// (<c>VarGroupConversion.Reshape</c> when the two shapes differ). A variable-length sender's carrier is its struct's <c>AsVarImage</c> at its current extent
     /// (<see cref="PlaceTree.VarGroupImage"/>), a fixed-length one its sending image with no components (<c>new CobolVarGroup(image, [])</c>, §2023:8.5.1.12.1: only one operand
     /// need be variable-length); a fixed-length receiver takes the moved carrier's fixed run, its whole record image in storage characters, through its <c>FromImage</c>. An operand whose shape this
@@ -112,12 +111,10 @@ internal static class GroupMove
         })!;
     }
 
-    /// <summary>Why a group MOVE into <paramref name="receiver"/>, a group with no character image (<see cref="GroupMoveArm.Island"/>), fails loud: the one text both its
-    /// statement forms state.</summary>
+    /// <summary>The message of the loud statement for a group MOVE into <paramref name="receiver"/>, a group with no character image (<see cref="GroupMoveArm.Island"/>).</summary>
     internal static string IslandReason(DataItem receiver) => ImagelessGroup.Reason(receiver, "MOVE to group");
 
-    /// <summary>Why a group MOVE into the elementary <paramref name="receiver"/>, an operand with no character image, fails loud: the one text both its statement forms
-    /// state.</summary>
+    /// <summary>The message of the loud statement for a group MOVE into the elementary <paramref name="receiver"/>, an operand with no character image.</summary>
     internal static string ElementaryIslandReason(DataItem receiver) => ImagelessGroup.Reason(receiver, "group MOVE into");
 
     /// <summary>An elementary receiver of a group MOVE that is the Tier-C island: an operand with no character image (<see cref="Place.ImageCapable"/>, the operand's

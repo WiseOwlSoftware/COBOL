@@ -3,14 +3,14 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>One operand of an ISO §2023:14.9.39.3 SET Format 5 pair, as SR10 / SR12 / SR14 read it: the description's
-/// §2023:13.18.60.2 phrases plus the two CLASS FACTS those rules relate across operands — which classes the description's
+/// §2023:13.18.60.2 phrases plus the two class facts those rules relate across operands, which classes the description's
 /// objects belong to and which interfaces they implement.
 /// <para><paramref name="Classes"/> is the class the description names (for an ACTIVE-CLASS description, "the class
 /// containing the data item", SR10 c) / SR12 b) 2.) followed by every class it inherits from, so "the same class or a
 /// subclass of" a class is "the class is in the list". <paramref name="Interfaces"/> is, for an interface-name
 /// description, that interface followed by every interface it inherits from (SR10 a)); for an object-class-name or
-/// ACTIVE-CLASS description, every interface the class's objects — its factory object when the FACTORY phrase is
-/// written — implement, through IMPLEMENTS, inheritance of interfaces and inheritance of classes (SR10 b) / c); the
+/// ACTIVE-CLASS description, every interface the class's objects, its factory object when the FACTORY phrase is
+/// written, implement, through IMPLEMENTS, inheritance of interfaces and inheritance of classes (SR10 b) / c); the
 /// §2023:11.8.4 GR2 closure). Both are null when the name was not resolved, and for a universal description, which names
 /// neither a class nor an interface.</para>
 /// <para>The compiler builds operands from its class table (<c>ObjectReferenceFacts.SetOperand</c>) for every SET, BY CONTENT
@@ -35,7 +35,7 @@ public readonly record struct ObjectReferenceOperand(ObjectReferenceKind Kind, s
     public string? Written => DisplayName ?? Name;
 
 
-    /// <summary>How the description reads back in a diagnostic — the phrases as written, so a message never has to say
+    /// <summary>How the description reads back in a diagnostic: the phrases as written, so a message never has to say
     /// "universal" about a typed reference.</summary>
     public string Spelled => Kind switch
     {
@@ -49,34 +49,34 @@ public readonly record struct ObjectReferenceOperand(ObjectReferenceKind Kind, s
 }
 
 /// <summary>
-/// ⛔ THE ONE SENDER-INTO-RECEIVER TABLE FOR OBJECT REFERENCES — ISO §2023:14.9.39.3 SR8 / SR10 / SR12 / SR14 (SET Format 5),
-/// in ONE place for both phases (the twin of <see cref="MoveValidity"/> for §2023:14.9.25.3). The receiver's
+/// The one sender-into-receiver table for object references: ISO §2023:14.9.39.3 SR8 / SR10 / SR12 / SR14 (SET Format 5),
+/// in one place for both phases (the twin of <see cref="MoveValidity"/> for §2023:14.9.25.3). The receiver's
 /// description selects the rule; the sender's description answers it.
 /// <list type="bullet">
-///   <item><b>universal receiver</b> — SR8: "Identifier-3 shall be any item of class object that is permitted as a
+///   <item><b>universal receiver</b>: SR8: "Identifier-3 shall be any item of class object that is permitted as a
 ///     receiving item"; §2023:13.18.60.4 GR22b makes its content "a reference to any object". Nothing to check.</item>
-///   <item><b>interface-name receiver</b> — SR10: a) an interface identifying int-1 or inheriting from it; b) an
+///   <item><b>interface-name receiver</b>, SR10: a) an interface identifying int-1 or inheriting from it; b) an
 ///     object-class-name whose b)1. FACTORY object (FACTORY written) or b)2. instance objects implement int-1; c) an
-///     ACTIVE-CLASS reference, the same two legs over the CONTAINING class.</item>
-///   <item><b>object-class-name receiver</b> — SR12: a) an object-class-name sender, a)1. ONLY ⇒ the sender is ONLY and
-///     names the SAME class, a)2. no ONLY ⇒ the same class or a subclass, a)3. FACTORY presence equal; b) an
+///     ACTIVE-CLASS reference, the same two legs over the containing class.</item>
+///   <item><b>object-class-name receiver</b>, SR12: a) an object-class-name sender, a)1. ONLY ⇒ the sender is only and
+///     names the same class, a)2. no ONLY ⇒ the same class or a subclass, a)3. FACTORY presence equal; b) an
 ///     ACTIVE-CLASS sender, b)1. the receiver is not ONLY, b)2. the sender's containing class is the receiver's class or
 ///     a subclass, b)3. FACTORY presence equal.</item>
-///   <item><b>ACTIVE-CLASS receiver</b> — SR14: a) an ACTIVE-CLASS sender "where the presence or absence of the FACTORY
+///   <item><b>ACTIVE-CLASS receiver</b>, SR14: a) an ACTIVE-CLASS sender "where the presence or absence of the FACTORY
 ///     phrase is the same as in the data item referenced by identifier-3". The rule as printed constrains only the
 ///     FACTORY axis.</item>
 /// </list>
 /// <para>Who asks it. The compiler, for every pair it can see (<c>OoConformance.ObjectRefAssignmentMismatch</c>: a SET, a
 /// BY CONTENT object-reference argument §2023:14.8.2.3.3, a RETURNING delivery §2023:14.8.3.3 rule 1, the covariant RETURNING of
-/// §2023:9.3.8.2.3 GR5); and the run time, for the pairs no single compilation sees — §2023:9.3.6 match rule 6, "there shall be
+/// §2023:9.3.8.2.3 GR5); and the run time, for the pairs no single compilation sees, §2023:9.3.6 match rule 6, "there shall be
 /// a corresponding specification in the invoked method that may be a sending item in a SET statement with the returning
 /// item as the receiving item", between a method's returning item and a universal invocation's, and §2023:14.8.2.3.3 /
 /// §2023:14.8.3.3 at a CALL whose activated program is located by name (<see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/>).</para>
-/// <para>The SELF and NULL senders of SR10 d)/e), SR12 c)/d) and SR14 b)/c) are not DESCRIPTIONS and are adjudicated at
+/// <para>The SELF and NULL senders of SR10 d)/e), SR12 c)/d) and SR14 b)/c) are not descriptions and are adjudicated at
 /// the SET site (<c>SetObjectReferenceBinder.OoBindSetObjectRef</c>), which is also where SR11/SR13's class-NAME sender lives.</para>
-/// <para><paramref name="activeClassSenderAdmitted"/> is the ONE place two rule sets differ. §2023:14.9.39.3 SR10c and SR12
+/// <para><paramref name="activeClassSenderAdmitted"/> is the one place two rule sets differ. §2023:14.9.39.3 SR10c and SR12
 /// b) admit an ACTIVE-CLASS sender into an interface-typed or class-typed receiver; §2023:9.3.8.2.3 rule 5 b)/c), the
-/// interface-conformance twin, enumerates no ACTIVE-CLASS leg — its 5 d) pairs ACTIVE-CLASS only with ACTIVE-CLASS. The
+/// interface-conformance twin, enumerates no ACTIVE-CLASS leg, its 5 d) pairs ACTIVE-CLASS only with ACTIVE-CLASS. The
 /// interface-conformance callers therefore pass false and get the printed rule 5, rather than a shared function quietly
 /// widening one of the two.</para>
 /// </summary>
@@ -139,8 +139,8 @@ public static class ObjectReferenceSet
                             : $"the {(send.Factory ? "factory object" : "objects")} of class {send.Written} "
                               + $"do{(send.Factory ? "es" : "")} not implement interface {recv.Written} "
                               + $"(ISO {setRules} SR10 b){(send.Factory ? "1" : "2")}.)";
-                    // c) an object reference described with an ACTIVE-CLASS phrase — the same two legs, asked of the
-                    //    class CONTAINING the sending data item.
+                    // c) an object reference described with an ACTIVE-CLASS phrase: the same two legs, asked of the
+                    //    class containing the sending data item.
                     case ObjectReferenceKind.ActiveClass:
                         if (!activeClassSenderAdmitted)
                             return $"an ACTIVE-CLASS object reference does not conform to a receiver described "
@@ -167,20 +167,20 @@ public static class ObjectReferenceSet
                 {
                     // a) an object-class-name sender.
                     case ObjectReferenceKind.ObjectClass:
-                        // a)3. — the FACTORY axis is INVARIANT, checked first because it is independent of the class
-                        // relation and its violation is the one the name comparison would hide.
+                        // a)3.: the FACTORY phrase must be present in both or neither, checked first because it is independent of
+                        // the class relation and its violation is the one the name comparison would hide.
                         if (send.Factory != recv.Factory)
                             return $"the FACTORY phrase is {FactoryPresence(recv.Factory)} in the receiver's "
                                    + $"description but {FactoryPresence(send.Factory)} in the sender's "
                                    + $"— its presence or absence shall be the same (ISO {setRules} SR12a.3)";
-                        // a)1. — an ONLY receiver takes an ONLY sender naming the SAME class, exactly.
+                        // a)1.: an ONLY receiver takes an ONLY sender naming the same class, exactly.
                         if (recv.Only)
                             return send.Only && CobolNames.Same(send.Name, recv.Name)
                                 ? null
                                 : $"the receiver is described with the ONLY phrase, so the sender shall also be "
                                   + $"described ONLY and with the same {ClassNameWord(setRules)} '{recv.Written}' (the "
                                   + $"sender is {send.Spelled}) (ISO {setRules} SR12a.1)";
-                        // a)2. — otherwise the same class or a subclass.
+                        // a)2., otherwise the same class or a subclass.
                         if (send.Classes is null || recv.Classes is not [var receiverClass, ..])
                             return $"unresolvable class in the pair (sender {send.Written} to receiver {recv.Written})";
                         return Holds(send.Classes, receiverClass) ? null
@@ -226,8 +226,8 @@ public static class ObjectReferenceSet
         }
     }
 
-    /// <summary>Whether <paramref name="names"/> holds <paramref name="name"/> — COBOL words compare without regard to
-    /// case (§2023:8.3.2.2), by the ONE Annex C fold.</summary>
+    /// <summary>Whether <paramref name="names"/> holds <paramref name="name"/>: COBOL words compare without regard to
+    /// case (§2023:8.3.2.2), by the one Annex C fold.</summary>
     private static bool Holds(IReadOnlyList<string> names, string name)
     {
         foreach (string n in names)
@@ -235,14 +235,13 @@ public static class ObjectReferenceSet
         return false;
     }
 
-    /// <summary>The refusal for an ACTIVE-CLASS sender with no containing class — the owner-less description of an
+    /// <summary>The refusal for an ACTIVE-CLASS sender with no containing class: the owner-less description of an
     /// interface method prototype's formal. The SET rules that relate a sender's class to the receiver's
     /// (SR10 c), SR12 b)) have no class to relate; the pair rules never ask them of such a sender
-    /// (<c>activeClassSenderAdmitted: false</c> refuses it first), so this is the loud floor under a future caller.</summary>
+    /// (<c>activeClassSenderAdmitted: false</c> refuses it first), so this is the explicit refusal should a caller ever ask.</summary>
     private const string OwnerlessActiveClassSender =
         "an ACTIVE-CLASS sender written in an interface method prototype has no containing class to relate to the receiver's";
 
-    /// <summary>How a FACTORY-axis refusal names one side's phrase (§2023:9.3.8.2.3 GR5c.3), probe
-    /// O5B: the three FACTORY arms once spliced "not " before "specified" for the receiver only).</summary>
+    /// <summary>How a FACTORY-axis refusal names one side's phrase (§2023:9.3.8.2.3 GR5c.3).</summary>
     private static string FactoryPresence(bool factory) => factory ? "specified" : "not specified";
 }

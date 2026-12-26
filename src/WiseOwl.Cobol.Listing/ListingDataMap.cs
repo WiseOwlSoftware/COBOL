@@ -3,9 +3,8 @@
 
 namespace WiseOwl.Cobol.Listing;
 
-/// <summary>The data map and the file map (DESIGN-listing.md section 6.6): a view of the compiler's symbol table, every name the
+/// <summary>The data map and the file map: a view of the compiler's symbol table, every name the
 /// data division declared with what the compiler decided for it.</summary>
-/// <remarks>Step 6 of the design's section 11.</remarks>
 /// <param name="Items">Every data description entry, condition-name, index-name, constant-name, report-name and cd-name of every
 /// program, class, method and interface, in the order written: FILLER entries, INDEXED BY index-names, named CAPACITY registers,
 /// constants, type declarations, level-66 and level-88 entries, the report group description entries of each report and the
@@ -32,7 +31,7 @@ public enum ListingDataItemKind
     CommunicationDescription,
 }
 
-/// <summary>One name of the data map (DESIGN-listing.md section 6.6).</summary>
+/// <summary>One name of the data map.</summary>
 /// <param name="Id">1-based, in the order written.</param>
 /// <param name="Kind">Data, condition, index, constant, report or cd.</param>
 /// <param name="Name">The name as written, or <c>FILLER</c>.</param>
@@ -106,7 +105,7 @@ public sealed record ListingDataItem(int Id, ListingDataItemKind Kind, string Na
 /// §2023:13.18.38.3 SR30), or null when the phrase is not written.</param>
 public sealed record ListingDynamicCapacity(int? From, int? To, bool Initialized, int? CapacityRegister);
 
-/// <summary>One file-name of the file map (DESIGN-listing.md section 6.6).</summary>
+/// <summary>One file-name of the file map.</summary>
 /// <param name="Id">1-based, in the order written.</param>
 /// <param name="Name">The file-name as written.</param>
 /// <param name="Program">The <see cref="ListingProgram.Id"/> of the program that declares it, or null.</param>
@@ -131,13 +130,13 @@ public sealed record ListingFileEntry(int Id, string Name, int? Program, int? Li
     string Access, IReadOnlyList<int> Records, bool External, bool Global, ListingFileKey? RecordKey,
     IReadOnlyList<ListingFileKey> AlternateKeys, int? RelativeKey, IReadOnlyList<int> Reports, string Connector, string? ConnectorField);
 
-/// <summary>A key of an indexed file (the file map, DESIGN-listing.md section 6.6).</summary>
+/// <summary>A key of an indexed file (the file map).</summary>
 /// <param name="Name">The key as written: the data-name (with its subscripts), or the record-key-name a SOURCE phrase defines.</param>
 /// <param name="Items">The <see cref="ListingDataItem.Id"/> of each data item the key is made of, in the order they compose it.</param>
 /// <param name="Duplicates">The WITH DUPLICATES phrase.</param>
 public sealed record ListingFileKey(string Name, IReadOnlyList<int> Items, bool Duplicates);
 
-/// <summary>The embedded margin of a source line (DESIGN-listing.md section 6.2), printed beside the line: on a line that declares a
+/// <summary>The embedded margin of a source line, printed beside the line: on a line that declares a
 /// data item, what the data map says of the item (<paramref name="Item"/>, its offset, length and usage); on a line that writes
 /// references and declares none, the listing lines that define the names it uses (<paramref name="Definitions"/>).</summary>
 /// <param name="Item">The <see cref="ListingDataItem.Id"/> of the data item the line declares (the first, when it declares
@@ -149,7 +148,7 @@ public sealed record ListingFileKey(string Name, IReadOnlyList<int> Items, bool 
 /// references use (the cross-reference), each once, in the order the names are written; empty on a definition line.</param>
 public sealed record ListingMargin(int? Item, int? Offset, int? Length, string? Usage, IReadOnlyList<int> Definitions);
 
-/// <summary>What the compiler decided for a bound program or function (DESIGN-listing.md section 6.5): a view of the symbol
+/// <summary>What the compiler decided for a bound program or function: a view of the symbol
 /// table's program entry.</summary>
 /// <param name="Common">The COMMON clause.</param>
 /// <param name="Initial">The INITIAL clause.</param>

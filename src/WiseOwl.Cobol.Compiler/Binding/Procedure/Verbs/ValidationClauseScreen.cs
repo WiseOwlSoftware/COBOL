@@ -13,18 +13,18 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>The syntax rules of the validation clauses as the data division wrote them, asked once per entry in the procedure phase, before any
-/// statement binds (docs/rearchitecture/DESIGN-validate-facility.md).</summary>
+/// statement binds.</summary>
 internal sealed class ValidationClauseScreen(BinderContext ctx, StatementBindContext host, ValidationClauseScope scope)
 {
-    /// <summary>The entries whose DEFAULT or DESTINATION clause <see cref="ScreenClauses"/> refused: reported there, once, and left out of every
-    /// statement's stage two under the failed compile.</summary>
+    /// <summary>The entries with a validation clause <see cref="ScreenClauses"/> refused: reported there, once, and their clauses left out of every
+    /// statement under the failed compile.</summary>
     private readonly HashSet<DataItem> _refusedClauses = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>Whether <see cref="ScreenClauses"/> refused the DEFAULT or DESTINATION clause of <paramref name="item"/>'s entry.</summary>
+    /// <summary>Whether <see cref="ScreenClauses"/> refused a validation clause of <paramref name="item"/>'s entry.</summary>
     public bool IsRefused(DataItem item) => _refusedClauses.Contains(item);
 
-    /// <summary>⛔ THE ONE SCREEN OF THE DEFAULT AND DESTINATION CLAUSES (§2002:13.16.16.2, §2002:13.16.17.2), asked of every entry of
-    /// the unit that wrote one, whether or not a VALIDATE statement reaches it: a syntax rule is about the entry, not about the statement that runs it.
+    /// <summary>The one screen of the validation clauses, among them DEFAULT and DESTINATION (§2002:13.16.16.2, §2002:13.16.17.2), asked of every
+    /// entry of the unit that wrote one, whether or not a VALIDATE statement reaches it: a syntax rule is about the entry, not about the statement that runs it.
     /// The MOVE validity each clause defines (DEFAULT SR2, DESTINATION SR1) is the MOVE statement's own screen, framed as the clause's implicit move
     /// (<see cref="MoveBinder.ScreenImplicitMove"/>); DEFAULT SR1 and DESTINATION SR2 and SR3 are COBOL9097. The VALIDATE-STATUS clause's rules are
     /// <see cref="ScreenStatus"/>'s, but SR4, which asks every VALIDATE statement of the group (<see cref="ScreenStatusOperands"/>).</summary>

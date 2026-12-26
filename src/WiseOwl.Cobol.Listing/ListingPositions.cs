@@ -3,13 +3,13 @@
 namespace WiseOwl.Cobol.Listing;
 
 /// <summary>
-/// ⛔ THE LISTING'S ONE DEFINITION OF A CHARACTER POSITION, the front end's <c>CharacterPositions</c> on the
-/// listing's side of the assembly boundary: a position is one CHARACTER, a valid surrogate pair one position and a surrogate that
-/// is not half of one a character of its own (docs/CONFORMANCE.md DOC-A.1-157). Every column of a listing record
+/// The listing's one definition of a character position, the front end's <c>CharacterPositions</c> on the
+/// listing's side of the assembly boundary: a position is one character, a valid surrogate pair one position and a surrogate that
+/// is not half of one a character of its own (docs/conformance DOC-A.1-157). Every column of a listing record
 /// (<see cref="ListingSpan.Column"/>, <see cref="ListingNameUse.Column"/>, <see cref="ListingDiagnostic.Column"/>) counts
 /// positions so, and every site that turns such a column back into an index of a line's text, or counts the positions of a text,
-/// asks THIS type: the renderers, the compiler's span builder, and a tool that reads a JSON listing.
-/// <para>The Listing assembly references no project (DESIGN-listing.md section 4.2), so it cannot call <c>CharacterPositions</c>;
+/// asks this type: the renderers, the compiler's span builder, and a tool that reads a JSON listing.
+/// <para>The Listing assembly references no project, so it cannot call <c>CharacterPositions</c>;
 /// <c>PhysicalLinesDriftTests.TheListingPositions_AreTheFrontEndsPositions</c> holds the two to one answer on every text of up to
 /// four characters drawn from a letter, a space and both surrogate halves. No other listing or front-end site re-derives the
 /// rule.</para>

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Lowering;
 using static WiseOwl.Cobol.Lowering.ProgramClassRefs;
 
 /// <summary>
-/// ⛔ THE RAISE SITES OF THE EXCEPTION-CONDITION MACHINERY AS EMIT-TREE NODES (kb/Work PB7251; DESIGN-emit-tree.md section 9; ISO §2023:14.6.13): what a statement writes where a condition
+/// The RAISE sites of the exception-condition machinery as EMIT-TREE nodes (ISO §2023:14.6.13): what a statement writes where a condition
 /// is set to exist, built from <c>RuntimeRefs</c> and the program class's own members: the last exception status, the selection of a procedure for the condition (<see cref="Select"/>), the
 /// landing of its RESUME and the fatal default. Each member returns its statements, which the calling statement emitter places among its own. What scopes the checking of a statement is
 /// <see cref="CheckingScopeEmitter"/>'s, the guard of a checked statement <see cref="EcCheckingEmitter"/>'s, and the procedures' selectors are <see cref="DeclarativeDispatchEmitter"/>'s.
@@ -24,7 +24,7 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
 
     private EmitBuilder B => ctx.NodeBuilder;
 
-    /// <summary>⛔ THE RAISE-SITE SELECTION (kb/Work PB6902): the call of the unit's selector (<see cref="Selector"/>) over the unit's own class <paramref name="self"/>, or an
+    /// <summary>The raise-site selection: the call of the unit's selector (<see cref="Selector"/>) over the unit's own class <paramref name="self"/>, or an
     /// object-oriented method's own local function (<see cref="DispatchState.UseMachineryCall"/>): every raise site, the program shell's <c>INonfatalSelector.NonfatalDispatch</c>
     /// and a method's nonfatal selector read it, so none can disagree.</summary>
     public EmitExpr EcDispatchNode(EmitBuilder b, ModuleType self, EmitExpr ecName, EmitExpr file) =>
@@ -37,28 +37,28 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
     private string? Selector => ctx.Element.UnitHasF3Perform ? "__EcPerform" : ctx.Element.UnitHasF3 ? "__EcDispatch" : null;
 
     /// <summary>Does <see cref="EcDispatchNode"/> call a real selector for this unit (rather than the
-    /// no-declarative constant)? Asked by the two emissions that must AGREE with it and with each other: the
-    /// <c>INonfatalSelector.NonfatalDispatch</c> override (ProgramEmitter — the runtime raise path's entry into the
-    /// selection) and the RESUME landing the same path needs (<see cref="EcCheckingEmitter.EmitChecked"/>). If one were
+    /// no-declarative constant)? Asked by the emissions that must agree with it and with each other: the nonfatal selector the runtime raise path
+    /// enters the selection through (the <c>INonfatalSelector.NonfatalDispatch</c> override of <c>ProgramClassEmitter</c>, a method's selector in
+    /// <c>MethodEmitter</c>) and the RESUME landing the same path needs (<see cref="EcCheckingEmitter.EmitChecked"/>). If one were
     /// emitted without the other a <c>RaiseResumeSignal</c> would have no landing site, so the condition is
-    /// spelled ONCE here rather than at both (kb/Work PB367b).</summary>
+    /// spelled once, here.</summary>
     public bool UnitHasDispatchFunnel => ctx.Element.UnitHasF3 || ctx.Element.UnitHasF3Perform;
 
     /// <summary>The call of the selector the unit's raise sites run (<see cref="Selector"/>): a member of the unit's class, or an object-oriented method's own local function
     /// (<see cref="DispatchState.UseMachineryCall"/>).</summary>
     private EmitExpr DispatchCall(EmitExpr ecName, EmitExpr file) => EcDispatchNode(B, ctx.RequiredTree("ConditionRaiseEmitter: a raise site").Self, ecName, file);
 
-    // ── The raise-site selection: ONE place for "select, land the RESUME, apply the fatal default" ────────────
+    // ── The raise-site selection: one place for "select, land the RESUME, apply the fatal default" ────────────
 
     /// <summary>The processing of an exception condition a raise site has just set to exist: the §2023:14.9.49 / §2023:14.9.28 selection (<see cref="DispatchCall"/>), the RESUME landing,
-    /// and for a FATAL condition the default §2023:14.6.13.1.3 GR5 and 7) prescribe: "If execution of the declarative completes normally the execution of the run unit is terminated
+    /// and for a fatal condition the default §2023:14.6.13.1.3 GR5 and 7) prescribe: "If execution of the declarative completes normally the execution of the run unit is terminated
     /// abnormally", and with no handler at all "If checking for the exception condition is enabled, execution of the run unit is terminated abnormally as specified in 14.6.12". Only RESUME
     /// (NOTE 2: <c>ResumeNext</c>, or an <c>IsTransfer</c> result the landing already took) lets execution continue; a nonfatal condition continues in every case (§2023:14.6.13.1.4 3)/4)).
-    /// <para>⛔ THIS IS THE ONE PLACE THE FATAL DEFAULT IS DECIDED. A raise site does not spell dispatch plus landing itself, so none is separately responsible for the termination after
-    /// it: were one to forget (the SET … ADDRESS OF PROGRAM / FUNCTION sites for the fatal EC-PROGRAM-NOT-FOUND, EC-FUNCTION-NOT-FOUND), a failed SET with checking
-    /// on and no declarative would CONTINUE the run unit while the CALL arm of the same condition terminated it.</para>
+    /// <para>This is the one place the fatal default is decided. A raise site does not spell dispatch plus landing itself, so none is separately responsible for the termination after
+    /// it. A site that did and left the termination out (a SET … ADDRESS OF PROGRAM or FUNCTION that raises the fatal EC-PROGRAM-NOT-FOUND or EC-FUNCTION-NOT-FOUND, say) would, with
+    /// checking on and no declarative, continue the run unit where the CALL arm of the same condition terminates it.</para>
     /// <para><paramref name="ecName"/> builds the raised level-3 exception-name wherever the selection reads it; <paramref name="terminate"/> builds the statement that terminates the run unit
-    /// (normally <see cref="FatalTermination"/>), or is null for a NONFATAL condition (prefer <see cref="RaiseCondition"/>, which takes the fatality from Table 13);
+    /// (normally <see cref="FatalTermination"/>), or is null for a nonfatal condition (prefer <see cref="RaiseCondition"/>, which takes the fatality from Table 13);
     /// <paramref name="fatal"/> builds the test that the condition is fatal, for a site whose name, and so its fatality, is chosen at run time (the GOBACK … RAISING pickup's propagated flag);
     /// <paramref name="terminatesWhen"/> builds the test of a rule that keeps a fatal condition from the default (<see cref="EcCheckingEmitter.VerbDisposes"/>);
     /// <paramref name="file"/> builds the key of the file connector the condition is associated with, for a site whose condition may be an EC-I-O one (the same pickup's), so a format 3
@@ -82,13 +82,13 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
                 ? b.Call(RuntimeRefs.ExceptionState.ArgumentOutcomeOf, null, selected, fatal?.Invoke() ?? b.Constant(Bool, false))
                 : b.Call(RuntimeRefs.ExceptionState.NonfatalOutcomeOf, null, selected, fatal?.Invoke() ?? b.Constant(Bool, false));
         body.Add(b.LocalDecl(r, selected));
-        // The ONE landing: it unwinds by itself inside an operand-evaluation step.
+        // The one landing: it unwinds by itself inside an operand-evaluation step.
         body.Add(dispatch.ResumeLandingNode(b, b.Load(b.LocalAt(r))));
         if (terminate is null)
             return body.ToImmutable();   // nonfatal: the site is the end of its statement, so a completed procedure, RESUME NEXT and no handler all go on here (§2023:14.6.13.1.4 3)/4))
         EmitExpr Result() => b.Load(b.LocalAt(r));
         EmitExpr When(EmitExpr test) => (fatal ?? terminatesWhen) is { } when ? b.Logical(LogicalOp.AndAlso, test, when()) : test;
-        // §2023:14.6.13.1.3 GR6 sits between 5) (a declarative ran: Normal terminates below) and 7): with NO handler (NoHandler) and the element under >>PROPAGATE ON, the condition
+        // §2023:14.6.13.1.3 GR6 sits between 5) (a declarative ran: Normal terminates below) and 7): with no handler (NoHandler) and the element under >>PROPAGATE ON, the condition
         // propagates as if GOBACK RAISING LAST EXCEPTION.
         if (PropagationReturn(ecName) is { } propagate)
             body.Add(b.Commented(b.If(When(b.Binary(BinaryOp.Equal, Result(), b.Constant(Int, DispatchResult.NoHandler))), b.Block(propagate)),
@@ -110,10 +110,11 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
         : dispatch.InArgumentEvaluation ? B.Call(RuntimeRefs.ExceptionState.ArgumentObjectOutcomeOf, null, selected)
         : B.Call(RuntimeRefs.ExceptionState.ObjectOutcomeOf, null, selected);
 
-    /// <summary>⛔ THE ONE RENDERING OF AUTOMATIC PROPAGATION of an unhandled fatal condition (ISO §2023:14.6.13.1.3 GR6; the §2023:7.3.21.4 GR2 effect of <c>&gt;&gt;PROPAGATE ON</c>): stage the
+    /// <summary>The raise site's rendering of automatic propagation of an unhandled fatal condition (ISO §2023:14.6.13.1.3 GR6; the §2023:7.3.21.4 GR2 effect of <c>&gt;&gt;PROPAGATE ON</c>): stage the
     /// condition as the LAST exception for the activator (<c>ExceptionState.StageAutomaticPropagation</c>, which excludes EC-FLOW-GLOBAL-EXIT and EC-FLOW-GLOBAL-GOBACK) and return as a GOBACK
-    /// does: <c>ProgramReturn</c> from a called program or function, <c>MethodReturn</c> from a method. Null when the element is not under PROPAGATE ON (GR4's default). Its callers are the
-    /// fatal defaults: <see cref="Select"/> and the generated <c>__IoCheckEc</c> (the EC-I-O arm, which §2023:14.6.13.1.3 3) sends on to the same rules).</summary>
+    /// does: <c>ProgramReturn</c> from a called program or function, <c>MethodReturn</c> from a method. Null when the element is not under PROPAGATE ON (GR4's default). Its caller is the
+    /// fatal default of <see cref="Select"/>. The generated <c>__IoCheckEc</c> (<see cref="DeclarativeDispatchEmitter.EmitIoCheckEc"/>) states the same
+    /// propagation itself for the EC-I-O arm, which §2023:14.6.13.1.3 3) sends on to the same rules.</summary>
     private EmitStmt? PropagationReturn(Func<EmitExpr> ecName)
     {
         if (ctx.Element.Propagation is not { } propagation) return null;
@@ -130,7 +131,7 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
             ? b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, DispatchState.AsCalledField, Bool, false)))
             : throw new InvalidOperationException("internal: a program's automatic propagation stands in a program class");
 
-    /// <summary>§2023:14.6.13.1.5's EXIT/GOBACK item 3: the ACTIVATOR's automatic propagation of an exception OBJECT that no declarative took: "if a PROPAGATE ON directive is in effect for
+    /// <summary>§2023:14.6.13.1.5's EXIT/GOBACK item 3: the activator's automatic propagation of an exception OBJECT that no declarative took: "if a PROPAGATE ON directive is in effect for
     /// the activating runtime element, the exception is propagated as if a GOBACK statement with the RAISING LAST EXCEPTION phrase were specified in this activating runtime element", or
     /// with EXCEPTION EC-OO-EXCEPTION when the object is of no class or interface this element's PROCEDURE DIVISION header RAISING phrase specifies. Null when the element is not under
     /// PROPAGATE ON; then item 4 (the caller's EC-OO-EXCEPTION conversion) applies.</summary>
@@ -138,7 +139,7 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
     {
         if (ctx.Element.Propagation is not { } p) return null;
         var b = B;
-        // "as if a GOBACK statement with the RAISING LAST EXCEPTION phrase" — whose object status stages the object when it is applicable and "EXCEPTION EC-OO-EXCEPTION, instead of LAST
+        // "as if a GOBACK statement with the RAISING LAST EXCEPTION phrase" - whose object status stages the object when it is applicable and "EXCEPTION EC-OO-EXCEPTION, instead of LAST
         // EXCEPTION" when no applicable class or interface is specified in the header (the one SetPropagatingLast, item 1's test too).
         EmitStmt stage = b.Do(b.Call(RuntimeRefs.ExceptionState.SetPropagatingLast, null, ObjectApplicable(obj()), b.Constant(new ArrayType(Str), null), b.Constant(Str, null), b.Constant(Str, null)));
         return p.InMethod
@@ -146,7 +147,7 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
             : b.If(AsCalled(b), b.Block(stage, b.Throw(b.New(RuntimeRefs.ProgramReturn.New))));
     }
 
-    /// <summary>⛔ §2023:14.6.13.1.5 EXIT/GOBACK item 1's test, built ONCE for items 1 and 3: is <paramref name="obj"/> "a) an object whose class is specified or whose class is a subclass of a
+    /// <summary>§2023:14.6.13.1.5 EXIT/GOBACK item 1's test, built once for items 1 and 3: is <paramref name="obj"/> "a) an object whose class is specified or whose class is a subclass of a
     /// class specified in the RAISING phrase of the procedure division header … or b) an object that implements an interface specified in" it. <c>false</c> when the element's header names
     /// no class or interface (<see cref="ElementEmissionScope.PdRaisingObjectCsTypes"/>), because then no object is applicable.</summary>
     public EmitExpr ObjectApplicable(EmitExpr obj)
@@ -205,7 +206,7 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
             : throw new InvalidOperationException(
                 $"'{ecName}' is not a catalogued level-3 exception-name (§2023:14.6.13.1.6 Table 13) — an emitter bug");
 
-    /// <summary>⛔ THE I-O STATUS IS SET AND STORED BEFORE THE EXCEPTION PROCESSING OF A CONDITION THAT LEAVES AN INPUT-OUTPUT STATEMENT (ISO §2023:9.1.13.1: the status
+    /// <summary>The I-O status is SET and stored before the exception processing of a condition that leaves an input-output statement (ISO §2023:9.1.13.1: the status
     /// is set "prior to the execution of any applicable exception processing statements"; §2002:9.1.12 and §2014:9.1.12: prior to "any applicable USE
     /// EXCEPTION procedure"). The connector sets the status as a condition of the program text it evaluates passes it, and <c>CobolFile.EndAtCondition</c> sets the
     /// one of a statement that ended before the connector was called; the statement's own store stands after the point the condition left, so the raise-site
@@ -241,7 +242,7 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
 
     // ── The EC-SIZE family over the checked-arithmetic shape (§2023:14.7.5 ↔ Table 13) ───────────────────────
 
-    /// <summary>The post-store EC-SIZE handling: when the latched size-error name <paramref name="ecn"/> is one of the ENABLED names, set the last exception status and, unless the statement's own
+    /// <summary>The post-store EC-SIZE handling: when the latched size-error name <paramref name="ecn"/> is one of the enabled names, set the last exception status and, unless the statement's own
     /// ON SIZE ERROR phrase takes precedence (§2023:14.6.13.1.3 #1 / §2023:14.6.13.1.4 #1), run the §2023:14.9.49 F3 selection and the fatal default (every EC-SIZE-* is fatal, Table 13).</summary>
     public ImmutableArray<EmitStmt> EmitSizeHandling(Func<EmitExpr> flag, Func<EmitExpr> ecn, IReadOnlyList<string> enabled, bool hasPhrase)
     {
@@ -249,13 +250,13 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
         using var family = b.Family(EmitFamily.ExceptionMachinery);
         var test = b.Logical(LogicalOp.AndAlso, flag(), b.Chain(LogicalOp.OrElse, [.. enabled.Select(n => UseTierEmitter.Equal(b, ecn(), b.Constant(Str, n)))]));
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        // The §2023:15.32.3 RV2 pair rides the ambient statement context (kb/Work R14; EmitChecked entered it).
+        // The §2023:15.32.3 RV2 pair rides the ambient statement context (EmitChecked entered it).
         body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.Set, null, ecn(), b.Constant(Bool, true), b.Constant(Str, null), b.Constant(Str, null))), "§2023:14.6.13.1.1 — the last exception status"));
         // With an ON SIZE ERROR phrase the phrase handles it (§2023:14.6.13.1.3 #1): the state is set, the phrase runs below.
         if (!hasPhrase)
             body.AddRange(Select(ecn, () => FatalTermination(ecn, () =>
                 {
-                    // The message decoration reads the statement name back from the status Set just recorded: the ONE channel, rather than a second baked literal.
+                    // The message decoration reads the statement name back from the status Set just recorded: the one channel, rather than a second baked literal.
                     var statement = b.NewLocal("__szs", Str);
                     return b.Concat(b.Constant(Str, "size error and not resumed (ISO §2023:14.7.5; §2023:14.6.13.1.3 GR5/GR7)"),
                         b.Conditional(b.IsPattern(b.Call(RuntimeRefs.ExceptionState.get_LastStatement, null), b.PropertyPattern(), statement),
@@ -273,7 +274,7 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
         if (!ecState.Checks(ecName)) return [];
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionMachinery);
-        // The §2023:15.32.3 RV2 pair rides the ambient statement context (kb/Work R14). With an ON OVERFLOW phrase the phrase takes the condition (§2023:14.6.13.1.4 GR1), so only the status is set.
+        // The §2023:15.32.3 RV2 pair rides the ambient statement context. With an ON OVERFLOW phrase the phrase takes the condition (§2023:14.6.13.1.4 GR1), so only the status is set.
         const string why = "§2023:14.9.43.4 GR8b / §2023:14.9.48.4 GR16b — the overflow condition";
         var body = hasPhrase ? EmitConditionSet(ecName, why) : RaiseCondition(ecName, why);
         return [b.If(overflow, b.Block(body))];

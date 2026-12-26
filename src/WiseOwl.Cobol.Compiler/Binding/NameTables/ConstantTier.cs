@@ -3,8 +3,8 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-/// <summary>⛔ THE CONSTANT-NAMES OF ONE SOURCE ELEMENT: the binder's own element (a program, a function, or
-/// a class's object, factory or interface definition: <c>ConstantNames._ownConstants</c>), or one METHOD
+/// <summary>The constant-names of one source element: the binder's own element (a program, a function, or
+/// a class's object, factory or interface definition: <c>ConstantNames._ownConstants</c>), or one method
 /// (held by its <see cref="MethodTier"/>). A method definition is a source unit of its own, and so a source element (§2023:3.164,
 /// "source unit excluding any contained source units"), which "may use identical user-defined words to name items
 /// independent of the use of these user-defined words by other source elements" (§2023:8.4.6.1). A method's constant-name is
@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// containing object or factory definition inside that method.</summary>
 internal sealed class ConstantTier
 {
-    /// <summary>The bound constants by name (§2023:13.10.4 GR1 substitution source): this element's OWN entries only. The
+    /// <summary>The bound constants by name (§2023:13.10.4 GR1 substitution source): this element's own entries only. The
     /// GLOBAL constants of the containing programs are <c>ConstantNames._inheritedConstants</c>, read after
     /// these.</summary>
     internal Dictionary<CobolName, ConstantDef> Bound { get; } = [];

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-/// <summary>⛔ THE ONE STATEMENT OF HOW A CALL ARGUMENT LIST'S PHRASES GIVE EACH ARGUMENT ITS PASS MODE (ISO §2023:14.9.4.4 GR5
+/// <summary>The one statement of how a CALL argument list's phrases give each argument its pass mode (ISO §2023:14.9.4.4 GR5
 /// and GR9). Two elements ask it: <see cref="CallBinder.BindCall"/>, which binds each argument, and
 /// <see cref="StorageClaimScan"/>, which decides before any statement binds which items an activation may pass BY REFERENCE and
 /// so must live in a cell (§2023:14.2.3 GR8: the argument and its formal parameter are one storage area). A second
@@ -21,7 +21,7 @@ using Core = CobolParserCore;
 /// until another BY CONTENT or BY REFERENCE phrase is encountered. If neither the BY CONTENT nor the BY REFERENCE phrase is
 /// specified prior to the first parameter, the BY REFERENCE phrase is assumed."</item>
 /// <item>Format 2, GR9: an argument written without BY REFERENCE, BY CONTENT or BY VALUE takes its mode from the
-/// CORRESPONDING FORMAL: a) BY REFERENCE (1. when the argument meets Syntax rule 3, else 2. BY CONTENT), b) BY VALUE when the
+/// corresponding formal: a) BY REFERENCE (1. when the argument meets Syntax rule 3, else 2. BY CONTENT), b) BY VALUE when the
 /// formal is BY VALUE. A phrase written on an earlier argument does not reach it.</item>
 /// </list></summary>
 internal static class CallArgumentModes
@@ -34,7 +34,7 @@ internal static class CallArgumentModes
         : a.callByValue() is not null ? CobolPassMode.Value
         : null;
 
-    /// <summary>§2023:14.9.4.4 GR5's TRANSITIVE mode after argument <paramref name="a"/>: the phrase it writes, else the one carried
+    /// <summary>§2023:14.9.4.4 GR5's transitive mode after argument <paramref name="a"/>: the phrase it writes, else the one carried
     /// in (<paramref name="carried"/>). Every element that threads the mode through an argument list reads it here.</summary>
     public static CobolPassMode CarriedAfter(Core.CallArgumentContext a, CobolPassMode carried) => WrittenPhrase(a) ?? carried;
 

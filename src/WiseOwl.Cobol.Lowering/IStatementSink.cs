@@ -8,9 +8,9 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ THE ONE SEAM OF NESTED STATEMENT LOWERING (DESIGN-architecture-review §8.3; DESIGN-emit-tree.md section 4, "How a lowering hands back its statements"). A statement's
+/// The one seam of nested statement lowering. A statement's
 /// phrases, a condition's per-evaluation pre-ops and an EC-checked region nest arbitrary statements, so the verb emitters and the renderers reach the statement dispatch
-/// (<see cref="StatementEmitter"/>) through this narrow interface, handed to each at construction by <see cref="UnitEmitters"/>. Each member RETURNS the nodes it lowered,
+/// (<see cref="StatementEmitter"/>) through this narrow interface, handed to each at construction by <see cref="UnitEmitters"/>. Each member returns the nodes it lowered,
 /// which the caller places in the body it builds. It is the only cycle of the per-unit emitter graph: every other collaborator is a constructor parameter built before its
 /// consumer, and none holds a settable back-reference.
 /// </summary>
@@ -30,7 +30,7 @@ internal interface IStatementSink
     EmitExpr? NothingHandled();
 }
 
-/// <summary>⛔ WHAT A STATEMENT'S LOWERING RETURNS (DESIGN-emit-tree.md section 4): its statements, in order, and whether they unconditionally transfer control out of the
+/// <summary>What a statement's lowering returns: its statements, in order, and whether they unconditionally transfer control out of the
 /// paragraph case (an unconditional GO TO, STOP RUN, EXIT PARAGRAPH, GOBACK, …), after which the dispatcher lowers no more statements of the list. The caller places the
 /// statements; dropping them is a build error (WOCA0009).</summary>
 /// <param name="Statements">The statements, in the order they execute.</param>

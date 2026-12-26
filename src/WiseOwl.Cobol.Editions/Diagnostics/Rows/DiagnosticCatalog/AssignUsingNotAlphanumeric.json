@@ -15,14 +15,14 @@
   "citation": "ISO §2023:12.4.5.2 SR7",
   "no1985Reason": "No1985AssignUsing",
   "doc": [
-    "COBOL1810 — the CATEGORY half of §2023:12.4.5.2 SR7. Also fires when data-name-1 names nothing:",
+    "COBOL1810: the category half of §2023:12.4.5.2 SR7. Also fires when data-name-1 names nothing:",
     "a reference that resolves to no data item cannot reference an alphanumeric one, and staying silent would",
     "leave the connector permanently unassociated (its OPENs failing '31' with no compile-time reason given)."
   ],
   "comment": [
     "The ASSIGN … USING operand screens: §2023:12.4.5.2 SR7's two halves, checked post-build once",
     "the data forest is indexed. Two codes, not one, because the halves have different causes and different",
-    "repairs — a wrong category is a declaration to change, a subordinate operand is a whole design to move."
+    "repairs: a wrong category is a declaration to change, a subordinate operand is a whole design to move."
   ],
   "arms": [
     {

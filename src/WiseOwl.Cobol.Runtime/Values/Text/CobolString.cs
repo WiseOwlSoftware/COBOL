@@ -5,12 +5,12 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// COBOL character-position value semantics over .NET <see cref="string"/> — the ONE fixed-width store/compare
-/// substrate for the string-stored categories: alphanumeric (PIC X / A), national (PIC N — one .NET UTF-16
-/// <see cref="char"/> per national position, the documented D-N1 implementor choice), and boolean (PIC 1 — one
+/// COBOL character-position value semantics over .NET <see cref="string"/>, the one fixed-width store/compare
+/// substrate for the string-stored categories: alphanumeric (PIC X / A), national (PIC N, one .NET UTF-16
+/// <see cref="char"/> per national position, the documented D-N1 implementor choice), and boolean (PIC 1, one
 /// '0'/'1' character per boolean position, the §2023:13.18.40.4 GR14 alphanumeric-representation license, D-B1).
-/// The category difference is carried entirely by <paramref name="pad"/>: alphanumeric/national fill with
-/// space (§2023:14.6.8.4/§2023:14.6.8.5 — the national space is U+0020 under the Latin-1 identity), boolean with
+/// The category difference is carried entirely by the pad character: alphanumeric/national fill with
+/// space (§2023:14.6.8.4/§2023:14.6.8.5, the national space is U+0020 under the Latin-1 identity), boolean with
 /// boolean zero '0' (§2023:14.6.8.6).
 /// </summary>
 [GeneratedCodeCallable]
@@ -18,9 +18,9 @@ public static class CobolString
 {
     /// <summary>
     /// Store <paramref name="value"/> into a character receiver of <paramref name="width"/> positions,
-    /// applying COBOL MOVE rules (ISO/IEC 1989:2023 §2023:14.9.25 / §2023:14.6.8): left-justified by default — pad on the
+    /// applying COBOL MOVE rules (ISO/IEC 1989:2023 §2023:14.9.25 / §2023:14.6.8): left-justified by default, pad on the
     /// right with <paramref name="pad"/>, truncate on the right when too long; right-justified
-    /// (<c>JUSTIFIED RIGHT</c>, §2023:13.18.32.4 GR1/GR2) — pad/truncate on the left.
+    /// (<c>JUSTIFIED RIGHT</c>, §2023:13.18.32.4 GR1/GR2), pad/truncate on the left.
     /// </summary>
     [GeneratedCodeCallable]
     public static string Store(string? value, int width, bool justifiedRight = false, char pad = ' ')
@@ -34,7 +34,7 @@ public static class CobolString
         return value.Length > width ? value[..width] : value.PadRight(width, pad);
     }
 
-    /// <summary>The character image <paramref name="s"/> repeated <paramref name="n"/> times — it seeds a
+    /// <summary>The character image <paramref name="s"/> repeated <paramref name="n"/> times: it seeds a
     /// Tier-B REDEFINES backing over a fixed-OCCURS entry, where every occurrence takes the VALUE (ISO §2023:13.18.63
     /// GR9). n ≤ 1 returns the image unchanged.</summary>
     [GeneratedCodeCallable]
@@ -50,48 +50,48 @@ public static class CobolString
     }
 
     /// <summary>
-    /// ⛔ THE ONE §2023:8.3.3.6.4 GR2 SIZING of a figurative constant against an associated operand.
+    /// The one §2023:8.3.3.6.4 GR2 sizing of a figurative constant against an associated operand.
     /// The rule, verbatim: "the string of characters is repeated character by character until the size of the
     /// resultant string is greater than or equal to the number of character positions in the associated data
     /// item, literal, or intermediate result. This resultant string is then truncated from the right until the
     /// number of character positions remaining is equal either to 1 or to the number of character positions in
     /// the associated data item, literal, or intermediate result, whichever is greater."
-    /// <para><paramref name="seed"/> is the figurative's own string — one fill character for a plain figurative
-    /// word, literal-1 for <c>ALL literal-1</c>. An EMPTY seed yields spaces (nothing to repeat). The compiler's
-    /// COMPILE-TIME fold (<c>EmitText.RepeatToWidth</c>, used where the associated width is a static property of
-    /// a VALUE clause or a fixed receiver) forwards HERE, so the constant-folded and the runtime-sized forms can
+    /// <para><paramref name="seed"/> is the figurative's own string, one fill character for a plain figurative
+    /// word, literal-1 for <c>ALL literal-1</c>. An empty seed yields spaces (nothing to repeat). The compiler's
+    /// compile-time fold (<c>EmitText.RepeatToWidth</c>, used where the associated width is a static property of
+    /// a VALUE clause or a fixed receiver) forwards here, so the constant-folded and the runtime-sized forms can
     /// never drift apart.</para>
     /// </summary>
     public static string FigToWidth(string seed, int width)
     {
         int w = Math.Max(width, 1);                    // GR2's "equal either to 1 or to … whichever is greater"
         if (seed.Length == 0) return new string(' ', w);
-        if (seed.Length == w) return seed;             // already the associated operand's size — no allocation
+        if (seed.Length == w) return seed;             // already the associated operand's size, no allocation
         if (seed.Length == 1) return new string(seed[0], w);
         var sb = new System.Text.StringBuilder(w + seed.Length);
         while (sb.Length < w) sb.Append(seed);
         return sb.ToString()[..w];
     }
 
-    /// <summary>The OMITTED reference-modification length sentinel — the <c>identifier(leftmost:)</c> "to the end"
-    /// form (ISO §2023:8.4.3.3.4: "If length is not specified … to the end"). A distinct sentinel (NOT −1) so that a
-    /// SPECIFIED length that evaluates negative at runtime is DISTINGUISHABLE from the omitted form and can raise
-    /// EC-BOUND-REF-MOD (review C14 — a −1 sentinel collided with a specified −1, making the §2023:8.4.3.3.4 GR5c
+    /// <summary>The omitted reference-modification length sentinel, the <c>identifier(leftmost:)</c> "to the end"
+    /// form (ISO §2023:8.4.3.3.4: "If length is not specified … to the end"). A distinct sentinel (not −1) so that a
+    /// specified length that evaluates negative at runtime is distinguishable from the omitted form and can raise
+    /// EC-BOUND-REF-MOD (a −1 sentinel would collide with a specified −1, making the §2023:8.4.3.3.4 GR5c
     /// positive-nonzero violation structurally undetectable). Emitted by <c>PlaceTree.SliceLength</c> for the
     /// length-omitted ref-mod and by the INVOKE §2023:14.8.2.2 rule-1 prefix splice.</summary>
     public const int OmittedRefModLength = int.MinValue;
 
-    /// <summary>A SPECIFIED reference-modifier length, floored one above <see cref="OmittedRefModLength"/> so a
-    /// hugely negative specified length can never be the omitted sentinel and be read as "to the end" — it stays a
+    /// <summary>A specified reference-modifier length, floored one above <see cref="OmittedRefModLength"/> so a
+    /// hugely negative specified length can never be the omitted sentinel and be read as "to the end": it stays a
     /// negative length, which item 5c rejects. The floor keeps the exact text of the value it moves
     /// (<see cref="Occurrence.AtLeast"/>), so the violation still names the length the program holds.</summary>
     [GeneratedCodeCallable]
     public static Occurrence SpecifiedRefModLength(Occurrence length) => length.AtLeast(OmittedRefModLength + 1L);
 
-    /// <summary>⛔ THE ONE §2023:8.4.3.3.4 GR5c range test, shared by the read (<see cref="RefMod"/>) and the write
-    /// (<see cref="SpliceInto"/>) — they were two copies. "leftmost … shall be 1..size; a SPECIFIED length shall
+    /// <summary>The one §2023:8.4.3.3.4 GR5c range test, shared by the read (<see cref="RefMod"/>) and the write
+    /// (<see cref="SpliceInto"/>). "leftmost … shall be 1..size; a SPECIFIED length shall
     /// be a positive nonzero integer, with leftmost+length-1 &lt;= size." The last conjunct is written as
-    /// <c>length &gt; size - leftmost + 1</c>: the natural <c>leftmost + length - 1 &gt; size</c> OVERFLOWS for a
+    /// <c>length &gt; size - leftmost + 1</c>: the natural <c>leftmost + length - 1 &gt; size</c> overflows for a
     /// length near the top of its type (a saturated one included) and wraps to a negative sum that passes the test.
     /// <paramref name="leftmost"/> is already within 1..size when it is evaluated, so the rewritten
     /// form cannot overflow. The operands are the positions' <c>long</c> (<see cref="Occurrence.Value"/>, saturated, so
@@ -102,12 +102,12 @@ public static class CobolString
         || (!omitted && length < 0) || (length == 0 && !allowZeroLength)
         || (length > 0 && length > size - leftmost + 1);
 
-    /// <summary>⛔ THE ONE EC-BOUND-REF-MOD RAISE of the range-checked reference modification — the read
+    /// <summary>The one EC-BOUND-REF-MOD raise of the range-checked reference modification: the read
     /// (<see cref="RefMod"/>), the write (<see cref="SpliceInto"/>) and the address (<see cref="RefModStartOffset"/>) all
     /// raise through it. The detail names the positions the program holds (<see cref="Occurrence.ToString"/>:
     /// the exact value even past <c>long</c>), <paramref name="what"/> being the kind of area they fall
-    /// outside ("item" or "receiver"). Returns normally only where checking is off AND the run unit survives — it does
-    /// not: <see cref="ExceptionState.RefModViolation"/> never returns (kb/Work R60).</summary>
+    /// outside ("item" or "receiver"). It never returns, whether checking is on or off
+    /// (<see cref="ExceptionState.RefModViolation"/>).</summary>
     private static void RefModViolation(Occurrence leftmost, Occurrence length, bool omitted, int size, string what) =>
         ExceptionState.RefModViolation(
             $"reference modification ({leftmost}:{(omitted ? "" : length.ToString())}) out of range for a "
@@ -116,10 +116,10 @@ public static class CobolString
     /// <summary>
     /// Reference modification read (ISO §2023:8.4.3.3): the substring of <paramref name="s"/> beginning at 1-based
     /// <paramref name="leftmost"/> for <paramref name="length"/> characters (<see cref="OmittedRefModLength"/> = the
-    /// omitted "to the end" form). ⛔ A VIOLATION NEVER RETURNS A SLICE: an out-of-range leftmost/length or a
-    /// zero-length result raises the fatal EC-BOUND-REF-MOD when checking is enabled (§2023:14.6.13.1.1; §2023:8.4.3.3.4,
-    /// spec :7089) and TERMINATES the run unit when it is not — the owner's loud-abort rule for an outcome the
-    /// standard names no answer for (R60), one rule for the read and the write
+    /// omitted "to the end" form). A violation never returns a slice: an out-of-range leftmost/length or a
+    /// zero-length result raises the fatal EC-BOUND-REF-MOD when checking is enabled (§2023:14.6.13.1.1;
+    /// §2023:8.4.3.3.4) and terminates the run unit when it is not, this implementation's loud-abort rule for an outcome the
+    /// standard names no answer for, one rule for the read and the write
     /// (<see cref="SpliceInto"/>) through <see cref="RefModOutOfRange"/>. So past the range test the slice always
     /// lies wholly inside <paramref name="s"/>: there is nothing to clamp and nothing to pad.
     /// </summary>
@@ -131,11 +131,11 @@ public static class CobolString
         return len == 0 ? "" : s.Substring(start, len);
     }
 
-    /// <summary>The ZERO-BASED offset of a reference modifier's leftmost position, for an operand that needs the POSITION
-    /// and not the slice — <c>ADDRESS OF identifier-1(leftmost:length)</c>, whose address is that of the unique data item's
-    /// first position (ISO §2023:8.4.3.11.4 GR1 over §2023:8.4.3.3.4 GR5). ⛔ The range test is THE ONE
-    /// <see cref="RefModOutOfRange"/> the read and the write spend, with the same outcome — the fatal EC-BOUND-REF-MOD
-    /// when checking is enabled, the run unit's termination when it is not — so an address cannot be taken from a
+    /// <summary>The zero-based offset of a reference modifier's leftmost position, for an operand that needs the POSITION
+    /// and not the slice: <c>ADDRESS OF identifier-1(leftmost:length)</c>, whose address is that of the unique data item's
+    /// first position (ISO §2023:8.4.3.11.4 GR1 over §2023:8.4.3.3.4 GR5). The range test is the one
+    /// <see cref="RefModOutOfRange"/> the read and the write spend, with the same outcome (the fatal EC-BOUND-REF-MOD
+    /// when checking is enabled, the run unit's termination when it is not) so an address cannot be taken from a
     /// reference modifier that a read of the same reference would refuse. <paramref name="size"/> is identifier-1's
     /// positions, or <see cref="int.MaxValue"/> where the item's size is a run-time fact the bind cannot supply.</summary>
     [GeneratedCodeCallable]
@@ -152,12 +152,12 @@ public static class CobolString
     /// <paramref name="length"/> characters at 1-based <paramref name="leftmost"/> replaced by
     /// <paramref name="slice"/> (left-justified, <paramref name="pad"/>-filled, truncated to the slice length).
     /// <paramref name="dst"/>'s overall length is preserved; only the targeted positions change (editing is not
-    /// re-applied). A boolean receiver splices with boolean-zero fill (§2023:14.6.8.6; §2023:8.4.3.3.4 GR5a — a bit position
-    /// IS a char index under D-B1). An out-of-range/zero-length ref-mod raises the fatal EC-BOUND-REF-MOD
-    /// (§2023:8.4.3.3.4) when checking is enabled and TERMINATES the run unit when it is not — the same
-    /// <see cref="RefModOutOfRange"/> and the same outcome as the read (<see cref="RefMod"/>; kb/Work R60).
-    /// <para><paramref name="repeat"/> makes <paramref name="slice"/> a FIGURATIVE SEED — one fill character, or
-    /// the literal of <c>ALL literal-1</c> — repeated character by character over every position of the slice, the
+    /// re-applied). A boolean receiver splices with boolean-zero fill (§2023:14.6.8.6; §2023:8.4.3.3.4 GR5a, a bit position
+    /// is a char index under D-B1). An out-of-range/zero-length ref-mod raises the fatal EC-BOUND-REF-MOD
+    /// (§2023:8.4.3.3.4) when checking is enabled and terminates the run unit when it is not: the same
+    /// <see cref="RefModOutOfRange"/> and the same outcome as the read (<see cref="RefMod"/>).
+    /// <para><paramref name="repeat"/> makes <paramref name="slice"/> a figurative SEED (one fill character, or
+    /// the literal of <c>ALL literal-1</c>) repeated character by character over every position of the slice, the
     /// §2023:8.3.3.6.4 GR2 sizing against the reference-modified item (§2023:8.4.3.3.4 GR5 makes it a data item whose length
     /// is known only here, at run time). It is <see cref="FigToWidth"/>'s rule applied in place,
     /// so a figurative stored into a slice and one sized against a fixed receiver cannot answer differently.</para>
@@ -178,13 +178,13 @@ public static class CobolString
     internal static string Spliced(string image, int at, ReadOnlySpan<char> characters) =>
         string.Concat(image.AsSpan(0, at), characters, image.AsSpan(at + characters.Length));
 
-    /// <summary>⛔ THE ONE RANGE RULE OF A SLICE, sending and receiving: the 0-based start and the number of the positions that <paramref name="leftmost"/> and
+    /// <summary>The one range rule of a slice, sending and receiving: the 0-based start and the number of the positions that <paramref name="leftmost"/> and
     /// <paramref name="length"/> select in an item of <paramref name="size"/> positions. It raises EC-BOUND-REF-MOD when the slice is outside the item, which
     /// <paramref name="what"/> names in the message.</summary>
     internal static (int Start, int Length) SliceOf(Occurrence leftmost, Occurrence length, int size, bool allowZeroLength, string what)
     {
         bool omitted = length.Value == OmittedRefModLength;
-        // §2023:8.4.3.3.4 GR5c — leftmost shall be 1..size, and a SPECIFIED length positive nonzero with leftmost+length-1 <= size; a
+        // §2023:8.4.3.3.4 GR5c: leftmost shall be 1..size, and a specified length positive nonzero with leftmost+length-1 <= size; a
         // zero length is allowed only under REF-MOD-ZERO-LENGTH (§2023:7.3.23), a negative one never. The OMITTED form (to the end)
         // range-checks only the leftmost.
         if (RefModOutOfRange(leftmost, length, size, omitted, allowZeroLength))
@@ -204,12 +204,12 @@ public static class CobolString
         else positions[copied..].Fill(pad);
     }
 
-    /// <summary>⛔ A WINDOW THE COMPILER CHOSE, NOT A REFERENCE MODIFICATION THE PROGRAM WROTE (R60). <see cref="RefMod"/> and <see cref="SpliceInto"/> are ISO §2023:8.4.3.3's reference modification: a range
+    /// <summary>A window the compiler chose, not a reference modification the program wrote. <see cref="RefMod"/> and <see cref="SpliceInto"/> are ISO §2023:8.4.3.3's reference modification: a range
     /// violation there is EC-BOUND-REF-MOD and, with checking off, the end of the run unit. The runtime also slices
-    /// character images at positions the COMPILER computes — a REDEFINES view over its class backing, an
+    /// character images at positions the compiler computes (a REDEFINES view over its class backing, an
     /// occurs-depending group's current extent, the prefix an INVOKE/CALL boundary splices back, the current record
-    /// of a READ … INTO — and there a position past the end of the image is not a program error but the image being
-    /// SHORTER than the extent asked for (a record area holds only what was read into it). This reads
+    /// of a READ … INTO) and there a position past the end of the image is not a program error but the image being
+    /// shorter than the extent asked for (a record area holds only what was read into it). This reads
     /// <paramref name="length"/> characters from 1-based <paramref name="leftmost"/>
     /// (<see cref="OmittedRefModLength"/> = to the end): it clamps to the image and space-extends the result to the
     /// requested length, raises nothing, and is never the lowering of source text. Two names for two jobs: a
@@ -234,7 +234,7 @@ public static class CobolString
 
     /// <summary>The receiving twin of <see cref="Window"/>: <paramref name="dst"/> with the window's positions
     /// replaced by <paramref name="slice"/> (left-justified, <paramref name="pad"/>-filled, truncated to the window),
-    /// its overall length preserved; a window beyond the image, or one of no storage (<see cref="Window"/>), changes nothing. Raises nothing — see
+    /// its overall length preserved; a window beyond the image, or one of no storage (<see cref="Window"/>), changes nothing. Raises nothing: see
     /// <see cref="Window"/> for why this is not <see cref="SpliceInto"/>.</summary>
     [GeneratedCodeCallable]
     public static string WindowInto(string? dst, int leftmost, int length, string? slice, char pad = ' ')
@@ -268,41 +268,41 @@ public static class CobolString
 
     /// <summary>
     /// Compare two character values under COBOL rules (ISO §2023:8.8.4.2): the shorter operand is treated as if
-    /// extended on the right with <paramref name="pad"/> — space for alphanumeric (§2023:8.8.4.2.7) and national
+    /// extended on the right with <paramref name="pad"/>, space for alphanumeric (§2023:8.8.4.2.7) and national
     /// (§2023:8.8.4.2.9/.10, ordinal = the D-N3 default national collating sequence), boolean zero '0' for boolean
-    /// operands (§2023:8.8.4.2.8 — value comparison, usage-independent under D-B1). Returns &lt;0, 0, or &gt;0 (ordinal).
+    /// operands (§2023:8.8.4.2.8, value comparison, usage-independent under D-B1). Returns &lt;0, 0, or &gt;0 (ordinal).
     /// </summary>
     [GeneratedCodeCallable]
     public static int Compare(string? left, string? right, char pad = ' ') =>
         Compare(SizedOperand.Value(left), SizedOperand.Value(right), pad);
 
     /// <summary>
-    /// Compare two character values under a NON-native collating sequence — the ONE <see cref="CobolCollation"/>
+    /// Compare two character values under a NON-native collating sequence, the one <see cref="CobolCollation"/>
     /// carrier: an <c>ALPHABET</c> literal-phrase table (alphanumeric or national) or a LOCALE-based
     /// sequence, each applying its own operand rule (the table arms space-extend, the locale arm truncates trailing
-    /// spaces — §2023:8.8.4.2.7/.9/.11). The compiler emits <c>__COLLATE</c> / <c>__COLLATE_NAT</c> here; the native
+    /// spaces, §2023:8.8.4.2.7/.9/.11). The compiler emits <c>__COLLATE</c> / <c>__COLLATE_NAT</c> here; the native
     /// sequence is the two-argument overload above. Returns &lt;0, 0, or &gt;0.
     /// </summary>
     [GeneratedCodeCallable]
     public static int Compare(string? left, string? right, CobolCollation collation) => collation.Compare(left, right);
 
     /// <summary>
-    /// A relation condition in which EXACTLY ONE operand is a figurative constant or <c>ALL literal-1</c>.
-    /// ISO §2023:8.3.3.6.4 GR2 with its NOTE 1 — "A figurative constant is associated with a data
+    /// A relation condition in which exactly one operand is a figurative constant or <c>ALL literal-1</c>.
+    /// ISO §2023:8.3.3.6.4 GR2 with its NOTE 1 ("A figurative constant is associated with a data
     /// item or literal when, for example, the figurative constant is moved to it, COMPARED WITH IT, or paired
-    /// with it in a binary operation" — sizes the figurative to "the number of character positions in the
+    /// with it in a binary operation") sizes the figurative to "the number of character positions in the
     /// ASSOCIATED data item", and §2023:8.8.4.2.7 then compares the two.
-    /// <para>⛔ THE ASSOCIATED OPERAND'S CHARACTER-POSITION COUNT IS ITS OWN RUNTIME LENGTH, WHICH IS WHY THIS
-    /// SIZING IS A RUNTIME ONE. §2023:8.4.3.3.4 GR5 makes a reference-modified operand "a unique data item" whose
-    /// positions are the ref-mod's, not the base item's — and with a computed leftmost-position/length that
-    /// count does not exist at compile time at all. The compiler previously tabulated the width per operand
-    /// KIND, which silently answered every <c>X(1:1) = LOW-VALUE</c> over a wider X with FALSE (the pad in
-    /// §2023:8.8.4.2.7 GR2 is a SPACE, so only SPACE-valued tests came out right).</para>
-    /// <para><paramref name="figIsLeft"/> says which side carries the figurative SEED (one fill character, or
+    /// <para>The associated operand's character-position count is its own run-time length, which is why this
+    /// sizing is a runtime one. §2023:8.4.3.3.4 GR5 makes a reference-modified operand "a unique data item" whose
+    /// positions are the ref-mod's, not the base item's, and with a computed leftmost-position/length that
+    /// count does not exist at compile time at all. A width tabulated per operand
+    /// kind would silently answer every <c>X(1:1) = LOW-VALUE</c> over a wider X with false (the pad in
+    /// §2023:8.8.4.2.7 GR2 is a space, so only space-valued tests would come out right).</para>
+    /// <para><paramref name="figIsLeft"/> says which side carries the figurative seed (one fill character, or
     /// literal-1); the other side is the associated operand, rendered once by the caller. Both figurative and
-    /// both non-figurative relations use plain <see cref="Compare(string?,string?,char)"/> instead — with two
-    /// figuratives there is no associated data item and §2023:8.3.3.6.4 GR3 b/c gives each its OWN length.</para>
-    /// <para>⛔ THE NATIVE ARM MATERIALIZES NOTHING: it walks the sized figurative through
+    /// both non-figurative relations use plain <see cref="Compare(string?,string?,char)"/> instead, with two
+    /// figuratives there is no associated data item and §2023:8.3.3.6.4 GR3 b/c gives each its own length.</para>
+    /// <para>The native arm materializes nothing: it walks the sized figurative through
     /// <see cref="SizedOperand"/>, whose character at i is <see cref="FigToWidth"/>'s, so <c>IF X = SPACES</c> allocates
     /// no string per evaluation and cannot answer differently from the materialized form
     /// (<c>FigurativeReaderDriftTests</c> compares the two).</para>
@@ -313,15 +313,15 @@ public static class CobolString
                   : Compare(SizedOperand.Value(left), SizedOperand.Of(right, true, left), pad);
 
     /// <inheritdoc cref="CompareFig(string?,string?,bool,char)"/>
-    /// <remarks>The NON-native collating-sequence overload (an <c>ALPHABET</c> literal phrase or a LOCALE-based
-    /// sequence — the ONE <see cref="CobolCollation"/> carrier): GR2 materializes the figurative FIRST, exactly
+    /// <remarks>The non-native collating-sequence overload (an <c>ALPHABET</c> literal phrase or a LOCALE-based
+    /// sequence, the one <see cref="CobolCollation"/> carrier): GR2 materializes the figurative first, exactly
     /// as the native overload does, and the sequence's own operand rule then applies to the sized pair.</remarks>
     [GeneratedCodeCallable]
     public static int CompareFig(string? left, string? right, bool figIsLeft, CobolCollation collation) =>
         figIsLeft ? collation.Compare(FigToWidth(left ?? "", (right ?? "").Length), right)
                   : collation.Compare(left, FigToWidth(right ?? "", (left ?? "").Length));
 
-    /// <summary>The ONE detail text for the §2023:14.7.8 GR2 raise — both THROUGH carriers (native here,
+    /// <summary>The one detail text for the §2023:14.7.8 GR2 raise, both THROUGH carriers (native here,
     /// non-native on <see cref="CobolCollation"/>) describe the same condition, so they do not describe it
     /// twice.</summary>
     internal const string InvertedRange =
@@ -329,9 +329,9 @@ public static class CobolString
 
     /// <summary>Membership of <paramref name="read"/> in the alphanumeric/national THROUGH range
     /// [<paramref name="lo"/>, <paramref name="hi"/>] under the effective collating sequence (ISO §2023:14.7.8; a level-88
-    /// VALUE THRU or an EVALUATE WHEN range). When <paramref name="lo"/> collates AFTER <paramref name="hi"/> (rule 2)
-    /// the nonfatal EC-RANGE-INVALID is set and the range is treated as EMPTY (returns false); otherwise the inclusive
-    /// bound test. The "empty range" behaviour was already emergent from the inclusive test — this adds only the EC.</summary>
+    /// VALUE THRU or an EVALUATE WHEN range). When <paramref name="lo"/> collates after <paramref name="hi"/> (rule 2)
+    /// the nonfatal EC-RANGE-INVALID is set and the range is treated as empty (returns false); otherwise the inclusive
+    /// bound test. The "empty range" behaviour was already emergent from the inclusive test: this adds only the EC.</summary>
     [GeneratedCodeCallable]
     public static bool ThruMember(string? read, string? lo, string? hi, char pad = ' ') =>
         ThruMember(SizedOperand.Value(read), SizedOperand.Value(lo), SizedOperand.Value(hi), pad);
@@ -341,27 +341,27 @@ public static class CobolString
     public static bool ThruMember(string? read, string? lo, string? hi, CobolCollation collation) =>
         collation.ThruMember(read, lo, hi);
 
-    /// <summary>The THROUGH membership of a range ONE OR BOTH OF WHOSE ENDS IS A FIGURATIVE SEED — the GR2-aware
+    /// <summary>The THROUGH membership of a range one or both of whose ends is a figurative seed: the GR2-aware
     /// twin of <see cref="ThruMember(string?,string?,string?,char)"/>, standing to it exactly as
     /// <see cref="CompareFig(string?,string?,bool,char)"/> stands to <see cref="Compare(string?,string?,char)"/>.
     /// <para>ISO §2023:8.3.3.6.4 GR2 sizes a figurative to "the associated data item", and in a range test that item is
-    /// the one being tested for membership — <paramref name="read"/> — for BOTH ends, because both ends are
+    /// the one being tested for membership (<paramref name="read"/>) for both ends, because both ends are
     /// compared against it (§2023:14.9.13.4 GR4a.5): "selection-subject &gt;= left-part AND selection-subject &lt;=
     /// right-part"). The sizing runs BEFORE the §2023:14.7.8 GR2 inversion test, so <c>LOW-VALUE THRU HIGH-VALUE</c>
     /// is weighed at the tested item's own width rather than one character against one character.</para>
-    /// <para>⛔ IT LIVES HERE, NOT IN THE EMITTER. The generated form would otherwise have to
+    /// <para>it lives here, not in the emitter. The generated form would otherwise have to
     /// spell <c>FigToWidth(seed, (read).Length)</c> and evaluate <paramref name="read"/> a second time, and GR2's
-    /// sizing rule would have a second author. Before it existed, an EVALUATE range with a figurative end took the
-    /// carrier UNSIZED the moment EC checking or an <c>IN alphabet-name</c> phrase routed it there, and answered
-    /// the opposite of the identical test written as a relation pair — measured on PIC X(2) LOW-VALUES against
-    /// <c>LOW-VALUE THRU "AA"</c>: the relation said inside, the carrier said outside.</para>
-    /// <para>⛔ A SEPARATE NAME, NOT AN OVERLOAD OF <see cref="ThruMember(string?,string?,string?,char)"/>, for the
+    /// sizing rule would have a second author. A range carrier that took a figurative end unsized (as EC checking or
+    /// an <c>IN alphabet-name</c> phrase routes it) would answer
+    /// the opposite of the identical test written as a relation pair: for PIC X(2) LOW-VALUES against
+    /// <c>LOW-VALUE THRU "AA"</c>, the relation says inside and the unsized carrier says outside.</para>
+    /// <para>A separate name, not an overload of <see cref="ThruMember(string?,string?,string?,char)"/>, for the
     /// reason <see cref="CompareFig(string?,string?,bool,char)"/> is a separate name beside
-    /// <see cref="Compare(string?,string?,char)"/>: the collating surface's overload set is COLLAPSED to exactly
-    /// two entries per comparison name — a <c>char</c> pad (native) or the ONE <see cref="CobolCollation"/> — and
+    /// <see cref="Compare(string?,string?,char)"/>: the collating surface's overload set is collapsed to exactly
+    /// two entries per comparison name, a <c>char</c> pad (native) or the one <see cref="CobolCollation"/>, and
     /// <c>CobolCollationTests.Drift_TheCarrierIsTheOnlyCollatingParameterType</c> measures that. A figurative-aware
-    /// twin is a different QUESTION, so it takes a different name and keeps its own two channels.</para></summary>
-    /// <param name="loFig">Whether <paramref name="lo"/> is a figurative SEED (one fill character, or literal-1 of
+    /// twin is a different question, so it takes a different name and keeps its own two channels.</para></summary>
+    /// <param name="loFig">Whether <paramref name="lo"/> is a figurative seed (one fill character, or literal-1 of
     /// an <c>ALL literal-1</c>) rather than a value of its own.</param>
     /// <param name="hiFig">The same question for <paramref name="hi"/>.</param>
     [GeneratedCodeCallable]
@@ -369,28 +369,28 @@ public static class CobolString
         ThruMember(SizedOperand.Value(read), SizedOperand.Of(lo, loFig, read), SizedOperand.Of(hi, hiFig, read), pad);
 
     /// <inheritdoc cref="ThruMemberFig(string?,string?,string?,bool,bool,char)"/>
-    /// <remarks>The NON-native collating-sequence overload (an <c>ALPHABET</c> literal phrase or a LOCALE-based
-    /// sequence): GR2 materializes the figurative FIRST, exactly as <see cref="CompareFig(string?,string?,bool,CobolCollation)"/>
+    /// <remarks>The non-native collating-sequence overload (an <c>ALPHABET</c> literal phrase or a LOCALE-based
+    /// sequence): GR2 materializes the figurative first, exactly as <see cref="CompareFig(string?,string?,bool,CobolCollation)"/>
     /// does, and §2023:14.7.8 GR2's sequence then orders the sized operands.</remarks>
     [GeneratedCodeCallable]
     public static bool ThruMemberFig(string? read, string? lo, string? hi, bool loFig, bool hiFig,
         CobolCollation collation) =>
         collation.ThruMember(read, SizedFig(lo, loFig, read), SizedFig(hi, hiFig, read));
 
-    /// <summary>ISO §2023:8.3.3.6.4 GR2's materialization, applied only where the operand IS a figurative seed — the
+    /// <summary>ISO §2023:8.3.3.6.4 GR2's materialization, applied only where the operand is a figurative seed: the
     /// non-native range carrier asks it (a collating sequence weighs the sized string).</summary>
     private static string? SizedFig(string? seed, bool isFig, string? associated) =>
         isFig ? FigToWidth(seed ?? "", (associated ?? "").Length) : seed;
 
-    /// <summary>The ONE native THROUGH test (§2023:14.7.8 GR2, then the inclusive bound test) over three
-    /// <see cref="SizedOperand"/> views — the plain and the figurative-aware carriers both walk it.</summary>
+    /// <summary>The one native THROUGH test (§2023:14.7.8 GR2, then the inclusive bound test) over three
+    /// <see cref="SizedOperand"/> views: the plain and the figurative-aware carriers both walk it.</summary>
     private static bool ThruMember(in SizedOperand read, in SizedOperand lo, in SizedOperand hi, char pad)
     {
         if (Compare(lo, hi, pad) > 0) { ExceptionState.RaiseIfEnabled(CheckedCondition.RangeInvalid, InvertedRange); return false; }
         return Compare(read, lo, pad) >= 0 && Compare(read, hi, pad) <= 0;
     }
 
-    /// <summary>The ONE native comparison (§2023:8.8.4.2.7) over two <see cref="SizedOperand"/> views — the shorter extended on the
+    /// <summary>The one native comparison (§2023:8.8.4.2.7) over two <see cref="SizedOperand"/> views: the shorter extended on the
     /// right with <paramref name="pad"/>, exactly as <see cref="Compare(string?,string?,char)"/> compares two strings.</summary>
     private static int Compare(in SizedOperand left, in SizedOperand right, char pad)
     {
@@ -404,10 +404,10 @@ public static class CobolString
         return 0;
     }
 
-    /// <summary>⛔ THE NON-MATERIALIZING READER OF §2023:8.3.3.6.4 GR2: an operand of a native comparison,
-    /// either a value as it is or a figurative SEED sized against its associated operand without building the sized
+    /// <summary>The non-materializing reader of §2023:8.3.3.6.4 GR2: an operand of a native comparison,
+    /// either a value as it is or a figurative seed sized against its associated operand without building the sized
     /// string. The sized figurative has <c>max(width, 1)</c> positions and its character at i is <c>seed[i % seed.Length]</c>
-    /// (a space for an empty seed) — exactly the characters <see cref="FigToWidth"/> returns, which stays the one
+    /// (a space for an empty seed): exactly the characters <see cref="FigToWidth"/> returns, which stays the one
     /// materializing form (the compile-time fold and the collating-sequence arms read it).</summary>
     private readonly ref struct SizedOperand
     {
@@ -420,7 +420,7 @@ public static class CobolString
         public static SizedOperand Value(string? text) => new(text ?? "", false, (text ?? "").Length);
 
         /// <summary><paramref name="text"/> as it is, or (when <paramref name="isFig"/>) the figurative seed it holds sized
-        /// to <paramref name="associated"/>'s character positions — GR2's "equal either to 1 or to … whichever is greater".</summary>
+        /// to <paramref name="associated"/>'s character positions: GR2's "equal either to 1 or to … whichever is greater".</summary>
         public static SizedOperand Of(string? text, bool isFig, string? associated) =>
             isFig ? new(text ?? "", true, Math.Max((associated ?? "").Length, 1)) : Value(text);
 

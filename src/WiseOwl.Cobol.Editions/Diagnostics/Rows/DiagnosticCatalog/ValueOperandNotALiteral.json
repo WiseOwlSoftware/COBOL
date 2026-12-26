@@ -16,11 +16,10 @@
   "citation": "ISO §2023:13.18.63.2 / §2023:4.2.2",
   "rule1985": "§1985:VI.5.15.2 / §1985:IV.4.2.2.2.3",
   "comment": [
-    "The VALUE clause resolves its own operands and never enters the R30 chokepoint",
-    "(ReferenceResolver.Resolve), so its literal-position screen is DataBinder.IsLiteralValueOperand. A word",
-    "there draws COBOL1639 (the position admits a constant-name or a symbolic-character, and it named",
-    "neither — §2023:8.4.2.1); a shape that is not a word and not a literal draws THIS code, because nothing is",
-    "undefined and the violation is the general format itself."
+    "The VALUE clause resolves its own operands and does not go through ReferenceResolver.Resolve, so its literal-position",
+    "screen is DataBinder.IsLiteralValueOperand. A word there that names neither a constant-name nor a symbolic-character",
+    "is COBOL1639 (§2023:8.4.2.1). A shape that is neither a word nor a literal is this code, because nothing is undefined",
+    "and the violation is the general format itself."
   ],
   "arms": [
     {

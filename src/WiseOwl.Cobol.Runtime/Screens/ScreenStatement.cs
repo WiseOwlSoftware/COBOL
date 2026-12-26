@@ -3,21 +3,21 @@
 
 namespace WiseOwl.Cobol.Runtime.Screens;
 
-/// <summary>What the generated code of a screen statement asks about a <see cref="ScreenOutcome"/> and about the cursor locator
-/// (docs/rearchitecture/DESIGN-screen-facility.md section 3.4). The engine does not know which conditions checking enables; the
+/// <summary>What the generated code of a screen statement asks about a <see cref="ScreenOutcome"/> and about the cursor locator.
+/// The engine does not know which conditions checking enables; the
 /// statement passes that set, which the compiler decided.</summary>
 [GeneratedCodeCallable]
 public static class ScreenStatement
 {
     /// <summary>The order in which one condition is chosen when the statement's first detected one is not enabled: the placement
-    /// conditions, then overlap (row U7), then the implementor's.</summary>
+    /// conditions, then overlap, then the implementor's (docs/conformance, D-SCREEN-FIRST-CONDITION).</summary>
     private static readonly ScreenConditions[] Order =
     [
         ScreenConditions.LineNumber, ScreenConditions.StartingColumn, ScreenConditions.ItemTruncated, ScreenConditions.FieldOverlap,
         ScreenConditions.Implementor,
     ];
 
-    /// <summary>The condition the statement raises (row U7); 0 when no enabled condition happened. A condition exists only under
+    /// <summary>The condition the statement raises; 0 when no enabled condition happened. A condition exists only under
     /// checking (§2023:14.6.13.1.1). The two fatal conditions come before every other, so that a nonfatal EC-SCREEN condition of
     /// the same statement does not stand in the place of one. EC-SIZE-TRUNCATION is first: no phrase of the ACCEPT takes a size
     /// error of a field's transfer, which "proceeds as specified in 14.6.13.1.3, Fatal exception conditions" (§2023:14.7.5).
@@ -59,7 +59,7 @@ public static class ScreenStatement
         return text.Length == size ? text : text.Length > size ? text[..size] : text.PadRight(size);
     }
 
-    /// <summary>Whether the cursor locator is stored (§2023:14.9.1.4 GR23; rows U5 and U6).</summary>
+    /// <summary>Whether the cursor locator is stored (§2023:14.9.1.4 GR23).</summary>
     [GeneratedCodeCallable]
     public static bool StoresCursor(ScreenOutcome outcome)
     {

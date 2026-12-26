@@ -4,17 +4,17 @@ namespace WiseOwl.Cobol.Frontend.Common;
 
 /// <summary>
 /// The part of a compilation's ambient-input record (<see cref="CompilationInputs"/>, the one gateway) that
-/// the external repository's reader uses (ISO §2023:8.13; DESIGN-external-repository §8.0, §16): the existence probes of the
+/// the external repository's reader uses (ISO §2023:8.13): the existence probes of the
 /// places named on the command line, each recorded with its answer, and the mark that the compilation consulted the
 /// repository. The binder sees the record through this interface because it sits below the front end's pipeline
-/// (the allowed edges of DESIGN-architecture-review §8.1: compiler.binding may read frontend.common, never frontend.pipeline).
+/// (the binder may read the front end's common layer, never its pipeline).
 /// </summary>
 public interface IRepositoryInputs
 {
-    /// <summary>Probe whether a FILE exists, recording the answer (<see cref="CompilationInputs.FileExists"/>).</summary>
+    /// <summary>Probe whether a file exists, recording the answer (<see cref="CompilationInputs.FileExists"/>).</summary>
     bool FileExists(string path);
 
-    /// <summary>Probe whether a DIRECTORY exists, recording the answer (<see cref="CompilationInputs.DirectoryExists"/>).</summary>
+    /// <summary>Probe whether a directory exists, recording the answer (<see cref="CompilationInputs.DirectoryExists"/>).</summary>
     bool DirectoryExists(string path);
 
     /// <summary>Record that the compilation consulted the external repository

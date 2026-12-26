@@ -9,48 +9,48 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// ⛔ ITEM IDENTIFICATION, DONE ONCE (ISO §2023:14.6.4) — the ONE mechanism that turns a
-/// <see cref="Place"/> whose address is computed from RUN-TIME values (a subscript, a reference-modification
-/// start/length, a Tier-B window offset) into a place whose address is FROZEN at the moment the statement begins.
-/// <para>§2023:14.6.4 GR7 — "the identifiers within a statement are evaluated in left to right order as the first
-/// operation of the execution of that statement" — and a verb whose own general rules add no other timing (INSPECT
+/// Item identification, done once (ISO §2023:14.6.4): the one mechanism that turns a
+/// <see cref="Place"/> whose address is computed from run-time values (a subscript, a reference-modification
+/// start/length, a Tier-B window offset) into a place whose address is frozen at the moment the statement begins.
+/// <para>§2023:14.6.4 GR7 ("the identifiers within a statement are evaluated in left to right order as the first
+/// operation of the execution of that statement") and a verb whose own general rules add no other timing (INSPECT
 /// §2023:14.9.22.4 GR6: "Item identification for any identifier is done only once as the first operation in the
 /// execution of the INSPECT statement"; GR19 extends it across a format 3's two passes) owes exactly that. A
-/// <see cref="Place"/> carries its subscripts as RENDER-TIME text, so an emitter that simply renders it at each point
-/// of use re-evaluates the subscript there: <c>INSPECT YE(J) TALLYING J FOR ALL "A" REPLACING ALL "A" BY "Z"</c>
-/// counted J up before the write-back, so the replaced image landed in <c>YE(4)</c>, not the <c>YE(1)</c> the
+/// <see cref="Place"/> carries its subscripts as expressions, so an emitter that simply builds it at each point
+/// of use re-evaluates the subscript there: in <c>INSPECT YE(J) TALLYING J FOR ALL "A" REPLACING ALL "A" BY "Z"</c>,
+/// which counts J up before the write-back, the replaced image would land in another occurrence than the one the
 /// statement identified.</para>
 /// <para>The binder decides what a statement identifies (<see cref="ItemIdentification.Freeze"/>, <c>OperandIdentification</c>) and records it as a <see cref="BoundIdentify"/>; this
 /// renders the step (<see cref="Declarations"/>, <see cref="Declare"/>) and orders a store's sender before its receiver (<see cref="SenderFirst"/>).</para>
 /// </summary>
 internal static class PlaceIdentification
 {
-    /// <summary>⛔ THE ONE TEST OF WHETHER A STORE EVALUATES ITS SENDING VALUE FIRST (kb/Work PB6874): both the sender and the receiver identify an item at run time, so
+    /// <summary>The one test of whether a store evaluates its sending value first: both the sender and the receiver identify an item at run time, so
     /// §2023:14.9.25.4 GR1's order (the sending operand is identified before the receiving one) is observable. <see cref="SenderFirst"/> and every family whose store
     /// keeps the order itself ask this, so the rule is stated once.</summary>
     public static bool SenderFirstApplies(BoundOperand sender, Place receiver) =>
         ItemIdentification.IdentifiesAtRunTime(sender) && ItemIdentification.IdentifiesAtRunTime(receiver);
 
-    /// <summary>⛔ THE SENDING OPERAND IS EVALUATED BEFORE THE RECEIVING OPERAND IS IDENTIFIED — the
+    /// <summary>The sending operand is evaluated before the receiving operand is identified: the
     /// store <paramref name="store"/> of <paramref name="value"/> (the sending value) into
     /// <paramref name="receiver"/>, ordered so that every run-time step of evaluating the sender happens before any
     /// run-time step of identifying the receiver.
     /// <para><b>The rule.</b> ISO §2023:14.9.25.4 GR1: "If identifier-1 is reference-modified, subscripted, or is a
     /// function-identifier, the reference modifier, subscript, or function-identifier is evaluated only once,
     /// immediately before data is moved to the first of the receiving operands", and "Item identification for
-    /// identifier-2 is performed immediately before the data is moved to the respective data item" — the sender
+    /// identifier-2 is performed immediately before the data is moved to the respective data item", the sender
     /// first, then each receiver. Which exception condition a statement raises when both sides fail is observable:
     /// §2023:14.9.49.4 GR11 selects the declarative by "the first one that occurs in the order of evaluation of the
     /// statement that causes the exception to exist".</para>
     /// <para><b>Why a store needs this at all.</b> A store renders as <c>&lt;receiver&gt; = &lt;value&gt;</c>, and C#
     /// evaluates the left operand's address first: <c>CobolTable.At(TB.T, CobolPosition&lt;PositionUse.Subscript&gt;.Read(I, …)) =
     /// CobolString.Store(CobolString.RefMod(X, …), 4)</c> range-tests the receiving subscript (EC-BOUND-SUBSCRIPT)
-    /// before the sending reference modifier (EC-BOUND-REF-MOD), so <c>MOVE X(1:L) TO T(I)</c> ran the wrong USE
+    /// before the sending reference modifier (EC-BOUND-REF-MOD), so <c>MOVE X(1:L) TO T(I)</c> would run the wrong USE
     /// declarative. A reference-modified receiver splices (<c>X = SpliceInto(X, start, length, value)</c>), whose
-    /// start and length are converted before the value argument, so the same inversion reached it by argument order.
+    /// start and length are converted before the value argument, so argument order inverts it the same way.
     /// When both sides identify at run time the value is evaluated into a block-scoped local first; otherwise the
-    /// order is unobservable and the store is rendered as it always was.</para>
-    /// <para>A caller whose verb identifies the receiver FIRST (§2023:14.6.4 GR7)'s left-to-right default with the receiver
+    /// order is unobservable and the store is rendered directly.</para>
+    /// <para>A caller whose verb identifies the receiver first (§2023:14.6.4 GR7's left-to-right default with the receiver
     /// written first, as INITIALIZE's identifier-1) does not call this.</para>
     /// <para>The local, <see cref="SendingValueLocal"/> of <paramref name="type"/>, is made only when <paramref name="keepsOrder"/> (the store keeps its statement's own order of
     /// identification) and <see cref="SenderFirstApplies"/>; otherwise the store is of <paramref name="value"/> itself. Null when the store has no tree.</para></summary>
@@ -65,7 +65,7 @@ internal static class PlaceIdentification
     /// block, and no store nests another, so one name serves every statement.</summary>
     internal const string SendingValueLocal = "__sending";
 
-    /// <summary>⛔ AN IDENTIFICATION POINT AS NODES: each fragment of <paramref name="step"/> is a <see cref="LocalDecl"/> of <paramref name="family"/> holding the position or
+    /// <summary>An identification point as nodes: each fragment of <paramref name="step"/> is a <see cref="LocalDecl"/> of <paramref name="family"/> holding the position or
     /// the root's storage <see cref="PlaceTree"/> builds, and its local is declared to the place tree, so a place that names it (the debugging family's stores, which identify a
     /// receiver again into it: <see cref="IdentifyingLocal"/>) builds as nodes. An identification again assigns the local its statement-start step declared (§2023:14.6.4 GR7).
     /// A fragment the place tree cannot build is refused (<see cref="UnbuiltPlaceException"/>). The tests of an operand's bounds

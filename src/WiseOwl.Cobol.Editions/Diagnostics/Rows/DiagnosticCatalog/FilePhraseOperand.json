@@ -13,7 +13,7 @@
   "citation": "ISO §2023:14.9.51.3 SR7 b) / SR8 and §2023:14.9.35.3 SR10 b) / SR12",
   "no1985Reason": "No1985WriteFile",
   "doc": [
-    "COBOL7352 — the operand of a WRITE or REWRITE FROM phrase that the FILE phrase does not admit: a numeric",
+    "COBOL7352: the operand of a WRITE or REWRITE FROM phrase that the FILE phrase does not admit: a numeric",
     "or figurative-constant literal-1, or an identifier-1 whose description holds a USAGE OBJECT REFERENCE item."
   ],
   "arms": [

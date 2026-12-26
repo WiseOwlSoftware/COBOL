@@ -5,8 +5,8 @@ using WiseOwl.Cobol.Runtime.IO.Store;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>⛔ THE I-O STATUS A COBOL-85 PROGRAM IS TOLD (docs/FILES_DESIGN.md D33; the conformance
-/// statement's section 3.13). The connectors keep their CONDITION in the runtime's one vocabulary,
+/// <summary>The I-O status a COBOL-85 program is told (the conformance
+/// statement's section 3.13). The connectors keep their condition in the runtime's one vocabulary,
 /// <see cref="FileStatusCode"/>; at <c>--std 85</c> <see cref="FileConnector.ProgramStatus"/> reports it through
 /// <see cref="Report"/>, so the FILE STATUS item never receives a value the 1985 text does not list. 1985 gives, for each
 /// I-O module, "a list of the values placed in the I-O status for the previously named conditions" (§1985:VII.1.3.5,
@@ -37,8 +37,8 @@ internal static class IoStatus1985
     private static readonly FrozenSet<string> Indexed = FrozenSet.Create(StringComparer.Ordinal,
         "00", "02", "04", "05", "10", "21", "22", "23", "24", "30", "35", "37", "38", "39", "41", "42", "43", "44", "46", "47", "48", "49");
 
-    /// <summary>⛔ THE 9x VALUES THIS IMPLEMENTATION DEFINES (§1985:C.2 item 48), each with the condition it names and
-    /// whether it is critical — §1985:VII.1.3.5: "any that begin with the digit 9 that the implementor defines as critical".
+    /// <summary>The 9x values this implementation defines (§1985:C.2 item 48), each with the condition it names and
+    /// whether it is critical, §1985:VII.1.3.5: "any that begin with the digit 9 that the implementor defines as critical".
     /// A 9x is critical exactly when the condition it reports is fatal at the later editions (a '4x' or '7x'), so the
     /// projection keeps the criticality of every value. One value per condition; '90', '91', '9A' and '9B' are the runtime's own
     /// (<see cref="FileStatusCode.LinageValueViolation"/>, <see cref="FileStatusCode.CharacterWithoutByteImage"/>,
@@ -59,7 +59,7 @@ internal static class IoStatus1985
         ["99"] = true,    // '71' a line sequential WRITE or REWRITE whose record holds a character outside the line set
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
-    /// <summary>⛔ THE CONDITIONS NO 1985 MODULE LISTS UNDER THEIR OWN VALUE, and the 1985 value each is reported by. A
+    /// <summary>The conditions no 1985 module lists under their own value, and the 1985 value each is reported by. A
     /// condition 1985 names under another value takes that value, because a 9x "must not duplicate" it: '06' is the record
     /// length conflict of §1985:VII.4.4.4 GR13 ("the READ statement is successful and an I-O status is set indicating a
     /// record length conflict has occurred", '04'); '09' is a successful READ of which 1985 says no more ("successfully

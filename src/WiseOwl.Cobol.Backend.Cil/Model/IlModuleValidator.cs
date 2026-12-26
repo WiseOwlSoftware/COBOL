@@ -6,8 +6,8 @@ using System.Reflection;
 namespace WiseOwl.Cobol.Backend.Cil.Model;
 
 /// <summary>
-/// THE ONE COPY OF WHAT A WRITER MAY NOT WRITE (kb/Work PB6834; DESIGN-backend-abstraction section 3.5). A model the
-/// writers must refuse is a fact about the <see cref="IlModule"/>, not about a library, so every rule that can be
+/// The one copy of the rules for what a writer may not write. Whether the writers must refuse a model
+/// is a fact about the <see cref="IlModule"/>, not about a library, so every rule that can be
 /// decided from the model lives here, and it runs in exactly one place: <see cref="IlModule.Finish"/>, the only way to the
 /// <see cref="IlFinishedModule"/> an <see cref="IIlWriter"/> accepts. The two writers therefore refuse the same modules
 /// with the same message; a writer keeps only a refusal its own library forces (a fact about that library), and names why.
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Backend.Cil.Model;
 /// inner first, max stack); every body's debug data (the portable PDB's limits on sequence points; local scopes in its
 /// order, root first, each inside its parent, naming named locals of the body); every custom attribute (ECMA-335 II.23.3);
 /// and, last, every type the runtime's loader must accept (<see cref="IlTypeLoadRules"/>: abstract methods only in an abstract class, every inherited abstract
-/// method overridden, every interface method mapped to an implementation, every MethodImpl row well formed; kb/Work PB7483).
+/// method overridden, every interface method mapped to an implementation, every MethodImpl row well formed).
 /// <see cref="IlBodyBuilder.Build"/> produces bodies that satisfy the body rules; the rules are checked here as well
 /// because a finished <see cref="IlBody"/> is a datum a writer receives, and only this check stands between it and an
 /// image.</para>
@@ -53,14 +53,14 @@ public static class IlModuleValidator
 
         /// <summary>The types, methods and fields an instruction names that are already checked. The check of an operand is a function of the
         /// reference alone (an instruction checks under the definition's bound, which binds nothing), so a reference named again passes again,
-        /// and a large body names the same few references thousands of times (kb/Work PB7254).</summary>
+        /// and a large body names the same few references thousands of times.</summary>
         private readonly HashSet<object> _operands = new(ReferenceEqualityComparer.Instance);
 
         /// <summary>The kinds of place a rule is checked at (<see cref="Where"/>).</summary>
         private enum Place { BaseType, Interface, Field, Declaration, Method, Return, Parameter, Parent, Instance, Local, CatchClause, Attribute, Instruction, ImportAlias }
 
         /// <summary>Where a rule is checked, as a message names it. It is spelled only when a rule is broken: the walk visits every operand of
-        /// every body, and spelling each place before its check cost more than the checks (kb/Work PB7254).</summary>
+        /// every body, and spelling each place before its check cost more than the checks.</summary>
         private readonly struct Where(Place kind, object subject, int index = 0)
         {
             public override string ToString() => kind switch
@@ -103,7 +103,7 @@ public static class IlModuleValidator
                     foreach (IlImport import in scope.Imports)
                         ImportOf(import);
 
-            // last, over definitions and references the walk has checked: whether the runtime would load each type (kb/Work PB7483)
+            // last, over definitions and references the walk has checked: whether the runtime would load each type
             IlTypeLoadRules.Check(module);
         }
 

@@ -8,26 +8,26 @@ namespace WiseOwl.Cobol.Runtime;
 [GeneratedCodeCallable]
 public static class VarGroupComparison
 {
-    /// <summary>⛔ ISO §2023:8.8.4.2.17 — THE COMPARISON OF TWO COMPATIBLE GROUPS, ONE OR BOTH OF WHICH IS A
-    /// VARIABLE-LENGTH GROUP: it "proceeds from left to right as described under 8.8.4.2.7,
+    /// <summary>ISO §2023:8.8.4.2.17: the comparison of two compatible groups, one or both of which is a
+    /// variable-length group: it "proceeds from left to right as described under 8.8.4.2.7,
     /// Comparison of alphanumeric operands except that — when corresponding tables are encountered, they are
     /// compared as described in 14.6.9.3, Comparing two tables — when corresponding dynamic-length elementary items
     /// are encountered, the length is determined as described in 8.5.1.10.4 … After comparison of corresponding
     /// tables or dynamic-length elementary items, comparison continues with the next data item in each of the
     /// compatible groups."
-    /// <para>Each operand is its carrier in its OWN shape (<paramref name="aShape"/>, <paramref name="bShape"/>; a
+    /// <para>Each operand is its carrier in its own shape (<paramref name="aShape"/>, <paramref name="bShape"/>; a
     /// fixed-length group is its record image with no components), and the pair's correspondence
     /// (<see cref="GroupCompatibility.Walk"/>, the same walk that decided the pair compatible) gives the corresponding
     /// items. The material between two of them lies at the same relative positions in both groups, so it is compared
     /// stretch by stretch; each corresponding pair is then compared as one §2023:8.8.4.2.7 comparison, the shorter side
-    /// extended with the spaces a MOVE would fill the longer one with — exactly both "except" clauses for a dynamic-length item (§2023:8.5.1.10.4, "treated as a
+    /// extended with the spaces a MOVE would fill the longer one with: exactly both "except" clauses for a dynamic-length item (§2023:8.5.1.10.4, "treated as a
     /// fixed-length data item whose length is the dynamic-length elementary item's current length") and for two tables
     /// of elementary or fixed-length elements, whose element-by-element comparison "until … the last element of the
     /// table with the smallest current capacity has been compared", then "each successive remaining element of the
     /// larger table with spaces" (§2023:14.6.9.3), is the comparison of their concatenated occurrences. A table of
-    /// VARIABLE-LENGTH elements is compared element by element in fact, each pair of elements by this same rule and
+    /// variable-length elements is compared element by element in fact, each pair of elements by this same rule and
     /// each remaining element against spaces. After the last pair the two groups' remaining material is compared as it
-    /// lies in their contiguous images — a dynamic-capacity table beyond the shorter group's end against spaces, the
+    /// lies in their contiguous images: a dynamic-capacity table beyond the shorter group's end against spaces, the
     /// "space-filled fixed-length table" §2023:8.5.1.12.2 makes correspond to it.</para>
     /// <para><paramref name="collation"/> is the alphanumeric program collating sequence when it is not native
     /// (§2023:8.8.4.2.7), null otherwise.</para></summary>
@@ -59,9 +59,9 @@ public static class VarGroupComparison
         return CompareRun(ta, tb, collation);
     }
 
-    /// <summary>§2023:14.6.9.3 over two tables of which at least one holds VARIABLE-LENGTH elements: correspondingly
+    /// <summary>§2023:14.6.9.3 over two tables of which at least one holds variable-length elements: correspondingly
     /// numbered elements compared as two compatible groups (<see cref="Compare"/>), then each remaining element of the
-    /// larger table against spaces — an element compared with the empty carrier, every part of which is spaces.</summary>
+    /// larger table against spaces, an element compared with the empty carrier, every part of which is spaces.</summary>
     private static int CompareElements(CobolVarGroup[] a, GroupAtom[] aShape, CobolVarGroup[] b, GroupAtom[] bShape,
         CobolCollation? collation)
     {

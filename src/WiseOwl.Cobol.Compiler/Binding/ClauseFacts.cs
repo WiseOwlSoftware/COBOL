@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>One WRITTEN level-88 entry and the entry it immediately follows (ISO §2023:13.16.3 SR24's own subject), captured at
+/// <summary>One written level-88 entry and the entry it immediately follows (ISO §2023:13.16.3 SR24's own subject), captured at
 /// bind time because SOURCE ORDER is a fact only <c>BindEntries</c> has. <paramref name="Variable"/> null = the 88 follows no
 /// entry describing a data item. <paramref name="Name"/> null = the entry is one of the validation format (§2023:13.16.2 format 4) that
 /// writes no condition-name.</summary>
@@ -21,10 +21,10 @@ internal readonly record struct ConditionAssociation(string? Name, DataItem? Var
 }
 
 /// <summary>The validation clauses that describe one data item and the content-validation entries that follow its entry (the VALIDATE
-/// facility, docs/rearchitecture/DESIGN-validate-facility.md section 6): the validation-clauses group of §2023:13.16.2 (§2002:13.14.1), captured
+/// facility): the validation-clauses group of §2023:13.16.2 (§2002:13.14.1), captured
 /// at bind time as written: their operands are identifiers, literals, class words and conditions the PROCEDURE phase resolves
 /// (<c>ValidationClauseScreen.ScreenClauses</c>, before any statement binds), as a report SOURCE clause's are.
-/// <para>⛔ ONE LIST, <see cref="Written"/>. A clause of the group is an element of it and every named clause below is a reading of it, so the
+/// <para>One list, <see cref="Written"/>. A clause of the group is an element of it and every named clause below is a reading of it, so the
 /// TYPE and SAME AS copies (<see cref="Compose"/>; §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1 exclude none of the group) carry the list
 /// whole, and a clause the group gains is carried without being named here.</para></summary>
 internal sealed class ValidationClauses(DataItem item, IReadOnlyList<ParserRuleContext> written)
@@ -116,12 +116,12 @@ internal sealed record ContentValidationEntry(Condition88 Values, bool Valid, Co
 }
 
 /// <summary>
-/// What the declaration walk recorded about the CLAUSES an entry's own source wrote, for the passes that screen them after the
-/// forest is built (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)): a value slice of
+/// What the declaration walk recorded about the clauses an entry's own source wrote, for the passes that screen them after the
+/// forest is built: a value slice of
 /// <see cref="DataBindState"/> whose one writer is the data binder's entry walk (<c>BindEntries</c>, the clause-operand
-/// capture), and which the screening passes only read (the §2023:8.4.2.2.1 SR4 lapsed type-declaration members it once held
+/// capture), and which the screening passes only read (the §2023:8.4.2.2.1 SR4 lapsed type-declaration members
 /// are the symbol table's, <c>TypeNames.IndexLapsedTypeMembers</c>). Each fact is a question the post-forest passes cannot re-derive from the tree they hold: the
-/// source order of a level-88, which operand a capture already refused. Which clauses an entry WROTE is the item's own
+/// source order of a level-88, which operand a capture already refused. Which clauses an entry wrote is the item's own
 /// <see cref="DataItem.Written"/>.
 /// </summary>
 public sealed class ClauseFacts
@@ -131,11 +131,11 @@ public sealed class ClauseFacts
     private readonly Dictionary<DataItem, ValidationClauses> _validationClauses = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Clause operands whose written shape <c>DataNameOperands.ScreenDataNameShape</c> already refused, keyed by their
-    /// source text — read by the clause-operand resolvers so one fault draws one verdict. A written reference always contains a
+    /// source text: read by the clause-operand resolvers so one fault draws one verdict. A written reference always contains a
     /// space or a parenthesis where a data-name cannot, so the key can never collide with a real one.</summary>
     internal IReadOnlySet<string> RefusedClauseOperands => _refusedClauseOperands;
 
-    /// <summary>Every written level-88 and the entry it follows, in source order — read by
+    /// <summary>Every written level-88 and the entry it follows, in source order: read by
     /// <see cref="Passes.CheckConditionNameAssociationsPass.Run"/>.</summary>
     internal IReadOnlyList<ConditionAssociation> ConditionAssociations => _conditionAssociations;
 
@@ -149,7 +149,7 @@ public sealed class ClauseFacts
     /// entries are specified in the data division" (§2002:14.8.46.3 GR6e).</summary>
     internal IReadOnlyList<ValidationClauses> ValidationClauseEntries { get; private set; } = [];
 
-    /// <summary>The same facts of the TYPE DECLARATIONS' entries, which describe no storage (§2023:13.18.58.4 GR2): no VALIDATE statement reaches
+    /// <summary>The same facts of the TYPE declarations' entries, which describe no storage (§2023:13.18.58.4 GR2): no VALIDATE statement reaches
     /// one, and what its own text decides is screened once, where it is written.</summary>
     internal IReadOnlyList<ValidationClauses> ValidationClauseDeclarations { get; private set; } = [];
 

@@ -7,14 +7,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <summary>The files an input-output statement operates on, and the one input-output operation a statement is (ISO §2023:9.1.13.1).</summary>
 internal static class IoStatements
 {
-    // ── Source 1: the statement SHAPE ────────────────────────────────────────────────────────────────────────
+    // ── The statement shape ──────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The files an I-O statement touches (§2023:9.1.13.1 — every I-O verb is an I-O operation, including UNLOCK
+    /// <summary>The files an I-O statement touches (§2023:9.1.13.1, every I-O verb is an I-O operation, including UNLOCK
     /// (§2023:14.9.47) and the DELETE statement's FILE format (§2023:14.9.10 Format 2)). The SORT and
     /// MERGE statements' USING / GIVING transfers perform as-if OPEN / READ / WRITE / CLOSE "such that any applicable USE
     /// procedures are executed" (§2023:14.9.40.4 GR12 / GR15, §2023:14.9.24.4 GR7 / GR12), each rendering
-    /// <c>SequentialIoEmitter.EmitUseHook</c>, whose EC-I-O raise reads THIS statement's per-file mask — with no entry
-    /// here the mask is always 0 and `&gt;&gt;TURN EC-I-O CHECKING ON` over a SORT USING a missing file runs no declarative.
+    /// <c>SequentialIoEmitter.EmitUseHook</c>, whose EC-I-O raise reads this statement's per-file mask: with no entry
+    /// here the mask would be 0 and `&gt;&gt;TURN EC-I-O CHECKING ON` over a SORT USING a missing file would run no declarative.
     /// A bound statement that carries a FileModel belongs here.</summary>
     internal static IEnumerable<FileModel> IoFilesOf(BoundStatement s) => s switch
     {
@@ -32,7 +32,7 @@ internal static class IoStatements
         BoundKeyedStart k => [k.File],
         BoundSort so => so.Using.Concat(so.Giving),
         BoundMerge mg => mg.Using.Concat(mg.Giving),
-        // A COMMIT or ROLLBACK the medium refuses raises EC-I-O-PERMANENT-ERROR for the refused file (docs/CONFORMANCE.md
+        // A COMMIT or ROLLBACK the medium refuses raises EC-I-O-PERMANENT-ERROR for the refused file (docs/conformance
         // §5, A.4.3 (a)): this element's files under commit control, and the
         // GLOBAL files of its containers it can name, whose checking a directive naming one decides.
         BoundCommitRollback cr => cr.Files.Concat(cr.ForeignFiles),

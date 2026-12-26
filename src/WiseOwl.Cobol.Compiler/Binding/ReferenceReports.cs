@@ -5,16 +5,13 @@ using Antlr4.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ <b>ONE REPORT PER WRITTEN REFERENCE, IN ONE LEDGER</b>. Several binders ask about the same
+/// <b>One report per written reference, in one ledger</b>. Several binders ask about the same
 /// written reference (SET classifies its operand and then binds it; a receiving chokepoint resolves what a screen already
 /// resolved), and each such ask must reach the same answer while the reference is reported once. The ledger is keyed by
-/// the written node's IDENTITY (a <see cref="ParserRuleContext"/> or a token) and by the rule the report is about, so a
+/// the written node's identity (a <see cref="ParserRuleContext"/> or a token) and by the rule the report is about, so a
 /// reference refused under one rule is still asked the next. A <see cref="ReferenceResolver"/> and its prober share one;
 /// the resolver's <see cref="ReferenceResolver.ReportOnce"/> is the one way to ask it, and a probe is never granted a
 /// report.
-/// <para>It replaced seven sets on three types (the resolver's <c>Diagnosed</c>, the qualification part's index-name,
-/// qualified-index gate and LINKAGE-leg sets, and the condition binder's three condition-name sets), the resolver's each
-/// with its own reader of the probe flag.</para>
 /// </summary>
 internal sealed class ReferenceReports
 {
@@ -41,7 +38,7 @@ internal sealed class ReferenceReports
     }
 }
 
-/// <summary>What a report about a written reference is about — the key <see cref="ReferenceReports"/> counts once by.</summary>
+/// <summary>What a report about a written reference is about: the key <see cref="ReferenceReports"/> counts once by.</summary>
 internal enum ReferenceReportRule
 {
     /// <summary>The reference or reference modifier itself: an undefined or refused name, a rejected shape, a screen of

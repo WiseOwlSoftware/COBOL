@@ -10,15 +10,15 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE SEQUENCE AXIS OF A PLACEMENT RULE — where a statement stands among the statements written beside it.
+/// The SEQUENCE axis of a placement rule, where a statement stands among the statements written beside it.
 /// <see cref="EnclosingContext"/> answers "what is this statement INSIDE?" (source element,
 /// PERFORM, WHEN phrase, declarative); it cannot answer the question a second family of rules asks: which
-/// SEQUENCE of statements is this one in, and where? ISO states three rules over that axis — §2023:14.9.14.3 SR1
+/// SEQUENCE of statements is this one in, and where? ISO states three rules over that axis, §2023:14.9.14.3 SR1
 /// (a bare EXIT is a sentence by itself, the only sentence in its paragraph), §2023:14.9.17.3 SR2 (a Format 1 GO TO is
 /// the last statement of its consecutive sequence of imperative statements) and §2023:14.9.42.3 SR1 (STOP is the last
-/// statement of its block) — and each was accepted silently, because the binder had no place to ask.
+/// statement of its block).
 ///
-/// <para><b>A sequence of statements and a consecutive sequence of IMPERATIVE statements are different things</b>.
+/// <para><b>A sequence of statements and a consecutive sequence of imperative statements are different things</b>.
 /// §2023:14.5.1: "Any statement with a conditional phrase that is not terminated by its explicit scope
 /// terminator is a conditional statement", so a sentence or phrase may end in a conditional statement (an IF or an
 /// EVALUATE without its END-, an ADD with ON SIZE ERROR and no END-ADD), and that statement is not part of the
@@ -31,12 +31,12 @@ using Core = CobolParserCore;
 /// delimited-scope statement), and every <c>sentence</c> is an element of exactly one paragraph, section header
 /// run or procedure-division header run. So the position is a pure function of the statement's own ancestors:
 /// it needs no cursor, cannot go stale, and is the same for a statement bound twice. The cursor-based
-/// <see cref="BinderContext.Enclosing"/> remains the answer for rules about CONTAINMENT.</para>
+/// <see cref="BinderContext.Enclosing"/> remains the answer for rules about containment.</para>
 ///
 /// <para><b>The two sequence kinds are different on purpose.</b> A <c>sentence</c>'s statements end at its period;
 /// a <c>statementBlock</c>'s end at the phrase's end (ELSE, END-IF, WHEN, ...). §2023:14.9.17.3 SR2 and §2023:14.9.42.3 SR1
-/// are stated over EITHER, so <see cref="EndsImperativeRun"/> is asked of both; §2023:14.9.14.3 SR1 is stated over the
-/// SENTENCE only, so <see cref="IsSentenceByItself"/> is false for an EXIT inside a phrase — the sentence it is in is the
+/// are stated over either, so <see cref="EndsImperativeRun"/> is asked of both; §2023:14.9.14.3 SR1 is stated over the
+/// SENTENCE only, so <see cref="IsSentenceByItself"/> is false for an EXIT inside a phrase: the sentence it is in is the
 /// enclosing statement's.</para>
 /// </summary>
 internal readonly struct StatementPosition
@@ -62,9 +62,9 @@ internal readonly struct StatementPosition
     /// <summary>Is the statement the last of its sequence (the sentence's or the phrase's statements)?</summary>
     public bool IsLast => Index == _siblings.Length - 1;
 
-    /// <summary>Does the statement end its CONSECUTIVE SEQUENCE OF IMPERATIVE STATEMENTS — the predicate §2023:14.9.17.3
+    /// <summary>Does the statement end its consecutive SEQUENCE of imperative statements: the predicate §2023:14.9.17.3
     /// SR2 states as "the last statement in that sequence" (and D-SEQ reads §2023:14.9.42.3 SR1's "discreet block of code"
-    /// as the same run)? True when nothing follows it in its sequence, or when what follows is a CONDITIONAL
+    /// as the same run)? True when nothing follows it in its sequence, or when what follows is a conditional
     /// statement (§2023:14.5.1, <see cref="ConditionalStatements.IsConditional"/>), which ends the imperative run. A
     /// conditional statement is always the last of its sequence (§2023:14.5.3.3 3) and 4): only a separator period or
     /// the end of a containing statement or phrase ends it), so the next statement is the only one to ask.</summary>
@@ -78,19 +78,19 @@ internal readonly struct StatementPosition
     /// phrase's <c>statementBlock</c> (it is then nested in another statement, never a sentence of its own).</summary>
     public Core.SentenceContext? Sentence => Sequence as Core.SentenceContext;
 
-    /// <summary>Is the statement the whole of a sentence — "in a sentence by itself" (§2023:14.9.14.3 SR1)?</summary>
+    /// <summary>Is the statement the whole of a sentence: "in a sentence by itself" (§2023:14.9.14.3 SR1)?</summary>
     public bool IsSentenceByItself => Sentence is not null && _siblings.Length == 1;
 
-    /// <summary>How many sentences the statement's sentence shares its paragraph with, itself included — the
+    /// <summary>How many sentences the statement's sentence shares its paragraph with, itself included, the
     /// paragraph being §2023:14.4.3's: a paragraph-name and its sentences, or, with the name omitted, the sentences
-    /// after the procedure division header or a section header (so a section without paragraphs is ONE such
+    /// after the procedure division header or a section header (so a section without paragraphs is one such
     /// paragraph, the second alternative of §2023:14.9.14.3 SR1). Zero when the statement is not a sentence's
     /// element.</summary>
     public int SentencesInParagraph =>
         Sentence?.Parent is ParserRuleContext paragraph ? paragraph.GetRuleContexts<Core.SentenceContext>().Length : 0;
 
     /// <summary>The position of <paramref name="s"/>. TOTAL by the grammar: a <c>statement</c> is an element of a
-    /// <c>sentence</c> or of a <c>statementBlock</c> and of nothing else, so the throw is a drift detector — a
+    /// <c>sentence</c> or of a <c>statementBlock</c> and of nothing else, so the throw is a drift detector, a
     /// third container added to the grammar must be given a meaning here, never read as "no sequence".</summary>
     public static StatementPosition Of(Core.StatementContext s) => s.Parent switch
     {
@@ -105,7 +105,7 @@ internal readonly struct StatementPosition
 }
 
 /// <summary>
-/// ⛔ THE SEQUENCE-PLACEMENT ASKERS — one ROW per rule stated over a statement sequence, one check
+/// The SEQUENCE-PLACEMENT askers: one row per rule stated over a statement sequence, one check
 /// (<see cref="RefusedOutOfSequence"/>) asked of every statement by the statement funnel. A verb
 /// binder never asks it: the funnel is the one place every statement passes through, so a rule added as a row
 /// cannot be missed by a verb that forgets to ask.
@@ -114,22 +114,22 @@ internal readonly struct StatementPosition
 /// asked only where that statement exists: §1985:VI.6.15.3 SR3's single-statement paragraph of the target-less GO TO
 /// (<see cref="BareGoToAlone"/>).</para>
 ///
-/// <para>The next rule of this shape — §2023:14.9.19's required consequent, an EXIT PROGRAM or GOBACK sequence rule an
-/// older edition states — is a row: a statement-shape probe, a descriptor, and a predicate over
+/// <para>The next rule of this shape (§2023:14.9.19's required consequent, an EXIT PROGRAM or GOBACK sequence rule an
+/// older edition states) is a row: a statement-shape probe, a descriptor, and a predicate over
 /// <see cref="StatementPosition"/>.</para>
 /// </summary>
 internal static partial class PlacementRules
 {
     /// <summary>One placement rule over the statement sequence: the descriptor it reports, the rule as the
-    /// diagnostic quotes it, and the predicate — null when the position is legal, else why it is not.
-    /// <paramref name="Construct"/> names the constructs.json row of a statement that exists only in some editions;
+    /// diagnostic quotes it, and the predicate, null when the position is legal, else why it is not.
+    /// <paramref name="Construct"/> names the construct-registry row (<see cref="Constructs"/>) of a statement that exists only in some editions;
     /// where the row is not available the edition gate (COBOL0902) is the whole answer and the rule is not asked.</summary>
     private sealed record SequenceRule(
         DiagnosticDescriptor Descriptor, string Cite, string Shall, Func<StatementPosition, string?> Violation,
         EditionRuleText? At2002, EditionRuleText? At2014,
         string? Construct = null, string? Cite1985 = null, string? Shall1985 = null)
     {
-        /// <summary>The rule's citation in the edition in force: each edition's own (kb/Work PB4950, PB6488). A null
+        /// <summary>The rule's citation in the edition in force: each edition's own. A null
         /// <see cref="At2002"/> or <see cref="At2014"/> is a row whose rule that edition does not have (the 1985-only row).</summary>
         public string CiteIn(EditionInfo edition) =>
             edition.Cite(Cite1985 ?? Cite, Cite, y2002: At2002?.Cite, y2014: At2014?.Cite);
@@ -156,7 +156,7 @@ internal static partial class PlacementRules
         "If a STOP statement appears in a consecutive sequence of imperative statements within a sentence, it shall "
         + "appear as the last statement in that sequence";
 
-    /// <summary>§2023:14.9.14.3 SR1 — Format 1 only: a sentence by itself AND the only sentence of its paragraph.</summary>
+    /// <summary>§2023:14.9.14.3 SR1: Format 1 only: a sentence by itself and the only sentence of its paragraph.</summary>
     private static readonly SequenceRule ExitAlone = new(
         DiagnosticCatalog.ExitNotAlone, "ISO §2023:14.9.14.3 SR1",
         "The EXIT statement shall appear in a sentence by itself that shall be the only sentence in the paragraph "
@@ -173,7 +173,7 @@ internal static partial class PlacementRules
         Cite1985: "§1985:VI.6.14.3 SR1",
         Shall1985: "The EXIT statement must appear only in a sentence by itself and comprise the only sentence in the paragraph");
 
-    /// <summary>§2023:14.9.17.3 SR2 — a Format 1 GO TO ends its consecutive sequence of imperative statements.</summary>
+    /// <summary>§2023:14.9.17.3 SR2: a Format 1 GO TO ends its consecutive sequence of imperative statements.</summary>
     private static readonly SequenceRule GoToLast = new(
         DiagnosticCatalog.GoToNotLast, "ISO §2023:14.9.17.3 SR2",
         "A Format 1 GO TO that appears in a consecutive sequence of imperative statements shall be the last "
@@ -184,7 +184,7 @@ internal static partial class PlacementRules
         Cite1985: "§1985:VI.6.15.3 SR4",
         Shall1985: "If a GO TO statement represented by format 1 appears in a consecutive sequence of imperative statements within a sentence, it must appear as the last statement in that sequence");
 
-    /// <summary>§2023:14.9.42.3 SR1 — STOP ends its block of code (read as the same imperative run; D-SEQ).</summary>
+    /// <summary>§2023:14.9.42.3 SR1: STOP ends its block of code (read as the same imperative run; D-SEQ).</summary>
     private static readonly SequenceRule StopLast = new(
         DiagnosticCatalog.StopNotLast, "ISO §2023:14.9.42.3 SR1",
         "The STOP statement shall be specified only as the last statement in any discreet block of code",
@@ -194,7 +194,7 @@ internal static partial class PlacementRules
         Cite1985: "§1985:VI.6.24.3 SR2",
         Shall1985: "If a STOP RUN statement appears in a consecutive sequence of imperative statements within a sentence, it must appear as the last statement in that sequence");
 
-    /// <summary>§1985:VI.6.15.3 SR3 — the X3.23-1985 target-less GO TO is the whole of its paragraph. The
+    /// <summary>§1985:VI.6.15.3 SR3: the X3.23-1985 target-less GO TO is the whole of its paragraph. The
     /// statement exists at 85 only (row <c>bare-goto-removed-2002</c>), so the rule is asked there.</summary>
     private static readonly SequenceRule BareGoToAlone = new(
         DiagnosticCatalog.BareGoToNotAlone, "§1985:VI.6.15.3 SR3",
@@ -215,12 +215,12 @@ internal static partial class PlacementRules
               + "sequence, which can never execute";
 
     /// <summary>The sequence rule that governs <paramref name="s"/>, or null for the statements that carry none
-    /// (almost all of them — the probe is one type test on the statement's only child, so the funnel pays nothing
+    /// (almost all of them, the probe is one type test on the statement's only child, so the funnel pays nothing
     /// for the rest). The shape tests are the printed formats the rules name: a bare EXIT is Format 1 alone
-    /// (§2023:14.9.14.2), a GO TO is Format 1 unless it is the DEPENDING Format 2 — the 1985 target-less GO TO is
+    /// (§2023:14.9.14.2), a GO TO is Format 1 unless it is the DEPENDING Format 2, the 1985 target-less GO TO is
     /// that edition's Format 1 (its procedure-name is optional there, and ALTER supplies it), held to its own and
-    /// stricter rule, the whole of a single statement paragraph (§1985:VI.6.15.3 SR3) — and a STOP is the STOP RUN statement, the only STOP §2023:14.9.42 has. The X3.23-1985 STOP literal
-    /// (deleted 2002) is not governed: it communicates to the operator and CONTINUES with the next statement
+    /// stricter rule, the whole of a single statement paragraph (§1985:VI.6.15.3 SR3), and a STOP is the STOP RUN statement, the only STOP §2023:14.9.42 has. The X3.23-1985 STOP literal
+    /// (deleted 2002) is not governed: it communicates to the operator and continues with the next statement
     /// (<see cref="Bound.BoundStopLiteral"/>), so a statement after it does execute and nothing makes it last.</summary>
     private static SequenceRule? SequenceRuleOf(Core.StatementContext s) => s.GetChild(0) switch
     {
@@ -236,9 +236,9 @@ internal static partial class PlacementRules
     };
 
     /// <summary>Is <paramref name="s"/> written where the sequence rule for its verb forbids (ISO §2023:14.9.14.3 SR1,
-    /// §2023:14.9.17.3 SR2, §2023:14.9.42.3 SR1)? TRUE when REFUSED — the diagnostic has been reported at the statement —
+    /// §2023:14.9.17.3 SR2, §2023:14.9.42.3 SR1)? TRUE when refused (the diagnostic has been reported at the statement)
     /// so the funnel reads <c>if (PlacementRules.RefusedOutOfSequence(ctx, s)) core = BoundRejected.Reported(…);</c>.
-    /// Asked of the PARSE TREE, so the verdict is the same wherever and however often the statement binds.</summary>
+    /// Asked of the parse tree, so the verdict is the same wherever and however often the statement binds.</summary>
     public static bool RefusedOutOfSequence(BinderContext ctx, Core.StatementContext s)
     {
         if (SequenceRuleOf(s) is not { } rule

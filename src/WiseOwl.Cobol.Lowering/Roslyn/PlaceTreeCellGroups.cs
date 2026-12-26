@@ -6,12 +6,12 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
-/// <summary>The variable-length group of a cell-backed class (an EXTERNAL record, a BASED record over a cell) as its §2023:8.5.1.12 COMPONENT CARRIER: its dynamic-length items
+/// <summary>The variable-length group of a cell-backed class (an EXTERNAL record, a BASED record over a cell) as its §2023:8.5.1.12 component carrier: its dynamic-length items
 /// and dynamic-capacity tables live in the cell's component slots (<see cref="VarGroupWindow"/>), apart from the fixed run, and the carrier holds every component apart,
 /// so a group moved whole through it is the group that was read (the contiguous image, §2023:8.5.1.11.2, cannot be cut back into components unambiguously).</summary>
 internal sealed partial class PlaceTree
 {
-    /// <summary>⛔ THE CARRIER OF A CELL-BACKED VARIABLE-LENGTH GROUP AT ITS MAXIMUM EXTENT, as a whole-group move reads it:
+    /// <summary>The carrier of a cell-backed variable-length group at its maximum extent, as a whole-group move reads it:
     /// <c>StorageCell.VarGroupAt</c> over the window, an OCCURS DEPENDING table the group holds at its maximum (§2023:14.8.2.2, "the maximum length is used"). A group of any
     /// other storage, and one that holds such a table with no current-extent image (the Tier-C island), refuses.</summary>
     public EmitExpr CellVarGroupCarrier(Place group)
@@ -23,7 +23,7 @@ internal sealed partial class PlaceTree
             CellLayoutNodes.AnyShape(window.DynElem) ? CellLayoutNodes.Shapes(_b, window.DynElem) : _b.Omitted(at, 7), _b.Omitted(at, 8));
     }
 
-    /// <summary>The store of a component carrier into a cell-backed variable-length group as its STORAGE: with
+    /// <summary>The store of a component carrier into a cell-backed variable-length group as its storage: with
     /// <c>formalStorage</c>, <c>StorageCell.StoreVarGroupAt</c> over the window, the whole OCCURS DEPENDING table stored, and each dynamic-length member keeping the carrier's whole
     /// content (the storage the carrier was read from, not a store through a receiving description, §2023:8.5.1.10.4).</summary>
     public EmitStmt WriteCellVarGroupStorage(Place group, EmitExpr carrier)

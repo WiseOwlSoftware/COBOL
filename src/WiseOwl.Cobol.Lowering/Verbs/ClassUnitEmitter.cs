@@ -12,12 +12,12 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ A CLASS DEFINITION AS THE TYPES OF ITS DERIVATION (ISO §2023:11.3; OO deep-dive D1-D11): its object and factory types, the copies it carries of its other superclasses'
+/// A class definition as the types of its derivation (ISO §2023:11.3): its object and factory types, the copies it carries of its other superclasses'
 /// definitions, and the interfaces it is known by. One routine renders every one of them (<see cref="EmitTypeHalf"/>), as a unit of its own: <see cref="ProgramEmitter.BeginUnit"/>
-/// re-creates the per-unit collaborators at each, so this run-unit scoped emitter reads them through the LIVE <see cref="ProgramEmitter.Current"/>, never a captured copy.
+/// re-creates the per-unit collaborators at each, so this run-unit scoped emitter reads them through the live <see cref="ProgramEmitter.Current"/>, never a captured copy.
 /// <para>The adapters and the imported types arrive from the immutable <c>BoundCompilation</c> (never the bind host's session state), and no OO answer is asked of the class table: the
 /// binder wrote each into the bound data.</para>
-/// <para>Every class carries its <c>[CobolUnit]</c>, and under <c>--repository-update on</c> its whole record (DESIGN-external-repository §7.1, §9.1): the class's facts, each method's
+/// <para>Every class carries its <c>[CobolUnit]</c>, and under <c>--repository-update on</c> its whole record: the class's facts, each method's
 /// on the CLR method that implements it, each property's on the type of its accessors (§2023:6.2). The record is the one the binder wrote (<see cref="OoClassUnit.Record"/>): this
 /// emitter transcribes it and never encodes one.</para>
 /// </summary>
@@ -30,23 +30,23 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
     private EmitContext Ctx => U.Ctx;
 
     /// <summary>
-    /// Emit one COBOL class as a real C# class (deep-dive D1/D2/D3/D7): instance fields from OBJECT data
-    /// (VALUE clauses become field initializers — the generated public parameterless ctor IS the predefined
-    /// NEW factory, D4: C# runs base-then-derived initialization exactly like COBOL's inherited-then-own
+    /// Emit one COBOL class as real C# classes: instance fields from OBJECT data
+    /// (VALUE clauses become field initializers, and the public parameterless constructor is the initialization New runs:
+    /// C# runs base-then-derived initialization exactly like COBOL's inherited-then-own
     /// order), one <c>public virtual</c> method per METHOD-ID whose body runs its exit-bounded pc range, and
-    /// ONE <c>__Dispatch</c> over the class's whole method-paragraph space (the same dispatcher body a program
-    /// class gets — the emit-into-a-type reuse). Runs on the SAME per-unit emitter-state switch as
-    /// <c>ProgramClassEmitter.EmitProgramClass</c>. Returns the class unit's text, in order: each type half's and each class
-    /// interface's run of the module's top-level text, which the module's builder places as the unit's body (kb/Work PB6980).
+    /// one <c>__Dispatch</c> over the class's whole method-paragraph space (the same dispatcher body a program
+    /// class gets, the emit-into-a-type reuse). Runs on the same per-unit emitter-state switch as
+    /// <c>ProgramClassEmitter.EmitProgramClass</c>. Returns the class unit's types in three lists: the object and factory
+    /// halves, the class interfaces, and the copies of superclass definitions.
     /// </summary>
     public (ImmutableArray<TypeDecl> Halves, ImmutableArray<TypeDecl> Interfaces, ImmutableArray<TypeDecl> Copies) EmitClassUnit(OoClassUnit cls, IReadOnlyList<OoClassUnit> group)
     {
-        // The INSTANCE class (D1/D2 + slice 3a: `: BASE` when the class INHERITS, else the CobolObject runtime root; Roslyn
-        // needs no declaration ordering). A class with several superclasses derives from its FIRST, through the copies it
-        // carries of the others' definitions, stacked above it nearest first (CopyBaseOf). The DIRECT
-        // IMPLEMENTS list joins the base list (§2023:11.8 — the closure arrives transitively at the C# level), and a CARRIED
-        // class's interface with it; covariant-return conformances render as EXPLICIT interface implementations (D-I1's
-        // adapter cure: C# forbids covariant interface implementations that §2023:9.3.8.2.3 5a/5c2 permit).
+        // The instance class (`: BASE` when the class INHERITS, else the CobolObject runtime root; Roslyn
+        // needs no declaration ordering). A class with several superclasses derives from its first, through the copies it
+        // carries of the others' definitions, stacked above it nearest first (CopyBaseOf). The direct
+        // implements list joins the base list (§2023:11.8, the closure arrives transitively at the C# level), and a carried
+        // class's interface with it; covariant-return conformances render as explicit interface implementations, adapters
+        // that are needed because C# forbids covariant interface implementations that §2023:9.3.8.2.3 5a/5c2 permit.
         // A copy whose lineage holds a copy stacked above it implements its interfaces here (OoClassSymbol.CopiesImplementedAt).
         var copies = cls.Symbol.CopiedSuperclasses();
         var implementedHere = cls.Symbol.CopiesImplementedAt(0).ToList();
@@ -61,16 +61,16 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
         var instExtras = new List<EmitMember>(adapters.Adapters(members, cls.Symbol, instSelf, cls.Symbol, factory: false));
         foreach (var c in implementedHere) instExtras.AddRange(adapters.Adapters(members, cls.Symbol, instSelf, c, factory: false));
         instExtras.AddRange(adapters.ClassInterfaceAdapters(members, cls.Symbol, 0, instSelf, factory: false));   // §2002:11.2.2 SR7: one name, two inherited prototypes
-        // §2023:16.2.2.2 GR1 — FactoryObject "determines the class of the object": the runtime BASE reads it from this
+        // §2023:16.2.2.2 GR1, FactoryObject "determines the class of the object": the runtime BASE reads it from this
         // override, and the most-derived class's override is the runtime class's factory. Only a class that has
         // BASE's object interface has one (§2023:16.1: "This use is not required").
         bool lifeCycle = cls.Symbol.InheritsStandardBase;
-        // §2023:9.3.6 match rule 3 d) 4./5. — "the class specified in the invocation" of a universal INVOKE is the class of the
+        // §2023:9.3.6 match rule 3 d) 4./5.: "the class specified in the invocation" of a universal INVOKE is the class of the
         // object it runs on; each half names the other half's type, so the run-time relation can ask an ACTIVE-CLASS
         // formal's question of either (CobolObject.__FactoryClassType / __InstanceClassType).
         instExtras.Add(ClassHalfMembers.FactoryClassTypeOverride(members, cls.Symbol.FactoryClrName));
         if (lifeCycle) instExtras.Add(ClassHalfMembers.FactoryOfClassOverride(members, cls.Symbol.FactoryClrName));   // FactoryObject (ISO §2023:16.2.2.2 GR1)
-        // The class's repository record (ISO §2023:8.13; DESIGN-external-repository §6.2): its [CobolUnit] always, and with
+        // The class's repository record (ISO §2023:8.13): its [CobolUnit] always, and with
         // --repository-update on its facts and tables on this type, each method's on its CLR method, each property's on the
         // type of its accessors. The record's methods are the object roster, then the factory roster (the binder's encoder).
         var record = cls.Record;
@@ -81,7 +81,7 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
                 .Concat(RepositoryAttributes.PropertyAttributes(record.Class!, factory: false))
                 .Concat(record.Class!.Definition is { } definition ? [RepositoryAttributes.DefinitionAttribute(definition)] : []));
         // A class whose module publishes its record can be imported and inherited, so every type of its derivation renders each
-        // method's SUPER target, which a SUPER in the importing module reaches (DESIGN-external-repository §6.2).
+        // method's SUPER target, which a SUPER in the importing module reaches.
         bool publishes = record is not null && !cls.Symbol.IsFinal;
         var text = ImmutableArray.CreateBuilder<TypeDecl>();
         text.Add(EmitTypeHalf(new(cls.Symbol, 0, Factory: false, publishes), cls.Name, cls.Symbol.ClrName, cls.Symbol.HalfKey(factory: false), instBase, instFaces,
@@ -91,9 +91,9 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
             typeAttributes: instAttributes,
             methodRecords: methodRecords?.Take(cls.Symbol.Methods.Count).ToList()));
 
-        // The FACTORY class (brief D11 — a REAL sibling singleton, NEVER statics: §2023:8.6.4 per-class copies of
+        // The factory class (a real sibling singleton, never statics: §2023:8.6.4 per-class copies of
         // inherited factory data; SELF-in-factory polymorphism SR4f + GR2; §2023:9.3.6 chain resolution). Every
-        // CLASS-ID emits one — a class with no FACTORY paragraph still needs its own factory object and a
+        // CLASS-ID emits one: a class with no FACTORY paragraph still needs its own factory object and a
         // chain node for inherited factory methods.
         var facBase = CarrierTypes.OfClass(CopyBaseOf(cls.Symbol, copies, 0, factory: true));
         var facFaces = cls.Symbol.FactoryImplements.Select(i => i.ClrName)
@@ -110,9 +110,9 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
         foreach (var c in implementedHere.Prepend(cls.Symbol)) extras.AddRange(adapters.Adapters(members, cls.Symbol, facSelf, c, factory: true));
         extras.AddRange(adapters.ClassInterfaceAdapters(members, cls.Symbol, 0, facSelf, factory: true));
         // New's creation step (§2023:16.2.1.2 GR1), exactly when the class has BaseFactoryInterface through INHERITS
-        // (§2023:16.2; §2023:9.3.9): a covariant override of __FACTORY_BASE.__Create, so New invoked on a subclass's factory —
-        // or through SELF in an inherited factory method — creates the RUNTIME factory's class. The generated
-        // constructor IS the initialization (deep-dive D4); __FACTORY_BASE.__New wraps it with GR2's
+        // (§2023:16.2; §2023:9.3.9): a covariant override of __FACTORY_BASE.__Create, so New invoked on a subclass's factory
+        // (or through SELF in an inherited factory method) creates the runtime factory's class. The generated
+        // constructor is the initialization; __FACTORY_BASE.__New wraps it with GR2's
         // resource-failure leg. A class that does not inherit BASE has no New at all.
         if (lifeCycle)
             extras.Add(ClassHalfMembers.CreateOverride(members, cls.Symbol.ClrName, CarrierTypes.OfClass(CopyBaseOf(cls.Symbol, copies, copies.Count, factory: true)),
@@ -140,7 +140,7 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
 
     /// <summary>The C# base of the emitted type at <paramref name="position"/> of a class's derivation stack: position 0 is the
     /// class's own type, position k (1-based) its k-th copy (<see cref="EmitCopy"/>). Each derives from the copy below it, and the
-    /// last from the emitted base's type — the derivation every C# base call walks.</summary>
+    /// last from the emitted base's type: the derivation every C# base call walks.</summary>
     private static ClrTypeName CopyBaseOf(OoClassSymbol cls, IReadOnlyList<OoClassSymbol> copies, int position, bool factory)
     {
         if (position >= copies.Count && cls.EmittedBase is null) return ObjectRefDescriptor.UniversalClrName;
@@ -148,10 +148,10 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
         return factory ? NamingConvention.FactoryClassName(type) : type;
     }
 
-    /// <summary>⛔ ONE COPY OF A SUPERCLASS'S DEFINITIONS (§2002:9.3.9 NOTE: "the subclasses are treated as if their source code had a
+    /// <summary>One copy of a superclass's definitions (§2002:9.3.9 NOTE: "the subclasses are treated as if their source code had a
     /// copy of the superclass definitions"). The <paramref name="k"/>-th class of
-    /// <see cref="OoClassSymbol.CopiedSuperclasses"/> renders a second time — its object and factory halves, from its OWN bound
-    /// unit, by the same <see cref="EmitTypeHalf"/> — as two types of <paramref name="cls"/>'s derivation stack, so every object of
+    /// <see cref="OoClassSymbol.CopiedSuperclasses"/> renders a second time (its object and factory halves, from its own bound
+    /// unit, by the same <see cref="EmitTypeHalf"/>) as two types of <paramref name="cls"/>'s derivation stack, so every object of
     /// <paramref name="cls"/> has its own copy of that class's data (§2002:9.3.9: "Each instance object has its own copy of
     /// inherited data") and runs its methods with SELF the object itself. A copy renders the methods
     /// <see cref="OoClassSymbol.CopyRenders"/> names (method resolution inspects the lineage in the order §2002:9.3.5 GRL2.2
@@ -177,7 +177,7 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
             List<EmitMember> adapterExtras = [.. implementedHere.SelectMany(c => adapters.Adapters(members, cls, self, c, factory)),
                 .. adapters.ClassInterfaceAdapters(members, cls, k + 1, self, factory)];
             // A copy of an imported class: its factory type, initialized before any of its methods runs (RunUnit.FactoryObject), verifies the
-            // deployed class still carries the definition the copy was made from (docs/OO_DESIGN.md, "A copy of an imported class", R2).
+            // deployed class still carries the definition the copy was made from.
             StaticConstructorDecl? typeInitializer = factory && copied.CopyOf is { } imported ? ClassHalfMembers.CopiedDefinitionCheck(members, imported) : null;
             halves.Add(EmitTypeHalf(new(cls, k + 1, factory, publishes), copied.Name, factory ? NamingConvention.FactoryClassName(type) : type, copied.HalfKey(factory), copyBase, copyFaces,
                 factory ? of.FactoryData : of.Data, factory ? of.FactoryPlaces : of.Places, factory ? of.FactoryBound : of.Bound,
@@ -188,8 +188,8 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
         return halves.MoveToImmutable();
     }
 
-    /// <summary>The emit-into-a-type parameterization, realized (deep-dive Summary): ONE routine renders
-    /// fields + methods + dispatch into a named type — called for the instance class and the factory class
+    /// <summary>One routine renders
+    /// fields + methods + dispatch into a named type, called for the instance class and the factory class
     /// of every CLASS-ID (identical machinery; only the type identity, base, data forest, roster, and header
     /// extras differ). <paramref name="typeAttributes"/> are the type's repository attributes and
     /// <paramref name="methodRecords"/>, when the module carries signatures, the roster's method records in roster order. Returns the half as one run of the
@@ -213,37 +213,37 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
             if (typeInitializer is not null) classMembers.Add(typeInitializer);
             foreach (var member in headerMembers) classMembers.Add(member);
             var fields = new DataEmitter(Ctx);
-            classMembers.AddRange(fields.Emit());   // WS → INSTANCE fields (D3/D11); method WS → statics; VALUE inits = field initializers (D4)
-            // The class's OBJECT-COMPUTER members (ISO §2023:12.3.6 — §2023:11.3: a CLASS-ID's ENVIRONMENT DIVISION applies to its
-            // methods): __COLLATE / __COLLATE_NAT as per-type constants, from the ONE helper the program emitter uses
+            classMembers.AddRange(fields.Emit());   // WORKING-STORAGE → instance fields; method WORKING-STORAGE → statics; VALUE inits = field initializers
+            // The class's OBJECT-COMPUTER members (ISO §2023:12.3.6, §2023:11.3: a CLASS-ID's ENVIRONMENT DIVISION applies to its
+            // methods): __COLLATE / __COLLATE_NAT as per-type constants, from the one helper the program emitter uses
             // (a method that compares or cases reads them, so a class that did not declare them would fail with CS0103). The
-            // classification is NOT a field of a class: a method is re-entered on the same object, so each method body
-            // resolves its own activation LOCAL (EmitMethod).
+            // classification is not a field of a class: a method is re-entered on the same object, so each method body
+            // resolves its own activation local (EmitMethod).
             foreach (var member in ObjectComputerEmit.Members(new EmitBuilder(), data, classificationField: false)) classMembers.Add(member);
             var self = CarrierTypes.OfModuleClass(csName);
             var members = new EmitBuilder();
-            foreach (var member in ObjectCellEmitter.ExternalBackings(Ctx, members, data, self)) classMembers.Add(member);   // M2-OO-1i inc 5: a class EXTERNAL FD record → the shared run-unit cell
+            foreach (var member in ObjectCellEmitter.ExternalBackings(Ctx, members, data, self)) classMembers.Add(member);   // a class EXTERNAL FD record → the shared run-unit cell
             // §2023:14.9.23.4 GR7d: each METHOD activation checks the external items its statements can
-            // reference — this factory's or object's — so the half renders their registrations once, and every method
+            // reference (this factory's or object's) so the half renders their registrations once, and every method
             // prologue passes them to the activation boundary with its own §2023:14.8.4.1 mask (EmitMethod).
             if (ExternalDescriptionEmitter.WantsExternalDescribes(data) && roster.Count > 0)
                 classMembers.Add(ExternalDescriptionEmitter.ExternalDescribes(members, data, describerPath, classHalf: true));
             foreach (var member in ObjectCellEmitter.PointerBackings(Ctx, members, data, self)) classMembers.Add(member);   // BASED bridges + ADDRESS-OF cells of object/factory AND method data
-            foreach (var member in U.ReportSection.EmitReportMembers()) classMembers.Add(member);   // M2-OO-1i review: a class REPORT SECTION's engine fields + compose methods (Report Writer is complete)
+            foreach (var member in U.ReportSection.EmitReportMembers()) classMembers.Add(member);   // a class REPORT SECTION's engine fields and compose methods
             foreach (var member in U.ScreenSection.EmitScreenMembers()) classMembers.Add(member);   // a class SCREEN SECTION's engine fields and the methods they call back
-            foreach (var member in FileMembers(csName, baseType, data)) classMembers.Add(member);   // M2-OO-1i: object/factory file connectors + report construction register in an emitted ctor
+            foreach (var member in FileMembers(csName, baseType, data)) classMembers.Add(member);   // object/factory file connectors + report construction register in an emitted ctor
             // A method file verb under >>TURN EC-I-O … CHECKING emits an __IoCheckEc call (§2023:9.1.13.1 fatal-status
-            // default); the class type must declare it. A class has no USE declaratives (Declaratives == null), so
-            // EcEmitIoCheckEc reduces to the status→EC bridge — no __RunUse/__EcDispatch needed (M2-OO-1i review).
-            // C1 (design SSOT §9.10.1): when ANY method has an F3 PERFORM (bound.Ec.HasF3Perform is class-level true),
-            // the class-member __IoCheckEc must carry its frame-first branch (GR17 — a WHEN preempts the USE) and the
-            // class needs the __EcPerform raise-site funnel. Both read Ctx.Element.UnitHasF3Perform AT EMIT TIME, which is false
-            // for the class half (set true only PER METHOD) — so these two class members are emitted under the class members'
-            // own facts (ElementEmissionScope.OfClassMembers). Byte-identical when no method has F3 (HasF3Perform false ⇒ flag false).
+            // default); the class type must declare it. The class-member __IoCheckEc is given no USE declaratives, so
+            // U.Declaratives.EmitIoCheckEc reduces to the status→EC bridge, with no __RunUse/__EcDispatch needed.
+            // When any method has a format 3 PERFORM (bound.Ec.HasF3Perform is true for the class),
+            // the class-member __IoCheckEc must carry its frame-first branch (GR17, a WHEN preempts the USE) and the
+            // class needs the __EcPerform raise-site funnel. Both read Ctx.Element.UnitHasF3Perform at emit time, which is false
+            // for the class half (set true only per METHOD), so these two class members are emitted under the class members'
+            // own facts (ElementEmissionScope.OfClassMembers). When no method has one, HasF3Perform and the flag are false.
             using (Ctx.EnterElement(Ctx.Element.OfClassMembers(bound, roster)))
             {
                 if (bound.Ec is { HasIoChecked: true }) classMembers.Add(U.Declaratives.EmitIoCheckEc([], inMethod: false));
-                if (bound.Ec is { HasF3Perform: true }) classMembers.Add(U.Declaratives.EmitEcPerformMember());   // the raise-site funnel, once per class (§9.10.1-C1)
+                if (bound.Ec is { HasF3Perform: true }) classMembers.Add(U.Declaratives.EmitEcPerformMember());   // the raise-site funnel, once per class
             }
             if (bound.Paragraphs.Count > 0)
             {
@@ -252,7 +252,7 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
                 using var constantFamily = constants.Family(EmitFamily.ObjectOrientedUnits);
                 classMembers.Add(constants.Stamp(new ConstDecl("__N", Visibility.Private, constants.Constant(Int, bound.Paragraphs.Count))));
             }
-            // A SUPER TARGET of this type (OoClassSymbol.SuperTargets) renders its body under the non-virtual target
+            // A SUPER target of this type (OoClassSymbol.SuperTargets) renders its body under the non-virtual target
             // name, which a SUPER call reaches directly, and its method slot, when the type has one, calls it.
             var targets = frame.Stack.SuperTargets.Where(t => t.Position == frame.Position && t.Method.IsFactory == frame.Factory).Select(t => t.Method).ToHashSet();
             // The CLR members for which the class has several methods an invocation can bind (§2023:9.3.6), which its own type selects among.
@@ -281,7 +281,7 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
             foreach (var entry in slotEmitter.SuperEntries(slots)) classMembers.Add(entry);
             // the members that evaluate the clause operands' subscripts the half's code named (ClauseSubscriptMembers), once every method is emitted
             using (Ctx.Tree!.Builder.Family(EmitFamily.ObjectOrientedUnits)) classMembers.AddRange(U.ClauseSubscripts.TakeMembers(Ctx.Tree!.Builder));
-            // D10: the universal-dispatch switch (BOTH halves — a universal reference can hold a factory object)
+            // The universal-dispatch switch (both halves, a universal reference can hold a factory object)
             foreach (var member in new UniversalDispatchEmitter(Ctx, frame, self, U.MethodBoundary, U.MethodCalls, U.BoundaryItems, U.MoveSending, modules).CobolInvokeMembers(cobolName, emits is null ? roster : [.. roster.Where(emits)])) classMembers.Add(member);
             classMembers.AddRange(links.TakeMembers());   // the base calls of methods another module declares
         }
@@ -291,13 +291,13 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
             [.. interfaces.Select(CarrierTypes.OfClass)], classMembers.ToImmutable(), [.. typeAttributes.Select(a => RepositoryAttributeNodes.Node(typeBuilder, a))]) { BaseType = baseType });
     }
 
-    /// <summary>⛔ THE FILE CONNECTORS OF AN OBJECT OR FACTORY (M2-OO-1i; ISO §2023:9.3.1, one connector per object; §2023:9.1.4, closed when the object is deleted): a minted-key
+    /// <summary>The file connectors of an OBJECT or FACTORY (ISO §2023:9.3.1, one connector per object; §2023:9.1.4, closed when the object is deleted): a minted-key
     /// field for each instance file, initialized once per object (a field initializer runs before the constructor's base call and body, so the registration sees it live), and
     /// the constructor that runs its base class's parameterless one, then registers each host file under its key (<see cref="UseTierEmitter.FileKey"/>), then constructs the report engines AFTER their FDs register
-    /// (REPORT_WRITER_DESIGN §4), then tracks each instance file for the implicit CLOSE. An EXTERNAL file has a static literal key and no field; an SD is the runtime's sort work,
-    /// never a host connector. The registration is FileRegistrationEmitter's nodes; the report construction is ReportSectionEmitter's.</summary>
-    /// <para>⛔ Nothing else installs here. Dynamic file assignment (ISO §2023:12.4.5.3 GR3 b / §2023:9.1.21) and the LINAGE operand values (§2023:13.18.34.4 GR6b) travel with
-    /// the OPEN/WRITE statements that read them, so this constructor and DispatchEmitter's <c>__Activate</c> cannot drift apart on them.</para>
+    /// (an engine reads its file's registration), then tracks each instance file for the implicit CLOSE. An EXTERNAL file has a static literal key and no field; an SD is the runtime's sort work,
+    /// never a host connector. The registration is FileRegistrationEmitter's nodes; the report construction is ReportSectionEmitter's.
+    /// <para>Nothing else about a file installs here. Dynamic file assignment (ISO §2023:12.4.5.3 GR3 b / §2023:9.1.21) and the LINAGE operand values (§2023:13.18.34.4 GR6b) travel with
+    /// the OPEN/WRITE statements that read them, so this constructor and DispatchEmitter's <c>__Activate</c> cannot drift apart on them.</para></summary>
     private ImmutableArray<EmitMember> FileMembers(ClrTypeName csName, EmitType baseType, DataBindResult data)
     {
         var hostFiles = data.Files.Declared.Where(f => !f.IsSortMerge).ToList();
@@ -321,10 +321,10 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
         return members.ToImmutable();
     }
 
-    /// <summary>Emit a PARAMETERIZED definition's skeleton (ISO §2023:9.3.12, §2023:9.3.13; DESIGN-external-repository §7.2): a
+    /// <summary>Emit a parameterized definition's skeleton (ISO §2023:9.3.12, §2023:9.3.13): a
     /// <c>public static class</c> that carries the definition's <c>[CobolUnit]</c> and, with <c>--repository-update on</c>
     /// (<paramref name="publishesSignatures"/>, <see cref="BoundCompilation.PublishesSignatures"/>), its <c>[CobolSkeleton]</c> and its <c>[CobolDefinition]</c>.
-    /// The definition itself emits nothing else — its expansions are the classes. A declaration of the module, as nodes (kb/Work PB6980): a type with no member,
+    /// The definition itself emits nothing else: its expansions are the classes. A declaration of the module, as nodes: a type with no member,
     /// its records the repository attributes <see cref="RepositoryAttributeNodes"/> lowers.</summary>
     public static TypeDecl EmitSkeletonUnit(PublishedSkeleton skeleton, bool publishesSignatures)
     {

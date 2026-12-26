@@ -15,7 +15,7 @@
   "citation": "ISO §2023:14.9.42.3 SR1",
   "rule1985": "§1985:VI.6.24.3 SR2",
   "doc": [
-    "COBOL2968 — §2023:14.9.42.3 SR1: a STOP RUN statement followed by an imperative statement in its block",
+    "COBOL2968: §2023:14.9.42.3 SR1: a STOP RUN statement followed by an imperative statement in its block",
     "(read as §2023:14.9.17.3 SR2's consecutive sequence of imperative statements; D-SEQ)."
   ]
 }

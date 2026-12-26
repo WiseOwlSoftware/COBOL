@@ -11,15 +11,12 @@
   ],
   "rule1985": "§1985:IV.4.3.8.2.3 SR4 / §1985:VII.3.7.3 SR1 / §1985:VII.3.7.3 SR3",
   "doc": [
-    "COBOL2025 — the LINAGE clause's own operand syntax rules (ISO §2023:13.18.34.3), screened at the",
-    "file description entry once the data forest is indexed. SR1 — \"Data-name-1, data-name-2,",
-    "data-name-3, and data-name-4 shall not be subject to any OCCURS clauses\" — had no site at all: a LINAGE",
-    "operand naming a table element compiled clean and killed the process at OPEN OUTPUT with a runtime",
-    "\"not resolvable to storage\" throw, where §2023:4.2.2 requires a compile-time indication.",
-    "<para>SR2 (elementary unsigned numeric integer) and SR3 (integer-2 not greater than integer-1) are the",
-    "other two tests of the same screen and report under this code, because the subject is the",
-    "same — this clause's operand breaking one of its own syntax rules — and the message names the rule it",
-    "caught.</para>"
+    "COBOL2025: the LINAGE clause's own operand syntax rules (ISO §2023:13.18.34.3), screened at the",
+    "file description entry once the data forest is indexed. SR1 (\"Data-name-1, data-name-2,",
+    "data-name-3, and data-name-4 shall not be subject to any OCCURS clauses\"), SR2 (elementary unsigned numeric",
+    "integer) and SR3 (integer-2 not greater than integer-1) report under this code, because the subject is the",
+    "same (this clause's operand breaking one of its own syntax rules), and the message names the rule it",
+    "caught."
   ],
   "arms": [
     {

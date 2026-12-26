@@ -5,14 +5,13 @@ using WiseOwl.Cobol.Compiler.Symbols;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-/// <summary>How a class's name is read from what the parser wrote, before its table is asked
-/// (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10), "Typed identification is a token").</summary>
+/// <summary>How a class's name is read from what the parser wrote, before its table is asked.</summary>
 internal enum NameReading
 {
     /// <summary>One word: the key of a context that is exactly one token, or of a <see cref="WrittenWord"/>.</summary>
     Word,
 
-    /// <summary>One word of a configuration-section class: read as <see cref="Word"/>, and a reference to it is a §2023:8.3.2.2 USE of
+    /// <summary>One word of a configuration-section class: read as <see cref="Word"/>, and a reference to it is a §2023:8.3.2.2 use of
     /// the word in the element it is written in (<see cref="NameClassOf.Use"/>). Written only in a context.</summary>
     ConfigurationWord,
 
@@ -28,7 +27,7 @@ internal enum NameReading
 /// A name class a position asks <see cref="SymbolTable.Identify{T}(ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>
 /// for, untyped: what every token shares, so a list of classes of different answer types (a validation's categories) can ask
 /// whether a word is declared in one. Each token is a <see cref="NameClassOf{T}"/> of <see cref="NameClasses"/>; the enum
-/// <see cref="NameClass"/> it carries is what the snapshot and the listing read (kb/Work PB6476 decision 6).
+/// <see cref="NameClass"/> it carries is what the snapshot and the listing read.
 /// </summary>
 internal abstract class NameClassOf
 {
@@ -57,8 +56,8 @@ internal abstract class NameClassOf
 }
 
 /// <summary>
-/// A name class whose identification answers a <typeparamref name="T"/> (docs/rearchitecture/DESIGN-architecture-review.md
-/// section 8.3 (10)): the class the position asks for fixes the answer's type, so the request carries it, an arm
+/// A name class whose identification answers a <typeparamref name="T"/>:
+/// the class the position asks for fixes the answer's type, so the request carries it, an arm
 /// whose answer type changes does not compile, and a caller reads <see cref="IdentifiedName{T}.Symbol"/> with no cast. The
 /// resolver is the class's table lookup; only <see cref="SymbolTable"/> calls it, through the recording funnel (it takes the
 /// <c>CobolName</c> key, which only the store makes).

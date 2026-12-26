@@ -3,10 +3,10 @@
 namespace WiseOwl.Cobol.Runtime.Collation;
 
 /// <summary>
-/// The ONE implementation of UTS #10 S2.1 over a (canonically ordered) UTF-16 text: the code point cursor, the
-/// LONGEST contiguous contraction match starting at a code point, and the DISCONTIGUOUS extension over the following
-/// unblocked non-starters (S2.1.1–S2.1.3), with the marks a discontiguous match consumed skipped when the cursor
-/// reaches them. It decides only WHICH mapping each step of the text takes; what that mapping's elements are is the
+/// The one implementation of UTS #10 S2.1 over a (canonically ordered) UTF-16 text: the code point cursor, the
+/// longest contiguous contraction match starting at a code point, and the discontiguous extension over the following
+/// unblocked non-starters (S2.1.1-S2.1.3), with the marks a discontiguous match consumed skipped when the cursor
+/// reaches them. It decides only which mapping each step of the text takes; what that mapping's elements are is the
 /// caller's (S2.2). Two callers, one walk: <see cref="CollationElementIterator"/> walks a built
 /// <see cref="CollationTable"/>'s contractions, and the CLDR tailoring builder walks the mappings its rules have built
 /// so far (ICU's CollationBuilder reads a reset, extension or prefix string the same way: <c>getCEs</c> over the NFD
@@ -21,8 +21,8 @@ internal ref struct ContractionWalker
     // Char indices consumed early by a discontiguous contraction match (rare; lazily allocated).
     private List<int>? _removed;
 
-    /// <summary>The char index just past the LAST position the most recent successful <see cref="TryMatchContraction"/>
-    /// consumed: its contiguous end, or past the furthest non-starter it took discontiguously — so a contraction's
+    /// <summary>The char index just past the last position the most recent successful <see cref="TryMatchContraction"/>
+    /// consumed: its contiguous end, or past the furthest non-starter it took discontiguously, so a contraction's
     /// mapping spans [its first code point, <see cref="MatchEnd"/>) of the text, with any unconsumed (blocked) marks
     /// inside that span walked later as mappings of their own.</summary>
     public int MatchEnd { get; private set; }
@@ -58,9 +58,9 @@ internal ref struct ContractionWalker
     /// the numeric ordering takes as one number).</summary>
     public void Advance(int index) => _pos = index;
 
-    /// <summary>UTS #10 S2.1: the LONGEST contiguous contraction among <paramref name="candidates"/> (the contractions
+    /// <summary>UTS #10 S2.1: the longest contiguous contraction among <paramref name="candidates"/> (the contractions
     /// that begin with the code point just returned by <see cref="NextCodePoint"/>, longest first) starting at
-    /// <paramref name="after"/>, then S2.1.1–S2.1.3: extend it with each following unblocked non-starter for which a
+    /// <paramref name="after"/>, then S2.1.1-S2.1.3: extend it with each following unblocked non-starter for which a
     /// longer contraction exists (a non-starter is blocked when an intervening non-starter shares its combining
     /// class). On a match the cursor moves past the contiguous part, and a non-starter consumed discontiguously is
     /// skipped when the cursor reaches it.</summary>
@@ -99,7 +99,7 @@ internal ref struct ContractionWalker
                 match = g;
                 (_removed ??= new List<int>(2)).Add(here);
                 consumedEnd = scan;
-                // The consumed mark blocks nothing; its class is NOT recorded.
+                // The consumed mark blocks nothing; its class is not recorded.
             }
             else seen[ccc] = true;
         }
@@ -118,7 +118,7 @@ internal ref struct ContractionWalker
             return char.ConvertToUtf32(c, _text[index + 1]);
         }
         length = 1;
-        return c;   // a BMP character — or an unpaired surrogate walked as its own code unit
+        return c;   // a BMP character: or an unpaired surrogate walked as its own code unit
     }
 
     /// <summary>The candidate whose Rest is <paramref name="prefix"/> (length <paramref name="prefixLength"/>) followed

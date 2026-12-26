@@ -3,11 +3,11 @@
 namespace WiseOwl.Cobol.Frontend.Common;
 
 /// <summary>
-/// ⛔ THE ONE DECIDER OF HOW A COMPILATION'S DEBUG INFORMATION NAMES A SOURCE FILE (DESIGN-listing.md section 6.9). A backend names each
+/// The one decider of how a compilation's debug information names a source file. A backend names each
 /// COBOL file its PDB holds sequence points in relative to the document root, the main source's directory, with '/' separators
 /// (<see cref="NameOf"/>), so identical source compiles to an identical assembly in any directory (the PE names its PDB by a hash of the
-/// PDB's content). Every reader of a document name — the listing's object-code map, a backend's diagnostic placed on its listing line,
-/// a test — resolves it back to the file's full path with <see cref="PathOf"/>, against the root <see cref="RootOf"/> gives. One function
+/// PDB's content). Every reader of a document name (the listing's object-code map, a backend's diagnostic placed on its listing line,
+/// a test) resolves it back to the file's full path with <see cref="PathOf"/>, against the root <see cref="RootOf"/> gives. One function
 /// each way, so the writer and its readers cannot disagree.
 /// </summary>
 public static class SourceDocuments

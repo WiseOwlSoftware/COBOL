@@ -10,7 +10,7 @@
   "citation": "ISO §2023:8.3.5 6) / 8) c)",
   "rule1985": "§1985:IV.4.2.1 SR6",
   "doc": [
-    "COBOL2573 — a pseudo-text delimiter that is not separated as §2023:8.3.5 SR6 requires:",
+    "COBOL2573: a pseudo-text delimiter that is not separated as §2023:8.3.5 SR6 requires:",
     "an opening <c>==</c> not immediately preceded by a space, or a closing <c>==</c> not immediately followed by a",
     "space, comma, semicolon or period (<c>==XX==BY</c>, <c>BY==YY==</c>)."
   ]

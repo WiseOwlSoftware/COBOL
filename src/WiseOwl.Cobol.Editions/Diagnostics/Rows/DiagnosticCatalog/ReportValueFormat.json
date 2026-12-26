@@ -13,9 +13,9 @@
   "citation": "ISO §2023:13.18.63.3 SR30 / §2023:13.18.63.2 Format 4 / §2023:13.15.2",
   "rule1985": "§1985:XIII.3.22.2",
   "doc": [
-    "COBOL9700 — a report group description entry whose VALUE clause is written in a format other than the report-section one.",
-    "The grammar admits every VALUE format through one rule: the THROUGH phrase left the printable item without a value, so it printed",
-    "spaces, and the IN, FALSE, VALID and INVALID phrases were read and ignored."
+    "COBOL9700: a report group description entry whose VALUE clause is written in a format other than the report-section one. ",
+    "The grammar admits every VALUE format through one rule, so this screen refuses the THROUGH, IN, FALSE, VALID, ",
+    "INVALID and FROM forms."
   ],
   "arms": [
     {

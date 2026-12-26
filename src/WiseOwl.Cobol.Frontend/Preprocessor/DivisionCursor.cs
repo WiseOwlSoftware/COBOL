@@ -5,38 +5,38 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// ⛔ THE ONE RULE FOR "WHICH DIVISION IS THIS TEXT IN" in the §2023:6.5 logical conversion: the
+/// The one rule for "which division is this text in" in the §2023:6.5 logical conversion: the
 /// comment-entry paragraphs (COBOL-85's AUTHOR … SECURITY, and the older REMARKS) exist only in the IDENTIFICATION DIVISION, so
-/// the converter must know whether it stands in one — otherwise a PROCEDURE DIVISION paragraph named REMARKS is read as a
+/// the converter must know whether it stands in one, otherwise a PROCEDURE DIVISION paragraph named REMARKS is read as a
 /// comment-entry and its lines are lost.
-/// <para>The rule is read off TEXT-WORDS of LOGICAL text, wherever they begin on a line: §2023:6.3.1 "The program-text area
+/// <para>The rule is read off text-words of logical text, wherever they begin on a line: §2023:6.3.1 "The program-text area
 /// begins in character position 8 and terminates with the character position immediately to the left of margin R" draws
 /// no Area A / Area B line around a division header, and a header continued onto a second line (<c>PROCEDURE DIVI</c> /
 /// <c>-SION.</c>) is one word once §2023:6.5 has joined it. A <c>DIVISION</c> word preceded by <c>IDENTIFICATION</c> or
-/// <c>ID</c> enters the IDENTIFICATION DIVISION, any other <c>… DIVISION</c> leaves it, and — the header being optional
-/// (§2023:11.2.1 prints <c>[ IDENTIFICATION DIVISION. ]</c>) — the first paragraph of an identification division
-/// (<see cref="IdentificationParagraphNames"/>) enters it. A word merely ENDING in <c>-ID</c> (<c>CUSTOMER-ID</c>) is a
+/// <c>ID</c> enters the IDENTIFICATION DIVISION, any other <c>… DIVISION</c> leaves it, and, the header being optional
+/// (§2023:11.2.1 prints <c>[ IDENTIFICATION DIVISION. ]</c>), the first paragraph of an identification division
+/// (<see cref="IdentificationParagraphNames"/>) enters it. A word merely ending in <c>-ID</c> (<c>CUSTOMER-ID</c>) is a
 /// user's name, never a paragraph header.</para>
 /// <para>A COPY or REPLACE statement is not text that stands in a division: its operands (<c>REPLACING ==PROCEDURE
 /// DIVISION== BY …</c>) are words to match or to write, so the cursor passes over the whole statement, from its COPY or
 /// REPLACE word to its separator period outside pseudo-text (§2023:8.3.5 3) and 6)). The library text a COPY brings in is read
 /// by its own cursor (<see cref="Adopt"/>).</para>
 /// <para>Three readers feed the one rule through <see cref="Feed"/>: the fixed-form and free-form converters over the logical
-/// lines they have settled (<see cref="Read"/>) — source and library text alike —, the COPY driver over the text-words
+/// lines they have settled (<see cref="Read"/>, source and library text alike), the COPY driver over the text-words
 /// of a block of logical text (<see cref="InIdentificationDivisionAt"/>), so the library text of a COPY starts in the
 /// division the COPY statement stands in, and <see cref="CommentEntryResolver"/> over the finished text. The cursor is per
 /// TEXT, not per block: the merged driver hands the COPY engine one block per directive boundary, and the cursor carries
 /// across them (<see cref="Finish"/>). A division header inside a literal or a comment is never one.</para>
-/// <para>⛔ THE DIVISION IS A THREE-VALUED FACT (<see cref="InIdentificationDivision"/>: yes, no, or NOT KNOWN). §2023:6.5 converts
+/// <para>The division is a three-valued fact (<see cref="InIdentificationDivision"/>: yes, no, or not known). §2023:6.5 converts
 /// "before the application of replacing and conditional compilation actions", and <c>&gt;&gt;COBOL-WORDS</c> respells
-/// words after that, so a reader of the text AS WRITTEN (<paramref name="words"/> null: the converters and the COPY driver)
+/// words after that, so a reader of the text as written (<paramref name="words"/> null: the converters and the COPY driver)
 /// knows the division only until something it cannot see could have changed what its words mean: a conditional group whose
 /// branches disagree on the division, a <c>&gt;&gt;COBOL-WORDS</c> directive that names a word the cursor reads (it may now be spelled
 /// another way; <see cref="NoteCobolWordsDirective"/>), or a REPLACE statement or <c>COPY … REPLACING</c> that names a word the cursor reads (§2023:7.2.4.4 GR2: it
-/// "specifies the text to be replaced"). What it does not know it says so, and the converter CARRIES the comment-entry candidate it cannot
+/// "specifies the text to be replaced"). What it does not know it says so, and the converter carries the comment-entry candidate it cannot
 /// place (<see cref="CommentEntryCarrier"/>) for <see cref="CommentEntryResolver"/> to decide on the text every
 /// stage has finished with, read by a cursor that is given the group's word map (<paramref name="words"/>) and so reads
-/// the words as the lexer will (docs/CONFORMANCE.md D-CE2).</para>
+/// the words as the lexer will (docs/conformance D-CE2).</para>
 /// </summary>
 internal sealed class DivisionCursor(bool? startsInIdentificationDivision, bool directiveLines, CobolWordsMap? words = null)
 {
@@ -48,7 +48,7 @@ internal sealed class DivisionCursor(bool? startsInIdentificationDivision, bool 
         = new([.. CompilationUnitStart.UnitParagraphNames, "METHOD-ID"], CobolKeywords.Comparer);
 
     private bool _afterIdentification;   // the previous word was IDENTIFICATION or ID
-    private bool _respelled;             // a >>COBOL-WORDS directive or a replacing action may have rewritten the words: none read AS WRITTEN is certain any more
+    private bool _respelled;             // a >>COBOL-WORDS directive or a replacing action may have rewritten the words: none read as written is certain any more
     private bool _statementNamesAWordRead;   // the COPY / REPLACE statement in progress names a word this cursor reads
     private bool _inStatement;           // between a COPY / REPLACE word and its separator period
     private bool _inPseudoText;          // inside the ==…== of that statement
@@ -56,7 +56,7 @@ internal sealed class DivisionCursor(bool? startsInIdentificationDivision, bool 
     private int _scanned;
 
     /// <summary>Whether the text read so far ends in an IDENTIFICATION DIVISION: true, false, or null when the reader
-    /// cannot know (see the class remarks) — never null for a cursor given the group's word map over the finished text.</summary>
+    /// cannot know (see the class remarks), never null for a cursor given the group's word map over the finished text.</summary>
     public bool? InIdentificationDivision { get; private set; } = startsInIdentificationDivision;
 
     /// <summary>The conditional-compilation groups open at the scan position, innermost last; null until the first one.
@@ -65,17 +65,17 @@ internal sealed class DivisionCursor(bool? startsInIdentificationDivision, bool 
     private List<ConditionalGroup>? _groups;
 
     /// <summary>One <c>&gt;&gt;IF</c> … <c>&gt;&gt;END-IF</c> or <c>&gt;&gt;EVALUATE</c> … <c>&gt;&gt;END-EVALUATE</c> as the
-    /// §2023:6.5 converter can read it: BEFORE it is known which branch is compiled (§2023:6.5: text is "logically converted to
+    /// §2023:6.5 converter can read it: before it is known which branch is compiled (§2023:6.5: text is "logically converted to
     /// free-form reference format before the application of replacing and conditional compilation actions"). Division
-    /// words in the branches are evidence of the division the text is in AFTER the group only if every branch — the one
-    /// no condition selects included, when there is no <c>&gt;&gt;ELSE</c> or <c>&gt;&gt;WHEN OTHER</c> — ends in the same
+    /// words in the branches are evidence of the division the text is in after the group only if every branch (the one
+    /// no condition selects included, when there is no <c>&gt;&gt;ELSE</c> or <c>&gt;&gt;WHEN OTHER</c>) ends in the same
     /// division; otherwise which division the text stands in depends on a condition only the conditional-compilation
-    /// stage evaluates, and the reader says NOT KNOWN: a comment-entry paragraph after such a group is a candidate the
-    /// converter carries and <see cref="CommentEntryResolver"/> decides on the compiled text (docs/CONFORMANCE.md
+    /// stage evaluates, and the reader says not known: a comment-entry paragraph after such a group is a candidate the
+    /// converter carries and <see cref="CommentEntryResolver"/> decides on the compiled text (docs/conformance
     /// D-CE2).</summary>
     private sealed class ConditionalGroup(bool? entry, bool branchOpen)
     {
-        /// <summary>The division the group began in — where every branch starts.</summary>
+        /// <summary>The division the group began in, where every branch starts.</summary>
         public bool? Entry { get; } = entry;
 
         /// <summary>Whether a branch is being read: an <c>&gt;&gt;IF</c> opens its first at once, an <c>&gt;&gt;EVALUATE</c>
@@ -96,7 +96,7 @@ internal sealed class DivisionCursor(bool? startsInIdentificationDivision, bool 
         }
 
         /// <summary>The group ends after a branch that ended in <paramref name="inIdentification"/>: the division the text
-        /// is in now — the one every branch ended in, else not known.</summary>
+        /// is in now, the one every branch ended in, else not known.</summary>
         public bool? After(bool? inIdentification)
         {
             EndBranch(inIdentification);
@@ -153,8 +153,8 @@ internal sealed class DivisionCursor(bool? startsInIdentificationDivision, bool 
 
     /// <summary>A <c>&gt;&gt;COBOL-WORDS</c> directive (§2023:7.3.10) with operand <paramref name="operand"/> is in the text. It
     /// respells words (§2023:7.3.10.4 GR2-GR4), and the cursor reads the words as written, so a directive that names a word this
-    /// cursor reads — as the word to equate, undefine or substitute, or as the one to write; or by a compilation-variable-name
-    /// whose value only the conditional-compilation stage knows (§2023:7.3.11.4 GR1) — leaves it knowing no division from here on,
+    /// cursor reads, as the word to equate, undefine or substitute, or as the one to write; or by a compilation-variable-name
+    /// whose value only the conditional-compilation stage knows (§2023:7.3.11.4 GR1), leaves it knowing no division from here on,
     /// as a REPLACE statement that names one does. A directive that names none changes nothing this cursor reads, so the
     /// division stays known: <c>&gt;&gt;COBOL-WORDS EQUATE "DISPLAY" WITH "SHOW"</c> does not make a procedure division's
     /// REMARKS paragraph a candidate. The converters meet the directive line in the
@@ -168,7 +168,7 @@ internal sealed class DivisionCursor(bool? startsInIdentificationDivision, bool 
 
     /// <summary>Whether the operand of a <c>&gt;&gt;COBOL-WORDS</c> directive (§2023:7.3.10.2: an option keyword, then one literal,
     /// or two joined by WITH or BY) holds a literal that is a word the rule reads (<see cref="ReadsAsDivisionWord"/>), or a
-    /// word that is not an option keyword — a compilation-variable-name standing in a literal slot, whose value cannot be
+    /// word that is not an option keyword, a compilation-variable-name standing in a literal slot, whose value cannot be
     /// told here. A word glued to a quotation symbol is a literal's prefix (<c>X"41"</c>), not a name.</summary>
     private static bool NamesAWordRead(string operand)
     {
@@ -196,7 +196,7 @@ internal sealed class DivisionCursor(bool? startsInIdentificationDivision, bool 
         => CobolKeywords.Same(word, "EQUATE") || CobolKeywords.Same(word, "WITH") || CobolKeywords.Same(word, "UNDEFINE")
            || CobolKeywords.Same(word, "SUBSTITUTE") || CobolKeywords.Same(word, "BY") || CobolKeywords.Same(word, "RESERVE");
 
-    /// <summary>One text-word — THE rule.</summary>
+    /// <summary>One text-word: the rule.</summary>
     private void Feed(in TextWord word)
     {
         if (word.Kind == TextWordKind.DirectiveLine)
@@ -213,8 +213,8 @@ internal sealed class DivisionCursor(bool? startsInIdentificationDivision, bool 
                 _afterIdentification = false;
                 // A replacing action rewrites the words of the text it governs (§2023:7.2.4.4 GR2): "Pseudo-text-1 specifies the text
                 // to be replaced by pseudo-text-2"; §2023:7.2.4.4 GR1: the REPLACE statement's source text is "the
-                // conditionally-processed compilation group"), and one that names a word this cursor reads — to match it, or
-                // to write it — can change which division words the FINISHED text holds, which a reader of the words as
+                // conditionally-processed compilation group"), and one that names a word this cursor reads, to match it, or
+                // to write it, can change which division words the finished text holds, which a reader of the words as
                 // written cannot tell.
                 if (_statementNamesAWordRead && words is null)
                 {
@@ -252,7 +252,7 @@ internal sealed class DivisionCursor(bool? startsInIdentificationDivision, bool 
         => CobolKeywords.Same(spelling, "DIVISION") || CobolKeywords.Same(spelling, "IDENTIFICATION")
            || CobolKeywords.Same(spelling, "ID") || IdentificationParagraphNames.Contains(spelling);
 
-    /// <summary>Read every text-word of <paramref name="text"/> — one logical line.</summary>
+    /// <summary>Read every text-word of <paramref name="text"/>: one logical line.</summary>
     public void Read(string text)
     {
         for (int next = 0; TextWordScanner.TryNext(text, ref next, out var word, directiveLines);)
@@ -275,10 +275,10 @@ internal sealed class DivisionCursor(bool? startsInIdentificationDivision, bool 
         return InIdentificationDivision;
     }
 
-    /// <summary>Read the rest of <paramref name="text"/> — the block is done and the next one continues from here.</summary>
+    /// <summary>Read the rest of <paramref name="text"/>: the block is done and the next one continues from here.</summary>
     public void Finish(string text) => InIdentificationDivisionAt(text, text.Length);
 
-    /// <summary>Take the division a spliced library text left the text in — and, when the library text held a
+    /// <summary>Take the division a spliced library text left the text in, and, when the library text held a
     /// <c>&gt;&gt;COBOL-WORDS</c> directive or a replacing action that names a word this cursor reads, the doubt it brings.</summary>
     public void Adopt(DivisionCursor libraryText)
     {

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Lowering;
 using static WiseOwl.Cobol.Lowering.ProgramClassRefs;
 
 /// <summary>
-/// THE DEBUGGING MEMBERS OF A DEBUG-ACTIVE PROGRAM CLASS (X3.23-1985 USE FOR DEBUGGING, VCR Table 7 row 7.17; DESIGN-architecture-review §8.3 (18)): the DEBUG-ITEM register,
+/// The debugging members of a debug-active program class (X3.23-1985 USE FOR DEBUGGING, VCR Table 7 row 7.17): the DEBUG-ITEM register,
 /// the DEBUG-SUB profiles and the trigger state as fields (<see cref="Fields"/>), the runners <c>__RunDebug</c>, <c>__DebugReady</c> and <c>__RunDebugRef</c>
 /// (<see cref="Runner"/>), and <c>__RunDebug</c>'s method reference (<see cref="RunDebug"/>), which the pc dispatcher calls at each debug subject. The two field names
 /// only this type and the dispatcher's activation write are its own (<see cref="DebugItemField"/>, which the place tree reads, and <see cref="DebugStartedField"/>); the names
@@ -44,7 +44,7 @@ internal sealed class DebugRunnerEmitter(EmitContext ctx, ProgramClassRefs class
         yield return Declare(DispatchState.DebugFromField, Int, b.Constant(Int, DispatchState.NoDebugSource));
         // this program instance has begun its first execution: START PROGRAM is the first execution only (§1985:XV.3.2.4 GR16)
         yield return Declare(DebugStartedField, Bool);
-        // the CAUSING statement's source line — DEBUG-LINE for a non-START-PROGRAM trigger
+        // the causing statement's source line: DEBUG-LINE for a non-START-PROGRAM trigger
         yield return Declare(DispatchState.DebugLineField, Int);
         // the statement last begun lies in a debugging section (recorded with __dbgLine where a debugging section monitors a USE procedure)
         yield return Declare(DispatchState.DebugRaisedInSectionField, Bool);
@@ -89,9 +89,9 @@ internal sealed class DebugRunnerEmitter(EmitContext ctx, ProgramClassRefs class
 
     /// <summary>Emit the X3.23-1985 debug trigger runner (VCR Table 7 row 7.17): space-fill DEBUG-ITEM, set
     /// DEBUG-LINE/DEBUG-NAME/DEBUG-CONTENTS for the triggering occurrence, then run the debugging declarative body
-    /// over the bounded pc range. Guarded by the OBJECT-TIME switch (<c>RunUnit.DebugMode</c>, default ON — the CCVS
+    /// over the bounded pc range. Guarded by the object-time switch (<c>RunUnit.DebugMode</c>, default on, the CCVS
     /// posture) and by the causing statement's place: a statement appearing in a debugging section causes no debugging section (§1985:XV.3.2.4 GR1;
-    /// <see cref="DispatchState.DebugCauseNodes"/> records it at each transfer), so a statement of a USE procedure the section PERFORMs does. Emitted ONLY for a debug-active program.</summary>
+    /// <see cref="DispatchState.DebugCauseNodes"/> records it at each transfer), so a statement of a USE procedure the section PERFORMs does. Emitted only for a debug-active program.</summary>
     public IEnumerable<EmitMember> Runner(EmitBuilder b, ModuleType self)
     {
         var cause = RuntimeRefs.Types.DebugCause;
@@ -119,9 +119,9 @@ internal sealed class DebugRunnerEmitter(EmitContext ctx, ProgramClassRefs class
         var runDebug = new List<EmitStmt>
         {
             b.Commented(b.If(b.Unary(UnaryOp.Not, DebugMode()), b.Block(b.Return())), "the X3.23-1985 object-time debug switch (default ON)"),
-            // ⛔ THIS GUARD IS NOT §2023:14.9.49.4 GR2's, and deliberately raises no EC-FLOW-USE. The two are EDITION-DISJOINT: USE FOR DEBUGGING is the
+            // This guard is not §2023:14.9.49.4 GR2's, and deliberately raises no EC-FLOW-USE. The two are EDITION-DISJOINT: USE FOR DEBUGGING is the
             // X3.23-1985 declarative ISO 2002 deleted (`use-for-debugging-removed-2002`, COBOL0902), and
-            // EC-FLOW-USE is a 2002 EC-model name — at --std 85 there is no exception-name to set, and at 2002+
+            // EC-FLOW-USE is a 2002 EC-model name, at --std 85 there is no exception-name to set, and at 2002+
             // there is no debugging declarative to re-enter. GR2's guard is EmitRunUseBody's. This one is
             // §1985:XV.3.2.4 GR1's, asked of the statement that transferred control here.
             b.If(b.Load(F(DispatchState.DebugInSectionField, Bool)), b.Block(b.Return())),
@@ -132,7 +132,7 @@ internal sealed class DebugRunnerEmitter(EmitContext ctx, ProgramClassRefs class
                     b.Binary(BinaryOp.LessOrEqual, b.Load(F(DispatchState.DebugFromField, Int)), P(5, "__se", Int))),
                 b.Block(b.Return())),
         };
-        // DEBUG-LINE: START PROGRAM has no causing statement — it is the subject's own first executable
+        // DEBUG-LINE: START PROGRAM has no causing statement, it is the subject's own first executable
         // statement (DB101A START-PROGRAM-TEST :257-264); every other cause is the causing (transferring)
         // statement, carried in __dbgLine by the transfer site.
         var line = b.NewLocal("__line", Int);
@@ -149,7 +149,7 @@ internal sealed class DebugRunnerEmitter(EmitContext ctx, ProgramClassRefs class
         runDebug.Add(b.Try(b.Block(classRefs.BoundedDispatch(b, self, P(2, "__ds", Int), P(3, "__de", Int))), [], b.Block([.. restores])));
         yield return Declare(b, RunDebug(self), ["__nm", "__subjLine", "__ds", "__de", "__ss", "__se"], b.Block([.. runDebug]));
 
-        // The data-name, ALL REFERENCES OF and cd-name triggers (docs/CONTROL_FLOW_DESIGN.md D20), named __DebugReady so a fire evaluates its
+        // The data-name, ALL REFERENCES OF and cd-name triggers, named __DebugReady so a fire evaluates its
         // DEBUG-CONTENTS operand only when the section will run. The planner gives a statement of a debugging section no fire (§1985:XV.3.2.4 GR1),
         // so no run-time guard stands in for it: a statement of a USE procedure the section PERFORMs does run the section that monitors what it changes.
         yield return b.Stamp(new PropertyDecl(DebugReadyProperty, DebugReady(self).ReturnType, Nullability.Oblivious, false, Visibility.Private,

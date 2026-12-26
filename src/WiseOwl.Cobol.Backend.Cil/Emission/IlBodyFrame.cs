@@ -54,7 +54,7 @@ internal sealed class IlBodyFrame(IlReferences refs, bool isStatic, ImmutableArr
         return made;
     }
 
-    /// <summary>⛔ THE IL LOCAL OF A LOCAL THIS BODY DECLARES. A body that names one it does not declare names a variable of another method (a lambda's of the method it is made in, which
+    /// <summary>The IL local of a local this body declares. A body that names one it does not declare names a variable of another method (a lambda's of the method it is made in, which
     /// <see cref="Closures"/> converts before any back end reads the tree), and a local made for it here would be one nothing stores: refused, in the product as in a test host.</summary>
     public IlLocal LocalOf(Local local) =>
         _locals.TryGetValue(local.Id, out IlLocal? made) ? made : throw new IlModelException($"the local '{local.Name}' is named in a body that does not declare it");

@@ -12,7 +12,7 @@
   ],
   "rule1985": "§1985:XIII.4.9.3 SR3 / §1985:XIII.4.9.3 SR4",
   "doc": [
-    "§2023:14.9.49.3 SR10 / SR11 — the two restrictions on a USE BEFORE REPORTING procedure:",
+    "COBOL2378: §2023:14.9.49.3 SR10 / SR11, the two restrictions on a USE BEFORE REPORTING procedure:",
     "no GENERATE, INITIATE, or TERMINATE statement in its paragraphs, and no alteration of a control data",
     "item."
   ],

@@ -11,8 +11,8 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ WHAT THE PROCEDURE BINDER DECIDED, KEYED BY THE PARSE NODE IT DECIDED IT FOR (
-/// docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1), the <see cref="DataBindState.ActivationSites"/> shape): the model
+/// What the procedure binder decided, keyed by the parse node it decided it for (the <see cref="DataBindState.ActivationSites"/> shape):
+/// the model
 /// object each written operand of a source element's procedure division resolved to, in the name scope it stands in
 /// (§2023:8.4.2.2.1; a method's own names first, §2023:11.7.4 GR5), and each source element's effective procedure state.
 /// Recorded at the binder's identification steps while the procedure division binds (<see cref="PassPhase"/>
@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// and enters no binder scope: a scope rule the binder learns is the reader's the day it lands.
 /// <para>Append-only, like a <see cref="FactSet{T}"/>: a node records the one answer its identification gave, and the
 /// identification is the same however often a statement binder asks it (a probe and the commit that follows it, a
-/// format sniff and the bind) — the first answer stands.</para>
+/// format sniff and the bind), the first answer stands.</para>
 /// </summary>
 internal sealed class ResolvedOperands : IOperandFacts
 {
@@ -71,7 +71,7 @@ internal sealed class ResolvedOperands : IOperandFacts
 
     private void Require()
     {
-        if (_gate is null) throw new InvalidOperationException("a union of ResolvedOperands records nothing (kb/Work PB6388)");
+        if (_gate is null) throw new InvalidOperationException("a union of ResolvedOperands records nothing");
         _gate.Require(FactSetKind.ResolvedOperands);
     }
 
@@ -167,7 +167,7 @@ internal sealed class ResolvedOperands : IOperandFacts
     }
 
     /// <summary>The written subject the condition binder inserted before <paramref name="obj"/>, the object of a relation whose
-    /// subject is omitted: an abbreviated combined relation (§2023:8.8.4.12.4 GR1 — "as if the last preceding stated subject were inserted in
+    /// subject is omitted: an abbreviated combined relation (§2023:8.8.4.12.4 GR1, "as if the last preceding stated subject were inserted in
     /// place of the omitted subject") or an EVALUATE relational partial-expression (§2023:14.9.13.3 SR8, the selection subject).</summary>
     internal void RecordInsertedSubject(Core.ValueOperandContext obj, Core.ValueOperandContext subject)
     {

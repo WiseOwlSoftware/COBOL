@@ -16,9 +16,9 @@
     "rule about where one of the 2002 forms may stand, so there is no 1985 rule to cite."
   ],
   "doc": [
-    "COBOL0827 — the EXIT statement's PLACEMENT family: EXIT PROGRAM,",
-    "EXIT PERFORM, EXIT SECTION and the method and function forms, each a rule about WHERE the statement may stand.",
-    "<c>ExitPlacementContextDriftTests</c> pins the family as one code. SELF and SUPER placement is COBOL6002."
+    "COBOL0827: the EXIT statement's placement family: EXIT PROGRAM,",
+    "EXIT PERFORM, EXIT SECTION and the method and function forms, each a rule about where the statement may stand.",
+    "SELF and SUPER placement is COBOL6002."
   ],
   "arms": [
     {

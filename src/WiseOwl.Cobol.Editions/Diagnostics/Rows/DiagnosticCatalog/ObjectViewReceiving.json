@@ -9,7 +9,7 @@
   ],
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL2871 — an object-view written as a receiving operand: a SET Format-5 receiver",
+    "COBOL2871: an object-view written as a receiving operand: a SET Format-5 receiver",
     "or an INVOKE RETURNING identifier written <c>identifier-1 AS …</c>."
   ],
   "arms": [

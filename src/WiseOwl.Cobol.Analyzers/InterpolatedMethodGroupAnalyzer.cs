@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace WiseOwl.Cobol.Analyzers;
 
-/// <summary>⛔ AN INTERPOLATION HOLE HOLDS A VALUE, NEVER A METHOD GROUP (WOCA0005). Since C# 10 a method group
+/// <summary>An interpolation hole holds a value, never a method group (WOCA0005). Since C# 10 a method group
 /// with one candidate has a natural delegate type, so <c>$"... {member.OrganizationFace} ..."</c>, written where the call
 /// <c>member.OrganizationFace(edition)</c> was meant, compiles to an <c>AppendFormatted</c> of a <c>Func&lt;EditionInfo, string&gt;</c>
 /// and prints the delegate's type name (<c>System.Func`2[...]</c>) where the message names a fact; no compiler or stock analyzer
@@ -23,7 +23,7 @@ public sealed class InterpolatedMethodGroupAnalyzer : DiagnosticAnalyzer
 
     private static readonly DiagnosticDescriptor MethodGroup = new(Id,
         "A method group spliced into a string",
-        "This interpolation hole or string concatenation splices the method group '{0}', so it prints a delegate's type name; call the method (kb/Work PB6389)",
+        "This interpolation hole or string concatenation splices the method group '{0}', so it prints a delegate's type name; call the method",
         "WiseOwl.Messages", DiagnosticSeverity.Error, isEnabledByDefault: true, customTags: [WellKnownDiagnosticTags.NotConfigurable]);
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = [MethodGroup];

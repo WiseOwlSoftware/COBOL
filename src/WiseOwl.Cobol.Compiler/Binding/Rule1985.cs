@@ -4,13 +4,13 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>⛔ ONE NUMBERED SYNTAX RULE OF THE COBOL-85 TEXT, and THE ONE PLACE a clause-rule citation chooses between the
+/// <summary>One numbered syntax rule of the COBOL-85 TEXT, and the one place a clause-rule citation chooses between the
 /// 1985 designation and the 2023 one. A syntax rule of a file or record clause is usually the same obligation in
-/// every edition, but it is NUMBERED and WORDED by each edition's own text (§1985:VII.3.7.3 SR1 is §2023:13.18.34.3 SR2), and a
+/// every edition, but it is numbered and worded by each edition's own text (§1985:VII.3.7.3 SR1 is §2023:13.18.34.3 SR2), and a
 /// refusal that names the 2023 rule at <c>--std 85</c> sends the reader to a rule the program was not written to. A table row
 /// or clause check that cites a rule carries its <see cref="Rule1985"/> beside the 2023 citation and asks
 /// <see cref="CitationAt"/>, so the next row's 1985 designation is a field to fill, not a branch to write; the drift tests
-/// re-derive <see cref="Clause"/>, <see cref="Ordinal"/> and <see cref="RuleText"/> from <c>specs/ANSI_COBOL_1985.md</c>.</summary>
+/// re-derive <see cref="Clause"/>, <see cref="Ordinal"/> and <see cref="RuleText"/> from the 1985 text.</summary>
 /// <param name="Clause">The 1985 clause, chapter then number, as <c>scripts/spec/cite.py --check</c> takes it: <c>VII.3.8.3</c>.</param>
 /// <param name="Ordinal">The printed ordinal of the rule within that subclause.</param>
 /// <param name="RuleText">A verbatim span of the printed rule, long enough to identify it, and absent from the 2023 text.</param>

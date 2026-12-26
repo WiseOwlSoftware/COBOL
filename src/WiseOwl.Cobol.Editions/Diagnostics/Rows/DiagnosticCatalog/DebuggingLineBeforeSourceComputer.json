@@ -14,7 +14,7 @@
     "and is COBOL7060; this diagnostic is reported only at --std 2002"
   ],
   "doc": [
-    "COBOL9469 - a debugging line that begins before the end of the unit's SOURCE-COMPUTER paragraph (kb/Work PB7450).",
+    "COBOL9469 - a debugging line that begins before the end of the unit's SOURCE-COMPUTER paragraph.",
     "§2002:6.2.7: \"A debugging line is permitted anywhere in a compilation unit after the SOURCE-COMPUTER paragraph\"",
     "(§2002:6.3.4, free form, the same). A COBOL 2002 rule, reported at --std 2002; COBOL 2014 removed debugging lines."
   ]

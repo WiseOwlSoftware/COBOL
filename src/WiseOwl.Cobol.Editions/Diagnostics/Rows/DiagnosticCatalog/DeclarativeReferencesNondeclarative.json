@@ -12,18 +12,9 @@
   "citation": "ISO §2023:14.9.49.3 SR3",
   "rule1985": "§1985:IX.4.8.4 GR2 / §1985:VII.4.6.4 GR2 / §1985:VIII.4.8.4 GR2 / §1985:XIII.4.8.4 GR2 / §1985:XIII.4.9.4 GR2 / §1985:XV.3.2.3 SR2",
   "doc": [
-    "§2023:14.9.49.3 SR3 — a statement in a declarative procedure references a nondeclarative procedure, and",
-    "the statement is not RESUME (of a debugging section, §1985:XV.3.2.3 SR2). A WARNING by determination (docs/CONFORMANCE.md §3): §2023:4.2.2 asks",
-    "only for a warning mechanism, the reference is executable as written, and the owner's precedence follows",
-    "GnuCOBOL, which warns."
-  ],
-  "comment": [
-    "⛔ COBOL2364 (`reference-to-refused-declaration`) LIVED HERE AND IS GONE, and this comment stands where it did so it is",
-    "not re-added. It reported each reference to a name whose declaration was refused (a Tier-D REDEFINES view, a RENAMES",
-    "entry whose operands did not resolve, a constant entry that yielded no value, a SCREEN SECTION entry) beside the",
-    "declaration's own error, so one mistake drew a diagnostic per reference. The reference now answers for its statement",
-    "through the refusal ledger (EditionContext.NoteCauseReportedAtEntry; kb/Work PB7440). The id is retired, never",
-    "reallocated."
+    "§2023:14.9.49.3 SR3: a statement in a declarative procedure references a nondeclarative procedure, and",
+    "the statement is not RESUME (of a debugging section, §1985:XV.3.2.3 SR2). A warning by determination (docs/conformance/3): §2023:4.2.2 asks",
+    "only for a warning mechanism, the reference is executable as written, and GnuCOBOL also warns."
   ],
   "arms": [
     {

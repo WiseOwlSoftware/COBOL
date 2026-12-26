@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>The walks of the record tree (<see cref="DataItem.Children"/>): the items under a group in storage order, and the questions a walk
-/// answers about a group — whether it holds a variable-length item, an OCCURS DEPENDING table, or an entry whose description was refused.</summary>
+/// answers about a group, whether it holds a variable-length item, an OCCURS DEPENDING table, or an entry whose description was refused.</summary>
 public static class RecordTree
 {
     /// <summary>Every item under <paramref name="group"/>, depth first in declaration (storage) order.</summary>
@@ -22,8 +22,8 @@ public static class RecordTree
         }
     }
 
-    /// <summary>⛔ THE ITEMS A GROUP ITEM IS COMPOSED OF, as a rule worded over a group's subordinate or elementary items reads
-    /// them — a level-66 alias included, which <see cref="DescendantsOf"/> cannot answer because the alias rides
+    /// <summary>The items a group item is composed of, as a rule worded over a group's subordinate or elementary items reads
+    /// them: a level-66 alias included, which <see cref="DescendantsOf"/> cannot answer because the alias rides
     /// <see cref="DataItem.Renames66"/> and has no <see cref="DataItem.Children"/>. A no-THROUGH alias has all of data-name-2's attributes
     /// (§1985:VI.5.11.4 GR2, §2023:13.18.45.4 GR1), so its items are data-name-2's; a THROUGH alias "is a group item which
     /// includes all elementary items starting with data-name-2 … and concluding with data-name-3" (§1985:VI.5.11.4 GR1,
@@ -54,17 +54,17 @@ public static class RecordTree
         }
     }
 
-    /// <summary><paramref name="item"/> itself, then every item under it (<see cref="DescendantsOf"/>) — the pre-order of its tree.</summary>
+    /// <summary><paramref name="item"/> itself, then every item under it (<see cref="DescendantsOf"/>): the pre-order of its tree.</summary>
     public static IEnumerable<DataItem> SelfAndDescendantsOf(DataItem item)
     {
         yield return item;
         foreach (var d in DescendantsOf(item)) yield return d;
     }
 
-    /// <summary>⛔ EVERY DATA ITEM OF <paramref name="item"/>'S TREE A DATA-NAME CAN REFERENCE: <see cref="SelfAndDescendantsOf"/>
-    /// with each item's level-66 entries after it. A level-66 entry is a data item of its own — "all of the
+    /// <summary>Every data item of <paramref name="item"/>'s tree a data-name can reference: <see cref="SelfAndDescendantsOf"/>
+    /// with each item's level-66 entries after it. A level-66 entry is a data item of its own, "all of the
     /// data attributes of data-name-2 become the data attributes for data-name-1" (§1985:VI.5.11.4 GR2; §2002:13.16.43.3 GR1 and
-    /// §2023:13.18.45.4 GR1 add its storage) — so a clause that may name a data item may name it, but it rides <see cref="DataItem.Renames66"/>, not
+    /// §2023:13.18.45.4 GR1 add its storage), so a clause that may name a data item may name it, but it rides <see cref="DataItem.Renames66"/>, not
     /// <see cref="DataItem.Children"/>, and a walk of the storage tree never meets it. A set of items a reference can resolve to is
     /// this walk, never the storage walk.</summary>
     public static IEnumerable<DataItem> SelfDescendantsAndAliasesOf(DataItem item)
@@ -92,15 +92,14 @@ public static class RecordTree
     internal static DataItem? OdoTableOnOrBeneath(DataItem c) =>
         c.OccursSpec?.DependingOperand is not null ? c : OdoTableBeneath(c);
 
-    /// <summary>⛔ THE ONE WALK TO THE OCCURS DEPENDING TABLE BENEATH A GROUP: the first occurs-depending table
-    /// among <paramref name="g"/>'s STRICT subordinates in the order written, REDEFINES subtrees aside, or null; every other
+    /// <summary>The one walk to the OCCURS DEPENDING table beneath a group: the first occurs-depending table
+    /// among <paramref name="g"/>'s strict subordinates in the order written, REDEFINES subtrees aside, or null; every other
     /// question about it (<see cref="OdoTableOnOrBeneath"/>, <see cref="HasOdoBeneath"/>, <see cref="HasOdoOnOrBeneath"/>) is
     /// this walk. A first match is exact: §2023:13.18.38.3 SR22 lets an occurs-depending subject be followed within its record only
-    /// by entries subordinate to it, so at most one such table lies on any group's chain and it is the TRAILING storage of every
-    /// group that contains it — the fact the current-extent composer's character-prefix law and <c>OdoModel.GeometryOf</c> rest on.
+    /// by entries subordinate to it, so at most one such table lies on any group's chain and it is the trailing storage of every
+    /// group that contains it, the fact the current-extent composer's character-prefix law and <c>OdoModel.GeometryOf</c> rest on.
     /// A redefinition is skipped because §2023:13.18.44.3 SR5 refuses an occurs-depending table in either the original definition
-    /// or the redefinition (COBOL0855), so on a program that compiles no table lies there. Three more walks once answered this —
-    /// two of them stepped into a redefinition and this one did not, so one record had two answers.</summary>
+    /// or the redefinition (COBOL0855), so on a program that compiles no table lies there.</summary>
     internal static DataItem? OdoTableBeneath(DataItem g)
     {
         if (!g.IsGroup) return null;
@@ -109,9 +108,9 @@ public static class RecordTree
         return null;
     }
 
-    /// <summary>§2023:8.5.1.12 — a variable-length group has a dynamic-length elementary item or a dynamic-capacity table
-    /// as a subordinate (at any depth). THE one walk (it lives here, not in the reference resolver, so the
-    /// model-layer readers — this class, <see cref="FileModel"/>, <see cref="RecordLayout"/> — never ask a binder type).</summary>
+    /// <summary>§2023:8.5.1.12: a variable-length group has a dynamic-length elementary item or a dynamic-capacity table
+    /// as a subordinate (at any depth). The one walk (it lives here, not in the reference resolver, so the
+    /// model-layer readers, this class, <see cref="FileModel"/>, <see cref="RecordLayout"/>, never ask a binder type).</summary>
     internal static bool HasVariableLengthSubordinate(DataItem group)
     {
         foreach (var c in group.Children)
@@ -119,13 +118,13 @@ public static class RecordTree
         return false;
     }
 
-    /// <summary>⛔ THE ONE "was a description in this item refused?" walk: <paramref name="item"/> or an entry subordinate to it
+    /// <summary>The one "was a description in this item refused?" walk: <paramref name="item"/> or an entry subordinate to it
     /// (at any depth) is bound as the recovery profile a refused PICTURE or USAGE leaves (<see cref="PicInfo.IsRecovery"/>).
-    /// Such an item has no size the program declared — the profile's length is a storage placeholder, one position when the
-    /// PICTURE gave nothing usable (<c>PIC X(0)</c>, a PICTURE past the implementor's limit) — and a group that contains one
+    /// Such an item has no size the program declared, the profile's length is a storage placeholder, one position when the
+    /// PICTURE gave nothing usable (<c>PIC X(0)</c>, a PICTURE past the implementor's limit), and a group that contains one
     /// has none either, so every rule that measures a size (a reference modification's range, a VALUE literal against its
     /// group, a REDEFINES storage area, a STRING pointer's capacity, the sizes of an external record) stands down for it: the
-    /// refusal at the entry is the one diagnostic (kb/Work PB7383).</summary>
+    /// refusal at the entry is the one diagnostic.</summary>
     internal static bool HasRefusedDescription(DataItem item)
     {
         if (item.DescriptionRefused || item.Pic is { IsRecovery: true }) return true;
@@ -136,22 +135,22 @@ public static class RecordTree
     }
 
     /// <summary>Does the storage area <paramref name="members"/> share hold an entry whose description was refused? Such an area
-    /// has no layout to judge, so each report that an area cannot be laid out — a file's record area, a file record, an EXTERNAL
-    /// record's or a BASED item's cell — asks this first and leaves the refusal at the entry as the one diagnostic
-    /// (<see cref="HasRefusedDescription"/>; kb/Work PB8596). The area stays without storage, and a reference to it finds the
+    /// has no layout to judge, so each report that an area cannot be laid out (a file's record area, a file record, an EXTERNAL
+    /// record's or a BASED item's cell) asks this first and leaves the refusal at the entry as the one diagnostic
+    /// (<see cref="HasRefusedDescription"/>). The area stays without storage, and a reference to it finds the
     /// refused entry (<c>EditionContext.IsEntryRefusalReported</c>).</summary>
     internal static bool AreaHasRefusedDescription(IEnumerable<DataItem> members) => members.Any(HasRefusedDescription);
 
-    /// <summary>An OCCURS DEPENDING clause on <paramref name="c"/> itself or any subordinate — the shape the
+    /// <summary>An OCCURS DEPENDING clause on <paramref name="c"/> itself or any subordinate: the shape the
     /// current-extent composer must classify (see <see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>). The composer screens
-    /// MEMBERS, where the clause may sit on the member itself; <see cref="HasOdoBeneath"/> is the question about a
+    /// members, where the clause may sit on the member itself; <see cref="HasOdoBeneath"/> is the question about a
     /// group's own subordinates.</summary>
     internal static bool HasOdoOnOrBeneath(DataItem c) => OdoTableOnOrBeneath(c) is not null;
 
-    /// <summary>An OCCURS DEPENDING clause on a SUBORDINATE of <paramref name="g"/> at any depth, REDEFINES subtrees
-    /// aside - NOT on <paramref name="g"/> itself. Its extent varies at run time (§2023:8.5.1.8), so a group struct whose
+    /// <summary>An OCCURS DEPENDING clause on a subordinate of <paramref name="g"/> at any depth, REDEFINES subtrees
+    /// aside - not on <paramref name="g"/> itself. Its extent varies at run time (§2023:8.5.1.8), so a group struct whose
     /// subordinates hold one takes the table's current count (<c>__odo</c>) in its current-extent methods; a group
-    /// that is itself the table (a struct of one OCCURRENCE) does not. THE one definition (the intrinsic binder's
+    /// that is itself the table (a struct of one occurrence) does not. The one definition (the intrinsic binder's
     /// LENGTH builder asks it too), over the one walk <see cref="OdoTableBeneath"/>.</summary>
     internal static bool HasOdoBeneath(DataItem g) => OdoTableBeneath(g) is not null;
 }

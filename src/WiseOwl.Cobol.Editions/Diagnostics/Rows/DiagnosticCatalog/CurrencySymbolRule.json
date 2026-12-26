@@ -13,7 +13,7 @@
   ],
   "citation": "§2023:12.3.7.3 SR22, SR27",
   "rule1985": "§1985:VI.4.5.4 GR11",
-  "doc": "COBOL0891 — currency symbol rule.",
+  "doc": "COBOL0891: a currency symbol is an excluded character or is bound twice (§2023:12.3.7.3).",
   "arms": [
     {
       "name": "PictureSymbolLiteralAlreadyLiteral8",

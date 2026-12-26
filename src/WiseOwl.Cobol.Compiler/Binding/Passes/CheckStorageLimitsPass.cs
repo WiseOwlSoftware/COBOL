@@ -7,21 +7,21 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The CheckStorageLimits pass: the per-unit resolve pipeline's screen of THE LIMIT ON THE SIZE OF ONE DATA ITEM (SignResolved to
+/// The CheckStorageLimits pass: the per-unit resolve pipeline's screen of the limit on the size of one data item (SignResolved to
 /// SignResolved; docs/conformance determination D-ITEM-SIZE): every item past it is refused, COBOL7641, through the one
-/// decider <see cref="RecordLayout.ExceedsSizeLimit"/>, and the compile then STOPS (<see cref="DataDivisionRefused"/>).
+/// decider <see cref="RecordLayout.ExceedsSizeLimit"/>, and the compile then stops (<see cref="DataDivisionRefused"/>).
 /// </summary>
 /// <remarks>
 /// <para><b>Why a limit, and why this one.</b> No edition's text bounds the size of a data item (an OCCURS integer and a PICTURE
 /// repetition factor each bound only themselves), and §2023:4.5 says "Translation may be unsuccessful due to factors other than lack
 /// of conformance of a compilation group", whose NOTE names "the limits of an implementation"; X3.23-1985 says it as §1985:I.1.7 ("these limits will vary from one implementation of Standard COBOL to another"), which the message cites at --std 85. Each integer-n is already within
-/// COBOL2427's limit; their PRODUCT is not: <c>05 E PIC X(1000) OCCURS 2000000000.</c> is 2,000,000,000,000 character positions. It
-/// compiled clean at every edition, its size wrapped in the compiler's 32-bit model (emitted as −1,454,759,936), and the program
-/// committed memory until the host ran out (79.8 GB when killed). The limit is the one an elementary item's PICTURE already met
-/// (COBOL2148): one data item's image is one .NET string, elementary or group; its storage, overlays included, is at most two bytes
+/// COBOL2427's limit; their product is not: <c>05 E PIC X(1000) OCCURS 2000000000.</c> is 2,000,000,000,000 character positions.
+/// Without this screen its size would wrap in a 32-bit model and the program would commit memory until the host ran out. The limit is
+/// the one an elementary item's PICTURE meets (COBOL2148): one data item's image is one .NET string, elementary or group; its
+/// storage, overlays included, is at most two bytes
 /// a position; and it holds at most as many elementary items as it may hold positions.</para>
 /// <para><b>Placement, and why the compile stops.</b> After the TYPE clauses are expanded (an item's size includes its type's) and the
-/// SIGN clauses inherited (a SEPARATE sign adds a character position, §2023:13.18.52.4 GR6), and BEFORE every pass that narrows a
+/// SIGN clauses inherited (a SEPARATE sign adds a character position, §2023:13.18.52.4 GR6), and before every pass that narrows a
 /// group's size to an int (the REDEFINES passes first). Every size is computed in 64 bits (<see cref="RecordLayout"/>'s size
 /// section) and narrowed by one function that refuses a size no admitted item has (<see cref="RecordLayout.ItemSize"/>), so a pass
 /// that measured a refused item would be an internal compiler error. None does: once this pass reports, it ends the binding of the
@@ -84,7 +84,7 @@ internal sealed class CheckStorageLimitsPass : IBindPass
         n == long.MaxValue ? "more than 9,223,372,036,854,775,806" : n.ToString("N0", CultureInfo.InvariantCulture);
 }
 
-/// <summary>⛔ THE COMPILE STOPS AFTER A DATA ITEM PAST THE SIZE LIMIT: thrown by
+/// <summary>The compile stops after a data item past the size limit: thrown by
 /// <see cref="CheckStorageLimitsPass"/> once it has reported COBOL7641, so no later pass measures the refused item, and caught by the
 /// compile driver (<c>CompilerDriver.Compile</c>), which answers with the diagnostics reported so far. Not an error of its own: the
 /// diagnostics carry the refusal.</summary>

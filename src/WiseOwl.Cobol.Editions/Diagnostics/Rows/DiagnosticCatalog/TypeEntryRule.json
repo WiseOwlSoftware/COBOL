@@ -10,13 +10,11 @@
   ],
   "no1985Reason": "No1985Type",
   "doc": [
-    "A TYPE entry violates §2023:13.16.3 SR14's same-entry composition rule — the TYPE clause's twin of",
-    "SR12, which COBOL1555 carries for SAME AS. The two rules are the WARRANT for the one description copy",
-    "(<c>DescriptionCopier</c>, whose receiver-wins <c>??=</c> is safe only while neither",
-    "subject can own the clauses it carries), so leaving SR14 unenforced did not merely accept illegal source:",
-    "the subject's own PICTURE / USAGE / REDEFINES won, and silently DISCARDED the type's declared description",
-    "— <c>01 T IS TYPEDEF PIC X(3). 01 A TYPE T PIC 9(5).</c> gave A a 5-digit numeric description the type",
-    "never declared."
+    "COBOL2150: a TYPE entry violates §2023:13.16.3 SR14's same-entry composition rule, the TYPE clause's twin of",
+    "SR12, which COBOL1555 carries for SAME AS. The one description copy (<c>DescriptionCopier</c>) depends on both rules:",
+    "its receiver-wins <c>??=</c> is safe only while the subject cannot write a clause the type also carries. Without the",
+    "refusal, <c>01 T IS TYPEDEF PIC X(3). 01 A TYPE T PIC 9(5).</c> would give A a 5-digit numeric description and drop",
+    "the type's own."
   ],
   "arms": [
     {
