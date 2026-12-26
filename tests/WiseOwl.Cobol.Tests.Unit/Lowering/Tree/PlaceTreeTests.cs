@@ -110,7 +110,7 @@ public sealed class PlaceTreeTests
     {
         var b = new EmitBuilder();
         var scope = b.Family(EmitFamily.Move);
-        return (new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", new HashSet<string>(staticRoots).Contains, profileOwners, new HashSet<string>(), new Dictionary<string, bool>(), [], new Dictionary<string, bool>()), b, new CSharpExprPrinter("P"), scope);
+        return (new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", new HashSet<string>(staticRoots).Contains, profileOwners, new HashSet<string>(), new HashSet<string>(), [], new HashSet<string>()), b, new CSharpExprPrinter("P"), scope);
     }
 
     /// <summary>⛔ A CONTAINED PROGRAM'S GLOBAL BRIDGE IS A BY-REFERENCE PROPERTY, NEVER A FIELD (kb/Work PB6902; §2023:13.18.27.4 GR2: the storage stays the container's): a member
@@ -120,7 +120,7 @@ public sealed class PlaceTreeTests
     {
         var b = new EmitBuilder();
         using var scope = b.Family(EmitFamily.Set);
-        var tree = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", None.Contains, NoProfiles, new HashSet<string> { "_IX_2" }, new Dictionary<string, bool>(), [], new Dictionary<string, bool>());
+        var tree = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", None.Contains, NoProfiles, new HashSet<string> { "_IX_2" }, new HashSet<string>(), [], new HashSet<string>());
         var bridged = Assert.IsType<DerefPlace>(tree.IndexCellPlace("_IX_2"));
         var getter = Assert.IsType<MethodRef>(Assert.IsType<Call>(bridged.ByRef).Target);
         Assert.Equal(("get__IX_2", MethodRole.Getter, false), (getter.Name, getter.Role, getter.IsStatic));
@@ -250,7 +250,7 @@ public sealed class PlaceTreeTests
         var odo = new AccessPath([
             TestSegments.RootField("T", new StorageType.Array(Long)),
             TestSegments.FixedTable(new PositionConstant(3), Long, new OdoReferenceCheck(dependingPlace, 1, 9))]);
-        Assert.Equal("CobolTable.At(T, (Occurrence)((long)(3)), CobolPosition<PositionUse.Subscript>.Read(N, _P_0), 1, 9)", printer.Print(tree.PathPlace(odo, AccessDir.Sending)));
+        Assert.Equal("CobolTable.At(__statics.T, (Occurrence)((long)(3)), CobolPosition<PositionUse.Subscript>.Read(N, _P_0), 1, 9)", printer.Print(tree.PathPlace(odo, AccessDir.Sending)));
 
         var dynamic = new AccessPath([TestSegments.RootField("D", new StorageType.DynTable(Str)), TestSegments.DynTable(new PositionConstant(2), Str)]);
         Assert.Equal("D.RefSending((Occurrence)((long)(2)))", printer.Print(tree.PathPlace(dynamic, AccessDir.Sending)));
@@ -290,11 +290,11 @@ public sealed class PlaceTreeTests
     {
         var b = new EmitBuilder();
         using var scope = b.Family(EmitFamily.Move);
-        var tree = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", None.Contains, NoProfiles, new HashSet<string>(), new Dictionary<string, bool>(), [],
-            new Dictionary<string, bool> { ["_ptr"] = false, ["_sptr"] = true });
+        var tree = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", static name => name == "_sptr", NoProfiles, new HashSet<string>(), new HashSet<string>(), [],
+            new HashSet<string> { "_ptr", "_sptr" });
         var printer = new CSharpExprPrinter("P");
         Assert.Equal("CobolPtr.OffsetOf(_ptr)", printer.Print(tree.PositionOf(new PositionPointerOffset("_ptr"))));
-        Assert.Equal("CobolPtr.OffsetOf(_sptr)", printer.Print(tree.PositionOf(new PositionPointerOffset("_sptr"))));
+        Assert.Equal("CobolPtr.OffsetOf(__statics._sptr)", printer.Print(tree.PositionOf(new PositionPointerOffset("_sptr"))));
         var ordinal = tree.PositionOf(new PositionBinary(new PositionConstant(2), PositionOperator.Add, new PositionPointerDynBase("_ptr")));
         Assert.Equal(new PrimitiveType(Primitive.Int32), ordinal.Type);
         Assert.Equal("2 + CobolPtr.DynBaseOf(_ptr)", printer.Print(ordinal));

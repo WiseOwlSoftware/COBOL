@@ -60,7 +60,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     /// backing's declaration (<c>PhysicalModel</c>), its static reset and its method-local declaration
     /// (<c>RecordStructEmitter</c>), an unbound formal's record and an EXTERNAL record's seed (<c>DataEmitter</c>) and both
     /// halves of a cell (<see cref="NewCell"/>, <see cref="ReseedCell"/>) all ask it, so the declaration, the per-activation
-    /// re-seed and <c>__ResetStatics</c> start from the SAME image by construction: §2023:14.6.2.3.2 makes the initial state
+    /// re-seed and the static storage's <c>__Reset</c> start from the SAME image by construction: §2023:14.6.2.3.2 makes the initial state
     /// after a CANCEL that of the first activation.</summary>
     public EmitExpr AreaImage(DataItem root, int width, bool useValues = true, Subscripts subs = default,
         SeedRecipe recipe = SeedRecipe.InitialState)
@@ -80,16 +80,14 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
         return CellDynSeeds(b, NewStorageCell(b, AreaImage(root, width, useValues)), root, useValues, firstOrdinal);
     }
 
-    /// <summary>The live cell <paramref name="cell"/> (the name of the unit's static cell field) re-seeded IN PLACE with the same
-    /// two halves <see cref="NewCell"/> makes (a static ADDRESS-OF cell's <c>__ResetStatics</c> line), so a pointer taken
+    /// <summary>The live cell <paramref name="cell"/> (of the unit's static storage) re-seeded IN PLACE with the same
+    /// two halves <see cref="NewCell"/> makes (a static ADDRESS-OF cell's line of <see cref="RecordStructEmitter.StaticReset"/>), so a pointer taken
     /// before the CANCEL still names the unit's one copy (§2023:13.5.4 GR1).</summary>
-    public EmitExpr ReseedCell(string cell, DataItem root, int width)
+    public EmitExpr ReseedCell(EmitExpr cell, DataItem root, int width)
     {
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.GroupRecords);
-        var field = b.Load(b.FieldAt(null, new FieldRef(new ModuleType(ctx.UnitType
-            ?? throw new InvalidOperationException($"the cell '{cell}' is re-seeded where no unit is open (EmitContext.UnitType)")), cell, RuntimeRefs.Types.StorageCell, true)));
-        return CellDynSeeds(b, b.Call(RuntimeRefs.StorageCell.Reinitialize, field, AreaImage(root, width)), root, true, null);
+        return CellDynSeeds(b, b.Call(RuntimeRefs.StorageCell.Reinitialize, cell, AreaImage(root, width)), root, true, null);
     }
 
     /// <summary><c>new StorageCell(image)</c>.</summary>

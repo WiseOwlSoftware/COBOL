@@ -792,7 +792,7 @@ frozen `ForestSlice`, `FileSlice` and `StorageTierSlice` (moved to compiler.mode
 `ReportScope` and `UnitChecking`, `ConfigurationFacts` (the six configuration facts the emitters read, made by
 `ConfigurationSlice.Facts`), `LinkageFacts` (the linkage roots, formals, RETURNING item, suppressed root fields and EXTERNAL
 backings), the range-collation carriers, APPLY COMMIT, the three edition facts, and the answers the emitters ask
-the binder (`EmitsStaticReset`, `DeclaredCapacityRegisterTables`, the cell lifetimes `LifetimeOfCell` / `CellFieldsOf`).
+the binder (`HasStaticStorage`, `DeclaredCapacityRegisterTables`, the cell lifetimes `LifetimeOfCell` / `CellFieldsOf`).
 The binders and resolvers are binder-side state, `ElementBinders` on `BindSession.Binders` (each program unit, each class
 half, each interface): `BoundUnit.Refs` and `OoClassUnit.Refs` / `FactoryRefs` are gone, every binding phase that needs an
 element's binder asks the table, and `CompilationGroupBinder.Session` hands a binder-side reader (a test of a binder rule) the
