@@ -127,7 +127,8 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
     /// <summary>The first qualifier written after a subscript or reference modifier of the same reference, or null.
     /// A qualification's OWN suffix tail counts: in `E OF T (1) OF G` the `(1)` hangs off `OF T`. A non-word property
     /// object (`P (2) OF SELF`, §2023:8.4.3.1.2 Format 7) is an `OF` too: what precedes it is the property-name, which takes
-    /// neither a subscript nor a reference modifier there.</summary>
+    /// neither a subscript nor a reference modifier there. A last word that is a range's phrase IN alphabet-name-1
+    /// (<see cref="EndsInAlphabetPhrase"/>) is no qualifier.</summary>
     private static Antlr4.Runtime.ParserRuleContext? QualifierAfterSuffix(CobolParserCore.DataReferenceContext ctx)
     {
         bool suffixSeen = false;
@@ -135,10 +136,23 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
         {
             if (s.propertyObject() is { } po) { if (suffixSeen) return po; continue; }
             if (s.qualification() is not { } q) { suffixSeen = true; continue; }
-            if (suffixSeen) return q;
+            if (suffixSeen) return EndsInAlphabetPhrase(ctx, q) ? null : q;
             suffixSeen = q.subscriptPart().Length > 0 || q.refModPart().Length > 0;
         }
         return null;
+    }
+
+    /// <summary>Whether <paramref name="written"/>, a qualification that follows a subscript or a reference modifier of
+    /// <paramref name="ctx"/>, is the phrase IN alphabet-name-1 of the range that the reference ends (§2023:14.9.13.2: range-expression is
+    /// <c>identifier-3 THROUGH identifier-4 [ IN alphabet-name-1 ]</c>): the word IN and a bare word, last, after a complete identifier-4.
+    /// The parser reads it as one more qualifier; the binder takes it as the phrase (<c>WhenPhraseBinder.BindRangeHigh</c>).</summary>
+    private static bool EndsInAlphabetPhrase(CobolParserCore.DataReferenceContext ctx, CobolParserCore.QualificationContext written)
+    {
+        if (written.IN() is null || written.Stop != ctx.Stop || written.subscriptPart().Length > 0 || written.refModPart().Length > 0) return false;
+        var enclosing = ctx.Parent;
+        while (enclosing is not (null or CobolParserCore.ValueRangeContext or CobolParserCore.DataReferenceContext)) enclosing = enclosing.Parent;
+        return enclosing is CobolParserCore.ValueRangeContext range && range.cobolWord() is null
+            && SoleOperand.DataRef(range.valueOperand(1).arithmeticExpression()) == ctx;
     }
 
     private void Report(string message) => Sink.Report(new EditionDiagnostic(

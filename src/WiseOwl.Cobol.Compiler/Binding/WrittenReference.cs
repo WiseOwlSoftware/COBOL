@@ -90,6 +90,10 @@ internal readonly struct WrittenReference
     /// the phrase <c>IN alphabet-name-1</c> of a THROUGH range is parsed as after an identifier.</summary>
     public Core.CobolWordContext? TrailingInWord => Parts is [.., { ByIn: true, Node: Core.CobolWordContext word }] ? word : null;
 
+    /// <summary>Whether <see cref="TrailingInWord"/> follows a subscript or a reference modifier. Those come after every qualifier
+    /// (§2023:8.4.2.3.2, §2023:8.4.3.1.2 Format 3), so the word is none: it belongs to the enclosing construct whatever it names.</summary>
+    public bool TrailingWordFollowsSuffix => Parts is [.., { Node: Core.SubscriptPartContext or Core.RefModPartContext }, _];
+
     /// <summary>The slice of this reference without its last qualifier (<see cref="TrailingInWord"/>): the reference the programmer wrote when the
     /// symbols show that the word belongs to the enclosing construct.</summary>
     public WrittenReference WithoutTrailingWord()
