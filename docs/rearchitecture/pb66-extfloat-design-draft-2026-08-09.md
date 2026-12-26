@@ -722,7 +722,7 @@ Probe `pb66d03` proves the floating-point literal channel already works end to e
 
 ### 9.6 The 2023 `PICTURE … EDITING` phrase
 
-Banned for this form (§1.2 / §2023:13.18.40.3 SR12a. `PictureAnalyzer.ValidateEditing` runs BEFORE the `E` scan
+Banned for this form (§1.2 / §2023:13.18.40.3 SR12a. `EditingPhraseAnalyzer.ValidateEditing` runs BEFORE the `E` scan
 today; the float analyzer rejects an `EDITING` phrase on a float-edited picture with `COBOL1645`'s
 character-1 leg before `ValidateEditing`'s SR10 ("character-1 shall appear at least once") can produce a
 confusing secondary error.

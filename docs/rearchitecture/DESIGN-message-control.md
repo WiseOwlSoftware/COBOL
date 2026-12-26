@@ -286,7 +286,7 @@ no parse alternative reads.
 ### 4.2 The type: a message tag is a native field
 
 - **`PicCategory.MessageTag`** (`Binding/Model/PicInfo.cs`): a PICTURE-less elementary category beside `ProgramPointer` and
-  `FunctionPointer`, whose value rides a managed slot of its 8 character positions (DOC-A.1-212). `PictureAnalyzer.ParseUsage` keeps returning
+  `FunctionPointer`, whose value rides a managed slot of its 8 character positions (DOC-A.1-212). `UsageKeywords.ParseUsage` keeps returning
   `Usage.MessageTag` and loses its COBOL1943 refusal; `DataBinder.BindEntry`'s usage chain, which binds
   `PicInfo.MessageTagRecovery()` today, binds a new `PicInfo.MessageTagItem()` factory beside
   `PicInfo.FunctionPointerItem`. `PicInfo.MessageTagRecovery` and its recovery comments are deleted (in `DataBinder`,
@@ -473,7 +473,7 @@ that file's DOC-A.1-100 entry (Q4), and the "accepted inert" wording of D-MCS-NR
 | Retires | Where |
 |---|---|
 | COBOL1578 `McsFacilityUnsupported` | `DiagnosticCatalog`, `StatementBinder` arms, `EcNameResolution` |
-| COBOL1943 `MessageTagUsageUnsupported` | `PictureAnalyzer.ParseUsage` |
+| COBOL1943 `MessageTagUsageUnsupported` | `UsageKeywords.ParseUsage` |
 | COBOL2205 `McsMessageTagSetUnsupported` | `SetPointerBinder.BindMessageTagSet` |
 | `PicInfo.MessageTagRecovery`, the written-usage arm of `ItemCategory.IsMessageTag` | Binding/Model |
 | `DeclinedFacilityBinder`'s SEND and RECEIVE members | Binding/Procedure/Verbs |

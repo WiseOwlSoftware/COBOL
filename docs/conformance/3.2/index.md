@@ -19,5 +19,5 @@ warning that names the construct, its origin and the standard form to write inst
 `--permissive`, and it never changes whether the program compiles. A row marked *not flagged* is documented and never
 flagged, because it is not a property of the compilation group's text (§2023:4.2.10: "flag only extensions that are
 syntactically distinguishable"). Adding an extension is adding a row: a usage spelling joins its row's spellings and the one
-usage funnel (`PictureAnalyzer.ParseUsage`) flags it; a statement or phrase gets one `EditionContext.Extension` call at the
+usage funnel (`UsageKeywords.ParseUsage`) flags it; a statement or phrase gets one `EditionContext.Extension` call at the
 one place its binder accepts it.

@@ -406,7 +406,7 @@ internal static class PictureComposition
         // as a way to BE a valid character-string, and SR24's own second sentence, "For extended editing sign
         // control symbols, either one or two extended editing sign control symbols may be used in
         // character-string-1", sanctions two. Counting character-1 here would reject `PIC LL EDITING L IS ":"`
-        // and `PIC L999F`. Its placement is SR8-SR12 / SR25 / SR26, in PictureAnalyzer.ValidateEditing.
+        // and `PIC L999F`. Its placement is SR8-SR12 / SR25 / SR26, in EditingPhraseAnalyzer.ValidateEditing.
         int fixedCurrency = 0, fixedSign = 0;
         for (int r = 0; r < runs; r++)
         {

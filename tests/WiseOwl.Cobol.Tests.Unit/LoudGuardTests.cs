@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The W2 loud-guard sweep at the unit level (roadmap Phase 2; architecture rec 2 — every silent misbind is a
-/// wrong-answer bug): <see cref="PictureAnalyzer.ParseUsage"/> recognizes EVERY grammar-accepted usage keyword explicitly
+/// wrong-answer bug): <see cref="UsageKeywords.ParseUsage"/> recognizes EVERY grammar-accepted usage keyword explicitly
 /// (ISO §2023:13.18.60 — the 2002 inventory previously fell through a catch-all to DISPLAY), and
 /// <see cref="PictureAnalyzer.Analyze"/> enforces the §2023:13.18.40.3 SR2 PICTURE symbol whitelist (the 2002+ symbols
 /// N/1/E previously fell through to "pure numeric, zero digits").
@@ -44,7 +44,7 @@ public sealed class LoudGuardTests
     public void ParseUsage_ImplementedKeywords_MapWithoutDiagnostics(string? keyword, Usage expected)
     {
         var ed = Ed(85);
-        Assert.Equal(expected, PictureAnalyzer.ParseUsage(keyword, ed, "data item 'T'"));
+        Assert.Equal(expected, UsageKeywords.ParseUsage(keyword, ed, "data item 'T'"));
         Assert.False(ed.HasErrors);
         Assert.Empty(ed.Warnings);
     }
@@ -70,7 +70,7 @@ public sealed class LoudGuardTests
         foreach (int level in new[] { 85, 2002, 2014, 2023 })
         {
             var ed = Ed(level);
-            Assert.Equal(expected, PictureAnalyzer.ParseUsage(keyword, ed, "data item 'T'"));
+            Assert.Equal(expected, UsageKeywords.ParseUsage(keyword, ed, "data item 'T'"));
             // NO parse-layer diagnostic at any edition — the below-2002 introduction gate is the pass's job now.
             Assert.False(ed.HasErrors, $"USAGE {keyword} @ {level}: ParseUsage must be gate-free (14g.1): "
                 + string.Join("; ", ed.Diagnostics));
@@ -83,7 +83,7 @@ public sealed class LoudGuardTests
     public void ParseUsage_UnrecognizedKeyword_LoudInternalError()
     {
         var ed = Ed(2023);
-        PictureAnalyzer.ParseUsage("BINARY-CHARSIGNED", ed, "data item 'T'");   // the historical glued-text shape
+        UsageKeywords.ParseUsage("BINARY-CHARSIGNED", ed, "data item 'T'");   // the historical glued-text shape
         Assert.True(ed.HasErrors);
         Assert.Contains(ed.Diagnostics, d => d.Contains("unrecognized USAGE keyword"));
     }

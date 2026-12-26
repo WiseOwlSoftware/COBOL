@@ -2,7 +2,7 @@
  "rule-id": "SR-13.18.40.3-34",
  "rule-digest": "e051c6582e28",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LocaleEditedPicture.cs#AnalyzeLocaleEdited",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb100-picture-locale-format-2; conformance:cases/13.18.40-PICTURE/SR-13_18_40_3-34",
  "editions": "2002,2014,2023",
  "restricts": "yes",

@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-13.18.40.1",
  "rule-digest": "dc087113e6cb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LocaleEditedPicture.cs#AnalyzeLocaleEdited",
  "test-ref": "conformance:cases/13.18.40@2014-PICTURE-clause/2014-FMT-13_18_40_1; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2002-pic-cd-p-scaling-legal-forms-ws; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-FMT-13_16_38_1; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_3-16; conformance:cases/8.5.3-Types/w66g_pb1475_strong_type_locale_identification; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_4-10; conformance:cases/13.18.40-PICTURE/pb490-picture-editing-at-85",
  "notes": "§2014:13.18.40.1. Arms: PIC, PICTURE, IS written and omitted: g2002-pic-cd-p-scaling-legal-forms-ws; LOCALE with and without a name, SIZE with and without IS: the LOCALE cases; LOCALE without SIZE: this case; no EDITING phrase: pb490-picture-editing-at-85 (COBOL0900 at 2014)."
 }

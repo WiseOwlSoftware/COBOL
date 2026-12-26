@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// which phrases its printed line carries; (2) every phrase rule read out of the <c>usageClause</c> rule maps onto a
 /// <see cref="UsagePhrase"/> and every member has a <see cref="UsagePhraseRules"/> row; (3) the production table
 /// agrees with this test's transcription of the figure for every grammar usage word, through the compiler's own
-/// <see cref="PictureAnalyzer.ParseUsage"/>; (4) every grammar rule that hosts <c>usageClause</c> is read out of the <c>.g4</c> files and
+/// <see cref="UsageKeywords.ParseUsage"/>; (4) every grammar rule that hosts <c>usageClause</c> is read out of the <c>.g4</c> files and
 /// probed, so a host whose reader never asks the table (the REPORT SECTION's)
 /// fails. A new phrase, usage word or host fails here until its row is decided.</para>
 /// </summary>
@@ -143,7 +143,7 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
     }
 
     /// <summary>The COBOL spelling of a <c>usageKeyword</c> alternative, as <c>DataBinder.UsageKeyword</c> hands it
-    /// to <see cref="PictureAnalyzer.ParseUsage"/>.</summary>
+    /// to <see cref="UsageKeywords.ParseUsage"/>.</summary>
     private static string Spelling(string keyword) => keyword switch
     {
         "dataPointerUsage" => "POINTER",
@@ -191,7 +191,7 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
         var disagreements = new List<string>();
         foreach (string keyword in GrammarUsageKeywords())
         {
-            Usage usage = PictureAnalyzer.ParseUsage(Spelling(keyword), new EditionContext(2023), "data item 'T'");
+            Usage usage = UsageKeywords.ParseUsage(Spelling(keyword), new EditionContext(2023), "data item 'T'");
             foreach (UsagePhrase phrase in Enum.GetValues<UsagePhrase>())
             {
                 bool printed = PrintedPhrases[keyword].Contains(phrase);
