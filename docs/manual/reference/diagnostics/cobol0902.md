@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `edition-removed-construct`
 - **Rule:** ISO ann. [§2023:E.2](../../../standard/2023/annex-e/#e-2); [§2023:6](../../../standard/2023/clause-6/#6), [§2023:8](../../../standard/2023/clause-8/#8), [§2023:12](../../../standard/2023/clause-12/#12), [§2023:13](../../../standard/2023/clause-13/#13) and [§2023:14](../../../standard/2023/clause-14/#14) (the clause of each removed construct)
-- **At `--std 85`:** a construct is removed by a later edition than 1985, the first this compiler targets; [§1985:I.1.5.2.3](../../../standard/1985/section-i/#i-1-5-2-3) is on the obsolete elements it keeps
+- **At `--std 85`:** [§1985:VI.3.2.1.1](../../../standard/1985/section-vi-3/#vi-3-2-1-1) (the REMARKS paragraph, the one construct removed at 85)
 
 A construct removed by the targeted edition is used (error strict / warning permissive).
 <!-- /generated:summary -->
