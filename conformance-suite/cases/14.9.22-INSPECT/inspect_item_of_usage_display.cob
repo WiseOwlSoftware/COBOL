@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: inspect_item_of_usage_display
       *> rules: [2002-SR-14.8.21.2-1, 2014-SR-14.9.21.2-1,
-      *>    SR-14.9.22.3-1]
-      *> accept: {from: 2002}
+      *>    SR-14.9.22.3-1, 1985-SR-VI.6.18.3-1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> Control of inspect-binary-item: the item is of usage display
