@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: prohibited_in_and_outside_the_rounded_phrase
-      *> rules: [2014-SR-8.10-T1.54, SR-8.10-T3.6]
+      *> rules: [2014-SR-8.10-T1.54, SR-8.10-T3.6, DOC-A.3-14]
       *> accept: {from: 2014}
       *> requires: [A.3-14]
       *> source-format: fixed

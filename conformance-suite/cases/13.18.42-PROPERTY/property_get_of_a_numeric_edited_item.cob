@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: property_get_of_a_numeric_edited_item
       *> rules: [GR-13.18.42.4-1, 2014-GR-13.18.42.3-1,
-      *>    2002-GR-13.16.40.3-1]
+      *>    2002-GR-13.16.40.3-1, SR-13.18.63.3-11]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

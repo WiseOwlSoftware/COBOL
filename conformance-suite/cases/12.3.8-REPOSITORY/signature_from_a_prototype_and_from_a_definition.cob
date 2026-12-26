@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: signature_from_a_prototype_and_from_a_definition
-      *> rules: [GR-12.3.8.4-10, SR-14.2.2-2]
+      *> rules: [GR-12.3.8.4-10, SR-14.2.2-2, GR-14.9.4.4-11]
       *> accept: {from: 2023}
       *> requires: [A.3-16]
       *> source-format: fixed

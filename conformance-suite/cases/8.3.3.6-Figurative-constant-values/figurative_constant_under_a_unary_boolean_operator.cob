@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: figurative_constant_under_a_unary_boolean_operator
       *> rules: [2002-GR-8.3.1.2.5.3-2, 2014-GR-8.3.1.2.5.3-2,
-      *>    GR-8.3.3.6.4-3]
+      *>    GR-8.3.3.6.4-3, 2002-GR-8.8.2-8, 2014-GR-8.8.2-8,
+      *>    GR-8.8.2-10]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

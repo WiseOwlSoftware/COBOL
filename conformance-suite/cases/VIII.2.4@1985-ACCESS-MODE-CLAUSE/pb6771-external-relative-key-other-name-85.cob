@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6771-external-relative-key-other-name-85
-      *> rules: [1985-GR-VIII.2.4.4-8]
+      *> rules: [1985-GR-VIII.2.4.4-8, 1985-SR-X.4.3.3-5]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

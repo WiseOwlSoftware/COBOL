@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: write-before-and-after-advancing-page-85
-      *> rules: [1985-GR-VII.4.7.4-16]
+      *> rules: [1985-GR-VII.4.7.4-16, 1985-GR-VII.3.7.4-10]
       *> accept: [85]
       *> requires: [A.3-37, A.3-37-line, A.3-37-page]
       *> source-format: fixed

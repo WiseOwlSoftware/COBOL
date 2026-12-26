@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: current_date_is_the_clock_of_formatted_current_date
-*> rules: [2002-RV-15.5-T22.11, 2014-RV-15.6-T22.12, RV-15.6-T21.15]
+*> rules: [2002-RV-15.5-T22.11, 2014-RV-15.6-T22.12, RV-15.6-T21.15,
+*>    2014-RV-15.18-p1, RV-15.21.1-p1]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

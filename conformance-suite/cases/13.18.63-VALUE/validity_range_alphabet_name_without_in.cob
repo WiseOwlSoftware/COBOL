@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: validity_range_alphabet_name_without_in
       *> rules: [2002-FMT-13.16.61.1, 2014-FMT-13.18.63.1,
-      *>    FMT-13.18.63.2]
+      *>    FMT-13.18.63.2, 2002-GR-13.14.3-4, 2014-GR-13.16.3-4,
+      *>    GR-13.16.4-4]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5798-if-next-sentence-with-end-if-85-control
-      *> rules: [1985-SR-VI.6.16.3-3]
+      *> rules: [1985-SR-VI.6.16.3-3, 1985-GR-VI.6.16.4-2]
       *> accept: [85]
       *> source-format: fixed
       *>---

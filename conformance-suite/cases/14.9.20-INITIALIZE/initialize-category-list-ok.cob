@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: initialize-category-list-ok
       *> rules: [SR-14.9.20.3-6, 2014-SR-14.9.19.2-5,
-      *>    2002-SR-14.8.19.2-5]
+      *>    2002-SR-14.8.19.2-5, 2002-FMT-14.8.19.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

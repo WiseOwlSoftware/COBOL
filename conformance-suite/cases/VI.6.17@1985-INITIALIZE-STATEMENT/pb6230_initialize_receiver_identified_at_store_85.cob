@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb6230_initialize_receiver_identified_at_store_85
-      *> rules: [1985-GR-VI.6.17.4-2, 1985-GR-VI.6.17.4-6, 1985-GR-IV.4.3.8.4.4-3]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-VI.6.17.4-2, 1985-GR-VI.6.17.4-6, 1985-GR-IV.4.3.8.4.4-3,
+      *>    2014-GR-14.9.19.3-3, GR-14.9.20.4-3]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VI.6.17.4 GR2 - INITIALIZE performs all operations as if a

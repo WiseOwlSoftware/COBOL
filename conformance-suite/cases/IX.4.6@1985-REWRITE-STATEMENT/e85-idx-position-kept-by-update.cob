@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: e85-idx-position-kept-by-update
       *> rules: [1985-GR-IX.4.6.4-7, 1985-GR-IX.1.3.3-p1,
-      *>    1985-GR-IX.1.3.1-p2]
+      *>    1985-GR-IX.1.3.1-p2, 1985-GR-IX.4.5.4-4]
       *> accept: [85]
       *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c20_page_clause_defaults
       *> rules: [GR-13.18.39.4-3, 2014-GR-13.18.39.3-3,
-      *>    2014-GR-13.18.39.3-2]
+      *>    2014-GR-13.18.39.3-2, 2002-GR-13.16.37.3-2,
+      *>    GR-13.18.39.4-2]
       *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed

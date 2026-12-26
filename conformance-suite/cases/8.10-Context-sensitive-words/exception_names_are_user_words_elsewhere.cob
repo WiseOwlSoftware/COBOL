@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: exception_names_are_user_words_elsewhere
-      *> rules: [SR-8.10-p2, 2014-SR-8.10-p2, 2002-SR-8.10-p2]
+      *> rules: [SR-8.10-p2, 2014-SR-8.10-p2, 2002-SR-8.10-p2,
+      *>    2002-SR-8.3.1.1-2, 2014-SR-8.3.1.1-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

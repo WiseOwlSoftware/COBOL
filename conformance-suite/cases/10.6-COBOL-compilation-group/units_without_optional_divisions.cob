@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: units_without_optional_divisions
-*> rules: [FMT-10.6.1, 2014-FMT-10.6.1, 2002-FMT-10.5.1]
+*> rules: [FMT-10.6.1, 2014-FMT-10.6.1, 2002-FMT-10.5.1,
+*>    GR-8.4.3.2.4-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

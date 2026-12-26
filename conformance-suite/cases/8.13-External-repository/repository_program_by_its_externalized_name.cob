@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: repository_program_by_its_externalized_name
-      *> rules: [GR-8.13-p1, 2014-GR-8.13-p1, 2002-GR-8.13-p1]
+      *> rules: [GR-8.13-p1, 2014-GR-8.13-p1, 2002-GR-8.13-p1,
+      *>    2002-GR-12.2.7.3-10, 2014-GR-12.3.7.3-10, GR-12.3.8.4-10]
       *> accept: {from: 2002}
       *> files: [C8BRAI.cbl]
       *> compilations: ["C8BRAI.cbl update", "{self}"]

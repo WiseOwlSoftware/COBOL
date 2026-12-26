@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: alphabet_literal_of_several_characters_and_the_rest
-      *> rules: [2014-GR-12.3.6.3-7, 2002-GR-12.2.6.3-7, GR-12.3.7.4-7]
+      *> rules: [2014-GR-12.3.6.3-7, 2002-GR-12.2.6.3-7, GR-12.3.7.4-7,
+      *>    2002-FMT-12.2.6.1, FMT-12.3.7.2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

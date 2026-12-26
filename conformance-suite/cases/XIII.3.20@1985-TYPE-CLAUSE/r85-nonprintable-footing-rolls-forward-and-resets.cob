@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-nonprintable-footing-rolls-forward-and-resets
-      *> rules: [1985-GR-XIII.3.20.4-10]
+      *> rules: [1985-GR-XIII.3.20.4-10, 1985-GR-XIII.3.19.4-5]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed

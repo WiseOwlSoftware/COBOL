@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: ec_flow_under_a_function_and_a_method
-      *> rules: [GR-9.1.18.7-p1, GR-9.1.18.7-p2]
+      *> rules: [GR-9.1.18.7-p1, GR-9.1.18.7-p2, GR-14.6.13.1.2-1]
       *> accept: {from: 2023}
       *> requires: [A.3-6, A.3-46, A.4.3, A.4.12]
       *> source-format: fixed

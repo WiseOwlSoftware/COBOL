@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: rw85-sum-counter-sign-and-edited-size
-      *> rules: [1985-GR-XIII.3.19.4-1, 1985-GR-XIII.3.19.4-2]
+      *> rules: [1985-GR-XIII.3.19.4-1, 1985-GR-XIII.3.19.4-2,
+      *>    1985-GR-XIII.3.20.4-11]
       *> accept: [85]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

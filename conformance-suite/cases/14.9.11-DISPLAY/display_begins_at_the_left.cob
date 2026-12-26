@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: display_begins_at_the_left
       *> rules: [GR-14.9.11.4-5, 2014-GR-14.9.10.3-5,
-      *>    2002-GR-14.8.10.3-5]
-      *> accept: {from: 2002}
+      *>    2002-GR-14.8.10.3-5, 1985-GR-VI.6.10.4-5]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2014:14.9.10.3 GR5: an item longer than one data transfer is

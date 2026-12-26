@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: no_other_and_locks_without_end
       *> rules: [2002-GR-12.3.4.8.3-3, 2014-GR-12.4.4.8.3-3,
-      *>    GR-12.4.5.9.4-3]
+      *>    GR-12.4.5.9.4-3, 2002-GR-9.1.14-1, 2014-GR-9.1.14-1,
+      *>    GR-9.1.15-1]
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed

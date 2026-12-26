@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: read_alternate_key_first_released_duplicate
       *> rules: [2002-GR-14.8.29.3-29, 2014-GR-14.9.29.3-30,
-      *>    GR-14.9.30.4-32]
+      *>    GR-14.9.30.4-32, 2002-SR-14.8.29.2-10]
       *> accept: {from: 2002}
       *> requires: [A.3-39]
       *> source-format: fixed

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5484_no_phrase_size_error_continues
       *> rules: [1985-GR-VI.6.4.2-3, 1985-GR-VI.6.4.2-1,
-      *>     1985-GR-VI.6.4.2-2]
+      *>     1985-GR-VI.6.4.2-2, 1985-GR-VI.6.4.2-p3]
       *> accept: [85]
       *> source-format: fixed
       *>---

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: call_argument_mismatch_checked_in_one_element
-      *> rules: [2002-GR-14.8.4.3-3, 2014-GR-14.9.4.3-3, GR-14.9.4.4-3]
+      *> rules: [2002-GR-14.8.4.3-3, 2014-GR-14.9.4.3-3, GR-14.9.4.4-3,
+      *>    GR-14.6.13.3-p1]
       *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed

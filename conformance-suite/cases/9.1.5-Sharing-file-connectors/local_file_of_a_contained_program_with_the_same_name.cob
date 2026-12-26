@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: local_file_of_a_contained_program_with_the_same_name
       *> rules: [GR-9.1.5-1, 2014-GR-9.1.5-1, 2002-GR-9.1.5-1,
-      *>    GR-9.1.5-2, 2014-GR-9.1.5-2, 2002-GR-9.1.5-2]
+      *>    GR-9.1.5-2, 2014-GR-9.1.5-2, 2002-GR-9.1.5-2,
+      *>    2002-SR-14.8.47.2-20, 2014-SR-14.9.47.2-20,
+      *>    SR-14.9.51.3-21]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

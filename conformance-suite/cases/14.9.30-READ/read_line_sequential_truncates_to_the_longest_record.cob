@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: read_line_sequential_truncates_to_the_longest_record
-*> rules: [GR-14.9.30.4-15]
+*> rules: [GR-14.9.30.4-15, GR-12.4.5.10.3-2]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

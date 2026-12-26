@@ -2,7 +2,7 @@
       *> id: any_length_returning_item_of_a_method
       *> rules: [2002-GR-8.5.4-3, 2014-GR-8.5.4-3, GR-8.5.4-3,
       *>    2002-SR-13.16.2.2-2, SR-8.4.3.4.3-4, 2014-SR-8.4.2.4.2-4,
-      *>    2002-SR-8.4.2.4.2-4]
+      *>    2002-SR-8.4.2.4.2-4, SR-13.18.2.3-3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

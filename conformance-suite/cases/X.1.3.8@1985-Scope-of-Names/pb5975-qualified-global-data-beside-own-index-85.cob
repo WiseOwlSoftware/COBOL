@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5975-qualified-global-data-beside-own-index-85
-      *> rules: [1985-GR-X.1.3.8.2-1, 1985-GR-X.1.3.8.2-2]
+      *> rules: [1985-GR-X.1.3.8.2-1, 1985-GR-X.1.3.8.2-2,
+      *>    1985-GR-X.1.3.8.3-p1]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

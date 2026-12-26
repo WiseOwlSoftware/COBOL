@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5295-debug-file-name-after-phrases
-      *> rules: []
+      *> rules: [1985-GR-XV.3.2.4-2]
       *> accept: [85]
       *> requires: [A.3-31, A.3-32, use-for-debugging-removed-2002]
       *> source-format: fixed

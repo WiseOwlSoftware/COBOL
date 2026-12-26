@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: strong14_section_and_paragraph_ends
       *> rules: [GR-14.4.2-p1, GR-14.4.3-p1, 2014-GR-14.4.1-p1,
-      *>    2014-GR-14.4.2-p1, 2002-GR-14.3.1-p1, 2002-GR-14.3.2-p1]
+      *>    2014-GR-14.4.2-p1, 2002-GR-14.3.1-p1, 2002-GR-14.3.2-p1,
+      *>    2002-GR-14.5.3-1, 2014-GR-14.6.3-1, FMT-14.2.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

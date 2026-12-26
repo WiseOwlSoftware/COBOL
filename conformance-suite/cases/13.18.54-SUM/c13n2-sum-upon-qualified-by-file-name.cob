@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: c13n2-sum-upon-qualified-by-file-name
-      *> rules: [SR-13.18.54.3-7, 2014-SR-13.18.54.2-7]
-      *> flag: {kind: syntax, at: {from: 2014}}
+      *> rules: [SR-13.18.54.3-7, 2014-SR-13.18.54.2-7,
+      *>    1985-SR-XIII.3.5.3-3]
+      *> flag: {kind: syntax, at: [85, 2014, 2023]}
       *> control: c13n2-sum-upon-qualified-by-file-name-ok
       *> requires: [A.4.11]
       *> source-format: fixed

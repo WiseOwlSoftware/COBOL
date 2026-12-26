@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1160_resume_in_global_scope
-*> rules: [GR-14.9.33.4-1, 2002-GR-14.8.31.3-1, 2014-GR-14.9.31.3-1]
+*> rules: [GR-14.9.33.4-1, 2002-GR-14.8.31.3-1, 2014-GR-14.9.31.3-1,
+*>    2002-SR-14.8.31.2-2, 2014-SR-14.9.31.2-2, SR-14.9.33.3-2]
 *> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free

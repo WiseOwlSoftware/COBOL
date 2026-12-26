@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: subtract_corresponding_rounds_the_intermediate
-*> rules: [GR-14.9.44.4-3, 2014-GR-14.9.40.3-3]
+*> rules: [GR-14.9.44.4-3, 2014-GR-14.9.40.3-3, 2014-GR-14.9.40.3-1,
+*>    GR-14.9.44.4-1]
 *> accept: {from: 2014}
 *> requires: [A.3-3]
 *> source-format: free

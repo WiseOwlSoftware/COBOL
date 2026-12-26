@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: content_argument_that_cannot_be_moved
-*> rules: [GR-9.3.6-L3.4, 2014-GR-9.3.6-L3.4]
+*> rules: [GR-9.3.6-L3.4, 2014-GR-9.3.6-L3.4, 2014-GR-9.3.6-L2.4,
+*>    GR-9.3.6-L2.4]
 *> accept: {from: 2014}
 *> requires: [A.4.10]
 *> source-format: free

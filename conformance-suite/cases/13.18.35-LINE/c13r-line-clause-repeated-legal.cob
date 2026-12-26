@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: c13r-line-clause-repeated-legal
       *> rules: [2002-SR-13.16.33.2-6, 2014-SR-13.18.35.2-6,
-      *>     SR-13.18.35.3-6]
+      *>     SR-13.18.35.3-6, 2002-SR-13.16.33.2-10,
+      *>    2014-SR-13.18.35.2-10, SR-13.18.35.3-10]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

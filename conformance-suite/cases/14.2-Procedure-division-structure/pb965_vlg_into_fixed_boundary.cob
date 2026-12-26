@@ -2,7 +2,8 @@
 *> id: pb965_vlg_into_fixed_boundary
 *> rules: [GR-14.2.3-8, SR-14.8.2.2-2, SR-14.8.3.2-p3,
 *>    2014-GR-8.5.1.9.2-p3, GR-8.5.1.12.3-p3, 2014-SR-14.8.2.1-p1,
-*>    SR-14.8.3.2-p1]
+*>    SR-14.8.3.2-p1, 2014-SR-14.8.1.1-p3, SR-14.8.2.2-p3,
+*>    2014-SR-14.8.2.1-p3]
 *> accept: {from: 2014}
 *> requires: [A.4.4]
 *> source-format: free

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5316-level-01-format-3-clauses-legal
-      *> rules: [SR-13.15.3-3]
+      *> rules: [SR-13.15.3-3, 2002-SR-13.7.4-p2, 2014-SR-13.8.4-p2,
+      *>    SR-13.8.5-p2]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: e85-merge-proc-other-independent-segment
-      *> rules: [1985-GR-XI.4.1.4-13, 1985-SR-XVI.3.3.3-L2.2]
+      *> rules: [1985-GR-XI.4.1.4-13, 1985-SR-XVI.3.3.3-L2.2,
+      *>    1985-SR-XVI.3.3.3-p2]
       *> flag: {kind: syntax, at: [85], why: "the segment-numbers are in the section headers", conflict: "the procedures the MERGE statement names and the segment-number of a section they are in"}
       *> control: e85-merge-proc-other-independent-segment-control
       *> requires: [segment-numbers-removed-2002]

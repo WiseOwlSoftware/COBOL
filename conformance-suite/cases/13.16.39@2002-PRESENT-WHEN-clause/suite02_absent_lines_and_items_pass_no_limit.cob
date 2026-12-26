@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: suite02_absent_lines_and_items_pass_no_limit
-      *> rules: [2002-GR-13.16.39.3-3]
-      *> accept: [2002]
-      *> requires: [A.1-159]
+      *> rules: [2002-GR-13.16.39.3-3, 2014-GR-13.18.41.3-3,
+      *>    GR-13.18.41.4-3]
+      *> accept: {from: 2002}
+      *> requires: [A.1-159, A.3-46, A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.39.3 GR3b: absolute lines of absent items do

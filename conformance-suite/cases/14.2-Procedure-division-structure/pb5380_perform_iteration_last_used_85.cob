@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5380_perform_iteration_last_used_85
-      *> rules: [FMT-14.2.1]
+      *> rules: [FMT-14.2.1, 1985-GR-XVI.1.4.3-L2.1]
       *> accept: [85]
       *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pop_define_restores_every_variable
-*> rules: [GR-7.3.20.4-1]
+*> rules: [GR-7.3.20.4-1, GR-7.3.22.4-3]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

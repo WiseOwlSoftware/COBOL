@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb965-fixed-table-off-position-control
-*> rules: [SR-14.8.2.2-p3, GR-8.5.1.12.1-1, 2014-GR-8.5.1.9-1]
+*> rules: [SR-14.8.2.2-p3, GR-8.5.1.12.1-1, 2014-GR-8.5.1.9-1,
+*>    2014-SR-14.8.1.1-p3]
 *> accept: {from: 2014}
 *> requires: [A.4.4]
 *> source-format: free

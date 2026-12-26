@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: constant_literal_expression_and_duplicate
       *> rules: [SR-13.10.3-6, SR-13.10.3-9, 2002-SR-13.9.2-6,
-      *>    2002-SR-13.9.2-9, 2014-SR-13.10.2-6, 2014-SR-13.10.2-9]
+      *>    2002-SR-13.9.2-9, 2014-SR-13.10.2-6, 2014-SR-13.10.2-9,
+      *>    FMT-13.10.2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

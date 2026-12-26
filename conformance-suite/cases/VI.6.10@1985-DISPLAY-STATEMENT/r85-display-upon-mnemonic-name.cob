@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: r85-display-upon-mnemonic-name
       *> rules: [1985-FMT-VI.6.10.2, 2002-FMT-14.8.10.1,
-      *>    2014-FMT-14.9.10.1]
-      *> accept: [85, 2002, 2014]
+      *>    2014-FMT-14.9.10.1, FMT-14.9.11.2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VI.6.10.2: DISPLAY { identifier-1 | literal-1 } ... [

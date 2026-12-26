@@ -2,7 +2,8 @@
       *> id: suite23_dynamic_table_with_keys_and_indexes
       *> rules: [FMT-13.18.38.2, GR-13.18.38.4-3,
       *>    2014-GR-13.18.38.3-3, 2014-FMT-13.18.38.1, SR-8.5.1.9.2-p1,
-      *>    2014-SR-8.5.1.6.3.1-p1]
+      *>    2014-SR-8.5.1.6.3.1-p1, 2014-SR-13.18.38.2-6,
+      *>    SR-13.18.38.3-6, 2014-SR-13.18.38.2-3, SR-13.18.38.3-3]
       *> accept: {from: 2014}
       *> requires: [A.4.4]
       *> source-format: fixed

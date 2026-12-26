@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-IV_7_2-p5
-      *> rules: [1985-SR-IV.7.2-p5, 1985-SR-IV.7.2-p10]
+      *> rules: [1985-SR-IV.7.2-p5, 1985-SR-IV.7.2-p10,
+      *>    1985-SR-IV.7.3.3-p3]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [85]}
       *> control: 1985-SR-IV_7_2-p5-control

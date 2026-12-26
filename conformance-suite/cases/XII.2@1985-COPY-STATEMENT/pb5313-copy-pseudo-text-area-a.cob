@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5313-copy-pseudo-text-area-a
-      *> rules: [1985-GR-XII.2.4-9, 1985-GR-XII.2.4-10]
+      *> rules: [1985-GR-XII.2.4-9, 1985-GR-XII.2.4-10,
+      *>    1985-SR-IV.7.2.5-p1]
       *> accept: [85]
       *> files: [PB5313LB.cpy, PB5313LC.cpy]
       *> source-format: fixed

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5790-sign-separate-blank-when-zero-85
-      *> rules: [1985-SR-VI.5.12.3-1]
+      *> rules: [1985-SR-VI.5.12.3-1, 1985-SR-VI.5.4.3-1]
       *> accept: [85]
       *> source-format: fixed
       *>---

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2-copy-debugging-pseudo-text-no-mode
       *> rules: [2002-SR-7.1.2.2-12, 2002-GR-7.1.2.3-10,
-      *>     2002-GR-7.1.2.3-13]
-      *> accept: [2002]
+      *>     2002-GR-7.1.2.3-13, 1985-GR-XII.2.4-9]
+      *> accept: [85, 2002]
       *> files: [G2CRD1.cpy, G2CRD2.cpy, G2CRD3.cpy, G2CRD4.cpy,
       *>     G2CRD5.cpy]
       *> source-format: fixed

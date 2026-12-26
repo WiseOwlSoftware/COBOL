@@ -2,8 +2,8 @@
       *> id: g85_bf09_09
       *> rules: [1985-GR-XIII.3.19.4-3, 1985-GR-XIII.3.19.4-8,
       *>    1985-GR-XIII.3.19.4-10, 1985-GR-XIII.3.19.4-12,
-      *>    1985-GR-XIII.3.19.4-9]
-      *> accept: [85, 2002]
+      *>    1985-GR-XIII.3.19.4-9, 2014-FMT-13.18.54.1]
+      *> accept: [85, 2002, 2014]
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

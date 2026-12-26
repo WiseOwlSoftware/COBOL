@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb2722_evaluate_partial_not_ownership
-*> rules: [GR-14.9.13.4-4, FMT-14.9.13.2]
-*> accept: [2002]
+*> rules: [GR-14.9.13.4-4, FMT-14.9.13.2, 2002-SR-14.8.12.2-8,
+*>    2014-SR-14.9.12.2-8, SR-14.9.13.3-8]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB2722 - the 2002 legs of conformance-suite/cases/14.9.13-EVALUATE/pb2722_evaluate_object_not_ownership: a NOT that

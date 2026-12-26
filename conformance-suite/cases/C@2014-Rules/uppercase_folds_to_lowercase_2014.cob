@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: uppercase_folds_to_lowercase_2014
-*> rules: [2014-GR-C.2-p1, 2014-GR-8.1.2.1-4]
+*> rules: [2014-GR-C.2-p1, 2014-GR-8.1.2.1-4, 2014-GR-B.3.1-T1.3]
 *> accept: [2014]
 *> requires: [A.4.6]
 *> source-format: free

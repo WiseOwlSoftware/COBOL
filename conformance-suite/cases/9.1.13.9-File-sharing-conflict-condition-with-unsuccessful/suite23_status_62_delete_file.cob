@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: suite23_status_62_delete_file
-*> rules: [GR-9.1.13.9-2]
+*> rules: [GR-9.1.13.9-2, GR-14.9.10.4-15]
 *> accept: {from: 2023}
 *> requires: [A.3-31, A.4.7]
 *> source-format: free

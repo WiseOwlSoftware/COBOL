@@ -2,7 +2,8 @@
       *> id: strongly_typed_by_type_and_by_subordination
       *> rules: [GR-8.5.3.1-p3, GR-8.5.3.1-p5, 2002-GR-8.5.3-p6,
       *>    2014-GR-8.5.3-p6, GR-8.5.3.1-p6, 2002-GR-8.5.3-p5,
-      *>    2014-GR-8.5.3-p5]
+      *>    2014-GR-8.5.3-p5, 2002-SR-13.16.58.2-13,
+      *>    2014-SR-13.18.60.2-14, SR-13.18.60.3-14]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

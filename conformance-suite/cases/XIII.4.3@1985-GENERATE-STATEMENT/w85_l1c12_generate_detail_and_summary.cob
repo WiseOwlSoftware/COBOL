@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: w85_l1c12_generate_detail_and_summary
-      *> rules: [1985-FMT-XIII.4.3.2, 1985-GR-XIII.3.15.4-1]
+      *> rules: [1985-FMT-XIII.4.3.2, 1985-GR-XIII.3.15.4-1,
+      *>    1985-GR-XIII.3.7.4-2]
       *> accept: [85]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

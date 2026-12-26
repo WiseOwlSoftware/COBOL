@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite23_editing_phrase_for_positive
-      *> rules: [GR-13.18.40.5-5]
+      *> rules: [GR-13.18.40.5-5, SR-13.18.40.3-12]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

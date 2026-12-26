@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: perform_until_exit_out_of_line
-      *> rules: [GR-14.9.28.4-11, SR-14.9.28.3-8]
+      *> rules: [GR-14.9.28.4-11, SR-14.9.28.3-8, FMT-14.9.28.2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: composite-beside-an-intrinsic-function
-      *> rules: [2002-SR-14.6.6-2, 2014-SR-14.7.6-2, SR-14.7.7-2]
+      *> rules: [2002-SR-14.6.6-2, 2014-SR-14.7.6-2, SR-14.7.7-2,
+      *>    2002-SR-14.8.2.2-1, 2014-SR-14.9.2.2-1, SR-14.9.2.3-1]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: composite-beside-an-intrinsic-function-control
       *> source-format: fixed

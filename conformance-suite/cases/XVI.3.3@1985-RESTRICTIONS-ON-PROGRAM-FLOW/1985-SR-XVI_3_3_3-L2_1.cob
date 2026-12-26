@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-XVI_3_3_3-L2_1
       *> rules: [1985-SR-XVI.3.3.3-p2, 1985-SR-XVI.3.3.3-L2.1,
-      *>    1985-GR-XI.4.1.4-13]
+      *>    1985-GR-XI.4.1.4-13, 1985-SR-XVI.3.3.3-L2.2]
       *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [85], why: "the segment-numbers are in

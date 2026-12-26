@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb482_sum_addend_written_reference_85
-      *> rules: [SR-13.18.54.3-5, SR-13.18.54.3-7, 2002-SR-13.16.52.2-6]
-      *> accept: [2002]
-      *> requires: [A.1-159]
+      *> rules: [SR-13.18.54.3-5, SR-13.18.54.3-7, 2002-SR-13.16.52.2-6,
+      *>    FMT-13.18.54.2]
+      *> accept: [2002, 2023]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> ISO 13.18.54.3 SR1: "Each data-name-1, identifier-1 or arithmetic-expression-1 is an addend. The whole

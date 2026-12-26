@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1453_program_address_operand_not_found
-*> rules: [GR-8.4.3.13.4-4]
+*> rules: [GR-8.4.3.13.4-4, 2002-SR-14.8.22.2-18]
 *> accept: [2002]
 *> source-format: free
 *>---

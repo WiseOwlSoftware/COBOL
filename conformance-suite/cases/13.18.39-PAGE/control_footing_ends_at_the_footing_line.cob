@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: control_footing_ends_at_the_footing_line
       *> rules: [GR-13.18.39.4-2, 2002-GR-13.16.37.3-2,
-      *>    2014-GR-13.18.39.3-2]
+      *>    2014-GR-13.18.39.3-2, 2002-GR-13.16.55.3-8,
+      *>    2014-GR-13.18.57.3-8, GR-13.18.57.4-8]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
