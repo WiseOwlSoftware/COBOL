@@ -2,9 +2,9 @@
  "rule-id": "1985-GR-IX.2.7.4-2",
  "rule-digest": "d90ea56d5db5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#DeclaredKeys; src/WiseOwl.Cobol.Runtime/IO/FixedFileAttributes.cs#Conflicts; src/WiseOwl.Cobol.Runtime/IO/Store/MetaPage.cs#WriteKeyDescriptor",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#DeclaredKeys; src/WiseOwl.Cobol.Runtime/IO/Store/MetaPage.cs#WriteKeyDescriptor; src/WiseOwl.Cobol.Runtime/IO/Store/FixedFileAttributes.cs#Conflicts",
  "test-ref": "conformance:cases/IX.2.7@1985-RECORD-KEY-CLAUSE/g85_bf25_05",
- "notes": "§1985:IX.2.7.4 GR2: OPEN with the prime key at another position gives 39. The code location is that of the linked rule (GR-12.4.5.12.4-3).",
+ "notes": "§1985:IX.2.7.4 GR2: OPEN with the prime key at another position gives 39. The code location is that of the linked rule (GR-12.4.5.12.4-3). retired-witness: src/WiseOwl.Cobol.Runtime/IO/FixedFileAttributes.cs#Conflicts (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

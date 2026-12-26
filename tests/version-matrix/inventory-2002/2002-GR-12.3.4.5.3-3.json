@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-12.3.4.5.3-3",
  "rule-digest": "baff6e934e27",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#DeclaredKeys; src/WiseOwl.Cobol.Runtime/IO/FixedFileAttributes.cs#Conflicts; src/WiseOwl.Cobol.Runtime/IO/Store/MetaPage.cs#WriteKeyDescriptor",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#DeclaredKeys; src/WiseOwl.Cobol.Runtime/IO/Store/MetaPage.cs#WriteKeyDescriptor; src/WiseOwl.Cobol.Runtime/IO/Store/FixedFileAttributes.cs#Conflicts",
  "test-ref": "conformance:cases/12.3.4.5@2002-ALTERNATE-RECORD-KEY-CLAUSE/g2akc01_alternate_keys_as_created; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb7836_alternate_key_length_and_place; conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/open_fixed_attribute_conflict_ix",
- "notes": "g2akc01 shows the agreeing connector (MAKE 00 00 00, SAME 00 K002). §2002:14.8.26.3 GR8 leaves the validated set to the implementor (DOC-A.1-129), so the refusals are WiseOwl-specific: another number of alternate keys is 39 (open_fixed_attribute_conflict_ix, I3-ALTCOUNT=39), an alternate key of another length or place is 39 (pb7836_alternate_key_length_and_place, LENGTH 39, PLACE 39)."
+ "notes": "g2akc01 shows the agreeing connector (MAKE 00 00 00, SAME 00 K002). §2002:14.8.26.3 GR8 leaves the validated set to the implementor (DOC-A.1-129), so the refusals are WiseOwl-specific: another number of alternate keys is 39 (open_fixed_attribute_conflict_ix, I3-ALTCOUNT=39), an alternate key of another length or place is 39 (pb7836_alternate_key_length_and_place, LENGTH 39, PLACE 39). retired-witness: src/WiseOwl.Cobol.Runtime/IO/FixedFileAttributes.cs#Conflicts (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }
