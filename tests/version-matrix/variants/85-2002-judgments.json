@@ -18924,6 +18924,12 @@
     "reached": false,
     "why": "CONTROLS ARE K1 K2 names two different data items, each once."
    }
+  },
+  "sort_ends_with_records_not_returned": {
+   "VCR-7.111": {
+    "reached": false,
+    "why": "Each of the five RELEASE statements names SF-REC, a record of four characters, the one record of a sort file without a RECORD clause: none is outside a record range."
+   }
   }
  }
 }
