@@ -157,15 +157,20 @@ public static class CobolFile
     internal static void WriteAdvancing(string name, string image, int lines, bool before, Func<LinagePage>? page)
         => _reg.WriteAdvancing(name, image, lines, before, page);
 
-    /// <summary>Make <paramref name="drain"/> the holder of the one held-back print line of the connector of
-    /// <paramref name="name"/> — the report writer's (ISO §2023:13.18.35.4 GR3) — writing out any line
-    /// a different holder still holds first (<see cref="FileConnector.HeldLineDrain"/>).</summary>
-    internal static void HoldLine(string name, Action drain) => _reg.HoldLine(name, drain);
+    /// <summary>Take the print device of the connector of <paramref name="name"/> for <paramref name="holder"/>, a report of the
+    /// file (<see cref="FileConnector.ClaimPrintDevice"/>).</summary>
+    internal static void ClaimPrintDevice(string name, IPrintLineHolder holder) => _reg.ClaimPrintDevice(name, holder);
 
-    /// <summary>Does the print device of the connector of <paramref name="name"/> stand on a line that was
-    /// presented and not yet travelled past? The report writer's page-empty state is only "the device is at page
-    /// line 1" while this is false.</summary>
-    internal static bool DeviceOnOpenLine(string name) => _reg.DeviceOnOpenLine(name);
+    /// <summary>Whether the line the print device stands on is <paramref name="holder"/>'s
+    /// (<see cref="FileConnector.OpenLineHolder"/>).</summary>
+    internal static bool OpenLineIsOf(string name, IPrintLineHolder holder) => _reg.OpenLineIsOf(name, holder);
+
+    /// <summary>The line just written is <paramref name="holder"/>'s (<see cref="FileConnector.OpenLineHolder"/>).</summary>
+    internal static void SetOpenLineHolder(string name, IPrintLineHolder holder) => _reg.SetOpenLineHolder(name, holder);
+
+    /// <summary>Write a print line of a report and the blank lines above it (<see cref="SequentialConnector.WriteReportLine"/>).</summary>
+    internal static void WriteReportLine(string name, string line, int blankLines, string blankLine) =>
+        _reg.WriteReportLine(name, line, blankLines, blankLine);
 
     // ⛔ No ungoverned READ / REWRITE / BEFORE-AND-AFTER-WRITE entry exists on this facade any more, and none may
     // come back: the emitted code reaches those verbs ONLY through ReadShared / RewriteShared /

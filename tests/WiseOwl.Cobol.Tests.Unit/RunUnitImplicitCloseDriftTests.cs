@@ -76,7 +76,7 @@ public sealed class RunUnitImplicitCloseDriftTests
             Assert.Equal("00", Write(runUnit, "I", "0001IDX1"));
             Assert.Equal("00", Write(runUnit, "S", "SEQREC01"));
             var injected = new InvalidOperationException("PB603 probe: a close-time failure no I-O status describes");
-            runUnit.HoldLine("F", () => throw injected);
+            runUnit.ClaimPrintDevice("F", new FailingHolder(injected));
 
             var escaped = Assert.Throws<InvalidOperationException>(runUnit.CloseAll);
             Assert.Same(injected, escaped);
@@ -229,5 +229,12 @@ public sealed class RunUnitImplicitCloseDriftTests
             "A connector's Close() is called outside the ONE CLOSE dispatch, from: "
             + string.Join(", ", callers.Where(m => m != "CloseCell").Distinct())
             + " — route it through Close(name) / CloseIfOpen(name) (§2023:14.6.11 2), kb/Work PB603).");
+    }
+
+    /// <summary>A holder of print lines whose drain fails.</summary>
+    private sealed class FailingHolder(Exception failure) : IPrintLineHolder
+    {
+        public void Yield() { }
+        public void Drain() => throw failure;
     }
 }

@@ -1631,12 +1631,26 @@ internal abstract class FileConnector
     /// file has any; sequential and relative files answer the shared empty list.</summary>
     protected virtual IReadOnlyList<FixedFileAttributes.KeyDescriptor> DeclaredKeys => [];
 
-    /// <summary>The drain of the print lines held back on this connector — the report writer's:
-    /// <see cref="CobolReport"/> keeps a report line unwritten while a later line can still be printed on it or above
-    /// it (ISO §2023:13.18.35.4 GR3 and GR7, <see cref="PageAdvance"/>). Whoever writes next to the device
-    /// claims it first (<see cref="FileRegistry.HoldLine"/>), which writes out a different holder's lines, and
-    /// <see cref="Close"/> writes out the holder's lines before the file closes. Null = nothing held.</summary>
-    internal Action? HeldLineDrain { get; set; }
+    /// <summary>The reports that print to this connector (§2023:13.18.46.4 GR1: "more than one report may be written to the file"),
+    /// each of which can hold back printed lines that a later line of its own can still change
+    /// (<see cref="PageAdvance"/>).</summary>
+    private readonly List<IPrintLineHolder> _printLineHolders = [];
+
+    /// <summary>The report that wrote the last print line, null when none has since the OPEN.</summary>
+    internal IPrintLineHolder? OpenLineHolder { get; set; }
+
+    /// <summary><paramref name="holder"/> is about to print: every other report of the file writes the lines it has printed and no
+    /// longer needs to hold, so the file has the lines in the order they were printed.</summary>
+    internal void ClaimPrintDevice(IPrintLineHolder holder)
+    {
+        bool known = false;
+        foreach (var other in _printLineHolders)
+        {
+            if (ReferenceEquals(other, holder)) known = true;
+            else other.Yield();
+        }
+        if (!known) _printLineHolders.Add(holder);
+    }
 
     /// <summary>CLOSE the file (ISO §2023:14.9.6): the not-open guard ('42', §2023:9.1.13.7 GR2), then the
     /// organization's <see cref="CloseCore"/> under the OPEN twin's exception mapping — an OS-level close
@@ -1658,7 +1672,7 @@ internal abstract class FileConnector
         string s;
         try
         {
-            try { DrainHeldLine(); }
+            try { DrainPrintLines(); }
             finally { s = MappedCloseCore(); }
         }
         finally
@@ -1674,18 +1688,19 @@ internal abstract class FileConnector
         return Status = s;
     }
 
-    /// <summary>A producer that holds its last line back writes it out FIRST, on EVERY close path (the CLOSE
+    /// <summary>Every report that prints to the file writes the lines it still holds, on EVERY close path (the CLOSE
     /// statement, the run unit's implicit CloseAll, a CANCEL), because they all funnel through <see cref="Close"/>.
     /// One-shot: the next OPEN starts with none.</summary>
-    private void DrainHeldLine()
+    private void DrainPrintLines()
     {
-        if (HeldLineDrain is not { } drain) return;
-        HeldLineDrain = null;
+        IPrintLineHolder[] holders = [.. _printLineHolders];
+        _printLineHolders.Clear();
         // The held line is a WRITE the program already issued; a CLOSE is the correction technique of a permanent
         // error in effect (DOC-A.1-105), so the condition is lifted first or the drain's write would be refused
         // and the line silently lost.
-        _permanentError = null;
-        drain();
+        if (holders.Length > 0) _permanentError = null;
+        foreach (var holder in holders) holder.Drain();
+        OpenLineHolder = null;
     }
 
     /// <summary>The organization's <see cref="CloseCore"/> under the OPEN twin's exception mapping: an OS-level
@@ -1736,9 +1751,12 @@ internal abstract class FileConnector
     /// authority) is the file's own I-O status '30', as a record the medium refuses is (§2023:9.1.13.6 GR1: "A permanent
     /// error exists and no further information is available concerning the input-output operation"; item 6 b's '37' is
     /// stated of OPEN and DELETE FILE alone): the rerun information that was promised is not on the device, and the program
-    /// is told. Returns <paramref name="status"/>, or the refusal.</summary>
-    private protected string RecordProcessed(string status)
+    /// is told. <paramref name="records"/> is how many records the operation processed: one, but for a report line and the
+    /// blank lines above it. Returns <paramref name="status"/>, or the refusal.</summary>
+    private protected string RecordProcessed(string status, int records = 1)
     {
+        for (; records > 1; records--)
+            if (RecordProcessed(status) is var each && each != status) return each;
         if (RerunRecords is not { } point || status.Length == 0 || status[0] != '0') return status;
         if (++_recordsSinceOpen % point.Every != 0) return status;
         try

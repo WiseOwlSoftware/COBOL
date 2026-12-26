@@ -51,11 +51,10 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
 
     /// <summary>The device stands on a line that has been presented and not yet travelled past
     /// (<see cref="DeviceLine.Open"/> or <see cref="DeviceLine.Returned"/>) — the ONE representation of "the open
-    /// line". The report writer asks it, through <see cref="CobolFile.DeviceOnOpenLine"/>, before
-    /// it reads its own page-empty state as "the device is at line 1": a report file that is still open after a
+    /// line". A report's line asks it (<see cref="WriteReportLine"/>): a report file that is still open after a
     /// TERMINATE stands on that report's last line, so a re-INITIATEd report's first line belongs on the NEXT
     /// one.</summary>
-    internal bool DeviceOnOpenLine => _device != DeviceLine.Fresh;
+    private bool DeviceOnOpenLine => _device != DeviceLine.Fresh;
 
     /// <summary>⛔ THIS FILE'S RECORD FORM ON THE READ CHANNEL (<see cref="RecordCodec"/>): a line, a RECORD
     /// VARYING frame or a fixed block, chosen once from the organization and the RECORD VARYING clause. It owns the walk
@@ -1577,11 +1576,27 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30' — see Write
     }
 
+    /// <summary>Write a print line of a report as a record on a line of its own, after <paramref name="blankLines"/> records that
+    /// each hold <paramref name="blankLine"/>: the advance to the line passes over them, and a blank line of a report is a
+    /// record like every other print line (docs/conformance/7/DOC-A.1-159.md). The advance ends the line the device stands on,
+    /// and a device at the start of a line needs none. One write: the records are released, or refused, together.</summary>
+    internal string WriteReportLine(string line, int blankLines, string blankLine)
+    {
+        _deviceBefore = _device;
+        try
+        {
+            return RecordProcessed(WriteAdvancingRecord(line, -1, DeviceOnOpenLine ? 1 : 0, before: false, page: null, national: false,
+                extents: null, blankLines, blankLine), records: blankLines + 1);
+        }
+        catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30' — see Write
+    }
+
     /// <summary>The body of <see cref="WriteAdvancing"/>, inside its medium-boundary catch — and the one
     /// <see cref="WriteRecord"/> reroutes a print or LINAGE file's plain WRITE to, so the reroute stays inside the
-    /// catch that WRITE already opened.</summary>
+    /// catch that WRITE already opened. A report's blank lines (<see cref="WriteReportLine"/>) stand between the advance and
+    /// the line.</summary>
     private string WriteAdvancingRecord(string image, int length, int lines, bool before, Func<LinagePage>? page, bool national,
-        RecordExtents? extents)
+        RecordExtents? extents, int blankLines = 0, string blankLine = "")
     {
         if (AdmitWrite(ref image, ref length, ref national, ref extents, out int len, out var appendStep, advancesPage: lines < 0 && page is not null) is { } refused) return refused;
         using var releaseStep = appendStep;   // as WriteRecord
@@ -1615,7 +1630,15 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         // §2023:14.9.51.4 GR12's release is of a SUCCESSFUL write, and this one is not.
         if (before) { Present(text, page, national, framed, frameExtents); if (!Position(lines, page)) return LinageViolationStatus(); }
         else if (!Position(lines, page)) return LinageViolationStatus();
-        else Present(text, page, national, framed, frameExtents);
+        else
+        {
+            if (blankLines > 0)
+            {
+                string blank = Area.TrimRecordEnd(blankLine, national, RecordSpace);
+                for (int i = 0; i < blankLines; i++) { Present(blank, page, national); Advance(1); }
+            }
+            Present(text, page, national, framed, frameExtents);
+        }
         // §2023:14.9.51.4 GR12 — "The successful execution of a WRITE statement releases a logical record to the
         // operating environment" — is an ALL FILES rule, so a print-control WRITE releases an ordinal-identified
         // record exactly as the plain one does, and GR11's WITH LOCK needs that identity. Released HERE and not

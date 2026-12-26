@@ -87,7 +87,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 // ⛔ ONE GUARD PER SCOPE:
                 // connector REGISTRATION is run-unit-scoped for a UnitStaticWs unit (the flag is in the static storage
                 // there); report-engine CONSTRUCTION assigns per-INSTANCE fields and takes its own instance
-                // guard below. There is no THIRD thing to guard: the LINAGE operand values and the
+                // guard below, and the engine reads the report's state where the connector is. There is no THIRD thing to guard: the LINAGE operand values and the
                 // ASSIGN … USING association are arguments of the OPEN/WRITE statements that read them, so
                 // nothing per-activation is installed on a connector at all.
                 var registered = ctx.Data.UnitStaticWs ? StaticStorage.Member(b, self, MemberNames.FilesRegisteredField, Bool) : Field(b, self, MemberNames.FilesRegisteredField, Bool);

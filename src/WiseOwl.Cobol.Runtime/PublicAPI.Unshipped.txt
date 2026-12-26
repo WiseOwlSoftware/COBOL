@@ -1754,6 +1754,9 @@ WiseOwl.Cobol.Runtime.IO.ReportPageRegions.Heading.get -> int
 WiseOwl.Cobol.Runtime.IO.ReportPageRegions.Paged.get -> bool
 WiseOwl.Cobol.Runtime.IO.ReportPageRegions.ReportPageRegions() -> void
 WiseOwl.Cobol.Runtime.IO.ReportPageRegions.ReportPageRegions(bool paged, int heading, int firstDetail, int footing) -> void
+WiseOwl.Cobol.Runtime.IO.ReportState
+WiseOwl.Cobol.Runtime.IO.ReportState.IsActive.get -> bool
+WiseOwl.Cobol.Runtime.IO.ReportState.ReportState() -> void
 WiseOwl.Cobol.Runtime.IO.Store.KeySegment
 WiseOwl.Cobol.Runtime.IO.Store.KeySegment.Deconstruct(out int Offset, out int Length, out WiseOwl.Cobol.Runtime.CobolContiguousLayout? Layout) -> void
 WiseOwl.Cobol.Runtime.IO.Store.KeySegment.Equals(WiseOwl.Cobol.Runtime.IO.Store.KeySegment other) -> bool

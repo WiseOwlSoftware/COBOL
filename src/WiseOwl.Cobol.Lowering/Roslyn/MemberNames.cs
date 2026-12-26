@@ -16,6 +16,11 @@ internal static class MemberNames
     /// report (§2023:13.18.27.4 GR2) is one engine, owned by the program that declares it and reached from a contained program through <see cref="OuterField"/>.</summary>
     public static string ReportEngineField(int reportIndex) => $"__RPT_{reportIndex}";
 
+    /// <summary>The name of the field of a unit's static storage (<see cref="StaticStorage"/>) that holds the state of the report at <paramref name="reportIndex"/>
+    /// (<c>DataBindResult.UnitStaticWs</c>: a function, a recursive program). The report is a static item with its file connector (§2023:8.6.4), and
+    /// each activation's engine is constructed over this one state.</summary>
+    public static string ReportStateField(int reportIndex) => $"__RPT_{reportIndex}_State";
+
     /// <summary>The name of the engine field of the screen record numbered <paramref name="ordinal"/> (<c>ScreenModel.Ordinal</c>), a member of its declaring program's
     /// class: a GLOBAL screen record (§2023:13.18.27.4 GR2) is one engine, reached from a contained program through <see cref="OuterField"/>. The record's generated
     /// methods take the same stem (<see cref="ScreenMethod"/>).</summary>

@@ -152,6 +152,10 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
     /// (<see cref="ReportLinePlacement.LowestReturn"/>).</summary>
     internal long LowestReturn { get; } = ReportLinePlacement.LowestReturn(lines);
 
+    /// <summary>The group can print its first line on the last line of the group before it
+    /// (<see cref="ReportLinePlacement.OverwritesPrecedingGroup"/>).</summary>
+    internal bool OverwritesPrecedingGroup { get; } = ReportLinePlacement.OverwritesPrecedingGroup(lines);
+
     /// <summary>The group's ordinal within its report, in report-description order — assigned by
     /// <see cref="CobolReport.AddGroup"/>, which the generated construction calls in that order. It is the key a
     /// statement's USE BEFORE REPORTING selector is asked with (ISO §2023:14.9.49.4 GR4/GR8).
@@ -169,7 +173,10 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
     /// GENERATE is issued for the current detail group after any of the following events" — so a GENERATE of
     /// another detail group neither reads nor consumes it. Only <see cref="CobolReport"/> writes
     /// it (through <see cref="ReportGroupPresentation"/>); a non-detail group never holds it, since §2023:13.18.28.3 SR1 admits the clause only in a detail group.</summary>
-    internal bool GroupIndicatePending { get; set; }
+    internal bool GroupIndicatePending { get => Indicated.Pending; set => Indicated.Pending = value; }
+
+    /// <summary>Where <see cref="GroupIndicatePending"/> is kept: the report's, which <see cref="CobolReport.AddGroup"/> gives the group.</summary>
+    internal GroupIndicateCondition Indicated { get; set; } = new();
 
     /// <summary>⛔ THE ADDITIONS THIS GROUP'S PROCESSING PERFORMS — ROLLED TOTALS (ISO §2023:13.18.54.4 GR7 a)/b)).
     /// A SUM clause whose addend is data-name-1, an entry of THIS group, is added into its sum counter "when
@@ -261,30 +268,33 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
 /// composition — over four owned collaborators (DESIGN-architecture-review §8.3):
 /// <see cref="ReportControlBreaks"/> (the CONTROL hierarchy and its priors), <see cref="PageAdvance"/> (the page model and
 /// the print device), <see cref="ReportGroupPresentation"/> (each group's processing and placement) and
-/// <see cref="SumCounters"/> (the SUM counters and every addition into them). The statements' order of events —
+/// <see cref="SumCounters"/> (the SUM counters and every addition into them). What the report keeps between statements is its
+/// <see cref="ReportState"/>, one for the report however many activations describe it. The statements' order of events —
 /// §2023:14.9.21.4, §2023:14.9.16.4 GR4–GR5, §2023:14.9.46.4 GR3 — is written here, once; each step is a collaborator's.
 /// There is no byte plan, no registration kinds — the typed-native singular pattern.
 /// </summary>
 [GeneratedCodeCallable]
 public sealed class CobolReport
 {
-    /// <summary>Build the engine of one report description (the compiler emits one per RD, in <c>__Activate</c>):
+    /// <summary>Build the engine of one report description (the compiler emits one per RD, in <c>__Activate</c>) over the report's
+    /// <paramref name="state"/>, which every engine of the report shares (<see cref="ReportState"/>):
     /// <paramref name="pageLimit"/>, <paramref name="heading"/>, <paramref name="firstDetail"/>,
     /// <paramref name="lastControlHeading"/>, <paramref name="lastDetail"/> and <paramref name="footing"/> are the PAGE
     /// clause's regions (§2023:13.18.39.4 GR2, binder-supplied GR3 defaults); <paramref name="paged"/> is whether the
     /// clause is present (GR2a — absent ⇒ one page of indefinite length).</summary>
     [GeneratedCodeCallable]
-    public CobolReport(string name, string fileName, int lineWidth, int pageWidth, bool paged,
+    public CobolReport(ReportState state, string name, string fileName, int lineWidth, int pageWidth, bool paged,
         int pageLimit, int heading, int firstDetail, int lastControlHeading, int lastDetail, int footing)
     {
+        _state = state;
         Name = name;
         _lineWidth = lineWidth;
         _pageWidth = pageWidth;
         _fileName = fileName;
-        _page = new PageAdvance(fileName, paged, pageLimit, heading, firstDetail, footing);
-        _sums = new SumCounters(this);
-        _controls = new ReportControlBreaks(this);
-        _presentation = new ReportGroupPresentation(this, _page, _sums, _controls, lastControlHeading, lastDetail);
+        _page = state.Page(fileName, paged, pageLimit, heading, firstDetail, footing);
+        _sums = new SumCounters(this, state);
+        _controls = new ReportControlBreaks(this, state);
+        _presentation = new ReportGroupPresentation(this, state, _page, _sums, _controls, lastControlHeading, lastDetail);
     }
 
     /// <summary>The report-name (the RD entry's name).</summary>
@@ -303,7 +313,10 @@ public sealed class CobolReport
     /// so no item ends past it and only the report file's record cuts the line.</summary>
     public const int NoPageWidth = int.MaxValue;
 
-    // The four owned collaborators (see the type's summary).
+    /// <summary>What the report keeps from one statement to the next. Everything else here is its description over the data of one activation.</summary>
+    private readonly ReportState _state;
+
+    // The four collaborators (see the type's summary). The page model is the state's.
     private readonly PageAdvance _page;
     private readonly SumCounters _sums;
     private readonly ReportControlBreaks _controls;
@@ -331,15 +344,11 @@ public sealed class CobolReport
     [GeneratedCodeCallable]
     public void SetPageCounter(long value) => _page.PageCounter = value;
 
-    private bool _active;                  // INITIATE…TERMINATE state (§2023:14.9.21.4 GR4)
-
     /// <summary>The report is in the ACTIVE state — INITIATEd and not yet TERMINATEd (§2023:14.9.21.4 GR4). Read
     /// by the emitted CLOSE of the report's file: §2023:14.9.6.4 GR5 completes the CLOSE and sets
     /// EC-REPORT-NOT-TERMINATED to exist when any associated report is still active.</summary>
     [GeneratedCodeCallable]
-    public bool IsActive => _active;
-
-    private bool _started;                 // a GENERATE has executed since INITIATE (§2023:14.9.46.4 GR2/GR3)
+    public bool IsActive => _state.IsActive;
 
     /// <summary>Register the report's CODE clause (§2023:13.18.12.2) — <see cref="ReportGroupPresentation.SetCode"/>.</summary>
     [GeneratedCodeCallable]
@@ -489,7 +498,7 @@ public sealed class CobolReport
 
     /// <summary>Alter a SUM counter's content from the procedure division (ISO §2023:13.18.54.4 GR12 — "It is
     /// permissible for procedure division statements to alter the content of sum counters"): the image the writing
-    /// statement stored through the counter's GR1 profile, kept as stored (<c>SumCounters.SumEntry.Store</c>).</summary>
+    /// statement stored through the counter's GR1 profile, kept as stored (<see cref="SumCounter.Store"/>).</summary>
     [GeneratedCodeCallable]
     public void SetSumImage(int id, string image, in NumProfile profile) => _sums.SetImage(id, image, profile);
 
@@ -578,7 +587,7 @@ public sealed class CobolReport
                 + "REPORTING declarative procedure (ISO §2023:14.9.49.4 GR10)");
             return;
         }
-        if (_active)   // §2023:14.9.21.4 GR2 — "the execution of the INITIATE statement has no other effect"
+        if (_state.IsActive)   // §2023:14.9.21.4 GR2 — "the execution of the INITIATE statement has no other effect"
         {
             ExceptionState.RaiseIfEnabled(CheckedCondition.ReportActive, $"INITIATE {Name}: the report is already in the active state "
                 + "(ISO §2023:14.9.21.4 GR2)");
@@ -600,8 +609,8 @@ public sealed class CobolReport
         }
         _sums.ResetAll();                              // GR1a — "All sum counters and all size error indicators are set to zero"
         _page.Initiate();                              // GR1b, GR1c — LINE-COUNTER 0, PAGE-COUNTER 1, an empty page
-        _active = true;                                // GR4
-        _started = false;
+        _state.IsActive = true;                          // GR4
+        _state.Started = false;
         _presentation.ArmGroupIndicate();              // §2023:13.18.28.4 GR1a — every detail's next GENERATE indicates
         _controls.ClearPriors();                       // priors are saved by the first GENERATE (§2023:13.18.16.4 GR3)
     }
@@ -648,7 +657,7 @@ public sealed class CobolReport
         }
         // §2023:14.9.16.4 GR7 — "shall be in the active state. If it is not, the EC-REPORT-INACTIVE exception
         // condition is set to exist, if it is enabled."
-        if (!_active)
+        if (!_state.IsActive)
         {
             ExceptionState.RaiseIfEnabled(CheckedCondition.ReportInactive, $"GENERATE for report {Name}: the report is not in the active "
                 + "state (ISO §2023:14.9.16.4 GR7)");
@@ -656,9 +665,9 @@ public sealed class CobolReport
         }
         // §2002:13.16.15.3 GR3/GR4a: the save, the test, the swap and the restore address the control data items identified once, here.
         _identifyControls?.Invoke();
-        if (!_started)
+        if (!_state.Started)
         {
-            _started = true;
+            _state.Started = true;
             _presentation.EvaluateCode();   // §2023:13.18.12.4 GR3 — for the first body group; the headings that precede it carry the value
             // GR4a: the report heading, exactly once; GR4b / GR6: the page heading precedes the chronologically first body group.
             _presentation.PresentOpeningHeadings();
@@ -771,13 +780,13 @@ public sealed class CobolReport
                 + "REPORTING declarative procedure (ISO §2023:14.9.49.4 GR10)");
             return;
         }
-        if (!_active)   // GR1 — "the execution of the statement is unsuccessful"
+        if (!_state.IsActive)   // GR1 — "the execution of the statement is unsuccessful"
         {
             ExceptionState.RaiseIfEnabled(CheckedCondition.ReportInactive, $"TERMINATE {Name}: the report is not in the active state "
                 + "(ISO §2023:14.9.46.4 GR1)");
             return;
         }
-        if (_started)           // GR2 — no GENERATE ⇒ no group processing of any kind
+        if (_state.Started)       // GR2 — no GENERATE ⇒ no group processing of any kind
         {
             // §2002:14.8.42.3 GR3a/GR3d: the prior values go into, and the values at the start of the statement come back to, the control
             // data items identified once, here.
@@ -828,8 +837,8 @@ public sealed class CobolReport
             }
             _page.FlushHeldLines();   // the last page is complete
         }
-        _active = false;   // GR6: the associated file stays open
-        _started = false;
+        _state.IsActive = false;   // GR6: the associated file stays open
+        _state.Started = false;
     }
 
     /// <summary>The ISO edition the program was compiled for (the CLI's <c>--std</c>: 85 / 2002 / 2014 / 2023), baked in

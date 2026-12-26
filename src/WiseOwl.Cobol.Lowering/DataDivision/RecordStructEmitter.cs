@@ -148,6 +148,8 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
             stmts.Add(Assign(MemberNames.FilesRegisteredField, SeedNodes.BoolType, b.Constant(SeedNodes.BoolType, false),
                 "internal file connectors → no open mode via re-registration (§2023:14.6.2.3.2 GR3; kb/Work PB168)"));
         stmts.AddRange(Verbs.ScreenSectionEmitter.AttributeResets(b, ctx.Data, unit));   // action 4: the attributes of screen items
+        stmts.AddRange(Verbs.ReportSectionEmitter.StateResets(b, ctx.Data, unit));   // the reports of the connectors that action 3 puts in no open mode
+        stmts.AddRange(Verbs.CommunicationEmitter.StateResets(b, ctx.Data, unit));   // with the areas of the communication section
         return StaticStorage.Reset(b, stmts);
     }
 

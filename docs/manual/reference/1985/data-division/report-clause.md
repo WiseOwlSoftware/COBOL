@@ -58,6 +58,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **D-NONFATAL-PROCEDURE-COMPLETION** (determination): where execution goes on after the procedure of a nonfatal exception condition, and the interrupted statement's NOT phrase ([§2023:14.6.13.1.4](../../../../standard/2023/clause-14-6/#14-6-13-1-4) 2) and 3), [§2023:14.9.49.4 GR13](../../../../standard/2023/clause-14-9-49/#14-9-49-4-gr13) a), [§2023:14.9.28.4 GR20](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr20)…
 - **A.4.11** (Annex A.4, optional module): Report Writer
+- **DOC-A.1-159** (Annex A.1, implementor-defined): Report file — the report writer logical record structure
 - **DOC-A.1-72** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — consistency rules for external file connectors
 <!-- /generated:specifics -->
 
@@ -166,7 +167,7 @@ ORDER RULER
 ## Proven by
 
 <!-- generated:proven-by -->
-27 conformance-suite test(s) name a rule of this entry in their header:
+30 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.14-Report-description/pb1285-report-in-two-clauses`
 - `conformance-suite/cases/13.14-Report-description/pb1285-report-in-two-clauses-ok`
@@ -195,4 +196,7 @@ ORDER RULER
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/report-of-the-preceding-program-85-control`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-i-o`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-input`
+- `conformance-suite/wiseowl/cases/XIII.3.3@1985-REPORT-CLAUSE/pb9879_overwritten_line_of_one_of_two_reports_85`
+- `conformance-suite/wiseowl/cases/XIII.3.3@1985-REPORT-CLAUSE/pb9879_pages_of_two_reports_by_code_85`
+- `conformance-suite/wiseowl/cases/XIII.3.3@1985-REPORT-CLAUSE/pb9879_two_reports_without_code_85`
 <!-- /generated:proven-by -->

@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Lowering;
 /// every instance (the field <c>__statics</c>), and its <c>__Reset</c> is the initial state a CANCEL restores (§2023:14.9.5.4 GR3). So two run units of one process have two
 /// objects, the first activation in a run unit finds the initial state (§2023:14.6.2.3.2 case 1), and what the items refer to is released with the run unit (§2023:14.6.11 GR3,
 /// GR4 and GR6).
-/// <para>Which data members are in it is <c>StorageTierSlice.IsStaticMember</c>'s answer; the registration guard of the unit's files and the attribute settings of its screen
-/// records stand beside them.</para>
+/// <para>Which data members are in it is <c>StorageTierSlice.IsStaticMember</c>'s answer; the registration guard of the unit's files, the attribute settings of its screen
+/// records, the state of its reports and of its communication descriptions stand beside them.</para>
 /// </summary>
 internal static class StaticStorage
 {
@@ -53,6 +53,8 @@ internal static class StaticStorage
         members.AddRange(data.StaticFields());
         members.AddRange(ObjectCellEmitter.StaticBackings(ctx, b, unit.Data));
         members.AddRange(ScreenSectionEmitter.StaticAttributeFields(b, unit.Data));
+        members.AddRange(ReportSectionEmitter.StaticStateFields(b, unit.Data));
+        members.AddRange(CommunicationEmitter.StaticFields(b, unit.Data));
         members.Add(Factory(b, unit, self));
         members.Add(data.StaticReset(self));
         return b.Stamp(new TypeDecl(MemberNames.StaticStorageClass, TypeDeclKind.SealedClass, Visibility.Internal, [], members.ToImmutable(), []));

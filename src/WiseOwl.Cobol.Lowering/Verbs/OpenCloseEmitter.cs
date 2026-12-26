@@ -175,9 +175,16 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcState ecState, Conditi
     {
         if (ctx.Data.Reports.Visible.Where(r => ReferenceEquals(r.File, file)).ToList() is not { Count: > 0 } reports) return null;
         var local = b.NewLocal(ctx.Names.Next(NameStems.ReportActive), new PrimitiveType(Primitive.Boolean));
-        var anyActive = b.Chain(LogicalOp.OrElse, [.. reports.Select(r => (EmitExpr)b.Call(RuntimeRefs.CobolReport.get_IsActive, ReportEngine(b, self, r)))]);
+        var anyActive = b.Chain(LogicalOp.OrElse, [.. reports.Select(r => IsActive(b, self, r))]);
         return (b.LocalDecl(local, anyActive), local);
     }
+
+    /// <summary>Whether <paramref name="report"/> is active. A report whose state is in the unit's own static storage (§2023:8.6.4) answers there: the implicit
+    /// CLOSE of a CANCEL (§2023:14.9.5.4 GR9) runs in an instance that has had no activation, and such an instance has no engine.</summary>
+    private EmitExpr IsActive(EmitBuilder b, ModuleType? self, ReportModel report) =>
+        ctx.Data.UnitStaticWs && self is not null && ctx.Data.Reports.Depth(report) == 0
+            ? b.Call(RuntimeRefs.ReportState.get_IsActive, b.Load(StaticStorage.Member(b, self, MemberNames.ReportStateField(report.CsIndex), RuntimeRefs.Types.ReportState)))
+            : b.Call(RuntimeRefs.CobolReport.get_IsActive, ReportEngine(b, self, report));
 
     /// <summary>The engine of <paramref name="report"/>: <see cref="PlaceTree.ReportEngine"/> in a unit with a tree; in a unit with no program class, the field
     /// of the unit's own type, which declares every report such a unit reads (it has no containing program).</summary>
