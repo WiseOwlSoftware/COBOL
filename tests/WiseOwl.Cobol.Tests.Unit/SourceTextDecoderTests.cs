@@ -189,7 +189,7 @@ public sealed class SourceTextDecoderTests : IDisposable
     {
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
-        string text = TextManipulationDriver.ProcessWithCopy(mainText, copy,
+        string text = ManipulatedText.Of(mainText, copy,
             TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         return (text, bag);
     }
