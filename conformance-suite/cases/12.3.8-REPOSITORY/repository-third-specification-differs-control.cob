@@ -4,7 +4,7 @@
 *> accept: {from: 2002}
 *> source-format: free
 *>---
-*> The control of repository-third-specification-differs: the three specifications are identical.
+*> The control of repository-third-specification-differs: the three specifications are identical. It shows the translation.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. P7ERPAK AS "P7ERPAK".
 PROCEDURE DIVISION.
@@ -27,6 +27,5 @@ REPOSITORY.
     PROGRAM P7ERPAK.
 PROCEDURE DIVISION.
 MAIN-P.
-    DISPLAY "RUN"
     STOP RUN.
 END PROGRAM P7ERPMK.
