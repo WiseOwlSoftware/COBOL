@@ -1140,31 +1140,15 @@ public sealed record PicInfo(
     /// fact the binder asks, never the backend's carrier type name.</summary>
     public bool IsBinaryFloat => Category is PicCategory.Numeric && IsFloat && Usage is not (Usage.FloatDecimal16 or Usage.FloatDecimal34);
 
-    /// <summary>The default C# initializer for an item with no VALUE clause (COBOL initial state, ISO §2023:13.18.63).</summary>
-    public string DefaultInitializer => Category switch
+    /// <summary>What an item of this description with no VALUE clause holds initially (ISO §2023:13.18.63), by its category.</summary>
+    public InitialState InitialState => Category switch
     {
-        // An object reference's COBOL initial state IS null (§2023:13.18.60.4 — the predefined NULL reference);
-        // .NET reference-default null matches exactly, no init needed beyond the explicit form.
-        PicCategory.ObjectReference => "null",
-        PicCategory.Pointer => "ManagedPointer.Null",   // the predefined NULL data pointer (§2023:8.4.3.10)
-        PicCategory.ProgramPointer => "ProgramPointer.Null",   // the NULL program address (§2023:8.4.3.10.4 GR3)
-        PicCategory.FunctionPointer => "FunctionPointer.Null",   // the NULL function address (§2023:8.4.3.10.4 GR2)
-        PicCategory.MessageTag => "MessageTag.Null",   // the null content (§2023:8.4.3.10.4 GR4; §2023:13.18.63.4 GR4)
-        // Alphanumeric AND national default to spaces (the national space is U+0020 under the D-N4 Latin-1
-        // repertoire); boolean to boolean zeros (§2023:13.18.63 — the category fill values); numeric to zero (unscaled).
-        PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National
-            => $"new string(' ', {Length})",
-        PicCategory.Boolean => $"new string('0', {Length})",
-        PicCategory.Numeric => Usage switch
-        {
-            Usage.Float or Usage.FloatShort or Usage.FloatBinary32 => "0f",
-            Usage.Double or Usage.FloatLong or Usage.FloatExtended or Usage.FloatBinary64 or Usage.FloatBinary128 => "0d",
-            Usage.FloatDecimal16 or Usage.FloatDecimal34 => "0m",   // unreached (rejected at ParseUsage, COBOL1564)
-            _ when IsUnsignedWideBinary => "(UInt128)0",
-            _ when IsUnsignedLongBinary => "0UL",
-            _ => Digits > 18 ? "(Int128)0" : "0L",
-        },
-        _ => "default",
+        PicCategory.ObjectReference or PicCategory.Pointer or PicCategory.ProgramPointer or PicCategory.FunctionPointer or PicCategory.MessageTag
+            => new(InitialStateKind.Null, 0, Carrier),
+        PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National => new(InitialStateKind.Spaces, Length, Carrier),
+        PicCategory.Boolean => new(InitialStateKind.BooleanZeros, Length, Carrier),
+        PicCategory.Numeric => new(InitialStateKind.Zero, 0, Carrier),
+        _ => new(InitialStateKind.None, 0, Carrier),
     };
 
     /// <summary>

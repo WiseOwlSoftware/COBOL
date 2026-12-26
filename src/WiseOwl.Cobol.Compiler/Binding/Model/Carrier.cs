@@ -51,7 +51,7 @@ public enum StandardClass
     BaseFactory,
 }
 
-/// <summary>The emitted type name of the class an object reference is bound to (<see cref="ObjectRefDescriptor.ClrTypeName"/>), a
+/// <summary>The emitted type name of the class an object reference is bound to (<see cref="ObjectRefDescriptor.Class"/>), a
 /// value so two carriers of one class compare equal whoever built them. A built one always names a class; <c>default(ClassRef)</c>
 /// names none, and <see cref="Carrier.ObjectReference"/> refuses it.</summary>
 public readonly record struct ClassRef

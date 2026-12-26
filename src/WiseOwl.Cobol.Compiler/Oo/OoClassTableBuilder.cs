@@ -125,7 +125,7 @@ internal static class OoClassTableBuilder
 
         // The C# type a definition emits. An expansion's type is named by its EXTERNALIZED name, which is its identity (§2023:9.3.12): two groups
         // that give it different words name one type, in its own assembly and in either group's. A written definition's is named by its
-        // word (what ObjectRefDescriptor.ClrTypeName gives a description with no type name of its own), or, when an expansion of that
+        // word (what ObjectRefDescriptor.Class gives a description with no type name of its own), or, when an expansion of that
         // externalized name takes the word's, by the word and a space, which no externalized name ends in (ExternalizedNames.Form).
         string TypeName(Antlr4.Runtime.ParserRuleContext definition, string word, string externalized) =>
             (expansionAssembly || expanded.Origins.ContainsKey(definition)) && Runtime.ExternalizedNames.Form(externalized) is { Length: > 0 } identity

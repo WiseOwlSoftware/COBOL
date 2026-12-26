@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime;
 
 // ⛔ THE TYPE NAMES ARE A WIRE CONTRACT. The compiler emits a COBOL class-name as its sanitized, uppercased
-// spelling (ObjectRefDescriptor.ClrTypeName) and a factory object's type as that name behind the prefix "__FACTORY_"
+// spelling (ObjectRefDescriptor.Class) and a factory object's type as that name behind the prefix "__FACTORY_"
 // (NamingConvention.FactoryClassName). Naming the standard class's implementation BASE / __FACTORY_BASE is what lets
 // `CLASS-ID. C INHERITS FROM BASE`, `USAGE OBJECT REFERENCE BASE` and `FACTORY OF BASE` name these types with no
 // special case in the emitter. Emitted code lives in the global namespace and imports WiseOwl.Cobol.Runtime, so a
