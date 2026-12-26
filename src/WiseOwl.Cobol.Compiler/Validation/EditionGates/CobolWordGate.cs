@@ -337,7 +337,7 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
     /// the §2023:8.9 funnel lets a reserved-word <c>cobolWord</c> pass, so the drift test asks the same question.</para></summary>
     internal static bool IsFunctionPhraseWord(CobolParserCore.CobolWordContext ctx, CobolWordsMap cobolWords) =>
         SoleWordArgumentOf(ctx) is { } argument
-        && ArgumentPosition(argument) is var (function, position)
+        && ArgumentPosition(argument) is (Antlr4.Runtime.IToken function, int position)
         && CobolWordsRewriter.CanonicalWordOf(function, cobolWords) is { } name
         && IntrinsicCatalog.TryGet(name, out var sig)
         && CobolWordsRewriter.CanonicalWordOf(ctx.Start, cobolWords) is { } word
