@@ -30,7 +30,11 @@
       *>   prime 01 alt CC / prime 02 alt BB / prime 03 alt BB /
       *>   prime 04 alt AA
       *> so prime order is 01 02 03 04 and alternate order is
-      *> AA(04) BB(02) BB(03) CC(01).  Every START below runs with the
+      *> AA(04) BB(02) BB(03) CC(01).  The records are written in the
+      *> order 02 04 03 01, so the first and the last written are not
+      *> the first and the last of the prime order: a LAST that takes
+      *> the record written last gives 01 for L1, a FIRST that takes
+      *> the one written first 02 for F1.  Every START runs with the
       *> ALTERNATE established as the key of reference first (a
       *> successful START KEY IS EQUAL, 14.9.41.4 GR16), so an answer
       *> taken under the inherited key of reference is a DIFFERENT
@@ -81,17 +85,17 @@
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT IXF
-           MOVE "01" TO IX-PRIME
-           MOVE "CC" TO IX-ALT
-           WRITE IX-REC
            MOVE "02" TO IX-PRIME
-           MOVE "BB" TO IX-ALT
-           WRITE IX-REC
-           MOVE "03" TO IX-PRIME
            MOVE "BB" TO IX-ALT
            WRITE IX-REC
            MOVE "04" TO IX-PRIME
            MOVE "AA" TO IX-ALT
+           WRITE IX-REC
+           MOVE "03" TO IX-PRIME
+           MOVE "BB" TO IX-ALT
+           WRITE IX-REC
+           MOVE "01" TO IX-PRIME
+           MOVE "CC" TO IX-ALT
            WRITE IX-REC
            CLOSE IXF
            OPEN OUTPUT EXF
