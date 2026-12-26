@@ -2350,6 +2350,10 @@ value node holds directly, the same read of every property, through lists, helpe
 `BoundValueWalk.SelfAndDescendants` recurses over: the ONE walk the EC operand declarations ask. The report
 description a GENERATE or TERMINATE holds by reference is a cyclic model the generator does not enter; `ReportValueWalk` walks it once per node
 and `StatementRaiseDeclarations.OperandRaisableNames` reads it beside `OwnValueParts`.
+A node that is a LAYER of one written statement (`BoundSequence`, `BoundImplicitSeries`, `BoundEcChecked`, `BoundActivationSite`, `BoundReceiverBrackets`, `BoundDebugTriggered`) says so
+itself: it implements `IBoundStatementLayer` (`Layered()`, the statements it holds in the order they are executed, and `MapLayered`, its rebuild). A walk that asks something of the
+written statement (`BoundReferences`, `DebugTriggerPlanner.Leaves`, `EcNameSetBinder`, `StatementRaiseDeclarations.DeclaredRaisableNames`) goes through that interface and names a layer
+only for a policy of its own, so a new layer is covered by its declaration.
 The third part of (b) is `BoundOperandWalk.Members`: the STATE of every node of the operand model (the
 bound namespace's types and the kinds of the bases marked `[OperandModel]`: `Place`, `AccessPath`, `AccessSegment`,
 `Position`, `WindowCoding`, `AllCount`, `OffsetTerm`), every instance field over the base chain, own type first, an

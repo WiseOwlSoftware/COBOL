@@ -487,7 +487,7 @@ internal static class StatementRaiseDeclarations
 
     /// <summary>⛔ THE ONE ENUMERATION: every (exception-name, file) pair <paramref name="node"/> can raise —
     /// the union of the statement-shape rows, the operand rows and the ambient rows — before the TurnState filter
-    /// <c>EcNameSetBinder.EcWrap</c> applies. A desugar wrapper is TRANSPARENT to the families: the carrying statement keeps ITS
+    /// <c>EcNameSetBinder.EcWrap</c> applies. A layer of the statement (<see cref="IBoundStatementLayer"/>) is TRANSPARENT to the families: the carrying statement keeps ITS
     /// families, and each hoisted activation, receiver accessor or implicit statement of a series contributes its own
     /// (the M2-UDF-1 review finding: a checked COMPUTE that also carries a function reference lost its EC-SIZE wrap). An
     /// implicit-statement series (ISO §2023:14.9.20.4 GR3 and its six siblings) is ONE written statement, so the query is the
@@ -496,21 +496,17 @@ internal static class StatementRaiseDeclarations
     {
         switch (node)
         {
-            case BoundSequence seq:
-                return seq.Steps.SelectMany(st => DeclaredRaisableNames(st, scope));
-            // The per-receiver accessors of a statement that stores its receivers one at a time are
-            // activations exactly like a sequence's hoisted steps: the statement keeps its families and they add theirs.
+            // The statement's own names come before those of its receivers' accessors: the order of the names is the order the checks are emitted in.
             case BoundReceiverBrackets receivers:
-                return DeclaredRaisableNames(receivers.Inner, scope)
-                    .Concat(receivers.AllSteps().SelectMany(st => DeclaredRaisableNames(st, scope)));
-            case BoundImplicitSeries series:
-                return series.Members.SelectMany(m => DeclaredRaisableNames(m, scope));
+                return receivers.Layered().TakeLast(1).Concat(receivers.Layered().SkipLast(1)).SelectMany(st => DeclaredRaisableNames(st, scope));
             // A statement carrying OPERAND activations keeps its own families and its activations
             // contribute theirs — including the per-evaluation ones inside a condition or an operand, which no
             // statement-shaped step exposes to the rows.
             case BoundActivationSite site:
                 return ActivationSiteNames.Select(n => (n, (FileModel?)null))
                     .Concat(DeclaredRaisableNames(site.Inner, scope));
+            case IBoundStatementLayer layer:
+                return layer.Layered().SelectMany(st => DeclaredRaisableNames(st, scope));
             default:
                 return LeafRaisableNames(node, scope);
         }
