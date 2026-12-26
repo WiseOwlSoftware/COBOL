@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
@@ -519,7 +518,7 @@ public sealed class DataItem
     /// item is not a table. For a fixed (Format 1) table this is the OCCURS count; for an occurs-depending (Format 2)
     /// table it is the MAXIMUM, integer-2 (ISO §2023:8.5.1.8 — "the physical capacity is fixed at compile time; the
     /// logical capacity may vary"). The variable current count lives in <see cref="OccursSpec"/>. A data description
-    /// entry's table gets it once its item exists (<see cref="EntryRunWalk.BindTableBounds"/>).</summary>
+    /// entry's table gets it once its item exists (<c>EntryRunWalk.BindTableBounds</c>).</summary>
     public int? Occurs { get => _occurs; init => _occurs = value; }
     private int? _occurs;
 
@@ -541,7 +540,7 @@ public sealed class DataItem
     /// "The length of data-name-1 or data-name-2 shall not be dependent, directly or indirectly, upon the value of
     /// constant-name-1" — is not violated, since an element's length does not depend on the occurrence count). The
     /// operand bound ahead then sees this item as the table it is (<see cref="IsTable"/>), so its subscripts are
-    /// screened against the real dimensions. Only the binder sets it, and <see cref="EntryRunWalk.BindTableBounds"/> clears it, so
+    /// screened against the real dimensions. Only the binder sets it, and <c>EntryRunWalk.BindTableBounds</c> clears it, so
     /// it is false on every item after binding.</summary>
     public bool TableBoundsPending { get; private set; }
 
@@ -981,7 +980,7 @@ public sealed class DataItem
 
     /// <summary>The canonical storage representation of this ELEMENTARY item (null for a group — a group emits as a
     /// record struct and answers its image facts recursively over children). Computed ONCE by
-    /// <see cref="Passes.StorageFormPass"/> after all facts are known (rearchitecture PHASE 05; DESIGN-data-model
+    /// <c>StorageFormPass</c> after all facts are known (rearchitecture PHASE 05; DESIGN-data-model
     /// §2.1); the pass is the SOLE writer — the internal setter
     /// documents the single-writer discipline. (The design's init-only shape is not expressible with the
     /// pass-assignment pattern; recorded as a P5.10 deviation. Reading before the group tail answers null — the
