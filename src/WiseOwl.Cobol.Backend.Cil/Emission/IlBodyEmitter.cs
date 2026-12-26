@@ -1686,27 +1686,11 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         return default;
     }
 
-    public Unit Visit(IsType n)
-    {
-        Emit(n.Operand);
-        _il.Emit(IlOp.Isinst, _refs.Type(n.Tested));
-        _il.Emit(IlOp.Ldnull);
-        _il.Emit(IlOp.Cgt_Un);
-        return default;
-    }
-
     public Unit Visit(IsNull n)
     {
         Emit(n.Operand);
         _il.Emit(IlOp.Ldnull);
         _il.Emit(n.Negated ? IlOp.Cgt_Un : IlOp.Ceq);
-        return default;
-    }
-
-    public Unit Visit(AsType n)
-    {
-        Emit(n.Operand);
-        _il.Emit(IlOp.Isinst, _refs.Type(n.Target));
         return default;
     }
 
@@ -1894,39 +1878,18 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             return default;
         }
 
-        /// <summary><c>{ P: pattern, … }</c>: the subject is not null (a reference by its value, a <c>Nullable&lt;T&gt;</c> by <c>HasValue</c>; any other value is never null),
-        /// then each property, read through its getter once, matches its pattern. An array's <c>Length</c> is <c>ldlen</c>, as C# reads it.</summary>
+        /// <summary><c>{ }</c>: the subject is not null (a reference by its value, a <c>Nullable&lt;T&gt;</c> by <c>HasValue</c>; any other value is never null).</summary>
         public Unit Visit(PropertyPattern n)
         {
             if (EmitBodyChecker.NullableValue(type) is { } held)
             {
-                if (!n.Subpatterns.IsEmpty) throw new IlModelException($"a property pattern with subpatterns over the Nullable {EmitTypeText.Format(type)}");
                 HasValue(held, IlOp.Brfalse);
                 return default;
             }
-            bool value = e.IsValueType(type);
-            if (!value)
+            if (!e.IsValueType(type))
             {
                 Il.Emit(IlOp.Ldloc, subject);
                 Il.Branch(IlOp.Brfalse, fail);
-            }
-            foreach (PropertySubpattern sub in n.Subpatterns)
-            {
-                MethodRef getter = sub.Property.Getter ?? throw new IlModelException($"the property {sub.Property.Name} of a property pattern has no getter");
-                if (type is ArrayType && sub.Property.Name == "Length")
-                {
-                    Il.Emit(IlOp.Ldloc, subject);
-                    Il.Emit(IlOp.Ldlen);
-                    Il.Emit(IlOp.Conv_I4);
-                }
-                else
-                {
-                    Il.Emit(value ? IlOp.Ldloca : IlOp.Ldloc, subject);
-                    Il.Emit(value ? IlOp.Call : IlOp.Callvirt, e._refs.Method(getter));
-                }
-                IlLocal property = Il.DeclareLocal(e._refs.Type(sub.Property.Type));
-                Il.Emit(IlOp.Stloc, property);
-                sub.Pattern.Accept(new PatternTest(e, property, sub.Property.Type, fail));
             }
             return default;
         }
@@ -1949,8 +1912,6 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         Emit(n.Operand);
         StoreTop(n.Designation!);
     }
-
-    public Unit Visit(NullConditionalGet n) => throw Unprinted(n);
 
     /// <summary>A lambda: a method the printer adds to the type that holds the body (<see cref="IlLambdaHost"/>), made a delegate by <c>ldftn</c> and the delegate's constructor
     /// (ECMA-335 II.14.6). A static lambda's delegate is made once and cached in a static field, as C# caches it.</summary>

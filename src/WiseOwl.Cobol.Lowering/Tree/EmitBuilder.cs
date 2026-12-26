@@ -173,21 +173,13 @@ public sealed class EmitBuilder
     /// <summary><c>receiver[index] op= value</c> through an indexer's accessors.</summary>
     public IndexerCompound IndexerCompound(EmitExpr receiver, MethodTarget getter, MethodTarget setter, EmitExpr index, BinaryOp op, EmitExpr value) =>
         new(receiver, getter, setter, index, op, value) { Origin = Current };
-    /// <summary><c>variable++</c> of a captured variable (or any variable place the checker admits).</summary>
-    public PostIncrement PostIncrement(EmitPlace place) => new(place) { Origin = Current };
     public IsPattern IsPattern(EmitExpr operand, EmitPattern pattern, Local? designation = null) => new(operand, pattern, designation) { Origin = Current };
-    public PropertyPattern PropertyPattern(params ImmutableArray<PropertySubpattern> subpatterns) => new(subpatterns) { Origin = Current };
+    public PropertyPattern PropertyPattern() => new() { Origin = Current };
     public VarPattern VarPattern() => new() { Origin = Current };
-    public PropertySubpattern Subpattern(PropertyRef property, EmitPattern pattern) => new(property, pattern) { Origin = Current };
-    public NullConditionalGet NullConditionalGet(EmitExpr receiver, MethodRef getter) => new(receiver, getter) { Origin = Current };
     public Coalesce Coalesce(EmitExpr left, EmitExpr right) => new(left, right) { Origin = Current };
     public ThrowExpr ThrowExpr(EmitExpr exception, EmitType valueType) => new(exception, valueType) { Origin = Current };
-    /// <summary>A type test.</summary>
-    public IsType IsType(EmitExpr operand, EmitType tested) => new(operand, tested) { Origin = Current };
     /// <summary><c>x is null</c>, or <c>x is not null</c> when <paramref name="negated"/>.</summary>
     public IsNull IsNull(EmitExpr operand, bool negated = false) => new(operand, negated) { Origin = Current };
-    /// <summary>A safe cast.</summary>
-    public AsType AsType(EmitExpr operand, EmitType target) => new(operand, target) { Origin = Current };
     /// <summary>⛔ A STRING CONCATENATION, ITS CONSTANT OPERANDS FOLDED ONCE: each run of adjacent string constants is one constant of their characters in order, and a
     /// concatenation of constants alone is that constant, so every back end prints the characters the program can know at compile time as one literal (C#'s own folding of
     /// <c>"a" + "b"</c>, ECMA-334 12.23, which the C# printer's <c>+</c> chain left to Roslyn and the IL emitter's <c>String.Concat</c> did at every execution; kb/Work PB6864).

@@ -59,7 +59,7 @@ public sealed class ComputedArgumentSendingTests
             new CobolArg(CobolPassMode.Content, ManagedPointer<Int128>.Cell(125), S9V99 with { Digits = 38 }));
         CobolArg landed = new BoundaryItem(S9V99, Landing: CarrierLanding<long>.Instance).Land(evaluated, checking: false);
         Assert.Equal(125L, Assert.IsType<ManagedPointer<long>>(landed.Carrier).Value);
-        Assert.Equal(3, landed.Digits);
+        Assert.Equal(3, landed.Num?.Digits);
         Assert.Equal(2, landed.Scale);
     }
 }

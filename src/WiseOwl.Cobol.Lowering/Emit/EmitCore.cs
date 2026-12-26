@@ -128,41 +128,6 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
     /// device conversion and no other character rendering of a numeric item (MOVE's is §2023:14.9.25.4 GR6's).</summary>
     public NumericDisplayForm NumericDisplay => Data.NumericDisplay;
 
-    /// <summary>The trailing collation argument for collated comparison renders — <c>", __COLLATE"</c> (the program's
-    /// ONE <c>CobolCollation</c> carrier — a literal-phrase table or a LOCALE sequence) when a
-    /// PROGRAM COLLATING SEQUENCE is active (ISO §2023:12.3.6.4 GR11 — relation and condition-name comparisons), else empty
-    /// (the native two-argument <c>CobolString.Compare</c> overload).</summary>
-    public string CollateArg => Data.Configuration.Collating is null ? "" : $", {ObjectComputerEmit.ProgramCollation}";
-
-    /// <summary>The NATIONAL twin of <see cref="CollateArg"/> — <c>", __COLLATE_NAT"</c> when a NON-native
-    /// NATIONAL program collating sequence is active (ISO §2023:12.3.6.4 GR11 / §2023:8.8.4.2.9 — an <c>ALPHABET … FOR
-    /// NATIONAL</c> literal phrase; the identity sequences NATIVE/UCS-4 stay null, D-N3), else empty. National
-    /// comparisons NEVER take the alphanumeric <c>__COLLATE</c> table (its 256-entry domain would alias national
-    /// characters through <c>&amp; 0xFF</c>).</summary>
-    public string NatCollateArg => Data.Configuration.NationalCollating is null ? "" : $", {ObjectComputerEmit.NationalProgramCollation}";
-
-    /// <summary>The trailing collation argument a relation between operands of categories
-    /// <paramref name="leftCategory"/> and <paramref name="rightCategory"/> takes — <see cref="CollateArg"/>,
-    /// <see cref="NatCollateArg"/> or nothing — chosen through the ONE comparison-class rule
-    /// (<c>CollatingSelection.ForComparison</c>): §2023:8.8.4.2.7 collates an alphanumeric comparison, §2023:8.8.4.2.9 a
-    /// national one under the national sequence, and §2023:8.8.4.2.8 / §2023:8.8.4.2.4 collate NEITHER a boolean nor a
-    /// numeric comparison — a boolean operand under the alphanumeric weight table would let an alphabet that
-    /// reorders '0' and '1' invert a boolean test.
-    /// <para>⛔ BOTH operands, always. A comparison's rule is not a property of one side: §2023:8.8.4.2.5 makes a
-    /// numeric-DISPLAY operand compared with an alphanumeric one an ALPHANUMERIC comparison, so asking only the
-    /// numeric side returns "no sequence" and silently drops the PROGRAM COLLATING SEQUENCE (NIST
-    /// NC215A `IF NINE-DU-9V0-1 &lt; SPACE`). Pass each item's OPERAND picture's (<c>DataItem.OperandPic</c>)
-    /// category, so a bit / national GROUP is classified as the elementary operand §2023:13.18.29.4 GR1b/GR2b makes
-    /// it; a figurative constant has no category of its own and takes its context's (§2023:8.3.3.6.4 GR1).</para></summary>
-    public string CollateArgFor(PicCategory? leftCategory, PicCategory? rightCategory) =>
-        CollatingSelection.ForComparison(leftCategory, rightCategory) switch
-        {
-            CollatingClass.National => NatCollateArg,
-            CollatingClass.Alphanumeric => CollateArg,
-            _ => "",
-        };
-
-    // FigFill lives in FigurativeConstants since P7 Step 4 (the ONE figurative service).
 }
 
 /// <summary>
@@ -335,23 +300,6 @@ internal static class EmitText
             return new NumX(k.B.Constant(new PrimitiveType(Primitive.Double), double.Parse(text.Trim().TrimStart('+'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture)), 0, Real: true);
         var literal = k.IntLiteral(digits, out bool u);
         return new NumX(literal, scale, U: u, Digits: WiseOwl.Cobol.Frontend.Common.NumericLiteral.UnscaledDigitBound(digits));
-    }
-
-    /// <summary>The C# literal for an unscaled integer digit string: <c>…L</c> while it fits <see cref="long"/>
-    /// (≤18 digits), else <c>Int128.Parse("…")</c>.</summary>
-    public static string IntLiteral(string signedDigits) => IntLiteralX(signedDigits).Text;
-
-    /// <summary>The carrier-aware form of <see cref="IntLiteral"/>. A SOURCE literal never exceeds 31 digits
-    /// (ISO §2023:8.3.3.3.2), but a COMPILER-SYNTHESIZED literal can: the HIGHEST-ALGEBRAIC fold of a 16-byte
-    /// unsigned COMP-5 container is 2^128−1 (39 digits, §2023:15.43.4 RV2 — kb/Work R10 F73; the old unconditional
-    /// <c>Int128.Parse</c> threw <c>OverflowException</c> at run time). A positive magnitude beyond
-    /// <see cref="Int128.MaxValue"/> renders as <c>UInt128.Parse</c> and is flagged unsigned-wide (<c>U</c>) so
-    /// the renderer routes it down the unsigned lane. (A NEGATIVE value never needs it — the most negative fold,
-    /// −2^127, is exactly <see cref="Int128.MinValue"/>.)</summary>
-    internal static (string Text, bool U) IntLiteralX(string signedDigits)
-    {
-        var c = IntLiteralCore(signedDigits);
-        return (c.Text, c.U);
     }
 
     /// <summary>⛔ THE ONE carrier decision for an unscaled integer literal — the rendered C# text, the

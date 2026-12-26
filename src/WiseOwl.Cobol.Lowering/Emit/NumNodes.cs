@@ -20,9 +20,7 @@ internal readonly struct NumNodes(EmitBuilder b)
     internal static readonly PrimitiveType Long = new(Primitive.Int64);
     internal static readonly PrimitiveType ULong = new(Primitive.UInt64);
     internal static readonly PrimitiveType Wide128 = new(Primitive.Int128);
-    internal static readonly PrimitiveType U128 = new(Primitive.UInt128);
     internal static readonly PrimitiveType Dbl = new(Primitive.Double);
-    internal static readonly PrimitiveType Sgl = new(Primitive.Single);
     internal static readonly PrimitiveType Bool = new(Primitive.Boolean);
     internal static readonly PrimitiveType Str = new(Primitive.String);
 
@@ -80,10 +78,6 @@ internal readonly struct NumNodes(EmitBuilder b)
     public EmitExpr W(EmitExpr scaled) =>
         NumValue.Widened(b, scaled) ?? throw new InvalidOperationException($"a scaled value is an int, a long, a ulong, an Occurrence or an Int128, not {EmitTypeText.Format(scaled.Type)}");
 
-    /// <summary>A scaled value as a <c>long</c> (an Int128 narrowed through <c>Int128</c>'s explicit operator, as the text's <c>(long)</c> cast).</summary>
-    public EmitExpr AsLong(EmitExpr scaled) => scaled.Type is PrimitiveType { Kind: Primitive.Int64 } ? scaled
-        : b.Convert(W(scaled), Long, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_Int64);
-
     /// <summary><c>Int128</c> sum of two scaled values (<c>(Int128)(a) + (b)</c>).</summary>
     public EmitExpr Add(EmitExpr a, EmitExpr c) => b.Call(RuntimeRefs.Int128.op_Addition, null, W(a), W(c));
     /// <summary><c>Int128</c> difference.</summary>
@@ -92,11 +86,6 @@ internal readonly struct NumNodes(EmitBuilder b)
     public EmitExpr Mul(EmitExpr a, EmitExpr c) => b.Call(RuntimeRefs.Int128.op_Multiply, null, W(a), W(c));
     /// <summary><c>Int128</c> negation.</summary>
     public EmitExpr Neg(EmitExpr a) => b.Call(RuntimeRefs.Int128.op_UnaryNegation, null, W(a));
-
-    /// <summary>A scaled value times 10 to the <paramref name="digits"/> (the exact alignment to a larger scale), as the text's <c>(Int128)(x) * 10^n</c>.</summary>
-    public EmitExpr Up(EmitExpr scaled, int digits) => digits == 0 ? scaled : Mul(scaled, IntLiteral(Pow10(digits), out _));
-
-    private static string Pow10(int digits) => "1" + new string('0', digits);
 
     /// <summary><c>CobolNum.Divide</c>: the quotient of two scaled values at <paramref name="resultScale"/>, rounded by <paramref name="mode"/>.</summary>
     public EmitExpr Divide(EmitExpr a, int aScale, EmitExpr c, int cScale, int resultScale, CobolRounding mode) =>

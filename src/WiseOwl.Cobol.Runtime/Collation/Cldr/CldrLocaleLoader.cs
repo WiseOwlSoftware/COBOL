@@ -132,7 +132,7 @@ public static class CldrLocaleLoader
         }
         var unsupported = new List<string>(tag.Unsupported);
         if (typeFellBack) unsupported.Add($"collation type '{tag.CollationType}' is not defined for '{tag.BaseTag}' or its parents — the default type '{type}' is used");
-        return new CldrCollationSelection(tag, chain.FirstOrDefault(), hit?.Found, hit?.Collation, type, unsupported);
+        return new CldrCollationSelection(tag, hit?.Found, hit?.Collation, type, unsupported);
     }
 
     /// <summary>The collation of EXACTLY <paramref name="type"/> along the parent chain of <paramref name="localeName"/>
@@ -339,12 +339,11 @@ public static class CldrLocaleLoader
 
 /// <summary>What <see cref="CldrLocaleLoader.ResolveCollation"/> decided for a locale tag.</summary>
 /// <param name="Tag">The parsed tag (base tag, <c>-u-co-</c> type, settings keys).</param>
-/// <param name="MostSpecific">The most specific file of the chain that exists (the tag's own, a parent, or root).</param>
 /// <param name="Found">The file the collation was taken from, or null when no file of the chain has any collation of the type.</param>
 /// <param name="Collation">The collation, or null (→ the root order).</param>
 /// <param name="Type">The type in effect.</param>
 /// <param name="Unsupported">What the tag asked for that the engine does not honor (settings keys, a type that fell back).</param>
-public sealed record CldrCollationSelection(CldrLocaleTag Tag, CldrLocaleData? MostSpecific, CldrLocaleData? Found,
+public sealed record CldrCollationSelection(CldrLocaleTag Tag, CldrLocaleData? Found,
     CldrCollation? Collation, string Type, IReadOnlyList<string> Unsupported)
 {
     /// <summary>The collation's settings with the tag's <c>-u-</c> keys applied over them.</summary>

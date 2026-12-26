@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
                                   // CobolLocaleTests / LocaleManagerTests case points at a temp directory it then deletes)
 public sealed class CollationEngineTests
 {
-    private static readonly Collator Root = CollationEngine.Root;
+    private static readonly Collator Root = Collator.Root;
     private static readonly Collator Standard = CollationEngine.OrderingAtLevel(DefaultOrderingTable.For(2023).Table, 4);
 
     private static void Less(Collator c, string a, string b)
@@ -42,27 +42,27 @@ public sealed class CollationEngineTests
     /// <summary>The owner's requested cases, each with the design's answer stated: ASCII order; the
     /// case question ("Z" vs "a" — letters outrank case, so "a" &lt; "Z"; the native code-unit order would say the
     /// opposite); case at tertiary; accents at secondary ("a" vs "á", "e" vs "é"); multi-character strings; equality,
-    /// less-than, greater-than through <see cref="CollationEngine.Compare(string?,string?)"/>.</summary>
+    /// less-than, greater-than through <see cref="Collator.Compare(ReadOnlySpan{char},ReadOnlySpan{char})"/>.</summary>
     [Fact]
     public void Requested_BasicOrdering_Equality_LessThan_GreaterThan()
     {
-        Assert.True(CollationEngine.Compare("A", "B") < 0);
-        Assert.True(CollationEngine.Compare("a", "b") < 0);
-        Assert.True(CollationEngine.Compare("a", "Z") < 0);      // letters before case: a < Z (code-unit order says Z < a)
-        Assert.True(CollationEngine.Compare("Z", "a") > 0);
-        Assert.True(CollationEngine.Compare("a", "A") < 0);      // case is TERTIARY: lowercase first
-        Assert.True(CollationEngine.Compare("A", "a") > 0);
-        Assert.True(CollationEngine.Compare("a", "\U000000E1") < 0);   // accent is SECONDARY: a < á
-        Assert.True(CollationEngine.Compare("e", "\U000000E9") < 0);   // e < é
-        Assert.True(CollationEngine.Compare("\U000000E9", "e") > 0);
-        Assert.True(CollationEngine.Compare("abc", "abd") < 0);
-        Assert.True(CollationEngine.Compare("abd", "abc") > 0);
-        Assert.True(CollationEngine.Compare("\U000000E1b", "aa") > 0);   // primaries decide first: (a,b) > (a,a), the accent never counts
-        Assert.True(CollationEngine.Compare("aa", "\U000000E1b") < 0);
-        Assert.Equal(0, CollationEngine.Compare("abc", "abc"));
-        Assert.Equal(0, CollationEngine.Compare("", ""));
-        Assert.True(CollationEngine.Compare("abc", "abd") < 0);
-        Assert.True(CollationEngine.Compare("abd", "abc") > 0);
+        Assert.True(Collator.Root.Compare("A", "B") < 0);
+        Assert.True(Collator.Root.Compare("a", "b") < 0);
+        Assert.True(Collator.Root.Compare("a", "Z") < 0);      // letters before case: a < Z (code-unit order says Z < a)
+        Assert.True(Collator.Root.Compare("Z", "a") > 0);
+        Assert.True(Collator.Root.Compare("a", "A") < 0);      // case is TERTIARY: lowercase first
+        Assert.True(Collator.Root.Compare("A", "a") > 0);
+        Assert.True(Collator.Root.Compare("a", "\U000000E1") < 0);   // accent is SECONDARY: a < á
+        Assert.True(Collator.Root.Compare("e", "\U000000E9") < 0);   // e < é
+        Assert.True(Collator.Root.Compare("\U000000E9", "e") > 0);
+        Assert.True(Collator.Root.Compare("abc", "abd") < 0);
+        Assert.True(Collator.Root.Compare("abd", "abc") > 0);
+        Assert.True(Collator.Root.Compare("\U000000E1b", "aa") > 0);   // primaries decide first: (a,b) > (a,a), the accent never counts
+        Assert.True(Collator.Root.Compare("aa", "\U000000E1b") < 0);
+        Assert.Equal(0, Collator.Root.Compare("abc", "abc"));
+        Assert.Equal(0, Collator.Root.Compare("", ""));
+        Assert.True(Collator.Root.Compare("abc", "abd") < 0);
+        Assert.True(Collator.Root.Compare("abd", "abc") > 0);
     }
 
     /// <summary>Locale tailoring: the shipped Spanish tailoring (ñ a letter after n) and a synthetic tailoring
@@ -70,7 +70,7 @@ public sealed class CollationEngineTests
     [Fact]
     public void Requested_LocaleTailoring_ChangesTheOrder()
     {
-        var es = LocaleCollationResolver.ForLocale("es-ES");
+        var es = LocaleCollationResolver.ResolveLocale("es-ES").Collator;
         Assert.True(es.Compare("\U000000F1", "n") > 0);              // ñ after n
         Assert.True(es.Compare("\U000000F1", "o") < 0);              // …and before o
         Assert.True(es.Compare("\U000000F1u", "nz") > 0);            // a LETTER, not n + tilde
@@ -80,7 +80,7 @@ public sealed class CollationEngineTests
         int afterZ = t.Lookup('z').Primary + 1;
         var rules = TailoringRules.Parse(new StringReader(
             $"@locale xx-SV\nU+00E4 {afterZ:X} 0020 0002\nU+00C4 {afterZ:X} 0020 0008\n"), "xx-SV.tailor");
-        var sv = new Collator(rules.Apply(t));
+        var sv = new Collator(t.WithTailoring(rules));
         Assert.True(sv.Compare("\U000000E4", "z") > 0);              // ä after z
         Assert.True(sv.Compare("\U000000E4", "a") > 0);
         Assert.True(sv.Compare("z\U000000E4", "zz") > 0);
@@ -108,8 +108,8 @@ public sealed class CollationEngineTests
         Less(Root, "a b", "a\U000000A0b");                    // …and a TERTIARY variant of the space (001B vs 0002)
         Same(Root, "abc", "abc");
         Same(Root, "", "");
-        Assert.Equal(0, CollationEngine.Compare("x", "x"));
-        Assert.True(CollationEngine.Compare("x", "y") < 0);
+        Assert.Equal(0, Collator.Root.Compare("x", "x"));
+        Assert.True(Collator.Root.Compare("x", "y") < 0);
     }
 
     [Fact]
@@ -309,7 +309,7 @@ public sealed class CollationEngineTests
         Assert.Equal(new[] { "", "a", "A", "aa", "ab", "b" }, byKey);
         // Keys from different collators refuse to compare.
         Assert.Throws<ArgumentException>(() => Root.GetKey("a").CompareTo(Standard.GetKey("a")));
-        Assert.Equal(CollationKey.Build("x"), Root.GetKey("x"));
+        Assert.Equal(Collator.Root.GetKey("x"), Root.GetKey("x"));
     }
 
     [Fact]

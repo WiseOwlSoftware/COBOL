@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// when the collator has one, <see cref="Tertiary"/> and, under <see cref="AlternateHandling.Shifted"/> (or on a table
 /// with tailored quaternary weights), <see cref="Quaternary"/> — compared level by level, a shorter level sorting before
 /// a longer one it prefixes. Two keys built by the same collator order exactly as
-/// <see cref="Collator.Compare(string?,string?)"/> orders their texts; build keys once when a text is compared many
+/// <see cref="Collator.Compare(ReadOnlySpan{char},ReadOnlySpan{char})"/> orders their texts; build keys once when a text is compared many
 /// times (a SORT of many records, an index).
 /// </summary>
 public sealed class CollationKey : IComparable<CollationKey>, IEquatable<CollationKey>
@@ -25,12 +25,6 @@ public sealed class CollationKey : IComparable<CollationKey>, IEquatable<Collati
         _identical = identical;
         Collator = collator;
     }
-
-    /// <summary>The key of <paramref name="text"/> under the CLDR root default (<see cref="Collator.Root"/>).</summary>
-    public static CollationKey Build(string? text) => Collator.Root.GetKey(text);
-
-    /// <summary>The key of <paramref name="text"/> under <paramref name="collator"/>.</summary>
-    public static CollationKey Build(string? text, Collator collator) => (collator ?? Collator.Root).GetKey(text);
 
     /// <summary>The collator that built this key — keys are comparable only within one collator.</summary>
     public Collator Collator { get; }

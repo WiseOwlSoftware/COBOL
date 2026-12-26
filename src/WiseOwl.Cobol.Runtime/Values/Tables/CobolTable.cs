@@ -24,20 +24,6 @@ public static class CobolTable
         return sb.ToString();
     }
 
-    /// <summary>The §2023:8.5.1.12 carrier of the first <paramref name="count"/> occurrences of an OCCURS DEPENDING
-    /// <paramref name="table"/> whose elements are variable-length groups: each occurrence's own
-    /// carrier, concatenated in occurrence order (<see cref="CobolVarGroup.Concat"/>) - the flattening a fixed-OCCURS
-    /// table of such elements gets, at the table's CURRENT count (§2023:13.18.38.4 GR8; the MAXIMUM at an activation
-    /// boundary, which passes it). A count outside the table is clamped; the caller has already applied the
-    /// EC-BOUND-ODO clamp (<c>TableOdoExtent</c>).</summary>
-    [GeneratedCodeCallable]
-    public static CobolVarGroup ConcatVarImages<T>(T[] table, int count, Func<T, CobolVarGroup> carrier)
-    {
-        var occurrences = new CobolVarGroup[Math.Clamp(count, 0, table.Length)];
-        for (int i = 0; i < occurrences.Length; i++) occurrences[i] = carrier(table[i]);
-        return CobolVarGroup.Concat(occurrences);
-    }
-
     /// <summary>
     /// The table element at a 1-based <paramref name="occurrence"/> number, as a writable reference. The parameter is
     /// an <see cref="Occurrence"/> so a subscript that left <c>long</c>'s range reaches the

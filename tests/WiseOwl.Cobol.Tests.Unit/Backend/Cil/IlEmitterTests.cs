@@ -81,11 +81,11 @@ public sealed class IlEmitterTests
                  new CatchClause(invalid, null, null, new Block([Set(r, K(2))]))], null),
             new Return(L(r)),
         ]), []);
-        // if (m is { } t) return t + 1; return -1;  over an int?: the empty property pattern of a Nullable<T> tests HasValue and stores the T (§2023 has no say: a C# test form the tree states)
+        // if (m is { } t) return t + 1; return -1;  over an int?: the property pattern of a Nullable<T> tests HasValue and stores the T (§2023 has no say: a C# test form the tree states)
         var nullableInt = new GenericInstance(RuntimeRefs.Types.Nullable_1, [Int]);
         var held = new Local(0, "t", Int);
         var present = new MethodDecl("Present", [new ParameterDecl("m", nullableInt, Nullability.Oblivious, null)], Int, Nullability.Oblivious, true, Visibility.Public, new Block([
-            new If(new IsPattern(new Load(new ParamPlace(0, "m", nullableInt)), new PropertyPattern([]), held), new Block([new Return(Add(L(held), K(1)))]), null),
+            new If(new IsPattern(new Load(new ParamPlace(0, "m", nullableInt)), new PropertyPattern(), held), new Block([new Return(Add(L(held), K(1)))]), null),
             new Return(K(-1)),
         ]), []);
         // an instance method as a delegate bound to this (kb/Work PB6977): Func<int> Bind() => Seven;, the receiver, ldftn, newobj

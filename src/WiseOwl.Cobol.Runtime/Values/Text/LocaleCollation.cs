@@ -291,13 +291,6 @@ public sealed class LocaleCollation : CobolCollation
         return s[..end];
     }
 
-    /// <inheritdoc cref="TrimForLocale(ReadOnlySpan{char})"/>
-    internal static string TrimForLocale(string? s)
-    {
-        var t = TrimForLocale(s.AsSpan());
-        return t.Length == (s?.Length ?? 0) ? s ?? "" : t.ToString();
-    }
-
     /// <inheritdoc/>
     public override int Weight(char c) => Order().Rank[c];
 

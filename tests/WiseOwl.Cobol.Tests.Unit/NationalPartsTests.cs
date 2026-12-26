@@ -38,7 +38,9 @@ public sealed class NationalPartsTests
                 {
                     string area = new string('#', at) + image + "#";
                     Assert.Equal(text + "  ", NationalImage.ReadWindow(area, at, length + 2));   // a pair the area does not hold in full is a space
-                    Assert.Equal(area, NationalImage.WriteWindow(new string('#', area.Length), at, length, text));
+                    char[] stored = new string('#', area.Length).ToCharArray();
+                    NationalImage.StoreWindow(stored, at, length, text);
+                    Assert.Equal(area, new string(stored));
                 }
             }
     }

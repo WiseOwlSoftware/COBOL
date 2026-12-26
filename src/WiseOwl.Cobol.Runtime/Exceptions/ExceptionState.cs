@@ -1043,9 +1043,6 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.LastName"/>
     public static string? LastName => E.LastName;
 
-    /// <inheritdoc cref="ExceptionEngine.LastFatal"/>
-    public static bool LastFatal => E.LastFatal;
-
     /// <inheritdoc cref="ExceptionEngine.LastFile"/>
     public static string? LastFile => E.LastFile;
 

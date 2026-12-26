@@ -48,7 +48,7 @@ public sealed class CobolTimingTests
             ExceptionState.SetChecking(CheckedCondition.DataNotFinite, true);
             Assert.True(CobolTiming.ContinueAfter(double.NegativeInfinity, checkLessThanZero: true));   // GR1b: reported
             Assert.Equal("EC-CONTINUE-LESS-THAN-ZERO", ExceptionState.LastName);
-            Assert.False(ExceptionState.LastFatal);
+            Assert.False(RunUnit.Current.Exceptions.LastFatal);
             ExceptionState.Clear();
             ExceptionState.SetChecking(CheckedCondition.DataNotFinite, true);
             Assert.False(CobolTiming.ContinueAfter(double.NegativeInfinity, checkLessThanZero: false)); // GR1c: nothing
