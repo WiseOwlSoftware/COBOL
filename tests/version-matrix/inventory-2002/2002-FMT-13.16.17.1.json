@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-13.16.17.1",
  "rule-digest": "82df8aa6aaba",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateDestinationClause; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindElement",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateDestinationClause; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindElement",
  "test-ref": "conformance:cases/13.16.17@2002-DESTINATION-clause/2002-FMT-13_16_17_1",
  "notes": "§2002:13.16.17.1 DESTINATION IS { identifier-1 } ...; §2002:13.16.17 p1 'specifies one or more data items to which data is to be implicitly moved'. The case writes two identifier-1 operands (DEST-A DEST-B), and both show TERM1 after VALIDATE; MATCH at --std 2002 on the pinned build. The grammar takes dataReference+, and ScreenEntry binds each receiver. The read's defect (COBOL1708 refusal at 2002, PB5577) no longer reproduces: the clause is accepted at 2002."
 }

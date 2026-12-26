@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.11.3-1",
  "rule-digest": "79f38dc4b7d7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ContentChecksOf; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ContentCheck",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ContentChecksOf; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ContentCheck",
  "test-ref": "conformance:cases/13.16.11@2002-CLASS-clause/2002-GR-13_16_11_3-1",
  "notes": "§2002:13.16.11.3 GR1: the CLASS clause takes effect in the content validation stage of VALIDATE and 'is ignored during the execution of any statement other than a VALIDATE statement.' Case (accept 2002, MATCH at --std 2002): W-ITEM PIC X(3) CLASS IS NUMERIC; MOVE 'ABC' and DISPLAY show ABC unaffected; VALIDATE then sets the content error ('CONTENT ERROR') and after MOVE '123' 'NO ERROR'. A compiler that ignored the clause in VALIDATE would print NO ERROR twice. The class test is bound only as a VALIDATE content check (RecordClassTest / ClassTestOf) and emitted only inside the VALIDATE stage. PB5577's 2002 decline no longer reproduces."
 }

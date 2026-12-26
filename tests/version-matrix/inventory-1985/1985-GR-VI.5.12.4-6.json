@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.5.12.4-6",
  "rule-digest": "dc7138fd4633",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs; src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze; src/WiseOwl.Cobol.Compiler/Binding/PictureCharacterString.cs#CharacterPositions; src/WiseOwl.Cobol.Compiler/Binding/EditingPhraseAnalyzer.cs#EditingPositions; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Materialize; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#PositionsOf",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs; src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze; src/WiseOwl.Cobol.Compiler/Binding/PictureCharacterString.cs#CharacterPositions; src/WiseOwl.Cobol.Compiler/Binding/EditingPhraseAnalyzer.cs#EditingPositions; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Materialize; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateChecks.cs#PositionsOf",
  "test-ref": "conformance:cases/VI.5.12@1985-SIGN-CLAUSE/g85_f08_07",
  "notes": "§1985:VI.5.12.4 GR6: \"If the optional SEPARATE CHARACTER phrase is present, then:\" Observed at --std 85: -012, 12-, +34: one more character position holding + or -. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.52.4-6, GR-13.18.40.4-14).",
  "next": {

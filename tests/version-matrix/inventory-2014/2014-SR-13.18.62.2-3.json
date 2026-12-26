@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.62.2-3",
  "rule-digest": "f7d9625519c0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatus",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenStatus",
  "test-ref": "conformance:cases/13.18.62@2014-VALIDATE-STATUS-clause/2014-SR-13_18_62_2-3; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-depending; conformance:cases/13.18.62-VALIDATE-STATUS/SR-13_18_62_3-3; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-SR-13_16_60_2-2",
  "notes": "§2014:13.18.62.2 SR3. Subordinate to an OCCURS DEPENDING refused: pb5577-validate-status-depending; SR-13_18_62_3-3 and 2002-SR-13_16_60_2-2 the accepted side. The entry that contains the OCCURS DEPENDING itself refused: the placed program."
 }

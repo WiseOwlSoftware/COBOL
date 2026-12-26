@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.18.2-2",
  "rule-digest": "dd65faf96cce",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.ScreenEntry",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidationClauseScreen.ScreenEntry",
  "test-ref": "conformance:cases/13.18.18@2014-DESTINATION-clause/2014-SR-13_18_18_2-2; conformance:cases/13.18.18-DESTINATION/pb5577-validate-status-destination-receiver",
  "notes": "§2014:13.18.18.2 SR2. An item subordinate to identifier-1 with VALIDATE-STATUS refused (pb5577-validate-status-destination-receiver); identifier-1 itself with VALIDATE-STATUS refused (the placed program, COBOL9097)."
 }

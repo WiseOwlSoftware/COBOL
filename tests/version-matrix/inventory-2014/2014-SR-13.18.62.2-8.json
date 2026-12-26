@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.62.2-8",
  "rule-digest": "1b3ea20d6766",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatusTarget",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenStatusTarget",
  "test-ref": "conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-global; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-SR-13_16_60_2-7; conformance:cases/13.18.62-VALIDATE-STATUS/SR-13_18_62_3-8",
  "notes": "A global identifier-2 with a non-global subject is refused (COBOL9097); both global is accepted and prints E."
 }

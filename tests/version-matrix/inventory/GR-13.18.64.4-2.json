@@ -2,7 +2,7 @@
  "rule-id": "GR-13.18.64.4-2",
  "rule-digest": "c4997c7426ff",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#DeclareCounters; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EstablishCounters",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScope.cs#DeclareCounters; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EstablishCounters",
  "test-ref": "conformance:cases/13.18.64-VARYING/pb5577-validate-varying",
  "editions": "2002,2014,2023",
  "notes": "docs/CONFORMANCE.md section 5 row A.4.14 (VALIDATE, claimed Partial: the COBOL7363 refusals of kb/Work PB7235) and section 4 item 3: the five stages of the VALIDATE facility are built (kb/Work PB5577, docs/rearchitecture/DESIGN-validate-facility.md section 6). retired-witness: src/WiseOwl.Cobol.Compiler/Validation/DeclinedFacilityPass.cs#VisitValidationClause (kb/Work PB6816 folded the screen into the one fused parse-tree walk (Binding/FusedRuleWalk.cs): the VisitXxx override became the registered OnXxx handler and the Run entry point became For; the same rule text, re-sited) retired-witness: conformance:wiseowl/cases/13.18.64-VARYING/declined-validate-varying (the VARYING clause's validation leg is implemented (kb/Work PB5577 stage S4): DeclinedFacilityPass no longer declines it and the declined golden that expected COBOL1708 is deleted) retired-witness: src/WiseOwl.Cobol.Compiler/Validation/DeclinedFacilityPass.cs#OnValidationClause (DeclinedFacilityPass is deleted: the last stage of the VALIDATE facility (kb/Work PB5577 S5) builds the VALIDATE-STATUS clause, so no validation clause is declined)"
