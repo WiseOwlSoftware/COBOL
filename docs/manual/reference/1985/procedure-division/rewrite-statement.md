@@ -333,7 +333,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-138 conformance-suite test(s) name a rule of this entry in their header:
+139 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb5076_keyed_statements_without_phrases_covered_by_use_io`
 - `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity`
@@ -392,6 +392,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-subordinate-item-indexed-control`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-with-use-of-another-file-indexed-85`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-with-use-of-another-file-indexed-85-control`
+- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5924-seq-update-in-place-use-85`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1-use-85`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_f18_03-use-85`

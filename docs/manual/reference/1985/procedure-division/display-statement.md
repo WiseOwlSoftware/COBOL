@@ -178,8 +178,9 @@ SENT UPON SYSOUT
 ## Proven by
 
 <!-- generated:proven-by -->
-18 conformance-suite test(s) name a rule of this entry in their header:
+19 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.9.11-DISPLAY/display_begins_at_the_left`
 - `conformance-suite/cases/14.9.11-DISPLAY/pb243_display_all_literal`
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/1985-FMT-VI_6_10_2`
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/1985-SR-VI_6_10_3-1`

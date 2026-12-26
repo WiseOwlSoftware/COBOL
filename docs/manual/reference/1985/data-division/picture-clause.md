@@ -329,7 +329,7 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 ## Proven by
 
 <!-- generated:proven-by -->
-144 conformance-suite test(s) name a rule of this entry in their header:
+147 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/item-of-an-index-group-control`
 - `conformance-suite/cases/13.16-Data-description/pb515_index_item_without_value`
@@ -361,6 +361,7 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 - `conformance-suite/cases/13.18.40.5-Editing-rules/pb8165_decimal_point_ends_editing_strings_comma`
 - `conformance-suite/cases/13.18.40@2014-PICTURE-clause/c13r-picture-cr-not-rightmost-flagged`
 - `conformance-suite/cases/8.5.2.8-Index-category/l1c04_index_category_implicit`
+- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb5924-nonnumeric-literal-160-85`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/pb5867_picture_separator_85`
 - `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/1985-SR-VI_5_2_1-p2-no-picture-85`
 - `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/pb7029-blank-when-zero-display-items-85`
@@ -475,4 +476,6 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/w85_1985-PICTURE-legal-forms`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/g85_bf13_05`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5375-inspect-scaled-numeric-characters`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/move_scaled_edited_and_alphabetic_85`
+- `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/1985-GR-VI_6_3_1_1_2-2`
 <!-- /generated:proven-by -->

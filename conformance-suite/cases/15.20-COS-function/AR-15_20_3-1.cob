@@ -30,6 +30,7 @@
        01 OUTSIDE   PIC 9(4) VALUE 0.
        01 OUTSIDE-E PIC ZZZ9.
        PROCEDURE DIVISION.
+       MAIN-P.
            IF FUNCTION COS(ARG-ZERO) > 0.99
               AND FUNCTION COS(ARG-ZERO) < 1.01
                DISPLAY "COS0 OK"

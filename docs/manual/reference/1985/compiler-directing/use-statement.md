@@ -311,7 +311,7 @@ DONE
 ## Proven by
 
 <!-- generated:proven-by -->
-136 conformance-suite test(s) name a rule of this entry in their header:
+139 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/2002-SR-14_8_45_2-1`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
@@ -368,6 +368,8 @@ DONE
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/r85-declarative-goes-to-nondeclarative`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/r85-go-to-another-declarative-section`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/r85-go-to-another-declarative-section-control`
+- `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/sort-input-procedure-in-the-declaratives-at-85`
+- `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/sort-input-procedure-in-the-declaratives-control-at-85`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-later-file-names-in-two-statements-85`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-later-file-names-in-two-statements-85-control`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-of-the-calling-program-not-for-the-called-85`
@@ -404,6 +406,7 @@ DONE
 - `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/1985-SR-X_5_5_3-1`
 - `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/1985-SR-X_5_5_3-1-use-85`
 - `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/g85_bf10_13`
+- `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/global-declarative-of-the-containing-program-85`
 - `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/r85-declarative-for-another-file-does-not-qualify`
 - `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/r85-no-qualifying-exception-declarative-none-executed`
 - `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/use-statement-modes-with-and-without-global-85`

@@ -144,7 +144,7 @@ currency sign is followed by spaces and the amount by `CR`, so the value is nega
 ## Proven by
 
 <!-- generated:proven-by -->
-17 conformance-suite test(s) name a rule of this entry in their header:
+18 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.30@1985-NUMVAL-C-FUNCTION/1989-AR-A_2_30_3-1`
 - `conformance-suite/cases/A.2.30@1985-NUMVAL-C-FUNCTION/1989-AR-A_2_30_3-3`
@@ -152,6 +152,7 @@ currency sign is followed by spaces and the amount by `CR`, so the value is nega
 - `conformance-suite/cases/A.2.30@1985-NUMVAL-C-FUNCTION/1989-FMT-A_2_30_2`
 - `conformance-suite/cases/A.2.30@1985-NUMVAL-C-FUNCTION/1989-GR-A_2_30_1-p1`
 - `conformance-suite/cases/A.2.30@1985-NUMVAL-C-FUNCTION/1989-RV-A_2_30_4-2`
+- `conformance-suite/cases/A.2.30@1985-NUMVAL-C-FUNCTION/fn85-numval-c-nine-and-nine-digits`
 - `conformance-suite/cases/A.2.30@1985-NUMVAL-C-FUNCTION/fn85-numval-c-signs-and-digits`
 - `conformance-suite/cases/A.2.30@1985-NUMVAL-C-FUNCTION/g85_bf41_04`
 - `conformance-suite/cases/A.2.30@1985-NUMVAL-C-FUNCTION/g85_bf41_05`
