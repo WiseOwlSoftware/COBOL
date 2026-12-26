@@ -195,7 +195,7 @@ public sealed class BooleanOperatorTests
     public void BooleanOperator_At85_Rejected()
     {
         // The operator is unavailable at COBOL-85: the .g4 F2 alternative is predicate-free and the
-        // introduction gate lives in VersionConformancePass.VisitComputeStatement (GateBooleanOperators).
+        // introduction gate lives in ProcedureConstructGate.CheckComputeStatement (GateBooleanOperators).
         // (The word B-AND stays a legal user
         // word at 85 — see below.)
         var (ok, _, _) = EditionHarness.CompileFull(Prog("BOP08", "COMPUTE R = A B-AND B."), 85);
