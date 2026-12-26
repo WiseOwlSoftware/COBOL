@@ -25,7 +25,9 @@
   {"id": "status-order", "text": "they are updated in the order in which their entries are written", "observable": "yes", "restricts": "no"},
   {"id": "distribution-converts-as-move", "text": "moved to the receiving data items according to the rules for the MOVE statement (distribution converts as move)", "observable": "yes", "restricts": "no"},
   {"id": "or-of-the-first-invalid-clause", "text": "joined by the logical connector OR (or of the first invalid clause)", "observable": "yes", "restricts": "no"},
-  {"id": "item-followed-level-88-entry", "text": "an item followed by a level 88 entry without the VALID or INVALID phrase is not checked for content: a value that the entry does not list is valid", "observable": "yes", "restricts": "no"}],
+  {"id": "item-followed-level-88-entry", "text": "an item followed by a level 88 entry without the VALID or INVALID phrase is not checked for content: a value that the entry does not list is valid", "observable": "yes", "restricts": "no"},
+  {"id": "content-order-6", "text": "content validation on a subordinate item is applied before content validation on its group: the item has the CLASS clause and the group the entry, and the other way round", "observable": "yes", "restricts": "no"},
+  {"id": "content-stage-group-and-items-2023", "text": "content validation of a group (level-88 entry) and of items below it (CLASS), of each occurrence independently, and after input distribution of all elements (the item with DESTINATION stands after the item whose WHEN phrase reads its target); corrected: Q before S, no claim of GR-13.18.63.4-24, no CHECK G (after an invalid item it rests on the disputed reading of GR5)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_17_3-6", "test-digest": "c308d1dbd3c0b12d", "shows": ["distribution", "distribution-converts-as-move"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-13_18_11_3-4-2", "test-digest": "16b1ff3f20965ad2", "shows": ["class", "group-content", "status"], "how": "read", "reader": "opus"},
@@ -53,6 +55,8 @@
   {"test": "pb7243-validate-first-condition-when", "test-digest": "dcfdedcef1773637", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8127_default_established_in_order", "test-digest": "2fed7203efd50805", "shows": ["distribution"], "how": "read", "reader": "opus"},
   {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": ["picture", "class", "status"], "how": "read", "reader": "opus"},
+  {"test": "validate-content-of-a-group-and-its-items", "test-digest": "f68bc60840633ed2", "shows": ["content-stage-group-and-items-2023"], "how": "read", "reader": "opus"},
+  {"test": "validate-content-of-an-item-before-its-group", "test-digest": "fc01220d428da799", "shows": ["content-order-6"], "how": "read", "reader": "opus"},
   {"test": "validate_checks_sign_and_usage", "test-digest": "75f261dc54baa6e9", "shows": ["sign", "usage", "status"], "how": "read", "reader": "opus"},
   {"test": "validate_condition_of_each_invalidity", "test-digest": "baa1c9184f25c971", "shows": ["picture", "class", "relation", "conditions"], "how": "read", "reader": "opus"},
   {"test": "validate_status_of_groups_and_in_order", "test-digest": "138483d13efd1d1c", "shows": ["invalid-88", "relation", "group-relation", "group-own", "status", "status-order"], "how": "read", "reader": "opus"}]}
