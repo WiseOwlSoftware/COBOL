@@ -214,13 +214,12 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// none (<c>CounterResolver.SumCounterFamilyFor</c> words each). The register alternatives (LINAGE-COUNTER, LINE-COUNTER,
     /// PAGE-COUNTER) write no word and name no counter.
     /// <para>Every data-name reference asks it first (a sum counter resolves before the ordinary lookup), so a word no counter carries
-    /// costs no allocation: the reference's qualifiers are read only for a name the table holds (DESIGN-listing.md section 9's `None`
-    /// row, measured by step 6b slice 5).</para></summary>
-    internal ReportCandidates<(ReportModel Report, ReportSumFamily Family)>? SumCountersReached(Core.DataReferenceContext dref, ReportModel? within)
+    /// costs no allocation here (DESIGN-listing.md section 9's `None` row, measured by step 6b slice 5).</para></summary>
+    internal ReportCandidates<(ReportModel Report, ReportSumFamily Family)>? SumCountersReached(WrittenReference written, ReportModel? within)
     {
         require(PassPhase.FilesResolved, "SumCounters");
-        if (_sumCounters.Count == 0 || ReferenceResolver.WrittenWordOf(dref) is not { } name || !_sumCounters.ContainsKey(NameKeys.Key(name))) return null;
-        return SumCountersNamed(name, ReferenceResolver.ReadWritten(dref).Qualifiers, within) is { } hits
+        if (_sumCounters.Count == 0 || written.Head?.GetText() is not { } name || !_sumCounters.ContainsKey(NameKeys.Key(name))) return null;
+        return SumCountersNamed(name, written.Qualifiers, within) is { } hits
             ? CandidatesOf(hits, static h => h.Family.Entry) ?? new([], [])
             : null;
     }

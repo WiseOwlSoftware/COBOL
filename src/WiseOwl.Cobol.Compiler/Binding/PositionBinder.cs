@@ -181,7 +181,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             if (written.PropertyObject is not null) return null;
             // ⛔ AN UNRESOLVABLE NAME ROUTES TO D18 — IT IS NOT A VERDICT: the expression binder
             // reports a genuinely undefined name at the operand itself.
-            if (ResolveSubscriptName(dref, WrittenQualifiedName.OfRead(dref, written.Qualifiers), position,
+            if (ResolveSubscriptName(dref, written.Name, position,
                     ref pending, out bool scaled, (dref.Start, indexNames)) is not { } read)
                 return null;
             // A scaled operand inside a compound position — evaluate the whole expression instead (above).

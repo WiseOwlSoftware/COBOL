@@ -283,8 +283,8 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// <summary>The constant a BARE (unqualified, unsubscripted) data reference names, or null. A constant-name
     /// takes no qualifiers, subscripts, or reference-modification — it substitutes a literal (§2023:13.10.4 GR1) —
     /// so any suffixed reference falls through to ordinary resolution.</summary>
-    internal ConstantDef? ConstantOf(Core.DataReferenceContext dref) =>
-        dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w ? ConstantNamed(w, report: true) : null;
+    internal ConstantDef? ConstantOf(WrittenReference reference) =>
+        reference is { IsBareWord: true, Head: { } w } ? ConstantNamed(w, report: true) : null;
 
     // ── The constant-entry bind (§2023:13.10) ─────────────────────────────────────────────────────────────────────
 
