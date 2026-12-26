@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""APPLY THE JUDGES' VERDICTS ON A SECOND COMPILER'S FAILURES: write each failure's cause and links, and one upstream record for
+"""APPLY THE JUDGES' VERDICTS ON A SECOND COMPILER'S FAILURES: write each failure's cause and links, and one record of the
+GnuCOBOL register (kb/GnuCOBOL, scripts/spec/gnucobol_register.py) for
 each defect that has none.
 
     python scripts/spec/upstream_verdicts.py DIR [--dry-run] [--compiler gnucobol]
@@ -56,11 +57,11 @@ from typing import Any
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import citation  # noqa: E402
 import cite  # noqa: E402
+import gnucobol_register  # noqa: E402
 import work  # noqa: E402
-import work_upstream  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
-sys.path.append(str(work_upstream.SUITE / "harness"))
+sys.path.append(str(gnucobol_register.SUITE / "harness"))
 import measurements  # noqa: E402
 
 TOOL = "=== UPSTREAM VERDICTS: "
@@ -70,8 +71,6 @@ UNDECIDED = "undecided"
 #: The classes a second reader tries to overturn before they count: what cobc does is wrong, not merely missing.
 REFUTED = frozenset({"wrong-output", "crash", "accepts-forbidden-source"})
 RELEASE, DEVELOPMENT = "3.2.0", "3.3-dev r5751"
-#: The first number of the block these records take, which no other lane allocates from.
-FIRST_ID = 8600
 #: How a run and a citation spell the 1985 edition: the suite's 85, the standard, and its amendments of 1989 and 1993.
 OF_1985 = frozenset({"85", "1985", "1989", "1993"})
 #: The file of the entries no run shows, beside the slices.
@@ -162,14 +161,14 @@ def problems_of(verdicts: dict[str, dict[str, Any]], slices: dict[str, set[tuple
             entries[new["key"]] = (name, new)
             if not KEY.fullmatch(new["key"]):
                 out.append(f"{where}: a key is of letters, digits, hyphens, dots and underscores")
-            if new["class"] not in work.UPSTREAM_CLASSES:
-                out.append(f"{where}: class {new['class']!r} is not one of {', '.join(work.UPSTREAM_CLASSES)}")
+            if new["class"] not in gnucobol_register.CLASSES:
+                out.append(f"{where}: class {new['class']!r} is not one of {', '.join(gnucobol_register.CLASSES)}")
             if new["class"] in REFUTED and not str(new.get("refuted_by") or "").strip():
                 out.append(f"{where}: class {new['class']} with no refuted_by: a second reader tries to overturn it first")
             if isinstance(why := in_development(new), str):
                 out.append(f"{where}: {why}")
-            if new["program"].count("\n") + 1 > work.UPSTREAM_MAX_FENCE_LINES:
-                out.append(f"{where}: a program of more than {work.UPSTREAM_MAX_FENCE_LINES} lines is no smallest program")
+            if new["program"].count("\n") + 1 > gnucobol_register.MAX_FENCE_LINES:
+                out.append(f"{where}: a program of more than {gnucobol_register.MAX_FENCE_LINES} lines is no smallest program")
             if quotes and (why := quotation_problem(new["rule"], new["quote"])):
                 out.append(f"{where}: {why}")
     out += [f"{key!r} is a run's key and no entry of `new`, and no record has it" for key in sorted(used - set(entries) - recorded)]
@@ -187,8 +186,8 @@ def quotation_problem(rule: str, quote: str) -> str | None:
 
 
 def record_text(nid: str, new: dict[str, Any], shown_by: set[tuple[str, str]], source: str, request: bool, filed: str) -> str:
-    """The upstream record of one `new` entry, meeting `work.upstream_problems`' bar with what the judges established and saying
-of the rest that it is not done. `shown_by` holds the runs that show it: `editions` is theirs and the cited rule's."""
+    """The record of one `new` entry, meeting `gnucobol_register.record_problems`' bar with what the judges established and saying
+    of the rest that it is not done. `shown_by` holds the runs that show it: `editions` is theirs and the cited rule's."""
     cited = citation.parse(new["rule"])
     tests = sorted({t for _, t in shown_by})
     there = in_development(new)
@@ -198,32 +197,15 @@ of the rest that it is not done. `shown_by` holds the runs that show it: `editio
     versions = [v for v, has in ((RELEASE, in_release(new)), (DEVELOPMENT, there)) if has is True]
     status = "fixed-upstream" if gone else "unreported"
     shown = ", ".join(f"`{t}`" for t in tests[:5]) + (f" and {len(tests) - 5} more" if len(tests) > 5 else "")
-    edition = work.UPSTREAM_FEATURE_EDITION if request else "2014" if str(cited.edition) == "2023" else "1985" if str(cited.edition) in OF_1985 else str(cited.edition)
+    edition = gnucobol_register.FEATURE_EDITION if request else "2014" if str(cited.edition) == "2023" else "1985" if str(cited.edition) in OF_1985 else str(cited.edition)
     named = {str(cited.edition), edition, *(e for e, _ in shown_by)}
     editions = sorted({1985 if e in OF_1985 else int(e) for e in named})
     head = f"""---
 title: {q(f'{nid} - {title}', ensure_ascii=False)}
 id: {nid}
-kind: upstream
-status: {'retired' if gone else 'open'}
-severity: MINOR
-area: tooling/upstream
-wrong_answer: {str(new['class'] == 'wrong-output').lower()}
-crashes: {str(new['class'] == 'crash').lower()}
-silent: false
-rejects_legal_source: {str(new['class'] == 'rejects-legal-source').lower()}
-under_rejects: false
-process_only: true
-blocked_by: []
-cluster: []
-tier: []
 spec_refs: [{q(cited.locator)}]
-inventory_rows: []
-closes_rows: []
-related: [PB3838]
 filed: {filed}
 source: {q(source, ensure_ascii=False)}
-tags: [upstream, gnucobol, {new['class']}]
 editions: {q(editions)}
 upstream_project: GnuCOBOL
 upstream_version: {versions[0]}
@@ -348,24 +330,15 @@ def judgements(verdicts: dict[str, dict[str, Any]], record: dict[str, Any], ids:
 
 def recorded_keys(items: list[dict]) -> dict[str, str]:
     """`{key: the id of the record an earlier application wrote for it}`, read from the records' `source`."""
-    return {m.group(1): it["id"] for it in items if it.get("kind") == "upstream"
-            and (m := re.search(rf"\bkey ({KEY.pattern})\Z", str(it.get("source", ""))))}
+    return {m.group(1): it["id"] for it in items
+            if (m := re.search(rf"\bkey ({KEY.pattern})\Z", str(it.get("source", ""))))}
 
 
-def assign(keys: list[str], held: dict[str, str], taken: set[int]) -> tuple[dict[str, str], set[str]]:
+def assign(keys: list[str], held: dict[str, str], first: int) -> tuple[dict[str, str], set[str]]:
     """`({key: its record's id}, the keys that need a record)`: a key with a record (`held`) keeps it, and the others take the
-    next free numbers from FIRST_ID."""
-    ids, fresh, n = {}, set(), FIRST_ID
-    for key in keys:
-        if key in held:
-            ids[key] = held[key]
-            continue
-        while n in taken:
-            n += 1
-        taken.add(n)
-        ids[key] = f"PB{n}"
-        fresh.add(key)
-    return ids, fresh
+    numbers from `first` on."""
+    fresh = [key for key in dict.fromkeys(keys) if key not in held]
+    return ({key: held[key] for key in keys if key in held} | {key: f"PB{n}" for n, key in enumerate(fresh, first)}), set(fresh)
 
 
 def main(argv: list[str]) -> int:
@@ -378,10 +351,10 @@ def main(argv: list[str]) -> int:
     if not verdicts:
         print(f"{TOOL}ERROR — {a.directory / 'verdicts'} holds no verdict file ===")
         return 2
-    items = work.load()
+    items = work.load(work.GNUCOBOL_RECORDS)
     held = recorded_keys(items)
     bad = problems_of(verdicts, slices, frozenset(held))
-    record = measurements.readable(work_upstream.SUITE, a.compiler)
+    record = measurements.readable(gnucobol_register.SUITE, a.compiler)
     gone, left = collections.Counter(), []
     if not bad:
         verdicts, gone, left = standing(verdicts, record)
@@ -389,15 +362,15 @@ def main(argv: list[str]) -> int:
     entries = {n["key"]: (name, n) for name, body in verdicts.items() for n in body.get("new", ()) if n.get("key")}
     if not bad:
         used = sorted({k for r in runs.values() for k in names(r.get("key"))} | {n["key"] for n in verdicts.get(EXTRA, {}).get("new", ())})
-        ids, fresh = assign(used, held, {int(m.group()[2:]) for p in work.WORK.glob("PB*.md") if (m := re.match(r"PB\d+", p.name))})
+        ids, fresh = assign(used, held, int(work.next_id().removeprefix("PB")))
         rules, rows = suite_rules()
         judged, bad = judgements(verdicts, record, ids, rules, rows)
         by_id = {it.get("id"): it for it in items}
         requests = {k for r in runs.values() if r["category"] == "not-claimed" for k in names(r.get("key"))} | {
-            k for k, (_, new) in entries.items() if str(new.get("edition")) == work.UPSTREAM_FEATURE_EDITION}
+            k for k, (_, new) in entries.items() if str(new.get("edition")) == gnucobol_register.FEATURE_EDITION}
         for nid in sorted({n for r in runs.values() for n in names(r.get("note"))}):
-            if not work_upstream.is_record_of(by_id.get(nid), a.compiler) or by_id[nid].get("upstream_status") == "withdrawn":
-                bad.append(f"{nid} is no upstream record of {a.compiler} that a failure can show")
+            if not gnucobol_register.is_record_of(by_id.get(nid), a.compiler):
+                bad.append(f"{nid} is no record of {a.compiler} that a failure can show")
         bad += [f"new {k!r}: a facility of an edition not claimed is of class feature-missing" for k in sorted(requests & fresh)
                 if entries[k][1]["class"] != "feature-missing"]
     if bad:
@@ -419,15 +392,17 @@ def main(argv: list[str]) -> int:
             print(f"  NO RECORD: {r['edition']} {r['test']}: {r['why']}")
     changed = 0
     if not a.dry_run:
-        changed = measurements.judge(work_upstream.SUITE, a.compiler, judged)
+        changed = measurements.judge(gnucobol_register.SUITE, a.compiler, judged)
         for key in sorted(fresh):
             shown_by = {at for at, r in runs.items() if key in names(r.get("key"))}
             text = record_text(ids[key], entries[key][1], shown_by, f"conformance-suite measurements of {a.compiler}, verdicts "
                                f"{entries[key][0]}, key {key}", key in requests, datetime.date.today().isoformat())
-            (work.WORK / f"{ids[key]}.md").write_text(text, encoding="utf-8", newline="\n")
+            (work.GNUCOBOL_RECORDS / f"{ids[key]}.md").write_text(text, encoding="utf-8", newline="\n")
+        if fresh:
+            gnucobol_register.write(work.GNUCOBOL_RECORDS)
     print(f"{TOOL}{'WOULD APPLY' if a.dry_run else 'APPLIED'} — {len(set(verdicts) - {EXTRA})} slice(s), {len(runs)} run(s): {len(judged)} judged, "
-          f"{len(undecided)} undecided; {len(fresh)} new record(s){'' if a.dry_run else f', {changed} measurement(s) changed'}; next `work.py "
-          f"check`, `measurements.py owed --compiler {a.compiler} --lower` ===")
+          f"{len(undecided)} undecided; {len(fresh)} new record(s){'' if a.dry_run else f', {changed} measurement(s) changed'}; next `gnucobol_register.py "
+          f"--check`, `measurements.py owed --compiler {a.compiler} --lower` ===")
     return 0
 
 

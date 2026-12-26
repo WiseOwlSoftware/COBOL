@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cases of scripts/spec/work.py, the work register's one reader and its `check`: the frontmatter reader
-against `tests/version-matrix/work-frontmatter-cases.json`, a fixture directory read as a register, the `upstream` kind,
-addenda, the views, `process_only`, the site rules, the harm vocabulary, the frontier and running-limit fields, the
+against `tests/version-matrix/work-frontmatter-cases.json`, a fixture directory read as a register, the ids shared with
+the GnuCOBOL register, addenda, the views, `process_only`, the site rules, the harm vocabulary, the frontier and running-limit fields, the
 topology and tiers, the R3 program's rules, the architecture edges file's removers, and the shape of `flaky_cases`.
 
 Every case reads a register and a tree it builds itself (a scratch register directory, a scratch git repository through
@@ -182,114 +182,36 @@ def case_03_a_fixture_directory_read_as_a_register(expect):
            code != 0 and all(name in out.getvalue() for name in refused), f"{code}: {out.getvalue().strip()!r}")
 
 
-# ── the `upstream` kind ─────────────────────────────────────────────────────────────────────────────────────────────
+# ── the two registers ───────────────────────────────────────────────────────────────────────────────────────────────
 
-def _upstream_note(**changes: str | None) -> bytes:
-    """One well-formed `upstream` note; `changes` replaces a frontmatter line by key (a `None` drops it) or a body
-    section's text by `section_<index into UPSTREAM_SECTIONS>` (a `None` drops the whole section)."""
-    fm = {"id": "PB9100", "kind": "upstream", "status": "open", "area": "tooling/upstream", "wrong_answer": "true",
-          "process_only": "true", "spec_refs": '["14.9.25"]', "upstream_project": "GnuCOBOL", "upstream_version": "3.2.0",
-          "upstream_class": "wrong-output", "upstream_status": "unreported", "upstream_edition": "2014",
-          "upstream_ref": "", "upstream_in": '["3.2.0"]', "upstream_not_in": "[]", "cluster": "[]", "blocked_by": "[]", "inventory_rows": "[]", "editions": "[]"}
-    fm = {k: v for k, v in {**fm, **{k: v for k, v in changes.items() if not k.startswith("section_")}}.items()
-          if v is not None}
-    lines = ["---", *(f"{k}: {v}" for k, v in fm.items()), "---", "", "# PB9100 — a record", ""]
-    fence = "`" * 3
-    for i, name in enumerate(W.UPSTREAM_SECTIONS):
-        default = {0: f"{fence}{NL}MOVE A TO B.{NL}{fence}", 7: f"**Title:** a title{NL}{NL}stated"}.get(i, "stated")
-        text = changes.get(f"section_{i}", default)
-        if text is not None:
-            lines += [f"## {name}", "", text, ""]
-    return NL.join(lines).encode("utf-8")
-
-
-def case_04_an_upstream_record_is_held_to_its_bar(expect):
-    # The `upstream` kind held to its own rules: a well-formed record passes `register_problems`, and each
-    # way of failing the bar is reported by name.
-    fence = "`" * 3
-    long_block = fence + NL + NL.join("X" for _ in range(W.UPSTREAM_MAX_FENCE_LINES + 1)) + NL + fence
-    cases: list[tuple[str, dict, str]] = [
-        ("a well-formed record", {}, ""),
-        ("process_only false", {"process_only": "false"}, "process_only: true"),
-        ("a cluster", {"cluster": '["PB3838"]'}, "names `cluster`"),
-        ("a claimed inventory row", {"inventory_rows": '["AR-1.1-1"]'}, "names `inventory_rows`"),
-        ("a frontier model", {"frontier_model": "mythos"}, "names `frontier_model`"),
-        ("no version", {"upstream_version": None}, "no `upstream_version`"),
-        ("no versions with the defect", {"upstream_in": None}, "has upstream_in None"),
-        ("an unknown class", {"upstream_class": "bug"}, "upstream_class 'bug'"),
-        ("an unknown status", {"upstream_status": "filed"}, "upstream_status 'filed'"),
-        ("a 2023-only behaviour filed as a bug", {"upstream_edition": "2023"}, "feature request"),
-        ("a 2023-only behaviour filed as a feature", {"upstream_edition": "2023", "upstream_class": "feature-missing"}, ""),
-        ("no citation", {"spec_refs": "[]"}, "has `spec_refs`"),
-        ("reported with no ticket", {"upstream_status": "reported"}, "no `upstream_ref`"),
-        ("reported with a ticket", {"upstream_status": "reported", "upstream_ref": "https://example.test/t/1"}, ""),
-        ("unreported with a ticket", {"upstream_ref": "https://example.test/t/1"}, "is `unreported` but carries"),
-        ("declined upstream but open here", {"upstream_status": "declined", "upstream_ref": "t/2"}, "terminal exactly when"),
-        ("declined upstream and retired here", {"upstream_status": "declined", "upstream_ref": "t/2", "status": "retired"}, ""),
-        ("withdrawn but open here", {"upstream_status": "withdrawn"}, "terminal exactly when"),
-        ("withdrawn and retired here", {"upstream_status": "withdrawn", "status": "retired"}, ""),
-        ("fixed upstream in no named version", {"upstream_status": "fixed-upstream", "upstream_ref": "t/2", "status": "retired"},
-         "names no version without the defect"),
-        ("withdrawn with a ticket", {"upstream_status": "withdrawn", "upstream_ref": "t/3", "status": "retired"},
-         "is `withdrawn` but carries"),
-        ("no observed result", {"section_2": None}, "no `## Observed result` section"),
-        ("an empty fix-site section", {"section_5": ""}, "empty `## Fix site` section"),
-        ("a pasted testsuite-sized program", {"section_0": long_block}, "fenced block of"),
-        ("a filer's instruction ahead of the draft's title",
-         {"section_7": f"**Corrected before filing:** delete X.{NL}{NL}**Title:** t{NL}{NL}body"},
-         "does not open with its one-line `**Title:**"),
-        ("a draft title wrapped onto a second line", {"section_7": f"**Title:** a long{NL}title{NL}{NL}b"},
-         "does not open with its one-line `**Title:**"),
-        ("a draft with no title", {"section_7": "body only"}, "does not open with its one-line `**Title:**"),
-        ("a correction stated beside the text it contradicts",
-         {"section_2": "Corrected: X. Where it differs, this paragraph governs."}, "apply the correction in place"),
-        # ⛔ THE FENCE SYNTAX THE GUARD MUST SEE: every way Markdown fences a block, so a program can
-        # hide in none of them, and the `## ` lines inside one are never read as the record's sections.
-        ("a short repro in a tilde fence", {"section_0": f"~~~{NL}MOVE A TO B.{NL}~~~"}, ""),
-        ("a testsuite-sized program in a tilde fence", {"section_0": long_block.replace("`", "~")}, "fenced block of"),
-        ("an unclosed fence", {"section_7": f"**Title:** t{NL}{NL}{fence}{NL}MOVE A TO B."}, "has an unclosed fence"),
-        ("a testsuite-sized program in an unclosed fence",
-         {"section_7": f"**Title:** t{NL}{NL}{long_block.removesuffix(fence)}"}, "fenced block of"),
-        ("a tilde block holding a section heading",
-         {"section_0": f"~~~{NL}## Observed result{NL}X{NL}~~~", "section_2": None}, "no `## Observed result` section"),
-        ("a long fence not closed by a shorter run", {"section_0": f"`{long_block}`".replace(f"{NL}X{NL}", f"{NL}{fence}{NL}", 1)},
-         "fenced block of"),
-        ("a tilde fence not closed by backticks",
-         {"section_0": f"~~~{NL}{fence}{NL}{NL.join('X' for _ in range(W.UPSTREAM_MAX_FENCE_LINES))}{NL}~~~"},
-         "fenced block of"),
-        ("a backtick run whose info string holds a backtick is no fence", {"section_1": f"{fence}a`b{fence}"}, ""),
-    ]
-    root = scratch_dir("work-upstream-cases-")
-    for n, (name, changes, want) in enumerate(cases):
-        d = root / str(n)
-        d.mkdir()
-        (d / "PB9100.md").write_bytes(_upstream_note(**changes))
+def case_04_a_fault_of_gnucobol_is_refused_here(expect):
+    for what, changes in (("the kind upstream", {"kind": "upstream"}), ("a key of a record on a note of ours", {"upstream_class": "crash"})):
+        d = scratch_dir("work-foreign-")
+        fm = {"id": "PB9100", "kind": "defect", "status": "open", "area": "x", "process_only": "true", "editions": "[]", **changes}
+        (d / "PB9100.md").write_bytes(NL.join(["---", *(f"{k}: {v}" for k, v in fm.items()), "---", "", "# PB9100", ""]).encode("utf-8"))
         _, problems = W.register_problems(d)
-        if want:
-            expect(f"upstream, {name}: a problem names {want!r}", any(want in p for p in problems), str(problems))
-        else:
-            expect.equal(f"upstream, {name}: no problem", problems, [])
+        expect(f"{what} is one problem, and it names the place of the record",
+               len(problems) == 1 and "kb/GnuCOBOL/records/PB9100.md" in problems[0], str(problems))
 
 
-def case_05_an_upstream_record_is_outside_our_work(expect):
-    # the record is outside `actionable` and every cluster, an upstream_* field on another kind is refused, and the views
-    # list it under `upstream` and under no view of our work, whether or not it sets a harm flag (kb/Work PB3799)
-    d = scratch_dir("work-upstream-views-")
-    (d / "PB9100.md").write_bytes(_upstream_note())
-    items = W.load(d)
-    expect.equal("an upstream record that sets a harm flag is not actionable (it describes another project's user)",
-                 W.actionable(items), [])
-    expect.equal("an upstream record is a member of no cluster", W.cluster_order(items, "PB3838")["named"], 0)
-    (d / "PB9101.md").write_bytes(_upstream_note(id="PB9101", kind="defect"))
-    _, problems = W.register_problems(d)
-    expect("an upstream_* field on a defect note is refused",
-           any("upstream_project on a note of kind 'defect'" in p for p in problems), str(problems))
-    (d / "PB9101.md").unlink()
-    (d / "PB9102.md").write_bytes(_upstream_note(id="PB9102", wrong_answer=None))
-    items = W.load(d)
-    expect.equal("two upstream records, one harmed and one not, are listed by `upstream` and by no view of our work",
-                 {v: [i["id"] for i in W.view_notes(items, v)] for v in ("upstream", "unharmed", "blocked", "landed")},
-                 {"upstream": ["PB9100", "PB9102"], "unharmed": [], "blocked": [], "landed": []})
+def case_05_both_registers_take_their_ids_from_the_same_numbers(expect):
+    root = scratch_dir("work-ids-")
+    ours, theirs = root / "Work", root / "records"
+    for d, names in ((ours, ("PB7", "PB12")), (theirs, ("PB9", "PB31"))):
+        d.mkdir()
+        for name in names:
+            (d / f"{name}.md").write_bytes(b"")
+    kept = W.WORK, W.GNUCOBOL_RECORDS
+    W.WORK, W.GNUCOBOL_RECORDS = ours, theirs
+    try:
+        expect.equal("a new id is above both", (W.next_id(), W.shared_id_problems()), ("PB32", []))
+        (ours / "PB40.md").write_bytes(b"")
+        (theirs / "PB12.md").write_bytes(b"")
+        expect.equal("wherever the highest is", W.next_id(), "PB41")
+        [problem] = W.shared_id_problems()
+        expect("an id of both is named", problem.startswith("PB12 is a note of kb/Work and a record of kb/GnuCOBOL"), problem)
+    finally:
+        W.WORK, W.GNUCOBOL_RECORDS = kept
 
 
 # ── addenda ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -358,7 +280,6 @@ def case_07_each_view_lists_the_notes_of_its_shape(expect):
         "PB9006": {"status": "retired", "wrong_answer": "true"},
         "PB9007": {"kind": "analysis", "process_only": "true"},
         "PB9008": {"kind": "analysis", "status": "landed", "process_only": "true"},
-        "PB9009": {"kind": "upstream", "process_only": "true", "upstream_status": "unreported"},
         "PB9010": {"blocked_by": "[PB9005]", "under_rejects": "true"},
         "PB9011": {"silent": "true"},
         # a note held `blocked` passes its harm to its ready prerequisite; one held `owner` does not
@@ -381,7 +302,6 @@ def case_07_each_view_lists_the_notes_of_its_shape(expect):
         "unharmed": ["PB9007", "PB9011", "PB9015", "PB9017", "PB9018"],
         "analyses": ["PB9007", "PB9008"],
         "landed": ["PB9005", "PB9006"],
-        "upstream": ["PB9009"],
     }
     d = scratch_dir("work-views-")
     for nid, fm in notes.items():
@@ -412,7 +332,6 @@ def case_08_process_only_on_compiler_sites_and_the_order_of_next(expect):
             ("a note that also sites a test", note(mixed), False),
             ("a note with no site block", note("no sites"), False),
             ("a landed note", note(src, status="landed"), False),
-            ("an upstream record", note(src, kind="upstream"), False),
             ("a harm flag instead of process_only", note(src, process_only=False, misleads_diagnosis=True), False)):
         got = W.process_only_problems(it)
         expect.equal(f"process_only_problems, {name}: {'a problem' if want else 'no problem'}", bool(got), want)

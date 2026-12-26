@@ -9,7 +9,7 @@
   `severity`, `area` and the harm flags. The forensic prose — repro, citation, why a previous summary was wrong —
   is in each note's body.
 - **The views** — `work.py` subcommands: `next` (Fix next), `blocked`, `unharmed` (open, no harm flag set), `analyses`,
-  `landed`, `upstream` and `stats`.
+  `landed` and `stats`.
 - **`scripts/spec/work.py`** — `check` validates the register, `next` prints the ranked list (session-probe
   shows it every session), `stats` counts it.
 
