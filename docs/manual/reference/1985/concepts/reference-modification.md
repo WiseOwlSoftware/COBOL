@@ -86,12 +86,12 @@ otherwise, that happens once, as the first operation of the statement
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
+- **D-COUNTER-REGISTERS** (determination): The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER
 - **D-INIT85** (determination): when INITIALIZE identifies identifier-1's subscripts and reference modifier
 - **DOC-A.1-70** (Annex A.1, implementor-defined): Fatal exception condition — whether execution continues, and how a numeric receiving operand is affected, when checking for the condition is NOT enabled: the arithmetic size error condition without a…
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **D-COUNTER-REGISTERS** (determination): The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER
 - **D-INTEGER-CARRIERS** (determination): Integer operands and host carriers ([§2023:4.5](../../../../standard/2023/clause-4/#4-5) / [§2023:4.6](../../../../standard/2023/clause-4/#4-6) — the limits of an implementation)
 - **D-PROP1** (determination): an object property that a statement stores only IN PART: the GET supplies the kept positions, and a class WITH NO GET still compiles
 - **D-RD-CODE-REFMOD** (determination): RD CODE reference modification ([§2023:13.18.12.3 SR2](../../../../standard/2023/clause-13-18-12/#13-18-12-3-sr2), [§2023:13.18.12.4 GR2](../../../../standard/2023/clause-13-18-12/#13-18-12-4-gr2))
@@ -210,7 +210,7 @@ JIH
 ## Proven by
 
 <!-- generated:proven-by -->
-37 conformance-suite test(s) name a rule of this entry in their header:
+38 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.43-STRING/pb88-string-into-refmod`
 - `conformance-suite/cases/8.4.2.3@2014-Reference-modification/2014-SR-8_4_2_3_2-4`
@@ -249,4 +249,5 @@ JIH
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf12_01`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb6230_initialize_receiver_identified_at_store_85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb7952_content_slice_of_numeric`
+- `conformance-suite/wiseowl/cases/IV.4.3.8.4@1985-Reference-Modification/linage-counter-reference-modified-1985`
 <!-- /generated:proven-by -->

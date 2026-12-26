@@ -413,6 +413,12 @@ public sealed class ReferenceResolver
         // to BoundLinageCounterRef / BoundReportCounterRef (StatementBinder.ReportWriter.cs). The early return is
         // load-bearing for the qualified form (`LINAGE-COUNTER OF file`, `LINE-COUNTER OF report`): there
         // the leading word is the FILE-/report-name qualifier and would otherwise mis-resolve here as a base data-name.
+        // LINAGE-COUNTER under a reference modifier is a character item and no register value: its place meets the
+        // reference-modification tail like the DEBUG-ITEM members' below.
+        if (reference.Whole is { } modified && modified.Register() is SpecialRegister.LinageCounter && reference.IsReferenceModified)
+            return RefMods.ScreenRefModCount(reference.RefModCount, reference.Node, reference.Text) && Counters.ModifiedLinageCounter(modified) is { } counter
+                ? new Identified(null, counter.RegisterItem, [], counter)
+                : Ends(Refused());
         if (reference.Whole?.Register() is not (null or SpecialRegister.None)) return Ends(Deferred(DeferredShape.UnroutedSpecialRegister));
         // No base word outside a special register is a parse-error recovery node: the parser reported it.
         if (reference.Head is null) return Ends(Refused());
@@ -558,9 +564,10 @@ public sealed class ReferenceResolver
     /// predicates over that.
     /// <para>Mirrors the grammar exactly: <c>dataReference : cobolWord dataReferenceSuffix*</c> with
     /// <c>dataReferenceSuffix : subscriptPart | refModPart | qualification | propertyObject</c>, and <c>qualification</c> carrying
-    /// its own <c>(subscriptPart | refModPart)*</c> tail.</para></summary>
+    /// its own <c>(subscriptPart | refModPart)*</c> tail. A counter register takes <c>refModPart*</c> alone.</para></summary>
     internal static WrittenReference ReadWritten(Core.DataReferenceContext dref)
     {
+        if (dref.refModPart() is { Length: > 0 } ofRegister) return new WrittenReference(dref, [.. ofRegister.Select(static m => new WrittenPart(m))]);
         if (dref.ChildCount < 2 || dref.dataReferenceSuffix() is not { Length: > 0 } suffixes) return new WrittenReference(dref, null);
         var parts = new List<WrittenPart>(suffixes.Length);
         foreach (var suffix in suffixes)
