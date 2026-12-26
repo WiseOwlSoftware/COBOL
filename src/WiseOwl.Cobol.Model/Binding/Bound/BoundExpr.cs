@@ -412,7 +412,12 @@ public sealed record BoundIntrinsicCall(
     /// image. The renderer's Length arm reads the storage channel when this is set.</summary>
     public bool LengthInBytes { get; init; }
 
-    /// <summary>FUNCTION LENGTH / BYTE-LENGTH of a VARIABLE-LENGTH GROUP, measured over its current-extent image:
+    /// <summary>FUNCTION LENGTH / BYTE-LENGTH of an item whose description fixes the length: that length, when the argument has a subscript to test at run time. The argument is identified
+    /// (§2023:14.6.4: "Unless otherwise specified, item identification is done for an identifier as the first step in the evaluation of that identifier") and its content is
+    /// not read. Null for every other call.</summary>
+    public int? DescribedLength { get; init; }
+
+    /// <summary>FUNCTION LENGTH / BYTE-LENGTH of a VARIABLE-LENGTH GROUP, measured over its CURRENT-EXTENT IMAGE:
     /// §2023:15.50.4 RV7 / §2023:15.14.4 RV6 sum the group's fixed parts and every variable-length
     /// member's current length, which for a table of variable-length elements under OCCURS DEPENDING or dynamic
     /// capacity is a per-occurrence loop over run-time storage that the binder's term-by-term sum

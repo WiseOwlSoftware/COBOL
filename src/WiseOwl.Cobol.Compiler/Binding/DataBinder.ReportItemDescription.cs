@@ -34,6 +34,7 @@ public sealed partial class DataBinder
 {
     /// <summary>The clauses that describe one report group description entry's item, as written and decoded.</summary>
     /// <param name="PicText">The PICTURE character-string, its constant-names expanded (§2023:13.10.3 SR2), or null.</param>
+    /// <param name="PictureRefused">A repetition word of the PICTURE names no integer constant (<see cref="IntegerOperandConstants.ExpandPicConstants"/>).</param>
     /// <param name="UsageText">The entry's own USAGE (the last clause written), or null.</param>
     /// <param name="InheritedUsage">The usage written on the nearest enclosing entry that writes one (§2023:13.18.60.4 GR1).</param>
     /// <param name="Editing">The PICTURE EDITING phrases (§2023:13.18.40.2), or null.</param>
@@ -45,7 +46,7 @@ public sealed partial class DataBinder
     /// <param name="BlankWhenZero">The BLANK WHEN ZERO clause is written.</param>
     /// <param name="ValueRaws">The VALUE clause's literal operands (§2023:13.18.63.2 format 4), in the order written.</param>
     internal sealed record ReportItemDescription(
-        string? PicText, string? UsageText, string? InheritedUsage, List<EditingPhraseSpec>? Editing,
+        string? PicText, bool PictureRefused, string? UsageText, string? InheritedUsage, List<EditingPhraseSpec>? Editing,
         LocaleEditSpec? Locale, SignSpec? OwnSign, SignSpec? InheritedSign, bool Justified, bool BlankWhenZero,
         IReadOnlyList<string> ValueRaws);
 
@@ -63,7 +64,7 @@ public sealed partial class DataBinder
         List<EditingPhraseSpec>? editing = null;
         LocaleEditSpec? locale = null;
         SignSpec? ownSign = null;
-        bool justified = false, blankWhenZero = false;
+        bool pictureRefused = false, justified = false, blankWhenZero = false;
         var valueRaws = new List<string>();
         foreach (var clause in ge.reportGroupBody().reportGroupClause())
         {
@@ -73,7 +74,7 @@ public sealed partial class DataBinder
                 // §2023:13.15.4 GR2 imports the PICTURE clause, and §2023:13.10.3 SR2 lets an integer constant-name specify
                 // repetition in a picture character-string: expanded before the analyzer reads it, exactly as BindEntry
                 // does for a data description entry.
-                if (Symbols.Constants.UnitHasConstants) picText = IntegerOperands.ExpandPicConstants(pic.Symbol, where);
+                if (Symbols.Constants.UnitHasConstants) picText = IntegerOperands.ExpandPicConstants(pic.Symbol, where, out pictureRefused);
                 editing = PictureClauses.BuildEditingSpecs(pc, $"report group entry '{entryName ?? "FILLER"}'");
                 // PICTURE format 2 in a REPORT GROUP entry (§2023:13.15.4 GR2 imports the PICTURE clause's own rules, so
                 // format 2 is legal here, an arm that ignores the phrase and analyzes the picture as
@@ -111,7 +112,7 @@ public sealed partial class DataBinder
                 valueRaws.AddRange(raws);
         }
         var enclosing = EnclosingReportItem(at);
-        var described = new ReportItemDescription(picText, usageText, enclosing?.UsageText ?? enclosing?.InheritedUsage,
+        var described = new ReportItemDescription(picText, pictureRefused, usageText, enclosing?.UsageText ?? enclosing?.InheritedUsage,
             editing, locale, ownSign, enclosing?.OwnSign ?? enclosing?.InheritedSign, justified, blankWhenZero,
             valueRaws);
         // A constant the PICTURE names may have measured this very entry meanwhile (the SR4 cycle, reported there).
@@ -166,7 +167,8 @@ public sealed partial class DataBinder
     {
         string itemWhere = $"RD '{reportName}' printable item '{entryName ?? "FILLER"}'";
         Usage itemUsage = UsageKeywords.ParseUsage(d.UsageText ?? d.InheritedUsage, Edition, itemWhere);
-        var pic = d.PicText is not null
+        var pic = d.PictureRefused ? PicInfo.Recovery()
+            : d.PicText is not null
             ? PictureAnalyzer.Analyze(d.PicText, itemUsage, Edition, itemWhere, d.OwnSign, currencies: State.Configuration.CurrencySigns,
                 blankWhenZero: d.BlankWhenZero, editing: d.Editing, localeFormat2: d.Locale,
                 decimalPointIsComma: State.Configuration.DecimalPointIsComma)

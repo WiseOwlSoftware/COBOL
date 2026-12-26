@@ -57,8 +57,8 @@ internal static class AreaArgumentAdapter
     {
         if (!present)
             return new CellPointer(FreshArea(areaWidth, fresh), 0) { OmittedArgument = true, Shape = formalShape };
-        if (sharedArea is { } a && a.Generation == a.Cell.Generation && a.Offset >= 0 && a.Offset <= (long)a.Cell.Length - areaWidth
-            && (a.Extent is not { } extent || areaWidth <= extent)
+        if (sharedArea is { } a && a.Generation == a.Cell.Generation && a.Offset >= 0
+            && areaWidth <= (a.Extent ?? (long)a.Cell.Length - a.Offset)
             && (a.Shape is { } shape ? formalShape is not null && GroupCompatibility.LaysOver(formalShape, shape) : formalShape is null))
             return a;
         return new CellPointer(FreshArea(areaWidth, fresh), 0) { Shape = formalShape };
@@ -104,7 +104,7 @@ internal static class AreaArgumentAdapter
     /// <see cref="CellPointer.Shape"/> for, so the formal of the same type is laid over it. Null when there is no live
     /// area to copy (an omitted formal forwarded on), so the formal takes a fresh one.</summary>
     internal static CellPointer? ContentRecord(CellPointer? area, int width, int components) =>
-        area is { } a && a.Generation == a.Cell.Generation && a.Offset >= 0 && a.Offset <= (long)a.Cell.Length - width
+        area is { } a && a.Generation == a.Cell.Generation && a.Offset >= 0
             ? new CellPointer(a.Cell.CopyArea(a.Offset, width, a.DynBase, components), 0) { Shape = a.Shape }
             : null;
 

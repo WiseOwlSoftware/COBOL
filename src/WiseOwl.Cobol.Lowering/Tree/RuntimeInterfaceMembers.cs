@@ -4,6 +4,7 @@ using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Tree;
@@ -55,7 +56,22 @@ internal static class RuntimeInterfaceMembers
 
     private static readonly ConcurrentDictionary<string, bool> s_valueTypes = new(StringComparer.Ordinal);
 
-    /// <summary>The members <paramref name="type"/> declares itself (its bases' are theirs), or null when the runtime has no such interface.</summary>
+    /// <summary>Whether the runtime struct's instance method <paramref name="method"/> is readonly, itself or by its type; true for a type the runtime does not resolve, which no rule judges.</summary>
+    public static bool IsReadOnlyMember(MethodRef method)
+    {
+        var definition = method.DeclaringType switch
+        {
+            RuntimeType r => r.Type,
+            GenericInstance { Definition: RuntimeType r } => r.Type,
+            _ => null,
+        };
+        if (definition is null || Resolve(definition) is not { } type || type.IsDefined(typeof(IsReadOnlyAttribute), inherit: false)) return true;
+        var named = type.GetMember(method.Name, MemberTypes.Method, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Cast<MethodInfo>()
+            .Where(m => m.GetParameters().Length == method.ParameterTypes.Length).ToArray();
+        return named.All(m => m.IsDefined(typeof(IsReadOnlyAttribute), inherit: false));
+    }
+
+    /// <summary>The members <paramref name="type"/> declares ITSELF (its bases' are theirs), or null when the runtime has no such interface.</summary>
     public static ImmutableArray<InterfaceMember>? Declared(TypeRef type) => s_declared.GetOrAdd(Key(type), _ => Resolve(type) is { IsInterface: true } t ? Members(t) : null);
 
     /// <summary>The keys of every interface <paramref name="type"/> inherits (its bases, transitively), or null when the runtime has no such interface.</summary>

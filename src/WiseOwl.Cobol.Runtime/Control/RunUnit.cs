@@ -231,10 +231,6 @@ public sealed class RunUnit
         }
         catch (TypeInitializationException initFailed) { throw InitializationFailure(typeof(T), initFailed); }
         _factoryObjects.Add(typeof(T), created);
-        // The class's (and every superclass's) METHOD working-storage is static data: its first method activation
-        // in this run unit is always preceded by this creation, because a method runs on a factory object or on an
-        // instance its factory's New made, so the class adopts its static storage into this run unit here.
-        created.__AdoptRunUnitStorage(this);
         return created;
     }
 
@@ -246,40 +242,18 @@ public sealed class RunUnit
             $"INVOKE: the class '{factory.Name}' could not be initialized, so its method cannot be executed "
             + $"({CodeLoadFaults.FaultText(failure.InnerException ?? failure)}; ISO §2023:14.9.23.4 GR7b)");
 
-    /// <summary>The static-storage resets this run unit has adopted, in adoption order. Static data,
-    /// a RECURSIVE program's or a function's WORKING-STORAGE (§2023:13.5.4 GR1) and a class's METHOD WORKING-STORAGE, is a
-    /// C# static on its generated type, so it is the one kind of run-unit state that a new
-    /// <see cref="RunUnit"/> object cannot make fresh by construction. The set is keyed by the reset delegate (two
-    /// delegates of one static method are equal), so a class reached through several subclass factories adopts once.</summary>
-    private readonly List<Action> _staticStorage = [];
-    private readonly HashSet<Action> _adoptedStaticStorage = [];
-
-    /// <summary>Adopt one unit's static storage into this run unit: its <paramref name="reset"/> runs now (ISO
-    /// §2023:14.6.2.3.2 case 1, "The first time the function, method, or program in which it is described is activated in
-    /// a run unit", holds even when the same loaded module served an earlier run unit in this process) and again at
-    /// <see cref="Terminate"/>. Adopting the same reset twice is a no-op, and a reset that throws is not adopted.</summary>
-    [GeneratedCodeCallable]
-    public void AdoptStaticStorage(Action reset)
-    {
-        if (_adoptedStaticStorage.Contains(reset)) return;
-        reset();   // first: a reset that throws is not adopted, so nothing of it is left to throw again at Terminate
-        _adoptedStaticStorage.Add(reset);
-        _staticStorage.Add(reset);
-    }
-
-    /// <summary>Normal and abnormal run-unit termination's runtime epilogue: one method for every boundary
+    /// <summary>Normal and abnormal run-unit termination's runtime epilogue — ONE method for every boundary
     /// (<see cref="ProgramTable.RunMain"/>'s, <see cref="Run"/>'s and a host activation's, <see cref="EndForHost"/>),
     /// idempotent so a host that nests them runs it harmlessly twice. ISO §2023:14.6.11 GR2: "An implicit CLOSE statement without any phrases is executed for each file
-    /// that is in the open mode" (also after an abnormal termination, §2023:14.6.12). Then every adopted static storage
-    /// returns to its initial state, which releases what it held, §2023:14.6.11 GR3 "Any storage obtained with an ALLOCATE
-    /// statement and not yet released by a FREE statement is released", 4) "All instance objects are destroyed" and
-    /// 6) "Any resources occupied by dynamic-capacity tables or dynamic-length elementary items are freed": a static
-    /// POINTER, OBJECT REFERENCE or dynamic item is managed memory that stays reachable exactly as long as the
-    /// static field refers to it, and everything else the run unit owned is released with this object.
-    /// <para>The storage is released even when a close failed: item 2's closes run "even when an error occurs", and
+    /// that is in the open mode" (also after an abnormal termination, §2023:14.6.12). The storage of the run unit is released with this object — §2023:14.6.11 GR3 "Any storage
+    /// obtained with an ALLOCATE statement and not yet released by a FREE statement is released", 4) "All instance objects are destroyed" and
+    /// 6) "Any resources occupied by dynamic-capacity tables or dynamic-length elementary items are freed": a
+    /// POINTER, OBJECT REFERENCE or dynamic item is managed memory, and every COBOL item belongs to an object of this run unit
+    /// (a program's instance or static storage through <see cref="Programs"/>, a factory, the external store); no generated class has a static field that holds one.
+    /// <para>The closes of item 2 run "even when an error occurs", and
     /// <see cref="IO.FileRegistry.CloseAll"/> rethrows a failure no I-O status describes only after every file is
-    /// closed, so the rest of the epilogue must not hang on it either.</para>
-    /// <para>First of all the run unit leaves its terminal's screen,
+    /// closed, so the rest of the epilogue must not hang on it.</para>
+    /// <para>First of all the run unit leaves its terminal's screen (docs/rearchitecture/DESIGN-screen-facility.md section 4.2),
     /// which takes the terminal out of screen mode unless another run unit still uses that screen, so a failed close is reported
     /// on the terminal as the run unit found it. The report of an abnormal termination is written before this method runs, and
     /// its writer leaves the screen first for the same reason (<see cref="ProgramTable"/>).</para></summary>
@@ -315,14 +289,7 @@ public sealed class RunUnit
             if (Files.LostRecordsAtTheEnd) _exitStatus ??= ErrorTerminationStatus;
             try
             {
-                try
-                {
-                    MessageControl.Dispose();   // the message control system's store handle, endpoint and presence byte
-                }
-                finally
-                {
-                    foreach (var reset in _staticStorage) reset();
-                }
+                MessageControl.Dispose();   // the message control system's store handle, endpoint and presence byte (DESIGN-communication-facility.md §6)
             }
             finally
             {

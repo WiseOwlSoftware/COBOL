@@ -171,8 +171,8 @@ public sealed class WholeRangeBodiesDriftTests
     {
         "Exp" => (NumericFunctions.Exp, NumericFunctions.Exp, NumericFunctions.ExpWide, NumericFunctions.Exp),
         "Exp10" => (NumericFunctions.Exp10, NumericFunctions.Exp10, NumericFunctions.Exp10Wide, NumericFunctions.Exp10),
-        // A wide or run-time-formed argument of these two is narrowed (their recipes: Binary64Intake.SdidiLead and Doubles).
-        "Sqrt" => (NumericFunctions.Sqrt, x => NumericFunctions.Sqrt(x), (x, s) => NumericFunctions.Sqrt(x.ToDec(s)), x => NumericFunctions.Sqrt(x.Image)),
+        "Sqrt" => (NumericFunctions.Sqrt, x => NumericFunctions.Sqrt(x), (x, s) => NumericFunctions.SqrtWide(x, s), x => NumericFunctions.Sqrt(x)),
+        // A wide or run-time-formed argument of ATAN is narrowed (its recipe: Binary64Intake.Doubles).
         "Atan" => (TrigonometricFunctions.Atan, x => TrigonometricFunctions.Atan(x.ToDouble()), (x, s) => TrigonometricFunctions.Atan(x.ToDouble(s)), x => TrigonometricFunctions.Atan(x.ToDouble())),
         "Sin" => (TrigonometricFunctions.Sin, TrigonometricFunctions.Sin, TrigonometricFunctions.SinWide, TrigonometricFunctions.Sin),
         "Cos" => (TrigonometricFunctions.Cos, TrigonometricFunctions.Cos, TrigonometricFunctions.CosWide, TrigonometricFunctions.Cos),

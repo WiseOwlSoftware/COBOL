@@ -135,7 +135,7 @@ internal sealed class UnitEmitters
         var containerUnits = containers.ToArray();
         Ctx = new EmitContext(data, names, atoms, masks, whenCompiledStamp, rangeCollations, element,
             selfType is null ? null : new TreeEmission(selfType, data.StorageTier.IsStaticMember,
-                TreeEmission.ProfileOwners(data, selfType, containerUnits, places, classRegisters ?? []), referenceBridges ?? new HashSet<string>(), CellProperties(data, cellBridges), [.. containerUnits.Select(c => c.Class)], ObjectCellEmitter.PointerFieldStatics(data)), unitType);
+                TreeEmission.ProfileOwners(data, selfType, containerUnits, places, classRegisters ?? []), referenceBridges ?? new HashSet<string>(), CellProperties(data, cellBridges), [.. containerUnits.Select(c => c.Class)], ObjectCellEmitter.PointerFields(data)), unitType);
         Statements = new StatementEmitter(this, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
         Num = new NumericRenderer(Ctx, ecState);
         Raises = new ConditionRaiseEmitter(Ctx, ecState, dispatchState);
@@ -212,12 +212,8 @@ internal sealed class UnitEmitters
         Dispatch = new DispatchEmitter(Ctx, dispatchState, ClassRefs, DebugRunner, ReportSection, ScreenSection, SeqIo, KeyedIo, Declaratives, Statements, Transactions, Communication);
     }
 
-    /// <summary>The cells of the unit's class that are properties, each to whether it is static: its own (<see cref="ObjectCellEmitter.CellProperties"/>) and the by-value bridges over a
-    /// containing program's cells, which are instance properties (<c>ProgramClassEmitter.CellBridges</c>).</summary>
-    private static IReadOnlyDictionary<string, bool> CellProperties(DataBindResult data, IReadOnlySet<string>? cellBridges)
-    {
-        var properties = new Dictionary<string, bool>(ObjectCellEmitter.CellProperties(data), StringComparer.Ordinal);
-        foreach (var bridge in cellBridges ?? new HashSet<string>()) properties[bridge] = false;
-        return properties;
-    }
+    /// <summary>The cells of the unit's class that are properties: its own (<see cref="ObjectCellEmitter.CellProperties"/>) and the by-value bridges over a
+    /// containing program's cells (<c>ProgramClassEmitter.CellBridges</c>).</summary>
+    private static IReadOnlySet<string> CellProperties(DataBindResult data, IReadOnlySet<string>? cellBridges) =>
+        ObjectCellEmitter.CellProperties(data).Concat(cellBridges ?? new HashSet<string>()).ToHashSet(StringComparer.Ordinal);
 }

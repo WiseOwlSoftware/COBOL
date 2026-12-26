@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// data-name class lives here, and <see cref="Declares"/> asks each, so a method's declaration of a spelling in any of them
 /// hides the object's declaration of it (<see cref="MethodTiers.Declares(OoMethodDataScope, CobolName)"/>); the method's
 /// constant-names and the other words its data division defines are its <see cref="Constants"/>, asked too.</summary>
-internal sealed class MethodTier
+internal sealed class MethodTier(DeclaredWords words)
 {
     /// <summary>The method's own data-names → the items of each (a multimap, as the element's <c>_dataNames</c>): a
     /// method-local name replaces, never unions with, the object's (§2023:11.7.4 GR5), and it is invisible to sibling methods.</summary>
@@ -35,9 +35,12 @@ internal sealed class MethodTier
     /// with <c>INDEXED BY IX</c> get distinct cells, and a method IX shadows an object IX with its own cell).</summary>
     public IndexNameTable IndexNames { get; } = new();
 
-    /// <summary>The method's own constant-names (§2023:8.4.6.2.2: local names), and the other words its data division defines
-    /// before any entry binds (<see cref="ConstantTier.OtherWords"/>).</summary>
+    /// <summary>The method's own constant-names (§2023:8.4.6.2.2: local names).</summary>
     public ConstantTier Constants { get; } = new();
+
+    /// <summary>Every other word its data division declares, known before any entry binds: §2023:11.7.4 GR5 makes each hide a word of
+    /// the spelling in the containing object or factory definition.</summary>
+    public DeclaredWords Words { get; } = words;
 
     /// <summary>The paragraph-names and section-names the method's procedure division writes: local names of the method
     /// (§2023:8.4.6.1), which name what the method describes "even when it is a different type of user-defined word".</summary>
@@ -52,7 +55,7 @@ internal sealed class MethodTier
     {
         return DataNames.ContainsKey(word) || ConditionNames.ContainsKey(word) || TypeNames.ContainsKey(word)
             || CapacityRegisters.ContainsKey(word) || IndexNames.Declares(word)
-            || Constants.Declared.ContainsKey(word) || Constants.OtherWords.Contains(word)
+            || Constants.Declared.ContainsKey(word) || Words.Declares(word)
             || ProcedureHeaders.Declares(word) || ElementName?.Word == word;
     }
 }

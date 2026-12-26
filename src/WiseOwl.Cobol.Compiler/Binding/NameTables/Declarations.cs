@@ -56,9 +56,7 @@ internal sealed class Declarations
         // equal depth one element declares both, a §2023:8.3.2.2 conflict reported at the
         // declaration, and the resolver's first arm keeps the answer. A data-name the ranked lookup leaves standing answers for
         // itself, so only an index-name is ranked beside it (IndexNames.IndexCandidates has already weighed it against the
-        // data-name). The inherited GLOBAL constant is still in the table until the unit's data division has bound
-        // (InheritStep.DropShadowed), so the data division's own clause operands meet it here, where a contained program's own
-        // level-88 of the spelling must outrank it.
+        // data-name).
         if (_table.NameSet.NearestInNameSet(name, qualifiers, dataName ? NameSetClass.IndexName : NameSet.ReferenceableOtherThanData, scope)
             is { } answer) return answer;
         if (dataName) return null;
@@ -161,20 +159,7 @@ internal sealed class Declarations
         return null;
     }
 
-    /// <summary>§1985:X.1.3.8.2 GR3a / ISO §2023:8.4.6.2.1 GR3 for an inherited name a nearer declaration hides, of any class:
-    /// whether this unit's set of names (its own and every container's global ones, <see cref="NameSet.NearestInNameSet"/>)
-    /// declares <paramref name="name"/>, as anything, in a source element nearer than <paramref name="depth"/> (the containment
-    /// distance of the element that declared the inherited name; 1 = the direct container). "b) 1. The item in source element A if
-    /// the name is declared in source element A. 2. The item in the containing source element if the name is not declared in source
-    /// element A and is declared in the source element containing source element A." Asked unqualified, by the inherited constants
-    /// and symbolic-characters, file-names and report-names (<c>InheritStep.DropShadowed</c>) and a container's sum counter
-    /// (<c>CounterResolver</c>). A method's own names are the one tier nearer still, asked at reference time
-    /// (<see cref="OoDataBinder.ActiveMethodDeclares"/>). The resolver's arms cover
-    /// every inherited name index; a name index added there is asked here too.</summary>
-    public bool DeclaredNearerThan(string name, int depth) =>
-        _table.NameSet.DeclaredNearerInNameSet(name, [], depth, NameSetClass.All);
-
-    // ── The REPORT SECTION's declarations ──────────
+    // ── The REPORT SECTION's declarations (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 5") ──────────
 
     /// <summary>The report entries a written reference, held as text by the data division's lookups, reaches (the table's one walk,
     /// <c>ReportNames.EntriesNamed</c>: every report this element can name, the written qualifiers through the §2023:8.4.2.2.3 SR4 walk, the

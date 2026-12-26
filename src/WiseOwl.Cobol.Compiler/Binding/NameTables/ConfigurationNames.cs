@@ -19,8 +19,8 @@ internal sealed record SymbolicCharacterName(string Value, bool National);
 /// a configuration section" (national alphabet-names counted as their own class), each a <see cref="ConfigurationClassNames{T}"/>
 /// except the mnemonic-names, which are read through the container chain, and the symbolic-character hiding. The element's table composes it (<see cref="SymbolTable.Configuration"/>); the tokens
 /// of <see cref="NameClasses"/> resolve through its typed answers, and it enters each declaration through the element's
-/// <see cref="ElementEntries"/>.</summary>
-internal sealed class ConfigurationNames(ElementEntries entries)
+/// <see cref="ElementEntries"/>. <paramref name="nearerHides"/> is <see cref="SymbolTable.NearerNameHides"/>.</summary>
+internal sealed class ConfigurationNames(ElementEntries entries, Func<string, IReadOnlyList<string>, int, bool> nearerHides)
 {
     /// <summary>Switch-status condition-names (§2023:12.3.7.2; §2023:8.4.4.2 Format 1 SR1).</summary>
     private readonly ConfigurationClassNames<SwitchStatusName> _switchConditions = new();
@@ -196,11 +196,6 @@ internal sealed class ConfigurationNames(ElementEntries entries)
     /// writes, and §2023:12.3.7.3 SR11 must still recognize it.</summary>
     private HashSet<CobolName> _symbolicCharactersAhead = [];
 
-    /// <summary>The inherited symbolic-characters a nearer declaration hides (§2023:8.4.6.1). Such a one
-    /// is hidden, never removed from the table: a contained element inherits the whole table from this one, and this element's
-    /// local data-name hides nothing from it.</summary>
-    private readonly HashSet<CobolName> _hiddenSymbolics = [];
-
     /// <summary>Announces the symbolic-character names the SPECIAL-NAMES paragraph being bound declares (<see cref="_symbolicCharactersAhead"/>).</summary>
     internal void DeclareSymbolicCharactersAhead(IEnumerable<string> names) => _symbolicCharactersAhead = [.. names.Select(NameKeys.Key)];
 
@@ -208,19 +203,9 @@ internal sealed class ConfigurationNames(ElementEntries entries)
     internal bool IsSymbolicCharacterName(string word) =>
         _symbolicCharactersAhead.Contains(NameKeys.Key(word)) || _symbolicCharacters.Declares(NameKeys.Key(word));
 
-    /// <summary>The inherited symbolic-characters with their containment distances, the tier a nearer declaration hides them at.</summary>
-    internal IEnumerable<KeyValuePair<string, int>> InheritedSymbolicDepths => _symbolicCharacters.InheritedDepths;
-
-    /// <summary>Does a nearer declaration hide the inherited symbolic-character <paramref name="word"/>?</summary>
-    internal bool HidesSymbolic(string word) => _hiddenSymbolics.Contains(NameKeys.Key(word));
-
-    /// <summary>Hides each inherited symbolic-character that a declaration in a source element nearer than its container hides
-    /// (<paramref name="declaredNearerThan"/>: the name and the container's distance; §2023:8.4.6.2.1 GR3a). <see cref="InheritStep"/>
-    /// only.</summary>
-    internal void HideShadowedSymbolics(Func<string, int, bool> declaredNearerThan)
-    {
-        foreach (var (name, depth) in _symbolicCharacters.InheritedDepths)
-            if (declaredNearerThan(name, depth))
-                _hiddenSymbolics.Add(NameKeys.Key(name));
-    }
+    /// <summary>Does a declaration in a source element nearer than the one that declares the inherited symbolic-character
+    /// <paramref name="word"/> hide it (§2023:8.4.6.1, §2023:8.4.6.2.1 GR3a)? It stays in the table: a contained element inherits the
+    /// whole table from this one, and this element's local data-name hides nothing from it.</summary>
+    internal bool HidesSymbolic(string word) =>
+        _symbolicCharacters.ContainmentDepth(NameKeys.Key(word)) is > 0 and var depth && nearerHides(word, [], depth);
 }

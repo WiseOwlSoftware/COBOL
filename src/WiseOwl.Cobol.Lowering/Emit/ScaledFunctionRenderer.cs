@@ -173,9 +173,15 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
         ? new NumX(Body(IntrinsicBody.ByteLength, ctx.RequiredTree(nameof(ScaledFunctionRenderer)).Places.CurrentImage(group, transfer: true, $"FUNCTION {ic.Sig.Name} of")), 0)
         : null;
 
+    /// <summary>The length argument-1's description gives, after the tests of its subscripts; null when the length is read from the item.</summary>
+    private NumX? DescribedLength(BoundIntrinsicCall ic) => ic.DescribedLength is { } length && ic.Args[0] is BoundFieldOperand { Place: { } item }
+        ? new NumX(ctx.RequiredTree(nameof(ScaledFunctionRenderer)).Places.AfterBoundsTests(item, length), 0)
+        : null;
+
     /// <summary>LENGTH of an argument whose length the run time knows (§2023:15.50).</summary>
     internal NumX Length(BoundIntrinsicCall ic)
     {
+        if (DescribedLength(ic) is { } described) return described;
         if (LengthOfCurrentImage(ic) is { } image) return image;
         // (A group with a runtime length, an OCCURS DEPENDING table, dynamic-length items or
         // dynamic-capacity tables beneath it, never arrives here: the binder's VariableLengthGroupSum
@@ -191,6 +197,7 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
     /// <summary>BYTE-LENGTH of an argument whose length the run time knows (§2023:15.14).</summary>
     internal NumX ByteLength(BoundIntrinsicCall ic)
     {
+        if (DescribedLength(ic) is { } described) return described;
         if (LengthOfCurrentImage(ic) is { } image) return image;
         if (ic.Args[0] is BoundFieldOperand { Place: { } bp })
             return new NumX(Body(IntrinsicBody.ByteLength, texts.StorageOf(bp)), 0);

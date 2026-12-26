@@ -97,10 +97,26 @@ internal sealed class DescriptionDemand(DataBinder owner)
     internal bool IsBeingDescribed(string name) =>
         _openDescriptions.Any(d => owner.Symbols.Declared.EntryDeclares(d.Entry, name));
 
-    /// <summary>Is <paramref name="item"/>'s description still open: the item of the entry being bound, or an ancestor
-    /// of it, so a group whose subordinates are still being described?</summary>
+    /// <summary>Is <paramref name="item"/>'s description still open — the item of the entry being bound, or an ancestor
+    /// of it, so a group whose subordinates are still being described? A level-66 item is open while the group its operands lie in is, or, with
+    /// THROUGH, its record, whose storage it is a window of.</summary>
     internal bool IsDescriptionOpen(DataItem item) =>
-        _openDescriptions.Any(d => ReferenceEquals(d.Item, item)) || HasSubordinatesBeingDescribed(item);
+        _openDescriptions.Any(d => ReferenceEquals(d.Item, item)) || HasSubordinatesBeingDescribed(item)
+        || item.Renames is { } renames && (IsDescriptionOpen(item.Parent!) || !renames.IsAlias && IsDescriptionOpen(item.Root));
+
+    /// <summary>The RENAMES clause of the level-66 entry that declares <paramref name="name"/> in a record still being described, its own
+    /// entry not reached, or null. No item can stand for the entry yet: it follows the record's last entry (§2023:13.18.45.3 SR2).</summary>
+    internal Core.RenamesClauseContext? RenamesOfOpenRecord(string name)
+    {
+        foreach (var (run, index, _) in owner.Symbols.DataNames.DataEntriesDeclaring(name))
+        {
+            if (DataBinder.EntryLevel(run[index]) != 66 || _entriesBound.Contains(run[index])) continue;
+            int start = index;
+            while (start > 0 && !DataBinder.EndsRecord(run[start])) start--;
+            if (_entriesBound.Contains(run[start]) && run[index].dataDescriptionBody()?.renamesClause() is { } renames) return renames;
+        }
+        return null;
+    }
 
     /// <summary>Is <paramref name="item"/> an ancestor of an entry being bound: a group whose subordinate entries are
     /// still being described? The other half of <see cref="IsDescriptionOpen"/>: an entry's own item, open only while
@@ -303,6 +319,17 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// holding it, is complete already. See the class remarks.</summary>
     internal void CompleteDescriptionAhead(DataItem item)
     {
+        // A level-66 item has no description of its own: §2023:13.18.45.4 GR1 and GR2 give it data-name-2's attributes or the storage from
+        // data-name-2 through data-name-3, so its record is completed and linked, and its operands are resolved, by the bodies of the
+        // passes that do so. The storage window is measured in the whole record; data-name-2's attributes need its own group alone.
+        if (item.Renames is { } renames)
+        {
+            var region = renames.IsAlias ? item.Parent! : item.Root;
+            CompleteDescriptionAhead(region);
+            LinkRedefinitionsPass.Link(owner, RecordTree.SelfAndDescendantsOf(region));
+            ResolveRedefinesPass.DecideAliasAhead(owner, item);
+            return;
+        }
         for (var d = item; d is not null; d = d.Parent)
             if (_completedAhead.Contains(d)) return;
         ComposeAhead(item);
@@ -404,7 +431,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
         if (reached.Count == 0) return null;
         int nearest = reached.Min(static r => r.Distance);
         if (found is not null && Distance(found) is { } dataItem && dataItem <= nearest) return null;
-        if (nearest > OwnElement && owner.Symbols.NearerNameOfAnotherClassHides(written.Name, written.QualifierWords, nearest - OwnElement, NameSetClass.CapacityRegister))
+        if (nearest > OwnElement && owner.Symbols.NearerNameHides(written.Name, written.QualifierWords, nearest - OwnElement))
             return null;
         reached.RemoveAll(r => r.Distance != nearest);
         var (answer, definedBy, definingEntry, _) = reached[0];

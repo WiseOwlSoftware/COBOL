@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Tree;
 
@@ -57,23 +56,7 @@ internal static class ClassHalfMembers
             with { Slot = MethodSlot.Override, Overridden = overridden };
     }
 
-    /// <summary>The factory half's adoption of its class's method WORKING-STORAGE (static data) into the run unit that creates it, reset at its start
-    /// (§2023:14.6.2.3.2 case 1) and released at its termination (§2023:14.6.11 3/4/6): the base's adoption first (<paramref name="baseAdoption"/>, the nearest factory below
-    /// that declares one, so every class on the chain adopts its own), then each of <paramref name="resetOwners"/>' <c>__ResetStatics</c>.</summary>
-    public static MethodDecl AdoptRunUnitStorageOverride(EmitBuilder b, ClrTypeName factoryClr, MethodRef baseAdoption, IReadOnlyList<ClrTypeName> resetOwners)
-    {
-        var runUnit = b.Stamp(new ParameterDecl("runUnit", RuntimeRefs.Types.RunUnit, Nullability.Oblivious, null));
-        EmitExpr RunUnitArg() => b.Load(b.ParamAt(0, runUnit.Name, runUnit.Type));
-        var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        body.Add(b.Do(b.BaseCall(CarrierTypes.OfModuleClass(factoryClr), baseAdoption, RunUnitArg())));
-        foreach (ClrTypeName owner in resetOwners)
-            body.Add(b.Do(b.Call(RuntimeRefs.RunUnit.AdoptStaticStorage, RunUnitArg(),
-                b.MethodGroup(new MethodRef(CarrierTypes.OfModuleClass(owner), "__ResetStatics", [], OoSignatureNodes.Void, true, 0), RuntimeRefs.Types.Action))));
-        return b.Stamp(new MethodDecl("__AdoptRunUnitStorage", [runUnit], OoSignatureNodes.Void, Nullability.Oblivious, false, Visibility.Protected, b.Block(body.ToImmutable()), []))
-            with { Slot = MethodSlot.Override, Overridden = RuntimeRefs.CobolObject.__AdoptRunUnitStorage };
-    }
-
-    /// <summary>The type initializer of a copy of an imported class's FACTORY: before any of the copy's methods runs
+    /// <summary>⛔ THE TYPE INITIALIZER OF A COPY OF AN IMPORTED CLASS'S FACTORY (docs/OO_DESIGN.md, "A copy of an imported class", R2): before any of the copy's methods runs
     /// (<c>RunUnit.FactoryObject</c> initializes the factory type first), it verifies the deployed class <paramref name="imported"/> still carries the definition the copy was made
     /// from, by its digest; a stale copy's methods are unavailable (ISO §2023:14.9.23.4 GR7b).</summary>
     public static StaticConstructorDecl CopiedDefinitionCheck(EmitBuilder b, OoClassSymbol imported) =>

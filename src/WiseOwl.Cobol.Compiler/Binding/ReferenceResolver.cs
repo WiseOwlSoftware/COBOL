@@ -810,8 +810,8 @@ public sealed class ReferenceResolver
     /// container's GLOBAL record's registers, nearest container first after its own (the symbol table's register table),
     /// and rule 1 applies "the normal rules for qualification" over that whole set before rule 3 picks the nearest
     /// declaring element: the first register the written qualifiers reach is the candidate (the nearest one when
-    /// none does, so the qualifier fault is stated about it), and an ordinary data-name of the spelling in a nearer
-    /// element, or any other declaration of the spelling there, takes the reference instead (<see cref="SymbolTable.NearerNameOfAnotherClassHides"/>, the rule the
+    /// none does, so the qualifier fault is stated about it), and an ordinary data-name of the spelling in a NEARER
+    /// element, or any other declaration of the spelling there, takes the reference instead (<see cref="SymbolTable.NearerNameHides"/> — the rule the
     /// index-name class already obeys), handing it back to the ordinary lookup.</para></summary>
     internal CapacityRef? CapacityRegisterFor(WrittenReference reference, bool report)
     {

@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-/// <summary>LENGTH and BYTE-LENGTH (§2023:15.50, §2023:15.14): argument-1 is described and not evaluated, so its length is a literal, or an
-/// expression over the lengths that only the run time knows.</summary>
+/// <summary>LENGTH and BYTE-LENGTH (§2023:15.50, §2023:15.14): the content of argument-1 is not read, so its length is a literal, or an
+/// expression over the lengths that only the run time knows. Its item is identified all the same, which tests its subscripts (<see cref="Identified"/>).</summary>
 internal sealed class LengthBinder(BinderContext ctx, IntrinsicArgumentBinder arguments, IntrinsicCallTail tail)
 {
     /// <summary>FUNCTION LENGTH (§2023:15.50.4) and FUNCTION BYTE-LENGTH (§2023:15.14.4) are one fold: which
@@ -299,8 +299,17 @@ internal sealed class LengthBinder(BinderContext ctx, IntrinsicArgumentBinder ar
         // Through Folded, like every fold: a folded literal carries its function's §2023:15.2 type and name, which the
         // function-identifier screens (IntegerArgumentRules.NumericFunctionResult, §2023:8.4.3.2.3 SR11/SR12) read. This binder returns
         // before the generic path's LENGTH / BYTE-LENGTH arms, which therefore do not exist.
-        return tail.Folded(sig, operands, BindLengthFold(sig, operands, bytes: isByte));
+        return tail.Folded(sig, operands, Identified(sig, operands, BindLengthFold(sig, operands, bytes: isByte)));
     }
+
+    /// <summary>The length <paramref name="fold"/> after the identification of argument-1 (§2023:14.6.4, whose order of steps has the subscripts, and which exempts no
+    /// function's argument): a subscript outside its table is EC-BOUND-SUBSCRIPT (§2023:8.4.2.3.4 GR2) although the length does not depend on it. A length read from
+    /// the item at run time tests them itself, and a compilation group that enables none of the conditions keeps the literal.</summary>
+    private BoundExpr Identified(IntrinsicSig sig, List<BoundOperand> args, BoundExpr fold) =>
+        fold is BoundNumLiteral length && args[0] is BoundFieldOperand { Place: var place } && ctx.Data.OperandBoundsChecking && ItemIdentification.BoundsTests(place).Any()
+            && HostIntegers.TryHostValue(length.Text, out int described)
+            ? new BoundIntrinsicCall(sig, args, PicCategory.Numeric) { Arithmetic = ctx.Options.Arithmetic, DescribedLength = described }
+            : fold;
 
     /// <summary>Does this group have a DYNAMIC LENGTH elementary item somewhere beneath it? (§2023:15.50.4 r7b.)
     /// Recursive, because r7 says "all subordinate", not "all immediate children".</summary>

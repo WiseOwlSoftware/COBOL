@@ -24,8 +24,18 @@ internal static class MemberNames
     /// <summary>The name of the method <paramref name="role"/> (Load, Store, Consistent, Operand, Unchanged) of the screen record numbered <paramref name="ordinal"/>.</summary>
     public static string ScreenMethod(int ordinal, string role) => $"__SCR_{ordinal}_{role}";
 
-    /// <summary>The name of the static field that holds the attribute settings of the screen record numbered <paramref name="ordinal"/> in a unit whose static data
-    /// are static fields of its class (<c>DataBindResult.UnitStaticWs</c>: a function, a recursive program). The attributes of screen items are static items
+    /// <summary>The name of the class, nested in its unit's, of the unit's static items: one object in a run unit (<see cref="StaticStorage"/>, §2023:8.6.4).</summary>
+    public const string StaticStorageClass = "__Statics";
+
+    /// <summary>The name of the field of a unit's instance that holds the unit's object of <see cref="StaticStorageClass"/>.</summary>
+    public const string StaticStorageField = "__statics";
+
+    /// <summary>The name of the guard of a unit's one registration of its file connectors: a field of the storage the connectors belong to, the unit's static storage
+    /// (<see cref="StaticStorageClass"/>) or its instance.</summary>
+    public const string FilesRegisteredField = "__filesRegistered";
+
+    /// <summary>The name of the field of a unit's static storage (<see cref="StaticStorage"/>) that holds the attribute settings of the screen record numbered
+    /// <paramref name="ordinal"/> (<c>DataBindResult.UnitStaticWs</c>: a function, a recursive program). The attributes of screen items are static items
     /// (§2023:8.6.4), one copy in the run unit, and each activation's engine reads this one.</summary>
     public static string ScreenAttributesField(int ordinal) => $"__SCR_{ordinal}_Attributes";
 }

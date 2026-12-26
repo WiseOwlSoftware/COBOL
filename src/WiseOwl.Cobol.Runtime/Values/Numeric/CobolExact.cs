@@ -32,11 +32,11 @@ namespace WiseOwl.Cobol.Runtime;
 /// leave the 34-digit residue of P² in <c>(P * FUNCTION NUMVAL ("1")) ** 2 / P - P</c> (99001 for 0).</para>
 /// <para>Three forms are tried in order, and the third (arbitrary precision) only where the first fails. The work is tried on the 256-bit form
 /// (<see cref="TryAt"/> and the <c>Try…</c> operations of <see cref="CobolWide"/>) and, where a step leaves its range, formed
-/// exactly by <see cref="CobolBig"/>; a result that fits the 256-bit form again returns to it, so the fast path pays nothing
-/// for the fallback. The published bound is the SDIDI's range: <c>|value| &lt; 10^6145</c> (EC-SIZE-OVERFLOW past it, ISO §2023:14.7.5 5)). A
-/// comparison never needs more: <see cref="Compare"/> is exact for every pair.</para>
-/// <para>It carries its precision: the fraction digits its operands carry, which a nested
-/// quotient above it reads (<see cref="ImageWithPrecision"/>) and which is not its scale when an operand is a nested quotient held
+/// exactly by <see cref="CobolBig"/>; a result that fits the 256-bit form again returns to it, so the fast path has no new
+/// code. The published bound is the SDIDI's range: <c>|value| &lt; 10^6145</c> (EC-SIZE-OVERFLOW past it, ISO §2023:14.7.5 5)); the length of a
+/// value's digits is no size error (<see cref="CobolBig"/>). A comparison never needs more: <see cref="Compare"/> is exact for every pair.</para>
+/// <para>⛔ IT CARRIES ITS PRECISION (numeric design D2): the fraction digits its operands carry, which a nested
+/// quotient above it reads (<see cref="ImageWithPrecision"/>) and which is NOT its scale when an operand is a nested quotient held
 /// with guard digits. The operations carry it by the rules <see cref="CobolDecWithPrecision"/> applies: the larger for a sum or
 /// difference, the sum for a product, the same for a negation.</para>
 /// </summary>
@@ -81,8 +81,8 @@ public readonly struct CobolExact
     /// <summary>This value as a working value: the operand of a body whose intermediate numbers are not values of the
     /// program, VARIANCE's <c>n·Σdᵢ² − (Σdᵢ)²</c> (n² times the variance) and PRESENT-VALUE's <c>(1 + rate)^n</c> (the value's divisor),
     /// and so may pass the 10^6145 a program's value is held to while the result they form is in range. Every <see cref="Add"/>,
-    /// <see cref="Sub"/>, <see cref="Mul"/>, <see cref="Negate"/> and <see cref="Pow"/> it takes part in is exact on the arbitrary-precision
-    /// form and bounded by its working size alone (<see cref="CobolBig.Working"/>); the one <see cref="Quotient"/> that closes the body
+    /// <see cref="Sub"/>, <see cref="Mul"/>, <see cref="Negate"/> and <see cref="Pow"/> it takes part in is formed on the arbitrary-precision
+    /// form and has no range (<see cref="CobolBig.Working"/>); the one <see cref="Quotient"/> that closes the body
     /// returns the SDIDI value, which its consumer range-checks as it does every value.</summary>
     internal CobolExact Working() => new(AsBig().AsWorking(), _precision);
 
@@ -328,9 +328,13 @@ public readonly struct CobolExact
     /// <summary>The value as the SDIDI: an SDIDI as itself, a wide or arbitrary-precision value lowered by round-to-odd
     /// (<see cref="CobolWide.ToDec"/>), so that whatever rounds it next, in any mode, sees the exact value on the same side of every
     /// boundary: the lowering of an exact value a consumer with no exact form takes (<c>NumericRenderer.LowerWide</c>) and the operand
-    /// of an SDIDI body.</summary>
+    /// of an SDIDI body. A nonzero value nearer to zero than every SDIDI value is that rounding too, the least magnitude the SDIDI has: it is
+    /// inside the range of a native intermediate, which has no bound toward zero (docs/conformance DOC-A.1-179).</summary>
     [GeneratedCodeCallable]
-    public CobolDec Image => IsNonFinite(out double binary64) ? CobolDec.OfNative(binary64, CobolRounding.Truncation) : _isBig ? _big.ToDec(CobolRounding.Truncation, jam: true) : _sdidi ? _dec : _wide.ToDec(_scale);
+    public CobolDec Image => IsNonFinite(out double binary64) ? CobolDec.OfNative(binary64, CobolRounding.Truncation)
+        : _sdidi ? _dec
+        : Scale > -CobolDec.MinExp && AsBig().IsBelowSdidi ? new CobolDec(Sign, CobolDec.MinExp)
+        : _isBig ? _big.ToDec(CobolRounding.Truncation, jam: true) : _wide.ToDec(_scale);
 
     /// <summary><see cref="Image"/> with the precision this value carries: the dividend or divisor of a nested native quotient
     /// (<c>CobolDecWithPrecision.DivTruncatedToOdd</c>), whose working scale is read from it.</summary>
@@ -371,7 +375,7 @@ public readonly struct CobolExact
     public static CobolExact Mul(CobolExact a, CobolExact b)
     {
         if (IsBinary64Operation(a, b)) return OfBinary64Operation(CobolFloat.Multiply(a, b, SizeChecks.None), a.IsInfinite || b.IsInfinite);
-        int precision = a._precision + b._precision;
+        int precision = Places((long)a._precision + b._precision);
         if (a.TryAt(a.Scale, out CobolWide left) && b.TryAt(b.Scale, out CobolWide right)
             && CobolWide.TryMul(left, right, out CobolWide product))
             return new(product, a.Scale + b.Scale, precision);
@@ -541,32 +545,57 @@ public readonly struct CobolExact
         return a._isFloatContent ? new(negated, -a._binary64) : negated;
     }
 
-    /// <summary>The native power to an integer exponent: the exact power, GnuCOBOL's
-    /// <c>cob_decimal_pow</c> (<c>mpz_pow_ui</c> with scale × n), for a positive exponent, on the wide form while it
-    /// fits (<see cref="CobolWide.TryPow"/>), else on the arbitrary-precision form (<see cref="CobolBig.Pow"/>), and reduced to the
-    /// SDIDI's 34 digits once, by round-to-odd, wherever a consumer lowers it (<see cref="Image"/>): <c>1.01 ** 119</c> into
-    /// <c>PIC 9V9(30)</c> is …851 as GnuCOBOL and the exact value give, where a chain of round-to-odd products would drift to
+    /// <summary>⛔ THE NATIVE POWER TO AN INTEGER EXPONENT: the EXACT power, GnuCOBOL's
+    /// <c>cob_decimal_pow</c> (<c>mpz_pow_ui</c> with scale × n, CLAUDE.md rule 1), for a positive exponent — on the wide form while it
+    /// fits (<see cref="CobolWide.TryPow"/>), else on the arbitrary-precision form (<see cref="CobolBig.Pow"/>, which keeps the first
+    /// <see cref="CobolBig.HeldDigits"/> digits of a power too long to be written out) — and reduced to the
+    /// SDIDI's 34 digits ONCE, by round-to-odd, wherever a consumer lowers it (<see cref="Image"/>): <c>1.01 ** 119</c> into
+    /// <c>PIC 9V9(30)</c> is …851 as GnuCOBOL and the exact value give, where the chain of round-to-odd products it replaces drifted to
     /// …852. A zero exponent is 1 and a negative one is §2023:8.8.1.5.4 GR3's reciprocal <c>1 / (b ** |e|)</c>, one rounding of the exact
-    /// quotient. The §2023:8.8.1.2 rule-6 screen is <see cref="CobolPower.ScreenRule6(double, double)"/>, written once. The precision is the base's
-    /// times a non-negative exponent (the multiple), and the reciprocal's own fraction digits.</summary>
+    /// quotient, whose range is the reciprocal's own: <c>2 ** -999999999</c> is a value near zero. The §2023:8.8.1.2 rule-6 screen is
+    /// <see cref="CobolPower.ScreenRule6(double, double)"/>, written once. The precision is the base's
+    /// times a non-negative exponent (the multiple, numeric design D2), and the reciprocal's own fraction digits.</summary>
     [GeneratedCodeCallable]
-    public static CobolExact Pow(CobolExact b, Int128 e)
+    public static CobolExact Pow(CobolExact b, Int128 e) => PowInteger(b, CobolBig.From(CobolWide.From(e), 0));
+
+    private static CobolExact PowInteger(CobolExact b, CobolBig e)
     {
-        CobolPower.ScreenRule6(b.Sign, (double)e);
-        if (e == 0) return From(1, 0);
-        if (b._isFloatContent) return OfBinary64Operation(CobolPower.Binary64(b._binary64, (double)e), b.IsInfinite);
-        Int128 n = Int128.Abs(e);
-        int precision = (int)Int128.Clamp(b._precision * Int128.Clamp(e, 0, int.MaxValue), int.MinValue, int.MaxValue);
-        // An exponent past 2^40 is one of its own parity: every base but 0 and ±1 is out of the range at it, and those three
-        // depend on the parity alone.
-        long count = n < (Int128)(1L << 40) ? (long)n : (1L << 41) + (long)(n & 1);
-        CobolExact power = PositivePower(b, count, precision);
-        if (e > 0) return power;
-        CobolDec reciprocal = Quotient(From(1, 0), power, CobolRounding.Truncation, jam: true);
-        return new(reciprocal, CobolDec.FractionDigits(reciprocal));
+        double exponent = e.IntegerToDouble();
+        CobolPower.ScreenRule6(b.Sign, exponent);
+        if (e.Sign == 0) return From(1, 0);
+        if (b._isFloatContent) return OfBinary64Operation(CobolPower.Binary64(b._binary64, exponent), b.IsInfinite);
+        CobolBig n = e.Sign < 0 ? CobolBig.Negate(e) : e;
+        if (TryWidePower(b, Math.Abs(exponent), out CobolExact power))
+        {
+            if (e.Sign > 0) return power;
+            CobolDec reciprocal = Quotient(From(1, 0), power, CobolRounding.Truncation, jam: true);
+            return new(reciprocal, CobolDec.FractionDigits(reciprocal));
+        }
+        if (e.Sign > 0) return Of(CobolBig.Pow(b.AsBig(), n), Places(b._precision * Math.Abs(exponent)));
+        // The reciprocal's 34 digits: an SDIDI value where that has their exponent, else a value nearer to zero on this lane's own form.
+        CobolBig held = CobolBig.ReciprocalPower(b.AsBig(), n, digits: 34);
+        return held.TryToDec(out CobolDec dec) ? new(dec, CobolDec.FractionDigits(dec)) : Of(held, Places(held.Scale));
     }
 
-    /// <summary>The native power of an exact operand whose exponent the compiler did not prove an integer: the exact power
+    /// <summary>The largest scale of a power held on the wide form: with the 77 digits the form has, the power and its reciprocal both lie inside
+    /// the SDIDI's exponents, so the reciprocal is that carrier's quotient.</summary>
+    private const int WidePowerScale = 6_000;
+
+    /// <summary>The power on the wide form, where that holds it.</summary>
+    private static bool TryWidePower(CobolExact b, double n, out CobolExact power)
+    {
+        power = default;
+        if (!(n <= int.MaxValue) || Math.Abs(b.Scale * n) > WidePowerScale
+            || !b.TryAt(b.Scale, out CobolWide wide) || !CobolWide.TryPow(wide, (long)n, out CobolWide unscaled)) return false;
+        power = new(unscaled, (int)(b.Scale * n), Places(b._precision * n));
+        return true;
+    }
+
+    /// <summary>The fraction digits a formed value is said to carry: a count no nested quotient above it needs in full once it passes the
+    /// places such a quotient can keep.</summary>
+    private static int Places(double places) => (int)Math.Clamp(places, -2 * CobolBig.LeastMagnitudeScale, 2 * CobolBig.LeastMagnitudeScale);
+
+    /// <summary>⛔ THE NATIVE POWER OF AN EXACT OPERAND WHOSE EXPONENT THE COMPILER DID NOT PROVE AN INTEGER: the exact power
     /// (<see cref="Pow"/>) when the exponent is an integer and neither operand is a binary64, else the binary64
     /// approximation of §2023:8.8.1.3, in the kind of its operands. A float item's content owns the operation it takes part in
     /// (<see cref="TryBinary64Operands"/>), so <c>M ** FUNCTION MAX (F M2)</c> is <c>M ** F</c> when MAX selected F, a run-time fact the
@@ -575,17 +604,29 @@ public readonly struct CobolExact
     /// §2023:8.8.1.2 rule-6 screen is <see cref="CobolPower.Binary64(double, double)"/>'s, written once; <paramref name="taken"/> is the
     /// range conditions whose checking is enabled (<see cref="CobolPower.Binary64Checked(double, double, SizeChecks)"/>).
     /// <paramref name="negativeBaseRealRoots"/> is the COBOL-85 form of the negative-base rule (
-    /// <c>DialectBehavior.NegativeBaseRequiresIntegerExponent</c>): the exponent's exact value decides whether a real result exists
-    /// (<see cref="CobolPower.Binary64(double, CobolExact)"/>).</summary>
+    /// <c>DialectBehavior.NegativeBaseRequiresIntegerExponent</c>): the exponent's EXACT value decides whether a real result exists
+    /// (<see cref="CobolPower.Binary64(CobolExact, CobolExact, SizeChecks, bool)"/>).</summary>
     [GeneratedCodeCallable]
     public static CobolExact PowReal(CobolExact b, CobolExact e, SizeChecks taken = SizeChecks.None, bool negativeBaseRealRoots = false)
     {
         // An exponent whose carrier the compiler could not prove an integer (FUNCTION FACTORIAL (N), N * NUMVAL ("1")) is one by value
         // here, and an integer exponent over an exact base is the exact power (§2023:8.8.1.3's implementor determination, DOC-A.1-123).
-        if (!(b._isFloatContent || b._isApproximation || e._isFloatContent || e._isApproximation) && e.AsBig().TryIntegerExponent(out Int128 n))
-            return Pow(b, n);
+        if (!(b._isFloatContent || b._isApproximation || e._isFloatContent || e._isApproximation) && e.AsBig().TryInteger(out CobolBig n))
+            return PowInteger(b, n);
         bool floatItem = b._isFloatContent || e._isFloatContent;
-        return OfBinary64Result(negativeBaseRealRoots ? CobolPower.Binary64(b, e, taken) : CobolPower.Binary64(b, e.AsBinary64(), taken), floatItem);
+        return OfBinary64Result(CobolPower.Binary64(b, e, taken, negativeBaseRealRoots), floatItem);
+    }
+
+    /// <summary>The binary64 nearest <c>b ** e</c> where both operands are exact values and the power is a rational number: an integer exponent, or an exponent
+    /// p/q over a base that is the q-th power of a decimal number (<see cref="CobolBig.TryRoot"/>). The power is then that root's exact power,
+    /// rounded once. The caller has screened rule 6 and knows the power to lie inside binary64's normal range.</summary>
+    internal static bool TryRationalPower(CobolExact b, CobolExact e, out double power)
+    {
+        power = 0;
+        if (b._isFloatContent || b._isApproximation || e._isFloatContent || e._isApproximation
+            || !CobolBig.TryRoot(b.AsBig(), e.AsBig(), out CobolBig root, out CobolBig n)) return false;
+        power = PowInteger(Of(root, root.Scale), n).AsBinary64();
+        return true;
     }
 
     /// <summary>Is this value p/q in lowest terms with q odd, and is p odd: the one question §1985:VI.6.2.3 GR5c
@@ -596,17 +637,6 @@ public readonly struct CobolExact
     /// non-integer one never has an odd denominator; an engine approximation is its shortest decimal (<see cref="FromApproximation"/>),
     /// the value an exact operation reads it as.</summary>
     internal bool HasOddDenominator(out bool oddNumerator) => AsBig().HasOddDenominator(out oddNumerator);
-
-    private static CobolExact PositivePower(CobolExact b, long n, int precision)
-    {
-        if (n <= int.MaxValue && b.TryAt(b.Scale, out CobolWide wide))
-        {
-            long scale = (long)b.Scale * n;
-            if (scale is >= int.MinValue and <= int.MaxValue && CobolWide.TryPow(wide, n, out CobolWide power))
-                return new(power, (int)scale, precision);
-        }
-        return Of(CobolBig.Pow(b.AsBig(), n), precision);
-    }
 
     /// <summary>This value with the fraction digits <paramref name="precision"/> (an integer function's value is held at 0).</summary>
     internal CobolExact WithPrecision(int precision)

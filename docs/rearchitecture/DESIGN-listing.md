@@ -1174,11 +1174,11 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     is no identification, so step 7b records no occurrence for it. The paragraph a name identified is `ParagraphDefinition(Pc)`,
     and its owning section is read where the pc space is (`ProcedureTableBuilder.ParaSections`), never stored a second time.
   - *(Step 6b, slice 3, branch `listing-step-6b-3`.)* The constant-names moved. `ConstantNames.cs` owns what `ConstantEntryBinder.ConstantScope` and `InheritedGlobals` held: each source
-    element's declared and bound constant entries (the binder's own element and each METHOD's, §2023:11.7.4 GR5), the words a
-    method's data division defines before its entries bind, and the containers' GLOBAL constants with their depths
-    (`InheritConstants`, `DropShadowedConstants`), all keyed by `CobolName`. Every constant-name reference is
+    element's declared and bound constant entries (the binder's own element and each METHOD's, §2023:11.7.4 GR5) and the containers'
+    GLOBAL constants with their depths (`InheritConstants`), all keyed by `CobolName`; the other words an element's or a method's divisions
+    declare before its entries bind are `DeclaredWords`'. Every constant-name reference is
     `Identify(written, NameClass.Constant, report)`, whose arm binds a declared entry on demand (§2023:13.10.3 SR4 and SR5 forbid
-    only a circular dependence); `ConstantEntryBinder` declares the entries (`ConstantNames.Declare`, `DeclareMethodWord`), binds them
+    only a circular dependence); `ConstantEntryBinder` declares the entries (`ConstantNames.Declare`), binds them
     in order or on the table's demand (`BindDeclaredConstant`) and joins each bound value through `ConstantNames.BindConstant`, which
     answers §2023:13.10.3 SR9's earlier duplicate. The questions that answer no symbol (`IsDeclaredConstant`, `IsConstantName`,
     `IsRefusedConstantName`, `IsFailedConstant`, `NamesConstant`, `InheritedConstantDepthOf`, `MethodTiers.Declares`,
@@ -1195,8 +1195,8 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       constant-name RESOLUTIONS take the written word as text, `NamesConstant` and `IsFailedConstant`, which bind an entry on demand
       as a reference does; slice 5 made both take the written word (`NamesConstant(ParserRuleContext)`,
       `IsFailedConstant(ParserRuleContext)` and `IsFailedConstant(WrittenWord)`), so no resolution of a constant-name takes a string.
-      Strings still reach the table's constant-name DECLARATION questions, which bind nothing and answer a `bool` or a depth: a
-      declaring word (`DeclareMethodWord`, from the data description entry that declares it), and the questions the data-name class
+      Strings still reach the table's constant-name DECLARATION questions, which bind nothing and answer a `bool` or a depth: the
+      questions the data-name class
       asks with the text it holds its operands as (`IsDeclaredConstant`, `IsConstantName`, `IsRefusedConstantName`,
       `InheritedConstantDepthOf`, `MethodTiers.Declares`: an unidentified reference's verdict, the ranking of
       §2023:8.4.6.2.1 GR3); they take the written word when the data-name class carries it.
@@ -1427,8 +1427,8 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     - *The progress table's first row is several classes (correction).* It moved the data, condition, index, capacity, type and
       debug-register names "as one unit, because they resolve together". §2023:8.3.2.2 lists data-name, condition-name, index-name and
       type-name as separate user-defined words, and the two registers are names the standard or SR30 defines implicitly; what ties
-      them is §2023:8.4.6.2.1 GR3's ranking ACROSS the classes, and those questions (`NearerNameOfAnotherClassHides`,
-      `Declarations.DeclaredNearerThan`, and the list `NonConditionDeclarationsOf`) are the table's members reading each class through
+      them is §2023:8.4.6.2.1 GR3's ranking ACROSS the classes, and those questions (`NearerNameHides`
+      and the list `NonConditionDeclarationsOf`) are the table's members reading each class through
       a question. So each class moved alone. The data-names and the condition-names stay one unit
       (each ranks the other both ways, and one qualifier walk serves both) and are the lane's next slice.
     - *A method's tables are the table's (correction).* The method overlay (`OoMethodDataScope`) held a method's name indexes as model

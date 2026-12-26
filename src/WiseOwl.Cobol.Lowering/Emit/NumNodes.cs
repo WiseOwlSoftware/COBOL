@@ -381,10 +381,12 @@ internal readonly struct NumNodes(EmitBuilder b)
             ('/', false, false) => RuntimeRefs.CobolFloat.Divide_CobolExact_CobolExact_SizeChecks,
             _ => throw new InvalidOperationException($"no binary64 operator '{op}' over an exact operand"),
         }, null, x, y, taken);
-    /// <summary><c>CobolPower.Binary64</c> of an exact base.</summary>
-    public EmitExpr Binary64PowOfExact(EmitExpr value, EmitExpr exponent, EmitExpr taken) =>
-        b.Call(exponent.Type is PrimitiveType ? RuntimeRefs.CobolPower.Binary64_CobolExact_Double_SizeChecks
-            : RuntimeRefs.CobolPower.Binary64_CobolExact_CobolExact_SizeChecks, null, value, exponent, taken);
+    /// <summary><c>CobolPower.Binary64</c> of an exact base and a binary64 exponent.</summary>
+    public EmitExpr Binary64PowOfExact(EmitExpr exact, EmitExpr realExponent, EmitExpr taken) =>
+        b.Call(RuntimeRefs.CobolPower.Binary64_CobolExact_Double_SizeChecks, null, exact, realExponent, taken);
+    /// <summary><c>CobolPower.Binary64</c> of an exact base and an exact exponent.</summary>
+    public EmitExpr Binary64PowOfExacts(EmitExpr exact, EmitExpr exactExponent, EmitExpr taken, bool negativeBaseRealRoots) =>
+        b.Call(RuntimeRefs.CobolPower.Binary64_CobolExact_CobolExact_SizeChecks_Boolean, null, exact, exactExponent, taken, Flag(negativeBaseRealRoots));
     /// <summary>The negation of a binary64 value.</summary>
     public EmitExpr FloatNegate(EmitExpr real) => b.Unary(UnaryOp.Negate, real);
     /// <summary><c>CobolPower.Binary64</c> or <c>Binary64Checked</c>.</summary>

@@ -43,23 +43,25 @@ public sealed class SymbolTable
         // The group's entries; a binder outside every compilation
         // group (a unit test's, the parameter-name screen of OoExpansion) is a group of its own.
         Entries = new ElementEntries(data.Elements?.Entries ?? new EntryStore(), this);
-        Configuration = new ConfigurationNames(Entries);
+        MethodTiers = new MethodTiers(NewDeclaredWords);
+        Words = NewDeclaredWords();
+        Configuration = new ConfigurationNames(Entries, NearerNameHides);
         Communication = new CommunicationNames(Entries, data.State.Communication);
         DebugRegisters = new DebugRegisterNames(Entries, data.State.Implicit, data.TakeUid);
         Procedures = new ProcedureNames(Entries);
         Prototypes = new PrototypeNames(Entries);
-        Files = new FileNames(Entries, data.State.Files, data.State.Inherited);
-        Reports = new ReportNames(Entries, data.ClauseSyntax, data.State.Reports, data.State.Require, data.Edition.DialectLevel);
+        Files = new FileNames(Entries, data.State.Files, data.State.Inherited, NearerNameHides);
+        Reports = new ReportNames(Entries, data.ClauseSyntax, data.State.Reports, data.State.Require, data.Edition.DialectLevel, NearerNameHides);
         Constants = new ConstantNames(Entries, MethodTiers, () => data.Oo.CurrentMethodScope,
-            d => data.Constants.BindDeclaredConstant(d, demanded: true));
-        Types = new TypeNames(Entries, MethodTiers, data.State.Forest, data.ScopeOf, () => data.ActiveScope, NearerNameOfAnotherClassHides);
+            d => data.Constants.BindDeclaredConstant(d, demanded: true), NearerNameHides);
+        Types = new TypeNames(Entries, MethodTiers, data.State.Forest, data.ScopeOf, () => data.ActiveScope, NearerNameHides);
         QualifierChains = new QualifierChains(Communication, Files);
         DataNames = new DataNames(Entries, MethodTiers, data.State.Forest, Types);
         ConditionNames = new ConditionNames(Entries, MethodTiers, Types, DataNames, QualifierChains);
-        Indexes = new IndexNames(Entries, MethodTiers, data.State.Forest, Types, QualifierChains.IndexQualifierChainMatches, NearerNameOfAnotherClassHides);
+        Indexes = new IndexNames(Entries, MethodTiers, data.State.Forest, Types, QualifierChains.IndexQualifierChainMatches, NearerNameHides);
         CapacityRegisters = new CapacityRegisterNames(Entries, MethodTiers, data.State.Forest, () => data.ActiveScope, data.State.Require,
             () => data.Oo.BoundMethods.Select(static m => m.DataScope));
-        NameSet = new NameSet(this, data.State.Forest, data.State.Reports, data.State.Inherited);
+        NameSet = new NameSet(this, data.State.Forest, data.State.Reports, data.State.Screens, data.State.Inherited);
         Declared = new Declarations(this, data);
     }
 
@@ -129,7 +131,16 @@ public sealed class SymbolTable
 
     /// <summary>Each METHOD's own tables of every name class, by its name scope, and the one answer to whether a method declares
     /// a word (<see cref="NameTables.MethodTiers"/>).</summary>
-    internal MethodTiers MethodTiers { get; } = new();
+    internal MethodTiers MethodTiers { get; }
+
+    /// <summary>The words this element's own divisions declare, known before anything binds (<see cref="DeclaredWords"/>).</summary>
+    internal DeclaredWords Words { get; }
+
+    private DeclaredWords NewDeclaredWords() => new(key => Types.DeclaredOrInherited(key),
+        (key, qualifiers) => (DataNames.ElementItems(key) ?? []).Where(item => QualifierChains.QualifierChainMatches(item, qualifiers)));
+
+    /// <summary>The words <paramref name="method"/>'s data division declares (null: this element's own divisions).</summary>
+    internal DeclaredWords WordsOf(OoMethodDataScope? method) => method is null ? Words : MethodTiers.Of(method).Words;
 
     /// <summary>The one enumeration of the name set's classes and its resolver (<see cref="NameTables.NameSet"/>).</summary>
     internal NameSet NameSet { get; }
@@ -143,8 +154,8 @@ public sealed class SymbolTable
     /// <summary>ISO §2023:8.4.6.2.1 GR3 for a data-name reference, the one narrowing of a qualified SET, in every lookup that has one
     /// (<see cref="TryResolveUnqualified"/>; <see cref="DataNameCandidates"/>, which applies the qualifier walk and passes the
     /// survivors): <see cref="NearestDeclaring{T}"/> keeps the survivors of the nearest declaring source element, and that tier
-    /// stands only when no declaration of another class of §1985:X.1.3.8.2 GR1's set, reached by the written
-    /// <paramref name="qualifiers"/>, is nearer (<see cref="NameTables.NameSet.NearestInNameSet"/>): "If the name is declared in
+    /// stands only when no declaration of §1985:X.1.3.8.2 GR1's set, reached by the written
+    /// <paramref name="qualifiers"/>, is nearer (<see cref="NearerNameHides"/>): "If the name is declared in
     /// program B, the object in program B is the referenced object" (GR3a), whatever class B declares it as. A nearer report entry,
     /// condition-name, file-name or report-name, index-name, cd-name,
     /// constant-name or CAPACITY register leaves no survivor; the caller then meets an unidentified reference and its own verdict
@@ -154,15 +165,13 @@ public sealed class SymbolTable
     {
         var tier = DataNames.NearestDeclaring(candidates, static i => i);
         if (tier.Count == 0) return tier;
-        return NameSet.DeclaredNearerInNameSet(name, qualifiers, _data.State.Forest.DeclaringDepth(tier[0]), NameSetClass.All & ~NameSetClass.DataItem)
-            ? []
-            : tier;
+        return NearerNameHides(name, qualifiers, _data.State.Forest.DeclaringDepth(tier[0])) ? [] : tier;
     }
 
     /// <summary>The condition-name twin of <see cref="NearestDeclaringData"/>: the nearest declaring source element's
-    /// condition-names, or none when a declaration of another class of the spelling is declared nearer
-    /// (<see cref="NameTables.NameSet.NearestInNameSet"/>). The CAPACITY register is the one class not asked
-    /// here: it has one lookup, which judges the written reference, and
+    /// condition-names, or none when a declaration of the spelling is declared nearer
+    /// (<see cref="NearestInNameSet"/>). The CAPACITY register is the one class not asked
+    /// here: it has ONE lookup, which judges the written reference, and
     /// <c>ConditionBinder.ConditionOf</c> asks that one of a condition-name. The caller's own verdict then says what the name is
     /// declared as.</summary>
     private List<Condition88> NearestDeclaringConditions(List<Condition88> candidates, string name, IReadOnlyList<string> qualifiers)
@@ -170,7 +179,7 @@ public sealed class SymbolTable
         var tier = DataNames.NearestDeclaring(candidates, static c => c.Parent);
         if (tier.Count == 0) return tier;
         return NameSet.DeclaredNearerInNameSet(name, qualifiers, _data.State.Forest.DeclaringDepth(tier[0].Parent),
-                NameSetClass.All & ~(NameSetClass.ConditionName | NameSetClass.CapacityRegister))
+                NameSetClass.All & ~NameSetClass.CapacityRegister)
             ? []
             : tier;
     }
@@ -199,16 +208,19 @@ public sealed class SymbolTable
         return NearestDeclaringData(items, name, []).Count != 0;
     }
 
-    /// <summary>ISO §2023:8.4.6.2.1 GR3 for a name class that the ordinary lookups do not rank, an index-name
-    /// (<c>IndexCandidates</c>) or a named CAPACITY register (<c>ReferenceResolver.CapacityRegisterFor</c>), resolved before the
-    /// data-name lookup, against every other class of §1985:X.1.3.8.2's set (<see cref="NameTables.NameSet.NearestInNameSet"/>): is the spelling,
-    /// reached by the written <paramref name="qualifiers"/>, declared in a class other than <paramref name="own"/> in a source element
-    /// nearer than <paramref name="depth"/>? "If the name is declared in source element B, the item in source element B is the
-    /// referenced item", whichever class B declares it as, so a contained program's own data item, level-88, RD or SELECT hides its
-    /// container's GLOBAL index-name exactly as its own data item does. At EQUAL depth the
-    /// asking class keeps the reference.</summary>
-    internal bool NearerNameOfAnotherClassHides(string name, IReadOnlyList<string> qualifiers, int depth, NameSetClass own) =>
-        NameSet.DeclaredNearerInNameSet(name, qualifiers, depth, NameSetClass.All & ~own);
+    /// <summary>⛔ THE ONE HIDE OF A CONTAINER'S GLOBAL NAME, OF ANY CLASS (ISO §2023:8.4.6.2.1 GR3; §1985:X.1.3.8.2 GR3): is the
+    /// spelling, reached by the written <paramref name="qualifiers"/>, declared as anything in a source element NEARER than
+    /// <paramref name="depth"/>, the containment distance of the element that declares the inherited name (1 = the direct container)?
+    /// "a) If the name is declared in source element B, the item in source element B is the referenced item. b) ... 1. The item in
+    /// source element A if the name is declared in source element A. 2. The item in the containing source element if the name is not
+    /// declared in source element A and is declared in the source element containing source element A." Every class table asks it at its
+    /// own lookup (the constant-names, symbolic-characters, file-names, report-names, type-names, index-names, CAPACITY registers,
+    /// record-key-names and data-names here, a container's sum counter in <c>CounterResolver</c>, a GLOBAL screen in <c>ScreenNames</c>),
+    /// so the answer never depends on when it is asked: an entry of this element still to bind declares its name already
+    /// (<see cref="Words"/>). At EQUAL depth nothing is nearer and the asking class keeps the reference. A METHOD's own names are the one
+    /// tier nearer still, asked at reference time (<see cref="OoDataBinder.ActiveMethodDeclares"/>).</summary>
+    internal bool NearerNameHides(string name, IReadOnlyList<string> qualifiers, int depth) =>
+        NameSet.DeclaredNearerInNameSet(name, qualifiers, depth, NameSetClass.All);
 
     /// <summary>Makes one container GLOBAL item (no recursion: <c>DataBinder.InheritGlobalSubtree</c> walks the subtree) visible here,
     /// <paramref name="depth"/> containment levels out (ISO §2023:13.18.27.4 GR2, "may reference that name without describing it
@@ -504,7 +516,7 @@ public sealed class SymbolTable
         var table = reached.Count > 0 ? reached[0] : tables[0];
         int depth = _data.State.Forest.DeclaringDepth(table);
         reached.RemoveAll(t => _data.State.Forest.DeclaringDepth(t) != depth);
-        return NearerNameOfAnotherClassHides(name, qualifiers, depth, NameSetClass.CapacityRegister) ? null : (table, reached);
+        return NearerNameHides(name, qualifiers, depth) ? null : (table, reached);
     }
 
     /// <summary>The candidate set of a data-name an entry clause confines to one region (OCCURS KEY's data-name-2 to the table,
@@ -732,7 +744,7 @@ public sealed class SymbolTable
     /// The lookup of a written record-key-name (§2023:8.4.2.2.2 Format 6): the keys the reference <paramref name="written"/> names
     /// where a statement admits record-key-name-1, over every file of §2023:8.4.6.2.1 GR1's set of names (this element's own and
     /// its containers' GLOBAL ones, §2023:8.4.6.2.4). The qualifier is applied first, then the nearest declaring source element's keys
-    /// are kept (GR3), and none when a declaration of another class of the spelling is nearer (<see cref="NearerNameOfAnotherClassHides"/>)
+    /// are kept (GR3), and none when a declaration of the spelling is nearer (<see cref="NearerNameHides"/>)
     /// or the method of <paramref name="scope"/> declares it (§2023:11.7.4 GR5). Two keys of one element are both answered: the caller
     /// counts them with the data items of the same element (<see cref="KeyNameReading"/>).
     /// </summary>
@@ -749,7 +761,7 @@ public sealed class SymbolTable
             named = depth < nearest ? keys : named.Plus(keys);
             nearest = depth;
         }
-        return named.Count == 0 || NearerNameOfAnotherClassHides(written.Name, written.Qualifiers, nearest, NameSetClass.RecordKeyName) ? none : named;
+        return named.Count == 0 || NearerNameHides(written.Name, written.Qualifiers, nearest) ? none : named;
     }
 
     /// <summary>Whether a data item of <paramref name="operand"/>'s spelling is visible in <paramref name="scope"/> at all, its

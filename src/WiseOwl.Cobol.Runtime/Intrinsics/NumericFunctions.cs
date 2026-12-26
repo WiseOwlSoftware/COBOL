@@ -452,23 +452,54 @@ public static class NumericFunctions
     /// and the receiver-less/float arm renders it unquantized through <c>CobolFloat.Display</c>, which is
     /// IEEE-faithful and prints the sign. <c>Math.Abs</c> is rule 4, and it is the only input on which it does
     /// any work.</para>
-    /// <para>The approximation half needs nothing: <c>Math.Sqrt</c> is IEC 60559 correctly-rounded.</para></remarks>
+    /// <para>The APPROXIMATION half needs nothing for an argument that is a binary64: <c>Math.Sqrt</c> is IEC 60559 correctly-rounded. An exact
+    /// argument that is none takes <see cref="Sqrt(CobolDec?)"/>.</para></remarks>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double Sqrt(double x) => Math.Abs(Math.Sqrt(x));   // §2023:15.84.4 RV4: the absolute value (|−0.0| = +0.0)
 
     /// <summary>§2023:15.84 SQRT of an SDIDI argument under NATIVE arithmetic (§2023:15.84.4 RV4; the standard modes take
-    /// <see cref="SqrtDec"/>). Off the normal binary64 range the root is taken on the exact carrier
-    /// (<see cref="CobolDec.Sqrt"/>) and only then narrowed: SQRT(10^−400) is the representable 10^−200, not the
-    /// root of an underflowed +0.0, and a root outside binary64's own range is the size error condition
+    /// <see cref="SqrtDec"/>): the binary64 nearest the root of the argument's own value (<see cref="RootNear"/>), not of its binary64,
+    /// so <c>SQRT (0.053824)</c> is 0.232 and a truncating store shows it. Off the normal binary64 range the root is taken on the exact carrier
+    /// (<see cref="CobolDec.Sqrt"/>) and only THEN narrowed — SQRT(10^−400) is the representable 10^−200, not the
+    /// root of an underflowed +0.0 - and a root outside binary64's own range is the size error condition
     /// (<see cref="NumericResults.InBinary64Range"/>), as EXP's value is. <c>null</c> = rejected by §2023:15.84.3 r2.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double Sqrt(CobolDec? x) =>
         x is not { } v ? double.NaN
-        : v.ToDouble() is var d && (v.Sig == 0 || double.IsNormal(d)) ? Sqrt(d)
-        : v.IsNonFinite ? Sqrt(v.ToDouble())
+        : v.ToDouble() is var d && (v.Sig == 0 || v.IsNonFinite) ? Sqrt(d)
+        : d >= ResidualFloor && double.IsFinite(d) ? RootNear(v, d)
         : NumericResults.InBinary64Range(CobolDec.Sqrt(v, CobolRounding.NearestEven).ToDouble(), nonzero: true, "SQRT");
 
-    /// <summary>SQRT under STANDARD-DECIMAL arithmetic (§2023:15.84.4 RV2, the 34-digit correctly-rounded value)
+    /// <summary>From here up <c>d − r²</c> of a root r of d is a binary64 (<see cref="RootNear"/>).</summary>
+    private const double ResidualFloor = 1e-290;
+
+    /// <summary>The root of <paramref name="v"/>, whose binary64 is <paramref name="d"/>: the root r of d and one Newton step on what v is more than r²,
+    /// <c>(v − r²) / 2r</c>, with v − r² = (d − r²) + (v − d) and the first term exact. The step carries the root past 100 bits, so the one
+    /// rounding is the root's own.</summary>
+    private static double RootNear(CobolDec v, double d)
+    {
+        double r = Math.Sqrt(d);
+        double beyond;
+        if (v.Exp is <= 0 and >= -22 && Int128.Abs(v.Sig) <= 1L << 53)
+        {
+            double tens = CobolFloat.ScaledToDouble(1, v.Exp);              // exact, and so is the remainder of the division d is the quotient of
+            beyond = -Math.FusedMultiplyAdd(d, tens, -(double)v.Sig) / tens;
+        }
+        else beyond = CobolDec.Sub(v, CobolExact.FromBinary64(d).Image, CobolRounding.NearestEven).ToDouble();
+        return r + (Math.FusedMultiplyAdd(-r, r, d) + beyond) / (2 * r);
+    }
+
+    /// <summary>§2023:15.84 SQRT of an argument whose form only the run time knows: a floating-point item's content takes the binary64 body and every other
+    /// form its 34-digit image (<see cref="SqrtWide"/> says why that is enough). <c>null</c> = rejected by §2023:15.84.3 r2.</summary>
+    [GeneratedCodeCallable, CorrectlyRounded]
+    public static double Sqrt(CobolExact? x) => x is not { } v ? double.NaN : v.TryBinary64(out double d) ? Sqrt(d) : Sqrt(v.Image);
+
+    /// <summary>§2023:15.84 SQRT of an exact wide argument: the root of its 34-digit image, whose condition number of ½ leaves the root right to more digits than
+    /// a binary64 has. <c>null</c> = rejected by §2023:15.84.3 r2.</summary>
+    [GeneratedCodeCallable, CorrectlyRounded]
+    public static double SqrtWide(CobolWide? x, int scale) => x is { } v ? Sqrt(v.ToDec(scale)) : double.NaN;
+
+    /// <summary>SQRT under STANDARD-DECIMAL arithmetic (§2023:15.84.4 RV2 — the 34-digit correctly-rounded value)
     /// §2023:15.84.3 AR2's "zero or positive" is the runtime's value screen here (the bind-time class
     /// screen cannot see values): a negative argument is EC-ARGUMENT-FUNCTION with the §2023:15.3 default 0.</summary>
     [GeneratedCodeCallable]
@@ -623,8 +654,12 @@ public static class NumericFunctions
 
     /// <summary>§2023:15.35 EXP10 of a floating argument, as <see cref="Exp(double)"/>.</summary>
     [GeneratedCodeCallable]
-    public static double Exp10(double x) =>                    // §2023:15.35: 10 ** argument (COBOL-2002+)
-        double.IsFinite(x) ? NumericResults.InBinary64Range(Math.Pow(10, x), nonzero: true, "EXP10") : Math.Pow(10, x);
+    public static double Exp10(double x) =>                    // §2023:15.35 — 10 ** argument (COBOL-2002+)
+        double.IsFinite(x) ? NumericResults.InBinary64Range(PowerOfTen(x), nonzero: true, "EXP10") : Math.Pow(10, x);
+
+    /// <summary>10^x: the binary64 nearest it for an integer x, where the power is a decimal number, else the approximation.</summary>
+    private static double PowerOfTen(double x) =>
+        Math.Abs(x) <= 400 && x == Math.Truncate(x) ? CobolFloat.ScaledToDouble(1, -(int)x) : Math.Pow(10, x);
 
     /// <summary>§2023:15.35 EXP10 of an exact argument: 10^i · 10^f, as <see cref="Exp(CobolDec)"/> (condition number
     /// |x|·ln 10).</summary>
@@ -634,7 +669,7 @@ public static class NumericFunctions
         if (NumericArguments.IsBinary64(x, out double d)) return Exp10(d);
         if (!(Math.Abs(d) is >= 1 and <= 400)) return NumericResults.InBinary64Range(Math.Pow(10, d), nonzero: true, "EXP10");
         double i = Math.Truncate(d);
-        return NumericResults.InBinary64Range(Math.Pow(10, i) * Math.Pow(10, FractionAfter(x, i)), nonzero: true, "EXP10");
+        return NumericResults.InBinary64Range(PowerOfTen(i) * Math.Pow(10, FractionAfter(x, i)), nonzero: true, "EXP10");
     }
 
     /// <summary>§2023:15.35 EXP10 of an exact argument of any form, as <see cref="Exp(CobolExact)"/>.</summary>

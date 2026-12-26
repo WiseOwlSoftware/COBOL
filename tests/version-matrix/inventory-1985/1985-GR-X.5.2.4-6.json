@@ -2,9 +2,9 @@
  "rule-id": "1985-GR-X.5.2.4-6",
  "rule-digest": "cf4a5d7755eb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#__ResetStatics; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UnitStaticWs; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UnitStaticWs; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs",
  "test-ref": "conformance:cases/X.5.2@1985-CALL-STATEMENT/g85_f02_03",
- "notes": "§1985:X.5.2.4 GR6: \"If the called program possesses the initial attribute, it and each program directly or indirectly contained within it, is placed into its ...\" Observed at --std 85: INITIAL programs and the ones they contain restarted at each call. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-11.10.4-3, GR-14.6.2.3.2-2, GR-13.5.4-2).",
+ "notes": "§1985:X.5.2.4 GR6: \"If the called program possesses the initial attribute, it and each program directly or indirectly contained within it, is placed into its ...\" Observed at --std 85: INITIAL programs and the ones they contain restarted at each call. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-11.10.4-3, GR-14.6.2.3.2-2, GR-13.5.4-2). retired-witness: src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#__ResetStatics (the static items of a unit are the fields of a storage object the run unit owns, which nothing resets at its start or end (kb/Work PB9767))",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

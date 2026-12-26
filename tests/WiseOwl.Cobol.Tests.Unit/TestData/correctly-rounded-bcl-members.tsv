@@ -26,6 +26,7 @@ System.Int128::Boolean op_GreaterThan(System.Int128, System.Int128)	integer, big
 System.Int128::Boolean op_GreaterThanOrEqual(System.Int128, System.Int128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Int128::Boolean op_Inequality(System.Int128, System.Int128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Int128::Boolean op_LessThan(System.Int128, System.Int128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
+System.Int128::Boolean op_LessThanOrEqual(System.Int128, System.Int128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Int128::Boolean TryFormat(System.Span`1[System.Char], Int32 ByRef, System.ReadOnlySpan`1[System.Char], System.IFormatProvider)	the text of a value or of a raise (culture-fixed or a message): it computes no binary64 result
 System.Int128::Double op_Explicit(System.Int128)	integer-to-binary64 or binary64-to-integer conversion: one rounding to nearest even (IEC 60559 5.4.1), or a truncation
 System.Int128::Int32 CompareTo(System.Int128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
@@ -54,6 +55,7 @@ System.Int32::Int32 Parse(System.String, System.IFormatProvider)	integer, big-in
 System.Int64::System.String ToString(System.IFormatProvider)	the text of a value or of a raise (culture-fixed or a message): it computes no binary64 result
 System.InvalidOperationException::Void .ctor(System.String)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
 System.Math::Double Abs(Double)	an IEC 60559 operation that is correctly rounded or exact (square root, absolute value, round to integral, fused multiply-add, next-up and next-down, classification, comparison, sign)
+System.Math::Double Clamp(Double, Double, Double)	an IEC 60559 operation that is correctly rounded or exact (square root, absolute value, round to integral, fused multiply-add, next-up and next-down, classification, comparison, sign)
 System.Math::Double BitDecrement(Double)	an IEC 60559 operation that is correctly rounded or exact (square root, absolute value, round to integral, fused multiply-add, next-up and next-down, classification, comparison, sign)
 System.Math::Double BitIncrement(Double)	an IEC 60559 operation that is correctly rounded or exact (square root, absolute value, round to integral, fused multiply-add, next-up and next-down, classification, comparison, sign)
 System.Math::Double Floor(Double)	an IEC 60559 operation that is correctly rounded or exact (square root, absolute value, round to integral, fused multiply-add, next-up and next-down, classification, comparison, sign)
@@ -73,6 +75,7 @@ System.MemoryExtensions::System.ReadOnlySpan`1[System.Char] AsSpan(System.String
 System.Nullable`1::Boolean get_HasValue()	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
 System.Nullable`1::T GetValueOrDefault()	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
 System.Nullable`1::T GetValueOrDefault(T)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
+System.Nullable`1::Void .ctor(T)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
 System.Numerics.BigInteger::Boolean get_IsZero()	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Numerics.BigInteger::Boolean op_Equality(System.Numerics.BigInteger, System.Numerics.BigInteger)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Numerics.BigInteger::Boolean op_GreaterThanOrEqual(System.Numerics.BigInteger, System.Numerics.BigInteger)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
@@ -187,5 +190,7 @@ System.Int128::System.Int128 get_MaxValue()	integer constant: exact, no floating
 System.Int128::System.Int128 get_MinValue()	integer constant: exact, no floating-point library behind it
 System.Runtime.CompilerServices.RuntimeHelpers::Void InitializeArray(System.Array, System.RuntimeFieldHandle)	copies the constant bytes of a static array initializer: a data copy, computes none
 System.Math::Double ScaleB(Double, Int32)	scaling a binary64 by a power of two (IEC 60559 5.3.3 scaleB): exact unless the result leaves the finite range, and the bodies scale 1.0 by a constant
+System.Math::Int64 Abs(Int64)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
+System.Math::Int64 Max(Int64, Int64)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Int128::Void .ctor(UInt64, UInt64)	builds an integer from its two 64-bit halves: exact, no floating-point library behind it
 System.UInt128::System.UInt128 get_MaxValue()	integer constant: exact, no floating-point library behind it

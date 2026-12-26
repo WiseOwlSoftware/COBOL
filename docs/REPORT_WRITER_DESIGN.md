@@ -529,8 +529,8 @@ off-by-one through every later counter check.
   §2023:8.4.2.2.3 SR1 whether or not a report entry spells the same. **A report entry takes part in §2023:8.4.6.2.1 GR3 with the
   data items, in the lookup itself**: `SymbolTable.NearestDeclaringData` and
   `NearestDeclaringConditions`, the narrowings of a qualified data-name or condition-name set (asked by
-  `SymbolTable.DataNameCandidates`, both arms of a data-name, and `SymbolTable.IdentifyConditionName`; `NearerNameOfAnotherClassHides` and
-  `DeclaredNearerThan` ask the same for the index-name, capacity register and constant classes), keep the survivors of the
+  `SymbolTable.DataNameCandidates`, both arms of a data-name, and `SymbolTable.IdentifyConditionName`; `NearerNameHides`
+  asks the same for every other class), keep the survivors of the
   nearest declaring source element and leave NONE when the one resolver of §1985:X.1.3.8.2 GR1's set, `NameSet.NearestInNameSet`,
  finds a report entry of a nearer one that the written qualifiers reach — "if the name
   is declared in source element B, the item in source element B is the referenced item" (3) a)), however many farther

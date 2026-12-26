@@ -218,7 +218,7 @@ internal static class FunctionRecipes
         {
             NativeSdidi = new(IntrinsicBody.AnnuityExact, SdidiIntake.ModeExactThenDec),
             StandardSdidi = new(IntrinsicBody.AnnuityDec, SdidiIntake.ArithmeticDecPair),
-            Binary64 = new(IntrinsicBody.Annuity),
+            Binary64 = new(IntrinsicBody.Annuity, Binary64Intake.ExactThenDec),
         },
 
         // ── The exact parses, on the SDIDI in every mode and channel, so no compile-time working scale exists for them to be wrong about
@@ -255,7 +255,7 @@ internal static class FunctionRecipes
         IntrinsicFunction.Sqrt => new NumericRecipe
         {
             StandardSdidi = new(IntrinsicBody.SqrtDec, SdidiIntake.ArithmeticDec),
-            Binary64 = new(IntrinsicBody.Sqrt, Binary64Intake.SdidiLead),
+            Binary64 = new(IntrinsicBody.Sqrt, Binary64Intake.WideLead, IntrinsicBody.SqrtWide),
         },
         // Under a standard mode: the exact 34-digit constants (§2023:15.27.3 RV3, §2023:15.73.3 RV3) and the powers of the equivalent expressions
         // (§2023:15.34.4 RV1, §2023:15.35.4 RV1), through the same CobolDec.Pow the hand-written ** uses (§2023:8.8.1.5.4), so the function and

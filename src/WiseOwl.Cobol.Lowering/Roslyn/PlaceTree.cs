@@ -63,9 +63,9 @@ internal sealed partial class PlaceTree
     private readonly Func<string, bool> _isStaticMember;
     private readonly IReadOnlyDictionary<string, string> _profileOwners;
     private readonly IReadOnlySet<string> _referenceBridges;
-    private readonly IReadOnlyDictionary<string, bool> _cellProperties;
+    private readonly IReadOnlySet<string> _cellProperties;
     private readonly ImmutableArray<ModuleType> _containers;
-    private readonly IReadOnlyDictionary<string, bool> _pointerFields;
+    private readonly IReadOnlySet<string> _pointerFields;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
     private readonly Dictionary<MethodLocal, int> _identified = [];
 
@@ -73,19 +73,19 @@ internal sealed partial class PlaceTree
     internal Func<PositionEvaluated, EmitExpr>? EvaluatedPosition { get; set; }
     private readonly Dictionary<MethodLocal, EmitPlace> _boundPlaces = [];   // a position local that is no local of the body: a lambda's parameter, or a variable its environment captured
 
-    /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="isStaticMember"/> answers whether a member of the
-    /// class is static: <c>StorageTierSlice.IsStaticMember</c>, the one rule the declarations follow too (a root field, a static ADDRESS-OF cell, a BASED bridge's address, an index cell). <paramref name="profileOwners"/> maps each <c>NumProfile</c> field the unit's code may
+    /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="isStaticMember"/> answers whether a data member
+    /// is in the unit's static storage: <c>StorageTierSlice.IsStaticMember</c>, the one rule the declarations follow too (a root field, an ADDRESS-OF cell, a BASED bridge's address, an index cell; <see cref="StaticStorage"/>). <paramref name="profileOwners"/> maps each <c>NumProfile</c> field the unit's code may
     /// name to the qualified name of the program class that declares it (<c>TreeEmission.ProfileOwners</c>): the unit's own class, or a containing program's for a GLOBAL item.
     /// <paramref name="referenceBridges"/> are the members of the class that alias a containing program's storage by reference (its GLOBAL bridges): a root or an index cell
     /// of that name is the variable the bridge's getter returns, never a field of the class. <paramref name="cellProperties"/>
     /// are the cells that are properties of the class rather than fields (an EXTERNAL area's run-unit cell, a BASED item's dereferencing cell; <c>ObjectCellEmitter.CellProperties</c>): a
     /// root of that name is the value its getter returns, which is no place. <paramref name="containerClasses"/> are the qualified names of the
     /// unit's containing programs' classes, nearest first: the classes a walk out through <see cref="MemberNames.OuterField"/> passes (<see cref="ReportEngine"/>).
-    /// <paramref name="pointerFields"/> are the implicit data-address pointers of the unit's BASED items (<c>ManagedPointer</c> fields of the class), each to whether it is static
-    /// (<c>ObjectCellEmitter.PointerFieldStatics</c>): the members a <see cref="PositionPointerOffset"/> reads.</summary>
+    /// <paramref name="pointerFields"/> are the implicit data-address pointers of the unit's BASED items (<c>ManagedPointer</c> fields;
+    /// <c>ObjectCellEmitter.PointerFields</c>): the members a <see cref="PositionPointerOffset"/> reads.</summary>
     public PlaceTree(EmitBuilder builder, NameAllocator names, string selfType, Func<string, bool> isStaticMember,
         IReadOnlyDictionary<string, string> profileOwners, IReadOnlySet<string> referenceBridges,
-        IReadOnlyDictionary<string, bool> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlyDictionary<string, bool> pointerFields)
+        IReadOnlySet<string> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlySet<string> pointerFields)
     {
         _pointerFields = pointerFields;
         _b = builder;
@@ -388,7 +388,10 @@ internal sealed partial class PlaceTree
     public EmitExpr CountOf(OdoGroupPlace group) => ToOccurrence(CountRead(group.Depending));
 
     /// <summary>The characters of the view <paramref name="v"/>'s window at <paramref name="length"/> positions.</summary>
-    private EmitExpr WindowRead(RedefViewPlace v, int length) => AreaRead(v, RuntimeRefs.StorageCell.Window, RuntimeRefs.CharacterArea.Window, WindowStart(v), _b.Constant(Int, length));
+    private EmitExpr WindowRead(RedefViewPlace v, int length) => WindowRead(v, _b.Constant(Int, length));
+
+    /// <summary>The characters of the view <paramref name="v"/>'s window at a length the program computes: an occurs-depending group's current extent.</summary>
+    private EmitExpr WindowRead(RedefViewPlace v, EmitExpr length) => AreaRead(v, RuntimeRefs.StorageCell.Window, RuntimeRefs.CharacterArea.Window, WindowStart(v), length);
 
     /// <summary>The one read of a view's area, by what holds the area: a cell-backed class's through its <c>StorageCell</c> (<paramref name="ofCell"/>), a REDEFINES
     /// class's through the address of its <c>CharacterArea</c> (<paramref name="ofArea"/>); both copy the window's own positions. The two take the same <paramref name="window"/>
@@ -414,8 +417,15 @@ internal sealed partial class PlaceTree
         Received(v, recordReceipt, _b.Do(AreaCall(v, AccessDir.Receiving, new(ofCell, ofArea), window)));
 
     /// <summary>The store of <paramref name="image"/> through the byte window of the view <paramref name="v"/> (<see cref="AreaWrite"/>).</summary>
-    private EmitStmt WindowWrite(RedefViewPlace v, EmitExpr image, bool recordReceipt = true) =>
-        AreaWrite(v, recordReceipt, RuntimeRefs.StorageCell.StoreWindow, RuntimeRefs.CharacterArea.StoreWindow, WindowStart(v), _b.Constant(Int, v.Width), image);
+    private EmitStmt WindowWrite(RedefViewPlace v, EmitExpr image, bool recordReceipt = true) => WindowWrite(v, _b.Constant(Int, v.Width), image, recordReceipt);
+
+    /// <summary><see cref="WindowWrite(RedefViewPlace, EmitExpr, bool)"/> over the first <paramref name="length"/> positions of the window.</summary>
+    private EmitStmt WindowWrite(RedefViewPlace v, EmitExpr length, EmitExpr image, bool recordReceipt) =>
+        AreaWrite(v, recordReceipt, RuntimeRefs.StorageCell.StoreWindow, RuntimeRefs.CharacterArea.StoreWindow, WindowStart(v), length, image);
+
+    /// <summary>Whether the storage image of the group <paramref name="group"/> is the characters of its window: an alphanumeric or a national group view. Its current
+    /// extent is then a window of that length, so no position past it is referenced.</summary>
+    private static bool ImageIsWindow(Place group) => group is RedefViewPlace { ViewItem.IsGroup: true, Coding: null or NationalWindow };
 
     /// <summary>The store <paramref name="store"/> through the view <paramref name="v"/>, recorded as a receiving reference on its area's cell when the view is one of a class located by a
     /// data-address pointer whose description holds a table of a fixed or DEPENDING occurrence count (<see cref="PlaceFacts.RecordsReceipt"/>): one block of the store and
@@ -695,6 +705,21 @@ internal sealed partial class PlaceTree
         { Subscript: { } subscript } => _b.Call(RequirePositiveSubscript, null, ToOccurrence(PositionOf(subscript))),
     };
 
+    /// <summary>The value <paramref name="value"/>, a <c>long</c>, after the tests of the bounds of <paramref name="p"/> as a sending operand, in the order of its
+    /// identification, with no access of its storage: a subscript of a dynamic-capacity table is tested against the current capacity (§2023:8.5.1.9.2).</summary>
+    public EmitExpr AfterBoundsTests(Place p, long value)
+    {
+        EmitExpr result = LongConstant(value);
+        foreach (var test in ItemIdentification.BoundsTests(p))
+        {
+            var made = test is { DynamicTable: { } table, Subscript: { } subscript }
+                ? _b.Call(Displacement, null, ToOccurrence(PositionOf(subscript)), Capacity(Walk(table, AccessDir.Sending)), LongConstant(1))
+                : BoundsTest(test);
+            result = _b.Call(RuntimeRefs.CobolTable.AfterTest, null, result, ToLong(made));
+        }
+        return result;
+    }
+
     /// <summary>Identifier-1's positions under a slice, an <c>int</c>: its static count or, for an item whose length is a run-time value, the length of its read.</summary>
     private EmitExpr SlicedPositions(RefModPlace r) => r.StaticInnerPositions is { } size ? _b.Constant(Int, size) : _b.Call(StringLength, SliceBase(r));
 
@@ -866,22 +891,21 @@ internal sealed partial class PlaceTree
     }
 
     private Access RootField(RootFieldSegment root) =>
-        _cellProperties.TryGetValue(root.MemberClrName, out bool isStatic)
-            ? new Access(null, _b.Call(new MethodRef(_self, "get_" + root.MemberClrName, [], StorageTypes.Of(root.Type), isStatic, 0, MethodRole.Getter, [], false),
-                isStatic ? null : _b.Load(_b.ThisAt(_self))), null, root.Type)
+        _cellProperties.Contains(root.MemberClrName)
+            ? new Access(null, _b.Call(new MethodRef(_self, "get_" + root.MemberClrName, [], StorageTypes.Of(root.Type), false, 0, MethodRole.Getter, [], false),
+                _b.Load(_b.ThisAt(_self))), null, root.Type)
             : Placed(Member(root.MemberClrName, StorageTypes.Of(root.Type)), root);
 
     /// <summary>The value of the root <paramref name="root"/> names, read through its storage and never through a guard: the cell a statement
     /// holds while it identifies a class's storage once (<see cref="PlaceIdentification.Declare"/>).</summary>
     public EmitExpr RootStorage(RootFieldSegment root) => Value(RootField(root));
 
-    /// <summary>A member of the program class that holds storage: its field, static when the class declares it static (<c>StorageTierSlice.IsStaticMember</c>), or, for a contained program's GLOBAL bridge, the
-    /// variable the bridge's getter returns (the containing program's storage, ISO §2023:13.18.27.4 GR2). Each prints as the member's name.</summary>
+    /// <summary>A member of the unit that holds storage: its field, of the unit's static storage (<c>StorageTierSlice.IsStaticMember</c>, <see cref="StaticStorage"/>) or of the instance, or, for a contained program's GLOBAL bridge, the
+    /// variable the bridge's getter returns (the containing program's storage, ISO §2023:13.18.27.4 GR2).</summary>
     private EmitPlace Member(string name, EmitType type)
     {
         if (_referenceBridges.Contains(name)) return Bridge(name, type);
-        bool isStatic = _isStaticMember(name);
-        return _b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, name, type, isStatic));
+        return _isStaticMember(name) ? StaticStorage.Member(_b, _self, name, type) : _b.FieldAt(_b.Load(_b.ThisAt(_self)), new FieldRef(_self, name, type, false));
     }
 
     /// <summary>The variable the by-reference property <paramref name="name"/> of the program class returns, read through its getter.</summary>
@@ -1025,7 +1049,8 @@ internal sealed partial class PlaceTree
     /// <summary>A group operand's character image as seen in direction <paramref name="dir"/>: the current-extent slice when the occurs-depending group uses its current extent
     /// (<see cref="PlaceFacts.UsesCurrentExtent"/>), else the full (maximum) image.</summary>
     private EmitExpr GroupImageAs(Place group, AccessDir dir, string context, bool transfer) => group is OdoGroupPlace o && PlaceFacts.UsesCurrentExtent(o, dir)
-        ? _b.Call(RuntimeRefs.String.Substring_Int32_Int32, GroupImage(o.Inner, transfer, context), _b.Constant(Int, 0), CurrentChars(o))
+        ? ImageIsWindow(o.Inner) ? WindowRead((RedefViewPlace)o.Inner, CurrentChars(o))
+        : _b.Call(RuntimeRefs.String.Substring_Int32_Int32, GroupImage(o.Inner, transfer, context), _b.Constant(Int, 0), CurrentChars(o))
         : GroupImage(group, transfer, context);
 
     /// <summary>The one reader of a bit or national GROUP's VALUE: its positions (<see cref="GroupPositions"/>), cut to §2023:13.18.38.4 GR8's current extent in direction
@@ -1134,7 +1159,8 @@ internal sealed partial class PlaceTree
     /// positions past the count unmodified. A zero extent is a no-op store, never a reference-modification violation: the window is the compiler's, not a reference modification
     /// the program wrote (<c>CobolString.WindowInto</c>).</summary>
     private EmitStmt ReceiveInto(OdoGroupPlace o, EmitExpr image, bool fromFile) =>
-        WriteGroupImage(o.Inner, _b.Call(WindowInto, null, GroupImage(o.Inner, transfer: fromFile), _b.Constant(Int, 1), CurrentChars(o), image, _b.Constant(Char, ' ')),
+        ImageIsWindow(o.Inner) ? AfterValue(o.Inner, image, value => WindowWrite((RedefViewPlace)o.Inner, CurrentChars(o), value, recordReceipt: true))
+        : WriteGroupImage(o.Inner, _b.Call(WindowInto, null, GroupImage(o.Inner, transfer: fromFile), _b.Constant(Int, 1), CurrentChars(o), image, _b.Constant(Char, ' ')),
             "occurs-depending group receive", fromFile);
 
     /// <summary>The full-image store into a group at a storage boundary (a FILE STATUS group, a file record area, an activation's copy-in and copy-out), never the
