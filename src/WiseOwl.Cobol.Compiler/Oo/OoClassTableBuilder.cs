@@ -154,8 +154,8 @@ internal static class OoClassTableBuilder
         // prototypes) joins the roster under the pinned accessor name (§2023:11.7.4 GR1a), so IMPLEMENTS conformance and
         // NameMethodSlots pair a prototype accessor with a class accessor by ONE roster key. §2023:11.7.2 prints
         // [AS literal-1] on the method-name-1 arm only: a property method's name is implementor-defined, so its selector
-        // never has one. OVERRIDE and FINAL are a class method's attributes (a prototype's are refused, §2023:11.7.3
-        // SR2/SR8). The word is what the METHOD-ID wrote: the method-name, or the property-name of a property method.
+        // never has one. FINAL is a class method's attribute (a prototype's is refused, §2023:11.7.3 SR8). A prototype's
+        // OVERRIDE is refused too (SR2), and is kept because SR4 speaks of a method definition without the phrase. The word is what the METHOD-ID wrote: the method-name, or the property-name of a property method.
         OoMethodSymbol MethodHeader(Core.MethodDefinitionContext m, OoClassSymbol? owner, bool isFactory)
         {
             var sel = m.methodPropertySelector();
@@ -174,7 +174,7 @@ internal static class OoClassTableBuilder
                 ClrName = sel is null ? DataItem.WordIdentifier(word) : rosterName,
                 Owner = owner!,
                 IsFactory = isFactory,
-                HasOverride = owner is not null && m.OVERRIDE() is not null,
+                HasOverride = m.OVERRIDE() is not null,
                 IsFinal = owner is not null && m.FINAL() is not null,
                 Accessor = sel is null ? '\0' : sel.GET() is not null ? 'G' : 'S',
                 PropertyName = sel is null ? null : word,
@@ -208,11 +208,11 @@ internal static class OoClassTableBuilder
                 if (m.OVERRIDE() is not null)
                     edition.Error(DiagnosticCatalog.MethodPrototypeOverrideOrFinal,
                         $"interface '{iname}', method '{pname}': the OVERRIDE phrase shall not be specified in a "
-                        + "method prototype (ISO §2023:11.7.3 SR2)");
+                        + $"method prototype ({edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR2", "§2023:11.7.3 SR2", y2014: "§2014:11.7.2 SR2")})");
                 if (m.FINAL() is not null)
                     edition.Error(DiagnosticCatalog.MethodPrototypeOverrideOrFinal,
                         $"interface '{iname}', method '{pname}': the FINAL clause shall not be specified in a "
-                        + "method prototype (ISO §2023:11.7.3 SR8)");
+                        + $"method prototype ({edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR8", "§2023:11.7.3 SR8", y2014: "§2014:11.7.2 SR8")})");
                 // §2023:10.6.2 SR4 (its restrictions a) to f)) — the ONE prototype-body screen every prototype kind shares, asking
                 // of a method prototype only what the method placement tables that also screen it do not.
                 PrototypeUnitRules.ScreenBody($"interface '{iname}', method '{pname}'", m.optionsParagraph(),
