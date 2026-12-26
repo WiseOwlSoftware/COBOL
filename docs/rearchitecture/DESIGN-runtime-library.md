@@ -2906,7 +2906,8 @@ uncovered one's release, through the fault-injecting medium's `BeforeOperation` 
 STATEMENTS, NEVER PUBLISHED AND RETIRED AROUND EACH ONE.** The uncovered connector owns ONE entry-mutex endpoint for
 its life (`HostRegionLocks.KeptEntryMutex`, `IHostMedium.KeptEntryMutex`, created at its first guarded change and disposed with
 its regions at the CLOSE or the abandonment of its OPEN: `SequentialConnector.TryHoldKeptEntryMutex`, `GiveUpEntryMutex`).
-The endpoint is a `SidecarRegionLocks` that PARKS what it releases (`SidecarRegionLocks.ParkingForPath`): the holder's lock file is
+The endpoint is a `SidecarRegionLocks` that PARKS that byte when it releases it (`SidecarRegionLocks.ParkingForPath`; the lock-file host's
+endpoints park the store mutex the same way, and retire every other byte, because a parked file for each record would grow with the file): the holder's lock file is
 RENAMED, its lock still held, from the held name `r<byte>-X-<id>` to the idle name `i<byte>-<id>` (`SidecarLockFiles.LockFileHolder.Rename`; ⛔
 WIRE VALUES), which no `Look` reads, so a parked file holds against no one; the next statement's hold renames it back and looks for
 other holders exactly as the publish-then-test protocol does for a fresh file. **⛔ WHERE SHARE MODES ARE MANDATORY (Windows) THE
@@ -2926,7 +2927,9 @@ Delete only) is refused at the open and reads `Live` as before, so toggling and 
 renaming arm a statement costs one rename, one listing and
 one rename (and the journal listing every entry step makes), where publishing and retiring the file and the lock directory
 was about ten metadata operations a record (SQ214A: 3 s alone, 19 to 30 s in 24 copies on a loaded ReFS volume; measured on
-this host over 20,000 WRITEs under `SHARING WITH ALL OTHER`, the mutex's share fell from about 32 s to about 6 s). The parked
+this host over 20,000 WRITEs under `SHARING WITH ALL OTHER`, the mutex's share fell from about 32 s to about 6 s; on the lock-file host the store mutex of a keyed statement costs 0.03 ms parked and 1.6 ms published and retired).
+An uncovered shared WRITE costs about 0.11 ms, of which the parked mutex is 0.03 ms and the journal listing 0.02 ms. A byte-range mutex on a
+file of its own would save at most those two and leave a file beside every shared file for good, so the protocol stays as it is. The parked
 file keeps the lock directory standing for the connector's life, which the CLOSE ends (`SidecarLockFiles.RetireDirectory`'s
 rule, unchanged). A parking endpoint's first publication sweeps the dead idle files of its byte (`SweepIdle`: a run unit killed
 while it kept one leaves its file with the lock gone), so a killed writer's litter never grows past the next writer's start; a
