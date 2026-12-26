@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.62.2-4",
  "rule-digest": "b7b30deb4ad0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatusOperands; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatusTarget",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenStatusOperands; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenStatusTarget",
  "test-ref": "conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-not-validated; conformance:cases/13.18.62-VALIDATE-STATUS/pb7897-status-for-a-renames-entry; conformance:cases/13.18.62-VALIDATE-STATUS/pb7897_status_for_the_renamed_items; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-stages; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-SR-13_16_60_2-3",
  "notes": "§2014:13.18.62.2 SR4. Arms: an item that no VALIDATE covers refused (pb5577, COBOL9097); a level 66 entry refused (pb7897-status-for-a-renames-entry); the operand itself and its subordinates accepted (pb7897_status_for_the_renamed_items, 2002-SR-13_16_60_2-3)."
 }

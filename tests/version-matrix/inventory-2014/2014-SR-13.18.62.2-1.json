@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.62.2-1",
  "rule-digest": "fd91f04989b7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatus; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#StatusSender",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenStatus; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#StatusSender",
  "test-ref": "conformance:cases/13.18.62@2014-VALIDATE-STATUS-clause/2014-SR-13_18_62_2-1; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-move; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-SR-13_16_60_2-1; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-4",
  "notes": "§2014:13.18.62.2 SR1. Legal literal and identifier senders: 2002-SR-13_16_60_2-1 and 2002-GR-13_16_60_3-4. A literal that cannot be moved refused: pb5577-validate-status-move. identifier-1 not valid as a sending operand refused: the placed program."
 }

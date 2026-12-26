@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.11.3-3",
  "rule-digest": "5d7be493e107",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenEntry; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ContentCheck",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenEntry; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ContentCheck",
  "test-ref": "conformance:cases/13.16.11@2002-CLASS-clause/2002-GR-13_16_11_3-3; conformance:cases/13.18.11-CLASS/validate_class_every_operand",
  "notes": "§2002:13.16.11.3 GR3: each character is checked as by the class condition (§2002:8.8.4.1.3) and 'If the class condition is false, the data item's internal indicator is set to invalid on content.' Case (MATCH at --std 2002): FLD PIC X(3) CLASS IS ALPHABETIC; 'A1C' gives the ERROR ON CONTENT status (BAD:E), 'ABC' the NO ERROR ON CONTENT status (GOOD:N). The clause's operand is bound as a class condition on the subject (ClassTest in ScreenEntry) and evaluated in the content stage."
 }

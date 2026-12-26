@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-79",
  "rule-digest": "541d59c08404",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-79; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#Expand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#FormatTest",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-79; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#Expand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateChecks.cs#FormatTest",
  "test-ref": "conformance:cases/14.9.50-VALIDATE/pb5577-validate-usage-format; conformance:cases/14.9.50-VALIDATE/pb5577-validate-format-stage; conformance:cases/14.9.50-VALIDATE/pb5577-validate-edited-format; conformance:cases/14.9.50-VALIDATE/pb7235-validate-packed-sign-and-range",
  "notes": "§2014:A.1 item 79. The invalid-on-format lines change under another test. All four ran at 2014."
 }

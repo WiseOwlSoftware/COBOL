@@ -127,7 +127,7 @@ internal sealed class CompilationGroupBinder
 
         // §2023:13.18.62.3 SR4 asks every VALIDATE statement of the group (a GLOBAL entry's VALIDATE-STATUS clause may name an item only a contained
         // program validates), so it is asked once the procedure binding of every element has run.
-        ValidateBinder.ScreenStatusOperands(
+        ValidationClauseScreen.ScreenStatusOperands(
             [.. ctx.AllBinders().Select(b => b.State.ValidationBindings)]);
 
         ValidationSchedule.Run(ctx, directives.FlagEvents);

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.40.3-18",
  "rule-digest": "bb40f7f96b0f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#FormatTest; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateChecks.cs#FormatTest; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
  "test-ref": "conformance:cases/13.18.40@2014-PICTURE-clause/2014-GR-13_18_40_3-18; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_3-18; conformance:wiseowl/cases/13.18.40-PICTURE/pb5577_validate_picture_locale",
  "notes": "§2014:13.18.40.3 GR18. Arms: takes effect in format validation, by indirect reference and by character class (2002-GR-13_16_38_3-18); the monetary specification of the locale (pb5577_validate_picture_locale: [$1] valid, [1$] invalid); direct reference to the item that carries the clause (the placed program: invalid content sets the status and valid content clears it)."
 }

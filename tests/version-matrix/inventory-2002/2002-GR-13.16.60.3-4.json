@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.60.3-4",
  "rule-digest": "17bfbd747710",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStatuses; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#StatusSender",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStatuses; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#StatusSender",
  "test-ref": "conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-4",
  "notes": "§2002:13.16.60.3 GR4: the phrases take effect 'by executing an implicit MOVE statement in which literal-1 or the current content of the data item referenced by identifier-1 is the sending operand'. StatusSender binds the sender and stage five emits the MOVE to the subject. Case at --std 2002: identifier-1 WS-OKCODE changed from its VALUE 'OK1' to 'OK2' before the VALIDATE -> [OK2  ] (current content, padded to PIC X(5)); literal 'BAD' -> [BAD  ]; MATCH."
 }

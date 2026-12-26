@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-13.16.29.1",
  "rule-digest": "9d740badf062",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateInvalidClause; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#SubjectClassAdmits",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateInvalidClause; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#SubjectClassAdmits",
  "test-ref": "conformance:cases/13.16.29@2002-INVALID-clause/2002-FMT-13_16_29_1",
  "notes": "§2002:13.16.29.1 prints INVALID WHEN condition-1. The read's defect (COBOL1708 facility decline at 2002) no longer reproduces on the pinned build: the case ('01 WS-AGE PIC 999 INVALID WHEN WS-AGE > 150.') compiles and runs at --std 2002, MATCH (42 / 43 / IN RANGE). A compiler refusing the clause would fail the case. The 2002-GR-13.16.29.3-1/-3 cases (VALIDATE reaching the clause) also pass at 2002."
 }
