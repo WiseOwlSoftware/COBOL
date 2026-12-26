@@ -80,7 +80,7 @@ $nistRoadmap = @"
 
 ## 0. Current State
 
-- NIST guard: 95 NC-series tests at 100% (guard.sh).
+- NIST guard: `scripts/guard-fast.sh`, over the population of `tests/nist/corpus.tsv`.
 - NIST available: 459 programs across 16 suites; IC, IF, IX, SQ, ST, RL, SM, CM, DB, SG, RW not yet attempted.
 
 ## 1. Goals
