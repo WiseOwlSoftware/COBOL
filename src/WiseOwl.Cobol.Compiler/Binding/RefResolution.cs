@@ -43,7 +43,7 @@ public static class DeferredShapes
             "an expression subscript outside a statement",
         DeferredShape.DeferredSegmentOperand =>
             "a subscript whose operand is not yet implemented",
-        _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, "DeferredShape without a description (kb/Work PB1030)"),
+        _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, "DeferredShape without a description"),
     };
 }
 
@@ -98,7 +98,7 @@ public sealed class RefResolution
     private void RequireNoPlace()
     {
         if (Outcome == RefOutcome.Place)
-            throw new InvalidOperationException($"reference '{Written}' resolved; it has no refusal (kb/Work PB1030)");
+            throw new InvalidOperationException($"reference '{Written}' resolved; it has no refusal");
     }
 
     /// <summary>The place, or null with a diagnostic guaranteed, for a position whose caller has no node that can

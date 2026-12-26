@@ -547,7 +547,7 @@ public static class CobolFile
     /// for a creation the host refuses; <c>FileConnector.Open</c>). The content that §2023:12.4.5.3 GR3b itself calls
     /// not consistent, empty or carrying a control character, is '31' before this is asked.</para></summary>
     [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
-        Justification = "The mapping of a target that is not a path is documented as lower case with a .txt extension (docs/CONFORMANCE.md DOC-A.1-71, DOC-A.1-73): on a host whose file names are case-sensitive, upper case names another file.")]
+        Justification = "The mapping of a target that is not a path is documented as lower case with a.txt extension (docs/conformance DOC-A.1-71, DOC-A.1-73): on a host whose file names are case-sensitive, upper case names another file.")]
     internal static string ResolveHostPath(string assignTarget)
     {
         // An empty target identifies no physical file, and the empty host path is exactly how a connector says

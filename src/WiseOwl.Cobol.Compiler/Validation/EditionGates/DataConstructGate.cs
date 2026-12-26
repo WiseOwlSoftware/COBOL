@@ -202,7 +202,7 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
         if (ctx.pictureLocalePhrase() is not null) Check(Constructs.PictureLocaleFormat22002, "the PICTURE LOCALE phrase (format 2)");
     }
 
-    /// <summary>The Format 2 (table) VALUE clause (ISO §2023:13.18.40 → §2023:13.18.63.2): a COBOL-2002 introduction
+    /// <summary>The Format 2 (table) VALUE clause (ISO §2023:13.18.63.2): a COBOL-2002 introduction
     /// (literals keyed to OCCURS occurrences by a mandatory FROM (subscript) phrase). Recognition-based on the
     /// presence of a <c>valueClauseTablePhrase</c>: the binder drops the table spec on every §2023:13.18.63.3 SR
     /// violation (no OCCURS, bad subscript, …), so a bound-arm gate would lose the 0900 on those paths, the same

@@ -501,7 +501,7 @@ public sealed partial class SpecialNamesBinder
         string textWritten = WrittenSource.Of(lit);
         if (CobolLiteral.IsStringLiteral(text)) return CobolLiteral.Decode(text);
         throw new InvalidOperationException($"'{textWritten}' is neither a quoted literal nor a concatenation expression — "
-            + "the caller shall refuse an operand of any other form before decoding it (kb/Work PB791)");
+            + "the caller shall refuse an operand of any other form before decoding it");
     }
 
     /// <summary>The one-character rule a THROUGH (or, in an alphabet, ALSO) phrase imposes on its operands:

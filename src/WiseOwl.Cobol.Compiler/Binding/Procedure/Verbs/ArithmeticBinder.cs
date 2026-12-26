@@ -353,7 +353,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBindContext h
                 ? new BoundNop()
                 : throw new InvalidOperationException($"COMPUTE right side '{WrittenSource.Of(boolExpr)}' below COBOL-2002 is "
                     + "neither a sole value operand nor a boolean operator the edition refuses: the grammar's booleanFactor "
-                    + "has an alternative ComputeFormats.SoleValueOperand does not know (kb/Work PB6868)");
+                    + "has an alternative ComputeFormats.SoleValueOperand does not know");
         }
         var rhs = host.Cond.Boolean.BindBoolExpr(boolExpr);
         // SR3 (§2023:14.9.8): the expression shall not consist solely of the figurative constant all

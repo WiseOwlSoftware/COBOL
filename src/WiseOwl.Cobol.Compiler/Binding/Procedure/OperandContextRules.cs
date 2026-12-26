@@ -63,6 +63,6 @@ internal static class OperandContextRules
             + "§2023:8.8.1.1's class screen governs the position, whether §2023:13.18.38.3 r7's index-name screen applies, "
             + "whether the class screen admits a class-index operand, and whether §2023:8.8.2 makes a class-boolean "
             + "operand a legal alternative to the numeric ones. A context that declares none "
-            + "acquires §2023:8.8.1.1 by default, which is the shape of kb/Work PB169–PB172."),
+            + "acquires §2023:8.8.1.1 by default."),
     };
 }

@@ -148,7 +148,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     internal void IndexLapsedTypeMembers()
     {
         if (_lapsedTypeMembers is not null)
-            throw new InvalidOperationException("the lapsed type members are indexed once, by ExpandTypesPass (kb/Work PB2296)");
+            throw new InvalidOperationException("the lapsed type members are indexed once, by ExpandTypesPass");
         var index = new Dictionary<CobolName, List<DataItem>>();
         foreach (var declaration in TypeDeclarationsOf(null).Where(d => d.ReferencedByTypeClause))
             foreach (var member in RecordTree.DescendantsOf(declaration))

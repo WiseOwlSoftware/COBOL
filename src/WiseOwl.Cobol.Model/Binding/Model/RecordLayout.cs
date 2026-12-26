@@ -86,7 +86,7 @@ internal static class RecordLayout
         measure is >= 0 and <= MaxMeasure ? (int)measure
         : throw new InvalidOperationException(
             $"internal compiler error: a data item size of {measure} reached the narrowing to int; only an item within the "
-            + $"{MaxCharacterPositions:N0}-position limit may be narrowed (RecordLayout.ItemSize, kb/Work PB5695)");
+            + $"{MaxCharacterPositions:N0}-position limit may be narrowed (RecordLayout.ItemSize)");
 
     /// <summary>The one conversion of a run-time bound that is not a data item's size, a dynamic-length item's maximum (Annex A.1 item
     /// 62 allows 1,073,741,791 characters) summed into a record's maximum length, a dynamic-capacity table's expected capacity, to

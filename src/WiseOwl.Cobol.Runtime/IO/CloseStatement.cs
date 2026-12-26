@@ -39,15 +39,15 @@ internal readonly struct CloseStatement(FileRegistry registry, string name)
         if (cell.HasFlag(CloseSymbol.NotApplicable))
             throw new InvalidOperationException(
                 $"CLOSE {format} reached a {c.Category} connector '{name}' — Table 14 marks that cell N/A and "
-                + "§2023:14.9.6.3 SR1 rejects it at bind time (kb/Work PB140/PB235)");
+                + "§2023:14.9.6.3 SR1 rejects it at bind time");
         // Symbols a, b, d and f manipulate a unit, a volume pointer or a reel position. No supported medium is
         // in category (b) or (c) (PhysicalFileCategory), so no reachable cell carries one; performing the rest
         // of such a cell and silently dropping these would be a partial CLOSE reported as a whole one.
         if ((cell & Table14.UnitStructuredOnly) != 0)
             throw new InvalidOperationException(
                 $"CLOSE {format} on a {c.Category} file needs Table 14 symbols {cell & Table14.UnitStructuredOnly}, "
-                + "which require a reel/unit-structured medium — WiseOwl COBOL supports none (docs/CONFORMANCE.md "
-                + "§7, A.1 item 24); a new medium must implement them here (kb/Work PB235)");
+                + "which require a reel/unit-structured medium — WiseOwl COBOL supports none (docs/conformance "
+                + "§7, A.1 item 24); a new medium must implement them here");
         bool absent = c.OptionalNotPresent;   // read before the close (the file position indicator state survives it)
         // e) Close unit, non-unit-media branch: "Execution of this statement is considered successful. The file
         // remains in the open mode, the file position indicator is unchanged, the I-O status indicator for the

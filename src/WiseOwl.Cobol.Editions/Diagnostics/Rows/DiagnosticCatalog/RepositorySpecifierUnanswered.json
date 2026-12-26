@@ -25,10 +25,10 @@
   ],
   "doc": [
     "COBOL5962 — REPO-1: a REPOSITORY PROGRAM or FUNCTION specifier that neither the compilation group nor the",
-    "external repository answers (ISO §2023:12.3.8.3 SR14 / SR10; DESIGN-external-repository §8.2 step 4, §2023:8.3)."
+    "external repository answers (ISO §2023:12.3.8.3 SR14 / SR10; §2023:8.3)."
   ],
   "comment": [
-    "The external repository (ISO §2023:8.13; DESIGN-external-repository §14, the REPO-n placeholders).",
+    "The external repository (ISO §2023:8.13; the REPO-n placeholders).",
     "A compilation that READS an entry reports these: the resolver's (§2023:8.2, §2023:8.3, RepositoryIndexCache) and the",
     "--repository-check comparison's (§2023:9.2, RepositoryCheck). REPO-6 (COBOL5976, below) is the OO slice's; REPO-13 is COBOL2969."
   ],

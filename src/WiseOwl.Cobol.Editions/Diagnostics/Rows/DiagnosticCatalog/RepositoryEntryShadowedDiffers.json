@@ -14,7 +14,7 @@
   "no1985Reason": "No1985Repository",
   "doc": [
     "COBOL5963 — REPO-2: a later entry of the external repository publishes the unit the resolver chose, from",
-    "another build, with a different signature (DESIGN-external-repository §8.6)."
+    "another build, with a different signature."
   ],
   "arms": [
     {

@@ -917,7 +917,7 @@ internal abstract class KeyedConnector : FileConnector
         (_kept, _attached) = (null, false);
         ForgetStore();
         (KeptSink ?? throw new InvalidOperationException(
-            $"'{HostPath}' holds a kept state but its connector was not registered through a FileRegistry — a registration defect (kb/Work PB3576)"))(kept);
+            $"'{HostPath}' holds a kept state but its connector was not registered through a FileRegistry — a registration defect"))(kept);
     }
 
     /// <summary>Where <see cref="RetireKept"/> hands the kept state: the registry that registered this connector, which keeps it for

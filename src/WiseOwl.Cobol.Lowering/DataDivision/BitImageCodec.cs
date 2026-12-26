@@ -98,7 +98,7 @@ internal static class BitImageCodec
         var parts = BitAreaParts(group, m => BitCarrierOf(s, m), n => SeedNodes.Text(s.B, new string('0', n)),
             (at, gap) => stored.TryGetValue(at, out var filler)
                 ? (filler.Bits == gap ? s.Read(s.StringPlace(filler.ClrName))
-                    : throw new InvalidOperationException($"the implicit filler after bit {at} of '{group.CobolName}' is {filler.Bits} bits, the walk's gap {gap} (kb/Work PB3564)"))
+                    : throw new InvalidOperationException($"the implicit filler after bit {at} of '{group.CobolName}' is {filler.Bits} bits, the walk's gap {gap}"))
                 : null);
         return s.Concat(parts);
     }
@@ -191,7 +191,7 @@ internal static class BitImageCodec
             ? b.Call(RuntimeRefs.String.Concat_StringArray, null, occurrences)
             : b.Call(RuntimeRefs.CobolBits.Strided, null, occurrences, s.I(BitLayout.StrideBits(m)),
                 s.Read(s.StringPlace((BitLayout.TablePadOf(m) ?? throw new InvalidOperationException(
-                    $"the strided bit table '{m.CobolName}' has no stored filler field (kb/Work PB3564)")).ClrName)));
+                    $"the strided bit table '{m.CobolName}' has no stored filler field")).ClrName)));
     }
 
     /// <summary>The C# name of the character area that stores bit member <paramref name="m"/> when it is the canonical of a

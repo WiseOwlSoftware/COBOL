@@ -453,7 +453,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
     {
         FunctionDeviceForm.Argument => true,
         FunctionDeviceForm.Value or FunctionDeviceForm.FixedDigits or FunctionDeviceForm.Literal => false,
-        _ => throw new InvalidOperationException($"OperandOrder: FunctionDeviceForm.{form} has no statement of whether its temporary reads its arguments' descriptions (kb/Work PB4124)"),
+        _ => throw new InvalidOperationException($"OperandOrder: FunctionDeviceForm.{form} has no statement of whether its temporary reads its arguments' descriptions"),
     };
 
     /// <summary>Hold <paramref name="operand"/> against a later argument's pre-ops, at <paramref name="index"/>: store it

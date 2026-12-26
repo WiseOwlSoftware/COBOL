@@ -390,7 +390,7 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
                 : throw new System.InvalidOperationException(
                     $"'{item.DisplayName}' is of a pointer class and its storage class has no "
                     + "backing StorageCell — a managed slot has nowhere to live (the implementor-defined D-SLOT "
-                    + "representation, DOC-A.1-210 and DOC-A.1-216; kb/Work PB231). Such a class must be Rejected at classification, never given a byte window.");
+                    + "representation, DOC-A.1-210 and DOC-A.1-216). Such a class must be Rejected at classification, never given a byte window.");
         // A dynamic-length member's content is not in the BYTES either: it rides the cell's
         // dynamic slot (§2023:8.5.1.10.3's "located elsewhere"), and a group over such members reads and writes as its
         // contiguous image (§2023:8.5.1.11.2). The same backstop as the pointer arm: only a cell has slots, and the
@@ -399,8 +399,8 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
             return cell is null
                 ? throw new System.InvalidOperationException(
                     $"'{item.DisplayName}' is or contains a dynamic-length item and its storage class "
-                    + "has no backing StorageCell — the content has nowhere to live (ISO §2023:8.5.1.10.3; kb/Work "
-                    + "PB1026). Such a class must be Rejected at classification, never given a byte window.")
+                    + "has no backing StorageCell — the content has nowhere to live (ISO §2023:8.5.1.10.3). "
+                    + "Such a class must be Rejected at classification, never given a byte window.")
                 : window with
                 {
                     Coding = DynSlotWindow.CarriedBySlot(item)

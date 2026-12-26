@@ -268,7 +268,7 @@ internal static class OoClassTableBuilder
             // is free whenever the class's own name was: a failure here is a defect of the naming convention.
             if (!usedCsNames.Add(sym.FactoryClrName))
                 throw new InvalidOperationException(
-                    $"factory class name '{sym.FactoryClrName}' of class '{name}' is already taken (kb/Work PB2921)");
+                    $"factory class name '{sym.FactoryClrName}' of class '{name}' is already taken");
             table.AddClass(sym);
             // The END CLASS and END METHOD names are §2023:10.7.3 SR4 / SR5, asked by Validation.EndMarkerPass.
             AddMethods(sym);

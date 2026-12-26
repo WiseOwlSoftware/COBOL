@@ -17,7 +17,7 @@
   "no1985Reason": "No1985Repository",
   "doc": [
     "COBOL2969 — a REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier whose externalized name selects one unit while a",
-    "DIFFERENT unit of the kind declares the specifier's word (determination D-R3, DESIGN-external-repository §8.3)."
+    "DIFFERENT unit of the kind declares the specifier's word (determination D-R3)."
   ],
   "arms": [
     {

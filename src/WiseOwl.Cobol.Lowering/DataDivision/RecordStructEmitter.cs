@@ -141,7 +141,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         // connectors; FileRegistration.Register closes anything it displaces.
         if (ctx.Data.UnitStaticWs && ctx.Data.Files.Declared.Count > 0)
             stmts.Add(Assign("__filesRegistered", SeedNodes.BoolType, b.Constant(SeedNodes.BoolType, false),
-                "internal file connectors → no open mode via re-registration (§2023:14.6.2.3.2 GR3; kb/Work PB168)"));
+                "internal file connectors → no open mode via re-registration (§2023:14.6.2.3.2 GR3)"));
         stmts.AddRange(Verbs.ScreenSectionEmitter.AttributeResets(b, ctx.Data, unit));   // action 4: the attributes of screen items
         var method = b.Stamp(new MethodDecl("__ResetStatics", [], new PrimitiveType(Primitive.Void), Nullability.Oblivious, true, Visibility.Internal, b.Block([.. stmts]), []));
         return method with { BlankLinesBefore = 1, Comments = [b.Stamp(new Comment("static WS → initial state (ISO §2023:14.6.2.3.2; §2023:14.9.5.4 GR3)", CommentPlacement.OwnLine))] };

@@ -85,7 +85,7 @@ internal sealed class OperandCharacters(NumericRenderer num)
             BoundFieldOperand field => Fields.Of(field.Place, deSign, sending, deviceComma: null),
             BoundCurrentRecord record => CurrentRecord(record),
             BoundPredefinedNull => throw new InvalidOperationException("the predefined NULL reached a character rendering: only a §2023:8.4.3.10.3 SR1 context "
-                + "binds it (LiteralOperandBinder.NullAdmittingOperand), and every such context renders it itself (kb/Work PB1427)"),
+                + "binds it (LiteralOperandBinder.NullAdmittingOperand), and every such context renders it itself"),
             // An arithmetic expression in a string position no general format admits, an index-name (refused in every character slot by §2023:13.18.38.3 SR7), an
             // address-identifier (class pointer) and a bind error are refused before emit; reaching one is a binder hole.
             _ => throw new InvalidOperationException($"no character image for the operand {op.GetType().Name}: the binder admits none in a character position (§2023:8.5.2.1 Table 2)"),

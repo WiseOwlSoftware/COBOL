@@ -88,7 +88,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
         var (module, staged, stagedByPath) = _staging
             ?? throw new InvalidOperationException(
                 $"program {name} registered outside ProgramTable.RegisterModule: a module registers only through its "
-                + "__CobolModule.EnsureRegistered() (kb/Work PB2097)");
+                + "__CobolModule.EnsureRegistered");
         var node = new ProgramNode
         {
             Path = path, Name = name, CallName = ExternalizedNames.Form(externalizedName ?? name), ParentPath = parentPath,
@@ -102,7 +102,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
         // already staged is a compiler defect: loud, never a silent replacement.
         if (stagedByPath.ContainsKey(path))
             throw new InvalidOperationException(
-                $"program {name} registered under the path '{path}', which module {module} already registered (kb/Work PB2843)");
+                $"program {name} registered under the path '{path}', which module {module} already registered");
         if (parentPath is not null)
         {
             // A containee whose container is unregistered would silently drop out of the GR4 cancel cascade
@@ -110,7 +110,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
             // defect and loud. A container is in its containee's own module (one source element).
             if (!stagedByPath.TryGetValue(parentPath, out var parent))
                 throw new InvalidOperationException(
-                    $"program {name} registered before its container {parentPath} — the registrar emits containers first (kb/Work PB154)");
+                    $"program {name} registered before its container {parentPath} — the registrar emits containers first");
             parent.Children.Add(node);
         }
         stagedByPath.Add(path, node);
@@ -261,7 +261,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
             if (_byPath.TryGetValue(n.Path, out var other))
                 throw new InvalidOperationException(
                     $"module {registrar} registers the path '{n.Path}' module {other.Module} already registered: a path "
-                    + "is formed by ProgramTable.OutermostPath / ContainedPath (kb/Work PB2843)");
+                    + "is formed by ProgramTable.OutermostPath / ContainedPath");
         // Run-unit start = initial state for the unit's static data (§2023:14.6.2.3.2 case 1), and run-unit termination
         // releases it (§2023:14.6.11 3/4/6), both through the run unit's one static-storage adoption. A reset
         // runs as it is adopted and may throw, so every unit's is adopted BEFORE any node is registered: a module whose

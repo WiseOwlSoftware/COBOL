@@ -17,7 +17,7 @@
     "ISO §2023:8.8.4.2.1 closes its general rules with an unnumbered sentence (cite.py stamps it \"13)\"): \"A relation",
     "condition shall contain at least one reference to an operand that is not a literal.\" It is neither a general",
     "format nor a syntax rule, so §2023:4.2.2 asks for its \"warning mechanism\" to indicate it. A WARNING by determination",
-    "(docs/CONFORMANCE.md D-RELLITERAL): the severity is implementor latitude, and the owner's precedence follows",
+    "(docs/conformance D-RELLITERAL): the severity is implementor latitude, and the owner's precedence follows",
     "GnuCOBOL 3.2, which warns (-Wconstant-expression) and compiles the relation."
   ],
   "arms": [

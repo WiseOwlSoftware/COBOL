@@ -12,7 +12,7 @@
   "no1985Reason": "No1985Repository",
   "doc": [
     "COBOL5965 — REPO-4: a repository entry's record or index is malformed or over the reader's limits",
-    "(DESIGN-external-repository §14, §15.2, §15.3)."
+    "."
   ],
   "arms": [
     {

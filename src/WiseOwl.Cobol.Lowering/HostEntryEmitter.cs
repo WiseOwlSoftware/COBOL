@@ -141,7 +141,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             if (!PublishedRecordShape.Renders(group))
                 throw new InvalidOperationException($"HostEntryEmitter: {(unit.IsFunction ? "function" : "program")} '{unit.Name}' has the group "
                     + $"'{group.CobolName}' as a formal or RETURNING item, which PublishedRecordShape.Renders refuses; the binder admits no such "
-                    + "shape (kb/Work PB3273), so a DOC-A.1-141 row and a compile-time refusal must precede any withholding (DESIGN-external-repository §7.2).");
+                    + "shape, so a DOC-A.1-141 row and a compile-time refusal must precede any withholding.");
             string name = CsNames.Allocate($"{CsNames.Sanitize(group.CobolName ?? "FILLER")}_Record", members);
             records.Add((group, name));
             return name;
@@ -266,7 +266,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             var body = new List<EmitStmt>();
             if (!unit.IsPrototype)
                 body.Add(b.Commented(b.Do(b.Call(new MethodRef(new ModuleType(ModuleNamespace.RegistrarClass), "EnsureRegistered", [], Void, true, 0), null)),
-                    "this assembly's programs, once per run unit (DESIGN-external-repository §11.2)"));
+                    "this assembly's programs, once per run unit"));
             // 1. Landing, before anything is activated. Only two ref
             //    parameters of one CLR type can refer to one variable. One description: one storage, so the earlier
             //    formal's cell is the later one's when the variable is one (the landing's AreSame arm). Two descriptions:

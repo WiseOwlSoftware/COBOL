@@ -608,7 +608,7 @@ internal static class Program
 
     private const string PointsBatchDescription =
         "Parse many (source, edition) entries in one process and print, per entry, the token stream of each parse node of the "
-        + "named rules as one JSON line (the conformance suite's coverage measure, DESIGN-conformance-suite.md section 3.4).";
+        + "named rules as one JSON line (the conformance suite's coverage measure).";
 
     private static HashSet<string> SplitRules(string list) =>
         [.. list.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];

@@ -120,7 +120,7 @@ internal sealed partial class GroupImageCodec
         PicCategory.Pointer => RuntimeRefs.PointerImage.Of_ManagedPointer,
         PicCategory.ProgramPointer => RuntimeRefs.PointerImage.Of_ProgramPointer,
         PicCategory.FunctionPointer => RuntimeRefs.PointerImage.Of_FunctionPointer,
-        _ => throw new InvalidOperationException($"'{slot.CobolName}' is slot-carried with no token image (kb/Work PB4838)"),
+        _ => throw new InvalidOperationException($"'{slot.CobolName}' is slot-carried with no token image"),
     }, null, value);
 
     /// <summary>The slot value the eight positions <paramref name="image"/> stand for, the inverse of <see cref="SlotImageOf"/>: the decoder of the slot-carried item's own category.</summary>
@@ -130,7 +130,7 @@ internal sealed partial class GroupImageCodec
         PicCategory.Pointer => RuntimeRefs.PointerImage.DataPointerOf,
         PicCategory.ProgramPointer => RuntimeRefs.PointerImage.ProgramPointerOf,
         PicCategory.FunctionPointer => RuntimeRefs.PointerImage.FunctionPointerOf,
-        _ => throw new InvalidOperationException($"'{slot.CobolName}' is slot-carried with no token image (kb/Work PB4838)"),
+        _ => throw new InvalidOperationException($"'{slot.CobolName}' is slot-carried with no token image"),
     }, null, image);
 
     /// <summary>The field's contribution to its group's image in its own CHARACTER alphabet: a nested group's <c>AsImage()</c>, a native fixed-point leaf's zoned/radix-2/BCD/IEEE image

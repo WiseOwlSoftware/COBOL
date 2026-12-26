@@ -14,7 +14,7 @@
   "rule1985": "§1985:IX.4.8.4 GR3 / §1985:VII.4.6.4 GR3 / §1985:VIII.4.8.4 GR3 / §1985:XIII.4.9.4 GR3",
   "doc": [
     "§2023:14.9.49.3 SR4 — a procedure of a declarative section is referenced from outside that section by a",
-    "statement other than PERFORM. An ERROR by determination (docs/CONFORMANCE.md §3)."
+    "statement other than PERFORM. An ERROR by determination (docs/conformance/3)."
   ],
   "arms": [
     {

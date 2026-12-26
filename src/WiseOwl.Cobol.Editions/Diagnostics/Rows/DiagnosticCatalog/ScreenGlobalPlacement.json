@@ -14,7 +14,7 @@
   "comment": [
     "The diagnostics of the screen description entry (ISO §2023:13.17) and its clauses, COBOL9771 to COBOL9810 and COBOL9820: one per",
     "syntax rule, reported by ScreenSectionBinder and ScreenTransferBinder with the rule of the edition in force, and the warnings of",
-    "docs/rearchitecture/DESIGN-screen-facility.md section 2.13."
+    ""
   ],
   "arms": [
     {

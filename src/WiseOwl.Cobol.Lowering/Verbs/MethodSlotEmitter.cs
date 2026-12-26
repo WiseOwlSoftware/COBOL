@@ -131,6 +131,6 @@ internal sealed class MethodSlotEmitter(DerivationFrame frame, ModuleType self, 
         var call = b.Call(OoSignatureNodes.MethodRefOf(self, target, m), b.Load(b.ThisAt(self)), ForwardingNodes.PassBound(b, m, parameters));
         var body = b.Block([.. Matched(b, m, () => ForwardingNodes.InvocationOf(b, parameters)), .. ForwardingNodes.ForwardingBody(b, call, returns, cast: false).Statements]);
         return OoSignatureNodes.WithRecord(b, b.Stamp(new MethodDecl(m.ClrName, parameters, returns, nullability, false, Visibility.Public, body, []))
-            with { Slot = slot, Overridden = overridden, Comments = [b.Stamp(new Comment($"METHOD-ID {m.Name}: its SUPER target's body (kb/Work PB5580)", CommentPlacement.OwnLine))] }, record);
+            with { Slot = slot, Overridden = overridden, Comments = [b.Stamp(new Comment($"METHOD-ID {m.Name}: its SUPER target's body", CommentPlacement.OwnLine))] }, record);
     }
 }

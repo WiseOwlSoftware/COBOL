@@ -70,7 +70,7 @@ public static class RuntimeConfig
     [
         // ── locale (Control/LocaleState.cs, the default locales a run unit determines once at activation) ──
         new(LocaleState.UserDefaultVariable, "locale",
-            "the run unit's USER-DEFAULT locale (LC_ALL USER-DEFAULT; the ambient locale of every locale-based collation, the IS LOCALE phrase) — owner decision Q2",
+            "the run unit's USER-DEFAULT locale (LC_ALL USER-DEFAULT; the ambient locale of every locale-based collation, the IS LOCALE phrase)",
             "a BCP 47 / CLDR locale tag (\"es-ES\", \"de_AT\", \"zh-Hant\"; a -u- extension such as \"de-u-co-phonebk\" is honored); blank = the root order; unset = the process culture",
             typeof(LocaleState), "Control/LocaleState.cs"),
         new(LocaleState.SystemDefaultVariable, "locale",
@@ -89,32 +89,32 @@ public static class RuntimeConfig
             typeof(CldrLocaleLoader), "Collation/Cldr/CldrLocaleLoader.cs"),
         new(CacheConfig.SizeVariable, "collation",
             "the collation key cache per collator: disabled, or its maximum number of keys",
-            "off | 0 | false = disabled; a positive integer = max entries; unset or blank = the default (8192); any other value stops the run (kb/Work PB5918)",
+            "off | 0 | false = disabled; a positive integer = max entries; unset or blank = the default (8192); any other value stops the run",
             typeof(CacheConfig), "Collation/Cache/CacheConfig.cs"),
         new(CacheConfig.EvictionVariable, "collation",
             "the key cache's eviction strategy",
-            "lru (default) = least recently used; fifo = oldest first; unset or blank = the default; any other value stops the run (kb/Work PB5918)",
+            "lru (default) = least recently used; fifo = oldest first; unset or blank = the default; any other value stops the run",
             typeof(CacheConfig), "Collation/Cache/CacheConfig.cs"),
         new(CollationRuntime.WarmupVariable, "collation",
             "decode the collation, grapheme and CLDR tables and resolve the default locale EAGERLY at the first run-unit activation boundary (CollationRuntime.Warmup) instead of lazily on first use",
-            "ON | 1 | TRUE | YES (case-insensitive) = warm up; OFF | 0 | FALSE | NO, unset or blank = lazy; any other value stops the run (kb/Work PB5918)",
+            "ON | 1 | TRUE | YES (case-insensitive) = warm up; OFF | 0 | FALSE | NO, unset or blank = lazy; any other value stops the run",
             typeof(CollationRuntime), "Control/CollationRuntime.cs"),
 
         // ── clock (IO/Clock.cs, the run unit's clock seam) ──
         new(SystemClock.PinVariable, "clock",
             "pin the run unit's clock (every ACCEPT temporal source and now-intrinsic) for a deterministic run across processes — the temporal conformance goldens' path",
-            "an invariant-culture date-time, optionally with a UTC offset (\"2026-06-10T14:30:45.67\", \"…+02:30\"); unset or empty = the system clock; any other value that does not parse stops the run (kb/Work PB5839)",
+            "an invariant-culture date-time, optionally with a UTC offset (\"2026-06-10T14:30:45.67\", \"…+02:30\"); unset or empty = the system clock; any other value that does not parse stops the run",
             typeof(SystemClock), "IO/Clock.cs"),
 
         // ── the COBOL-85 debug facility (Control/RunUnit.cs, the object-time switch, §1985:XV.1.3.4) ──
         new(RunUnit.DebugSwitchVariable, "debug",
-            "the object-time debug switch of a program compiled WITH DEBUGGING MODE at --std 85 (docs/CONFORMANCE.md D-DEBUG-SWITCH-85): off inhibits every effect of its USE FOR DEBUGGING sections with no recompilation",
+            "the object-time debug switch of a program compiled WITH DEBUGGING MODE at --std 85 (docs/conformance D-DEBUG-SWITCH-85): off inhibits every effect of its USE FOR DEBUGGING sections with no recompilation",
             "ON | OFF (case-insensitive); unset or empty = on; any other value stops the run; read at the switch's first use in the run unit, unless a host has set RunUnit.DebugMode",
             typeof(RunUnit), "Control/RunUnit.cs"),
 
         // ── the communication facility (Mcs/ and Communication/MessageStore.cs, ISO/IEC 1989:2002 Annex A) ──
         new(Mcs.McsDirectory.Variable, "communication",
-            "the message control system's directory, which holds the user's definitions (mcs.json) and the MCS's state (docs/CONFORMANCE.md section 3.3)",
+            "the message control system's directory, which holds the user's definitions (mcs.json) and the MCS's state (docs/conformance section 3.3)",
             "a directory path; unset = the current directory",
             typeof(Mcs.McsDirectory), "Mcs/McsDirectory.cs"),
         new(Communication.MessageStore.ScheduledVariable, "communication",
@@ -122,7 +122,7 @@ public static class RuntimeConfig
             "a queue's levels separated by '/', or a terminal's name; unset = the run unit was not scheduled by the MCS, and the names are spaces",
             typeof(Communication.MessageStore), "Communication/MessageStore.cs"),
         new(Mcs.McsSocketDirectory.RuntimeDirectoryVariable, "communication",
-            "the base of the messaging facilities' socket directory on Unix (DESIGN-message-control.md section 6); an operating-system variable, read and never set by the runtime",
+            "the base of the messaging facilities' socket directory on Unix; an operating-system variable, read and never set by the runtime",
             "an absolute directory that exists and leaves room for the longest socket entry; unset, relative, missing or too long = /tmp",
             typeof(Mcs.McsSocketDirectory), "Mcs/McsSocketDirectory.cs"),
 
@@ -132,12 +132,12 @@ public static class RuntimeConfig
             "a server name, compared without regard to case and with trailing spaces removed; unset or blank = this run unit serves no name",
             typeof(Messaging.MessagingSettings), "Messaging/MessagingSettings.cs"),
         new(Messaging.MessagingSettings.NotifyVariable, "messaging",
-            "the notify socket of the requestor that started this server (DESIGN-message-control.md section 5.4.5): the server connects to it once its listener is published, which tells the requestor its SEND can go on; set by the runtime that starts the server, not by a user",
+            "the notify socket of the requestor that started this server: the server connects to it once its listener is published, which tells the requestor its SEND can go on; set by the runtime that starts the server, not by a user",
             "the path of a Unix domain socket the starter listens on; unset or blank = this server was not started by a requestor",
             typeof(Messaging.MessagingSettings), "Messaging/MessagingSettings.cs"),
 
         new(Messaging.ServerActivation.LogVariable, "messaging",
-            "the log of a message server a requestor started (DESIGN-message-control.md section 5.4.5): the process entry sends standard output and standard error there, appended; set by the runtime that starts the server, not by a user",
+            "the log of a message server a requestor started: the process entry sends standard output and standard error there, appended; set by the runtime that starts the server, not by a user",
             "the path of a file the server may create and append to; unset or empty = standard output and error are the process's own",
             typeof(Messaging.ServerActivation), "Messaging/ServerActivation.cs"),
 
@@ -166,8 +166,8 @@ public static class RuntimeConfig
 
         // ── file I-O (IO/FileRegistration.cs, the §2023:14.9.27.4 GR10 / A.1 item 129 key-check opt-out) ──
         new(FileRegistration.KeyCheckVariable, "files",
-            "whether an INDEXED file's KEY TABLE is part of the §2023:14.9.27.4 GR10 fixed-file-attribute set the OPEN statement validates (docs/CONFORMANCE.md DOC-A.1-129; GnuCOBOL's COB_KEYCHECK) — off means an OPEN whose declared keys disagree with the store header's succeeds instead of answering '39', and the organization, record type and record sizes are still validated",
-            "OFF | 0 | FALSE | NO (case-insensitive) = the key table is not validated; ON | 1 | TRUE | YES, unset or blank = it is; any other value stops the run (kb/Work PB5918); read once per run unit, at the first keyed file's registration",
+            "whether an INDEXED file's KEY TABLE is part of the §2023:14.9.27.4 GR10 fixed-file-attribute set the OPEN statement validates (docs/conformance DOC-A.1-129; GnuCOBOL's COB_KEYCHECK) — off means an OPEN whose declared keys disagree with the store header's succeeds instead of answering '39', and the organization, record type and record sizes are still validated",
+            "OFF | 0 | FALSE | NO (case-insensitive) = the key table is not validated; ON | 1 | TRUE | YES, unset or blank = it is; any other value stops the run; read once per run unit, at the first keyed file's registration",
             typeof(FileRegistration), "IO/FileRegistration.cs"),
 
         // ── the I-O status trace (IO/IoStatusTrace.cs, what a run unit does after a critical I-O status) ──
@@ -178,11 +178,11 @@ public static class RuntimeConfig
 
         // ── sort-merge store (IO/SortMemory.cs, the bounded memory and temporary runs) ──
         new(SortMemory.MemoryVariable, "files",
-            "the most memory one SORT or MERGE statement keeps its records in (docs/CONFORMANCE.md §3 D-SWK; GnuCOBOL's COB_SORT_MEMORY) — what exceeds it is written as sorted runs to temporary files and merged",
-            "a byte count with an optional K | M | G suffix (powers of 1024, case-insensitive), at least 64K; unset or blank = 128M; any other value stops the run (kb/Work PB5918); read once per run unit, at its first SORT or MERGE",
+            "the most memory one SORT or MERGE statement keeps its records in (docs/conformance/3 D-SWK; GnuCOBOL's COB_SORT_MEMORY) — what exceeds it is written as sorted runs to temporary files and merged",
+            "a byte count with an optional K | M | G suffix (powers of 1024, case-insensitive), at least 64K; unset or blank = 128M; any other value stops the run; read once per run unit, at its first SORT or MERGE",
             typeof(SortMemory), "IO/SortMemory.cs"),
         new(SortMemory.DirectoryVariable, "files",
-            "the directory a SORT or MERGE statement creates its temporary run files in (docs/CONFORMANCE.md §3 D-SWK); each file deletes itself when its handle closes",
+            "the directory a SORT or MERGE statement creates its temporary run files in (docs/conformance/3 D-SWK); each file deletes itself when its handle closes",
             "a directory path; unset or blank = the host's temporary directory (TMPDIR on Linux and macOS, TMP / TEMP on Windows); read once per run unit",
             typeof(SortMemory), "IO/SortMemory.cs"),
 

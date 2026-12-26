@@ -304,8 +304,8 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
             throw new InvalidOperationException(
                 $"OPEN WITH NO REWIND reached a {c.Category} connector '{name}' — §2023:14.9.27.4 GR11 answers only "
                 + "for a non-reel/unit medium (§2023:9.1.13.2 item 6) and §2023:14.9.27.4 GR12b's suppress-the-repositioning arm is "
-                + "unimplemented because no supported medium permits rewinding (docs/CONFORMANCE.md §7, A.1 "
-                + "item 24); a new medium must implement it here (kb/Work PB317)");
+                + "unimplemented because no supported medium permits rewinding (docs/conformance/7, A.1 "
+                + "item 24); a new medium must implement it here");
         if (c.Status[0] == '0') c.SetStatus(FileStatusCode.PhraseOnNonReelMedium);
     }
 

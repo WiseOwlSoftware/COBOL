@@ -78,7 +78,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     internal SymbolId DataEntryOf(object candidate) =>
         candidate is DataItem or Condition88 && entries.EntryOf(candidate) is { IsSet: true } id ? id
         : throw new InvalidOperationException($"SymbolTable identified a data-name or condition-name candidate ({candidate}) whose "
-            + "declaration entered no entry (DESIGN-listing.md section 6.7.1, \"Step 6b, remainder slice 5\")");
+            + "declaration entered no entry");
 
     /// <summary>The refused declaration that gives the screen-name <paramref name="name"/>: a SCREEN SECTION refused where it
     /// stands, or one screen description entry refused by its level-number; null for the name of a bound entry and for a name

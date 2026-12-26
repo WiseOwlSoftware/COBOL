@@ -197,7 +197,7 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
     {
         var next = Scope.Cross(Item, oneBasedIndex, bound: null)
             ?? throw new InvalidOperationException($"'{Item.DisplayName}' is a dynamic-capacity table in a class with no storage cell "
-                + "(§2023:13.18.44.3 SR17 keeps one out of a REDEFINES; only a cell surface puts it in a class, kb/Work PB1042)");
+                + "(§2023:13.18.44.3 SR17 keeps one out of a REDEFINES; only a cell surface puts it in a class)");
         return Item.IsDynamicTable
             ? this with { Scope = next, Base = new PositionConstant(0), BaseOffset = 0, EntryBit = null }
             : this with { Scope = next };

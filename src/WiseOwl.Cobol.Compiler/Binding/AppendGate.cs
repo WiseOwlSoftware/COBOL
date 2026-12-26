@@ -35,7 +35,7 @@ public sealed class AppendGate
         if (_running is { } pass && !pass.Views.AppendsTo.Contains(kind))
             throw new InvalidOperationException(
                 $"BindPipeline views violation: pass '{pass.Name}' appended to {kind} but does not declare it in Views "
-                + "(kb/Work PB2352)");
+                + "");
     }
 
     /// <summary>The open gate; disposing it closes the gate.</summary>

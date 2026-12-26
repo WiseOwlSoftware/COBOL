@@ -159,7 +159,7 @@ public sealed record BoundRejected : BoundStatement
         var rule = message.Descriptor;
         if (rule.Severity != Editions.Diagnostics.DiagnosticSeverity.Error)
             throw new InvalidOperationException(
-                $"BoundRejected needs an error-severity descriptor; {rule.Code} is {rule.Severity} (kb/Work PB909).");
+                $"BoundRejected needs an error-severity descriptor; {rule.Code} is {rule.Severity}.");
         edition.Error(message);
         return new BoundRejected(rule.Code);
     }

@@ -294,7 +294,7 @@ internal sealed class ObjectClassNames
             };
             if (!found.Entry.IsSet)
                 throw new InvalidOperationException($"ObjectClassNames.Lookup answered '{key.Word}', whose declaration entered no "
-                    + "entry: every declaring path enters its name (DESIGN-listing.md section 6.7.1, \"Step 6b, the entry ids\")");
+                    + "entry: every declaring path enters its name");
             // The written word's occurrence, under the condition its use is recorded; a site that asks twice for one written
             // word (RaisingPhrase.Partition's re-ask under FACTORY OF) records it once, keyed by where it is written.
             _elements.Entries.Record(found.Entry, NameKeys.PositionOf(written.Start), written.Start.Text.Length);

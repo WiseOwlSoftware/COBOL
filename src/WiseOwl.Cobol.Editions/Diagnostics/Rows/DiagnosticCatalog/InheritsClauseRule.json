@@ -20,7 +20,7 @@
     "of a CLASS-ID paragraph, §2023:11.3.3 SR3 (the class names itself), SR4 (object-class-name-2",
     "inherits from the class being defined, directly or indirectly — a cycle), SR5 (object-class-name-2 is FINAL) or",
     "SR7 (a class name written twice); of an INTERFACE-ID paragraph, §2023:11.6.3 SR3 (a cycle) or SR6 (an interface-name",
-    "written twice). ONE rule shape for both paragraphs, keyed on the WRITTEN name (docs/CONFORMANCE.md D-INH1).",
+    "written twice). ONE rule shape for both paragraphs, keyed on the WRITTEN name (docs/conformance D-INH1).",
     "Asked of EVERY definition, the parameterized skeletons <c>OoExpansion</c> keeps out of the class table included,",
     "by <c>OoClassTableBuilder.Build</c>. SR6 (two DIFFERENT inherited methods of one name, one of them FINAL) and §2002:11.2.2 SR7",
     "(two inherited methods of one name whose prototypes no single method conforms to, and no method of that name in the",

@@ -121,7 +121,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
                     $"the debug fires of a statement at line {n.SourceLine} were never landed by its verb's emitter "
                     + $"(BeforeIo {_beforeIo.Count}, AfterAction {_afterAction.Count}, loop phases {_loop?.Fires.Count ?? 0}, "
                     + $"phrase flags {_phrases is not null}); "
-                    + $"{n.Inner.GetType().Name} has no emission point for them (docs/CONTROL_FLOW_DESIGN.md D20)");
+                    + $"{n.Inner.GetType.Name} has no emission point for them");
             if (!inner.Transfers)
                 foreach (var fire in after) body.Add(Fire(fire, n.SourceLine, flags));
             return new Lowered(body.ToImmutable(), inner.Transfers);

@@ -84,7 +84,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         // its steps on the statement-scoped lists, and that is a wrong answer. Loud at compile time.
         if (host.Window.Mark != entry)
             throw new InvalidOperationException("report clause binding left operand-evaluation steps or property operations "
-                + "outside a per-evaluation window (kb/Work PB4517)");
+                + "outside a per-evaluation window");
     }
 
     /// <summary>The RD CODE clause's identifier-1 (§2023:13.18.12.2): the place the engine reads at each body group (GR3), through the one
@@ -647,7 +647,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         /// <summary>The rule's citation in <paramref name="edition"/> as a message prints it (<c>EditionInfo.CiteRule</c>), from COBOL-2002 on (the check runs from 2002 alone).</summary>
         public string In(WiseOwl.Cobol.Editions.EditionInfo edition) => edition.ContainedReportNeedsGlobalFile
             ? edition.CiteRule(Y2002, Y2023, Y2002, Y2014)
-            : throw new InvalidOperationException("the contained-report file rule begins at COBOL-2002 (kb/Work PB5080)");
+            : throw new InvalidOperationException("the contained-report file rule begins at COBOL-2002");
     }
 
     /// <summary>ISO §2023:14.9.49.3 SR10: "The GENERATE, INITIATE, or TERMINATE statements shall not

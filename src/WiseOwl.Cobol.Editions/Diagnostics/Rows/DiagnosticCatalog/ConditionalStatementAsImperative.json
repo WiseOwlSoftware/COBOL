@@ -21,6 +21,6 @@
     "<c>ProcedureFormatPass</c> at every edition; IF's statement-1 / statement-2 are the one operand that admits",
     "a trailing conditional statement (§2023:14.9.19.3 SR1). §2023:14.5.3.3 gives a [NOT] phrase to the most recent open",
     "statement that may take it, so in `SUBTRACT … ON SIZE ERROR ADD 1 TO D NOT ON SIZE ERROR …` the NOT phrase is",
-    "the ADD's and the ADD is the conditional statement refused here (kb/Work PB3830)."
+    "the ADD's and the ADD is the conditional statement refused here."
   ]
 }

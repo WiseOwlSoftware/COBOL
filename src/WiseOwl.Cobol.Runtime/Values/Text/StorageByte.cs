@@ -57,7 +57,7 @@ public static class StorageByte
     internal static byte ImageByte(char c) => c <= 'ÿ' ? (byte)c : ImageByteBeyondLatin1(c);
 
     private const string NoImage =
-        "the code unit has no one-byte image in the 8-bit usage-DISPLAY storage image (§2023:8.1.2 GR1; CONFORMANCE.md DOC-A.1-31, DOC-A.1-46, DOC-A.1-209)";
+        "the code unit has no one-byte image in the 8-bit usage-DISPLAY storage image (§2023:8.1.2 GR1; docs/conformance DOC-A.1-31, DOC-A.1-46, DOC-A.1-209)";
 
     private static byte ImageByteBeyondLatin1(char c)
     {

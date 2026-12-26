@@ -276,7 +276,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
         {
             if (!(p.Item.StoreAsImage || p is RedefViewPlace))
                 throw new InvalidOperationException(
-                    $"INSPECT identifier-1 '{p.Item.ClrName}' is a numeric item stored natively; UsageCollectionPass must have promoted it to its character image (PB1128)");
+                    $"INSPECT identifier-1 '{p.Item.ClrName}' is a numeric item stored natively; UsageCollectionPass must have promoted it to its character image");
             // The replaced characters are stored as they are: the statement was "written to reference the redefined data item"
             // (GR4 b), and nothing converts what it leaves there to a number.
             if (pic.Signed)

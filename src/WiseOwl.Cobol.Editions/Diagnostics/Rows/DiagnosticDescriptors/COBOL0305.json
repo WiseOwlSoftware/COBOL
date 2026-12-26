@@ -9,12 +9,12 @@
     "0107 (EVALUATE ALSO).",
     "",
     "COBOL0200 (\"STATUS is a reserved word here\") and COBOL0201 (\"PROGRAM is a reserved word\") are not defined: a reserved",
-    "word where a user-defined word is due is COBOL0901 or COBOL5506, which name the word and the rule (kb/Work PB7361).",
+    "word where a user-defined word is due is COBOL0901 or COBOL5506, which name the word and the rule.",
     "",
     "COBOL0300–0312: Parser — syntax guidance",
     "COBOL0300 (\"THROUGH/THRU is not recognized in this context\") and COBOL0303 (\"did you forget TO\") are not defined: a",
     "THRU no format prints is the closed-format refusal (COBOL1941, COBOL1970) or COBOL2269, and a missing TO is COBOL5506's",
-    "\"expected TO\" (kb/Work PB7361).",
+    "\"expected TO\".",
     "COBOL0304 (\"Missing period after paragraph name\") is not defined: a check keyed on a token's text containing \".MOVE\" and its",
     "siblings would fire on text only a literal or a PICTURE string can contain."
   ]

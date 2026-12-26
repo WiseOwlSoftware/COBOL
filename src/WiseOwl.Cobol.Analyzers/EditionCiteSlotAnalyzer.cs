@@ -24,7 +24,7 @@ public sealed class EditionCiteSlotAnalyzer : DiagnosticAnalyzer
     private static readonly DiagnosticDescriptor Unprinted = new(Id,
         "A citation written for an edition is not the one EditionInfo.Cite chooses at that edition",
         "This {0} call cites a §{1} rule that --std {1} never prints: at COBOL-{1} Cite chooses its {2} argument; pass the §{1} text as "
-        + "y{1} (kb/Work PB5922, docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a)",
+        + "y{1}",
         "WiseOwl.Editions", DiagnosticSeverity.Error, isEnabledByDefault: true, customTags: [WellKnownDiagnosticTags.NotConfigurable]);
 
     /// <summary>A citation of a COBOL-2002 or COBOL-2014 rule, in its edition form.</summary>

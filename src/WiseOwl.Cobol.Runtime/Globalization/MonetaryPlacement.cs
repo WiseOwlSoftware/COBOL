@@ -122,8 +122,8 @@ public static class MonetaryPlacement
             if (probe.Contains('P'))
                 throw new InvalidOperationException(
                     $"Currency{(negative ? "Negative" : "Positive")}Pattern {v} renders '{probe}' carrying a "
-                    + "POSITIVE SIGN — .NET's currency patterns were signless when this derivation was written; "
-                    + "DESIGN-locale-facility §8 must be re-derived before this runtime is supported.");
+                    + "positive sign, and the derivation of the placement holds only for the signless patterns of .NET; "
+                    + "it must be derived again before this runtime is supported.");
             table.Add(Match(probe, v, negative));
         }
         return [.. table];
@@ -145,7 +145,7 @@ public static class MonetaryPlacement
                 }
         throw new InvalidOperationException(
             $"Currency{(negative ? "Negative" : "Positive")}Pattern {pattern} renders '{probe}', which no POSIX "
-            + "(cs_precedes, sep_by_space, sign_posn) convention reproduces — DESIGN-locale-facility §8 must be "
-            + "re-derived before this runtime is supported.");
+            + "(cs_precedes, sep_by_space, sign_posn) convention reproduces; the derivation of the placement must be "
+            + "made again before this runtime is supported.");
     }
 }

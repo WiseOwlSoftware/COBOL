@@ -15,7 +15,7 @@
     "line has no column before 1 (GR6 a: \"Integer-1 specifies an absolute column number\"; a column number is a",
     "positive integer, GR2's correspondence between a column and a character). The standard states no outcome",
     "for it, so it is a compile-time error rather than a clamp that would make GR9's horizontal counter lie",
-    "(docs/CONFORMANCE.md §3 \"COLUMN alignment\")."
+    "(docs/conformance/3 \"COLUMN alignment\")."
   ],
   "arms": [
     {

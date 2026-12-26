@@ -927,7 +927,7 @@ internal sealed partial class PlaceTree
         _boundPlaces.TryGetValue(root.Local, out var bound) ? bound : StorageOf(Local(root.Local));
 
     private static UnbuiltPlaceException Unbuilt(string what) =>
-        new($"PlaceTree builds no tree for {what} yet: the family package that first needs it adds the fact and the arm (kb/Work PB6869)");
+        new($"PlaceTree builds no tree for {what} yet: the family package that first needs it adds the fact and the arm");
 
     /// <summary>The place has a form <see cref="PlaceTree"/> states no tree for yet. A family that converts a store only where its places build asks
     /// <see cref="TryRead"/> and <see cref="TryWrite"/>, which answer false for exactly this and let every other failure through; a caller of <see cref="Read"/> or

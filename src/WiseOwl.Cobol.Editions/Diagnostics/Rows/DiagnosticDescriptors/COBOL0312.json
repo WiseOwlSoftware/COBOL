@@ -4,6 +4,6 @@
   "template": "Unexpected token in FILE-CONTROL paragraph. Check SELECT/ASSIGN TO syntax.",
   "comment": [
     "COBOL0311 (\"NOT = / NOT > / NOT < abbreviated condition not yet supported\") was a hint for a",
-    "feature that now works; removed (DEVLOG 232)."
+    "feature that now works; removed."
   ]
 }

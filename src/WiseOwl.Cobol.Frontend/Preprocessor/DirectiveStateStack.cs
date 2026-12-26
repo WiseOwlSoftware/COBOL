@@ -118,7 +118,7 @@ public sealed class DirectiveStateStack
     {
         if (!DirectiveStateRegistry.IsCarried(row))
             throw new InvalidOperationException(
-                $"directive row '{row}' is not declared carried in DirectiveStateRegistry (kb/Work PB941)");
+                $"directive row '{row}' is not declared carried in DirectiveStateRegistry");
         _carriers.Add(row, carrier);
         return this;
     }

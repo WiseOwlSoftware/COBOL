@@ -30,7 +30,7 @@ internal static class CSharpTypeText
         GenericInstance { Definition: RuntimeType { Type: { Namespace: "System", Name: "Nullable`1" } }, Args: [var value] } => Of(value) + "?",
         GenericInstance g => Generic(g),
         NullableType n => Of(n.Inner) + "?",
-        GenericParameter gp => throw new NotSupportedException($"a generic parameter ({gp.Owner} {gp.Position}) is spelled by its declaration, which no converted family builds yet (kb/Work PB6863)"),
+        GenericParameter gp => throw new NotSupportedException($"a generic parameter ({gp.Owner} {gp.Position}) is spelled by its declaration, which no converted family builds yet"),
         _ => throw new InvalidOperationException($"the C# printer has no spelling for a {type.GetType().Name}"),
     };
 

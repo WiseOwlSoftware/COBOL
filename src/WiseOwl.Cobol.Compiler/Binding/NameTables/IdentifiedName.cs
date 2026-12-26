@@ -49,7 +49,7 @@ internal static class IdentifiedEntry
                 : !id.IsSet)
             throw new InvalidOperationException(
                 $"SymbolTable identified a {@class} ({symbol.GetType().Name}) whose declaration entered no entry: every declaring "
-                + "path enters its name (DESIGN-listing.md section 6.7.1, \"Step 6b, the entry ids\")");
+                + "path enters its name");
     }
 }
 

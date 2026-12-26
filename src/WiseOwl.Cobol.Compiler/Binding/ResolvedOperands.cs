@@ -71,7 +71,7 @@ internal sealed class ResolvedOperands : IOperandFacts
 
     private void Require()
     {
-        if (_gate is null) throw new InvalidOperationException("a union of ResolvedOperands records nothing (kb/Work PB6388)");
+        if (_gate is null) throw new InvalidOperationException("a union of ResolvedOperands records nothing");
         _gate.Require(FactSetKind.ResolvedOperands);
     }
 

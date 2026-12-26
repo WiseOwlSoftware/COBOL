@@ -80,7 +80,7 @@ public sealed class EmitNodeGenerator : IIncrementalGenerator
         // ── the shape: every leaf's stored state, in order ─────────────────────────────────────────────────────────────────────────────────────────────
         sb.Append("/// <summary>Where <see cref=\"EmitShape.Describe\"/> hands a node's state. A child is a node (or a type or a reference) of the tree; a scalar is anything else.</summary>\n");
         sb.Append("public interface ").Append(SinkName).Append("\n{\n");
-        sb.Append("    /// <summary>Whether the sink reads scalars. A walk of the nodes alone does not, and its description then hands it none, so none is boxed (kb/Work PB7254).</summary>\n");
+        sb.Append("    /// <summary>Whether the sink reads scalars. A walk of the nodes alone does not, and its description then hands it none, so none is boxed.</summary>\n");
         sb.Append("    bool DescribesScalars { get; }\n");
         sb.Append("    void Begin(string kind);\n    void End();\n    void Scalar(string name, object? value);\n    void Child(string name, object? node);\n");
         sb.Append("    void BeginList(string name, int count);\n    void EndList();\n    void Item(object? node);\n    void ScalarItem(object? value);\n}\n\n");

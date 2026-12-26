@@ -14,7 +14,7 @@
     "⛔ COBOL5990 (`order-table-repeated`) LIVED HERE AND IS GONE, and this comment stands where it did so it is not",
     "re-added. It reported a second ORDER TABLE clause, which the SPECIAL-NAMES figure of ClauseCardinalities already",
     "counts as a once-only element, so ClosedFormatPass reported the same violation as COBOL2423 and one clause drew",
-    "two codes (kb/Work PB7390). The id is retired, never reallocated."
+    "two codes. The id is retired, never reallocated."
   ],
   "arms": [
     {

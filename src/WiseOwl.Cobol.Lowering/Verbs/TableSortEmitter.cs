@@ -92,7 +92,7 @@ internal sealed class TableSortEmitter(EmitContext ctx, PlaceTable places, SortK
             scope.Add(ElementLoop(id, () => b.ArrayLength(b.Load(b.LocalAt(ix))), at => b.Do(b.Store(b.ElementAt(b.Load(b.LocalAt(ix)), b.Load(b.LocalAt(at))), b.Load(b.LocalAt(at))))));
             var compare = KeyComparer(ts, weights, Int, (key, v) => tree.Read(
                 places.Window(key.Key, [.. outer, CSharpLocal.OneBased(v.Name)])
-                ?? throw new InvalidOperationException($"SORT table '{ts.Table.CobolName}': no window for '{key.Key.CobolName}' — the binder checked it (kb/Work PB599)")),
+                ?? throw new InvalidOperationException($"SORT table '{ts.Table.CobolName}': no window for '{key.Key.CobolName}' — the binder checked it")),
                 shared: true);
             var tc = b.NewLocal(NameStems.TableComparer.At(id), compare.DelegateType);
             scope.Add(b.LocalDecl(tc, compare));
@@ -107,7 +107,7 @@ internal sealed class TableSortEmitter(EmitContext ctx, PlaceTable places, SortK
         }
         var comparer = KeyComparer(ts, weights, element,
             (key, v) => key.MemberChain is not { } chain
-                ? throw new InvalidOperationException($"table-sort key '{key.Key.CobolName}' has no member chain in a member-chain sort (kb/Work PB599)")
+                ? throw new InvalidOperationException($"table-sort key '{key.Key.CobolName}' has no member chain in a member-chain sort")
                 : chain.Aggregate(b.Load(b.LocalAt(v)), (access, member) => b.Load(b.FieldAt(access,
                     new FieldRef(access.Type as ModuleType ?? throw new InvalidOperationException($"table-sort key member '{member.CobolName}' is read from a {EmitTypeText.Format(access.Type)}, not a record struct"),
                         member.ClrName, member.FieldTreeType(), false)))),
@@ -133,7 +133,7 @@ internal sealed class TableSortEmitter(EmitContext ctx, PlaceTable places, SortK
         Place At(DataItem item, Position occurrence, params IEnumerable<Position> inner) =>
             places.Window(item, [.. shared.OuterIndexExprs, occurrence, .. inner])
                 ?? throw new InvalidOperationException(
-                    $"SORT table '{ts.Table.CobolName}': no window for '{item.CobolName}' — the binder checked it (kb/Work PB1175)");
+                    $"SORT table '{ts.Table.CobolName}': no window for '{item.CobolName}' — the binder checked it");
         var n = b.NewLocal(NameStems.TableCount.At(id), Int);
         var ix = b.NewLocal(NameStems.TableOrder.At(id), new ArrayType(Int));
         EmitExpr N() => b.Load(b.LocalAt(n));
@@ -225,7 +225,7 @@ internal sealed class TableSortEmitter(EmitContext ctx, PlaceTable places, SortK
             level.Occurs is { } fixedCount ? b.Constant(Int, checked((int)fixedCount))
             : Int32Count(places.CurrentOccurrenceCount(level, [.. shared.OuterIndexExprs, element, .. inner])
                 ?? throw new InvalidOperationException(
-                    $"SORT table '{ts.Table.CobolName}': no current capacity for '{level.CobolName}' — the binder checked it (kb/Work PB1951)"));
+                    $"SORT table '{ts.Table.CobolName}': no current capacity for '{level.CobolName}' — the binder checked it"));
     }
 
     /// <summary><c>for (int __e{id} = 0; __e{id} &lt; bound; __e{id}++) body</c>: the statement's element loop, its counter a fresh local each loop.</summary>

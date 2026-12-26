@@ -83,5 +83,5 @@ internal static class CommentEntryCarrier
     }
 
     private static InvalidOperationException Damaged(string logicalLine)
-        => new($"a comment-entry carrier was damaged between the logical conversion and the comment-entry decision (docs/CONFORMANCE.md D-CE2): '{logicalLine}'");
+        => new($"a comment-entry carrier was damaged between the logical conversion and the comment-entry decision (docs/conformance D-CE2): '{logicalLine}'");
 }

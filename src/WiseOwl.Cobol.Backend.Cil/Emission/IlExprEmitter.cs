@@ -789,5 +789,5 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
     }
 
     private static IlModelException Unprinted(EmitNode node) =>
-        new($"the IL emitter emits no {node.GetType().Name} yet: the family package that first admits one to an IL writer adds its arm (kb/Work PB6838 plan section 4.3)");
+        new($"the IL emitter emits no {node.GetType.Name} yet: the family package that first admits one to an IL writer adds its arm");
 }

@@ -62,13 +62,13 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
     private static readonly DiagnosticDescriptor Choice = new(ChoiceId,
         "A string chosen by edition outside EditionInfo.Cite",
         "This {0} chooses a string by edition, directly or through an alias of the edition; write it as "
-        + "EditionInfo.Cite(y1985, later, y2002, y2014) (kb/Work PB4950, docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a)",
+        + "EditionInfo.Cite(y1985, later, y2002, y2014)",
         "WiseOwl.Editions", DiagnosticSeverity.Error, isEnabledByDefault: true, customTags: [WellKnownDiagnosticTags.CompilationEnd, WellKnownDiagnosticTags.NotConfigurable]);
 
     private static readonly DiagnosticDescriptor Unmarked = new(UnmarkedId,
         "An edition-derived member another assembly can read is not marked [EditionDerived]",
         "'{0}' answers an edition question and another assembly can read it; mark it [EditionDerived] so the compilations that read it "
-        + "derive from it (kb/Work PB4950, docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a)",
+        + "derive from it",
         "WiseOwl.Editions", DiagnosticSeverity.Error, isEnabledByDefault: true, customTags: [WellKnownDiagnosticTags.CompilationEnd, WellKnownDiagnosticTags.NotConfigurable]);
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = [Choice, Unmarked];

@@ -300,7 +300,7 @@ internal sealed class ReportLineEmitter(EmitContext ctx, ElementaryMoveConverter
         before.Add(raising is null
             ? keep
             : b.Commented(b.If(K.RuntimeTruncationChecking(), b.Block(b.Do(b.Store(b.LocalAt(kept), raising))), b.Block(keep)),
-                "the presenting statement's checking (kb/Work PB4031)"));
+                "the presenting statement's checking"));
         return Read(kept);
     }
 

@@ -50,7 +50,7 @@ internal static class CompileWorker
 
     internal const string Description =
         "Serve compile requests, one JSON line per request on standard input and one JSON answer line on standard output, in one warm "
-        + "process (the conformance harness's compile worker, DESIGN-test-build-ci.md section 3.20).";
+        + "process (the conformance harness's compile worker).";
 
     /// <summary>One request line: the arguments after the program name, the working directory, and the whole environment (null: the worker's own).</summary>
     internal sealed record Request(

@@ -104,7 +104,7 @@ internal sealed partial class DispatchState
         if (InOperandEvaluation) return [signal];
         var direct = b.Load(b.ParamAt(DirectParamIndex, DirectParam, new PrimitiveType(Primitive.Boolean)));
         var returned = b.Commented(b.Return(b.Constant(new PrimitiveType(Primitive.Int32), ElementReturn.Returned)),
-            "ElementReturn.Returned: every frame above returns it in turn (kb/Work PB6140)");
+            "ElementReturn.Returned: every frame above returns it in turn");
         return [b.If(direct, b.Block(returned)), signal];
     }
 

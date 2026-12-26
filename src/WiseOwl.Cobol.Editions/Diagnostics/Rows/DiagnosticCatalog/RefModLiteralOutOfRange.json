@@ -19,7 +19,7 @@
   "doc": [
     "COBOL2670 — a reference modification whose leftmost-position and/or length are integer LITERALS",
     "and whose range violates §2023:8.4.3.3.4 5) b)/c) against an item of FIXED size, at a statement where checking",
-    "for EC-BOUND-REF-MOD is NOT enabled (owner decision R60). Reported by",
+    "for EC-BOUND-REF-MOD is NOT enabled. Reported by",
     "<c>ReferenceResolver</c> at the reference; the statement is refused. <see cref=\"RefModLiteralOutOfRangeChecked\"/>",
     "is the same finding where checking IS enabled."
   ],

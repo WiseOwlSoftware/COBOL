@@ -94,7 +94,7 @@ public sealed class DataBindState
         if (Watermark < required)
             throw new InvalidOperationException(
                 $"BindPipeline watermark violation: '{fact}' requires phase {required}, but this binder has only "
-                + $"reached {Watermark} — a consumer ran before the producing pass (P6 Step 6 gate).");
+                + $"reached {Watermark} — a consumer ran before the producing pass.");
     }
 
     /// <summary>The check that a per-unit resolve pass appends only to the fact sets it declared
@@ -108,7 +108,7 @@ public sealed class DataBindState
     {
         get => field ?? UnitChecking.None;
         internal set => field = field is null ? value
-            : throw new InvalidOperationException("DataBindState.UnitChecking is written once, by CheckingFold (kb/Work PB2296)");
+            : throw new InvalidOperationException("DataBindState.UnitChecking is written once, by CheckingFold");
     }
 
     /// <summary>Group items used as a whole character-image operand (MOVE / DISPLAY / compare / ACCEPT / record I-O /

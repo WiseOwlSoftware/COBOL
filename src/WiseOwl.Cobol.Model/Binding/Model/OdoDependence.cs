@@ -125,7 +125,7 @@ internal static class OdoDependence
         },
         (Role.NoObject, _) => place,
         var (role, _) => throw new InvalidOperationException(
-            $"OdoDependence: {place.GetType().Name} is rostered as {role} but no arm of Rebind takes it (kb/Work PB5119)."),
+            $"OdoDependence: {place.GetType.Name} is rostered as {role} but no arm of Rebind takes it."),
     };
 
     private static Role RoleOf(Place place) =>
@@ -133,7 +133,7 @@ internal static class OdoDependence
             ? role
             : throw new InvalidOperationException(
                 $"OdoDependence: the place kind {place.GetType().Name} has no row in OdoDependence.Roles; state how its "
-                + "identification reads an occurs-depending object (kb/Work PB5119).");
+                + "identification reads an occurs-depending object.");
 
     private static AccessPath RebindPath(AccessPath path, Func<Place, Place> pin)
     {

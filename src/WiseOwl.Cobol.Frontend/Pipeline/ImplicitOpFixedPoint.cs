@@ -135,7 +135,7 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
             }
             if (!settled && parsed && firstFailure is null && firstReading is null && otherOps.Count == 0)
                 throw new InvalidOperationException(
-                    "the §2023:14.9.28.4 GR14 implicit-op fixed point did not converge (kb/Work PB1066) — each pass must "
+                    "the §2023:14.9.28.4 GR14 implicit-op fixed point did not converge — each pass must "
                     + "settle at least one more directive");
             // The run that settles read every line in the format in force there, so its errors are the source's own. A text no
             // run of which settles has no reading at all (the line of a COPY statement whose library text holds the phrase that would

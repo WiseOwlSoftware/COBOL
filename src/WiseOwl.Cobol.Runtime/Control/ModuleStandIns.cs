@@ -74,7 +74,7 @@ internal static class ModuleStandIns
     /// <summary>Load a stand-in for each module of <paramref name="missing"/>: the module that names it, and the CLR's report that it finds or can load no such
     /// assembly. Returns null, or why one cannot be stood in for: the report names something other than a module whose types the code
     /// names, or the file is damaged and the module that names it is in a load context that a host made, which has its own ways to find a module.</summary>
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the image loaded names only members that untrimmed modules deployed beside the application name (DESIGN-external-repository §15.5).")]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the image loaded names only members that untrimmed modules deployed beside the application name.")]
     public static string? Supply(IReadOnlyList<(Assembly Requirer, Exception Report)> missing)
     {
         lock (Gate)
@@ -158,7 +158,7 @@ internal static class ModuleStandIns
 
     /// <summary>Register the module <paramref name="module"/>, whose registration member is that of <paramref name="registrar"/>, as it is loaded in the context where the damaged module has its
     /// stand-in. Returns null, or why it cannot be done.</summary>
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the module is an untrimmed assembly deployed beside the application (DESIGN-external-repository §15.5).")]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the module is an untrimmed assembly deployed beside the application.")]
     [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The type is the registrar that is running, found again by its name in the same file.")]
     [UnconditionalSuppressMessage("SingleFile", "IL3000", Justification = "A module of a single-file application has no file, and the answer says so.")]
     public static string? RegisterApart(Assembly module, string registrar)
@@ -210,7 +210,7 @@ internal static class ModuleStandIns
 
         public void Add(Assembly standIn) => _standIns.Add(standIn.GetName().Name!, standIn);
 
-        [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the module is an untrimmed assembly deployed beside the application (DESIGN-external-repository §15.5).")]
+        [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the module is an untrimmed assembly deployed beside the application.")]
         protected override Assembly? Load(AssemblyName assemblyName)
         {
             lock (Gate)

@@ -50,7 +50,7 @@ internal static class RuntimeRefsRenderer
 
         var text = new StringBuilder();
         text.Append("namespace WiseOwl.Cobol.Lowering.Tree;\n\n");
-        text.Append("/// <summary>THE EMIT TREE'S CATALOGUE of the runtime members a lowering may call (kb/Work PB6870), generated from the runtime's [GeneratedCodeCallable] members: ")
+        text.Append("/// <summary>THE EMIT TREE'S CATALOGUE of the runtime members a lowering may call, generated from the runtime's [GeneratedCodeCallable] members: ")
             .Append("typed references, never text. A member of a generic type is the open definition; apply it with <c>.On(arguments)</c>.</summary>\n");
         text.Append("[global::System.CodeDom.Compiler.GeneratedCode(\"" + typeof(RuntimeRefsRenderer).FullName + "\", \"1.0\")]\n");
         text.Append("internal static class RuntimeRefs\n{\n");

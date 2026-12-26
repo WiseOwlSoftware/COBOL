@@ -14,7 +14,7 @@
     "COBOL7609 — a relation condition with no reference to a variable, at COBOL-85.",
     "§1985:VI.6.3.1.1: \"The relation condition must contain at least one reference to a variable.\" COBOL3146 asks the",
     "2002 wording (an operand that is not a literal) from 2002 on; the 1985 text is stricter, since an arithmetic",
-    "expression of literals references no variable. A WARNING by the same determination (docs/CONFORMANCE.md",
+    "expression of literals references no variable. A WARNING by the same determination (docs/conformance",
     "D-RELLITERAL): the severity is implementor latitude and GnuCOBOL warns."
   ],
   "arms": [

@@ -712,7 +712,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     // operands, so they are loud (§2023:8.8.1).
     public NumX Visit(BoundPredefinedNull n) =>
         throw new InvalidOperationException("the predefined NULL reached a numeric rendering: only a §2023:8.4.3.10.3 SR1 context "
-        + "binds it (LiteralOperandBinder.NullAdmittingOperand), and every such context renders it itself (kb/Work PB1427)");
+        + "binds it (LiteralOperandBinder.NullAdmittingOperand), and every such context renders it itself");
     public NumX Visit(BoundAllLiteral n) => LoudNum($"bound operand '{nameof(BoundAllLiteral)}'");
     public NumX Visit(BoundBoolOperand n) => LoudNum($"bound operand '{nameof(BoundBoolOperand)}'");
 
@@ -1066,7 +1066,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         bool agrees = expected.Lanes.Contains(got)
             && (!expected.Known || got is not (NumericLane.Scaled or NumericLane.Wide) || (x.Scale == expected.Scale && x.Digits == expected.Digits));
         return agrees ? x : throw new InvalidOperationException(
-            $"INTERNAL COMPILER ERROR (kb/Work PB5891 R3-1): a {node.GetType().Name} ({(node is BoundBinary b ? $"operator {b.Op}" : "its operation")}) is rendered on the {got} lane (scale {x.Scale}, "
+            $"INTERNAL COMPILER ERROR: a {node.GetType.Name} ({(node is BoundBinary b ? $"operator {b.Op}" : "its operation")}) is rendered on the {got} lane (scale {x.Scale}, "
             + $"digits {x.Digits}), but its lane is {string.Join(" or ", expected.Lanes.Order())}"
             + (expected.Known ? $" (scale {expected.Scale}, digits {expected.Digits})" : "") + operands
             + " — NumericLanes.LaneOf and the renderer disagree");

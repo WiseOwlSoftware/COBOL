@@ -186,5 +186,5 @@ internal sealed class SortRunFile : IDisposable
     /// <summary>The fatal stop for a work file that could not be <paramref name="what"/> (D-SWK (d)).</summary>
     private static CobolImplementorFatalException Failure(string directory, string what, Exception e) =>
         new($"SORT/MERGE: a temporary sort work file in '{directory}' could not be {what}: {e.Message} "
-            + $"(set {SortMemory.DirectoryVariable} to a writable directory with room for the sort; docs/CONFORMANCE.md §3 D-SWK)");
+            + $"(set {SortMemory.DirectoryVariable} to a writable directory with room for the sort; docs/conformance/3 D-SWK)");
 }

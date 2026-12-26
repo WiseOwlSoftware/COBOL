@@ -30,7 +30,7 @@
     "— one leaves a phrase that governs nothing, the other a spelling no figure prints — which is exactly",
     "why they were invisible. §2023:13.18.63.3 SR26 (an ASCENDING THROUGH pair) is the third",
     "member of the family, COBOL2961 (declared with the later codes); its b) arm turns on the runtime",
-    "collating sequence being KNOWN, the one determination it shares with SR27 b) (docs/CONFORMANCE.md §3,",
+    "collating sequence being KNOWN, the one determination it shares with SR27 b) (docs/conformance/3,",
     "D-RANGE-KNOWN: every non-LOCALE sequence is known at compile time)."
   ],
   "arms": [
