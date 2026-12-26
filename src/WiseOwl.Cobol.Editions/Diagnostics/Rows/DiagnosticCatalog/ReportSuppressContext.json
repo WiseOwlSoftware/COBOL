@@ -6,9 +6,9 @@
   "title": "A SUPPRESS statement may appear only in a USE BEFORE REPORTING procedure.",
   "rule1985": "§1985:XIII.4.6.3 SR1",
   "comment": [
-    "SUPPRESS PRINTING (§2023:14.9.45) syntax-rule violation: the statement may appear ONLY in a USE BEFORE",
-    "REPORTING procedure (§2023:14.9.45.3 SR1), which fixes the affected report group (§2023:14.9.45.4 GR1). Written",
-    "anywhere else there is no group to inhibit — a genuine user error, not a non-support."
+    "SUPPRESS PRINTING (§2023:14.9.45) syntax-rule violation: the statement may appear only in a USE BEFORE ",
+    "REPORTING procedure (§2023:14.9.45.3 SR1), which fixes the affected report group (§2023:14.9.45.4 GR1). Written ",
+    "anywhere else there is no group to inhibit, so it is a user error, not an unsupported feature."
   ],
   "arms": [
     {

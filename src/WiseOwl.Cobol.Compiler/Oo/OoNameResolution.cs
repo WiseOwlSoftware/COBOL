@@ -10,10 +10,10 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Oo;
 
 /// <summary>
-/// ⛔ THE ONE FUNNEL FOR RESOLVING A WRITTEN object-class-name OR interface-name, and the one REPORTER of its
+/// The one funnel for resolving a written object-class-name OR interface-name, and the one reporter of its
 /// refusal: the compilation group's name table answers (<see cref="ObjectClassNames.Lookup"/>, then
 /// <see cref="ObjectClassNames.ParameterizedGround"/> and <see cref="ObjectClassNames.WhyUnresolved"/>) and this words the
-/// refusal with the caller's site, code and rule (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 7: the
+/// refusal with the caller's site, code and rule (the
 /// store answers and a pass reports).
 /// </summary>
 internal static class OoNameResolution
@@ -31,7 +31,7 @@ internal static class OoNameResolution
     /// INHERITS or IMPLEMENTS operand is asked at its class definition).
     /// </summary>
     /// <param name="where">The reference site, e.g. <c>"declarative section 'EO-SEC': USE AFTER EXCEPTION OBJECT"</c>.</param>
-    /// <param name="code">The REFERENCING construct's own diagnostic code: each site keeps the code its goldens pin.</param>
+    /// <param name="code">The referencing construct's own diagnostic code: each site keeps the code its goldens pin.</param>
     /// <param name="ruleCitation">The referencing construct's own syntax rule, e.g. <c>"ISO §2023:14.9.49.3 SR16/SR17"</c>.</param>
     internal static OoNameResult Resolve(ObjectClassNames names, EditionContext edition, RuleContext? site, ParserRuleContext written,
         OoNameWant want, string where, DiagnosticDescriptor code, string ruleCitation)
@@ -41,8 +41,8 @@ internal static class OoNameResolution
         string name = written.GetText();
         string nameWritten = WrittenSource.Of(written);
 
-        // A PARAMETERIZED definition is a skeleton, not a class or interface, so it is never in the table and a reference to
-        // it can never resolve. Say which rule, rather than "not defined": the definition IS in the source.
+        // A parameterized definition is a skeleton, not a class or interface, so it is never in the table and a reference to
+        // it can never resolve. Say which rule, rather than "not defined": the definition is in the source.
         // ISO §2023:12.3.8.4 GR1 (class) and GR7 (interface) confine the name to the REPOSITORY paragraph, where its only use is
         // as an EXPANDS operand.
         if (names.ParameterizedGround(edition.Edition, site, name, nameWritten, ruleCitation) is { } ground)
@@ -67,7 +67,7 @@ internal static class OoNameResolution
             + $"({ruleCitation}; {EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:8.4.5.3", "§2023:8.4.6.4", y2014: "§2014:8.4.5.3"))})";
         edition.Error(names.WhyUnresolved(name, want) switch
         {
-            // The standard class is reached exactly like a written one — through a REPOSITORY class-specifier
+            // The standard class is reached exactly like a written one, through a REPOSITORY class-specifier
             // (§2023:12.3.8.3 SR6: name the missing entry, which is the whole fix.
             OoNameUnresolved.StandardClassNotDeclared =>
                 DiagnosticArms.ObjectClassNameNotResolvable.StandardClassBaseAddClassRepository.For(code).With(where, nameWritten,

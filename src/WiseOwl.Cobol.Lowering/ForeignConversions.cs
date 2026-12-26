@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering;
 
-/// <summary>⛔ A CONVERSION OF ANOTHER MODULE'S OBJECT IS ASKED OF THE OBJECT (DESIGN-external-repository §15.4). The compiler proved that the class conforms to the class or interface it is converted to
+/// <summary>A conversion of another module's object is asked of the object. The compiler proved that the class conforms to the class or interface it is converted to
 /// (ISO §2023:9.3.10, §2023:9.3.11) for the module it was compiled with, and the deployed one may be another. C# states no test of a conversion it takes for proven, so an object that does not conform
 /// would pass, and a call through it afterwards reach another method or none. <c>CobolObject.Conforming</c> tests it where it is executed; for a class that does conform the optimizing JIT knows the answer.
 /// <para>A class of the module itself is not asked: its own metadata lists every class interface and interface it had when it was compiled, and the CLR does not load it when it cannot implement one.</para></summary>

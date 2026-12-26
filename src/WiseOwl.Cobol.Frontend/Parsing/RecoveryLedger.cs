@@ -6,7 +6,7 @@ using Antlr4.Runtime.Tree;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE STATEMENTS THE RECOVERY LEFT BEFORE THEIR END, AND WHAT IS STILL DUE TO EACH. The error strategy owns one per parse
+/// <summary>The statements the recovery left before their end, and what is still due to each. The error strategy owns one per parse
 /// (<see cref="CobolErrorStrategy"/>): it records each statement whose rule a recovery returned from, or a report carried
 /// into a construct the prediction closed early, and asks, at a report and at each synchronization point, whether the token
 /// is such a statement's own terminator or next phrase (ISO §2023:14.5.3.2 GR1, §2023:14.5.3.3 GR4), so the one fault stays
@@ -30,14 +30,14 @@ internal sealed class RecoveryLedger
     public void NotePhrase(RuleContext statement, int phraseAt)
         => _left.Find(l => ReferenceEquals(l.Statement, statement))?.Phrases.Add(phraseAt);
 
-    /// <summary>⛔ THE TERMINATOR OF A STATEMENT THE RECOVERY LEFT IS THAT STATEMENT'S OWN.
+    /// <summary>The terminator of a statement the recovery left is that statement's own.
     /// A fault caught by the rule of a statement that an explicit scope terminator closes (ISO §2023:14.5.3.2: "The scope of
     /// a statement may be explicitly terminated by using its associated scope terminator as specified in Table 12")
     /// ends that rule: ANTLR's generated rule reports, recovers and returns. <c>IF W-N = 1 ELSE DISPLAY W-A END-IF.</c>
     /// fails at the ELSE where the IF's statement-1 is due (COBOL2072), and <c>IF X NOT &lt;&gt; 1 DISPLAY "C"
-    /// END-IF</c> at the &lt;&gt; of its condition: either way the IF's rule returned, the rest of the IF was parsed as
-    /// the sentence's own statements, and its END-IF met no open IF, a false COBOL0306 "END-IF appears without a
-    /// matching IF statement" for an IF the source holds. So <c>CobolErrorStrategy.Recover</c> records each such statement it
+    /// END-IF</c> at the &lt;&gt; of its condition: either way the IF's rule returns, the rest of the IF is parsed as
+    /// the sentence's own statements, and its END-IF meets no open IF, which alone would draw a false COBOL0306 "END-IF appears
+    /// without a matching IF statement" for an IF the source holds. So <c>CobolErrorStrategy.Recover</c> records each such statement it
     /// leaves, as does a report carried into a construct the prediction closed early (<see cref="_left"/>),
     /// and a terminator of that statement's kind met later in the same unit is that statement's own: it terminates "the
     /// most-recently preceding unterminated statement having the statement-name for which that scope terminator is
@@ -87,15 +87,15 @@ internal sealed class RecoveryLedger
         return context;
     }
 
-    /// <summary>⛔ THE TERMINATOR OF A LEFT STATEMENT IS ITS OWN WHERE AN OLDER OPEN STATEMENT'S OPTIONAL TERMINATOR WOULD
-    /// MATCH IT (ISO §2023:14.5.3.2 GR1). <c>IF A EVALUATE W WHEN 1 IF B ELSE DISPLAY X END-IF DISPLAY "Y"
+    /// <summary>The terminator of a left statement is its own where an older open statement's optional terminator would
+    /// match it (ISO §2023:14.5.3.2 GR1). <c>IF A EVALUATE W WHEN 1 IF B ELSE DISPLAY X END-IF DISPLAY "Y"
     /// END-EVALUATE END-IF.</c>: the inner IF has no statement-1 and is left by the recovery, the WHEN group's block ends
     /// at the END-IF it cannot take, the EVALUATE (whose END-EVALUATE is optional) returns, and the outer IF's optional
-    /// END-IF matches the left IF's END-IF without any failure, so no recovery sees it: the EVALUATE was closed early with
-    /// no record, and its END-EVALUATE drew a false COBOL0306. The statement a terminator terminates is "the most-recently
+    /// END-IF would match the left IF's END-IF without any failure, so no recovery sees it: the EVALUATE is closed early with
+    /// no record, and its END-EVALUATE would draw a false COBOL0306. The statement a terminator terminates is "the most-recently
     /// preceding unterminated statement having the statement-name for which that scope terminator is defined", and the
     /// left IF began after the open one, so the END-IF is the left IF's. At every synchronization point a terminator that a
-    /// statement OPEN on the parser's stack would take, and that a record of a statement begun after it is due, is
+    /// statement open on the parser's stack would take, and that a record of a statement begun after it is due, is
     /// the left statement's own (its record retired; the strategy consumes it, <c>CobolErrorStrategy.Sync</c>), so the statements around it go on as the source wrote them (the EVALUATE
     /// takes the DISPLAY and its END-EVALUATE, the outer IF its END-IF). Where no statement of the kind is open the terminator
     /// is unowned, and <see cref="EndsAStatementTheRecoveryLeft"/> consumes it at its report.</summary>
@@ -116,7 +116,7 @@ internal sealed class RecoveryLedger
         return true;
     }
 
-    /// <summary>⛔ THE NEXT PHRASE OF A CONTAINING STATEMENT ENDS THE LEFT STATEMENTS INSIDE IT (ISO §2023:14.5.3.3 GR4b). A conditional statement contained within another is implicitly terminated by "the next phrase
+    /// <summary>The next phrase of a containing statement ends the left statements inside it (ISO §2023:14.5.3.3 GR4b). A conditional statement contained within another is implicitly terminated by "the next phrase
     /// of any containing statement", and "any phrase encountered is the next phrase of the most-recently preceding
     /// unterminated statement with which that phrase may be syntactically associated". <c>IF A IF B ELSE DISPLAY X ELSE
     /// DISPLAY Y END-IF END-IF.</c>: the inner IF is left at its first ELSE (its statement-1 is missing), has taken the one
@@ -124,7 +124,7 @@ internal sealed class RecoveryLedger
     /// outer IF's, the second a stray one. The parse takes the second ELSE as the open outer IF's phrase without any
     /// failure, so no recovery sees it, and the inner IF's record would take the first END-IF
     /// (<see cref="TakesTheTerminatorAhead"/>) and leave the outer IF the second. At a synchronization point where
-    /// the token is a phrase word the statements OPEN on the parser's stack take (not a statement's start, not a
+    /// the token is a phrase word the statements open on the parser's stack take (not a statement's start, not a
     /// terminator), the records of the statements begun after that open statement are decided newest first: the word is the
     /// next phrase of a record whose format permits it (its own, recorded: the newest such statement is the one it is
     /// associated with), and a record whose format does not is ended by it and retired. A phrase word of a statement begun
@@ -153,8 +153,8 @@ internal sealed class RecoveryLedger
     /// <summary>Can a token of type <paramref name="type"/> begin a statement (<c>statement</c>'s first set, read once from the
     /// ATN)? Such a word at a synchronization point inside the statement before it is the next statement's start, which an
     /// enclosing statement's block takes (<see cref="OpenStatementTaking"/> finds that statement open), and no phrase of any
-    /// statement: it ends no left statement (ISO §2023:14.5.3.3 GR4b) ends a contained statement at "the next phrase of any
-    /// containing statement", not at the next statement of a containing block).</summary>
+    /// statement: it ends no left statement, since ISO §2023:14.5.3.3 GR4b ends a contained statement at "the next phrase of any
+    /// containing statement", not at the next statement of a containing block.</summary>
     private static bool BeginsAStatement(int type) => ParserGrammarFacts.StatementOpeners.Contains(type);
 
     /// <summary>The statement open on the parser's stack that takes a token of type <paramref name="type"/> as one of its own
@@ -181,8 +181,8 @@ internal sealed class RecoveryLedger
         return null;
     }
 
-    /// <summary>⛔ A PHRASE WORD OF A STATEMENT THE RECOVERY LEFT CONTINUES THAT STATEMENT, WHILE THE STATEMENT'S FORMAT PERMITS
-    /// ANOTHER OCCURRENCE OF THE PHRASE. <c>IF A DISPLAY "Q" IF B END-IF ELSE DISPLAY "Z"
+    /// <summary>A phrase word of a statement the recovery left continues that statement, while the statement's format permits
+    /// another occurrence of the phrase. <c>IF A DISPLAY "Q" IF B END-IF ELSE DISPLAY "Z"
     /// END-IF.</c>: the first IF's block cannot take the second IF, whose statement-1 is missing, so the prediction ended the
     /// first IF before it, and the ELSE (the next WHEN or the WHEN OTHER of an EVALUATE or a SEARCH, the NOT phrase of a
     /// statement with paired conditional phrases) meets no open statement that takes it. The statement is left by the
@@ -211,7 +211,7 @@ internal sealed class RecoveryLedger
     }
 
     /// <summary>The name of the newest statement the recovery left, still due, whose format prints the token after a
-    /// statement it holds (<see cref="TokensAfterANestedStatement"/>: the IF of a second ELSE, the EVALUATE of a WHEN after
+    /// statement it holds (<see cref="ParserGrammarFacts.TokensAfterANestedStatement"/>: the IF of a second ELSE, the EVALUATE of a WHEN after
     /// its WHEN OTHER), or null: the statement hint 0h names for a word no phrase of it may be.</summary>
     public string? NameOfALeftStatementPrinting(Parser recognizer, IToken token)
         => _left.Count > 0
@@ -293,7 +293,7 @@ internal sealed class RecoveryLedger
     /// <summary>Records <paramref name="statement"/>, a statement the recovery left before its end
     /// (<see cref="_left"/>), once: the report carried into a closed construct and the recovery of the rule
     /// that failed both name the same statement, and a second record would take a second, stray terminator as that
-    /// statement's own. Not a statement no terminator closes, and not one whose fault stands AT its own terminator
+    /// statement's own. Not a statement no terminator closes, and not one whose fault stands at its own terminator
     /// (<paramref name="faultAt"/>: <c>IF W-N = 1 END-IF</c>, the empty block COBOL2072 reports at the END-IF): that
     /// terminator is the one fault, consumed with the statement (<c>CobolErrorStrategy.Recover</c>), and a terminator met later is
     /// a stray one (COBOL0306, ISO §2023:14.5.3.2).</summary>
@@ -310,7 +310,7 @@ internal sealed class RecoveryLedger
         _left.Add(new(rule, start, statement, enclosing));
     }
 
-    /// <summary>⛔ A STATEMENT WHOSE BLOCK THE PREDICTION ENDED BEFORE THE MALFORMED ONE IS LEFT TOO.
+    /// <summary>A statement whose block the prediction ended before the malformed one is left too.
     /// <c>IF A IF B END-IF END-IF.</c>: the outer IF's block cannot take the inner IF, whose statement-1 is
     /// missing, so the prediction ends the outer IF before it and the inner IF is the sentence's next statement; the
     /// outer IF is as much left before its end (its END-IF is still written) as the one the recovery returns from. A
@@ -361,7 +361,7 @@ internal sealed class RecoveryLedger
     }
 
     /// <summary>The nearest statement above <paramref name="statement"/> (a <paramref name="rule"/> statement) that a
-    /// scope terminator of ANOTHER kind closes, or null. That statement's terminator terminates this one with it: "any
+    /// scope terminator of another kind closes, or null. That statement's terminator terminates this one with it: "any
     /// unterminated statements that appear between that statement-name and the explicit scope terminator" (ISO §2023:14.5.3.2
     /// 2)). A statement of the same kind enclosing it does not: the first END-IF belongs to the "most-recently preceding
     /// unterminated" IF (§2023:14.5.3.2 GR1), the left one, wherever the recovery's parse nested it.</summary>
@@ -377,7 +377,7 @@ internal sealed class RecoveryLedger
 
     /// <summary>Is the statement enclosing a left one still unended (null: in no statement a terminator closes, the
     /// sentence the period ends)? A statement left by the recovery is awaiting its own terminator while the statement
-    /// enclosing it has not ended with ITS terminator (ISO §2023:14.5.3.2 GR2): that terminator ended the left one too. The
+    /// enclosing it has not ended with its terminator (ISO §2023:14.5.3.2 GR2): that terminator ended the left one too. The
     /// enclosing statement is unended while the parser stands inside it, and also where it returned without its
     /// terminator, which its optional END-x lets it do wherever the next token is not its own: an IF faulting at its ELSE
     /// as the first statement of a WHEN group is followed by the DISPLAY the EVALUATE's prediction ended before, and the

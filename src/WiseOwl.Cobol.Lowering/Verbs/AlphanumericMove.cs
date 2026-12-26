@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE ONE NODE OF THE ALPHANUMERIC FIT (§2023:14.9.25.4 GR6: "When an alphanumeric, alphanumeric-edited, national, or national-edited data item is a receiving operand,
+/// The one node of the alphanumeric fit (§2023:14.9.25.4 GR6: "When an alphanumeric, alphanumeric-edited, national, or national-edited data item is a receiving operand,
 /// alignment and any necessary space filling shall take place as defined in 14.6.8"; right-justified for a JUSTIFIED receiver, §2023:13.18.32.4 GR2): <c>CobolString.Store</c>
 /// of the characters to the receiver's width. The elementary MOVE's receiving half (<see cref="ElementaryMoveConverter.CharacterStore"/>), the group MOVE
 /// (<see cref="GroupMove"/>: "treated exactly as if it were an alphanumeric to alphanumeric elementary move", §2023:14.9.25.4 GR4) and every storage-area store fit through it.

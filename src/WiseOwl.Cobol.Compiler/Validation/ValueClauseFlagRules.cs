@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// l VALUE-ZERO), asked by <see cref="FlagConformancePass"/> at each data description and report group entry.</summary>
 internal sealed class ValueClauseFlagRules(FlagContext flags, DescribedEntries entries)
 {
-    // ── The VALUE-clause data options — anchored at the VALUE clause's source line (the flaggable syntax). The VALUE clause
-    //    is the one WRITTEN on the entry; the description it applies to is the item the data binder bound the entry to
+    // ── The VALUE-clause data options: anchored at the VALUE clause's source line (the flaggable syntax). The VALUE clause
+    //    is the one written on the entry; the description it applies to is the item the data binder bound the entry to
     //    (DescriptionDemand.ItemOf): its completed description, with a TYPE clause expanded (§2023:13.18.57.4 GR1), a group's
     //    USAGE applied to its elementary items (§2023:13.18.60.4 GR1) and the category a BLANK WHEN ZERO clause, the unit's
     //    CURRENCY SIGN and DECIMAL-POINT IS COMMA give the PICTURE (§2023:13.18.8.4 GR2, §2023:13.18.40). The pass derives
@@ -57,14 +57,14 @@ internal sealed class ValueClauseFlagRules(FlagContext flags, DescribedEntries e
             flags.Flag(FlagOption.Flag14ValueFigConLength, line,
                 "a figurative constant in the VALUE clause of a data item with no specified length");
         if (picture is not { Category: PicCategory.NumericEdited }) return;
-        // g NUM-ED-ZERO-FIGCONST + l VALUE-ZERO — the figurative constant ZERO (ZERO/ZEROS/ZEROES, with or without ALL). One
+        // g NUM-ED-ZERO-FIGCONST + l VALUE-ZERO: the figurative constant ZERO (ZERO/ZEROS/ZEROES, with or without ALL). One
         // condition, two independently-toggled options.
         if (zero)
         {
             flags.Flag(FlagOption.Flag14NumEdZeroFigconst, line, "the figurative constant ZERO in the VALUE clause of a numeric-edited item");
             flags.Flag(FlagOption.Flag14ValueZero, line, "the figurative constant ZERO in the VALUE clause of a numeric-edited item");
         }
-        // j VALUE-EDITING — a LITERAL (numeric or nonnumeric, NOT a figurative constant) carrying no editing symbols.
+        // j VALUE-EDITING: a literal (numeric or nonnumeric, not a figurative constant) carrying no editing symbols.
         // §2023:13.18.63.3 SR6/SR11 + E.2 item 29: at 2023 editing is auto-supplied for a numeric literal and compulsory for an
         // alphanumeric/national literal (both changed 2014→2023).
         if (unedited)
@@ -92,12 +92,12 @@ internal sealed class ValueClauseFlagRules(FlagContext flags, DescribedEntries e
     private static bool HasNoSpecifiedLength(DataItem item)
         => !item.HasSubordinates && (item.Pic is null || item.PicIsValueImplied || item.IsDynamicLength);
 
-    /// <summary>Whether <paramref name="literal"/>, the text of a literal that is no figurative constant, contains NO editing symbols (j
+    /// <summary>Whether <paramref name="literal"/>, the text of a literal that is no figurative constant, contains no editing symbols (j
     /// VALUE-EDITING). A numeric literal never carries editing symbols; an alphanumeric (plain or hexadecimal) or national literal is
     /// scanned for the unambiguous numeric-editing insertion characters. Only a '0'- or 'B'-only insertion (ambiguous
-    /// with a digit / a letter) escapes the scan — a rare false-negative for this advisory flag. A boolean literal is no
+    /// with a digit / a letter) escapes the scan: a rare false-negative for this advisory flag. A boolean literal is no
     /// numeric-edited value and is not flagged. The characters scanned are
-    /// the literal's VALUE — <see cref="CobolLiteral.Decode"/>, the one literal decoder: a doubled delimiter is one
+    /// the literal's value, <see cref="CobolLiteral.Decode"/>, the one literal decoder: a doubled delimiter is one
     /// character (§2023:8.3.3.2.3 SR3, §2023:8.3.3.5.3 SR3 for a national literal; §2023:8.3.3.2.4 GR1: the delimiters are no part of
     /// the value), and an <c>X"2E"</c> hexadecimal literal is the
     /// <c>.</c> it denotes (§2023:8.3.3.2.4 GR4).</summary>
@@ -106,8 +106,8 @@ internal sealed class ValueClauseFlagRules(FlagContext flags, DescribedEntries e
         || (CobolLiteral.ClassOf(literal) is LiteralClass.Alphanumeric or LiteralClass.National
             && !ContainsEditingSymbol(CobolLiteral.Decode(literal)));
 
-    // The unambiguous numeric-editing INSERTION characters as they appear in an edited value literal (§2023:13.18.40.3).
-    // '0' (zero insertion) and 'B' (space insertion) are omitted — indistinguishable from a digit / a letter in the
+    // The unambiguous numeric-editing insertion characters as they appear in an edited value literal (§2023:13.18.40.3).
+    // '0' (zero insertion) and 'B' (space insertion) are omitted: indistinguishable from a digit / a letter in the
     // literal text without re-deriving the picture mask.
     private static readonly char[] EditingChars = [' ', '/', ',', '.', '+', '-', '$', '*'];
 

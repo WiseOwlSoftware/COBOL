@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>Which row of the host-type table (<see cref="HostSurface.TypeOf"/>) a description takes — the row decides the
+/// <summary>Which row of the host-type table (<see cref="HostSurface.TypeOf"/>) a description takes: the row decides the
 /// C# type a .NET host sees and which <c>HostLanding</c> landing and decode the generated host entry calls for it.</summary>
 public enum HostTypeKind
 {
@@ -41,31 +41,30 @@ public enum HostTypeKind
 public readonly record struct HostType(HostTypeKind Kind, Carrier? Carrier);
 
 /// <summary>
-/// ⛔ THE HOST TYPE OF A DESCRIPTION, DECIDED ONCE (DESIGN-external-repository §4.3 "The host type of a description").
+/// The host type of a description, decided once.
 /// A generated host entry presents every formal, RETURNING item and published record member to a .NET
 /// host as the type this function names, and lands and decodes it through <c>HostLanding</c> by the same row, so the
-/// emitter, the published record struct and (from slice 4) the repository record's decoder cannot disagree about it.
+/// emitter, the published record struct and the repository record's decoder cannot disagree about it.
 /// ISO §2023:14.2.3 GR13: "When either the activating or the activated runtime element is other than a COBOL runtime element,
 /// the implementor shall specify the restrictions and mechanisms for all supported language products"; this table is
 /// that specification's type mapping for .NET.
-/// <para>⛔ <b>DECODING NEVER NARROWS:</b> the host type of a description holds EVERY value its storage can hold, so a
+/// <para><b>Decoding never narrows:</b> the host type of a description holds every value its storage can hold, so a
 /// write-back never has a value it cannot return. A fixed-point item's storage holds what its capacity discipline
-/// admits — a DISPLAY, PACKED or plain COMPUTATIONAL item its PICTURE's digits, a binary item whose truncation is by
-/// capacity (COMP-5, BINARY-CHAR … BINARY-DOUBLE) its whole container (§2023:13.18.60.4 GR12 / DOC-A.1-208; kb/Work R10) —
+/// admits, a DISPLAY, PACKED or plain COMPUTATIONAL item its PICTURE's digits, a binary item whose truncation is by
+/// capacity (COMP-5, BINARY-CHAR … BINARY-DOUBLE) its whole container (§2023:13.18.60.4 GR12 / DOC-A.1-208),
 /// <see cref="PicInfo.UnscaledDigitBound"/>, the one statement of that bound. The one storage no exact .NET type holds,
-/// an UNSIGNED 16-byte container with a scale (a 19- or more-digit COMP-5 PICTURE with V or P positions), takes
+/// an unsigned 16-byte container with a scale (a 19- or more-digit COMP-5 PICTURE with V or P positions), takes
 /// <see cref="CobolDec"/> under a stated GR13 restriction: content of 2^127 units or more is refused by the validity
 /// decode (<c>HostLanding.TryDecode</c>), never narrowed.</para>
-/// <para>⛔ <b>KEYED ON THE BOUND DESCRIPTION.</b> The design's §6.3 decodes a repository record into a codec-owned,
-/// throw-away forest of bound <see cref="DataItem"/>s so every derived member answers as on a bound item, so the bound
-/// description is the one input both the emitter (slice 3) and the record decoder (slice 4) hold; there is no second
-/// model to re-key this function onto (DESIGN-external-repository §21 item 3, settled).</para>
-/// <para>The type describes ONE occurrence: an OCCURS member's host property is an array of this type, which the
+/// <para><b>Keyed on the bound description.</b> A repository record is decoded into a codec-owned, throw-away forest of
+/// bound <see cref="DataItem"/>s, so every derived member answers as on a bound item, and the bound description is the
+/// one input both the emitter and the record decoder hold; there is no second model to key this function on.</para>
+/// <para>The type describes one occurrence: an OCCURS member's host property is an array of this type, which the
 /// published record struct writes.</para>
 /// </summary>
 public static class HostSurface
 {
-    /// <summary>The host type of <paramref name="description"/> (§2023:4.3's table).</summary>
+    /// <summary>The host type of <paramref name="description"/>, by the rows of <see cref="HostTypeKind"/>.</summary>
     public static HostType TypeOf(DataItem description)
     {
         if (description.IsGroup) return new HostType(HostTypeKind.Group, null);
@@ -76,7 +75,7 @@ public static class HostSurface
             PicCategory.Numeric when pic.Usage is Usage.Index => new HostType(HostTypeKind.Index, Carrier.Int64),
             PicCategory.Numeric when pic.IsFloat => new HostType(HostTypeKind.Float, pic.Carrier),
             PicCategory.Numeric => FixedPoint(pic),
-            _ when pic.IsStringCarrier => new HostType(HostTypeKind.Text, Carrier.String),   // the ONE carrier decision
+            _ when pic.IsStringCarrier => new HostType(HostTypeKind.Text, Carrier.String),   // the one carrier decision
             PicCategory.Pointer or PicCategory.ProgramPointer or PicCategory.FunctionPointer
                 => new HostType(HostTypeKind.Pointer, pic.Carrier),
             PicCategory.ObjectReference => new HostType(HostTypeKind.ObjectReference, pic.Carrier),
@@ -87,17 +86,17 @@ public static class HostSurface
     }
 
     /// <summary>A fixed-point item's row. With no fraction positions (<c>Scale ≤ 0</c>) a binary item whose truncation is
-    /// by capacity is mapped by its container's exact range — a signed container of up to 8 bytes or an unsigned one of
+    /// by capacity is mapped by its container's exact range (a signed container of up to 8 bytes or an unsigned one of
     /// fewer is <c>long</c>, an unsigned 8-byte or a signed 16-byte container <c>Int128</c>, an unsigned 16-byte one
-    /// <c>UInt128</c> — and every other item by its value's digits (the unscaled bound plus its trailing P positions):
+    /// <c>UInt128</c>) and every other item by its value's digits (the unscaled bound plus its trailing P positions):
     /// up to 18 <c>long</c>, up to 38 <c>Int128</c>, beyond that <see cref="CobolDec"/>. With fraction positions an
     /// unscaled bound and a scale of at most 28 each is <see cref="decimal"/>, and anything wider
     /// <see cref="CobolDec"/>.</summary>
     private static HostType FixedPoint(PicInfo pic)
     {
         bool capacity = pic.Truncation == NumericTruncation.BinaryCapacity;
-        // The digits the UNSCALED value can have: a capacity item's container (UnscaledDigitBound), every other item its
-        // PICTURE's 9 positions — "The symbol 'P' is not counted in the size of the item" (ISO §2023:13.18.40.4 GR14), so its P
+        // The digits the unscaled value can have: a capacity item's container (UnscaledDigitBound), every other item its
+        // PICTURE's 9 positions, "The symbol 'P' is not counted in the size of the item" (ISO §2023:13.18.40.4 GR14), so its P
         // positions scale the value and are counted by Scale, never twice (UnscaledDigitBound counts them, an upper bound
         // for its own use, which at worst gives a capacity item with P positions the wider of two exact types).
         int unscaledDigits = capacity ? pic.UnscaledDigitBound : pic.Digits;

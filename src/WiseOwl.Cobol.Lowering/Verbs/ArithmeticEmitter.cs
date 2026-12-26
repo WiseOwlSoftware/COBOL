@@ -11,11 +11,11 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE ARITHMETIC FAMILY AS EMIT-TREE NODES (ADD, SUBTRACT, MULTIPLY, DIVIDE, COMPUTE, boolean COMPUTE and a position value; kb/Work PB6872;
-/// DESIGN-emit-tree.md section 4). Every statement is built through <see cref="EmitBuilder"/> over <see cref="NumericRenderer"/>'s nodes: the receivers' stores
+/// The arithmetic family as emit-tree nodes (ADD, SUBTRACT, MULTIPLY, DIVIDE, COMPUTE, boolean COMPUTE and a position value).
+/// Every statement is built through <see cref="EmitBuilder"/> over <see cref="NumericRenderer"/>'s nodes: the receivers' stores
 /// (<see cref="NumericStoreEmitter"/>) and the two-phase ON SIZE ERROR shape (<see cref="SizeErrorScope"/>); DIVIDE ... REMAINDER is <see cref="DivideRemainderEmitter"/>'s,
-/// which asks this emitter's <see cref="FinalQuotient"/> and <see cref="Snapshot"/>. Every member returns the statements it builds, in the order they execute (DESIGN-emit-tree.md section 4, "How a lowering
-/// hands back its statements"), and a member that also answers a value gives it through an <c>out</c> parameter (<see cref="Snapshot"/>); the statements another emitter
+/// which asks this emitter's <see cref="FinalQuotient"/> and <see cref="Snapshot"/>. Every member returns the statements it builds, in the order they execute,
+/// and a member that also answers a value gives it through an <c>out</c> parameter (<see cref="Snapshot"/>); the statements another emitter
 /// returns into a statement (a receiver's object-property accessors, the EC-SIZE handling, the imperative statements of a phrase) are lowered outside the two-phase shape
 /// being built (<see cref="SizeErrorScope.Isolated"/>) and placed where they stand.
 /// </summary>
@@ -49,7 +49,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
         EmitInPlace(targets, op, rcv => num.Sum(operands, rcv, BinaryResultants(targets)), sizeErr);
 
     /// <summary>MULTIPLY BY without GIVING: each receiver ← receiver × <paramref name="operand"/>.
-    /// ⛔ KEPT EXACT: a FUNCTION operand of an exact wide value (`MULTIPLY FUNCTION ABS (A * A * A) BY R`) reaches the
+    /// Kept exact: a FUNCTION operand of an exact wide value (`MULTIPLY FUNCTION ABS (A * A * A) BY R`) reaches the
     /// receiver's Combine as itself, which settles it once at the final transfer, as MULTIPLY ... GIVING and COMPUTE do.</summary>
     public ImmutableArray<EmitStmt> EmitMultiplyInPlace(IReadOnlyList<Receiver> targets, BoundExpr operand, SizeErrorPhrase? sizeErr) =>
         EmitInPlace(targets, "*", rcv => num.Render(operand, rcv, keepWide: true), sizeErr);
@@ -63,33 +63,33 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
         => scope.EmitArith(sizeErr, ise =>
         {
             var run = ImmutableArray.CreateBuilder<EmitStmt>();
-            // The operand sum is the ONE initial evaluation (ISO §2023:14.7.7 GR4 + NOTE 3): with several receivers it
+            // The operand sum is the one initial evaluation (ISO §2023:14.7.7 GR4 + NOTE 3): with several receivers it
             // must be materialized, or a receiver that aliases an operand (ADD A TO B A C) would poison the
-            // receivers stored after it when the inlined expression re-reads the field — and with one receiver that
+            // receivers stored after it when the inlined expression re-reads the field, and with one receiver that
             // identifies at run time it is materialized too, so the operands are evaluated before the receiver is
             // read or identified (MaterializesInitialEvaluation). The evaluation itself is
-            // receiver-INDEPENDENT (GR4 -- the initial evaluation precedes any receiver's involvement): None.
+            // independent of the receivers (GR4: the initial evaluation precedes any receiver's involvement): None.
             NumX value = initial(ReceiverContext.None with { Checks = scope.TakenBy(ise) });
             if (MaterializesInitialEvaluation(targets)) run.Add(Snapshot(value, out value));
-            // Each receiver's FieldNum read is ALSO a sending reference (A = A + value; §2023:14.6.13.2 NOTE 2), so a
-            // non-finite float receiver is caught by its CobolFloat.Sending wrap. With MULTIPLE float receivers under
-            // EC-DATA-NOT-FINITE checking a later receiver's non-finite read raises AFTER earlier receivers already stored,
+            // Each receiver's FieldNum read is also a sending reference (A = A + value; §2023:14.6.13.2 NOTE 2), so a
+            // non-finite float receiver is caught by its CobolFloat.Sending wrap. With several float receivers under
+            // EC-DATA-NOT-FINITE checking a later receiver's non-finite read raises after earlier receivers already stored,
             // which is observable only under USE-F3 + RESUME NEXT STATEMENT, where a fatal-EC-interrupted statement leaves
             // undefined results anyway (§2023:14.6.13.1.3).
             foreach (var r in targets) run.AddRange(StoreInPlaceCore(r, op, value, ise));
             return run.ToImmutable();
         });
 
-    /// <summary>ONE in-place resultant — <c>receiver ← receiver op value</c> — computed and stored inside its own
-    /// size-error guard (<see cref="GuardedStore"/>). The ONE shape of the in-place store, asked by
+    /// <summary>One in-place resultant (<c>receiver ← receiver op value</c>) computed and stored inside its own
+    /// size-error guard (<see cref="GuardedStore"/>). The one shape of the in-place store, asked by
     /// <see cref="EmitInPlace"/> per receiver and by <see cref="CorrespondingEmitter.Emit"/> per corresponding pair.
-    /// <para>The combine IS the final transfer to the receiver: outermost, so a MULTIPLY BY product past the carrier rounds
+    /// <para>The combine is the final transfer to the receiver: outermost, so a MULTIPLY BY product past the carrier rounds
     /// once at the receiver's scale with its mode (<see cref="NumericRenderer.Combine"/>); a sum is <see cref="NumericRenderer.SumInto(Place, string, NumX, in ReceiverContext)"/>'s.</para>
-    /// <para>⛔ A CORRESPONDING PAIR IS A SEPARATE STATEMENT, SO IT GETS THE SEPARATE STATEMENT'S STORE.
+    /// <para>A CORRESPONDING pair is a separate statement, so it gets the separate statement's store.
     /// ISO §2023:14.9.2.4 GR5 (and §2023:14.9.44.4 GR5 for SUBTRACT): "The results are the same as if the user had referred to each
     /// pair of corresponding identifiers in separate ADD statements", and §2023:14.7.6 runs the SIZE ERROR imperative "after
     /// all of the implied statements are completed". The CORRESPONDING emitter therefore guards each pair
-    /// separately, so a raise while one pair's sum is EVALUATED (a binary64 sum past the range, EC-SIZE-OVERFLOW) cannot
+    /// separately, so a raise while one pair's sum is evaluated (a binary64 sum past the range, EC-SIZE-OVERFLOW) cannot
     /// abandon a later pair.</para></summary>
     public ImmutableArray<EmitStmt> StoreInPlace(Receiver r, string op, NumX value, bool inSizeError) => Entry(() => StoreInPlaceCore(r, op, value, inSizeError));
 
@@ -101,20 +101,20 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
 
     /// <summary>ADD and SUBTRACT GIVING: the sum <paramref name="value"/> gives for the receiver set (and whether that set is binary
     /// floating-point alone, <see cref="BinaryResultants"/>) is computed once and stored into each receiver, rounded by that
-    /// receiver's own ROUNDED mode (ISO §2023:14.7.5 rule 4 — one value, stored left-to-right into each resultant).</summary>
+    /// receiver's own ROUNDED mode (ISO §2023:14.7.5 rule 4, one value, stored left-to-right into each resultant).</summary>
     public ImmutableArray<EmitStmt> EmitGiving(IReadOnlyList<Receiver> targets, Func<ReceiverContext, bool, NumX> value, SizeErrorPhrase? sizeErr)
         => scope.EmitArith(sizeErr, ise =>
         {
             var run = ImmutableArray.CreateBuilder<EmitStmt>();
-            // The RHS is computed FOR the receiver SET -- the widest receiver scale, Real only when EVERY
-            // receiver is float -- the §2023:14.7.7 GR4 one-initial-evaluation shape. The float-quantization headroom is the
-            // MOST CONSTRAINING receiver's — the widest integer part — since one rendered value has to land in all of them.
+            // The RHS is computed for the whole receiver set (the widest receiver scale, Real only when every
+            // receiver is float), the §2023:14.7.7 GR4 one-initial-evaluation shape. The float-quantization headroom is the
+            // most CONSTRAINING receiver's (the widest integer part) since one rendered value has to land in all of them.
             var rcv = SetRcv(targets, ise);
             NumX v = value(rcv, BinaryResultants(targets));
-            // ONE initial evaluation (§2023:14.7.7 GR4 + NOTE 3): materialized with several receivers so a receiver
+            // One initial evaluation (§2023:14.7.7 GR4 + NOTE 3): materialized with several receivers so a receiver
             // aliasing a sender cannot change the value the remaining receivers store.
             if (MaterializesInitialEvaluation(targets)) run.Add(Snapshot(v, out v));
-            // Each store is that receiver's FINAL TRANSFER, settled for it as COMPUTE's several-receiver form settles: under
+            // Each store is that receiver's final transfer, settled for it as COMPUTE's several-receiver form settles: under
             // standard arithmetic a standard intermediate data item "being moved to a resultant-identifier for which the ROUNDED
             // phrase has not been specified" is rounded to 31 digits first (§2002:8.8.1.3.1.3 situation 3).
             foreach (var r in targets)
@@ -122,16 +122,16 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
             return run.ToImmutable();
         });
 
-    /// <summary><c>MULTIPLY a BY b GIVING r…</c> (ISO §2023:14.9.26): the product is each receiver's FINAL TRANSFER, so — like the
-    /// quotient of <see cref="EmitDivide"/> — it renders PER RECEIVER at that receiver's scale and ROUNDED mode
-    /// (<see cref="NumericRenderer.Multiply"/>'s outermost arm), from operands that are identified and evaluated ONCE
+    /// <summary><c>MULTIPLY a BY b GIVING r…</c> (ISO §2023:14.9.26): the product is each receiver's final transfer, so (like the
+    /// quotient of <see cref="EmitDivide"/>) it renders per receiver at that receiver's scale and ROUNDED mode
+    /// (<see cref="NumericRenderer.Multiply"/>'s outermost arm), from operands that are identified and evaluated once
     /// (§2023:14.7.7 GR4 + NOTE 3), materialized with several receivers so a receiver that aliases an operand cannot poison
     /// the products stored after it.</summary>
     public ImmutableArray<EmitStmt> EmitMultiplyGiving(IReadOnlyList<Receiver> targets, BoundExpr a, BoundExpr b, SizeErrorPhrase? sizeErr)
         => scope.EmitArith(sizeErr, ise =>
         {
             var run = ImmutableArray.CreateBuilder<EmitStmt>();
-            // Operand sub-expressions render for the receiver SET (the widest scale, Real only when EVERY receiver is float), as EmitDivide's operands do.
+            // Operand sub-expressions render for the whole receiver set (the widest scale, Real only when every receiver is float), as EmitDivide's operands do.
             var opRcv = targets.Count == 1 ? RcvFor(targets[0], ise) : SetRcv(targets, ise);
             NumX ax, bx;
             using (var unit = num.OpenUnit())
@@ -153,13 +153,13 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
         => scope.EmitArith(sizeErr, ise =>
         {
             var run = ImmutableArray.CreateBuilder<EmitStmt>();
-            // The SENDERS are identified/evaluated ONCE (ISO §2023:14.9.12.4 GR5 → §2023:14.7.7 GR4 + NOTE 3): with several
+            // The senders are identified/evaluated once (ISO §2023:14.9.12.4 GR5 → §2023:14.7.7 GR4 + NOTE 3): with several
             // receivers both operands are materialized, so a receiver that aliases the dividend or the divisor
             // (DIVIDE b INTO a GIVING x a y) cannot poison the quotients stored after it. The DIVISION itself still renders per
-            // receiver, at that receiver's scale + ROUNDED mode — equal to rounding the spec's intermediate to each resultant.
+            // receiver, at that receiver's scale + ROUNDED mode: equal to rounding the spec's intermediate to each resultant.
             var opRcv = SetRcv(targets, ise);
-            // ⛔ BOTH OPERANDS KEEP EVERY DIGIT: a FUNCTION operand whose value is an exact wide intermediate
-            // (`FUNCTION ABS (A * A * A)`) reaches FinalQuotient as itself, so the quotient divides the EXACT values.
+            // Both operands keep every digit: a FUNCTION operand whose value is an exact wide intermediate
+            // (`FUNCTION ABS (A * A * A)`) reaches FinalQuotient as itself, so the quotient divides the exact values.
             NumX divisorX;
             NumX? dividendX = null;
             if (dividend is null)
@@ -180,8 +180,8 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
             if (dividendX is { } formed) run.AddRange(SizeErrorOfInitialEvaluation(targets, formed, '/', divisorX, ise));   // without GIVING each dividend is a receiver, identified before its quotient (§2023:14.9.12.4 GR4b)
             foreach (var r in targets)
             {
-                // The DIVIDE top-level quotient IS the final transfer to r — outermost, so it rounds at r's scale + ROUNDED mode
-                // (§2023:14.9.12.4 / §2023:14.7.4). Each receiver's quotient can raise its OWN size error (a PROHIBITED-inexact at r's
+                // The DIVIDE top-level quotient is the final transfer to r: outermost, so it rounds at r's scale + ROUNDED mode
+                // (§2023:14.9.12.4 / §2023:14.7.4). Each receiver's quotient can raise its own size error (a PROHIBITED-inexact at r's
                 // scale), guarded per receiver so the raise does not abandon the receivers to its right. INTO-no-GIVING divides the
                 // target, read through the receiver as its store identifies it.
                 run.AddRange(scope.GuardedStore(ise, r.Place, r.Rounding, at =>
@@ -208,15 +208,15 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
         return unit.Steps(ref dividendX, ref divisorX);
     }
 
-    /// <summary>⛔ THE ONE FORMER OF A DIVIDE QUOTIENT AS THE FINAL TRANSFER INTO A RESULTANT (ISO §2023:14.9.12.4 1) and 5) b) /
+    /// <summary>The one former of a DIVIDE quotient as the final transfer into a resultant (ISO §2023:14.9.12.4 1) and 5) b) /
     /// 6) b): "The quotient is then formed as specified in General rule 1 and stored in identifier-3 as specified in 14.7.7")
-    /// - <c>DIVIDE ... GIVING</c> and <c>DIVIDE ... GIVING ... REMAINDER</c> store the SAME quotient, because both ask this
+    /// - <c>DIVIDE ... GIVING</c> and <c>DIVIDE ... GIVING ... REMAINDER</c> store the same quotient, because both ask this
     /// method, so adding the REMAINDER phrase cannot change what identifier-3 holds. The subsidiary quotient of GR6 c) is derived
-    /// FROM this quotient and never the other way round (<c>DivideRemainderEmitter.CarriedSubsidiaryQuotient</c>).</summary>
+    /// from this quotient and never the other way round (<c>DivideRemainderEmitter.CarriedSubsidiaryQuotient</c>).</summary>
     internal NumX FinalQuotient(NumX dividend, NumX divisor, ReceiverContext into) =>
         num.Combine(dividend, "/", divisor, into, outermost: true);
 
-    /// <summary>COMPUTE Format 2 — boolean-compute (ISO §2023:14.9.8): render the boolean RHS ONCE at the length
+    /// <summary>COMPUTE Format 2: boolean-compute (ISO §2023:14.9.8): render the boolean RHS once at the length
     /// §2023:8.8.2 GR9 and GR10 give it, which is the one §2023:14.9.8.4 GR3 states (<see cref="BooleanRenderer.Node"/>), then store into each
     /// elementary boolean receiver with the §2023:14.6.8.6 left-align / zero-fill / truncate discipline (the string
     /// store, pad '0'; JUSTIFIED honored). A multi-receiver COMPUTE materializes the value once (the
@@ -237,7 +237,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
         {
             // OperandPic: a GROUP-USAGE BIT receiver's store width is its as-if PICTURE 1(m) length (§2023:13.18.29.4 GR1b).
             int width = t is RefModPlace ? -1 : t.Item.OperandPic?.Length ?? 0;
-            EmitExpr store = width < 0 ? value   // a ref-mod boolean receiver — the slice write fits via SpliceInto (pad '0')
+            EmitExpr store = width < 0 ? value   // a ref-mod boolean receiver: the slice write fits via SpliceInto (pad '0')
                 : B.Call(RuntimeRefs.CobolBool.Store, null, value, Int(width), Flag(t.Item.Justified));
             run.AddRange(brackets.Receive(t, null, () => [ctx.RequiredTree("ArithmeticEmitter").Places.Write(t, store)]));   // GR4b: identified as it is accessed
         }
@@ -252,18 +252,18 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
             var run = ImmutableArray.CreateBuilder<EmitStmt>();
             if (c.Targets.Count > 1)
             {
-                // ONE initial evaluation (§2023:14.7.7 GR4 + NOTE 3): the RHS renders ONCE — at the widest receiver
-                // scale so no receiver-visible digit is lost — is materialized, and every receiver stores from the
-                // temp with its own ROUNDED mode. Real only when EVERY target is float.
+                // One initial evaluation (§2023:14.7.7 GR4 + NOTE 3): the RHS renders once (at the widest receiver
+                // scale so no receiver-visible digit is lost) is materialized, and every receiver stores from the
+                // temp with its own ROUNDED mode. Real only when every target is float.
                 var rcv = SetRcv(c.Targets, ise);
-                // A PRODUCT or QUOTIENT at the root of the RHS is each receiver's FINAL TRANSFER, so it renders per
-                // receiver like MULTIPLY GIVING's and DIVIDE GIVING's, from operands that are still evaluated ONCE: a root quotient
-                // rendered ONCE for the set was truncated at the widest fixed receiver's scale plus guard digits.
+                // A product or quotient at the root of the RHS is each receiver's final transfer, so it renders per
+                // receiver like MULTIPLY GIVING's and DIVIDE GIVING's, from operands that are still evaluated once: a root quotient
+                // rendered once for the set would be truncated at the widest fixed receiver's scale plus guard digits.
                 if (c.Rhs is BoundBinary { Op: '*' or '/' } root)
                 {
                     string rootOp = root.Op.ToString();
-                    // ⛔ THE ROOT'S OPERANDS KEEP EVERY DIGIT: an exact wide operand (a nested product past the Int128 carrier) is
-                    // snapshotted AS ITSELF (keepWide) and the root operation's own arm takes it exact.
+                    // The root's operands keep every digit: an exact wide operand (a nested product past the Int128 carrier) is
+                    // snapshotted as itself (keepWide) and the root operation's own arm takes it exact.
                     NumX ax, bx;
                     using (var unit = num.OpenUnit())
                     {
@@ -278,7 +278,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
                             store.StoreNodes(at, num.Combine(ax, rootOp, bx, RcvFor(r, ise), outermost: true), r.Rounding)));
                     return run.ToImmutable();
                 }
-                // An exact WIDE value is snapshotted AS ITSELF and settled per receiver, at that receiver's scale and with its mode.
+                // An exact wide value is snapshotted as itself and settled per receiver, at that receiver's scale and with its mode.
                 run.Add(Snapshot(num.Render(c.Rhs, rcv, keepWide: true), out var v));
                 foreach (var r in c.Targets)
                     run.AddRange(scope.GuardedStore(ise, r.Place, r.Rounding, at =>
@@ -287,7 +287,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
             }
             foreach (var r in c.Targets)
             {
-                // Single receiver: the RHS's top-level division (if any) IS the final transfer to r — render it outermost so an outermost
+                // Single receiver: the RHS's top-level division (if any) is the final transfer to r, render it outermost so an outermost
                 // quotient rounds at r's scale + mode and a nested quotient does not inherit r's mode (§2023:14.7.7 GR3 NOTE 1). A receiver
                 // that identifies at run time takes the value materialized first (§2023:14.7.7 GR4; MaterializesInitialEvaluation), and
                 // that value is this receiver's final transfer too, so a PROHIBITED-inexact one raises while it is formed, before the
@@ -306,12 +306,12 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
         });
 
     /// <summary>A subscript / reference-modifier bound's pre-operation: the expression renders
-    /// RECEIVER-LESS — no resultant scale truncates it, a nested quotient keeps its guard digits — and its value
+    /// receiver-less (no resultant scale truncates it, a nested quotient keeps its guard digits) and its value
     /// reaches the position intake on its own carrier (<see cref="NumericRenderer.IntakeCarrier"/>), which raises
     /// EC-BOUND-SUBSCRIPT / EC-BOUND-REF-MOD for a non-integer (§2023:8.4.2.3.4 GR1b, §2023:8.4.3.3.4 GR5)c)) and yields the
-    /// saturated integer position the integer temporary stores. It rides <see cref="EmitArith"/> with no phrase, so
-    /// the expression's own size-error conditions (a zero divisor) keep the arithmetic statements' discipline — all but
-    /// COBOL-85's, which is the rule of an ARITHMETIC STATEMENT (§1985:VI.6.4.2 p3) and which a position expression is not.</summary>
+    /// saturated integer position the integer temporary stores. It is built through <see cref="SizeErrorScope.EmitArith"/> with no
+    /// phrase, so the expression's own size-error conditions (a zero divisor) are handled as in the arithmetic statements,
+    /// except for COBOL-85's rule, which is stated of an arithmetic statement (§1985:VI.6.4.2 p3), and a position expression is not one.</summary>
     public ImmutableArray<EmitStmt> EmitPositionValue(BoundPositionValue p)
         => scope.EmitArith(null, ise =>
         {
@@ -330,15 +330,15 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
     // ── shared services ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The <see cref="ReceiverContext"/> a statement with several resultants renders its once-evaluated
-    /// operands FOR — <see cref="ReceiverContext.OfSet"/>, the one rule. Each receiver's own final
+    /// operands for: <see cref="ReceiverContext.OfSet"/>, the one rule. Each receiver's own final
     /// transfer is <see cref="RcvFor"/>.</summary>
     private ReceiverContext SetRcv(IReadOnlyList<Receiver> targets, bool inSizeError) =>
         ReceiverContext.OfSet(targets.Select(t => t.Place.Item.Pic).ToList(), scope.TakenBy(inSizeError));
 
-    /// <summary>The <see cref="ReceiverContext"/> for receiver <paramref name="r"/> (the pure factory replacing the mutable <c>SetTarget</c> context writes).</summary>
-    /// <remarks>⛔ <c>FloatEdited</c> is carried because <see cref="NumericStoreEmitter.ScaleOf"/> gives a FLOATING-POINT
-    /// numeric-edited receiver its mask's SIGNIFICAND scale — a working-scale hint, not a scale the ROUNDED
-    /// transfer rounds at (that resultant normalizes into the mask instead, D21).</remarks>
+    /// <summary>The <see cref="ReceiverContext"/> for receiver <paramref name="r"/>, built without mutating any shared state.</summary>
+    /// <remarks><c>FloatEdited</c> is carried because <see cref="NumericStoreEmitter.ScaleOf"/> gives a floating-point
+    /// numeric-edited receiver its mask's significand scale: a working-scale hint, not a scale the ROUNDED
+    /// transfer rounds at (that resultant normalizes into the mask instead).</remarks>
     public ReceiverContext RcvFor(Receiver r, bool inSizeError) =>
         ReceiverContext.Of(r.Place.Item.Pic, r.Rounding, r.Rounded, scope.TakenBy(inSizeError), underflowIsSizeError: null);
 
@@ -363,20 +363,20 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
         return [B.Do(B.Call(test, null, NumValue.Widened(B, right.Node) ?? right.Node))];
     }
 
-    /// <summary>⛔ IS THE INITIAL EVALUATION MATERIALIZED BEFORE THE FIRST RECEIVER IS STORED? ISO §2023:14.7.7 GR4 orders an
+    /// <summary>Is the initial evaluation materialized before the first receiver is stored? ISO §2023:14.7.7 GR4 orders an
     /// arithmetic statement: a) "The initial evaluation of the statement is done and the result of this operation is placed
     /// in an intermediate data item", then b) "Item identification for the receiving data items is done as each data item is
     /// accessed unless it was already done in step a". Two things make the order observable, and either one materializes:
-    /// more than one receiver (NOTE 3 — a receiver that shares storage with a sender must not change the value the receivers
+    /// more than one receiver (NOTE 3, a receiver that shares storage with a sender must not change the value the receivers
     /// after it store), and a receiver that identifies at run time
     /// (<see cref="ItemIdentification.IdentifiesAtRunTime(Place)"/>): a store evaluates the receiver's address first, so
-    /// <c>COMPUTE N(I) = FUNCTION NUMVAL(X(1:L))</c> range-tested I before the reference modifier, selecting
-    /// EC-BOUND-SUBSCRIPT where §2023:14.9.49.4 GR11 selects the first condition in the order of evaluation.</summary>
+    /// without materializing, <c>COMPUTE N(I) = FUNCTION NUMVAL(X(1:L))</c> would range-test I before the reference modifier and select
+    /// EC-BOUND-SUBSCRIPT, where §2023:14.9.49.4 GR11 selects the first condition in the order of evaluation.</summary>
     private static bool MaterializesInitialEvaluation(IReadOnlyList<Receiver> targets) =>
         targets.Count > 1 || ItemIdentification.IdentifiesAtRunTime(targets[0].Place);
 
-    /// <summary>Materialize a rendered sender/initial-evaluation into a local (ISO §2023:14.7.7 GR4 + NOTE 3 —
-    /// ONE initial evaluation; results independent of sender/receiver storage overlap). Inlining the expression
+    /// <summary>Materialize a rendered sender/initial-evaluation into a local (ISO §2023:14.7.7 GR4 + NOTE 3,
+    /// one initial evaluation; results independent of sender/receiver storage overlap). Inlining the expression
     /// into each receiver's store would re-read its fields after earlier receivers stored. The answer is the local's declaration; <paramref name="snapshot"/> is its read.</summary>
     internal EmitStmt Snapshot(NumX v, out NumX snapshot)
     {

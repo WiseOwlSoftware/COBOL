@@ -10,33 +10,59 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 
 /// <summary>
-/// ⛔ THE COMPILER HALF OF THE COMMUNICATION FACILITY (ISO/IEC 1989:2002 Annex A; docs/rearchitecture/DESIGN-communication-facility.md §5). Every statement renders one
+/// The compiler half of the communication facility (ISO/IEC 1989:2002 Annex A). Every statement renders one
 /// call of <c>WiseOwl.Cobol.Runtime.Communication.MessageControl</c>: the CD's area goes over as its image, through <see cref="RecordAreaImage.Of"/>, the one record-area channel, and
 /// the image the call returns comes back through <see cref="SequentialIoEmitter.ImageInto"/>, its receiving inverse, verbatim, because other descriptions of the area read the same storage.
 /// </summary>
 internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num, PlaceTable places, SequentialIoEmitter seqIo, IStatementSink statements, DebugTriggerEmitter debug)
 {
-    /// <summary>The member that holds a CD's state in this program instance (<c>CdActivation</c>): what the program holds about the CD lives and dies with the instance, so a
+    /// <summary>The member that holds a CD's state (<c>CdActivation</c>): what the program holds about the CD lives as long as the CD's area, so a
     /// CANCELled program and each CALL of an INITIAL program start with none of it (§1985:XIV.2.2.4 GR31).</summary>
-    private string ActivationOf(CommunicationDescription cd) => $"__cdActivation{ctx.Data.Communication.Declared.ToList().IndexOf(cd)}";
+    private static string ActivationOf(DataBindResult data, CommunicationDescription cd) => $"__cdActivation{data.Communication.Declared.ToList().IndexOf(cd)}";
 
-    /// <summary>The members of a program with a CD, as nodes of its program class: each CD's activation, and for a CD of the INITIAL clause the once-per-instance flag.</summary>
-    public IEnumerable<EmitMember> EmitMembers()
+    /// <summary>The members of a program with a CD, as nodes of its program class: each CD's state, and for a CD of the INITIAL clause the flag that its area is set. A CD's area
+    /// is a static item (§2002:8.6.3), so in a unit with static storage they are members of that storage (<see cref="StaticFields"/>).</summary>
+    public IEnumerable<EmitMember> EmitMembers() =>
+        ctx.Data.UnitStaticWs || ctx.Data.Communication.Declared.Count == 0 ? [] : Fields(ctx.Tree!.Builder, ctx.Data);
+
+    /// <summary>The state of each CD <paramref name="data"/> declares, as fields of the unit's static storage (<see cref="StaticStorage"/>).</summary>
+    public static IEnumerable<EmitMember> StaticFields(EmitBuilder b, DataBindResult data) => Fields(b, data);
+
+    private static IEnumerable<EmitMember> Fields(EmitBuilder b, DataBindResult data)
     {
-        var declared = ctx.Data.Communication.Declared;
+        var declared = data.Communication.Declared;
         if (declared.Count == 0) yield break;
-        var b = ctx.Tree!.Builder;
         using var family = b.Family(EmitFamily.MessagingAndTransactions);
         foreach (var cd in declared)
-            yield return b.Stamp(new FieldDecl(ActivationOf(cd), RuntimeRefs.Types.CdActivation, Nullability.Oblivious, false, true, Visibility.Private, [],
+            yield return b.Stamp(new FieldDecl(ActivationOf(data, cd), RuntimeRefs.Types.CdActivation, Nullability.Oblivious, false, false, Visibility.Internal, [],
                 b.New(RuntimeRefs.CdActivation.New)));
         if (declared.Any(cd => cd.IsInitial))
-            yield return b.Stamp(new FieldDecl(InitialSetField, Flag, Nullability.Oblivious, false, false, Visibility.Private, []))
+            yield return b.Stamp(new FieldDecl(InitialSetField, Flag, Nullability.Oblivious, false, false, Visibility.Internal, []))
                 with { Comments = [b.Stamp(new Comment("the INITIAL CD's symbolic names are set before the first statement (ISO §2002:A.1.2.3 GR6, GR28)", CommentPlacement.EndOfLine))] };
     }
 
-    /// <summary>A.1.2.3 GR6, GR28: "The symbolic names are inserted or the initialization to spaces is completed prior to the execution of the first procedure division statement". Once per
-    /// instance, as the storage it writes is: a canceled or initial program's fresh instance is in its initial state again. The statements of <c>__Activate</c>, none for a
+    /// <summary>The statements of the static storage's <c>__Reset</c> for the CDs <paramref name="data"/> declares: their areas are in the initial state again, and so is what the
+    /// program holds about them.</summary>
+    public static ImmutableArray<EmitStmt> StateResets(EmitBuilder b, DataBindResult data, ModuleType unit)
+    {
+        var declared = data.Communication.Declared;
+        if (declared.Count == 0) return [];
+        using var family = b.Family(EmitFamily.MessagingAndTransactions);
+        var resets = ImmutableArray.CreateBuilder<EmitStmt>();
+        foreach (var cd in declared)
+            resets.Add(b.Do(b.Store(StaticStorage.Own(b, unit, ActivationOf(data, cd), RuntimeRefs.Types.CdActivation), b.New(RuntimeRefs.CdActivation.New))));
+        if (declared.Any(cd => cd.IsInitial))
+            resets.Add(b.Do(b.Store(StaticStorage.Own(b, unit, InitialSetField, Flag), b.Constant(Flag, false))));
+        return resets.ToImmutable();
+    }
+
+    /// <summary>The member <paramref name="name"/> of <see cref="Fields"/> as the program's code reaches it.</summary>
+    private EmitPlace Member(EmitBuilder b, ModuleType self, string name, EmitType type) => ctx.Data.UnitStaticWs
+        ? StaticStorage.Member(b, self, name, type)
+        : b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, name, type, false));
+
+    /// <summary>A.1.2.3 GR6, GR28: "The symbolic names are inserted or the initialization to spaces is completed prior to the execution of the first procedure division statement". Once, until
+    /// the area is in its initial state again: in the fresh instance of a canceled or initial program, or after the reset of the unit's static storage. The statements of <c>__Activate</c>, none for a
     /// program with no INITIAL CD.</summary>
     public IEnumerable<EmitStmt> EmitActivation()
     {
@@ -47,9 +73,9 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
             var b = tree.Builder;
             var self = tree.Self;
             using var family = b.Family(EmitFamily.MessagingAndTransactions);
-            var set = b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, InitialSetField, Flag, false));
+            var set = Member(b, self, InitialSetField, Flag);
             var initial = RuntimeRefs.MessageControl.InitialArea;
-            var image = b.Call(initial, null, b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, ActivationOf(cd), RuntimeRefs.Types.CdActivation, false))),
+            var image = b.Call(initial, null, b.Load(Member(b, self, ActivationOf(ctx.Data, cd), RuntimeRefs.Types.CdActivation)),
                 b.Constant(initial.ParameterTypes[1], (int)cd.Format), RecordAreaImage.Expr(tree, area));
             // the area's image goes back through the record area's one receiving store, which takes the call's node where the place has a tree
             yield return b.If(b.Unary(UnaryOp.Not, b.Load(set)), b.Block(
@@ -68,7 +94,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
     private EmitExpr Activation(EmitBuilder b, CommunicationDescription cd)
     {
         var self = ctx.Tree!.Self;
-        return b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, ActivationOf(cd), RuntimeRefs.Types.CdActivation, false)));
+        return b.Load(Member(b, self, ActivationOf(ctx.Data, cd), RuntimeRefs.Types.CdActivation));
     }
 
     /// <summary>A value of a run-time enumeration of the facility as the constant of <paramref name="target"/>'s parameter <paramref name="parameter"/>.</summary>
@@ -109,7 +135,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
         }
     }
 
-    /// <summary>⛔ THE TEXT OF SEND's identifier-1. §1985:XIV.3.6.4 GR3 counts the text length against "the size of the data
+    /// <summary>The TEXT OF SEND's identifier-1. §1985:XIV.3.6.4 GR3 counts the text length against "the size of the data
     /// item referenced by identifier-1", and "the size of an elementary data item or a group item is the number of characters in
     /// standard data format of the item" (§1985:IV.4.3.4), so at --std 85 an elementary item and a group are measured, and
     /// transferred, in the same characters: an elementary binary or packed item as its digits (<see cref="OperandCharacters.AsTransferString"/>),

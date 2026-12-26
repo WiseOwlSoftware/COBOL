@@ -8,24 +8,24 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE ONE SCREEN OF A PROCEDURE DIVISION HEADER'S FORMAL PARAMETERS AND RETURNING ITEM — the rules
+/// The one screen of a procedure division header's formal parameters and RETURNING item, the rules
 /// of ISO §2023:14.2.2 SR1 / SR5 / SR6 and the §2023:14.2.1 using-phrase format, asked once for every source element that has
 /// such a header: <c>LinkageBinder.CallBindLinkage</c> (program and function) and <c>OoDataBinder.BindMethodData</c>
-/// (method) do not each carry a private, DIFFERENT subset. Were the program arm to check REDEFINES / BASED on USING items
+/// (method) do not each carry a private, different subset. Were the program arm to check REDEFINES / BASED on USING items
 /// only, the method arm neither, and neither to record which names it has seen, then
 /// <c>USING A A</c> would reach the backend as a duplicate member (CS0102) and a REDEFINES / BASED formal would reach it as a
-/// missing one (CS0103). The <c>RaisingPhrase.Partition</c> precedent: the header's phrase rules live in ONE place, and
+/// missing one (CS0103). As with <c>RaisingPhrase.Partition</c>, the header's phrase rules live in one place, and
 /// each binder is a caller.
 /// <list type="bullet">
-/// <item><b>SR1</b> — "A particular user-defined word shall not appear more than once as data-name-1", and the entry
+/// <item><b>SR1</b>, "A particular user-defined word shall not appear more than once as data-name-1", and the entry
 /// "shall not contain a BASED clause or a REDEFINES clause" (<see cref="AdmitFormal"/>).</item>
-/// <item><b>SR5</b> — the RETURNING item's entry shall not contain a BASED or REDEFINES clause; <b>SR6</b> — it shall
+/// <item><b>SR5</b>, the RETURNING item's entry shall not contain a BASED or REDEFINES clause; <b>SR6</b>, it shall
 /// not be the same as a formal; and it shall not be an index data item, except a method's
 /// (<see cref="CheckReturning"/>).</item>
-/// <item><b>§2023:14.2.1</b> — OPTIONAL is printed only in the BY REFERENCE alternative (<see cref="OptionalNeedsByReference"/>).</item>
+/// <item><b>§2023:14.2.1</b>, OPTIONAL is printed only in the BY REFERENCE alternative (<see cref="OptionalNeedsByReference"/>).</item>
 /// </list>
 /// One instance screens one header; the level-01/77-in-the-LINKAGE-SECTION half of SR1 / SR5 is the caller's, because
-/// it is decided by the lookup that FINDS the item.
+/// it is decided by the lookup that finds the item.
 /// </summary>
 internal sealed class ProcedureHeaderScreen(EditionContext edition, string where)
 {
@@ -37,7 +37,7 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
     private void Refuse(DiagnosticMessage message) => edition.Error(message);
 
     /// <summary>Screen one formal parameter (data-name-1) against SR1. Returns false when the parameter shall not be
-    /// admitted as a formal — a repeated one, whose second occurrence would be a second formal of the same item.
+    /// admitted as a formal: a repeated one, whose second occurrence would be a second formal of the same item.
     /// A BASED clause is cleared after the report (the flag discipline: the entry binds as an ordinary,
     /// already-diagnosed one, never as a carrier-resident formal over a based backing).</summary>
     public bool AdmitFormal(string written, DataItem item)
@@ -75,7 +75,7 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
             Refuse(DiagnosticArms.ProcedureHeaderParameter.ReturningItemAlsoFormalParameterData.With(where, written));
     }
 
-    /// <summary>⛔ NO INDEX DATA ITEM IN THE RETURNING PHRASE of a program's or function's procedure division header (a
+    /// <summary>No index data item in the RETURNING phrase of a program's or function's procedure division header (a
     /// header is no statement; a CALL statement's RETURNING phrase is asked with every other name a statement writes,
     /// <see cref="ExplicitReferenceRules"/>). §2023:13.18.60.3 SR10 (§2014:13.18.60.2 SR10, §2002:13.16.58.2 SR9) closes the list: "An index data item
     /// may be referenced explicitly only in a SEARCH or SET statement, a relation condition, an intrinsic function argument, an
@@ -92,17 +92,17 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
             edition.Error(DiagnosticArms.IndexDataItemContext.IndexDataItem, subject, edition.Edition.IndexDataItemRule());
     }
 
-    /// <summary>§2023:14.2.2 SR2 — "Each data-name-1 specified in a BY VALUE phrase shall be defined as a data item of class
+    /// <summary>§2023:14.2.2 SR2: "Each data-name-1 specified in a BY VALUE phrase shall be defined as a data item of class
     /// numeric, message-tag, object, or pointer." The class numeric (fixed-point or floating-point) and the managed
     /// classes (object and the three pointer categories) are the carried legs of the §2023:14.2.3 GR10 detached value copy;
-    /// class message-tag is the MCS module (not modeled, so undeclarable). Asked of every BY VALUE formal by BOTH
-    /// header arms — the program/function arm and the method arm — so the class set is written once.
-    /// <para>⛔ THE CLASS IS ASKED OF THE ONE TABLE-2 CLASSIFIER, never spelled as a PicCategory list:
+    /// class message-tag (COBOL-2023's MCS usage) is admitted too. Asked of every BY VALUE formal by both
+    /// header arms (the program/function arm and the method arm) so the class set is written once.
+    /// <para>The class is asked of the one Table 2 classifier, never spelled as a PicCategory list:
     /// <see cref="ItemClass.ClassOfItem"/> is ISO §2023:8.5.2.1's class of a data item, the same answer the
-    /// argument side takes (<c>CallOperandScreens.ValueClassScreen</c>, §2023:14.9.4.3 SR22; <c>UdfBinder</c>'s function-argument screen). The list
-    /// this replaced read the STORAGE category, and a USAGE INDEX item carries category numeric for its storage model
-    /// (<c>PicInfo.IndexItem</c>) while Table 2 puts it in class index, so an index formal passed as BY VALUE; it also
-    /// re-diagnosed a recovery profile (no class) that every other screen over the table fails open on.</para>
+    /// argument side takes (<c>CallOperandScreens.ValueClassScreen</c>, §2023:14.9.4.3 SR22; <c>UdfBinder</c>'s function-argument screen). A
+    /// list read off the storage category would be wrong: a USAGE INDEX item carries category numeric for its storage model
+    /// (<c>PicInfo.IndexItem</c>) while Table 2 puts it in class index, so it would pass as BY VALUE. A recovery profile (no class)
+    /// is let through, as every other screen over the table does.</para>
     /// <para>The refusal names the class through <see cref="OperandClass.ClassNameOf(DataItem)"/>: a
     /// strongly-typed group is refused because its class is its type-name (§2023:8.5.2.1), and the message says so rather
     /// than the "alphanumeric" <see cref="ItemClass.ClassOfItem"/> answers for a function argument.</para></summary>

@@ -6,9 +6,9 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// The members a class's object and factory types declare for the runtime (ISO §2023:9.3; OO deep-dive D1-D11): the run-time class relation (§2023:9.3.6 match rule 3 d) 4./5.),
-/// FactoryObject's class (§2023:16.2.2.2 GR1), the factory singleton (§2023:9.3.14.2), New's creation step (§2023:16.2.1.2 GR1), the adoption of method WORKING-STORAGE into the run
-/// unit (§2023:14.6.2.3.2, §2023:14.6.11) and the check of a copied definition.
+/// The members a class's object and factory types declare for the runtime (ISO §2023:9.3): the run-time class relation (§2023:9.3.6 match rule 3 d) 4./5.),
+/// FactoryObject's class (§2023:16.2.2.2 GR1), the factory singleton (§2023:9.3.14.2), New's creation step (§2023:16.2.1.2 GR1) and the check of a
+/// copied definition.
 /// </summary>
 internal static class ClassHalfMembers
 {
@@ -34,7 +34,7 @@ internal static class ClassHalfMembers
     }
 
     /// <summary>The factory half's singleton accessor (§2023:9.3.14.2: the factory object is "created before it is first referenced by a run unit" and "deleted after it is last
-    /// referenced by a run unit"): the CURRENT RUN UNIT's, created on first reference (<c>RunUnit.FactoryObject</c>), never a process-lifetime static. A factory with any
+    /// referenced by a run unit"): the current run unit's, created on first reference (<c>RunUnit.FactoryObject</c>), never a process-lifetime static. A factory with any
     /// superclass hides that superclass's accessor (a COBOL class's, or the runtime <c>__FACTORY_BASE</c>'s, which declares the same singleton).</summary>
     public static PropertyDecl FactoryInstance(EmitBuilder b, ClrTypeName factoryClr, bool hides)
     {
@@ -45,7 +45,7 @@ internal static class ClassHalfMembers
     }
 
     /// <summary>New's creation step (§2023:16.2.1.2 GR1): the factory half's covariant override of <c>__Create</c>, <c>new C()</c>, so New invoked on a subclass's factory, or
-    /// through SELF in an inherited factory method, creates the RUNTIME factory's class. It overrides the <c>__Create</c> of the factory its class's emitted base renders
+    /// through SELF in an inherited factory method, creates the runtime factory's class. It overrides the <c>__Create</c> of the factory its class's emitted base renders
     /// (<paramref name="baseFactory"/>, creating <paramref name="baseInstance"/>), the runtime <c>__FACTORY_BASE</c>'s for a class that derives from BASE; the copies stacked
     /// between declare none.</summary>
     public static MethodDecl CreateOverride(EmitBuilder b, ClrTypeName instanceClr, EmitType baseFactory, EmitType baseInstance)
@@ -56,7 +56,7 @@ internal static class ClassHalfMembers
             with { Slot = MethodSlot.Override, Overridden = overridden };
     }
 
-    /// <summary>⛔ THE TYPE INITIALIZER OF A COPY OF AN IMPORTED CLASS'S FACTORY (docs/OO_DESIGN.md, "A copy of an imported class", R2): before any of the copy's methods runs
+    /// <summary>The type initializer of a copy of an imported class's factory: before any of the copy's methods runs
     /// (<c>RunUnit.FactoryObject</c> initializes the factory type first), it verifies the deployed class <paramref name="imported"/> still carries the definition the copy was made
     /// from, by its digest; a stale copy's methods are unavailable (ISO §2023:14.9.23.4 GR7b).</summary>
     public static StaticConstructorDecl CopiedDefinitionCheck(EmitBuilder b, OoClassSymbol imported) =>

@@ -3,15 +3,15 @@
 
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>The cell-window run codec of a variable-length group: its FIXED RUN
+/// <summary>The cell-window run codec of a variable-length group: its fixed run
 /// (<see cref="CobolVarGroup.Fixed"/>) cut out of the storage window that holds each dynamic-capacity table's one-element
 /// reservation, and laid back around it.</summary>
 [GeneratedCodeCallable]
 public static class VarGroupRunCodec
 {
-    /// <summary>⛔ THE ONE FIXED-RUN RULE (ISO §2023:8.5.1.12.3): a variable-length group's FIXED RUN (<see cref="CobolVarGroup.Fixed"/>) is
-    /// its <paramref name="window"/> — its storage positions, in which a dynamic-length item occupies none and a
-    /// dynamic-capacity table reserves one element (<c>CellComponents</c>) — with each table's reservation cut out:
+    /// <summary>The one fixed-run rule (ISO §2023:8.5.1.12.3): a variable-length group's fixed run (<see cref="CobolVarGroup.Fixed"/>) is
+    /// its <paramref name="window"/>, its storage positions, in which a dynamic-length item occupies none and a
+    /// dynamic-capacity table reserves one element (<c>CellComponents</c>), with each table's reservation cut out:
     /// <paramref name="dynFixedAt"/>[k] is component k's position in the window and <paramref name="dynTable"/>[k] its
     /// table element width, <see cref="CellGroupShape.DynamicLengthItem"/> for a dynamic-length item. A cell-backed group's carrier (<c>StorageCell.VarGroupAt</c>) and
     /// a .NET host's published record compose their runs through it.</summary>

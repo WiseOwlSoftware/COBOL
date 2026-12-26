@@ -3,6 +3,6 @@
  "rule-digest": "8ca5eaeaca77",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/RetryDiscipline.cs#RetryLoop",
- "test-ref": "conformance:cases/14.7.8@2014-RETRY-phrase/2014-GR-14_7_8_2-2",
- "notes": "§2014:14.7.8.2 GR2. With the documented maximum of 0 (2014-DOC-A.1-147), RETRY FOR 30 SECONDS against a second connector returns 61 at once (a runtime that waited out the amount prints WAITED): the draft. A holder in another run unit is shown by the two-process test listed for GR1."
+ "test-ref": "conformance:wiseowl/cases/14.7.8@2014-RETRY-phrase/2014-GR-14_7_8_2-2; unit:RunUnitProcessBoundaryTests.TheRetryIntervalAndTheMaximumTimeOut_AreTheDocumentedOnes",
+ "notes": "§2014:14.7.8.2 GR2 with the determination of 2014-DOC-A.1-147 (DOC-A.1-166): a timeout period of at most 86,400 seconds, attempts at the interval of n TIMES and one at its end. A program compiled at 2014 meets a holder in another run unit: 300 attempts in 30 seconds and 61, or 00 when the holder lets go before the last. Against a second connector of the run unit, which cannot release, RETRY FOR 30 SECONDS returns 61 at once (a runtime that waited prints WAITED). retired-witness: conformance:cases/14.7.8@2014-RETRY-phrase/2014-GR-14_7_8_2-2 (the case shows an implementor's choice and stands under wiseowl/cases now)"
 }

@@ -3,19 +3,19 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ARGUMENTS OF THE NUMERIC FUNCTIONS, ONE RULE FOR EVERY CARRIER (ISO §2023:15.3): the landing of an integer argument (type 6) on the
+/// The arguments of the numeric functions, one rule for every carrier (ISO §2023:15.3): the landing of an integer argument (type 6) on the
 /// carrier a body takes, with the one integrality test; the check of an integer argument the compile-time screen left undecided; the
 /// value domain a function's argument rule states (<see cref="ArgumentDomain"/>); and the routing of an exact argument to the body its
 /// own carrier has.
 /// </summary>
 /// <remarks>
-/// <para>⛔ ONE ARGUMENT VALUE, ONE RETURNED VALUE, WHATEVER CARRIES IT. "The returned value is the same for all instances of a given
+/// <para>One argument VALUE, one returned VALUE, whatever carries it. "The returned value is the same for all instances of a given
 /// function … so long as the value and order of the arguments … are unchanged" (§2023:15.4.1, of the standard modes of arithmetic; under native
 /// arithmetic the approximation is the implementor's, and WiseOwl COBOL's keeps the same rule), so 17.25 in a FLOAT-LONG item, in a fixed-point item, written as a literal or
 /// selected by MAX gives one result. A binary64 argument takes the binary64 body and an exact one the exact-intake
 /// body, whose last bit can be another, so two rules join them:
 /// <list type="bullet">
-/// <item>an exact argument whose value IS a binary64 takes the binary64 body (<see cref="IsBinary64(CobolDec, out double)"/>):
+/// <item>an exact argument whose value is a binary64 takes the binary64 body (<see cref="IsBinary64(CobolDec, out double)"/>):
 /// nothing was lost in narrowing it, which is all the exact-intake body is for;</item>
 /// <item>an argument whose form only the run time knows (<see cref="CobolExact"/>, a value selected among fixed-point and
 /// floating-point arguments) takes the body its value has on its own carrier (<see cref="OfExact"/>): a floating-point item's
@@ -31,23 +31,22 @@ public static class NumericArguments
     // ── The landing of an integer argument ───────────────────────────────────────────────────────────────────────────────
 
     /// <summary>
-    /// ⛔ THE §2023:15.3 INTEGER-ARGUMENT LANDING — the ONE place a wide intrinsic argument narrows
+    /// The §2023:15.3 integer-argument landing: the one place a wide intrinsic argument narrows
     /// to the <c>long</c> the integer bodies take. A bare <c>(long)(…)</c> cast over an
-    /// <c>Int128</c>-typed expression would not do: <c>RoslynBackend</c> sets no <c>checkOverflow</c>, so that cast WRAPS
-    /// MODULO 2⁶⁴ — silently, and BEFORE the function's own range guard can see the value.
+    /// <c>Int128</c>-typed expression would not do: <c>RoslynBackend</c> sets no <c>checkOverflow</c>, so that cast wraps
+    /// modulo 2⁶⁴, silently, and before the function's own range guard can see the value.
     /// <para>
-    /// The guard inside <c>DateTimeFunctions.IntegerOfDay</c> (§2023:15.5.2 — 1601..9999 / 1..366) is correct but
+    /// The guard inside <c>DateTimeFunctions.IntegerOfDay</c> (§2023:15.5.2, 1601..9999 / 1..366) is correct but
     /// would be unreachable behind a bare cast: <c>FUNCTION INTEGER-OF-DAY(P * 100 + 62)</c> with <c>P PIC 9(18) VALUE 184467440737115466</c>
     /// evaluates 18446744073711546662, which is 2⁶⁴ + 1995046, so the cast would deliver 1995046 and the function
-    /// would answer 143951 — a plausible date, from an argument nineteen orders of magnitude away, with NO
+    /// would answer 143951, a plausible date, from an argument nineteen orders of magnitude away, with NO
     /// EC-ARGUMENT-FUNCTION even under enabled checking.
     /// </para>
     /// <para>
-    /// ⚠ ONE CAST FED SEVEN RENDERER ARMS over eleven functions, which is why this is a landing rather than
-    /// seven repairs: a value the receiving body cannot represent is an incorrect argument (§2023:15.3), and the
-    /// place to say so is where the narrowing happens.
+    /// The narrowing is shared by many renderer arms and functions, so it is one landing: a value the receiving body
+    /// cannot represent is an incorrect argument (§2023:15.3), and the place to say so is where the narrowing happens.
     /// </para>
-    /// <para>With checking off the function still answers with ITS documented result for a broken argument rule (DOC-A.1-90), so the
+    /// <para>With checking off the function still answers with its documented result for a broken argument rule (DOC-A.1-90), so the
     /// value handed on is the carrier's extreme of the argument's sign (<see cref="PastTheFunction"/>), which every body behind this
     /// landing refuses by its own range rule; a 0 would be a valid argument to some (<c>YEAR-TO-YYYY (5 0 2000)</c> is 1905).</para></summary>
     [GeneratedCodeCallable]
@@ -65,23 +64,23 @@ public static class NumericArguments
         return negative ? long.MinValue : long.MaxValue;
     }
 
-    // ── THE §2023:15.3 TYPE-6 INTEGRALITY RULE — ONE PREDICATE, ONE RAISE SITE, EVERY CARRIER ──────
+    // ── The §2023:15.3 TYPE-6 integrality rule, one predicate, one RAISE site, every carrier ──────
     // §2023:15.3 type 6: "An arithmetic expression that will always result in an integer value or an integer data item
     // shall be specified", and the closing paragraph of §2023:15.3 makes a value the function's argument rules do not
     // admit an "incorrect value for that argument": the EC-ARGUMENT-FUNCTION exception condition is set to exist,
     // and "if … checking for EC-ARGUMENT-FUNCTION is not enabled, the implementor defines the result of the
     // function reference". The compile-time screen (IntrinsicArgumentRules) can only refuse an argument that is
-    // PROVABLY not always integral and fails open on everything else, so the VALUE is the rule's real test: an
-    // argument that is an integer is an integer EXACTLY (docs/CONFORMANCE.md DOC-A.1-124 — the ONE definition the
-    // subscript, reference-modification and SET-index intakes use, CobolNum.HasFraction — a subscript or
-    // reference-modification bound that is an EXPRESSION or a float item is tested on its own carrier before it is
+    // provably not always integral and fails open on everything else, so the VALUE is the rule's real test: an
+    // argument that is an integer is an integer exactly (docs/conformance DOC-A.1-124, the one definition the
+    // subscript, reference-modification and SET-index intakes use, CobolNum.HasFraction, a subscript or
+    // reference-modification bound that is an expression or a float item is tested on its own carrier before it is
     // stored, CobolPosition<PositionUse.Subscript>.Value / CobolPosition<PositionUse.RefMod>.Value), never a rounded or truncated copy. A truncating intake would drop the fraction silently on every carrier, so
     // FACTORIAL(X / 2 + 1) with X = 5 would answer FACTORIAL(3) with no condition even under enabled checking.
     // WiseOwl COBOL's determination for the unchecked result is the truncated integer (the lenient continue
     // CobolNum.PositionOf documents for the same rule at a subscript), so checking off changes nothing a program
     // could observe beyond the missing condition; checking on raises it, fatal, per Table 13.
 
-    /// <summary>⛔ AN INFINITY OR A NAN IS THE VALUE OF NO INTEGER, whatever the function admits (§2023:15.3 AR6), so every intake refuses it here
+    /// <summary>An infinity or a NaN is the value of no integer, whatever the function admits (§2023:15.3 AR6), so every intake refuses it here
     /// with EC-ARGUMENT-FUNCTION. With checking off the function still answers with its documented result for a broken argument rule
     /// (DOC-A.1-90), so the intake hands on <paramref name="refused"/>, which the arm that takes the argument chose: a value for which the
     /// function gives that result. Most functions refuse a negative integer by a rule of their own; MOD answers 0 for a dividend or a divisor
@@ -93,7 +92,7 @@ public static class NumericArguments
         return refused;
     }
 
-    /// <summary>The ONE raise site of the §2023:15.3 type-6 integrality rule. <paramref name="fractional"/> is the
+    /// <summary>The one raise site of the §2023:15.3 type-6 integrality rule. <paramref name="fractional"/> is the
     /// carrier's own exact test of "the value has a nonzero digit right of the decimal point"; the value is shown
     /// as its plain decimal text, built only on the failing path.</summary>
     private static void RequireIntegral(bool fractional, Func<string> shown)
@@ -105,7 +104,7 @@ public static class NumericArguments
     }
 
     /// <summary>A scaled fixed-point integer argument's value, de-scaled to scale 0 with the §2023:15.3 type-6
-    /// integrality test applied to the EXACT value (<see cref="CobolNum.HasFraction"/>). A negative scale is a
+    /// integrality test applied to the exact value (<see cref="CobolNum.HasFraction"/>). A negative scale is a
     /// trailing-P item whose value is the stored digits times 10^|scale|; a product the Int128 carrier cannot
     /// form is past every integer argument's range (the §2023:15.3 incorrect-value path, default 0).</summary>
     private static Int128 IntegerValue(Int128 unscaled, int scale)
@@ -129,7 +128,7 @@ public static class NumericArguments
     }
 
     /// <summary>The SDIDI operand's value at scale 0 with the same integrality test (<see cref="CobolDec.HasFraction"/>);
-    /// a magnitude past the Int128 intermediate is EC-SIZE-OVERFLOW (A.1 item 179 — the landing's own answer).</summary>
+    /// a magnitude past the Int128 intermediate is EC-SIZE-OVERFLOW (A.1 item 179, the landing's own answer).</summary>
     private static Int128 IntegerValue(CobolDec v)
     {
         RequireIntegral(v.HasFraction, () => v.ToDouble().ToString("R", System.Globalization.CultureInfo.InvariantCulture));
@@ -137,13 +136,13 @@ public static class NumericArguments
     }
 
     /// <summary>The binary64 operand's integrality test: a finite value is an integer exactly when it equals its
-    /// own truncation (COMP-2 <c>2.0</c> is, <c>2 + 1.0E-10</c> is not). ±∞ and NaN are not fractional — they are
+    /// own truncation (COMP-2 <c>2.0</c> is, <c>2 + 1.0E-10</c> is not). ±∞ and NaN are not fractional, they are
     /// out of every range, which each landing's own guard answers.</summary>
     private static void RequireIntegralReal(double v) =>
         RequireIntegral(CobolNum.HasFraction(v),
             () => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
 
-    /// <summary>The scaled-operand intake for a BOUNDED (<c>long</c>) integer argument — <see cref="IntegerArg(Int128)"/>
+    /// <summary>The scaled-operand intake for a bounded (<c>long</c>) integer argument: <see cref="IntegerArg(Int128)"/>
     /// behind the §2023:15.3 type-6 integrality test. Scale 0 needs no test and takes <see cref="IntegerArg(Int128)"/> itself.</summary>
     [GeneratedCodeCallable]
     public static long IntegerArgScaled(Int128 unscaled, int scale) =>
@@ -151,7 +150,7 @@ public static class NumericArguments
             ? PastTheFunction(unscaled < 0, $"{unscaled}E{-scale}")
             : IntegerArg(IntegerValue(unscaled, scale));
 
-    /// <summary>The SDIDI-operand intake for a BOUNDED integer argument (see <see cref="IntegerArgScaled"/>).</summary>
+    /// <summary>The SDIDI-operand intake for a bounded integer argument (see <see cref="IntegerArgScaled"/>).</summary>
     [GeneratedCodeCallable]
     public static long IntegerArgDec(CobolDec v)
     {
@@ -161,7 +160,7 @@ public static class NumericArguments
         return PastTheFunction(magnitude < 0, magnitude.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
     }
 
-    /// <summary>The scaled-operand intake for a TOTAL (<c>Int128</c>) integer argument — no narrowing, therefore no
+    /// <summary>The scaled-operand intake for a TOTAL (<c>Int128</c>) integer argument, no narrowing, therefore no
     /// range raise point, but the same integrality test (§2023:15.90.3 AR1 / §2023:15.91.3 AR1 / §2023:15.37.3 AR3 / §2023:15.75.3 AR2 all
     /// still require an INTEGER; they place no constraint on its magnitude).</summary>
     [GeneratedCodeCallable]
@@ -173,7 +172,7 @@ public static class NumericArguments
     public static Int128 IntegerArgWideDec(CobolDec v, long refused) =>
         v.IsNonFinite ? NoInteger(v.ToDouble(), refused) : IntegerValue(v);
 
-    /// <summary>The SDIDI operand at a §2023:15.3 type-6 position as its integer ON THE SDIDI — the same integrality test
+    /// <summary>The SDIDI operand at a §2023:15.3 type-6 position as its integer ON the SDIDI: the same integrality test
     /// (<see cref="CobolDec.HasFraction"/>; with checking off the fraction truncates toward zero, DOC-A.1-124) and no
     /// landing on any narrower carrier. An SDIDI holds 34 significant digits at ANY exponent, so its integer can lie far
     /// past <c>Int128</c> (MOD(10 ** 40, 3), MOD(A ** 3, B) of a 15-digit A); landing it there
@@ -190,11 +189,11 @@ public static class NumericArguments
         return v.TruncateToInteger();
     }
 
-    /// <summary>The <see cref="IntegerArg(Int128)"/> twin for a FLOATING-POINT argument — a distinct NAME rather
-    /// than an overload, deliberately: an integer literal converts implicitly to BOTH <c>Int128</c> and
+    /// <summary>The <see cref="IntegerArg(Int128)"/> twin for a floating-point argument, a distinct NAME rather
+    /// than an overload, deliberately: an integer literal converts implicitly to both <c>Int128</c> and
     /// <c>double</c>, so an overload pair would make <c>FUNCTION FACTORIAL(5)</c> a CS0121 ambiguity. That exact
     /// collision is documented on <see cref="NumericFunctions"/> and it broke six corpus programs once.
-    /// <para>Reached by every bounded integer argument whose operand is floating-point — the §2023:15.3 type-6
+    /// <para>Reached by every bounded integer argument whose operand is floating-point: the §2023:15.3 type-6
     /// integrality test applies to it like any other carrier's.</para></summary>
     [GeneratedCodeCallable]
     public static long IntegerArgReal(double v)
@@ -205,11 +204,11 @@ public static class NumericArguments
             : PastTheFunction(v < 0, $"{v}");
     }
 
-    /// <summary>The WIDE floating-point twin of <see cref="IntegerArgReal"/> — the Int128-carrier intake for the
+    /// <summary>The wide floating-point twin of <see cref="IntegerArgReal"/>, the Int128-carrier intake for the
     /// §15 integer arguments whose domain exceeds <c>long</c>: BOOLEAN-OF-INTEGER's argument-1 (§2023:15.13.3 AR1
     /// admits any positive integer, and the bit configuration of a value at or above 2⁶³ is legal and
     /// representable). The range guard follows <see cref="NumericResults.FromDouble"/>'s
-    /// saturation constant: 1.7e38 is BELOW <c>Int128.MaxValue</c>, so the boundary value cannot slip through
+    /// saturation constant: 1.7e38 is below <c>Int128.MaxValue</c>, so the boundary value cannot slip through
     /// the cast (the same argument as for the long landing, here at the wide carrier). <paramref name="refused"/> is
     /// <see cref="NoInteger"/>'s, for a finite value past the carrier too.</summary>
     [GeneratedCodeCallable]
@@ -224,19 +223,19 @@ public static class NumericArguments
     }
 
     /// <summary>
-    /// ⛔ THE CLAMPING BINARY64 INTAKE OF A TOTAL INTEGER ARGUMENT WHOSE FUNCTION ANSWERS THE SAME PAST A BOUND — the
-    /// integer the operand holds, on the <c>Int128</c> carrier, CLAMPED past it instead of raised.
+    /// The CLAMPING BINARY64 intake of a TOTAL INTEGER argument whose function answers the same past a bound: the
+    /// integer the operand holds, on the <c>Int128</c> carrier, clamped past it instead of raised.
     /// Its members are TEST-DATE-YYYYMMDD / TEST-DAY-YYYYDDD argument-1 (§2023:15.90.4 RV1a / §2023:15.91.4 RV1a, a
-    /// CATCH-ALL verdict) and FIND-STRING argument-3 (§2023:15.37.4 RV2/r3, 0 once every match is ignored); the renderer
+    /// catch-all verdict) and FIND-STRING argument-3 (§2023:15.37.4 RV2/r3, 0 once every match is ignored); the renderer
     /// emits it from <c>IntrinsicRenderer.IntArgWideSaturating</c> alone.
     /// </summary>
     /// <remarks>
-    /// ⛔ A CLAMP ANSWERS FOR A DIFFERENT INTEGER, so it is wrong for every function whose value depends on its argument's
-    /// value — MOD(1.0E39, 7) answered 1 through it, where the operand's integer answers 5. Such an argument
+    /// A clamp answers for a different INTEGER, so it is wrong for every function whose value depends on its argument's
+    /// value: MOD(1.0E39, 7) would answer 1 through it, where the operand's integer answers 5. Such an argument
     /// takes <see cref="IntegerArgExact"/>, which keeps the value.
     /// The integrality test is the one every carrier shares (<see cref="RequireIntegralReal"/>): with
-    /// EC-ARGUMENT-FUNCTION checking off a fraction truncates toward zero (docs/CONFORMANCE.md DOC-A.1-124). A finite
-    /// magnitude inside the carrier converts exactly; a larger one SATURATES to the extreme of its sign —
+    /// EC-ARGUMENT-FUNCTION checking off a fraction truncates toward zero (docs/conformance DOC-A.1-124). A finite
+    /// magnitude inside the carrier converts exactly; a larger one saturates to the extreme of its sign:
     /// verdict-preserving for these members only, whose answer past the bound they state depends on being outside it,
     /// never on how far. The 1.7e38 bound is <see cref="NumericResults.FromDouble"/>'s saturation constant, below
     /// <see cref="Int128.MaxValue"/>, so the boundary value cannot slip through the cast. An infinity or a NaN is
@@ -252,10 +251,10 @@ public static class NumericArguments
 
     /// <summary>The SDIDI twin of <see cref="IntegerArgSaturatingReal"/>, for the same members only. An SDIDI integer
     /// reaches far past <c>Int128</c> (34 significant digits at any exponent), and landing it there through
-    /// <see cref="IntegerArgWideDec"/> made the TOTAL <c>FUNCTION TEST-DATE-YYYYMMDD(10 ** 40)</c> a fatal
+    /// <see cref="IntegerArgWideDec"/> would make the total <c>FUNCTION TEST-DATE-YYYYMMDD(10 ** 40)</c> a fatal
     /// EC-SIZE-OVERFLOW under ARITHMETIC IS STANDARD-DECIMAL, where §2023:15.90.4 RV1a answers 1.
     /// The integrality test is the one every carrier shares. A magnitude inside ±1.7e38 is the exact integer, and a larger
-    /// one SATURATES to the extreme of its sign. That is verdict-preserving here, and only here.</summary>
+    /// one saturates to the extreme of its sign. That is verdict-preserving here, and only here.</summary>
     [GeneratedCodeCallable]
     public static Int128 IntegerArgSaturatingDec(CobolDec v, long refused)
     {
@@ -319,11 +318,11 @@ public static class NumericArguments
         return integer;
     }
 
-    // ── THE RUN-TIME CHECK OF AN INTEGER ARGUMENT THE COMPILE-TIME SCREEN LEFT UNDECIDED (kb/Work PB5889) ───────────────────
+    // ── The run-time check of an integer argument the compile-time screen left undecided ───────────────────
     // The type 6 screen refuses an arithmetic-expression argument only when it can name a value of the operands at which the
     // expression is not an integer, and accepts one it neither proves nor refutes (S2 - FUNCTION MAX (S2), FUNCTION ORD (A) / 2):
     // the absence of a proof is never a refusal, because a program whose expression does always result in an integer is
-    // conforming (§2023:4.2.2; §1985:I.1.5.2). Such an argument is checked HERE, before its intake, and the check NAMES the function,
+    // conforming (§2023:4.2.2; §1985:I.1.5.2). Such an argument is checked here, before its intake, and the check names the function,
     // the argument and the value. From COBOL-2002 a value that is not an integer is an incorrect argument (§2023:15.3 AR14:
     // EC-ARGUMENT-FUNCTION, fatal, under the edition's checking rules; with checking off the intake's truncated integer is the
     // result the implementor defines, DOC-A.1-124). COBOL-85 has no exception conditions; the result is undefined (§1985:I.1.6), and
@@ -390,7 +389,7 @@ public static class NumericArguments
         return v;
     }
 
-    /// <summary>⛔ THE ONE RAISE SITE OF THE CHECK: the message names the function, the argument and its value, and the breach takes the
+    /// <summary>The one raise site of the check: the message names the function, the argument and its value, and the breach takes the
     /// one path every broken argument rule takes, <see cref="Exceptions.ExceptionState.ArgumentError"/>: at COBOL-85
     /// the run unit is terminated; from COBOL-2002 it is EC-ARGUMENT-FUNCTION (fatal when checking is enabled, otherwise the intake
     /// that follows truncates). The rule the message cites is the activation's edition's: §1989:A.2.2 AR4 ("An arithmetic expression
@@ -402,32 +401,32 @@ public static class NumericArguments
     // ── The argument-1 VALUE domains (ISO §2023:15.3 AR14) ────────────────────────────────────────
 
     /// <summary>The rational bounds a §15.x.3 "The value of argument-1 shall be …" rule states for the §2023:15.4.1
-    /// binary64 family — the whole set, read off the standard (<c>IntrinsicArgumentDomainDriftTests</c> keeps the
+    /// binary64 family: the whole set, read off the standard (<c>IntrinsicArgumentDomainDriftTests</c> keeps the
     /// catalog's <c>Domain</c> column equal to it).</summary>
     [GeneratedCodeCallable]
     public enum ArgumentDomain
     {
-        /// <summary>[−1, +1] — ACOS §2023:15.8.3 AR2, ASIN §2023:15.10.3 rule 2.</summary>
+        /// <summary>[−1, +1]: ACOS §2023:15.8.3 AR2, ASIN §2023:15.10.3 rule 2.</summary>
         ClosedUnit,
-        /// <summary>[0, ∞) — SQRT §2023:15.84.3 AR2 ("zero or positive"), ANNUITY §2023:15.9.3 rule 2.</summary>
+        /// <summary>[0, ∞): SQRT §2023:15.84.3 AR2 ("zero or positive"), ANNUITY §2023:15.9.3 rule 2.</summary>
         NonNegative,
-        /// <summary>(0, ∞) — LOG §2023:15.55.3 AR2, LOG10 §2023:15.56.3 AR2 ("greater than zero").</summary>
+        /// <summary>(0, ∞): LOG §2023:15.55.3 AR2, LOG10 §2023:15.56.3 AR2 ("greater than zero").</summary>
         Positive,
-        /// <summary>(−1, ∞) — PRESENT-VALUE §2023:15.74.3 AR2 ("greater than −1").</summary>
+        /// <summary>(−1, ∞): PRESENT-VALUE §2023:15.74.3 AR2 ("greater than −1").</summary>
         AboveMinusOne,
     }
 
-    /// <summary>⛔ THE ONE argument-domain SCREEN of the binary64 family, and it runs on the EXACT operand, BEFORE the
+    /// <summary>The one argument-domain screen of the binary64 family, and it runs on the exact operand, before the
     /// binary64 conversion. §2023:15.3 AR14: "If the evaluation of an argument results in an incorrect
-    /// value for that argument … the EC-ARGUMENT-FUNCTION exception condition is set to exist" — a rule about the
-    /// ARGUMENT'S value, and the binary64 the body computes on is not that value. Deciding it
+    /// value for that argument … the EC-ARGUMENT-FUNCTION exception condition is set to exist", a rule about the
+    /// argument's value, and the binary64 the body computes on is not that value. Deciding it
     /// after the conversion is partial two ways: ACOS/ASIN by the NaN <c>Math.Acos</c> returns past ±1,
     /// SQRT/LOG/LOG10 by an explicit test on the double. A correctly-rounded conversion moves a value
-    /// ACROSS a bound: <c>1.000000000000000001</c> (PIC 9V9(18), held exactly) becomes 1.0, so under armed checking
+    /// across a bound: <c>1.000000000000000001</c> (PIC 9V9(18), held exactly) becomes 1.0, so under armed checking
     /// <c>ASIN</c> would answer π/2 and raise nothing; <c>-0.99999999999999999999</c> becomes −1.0, so PRESENT-VALUE
     /// would raise on a legal rate; an SDIDI's <c>ToDouble</c> underflows a tiny negative to −0.0, which SQRT's
     /// <c>x &lt; 0</c> would admit. So each carrier is screened on its own terms: an exact scaled integer
-    /// (<see cref="DomainScaled"/>), the SDIDI (<see cref="DomainDec"/>), or a value that IS a binary64 already —
+    /// (<see cref="DomainScaled"/>), the SDIDI (<see cref="DomainDec"/>), or a value that is a binary64 already,
     /// a float operand, whose double is its exact value (<see cref="DomainReal"/>).</summary>
     /// <returns>The binary64 the body computes on; when the argument is outside the domain, the condition is
     /// raised (fatal under checking) and NaN is returned, so the body's result is NaN and <see cref="NumericResults.RealResult"/>,
@@ -445,12 +444,12 @@ public static class NumericArguments
     public static double DomainDec(CobolDec value, ArgumentDomain domain, string function, string rule) =>
         AdmitsDec(value, domain) ? value.ToDouble() : DomainViolation(domain, function, rule);
 
-    /// <summary>The SAME screen as <see cref="DomainDec"/> — one predicate, <see cref="AdmitsDec"/> — for a body
-    /// that takes its argument on the SDIDI carrier UNNARROWED (the renderer's
+    /// <summary>The same screen as <see cref="DomainDec"/> (one predicate, <see cref="AdmitsDec"/>) for a body
+    /// that takes its argument on the SDIDI carrier without narrowing (the renderer's
     /// <c>Binary64Intake</c>). It returns the admitted value itself rather than its binary64,
-    /// because the SDIDI reaches 10^±6144 and binary64 does not: <c>DomainDec</c>'s <c>ToDouble</c> turned the
-    /// LEGAL argument 10^−400 into +0.0, and LOG10 of it into −∞ where §2023:15.56.4 RV1 requires −400. A rejected
-    /// argument raises exactly as <c>DomainDec</c> does and comes back <c>null</c> — the carrier's NaN — which the
+    /// because the SDIDI reaches 10^±6144 and binary64 does not: <c>DomainDec</c>'s <c>ToDouble</c> would turn the
+    /// legal argument 10^−400 into +0.0, and LOG10 of it into −∞ where §2023:15.56.4 RV1 requires −400. A rejected
+    /// argument raises exactly as <c>DomainDec</c> does and comes back <c>null</c> (the carrier's NaN) which the
     /// body turns into the NaN every rejected argument becomes on its way to the §2023:15.3 default.</summary>
     [GeneratedCodeCallable]
     public static CobolDec? DomainDecAdmitted(CobolDec value, ArgumentDomain domain, string function, string rule)
@@ -465,7 +464,7 @@ public static class NumericArguments
     public static double DomainReal(double value, ArgumentDomain domain, string function, string rule) =>
         AdmitsReal(value, domain) ? value : DomainViolation(domain, function, rule);
 
-    /// <summary>The SAME argument-1 domain screen as <see cref="DomainDecAdmitted"/> — one predicate, <see cref="Admits"/> — over
+    /// <summary>The same argument-1 domain screen as <see cref="DomainDecAdmitted"/> (one predicate, <see cref="Admits"/>) over
     /// an exact wide operand: the admitted value itself, or <c>null</c> after the condition is raised.</summary>
     [GeneratedCodeCallable]
     public static CobolWide? DomainWideAdmitted(CobolWide value, int scale, ArgumentDomain domain, string function, string rule)
@@ -477,7 +476,7 @@ public static class NumericArguments
         return null;
     }
 
-    /// <summary>The SAME argument-1 domain screen as <see cref="DomainDecAdmitted"/> — one predicate, <see cref="Admits"/> — over
+    /// <summary>The same argument-1 domain screen as <see cref="DomainDecAdmitted"/> (one predicate, <see cref="Admits"/>) over
     /// an exact operand of any form: the admitted value itself, or <c>null</c> after the condition is raised.</summary>
     [GeneratedCodeCallable]
     public static CobolExact? DomainExactAdmitted(CobolExact value, ArgumentDomain domain, string function, string rule)
@@ -505,7 +504,7 @@ public static class NumericArguments
     private static readonly CobolExact OneExact = CobolExact.From(1, 0);
     private static readonly CobolExact MinusOneExact = CobolExact.From(-1, 0);
 
-    /// <summary>The domain decided from the argument's sign against −1, 0 and +1 — the only bounds the rules state.</summary>
+    /// <summary>The domain decided from the argument's sign against −1, 0 and +1: the only bounds the rules state.</summary>
     private static bool Admits(ArgumentDomain domain, int vsMinusOne, int vsZero, int vsOne) => domain switch
     {
         ArgumentDomain.ClosedUnit => vsMinusOne >= 0 && vsOne <= 0,
@@ -515,7 +514,7 @@ public static class NumericArguments
         _ => throw new ArgumentOutOfRangeException(nameof(domain), domain, "no such argument domain"),
     };
 
-    /// <summary>sign(<c>unscaled × 10^−scale</c> − <paramref name="bound"/>) for a bound of ±1, EXACTLY: against
+    /// <summary>sign(<c>unscaled × 10^−scale</c> − <paramref name="bound"/>) for a bound of ±1, exactly: against
     /// 10^scale when the scale is non-negative (a magnitude past 10^38 at scale ≥ 39 is below 1); a negative scale
     /// is an integer multiple of ten, so only zero lies inside (−10, 10).</summary>
     private static int CompareScaled(Int128 unscaled, int scale, int bound)

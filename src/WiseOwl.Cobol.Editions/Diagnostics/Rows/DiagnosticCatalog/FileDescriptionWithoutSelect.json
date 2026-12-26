@@ -10,11 +10,11 @@
   ],
   "rule1985": "§1985:VII.2.3.3 SR2 / §1985:VIII.2.3.3 SR2 / §1985:IX.2.3.3 SR2 / §1985:XIII.2.3.3 SR2 / §1985:XI.2.3.3 SR1",
   "doc": [
-    "COBOL2636 — a file description entry or a sort-merge file description entry names a file-name that",
+    "COBOL2636: a file description entry or a sort-merge file description entry names a file-name that",
     "no file control entry specifies (ISO §2023:13.4.5.3 SR1 for an FD, §2023:13.4.6.3 SR1 for an SD).",
-    "The binder must not synthesize a file with an empty",
-    "assignment, or the program would compile and even run I-O against it. Reported by <c>FileSectionBinder.BindFileSection</c>",
-    "at the entry."
+    "The binder still declares the file, so that its records resolve and this is the one error, and the error",
+    "keeps the program from compiling and running I-O against an empty assignment. Reported by",
+    "<c>FileSectionBinder.BindFileSection</c> at the entry."
   ],
   "arms": [
     {

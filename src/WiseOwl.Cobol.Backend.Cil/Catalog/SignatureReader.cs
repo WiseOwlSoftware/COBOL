@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Backend.Cil.Model;
 namespace WiseOwl.Cobol.Backend.Cil.Catalog;
 
 /// <summary>
-/// THE READER OF A CANONICAL SIGNATURE TEXT (kb/Work PB6850): the text the catalogue's generator writes from a compiled symbol
+/// The reader of a canonical signature text: the text the catalogue's generator writes from a compiled symbol
 /// (<c>CatalogSignature</c> in <c>WiseOwl.Cobol.Compiler.SourceGen</c>; both state the grammar) becomes the seam's references.
 /// <list type="bullet">
 /// <item>a type: <c>i4</c> (a primitive: <c>void bool char i1 u1 i2 u2 i4 u4 i8 u8 r4 r8 string object i u</c>),

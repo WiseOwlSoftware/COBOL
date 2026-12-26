@@ -9,7 +9,7 @@
     "\""
   ],
   "no1985Reason": "No1985Oo",
-  "doc": "COBOL0812 — PICTURE beside USAGE OBJECT REFERENCE.",
+  "doc": "COBOL0812: PICTURE beside USAGE OBJECT REFERENCE.",
   "arms": [
     {
       "name": "PictureMayNotSpecifiedUsageObject",

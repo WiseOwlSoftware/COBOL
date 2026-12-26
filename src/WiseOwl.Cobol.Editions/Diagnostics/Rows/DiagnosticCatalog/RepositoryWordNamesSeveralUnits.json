@@ -13,7 +13,7 @@
   "citation": "ISO §2023:12.3.8.3 SR6/SR9/SR10/SR14 / §2023:8.4.2.1",
   "no1985Reason": "No1985Repository",
   "doc": [
-    "COBOL1508 — a REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier without a literal whose word several units of",
+    "COBOL1508: a REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier without a literal whose word several units of",
     "different externalized names declare, none externalized as the word (determination D-R3, <c>RepositoryNameRule</c>)."
   ],
   "arms": [

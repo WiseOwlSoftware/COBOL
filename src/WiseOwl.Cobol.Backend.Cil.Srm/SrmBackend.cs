@@ -4,8 +4,8 @@ using WiseOwl.Cobol.Compiler.Backend;
 
 namespace WiseOwl.Cobol.Backend.Cil.Srm;
 
-/// <summary>The CIL back end that writes with System.Reflection.Metadata (<see cref="BackendId.CilSrm"/>; kb/Work PB6834;
-/// DESIGN-backend-abstraction section 3): the shared lowering (<see cref="CilBackend"/>) over <see cref="SrmWriter"/>.
+/// <summary>The CIL back end that writes with System.Reflection.Metadata (<see cref="BackendId.CilSrm"/>):
+/// the shared lowering (<see cref="CilBackend"/>) over <see cref="SrmWriter"/>.
 /// A host composes it: <c>CompilerDriver.Compile(options, new SrmBackend())</c>.</summary>
 public sealed class SrmBackend() : CilBackend(new SrmWriter())
 {

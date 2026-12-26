@@ -14,10 +14,9 @@
   ],
   "no1985Reason": "No1985Dynamic",
   "doc": [
-    "COBOL2258 — a DYNAMIC LENGTH clause's dynamic-length-structure-name-1 that corresponds to no",
+    "COBOL2258: a DYNAMIC LENGTH clause's dynamic-length-structure-name-1 that corresponds to no",
     "DYNAMIC LENGTH STRUCTURE declaration (ISO §2023:13.18.19.3 SR2), or a LIMIT phrase larger than the maximum length",
-    "that structure is associated with (SR4). COBOL1562 is the retired refusal of the reference as \"not yet",
-    "supported\" and is never to be reallocated."
+    "that structure is associated with (SR4)."
   ],
   "arms": [
     {

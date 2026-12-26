@@ -8,32 +8,32 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
 /// <summary>
-/// THE ONE READER of <see cref="IntrinsicSig.Result"/> — resolves a call's §2023:15.2 function type from its bound
+/// The one reader of <see cref="IntrinsicSig.Result"/>: resolves a call's §2023:15.2 function type from its bound
 /// arguments, per the §15.x.1 result-type table the row names.
 /// </summary>
 /// <remarks>
 /// <para>
-/// ⭐ <b>IT RESOLVES THE §2023:15.2 TYPE, NOT THE CATEGORY, AND THAT IS DELIBERATE.</b> The obvious shape was to return
+/// <b>It resolves the §2023:15.2 type, not the category, and that is deliberate.</b> The obvious shape was to return
 /// a <see cref="PicCategory"/> directly, since that is what the binder stores on the bound node. But
 /// <see cref="IntrinsicSig.ResultCategory"/> collapses INTEGER and NUMERIC into
-/// <see cref="PicCategory.Numeric"/> — a correct collapse for every consumer that exists TODAY, and one that would
+/// <see cref="PicCategory.Numeric"/>: a correct collapse for every consumer that exists today, and one that would
 /// have made the four integer-following rules unrepresentable, i.e. dead members that read as coverage. Resolving
-/// the §2023:15.2 type keeps the standard's own classification intact (design D1: "type every intrinsic by its ISO
+/// the §2023:15.2 type keeps the standard's own classification intact ("type every intrinsic by its ISO
 /// §2023:15.2 declared function-type"), and the category falls out of it exactly as it does for a fixed row. When a
-/// consumer of integer-ness arrives — a function result in a subscript or an §2023:15.3 type-6 argument position — the
+/// consumer of integer-ness arrives (a function result in a subscript or an §2023:15.3 type-6 argument position) the
 /// answer is already correct instead of needing this rule set re-derived.
 /// </para>
 /// <para>
-/// <b>FAIL-SOFT BY CONSTRUCTION.</b> An argument whose category is not statically decidable (a group, a
+/// <b>Fail-soft by construction.</b> An argument whose category is not statically decidable (a group, a
 /// figurative, an ALL literal, an error operand) leaves the row's declared <see cref="IntrinsicSig.Type"/> in
-/// place. Every one of these rules can only ever move a result from the declared type to a NARROWER, more
-/// specific one; none can invent a type from nothing. A missed resolution is an open inventory row, whereas a
-/// wrong one rejects legal source — the same deliberate asymmetry <c>IntrinsicArgumentRules</c> documents.
+/// place. Every one of these rules can only ever move a result from the declared type to a narrower, more
+/// specific one; none can invent a type from nothing. A missed resolution only leaves a rule unenforced, whereas a
+/// wrong one rejects legal source, so the asymmetry is deliberate.
 /// </para>
 /// </remarks>
 internal static class IntrinsicResultType
 {
-    /// <summary>⛔ WHAT IS STILL KNOWN OF THE TYPE OF A CALL WHOSE ARGUMENTS WERE REFUSED (kb/Work PB9125). The §15.x.1 result-type tables read the
+    /// <summary>What is still known of the type of a call whose arguments were refused. The §15.x.1 result-type tables read the
     /// arguments, so an argument list the compiler refused selects no row: <c>MAX(B "1")</c> over a boolean item is neither alphanumeric nor
     /// numeric. Null means no type is known, and the reference is a refused operand. Otherwise the type every admitted
     /// argument list agrees on: the row's own for a function that has one type, argument-1's where argument-1 is of an admitted category, and
@@ -58,7 +58,7 @@ internal static class IntrinsicResultType
         return classes is [{ } one] ? one : null;
     }
 
-    /// <summary>⛔ THE CATALOG FACTS OF A CALL THAT DECIDE ITS CARRIER: the function, its resolved type, and, for the arguments written, which positions are §2023:15.3 type 6
+    /// <summary>The catalog facts of a call that decide its carrier: the function, its resolved type, and, for the arguments written, which positions are §2023:15.3 type 6
     /// (integer) positions (its argument schema). The bound layer's carrier rules read them as data
     /// (<see cref="IntrinsicCarrierFacts"/>, on <see cref="BoundIntrinsicCall.CarrierFacts"/>), decided once with the call's type.</summary>
     public static IntrinsicCarrierFacts CarrierFacts(IntrinsicSig sig, IReadOnlyList<BoundOperand> args, IntrinsicType type)
@@ -68,7 +68,7 @@ internal static class IntrinsicResultType
             ValueMayLeaveCarrier(sig.Id, args));
     }
 
-    /// <summary>⛔ CAN THE EXACT VALUE OF A FUNCTION WHOSE ARGUMENT'S SIZE IS NOT ITS VALUE'S PASS THE <see cref="Int128"/> CARRIER? The value of
+    /// <summary>Can the exact value of a function whose argument's size is not its value's pass the <see cref="Int128"/> carrier? The value of
     /// INTEGER-OF-BOOLEAN is as many bits as argument-1 has positions (§2023:15.45.4 RV1), and n! outgrows every numeric item from 34 on
     /// (§2023:15.36.4 RV1), so the bound the argument's description gives decides the carrier (<c>FunctionValueLane</c>,
     /// <c>IntrinsicRenderer.RenderNum</c>); an argument with no bound may pass it. Every other numeric function's value is bounded by the
@@ -97,14 +97,14 @@ internal static class IntrinsicResultType
     /// </summary>
     public static IntrinsicType Resolve(in IntrinsicSig sig, IReadOnlyList<BoundOperand> args, ArithmeticMode arithmetic) => sig.Result switch
     {
-        // The §15.x.1 "Argument type National → National" row, read through the ONE class-or-usage reader: for the
+        // The §15.x.1 "Argument type National → National" row, read through the one class-or-usage reader: for the
         // string functions (LOWER-CASE, TRIM, …) argument-1's class rules exclude every usage-national item that is
-        // not also class national, so only BASECONVERT's §2023:15.12.3 AR1 "usage display or national data item" — which
-        // admits a `PIC 9 USAGE NATIONAL` unsigned integer — can tell the two readers apart.
+        // not also class national, so only BASECONVERT's §2023:15.12.3 AR1 "usage display or national data item" (which
+        // admits a `PIC 9 USAGE NATIONAL` unsigned integer) can tell the two readers apart.
         IntrinsicResultRule.FollowsArgument1 =>
             IsNationalArgument(args, 0) ? IntrinsicType.National : IntrinsicType.Alphanumeric,
 
-        // Integer only when it is KNOWN to be an integer — an undecidable argument keeps the declared Numeric.
+        // Integer only when it is known to be an integer: an undecidable argument keeps the declared Numeric.
         IntrinsicResultRule.IntegerFollowsArgument1 =>
             IsIntegerArg(args, 0, arithmetic) ? IntrinsicType.Integer : IntrinsicType.Numeric,
 
@@ -115,18 +115,17 @@ internal static class IntrinsicResultType
 
         IntrinsicResultRule.FollowsUniformArguments => UniformArgumentType(sig, args, arithmetic),
 
-        // §2023:15.18.4 RV2 — "If argument-1 is of class OR USAGE national, the function will return a national value";
+        // §2023:15.18.4 RV2: "If argument-1 is of class OR USAGE national, the function will return a national value";
         // §2023:15.18.3 AR2 makes the argument list uniform in usage, so any national argument says argument-1 is one: a figurative
         // constant written first is then "a national character value" (§2023:8.3.3.6.4 GR1). The two
         // "usage National" rows of the §2023:15.18.1 table (Numeric usage National, Boolean usage National) are the
         // USAGE limb: `PIC 9(4) USAGE NATIONAL` answers category Numeric and `PIC 1(4) USAGE NATIONAL` Boolean, so a
-        // category-only test labelled their CONCAT alphanumeric and the Table-16 MOVE guard (§2023:14.9.25.3 SR10) let
-                // the national result into an alphanumeric receiver without a word (the usage limb: the arm reads class or usage,
-                // never the category alone).
+        // category-only test would label their CONCAT alphanumeric and the Table-16 MOVE guard (§2023:14.9.25.3 SR10) would let
+        // the national result into an alphanumeric receiver (the arm therefore reads class or usage, never the category alone).
         IntrinsicResultRule.FollowsConcatArguments =>
             HasNationalArgument(args) ? IntrinsicType.National : IntrinsicType.Alphanumeric,
 
-        // CONVERT's destination format is NOT an operand — it is a keyword phrase, so there is nothing here for a
+        // CONVERT's destination format is not an operand: it is a keyword phrase, so there is nothing here for a
         // generic reader to inspect. `BindConvert` resolves §2023:15.19.1 itself (`dst == 3 ? National : Alphanumeric`)
         // and passes the answer to the node it builds. The arm is written out rather than left to fall through,
         // so the rule is visibly ACCOUNTED FOR at the one place rules are read.
@@ -134,20 +133,19 @@ internal static class IntrinsicResultType
 
         IntrinsicResultRule.Fixed => sig.Type,
 
-        // ⚠ THIS CATCH-ALL MEANS A NEW ENUM MEMBER FAILS SILENTLY AS `Fixed`, NOT AT COMPILE TIME — a C# switch
+        // This catch-all means a new enum member fails silently as `Fixed`, not at compile time: a C# switch
         // expression over an enum warns rather than errors, so exhaustiveness cannot be enforced here.
-        // `IntrinsicResultTypeDriftTests.EveryResultRule_IsHandledByTheResolver` is the guard that makes it loud;
-        // it is a test precisely because the language will not do it.
+        // Adding a member to IntrinsicResultRule therefore means adding its arm here.
         _ => sig.Type,
     };
 
     /// <summary>
-    /// §2023:15.59.1 / §2023:15.63.1. The rows of the table are CLASSES (§2023:8.5.2.1 Table 2), so the arguments answer through THE
+    /// §2023:15.59.1 / §2023:15.63.1. The rows of the table are classes (§2023:8.5.2.1 Table 2), so the arguments answer through the
     /// one class reader, <see cref="OperandClass.ClassOf"/> projected by <see cref="ItemClass.TableTwoClass"/>,
     /// and never through a <see cref="PicCategory"/>, which cannot see two of the rows: an index data item and an index function
     /// (§2023:8.5.2.8) are carried with category Numeric, and a numeric-edited item is class national "if usage is national".
     /// <para>The list is uniform in class (§2023:15.59.3 AR2 / §2023:15.63.3 AR2; alphabetic and alphanumeric share a row), so the first
-    /// argument that HAS a class has the list's. A figurative constant takes its class from the context (§2023:8.3.3.6.4 GR4) and
+    /// argument that has a class has the list's. A figurative constant takes its class from the context (§2023:8.3.3.6.4 GR4) and
     /// defers to the arguments after it. When every argument is one, a figurative that is only ever a character value (SPACE, QUOTE,
     /// HIGH-VALUE, LOW-VALUE: §2023:8.3.3.6.4 GR1, "Otherwise ... represents an alphanumeric character value") makes the function
     /// alphanumeric, and ZERO alone is "the numeric value '0'" (GR4).</para>
@@ -178,7 +176,7 @@ internal static class IntrinsicResultType
     }
 
     /// <summary>"Argument-<paramref name="i"/> is of class OR USAGE national" (§2023:15.18.4 RV2's wording; the §15.x.1
-    /// "Argument type National" row) — THE one reader, so the result type and the §2023:15.18.3 AR2 argument screen
+    /// "Argument type National" row): the one reader, so the result type and the §2023:15.18.3 AR2 argument screen
     /// (<c>IntrinsicCallTail.CheckConcatArgs</c>, over the same <see cref="OperandUsage.StaticUsageOf"/>)
     /// cannot disagree about which arguments are national. The category limb covers a national literal, item,
     /// group and nested national function result; the usage limb a numeric or boolean item of usage national,
@@ -193,27 +191,27 @@ internal static class IntrinsicResultType
     internal static bool HasNationalArgument(IReadOnlyList<BoundOperand> args) => Enumerable.Range(0, args.Count).Any(i => IsNationalArgument(args, i));
 
     /// <summary>
-    /// §2023:15.2 type 5 — an INTEGER argument: a numeric value with no digit positions to the right of the decimal
+    /// §2023:15.2 type 5: an INTEGER argument: a numeric value with no digit positions to the right of the decimal
     /// point. A numeric literal written without a decimal point is one (§2023:8.3.3.3.2), a numeric item is one when its
     /// PICTURE has scale 0, and a nested INTEGER-typed function is one. Anything not provably an integer answers
-    /// false, which keeps the numeric row — the fail-soft direction.
+    /// false, which keeps the numeric row: the fail-soft direction.
     /// </summary>
     private static bool IsIntegerArg(IReadOnlyList<BoundOperand> args, int i, ArithmeticMode arithmetic) =>
         i < args.Count && IsIntegerArgument(args[i], arithmetic);
 
-    /// <summary>The §2023:15.3 type-6 reading of one ARGUMENT for the result-type rows: <see cref="OperandClass.IsIntegerOperand(BoundOperand)"/>,
-    /// and any ARITHMETIC EXPRESSION the intrinsic binder makes a computed operand of (<c>ABS((I2))</c>,
-    /// <c>ABS(I2 + 1)</c>, <c>ABS(- I2)</c>, <c>MAX(I2 + 1 1)</c>) — "an arithmetic expression that will always
+    /// <summary>The §2023:15.3 type-6 reading of one argument for the result-type rows: <see cref="OperandClass.IsIntegerOperand(BoundOperand)"/>,
+    /// and any arithmetic expression the intrinsic binder makes a computed operand of (<c>ABS((I2))</c>,
+    /// <c>ABS(I2 + 1)</c>, <c>ABS(- I2)</c>, <c>MAX(I2 + 1 1)</c>), "an arithmetic expression that will always
     /// result in an integer value" (§2023:15.3 AR6; at COBOL-85 §1989:A.2.2 AR4, "An arithmetic expression which will always result in an
-    /// integer value") — when <see cref="TypeSixClassifier.IsAlwaysIntegral"/>, the ONE reading of "always" that the type 6 screen also
+    /// integer value"), when <see cref="TypeSixClassifier.IsAlwaysIntegral"/>, the one reading of "always" that the type 6 screen also
     /// asks (<c>MAX (WN / 2 * 2)</c> is Integer exactly as <c>WN / 2 * 2</c> is an integer argument), admits it
     /// and <see cref="IntegralExpression.IntegralForm"/> can give it the scale-0 value the Integer row needs, so the
     /// function keeps the Integer row it has when the argument is a bare integer item or literal (the per-function tables of §2023:15.7.1 and
     /// its siblings, summarized by §2023:15.6 Table 21: "Both Int and Num are listed in the arguments column when the type of the argument
-    /// determines the type of the function"). A parenthesized sole LITERAL is read as the bare literal is, by its FORM
+    /// determines the type of the function"). A parenthesized sole literal is read as the bare literal is, by its form
     /// (<see cref="OperandClass.IsIntegerOperand(BoundOperand)"/>, §2023:8.3.3.3.2): <c>ABS((1.0))</c> and <c>ABS(1.0)</c> take one row, which keeps a floating-point literal's established device image (<c>pb99_floating_literal_operand_exact</c>).
-    /// ⚠ NOT folded into <see cref="OperandClass.IsIntegerOperand(BoundOperand)"/>: the statement positions that read it (the §2023:8.8.4.2.5 relation
-    /// screen, PERFORM TIMES) want an integer ITEM or literal and keep a parenthesized one out.</summary>
+    /// NOT folded into <see cref="OperandClass.IsIntegerOperand(BoundOperand)"/>: the statement positions that read it (the §2023:8.8.4.2.5 relation
+    /// screen, PERFORM TIMES) want an integer item or literal and keep a parenthesized one out.</summary>
     private static bool IsIntegerArgument(BoundOperand op, ArithmeticMode arithmetic) =>
         OperandClass.IsIntegerOperand(op) || op switch
         {
@@ -223,16 +221,16 @@ internal static class IntrinsicResultType
             _ => false,
         };
 
-    /// <summary>⛔ THE ARGUMENTS OF A CALL THAT RESOLVED TO THE INTEGER ROW, IN THE SCALE-0 FORM THAT ROW'S VALUE NEEDS. An integer function "has an operational sign and no digits to the right of the decimal point" (§2023:15.2 GR5), and ABS,
-    /// MAX, MIN, RANGE and SUM return their argument's value at the argument's own scale; an argument integral by VALUE but written
+    /// <summary>The arguments of a call that resolved to the Integer row, in the scale-0 form that row's value needs. An integer function "has an operational sign and no digits to the right of the decimal point" (§2023:15.2 GR5), and ABS,
+    /// MAX, MIN, RANGE and SUM return their argument's value at the argument's own scale; an argument integral by value but written
     /// with fraction digits (<c>I2 + 1.0</c>) is Integer through <see cref="IsIntegerArgument"/> (§2023:15.3 AR6) and so must reach the
     /// function without the digits (<see cref="IntegralExpression.IntegralForm"/>), or <c>MOVE FUNCTION ABS(I2 + 1.0) TO A10</c>
-    /// stores <c>4.0</c>. The type is read from the arguments as WRITTEN and is unchanged by the rewrite (the value is the same). The
+    /// stores <c>4.0</c>. The type is read from the arguments as written and is unchanged by the rewrite (the value is the same). The
     /// list is returned as the instance it was when no argument changes.</summary>
     public static IReadOnlyList<BoundOperand> IntegerRowArguments(in IntrinsicSig sig, IReadOnlyList<BoundOperand> args, ArithmeticMode arithmetic)
     {
-        // A row DECLARED Integer takes type-6 arguments, which the renderer's intake already reads as their integers (FACTORIAL, MOD);
-        // a row that RESOLVES to Integer (ABS, MAX, MIN, RANGE, SUM) takes its type-10 arguments at their own scale.
+        // A row declared Integer takes type-6 arguments, which the renderer's intake already reads as their integers (FACTORIAL, MOD);
+        // a row that resolves to Integer (ABS, MAX, MIN, RANGE, SUM) takes its type-10 arguments at their own scale.
         if (sig.Type is IntrinsicType.Integer || Resolve(sig, args, arithmetic) is not IntrinsicType.Integer)
             return args;
         BoundOperand[]? rewritten = null;

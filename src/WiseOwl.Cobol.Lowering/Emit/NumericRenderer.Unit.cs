@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
-/// <summary>THE UNITS OF EVALUATION the numeric, the boolean and the condition renderers build in, and what each names to its unit (<see cref="OperandUnit"/> states the rule).</summary>
+/// <summary>The units of evaluation the numeric, the boolean and the condition renderers build in, and what each names to its unit (<see cref="OperandUnit"/> states the rule).</summary>
 internal sealed partial class NumericRenderer
 {
     /// <summary>The unit being built; null between units, and while an operand that is a unit's leaf is built (<see cref="OutsideUnit"/>).</summary>

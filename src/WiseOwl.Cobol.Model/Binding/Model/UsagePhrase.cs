@@ -6,11 +6,11 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>The optional phrases the USAGE clause's general format (ISO §2023:13.18.60.2) prints AFTER a usage word, on
-/// some of its lines and not others. The clause's other operands — <c>POINTER [ TO type-name-1 ]</c>, the two
-/// prototype pointers' <c>TO</c> phrases and OBJECT REFERENCE's class phrase — belong to one usage word each and
+/// <summary>The optional phrases the USAGE clause's general format (ISO §2023:13.18.60.2) prints after a usage word, on
+/// some of its lines and not others. The clause's other operands (<c>POINTER [ TO type-name-1 ]</c>, the two
+/// prototype pointers' <c>TO</c> phrases and OBJECT REFERENCE's class phrase) belong to one usage word each and
 /// are written inside that word's own grammar rule, so they cannot appear on the wrong usage and are not here.
-/// <para>The grammar parses these four after EVERY usage word (<c>usageClause : (USAGE IS?)? usageKeyword
+/// <para>The grammar parses these four after every usage word (<c>usageClause : (USAGE IS?)? usageKeyword
 /// binarySign? noSignPhrase? floatFormatPhrase*</c>), so which usage a phrase may follow is decided at bind time,
 /// by <see cref="UsagePhraseRules"/>, and nowhere else.</para></summary>
 public enum UsagePhrase
@@ -31,11 +31,11 @@ public enum UsagePhrase
 /// and how a phrase written anywhere else is refused.</summary>
 /// <param name="Phrase">The phrase.</param>
 /// <param name="Admits">Exactly the usages whose §2023:13.18.60.2 line prints the phrase, as data (a model record carries
-/// facts, never code: DESIGN-backend-abstraction §1.1). Keyed on the
-/// RESOLVED <see cref="Usage"/>, so a vendor spelling of a standard usage (COMP-3 for PACKED-DECIMAL, register row
+/// facts, never code). Keyed on the
+/// resolved <see cref="Usage"/>, so a vendor spelling of a standard usage (COMP-3 for PACKED-DECIMAL, register row
 /// <c>usage-comp-3</c>) takes that usage's phrases, and a vendor usage with no standard twin (COMP-5) takes none.</param>
 /// <param name="Construct">The construct catalogue row of the phrase, or of the usages that brought it: the edition that introduced
-/// it. Below that edition no USAGE clause prints the phrase, so the refusal names no usage to write it with (kb/Work PB7772).</param>
+/// it. Below that edition no USAGE clause prints the phrase, so the refusal names no usage to write it with.</param>
 /// <param name="Words">The phrase as a programmer writes it, for the diagnostic.</param>
 /// <param name="AdmittedOn">The usages the phrase is written with, for the diagnostic.</param>
 /// <param name="Refusal">The diagnostic for the phrase written on any other usage.</param>
@@ -45,8 +45,8 @@ public sealed record UsagePhraseRule(
     UsagePhrase Phrase, FrozenSet<Usage> Admits, string Construct, string Words, string AdmittedOn, DiagnosticDescriptor Refusal,
     Func<EditionInfo, string> Rule);
 
-/// <summary>⛔ THE ONE TABLE OF WHICH USAGE EACH OPTIONAL USAGE-CLAUSE PHRASE MAY FOLLOW — ISO §2023:13.18.60.2's general
-/// format, read off the PRINTED page (PDF p.533 = printed folio 503): <c>BINARY-CHAR { SIGNED | UNSIGNED }</c> and
+/// <summary>The one table of which USAGE each optional USAGE clause phrase may follow, ISO §2023:13.18.60.2's general
+/// format, read off the printed page (PDF p.533 = printed folio 503): <c>BINARY-CHAR { SIGNED | UNSIGNED }</c> and
 /// its three siblings, <c>PACKED-DECIMAL [ WITH NO SIGN ]</c>, <c>FLOAT-BINARY-32/-64/-128 [ endianness-phrase
 /// ]</c> and <c>FLOAT-DECIMAL-16/-34</c> followed by a bracketed choice-indicator group over { encoding-phrase,
 /// endianness-phrase }. Every other line prints none of the four.
@@ -87,8 +87,8 @@ public static class UsagePhraseRules
         "WITH NO SIGN phrase", "USAGE PACKED-DECIMAL",
         DiagnosticCatalog.UsageNoSignPhraseScope, _ => "§2023:13.18.60.4 GR11");
 
-    /// <summary>The five standard floating-point usages; §2023:13.18.60.4 GR19c/d scope the IMPLIED phrase the same
-    /// way. The implementor-defined float usages (COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED) are outside it.</summary>
+    /// <summary>The five standard floating-point usages; §2023:13.18.60.4 GR19c/d scope the implied phrase the same
+    /// way. The implementor-defined float usages (COMP-1/COMP-2/FLOAT-SHORT/-long/-extended) are outside it.</summary>
     private static readonly UsagePhraseRule Endianness = new(UsagePhrase.Endianness, Every(UsageFamilies.IsStandardFloat),
         Constructs.UsageFloatFormatPhrase2014,
         "endianness-phrase (HIGH-ORDER-LEFT / HIGH-ORDER-RIGHT)",

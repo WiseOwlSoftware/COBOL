@@ -10,7 +10,7 @@
   "citation": "ISO §2023:8.3.5 SR4",
   "rule1985": "§1985:IV.4.2.1 SR4",
   "doc": [
-    "COBOL2995 — a right parenthesis that closes no left parenthesis of its sentence or entry. Found where the parse",
+    "COBOL2995: a right parenthesis that closes no left parenthesis of its sentence or entry. Found where the parse",
     "refuses it (<c>UnbalancedParenthesisReading</c>), taken out of the text the parse reads, and reported once, so",
     "the statements around it are read as written."
   ]

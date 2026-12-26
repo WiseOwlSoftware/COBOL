@@ -8,11 +8,11 @@ namespace WiseOwl.Cobol.Runtime.IO;
 [GeneratedCodeCallable]
 public enum FileAccessMode
 {
-    /// <summary>ACCESS SEQUENTIAL — records in ascending RRN / key-of-reference order (§2023:12.4.5.5.3 GR2); the mode of an
+    /// <summary>ACCESS SEQUENTIAL: records in ascending RRN / key-of-reference order (§2023:12.4.5.5.3 GR2); the mode of an
     /// entry with no ACCESS MODE clause (§2023:12.4.5.5.3 GR1).</summary>
     Sequential,
-    /// <summary>ACCESS RANDOM — records selected by key value (§2023:9.1.8.3).</summary>
+    /// <summary>ACCESS RANDOM: records selected by key value (§2023:9.1.8.3).</summary>
     Random,
-    /// <summary>ACCESS DYNAMIC — both, chosen per statement form (§2023:9.1.8.4).</summary>
+    /// <summary>ACCESS DYNAMIC: both, chosen per statement form (§2023:9.1.8.4).</summary>
     Dynamic,
 }

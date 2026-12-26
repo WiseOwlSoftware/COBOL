@@ -15,15 +15,12 @@
   ],
   "rule1985": "§1985:IV.4.3.8.4.4 GR5 / §1985:XIII.3.19.3 SR1",
   "doc": [
-    "COBOL2045 — a SUM addend that is not a numeric data item (§2023:13.18.54.3 SR5), including every",
+    "COBOL2045: a SUM addend that is not a numeric data item (§2023:13.18.54.3 SR5), including every",
     "reference-modified spelling."
   ],
   "comment": [
-    "COBOL2045/2046 — the SUM clause's OPERANDS, once the addend became the written reference it always",
-    "was. Both rules had NO site at all: the addend's category (SR5) and the UPON operand's",
-    "identity as a DETAIL (SR7) were never asked, so `SUM WS-TXT` over a PIC X(6) and `UPON <a control",
-    "footing>` both compiled clean and produced a wrong total. The cross-report halves stay in the shared",
-    "COBOL0899 staging family, which is where every other unimplemented Report Writer feature lives."
+    "COBOL2045 and COBOL2046: the SUM clause's operands. The addend's category (SR5) is COBOL2045; the UPON ",
+    "operand naming a detail (SR7) is COBOL2046."
   ],
   "arms": [
     {

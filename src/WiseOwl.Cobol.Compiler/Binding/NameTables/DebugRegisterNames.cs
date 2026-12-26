@@ -5,8 +5,8 @@ using WiseOwl.Cobol.Compiler.Symbols;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-/// <summary>The DEBUG-ITEM register names of ONE source element (docs/rearchitecture/DESIGN-architecture-review.md section 8.3
-/// (10) step 8), over the element's <see cref="ElementEntries"/> and the implicit registers it activates.</summary>
+/// <summary>The DEBUG-ITEM register names of one source element,
+/// over the element's <see cref="ElementEntries"/> and the implicit registers it activates.</summary>
 internal sealed class DebugRegisterNames(ElementEntries entries, ImplicitRegisters registers, Func<int> takeUid)
 {
     /// <summary>The X3.23-1985 DEBUG-ITEM special register and its members by name (§1985:XV.1.3.2: "The names of the subordinate

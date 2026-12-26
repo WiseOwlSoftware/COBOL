@@ -11,8 +11,8 @@ internal interface IMessageEndpoint
     bool Admits(string? key);
 }
 
-/// <summary>An endpoint as one statement sees it: the user's definition and a view over its <c>Endpoints</c> row, which holds whether it is enabled
-/// (docs/rearchitecture/DESIGN-communication-facility.md §6 "The store"). A row the store lacks reads as the definition's own enabled state, so an endpoint a changed
+/// <summary>An endpoint as one statement sees it: the user's definition and a view over its <c>Endpoints</c> row, which holds whether it is enabled.
+/// A row the store lacks reads as the definition's own enabled state, so an endpoint a changed
 /// <c>mcs.json</c> added after this run unit seeded answers as defined, and writing the state writes the whole row.</summary>
 internal closed class MessageEndpoint(EndpointKind kind, string[] path, string? key, bool defined, Func<bool, EndpointRow> row, McsTables tables) : IMessageEndpoint
 {
@@ -29,7 +29,7 @@ internal closed class MessageEndpoint(EndpointKind kind, string[] path, string? 
 
     /// <summary>§1985:XIV.3.2.4 GR7 and §1985:XIV.3.3.4 GR6: the KEY's value "match[es] the system password". The standard leaves the rules for a match to the implementor
     /// (its own rationale for the KEY phrase: they "are not specified"), so the two are compared as alphanumeric operands (§2023:8.8.4.2.7: the shorter extended with spaces, so trailing spaces
-    /// count on neither side. A password of spaces matches any key of spaces. A KEY phrase omitted gives nothing to match and is honored (docs/CONFORMANCE.md §3.3).</summary>
+    /// count on neither side). A password of spaces matches any key of spaces. A KEY phrase omitted gives nothing to match and is honored (docs/conformance §3.3).</summary>
     public bool Admits(string? written) =>
         written is null || key is null || string.Equals(written.TrimEnd(' '), key.TrimEnd(' '), StringComparison.Ordinal);
 }
@@ -75,8 +75,7 @@ internal sealed class TerminalEndpoint(TerminalDefinition definition, McsTables 
 
 /// <summary>
 /// The MCS as one statement sees it: the user's definitions and the store's tables (<see cref="McsTables"/>), whose rows the finders read and the takes and deliveries
-/// change, in the statement's one page statement. It holds no copy of what the store holds, so nothing of a statement outlives it
-/// (docs/rearchitecture/DESIGN-communication-facility.md §6 "The transaction").
+/// change, in the statement's one page statement. It holds no copy of what the store holds, so nothing of a statement outlives it.
 /// </summary>
 internal sealed class MessageStoreState
 {

@@ -14,8 +14,7 @@
     "is no 1985 rule to cite; the directive facility begins in COBOL-2002."
   ],
   "doc": [
-    "COBOL2691 — a compiler directive written after program text on its line.",
-    "§2023:7.3.3 SR2. Before, the line stayed program text and the parser rejected the <c>&gt;&gt;</c> as a stray",
-    "character (COBOL0001) without naming the directive or the rule."
+    "COBOL2691: a compiler directive written after program text on its line.",
+    "§2023:7.3.3 SR2."
   ]
 }

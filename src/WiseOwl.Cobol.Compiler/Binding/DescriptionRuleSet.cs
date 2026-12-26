@@ -49,7 +49,7 @@ internal enum ClauseCarry
 /// Which clauses of a data description travel to what receives it: one switch for each receiver, one arm for each clause of the general format
 /// (<see cref="DataClauseKind"/>). A clause added to the general format does not compile until each receiver says what becomes of it.
 /// <see cref="DescriptionCopier"/> carries the answers out.
-/// <para>Both clauses that hand a description on state an EXCLUSION list, so a clause is carried unless the list names it or the entry it
+/// <para>Both clauses that hand a description on state an exclusion list, so a clause is carried unless the list names it or the entry it
 /// would come from cannot write it. The lists are the same in every edition that has the clauses (TYPE: §2002:13.16.55.3 GR1,
 /// §2014:13.18.57.3 GR1, §2023:13.18.57.4 GR1; SAME AS: §2002:13.16.47.3 GR1, §2014:13.18.49.3 GR1, §2023:13.18.49.4 GR1), but that the
 /// COBOL-2002 list does not name CONSTANT RECORD, a clause COBOL-2002 does not have. So the rules take no edition.</para>

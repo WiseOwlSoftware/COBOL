@@ -12,13 +12,13 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.Cil;
 
 /// <summary>
-/// THE CIL BACK ENDS' COMMON HALF (kb/Work PB6834, PB6939; DESIGN-backend-abstraction section 3; DESIGN-emit-tree.md section 1): it prints the emit tree the C# back end
+/// The CIL back ends' common half: it prints the emit tree the C# back end
 /// prints (<see cref="TreePrinterBackend"/>: the bound compilation is lowered once, by <see cref="Lowerer"/>) as one <see cref="IlModule"/> (<see cref="IlEmitter"/>), hands that
 /// module to the writer its derived class supplies, and deploys the program exactly as every back end does (<see cref="AssemblyPackager"/>, <see cref="OutputFileProtocol"/>).
 /// A CIL back end is this class plus an <see cref="IIlWriter"/>: <c>WiseOwl.Cobol.Backend.Cil.Srm.SrmBackend</c> and <c>WiseOwl.Cobol.Backend.Cil.Cecil.CecilBackend</c>, each
 /// in an assembly of its own that references this one and not the other.
-/// <para>⛔ A program whose tree <see cref="Admission.Decide"/> declines under <see cref="AdmissionPolicy.Explicit"/> (a node of no family, a defect of the lowering) is
-/// REFUSED: the artifact fails with one <see cref="RefusalCode"/> diagnostic per reason, no file is written, and nothing is compiled another
+/// <para>A program whose tree <see cref="Admission.Decide"/> declines under <see cref="AdmissionPolicy.Explicit"/> (a node of no family, a defect of the lowering) is
+/// refused: the artifact fails with one <see cref="RefusalCode"/> diagnostic per reason, no file is written, and nothing is compiled another
 /// way (<see cref="BackendArtifact.Refused"/>). An admitted tree the printer cannot print is the compiler's defect, never the program's: an ill-typed instruction is
 /// <see cref="IlStackTypeException.Code"/>, any other a <see cref="DefectCode"/>.</para>
 /// </summary>
@@ -68,7 +68,7 @@ public abstract class CilBackend : TreePrinterBackend
         Directory.CreateDirectory(outDir);
         // The PDB lies beside the assembly under the name the image's debug directory states (the module's).
         string? pdbPath = options.EmitPdb ? Path.Combine(Path.GetDirectoryName(options.OutputPath) ?? "", finished.PdbFileName) : null;
-        // The file protocol of every back end (DESIGN-external-repository section 7.5): each file is written to a temporary
+        // The file protocol of every back end: each file is written to a temporary
         // beside its target and renamed over it, the PDB after the assembly, so a reader of the output directory never
         // sees a partial file and a failed write leaves the previous build in place.
         ClassMemberExcess? excess = null;

@@ -5,7 +5,7 @@ using System.Collections.Immutable;
 namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
-/// ⛔ THE FRAME OF A BODY'S LOCAL FUNCTIONS: the closure conversion of a local function's captures, the twin of <see cref="Closures"/> for a local function. A
+/// The frame of a body's local functions: the closure conversion of a local function's captures, the twin of <see cref="Closures"/> for a local function. A
 /// <see cref="LocalFunctionDecl"/> reads and writes the enclosing body's locals themselves, not copies (ECMA-334 §12.21.6.2, captured outer variables, which a local function's body
 /// captures as a lambda's does). The tree states such a read as the plain <see cref="LocalPlace"/> it is in C#; a back end that writes the function as a method of its own lays
 /// those locals out here, as the C# compiler does for a local function no lambda reaches: every local that a local function of the body reads without declaring it

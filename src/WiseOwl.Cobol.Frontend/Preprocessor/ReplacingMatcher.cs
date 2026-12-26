@@ -19,13 +19,13 @@ internal readonly record struct Replacement(IReadOnlyList<TextWord> From, Mapped
     ReplaceKind Kind, IReadOnlyList<IntroducedLiteral>? Literals = null);
 
 /// <summary>A literal a replacement places into the resultant text: its value as written, the character positions it
-/// takes, and whether it begins in area A — known for a literal of pseudo-text-2, which "begins in the same area of the
+/// takes, and whether it begins in area A, known for a literal of pseudo-text-2, which "begins in the same area of the
 /// resultant program as it appears in pseudo-text-2" (§1985:XII.2.4 GR9), and null for literal-2, which begins in the area
 /// of the leftmost text-word it replaces (the same rule).</summary>
 internal readonly record struct IntroducedLiteral(string Value, int Positions, bool? BeginsInAreaA);
 
-/// <summary>The rule on the text a replacing action produces — §2023:7.2.3.4 GR13 for COPY, §2023:7.2.4.4
-/// GR9 for REPLACE, which differ only in that a COPY replacing action MAY produce a REPLACE statement (REPLACE
+/// <summary>The rule on the text a replacing action produces: §2023:7.2.3.4 GR13 for COPY, §2023:7.2.4.4
+/// GR9 for REPLACE, which differ only in that a COPY replacing action may produce a REPLACE statement (REPLACE
 /// statements "shall be syntactically correct after the action of the replacing phrase of the COPY statement",
 /// §2023:7.2.1). <see cref="ReplacingResultScreen"/> asks it. Which lines of the produced text are debugging lines is the same for both (<see cref="IntroducedText"/>).</summary>
 internal sealed record ResultRule(string Statement, bool ForbidsReplaceStatement, string Rule, string Rule2002,
@@ -40,8 +40,8 @@ internal sealed record ResultRule(string Statement, bool ForbidsReplaceStatement
 
 /// <summary>The replacing action of a COPY REPLACING phrase (§2023:7.2.3.4 GR9) and of a REPLACE statement
 /// (§2023:7.2.4.4 GR8): the operand pairs applied over the text-words of a text, what the action produces screened by
-/// its statement's result rule, and the layout and debugging-line indicator of the text it places
-/// (DESIGN-architecture-review §8.3). One matcher for both statements, so the two can never disagree about
+/// its statement's result rule, and the layout and debugging-line indicator of the text it places.
+/// One matcher for both statements, so the two can never disagree about
 /// what matches.</summary>
 internal static class ReplacingMatcher
 {
@@ -59,18 +59,18 @@ internal static class ReplacingMatcher
     /// <summary>The text a whole replacement writes in place of the matched text, its lines carrying the
     /// debugging-line indicator the standard gives them. The first line of <paramref name="to"/> lands on the line the
     /// replaced text begins on, so it is that line's; a carrier written at its start is dropped where the line decides
-    /// alone. Every further line is a line the replacement INTRODUCES: when the replaced text begins on a debugging line
+    /// alone. Every further line is a line the replacement introduces: when the replaced text begins on a debugging line
     /// it is a debugging line ("the resultant text is on a debugging line", §2002:7.1.3.3 GR11; "When a text word specified
     /// in the BY phrase is introduced, it appears on a debugging line if the first library text word being replaced is
     /// specified on a debugging line", §1985:XII.2.4 GR9), and otherwise it is what pseudo-text-2 wrote: a debugging line of
     /// pseudo-text-2 stays a debugging line, for COPY and REPLACE alike and at every edition ("only those text words that are
     /// specified on debugging lines where the debugging line is within pseudo-text-2 appear on debugging lines in the resultant
-    /// program", §1985:XII.2.4 GR9; §2002:7.1.2.3 GR13). ⚖ For COBOL-85's REPLACE the text is OPEN: its GR11,
+    /// program", §1985:XII.2.4 GR9; §2002:7.1.2.3 GR13). For COBOL-85's REPLACE the text is open: its GR11,
     /// "the indicator area of the introduced lines contains the same character as the line on which the text being replaced
     /// begins" (§1985:XII.3.4 GR11), can be read to give such a line the replaced line's indicator
     /// or, as the same sentence must be read in COPY beside GR9 (§1985:XII.2.4 GR11), to speak only of the additional lines a
     /// placement creates; REPLACE's own "Debugging lines are permitted in pseudo-text" (§1985:XII.3.4 GR8) does not choose.
-    /// CLAUDE.md rule 1's precedence decides it: GnuCOBOL keeps the line a debugging line, so REPLACE takes COPY's rule here
+    /// The rule for implementor-defined behavior decides it: GnuCOBOL keeps the line a debugging line, so REPLACE takes COPY's rule here
     /// (determination D-85-REPLACE-DEBUGGING-LINES, docs/conformance/3/). <paramref name="takesReplacedIndicator"/> makes every
     /// line a source line for an operand that is not pseudo-text: only debugging lines "within pseudo-text-2" stay debugging
     /// lines, so identifier-2 written over a debugging line does not. The text keeps the origins
@@ -100,25 +100,25 @@ internal static class ReplacingMatcher
     /// of the text: at each leftmost text-word the operands are tried in the order written and the first match wins
     /// (d)); an unmatched word is copied (e)); after a match the word following the rightmost matched word is the new
     /// leftmost, so inserted text is never rescanned (f)). Two text-words compare by
-    /// <see cref="TextWord.MatchesForReplacing"/> (c) 3.–4.). A match's source span is replaced verbatim by the
+    /// <see cref="TextWord.MatchesForReplacing"/> (c) 3.: 4.). A match's source span is replaced verbatim by the
     /// replacement text, so white space and line breaks between the matched words vanish with them; the unmatched
     /// text keeps its origins and a replacement takes the origin of the line its match started on.
     /// </summary>
     /// <para><paramref name="rule"/> is asked of the text the replacing action gives (§2023:7.2.3.4 GR13 / §2023:7.2.4.4 GR9), whose
     /// text-words a replacement can form with the text beside it: <see cref="ReplacingResultScreen"/> reports a forbidden
     /// result (COBOL2574) and leaves a COPY or REPLACE statement the action introduced out of the text returned.</para>
-    /// <para>A whole replacement's lines carry the debugging-line indicator <see cref="IntroducedText"/> gives them
-    ///, decided by the line the match begins on: <paramref name="firstLineIsDebugging"/> says whether the
+    /// <para>A whole replacement's lines carry the debugging-line indicator <see cref="IntroducedText"/> gives them,
+    /// decided by the line the match begins on: <paramref name="firstLineIsDebugging"/> says whether the
     /// text's first line is (the rest of) a debugging line, for a slice that begins inside a line. When the replacement
     /// ends on a debugging line the replaced line is not, the text after the match starts a line of its own, so it keeps
     /// its own line's indicator. <paramref name="edition"/> decides whether the resultant text is laid out in fixed-form
     /// lines (<see cref="EditionInfo.ReplacedTextIsLaidOutInFixedForm"/>), which is when the COBOL-85 rules of introduced
     /// lines and continued literals apply.</para>
-    /// <para><paramref name="substituted"/>, when given, names the offsets of the words step 2b of text manipulation
-    /// substituted before REPLACE runs — the FROM operands of constant entries (<see cref="ConstantEntryFromPhrase"/>):
+    /// <para><paramref name="substituted"/>, when given, names the offsets of the words that step 2 b) of text manipulation
+    /// (§2023:7.2.1) substituted before REPLACE runs, the FROM operands of constant entries (<see cref="ConstantEntryFromPhrase"/>):
     /// no operand matches one, whole or partial. COPY's replacing actions run in step 2 itself and pass none.</para>
     /// <para><paramref name="onMatch"/>, when given, is told the offset in <paramref name="mapped"/> at which each match begins
-    /// (the source listing's record of a changed line, DESIGN-listing.md section 4.4); a compilation without a listing passes
+    /// (the source listing's record of a changed line); a compilation without a listing passes
     /// none.</para>
     internal static MappedText ApplyReplacements(MappedText mapped, IReadOnlyList<Replacement> replacements,
         ResultRule rule, EditionInfo edition, bool firstLineIsDebugging, DiagnosticBag? diagnostics,
@@ -151,7 +151,7 @@ internal static class ReplacingMatcher
         }
 
         string text = mapped.Text;
-        // The words compared, and — apart — the lines no replacing action joins into its replacement. A compiler directive
+        // The words compared, and (apart) the lines no replacing action joins into its replacement. A compiler directive
         // line is "a single space" for matching (c) 5.), so a match runs across it, but "A compiler directive line is not
         // affected by the replacing action" (§2023:7.3.4 GR1); the driver leaves an empty line for each directive it consumed
         // and for each line of a false path it omitted (LineOrigin.StandsAlone). Each one lying inside a matched span is
@@ -210,7 +210,7 @@ internal static class ReplacingMatcher
                     var introducedText = IntroducedText(to, onDebuggingLine,
                         takesReplacedIndicator: !toIsPseudoText);
                     string introduced = introducedText.Text;
-                    // A replacement that BEGINS on a debugging line of its own (pseudo-text-2 written with its D indicator, which COPY
+                    // A replacement that begins on a debugging line of its own (pseudo-text-2 written with its D indicator, which COPY
                     // and REPLACE keep) starts a line: the carrier makes every text word after it on the resultant line debugging text, so
                     // library text ahead of the match on the same line would be hidden with it and the program with the debugging lines
                     // "considered as comment lines" (§1985:VI.7.3) would lose words that are not on one.
@@ -235,7 +235,7 @@ internal static class ReplacingMatcher
                         sb.NewLine(mapped.Lines[piece]);   // an empty line keeps its origin and what became of it
                         keptLine = true;
                     }
-                    // The text after the match keeps the indicator of the line the match ENDS on (§1985:XII.3.4 GR11 decides
+                    // The text after the match keeps the indicator of the line the match ends on (§1985:XII.3.4 GR11 decides
                     // the introduced lines only): when the replacement ends on a line of the other kind, or a line that
                     // stands alone intervenes, the rest starts a line of its own, with its own line's indicator.
                     int lastLine = introduced.LastIndexOf('\n') + 1;
@@ -256,9 +256,9 @@ internal static class ReplacingMatcher
                 }
 
                 // LEADING / TRAILING (b)): partial-word-1 is equal "character for character" to the leftmost /
-                // rightmost characters of ONE source text-word. The comparison is case-insensitive (c) 3.) without
+                // rightmost characters of one source text-word. The comparison is case-insensitive (c) 3.) without
                 // exception: partial-word-1 is not a literal (§2023:7.2.3.3 SR13 / §2023:7.2.4.3 SR7), so it holds no quotation
-                // symbol and can never reach the case-significant CONTENT of a literal text-word — a literal both
+                // symbol and can never reach the case-significant CONTENT of a literal text-word, a literal both
                 // begins (after an optional prefix) and ends with its quotation symbol.
                 if (substituted?.Invoke(words[w].Start) == true) continue;
                 var part = from[0].Span;
@@ -289,7 +289,7 @@ internal static class ReplacingMatcher
     }
 
     /// <summary>Where each line of <paramref name="text"/> lands in the text <paramref name="replacing"/> makes of it:
-    /// element <c>i</c> is the 0-based RESULTANT line holding input line <c>i</c>. A kept line maps to itself shifted by the
+    /// element <c>i</c> is the 0-based resultant line holding input line <c>i</c>. A kept line maps to itself shifted by the
     /// lines removed or introduced above it; a line removed or joined into a replacement maps to the resultant line where that
     /// text now stands. A compiler directive line and an omitted line always have a line of their own
     /// (<see cref="LineOrigin.StandsAlone"/>), so what was recorded at one keeps its place exactly. The replacing action
@@ -311,9 +311,8 @@ internal static class ReplacingMatcher
     }
 
     /// <summary>The offset into the program-text area (position 8 is offset 0) of the character written at <paramref name="at"/>,
-    /// every tab expanded — what area A and the room before margin R are measured in. The file's physical column counts a tab
-    /// as one position, so it is never the offset (which shares its root with
-    /// <see cref="ReferenceFormatMap.PlacementAt"/>'s caller). A text <paramref name="formats"/> does not hold is read
+    /// every tab expanded: what area A and the room before margin R are measured in. The file's physical column counts a tab
+    /// as one position, so it is never the offset. A text <paramref name="formats"/> does not hold is read
     /// as written.</summary>
     internal static int ProgramTextOffsetAt(IReadOnlyDictionary<string, ReferenceFormatMap>? formats, SourceLocation at)
         => formats is not null && formats.TryGetValue(at.FileName, out var map)

@@ -4,31 +4,31 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-// ── SEARCH (ISO §2023:14.9.37 — Format 1 serial, Format 2 SEARCH ALL) ───────────────────────────────────────────────
+// ── SEARCH (ISO §2023:14.9.37, Format 1 serial, Format 2 SEARCH ALL) ───────────────────────────────────────────────
 
 /// <summary>One WHEN arm of a SEARCH: its condition and imperative statements (evaluated in source order; the
-/// first true arm runs and ends the search — ISO §2023:14.9.37.4 GR1a, "the search operation is terminated
+/// first true arm runs and ends the search, ISO §2023:14.9.37.4 GR1a, "the search operation is terminated
 /// immediately").</summary>
 public sealed record BoundSearchWhen(BoundCondition Condition, IReadOnlyList<BoundStatement> Statements);
 
 /// <summary><c>SEARCH table [VARYING …] [AT END …] WHEN…</c> (ISO §2023:14.9.37): a scan of the table over
-/// <paramref name="IndexField"/> — the table's first index, or the VARYING same-table index that GR3 c) 1. makes
+/// <paramref name="IndexField"/>, the table's first index, or the VARYING same-table index that GR3 c) 1. makes
 /// the search index. Each probe tries the WHEN conditions in order; none true → the scan advances.
-/// <para><paramref name="IsAll"/> marks <c>SEARCH ALL</c> (Format 2), and the two formats are LOWERED SEPARATELY
+/// <para><paramref name="IsAll"/> marks <c>SEARCH ALL</c> (Format 2), and the two formats are lowered separately
 /// because GR4 and GR9 disagree about the index: Format 1 advances and then judges the new value, so an
 /// unsuccessful serial search ends one past the table and carries <paramref name="AlsoVaried"/> (a different
 /// table's index or a data item, GR3 b)/c)) with it; Format 2 ignores the initial setting and, per GR9, is "At no
 /// time … set to a value that exceeds the value that corresponds to the last element of the table", so its index
 /// never leaves the table. Format 2 has no VARYING phrase, so
 /// <paramref name="AlsoVaried"/> is null there.</para>
-/// <para><paramref name="IndexBelowTableIsUnsuccessful"/> is Format 1's start test (<c>DialectBehavior.SearchIndexBelowTableUnsuccessful</c>, VCR row 7.56): from
+/// <para><paramref name="IndexBelowTableIsUnsuccessful"/> is Format 1's start test (<c>DialectBehavior.SearchIndexBelowTableUnsuccessful</c>): from
 /// COBOL-2002 an index at or below zero is unsuccessful at once (§2023:14.9.37.4 GR4); at COBOL-85 only an index above the table is
 /// (§1985:VI.6.22.4 GR2a), and an index below it starts the scan; at COBOL-85 the advance test then judges the
 /// incremented index against both bounds (§1985:VI.6.22.4 GR2b).</para>
-/// <para><paramref name="VaryingIndex"/> is the index-name the VARYING phrase wrote when it names an index of the SAME table (GR3 c) 1.), which is
+/// <para><paramref name="VaryingIndex"/> is the index-name the VARYING phrase wrote when it names an index of the same table (GR3 c) 1.), which is
 /// then <paramref name="IndexField"/> itself and is stepped by the scan: the reference the program wrote, held only so the cross-reference finds
 /// the store (<see cref="BoundStores.StorePositionsOf"/>); the emitter reads <paramref name="IndexField"/>.</para>
-/// <para><paramref name="Table"/> is identifier-1 as the statement wrote it: the WHOLE table under the enclosing occurrence the
+/// <para><paramref name="Table"/> is identifier-1 as the statement wrote it: the whole table under the enclosing occurrence the
 /// statement names (<c>PlaceBuilder.WholeTable</c>), the operand SEARCH explicitly references (X3.23-1985 USE FOR DEBUGGING general
 /// rule 5). The scan reads <paramref name="IndexField"/>, never it.</para>
 /// <para><paramref name="WhenSubscripts"/> are the enclosing-occurrence subscripts <paramref name="Table"/> and <paramref name="DynTable"/>

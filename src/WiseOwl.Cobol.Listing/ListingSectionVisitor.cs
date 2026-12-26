@@ -3,10 +3,10 @@
 namespace WiseOwl.Cobol.Listing;
 
 /// <summary>
-/// ⛔ ONE METHOD PER SECTION (DESIGN-listing.md section 7): every renderer that walks the document's sections implements this
+/// One method per section: every renderer that walks the document's sections implements this
 /// interface, so a member added to <see cref="ListingSection"/> with its method here is a compile error in every renderer that has
 /// not written it. A visitor is made for one rendering and holds the document and the request; each method returns that
-/// renderer's form of one PRODUCED section (the text listing's rows, the HTML page's markup). A section asked for and not
+/// renderer's form of one produced section (the text listing's rows, the HTML page's markup). A section asked for and not
 /// produced is printed by the renderer from its <see cref="ListingSectionStatus.Reason"/> and visits nothing.
 /// </summary>
 /// <typeparam name="T">What the renderer makes of a section.</typeparam>

@@ -5,21 +5,21 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// WHERE PROGRAM TEXT STANDS in its physical line: the text a classifier hands the
-/// <see cref="LogicalLineBuilder"/> — the program-text area of a fixed-form line, a whole free-form line — begins at
-/// index <see cref="Index"/> of the EXPANDED line of physical line <see cref="Line"/>, whose <see cref="Columns"/>
-/// (null when it held neither a tab nor a supplementary-plane character, so an index IS a position) lead back to the
+/// Where program text stands in its physical line: the text a classifier hands the
+/// <see cref="LogicalLineBuilder"/> (the program-text area of a fixed-form line, a whole free-form line) begins at
+/// index <see cref="Index"/> of the expanded line of physical line <see cref="Line"/>, whose <see cref="Columns"/>
+/// (null when it held neither a tab nor a supplementary-plane character, so an index is a position) lead back to the
 /// character positions the file holds. The one place an index of that text becomes a physical column: a diagnostic's
 /// (<see cref="Col"/>) and a resultant line's origin spans (<see cref="Spans"/>), so the two can never disagree, and
-/// the one column unit is the CHARACTER POSITION (<see cref="CharacterPositions"/>).
+/// the one column unit is the character position (<see cref="CharacterPositions"/>).
 /// </summary>
 internal readonly record struct TextSite(int Line, int Index, ColumnMap? Columns)
 {
     /// <summary>The site of the text from its index <paramref name="i"/> on.</summary>
     public TextSite At(int i) => this with { Index = Index + i };
 
-    /// <summary>The 0-based physical column of the character at index <paramref name="i"/> of the text — the column a
-    /// diagnostic names: its character position in the line as the file holds it (a TAB counts one column, as in the
+    /// <summary>The 0-based physical column of the character at index <paramref name="i"/> of the text, the column a
+    /// diagnostic names: its character position in the line as the file holds it (a tab counts one column, as in the
     /// user's editor, and a supplementary-plane character counts one, not two).</summary>
     public int Col(int i) => PhysicalLine.ColumnOf(Columns, Index + i);
 

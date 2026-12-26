@@ -14,8 +14,8 @@
   "citation": "ISO §2023:11.10.3 SR1 / §2023:11.5.3 SR1 / §2023:11.3.3 SR1 / §2023:11.6.3 SR1 / §2023:11.7.3 SR1",
   "no1985Reason": "No1985Externalized",
   "doc": [
-    "COBOL1794 — the AS-phrase literal's own syntax rule, in whichever id paragraph carries the",
-    "phrase. ONE code because it is ONE rule restated by five clauses; the message names the paragraph and",
+    "COBOL1794: the AS-phrase literal's own syntax rule, in whichever id paragraph carries the",
+    "phrase. It is one code because five clauses restate one rule; the message names the paragraph and",
     "cites that clause, so a reader is never sent to the wrong one."
   ],
   "comment": "The identification-division AS externalized-name phrase",

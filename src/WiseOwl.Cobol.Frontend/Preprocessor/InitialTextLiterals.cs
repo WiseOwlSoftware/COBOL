@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// ⛔ THE LITERALS OF THE INITIAL TEXT THAT NO TOKEN STREAM HOLDS. "The following elements and the separators required to
+/// The literals of the initial text that no token stream holds. "The following elements and the separators required to
 /// distinguish them shall be syntactically correct in the initial source text and library text: COPY statements, compiler
 /// directives, alphanumeric, boolean, and national literals, …" (§2002:7.1; §2014:7.2; §2023:7.2.1). A literal the lexer reads is
 /// judged there; text manipulation takes four kinds of literal away before it, and each is judged where that happens, by the one

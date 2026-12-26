@@ -10,11 +10,11 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
-/// ⛔ THE ONE PLACE A <see cref="CompileState"/> IS PRODUCED (DESIGN-external-repository §6.1): the compile-time
-/// inputs of one compilation group that change what its source means — the per-compilation <see cref="EditionContext"/> (the
+/// The one place a <see cref="CompileState"/> is produced: the compile-time
+/// inputs of one compilation group that change what its source means, the per-compilation <see cref="EditionContext"/> (the
 /// edition and <c>--permissive</c>, <c>--sign-encoding</c>, <c>--numeric-display</c>, <c>--flag-extensions</c>), the
 /// <c>&gt;&gt;COBOL-WORDS</c> map and the four directive folds and the compilation-variable table that
-/// <see cref="BindSession"/> carries — gathered where the binder has them all, and asked for the state at one source line.
+/// <see cref="BindSession"/> carries, gathered where the binder has them all, and asked for the state at one source line.
 /// <para>The state at a line is the state a source element that begins on that line is bound under: the directives fold
 /// strictly before the line (a directive occupies its own line and governs the text that follows, ISO §2023:7.3.4 GR5), so a skeleton
 /// states the checking and propagation its definition was written under, not the group's last directive.</para>

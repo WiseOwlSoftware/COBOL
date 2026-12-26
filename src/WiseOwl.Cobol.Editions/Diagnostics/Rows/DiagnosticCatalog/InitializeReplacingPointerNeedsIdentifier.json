@@ -14,7 +14,7 @@
   "citation": "§2023:14.9.39",
   "no1985Reason": "No1985Pointer",
   "doc": [
-    "COBOL1982 — literal-1 where §2023:14.9.20.3 SR3 requires identifier-2: a REPLACING category-name of",
+    "COBOL1982: literal-1 where §2023:14.9.20.3 SR3 requires identifier-2: a REPLACING category-name of",
     "DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE or PROGRAM-POINTER."
   ],
   "arms": [

@@ -14,12 +14,12 @@
   "citation": "ISO §2023:14.9.23.3 SR9/SR11",
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL2452 — an INVOKE BY REFERENCE argument (identifier-3) or RETURNING item (identifier-4)",
+    "COBOL2452: an INVOKE BY REFERENCE argument (identifier-3) or RETURNING item (identifier-4)",
     "that is not a data item of the four storage sections."
   ],
   "comment": [
     "The INVOKE twins of the CALL operand screens: the rules are written in the same",
-    "words for both activation statements and are checked by ONE screen (ActivationOperandScreen); each statement",
+    "words for both activation statements and are checked by one screen (ParameterConformance.ScreenSection); each statement",
     "keeps its own code because each has its own clause, exactly as COBOL2237 twins COBOL1685."
   ],
   "arms": [

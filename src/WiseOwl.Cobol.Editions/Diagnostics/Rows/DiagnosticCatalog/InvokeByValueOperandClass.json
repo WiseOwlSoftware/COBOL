@@ -13,12 +13,12 @@
   "citation": "§2023:8.5.2.1 Table 2",
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL2741 — an INVOKE … USING BY VALUE identifier-5 (or a bare identifier whose corresponding formal is",
+    "COBOL2741: an INVOKE … USING BY VALUE identifier-5 (or a bare identifier whose corresponding formal is",
     "BY VALUE) is not of a class the standard permits to be passed by value. ISO §2023:14.9.23.3 SR15: \"If",
     "identifier-5 or its corresponding formal parameter is specified with the BY VALUE phrase, identifier-5 shall be of",
     "class message-tag, numeric, object or pointer.\" The INVOKE twin of <see cref=\"CallByValueOperandClass\"/>",
     "(§2023:14.9.4.3 SR22); there is no vendor extension to accept here (GnuCOBOL has no object facility), so --permissive",
-    "does not relax it. CLASS, not category (§2023:8.5.2.1 Table 2): a numeric-edited DISPLAY item is class alphanumeric."
+    "does not relax it. The test is class, not category (§2023:8.5.2.1 Table 2): a numeric-edited DISPLAY item is class alphanumeric."
   ],
   "arms": [
     {

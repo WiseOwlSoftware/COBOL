@@ -7,15 +7,15 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
-/// ⛔ HOW A LARGE BODY IS DIVIDED OVER SEVERAL METHODS (kb/Work PB8298; docs/CONTROL_FLOW_DESIGN.md D21). A procedure division is one dispatch method, and the time the JIT takes for a method grows
+/// How a large body is divided over several methods. A procedure division is one dispatch method, and the time the JIT takes for a method grows
 /// with about the cube of its exception clauses, of which every statement under enabled checking has several; a method also holds at most 65,534 locals. This pass over the finished module moves runs of
-/// statements out of a body whose weight (<see cref="Weight"/>) is past <see cref="Bound"/> into PARTS, members beside it, until neither the body nor a part is past the bound.
+/// statements out of a body whose weight (<see cref="Weight"/>) is past <see cref="Bound"/> into parts, members beside it, until neither the body nor a part is past the bound.
 /// <para>A part is the statements themselves, moved (<see cref="DividedBody"/>): the pass reads no COBOL construct, so no transfer of control has a rule of its own here. What a run shares with the
 /// rest of its body is stated in the part's signature, and what leaves it in the part's result:</para>
 /// <list type="bullet">
 /// <item>a local or a parameter the run names and does not declare is a parameter of the part, by reference when the run stores to it (<c>__pc</c> and <c>__atExit</c> of a dispatch method), else by
 /// value;</item>
-/// <item>a jump to a label outside the run and a return are EXITS: the part returns the number of the exit it took, 0 when its statements completed, and the statement that stands in the run's place
+/// <item>a jump to a label outside the run and a return are exits: the part returns the number of the exit it took, 0 when its statements completed, and the statement that stands in the run's place
 /// calls the part and takes the same jump or return.</item>
 /// </list>
 /// <para>A run is any consecutive statements of any block, a paragraph's, a sentence's, an IF's or an inline PERFORM's, and the sections of a dispatcher's switch are divided too, so a body of one
@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// </summary>
 internal sealed class BodyDivision
 {
-    /// <summary>⛔ THE BOUND, the one place it is stated: the greatest weight a body keeps, and the greatest a part is given. A body within it is emitted as it was built.</summary>
+    /// <summary>The bound, the one place it is stated: the greatest weight a body keeps, and the greatest a part is given. A body within it is emitted as it was built.</summary>
     public const int DefaultBound = 16_000;
 
     /// <summary>The weight of one exception clause (a catch, or a finally), where a node weighs 1: a body keeps at most <see cref="DefaultBound"/> / this = 32 of them. The clauses decide the time the
@@ -133,14 +133,14 @@ internal sealed class BodyDivision
         host + "__" + (numbers[host] = numbers.GetValueOrDefault(host) + 1).ToString(CultureInfo.InvariantCulture);
 
     private static Comment PartComment(string host, EmitFamily origin) =>
-        new($"a run of the statements of {host}, which is too large for one method (docs/CONTROL_FLOW_DESIGN.md D21)", CommentPlacement.OwnLine) { Origin = origin };
+        new($"a run of the statements of {host}, which is too large for one method", CommentPlacement.OwnLine) { Origin = origin };
 
     // ── the measure ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The weight of <paramref name="body"/> (<see cref="Weight"/>).</summary>
     internal static int WeightOf(Block body) => new BodyDivision(DefaultBound).Weight(body);
 
-    /// <summary>⛔ WHAT A STATEMENT CONTRIBUTES TO ITS METHOD: a node counts 1 and an exception clause <see cref="ClauseWeight"/>. A jump, a return without a value and a
+    /// <summary>What a statement contributes to its method: a node counts 1 and an exception clause <see cref="ClauseWeight"/>. A jump, a return without a value and a
     /// declaration without one count 2, what each weighs as the pass rewrites it (<see cref="DividedBody"/>), so a move makes no body heavier. The body of a lambda or a local function is a method of its own and
     /// counts nothing here; neither does a comment.</summary>
     internal int Weight(EmitStmt statement)

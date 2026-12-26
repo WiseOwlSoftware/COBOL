@@ -20,8 +20,8 @@ internal sealed class EntryUsage(Core.UsageClauseContext? clause, string? keywor
     internal Usage Usage { get; } = usage;
 
     /// <summary>A usage the edition in force lacks (a 2002 usage at COBOL-85, a 2014 one at 2002): its introduction gate is the
-    /// entry's one report, so the rules written about the usage — §2023:13.16.3 SR8 and SR10, the TO phrases of
-    /// §2023:13.18.60.2 — are not asked of it, and the entry binds as a refused description (kb/Work PB7430).</summary>
+    /// entry's one report, so the rules written about the usage (§2023:13.16.3 SR8 and SR10, the TO phrases of
+    /// §2023:13.18.60.2) are not asked of it, and the entry binds as a refused description.</summary>
     internal bool Refused { get; } = refused;
 
     /// <summary>The optional phrases the usage admits (<see cref="UsageClauseRules.ScreenUsagePhrases"/>).</summary>
@@ -31,7 +31,7 @@ internal sealed class EntryUsage(Core.UsageClauseContext? clause, string? keywor
     internal string? RestrictedTypeName { get; set; }
 
     /// <summary>The operand of <c>PROGRAM-POINTER [TO program-prototype-name-1]</c> or <c>FUNCTION-POINTER TO function-prototype-name-1</c>:
-    /// ONE field for BOTH prototype carriers (§2023:14.9.39.3 SR20 and SR22 are one same-signature rule over two carriers; the CATEGORY says
+    /// one field for both prototype carriers (§2023:14.9.39.3 SR20 and SR22 are one same-signature rule over two carriers; the category says
     /// which namespace resolves the name).</summary>
     internal string? RestrictedPrototypeName { get; set; }
 

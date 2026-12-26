@@ -6,7 +6,7 @@ using System.Collections.Immutable;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// An immutable list that compares by its ELEMENTS, so a record holding one is a value (DESIGN-external-repository §17.4, §17.7). An
+/// An immutable list that compares by its elements, so a record holding one is a value. An
 /// <see cref="ImmutableArray{T}"/> compares by reference, which would make two encodings of one unit unequal. It lives in the model
 /// layer because the repository's records (<c>Binding.Repository</c>) and the model types the emitter reads (the expansion identity
 /// and the skeleton record, <c>SkeletonRecord.cs</c>) both hold lists and the emitter may read only the model.

@@ -4,8 +4,8 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-/// <summary>⛔ THE INDEX-NAME NAMESPACE OF ONE SCOPE (an element, or a method's §2023:11.7.4 GR5 tables) — every declaration
-/// VISIBLE there, each tagged with the nesting distance of the source element that declares it (0 = this one; n = the n-th
+/// <summary>The index-name namespace of one scope (an element, or a method's §2023:11.7.4 GR5 tables), every declaration
+/// visible there, each tagged with the nesting distance of the source element that declares it (0 = this one; n = the n-th
 /// containing program, whose GLOBAL tables §2023:8.4.6.2.3 makes visible: "the scope of an index-name is identical to that of
 /// the data-name that names the table"). Keyed by the declaration (the pair name and table, <see cref="IndexDeclaration"/>),
 /// never by spelling alone: two tables that each declare <c>INDEXED BY IX</c> are two declarations.</summary>
@@ -20,7 +20,7 @@ internal sealed class IndexNameTable
         list.Add((decl, depth));
     }
 
-    /// <summary>True when some visible declaration carries the spelling: the reference IS an index-name reference (qualified
+    /// <summary>True when some visible declaration carries the spelling: the reference is an index-name reference (qualified
     /// correctly or not), never a data-name one.</summary>
     public bool Declares(CobolName name) => _byName.ContainsKey(name);
 
@@ -28,7 +28,7 @@ internal sealed class IndexNameTable
     /// <paramref name="name"/> that <paramref name="qualifies"/> admits, then ISO §2023:8.4.6.2.1's rule for a name duplicated
     /// across nested source elements ("3) If more than one item is identified, no more than one of them may have a name local
     /// to source element B … a) If the name is declared in source element B, the item in source element B is the referenced
-    /// item", else the nearest containing element that declares it, 3 b). So the survivors at the NEAREST depth are the set
+    /// item", else the nearest containing element that declares it, 3 b). So the survivors at the nearest depth are the set
     /// (two there are still ambiguous), and <paramref name="nearestDepth"/> is that depth (<see cref="int.MaxValue"/> when none
     /// survive), which <see cref="IndexNames.IndexCandidates"/> weighs against a same-spelled DATA-name's.</summary>
     public NameCandidates<IndexDeclaration> Candidates(CobolName name, Func<IndexDeclaration, bool> qualifies, out int nearestDepth)

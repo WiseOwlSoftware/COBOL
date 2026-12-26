@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE SENDING HALF OF AN ARGUMENT'S MOVE (ISO §2023:14.2.3 GR9), a <c>MoveSending</c> node: what the activating element states of a BY CONTENT operand when the formal that receives it
+/// The sending half of an argument's MOVE (ISO §2023:14.2.3 GR9), a <c>MoveSending</c> node: what the activating element states of a BY CONTENT operand when the formal that receives it
 /// is known only at run time. The receiving half is the formal's record builder (<see cref="BoundaryItemNodes"/>).
 /// </summary>
 internal sealed class MoveSendingNodes(EmitContext ctx, NumericRenderer num, ParameterRecord record, ArgumentFacts facts)
@@ -28,11 +28,11 @@ internal sealed class MoveSendingNodes(EmitContext ctx, NumericRenderer num, Par
 
     private EmitBuilder B => Tree.Builder;
 
-    /// <summary>⛔ THE ACTIVATING ELEMENT'S HALF OF §2023:14.2.3 GR9's MOVE AT A SITE THAT CANNOT SEE THE FORMAL: the BY CONTENT argument's <c>CobolArg</c> with its
-    /// <c>Sending</c> stated — what a MOVE's SENDER decides, for the activated unit's <c>MoveLanding</c> to apply the receiver's half to (<c>ActivationConformance.LandArguments</c>).
-    /// A GROUP sends its storage image (§2023:14.9.25.4 GR4); an elementary item or literal its characters (GR6 a) drops the operational sign) and, numeric, its value; a figurative
+    /// <summary>The activating element's half of §2023:14.2.3 GR9's MOVE at a site that cannot see the formal: the BY CONTENT argument's <c>CobolArg</c> with its
+    /// <c>Sending</c> stated, what a MOVE's sender decides, for the activated unit's <c>MoveLanding</c> to apply the receiver's half to (<c>ActivationConformance.LandArguments</c>).
+    /// A group sends its storage image (§2023:14.9.25.4 GR4); an elementary item or literal its characters (GR6 a) drops the operational sign) and, numeric, its value; a figurative
     /// one occurrence flagged for repetition (§2023:8.3.3.6.4 GR2); an expression, a function value or a boolean expression is read back from the cell it was evaluated into
-    /// ONCE (§2023:14.9.4.4 GR3a; <c>CobolArgAdapt.WithValueSending</c>), a numeric one marked computed (§2023:15.4.1: it has no representation of its own). Nothing for an
+    /// once (§2023:14.9.4.4 GR3a; <c>CobolArgAdapt.WithValueSending</c>), a numeric one marked computed (§2023:15.4.1: it has no representation of its own). Nothing for an
     /// argument with no MOVE to send, or whose formal the site knows (then it performed the MOVE itself).</summary>
     public EmitExpr WithMoveSending(BoundCallArg a, EmitExpr built, bool approximateReal)
     {
@@ -55,14 +55,14 @@ internal sealed class MoveSendingNodes(EmitContext ctx, NumericRenderer num, Par
         return sending is null ? built : b.CloneWith(built, b.PropertyInit(RuntimeRefs.CobolArg.Sending, sending));
     }
 
-    /// <summary>The sending operand of an argument PLACE (<see cref="WithMoveSending"/>), read under the forwarded formal's presence guard exactly as its carrier is
+    /// <summary>The sending operand of an argument place (<see cref="WithMoveSending"/>), read under the forwarded formal's presence guard exactly as its carrier is
     /// (§2023:8.8.4.8.4 GR1c, §2023:14.9.4.4 GR12), or null for storage a MOVE cannot send: a pointer or object reference, an index item, a group with no boundary image.</summary>
     private EmitExpr? PlaceSending(Place p)
     {
         var b = B;
         if (SlotWindow.CarriedBySlot(p.Item) || p.DescribedItem is { Pic.Usage: Usage.Index } || BoundaryFacts.HasNoBoundaryImage(p)) return null;
         var op = new BoundFieldOperand(p);
-        // A group's characters ARE its storage image (GR4): the one alphabet, so no image.
+        // A group's characters are its storage image (GR4): the one alphabet, so no image.
         var sending = MoveClassifier.IsGroupSender(op)
             ? NewSending(GroupMoveSender(op), null, group: true)
             : ElementarySending(op);
@@ -70,8 +70,8 @@ internal sealed class MoveSendingNodes(EmitContext ctx, NumericRenderer num, Par
     }
 
     /// <summary>An elementary sender's characters as a MOVE sends them and the value of a numeric one; a numeric-edited one states its de-edit, which the record performs where
-    /// §2023:14.9.25.4 GR5 has it take place (<see cref="DeEditOf"/>). A sender of usage national or bit states its representation beside its characters (<see cref="StorageImage.IfDiffers"/>). ⛔ A NUMERIC FUNCTION THE BINDER FOLDED TO
-    /// A LITERAL (FUNCTION LENGTH) is still a function's returned value (§2023:15.4.1), so it is marked computed.</summary>
+    /// §2023:14.9.25.4 GR5 has it take place (<see cref="DeEditOf"/>). A sender of usage national or bit states its representation beside its characters (<see cref="StorageImage.IfDiffers"/>). A numeric function the binder folded to
+    /// a literal (FUNCTION LENGTH) is still a function's returned value (§2023:15.4.1), so it is marked computed.</summary>
     private EmitExpr ElementarySending(BoundOperand op)
     {
         var b = B;
@@ -123,7 +123,7 @@ internal sealed class MoveSendingNodes(EmitContext ctx, NumericRenderer num, Par
         return b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.MoveSending), sending);
     }
 
-    /// <summary>A group move's sending image of <paramref name="sender"/> (<see cref="StorageImage.GroupMoveSender"/>, the Move family's text).</summary>
+    /// <summary>A group move's sending image of <paramref name="sender"/> (<see cref="StorageImage.GroupMoveSender"/>, the one group-move sender).</summary>
     private EmitExpr GroupMoveSender(BoundOperand sender) => StorageImage.GroupMoveSender(Tree, new OperandCharacters(num), sender, "CALL argument");
 
     /// <summary>A fixed-point value as the <c>Int128</c> the argument's cell holds: <c>(Int128)(value)</c>, through <c>Int128</c>'s implicit operator from a narrower
@@ -134,7 +134,7 @@ internal sealed class MoveSendingNodes(EmitContext ctx, NumericRenderer num, Par
 
     /// <summary>A binary64 value as <c>double</c>: <c>(double)(value)</c>, an identity conversion on a double and a widening on a float.</summary>
     public EmitExpr ToReal(EmitExpr value) =>
-        // ⛔ stated even on a double: an explicit conversion to double rounds an intermediate held at a wider precision to binary64 (ECMA-335 III.3.27 conv.r8), the
+        // Stated even on a double: an explicit conversion to double rounds an intermediate held at a wider precision to binary64 (ECMA-335 III.3.27 conv.r8), the
         // value the cell holds
         B.Convert(value, Real, EmitTypeText.Is(value.Type, Primitive.Double) ? ConversionKind.Identity : ConversionKind.NumericWiden);
 }

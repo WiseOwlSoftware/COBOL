@@ -6,25 +6,25 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>One toggle of an <c>{ ON | OFF }</c> directive whose ON is un-underlined (<c>&gt;&gt;LEAP-SECOND</c>
 /// §2023:7.3.17, <c>&gt;&gt;PROPAGATE</c> §2023:7.3.21, <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> §2023:7.3.23), anchored to its
-/// 1-based line in the FINAL preprocessed text, directly comparable to an ANTLR token's <c>Start.Line</c>. The
+/// 1-based line in the final preprocessed text, directly comparable to an ANTLR token's <c>Start.Line</c>. The
 /// <see cref="DirectiveResults"/> member that holds the timeline names the directive; the binder's one fold of every
 /// such timeline is <c>OnOffDirectiveState</c>.</summary>
 /// <param name="Line">The directive's 1-based line in the final preprocessed text. A compiler directive applies to the
-/// text that FOLLOWS it (§2023:7.3.4 GR5) and occupies its own whole line, so every fold is strict
+/// text that follows it (§2023:7.3.4 GR5) and occupies its own whole line, so every fold is strict
 /// <c>Line &lt; siteLine</c>.</param>
 /// <param name="On">ON (written, or implied by the bare directive, since each of the three formats leaves ON
 /// un-underlined) versus OFF.</param>
 public sealed record OnOffDirectiveEvent(int Line, bool On);
 
 /// <summary>
-/// The ONE collection loop of an <c>{ ON | OFF }</c> toggle directive whose ON is un-underlined (<c>&gt;&gt;LEAP-SECOND</c>
+/// The one collection loop of an <c>{ ON | OFF }</c> toggle directive whose ON is un-underlined (<c>&gt;&gt;LEAP-SECOND</c>
 /// §2023:7.3.17.2, <c>&gt;&gt;PROPAGATE</c> §2023:7.3.21.2, <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> §2023:7.3.23.2):
 /// each line the directive parse recognizes as the directive becomes one toggle event, in line order,
-/// and the line is blanked, line-count preserving (the <c>&gt;&gt;TURN</c> H3 discipline). The PUSH/POP program of the
+/// and the line is blanked, line-count preserving (as the <c>&gt;&gt;TURN</c> stage does). The PUSH/POP program of the
 /// same text is replayed over the events (§2023:7.3.20 / §2023:7.3.22).
-/// <para>⛔ It takes NO diagnostic channel: the EDITION question was answered at the directive-recognition point
-/// (<c>CompilerDirectiveCatalog</c>), the OPERAND question by the row's <c>directiveOperand</c> column
-/// (COBOL1911) and the PLACEMENT question by <c>DirectivePlacementPass</c>, so a malformed
+/// <para>It takes no diagnostic channel: the edition question was answered at the directive-recognition point
+/// (<c>CompilerDirectiveCatalog</c>), the operand question by the row's <c>directiveOperand</c> column
+/// (COBOL1911) and the placement question by <c>DirectivePlacementPass</c>, so a malformed
 /// operand was reported there and adds no event here. Each directive's own stage keeps only its keyword and its
 /// registry row; the loop and the event type <see cref="OnOffDirectiveEvent"/> are these ones.</para>
 /// </summary>
@@ -38,14 +38,14 @@ internal static class OnOffDirectiveStage
     {
         if (!lines.Any) return DirectiveTimeline<OnOffDirectiveEvent>.Empty;
         var events = new DirectiveEventLog<OnOffDirectiveEvent>();
-        // The ONE compiler-directive line parse, done once by DirectiveLines: it removes the §2023:7.3.3
+        // The one compiler-directive line parse, done once by DirectiveLines: it removes the §2023:7.3.3
         // SR3/SR4 inline comment, so `>>LEAP-SECOND ON *> on` folds ON instead of drawing a malformed-operand error.
         foreach (var line in lines.Of(keyword))
         {
             if (CompilerDirectiveCatalog.TryOperandWord(keyword, line.Parsed.Operand, out string word)
                 && word is "" or "ON" or "OFF")
                 events.Add(row, line.Line, new OnOffDirectiveEvent(line.Line, word != "OFF"));   // ON is un-underlined, so the bare directive selects it
-            lines.Consume(line);   // blank, never delete — line-count preserving (the >>TURN H3 discipline)
+            lines.Consume(line);   // blank, never delete: line-count preserving (as the >>TURN stage does)
         }
         return events.ToTimeline(stackOps ?? []);
     }

@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
-/// <summary>⛔ THE ONE READING OF A DATA REFERENCE THAT MAY BE A FUNCTION-IDENTIFIER WRITTEN WITHOUT THE WORD FUNCTION (ISO
+/// <summary>The one reading of a data reference that may be a function-identifier written without the word FUNCTION (ISO
 /// §2023:8.4.3.2.3 SR2): its parenthesized groups, the argument list and then the reference modification of the result
 /// (<c>name</c>, <c>name (args)</c>, <c>name (start:length)</c>, <c>name (args) (start:length)</c>). It reads the parse alone;
 /// whether the name is a function's is the binder's question. The function binder and the storage-claim scan both ask it, so what

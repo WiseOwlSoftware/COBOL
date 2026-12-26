@@ -14,7 +14,7 @@
     " has no table format (§1985:VI.5.15), so there is no 1985 rule to cite (OCCURS DYNAMIC begins in COBOL-2014, ",
     "the table VALUE clause in COBOL-2002)."
   ],
-  "doc": "COBOL1588 — table value without to under dynamic.",
+  "doc": "COBOL1588: a VALUE without TO at or under an OCCURS DYNAMIC entry that has no TO phrase (§2023:13.18.63.3 SR22).",
   "arms": [
     {
       "name": "Format2ValueNoPhraseNot",

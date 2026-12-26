@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 /// them; the category rule of identifier-1 is CANCEL's own.</summary>
 internal sealed class CancelBinder(BinderContext ctx, StatementBindContext host, CallTargetResolver program)
 {
-    /// <summary>Bind <c>CANCEL {literal|identifier}…</c> (ISO §2023:14.9.5 — targets resolved like CALL's, §2023:8.4.6.3).</summary>
+    /// <summary>Bind <c>CANCEL {literal|identifier}…</c> (ISO §2023:14.9.5, targets resolved like CALL's, §2023:8.4.6.3).</summary>
     public BoundStatement BindCancel(Core.CancelStatementContext cancel)
     {
         var targets = new List<(string?, BoundOperand?, string?)>();
@@ -24,7 +24,7 @@ internal sealed class CancelBinder(BinderContext ctx, StatementBindContext host,
             var written = cancelTarget.sendingOperand()?.sendingIdentifier();   // absent when the target is a literal
             if (program.Literal1Of(cancelTarget.litProgramName1, written?.dataReference()) is { } lit)
             {
-                // The ONE reader (national + hex admitted per §2023:14.9.5.3 SR2); a bad target reports and the LOOP CONTINUES,
+                // The one reader (national + hex admitted per §2023:14.9.5.3 SR2); a bad target reports and the loop continues,
                 // so a statement with one illegal target does not discard its legal ones. A constant-name is
                 // literal-1 too (§2023:13.10.3 SR2).
                 if (program.ProgramName(lit, "CANCEL", new CallTargetResolver.ProgramNameRule("§2023:14.9.5.3 SR2", "§2002:14.8.5.2 SR2", "§2014:14.9.5.2 SR2"), "§1985:X.5.3.3 SR1") is { } pn)
@@ -36,12 +36,12 @@ internal sealed class CancelBinder(BinderContext ctx, StatementBindContext host,
             else if (written is { } identifier1)
             {
                 var dref = identifier1.dataReference();
-                // §2023:14.9.5.2's THIRD brace alternative — program-prototype-name-1. It has no
+                // §2023:14.9.5.2's third brace alternative: program-prototype-name-1. It has no
                 // production of its own because it is spelled exactly like identifier-1, so the discrimination is
-                // semantic and takes the SAME order the CALL twin takes: Probe the data reference first (Probe,
-                // not Resolve — an unresolved Probe reports nothing), and only a word that is NOT a data item is
+                // semantic and takes the same order the CALL twin takes: look the data reference up first (through
+                // ReferenceResolver.NamedItem, which reports nothing), and only a word that is not a data item is
                 // read as a prototype. §2023:14.9.5.4 GR1c then makes the prototype the identification of the program
-                // to be canceled, and §2023:12.3.8.4 GR10 NOTE 1 says which name that is — literal-3 if the specifier
+                // to be canceled, and §2023:12.3.8.4 GR10 NOTE 1 says which name that is, literal-3 if the specifier
                 // wrote AS, otherwise the prototype name. A prototype cancel is therefore a STATIC-name cancel,
                 // the same bound shape literal-1 produces (GR1 b)); the run-time locate is GR2's. Below the edition that
                 // has program-prototype-names the alternative does not exist (the CALL twin's spelling
@@ -64,8 +64,8 @@ internal sealed class CancelBinder(BinderContext ctx, StatementBindContext host,
                     continue;
                 if (computed is null && dref is not null)
                 {
-                    // ⛔ A TARGET THAT DID NOT RESOLVE IS NEVER DROPPED SILENTLY: a reported one keeps
-                    // binding the rest for their diagnostics (the compile fails anyway); a DEFERRED one refuses the
+                    // A target that did not resolve is never dropped silently: a reported one keeps
+                    // binding the rest for their diagnostics (the compile fails anyway); a deferred one refuses the
                     // statement, which would otherwise run and skip that target.
                     if (host.Operand.ResolveSending(dref) is var cr && cr.Outcome == RefOutcome.Deferred) return cr.Refusal(ctx.Edition);
                     if (cr.Place is not { } p) continue;   // already diagnosed by the resolver; keep binding the rest
@@ -73,7 +73,7 @@ internal sealed class CancelBinder(BinderContext ctx, StatementBindContext host,
                 }
                 if (computed is null) continue;   // a syntax error inside the identifier, reported by the parser
                 // §2023:14.9.5.3 SR1: "Identifier-1 shall be defined as an alphanumeric or
-                // national data item". NOT CALL's rule — §2023:14.9.4.3 SR1 also
+                // national data item". Not CALL's rule: §2023:14.9.4.3 SR1 also
                 // admits program-pointer, so CANCEL carries its own descriptor; the one category
                 // screen, OperandTargetRefusal, serves both.
                 if (program.OperandTargetRefusal(computed) is { } targetFace)

@@ -40,7 +40,7 @@ internal sealed record ProcedureHeader(IReadOnlyList<HeaderFormal> Formals, Data
 }
 
 /// <summary>
-/// ⛔ THE ONE BINDING OF A PROCEDURE DIVISION HEADER. The USING and RETURNING phrases of a program, a
+/// The one binding of a procedure division header. The USING and RETURNING phrases of a program, a
 /// function and a method follow the same rules, so they are bound here once and each arm (<c>LinkageBinder.CallBindLinkage</c>,
 /// <c>OoDataBinder.BindMethodData</c>) only names the carrier of what this returns:
 /// <list type="bullet">
@@ -54,14 +54,14 @@ internal sealed record ProcedureHeader(IReadOnlyList<HeaderFormal> Formals, Data
 /// <item>the ANY LENGTH placement sweep (§2023:13.18.2.3 SR2-SR4, COBOL1542 and its subject rule from one site each), whose
 /// only per-arm input is the <see cref="ProcedureHeaderOwner"/>.</item>
 /// </list>
-/// No arm writes all of this itself: were it so, the area formal, OPTIONAL and BY VALUE would each
-/// land once per arm.
+/// No arm writes all of this itself: were it so, a change such as the area formal, OPTIONAL or BY VALUE would have to be
+/// made once per arm.
 /// </summary>
 internal static class ProcedureHeaderBinder
 {
     /// <summary>Bind the USING and RETURNING phrases of <paramref name="pd"/> against the element's
     /// <paramref name="linkageRoots"/>. <paramref name="addressedNames"/> is asked only when the header has formals (
-    /// the scan of every ADDRESS OF is wasted on a header with none). <paramref name="header"/> is the ONE screen of the
+    /// the scan of every ADDRESS OF is wasted on a header with none). <paramref name="header"/> is the one screen of the
     /// header (§2023:14.2.2 SR1/SR2/SR5/SR6), which names the element; <paramref name="method"/> selects the
     /// method arm's spelling of the SR1 messages.</summary>
     internal static ProcedureHeader Bind(DataBinder data, Core.ProcedureDivisionContext pd, IReadOnlyList<DataItem> linkageRoots,
@@ -95,16 +95,16 @@ internal static class ProcedureHeaderBinder
             if (item is null)
                 edition.Error(DiagnosticArms.ProcedureHeaderItemNotLinkageRoot.ProcedureDivisionUsingParameterNotLevel, prefix,
                     WrittenSource.Of(dref), owner);
-            // SR1: uniqueness, and no REDEFINES / BASED clause. A REPEATED formal is not admitted a second time (`USING A A`
-            // reached the backend as a duplicate carrier member).
+            // SR1: uniqueness, and no REDEFINES / BASED clause. A repeated formal is not admitted a second time (`USING A A`
+            // would reach the backend as a duplicate carrier member).
             else if (header.AdmitFormal(pname, item))
             {
                 if (optional && byValue) header.OptionalNeedsByReference(pname);   // §2023:14.2.1: OPTIONAL is a BY REFERENCE word
                 // A formal described by a TYPE or SAME AS clause has no class, no ANY LENGTH clause and no subordinates until its
                 // subject is composed, and both questions below ask for them: a BY VALUE formal is of class numeric, message-tag,
                 // object or pointer (§2023:14.2.2 SR2, the carried legs of the §2023:14.2.3 GR10 value copy), and an elementary formal
-                // is reached through its carrier. Asked of the uncomposed entry, every such formal was an area formal, whose window is
-                // the description's own length, so one the clause made ANY LENGTH was one character long.
+                // is reached through its carrier. Asked of the uncomposed entry, every such formal would be an area formal, whose window is
+                // the description's own length, so one the clause makes ANY LENGTH would be one character long.
                 if (byValue || item.TypeRefName is not null || item.SameAs is not null) data.Demand.CompleteDescriptionAhead(item);
                 if (byValue) header.ByValueClass(pname, item);
                 formals.Add(new HeaderFormal(item, pos, byValue, optional,
@@ -118,7 +118,7 @@ internal static class ProcedureHeaderBinder
         {
             using var returningAt = edition.At(rref);   // the RETURNING item's own position, as each USING parameter's
             // SR5: "Data-name-2 shall be defined as a level 01 entry or level 77 entry in the linkage section."
-            // §2023:14.2.3 GR6: the returning item's storage is allocated IN THE ACTIVATED element; its value transfers out at
+            // §2023:14.2.3 GR6: the returning item's storage is allocated in the activated element; its value transfers out at
             // termination (GR7).
             returning = data.Symbols.IdentifyHeaderOperand(linkageRoots, rref);
             operandRefused |= returning is null;
@@ -135,7 +135,7 @@ internal static class ProcedureHeaderBinder
     /// element's sections and header are bound. SR2: an elementary level-1 LINKAGE entry (<paramref name="linkageRoots"/>) of a
     /// function, a contained program or a method that is not a property method: never an outermost program (a prototype-less
     /// CALL cannot associate arguments with an ANY LENGTH formal, the NOTE) and never a class's factory or instance data. SR3
-    /// (contained program, method): referenced in the header as a formal WITH THE BY REFERENCE PHRASE (stated or implied; a
+    /// (contained program, method): referenced in the header as a formal with the by reference phrase (stated or implied; a
     /// BY VALUE formal does not qualify, SR3a) or as the RETURNING item. SR4 (function): as a BY REFERENCE formal only.
     /// A violation clears <see cref="DataItem.IsAnyLength"/> (the IsBased discipline: the item binds as its ordinary
     /// one-character shape under an already-failed compile, never a half-varying state). <paramref name="prefix"/> names the
@@ -173,7 +173,7 @@ internal static class ProcedureHeaderBinder
                         ? DiagnosticArms.AnyLengthSubjectNotInHeader.FunctionSubjectAnyLengthClauseReferenced
                         : DiagnosticArms.AnyLengthSubjectNotInHeader.SubjectAnyLengthClauseReferencedProcedure, where);
                 else
-                    continue;   // conformant — keep the flag. A RETURNING item (SR3b) takes the ACTIVATOR's receiver length at
+                    continue;   // conformant: keep the flag. A RETURNING item (SR3b) takes the activator's receiver length at
                                 // activation entry (§2023:13.18.2.4 GR1b; ActivatedFormalEmitter.EmitCallMethod, OoSignatureNodes).
             }
             root.RefuseLengthClause();

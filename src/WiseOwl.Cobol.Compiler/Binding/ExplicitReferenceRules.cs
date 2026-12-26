@@ -13,7 +13,7 @@ using Core = CobolParserCore;
 
 /// <summary>Where a statement may name an elementary index data item, data-pointer or program-pointer
 /// (<see cref="ExplicitReferenceLists"/>). "An explicit reference in a procedure division statement occurs when the name of the
-/// item is written in that procedure division statement" (§2023:8.4.5), so the question is asked of the WRITTEN name and its
+/// item is written in that procedure division statement" (§2023:8.4.5), so the question is asked of the written name and its
 /// place in the statement, once, at the statement funnel (<c>StatementBinder.BindStatement</c>), for every reference the
 /// statement identified. No verb binder asks it, and a verb or a phrase added later is refused until it is listed here.
 /// A group that holds such items is referenced by its own name and is none of them.</summary>
@@ -103,7 +103,7 @@ internal static class ExplicitReferenceRules
                     return null;
                 // A comparison with no class or sign test is a relation condition, its subject or operator carried over
                 // where it is abbreviated (§2023:8.8.4.12.1). The omitted-argument condition (§2023:8.8.4.8), which asks
-                // whether an argument was passed and reads nothing of the item, is admitted with it (kb/Work PB9354).
+                // whether an argument was passed and reads nothing of the item, is admitted with it.
                 case Core.ComparisonExpressionContext comparison when node is Core.ComparisonOperandContext
                     && (comparison.comparisonOperator() is not null || comparison.OMITTED() is not null
                         || comparison.ChildCount == 1):
@@ -129,7 +129,7 @@ internal static class ExplicitReferenceRules
             Core.CallStatementContext => list != Listed.Index || usingPhrase,
             // The index list names INVOKE's USING phrase; a method may return an index data item (§2023:9.3.6 GRL3.6,
             // and the GET method of a PROPERTY clause has the RETURNING phrase, §2002:13.16.40.3 GR1, §2023:13.18.42.4 GR1), so the
-            // RETURNING phrase of INVOKE names one too (kb/Work PB7882).
+            // RETURNING phrase of INVOKE names one too.
             Core.InvokeStatementContext => true,
             Core.InitializeStatementContext => list != Listed.Index,
             Core.FreeStatementContext => list == Listed.DataPointer,

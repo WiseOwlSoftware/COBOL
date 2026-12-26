@@ -9,36 +9,36 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE RUN UNIT'S AGREEMENT RULE FOR THE DESCRIPTIONS OF ONE EXTERNAL RECORD, ASKED OF THE COMPILATION GROUP (COBOL7735). Every edition requires that the source elements of a run unit which describe one external data record
+/// The run unit's agreement rule for the descriptions of one EXTERNAL record, asked of the compilation group (COBOL7735). Every edition requires that the source elements of a run unit which describe one external data record
 /// describe it alike: §1985:X.4.5.4 GR2 "each record-name of the associated record description entries must be the same and
 /// the records must define the same number of standard data format characters"; §2002:13.16.20.3 GR4 and §2014:13.18.22.3
 /// GR4 add "the VALUE clause specification, if any, for each record name of the associated record description entries shall
 /// be identical", and §2023:13.18.22.4 GR6 states the same. The descriptions compared are
 /// <see cref="ExternalRecordDescription"/>, the facts the run time compares too, so the two checks read one definition.
-/// <para>⛔ WHERE THE RULE IS ASKED, BY EDITION. No edition states a consequence for a run unit that breaks it below 2023
+/// <para>Where the rule is asked, by edition. No edition states a consequence for a run unit that breaks it below 2023
 /// (§1985:I.1.6: "The results of violating the formats or rules of Standard COBOL are undefined unless otherwise specified"),
 /// so the compiler refuses a violation wherever it sees both descriptions, in one compilation group, at COBOL-85, COBOL-2002
 /// and COBOL-2014, as the agreement of an external file connector's entries is refused (<see cref="ExternalFileConnectorRules"/>,
-/// COBOL6847). COBOL-2023 SPECIFIES the result: "For external data items, the rules specified in 13.18.22, EXTERNAL clause,
+/// COBOL6847). COBOL-2023 specifies the result: "For external data items, the rules specified in 13.18.22, EXTERNAL clause,
 /// General rule 6 apply" (§2023:14.8.4.3), checked at the activation of the describing element, where a violation is
 /// EC-EXTERNAL-FORMAT-CONFLICT when the condition is enabled (§2023:14.8.4.1, §2023:14.9.4.4 GR3e), so at 2023 the rule stays the
 /// run time's (<c>ExternalTable.Describe</c>), where a program in one compilation group meets its defined outcome.
 /// Separately compiled programs are always the run time's: at COBOL-85 none compares them (docs/conformance/3/
 /// D-85-EXTERNAL-FD-AGREEMENT.md).</para>
-/// <para>⛔ THE RECORDS OF AN EXTERNAL FILE DESCRIPTION. From COBOL-2002 they are external records "subject to the following
+/// <para>The records of an EXTERNAL file description. From COBOL-2002 they are external records "subject to the following
 /// rules" (§2002:13.16.20.3 GR2b, §2014:13.18.22.3 GR2b), and the name externalized for each is its own data-name (GR3), so each is
 /// compared with the other elements' record of that name in the same file, as the run time compares it at 2023
 /// (<see cref="ExternalRecordDescription.DescribedBy"/>). At COBOL-85 the file description entry's own rule governs
 /// the size of an external file's records, "all record description entries associated with this file connector must be the
 /// same length" (§1985:VII.3.8.4 GR2, asked by <see cref="ExternalFileConnectorRules"/>, COBOL6847), so they are not
 /// compared again here.</para>
-/// <para>⛔ ONLY DESCRIPTIONS IN DIFFERENT SOURCE ELEMENTS ARE COMPARED. The rule is written about "two or more programs"
-/// (§1985:X.4.5.4 GR2) and the "source elements" of a run unit; a second description of the same externalized name in ONE
+/// <para>Only descriptions in different source elements are compared. The rule is written about "two or more programs"
+/// (§1985:X.4.5.4 GR2) and the "source elements" of a run unit; a second description of the same externalized name in one
 /// element is that element's own error (§1985:X.4.5.3 SR2, §2023:13.18.22.3 SR2: COBOL2159), reported where it is written, and
-/// comparing it here would answer one mistake under two rules (kb/Work PB7382). The first description of a name in each element
+/// comparing it here would answer one mistake under two rules. The first description of a name in each element
 /// is the one compared. Nor is a description compared whose record (or an entry in it) was refused at its declaration
-/// (<see cref="RecordTree.HasRefusedDescription"/>): it defines no size the program declared (kb/Work PB7383).</para>
-/// <para>⛔ EVERY REPORT IS POSITIONED: this is a group-level pass, so each report is made at the record
+/// (<see cref="RecordTree.HasRefusedDescription"/>): it defines no size the program declared.</para>
+/// <para>Every report is positioned: this is a group-level pass, so each report is made at the record
 /// description entry that disagrees.</para>
 /// </summary>
 internal static class ExternalRecordDescriptionRules
@@ -79,7 +79,7 @@ internal static class ExternalRecordDescriptionRules
     /// VALUE clause specification (§2002:13.16.20.3 GR4). The size of a variable-length record is not its description's
     /// (<see cref="ExternalRecordDescription.DefinesItsSize"/>, a null <see cref="ExternalRecordDescriptor.ByteCount"/>), so the
     /// rule does not compare it: a description of its dynamic-capacity table that disagrees is EC-DATA-INCOMPATIBLE at run time
-    /// (§2014:14.6.12.2 item 6, the suite's pb1042_dyn_table_agreement).</summary>
+    /// (§2014:14.6.12.2 item 6).</summary>
     private static string? Difference(ExternalRecordDescriptor a, ExternalRecordDescriptor b, EditionContext edition)
     {
         var compared = edition.Edition.ExternalRecordsAgreeInValue ? ExternalRecordFacts.Size | ExternalRecordFacts.ValueClause : ExternalRecordFacts.Size;

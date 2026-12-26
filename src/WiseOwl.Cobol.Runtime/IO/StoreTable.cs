@@ -5,23 +5,23 @@ using WiseOwl.Cobol.Runtime.IO.Host;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⭐ THE RUN UNIT'S OPEN STORES, ONE PER PHYSICAL FILE (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.7, "Within a
-/// run unit"; ISO §2023:14.9.10.4 GR5 — "the identified record has been logically removed from THE
-/// PHYSICAL FILE and can no longer be accessed"). Every connector of the run unit over one physical file attaches to the
-/// ONE keyed store engine handle for it (<see cref="KeyedStore"/>: the run unit's page I/O, the page cache, the ledger and
-/// the trees), keyed by resolved host path — the same key the <see cref="PhysicalFileTable"/> arbitrates sharing and locks
-/// by — so a sibling's change is visible at once: there is one cache and one set of trees. The FIRST opener opens the
-/// store through its handle, later openers ATTACH to the live store, and the LAST detach drops the entry, so a later OPEN
+/// The run unit's open stores, one per physical file (ISO §2023:14.9.10.4 GR5, "the identified record has been logically removed from THE
+/// PHYSICAL FILE and can no longer be accessed").
+/// Every connector of the run unit over one physical file attaches to the
+/// one keyed store engine handle for it (<see cref="KeyedStore"/>: the run unit's page I/O, the page cache, the ledger and
+/// the trees), keyed by resolved host path (the same key the <see cref="PhysicalFileTable"/> arbitrates sharing and locks
+/// by) so a sibling's change is visible at once: there is one cache and one set of trees. The first opener opens the
+/// store through its handle, later openers attach to the live store, and the last detach drops the entry, so a later OPEN
 /// opens the file again. Position and key state (the file position indicator, the key of reference, the sequential-WRITE
-/// slot, GR38's high key) stays per CONNECTOR. Two SELECTs to one ASSIGN target need no SHARING clause to reach this, so
+/// slot, GR38's high key) stays per connector. Two SELECTs to one ASSIGN target need no SHARING clause to reach this, so
 /// the table is unconditional for the keyed organizations; sequential connectors keep their streams (the file system is
-/// their shared store). Across run units the FILE is the truth, and each run unit's store follows it through page 2
-/// (2.2.1.7). Owned by the <see cref="FileRegistry"/>; cleared at run-unit Reset.
-/// <para>⛔ A PATH NAMES A PHYSICAL FILE ONLY AT THE INSTANT IT IS ASKED. Each entry remembers the host's
+/// their shared store). Across run units the file is the truth, and each run unit's store follows it through page 2.
+/// Owned by the <see cref="FileRegistry"/>; cleared at run-unit Reset.
+/// <para>A path names a physical file only at the instant it is asked. Each entry remembers the host's
 /// identity of the file its store was opened on (<see cref="HostFile.IdentityOf"/>, from the attaching connector's handle), and
-/// an attachment through a handle on ANOTHER file at the same path — the first one removed or renamed away and another made there
-/// outside the run unit, which Linux permits under an open handle — gets a store of its own: the path's entry becomes the new
-/// file's, and the old store stays its connectors' alone (they reach it through their own reference, and their
+/// an attachment through a handle on another file at the same path (the first one removed or renamed away and another made there
+/// outside the run unit, which Linux permits under an open handle) gets a store of its own: the path's entry becomes the new
+/// file's, and the displaced store stays its connectors' alone (they reach it through their own reference, and their
 /// <see cref="Detach"/> leaves the path's entry alone). Attaching to the live store would read the removed file's
 /// records through the new file's connector.</para>
 /// </summary>
@@ -43,8 +43,8 @@ internal sealed class StoreTable
     private long _opened;
 
     /// <summary>The next place in the order of the run unit's open files: a store that becomes the run unit's takes one
-    /// (<see cref="Enter{T}"/>), and so does a sequential file's transaction when it begins (<see cref="SequentialTransactions"/>;
-    /// DESIGN-runtime-library.md 2.2.2.6), so a COMMIT and a ROLLBACK reach the keyed and the sequential files in one order.</summary>
+    /// (<see cref="Enter{T}"/>), and so does a sequential file's transaction when it begins (<see cref="SequentialTransactions"/>),
+    /// so a COMMIT and a ROLLBACK reach the keyed and the sequential files in one order.</summary>
     internal long NextOrder() => ++_opened;
 
     /// <summary>Make <paramref name="store"/> the run unit's for <paramref name="host"/>, the physical file of
@@ -63,7 +63,7 @@ internal sealed class StoreTable
         e.Identity is { } held && identity is { } now && held != now;
 
     /// <summary>Attach to the store of organization <typeparamref name="T"/> for <paramref name="host"/>, through a handle on the
-    /// physical file of <paramref name="identity"/>: the live store when one exists for that file (its trees are the truth —
+    /// physical file of <paramref name="identity"/>: the live store when one exists for that file (its trees are the truth,
     /// nothing is re-read), else a new store with no file, which the attaching connector opens through its own handle
     /// (<see cref="KeyedStore.Open"/>; a failed OPEN detaches again).</summary>
     public T Attach<T>(string host, PhysicalFileIdentity? identity) where T : KeyedStore, new()
@@ -72,7 +72,7 @@ internal sealed class StoreTable
         {
             if (e.Store is not T live)
                 throw new InvalidOperationException(
-                    $"physical file '{host}' is open under two different organizations ({e.Store.GetType().Name} vs {typeof(T).Name}) — a compiler/registration defect (kb/Work PB143)");
+                    $"physical file '{host}' is open under two different organizations ({e.Store.GetType().Name} vs {typeof(T).Name}) — a compiler/registration defect");
             e.Attached++;
             e.Identity ??= identity;
             return live;
@@ -80,13 +80,13 @@ internal sealed class StoreTable
         return Enter(host, identity, new T());
     }
 
-    /// <summary>⛔ ATTACH TO A STORE THAT IS BEING CREATED — <c>OPEN OUTPUT</c>, §2023:14.9.27.4 GR18: a new, EMPTY store
+    /// <summary>Attach to a store that is being created, <c>OPEN OUTPUT</c>, §2023:14.9.27.4 GR18: a new, empty store
     /// for <paramref name="host"/> that no other connector of this run unit holds.
     /// <para>Emptying a store is a change every attached connector would see instantly, so it is
-    /// only ever done HERE, where the precondition that makes it safe is checked rather than remembered: Table 19
-    /// refuses every OUTPUT open beside any other open connector — §2023:9.1.13.9 GR1e, <i>"An attempt is made to open a
-    /// physical file in the output mode and the physical file is currently open by another file connector"</i> —
-    /// and <c>FileRegistry.OpenShared</c> runs that arbitration BEFORE the connector's OPEN body. An entry that
+    /// only ever done here, where the precondition that makes it safe is checked rather than remembered: Table 19
+    /// refuses every OUTPUT open beside any other open connector (§2023:9.1.13.9 GR1e, <i>"An attempt is made to open a
+    /// physical file in the output mode and the physical file is currently open by another file connector"</i>)
+    /// and <c>FileRegistry.OpenShared</c> runs that arbitration before the connector's OPEN body. An entry that
     /// still exists here therefore means the arbitration was bypassed, and the answer is a loud defect, never a
     /// silent emptying of records another connector is reading (the analogous impossible state in
     /// <see cref="Attach{T}"/> is answered the same way).</para>
@@ -98,11 +98,11 @@ internal sealed class StoreTable
             throw new InvalidOperationException(
                 $"physical file '{host}' is being created by OPEN OUTPUT while {e.Attached} other connector(s) of this "
                 + "run unit hold it open; Table 19 refuses that OPEN (§2023:9.1.13.9 GR1e), so reaching here is an "
-                + "arbitration defect (kb/Work PB754)");
+                + "arbitration defect");
         return Enter(host, identity, created);
     }
 
-    /// <summary>Detach one connector from <paramref name="store"/>, its store for <paramref name="host"/>; the LAST detach drops
+    /// <summary>Detach one connector from <paramref name="store"/>, its store for <paramref name="host"/>; the last detach drops
     /// the entry, so a later OPEN opens the file again. A store the path's entry does not hold (its file was replaced at the
     /// path, <see cref="Attach{T}"/>) is its connectors' alone, and unbalanced detaches are ignored (a failed OPEN never
     /// attached).</summary>

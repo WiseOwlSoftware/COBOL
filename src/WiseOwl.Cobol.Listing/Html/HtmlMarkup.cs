@@ -6,13 +6,13 @@ using WiseOwl.Cobol.Listing.Text;
 namespace WiseOwl.Cobol.Listing.Html;
 
 /// <summary>
-/// The markup every part of the HTML listing is written with (DESIGN-listing.md section 7.2): the one escape, the table, definition,
+/// The markup every part of the HTML listing is written with: the one escape, the table, definition,
 /// cell, note and link writers, the number and line-number writers, and the class names a span, a line's kind and a severity have in the page's
 /// style. Each writer appends to the page it is given and holds nothing.
 /// </summary>
 public static class HtmlMarkup
 {
-    /// <summary>⛔ THE ONE ESCAPE: <paramref name="text"/> with the five characters markup gives a meaning replaced by their
+    /// <summary>The one escape: <paramref name="text"/> with the five characters markup gives a meaning replaced by their
     /// predefined entities, so every text of the model is printed as text, in an element or an attribute.</summary>
     internal static void Escape(TextWriter page, ReadOnlySpan<char> text)
     {
@@ -137,7 +137,7 @@ public static class HtmlMarkup
         page.Write(text[..length]);
     }
 
-    /// <summary>The CSS class of a span of <paramref name="cls"/> (DESIGN-listing.md section 7.2): <c>s-</c> and the member's name in
+    /// <summary>The CSS class of a span of <paramref name="cls"/>: <c>s-</c> and the member's name in
     /// lower case, so a class added to the model has its markup by construction; <c>HtmlListingRendererTests</c> holds that the style
     /// colours every one, for a light and a dark page.</summary>
     public static string SpanClass(ListingSpanClass cls) => s_spanClasses[cls];

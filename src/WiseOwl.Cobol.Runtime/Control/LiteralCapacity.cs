@@ -25,7 +25,7 @@ internal enum MethodMatchStep
 [GeneratedCodeCallable]
 public sealed record LiteralShape(int Length, bool National, string? Digits, int Low, bool Negative);
 
-/// <summary>⛔ WHETHER THE MOVE OF A LITERAL ARGUMENT TO A PARAMETER TRUNCATES IT, the last sentence of match rules 4 d) and 5 d) of §2023:9.3.6 (§2014:9.3.6): "If the sending
+/// <summary>Whether the MOVE of a literal argument to a parameter truncates it, the last sentence of match rules 4 d) and 5 d) of §2023:9.3.6 (§2014:9.3.6): "If the sending
 /// data item is a literal, the MOVE statement shall not cause truncation". This is the parameter's side of the question, which the compiler asks of the described class's methods and
 /// the class of an object of its own.
 /// <para>Truncation is a question of positions, as §2023:14.6.8 states the transfer: a numeric literal "is aligned by decimal point and is transferred to the receiving digits with zero

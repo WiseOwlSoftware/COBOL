@@ -7,28 +7,28 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// THE ONE ALLOCATOR OF THE CLR NAMES a module emits for a COBOL word (docs/rearchitecture/DESIGN-external-repository.md
-/// §2023:4.5; docs/rearchitecture/DESIGN-backend-abstraction.md §2.4). The names are decided HERE, at
+/// The one allocator of the CLR names a module emits for a COBOL word.
+/// The names are decided here, at
 /// bind time, and are the module's ABI: a program compiled by either backend (Roslyn, or a direct-CIL one) exposes the
 /// same type, field and method names, so one can call or inherit from the other. Uniqueness bites on a REFERENCE, not on
 /// a declaration (ISO §2023:8.4.2.1: "In order to use a resource, a statement shall contain a reference that uniquely
 /// identifies that resource"), so two subordinates of one group may share a data-name; and a data-name may legally be
-/// spelled like a member the emitter itself writes into the same type — a subordinate named <c>AsImage</c> or
-/// <c>Equals</c>, a record named <c>CloseFiles</c>. So every such name is ALLOCATED in a <see cref="CsNameScope"/> that
-/// is SEEDED with the scope's reserved names: the base name if it is free, else the smallest free <c>_2</c>, <c>_3</c>,
+/// spelled like a member the emitter itself writes into the same type, a subordinate named <c>AsImage</c> or
+/// <c>Equals</c>, a record named <c>CloseFiles</c>. So every such name is allocated in a <see cref="CsNameScope"/> that
+/// is seeded with the scope's reserved names: the base name if it is free, else the smallest free <c>_2</c>, <c>_3</c>,
 /// … in source order. The COBOL word itself is untouched (<see cref="DataItem.CobolName"/>).
-/// <para>⛔ A NEW MEMBER THE EMITTER WRITES INTO A RECORD STRUCT OR A PROGRAM CLASS IS ADDED TO ITS SET HERE, in the
-/// same change — <c>CsNameReservationDriftTests</c> reads every member declaration the code generator writes and is
+/// <para>A new member the emitter writes into a record struct or a program class is added to its set here, in the
+/// same change, <c>CsNameReservationDriftTests</c> reads every member declaration the code generator writes and is
 /// red when one is spelled like a COBOL word and is in neither set.</para>
-/// <para>⛔ EVERY SCOPE IS ALSO SEEDED WITH <see cref="ImportedTypeNames"/>: the generated file imports
-/// <c>System</c> and the runtime's namespaces and names their types by SIMPLE name (<c>CobolString.Store(…)</c>,
+/// <para>every scope is also seeded with <see cref="ImportedTypeNames"/>: the generated file imports
+/// <c>System</c> and the runtime's namespaces and names their types by simple name (<c>CobolString.Store(…)</c>,
 /// <c>HostLanding.LandText(…)</c>, <c>Int128</c>), and a member, field or parameter spelled like one of them shadows the
-/// type for every such reference in its scope — the CS errors that rejected legal COBOL.</para>
-/// <para>⛔ AND WITH <see cref="CSharpReservedKeywords"/>: a lowercase data-name such as <c>int</c> or
+/// type for every such reference in its scope, which would make the C# compiler reject legal COBOL.</para>
+/// <para>Every scope is likewise seeded with <see cref="CSharpReservedKeywords"/>: a lowercase data-name such as <c>int</c> or
 /// <c>double</c> is a legal COBOL word and a legal CLR name, but not a C# identifier. A name allocated here is therefore
-/// never a C# keyword, so it is the SAME text in the CLR metadata and in the generated C#, and it stays a valid
-/// identifier when a prefix or suffix is joined to it (<c>_redef_int_2</c>, <c>_scell_int_2</c>). The <c>@int</c> escape
-/// it replaced was a C#-only spelling stored on the model, and every name derived from it (<c>_redef_@int</c>) was
+/// never a C# keyword, so it is the same text in the CLR metadata and in the generated C#, and it stays a valid
+/// identifier when a prefix or suffix is joined to it (<c>_redef_int_2</c>, <c>_scell_int_2</c>). An <c>@int</c> escape
+/// would be a C#-only spelling stored on the model, and a name derived from it (<c>_redef_@int</c>) would be
 /// refused by the C# compiler. A CIL backend loses nothing: <c>int_2</c> is an ordinary CLR name.</para>
 /// </summary>
 public static class CsNames
@@ -51,10 +51,10 @@ public static class CsNames
     public static readonly FrozenSet<string> ProgramClassMembers = FrozenSet.ToFrozenSet(
         ["Call", "CloseFiles", "EndStorage", "Activate", "DescribeExternals", "Edition", "NonfatalDispatch"], StringComparer.Ordinal);
 
-    /// <summary>The members a generated HOST-ENTRY class carries (<c>HostEntryEmitter</c>; DESIGN-external-repository
-    /// §2023:4.3): <c>Call</c>, the .NET counterpart of a CALL statement, and <c>Cancel</c>, of a CANCEL statement. Its
-    /// published record structs AND the <c>Call</c> parameters are allocated in the same scope — the <c>Call</c> body
-    /// names each record type by its simple name, which a parameter of that spelling would shadow — so a description
+    /// <summary>The members a generated host-entry class carries (<c>HostEntryEmitter</c>):
+    /// <c>Call</c>, the .NET counterpart of a CALL statement, and <c>Cancel</c>, of a CANCEL statement. Its
+    /// published record structs AND the <c>Call</c> parameters are allocated in the same scope (the <c>Call</c> body
+    /// names each record type by its simple name, which a parameter of that spelling would shadow) so a description
     /// whose word spells any of them is given the next free name.</summary>
     public static readonly FrozenSet<string> HostEntryMembers = FrozenSet.ToFrozenSet(["Call", "Cancel"], StringComparer.Ordinal);
 
@@ -70,23 +70,23 @@ public static class CsNames
     public static readonly string RuntimeGlobalizationNamespace = typeof(WiseOwl.Cobol.Runtime.Globalization.CharacterClassification).Namespace!;
 
     /// <summary>The namespaces a program module imports (<c>ProgramEmitter.Emit</c> states each as a <c>ModuleDecl.Imports</c> entry, which the C# printer writes as
-    /// <c>using global::&lt;namespace&gt;;</c> inside the module's namespace), so the types of each are named by SIMPLE name in the emitted C#. The ONE list
+    /// <c>using global::&lt;namespace&gt;;</c> inside the module's namespace), so the types of each are named by simple name in the emitted C#. The one list
     /// <see cref="ImportedTypeNames"/> is derived from; the emitter names each by its member above, so it cannot import one that is not here.</summary>
     public static readonly IReadOnlyList<string> ImportedNamespaces =
         [SystemNamespace, RuntimeNamespace, RuntimeIoNamespace, RuntimeExceptionsNamespace, RuntimeGlobalizationNamespace];
 
     /// <summary>The simple name of every type the generated file's using directives import
     /// (<see cref="ImportedNamespaces"/>): the public, non-nested types of those namespaces in the runtime assembly and,
-    /// for <c>System</c>, in the core library the generated code is compiled against. DERIVED by reflection, never listed
+    /// for <c>System</c>, in the core library the generated code is compiled against. Derived by reflection, never listed
     /// by hand, so a type added to the runtime is reserved by the build that adds it. A COBOL word spelled like one is
-    /// given the next free name by <see cref="Allocate"/> in every <see cref="CsNameScope"/> — the type it would shadow
+    /// given the next free name by <see cref="Allocate"/> in every <see cref="CsNameScope"/>: the type it would shadow
     /// is named by simple name in the scope's code. Case-sensitive, as C# is: <c>HostLanding</c> is reserved,
     /// <c>HOSTLANDING</c> is a different identifier.</summary>
     public static readonly FrozenSet<string> ImportedTypeNames = DeriveImportedTypeNames();
 
     /// <summary>The C# reserved keywords (<c>int</c>, <c>double</c>, <c>void</c>, …). Every <see cref="CsNameScope"/>
     /// holds them, so <see cref="Allocate"/> never returns one and a CLR name needs no C#-only <c>@</c> spelling. The contextual keywords (<c>var</c>, <c>value</c>, <c>record</c>) are identifiers wherever a declaration
-    /// puts a name, so they are not here. WRITTEN here rather than read from Roslyn, because the model references no
+    /// puts a name, so they are not here. Written here rather than read from Roslyn, because the model references no
     /// code-generation backend: <c>CsNameReservationDriftTests</c> is red the day the set differs from the
     /// reserved keywords of the Roslyn the compiler builds against (<c>SyntaxFacts.GetReservedKeywordKinds</c>), so a
     /// Roslyn upgrade that reserves a keyword is caught by the build that takes it.</summary>
@@ -102,7 +102,7 @@ public static class CsNames
         "unchecked", "unsafe", "ushort", "using", "virtual", "void", "volatile", "while",
     ], StringComparer.Ordinal);
 
-    /// <summary>Whether <paramref name="c"/> may BEGIN a CLR name the module emits: a letter (Unicode categories Lu, Ll,
+    /// <summary>Whether <paramref name="c"/> may begin a CLR name the module emits: a letter (Unicode categories Lu, Ll,
     /// Lt, Lm, Lo), a letter number (Nl) or the underscore. This is the C# rule, so a name built from these characters is
     /// the same text in either backend's output and the Roslyn backend writes it unescaped. The CLS (ECMA-335 Partition I,
     /// CLS Rule 4, after Unicode Technical Report 15 Annex 7) admits the same start characters without the underscore, which it
@@ -114,7 +114,7 @@ public static class CsNames
     public static bool IsIdentifierStartCharacter(char c) =>
         c < 0x80 ? char.IsAsciiLetter(c) || c == '_' : IsLetter(CharUnicodeInfo.GetUnicodeCategory(c));
 
-    /// <summary>Whether <paramref name="c"/> may CONTINUE a CLR name the module emits: a character that may begin one
+    /// <summary>Whether <paramref name="c"/> may continue a CLR name the module emits: a character that may begin one
     /// (<see cref="IsIdentifierStartCharacter"/>), a decimal digit (Nd), a connector punctuation (Pc), a combining mark
     /// (Mn, Mc) or a formatting character (Cf); the C# rule, and the CLS's for a character after the first, pinned to
     /// <c>SyntaxFacts.IsIdentifierPartCharacter</c> by <c>RoslynFreeSeamDriftTests</c>.</summary>
@@ -143,11 +143,11 @@ public static class CsNames
     }
 
     /// <summary>
-    /// Convert a COBOL word (or another name, such as an assembly simple name) to the BASE of a CLR name, the same for
+    /// Convert a COBOL word (or another name, such as an assembly simple name) to the base of a CLR name, the same for
     /// every backend: <see cref="IdentifierCharacters"/>, then a leading character an identifier cannot start with (a
     /// digit) gets an underscore prefix. The result may spell a C# keyword (<c>int</c>): a name a module declares is
     /// <see cref="Allocate"/>d from it in a scope that refuses one, and the base is a valid
-    /// identifier part, so a prefix or suffix joined to it (<c>_redef_</c>, <c>_Record</c>) never breaks it — no
+    /// identifier part, so a prefix or suffix joined to it (<c>_redef_</c>, <c>_Record</c>) never breaks it, no
     /// <c>@</c> escape is appended, which would make <c>_redef_@int</c>.
     /// </summary>
     public static string Sanitize(string cobolName)
@@ -156,19 +156,19 @@ public static class CsNames
         return s.Length == 0 || !IsIdentifierStartCharacter(s[0]) ? "_" + s : s;
     }
 
-    /// <summary>The C# identifier of a COBOL word whose IDENTITY is the word — a class, interface, method, property,
+    /// <summary>The C# identifier of a COBOL word whose identity is the word, a class, interface, method, property,
     /// program or formal, where two spellings of one word name one thing (§2023:8.1.3.2 GR3 and GR4 b), the Annex C fold):
     /// <see cref="Sanitize"/> of the word's one upper-case spelling, <see cref="CobolNames.UpperFold"/>. The host's <c>ToUpperInvariant</c> would give an extended letter's lowercase spelling a second
     /// identifier, and at COBOL 2023 would give two different words (dotless i, final sigma) one.</summary>
     public static string WordIdentifier(string cobolWord) => Sanitize(CobolNames.UpperFold(cobolWord));
 
-    /// <summary>The characters of a COBOL word as C# identifier characters, by an INJECTIVE mapping: two
-    /// different words never give one identifier, so <c>METHOD-ID. A-B</c> and <c>METHOD-ID. A_B</c> (two COBOL words
-    /// since the underscore joined the word characters; ISO §2023:8.3.2.1) are two C# members, and modules <c>PAY-ROLL</c> and
+    /// <summary>The characters of a COBOL word as C# identifier characters, by an injective mapping: two
+    /// different words never give one identifier, so <c>METHOD-ID. A-B</c> and <c>METHOD-ID. A_B</c> (two COBOL words,
+    /// the underscore being a word character; ISO §2023:8.3.2.1) are two C# members, and modules <c>PAY-ROLL</c> and
     /// <c>PAY_ROLL</c> two namespaces. The mapping, character by character:
     /// <list type="bullet">
-    ///   <item>a hyphen is an underscore, the common case, so the generated program reads like its source — except a
-    ///     hyphen that is the FIRST character or is followed by a lowercase <c>u</c>, which is escaped like the next
+    ///   <item>a hyphen is an underscore, the common case, so the generated program reads like its source, except a
+    ///     hyphen that is the first character or is followed by a lowercase <c>u</c>, which is escaped like the next
     ///     item (a COBOL word never begins with a hyphen, §2023:8.3.2.1, and an upper-folded word has no lowercase <c>u</c>;
     ///     a name kept as written, such as a lowercase data or paragraph name, does: <c>ws-user</c> is
     ///     <c>ws_u002D_user</c>, and so are the non-word strings <see cref="Sanitize"/> also maps, such as an assembly
@@ -208,8 +208,8 @@ public static class CsNames
         return tick < 0 ? t.Name : t.Name[..tick];
     }
 
-    /// <summary>The namespace every type a module emits lives in (docs/rearchitecture/DESIGN-external-repository.md
-    /// §2023:4.5): <c>Cobol.&lt;S&gt;</c>, where <c>&lt;S&gt;</c> is the assembly simple name made ONE CLR
+    /// <summary>The namespace every type a module emits lives in:
+    /// <c>Cobol.&lt;S&gt;</c>, where <c>&lt;S&gt;</c> is the assembly simple name made one CLR
     /// identifier by <see cref="Sanitize"/> (each character an identifier cannot hold, <c>.</c> included,
     /// written <c>_uXXXX_</c>; a leading digit prefixed), so <c>PAY.V2.dll</c> is <c>Cobol.PAY_u002E_V2</c> and never
     /// meets a type <c>V2</c> in <c>Cobol.PAY</c>, and no emitted type lives directly in <c>Cobol</c>. Two COBOL
@@ -241,7 +241,7 @@ public sealed record ModuleNamespace(string ClrName)
     public static ModuleNamespace Runtime { get; } = new(CsNames.RuntimeNamespace);
 
     /// <summary>The module's registrar type, as metadata names it: what <c>[assembly: CobolRepository(Registrar = …)]</c>
-    /// records and <c>RegisterModule</c> keys the run unit's registration set on (design §11.2).</summary>
+    /// records and <c>RegisterModule</c> keys the run unit's registration set on.</summary>
     public string RegistrarClrName => $"{ClrName}.{RegistrarClass}";
 
     /// <summary>The registrar class's simple name.</summary>
@@ -274,7 +274,7 @@ public sealed record ModuleNamespace(string ClrName)
     /// like <see cref="GroupAtomsClass"/>.</summary>
     public const string EditMasksClass = "__EditMasks";
 
-    /// <summary>⛔ THE TYPE NAMES EVERY BACK END RESERVES IN A MODULE'S NAMESPACE, whether
+    /// <summary>The type names every back end reserves in a module's namespace, whether
     /// or not it emits each: a program of one of these names is published under the same allocated name by every back
     /// end, so the names a host binds to do not depend on the back end that compiled the module.</summary>
     public static readonly IReadOnlyList<string> ReservedTypeNames = [RegistrarClass, MainClass, GroupAtomsClass, MethodResolutionClass, MethodLinksClass, EditMasksClass];
@@ -286,7 +286,7 @@ public sealed record ModuleNamespace(string ClrName)
 public sealed class CsNameScope
 {
     /// <summary>The names every scope of a kind holds before it claims one: the kind's own members,
-    /// <see cref="CsNames.ImportedTypeNames"/> and <see cref="CsNames.CSharpReservedKeywords"/>. Shared, never copied — a program with a thousand groups makes a thousand
+    /// <see cref="CsNames.ImportedTypeNames"/> and <see cref="CsNames.CSharpReservedKeywords"/>. Shared, never copied: a program with a thousand groups makes a thousand
     /// record-struct scopes.</summary>
     private readonly FrozenSet<string> _reserved;
 
@@ -320,19 +320,19 @@ public sealed class CsNameScope
     public static CsNameScope ProgramClass() => new(ProgramClassReserved, []);
 
     /// <summary>A host-entry class's member scope (<see cref="CsNames.HostEntryMembers"/>), seeded with the class's
-    /// own name, which no member may spell (CS0542; DESIGN-external-repository §4.3 "Names"). Its <c>Call</c>
+    /// own name, which no member may spell (CS0542). Its <c>Call</c>
     /// parameters are allocated in it too, so a parameter never shadows a published record type the body names.</summary>
     public static CsNameScope HostEntry(string className) => new(HostEntryReserved, [className]);
 
-    /// <summary>A module namespace's type scope (DESIGN-external-repository §4.5): the host-entry classes are allocated in
-    /// it, seeded with every type name the module already declares there (<paramref name="reserved"/> — the
+    /// <summary>A module namespace's type scope: the host-entry classes are allocated in
+    /// it, seeded with every type name the module already declares there (<paramref name="reserved"/>, the
     /// registrar, the entry class, the atom table, the program classes and the OO classes and interfaces) and with
     /// <see cref="EveryScopeReserved"/>: a host class spelled like an imported type would capture that type's simple
     /// name for the whole namespace, since a namespace's own types win over a using directive's, and one spelled like a
     /// C# keyword could not be declared at all.</summary>
     public static CsNameScope ModuleTypes(IEnumerable<string> reserved) => new(EveryScopeReserved, reserved);
 
-    /// <summary>Claim names this scope already holds from elsewhere — a container's GLOBAL roots, bridged into this
+    /// <summary>Claim names this scope already holds from elsewhere: a container's GLOBAL roots, bridged into this
     /// unit's class under their own member names.</summary>
     public void Reserve(IEnumerable<string> names) => _claimed.UnionWith(names);
 

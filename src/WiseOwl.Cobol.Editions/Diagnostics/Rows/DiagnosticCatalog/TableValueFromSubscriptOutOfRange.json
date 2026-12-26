@@ -10,7 +10,7 @@
   ],
   "citation": "ISO §2023:13.18.63.3 SR20",
   "no1985Reason": "No1985TableValue",
-  "doc": "COBOL1586 — table value from subscript out of range.",
+  "doc": "COBOL1586: a subscript-1 of a Format 2 VALUE FROM phrase exceeds the table's occurrences (§2023:13.18.63.3 SR20).",
   "arms": [
     {
       "name": "Format2ValueFromSubscriptOut",

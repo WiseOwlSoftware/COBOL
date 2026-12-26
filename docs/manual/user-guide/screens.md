@@ -83,11 +83,12 @@ holding -7 as `-07`.
 The operator types a number the same way: `12.5` or `-3`. When the ACCEPT ends, the program's data item receives the value
 of what stands in the field, as `FUNCTION NUMVAL` gives it. With `DECIMAL-POINT IS COMMA` the separator is the comma.
 
-The field has the character positions of the PICTURE and no more. The separator and the sign need a position each, so a
-`PIC 9(3)V99` field cannot show 123.45 and a `PIC S9(3)` field cannot show -123. Leading zeros are dropped as far as the
-number needs to fit; a value that still does not fit appears as asterisks in every position. No value is lost: a field the operator does not change gives
-its data item the value it had. The compiler warns of an item whose field cannot show every value of its PICTURE. Give such
-an item a numeric-edited PICTURE (`PIC ZZ9.99`, `PIC -ZZ9`), a `SIGN IS LEADING SEPARATE` clause, or more integer positions.
+The field has the character positions of the PICTURE and no more. The separator and the sign need a position each, so
+a `PIC 9(3)V99` field cannot show 123.45 and a `PIC S9(3)` field cannot show -123. Leading zeros are dropped as far as
+the number needs to fit; a value that still does not fit appears as asterisks in every position. No value is lost: a
+field the operator does not change gives its data item the value it had. The compiler warns of an item whose field
+cannot show every value of its PICTURE. Give such an item a numeric-edited PICTURE (`PIC ZZ9.99`, `PIC -ZZ9`), a `SIGN
+IS LEADING SEPARATE` clause, or more integer positions.
 
 A numeric-edited screen item appears as its edited characters, and what the operator leaves in the field is read as
 `FUNCTION NUMVAL-C` reads it.
@@ -117,10 +118,11 @@ it starts, if that position is in an input field, and stores the cursor's positi
 
 ## Position and size
 
-An item at a line the terminal does not have takes no part in the statement, and neither does an item that starts beyond
-the last column. An item that runs past the end of its line is cut there. Each case is an EC-SCREEN exception condition,
-which exists when checking for it is on (`>>TURN EC-SCREEN CHECKING ON`); with checking on, a DISPLAY of a screen that
-meets one runs its ON EXCEPTION phrase after everything else is drawn.
+An item at a line the terminal does not have takes no part in the statement, and neither does an item whose first
+character is beyond the last column. An entry with only a `BLANK`, `ERASE` or `BELL` clause has no character, so it
+acts even when it follows a field that fills its line. An item that runs past the end of its line is cut there. Each
+case is an EC-SCREEN exception condition, which exists when checking for it is on (`>>TURN EC-SCREEN CHECKING ON`);
+with checking on, a DISPLAY of a screen that meets one runs its ON EXCEPTION phrase after everything else is drawn.
 
 The size of the terminal is the size of its window when the statement starts. When the window changes during an ACCEPT,
 the screen is drawn again in the new size, and the items stay where the statement put them.
@@ -140,7 +142,8 @@ and nothing else. The size of the screen is then 24 lines by 80 columns.
 
 In a key stream a line end is the Enter key and a tab character is the Tab key. The other keys are the control sequences
 an xterm or VT220 terminal sends: `ESC O P` or `ESC [ 1 1 ~` is F1, `ESC [ A` is Up, `ESC [ Z` is Shift+Tab, `ESC [ 5 ~` is
-Page Up. An escape character followed by anything else is the Escape key. So
+Page Up. An escape character followed by anything else is the Escape key, and the character after it is the first of what
+the program reads next, with an ACCEPT of a screen or without one. So
 
 ```
 printf 'SMITH\t12\n' | dotnet orders.dll
@@ -149,11 +152,13 @@ printf 'SMITH\t12\n' | dotnet orders.dll
 types `SMITH` into the first field, presses Tab, types `12` and presses Enter. When the input ends before a key that ends
 the ACCEPT, the ACCEPT ends with CRT status `9001`. No ACCEPT of a screen waits for a device that is not there.
 
-A run unit that a .NET program hosts has no terminal: a DISPLAY of a screen draws nothing and an ACCEPT of a screen ends
-with `9001`. The host may assign the run unit a terminal of its own, through the run unit's `Terminal` property.
-A run unit that is started while another one shows a screen (a program in screen mode calls .NET code that runs
-`RunUnit.Run`) has the same terminal and draws on the same screen; the terminal leaves screen mode when the last of them
-ends.
+A run unit that a .NET program hosts has no terminal: a DISPLAY of a screen draws nothing and an ACCEPT of a screen
+ends with `9001`. The host may assign the run unit a terminal of its own, through the run unit's `Terminal` property.
+When that is a `StreamTerminal` over the host's `Console.Out`, a DISPLAY that names no screen writes on the screen;
+over any other writer the screen is a device of its own, and such a DISPLAY goes to the host's `Console.Out`. A run
+unit that is started while another one shows a screen (a program in screen mode calls .NET code that runs
+`RunUnit.Run`) has the same terminal and draws on the same screen; the terminal leaves screen mode when the last of
+them ends.
 
 Three environment variables change this; [Environment variables](../environment-variables/#screens) lists their values.
 
@@ -166,10 +171,13 @@ Three environment variables change this; [Environment variables](../environment-
 ## DISPLAY and ACCEPT without a screen-name
 
 Before the first screen statement, a DISPLAY writes a line to standard output and an ACCEPT reads a line from standard
-input, as in a program with no screens. Once a screen is shown on a terminal, a DISPLAY that names no screen writes at the
-cursor, and the screen scrolls at its last line; an ACCEPT that names no screen reads from the cursor to the end of the
-line. `DISPLAY ... UPON SYSERR` still goes to standard error. When standard error is the terminal too, the text is written
-at the cursor like the text of any other DISPLAY, and the screen scrolls at its last line.
+input, as in a program with no screens. Once a screen is shown on a terminal, or on standard output with
+`WISEOWL_COBOL_TERMINAL=vt`, a DISPLAY that names no screen writes at the cursor, and the screen scrolls at its last
+line. The text is part of the screen: a later `BLANK SCREEN` or `ERASE` clears it. An ACCEPT that names no screen
+reads from the cursor to the end of the line when the keys come from the keyboard, and the next line of standard input
+when it is a file or a pipe. `DISPLAY ... UPON SYSERR` still goes to standard error. When standard error is the
+terminal too, the text is written at the cursor like the text of any other DISPLAY, and the screen scrolls at its last
+line.
 
 When the program ends, its last screen stays visible and the cursor stands below it.
 

@@ -8,25 +8,24 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
 /// Builds a bound boolean expression (<see cref="BoundBoolExpr"/>, ISO §2023:8.8.2) as a side-effect-free emit-tree
-/// expression over the runtime <c>CobolBool</c> — a '0'/'1' bit-string value (D-B1).
+/// expression over the runtime <c>CobolBool</c>: a '0'/'1' bit-string value (D-B1).
 /// The binder leaves at most one <see cref="BoundBoolAll"/> operand in a binary op (<c>BooleanExpressionBinder.MakeBoolBinary</c>), so the
-/// <c>…All</c> runtime forms take the concrete side ONCE (never double-built) and the positionless pattern
-/// as a literal. This is the boolean-operator half of Phase-4 track (a) increment 2. A boolean SHIFT (§2023:8.8.2
+/// <c>…All</c> runtime forms take the concrete side once (never double-built) and the positionless pattern
+/// as a literal. A boolean shift (§2023:8.8.2
 /// rule 8, 2023) carries an integer count, so the build is parameterized by a <see cref="NumericRenderer"/>
-/// (the count is a numeric operand, not a boolean one). The text callers that still compose C# take it through
-/// <c>BooleanRenderer.Text.cs</c>.
+/// (the count is a numeric operand, not a boolean one).
 /// </summary>
 internal static partial class BooleanRenderer
 {
     private static readonly PrimitiveType Str = new(Primitive.String);
 
-    /// <summary>Build the expression at the ONE length a boolean expression has: that of its larger operand, a literal's positions counted
+    /// <summary>Build the expression at the one length a boolean expression has: that of its larger operand, a literal's positions counted
     /// (§2023:8.8.2 GR9 and GR10), whoever takes the value. The COMPUTE rule's "number of boolean positions in the largest boolean item referenced in the
     /// expression" (§2023:14.9.8.4 GR3) states that same length. It is the length of the value each operand produced at run time, so a
     /// reference-modified slice or a function's value counts with the positions it has.</summary>
     /// <param name="sending">The §2023:14.6.13.2 exempt context of the reads in this expression
     /// (<see cref="SendingRef"/>). Rule 1's checked boolean read is emitted unless the context is one of that
-    /// rule's TWO exemptions — a class condition or VALIDATE.</param>
+    /// rule's two exemptions: a class condition or VALIDATE.</param>
     public static EmitExpr Node(BoundBoolExpr e, NumericRenderer num, SendingRef sending = SendingRef.Normal)
     {
         using var scope = NumNodes.Shared.B.Family(EmitFamily.NationalAndBooleanData);
@@ -34,8 +33,8 @@ internal static partial class BooleanRenderer
         return unit.Evaluated(e.Accept(new BuildVisitor(num, sending)));
     }
 
-    // Dispatch through the generated exhaustive IBoundBoolExprVisitor (PHASE-07 Step 6): a new BoundBoolExpr leaf
-    // is a COMPILE error here (the loud `_ =>` is gone). The visitor carries the NumericRenderer for shift counts.
+    // Dispatch through the generated exhaustive IBoundBoolExprVisitor: a new BoundBoolExpr leaf
+    // is a compile error here. The visitor carries the NumericRenderer for shift counts.
     private sealed class BuildVisitor(NumericRenderer num, SendingRef sending) : IBoundBoolExprVisitor<EmitExpr>
     {
         private static EmitBuilder B => NumNodes.Shared.B;
@@ -43,15 +42,15 @@ internal static partial class BooleanRenderer
         private static EmitExpr Bits(string bits) => B.Constant(Str, bits);
 
         public EmitExpr Visit(BoundBoolLiteral n) => Bits(n.Bits);
-        // ⛔ THE BOOLEAN SENDING-READ CHOKEPOINT — the third of §2023:14.6.13.2's three, beside the fixed-point one in
-        // NumericRenderer.ReadOf and the float one beside it. A category-boolean item IS a
-        // '0'/'1' string (D-B1 — USAGE BIT takes the same character storage, §2023:13.18.40.4 GR14's representation
+        // The boolean sending-read chokepoint: the third of §2023:14.6.13.2's three, beside the fixed-point one in
+        // NumericRenderer.ReadOf and the float one beside it. A category-boolean item is a
+        // '0'/'1' string (D-B1, USAGE BIT takes the same character storage, §2023:13.18.40.4 GR14's representation
         // license), and a REDEFINES window over it can therefore deposit a character that is not a boolean value:
-        // `MOVE "1Q01" TO <X(4) window>` then `COMPUTE R = B` propagated the Q straight into the boolean RESULT.
-        // Rule 1 makes that EC-DATA-INCOMPATIBLE under checking; with checking off CobolBool's operators keep
-        // treating a foreign position as boolean zero, which is what "the result of the reference is undefined"
-        // licenses. BOTH arms are wrapped — the bit-GROUP arm derives its string from bits and so can only ever
-        // pass the test, but arm-specific cleverness here is exactly the shape that left rule 2 unwired.
+        // `MOVE "1Q01" TO <X(4) window>` then `COMPUTE R = B` would otherwise carry the Q straight into the boolean
+        // result. Rule 1 makes that EC-DATA-INCOMPATIBLE under checking; with checking off CobolBool's operators
+        // treat a foreign position as boolean zero, which is what "the result of the reference is undefined"
+        // licenses. Every read is wrapped, a bit group's included: it derives its string from bits and so can only
+        // ever pass the test, but one rule for every read cannot leave a path unchecked.
         public EmitExpr Visit(BoundBoolRef n)
         {
             return num.ItemOperand(() =>
@@ -73,7 +72,7 @@ internal static partial class BooleanRenderer
         private EmitExpr Binary(BoundBoolBinary b)
         {
             // At most one side is a BoundBoolAll. When one side is the positionless pattern, use the …All form so the
-            // concrete side evaluates exactly once (an intrinsic/UDF operand must not double-build — future-proof).
+            // concrete side evaluates exactly once (an intrinsic/UDF operand must not double-build, future-proof).
             if (b.Left is BoundBoolAll la)
                 return B.Call(Combine(b.Op, all: true), null, b.Right.Accept(this), Bits(la.Bits));
             if (b.Right is BoundBoolAll ra)
@@ -94,7 +93,7 @@ internal static partial class BooleanRenderer
 
         private EmitExpr Shift(BoundBoolShift s)
         {
-            // The count is a numeric operand built as an integer (m=0 implementor choice — a fractional count
+            // The count is a numeric operand built as an integer (m=0 implementor choice, a fractional count
             // truncates, ISO §2023:8.8.2 GR8 "repeat until iterations == K"); the runtime kernel guards k ≤ 0 / k ≥ N.
             EmitExpr operand = s.Operand.Accept(this);   // written before the count
             EmitExpr count = NumNodes.Shared.HostInt64(NumericRenderer.AlignNode(num.Render(s.Count, ReceiverContext.None, sending), 0));

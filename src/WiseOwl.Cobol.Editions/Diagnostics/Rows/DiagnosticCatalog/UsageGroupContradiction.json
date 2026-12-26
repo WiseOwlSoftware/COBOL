@@ -18,11 +18,9 @@
   ],
   "rule1985": "§1985:VI.5.14.3 SR2",
   "comment": [
-    "ISO §2023:13.18.60.4 GR1 lets a group's USAGE clause reach an elementary item that never wrote",
-    "one; §2023:13.18.60.3 SR2 is the rule that governs what happens when the item DID write one — the two clauses",
-    "are permitted to coexist, but not to disagree. The compiler had no site for SR2 at all, so the nearer",
-    "clause simply won and the outer one was discarded without a word, which changed the item's representation",
-    "and the group's width from what either written clause asked for."
+    "ISO §2023:13.18.60.4 GR1 lets a group's USAGE clause reach an elementary item that writes none; §2023:13.18.60.3 SR2",
+    "governs an item that writes one: the two clauses may coexist but may not disagree. Letting the nearer clause win would",
+    "change the item's representation and the group's width from what the outer clause asks for."
   ],
   "arms": [
     {

@@ -15,16 +15,14 @@
   "citation": "§2023:8.5.2.1 / §2023:8.5.2.8",
   "rule1985": "§1985:VI.6.17.3 SR5",
   "doc": [
-    "COBOL2030 — identifier-1 of an INITIALIZE statement is of class index, the one class",
+    "COBOL2030: identifier-1 of an INITIALIZE statement is of class index, the one class",
     "§2023:14.9.20.3 SR1's list excludes; at COBOL-85, §1985:VI.6.17.3 SR5, \"An index data item may not appear as an operand",
     "of an INITIALIZE statement\"."
   ],
   "comment": [
-    "COBOL2030/2031 — the two §2023:14.9.20.3 screens INITIALIZE never asked at the one place identifier-1 and",
-    "its REPLACING operands are resolved. The statement's other two unasked rules need no new",
-    "code: SR5 already had COBOL0835 (wired to a branch that could not reach a resolved RENAMES entry) and",
-    "SR7 is a FUNNEL, so identifier-1 now resolves through ReceivingOperandBinder.ResolveReceiving and collects that",
-    "chokepoint's own receiving-operand diagnostics (COBOL1548 for a CONSTANT RECORD among them)."
+    "COBOL2030/2031: the §2023:14.9.20.3 screens asked where identifier-1 and the REPLACING operands of",
+    "INITIALIZE are resolved. SR5 (no RENAMES entry) is COBOL0835. Under SR7 identifier-1 is resolved as a",
+    "receiving operand, so it also draws the receiving-operand diagnostics (COBOL1548 for a CONSTANT RECORD among them)."
   ],
   "arms": [
     {

@@ -12,7 +12,7 @@
   ],
   "citation": "§1985:XII.2.3 SR6; §2002:7.1.2.2 SR10; §2014:7.2.2.2 SR10",
   "doc": [
-    "COBOL7006 — a word barred from word-1 or word-2 of a COPY statement's REPLACING phrase at an edition that",
+    "COBOL7006: a word barred from word-1 or word-2 of a COPY statement's REPLACING phrase at an edition that",
     "still admits the word operand forms: COPY (§1985:XII.2.3 SR6, §2002:7.1.2.2 SR10, §2014:7.2.2.2",
     "SR10), plus the compiler directive indicator and the comment indicator (2002, 2014) and the floating debug indicator",
     "(2002 only; §2014:7.2.2.2 SR10 does not list it). The comment indicator never reaches the check: the scanner reads it as",

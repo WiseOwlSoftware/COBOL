@@ -558,4 +558,51 @@ public sealed class ScreenPlacementTests
         Assert.Equal([0, 3, 0, 2], fields.Select(f => f.VisibleLength));
         Assert.All(fields, f => Assert.True(f.Participates));
     }
+
+    /// <summary>§2023:13.18.14.4 GR19 leaves out an item whose "first character" stands beyond the last column. An item with no
+    /// character (§2023:13.17.3 SR7) takes part there, and the next item without a COLUMN clause starts in the same column. The line
+    /// rule (§2023:13.18.35.4 GR14) has no such words, so an item without a character at a line the terminal lacks is left out.</summary>
+    [Fact]
+    public void ItemWithoutData_TakesPartBeyondTheLastColumn_ButNotBeyondTheLastLine()
+    {
+        PlacedField[] fields = Place(
+            [Group(-1), Item(0, 80), Item(0, 0, behavior: ScreenBehavior.BlankScreen), Item(0, 1),
+             Item(0, 0, At(25), behavior: ScreenBehavior.BlankScreen), Item(0, 0, At(2), At(200), behavior: ScreenBehavior.EraseScreen)]);
+
+        Assert.Equal([true, true, false, false, true], fields.Select(f => f.Participates));
+        Assert.Equal([80, 0, 0, 0, 0], fields.Select(f => f.VisibleLength));
+        Assert.Equal((1, 81), (fields[1].Line, fields[1].Column));
+        Assert.Equal((1, 81), (fields[2].Line, fields[2].Column));
+        Assert.Equal([ScreenConditions.None, ScreenConditions.None, ScreenConditions.StartingColumn, ScreenConditions.LineNumber,
+            ScreenConditions.None], fields.Select(f => f.Conditions));
+    }
+
+    /// <summary>The definition of an overlap ("two or more of these elementary screen items overlap", §2023:14.9.11.4 GR13), applied
+    /// to every pair: the answer is the first field, in declaration order, that has a character position in common with an earlier
+    /// one, and the first such earlier one. The layouts are drawn from a fixed seed, with fields of 0 to 6 positions on 6 lines.</summary>
+    [Fact]
+    public void FindOverlap_AnswersTheFirstPairOfTheDefinition()
+    {
+        var random = new Random(20261226);
+        int overlapping = 0;
+        for (int number = 0; number < 2000; number++)
+        {
+            var layout = new List<ScreenFieldSpec> { Group(-1) };
+            int count = random.Next(2, 14);
+            for (int i = 0; i < count; i++) layout.Add(Item(0, random.Next(0, 7), At(random.Next(1, 7)), At(random.Next(1, 60))));
+            PlacedField[] fields = Place([.. layout]);
+
+            (int, int) expected = (-1, -1);
+            for (int later = 1; later < fields.Length && expected == (-1, -1); later++)
+                for (int earlier = 0; earlier < later && expected == (-1, -1); earlier++)
+                    if (Taken(fields[earlier]).Intersect(Taken(fields[later])).Any()) expected = (earlier, later);
+
+            Assert.Equal(expected, ScreenPlacement.FindOverlap([.. layout], fields, 0, ScreenBehavior.Output));
+            if (expected != (-1, -1)) overlapping++;
+        }
+        Assert.InRange(overlapping, 200, 1800);   // the layouts hold both kinds
+
+        static IEnumerable<(int, int)> Taken(PlacedField field) =>
+            Enumerable.Range(field.Column, field.VisibleLength).Select(column => (field.Line, column));
+    }
 }

@@ -9,11 +9,11 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace WiseOwl.Cobol.Analyzers;
 
-/// <summary>⛔ ONE DECIDER OF A MESSAGE'S WORDS BY EDITION (kb/Work PB4950; docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a), run over the REAL
+/// <summary>One decider of a message's words by edition, run over the real
 /// compilation of every <c>src/</c> project at build time. <c>EditionInfo.Cite(y1985, later, y2002, y2014)</c> is the one choice of a
 /// citation, or of the words a message quotes, by edition; a site that spells its own choice is a second decider the next edition's text
 /// has to be threaded through by hand.
-/// <para><b>EDITION-DERIVED VALUES, AS A FIXED POINT OF THE SEMANTIC MODEL.</b> The seeds are the members of <c>EditionInfo</c> that answer
+/// <para><b>Edition-derived values, as a fixed point of the semantic model.</b> The seeds are the members of <c>EditionInfo</c> that answer
 /// which edition or a number of it (each public instance <c>int</c> property, each public instance <c>bool</c> method of one <c>int</c>:
 /// <c>Has</c>), read from its symbol, plus any property named <c>DialectLevel</c> or <c>Std</c>. A <c>bool</c> or <c>int</c> local or
 /// field whose initializer, or property, method or local function whose return expression, reads a derived value (or compares a name
@@ -22,13 +22,13 @@ namespace WiseOwl.Cobol.Analyzers;
 /// the program. The derivation repeats until nothing changes, across the files of the compilation. <c>EditionInfo</c>'s own file is
 /// the decider: it is neither scanned nor derived from (its <c>bool</c> properties are named rule facts). The run time, which cannot
 /// reference it, has the decider of its own messages, <c>IsoCitations</c>, whose file is not scanned either.</para>
-/// <para><b>ACROSS ASSEMBLIES, BY ATTRIBUTE.</b> An analyzer sees one compilation, and a referenced assembly is metadata with no bodies to
+/// <para><b>Across assemblies, by attribute.</b> An analyzer sees one compilation, and a referenced assembly is metadata with no bodies to
 /// derive from. So a derived member another assembly can read (public or protected all the way out, or internal in an assembly that
 /// grants <c>InternalsVisibleTo</c> to an assembly that is not a test, read from the compilation's own attributes) must carry <c>[EditionDerived]</c> (<see cref="UnmarkedId"/>, an error where it is
 /// declared; a seed, which every compilation knows by name, needs none), and a referenced member that carries it is derived in the compilation that reads it. The rule that requires the mark
 /// is the one that computes the need for it, so the set cannot drift. The attribute is matched by its name,
 /// <c>EditionDerivedAttribute</c>, in any namespace (<c>WiseOwl.Cobol.Runtime.EditionDerivedAttribute</c> is the products' one).</para>
-/// <para><b>THE CHOICES REFUSED</b> (<see cref="ChoiceId"/>), outside generated code and the code generator (whose strings are emitted C#):
+/// <para><b>The choices refused</b> (<see cref="ChoiceId"/>), outside generated code and the code generator (whose strings are emitted C#):
 /// a conditional expression, a switch expression or statement, an if/else, or an if that returns with the next statement returning,
 /// that chooses between two strings (written, or of type string and not a call: Cite would run both arms) on a condition that reads an
 /// edition-derived value; and an interpolation hole whose own value a derived member computes, a string or a number spliced into a
@@ -47,7 +47,7 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
     /// <summary>The decider's type, by metadata name.</summary>
     public const string EditionInfoName = "WiseOwl.Cobol.Editions.EditionInfo";
 
-    /// <summary>The run time's decider of the citations its messages print, by metadata name (kb/Work PB7733).</summary>
+    /// <summary>The run time's decider of the citations its messages print, by metadata name.</summary>
     public const string RunTimeDeciderName = "WiseOwl.Cobol.Runtime.Exceptions.IsoCitations";
 
     /// <summary>The cross-assembly mark, by type name.</summary>
@@ -62,13 +62,13 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
     private static readonly DiagnosticDescriptor Choice = new(ChoiceId,
         "A string chosen by edition outside EditionInfo.Cite",
         "This {0} chooses a string by edition, directly or through an alias of the edition; write it as "
-        + "EditionInfo.Cite(y1985, later, y2002, y2014) (kb/Work PB4950, docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a)",
+        + "EditionInfo.Cite(y1985, later, y2002, y2014)",
         "WiseOwl.Editions", DiagnosticSeverity.Error, isEnabledByDefault: true, customTags: [WellKnownDiagnosticTags.CompilationEnd, WellKnownDiagnosticTags.NotConfigurable]);
 
     private static readonly DiagnosticDescriptor Unmarked = new(UnmarkedId,
         "An edition-derived member another assembly can read is not marked [EditionDerived]",
         "'{0}' answers an edition question and another assembly can read it; mark it [EditionDerived] so the compilations that read it "
-        + "derive from it (kb/Work PB4950, docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a)",
+        + "derive from it",
         "WiseOwl.Editions", DiagnosticSeverity.Error, isEnabledByDefault: true, customTags: [WellKnownDiagnosticTags.CompilationEnd, WellKnownDiagnosticTags.NotConfigurable]);
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = [Choice, Unmarked];
@@ -76,7 +76,7 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
     public override void Initialize(AnalysisContext context)
     {
         // Generated trees (an auto-generated header: the ANTLR lexer and parser, the *.Table.cs files) are analyzed and reported
-        // like any other (kb/Work PB4950): a member derived there is derived wherever it is read, and which trees hold
+        // like any other: a member derived there is derived wherever it is read, and which trees hold
         // no message is this analyzer's own decision (IsOutsideTheMessages), not the header's.
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.Analyze | GeneratedCodeAnalysisFlags.ReportDiagnostics);
         context.EnableConcurrentExecution();
@@ -90,16 +90,16 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
         });
     }
 
-    /// <summary>⛔ ONE SYMBOL FOR ONE MEMBER (kb/Work PB4950). A reduced extension method (<c>e.IsOld()</c>) and a member
+    /// <summary>One symbol for one member. A reduced extension method (<c>e.IsOld()</c>) and a member
     /// of a constructed generic type (<c>Rules&lt;int&gt;.Old</c>) are other symbols than the one declared: every symbol the analyzer
     /// compares is taken through <c>ReducedFrom</c> and then <c>OriginalDefinition</c>, here and nowhere else.</summary>
     private static ISymbol Normalize(ISymbol symbol) =>
         (symbol is IMethodSymbol { ReducedFrom: { } reduced } ? reduced : symbol).OriginalDefinition;
 
     /// <summary>The members a member stands for in a read through a base: the members it overrides and the interface members it
-    /// implements, each declared in one of OUR assemblies (<paramref name="ours"/>). A read of
+    /// implements, each declared in one of our own assemblies (<paramref name="ours"/>). A read of
     /// <c>IRule.Old</c> or of an abstract <c>Old</c> runs whatever implements it, so it is derived when an implementation in the
-    /// compilation is. ⛔ Never a member of the framework or of a third party: one edition-derived override of
+    /// compilation is. Never a member of the framework or of a third party: one edition-derived override of
     /// <c>object.GetHashCode</c>, or one implementation of <c>IReadOnlyCollection&lt;T&gt;.Count</c>, would make every unrelated read
     /// of that member in the compilation an edition question.</summary>
     private static IEnumerable<ISymbol> Bases(ISymbol member, Func<IAssemblySymbol?, bool> ours) =>
@@ -124,7 +124,7 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
                 yield return Normalize(contract);
     }
 
-    /// <summary>OUR assemblies, the ones a derivation may climb into: this compilation's, and every
+    /// <summary>Our own assemblies, the ones a derivation may climb into: this compilation's, and every
     /// referenced assembly that can carry the cross-assembly mark, because it declares <c>EditionDerivedAttribute</c> or references an
     /// assembly that does. Derivation crosses an assembly only by that mark, so an assembly that cannot name it (the framework, a
     /// third-party package) holds nothing to derive. It is read from the compilation's references, never from a list of names.</summary>
@@ -296,11 +296,11 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
                             fires: NamesEdition(w.Expression) && w.Sections.SelectMany(sec => sec.Labels)
                                 .Any(l => l.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(IsEditionValue)));
                         break;
-                    // An interpolation hole whose OWN value an edition-derived member computes (§{Printed(edition)}) chooses the text as
+                    // An interpolation hole whose own value an edition-derived member computes (§{Printed(edition)}) chooses the text as
                     // surely as a ternary does: a string, or a number spliced into a citation (right after "§" or right before its ":").
                     // A hole that prints the compile edition itself (COBOL-{DialectLevel}) names it, and one that hands the edition to a
                     // helper as an argument (Format(DialectLevel, "SR1")) leaves the choice to the helper, which is read where it is written.
-                    // A cast, a `!` and a `??` wrap the hole without changing what chooses it (HeadsOf); an INLINE int choice
+                    // A cast, a `!` and a `??` wrap the hole without changing what chooses it (HeadsOf); an inline int choice
                     // (§{(edition.Year < 2002 ? 1985 : 2023)}:8.12) is the ternary itself, spliced, and is read like one.
                     case InterpolationSyntax h when !PrintsTheEdition(h.Expression)
                         && (model.GetTypeInfo(h.Expression, cancel).Type?.SpecialType == SpecialType.System_String || SplicedIntoCitation(h)):

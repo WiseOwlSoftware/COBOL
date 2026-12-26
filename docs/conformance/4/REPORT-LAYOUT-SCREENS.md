@@ -38,6 +38,14 @@ order: 23
 > FIRST DETAIL for the upper limit; a report heading, page footing and report footing at the page limit for the lower.
 > The limits that do not depend on the run are exact: a page heading's lower limit FIRST DETAIL − 1, a control heading's
 > LAST CONTROL HEADING, a detail's LAST DETAIL, a control footing's FOOTING, a page footing's upper limit FOOTING + 1.
+> **At run time a body group that passes its lower limit sets EC-REPORT-PAGE-LIMIT**, not only one that passes the page limit
+> (§2023:13.18.35.4 GR2, "each report group shall be described such that it may be printed on one page"). The page fit of a body group is measured
+> against that limit (GR4 c), so a detail of six relative lines with FIRST DETAIL 2, LAST DETAIL 5 and PAGE LIMIT 8 fits no page, although the page has room for lines
+> 6 and 7: LAST DETAIL is "the last line position on which any line of a detail may be printed" (§2023:13.18.39.4 GR2 f), and each group is
+> "confined within" its regions (GR1). COBOL-85 makes the same rule a syntax rule (§1985:XIII.3.8.3 SR9), and the group is refused there. With checking off the results
+> are undefined, and the lines are printed where they fall. A report heading or page heading that runs into the lines of the body groups has no
+> page-fit test; its lines and theirs overlap, which is EC-REPORT-LINE-OVERLAP (§2023:13.18.35.4 GR3)
+> (`conformance:wiseowl/cases/13.18.35-LINE/pb9866_body_groups_past_their_lower_limits`).
 > (3) **SR8 c) and SR6 d)** ("shall not cause the page width / the lower limit to be exceeded unless each of them is
 > subject to a different PRESENT WHEN clause, in which case this rule applies only to the largest of them") are read
 > literally over the tail of the line or group — the relative items after the last absolute one. The tail is judged as

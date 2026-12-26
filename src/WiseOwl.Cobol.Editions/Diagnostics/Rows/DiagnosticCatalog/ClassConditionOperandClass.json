@@ -16,18 +16,15 @@
     "pointer, or a variable-length group. ISO §2023:8.8.4.4.3 SR1 closes the operand: \"Identifier-1 shall not",
     "reference a data item of class index, message-tag, object, or pointer, nor a strongly-typed group, nor a",
     "variable-length group.\"",
-    "<para>⛔ IT IS A WRONG ANSWER THAT WAS BEING GIVEN, NOT A MISSING REFUSAL. An index data",
-    "item's storage profile carries category NUMERIC (the occurrence number IS a number), so",
-    "<c>IF IX IS NUMERIC</c> over a USAGE INDEX item compiled clean and printed TRUE — the exact contradiction",
-    "of §2023:13.18.60.4 GR10, \"The class and category of an index data item are index\". The class question about a",
-    "class-INDEX item was answered as though its class were numeric.</para>"
+    "<para>The rule cannot be answered from the storage category. An index data item's storage profile carries",
+    "category NUMERIC (the occurrence number is a number), so without this screen <c>IF IX IS NUMERIC</c> over a",
+    "USAGE INDEX item would compile and answer true, against §2023:13.18.60.4 GR10, \"The class and category of an",
+    "index data item are index\".</para>"
   ],
   "comment": [
-    "The class condition's §2023:8.8.4.4.3 OPERAND rules. The screen does not return",
-    "early unless the operand's category is boolean: SR1 is asked of every operand and SR3/SR5 each have an",
-    "arm. SR4 and SR8 keep COBOL0844, which already reported them; these are the rules that had",
-    "none. ⛔ SR1 is ONE rule reported through TWO codes — its strongly-typed-group arm stays in the",
-    "COBOL1533 strong-typing family (StrongClassCondition), which is split by rule on purpose."
+    "The class condition's §2023:8.8.4.4.3 operand rules. SR1 is asked of every operand, and each later rule",
+    "has its own diagnostic. SR1 is one rule reported through two codes: its strongly-typed-group arm stays in",
+    "the COBOL1533 strong-typing family (StrongClassCondition), which is split by rule on purpose."
   ],
   "arms": [
     {

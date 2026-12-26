@@ -24,9 +24,8 @@
     ")."
   ],
   "doc": [
-    "COBOL2048 — §2023:13.18.63.3 SR27: the VALUE clause's <c>WHEN SET TO FALSE</c> literal-4 names a",
-    "value the condition-name is TRUE for. The check needs <c>Condition88</c> to carry",
-    "literal-4, which it does."
+    "COBOL2048: §2023:13.18.63.3 SR27: the VALUE clause's <c>WHEN SET TO FALSE</c> literal-4 names a",
+    "value the condition-name is true for. Reported by <c>ConditionValueRules.CheckFalseValueDistinct</c>."
   ],
   "arms": [
     {

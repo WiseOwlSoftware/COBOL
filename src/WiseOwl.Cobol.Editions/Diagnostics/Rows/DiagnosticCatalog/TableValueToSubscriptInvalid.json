@@ -11,7 +11,7 @@
   ],
   "citation": "ISO §2023:13.18.63.3 SR21",
   "no1985Reason": "No1985TableValue",
-  "doc": "COBOL1587 — table value to subscript invalid.",
+  "doc": "COBOL1587: a subscript-2 of a Format 2 VALUE TO phrase is out of range or precedes subscript-1 (§2023:13.18.63.3 SR21).",
   "arms": [
     {
       "name": "Format2ValueSubscriptOutRange",

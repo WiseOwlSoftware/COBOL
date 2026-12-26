@@ -13,9 +13,9 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>The emitter of <see cref="BoundHoldTableAll"/> (ISO §2023:8.4.3.2.4 GR2, §2023:15.3): the held form of a
 /// table(ALL) function argument, as nodes of family <see cref="EmitFamily.Tables"/>.
 /// <para>The walk is <c>IntrinsicArguments.AllArgs</c>'s - row-major over the ALL levels, outermost first, each level's range read when
-/// the level is ENTERED as a function of the outer indices (§2023:15.3: "the first … specification being the identifier with each
+/// the level is entered as a function of the outer indices (§2023:15.3: "the first … specification being the identifier with each
 /// subscript specified by the word ALL replaced by one, the next … the rightmost subscript specified by the word ALL incremented
-/// by one") - written as nested loops over the SAME index vector the source's element place names (declared to <see cref="PlaceTree"/>),
+/// by one") - written as nested loops over the same index vector the source's element place names (declared to <see cref="PlaceTree"/>),
 /// with each element stored by the bound element copy (<see cref="BoundHoldTableAll.Copy"/>, an ordinary MOVE) into the next occurrence of the held
 /// table. The held enumeration then ranges over the copy exactly as the source's did over the table.</para>
 /// <para>When the held table is a dynamic-capacity table (a source level has no allocated maximum), the walk runs twice: the first

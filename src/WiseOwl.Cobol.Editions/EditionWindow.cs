@@ -3,11 +3,11 @@
 namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
-/// ⛔ THE ONE EDITION WINDOW OF A CATALOGUED ELEMENT, AND THE ONE VERDICT IT GIVES. Three catalogs carry an
+/// The one edition window of a catalogued element, and the one verdict it gives. Three catalogs carry an
 /// element's editions: the construct registry (<see cref="ConstructDialectStatus"/>), the intrinsic-function catalog
-/// (<c>IntrinsicSig</c>, the D8 window) and the exception-name catalog (<c>EcInfo.IntroducedIn</c>). No catalog writes the
-/// window comparison itself or decides its own severity: a removed function would be an error under
-/// <c>--permissive</c> where every removed construct is a warning. Every catalog hands its columns to this type, which
+/// (<c>IntrinsicSig</c>) and the exception-name catalog (<c>EcInfo.IntroducedIn</c>). No catalog writes the
+/// window comparison itself or decides its own severity, for otherwise catalogs could disagree (a removed function
+/// an error under <c>--permissive</c> where every removed construct is a warning). Every catalog hands its columns to this type, which
 /// alone says where the element stands at an edition (<see cref="StatusAt"/>) and what the gate reports there
 /// (<see cref="VerdictAt"/>, whose severity is <see cref="EditionSeverityPolicy"/>'s).
 /// </summary>
@@ -28,19 +28,19 @@ public readonly record struct EditionWindow(int IntroducedIn, int? RemovedIn = n
         return ConstructAvailability.Available;
     }
 
-    /// <summary>True when the element is IN FORCE at <paramref name="edition"/>: introduced and not yet removed, whether or not
+    /// <summary>True when the element is in force at <paramref name="edition"/>: introduced and not yet removed, whether or not
     /// flagged obsolete. An obsolete element is still a supported one (§1985:I.1.5.2.3: "A conforming implementation of Standard
     /// COBOL is required to support obsolete language elements"), so <see cref="ConstructAvailability.Obsolete"/> is in force:
-    /// the ONE spelling of that rule for every site that branches on the edition fact.</summary>
+    /// the one spelling of that rule for every site that branches on the edition fact.</summary>
     public bool IsInForceAt(int edition) =>
         StatusAt(edition) is ConstructAvailability.Available or ConstructAvailability.Obsolete or ConstructAvailability.Archaic;
 
-    /// <summary>⛔ THE ONE REPORT VERDICT of a windowed element at <paramref name="edition"/>, or null when it is in force and
+    /// <summary>The one report verdict of a windowed element at <paramref name="edition"/>, or null when it is in force and
     /// unflagged: the availability, the severity <see cref="EditionSeverityPolicy"/> dictates for it (a removed element is an
     /// error strict and a warning under <c>--permissive</c>, whichever catalog holds it), the code the catalog reports that
     /// availability under (<paramref name="codes"/>: catalogs keep their own codes as data; an obsolete element is the one flag
     /// code <see cref="EditionCodes.ObsoleteFlag"/> in every catalog) and, for an obsolete or removed
-    /// element, the edition flag (DESIGN-listing.md section 6.11) naming <paramref name="construct"/> as
+    /// element, the edition flag naming <paramref name="construct"/> as
     /// <paramref name="display"/>.</summary>
     public EditionVerdict? VerdictAt(EditionInfo edition, EditionGateCodes codes, string construct, string display)
     {

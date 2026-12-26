@@ -17,7 +17,7 @@
   "citation": "ISO §2023:14.9.37.3 SR10, SR12, SR13",
   "rule1985": "§1985:VI.6.22.3 SR4 / §1985:IV.4.2.2.2.1",
   "doc": [
-    "COBOL1966 — the SENDING side of a Format-2 WHEN comparison: identifier-3 / identifier-4, the",
+    "COBOL1966: the SENDING side of a Format-2 WHEN comparison: identifier-3 / identifier-4, the",
     "identifiers inside arithmetic-expression-1 / -2, and literal-1 / literal-2 (§2023:14.9.37.3 SR10, SR13, and",
     "SR12's identifier arm)."
   ],

@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>What a governed READ's format contributes to <see cref="GovernedStatement.Read"/>: Format 1's direction
 /// phrase (§2023:14.9.30.2), or Format 2's key of reference (<paramref name="KeyIndex"/>, sliced from
-/// <paramref name="KeyedRecordImage"/>, §2023:14.9.30.4 GR30–GR32; a relative file's staged key, GR29).</summary>
+/// <paramref name="KeyedRecordImage"/>, §2023:14.9.30.4 GR30-GR32; a relative file's staged key, GR29).</summary>
 internal readonly record struct ReadRetrieval(bool Random, bool Previous, int KeyIndex, string KeyedRecordImage,
     RecordExtents? AreaExtents)
 {

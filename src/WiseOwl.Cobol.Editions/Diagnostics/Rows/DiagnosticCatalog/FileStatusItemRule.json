@@ -14,10 +14,7 @@
   "citation": "ISO §2023:12.4.5.8.3",
   "rule1985": "§1985:IV.4.3.8.2.3 SR4 / §1985:VII.2.5.3 SR2",
   "doc": [
-    "COBOL2455 — the FILE STATUS clause's data-name-1 breaks one of the clause's four syntax rules.",
-    "None was screened: an OCCURS item compiled and died at OPEN, a PIC 99 item crashed the C#",
-    "backend, a BASED item died EC-DATA-PTR-NULL at OPEN, and a one-, three-character, national, FD-record,",
-    "dynamic-length or variable-length item ran with a truncated, padded or wrong-category status. The site names",
+    "COBOL2455: the FILE STATUS clause's data-name-1 breaks one of the clause's four syntax rules. The site names",
     "the rule it caught; <c>FileResolver.ScreenFileStatusItem</c> is the one screen."
   ],
   "arms": [

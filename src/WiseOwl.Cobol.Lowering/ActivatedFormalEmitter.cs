@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Lowering;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// <summary>
-/// ⛔ THE ACTIVATED HALF OF THE §2023:14.2.3 ARGUMENT BOUNDARY (DESIGN-architecture-review §8.3, its ProgramEmitter row): how a
+/// The activated half of the §2023:14.2.3 argument boundary: how a
 /// program's formals are carried, adopted from the arguments and copied back, and how its RETURNING item is delivered: the
 /// program class's opaque <c>Call</c> body as nodes, and the per-crossing adoption and carrier dispatches it and the class's formal
 /// fields share. Its activating twin is <see cref="CallArgumentRenderer"/>; both classify a crossing
@@ -43,21 +43,21 @@ internal sealed class ActivatedFormalEmitter
     /// <summary>The activator's receiver of the RETURNING item, <c>Call</c>'s second parameter.</summary>
     private static EmitExpr Ret(EmitBuilder b) => b.Load(b.ParamAt(1, "__ret", NullableArg));
 
-    /// <summary>⛔ THE ONE PLACE A CHARACTER-CARRIED LINKAGE FORMAL'S LENGTH REGIME IS DECIDED — and the
-    /// standard describes THREE of them.
+    /// <summary>The one place a character-carried LINKAGE formal's length regime is decided, and the
+    /// standard describes three of them.
     /// <list type="bullet">
-    ///   <item><b>ANY LENGTH</b> (ISO §2023:13.18.2.4 GR1) — the formal's length IS the argument's, fixed for the
+    ///   <item><b>ANY LENGTH</b> (ISO §2023:13.18.2.4 GR1), the formal's length is the argument's, fixed for the
     ///     activation: the full-string view, width sentinel −1.</item>
-    ///   <item><b>DYNAMIC LENGTH</b> (ISO §2023:13.18.19.4 GR1/GR2) — the length VARIES during execution, minimum
+    ///   <item><b>DYNAMIC LENGTH</b> (ISO §2023:13.18.19.4 GR1/GR2), the length varies during execution, minimum
     ///     zero, maximum the LIMIT phrase: the full-string view whose store carries §2023:8.5.1.10.4's replace-and-
-    ///     truncate rule. §2023:13.18.19.3 SR1 makes the PICTURE of a dynamic-length item exactly ONE symbol, so the
+    ///     truncate rule. §2023:13.18.19.3 SR1 makes the PICTURE of a dynamic-length item exactly one symbol, so the
     ///     fixed arm would deliver a one-character formal for every such crossing.</item>
-    ///   <item><b>fixed</b> — the declared width window (§2023:14.2.3 GR8: the callee touches only its formal's
+    ///   <item><b>fixed</b>, the declared width window (§2023:14.2.3 GR8: the callee touches only its formal's
     ///     character positions).</item>
     /// </list>
-    /// The BY VALUE leg is the detached value copy (§2023:14.2.3 GR10), whose record is of the FORMAL's description, so an
-    /// elementary numeric formal's profile rides along. A BY VALUE dynamic-length formal cannot arise — §2023:14.2.2 SR2 admits
-    /// only class numeric, message-tag, object or pointer BY VALUE — so the dynamic arm is stated first without a mode test.</summary>
+    /// The BY VALUE leg is the detached value copy (§2023:14.2.3 GR10), whose record is of the formal's description, so an
+    /// elementary numeric formal's profile rides along. A BY VALUE dynamic-length formal cannot arise (§2023:14.2.2 SR2 admits
+    /// only class numeric, message-tag, object or pointer BY VALUE) so the dynamic arm is stated first without a mode test.</summary>
     private EmitExpr FormalTextCarrier(EmitBuilder b, TreeEmission tree, LinkageFormal f, int fixedWidth, DataEmitter seeds)
     {
         var position = b.Constant(Int, f.Position);
@@ -73,27 +73,27 @@ internal sealed class ActivatedFormalEmitter
             numeric ? b.Constant(AtomArray, null) : GroupFormalAtoms(b, _atoms, f.Item), UnboundFactory(b, f, fixedWidth, seeds));
     }
 
-    /// <summary>The factory of a character-carried formal's UNBOUND value, which an unchecked
+    /// <summary>The factory of a character-carried formal's unbound value, which an unchecked
     /// reference to the formal reads when its argument is OMITTED (the documented §2023:14.9.4.4 GR12 leniency,
-    /// docs/CONFORMANCE.md DOC-A.1-141): the same category-default value its declared carrier starts with at the
+    /// docs/conformance DOC-A.1-141): the same category-default value its declared carrier starts with at the
     /// main-program entry (<see cref="DataEmitter.UnboundFormalCarrierNode"/>), so an omitted formal and an unbound one
-    /// read alike — spaces, boolean zeros, a numeric zero image — in every arm. A static lambda: it captures nothing.</summary>
+    /// read alike (spaces, boolean zeros, a numeric zero image) in every arm. A static lambda: it captures nothing.</summary>
     private static Lambda UnboundFactory(EmitBuilder b, LinkageFormal f, int width, DataEmitter seeds) =>
         b.Lambda(null, [], b.Block(b.Return(seeds.UnboundFormalCarrierNode(f.Item, Math.Max(1, width)))), new GenericInstance(RuntimeRefs.Types.Func_1, [Text]), isStatic: true);
 
     /// <summary>A fixed-length GROUP formal's §2023:8.5.1.12 atoms, the one fact a VARIABLE-LENGTH group argument
-    /// needs to meet it (ISO §2023:14.8.2.2 / §2023:8.5.1.12.2) — its atoms when it has a table or a variable-length member,
+    /// needs to meet it (ISO §2023:14.8.2.2 / §2023:8.5.1.12.2): its atoms when it has a table or a variable-length member,
     /// the empty array when it has none (its length is then the whole description), and null for a formal that is not a
     /// group, which no variable-length group is compatible with (§2023:8.5.1.12.1).</summary>
     internal static EmitExpr GroupFormalAtoms(EmitBuilder b, GroupAtomTable table, DataItem formal) =>
-        // A bit / national group crosses as its ELEMENTARY value (BoundaryImages.BoundaryImage), which has no §2023:8.5.1.12 image layout to meet.
+        // A bit / national group crosses as its elementary value (BoundaryImages.BoundaryImage), which has no §2023:8.5.1.12 image layout to meet.
         !ItemCategory.IsGroupItem(formal) || formal.IsAsIfElementary || VariableLengthCompatibility.GroupAtoms(formal) is not { } atoms ? b.Constant(AtomArray, null)
         : VariableLengthCompatibility.HasTableOrVariable(atoms) ? table.RefNode(b, atoms)
         : b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [RuntimeRefs.Types.GroupAtom]), null);
 
-    /// <summary>⛔ THE ONE ADOPTION EXPRESSION for a formal's carrier at the activation boundary — one arm per
+    /// <summary>The one adoption expression for a formal's carrier at the activation boundary: one arm per
     /// <see cref="CallCrossing"/>, each with its BY REFERENCE (§2023:14.2.3 GR8 aliasing) and BY VALUE (GR10
-    /// detached copy) form. <paramref name="textWidth"/> is the character arm's window — the formal's PICTURE length for a
+    /// detached copy) form. <paramref name="textWidth"/> is the character arm's window: the formal's PICTURE length for a
     /// resident formal, its whole record image for a round-tripped one.</summary>
     private EmitExpr FormalAdopt(EmitBuilder b, TreeEmission tree, LinkageFormal f, CallCrossing crossing, int textWidth, DataEmitter seeds)
     {
@@ -103,27 +103,27 @@ internal sealed class ActivatedFormalEmitter
         {
             CallCrossing.Native => b.Call(new MethodInstance(f.ByValue ? RuntimeRefs.CobolArgAdapt.NumValue : RuntimeRefs.CobolArgAdapt.Num, [carrier]), null, Args(b), position,
                 tree.Places.ProfileValue(f.Item), b.Constant(Int, f.Item.Pic!.Scale)),
-            // The managed slot aliases (or, BY VALUE, copies) the caller's REFERENCE — §2023:14.2.3 GR10 makes that copy "a SET statement" for a formal of class object or
+            // The managed slot aliases (or, BY VALUE, copies) the caller's REFERENCE: §2023:14.2.3 GR10 makes that copy "a SET statement" for a formal of class object or
             // pointer, which is the reference copy itself; §2023:14.8.2.3.2 forces both sides to the same category and class, so the carrier type is the same T on both ends.
             CallCrossing.Managed => b.Call(new MethodInstance(f.ByValue ? RuntimeRefs.CobolArgAdapt.SlotValue : RuntimeRefs.CobolArgAdapt.Slot, [carrier]), null, Args(b), position),
-            // §2023:8.5.1.12's component carrier, adopted whole — the receiving group's own FromVarImage re-fits both halves. The formal's own atoms ride along so a
+            // §2023:8.5.1.12's component carrier, adopted whole: the receiving group's own FromVarImage re-fits both halves. The formal's own atoms ride along so a
             // FIXED-length group argument can be met at the spans the pair corresponds at (§2023:14.8.2.2) and a variable-length one of another shape is rebuilt in the formal's.
             CallCrossing.VarGroup => b.Call(f.ByValue ? RuntimeRefs.CobolArgAdapt.VarGroupValue : RuntimeRefs.CobolArgAdapt.VarGroup, null, Args(b), position, FormalAtoms(b, _atoms, f.Item)),
             _ => FormalTextCarrier(b, tree, f, textWidth, seeds),
         };
     }
 
-    /// <summary>An ANY LENGTH item's initial character — a clear bit for a boolean item, a space otherwise (the alphanumeric and national initial state). ONE answer for the
+    /// <summary>An ANY LENGTH item's initial character: a clear bit for a boolean item, a space otherwise (the alphanumeric and national initial state). One answer for the
     /// program ABI's <c>CobolArgAdapt.ReturningSeed</c> and the method ABI's <c>__retLen</c> seed (<c>MethodEmitter</c>).</summary>
     internal static char AnyLengthFillChar(PicInfo pic) => pic.Category is PicCategory.Boolean ? '0' : ' ';
 
     /// <summary>The <c>T</c> of the formal's <c>ManagedPointer&lt;T&gt;</c> field, one per crossing form, for the program class's carrier and presence members and the
-    /// <c>Call</c> body (kb/Work PB6902). Native AND Managed carry the formal's OWN cell type (<see cref="StorageEmitTypes.ElementTreeType"/>): a wide or unsigned numeric
+    /// <c>Call</c> body. Native and Managed carry the formal's own cell type (<see cref="StorageTypes.ElementTreeType"/>): a wide or unsigned numeric
     /// formal gets its own carrier-typed cell, never a <c>ManagedPointer&lt;long&gt;</c> its carrier-typed reads could not compile against, and a pointer/object-reference
-    /// formal gets its own cell, never a <c>ManagedPointer&lt;string&gt;</c> SPACE IMAGE. A VARIABLE-LENGTH group formal takes the §2023:8.5.1.12 component carrier: its
+    /// formal gets its own cell, never a <c>ManagedPointer&lt;string&gt;</c> space image. A VARIABLE-LENGTH group formal takes the §2023:8.5.1.12 component carrier: its
     /// storage has no fixed record window. Every other crossing is the character image.
-    /// <para>⛔ THE INVARIANT <c>LinkageCarrierDriftTests</c> pins: a formal crosses as a CHARACTER IMAGE only when its own storage IS a C# string. Any class the data model gives
-    /// a non-string carrier and this dispatch does not name is therefore a RED TEST, not a silently space-filled cell.</para></summary>
+    /// <para>The invariant <c>LinkageCarrierDriftTests</c> pins: a formal crosses as a character image only when its own storage is a C# string. Any class the data model gives
+    /// a non-string carrier and this dispatch does not name is therefore a red test, not a silently space-filled cell.</para></summary>
     internal static EmitType FormalCarrierTreeType(LinkageFormal f, CallCrossing crossing) => crossing switch
     {
         CallCrossing.Native or CallCrossing.Managed => f.Item.ElementTreeType(),
@@ -148,9 +148,9 @@ internal sealed class ActivatedFormalEmitter
         var copyLocals = new Dictionary<LinkageFormal, Local>();
         using (b.Family(EmitFamily.ParametersAndLinkage))
         {
-            // §2023:14.9.4.4 GR3e runs OUTSIDE this method: the external-conformance check is an activation-ATTEMPT step that precedes GR3g's transfer of control, so the
+            // §2023:14.9.4.4 GR3e runs outside this method: the external-conformance check is an activation-ATTEMPT step that precedes GR3g's transfer of control, so the
             // activation boundary calls ICobolProgram.DescribeExternals() before Call(). Keeping it here would make every EC-EXTERNAL raise indistinguishable from an exception
-            // escaping the callee's BODY, which is the fact GR3i turns on.
+            // escaping the callee's body, which is the fact GR3i turns on.
             if (!unit.Initial && !unit.Recursive) body.AddRange(AutomaticData(b, tree, self, unit, ctx));
             foreach (var (f, place, crossing) in formals) body.AddRange(Adoption(b, tree, images, f, place, crossing, seeds, copyLocals));
             // An ANY LENGTH RETURNING item (§2023:13.18.2.3 SR3b) has no length of its own: §2023:13.18.2.4 GR1b makes it "the length of the corresponding … returning item of
@@ -161,7 +161,7 @@ internal sealed class ActivatedFormalEmitter
                     b.Constant(new PrimitiveType(Primitive.Char), ActivatedFormalEmitter.AnyLengthFillChar(anyPic)), b.Constant(Int, anyPic.Length))));
         }
         body.Add(b.Do(b.Store(asCalled, b.Constant(Flag, true))));
-        // The activation's LOCAL-STORAGE cells end with it (ISO §2023:8.6.4 — "persists while that instance of the runtime element is in active state"), for EVERY kind of
+        // The activation's LOCAL-STORAGE cells end with it (ISO §2023:8.6.4, "persists while that instance of the runtime element is in active state"), for every kind of
         // unit: a fresh INITIAL / RECURSIVE instance and the cached singleton alike. A pointer returned past this point names storage that is not a valid address (§2023:8.6.5;
         // §2023:13.18.5.4 GR4). The same DataBindResult.LifetimeOfCell answer the cell's declaration modifier reads, so a cell cannot be declared per-activation and never ended.
         var ended = ImmutableArray.CreateBuilder<EmitStmt>();
@@ -170,8 +170,8 @@ internal sealed class ActivatedFormalEmitter
             ended.Add(b.Do(b.Call(RuntimeRefs.StorageCell.End, b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, cell, RuntimeRefs.Types.StorageCell, false))),
                 b.Constant(RuntimeRefs.Types.StorageEnd, (int)StorageEnd.ActivationEnded))));
         var activation = b.Do(b.Call(activate, b.Load(b.ThisAt(self))));
-        // Store a COPIED formal back into the caller's storage at activation end (§2023:14.2.3 GR8/GR9; a BY CONTENT cell absorbs it invisibly; a BY VALUE formal is
-        // SKIPPED — its stores must never reach the caller, §2023:14.2.3 GR10). An area formal laid over its argument's own cell has no copy: its local carrier was never set,
+        // Store a copied formal back into the caller's storage at activation end (§2023:14.2.3 GR8/GR9; a BY CONTENT cell absorbs it invisibly; a BY VALUE formal is
+        // skipped, its stores must never reach the caller, §2023:14.2.3 GR10). An area formal laid over its argument's own cell has no copy: its local carrier was never set,
         // so its guard is false.
         var copyOuts = formals.Where(x => !x.Formal.CarrierResident && x.Place is not null && !x.Formal.ByValue).ToList();
         if (copyOuts.Count == 0)
@@ -179,9 +179,9 @@ internal sealed class ActivatedFormalEmitter
         else
         {
             using var family = b.Family(EmitFamily.ParametersAndLinkage);
-            // ⛔ THE ACTIVATION ENDS TWO WAYS THAT OWE THE COPY-OUT: it returns, or a USE procedure that did not complete normally terminated the format 1 SORT whose range
+            // The activation ends two ways that owe the copy-out: it returns, or a USE procedure that did not complete normally terminated the format 1 SORT whose range
             // activated it (§2023:14.9.40.4 GR17; GR10/GR13 put this activation in that range), and the SORT's signal unwinds it to the statement's landing. The activator resumes
-            // after that SORT, so the stores this element made through a copied BY REFERENCE formal must reach it either way — "the same storage area as the argument"
+            // after that SORT, so the stores this element made through a copied BY REFERENCE formal must reach it either way: "the same storage area as the argument"
             // (§2023:14.2.3 GR8). A condition that terminates the run unit owes nothing, so it is not noted.
             var done = b.NewLocal("__ended", Flag);
             body.Add(b.Commented(b.LocalDecl(done, b.Constant(Flag, false)), "returned, or ended with a terminated SORT's range (§2023:14.9.40.4 GR17)"));
@@ -217,11 +217,11 @@ internal sealed class ActivatedFormalEmitter
             new PrimitiveType(Primitive.Void), Nullability.Oblivious, false, Visibility.Public, b.Block(body.ToImmutable()), []));
     }
 
-    /// <summary>⛔ THE ACTIVATION'S AUTOMATIC DATA of a cached-singleton unit (neither INITIAL nor RECURSIVE), placed in its initial state at every CALL activation entry. LOCAL-STORAGE
-    /// is AUTOMATIC data (ISO §2023:13.6.4 GR1): "placed in the initial state every time the … program … is activated" (§2023:14.6.2.3.2) — for an INITIAL or RECURSIVE unit the
-    /// fresh instance per activation already IS that state, but a cached singleton re-enters the SAME instance, so its LS roots re-initialize here through the SAME composed
+    /// <summary>The activation's AUTOMATIC data of a cached-singleton unit (neither INITIAL nor RECURSIVE), placed in its initial state at every CALL activation entry. LOCAL-STORAGE
+    /// is AUTOMATIC data (ISO §2023:13.6.4 GR1): "placed in the initial state every time the … program … is activated" (§2023:14.6.2.3.2), for an INITIAL or RECURSIVE unit the
+    /// fresh instance per activation already is that state, but a cached singleton re-enters the same instance, so its LS roots re-initialize here through the same composed
     /// initializers the field declarations carry (§2023:13.18.63 VALUE semantics). An LS table's INDEXED BY cell resets with its table.
-    /// <para>⛔ A CELL-BACKED root has no root field — a BASED item's storage is its implicit data-address pointer and an ADDRESS-OF-taken record's is its StorageCell — so those
+    /// <para>A cell-backed root has no root field (a BASED item's storage is its implicit data-address pointer and an ADDRESS-OF-taken record's is its StorageCell) so those
     /// channels are re-seeded by the one per-activation seed the method arm uses (<see cref="ObjectCellEmitter.ActivationPointerSeeds"/>): §2023:14.6.2.3.2 action 5 "The address
     /// of each based item is set to null", and the record's cell starts at its initial image. The activation's non-formal LINKAGE roots join it: §2023:8.6.5 ends a
     /// linkage-section based association "at the end of the execution of the runtime element", so the next activation starts with none (a formal's storage is the
@@ -239,12 +239,12 @@ internal sealed class ActivatedFormalEmitter
         foreach (var root in unit.Data.Forest.LocalStorageRoots)
         {
             if (linkage.SuppressedRootFields.Contains(root.ClrName)) continue;
-            if (root.IsAliasView) continue;   // Tier-A view — no field
-            if (fields.MethodRedefinesBackingDeclNode(root) is var (backing, image))   // Tier-B canonical → the ONE character area
+            if (root.IsAliasView) continue;   // Tier-A view: no field
+            if (fields.MethodRedefinesBackingDeclNode(root) is var (backing, image))   // Tier-B canonical → the one character area
                 yield return b.Commented(b.Do(b.Store(tree.Places.MemberPlace(backing, RuntimeRefs.Types.CharacterArea), SeedNodes.Area(b, image))),
                     $"LOCAL-STORAGE {root.CobolName} (Tier-B backing) — initial state each activation (§2023:13.6.4 GR1 / §2023:14.6.2.3.2)");
             else if (root.Class is { Tier: RedefinesTier.StringCanonical })
-                continue;   // a non-canonical Tier-B member — a window over the backing, no field
+                continue;   // a non-canonical Tier-B member: a window over the backing, no field
             else
             {
                 var (type, init) = fields.RootDeclNode(root);
@@ -258,13 +258,13 @@ internal sealed class ActivatedFormalEmitter
     }
 
     /// <summary>The adoption of one formal at activation entry.
-    /// <para>A CARRIER-RESIDENT formal aliases the caller's storage per access (§2023:14.2.3 GR8): every reference to it reads and writes through its carrier
-    /// (DataItem.ResidentCarrier). An ANY LENGTH formal (ISO §2023:13.18.2.4 GR1 — its length IS the caller's argument length) takes the FULL-STRING view (the width −1
-    /// sentinel). A BY VALUE formal adopts the DETACHED value-copy cell instead (§2023:14.2.3 GR10 — the activated element's stores reach only the copy).</para>
-    /// <para>⛔ AN AREA FORMAL IS LAID OVER ITS ARGUMENT'S STORAGE (§2023:14.2.3 GR8 — "the activated runtime element operates as if the formal parameter occupies the same
+    /// <para>A carrier-resident formal aliases the caller's storage per access (§2023:14.2.3 GR8): every reference to it reads and writes through its carrier
+    /// (DataItem.ResidentCarrier). An ANY LENGTH formal (ISO §2023:13.18.2.4 GR1, its length is the caller's argument length) takes the full-string view (the width −1
+    /// sentinel). A BY VALUE formal adopts the detached value-copy cell instead (§2023:14.2.3 GR10, the activated element's stores reach only the copy).</para>
+    /// <para>An area formal is laid over its argument's storage (§2023:14.2.3 GR8, "the activated runtime element operates as if the formal parameter occupies the same
     /// storage area as the argument"): its carrier is its class's data-address pointer, set to the argument's own cell area, so nothing is copied and every store either element
-    /// makes is the other's. Only an argument with no cell area — BY CONTENT (GR9's record allocated by the activating element), a BY VALUE formal (GR10's), or storage that is
-    /// not a cell — gets a fresh area FILLED from the argument's carrier; a BY REFERENCE one is stored back at return, and its fresh area records the receiving references made
+    /// makes is the other's. Only an argument with no cell area, BY CONTENT (GR9's record allocated by the activating element), a BY VALUE formal (GR10's), or storage that is
+    /// not a cell, gets a fresh area filled from the argument's carrier; a BY REFERENCE one is stored back at return, and its fresh area records the receiving references made
     /// through it (<c>ManagedPointer.Watch</c>), which a view over storage a store can grow takes back at return. A formal whose area no cell carries (DataBinder.CellCanCarry) is
     /// the one shape whose carrier field takes the copy itself.</para></summary>
     private IEnumerable<EmitStmt> Adoption(EmitBuilder b, TreeEmission tree, BoundaryImages images, LinkageFormal f, Place? place,
@@ -307,16 +307,16 @@ internal sealed class ActivatedFormalEmitter
         filled.Add(place is null ? LoudStmt(b, $"LINKAGE formal '{f.Item.CobolName}' is not resolvable to storage")
             : crossing is CallCrossing.VarGroup ? tree.Places.WriteVarGroupImage(place, value, "LINKAGE formal copy-in of", formalStorage: true)
             : crossing is CallCrossing.Text ? images.BoundaryCopy(place, value)
-            // Native AND Managed write the storage's own value — for a managed slot that is the reference itself, never an image of it.
+            // Native and Managed write the storage's own value, for a managed slot that is the reference itself, never an image of it.
             : tree.Places.Write(place, value));
         if (area is not null && !f.ByValue && place is not null)
             filled.Add(b.Do(b.Call(RuntimeRefs.ManagedPointer_1.Watch.On(carrierType), copyCarrier, b.Load(area))));
         yield return b.If(guard, b.Block(filled.ToImmutable()));
     }
 
-    /// <summary>⛔ THE ONE CLASSIFIER OF A PROGRAM FORMAL'S CROSSING (<see cref="CallCrossing"/>), which types its carrier (<see cref="FormalCarrierTreeType"/>): a CARRIER-RESIDENT
-    /// formal has no place (its storage IS the carrier's Value), so it is classified from its own item; a non-resident one from its place (<paramref name="place"/>), and one whose
-    /// item resolves to NO place keeps the character arm, whose copy-in stages the existing loud — an unresolvable formal must not acquire a silently-typed cell.</summary>
+    /// <summary>The one classifier of a PROGRAM formal's crossing (<see cref="CallCrossing"/>), which types its carrier (<see cref="FormalCarrierTreeType"/>): a carrier-resident
+    /// formal has no place (its storage is the carrier's Value), so it is classified from its own item; a non-resident one from its place (<paramref name="place"/>), and one whose
+    /// item resolves to no place keeps the character arm, whose copy-in lowers to a loud run-time failure: an unresolvable formal must not acquire a silently-typed cell.</summary>
     internal static CallCrossing CrossingOf(LinkageFormal f, PlaceTable places, out Place? place)
     {
         place = f.CarrierResident ? null : places.Of(f.Item);
@@ -334,7 +334,7 @@ internal sealed class ActivatedFormalEmitter
         : b.Convert(b.Load(CarrierField(tree, f, FormalCarrierTreeType(f, crossing))),
             RuntimeRefs.Types.ManagedPointer, ConversionKind.Reference);
 
-    /// <summary>⛔ THE PROGRAM ARM OF THE PRESENCE FACT (§2023:8.8.4.8.4 GR1; <see cref="OmittedProbe.Carrier"/>): true when the argument of the formal whose carrier is
+    /// <summary>The PROGRAM arm of the presence fact (§2023:8.8.4.8.4 GR1; <see cref="OmittedProbe.Carrier"/>): true when the argument of the formal whose carrier is
     /// <paramref name="probe"/>'s was omitted, its carrier's null state. §2023:8.8.4.8.3 SR1 confines the condition to a formal of the element it is written in, so the formal is
     /// one of <paramref name="element"/>'s (a contained program's forward reaches a container formal it sees as a GLOBAL name, GR1c); any other is a binder defect, refused here.</summary>
     internal static EmitExpr CarrierOmitted(EmitBuilder b, TreeEmission tree, ElementEmissionScope element, OmittedProbe.Carrier probe)
@@ -349,20 +349,20 @@ internal sealed class ActivatedFormalEmitter
     private static EmitPlace CarrierField(TreeEmission tree, LinkageFormal f, EmitType carrierType) =>
         tree.Places.FormalCarrierPlace(f.CarrierField, new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [carrierType]));
 
-    /// <summary>⛔ THE RETURNING DELIVERY (ISO §2023:14.6.5 — "The result of the execution of a program, function, or
+    /// <summary>The RETURNING delivery (ISO §2023:14.6.5, "The result of the execution of a program, function, or
     /// method that specifies a RETURNING phrase in its procedure division header, is the content of the data
-    /// item referenced by that RETURNING phrase"), with the SENDING item's description beside its content
-    /// — the receiver's arrives on <c>__ret</c> itself (<c>CobolArg</c>):
+    /// item referenced by that RETURNING phrase"), with the sending item's description beside its content,
+    /// the receiver's arrives on <c>__ret</c> itself (<c>CobolArg</c>):
     /// <list type="bullet">
-    /// <item>a strongly-typed group with an object-reference or pointer leaf — its AREA, the characters and references of its cell;</item>
-    /// <item>a variable-length group — its §2023:8.5.1.12 carrier plus its layout (§2023:14.8.3.2's compatibility
+    /// <item>a strongly-typed group with an object-reference or pointer leaf, its AREA, the characters and references of its cell;</item>
+    /// <item>a variable-length group, its §2023:8.5.1.12 carrier plus its layout (§2023:14.8.3.2's compatibility
     /// sentence admits a FIXED-length receiver, which the runtime meets at the corresponding spans);</item>
-    /// <item>a fixed-length group with a table — its image plus its layout (the same sentence, other way
+    /// <item>a fixed-length group with a table, its image plus its layout (the same sentence, other way
     /// round);</item>
-    /// <item>a fixed-point numeric item, and a floating-point one held as its image (a redefined one) — its content plus its <c>NumProfile</c>: §2023:14.8.3.3 gives a conforming
+    /// <item>a fixed-point numeric item, and a floating-point one held as its image (a redefined one), its content plus its <c>NumProfile</c>: §2023:14.8.3.3 gives a conforming
     /// receiver the same PICTURE and USAGE, so the delivery is a content transfer under that one description,
     /// never a re-parse of the text as a number;</item>
-    /// <item>anything else — its content alone.</item>
+    /// <item>anything else, its content alone.</item>
     /// </list></summary>
     private static EmitExpr ReturningDelivery(EmitBuilder b, TreeEmission tree, BoundaryImages images, ArgumentFacts facts, Place ret)
     {

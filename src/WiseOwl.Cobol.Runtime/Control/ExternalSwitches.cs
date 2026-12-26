@@ -3,9 +3,9 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The static facade over the run unit's <see cref="SwitchStore"/> (the emitted surface — switch-status
-/// conditions emit <c>ExternalSwitches.Get</c> and SET Format 3 emits <c>ExternalSwitches.Set</c>; kept
-/// name-stable pre-G8). Forwards to <c>RunUnit.Current.Switches</c>.
+/// The static facade over the run unit's <see cref="SwitchStore"/> (the emitted surface, switch-status
+/// conditions emit <c>ExternalSwitches.Get</c> and SET Format 3 emits <c>ExternalSwitches.Set</c>).
+/// Forwards to <c>RunUnit.Current.Switches</c>.
 /// </summary>
 [GeneratedCodeCallable]
 public static class ExternalSwitches

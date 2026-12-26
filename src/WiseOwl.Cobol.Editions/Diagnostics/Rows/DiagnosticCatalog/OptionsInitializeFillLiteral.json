@@ -11,12 +11,10 @@
   ],
   "no1985Reason": "No1985Options",
   "comment": [
-    "The OPTIONS INITIALIZE clause's ONE syntax rule. ⛔ \"hexadecimal-alphanumeric literal\" is a",
-    "DEFINED TERM, not loose wording for \"alphanumeric or hex\": §2023:8.3.3.2.2 gives the alphanumeric literal exactly",
-    "two formats — format 1 `\"…\"` / `'…'` and format 2 `X\"…\"` / `X'…'` — and \"hexadecimal-alphanumeric\" names",
-    "format 2. So `INITIALIZE ALL TO \"Z\"` is NOT a conforming spelling; `X\"5A\"` is. Measured on 41bf3492, the",
-    "decoder took `raw[0]` for ANY shape, so `INITIALIZE ALL TO \"AB\"` silently became 'A' — a fill character the",
-    "program never asked for, from a literal the standard does not admit."
+    "The OPTIONS INITIALIZE clause's one syntax rule. \"hexadecimal-alphanumeric literal\" is a",
+    "defined term, not loose wording for \"alphanumeric or hex\": §2023:8.3.3.2.2 gives the alphanumeric literal exactly",
+    "two formats, format 1 `\"…\"` / `'…'` and format 2 `X\"…\"` / `X'…'`, and \"hexadecimal-alphanumeric\" names",
+    "format 2. So `INITIALIZE ALL TO \"Z\"` is not a conforming spelling; `X\"5A\"` is."
   ],
   "arms": [
     {

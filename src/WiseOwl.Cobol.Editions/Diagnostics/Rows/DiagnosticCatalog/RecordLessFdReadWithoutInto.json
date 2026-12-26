@@ -15,7 +15,7 @@
   ],
   "no1985Rule": "The permission to omit an FD's record description entries is COBOL-2002's; 1985 requires them with no exception (§1985:VII.3.2.3 SR3, VIII.3.2.3 SR3, IX.3.2.3 SR3), so at 85 a record-less FD is refused under COBOL1837 and no READ rule of it arises.",
   "doc": [
-    "COBOL3983 — the READ half of the record-less entry's verb rules. The implied record",
+    "COBOL3983: the READ half of the record-less entry's verb rules. The implied record ",
     "<c>FileSectionBinder.MaterializeImpliedRecord</c> builds has no record-name, so a READ without INTO would fill an",
     "area the program can never name; the standard gives that READ no meaning, because §2023:14.9.30.4 GR6 defines the",
     "implied record only for the INTO form. SR3 b), the WRITE/REWRITE half, needs no code of its own: the",

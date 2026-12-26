@@ -36,7 +36,7 @@ public sealed record LocalDecl(Local Local, EmitExpr? Init) : EmitStmt
 {
     /// <summary>The value is set before a run of COBOL statements and read after it, so a back end holds it in the local and never on the evaluation stack: the
     /// CLR's compiler records the place of a statement only where the evaluation stack is empty, and the stack trace of an exception would
-    /// name another statement (kb/Work PB9226).</summary>
+    /// name another statement.</summary>
     public bool HeldAcrossStatements { get; init; }
 }
 
@@ -49,7 +49,7 @@ public sealed record If(EmitExpr Condition, Block Then, Block? Else) : EmitStmt;
 /// <summary><c>while</c>.</summary>
 public sealed record While(EmitExpr Condition, Block Body) : EmitStmt;
 
-/// <summary><c>for (T a = x, b = y; condition; step) body</c> (kb/Work PB6912 step 3: the published record's walk over a table's occurrences; kb/Work PB6894: the §2023:14.6.9.2
+/// <summary><c>for (T a = x, b = y; condition; step) body</c> (the published record's walk over a table's occurrences; the §2023:14.6.9.2
 /// element moves, whose bound is a second variable): <paramref name="Init"/> declares the loop's variables in order, one declaration of one type as C# states it, each in scope
 /// in the declarators after it, <paramref name="Condition"/>, <paramref name="Step"/> and <paramref name="Body"/> only; <paramref name="Step"/> runs after each pass of the body.
 /// An IL emitter lowers it as C# does: the inits in order, a branch to the condition, the body, the step, and the condition's branch back to the body.</summary>
@@ -73,7 +73,7 @@ public sealed record SwitchSection(ImmutableArray<int> Values, Block Body) : Emi
 /// <summary>A jump on an <c>int</c>; <paramref name="Default"/> runs when no section matches.</summary>
 public sealed record Switch(EmitExpr Value, ImmutableArray<SwitchSection> Sections, Block? Default) : EmitStmt;
 
-/// <summary>One case label of a <see cref="StringSwitchSection"/> (kb/Work PB6882 decision 3, PB6908). The labels of a switch are tried in the order they are written, so a
+/// <summary>One case label of a <see cref="StringSwitchSection"/>. The labels of a switch are tried in the order they are written, so a
 /// guard sees only a value no earlier label took.</summary>
 [EmitNode]
 public abstract record SwitchCase : EmitNode;
@@ -113,7 +113,7 @@ public sealed record CatchClause(EmitType ExceptionType, Local? Variable, EmitEx
 public sealed record Try(Block Body, ImmutableArray<CatchClause> Catches, Block? Finally) : EmitStmt;
 
 /// <summary>
-/// ⛔ A LOCAL FUNCTION (kb/Work PB6907; C# <c>int __MDispatch(int __startPc, int __exitPc, bool __direct = false) { … }</c>): a function declared inside a body, in scope in the
+/// A local function (C# <c>int __MDispatch(int __startPc, int __exitPc, bool __direct = false) { … }</c>): a function declared inside a body, in scope in the
 /// whole block that declares it (a call may precede the declaration) and in no other. Its body reads and writes the enclosing body's locals declared before it (it captures
 /// them: an OO method's dispatcher and USE machinery reach the method's data so, and a local of the method's name shadows a member of the class, §2023:14.9.49.4 GR4a); a
 /// <see cref="ParamPlace"/> in it names one of <paramref name="Parameters"/>, never the enclosing method's. It is an instance function where the enclosing body has an instance.
@@ -123,7 +123,7 @@ public sealed record Try(Block Body, ImmutableArray<CatchClause> Catches, Block?
 public sealed record LocalFunctionDecl(LocalFunction Function, ImmutableArray<ParameterDecl> Parameters, Block Body) : EmitStmt;
 
 /// <summary>
-/// The COBOL statement boundary (the plan's section 2.2): code inside it belongs to the statement whose <paramref name="Span"/> it carries (the span holds the verb's
+/// The COBOL statement boundary: code inside it belongs to the statement whose <paramref name="Span"/> it carries (the span holds the verb's
 /// end column). Both printers derive their sequence points from this one structure. Code outside every scope is the dispatcher scaffolding and the prologues.
 /// </summary>
 public sealed record StatementScope(StatementSpan Span, Block Body) : EmitStmt;

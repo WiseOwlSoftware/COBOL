@@ -1062,7 +1062,7 @@ public static partial class DiagnosticArms
     {
         public static readonly DiagnosticArm ValueLiesOutsideImplementorDefinedExponent = new(DiagnosticCatalog.FloatingLiteral,
             "floating-point numeric literal '{0}': its value lies outside the implementor-defined exponent range for a "
-            + "floating-point literal — the decimal128 range, about 1E-6176 to 9.99E+6144 (ISO {cite0}; {cite1} r2; CONFORMANCE.md "
+            + "floating-point literal — the decimal128 range, about 1E-6176 to 9.99E+6144 (ISO {cite0}; {cite1} r2; docs/conformance "
             + "§7)",
             new ArmCitation("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", "§2002:8.3.1.2.2.2 SR3", "§2014:8.3.1.2.2.2 SR3"),
             new ArmCitation("§2014:8.8.1.5.1", "§2023:8.8.1.5.2", "§2014:8.8.1.5.1", "§2014:8.8.1.5.1"));

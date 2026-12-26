@@ -11,15 +11,15 @@ using WiseOwl.Cobol.Lowering.Verbs;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ THE STATIC STORAGE OF A UNIT WHOSE EVERY ACTIVATION HAS AN INSTANCE OF ITS OWN (a recursive program, a function; <c>DataBindResult.HasStaticStorage</c>). ISO
+/// The static storage of a unit whose every activation has an instance of its own (a recursive program, a function; <c>DataBindResult.HasStaticStorage</c>). ISO
 /// §2023:8.6.4: "For static items that are not object data, there is one copy in a run unit." The static items are therefore never .NET statics, of which there is one copy in a
-/// PROCESS: they are the instance fields of one object, of the class <c>__Statics</c> nested in the unit's class, which the module's registrar creates when a run unit registers
+/// process: they are the instance fields of one object, of the class <c>__Statics</c> nested in the unit's class, which the module's registrar creates when a run unit registers
 /// the module (<see cref="ModuleRegistrarEmitter"/>). The object belongs to that run unit's program table: its <c>__New</c> is the unit's activation factory, which hands it to
 /// every instance (the field <c>__statics</c>), and its <c>__Reset</c> is the initial state a CANCEL restores (§2023:14.9.5.4 GR3). So two run units of one process have two
 /// objects, the first activation in a run unit finds the initial state (§2023:14.6.2.3.2 case 1), and what the items refer to is released with the run unit (§2023:14.6.11 GR3,
 /// GR4 and GR6).
-/// <para>Which data members are in it is <c>StorageTierSlice.IsStaticMember</c>'s answer; the registration guard of the unit's files and the attribute settings of its screen
-/// records stand beside them.</para>
+/// <para>Which data members are in it is <c>StorageTierSlice.IsStaticMember</c>'s answer; the registration guard of the unit's files, the attribute settings of its screen
+/// records, the state of its reports and of its communication descriptions stand beside them.</para>
 /// </summary>
 internal static class StaticStorage
 {
@@ -53,6 +53,8 @@ internal static class StaticStorage
         members.AddRange(data.StaticFields());
         members.AddRange(ObjectCellEmitter.StaticBackings(ctx, b, unit.Data));
         members.AddRange(ScreenSectionEmitter.StaticAttributeFields(b, unit.Data));
+        members.AddRange(ReportSectionEmitter.StaticStateFields(b, unit.Data));
+        members.AddRange(CommunicationEmitter.StaticFields(b, unit.Data));
         members.Add(Factory(b, unit, self));
         members.Add(data.StaticReset(self));
         return b.Stamp(new TypeDecl(MemberNames.StaticStorageClass, TypeDeclKind.SealedClass, Visibility.Internal, [], members.ToImmutable(), []));
@@ -67,7 +69,7 @@ internal static class StaticStorage
             b.Block(b.Return(b.Convert(made, Program, ConversionKind.Reference))), [])) with { BlankLinesBefore = 1 };
     }
 
-    /// <summary>⛔ THE ONE CONSTRUCTION OF AN INSTANCE OF <paramref name="unit"/>'s CLASS, as the class's constructor takes it (<c>ProgramClassEmitter</c>): the instance of the
+    /// <summary>The one construction of an instance of <paramref name="unit"/>'s class, as the class's constructor takes it (<c>ProgramClassEmitter</c>): the instance of the
     /// container for a contained program, then the static storage for a unit that has one.</summary>
     public static EmitExpr NewInstance(EmitBuilder b, BoundUnit unit, ModuleType self, EmitExpr container, EmitExpr? storage)
     {

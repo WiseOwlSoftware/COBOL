@@ -13,7 +13,7 @@
   "citation": "ISO §2023:4.2.10",
   "rule1985": "§1985:I.1.5.2.5.2",
   "doc": [
-    "COBOL0313 — a word this implementation reserves for a nonstandard extension (the parse-layer twin is",
+    "COBOL0313: a word this implementation reserves for a nonstandard extension (the parse-layer twin is",
     "<c>DiagnosticDescriptors.COBOL0313</c>, which composes the message where the parse fails)."
   ]
 }

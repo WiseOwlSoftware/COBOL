@@ -10,7 +10,7 @@
   ],
   "citation": "§2023:14.9.31.3",
   "no1985Rule": "The 1985 SEND and RECEIVE take a cd-name, not a literal or message-tag operand (§1985:XIV.3.6.3 SR1: \"Cd-name-1 must reference an output CD or input-output CD\"; §1985:XIV.3.5.3 SR1: \"Cd-name-1 must reference an input CD or input-output CD\"), so the 2023 operand-class rules have no 1985 counterpart; the 2023 statements are refused at 85 by the gate async-messaging-2023 (COBOL0900).",
-  "doc": "COBOL6265 — an operand of the asynchronous messaging facility's SEND or RECEIVE is not of the class its syntax rule requires.",
+  "doc": "COBOL6265: an operand of the asynchronous messaging facility's SEND or RECEIVE is not of the class its syntax rule requires.",
   "arms": [
     {
       "name": "Literal1NotAlphanumericNationalLiteral",

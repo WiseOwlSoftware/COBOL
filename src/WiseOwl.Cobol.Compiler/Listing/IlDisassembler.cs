@@ -13,7 +13,7 @@ using WiseOwl.Cobol.Listing.Text;
 namespace WiseOwl.Cobol.Compiler.Listing;
 
 /// <summary>
-/// ⛔ THE ONE DECODER OF IL (DESIGN-listing.md section 6.9): the instructions of a stretch of a method body, each with its offset, its name
+/// The one decoder of IL: the instructions of a stretch of a method body, each with its offset, its name
 /// and its operand resolved through the assembly's metadata (ECMA-335 partition III). It reads only the produced assembly, so it is the
 /// true object code under every backend.
 /// </summary>
@@ -118,7 +118,7 @@ internal static class IlDisassembler
     }
 
     /// <summary>An integer operand's text, made once for each small number a body writes thousands of times (a local's index, a short
-    /// constant): the object code of a program is mostly such operands (DESIGN-listing.md section 9).</summary>
+    /// constant): the object code of a program is mostly such operands.</summary>
     private static string Number(int value) =>
         value >= SmallMin && value < SmallMin + s_small.Length ? s_small[value - SmallMin] : value.ToString(CultureInfo.InvariantCulture);
 
@@ -135,7 +135,7 @@ internal static class IlDisassembler
         return names.TryGetValue(key, out string? text) ? text : names[key] = ObjectCodeText.Offset(offset);
     }
 
-    /// <summary>⛔ THE ONE NAMING OF A METADATA TOKEN the object code prints: an instruction's field, method, type, token or signature
+    /// <summary>The one naming of a metadata token the object code prints: an instruction's field, method, type, token or signature
     /// operand, and an exception-handling clause's catch type (<see cref="ObjectCodeMapReader"/>), each through
     /// <see cref="MetadataNames.Of"/> and named once per assembly in <paramref name="names"/>.</summary>
     public static string TokenName(MetadataReader metadata, int token, Dictionary<int, string> names) =>

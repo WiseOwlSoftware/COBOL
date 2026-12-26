@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE ACCEPT STATEMENT AS EMIT-TREE NODES (the plan's P3; DESIGN-emit-tree.md section 4). Format 1 (§2023:14.9.1.4 GR1 to GR5) is one store of the device's characters,
+/// The ACCEPT statement as emit-tree nodes. Format 1 (§2023:14.9.1.4 GR1 to GR5) is one store of the device's characters,
 /// <c>AcceptSource.Device(size)</c> (<c>DeviceBoolean</c> for a boolean receiver), "the same size as the receiving data item" (GR3, GR4:
 /// <see cref="ReceivingStore.CharacterPositions(EmitBuilder, PlaceTree, Place)"/>), aligned left and not by the MOVE rules; a fixed-point numeric receiver takes GR1's
 /// implementor-defined conversion in the form the compilation selected (<c>--numeric-display</c>: <c>AcceptSource.DeviceNumeric</c> under <c>decimal</c>, <c>ZonedImage.ParseDisplay</c>
@@ -37,7 +37,8 @@ internal static class AcceptNodes
         return Device(b, tree.Places, target, form, comma, NumvalFArgumentRules.Of(ctx.Data.DialectLevel));
     }
 
-    /// <summary>The clock reading of <paramref name="a"/> stored into its conceptual item (§2023:14.9.1.4 GR7 to GR12), or false when the item is one the tree cannot state.</summary>
+    /// <summary>The clock reading of <paramref name="a"/> stored into its conceptual item (§2023:14.9.1.4 GR7 to GR12). Throws when the item has no
+    /// numeric store carrier or profile.</summary>
     public static EmitStmt BuildClock(EmitContext ctx, BoundAccept a)
     {
         var tree = ctx.RequiredTree("ACCEPT FROM DATE, DAY, DAY-OF-WEEK or TIME");
@@ -51,7 +52,7 @@ internal static class AcceptNodes
     private static EmitStmt Device(EmitBuilder b, PlaceTree places, Place target, NumericDisplayForm form, bool comma, NumvalFArgumentRules numvalF)
     {
         var item = target.Item;
-        // A reference-modified receiver: the slice's evaluated length IS the transfer size, and the splice left-justifies and space-fills into the slice (§2023:8.4.3.3.4 GR6),
+        // A reference-modified receiver: the slice's evaluated length is the transfer size, and the splice left-justifies and space-fills into the slice (§2023:8.4.3.3.4 GR6),
         // which coincides with GR4's left-aligned store.
         if (target is RefModPlace slice) return places.Write(slice, b.Call(RuntimeRefs.AcceptSource.Device, null, places.SlicePositions(slice)));
         // A dynamic-length receiver has no size to fill: "The new length of the dynamic-length elementary item is determined by the length of new content" (§2014:8.5.1.7.3,
@@ -63,7 +64,7 @@ internal static class AcceptNodes
             var content = b.Call(RuntimeRefs.AcceptSource.DeviceContent, null, length, b.Constant(Int, item.DynMaxSize));
             return b.Block([.. places.ReferenceElements([target], AccessDir.Receiving), places.Write(target, ReceivingStore.DynamicCharacters(b, item, content))]);
         }
-        // The transfer size is the receiver's AT EXECUTION (GR3, GR4; an ANY LENGTH receiver's is its carrier's, §2023:13.18.2.4 GR1b; an occurs-depending group's its current
+        // The transfer size is the receiver's at execution (GR3, GR4; an ANY LENGTH receiver's is its carrier's, §2023:13.18.2.4 GR1b; an occurs-depending group's its current
         // extent, §2023:13.18.38.4 GR8a).
         var size = ReceivingStore.CharacterPositions(b, places, target);
         if (item.IsGroup)

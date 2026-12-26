@@ -5,7 +5,7 @@ using System.Numerics;
 namespace WiseOwl.Cobol.Listing;
 
 /// <summary>
-/// A set of listing sections (<see cref="ListingRequest.Sections"/>; DESIGN-listing.md section 8). It is a set of
+/// A set of listing sections (<see cref="ListingRequest.Sections"/>). It is a set of
 /// <see cref="ListingSection"/>, the one enum of sections, so <see cref="All"/> holds a section the day it joins the enum and no
 /// second list of sections exists. A value: two sets of the same sections are equal.
 /// </summary>
@@ -26,7 +26,7 @@ public readonly record struct ListingSectionSet
     /// <summary>Every section (<c>all</c>).</summary>
     public static ListingSectionSet All { get; } = Of([.. Enum.GetValues<ListingSection>()]);
 
-    /// <summary>The sections of a listing by default (<c>standard</c>; DESIGN-listing.md sections 8 and 13 item 1): the source,
+    /// <summary>The sections of a listing by default (<c>standard</c>): the source,
     /// the diagnostics, the options, the program map and the statistics.</summary>
     public static ListingSectionSet Standard { get; } =
         Of(ListingSection.Source, ListingSection.Diagnostics, ListingSection.Options, ListingSection.Programs, ListingSection.Statistics);
@@ -63,7 +63,7 @@ public readonly record struct ListingSectionSet
 }
 
 /// <summary>
-/// ⛔ THE ONE TABLE OF SECTIONS (DESIGN-listing.md sections 7 and 8): each section's <c>--listing-sections</c> word, its title and
+/// The one table of sections: each section's <c>--listing-sections</c> word, its title and
 /// its place in the order every renderer presents them, and the parser of a comma list of words. The command line's help, its
 /// validator, the options section's value of the request and both renderers that walk sections read it, so a section added to
 /// <see cref="ListingSection"/> is spelled, titled and placed here once and reaches each; every switch throws on a member it does
@@ -107,10 +107,10 @@ public static class ListingSections
         _ => throw new ArgumentOutOfRangeException(nameof(section), section, "a listing section with no title"),
     };
 
-    /// <summary>What every renderer prints in place of a section asked for and not produced (DESIGN-listing.md section 4.3).</summary>
+    /// <summary>What every renderer prints in place of a section asked for and not produced.</summary>
     public static string NotProduced(string? reason) => "Not produced: " + reason;
 
-    /// <summary>The order every renderer presents the sections in (DESIGN-listing.md sections 7.1 and 7.2): options, source with
+    /// <summary>The order every renderer presents the sections in: options, source with
     /// inline diagnostics, program map, data map, cross-reference, statistics and verbs, object-code map, object code, diagnostic
     /// summary. Every
     /// member of <see cref="ListingSection"/> once (the Unit assembly's

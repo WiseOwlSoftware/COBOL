@@ -3,13 +3,13 @@
 namespace WiseOwl.Cobol.Runtime.Exceptions;
 
 /// <summary>
-/// The AMBIENT exception-checking state as ONE copyable value: the <see cref="CheckedCondition"/> bits the generated
+/// The ambient exception-checking state as one copyable value: the <see cref="CheckedCondition"/> bits the generated
 /// statement guards set inside a saved-and-restored scope (ISO §2023:14.6.13.1.1: "if checking for an exception that occurs is not enabled,
 /// no exception condition is raised"), and the facts of the executing statement that have the same scope.
 ///
 /// <para><b>Why one value.</b> §2023:14.9.28.4 GR14 requires an exception-checking PERFORM to
 /// take "an implicit PUSH ALL followed by TURN OFF ALL … at the end of imperative-statement-1" and an
-/// "implicit POP ALL" immediately before END-PERFORM — a WHOLESALE save/clear/restore of all of it at once.
+/// "implicit POP ALL" immediately before END-PERFORM: a wholesale save/clear/restore of all of it at once.
 /// PUSH ALL is a copy of this value and TURN OFF ALL its <c>default</c>, so every condition <see cref="CheckedCondition"/> names is
 /// covered by construction.</para>
 /// </summary>
@@ -44,11 +44,11 @@ public struct CheckingFlags
     /// because the name such an activation propagates is chosen at run time.</summary>
     internal string? ClauseChecking;
 
-    /// <summary>The AMBIENT STATEMENT CONTEXT (<see cref="ExceptionEngine.EnterStatement"/>): the executing statement's
-    /// Table 12 name and location, and the exception-names whose enabling TURN carried WITH LOCATION there — what a raise
-    /// with no explicit pair answers for §2023:15.32.3 RV2 / §2023:15.30.3 r2. It is part of THIS value, not a field beside it,
+    /// <summary>The ambient statement context (<see cref="ExceptionEngine.EnterStatement"/>): the executing statement's
+    /// Table 12 name and location, and the exception-names whose enabling TURN carried WITH LOCATION there, what a raise
+    /// with no explicit pair answers for §2023:15.32.3 RV2 / §2023:15.30.3 r2. It is part of this value, not a field beside it,
     /// because it is a property of the same source text as the flags (§2023:7.3.25.4 GR6) and so has the same scope: every
-    /// boundary that opens a checking BASELINE (<see cref="ExceptionEngine.PushAllCheckingOff"/> — a CALL or function
+    /// boundary that opens a checking baseline (<see cref="ExceptionEngine.PushAllCheckingOff"/>, a CALL or function
     /// activation, a method body, a USE procedure, a PERFORMed range or a nested statement list) clears it, and its
     /// restore brings the activating statement's context back (kept beside the flags, it would leak across
     /// those boundaries, and a raise in a CALLed program whose own TURN had no LOCATION would answer the CALL statement's

@@ -8,10 +8,10 @@ using WiseOwl.Cobol.Compiler.Oo;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
-/// The statement binders of one bound unit (a program, a function, or one roster of a class): the composition root that owns ONE instance
+/// The statement binders of one bound unit (a program, a function, or one roster of a class): the composition root that owns one instance
 /// of each, and the facts of the unit only they ask. A binder that needs another one receives this (<c>host.Expr.BindExpr</c>,
 /// <c>host.Statements.BindBlocks</c>); a binder that needs none receives the <see cref="BinderContext"/> alone.
-/// <para>⛔ TWO CONTEXTS, TWO QUESTIONS. <see cref="BinderContext"/> answers "what is in scope, and where is binding now?" (the data model,
+/// <para>Two contexts, two questions. <see cref="BinderContext"/> answers "what is in scope, and where is binding now?" (the data model,
 /// the resolver, the diagnostic sink, the bind position); this type answers "who binds this?" and carries the unit facts the CALL,
 /// INVOKE, COMMIT and MODULE-NAME binders read (<see cref="OoClasses"/>, <see cref="NestedCallables"/>, <see cref="UnitRecursive"/>).</para>
 /// <para>One instance each, because a binder's counters and memos have the unit's lifetime. Built on first use, because the binders name
@@ -61,14 +61,14 @@ internal sealed class StatementBindContext(DataBinder data)
 
     internal PtrBinder Ptr => field ??= new PtrBinder(Ctx, this);
 
-    /// <summary>The ONE binder of the §2023:8.4.3.11, §2023:8.4.3.12 and §2023:8.4.3.13 address-identifier formats, asked by
+    /// <summary>The one binder of the §2023:8.4.3.11, §2023:8.4.3.12 and §2023:8.4.3.13 address-identifier formats, asked by
     /// every surface that takes one (SET, CALL, INVOKE, a relation, EVALUATE, a function argument).</summary>
     internal AddressIdentifierBinder AddressId => field ??= new AddressIdentifierBinder(Ctx, this);
 
-    /// <summary>The ONE binding of an identifier in a sending position, whatever format it is written in.</summary>
+    /// <summary>The one binding of an identifier in a sending position, whatever format it is written in.</summary>
     internal SendingIdentifierBinder SendingId => field ??= new SendingIdentifierBinder(Ctx, this);
 
-    /// <summary>The ONE §2023:14.9.39.3 restriction verdict of a pointer store, asked by the SET pointer formats and by
+    /// <summary>The one §2023:14.9.39.3 restriction verdict of a pointer store, asked by the SET pointer formats and by
     /// INITIALIZE … REPLACING's implicit SET.</summary>
     internal PointerStoreScreen PointerStore => field ??= new PointerStoreScreen(Ctx, this);
 
@@ -95,7 +95,7 @@ internal sealed class StatementBindContext(DataBinder data)
     /// <summary>The operand-evaluation window every binder marks and drains.</summary>
     internal OperandEvaluationWindow Window => field ??= new OperandEvaluationWindow(Ctx, this);
 
-    /// <summary>The ONE argument half of ISO §2023:14.8.2 — shared by the Format-2 CALL and the function-identifier,
+    /// <summary>The one argument half of ISO §2023:14.8.2: shared by the Format-2 CALL and the function-identifier,
     /// and the activation operand screens CALL and INVOKE state in the same words (the storage
     /// section rule and the bit-alignment proof).</summary>
     internal ParameterConformance Params => field ??= new ParameterConformance(Ctx, this);
@@ -119,11 +119,11 @@ internal sealed class StatementBindContext(DataBinder data)
 
     internal SetAlterBinder Alter => field ??= new SetAlterBinder(Ctx);
 
-    /// <summary>The ONE §2023:14.9.25.4 GR1 / §2023:14.9.13.4 GR3 sending-value materializer — shared by
+    /// <summary>The one §2023:14.9.25.4 GR1 / §2023:14.9.13.4 GR3 sending-value materializer: shared by
     /// every verb that uses one sender in more than one place.</summary>
     internal SendingValueTemp SendingValue => field ??= new SendingValueTemp(Ctx, Window);
 
-    /// <summary>The ONE §2023:8.4.3.2.4 GR2 left-to-right argument order — shared by the intrinsic
+    /// <summary>The one §2023:8.4.3.2.4 GR2 left-to-right argument order: shared by the intrinsic
     /// call and the user-defined activation.</summary>
     internal OperandOrder OperandOrder => field ??= new OperandOrder(Ctx, SendingValue, Window);
 
@@ -188,48 +188,49 @@ internal sealed class StatementBindContext(DataBinder data)
 
     internal InitializeBinder Init => field ??= new InitializeBinder(Ctx, this);
 
-    /// <summary>The programs an AS NESTED call in THIS unit may name (§2023:14.9.4.3 SR15: directly contained in
-    /// the caller, or a visible COMMON program), each with its bound PD-header formals — built per unit in
+    /// <summary>The programs an AS NESTED call in this unit may name (§2023:14.9.4.3 SR15: directly contained in
+    /// the caller, or a visible COMMON program), each with its bound PD-header formals, built per unit in
     /// ProcedureBindPass.BindUnitProcedure, after every unit's DATA has bound (as the symbol table's prototypes are), so
     /// GR9's the-formal-decides mode derivation is a bind-time lookup. The key is the callee's externalized
     /// program-name (<see cref="ExternalizedProgramName"/>), which a CALL's literal-1 names.</summary>
     internal IReadOnlyDictionary<ExternalizedProgramName, CalleeSignature>? NestedCallables { get; init; }
 
-    /// <summary>The program of the compilation group a CALL or CANCEL literal-1 of THIS source element reaches by an externalized name, or
+    /// <summary>The program of the compilation group a CALL or CANCEL literal-1 of this source element reaches by an externalized name, or
     /// null when the name is of a program compiled elsewhere: the run-time resolver's four scope arms asked at bind time
     /// (<c>ProgramNameVisibility.ReachedFrom</c>). A CALL that writes a literal beside a program-prototype-name asks it whether the
-    /// literal reaches the prototype's program, and the cross-reference's CALL graph reads it (DESIGN-listing.md section 6.7.1, "The
-    /// program-name literal"). Set by every maker of a statement binder that binds a procedure division, a class body's included.</summary>
+    /// literal reaches the prototype's program, and the cross-reference's CALL graph reads it.
+    /// Set by every maker of a statement binder that binds a procedure division, a class body's included.</summary>
     internal Func<ExternalizedProgramName, BoundUnit?>? ProgramReached { get; init; }
 
-    /// <summary>The unit's RECURSIVE attribute — explicit, or inherited per §2023:11.10.4 GR4 (§2023:14.9.7.3 SR1 bans COMMIT/ROLLBACK in a recursive source element). Set by CompilationGroupBinder.</summary>
+    /// <summary>The unit's RECURSIVE attribute: explicit, or inherited per §2023:11.10.4 GR4 (§2023:14.9.7.3 SR1 bans COMMIT/ROLLBACK in a recursive source element). Set by CompilationGroupBinder.</summary>
     internal bool UnitRecursive { get; init; }
 
-    /// <summary>True when the unit being bound is a nested (contained) program — set from <c>BoundUnit.Parent</c>
-    /// at binder construction. Gates FUNCTION MODULE-NAME NESTED (§2023:15.65.3 argument rule 1 — NESTED shall be
+    /// <summary>True when the unit being bound is a nested (contained) program: set from <c>BoundUnit.Parent</c>
+    /// at binder construction. Gates FUNCTION MODULE-NAME NESTED (§2023:15.65.3 argument rule 1, NESTED shall be
     /// specified only within a contained program).</summary>
     internal bool InNestedProgram { get; init; }
 
-    /// <summary>The group's pass-1 class symbol table (deep-dive D1) — set by the run-unit emitter before
+    /// <summary>The group's pass-1 class symbol table: set by the run-unit emitter before
     /// binding so INVOKE resolves classes/methods defined anywhere in the group. Null ⇔ empty group.</summary>
     internal OoClassTable? OoClasses { get; init; }
 
-    /// <summary>The CLASS whose method bodies this binder is binding (per-binder-instance configuration, set
-    /// ONCE at construction by <c>Oo/OoDriver</c> — init-only since P9 Step 6; null in a program unit) — the
+    /// <summary>The class whose method bodies this binder is binding (per-binder-instance configuration, set
+    /// once at construction by <c>Oo/OoDriver</c>; null in a program unit), the
     /// SELF/SUPER resolution root (§2023:8.4.3.8: SELF resolves on the current
-    /// class's chain, SUPER starts at its BASE; slice 3b).</summary>
+    /// class's chain, SUPER starts at its BASE).</summary>
     internal OoClassSymbol? OoCurrentClass { get; init; }
 
-    /// <summary>True when this binder binds the FACTORY roster (§2023:11.4; per-binder-instance configuration,
-    /// init-only since P9 Step 6): SELF/SUPER resolve over the FACTORY interface
+    /// <summary>True when this binder binds the FACTORY roster (§2023:11.4; per-binder-instance
+    /// configuration): SELF/SUPER resolve over the FACTORY interface
     /// (§2023:14.9.23.3 SR4f/h) and SELF|SUPER "NEW" binds the ACTIVE-CLASS creation form (§2023:16.2.1).</summary>
     internal bool OoInFactory { get; init; }
 
-    /// <summary>True while binding a statement inside a METHOD body — the D8 context switch (GOBACK → method
+    /// <summary>True while binding a statement inside a METHOD body: the context switch (GOBACK → method
     /// return; RAISE SELF / INVOKE SELF|SUPER placement, §2023:8.4.3.8; the CALL … AS NESTED context, §2023:14.9.4.3 SR13).
-    /// <para>⛔ A NAMED READING OF THE ONE BIND-POSITION PROBE, not a second derivation: it is
-    /// exactly <c>ctx.Enclosing.SourceElement is MethodDefinition</c>. Keeping it as its own
-    /// <c>CurrentMethodScope is not null</c> test is how the §2023:14.9.14.3 SR7 arm came to answer "is this a program
-    /// procedure division?" with a method/not-method bit and admit the other three §2023:14.2.2 SR10 elements.</para></summary>
+    /// <para>A named reading of the one bind-position probe, not a second derivation: it is
+    /// exactly <c>ctx.Enclosing.SourceElement is MethodDefinition</c>. A rule that asks which source element this is
+    /// (the §2023:14.9.14.3 SR7 arm asks "is this a program procedure division?") must read
+    /// <see cref="BinderContext.SourceElement"/>: a method/not-method bit would admit the other three §2023:14.2.2 SR10
+    /// elements.</para></summary>
     internal bool InMethod => Ctx.SourceElement is SourceElementKind.MethodDefinition;
 }

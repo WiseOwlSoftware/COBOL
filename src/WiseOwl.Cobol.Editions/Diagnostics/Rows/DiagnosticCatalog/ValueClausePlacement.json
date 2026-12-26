@@ -15,11 +15,10 @@
   "citation": "§2023:13.18.63.3 SR16 / SR25",
   "rule1985": "§1985:VI.5.10.3 SR9",
   "doc": [
-    "COBOL2406 — a VALUE clause written where §2023:13.18.63.3 forbids its PLACEMENT:",
+    "COBOL2406: a VALUE clause written where §2023:13.18.63.3 forbids its placement:",
     "a format 1 or format 2 VALUE clause in an entry that contains a REDEFINES clause or is subordinate",
     "to one (SR12, carried into format 2 by SR16), or a format 3 (condition-name) VALUE clause in an entry",
-    "subordinate to a CONSTANT RECORD entry (SR25). Both compiled clean: the redefining entry's VALUE was",
-    "silently discarded, and the condition-name under a CONSTANT RECORD was accepted and live."
+    "subordinate to a CONSTANT RECORD entry (SR25)."
   ],
   "arms": [
     {

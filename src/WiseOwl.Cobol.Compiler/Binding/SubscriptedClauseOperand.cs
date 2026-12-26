@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 internal sealed record SubscriptAdmission(bool Admits, string Rule);
 
 /// <summary>
-/// ⛔ WHETHER A data-name-n CLAUSE OPERAND MAY BE WRITTEN SUBSCRIPTED IS A FACT OF ITS CLAUSE IN EACH EDITION, NOT OF THE EDITION
-/// (kb/Work PB6984; docs/conformance/3/D-CLAUSE-SUBSCRIPT.md). Every edition from COBOL-2002 on defines the data-name-n
+/// Whether a data-name-n clause operand may be written subscripted is a fact of its clause in each edition, not of the edition
+/// (docs/conformance/3/D-CLAUSE-SUBSCRIPT.md). Every edition from COBOL-2002 on defines the data-name-n
 /// operand as a user-defined word including qualification and subscripting if needed (§2002:5.1.3, §2023:5.2.4), and §2014:E.2
 /// item 25 states the default outright: "wherever data-name-n appears in a general format, it may be subscripted, qualified, or
 /// both", restricted only by "Syntax rules ... added to specific syntactic structures". So each clause's own rule decides, per
@@ -26,19 +26,19 @@ internal sealed record SubscriptAdmission(bool Admits, string Rule);
 /// </summary>
 internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, SubscriptAdmission Y2014, SubscriptAdmission Y2023)
 {
-    /// <summary>⛔ WHETHER THE CLAUSE'S ITEM IS IDENTIFIED WHEN A STATEMENT REFERENCES IT, so an admitted subscript is evaluated then:
+    /// <summary>Whether the clause's item is identified when a statement references it, so an admitted subscript is evaluated then:
     /// "Unless otherwise specified, item identification is done for an identifier as the first step in the evaluation of that
     /// identifier" (§2002:14.5.4), and the clause's own general rule says when the statement references the item. True for FILE STATUS
     /// ("the data item referenced by data-name-1 is updated ... when the I-O status associated with that file connector is updated as a
     /// result of an input-output statement", §2002:12.3.4.7.3 GR1) and RELATIVE KEY ("The relative key data item associated with the
     /// execution of an input-output statement is the data item referenced by data-name-1", §2002:12.3.4.13.3 GR2): any subscript form
     /// is admitted (data-name, index-name, arithmetic expression) and each input-output statement stores into, and reads, the element
-    /// the subscript names when it executes. False where the clause needs one occurrence fixed when the program is compiled, or where
-    /// that is not yet built (docs/conformance/3/D-CLAUSE-SUBSCRIPT.md names which), and an admitted subscript is then an integer
-    /// literal (COBOL7354).</summary>
+    /// the subscript names when it executes. False where the clause needs one occurrence fixed when the program is compiled
+    /// (docs/conformance/3/D-CLAUSE-SUBSCRIPT.md names which), and an admitted subscript is then an integer literal (COBOL7354),
+    /// and also where only the description is named (<see cref="DescribesOnly"/>).</summary>
     public bool IdentifiedAtReference { get; init; }
 
-    /// <summary>⛔ WHETHER THE OPERAND NAMES ONLY A DESCRIPTION, so its subscript is never evaluated: SAME AS copies "the data description
+    /// <summary>Whether the operand names only a description, so its subscript is never evaluated: SAME AS copies "the data description
     /// identified by data-name-1" (§2002:13.16.47.3 GR1), and every occurrence of a table element has the one description, so any subscript
     /// form the operand admits is screened as a subscript (§2002:8.4.1.2.2) and its value is not read.</summary>
     public bool DescribesOnly { get; init; }
@@ -49,8 +49,7 @@ internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, Subscr
     public bool AdmitsAnySubscriptForm => IdentifiedAtReference || DescribesOnly;
 
     /// <summary>Why a non-literal subscript is refused on this operand (COBOL7354's reason), for a row whose item is not
-    /// <see cref="IdentifiedAtReference"/>: the rule that fixes the occurrence when the program is compiled, or the open note that
-    /// builds the run-time occurrence.</summary>
+    /// <see cref="IdentifiedAtReference"/>: the rule that fixes the occurrence when the program is compiled.</summary>
     public string LiteralReason { get; init; } = "";
 
     /// <summary>The term the clause's general format prints for the operand, as a message names it.</summary>

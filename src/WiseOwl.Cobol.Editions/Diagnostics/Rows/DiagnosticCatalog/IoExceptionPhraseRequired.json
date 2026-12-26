@@ -16,7 +16,7 @@
     "§1985:VIII.4.6.3 SR4; §1985:IX.4.6.3 SR3; §1985:VIII.4.3.3 SR2; §1985:IX.4.3.3 SR2; §1985:VIII.4.7.3 SR3; §1985:IX.4.7.3 SR3"
   ],
   "doc": [
-    "COBOL6826 — a READ, WRITE, REWRITE, DELETE or START that omits the phrase COBOL-85 makes mandatory when no applicable",
+    "COBOL6826: a READ, WRITE, REWRITE, DELETE or START that omits the phrase COBOL-85 makes mandatory when no applicable",
     "USE AFTER STANDARD EXCEPTION procedure is specified. Each 1985 I-O module words it once per statement",
     "and organization: §1985:VII.4.4.3 SR2 (a sequential READ: AT END), §1985:VIII.4.5.3 SR5 and §1985:IX.4.5.3 SR7 (a relative or",
     "indexed READ: INVALID KEY or AT END), §1985:VIII.4.9.3 SR3 and §1985:IX.4.9.3 SR3 (WRITE), §1985:VIII.4.6.3 SR4 and",

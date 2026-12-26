@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE HOLD A STATEMENT TAKES ON THE RECORD IT IS ABOUT TO CHANGE (§2023:9.1.16, <i>"While locked by a given file connector, a record is not
+/// The hold a statement takes on the record it is about to change (§2023:9.1.16, <i>"While locked by a given file connector, a record is not
 /// accessible to another file connector in the same or a different run unit"</i>). The registry decides what the hold is, a lock the
 /// statement sets or a hold for the length of the change (<c>GovernedStatement.RecordHold</c>); the organization knows which record it
 /// changes and when, and takes it at that point.

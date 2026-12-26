@@ -17,10 +17,9 @@
   ],
   "no1985Reason": "No1985PictureEditing",
   "doc": [
-    "COBOL1955 — a PICTURE EDITING phrase's literal is written in the wrong LITERAL CLASS for the",
-    "subject of the entry. ISO §2023:13.18.40.3 SR9 binds in BOTH directions, and neither half was asked while",
-    "category national-edited could not be defined at all — the decoded literal reached the",
-    "analyzer as a bare string with its class discarded."
+    "COBOL1955: a PICTURE EDITING phrase's literal is of the wrong class for the subject of the entry, or is neither ",
+    "alphanumeric nor national. ISO §2023:13.18.40.3 SR9 binds in both directions: a national subject takes national ",
+    "literals and every other subject takes alphanumeric literals."
   ],
   "arms": [
     {

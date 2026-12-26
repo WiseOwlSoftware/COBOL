@@ -2,7 +2,7 @@ using Antlr4.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⭐ THE UNITS A DEBUGGING-LINE DIRECTION CAN CHANGE (§1985:VI.7.3). The "with or without" check
+/// <summary>The units a debugging-line direction can change (§1985:VI.7.3). The "with or without" check
 /// parses the program again with its debugging lines read the other way. A debugging line is part of one source unit's text,
 /// and the other reading changes the tokens of that line only, so a source unit (a top-level program, class or interface of
 /// the compilation group, with the programs nested in it) that holds none of those lines parses to the same tree in both
@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// (<see cref="CobolTokenStream.ParseWithinLimits"/>), so a program of many units pays for the unit it changed, never for the others.
 /// <para>A reading that cannot be placed answers the whole stream: a debugging line outside every unit's lines (between two
 /// units, where the other reading puts tokens no unit holds), or a unit that shares a line with its neighbour, whose tokens a
-/// line range would cut apart. Then the check parses the whole program as it always did, so the verdict is never taken from a
+/// line range would cut apart. Then the check parses the whole program, so the verdict is never taken from a
 /// slice that left something out.</para></summary>
 internal static class DebuggingLineUnits
 {

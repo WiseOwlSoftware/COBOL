@@ -11,7 +11,7 @@
   ],
   "citation": "ISO §2023:14.9.38.3 SR3; §2023:14.9.31.3 SR2",
   "no1985Rule": "The 1985 SEND and RECEIVE (§1985:XIV.3.6.2, §1985:XIV.3.5.2; §1985:XIV.3.5.3 SR1: \"Cd-name-1 must reference an input CD or input-output CD\") state no restriction on the clauses of identifier-1's description, and the 2023 asynchronous-messaging statements this rule governs are refused at 85 by the gate async-messaging-2023 (COBOL0900).",
-  "doc": "COBOL6266 — identifier-1 of SEND or RECEIVE, or an item subordinate to it, carries a clause that a message area shall not contain.",
+  "doc": "COBOL6266: identifier-1 of SEND or RECEIVE, or an item subordinate to it, carries a clause that a message area shall not contain.",
   "arms": [
     {
       "name": "DataDescriptionEntriesIdentifier1Any",

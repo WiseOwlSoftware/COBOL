@@ -6,8 +6,8 @@
   "title": "GENERATE report-name requires a CONTROL clause in the report description.",
   "rule1985": "§1985:XIII.4.3.3 SR2",
   "comment": [
-    "COBOL9501-9507: the report writer's own syntax rules, each its own code (kb/Work PB7366) — a rule the program broke, never",
-    "the recognized-but-not-implemented COBOL0899."
+    "COBOL9501-9507: the report writer's own syntax rules, each its own code, because each is a rule the program ",
+    "broke and not a recognized-but-not-implemented feature (COBOL0899)."
   ],
   "arms": [
     {

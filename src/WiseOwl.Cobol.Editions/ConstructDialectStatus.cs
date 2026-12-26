@@ -9,55 +9,54 @@ public enum ConstructAvailability
 {
     /// <summary>Valid at the edition, no flag.</summary>
     Available,
-    /// <summary>Newer than the edition — introduction gating (COBOL0900 band; error on BOTH axes).</summary>
+    /// <summary>Newer than the edition: introduction gating (COBOL0900 band; error on both axes).</summary>
     NotYetIntroduced,
-    /// <summary>Removed by the edition — error strict / warning permissive (the removed-construct severity seam).</summary>
+    /// <summary>Removed by the edition: error strict / warning permissive (the removed-construct severity seam).</summary>
     Removed,
-    /// <summary>Obsolete at the edition (ISO §2023:4.2.13 over Annex F.2; at 1985 §1985:C.1) — in force, and a warning always (0903).</summary>
+    /// <summary>Obsolete at the edition (ISO §2023:4.2.13 over Annex F.2; at 1985 §1985:C.1), in force, and a warning always (0903).</summary>
     Obsolete,
-    /// <summary>Archaic at the edition (§2002:3.1.10 over Annex G.1; §2014:F.1; ISO §2023:4.2.12 over Annex F.1) — in force, kept
+    /// <summary>Archaic at the edition (§2002:3.1.10 over Annex G.1; §2014:F.1; ISO §2023:4.2.12 over Annex F.1), in force, kept
     /// with no schedule for its removal, and a warning always (0903, worded "archaic"). COBOL-85 has no archaic category.</summary>
     Archaic,
 }
 
 /// <summary>
-/// One construct's per-edition dialect status (VERSION_TEST_MATRIX_DESIGN "Phase-2 implementation plan" P2.5):
-/// the in-code rendering of a <c>tests/version-matrix/constructs/</c> row — THE canonical catalogue; the
-/// drift test (<c>ConstructRegistryDriftTests</c>) asserts registry↔json equality BOTH directions, so a gate
+/// One construct's per-edition dialect status:
+/// the in-code rendering of a <c>tests/version-matrix/constructs/</c> row, the canonical catalogue; the
+/// drift test (<c>ConstructRegistryDriftTests</c>) asserts registry↔json equality both directions, so a gate
 /// cannot land without its matrix row nor a row without its registry entry.
 /// </summary>
 /// <param name="Id">The construct catalogue row id.</param>
 /// <param name="Display">Human name used in diagnostics.</param>
-/// <param name="IntroducedIn">First edition that HAS the construct (85/2002/2014/2023).</param>
-/// <param name="RemovedIn">First edition that REMOVED it (null = never).</param>
+/// <param name="IntroducedIn">First edition that has the construct (85/2002/2014/2023).</param>
+/// <param name="RemovedIn">First edition that removed it (null = never).</param>
 /// <param name="ObsoleteIn">First edition whose obsolete list names it (null = never; drives 0903). An element an edition lists
 /// as archaic is <see cref="ArchaicIn"/>'s, and one that moves from the archaic list to the obsolete one carries both.</param>
-/// <param name="DiagnosticCode">The code its gate emits (the TARGET code where surfacing is still a raw
-/// parse error today — the W1.5 upgrade wires it).</param>
+/// <param name="DiagnosticCode">The code its gate emits (where a refusal still surfaces as a raw parse error, the code the
+/// gate is meant to carry).</param>
 /// <param name="Citation">The ISO rule the row rests on, said for the user, and nothing else: the text is copied into the
 /// user-visible edition-gate diagnostic, so it names no code member, grammar rule, wave, implementation status, diagnostic
-/// code, VCR row or register remark (the row's <c>vcr</c> and <c>description</c> fields keep those). <c>scripts/spec/audit_code_citations.py</c> (CONSTRUCT-CODE) refuses one that does
-///.</param>
+/// code, VCR row or register remark (the row's <c>vcr</c> and <c>description</c> fields keep those). <c>scripts/spec/audit_code_citations.py</c> (CONSTRUCT-CODE) refuses one that does.</param>
 public sealed record ConstructDialectStatus(
     string Id, string Display, int IntroducedIn, int? RemovedIn, int? ObsoleteIn,
     string DiagnosticCode, string Citation)
 {
     /// <summary>
-    /// The ISO §2023:7.3 compiler-directive WORDS this row gates — empty for every non-directive row, and the
+    /// The ISO §2023:7.3 compiler-directive WORDS this row gates: empty for every non-directive row, and the
     /// reason the preprocessor needs no hand-kept directive list. One row per §2023:7.3.x clause;
     /// a clause whose construct spans several words (§2023:7.3.16's IF/ELSE/END-IF, §2023:7.3.13's
     /// EVALUATE/WHEN/END-EVALUATE) carries them all, because a bare <c>&gt;&gt;ELSE</c> is not a directive of
     /// its own. <see cref="WiseOwl.Cobol.Editions.CompilerDirectiveCatalog"/> inverts this into the word → row map
-    /// the text-manipulation stage gates on, so adding a directive is ONE the construct catalogue row plus a regen —
+    /// the text-manipulation stage gates on, so adding a directive is one the construct catalogue row plus a regen,
     /// never an edit to a set of strings that carries no edition.
     /// </summary>
     public IReadOnlyList<string> DirectiveWords { get; init; } = [];
 
-    /// <summary>For a row that RELAXES a COBOL-85 restriction (a form the 1985 text has and forbids, freed from 2002 on: the areas
+    /// <summary>For a row that relaxes a COBOL-85 restriction (a form the 1985 text has and forbids, freed from 2002 on: the areas
     /// of the reference format, the GLOBAL clause in the linkage section, the Annex F.2 relaxations), the 1985 rule an 85 program
     /// writing the construct breaks, in the edition form (<c>§1985:X.4.6.3 SR1</c>). <see cref="ConstructRegistry.Check"/> cites it
-    /// at <c>--std 85</c> in place of <see cref="Citation"/>, so the refusal names the rule of the edition in force (kb/Work
-    /// PB4950). Null on a row whose construct the 1985 text does not have at all (an introduction), whose refusal cites
+    /// at <c>--std 85</c> in place of <see cref="Citation"/>, so the refusal names the rule of the edition in force.
+    /// Null on a row whose construct the 1985 text does not have at all (an introduction), whose refusal cites
     /// the edition where it begins. <c>ConstructRegistryDriftTests.EveryRelaxationRow_CitesIts1985RuleAt85</c> refuses a
     /// relaxation row whose 85 message cites no 1985 rule.</summary>
     public string? Rule1985 { get; init; }
@@ -71,8 +70,8 @@ public sealed record ConstructDialectStatus(
     public string? Rule2014 { get; init; }
 
     /// <summary><see cref="Citation"/> in the text of COBOL-2002, on a row that COBOL-2002 introduces or flags and whose
-    /// <see cref="Citation"/> names another edition's rule: a refusal cites the text of the edition it names
-    /// (docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a), and one that says "requires COBOL-2002" names that one. Null where
+    /// <see cref="Citation"/> names another edition's rule: a refusal cites the text of the edition it names,
+    /// and one that says "requires COBOL-2002" names that one. Null where
     /// <see cref="Citation"/> serves.</summary>
     public string? Citation2002 { get; init; }
 
@@ -84,24 +83,23 @@ public sealed record ConstructDialectStatus(
     public string CitationAt(EditionInfo edition) =>
         edition.Cite(Citation, Citation, y2002: Citation2002 ?? Citation, y2014: Citation2014 ?? Citation);
 
-    /// <summary>The first edition whose ARCHAIC list names the construct (§2002:G.1, §2014:F.1, §2023:F.1; null = never): from it the
+    /// <summary>The first edition whose archaic list names the construct (§2002:G.1, §2014:F.1, §2023:F.1; null = never): from it the
     /// gate flags each use COBOL0903 worded "archaic", until <see cref="ObsoleteIn"/> (the obsolete wording) or
     /// <see cref="RemovedIn"/>. The two lists are kept apart because each edition's text keeps them apart (§2002:3.1.10 and
     /// §2023:4.2.12 against §2023:4.2.13): an archaic element has no removal schedule, an obsolete one is to be removed.</summary>
     public int? ArchaicIn { get; init; }
 
     /// <summary>
-    /// The OPERAND syntax of the §2023:7.3 directive this row gates — the column beside <see cref="DirectiveWords"/>
-    /// that says which words may FOLLOW the directive word, rendered from the row's
+    /// The operand syntax of the §2023:7.3 directive this row gates: the column beside <see cref="DirectiveWords"/>
+    /// that says which words may follow the directive word, rendered from the row's
     /// <c>directiveOperand</c> object. Null on every non-directive row, and on no directive row:
-    /// <c>CompilerDirectiveOperandDriftTests</c> asserts the partition is total, because the state this note
-    /// closed was exactly the absence of a third option — a directive whose operand nobody checked and nothing
-    /// recorded as unchecked.
+    /// <c>CompilerDirectiveCatalogDriftTests</c> asserts that every directive row has one, so no directive's operand is
+    /// left unchecked without the row saying so.
     /// </summary>
     public DirectiveOperandSyntax? DirectiveOperand { get; init; }
 
-    /// <summary>The §2023:7.3 directive's PLACEMENT rule, when its syntax rules say where it may not (or may only) be
-    /// written — rendered from the row's <c>directivePlacement</c> object. Null on
+    /// <summary>The §2023:7.3 directive's placement rule, when its syntax rules say where it may not (or may only) be
+    /// written: rendered from the row's <c>directivePlacement</c> object. Null on
     /// every row whose directive may be written anywhere §2023:7.3.3 SR8 allows. A <c>&gt;&gt;PUSH</c> or
     /// <c>&gt;&gt;POP</c> naming the directive inherits the rule (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2).</summary>
     public DirectivePlacement? Placement { get; init; }

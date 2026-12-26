@@ -7,8 +7,8 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding.StatementRules;
 
 /// <summary>
-/// ⛔ <b>THE ONE WORDING AND SCOPE OF "THE OPERAND SHALL NOT BE THE FILE'S RECORD AREA"</b>. X3.23-1985 and
-/// ISO/IEC 1989:2002 print it as a syntax rule of five statements — READ and RETURN: "The storage area associated with
+/// <b>The one wording and scope of the rule that the operand shall not be the file's record area</b>. X3.23-1985 and
+/// ISO/IEC 1989:2002 print it as a syntax rule of five statements, READ and RETURN: "The storage area associated with
 /// identifier-1 and the record area associated with file-name-1 must not be the same storage area" (§1985:IX.4.5.3 SR1,
 /// §1985:XI.4.3.3 SR1; §2002:14.8.29.2 SR2, §2002:14.8.32.2 SR1); WRITE, REWRITE and RELEASE: "Record-name-1 and identifier-1 must
 /// not reference the same storage area" (§1985:IX.4.9.3 SR1, §1985:IX.4.6.3 SR1, §1985:XI.4.2.3 SR3; §2002:14.8.47.2 SR4,
@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.StatementRules;
 internal static class RecordAreaRule
 {
     /// <summary>The syntax rule that forbids the operand for <paramref name="verb"/> on a file of <paramref name="organization"/>
-    /// at <paramref name="editionYear"/>, with the sentence it prints — the 1985 wording uses "must", the 2002 one "shall".</summary>
+    /// at <paramref name="editionYear"/>, with the sentence it prints: the 1985 wording uses "must", the 2002 one "shall".</summary>
     public static (string Cite, string Words) Describe(RecordAreaVerb verb, FileOrganization organization, int editionYear)
     {
         var edition = EditionInfo.Of(editionYear);
@@ -35,7 +35,7 @@ internal static class RecordAreaRule
               + "same storage area."
             : $"Record-name-1 and identifier-1 {must} not reference the same storage area.";
         string cite2002 = Cite2002(verb);
-        // Not asked from COBOL-2014 on; the 2014 arm is the last text that printed the rule (P2.3a(c)).
+        // Not asked from COBOL-2014 on; the 2014 arm is the last text that printed the rule.
         return (edition.CiteRemoved2014(Cite1985(verb, organization), cite2002, cite2002), words);
     }
 

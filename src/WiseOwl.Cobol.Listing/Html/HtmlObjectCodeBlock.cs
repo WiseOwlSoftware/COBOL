@@ -7,7 +7,7 @@ using static WiseOwl.Cobol.Listing.Html.HtmlMarkup;
 namespace WiseOwl.Cobol.Listing.Html;
 
 /// <summary>
-/// One stretch of a statement's object code on the HTML listing (DESIGN-listing.md sections 6.9 and 7.2): its heading and its
+/// One stretch of a statement's object code on the HTML listing: its heading and its
 /// instructions. The source section prints them under the statement's line and the object-code section where the page does not hold that line.
 /// </summary>
 internal static class HtmlObjectCodeBlock

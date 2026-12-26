@@ -3,9 +3,9 @@
   "twinOf": "DiagnosticCatalog.GoToFormatShape",
   "template": "{0}",
   "comment": [
-    "COBOL2172/2173: a written shape NO general format of its clause prints — the",
+    "COBOL2172/2173: a written shape that no general format of its clause prints: the",
     "GO TO complement (§2023:14.9.17.2) and a CORRESPONDING phrase after a MOVE sending operand (§2023:14.9.25.2).",
-    "Same single-sourcing as 2072/2073 above: the CODE comes from the catalogue descriptor, the message is",
+    "Same single-sourcing as 2072/2073: the code comes from the catalogue descriptor, the message is",
     "composed at the CobolErrorStrategy site from the format's own cardinalities."
   ]
 }

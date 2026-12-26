@@ -3,11 +3,11 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE ONE HOME OF THE FILE-CONNECTOR KEY BANDS, which the compiler writes into a registry key and the runtime reads back
-/// (DESIGN-architecture-review §8.1: a convention two layers share is declared in the layer both may read). The run-unit
+/// The one home of the file-connector key bands, which the compiler writes into a registry key and the runtime reads back
+/// (a convention two layers share is declared in the layer both may read). The run-unit
 /// <see cref="FileRegistry"/> is one namespace, so the compiler qualifies every declared file's key by its owner: a program's file
 /// is <c>PROG</c> + <see cref="Separator"/> + name (a file connector is internal to its program, §2023:8.6.3), an EXTERNAL file is
-/// <see cref="ExternalFileBand"/> + its externalized name (ONE connector per run unit, §2023:13.18.22.4 GR4a), and a class's file is the
+/// <see cref="ExternalFileBand"/> + its externalized name (one connector per run unit, §2023:13.18.22.4 GR4a), and a class's file is the
 /// class's run-unit key + <see cref="InstanceFileBand"/>, <see cref="FactoryFileBand"/> or <see cref="SortFileBand"/> + name. No COBOL word holds a colon
 /// (§2023:8.3.2.1), so no band is ever part of a user name.
 /// </summary>

@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>A <see cref="BTree"/> that holds every node in memory (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.6 R2): the
-/// LEDGER, read whole at every adoption anyway (<see cref="Ledger"/>). A flushed node stays in memory beside its page, so the
+/// <summary>A <see cref="BTree"/> that holds every node in memory: the
+/// ledger, read whole at every adoption anyway (<see cref="Ledger"/>). A flushed node stays in memory beside its page, so the
 /// tree lists its own pages and its entries without reading, and a <see cref="Fork"/> shares every node (none is ever
 /// changed in place: an edit copies the nodes on its path).</summary>
 internal sealed class ResidentTree : BTree
@@ -16,8 +16,8 @@ internal sealed class ResidentTree : BTree
     public static ResidentTree Empty(PagedFile file, IKeyOrder order) => new(file, order, default);
 
     /// <summary>Read the whole tree at <paramref name="root"/> into memory, every page verified through its stamp:
-    /// <see cref="PageCheck.Whole"/>, or what the first page that did not verify found — <see cref="PageCheck.Unreadable"/>
-    /// when the medium refused the read, so a caller can tell a refusal from damage (2.2.1.6 R6 step 3).</summary>
+    /// <see cref="PageCheck.Whole"/>, or what the first page that did not verify found, <see cref="PageCheck.Unreadable"/>
+    /// when the medium refused the read, so a caller (the OPEN's adoption rule) can tell a refusal from damage.</summary>
     public static PageCheck Load(PagedFile file, IKeyOrder order, PagePointer root, out ResidentTree? tree)
     {
         try

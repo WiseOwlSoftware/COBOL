@@ -8,20 +8,19 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
-/// ⛔ WHAT A COMPILATION PUBLISHES TO THE EXTERNAL REPOSITORY, DECIDED AT BIND TIME (ISO §2023:8.13; DESIGN-external-repository §7.2,
-/// §2023:9.1). Which units publish a host entry (<see cref="EntryUnitsOf"/>), and, when the compilation updates the
+/// What a compilation publishes to the external repository, decided at bind time (ISO §2023:8.13). Which units publish a host entry (<see cref="EntryUnitsOf"/>), and, when the compilation updates the
 /// repository, each published unit's record, written by the one encoder (<see cref="RepositoryCodec"/>) over the bound data
 /// once <c>CompilationGroupBinder.Bind</c> has finished everything else. The bound compilation carries the records as model data
 /// (<see cref="BoundUnit.Record"/>, <see cref="OoClassUnit.Record"/>, <see cref="BoundCompilation.InterfaceRecords"/>), so a
-/// backend transcribes a value and never runs the encoder (DESIGN-codegen-backend §2.2; DESIGN-backend-abstraction §1.3).
+/// backend transcribes a value and never runs the encoder.
 /// </summary>
 internal static class RepositoryPublication
 {
     /// <summary>The units that publish a host entry: every outermost unit, except a prototype whose definition the same
-    /// group compiles (that definition's entry is the one class for the name — DESIGN-external-repository §7.2). The pairing
+    /// group compiles (that definition's entry is the one class for the name). The pairing
     /// is by the Annex C fold (<see cref="ExternalizedNames.Same"/>, the one mapping rule, ISO §2023:8.3.2.2 2)): a prototype
     /// <c>psub</c> beside a definition <c>PSUB</c> is one externalized name. Nothing else is withheld: every
-    /// outermost unit publishes its entry, and so its repository record (§2023:7.2); a group item the published-record emitter
+    /// outermost unit publishes its entry, and so its repository record; a group item the published-record emitter
     /// refuses is an internal compiler error in the backend, never a missing entry (the binder admits no such shape:
     /// COBOL0853, COBOL0854).</summary>
     public static IReadOnlyList<BoundUnit> EntryUnitsOf(IReadOnlyList<BoundUnit> units) =>
@@ -30,7 +29,7 @@ internal static class RepositoryPublication
 
     /// <summary>Write the record of every unit the module publishes: each entry unit's (<see cref="BoundUnit.Record"/>), each
     /// class's and each interface's the module emits (<see cref="ExpansionPlacements.EmittedHere"/>), an expansion's under its
-    /// placement identity (§2023:5.2). Under <c>--repository-definitions on</c> (<see cref="EditionContext.RepositoryDefinitions"/>) a class
+    /// placement identity. Under <c>--repository-definitions on</c> (<see cref="EditionContext.RepositoryDefinitions"/>) a class
     /// written in the group that is not FINAL carries its definition too (<see cref="CarriedDefinitions.OfClass"/>). Returns the interfaces'
     /// records, which the bound compilation carries beside its interface forests. Run only under <c>--repository-update on</c>; with it off no
     /// unit carries a record.</summary>

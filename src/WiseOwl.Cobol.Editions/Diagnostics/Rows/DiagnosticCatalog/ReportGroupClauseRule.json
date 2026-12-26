@@ -18,10 +18,8 @@
   "citation": "§2023:13.18.64.3 SR1–SR3",
   "rule1985": "§1985:XIII.3.19.2",
   "comment": [
-    "COBOL1558 — EXTERNAL type declarations (§2023:13.18.22 / §2023:13.18.58; P10 Step 16)",
-    "COBOL1559 — the report-group PRESENT WHEN / VARYING / multiple-COLUMN syntax rules, one code for",
-    "the rule family (§2023:13.15.3 / §2023:13.18.64.3; P10 Step 13 — the SameAsEntryRule bundling precedent).",
-    "COBOL1560 is a retired id (see the screen module's header at the end of this file)."
+    "COBOL1559: the report group's PRESENT WHEN, VARYING, GROUP INDICATE and SUM syntax rules, one code for ",
+    "the rule family (§2023:13.15.3 / §2023:13.18.64.3), as the SAME AS entry rules share one."
   ],
   "arms": [
     {

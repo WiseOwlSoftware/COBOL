@@ -12,9 +12,9 @@
   "citation": "ISO §2023:13.18.54.3",
   "no1985Reason": "No1985SumRounded",
   "doc": [
-    "COBOL2143 — a ROUNDED phrase in a SUM clause on an entry with no COLUMN clause (ISO",
+    "COBOL2143: a ROUNDED phrase in a SUM clause on an entry with no COLUMN clause (ISO",
     "§2023:13.18.54.3 SR3). §2023:13.18.54.4 GR4 is the phrase's only general rule and it opens \"If the entry also",
-    "contains a COLUMN clause, the sum counter acts as a source data item\" — with no printable item there is",
+    "contains a COLUMN clause, the sum counter acts as a source data item\". With no printable item there is",
     "no transfer for the rounding to govern."
   ],
   "arms": [

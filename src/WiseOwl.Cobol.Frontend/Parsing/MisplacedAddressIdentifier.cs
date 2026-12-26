@@ -7,7 +7,7 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ AN ADDRESS-IDENTIFIER WHERE THE GRAMMAR TAKES NO OPERAND OF CLASS POINTER (COBOL9590, kb/Work PB8154). <c>ADDRESS OF X</c>,
+/// An address-identifier where the grammar takes no operand of class pointer (COBOL9590). <c>ADDRESS OF X</c>,
 /// <c>ADDRESS OF PROGRAM …</c> and <c>ADDRESS OF FUNCTION …</c> are identifiers (§2023:8.4.3.11, §2023:8.4.3.13, §2023:8.4.3.12) in
 /// which ADDRESS is the keyword the format prints, so the program that writes one breaks no rule of reserved words. Where the
 /// position's grammar takes an address-identifier the binder refuses it by the statement's own rule; where it does not (an operand of an
@@ -16,7 +16,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// </summary>
 internal static class MisplacedAddressIdentifier
 {
-    /// <summary>The verbs whose own operand positions reach this class (an operand of an expression inside one is asked first).</summary>
+    /// <summary>The verbs whose own operand positions reach this class. In one of them the message cites the rule of where the pointer's
+    /// category may be referenced; an operand of an arithmetic expression is checked first and gets the arithmetic rule instead.</summary>
     private static readonly int[] VerbsWithNoPointer = [Core.COMPUTE, Core.GO, Core.PERFORM, Core.RAISE, Core.SEND];
 
     /// <summary>The refusal of the address-identifier that begins at <paramref name="address"/>, met while the grammar rules

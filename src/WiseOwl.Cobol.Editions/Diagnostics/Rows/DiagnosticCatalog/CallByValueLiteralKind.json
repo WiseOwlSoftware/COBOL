@@ -17,15 +17,12 @@
   "citation": "ISO §2023:14.9.4.3 SR23 / §2023:8.3.3.6.3 SR1a / §2023:13.10.4 GR1",
   "no1985Reason": "No1985Arguments",
   "doc": [
-    "ISO §2023:14.9.4.3 SR23 — literal-2 shall be a NUMERIC literal when it, or its corresponding",
-    "formal parameter, carries the BY VALUE phrase. A SEPARATE code from SR22's",
-    "COBOL1628 because it is a separate rule about a separate subject: SR22 screens identifier-4's CLASS,",
-    "SR23 screens literal-2's KIND, and one code reporting both would name the wrong rule for one of them.",
-    "<para>Before this, SR23 was enforced only as a side effect of the expression grammar — the spine bottoms",
-    "out at <c>numericLiteral | ZERO_ARITH | functionCall | dataReference | ( … )</c>, so a non-numeric",
-    "literal after BY VALUE could not be written at all and the standard's verdict was delivered as a raw",
-    "ANTLR \"no viable alternative\" naming no rule; and the rule's SECOND subject (a keyword-less literal-2",
-    "whose FORMAL carries the phrase) had no reachable arm at all.</para>"
+    "ISO §2023:14.9.4.3 SR23: literal-2 shall be a numeric literal when it, or its corresponding",
+    "formal parameter, carries the BY VALUE phrase. A separate code from SR22's",
+    "COBOL1628 because it is a separate rule about a separate subject: SR22 screens identifier-4's class,",
+    "SR23 screens literal-2's kind, and one code reporting both would name the wrong rule for one of them.",
+    "<para>It covers both subjects of the rule: a literal-2 written BY VALUE, and a keyword-less literal-2",
+    "whose formal parameter carries the phrase.</para>"
   ],
   "arms": [
     {

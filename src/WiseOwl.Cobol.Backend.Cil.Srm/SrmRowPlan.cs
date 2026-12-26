@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Backend.Cil.Model;
 namespace WiseOwl.Cobol.Backend.Cil.Srm;
 
 /// <summary>
-/// THE ROW-ORDER PLANNING PASS (kb/Work PB6834). System.Reflection.Metadata's builder is append-only and a TypeDef row
+/// The row-order planning pass. System.Reflection.Metadata's builder is append-only and a TypeDef row
 /// names the first rows of its field and method lists (ECMA-335 II.22.37), so every definition's row is assigned before
 /// anything is written, from the seam's order alone: row 1 is <c>&lt;Module&gt;</c>, then each top-level type in
 /// <see cref="IlFinishedModule.Types"/> order followed by the types nested in it, depth first (a type, then its nested types, in

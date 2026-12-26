@@ -5,11 +5,11 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-/// <summary>⛔ A NUMERIC VALUE COMPUTED ONCE AND HELD WHOLE, for a statement that reads it later than the point it is evaluated at: an EVALUATE
+/// <summary>A numeric value computed once and held whole, for a statement that reads it later than the point it is evaluated at: an EVALUATE
 /// selection subject "assigned a numeric value according to the rules for evaluating an arithmetic expression" at the beginning of the statement
 /// (ISO §2023:14.9.13.4 GR3c), an argument a later argument's activation would overtake (§2023:8.4.3.2.4 GR2), a function-identifier read after
 /// one. <see cref="BoundHoldValue"/> evaluates <paramref name="Source"/> into a local of the statement; this node, in the operand's stead, reads it.
-/// <para>⛔ THE LOCAL HAS THE TYPE OF THE CARRIER THE VALUE WAS COMPUTED ON, NOT A PICTURE. The value of an expression or of a numeric function has no
+/// <para>The local has the type of the carrier the value was computed on, not a PICTURE. The value of an expression or of a numeric function has no
 /// data description: how many digits it has, and where its point falls, is known when it is computed (a quotient, a power, NUMVAL's parse, a
 /// binary64, an SDIDI, an exact product of any size). A data item described at compile time is narrower than some value it would be given, so there is
 /// none.</para>
@@ -21,8 +21,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// same expression has where it is shown without being held.</param>
 public sealed record BoundHeldValue(BoundExpr Source, int Ordinal, bool AsText) : BoundExpr
 {
-    /// <summary>⛔ THE WORKING SCALE A NATIVE QUOTIENT IN <see cref="Source"/> IS EVALUATED FOR. A quotient that does not terminate is cut at guard digits
-    /// past its receiver's scale (docs/CONFORMANCE.md DOC-A.1-123), and a held value is computed before the scale of what reads it is known: it takes the largest
+    /// <summary>The working scale a native quotient in <see cref="Source"/> is evaluated for. A quotient that does not terminate is cut at guard digits
+    /// past its receiver's scale (docs/conformance DOC-A.1-123), and a held value is computed before the scale of what reads it is known: it takes the largest
     /// scale a fixed-point receiver or comparand has, so no reader finds fewer digits than it would have asked for itself. A condition evaluates the
     /// quotients beside it for the same scale (<c>ConditionRenderer.HeldScaleOf</c>), so <c>EVALUATE A / B WHEN A / B</c> compares one value with itself.</summary>
     public int WorkingScale => AsText ? 0 : PicInfo.ScaledCarrierDigits;
@@ -50,7 +50,7 @@ public enum HoldPart
     Operators,
 }
 
-/// <summary>⛔ THE COPY OF AN ITEM'S CONTENT, WITHOUT A READ OF ITS VALUE: <paramref name="Held"/>, a compiler temporary of <paramref name="Source"/>'s own
+/// <summary>The copy of an item's content, without a READ of its value: <paramref name="Held"/>, a compiler temporary of <paramref name="Source"/>'s own
 /// description, takes the characters or the native value <paramref name="Source"/> holds, whatever they are. A MOVE is not that copy: between two numeric items it
 /// reads the value, which normalizes content that is no number and is the reference ISO §2023:14.6.13.2 GR1 and GR2 set EC-DATA-INCOMPATIBLE for, and between two
 /// numeric-edited items it de-edits (§2023:14.9.25.4 GR5). Whatever reads the held item then refers to its content under that read's own rule: a class condition

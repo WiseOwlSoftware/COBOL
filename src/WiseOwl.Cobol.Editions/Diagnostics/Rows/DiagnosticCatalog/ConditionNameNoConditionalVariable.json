@@ -13,10 +13,10 @@
   ],
   "rule1985": "§1985:VI.5.3.4 GR2",
   "doc": [
-    "COBOL1977 — a level-88 entry with no conditional variable: it does not immediately follow a",
-    "data description entry describing a data item. A silent drop is wrong:",
-    "<c>BindEntries</c> binding the entry only <c>if (stack.Count > 0)</c> and saying nothing otherwise would let a compile-time syntax rule",
-    "surface, if at all, as a RUN-TIME <c>NotImplementedCobolFeatureException</c> on the first reference."
+    "COBOL1977: a level-88 entry with no conditional variable: it does not immediately follow a",
+    "data description entry describing a data item. It is reported because dropping the entry silently would let a",
+    "compile-time syntax rule surface, if at all, as a run-time <c>NotImplementedCobolFeatureException</c> on the",
+    "first reference."
   ],
   "arms": [
     {

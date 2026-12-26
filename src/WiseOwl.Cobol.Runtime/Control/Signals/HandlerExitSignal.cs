@@ -27,7 +27,7 @@ public enum HandlerExit
 /// owning PERFORM's boundary, where <c>catch (HandlerExitSignal … when (Id == n &amp;&amp; Exit == …))</c> performs the
 /// transfer in the context the PERFORM is written in: that boundary, itself in an outer PERFORM's phrase, signals the
 /// outer one in turn. <see cref="Id"/> disambiguates nested Format-3 PERFORMs. It is the sanctioned sibling of
-/// <see cref="ResumeSignal"/>/<c>StopRun</c>/<c>ProgramReturn</c> — the exception-as-control family — NOT a second
+/// <see cref="ResumeSignal"/>/<c>StopRun</c>/<c>ProgramReturn</c> (the exception-as-control family) not a second
 /// dispatch mechanism. In imperative-statement-1 the same statements are plain transfers, never this signal.
 /// </summary>
 [method: GeneratedCodeCallable]

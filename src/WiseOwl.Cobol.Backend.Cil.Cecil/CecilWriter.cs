@@ -8,9 +8,9 @@ using WiseOwl.Cobol.Backend.Cil.Model;
 namespace WiseOwl.Cobol.Backend.Cil.Cecil;
 
 /// <summary>
-/// The writer seam over Mono.Cecil's <c>ModuleDefinition</c> (kb/Work PB6834; DESIGN-backend-abstraction section 3.5).
-/// <see cref="CecilModuleBuilder"/> states the finished module in Cecil's model; this class writes it and then HOLDS CECIL
-/// TO THE SEAM where Cecil decides for itself:
+/// The writer seam over Mono.Cecil's <c>ModuleDefinition</c>.
+/// <see cref="CecilModuleBuilder"/> states the finished module in Cecil's model; this class writes it and then holds cecil
+/// to the seam where Cecil decides for itself:
 /// <list type="bullet">
 /// <item>Cecil lays out every body again on write. Each instruction's offset and each body's code size must equal the
 /// seam's (<see cref="IlBody.OffsetOf"/>), or the forms the seam chose were not the forms written; that throws.</item>

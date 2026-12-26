@@ -11,13 +11,13 @@
   ],
   "citation": "ISO §2023:15.19.2; §2023:15.19.3 rules 1, 3-9",
   "no1985Reason": "No1985LaterIntrinsic",
-  "doc": "COBOL1514 — convert function rule.",
+  "doc": "COBOL1514: FUNCTION CONVERT breaks one of its argument rules (§2023:15.19.3).",
   "arms": [
     {
       "name": "Argument1NamesTypeDeclarationTable",
       "template": [
         "FUNCTION CONVERT: argument-1 names the type declaration '{0}' — Table 21 lists a type-name here, but {1} defines no ",
-        "semantics for one (recorded as a standard-text inconsistency, CONFORMANCE.md); write a data item described with the ",
+        "semantics for one (recorded as a standard-text inconsistency, docs/conformance); write a data item described with the ",
         "type instead"
       ],
       "citations": []

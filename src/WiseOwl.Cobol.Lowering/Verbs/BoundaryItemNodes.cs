@@ -9,17 +9,17 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE REGISTERED DESCRIPTION OF A FORMAL OR A RETURNING ITEM, a <c>BoundaryItem</c> node: what an activated unit states for a CALL that locates it by name at run time to compare
+/// The registered description of a formal or a RETURNING item, a <c>BoundaryItem</c> node: what an activated unit states for a CALL that locates it by name at run time to compare
 /// its operands with (ISO §2023:14.8.2, §2023:14.8.3) and to land them by (§2023:14.2.3 GR9, GR10). An invocation by name states the same of a method's parameters.
 /// </summary>
 internal sealed class BoundaryItemNodes(EmitContext ctx, MovedRecordBuilder records)
 {
     private static readonly EmitType NullableProfile = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.NumProfile]);
 
-    /// <summary>⛔ THE REGISTERED DESCRIPTION of a unit's RETURNING item (<c>BoundaryItem</c>): the same
-    /// facts the activating element's <c>CobolArg</c> states for its receiver — <see cref="BoundaryFacts.BoundaryProfileNode"/> and
+    /// <summary>The registered description of a unit's RETURNING item (<c>BoundaryItem</c>): the same
+    /// facts the activating element's <c>CobolArg</c> states for its receiver, <see cref="BoundaryFacts.BoundaryProfileNode"/> and
     /// <see cref="BoundaryFacts.BoundaryLength(Place)"/> always, and its §2023:14.8.3 <paramref name="description"/> when the unit checks
-    /// EC-PROGRAM-ARG-MISMATCH itself (null otherwise; the binder built it, <see cref="BoundUnit.ReturningDescription"/>) — emitted at the unit's <c>ProgramRegistry.Register</c>, so §2023:14.9.4.4 GR3d can compare the pair at call
+    /// EC-PROGRAM-ARG-MISMATCH itself (null otherwise; the binder built it, <see cref="BoundUnit.ReturningDescription"/>), emitted at the unit's <c>ProgramRegistry.Register</c>, so §2023:14.9.4.4 GR3d can compare the pair at call
     /// initiation. A node: every fact is one. Null when it states nothing.</summary>
     public EmitExpr? RegisteredReturning(EmitBuilder b, Place p, ActivationDescription? description)
     {
@@ -27,18 +27,18 @@ internal sealed class BoundaryItemNodes(EmitContext ctx, MovedRecordBuilder reco
         return RegisteredBoundary(b, p.DescribedItem, BoundaryFacts.BoundaryLength(p), description, landing: null);
     }
 
-    /// <summary>⛔ THE REGISTERED DESCRIPTION of one FORMAL (<c>BoundaryItem</c>): what the activated unit
+    /// <summary>The registered description of one formal (<c>BoundaryItem</c>): what the activated unit
     /// states for a formal so that §2023:14.8.2 has something to compare an argument with at a CALL whose activated program is
-    /// located by name at run time — its storage length, measured by the function that measures the activating element's
+    /// located by name at run time, its storage length, measured by the function that measures the activating element's
     /// argument (<see cref="BoundaryFacts.ArgumentLength(Place)"/>), and its <paramref name="description"/>, which the binder built with the builder
     /// that describes that argument (<see cref="BoundUnit.FormalDescriptions"/>), so the two sides cannot
-    /// disagree about what they compare — both stated only by a unit that checks EC-PROGRAM-ARG-MISMATCH
+    /// disagree about what they compare, both stated only by a unit that checks EC-PROGRAM-ARG-MISMATCH
     /// (<paramref name="describe"/>; the description is null otherwise). A NUMERIC formal also states its
-    /// CARRIER (<c>CarrierLanding</c>) whatever the unit checks, so that §2023:14.2.3 GR9's second regime and
+    /// carrier (<c>CarrierLanding</c>) whatever the unit checks, so that §2023:14.2.3 GR9's second regime and
     /// GR10 can land an argument into it at a CALL whose activating element did not know it (<c>BoundaryItem.Land</c>):
     /// the same profile and the same carrier type argument <see cref="CallArgumentRenderer.LandedForFormal"/> lands with, from the one
-    /// <see cref="ParameterRecord.FillOf"/>. A non-numeric ELEMENTARY formal (<see cref="RecordFill.Move"/>) states its RECORD
-    /// BUILDER instead (<c>MoveLanding</c>) — GR9's "otherwise, a MOVE statement", the receiving half
+    /// <see cref="ParameterRecord.FillOf"/>. A non-numeric elementary formal (<see cref="RecordFill.Move"/>) states its record
+    /// builder instead (<c>MoveLanding</c>): GR9's "otherwise, a MOVE statement", the receiving half
     /// rendered by the MOVE emitter (<see cref="MovedRecordBuilder.MovedRecord"/>) over the sending half the activating element states.
     /// <para>A formal that states nothing has no registration (null), and the registrar states the unstated <see cref="UnstatedItem"/> in its place, so the
     /// array stays positional.</para></summary>

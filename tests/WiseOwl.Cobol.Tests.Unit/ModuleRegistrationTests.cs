@@ -289,7 +289,7 @@ public sealed class ModuleRegistrationTests
                 table.Register(w, "P2843V", null, initial: false, common: false, recursive: false, _ => new Stub());
             }));
         Assert.Equal("EC-PROGRAM-NOT-FOUND", inModule.EcName);
-        Assert.Contains("PB2843", inModule.Message, StringComparison.Ordinal);
+        Assert.Contains("already registered", inModule.Message, StringComparison.Ordinal);
         Assert.Contains("InvalidOperationException", inModule.Message, StringComparison.Ordinal);
         Assert.False(Located(table, "P2843W"));   // the module's first unit was staged, not registered
 
@@ -328,7 +328,7 @@ public sealed class ModuleRegistrationTests
         var containee = Assert.Throws<CobolCallException>(() =>
             table.RegisterModule("Cobol.F2.__CobolModule", Current, RuntimeAbi.CallAbi, () =>
                 table.Register("P5398B/INNER", "INNER", "P5398B", initial: false, common: false, recursive: false, _ => new Stub())));
-        Assert.Contains("PB154", containee.Message, StringComparison.Ordinal);
+        Assert.Contains("registered before its container", containee.Message, StringComparison.Ordinal);
 
         // A static storage object whose creation throws, between two registrations as the registrar emits it: the program registered
         // BEFORE it in the same module is not left behind, and the module is not in the registration set.

@@ -11,8 +11,8 @@
   ],
   "no1985Reason": "No1985Repository",
   "doc": [
-    "COBOL5968 — REPO-8: a specifier resolves to an entry built with <c>--repository-update off</c>",
-    "(DESIGN-external-repository §9.1)."
+    "COBOL5968: a specifier resolves to an entry built with <c>--repository-update off</c>",
+    "."
   ],
   "arms": [
     {

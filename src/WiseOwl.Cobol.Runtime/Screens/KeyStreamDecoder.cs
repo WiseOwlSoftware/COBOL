@@ -4,37 +4,33 @@
 namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
-/// The keys a character stream carries, for a standard input that is not a terminal
-/// (docs/rearchitecture/DESIGN-screen-facility.md section 5.4, "The key stream"). A line feed, a carriage return, and a carriage
+/// The keys a character stream carries, for a standard input that is not a terminal.
+/// A line feed, a carriage return, and a carriage
 /// return with its line feed are each one Enter; a horizontal tab is Tab; backspace and delete (U+007F) are Backspace; the xterm
 /// and VT220 sequences are the named keys; an escape that begins no such sequence is Escape, and the character after it stays in
 /// the stream; any other control character is a key the editor refuses; any other character is itself; the end of the stream is
 /// the end of the input.
 /// </summary>
 /// <remarks>
-/// The decoder reads the stream one character at a time, never one it does not use, and it reads the line ends through a
-/// <see cref="LineEndReader"/>: a carriage return is Enter when it arrives, and its line feed is dropped by the next read of that
-/// reader. A terminal of the process gives the decoder the reader that is <see cref="Console.In"/>
-/// (<see cref="LineEndReader.OfStandardInput"/>), so a device ACCEPT after a screen ACCEPT reads the next line whole.
+/// The decoder reads the stream through a <see cref="LineEndReader"/>: a carriage return is Enter when it arrives, and its line
+/// feed is dropped by the next read of that reader. A character it read to decide a sequence and does not use goes back to that
+/// reader. So the reader stands after the last key's own characters, and a device ACCEPT after a screen ACCEPT, which reads the same
+/// reader when the keys are those of <see cref="Console.In"/> (<see cref="LineEndReader.Of"/>), gets every character that follows.
 /// </remarks>
 internal sealed class KeyStreamDecoder
 {
-    private const int Nothing = -2;
     private const int EndOfStream = -1;
     private const char Esc = '\u001B';
 
     private readonly LineEndReader _input;
 
-    /// <summary>A character read to decide a sequence that did not use it, or <see cref="Nothing"/>.</summary>
-    private int _held = Nothing;
-
     /// <summary>The decoder of <paramref name="input"/>.</summary>
-    public KeyStreamDecoder(TextReader input) => _input = input as LineEndReader ?? new LineEndReader(input);
+    public KeyStreamDecoder(TextReader input) => _input = LineEndReader.Of(input);
 
     /// <summary>The next key; null at the end of the stream.</summary>
     public TerminalKey? Read()
     {
-        int c = Next();
+        int c = _input.Read();
         switch (c)
         {
             case EndOfStream: return null;
@@ -47,36 +43,39 @@ internal sealed class KeyStreamDecoder
         }
     }
 
-    private int Next()
+    /// <summary>A character read to decide a sequence that does not use it stays in the stream.</summary>
+    private void GiveBack(int c)
     {
-        if (_held == Nothing) return _input.Read();
-        int c = _held;
-        _held = Nothing;
-        return c;
+        if (c != EndOfStream) _input.GiveBack(c);
     }
 
     private TerminalKey AfterEscape()
     {
-        int c = Next();
+        int c = _input.Read();
         switch (c)
         {
             case '[': return ControlSequence();
             case 'O': return SingleShiftThree();
             default:
-                if (c != EndOfStream) _held = c;
+                GiveBack(c);
                 return new TerminalKey(TerminalKeyKind.Escape);
         }
     }
 
-    /// <summary>The keys of <c>ESC O</c> and a final character: the application-mode cursor keys and F1 to F4 of a VT220.</summary>
-    private TerminalKey SingleShiftThree() => Next() switch
+    /// <summary>The keys of <c>ESC O</c> and a graphic character: the application-mode cursor keys and F1 to F4 of a VT220. Another
+    /// character is no part of the sequence.</summary>
+    private TerminalKey SingleShiftThree()
     {
-        'P' => TerminalKey.Function(1),
-        'Q' => TerminalKey.Function(2),
-        'R' => TerminalKey.Function(3),
-        'S' => TerminalKey.Function(4),
-        int c => Cursor(c),
-    };
+        int c = _input.Read();
+        switch (c)
+        {
+            case >= 'P' and <= 'S': return TerminalKey.Function(c - 'P' + 1);
+            case >= ' ' and <= '~': return Cursor(c);
+            default:
+                GiveBack(c);
+                return new TerminalKey(TerminalKeyKind.Other);
+        }
+    }
 
     private static TerminalKey Cursor(int final) => new(final switch
     {
@@ -98,7 +97,7 @@ internal sealed class KeyStreamDecoder
         int first = 0, second = 0, parameter = 0;
         while (true)
         {
-            int c = Next();
+            int c = _input.Read();
             if (c is >= '0' and <= '9')
             {
                 if (parameter == 0) first = Math.Min(first * 10 + (c - '0'), 999);
@@ -109,7 +108,7 @@ internal sealed class KeyStreamDecoder
             else if (c is >= '@' and <= '~') return Key(c, first, second);
             else
             {
-                if (c != EndOfStream) _held = c;
+                GiveBack(c);
                 return new TerminalKey(TerminalKeyKind.Other);
             }
         }

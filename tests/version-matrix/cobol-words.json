@@ -755,7 +755,7 @@
    "token": "MESSAGE",
    "nameSlot": true,
    "subscriptTrigger": true,
-   "keywordWhereFree": "ISO 14.9.31.2 prints CONTINUE AFTER MESSAGE RECEIVED in the RECEIVE statement of COBOL-2023, and the 2023 8.9 list does not reserve MESSAGE, so a 2023 program may declare it AND write the phrase (kb/Work PB3794)",
+   "keywordWhereFree": "ISO 14.9.31.2 prints CONTINUE AFTER MESSAGE RECEIVED in the RECEIVE statement of COBOL-2023, and the 2023 8.9 list does not reserve MESSAGE, so a 2023 program may declare it and write the phrase",
    "note": "the CONTINUE AFTER MESSAGE RECEIVED phrase (ISO 14.9.31). Reserved 85/2002; USER WORD at 2014/2023 — the reverse direction from the others. A nameSlot row so the hard lexer token added for Wave H does not break its legal user-word use: RESERVATION-GATED by the derived gate (gen-cobol-words.ps1 step 4b), and since the 2023 RECEIVE still spells it, its keyword position reads the retyped spelling through the generated messageKeyword rule (keywordWhereFree)."
   },
   {
@@ -768,7 +768,7 @@
    "token": "METHOD",
    "nameSlot": true,
    "subscriptTrigger": true,
-   "keywordWhereFree": "ISO 10.6.1 prints END METHOD (and 10.7.2 the METHOD end marker) at COBOL-2023, and the 2023 8.9 list does not reserve METHOD (it names METHOD-ID); EXIT METHOD, removed at 2023 by Annex E.2 item 1, still spells it under --permissive (kb/Work PB2623)",
+   "keywordWhereFree": "ISO 10.6.1 prints END METHOD (and 10.7.2 the METHOD end marker) at COBOL-2023, and the 2023 8.9 list does not reserve METHOD (it names METHOD-ID); EXIT METHOD, removed at 2023 by Annex E.2 item 1, still spells it under --permissive",
    "note": "ISO 8.9 reserves it at 2002/2014 only (the 2023 list does not contain it, kb/Work PB2623; the END METHOD marker, 10.7.2, spells it as a keyword in that position), so it is a legal user-defined word at 85 and 2023; the lexer token refused it at 85 as a raw parse error until kb/Work PB655. RESERVATION-GATED by the derived gate (gen-cobol-words.ps1 step 4b) where 8.9 reserves it."
   },
   {
@@ -781,7 +781,7 @@
    "token": "MULTIPLE",
    "nameSlot": true,
    "subscriptTrigger": true,
-   "keywordWhereFree": "ISO 12.4.5.9.2 prints WITH LOCK ON [MULTIPLE] RECORDS in the LOCK MODE clause, a 2002 introduction, and 8.9 reserves MULTIPLE at 85 only: 8.10 lists it as the context-sensitive word of the LOCK ON phrase (kb/Work PB3794)",
+   "keywordWhereFree": "ISO 12.4.5.9.2 prints WITH LOCK ON [MULTIPLE] RECORDS in the LOCK MODE clause, a 2002 introduction, and 8.9 reserves MULTIPLE at 85 only: 8.10 lists it as the context-sensitive word of the LOCK ON phrase",
    "note": "ISO 8.9 reserves it at 85 only, so it is a legal user-defined word at 2002/2014/2023; the lexer token refused it there as a raw parse error until kb/Work PB655. RESERVATION-GATED by the derived gate (gen-cobol-words.ps1 step 4b) where 8.9 reserves it."
   },
   {

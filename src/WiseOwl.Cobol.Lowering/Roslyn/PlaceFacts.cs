@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// THE FACTS OF A PLACE THAT ARE NO RENDERING (kb/Work PB7251; DESIGN-emit-tree.md section 4): the questions a place's readers and writers ask of its storage form - whether a store
+/// The facts of a place that are no rendering: the questions a place's readers and writers ask of its storage form - whether a store
 /// is recorded on its cell, which omitted-argument guard its root is reached through, whether a numeric place holds its image, whether a group lives in a storage cell or is a
 /// variable-length operand, how an occurs-depending group's extent is used. <see cref="PlaceTree"/> and the families that build an access all ask
 /// them here, so the answer is one rule whichever builds it.
@@ -26,7 +26,7 @@ internal static class PlaceFacts
 
     /// <summary>The access path of the storage <paramref name="place"/> lies in: the item's own path, or its view's backing. Null for a special register or a report counter,
     /// which no path of a record reaches.</summary>
-    /// <remarks>⛔ ONE ARM PER Place KIND, NO DISCARD (DESIGN-architecture-review §8.5 wave 2): a new kind is a compile error here.</remarks>
+    /// <remarks>One arm per Place kind, no discard: a new kind is a compile error here.</remarks>
     private static AccessPath? StoragePath(Place place) => place switch
     {
         TableAllPlace or NumericImagePlace or NationalBytesPlace or GroupImagePlace or BitImagePlace or NatImagePlace
@@ -62,7 +62,7 @@ internal static class PlaceFacts
 
     private static bool MayBeOutOfRange(AccessSegment step) => step is DynTableSegment or FixedTableSegment { OneBasedIndex.Int32Literal: not 1 };
 
-    /// <summary>True when a numeric place's storage is its character or byte IMAGE rather than a native carrier: an image-stored
+    /// <summary>True when a numeric place's storage is its character or byte image rather than a native carrier: an image-stored
     /// leaf (<see cref="DataItem.StoreAsImage"/>), an identity-coded window over a class's backing (a Tier-B REDEFINES view, a
     /// cell window), or a numeric item viewed as its storage bytes (<see cref="NumericImagePlace"/>). The one answer the carrier
     /// store (<c>PlaceTree.WriteCarrier</c>, <c>ArithmeticEmitter</c>), the in-place MOVE stores and the activation boundary's image channel (<c>BoundaryFacts.IsImageCarriedNumeric</c>)
@@ -76,11 +76,11 @@ internal static class PlaceFacts
         p is { Item.IsGroup: true, ImageCapable: false, Item.CurrentExtentTransferImageCapable: true }
             && (p is not RedefViewPlace || p is RedefViewPlace { Coding: VarGroupWindow });
 
-    /// <summary>⛔ THE §2023:13.18.38.4 GR8 DIRECTION LAW, written once: an occurs-depending group
-    /// operand uses only its CURRENT-count part when it is SENDING (GR8a and GR8b agree) or when data-name-1 lies
-    /// OUTSIDE it (GR8a, either direction); only a depending-INSIDE group as a RECEIVING operand takes the maximum
-    /// length (GR8b's second sentence). Every channel reader — image, bit and national — asks THIS, so the two
-    /// directions cannot drift apart per channel again.</summary>
+    /// <summary>The §2023:13.18.38.4 GR8 direction law, written once: an occurs-depending group
+    /// operand uses only its CURRENT-count part when it is sending (GR8a and GR8b agree) or when data-name-1 lies
+    /// outside it (GR8a, either direction); only a depending-INSIDE group as a receiving operand takes the maximum
+    /// length (GR8b's second sentence). Every channel reader (image, bit and national) asks this, so the two
+    /// directions cannot drift apart per channel.</summary>
     internal static bool UsesCurrentExtent(OdoGroupPlace o, AccessDir dir) =>
         dir == AccessDir.Sending || !o.DependingInside;
 
@@ -90,7 +90,7 @@ internal static class PlaceFacts
     internal enum VarGroupUse { Operand, Boundary, Image, TransferImage, Store }
 
     /// <summary>The OCCURS DEPENDING count a variable-length group's composing method or cell helper takes: none when the group holds no such table, the CURRENT count of the
-    /// operand's occurs-depending wrapper (§2023:13.18.38.4 GR7's clamped value, GR8), or the table's MAXIMUM, which an activation boundary carries ("the maximum length is used",
+    /// operand's occurs-depending wrapper (§2023:13.18.38.4 GR7's clamped value, GR8), or the table's maximum, which an activation boundary carries ("the maximum length is used",
     /// §2023:14.8.2.2).</summary>
     internal closed record OdoCount
     {
@@ -104,7 +104,7 @@ internal static class PlaceFacts
         public sealed record Maximum(int Occurs) : OdoCount;
     }
 
-    /// <summary>How a variable-length group operand is composed (<see cref="ComposeVarGroup"/>): from its CELL's window, with the count the cell's helpers take (null for zero:
+    /// <summary>How a variable-length group operand is composed (<see cref="ComposeVarGroup"/>): from its cell's window, with the count the cell's helpers take (null for zero:
     /// the group holds no table, or a store, which takes its count from the record); by its record struct's generated method, with the count that method takes; or not at all
     /// (the Tier-C island, naming the item).</summary>
     internal closed record VarGroupComposition
@@ -114,7 +114,7 @@ internal static class PlaceFacts
         public sealed record Loud(DataItem Item) : VarGroupComposition;
     }
 
-    /// <summary>⛔ THE ONE DECISION OF WHICH STORAGE SHAPE COMPOSES A VARIABLE-LENGTH GROUP OPERAND: peel the occurs-depending wrapper (<see cref="PeelOdo"/>), then a
+    /// <summary>The one decision of which storage shape composes a variable-length group operand: peel the occurs-depending wrapper (<see cref="PeelOdo"/>), then a
     /// cell-backed window composes when its count is known (or the group holds no table) and the current-extent composer admits it (the window cuts its fixed run, so the table
     /// has to be its trailing storage, §2023:13.18.38.3 SR22), else the Tier-C island when the count has no source, the window did not compose or the struct lacks the method,
     /// else the struct's method. The image, its extent table, the carriers and the record store all read it, so a record is never sent with a table computed from another shape
@@ -150,7 +150,7 @@ internal static class PlaceFacts
         : use == VarGroupUse.Store ? item.CurrentExtentImageCapable || (!window && item.CurrentExtentMessageImageCapable)
         : item.CurrentExtentImageCapable;
 
-    /// <summary>True for an elementary DYNAMIC-LENGTH item described in the LINKAGE SECTION — whose storage the
+    /// <summary>True for an elementary dynamic-length item described in the LINKAGE SECTION, whose storage the
     /// activating element owns and wrote through its own DYNAMIC LENGTH clause (ISO §2023:14.2.3 GR8), so a sending read
     /// asks §2023:14.6.13.2 GR5's agreement. A dynamic-length item cannot be BASED (§2023:13.18.5.3 SR2)
     /// or redefined (§2023:13.18.44.3 SR17), so a LINKAGE one is a formal parameter's storage; the cell-backed twin is

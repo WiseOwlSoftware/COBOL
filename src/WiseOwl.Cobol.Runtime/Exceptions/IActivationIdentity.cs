@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 
 /// <summary>The activation facts the exception engine reads: the activation now executing, the one
 /// that activated it, and the running activation's own <see cref="ActivationContext"/>. A staged RAISING condition names its
-/// ACTIVATING activation and a pickup takes it only in that activation, a Format-3 PERFORM frame records the
+/// activating activation and a pickup takes it only in that activation, a Format-3 PERFORM frame records the
 /// activation it runs in, and a runtime raise site selects the running activation's declaratives. The run unit's one
 /// activation record (<c>ModuleStack</c>, in the control layer above) implements it, so the engine never names the
 /// control layer.</summary>

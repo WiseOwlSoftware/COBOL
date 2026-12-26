@@ -6,8 +6,8 @@ using WiseOwl.Cobol.Compiler.Symbols;
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 /// <summary>
-/// What <see cref="SymbolTable.IdentifyProcedure"/> found for a written procedure-name, the one identification whose answer IS a
-/// sum (docs/rearchitecture/DESIGN-architecture-review.md sections 8.3 (10) and 8.5): a paragraph
+/// What <see cref="SymbolTable.IdentifyProcedure"/> found for a written procedure-name, the one identification whose answer is a
+/// sum: a paragraph
 /// (<see cref="IdentifiedParagraph"/>), a section (<see cref="IdentifiedSection"/>), or the candidates of a name several
 /// procedures carry (<see cref="AmbiguousProcedure"/>), which the reference reports. Closed, so its one reader
 /// switches over the three cases with no default arm. Only the table makes one.
@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 internal closed record ProcedureIdentification
 {
     /// <summary>The entry the occurrence of the reference joins: the procedure's, or none for candidates (several, or none,
-    /// identify nothing and record no occurrence: DESIGN-listing.md section 6.7.1).</summary>
+    /// identify nothing and record no occurrence).</summary>
     internal abstract SymbolId Entry { get; }
 }
 

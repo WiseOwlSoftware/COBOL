@@ -7,7 +7,7 @@ using System.Reflection;
 namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
-/// ⛔ THE RUNTIME'S CLASSES AS THE CHECKER ASKS ABOUT THEM (kb/Work PB7251 wave D; rules B17 and D23): which runtime class derives from which, which virtual members a module class
+/// The runtime's classes as the checker asks about them (rules B17 and D23): which runtime class derives from which, which virtual members a module class
 /// may override and with what access, and which classes a derived class may construct through a parameterless constructor. The answers come from the runtime assembly's own
 /// metadata, the same for every compilation of this compiler build, as <see cref="RuntimeInterfaceMembers"/>' do for interfaces.
 /// </summary>

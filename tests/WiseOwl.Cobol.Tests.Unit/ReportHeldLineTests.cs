@@ -11,17 +11,21 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ISO §2023:13.18.35.4 GR3 lets a relative line with an integer-2 of zero overwrite the preceding line's characters, and
 /// GR7 a) lets an absolute line stand above the one before it. A print stream cannot go back to a line it has emitted, so
 /// <c>CobolReport</c> keeps the lines that a later one can still change unwritten.
-/// The connector has at most ONE holder of such lines (<see cref="FileConnector.HeldLineDrain"/>): a producer that is about to
-/// write claims the device first (<see cref="FileRegistry.HoldLine"/>), which writes out a DIFFERENT holder's lines —
-/// produced earlier, so they must reach the medium first — and every CLOSE writes the holder's lines before the file
-/// closes. These facts reach the arms a golden barely can: a second producer on one file (several reports on one
-/// file, §2023:13.18.46 REPORTS ARE — conformance:cases/13.18.12-CODE/pb1050_reports_share_file drives it end to end) and
-/// the re-claim by the same holder.
+/// A producer that is about to write claims the device first (<see cref="FileConnector.ClaimPrintDevice"/>): every OTHER holder
+/// writes the lines it no longer needs to hold, produced earlier, so they must reach the medium first; and every CLOSE writes
+/// each holder's lines before the file closes. The end to end twin is several reports on one file
+/// (conformance:wiseowl/cases/13.18.46-REPORT/pb9879_overwritten_line_of_one_of_two_reports).
 /// </summary>
 public sealed class ReportHeldLineTests
 {
+    private sealed class Holder(string name, List<string> order) : IPrintLineHolder
+    {
+        public void Yield() => order.Add(name + " yields");
+        public void Drain() => order.Add(name + " drains");
+    }
+
     [Fact]
-    public void HoldLine_DrainsADifferentHolderFirst_AndCloseDrainsTheLast()
+    public void ClaimPrintDevice_MakesTheOtherHoldersYield_AndCloseDrainsThemAll()
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("held");
@@ -30,22 +34,26 @@ public sealed class ReportHeldLineTests
         {
             reg.OpenStatic("P", FileOpenMode.Output);
             var order = new List<string>();
-            Action a = () => order.Add("A");
-            Action b = () => order.Add("B");
+            var a = new Holder("A", order);
+            var b = new Holder("B", order);
 
-            reg.HoldLine("P", a);
-            reg.HoldLine("P", a);            // the same holder re-claiming is not drained
+            reg.ClaimPrintDevice("P", a);
+            reg.ClaimPrintDevice("P", a);    // a holder never yields to itself
             Assert.Empty(order);
 
-            reg.HoldLine("P", b);            // a different holder: A's line reaches the medium first
-            Assert.Equal(["A"], order);
+            reg.ClaimPrintDevice("P", b);    // another holder: A's lines reach the medium first
+            Assert.Equal(["A yields"], order);
+            reg.ClaimPrintDevice("P", a);
+            Assert.Equal(["A yields", "B yields"], order);
 
-            reg.Close("P");                  // every CLOSE path writes the holder's line before closing
-            Assert.Equal(["A", "B"], order);
+            order.Clear();
+            reg.Close("P");                  // every CLOSE path writes what each holder still holds
+            Assert.Equal(["A drains", "B drains"], order);
 
+            order.Clear();
             reg.OpenStatic("P", FileOpenMode.Output);
             reg.Close("P");                  // one-shot: the next OPEN starts with nothing held
-            Assert.Equal(["A", "B"], order);
+            Assert.Empty(order);
         }
         finally { FileHarness.TryDelete(host); }
     }

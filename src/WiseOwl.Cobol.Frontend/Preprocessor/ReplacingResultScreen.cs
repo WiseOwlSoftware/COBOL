@@ -7,12 +7,12 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// The result rule of one replacing action (<see cref="ResultRule"/>), asked of the RESULTANT text. The rule is about the text the
+/// The result rule of one replacing action (<see cref="ResultRule"/>), asked of the resultant text. The rule is about the text the
 /// action gives ("The text produced as a result of the complete processing of a COPY statement", §1985:XII.2.4 GR12), and which
 /// text-words that text holds is known only where the replacement stands beside the text around it: <c>CO(4)PY</c> becomes COPY
 /// when <c>(4)</c> is replaced by nothing, and <c>X(4)Y</c> becomes the word XREPLACEY when it is replaced by REPLACE. So a whole, a
 /// partial-word and a joined result have one test.
-/// <para>The action INTRODUCED an element unless every character of it was copied from the text the action was applied to, where it
+/// <para>The action introduced an element unless every character of it was copied from the text the action was applied to, where it
 /// was already bounded as the same element. A COPY statement the library text itself holds is another rule's
 /// (§2023:7.2.3.4 GR10; the edition gate of <see cref="CopyProcessor"/> at COBOL-85).</para>
 /// <para><see cref="ReplacingMatcher.ApplyReplacements"/> tells it each stretch it copies and each match it replaces, in text
@@ -50,7 +50,7 @@ internal sealed class ReplacingResultScreen(MappedText initial, IReadOnlyList<Te
     /// comment and a SOURCE FORMAT directive are reported and kept: the text around them still reads as written.
     /// </summary>
     /// <remarks>
-    /// ⛔ The comment and SOURCE FORMAT arms are the 2002 rule's. COBOL-85 names only the COPY (and, for REPLACE, the
+    /// The comment and SOURCE FORMAT arms are the 2002 rule's. COBOL-85 names only the COPY (and, for REPLACE, the
     /// REPLACE) statement and has neither an in-line comment nor a compiler directive, so there a "*&gt;" or "&gt;&gt;SOURCE" in the
     /// resultant text is ordinary text. A blank line is not asked for: "If the line is a comment line or a blank line, that
     /// line is logically discarded" before text manipulation (§2023:6.5 GR2), so an empty line of a written pseudo-text-2 is

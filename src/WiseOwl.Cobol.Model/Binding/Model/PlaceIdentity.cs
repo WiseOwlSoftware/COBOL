@@ -3,14 +3,15 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ WHETHER TWO BOUND PLACES ARE ONE STORAGE REFERENCE, compared structurally. Asked where a rule names the SAME data item
-/// written twice: two intrinsic-function arguments that are one value (<c>IntrinsicArgumentRules</c>), and a START statement's
-/// data-name-1 against the RELATIVE KEY clause's subscripted item (§2002:14.8.37.2 SR5), whose subscript may be read at run time.
+/// Whether two bound places are one storage reference, compared structurally. Asked where a rule must know that the same data
+/// item is written twice: the type 6 integer screen, comparing the operands of an arithmetic expression (<c>TypeSixClassifier</c>),
+/// and a START statement's data-name-1 against the RELATIVE KEY clause's subscripted item (§2002:14.8.37.2 SR5), whose
+/// subscript may be read at run time.
 /// </summary>
 internal static class PlaceIdentity
 {
-    /// <summary>⛔ TWO PLACES THAT ARE ONE STORAGE REFERENCE: the same item reached by access paths whose
-    /// segments are the same, compared STRUCTURALLY, subscripts and reference modification included (a subscript's data item is
+    /// <summary>Two places that are one storage reference: the same item reached by access paths whose
+    /// segments are the same, compared structurally, subscripts and reference modification included (a subscript's data item is
     /// itself a place, read at the same time), so <c>T (I)</c> and <c>T (I)</c> are one place and <c>T (I)</c> and <c>T (J)</c>, or
     /// <c>T (1)</c> and <c>T (2)</c>, two. A list inside a record compares by instance, which is new at every bind, so every list is
     /// walked here; a shape this does not walk compares as a record, where a fresh list makes it unequal: two atoms where there is

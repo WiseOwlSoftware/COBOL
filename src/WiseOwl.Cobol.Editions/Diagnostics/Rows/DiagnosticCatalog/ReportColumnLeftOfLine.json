@@ -10,12 +10,12 @@
   ],
   "no1985Rule": "Only a RIGHT or CENTER aligned operand can place an item left of column 1, and COBOL-85's COLUMN clause has no alignment word (§1985:XIII.3.11.2: `COLUMN NUMBER IS integer-1`, integer-1 being the leftmost position), so the edition gate report-multi-column-2002 refuses the form first.",
   "doc": [
-    "COBOL2712 — a RIGHT or CENTER aligned absolute operand whose leftmost column falls before column",
+    "COBOL2712: a RIGHT or CENTER aligned absolute operand whose leftmost column falls before column ",
     "1. ISO §2023:13.18.14.4 GR6 c)/d) derive the leftmost column from integer-1 and the printable-size, and a report",
     "line has no column before 1 (GR6 a: \"Integer-1 specifies an absolute column number\"; a column number is a",
     "positive integer, GR2's correspondence between a column and a character). The standard states no outcome",
     "for it, so it is a compile-time error rather than a clamp that would make GR9's horizontal counter lie",
-    "(docs/CONFORMANCE.md §3 \"COLUMN alignment\")."
+    "(docs/conformance/3/D-COLUMN-ALIGNMENT.md)."
   ],
   "arms": [
     {

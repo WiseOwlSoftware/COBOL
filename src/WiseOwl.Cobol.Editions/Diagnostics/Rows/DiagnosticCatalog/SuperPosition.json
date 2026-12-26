@@ -10,7 +10,7 @@
   ],
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL2900 — SUPER written as an operand that is neither the object an INVOKE statement or inline",
+    "COBOL2900: SUPER written as an operand that is neither the object an INVOKE statement or inline",
     "invocation invokes a method on nor the object of an object-property identifier: a relation",
     "operand (<c>IF O = SUPER</c>), an argument, a SET sender, a RAISING phrase's identifier-1."
   ],

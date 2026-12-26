@@ -6,14 +6,14 @@ using WiseOwl.Cobol.Frontend.Expressions;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ IS THE OPERAND AHEAD A BOOLEAN EXPRESSION? The one reading of the token stream behind the grammar's two predicates,
+/// Is the operand ahead a boolean expression? The one reading of the token stream behind the grammar's two predicates,
 /// <c>boolExprAhead</c> (one operand) and <c>boolRelationAhead</c> (the operands of one relation or simple condition).
 /// <para>ISO §2023:8.8.2 lists what a boolean expression may be. Three of its forms are told from every other operand by
 /// their own tokens: "a boolean expression preceded by a unary boolean operator", two operands with a binary or a shift
 /// operator between them, and "a boolean expression enclosed in parentheses", whose content is one of the first two, or a
 /// boolean literal, which is no operand of an arithmetic expression (§2023:8.8.1.1). An identifier, a literal or a
 /// figurative constant alone is left to the operand's other alternatives: its category is a fact of the binder.</para>
-/// <para>⛔ THE READING STEPS OVER WHOLE OPERANDS, so an operator counts only where it stands beside an operand of THIS
+/// <para>The reading steps over whole operands, so an operator counts only where it stands beside an operand of this
 /// expression, at this expression's nesting level. An identifier is stepped over with its qualifiers, its subscripts and
 /// reference modifier, a function-identifier with its argument list, and an inline method invocation with its arguments
 /// (§2023:8.4.3.1.2): a boolean operator in an argument or a subscript belongs to that argument, and the class of

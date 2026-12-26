@@ -10,8 +10,8 @@
   ],
   "no1985Rule": "Only USAGE BIT items (construct gate boolean-data-2002) can make a RENAMES area fractional; the 1985 RENAMES syntax rules bound the area only by its ends (§1985:VI.5.11.3 SR8) and state no integral-byte rule.",
   "doc": [
-    "COBOL2562 — a RENAMES … THROUGH area is not a whole number of bytes. Reachable",
-    "only through USAGE BIT items, which §2023:8.5.1.6.3 packs into shared bytes; measured on <c>BitLayout</c>."
+    "COBOL2562: a RENAMES … THROUGH area is not a whole number of bytes. Reachable ",
+    "only through USAGE BIT items, which §2023:8.5.1.6.3 packs into shared bytes; the area is measured by <c>BitLayout</c>."
   ],
   "arms": [
     {

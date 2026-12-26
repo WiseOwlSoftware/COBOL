@@ -237,7 +237,7 @@ source); the take step alone for every record (not invertible with two or more v
 
 **Rejected alternatives.** (1) A fixed-width ZONED DIGIT image per binary/packed leaf (`Pic.Digits` characters, trailing-overpunch sign — the form this decision carried before the V59 re-base): it contradicted the compiler's own pinned widths (`BYTE-LENGTH` and `LENGTH` of one group disagreed) and wrote a `PIC 9(4) COMP` to disk as the ASCII digits, a second representation beside the byte form every other boundary uses; full reasons in `DESIGN.md` §14.4's named losers. (2) A sign form of the key descriptor distinct from the leaf's profile (a retired `PicInfo` member carried it): with the image equal to the bytes there is nothing for it to differ from, and a second description of the same bytes is exactly how a key comes to sort by the wrong sign convention, silently. (3) Leading-separate-sign images (width = Digits+1 — would change `ImageWidth` and every offset computation).
 
-### D8. The RETRY phrase and the conflict-status class rule: an exhausted retry lands the CONFLICT'S OWN §2023:9.1.13 status, decided in ONE place, and the timeout period's maximum meaningful value is defined as ZERO.
+### D8. The RETRY phrase and the conflict-status class rule: an exhausted retry lands the CONFLICT'S OWN §2023:9.1.13 status, decided in ONE place, and a form that waits waits only for a holder outside the run unit.
 
 **The rule.** ISO §2023:14.7.9.3 GR4 scopes the whole RETRY discipline: it engages only "if the I/O operation is
 unsuccessful on the first attempt **because of a file sharing conflict condition or a record operation conflict
@@ -286,18 +286,17 @@ journal holding met by a WRITE, REWRITE or READ is inside when it is the run uni
   FOREVER` would answer '62' at once while another program holds the file.
 - **GR1, n TIMES**, waits the same interval before a re-attempt against an outside holder and none against an
   inside one (Annex A.1 item 165).
-- **GR2, FOR n SECONDS**, is the determination below.
+- **GR2, FOR n SECONDS**, re-attempts while the holder is outside and the timeout period has not ended, waiting the same interval
+  before each re-attempt and what is left of the period before the last, which is made at its end. Against an inside holder it makes
+  one re-check and stops, as FOREVER does.
 
 **The GR2 determination (Annex A.1 item 166).** §2023:14.7.9.3 GR2 requires the implementor to specify the timeout
 temporary's picture `9(n)V9(m)` and the **maximum meaningful value** of arithmetic-expression-2. WiseOwl COBOL defines
-**n = 1, m = 0, maximum meaningful value = 0**. GR2 therefore clamps every SECONDS amount into a zero-length timeout
-period, GR4b's "attempts as specified in General rule 2" performs none, and the closing paragraph lands the
-conflict's own status — the same answer GR4a gives for a zero or negative expression. `RETRY FOR 0 SECONDS` and
-`RETRY FOR 30 SECONDS` are thus correct **by one rule** rather than by a special case, which is the observable form
-of the determination and is exercised as such in `conformance:cases/9.1.13.9-File-sharing-conflict-condition-with-unsuccessful/delete_file_sharing` (`DELSC0` / `DELSC30`). ⚠ The value's
-original ground was that no holder can release during a wait. That holds for the run unit's own connectors only, as
-the paragraph above shows. The value itself is letter-legal and is kept, and revising it is the owner's decision.
-Until then SECONDS is the one form that does not wait for an outside holder. The determinations are
+**n = 5, m = 3, maximum meaningful value = 86,400 (one day)**, the values §2023:14.9.9.4 GR1 has for CONTINUE AFTER, whose rule is
+the same: a greater value is replaced by the maximum, any other is stored by a COMPUTE without ROUNDED. One evaluation serves both,
+`NumericRenderer.IntervalNode` over `CobolTiming.IntervalMilliseconds`, so the amount reaches the runtime in whole milliseconds and
+a negative one stays below zero for GR4a. *Rejected:* a maximum of 0, which the text permits and which makes FOR n SECONDS the one
+form that never waits: a program written for IBM, Micro Focus or GnuCOBOL expects its wait. The determinations are
 recorded in `docs/CONFORMANCE.md` §7 under A.1 items 165/166; the deadlock detection conditions are item 109.
 
 **The two roundings are different rules and must stay separate in code.** GR1 rounds the TIMES count **up to the
@@ -345,9 +344,10 @@ COUNT; and `ReadUnderEveryRetryForm_BindsGR9ToTheRetryRules_OnBothFormats` cover
 delegation to §2023:14.7.9 through BOTH read formats — until it existed, no test passed a RETRY phrase to a READ
 at all. The corpus witness is `conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/pb346_read_retry_record_conflict_2023` with its 2014 twin;
 RETRY FOREVER on a record of the own run unit stands in `retry_forever_on_a_record_of_the_own_run_unit` beside it (not portable). The
-outside-holder arm is `CobolFileLockTests.RetryForever_AgainstAHolderOutsideTheRunUnit_WaitsUntilTheOperationCompletes`
-and `RetryAgainstAnOutsideHolder_PausesBeforeEachReattempt_AndOnlyThen` (the pause is observed through
-`RetryDiscipline.PauseObserver`, never timed), and end to end `SharingRefusalStatusTests.RetryForever_WaitsForAnotherRunUnitToRelease_DeleteFileAndOpen`,
+outside-holder arm is `CobolFileLockTests.RetryForever_AgainstAHolderOutsideTheRunUnit_WaitsUntilTheOperationCompletes`,
+`RetryForSeconds_AgainstAHolderOutsideTheRunUnit_AttemptsUntilThePeriodEnds` and `RetryAgainstAnOutsideHolder_PausesBeforeEachReattempt_AndOnlyThen`
+(the pauses are observed through `RetryDiscipline.PauseObserver`, never timed), between two processes
+`RunUnitProcessBoundaryTests.ARetryForSeconds_…`, and end to end `SharingRefusalStatusTests.RetryForever_WaitsForAnotherRunUnitToRelease_DeleteFileAndOpen`,
 which holds a real exclusive handle and releases it only once the statement has been refused. A corpus golden
 cannot witness this arm, because a golden program has no second run unit to hold its file.
 
@@ -872,13 +872,19 @@ copy of it can only be a paraphrase, because a declaration cannot see the statem
 draws exactly ONE diagnostic (a substring-matching `.err` is blind to a duplicate, which is how the second copy
 survived), and the APPLY COMMIT exemption over a RELATIVE file.
 
-**SR8's antecedent family is enforced in its own right.** The same fact, `SubjectToApplyCommit`,
-is the antecedent of six syntax rules of CLAIMED clauses and statements: §2023:12.4.5.9.3 SR1 (LOCK MODE), §2023:12.4.6.4.3
+**The lock mode in effect is one property.** `FileModel.EffectiveLockMode` is the implicit AUTOMATIC WITH LOCK ON MULTIPLE
+RECORDS of §2023:9.1.16 for a file that an APPLY COMMIT clause names, and the LOCK MODE clause for any other. A rule about how
+the file's records are locked asks it: the lock phrases of READ, REWRITE and WRITE
+(`FileLockBinder.ScreenLockPhraseAgainstAutomatic`) and OPEN's SR8 above. A rule about the clause itself reads `LockMode`, and so does
+the agreement of an external file's entries (`FileEntryIdentity`, §2023:12.4.5.3 GR1 m): the implicit mode ends when the APPLY COMMIT
+clause is deactivated, and an element without the clause may then describe the connector (§2023:12.4.6.3.4 GR2). The run time gives the connector the same mode
+when the clause is activated (`SharingPolicy.PutUnderCommitControl`), and START, DELETE and the other statements ask that.
+
+**The rules of a file subject to an APPLY COMMIT clause.** The same fact, `SubjectToApplyCommit`,
+is the antecedent of these syntax rules: §2023:12.4.5.9.3 SR1 (LOCK MODE), §2023:12.4.6.4.3
 SR11 (a SAME clause mixing subject and non-subject files), §2023:14.9.27.3 SR7 (OPEN's sharing phrase), §2023:14.9.30.3 SR5 and
-§2023:14.9.35.3 SR5 (READ's and REWRITE's lock phrases) and §2023:14.9.47.3 SR2 (UNLOCK). They were recorded CONFORMS
-"witnessed by the refusal of the antecedent", but that refusal (COBOL1709, which does not exist; the clause is
-accepted for every organization) was accepted inert under `--permissive`, so there every forbidden
-shape compiled clean. They now report through ONE helper,
+§2023:14.9.35.3 SR5 (READ's and REWRITE's lock phrases), §2023:14.9.51.3 SR22 (WRITE's, whose antecedent is automatic locking) and
+§2023:14.9.47.3 SR2 (UNLOCK). They report through ONE helper,
 `ApplyCommitBinder.ScreenApplyCommitSubject` (COBOL2974), each caller quoting its own rule: the LOCK MODE arm as the
 APPLY COMMIT clause records the fact (the file control entries are bound first), SR11 after the whole I-O-CONTROL
 paragraph (an APPLY COMMIT clause may follow the SAME clause), SR7 in `BindOpen` beside SR8, the lock phrases in

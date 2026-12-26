@@ -11,7 +11,7 @@
   ],
   "citation": "§1985:VI.3.2.1.2 SR1; §1985:VI.3.4.3 SR1",
   "doc": [
-    "COBOL7165 — a COBOL-85 comment-entry continued by a hyphen in the indicator area. The",
+    "COBOL7165: a COBOL-85 comment-entry continued by a hyphen in the indicator area. The",
     "fixed-form logical conversion reads the entry as commentary and discards its lines, a continuation line among them,",
     "so no later stage could refuse it."
   ]

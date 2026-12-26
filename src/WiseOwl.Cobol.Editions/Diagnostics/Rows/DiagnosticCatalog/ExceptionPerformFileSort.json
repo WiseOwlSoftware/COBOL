@@ -10,7 +10,7 @@
   ],
   "no1985Reason": "No1985Exception",
   "doc": [
-    "COBOL1617 — §2023:14.9.40.3 SR3: a file-format SORT in imperative-statement-1 of an exception-checking",
+    "COBOL1617: §2023:14.9.40.3 SR3: a file-format SORT in imperative-statement-1 of an exception-checking",
     "PERFORM (its declarative and SORT/MERGE-procedure regions are COBOL2700)."
   ],
   "arms": [

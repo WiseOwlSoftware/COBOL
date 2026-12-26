@@ -9,28 +9,28 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// value), composed by the runtime's own editor so the baked image is what a MOVE of the literal would store.</summary>
 internal static class ValueClauseImage
 {
-    /// <summary>The compile-time EDITED IMAGE of a numeric-edited item's numeric VALUE — a numeric literal converted
+    /// <summary>The compile-time edited image of a numeric-edited item's numeric VALUE, a numeric literal converted
     /// "according to the rules for the MOVE statement" (ISO §2023:13.18.63.3 SR6; formats 1, 2 and 4, so the item VALUE
     /// and a level-88 condition-name value alike), or the figurative ZERO / ZEROES (with or without ALL) at
-    /// >= 2023, where SR6 treats it identically to the literal zero (VCR 35 — Annex E.2 item 28: pre-2023 it was
+    /// >= 2023, where SR6 treats it identically to the literal zero (Annex E.2 item 28: pre-2023 it is
     /// a left-justified zero-fill, which the caller keeps). Null when <paramref name="raw"/> is anything else (an
     /// alphanumeric literal is SR7's edited form as written; SPACE / HIGH-VALUE … are the figurative fill). The
-    /// dispatch on the item's FORM lives HERE and nowhere else (D21): a floating-point numeric-edited item
+    /// dispatch on the item's form lives here and nowhere else: a floating-point numeric-edited item
     /// composes through <c>FloatEdit.FormatFloatStore</c> (the floating-point literal, or a zero form), a
-    /// fixed-point one through <c>CobolEdit.Format</c> — the SAME runtime the MOVE uses, so the baked
+    /// fixed-point one through <c>CobolEdit.Format</c>, the same runtime the MOVE uses, so the baked
     /// image is what MOVE literal TO item would store (BLANK WHEN ZERO included, NOTE 2).</summary>
     /// <param name="dialectLevel">The compilation's edition (<c>EditionContext.DialectLevel</c>).</param>
     /// <param name="decimalPointIsComma">ISO §2023:12.3.7.4 GR14a's DECIMAL-POINT IS COMMA.</param>
-    /// <remarks>⛔ THE PARAMETERS ARE THE TWO FACTS THE RULE NEEDS, NOT AN <c>EmitContext</c>, and that is
+    /// <remarks>The parameters are the two facts the rule needs, not an <c>EmitContext</c>, and that is
     /// deliberate. §2023:13.18.63.3 SR6 is not only a code-generation rule: SR26 and SR27 compare
-    /// "<i>the value of</i>" two VALUE-clause operands, and on a numeric-edited subject that value IS this
-    /// edited image — so <c>DataBinder</c> has to ask the same question during BINDING, where no
-    /// <c>EmitContext</c> exists. An emit-context parameter would have forced a second copy of SR6 into the
-    /// binder, which is the defect this method was extracted to end.</remarks>
+    /// "<i>the value of</i>" two VALUE-clause operands, and on a numeric-edited subject that value is this
+    /// edited image, so <c>DataBinder</c> has to ask the same question during binding, where no
+    /// <c>EmitContext</c> exists. An emit-context parameter would force a second copy of SR6 into the
+    /// binder.</remarks>
     internal static string? EditedImageOfNumericValue(int dialectLevel, DataItem item, PicInfo pic, string raw)
     {
-        bool decimalPointIsComma = pic.DecimalPointIsComma;   // the DESCRIBING unit's mode (§2023:12.3.7.4 GR14b
-        // A format-2 (LOCALE) item has NO compile-time image (the locale is runtime data) — the callers carry
+        bool decimalPointIsComma = pic.DecimalPointIsComma;   // the describing unit's mode (§2023:12.3.7.4 GR14b)
+        // A format-2 (LOCALE) item has no compile-time image (the locale is runtime data), the callers carry
         // their own runtime arm (<c>CobolLocaleEdit</c>, composed at run time); returning null here keeps the EditMask derefs
         // below unreachable for it.
         if (pic.LocaleEdit is not null) return null;
@@ -39,7 +39,7 @@ internal static class ValueClauseImage
         if (zeroFigurative && !DialectBehaviors.IsActive(DialectBehavior.NumericEditedValueZeroIsEdited, dialectLevel)) return null;
         if (pic.IsFloatEdited)
         {
-            // ONE parse of the literal: its significand and power of ten are the operands.
+            // One parse of the literal: its significand and power of ten are the operands.
             Int128 sig = Int128.Zero;
             int exp10 = 0;
             if (!zeroFigurative && !TryParseFloatLiteral(raw, out sig, out exp10)) return null;
@@ -57,19 +57,19 @@ internal static class ValueClauseImage
     internal static string EditedImageOfSpaces(PicInfo pic) =>
         CobolEdit.FormatSimpleInsertion("", new EditMask(pic.EditMask!, pic.EditingRules?.ToArray()));
 
-    /// <summary>Parse a numeric literal — the FLOATING-POINT form too (ISO §2023:8.3.3.3.3: two fixed-point literals joined by
-    /// E, e.g. <c>-1.5E+3</c>) — to a significand and a power of ten; a fixed-point literal is its unscaled
+    /// <summary>Parse a numeric literal: the floating-point form too (ISO §2023:8.3.3.3.3: two fixed-point literals joined by
+    /// E, e.g. <c>-1.5E+3</c>), to a significand and a power of ten; a fixed-point literal is its unscaled
     /// value at −scale, the figurative ZERO / a zero literal 0E0.</summary>
     private static bool TryParseFloatLiteral(string raw, out Int128 sig, out int exp10)
     {
         sig = 0; exp10 = 0;
         string t = raw.Trim().ToUpperInvariant();
-        // ⛔ THE §2023:8.3.3.6.2 VOCABULARY IS ASKED, NEVER RESPELLED (a private copy
-        // of the Format-1 word list inside the recipe that owns the clause would drift). The WORD map is asked rather
+        // The §2023:8.3.3.6.2 vocabulary is asked, never respelled (a private copy
+        // of the Format-1 word list inside the recipe that owns the clause would drift). The word map is asked rather
         // than Classify because §2023:8.3.3.6.3 SR1a restricts this context to "ZERO (ZEROS, ZEROES) without the ALL
         // phrase", which is exactly the strip Classify performs and this site must not.
         if (FigurativeConstants.KindOf(t) is 'Z') return true;
-        return WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParseExact(t, out sig, out exp10);   // the ONE exact parser
+        return WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParseExact(t, out sig, out exp10);   // the one exact parser
     }
 
     /// <summary>Parse a canonical (dot-decimal) numeric VALUE text to its unscaled value + scale, for

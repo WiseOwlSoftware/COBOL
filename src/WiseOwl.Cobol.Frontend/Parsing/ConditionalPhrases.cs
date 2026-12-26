@@ -11,25 +11,25 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 using Core = CobolParserCore;
 
 /// <summary>The conditional phrases of ISO §2023:14.5.1 Table 12 that come as a <c>[NOT]</c> pair (and SEARCH's AT END),
-/// one value per phrase keyword: the grammar spells all of them in ONE rule, <c>conditionalPhraseHead</c>.</summary>
+/// one value per phrase keyword: the grammar spells all of them in one rule, <c>conditionalPhraseHead</c>.</summary>
 public enum ConditionalPhraseFamily
 {
-    /// <summary><c>[NOT] ON SIZE ERROR</c> — ADD, COMPUTE, DIVIDE, MULTIPLY, SUBTRACT (§2023:14.7.5).</summary>
+    /// <summary><c>[NOT] ON SIZE ERROR</c> - ADD, COMPUTE, DIVIDE, MULTIPLY, SUBTRACT (§2023:14.7.5).</summary>
     SizeError,
 
-    /// <summary><c>[NOT] ON EXCEPTION</c> — ACCEPT, CALL, DELETE (file), DISPLAY, RECEIVE, SEND.</summary>
+    /// <summary><c>[NOT] ON EXCEPTION</c> - ACCEPT, CALL, DELETE (file), DISPLAY, RECEIVE, SEND.</summary>
     Exception,
 
-    /// <summary><c>[NOT] ON OVERFLOW</c> — STRING, UNSTRING; and the 85–2014 CALL's <c>ON OVERFLOW</c>.</summary>
+    /// <summary><c>[NOT] ON OVERFLOW</c> - STRING, UNSTRING; and the 85-2014 CALL's <c>ON OVERFLOW</c>.</summary>
     Overflow,
 
-    /// <summary><c>[NOT] INVALID KEY</c> — DELETE, READ, REWRITE, START, WRITE.</summary>
+    /// <summary><c>[NOT] INVALID KEY</c> - DELETE, READ, REWRITE, START, WRITE.</summary>
     InvalidKey,
 
-    /// <summary><c>[NOT] AT END</c> — READ, RETURN; and SEARCH's <c>AT END</c>.</summary>
+    /// <summary><c>[NOT] AT END</c> - READ, RETURN; and SEARCH's <c>AT END</c>.</summary>
     AtEnd,
 
-    /// <summary><c>[NOT] AT END-OF-PAGE</c> (or EOP) — WRITE.</summary>
+    /// <summary><c>[NOT] AT END-OF-PAGE</c> (or EOP): WRITE.</summary>
     EndOfPage,
 }
 
@@ -53,14 +53,14 @@ public readonly record struct ConditionalPhraseKind(ConditionalPhraseFamily Fami
 }
 
 /// <summary>
-/// ⛔ THE ONE READER OF THE <c>conditionalPhrases</c> RULE (kb/Work PB3830). Every statement that owns Table 12 [NOT]
+/// The one reader of the <c>conditionalPhrases</c> rule. Every statement that owns Table 12 [NOT]
 /// phrases holds one <see cref="Core.ConditionalPhrasesContext"/>; this class classifies its phrases and hands a binder
 /// the imperative-statement of the phrase it asks for, so no binder walks the phrase's tokens or its position.
 /// </summary>
 public static class ConditionalPhrases
 {
     /// <summary>The family a phrase keyword names, or null for a token that names none (the optional words ON, AT and
-    /// KEY, ERROR, and anything else). The ONE token → family map, read by the parse-time predicate (from the token
+    /// KEY, ERROR, and anything else). The one token → family map, read by the parse-time predicate (from the token
     /// stream) and by <see cref="KindOf"/> (from the tree) alike.</summary>
     public static ConditionalPhraseFamily? FamilyOfHeadToken(int tokenType) => tokenType switch
     {
@@ -90,12 +90,12 @@ public static class ConditionalPhrases
     }
 
     /// <summary>The kind of the phrase the token stream holds next, or null when it holds none. Read-only over the
-    /// stream — safe in ANTLR's repeated predictions.</summary>
+    /// stream: safe in ANTLR's repeated predictions.</summary>
     internal static ConditionalPhraseKind? KindAhead(ITokenStream stream) =>
         KindOfLeadingTokens(stream.LA(1), stream.LA(2), stream.LA(3));
 
-    /// <summary>The ONE reading of a phrase's leading token types — <c>NOT</c>? then <c>ON</c>/<c>AT</c>? then the
-    /// keyword — for the parse-time predicate and the error strategy alike; null when they open no phrase.</summary>
+    /// <summary>The one reading of a phrase's leading token types (<c>NOT</c>? then <c>ON</c>/<c>AT</c>? then the
+    /// keyword) for the parse-time predicate and the error strategy alike; null when they open no phrase.</summary>
     internal static ConditionalPhraseKind? KindOfLeadingTokens(int first, int second, int third)
     {
         bool negated = first == CobolLexer.NOT;
@@ -117,14 +117,14 @@ public static class ConditionalPhrases
     public static bool HasFamily(Core.ConditionalPhrasesContext? phrases, ConditionalPhraseFamily family) =>
         KindsOf(phrases).Any(k => k.Family == family);
 
-    /// <summary>The first written phrase of <paramref name="family"/> (either polarity), or null — the one a diagnostic
+    /// <summary>The first written phrase of <paramref name="family"/> (either polarity), or null: the one a diagnostic
     /// about the family as a whole points at.</summary>
     public static Core.ConditionalPhraseContext? FirstOf(Core.ConditionalPhrasesContext? phrases, ConditionalPhraseFamily family) =>
         phrases?.conditionalPhrase().FirstOrDefault(p => KindOf(p).Family == family);
 }
 
 /// <summary>
-/// ⛔ ISO §2023:14.5.3.3's PHRASE ASSOCIATION, DECIDED HERE AND NOWHERE ELSE (kb/Work PB3830): "Any phrase encountered is the
+/// ISO §2023:14.5.3.3's phrase association, decided here and nowhere else: "Any phrase encountered is the
 /// next phrase of the most-recently preceding unterminated statement with which that phrase may be syntactically
 /// associated. If all permitted occurrences of a phrase have already been specified for a given statement, a subsequent
 /// occurrence of that phrase is not syntactically associated with that statement."
@@ -133,26 +133,26 @@ public static class ConditionalPhrases
 /// conditionalPhrase)*</c>, so the innermost open statement is asked first (ANTLR's greedy loop: "most-recently
 /// preceding") and takes the phrase exactly when <see cref="Associates"/> says it may; otherwise its loop ends, its
 /// statement ends, and the next enclosing owner is asked. A phrase may be syntactically associated with a statement when
-/// it belongs to one of the statement's printed general formats TOGETHER WITH everything the statement already wrote
-/// — the phrases (READ's AT END and INVALID KEY are two formats, §2023:14.9.30.2) AND the other syntax elements that only
+/// it belongs to one of the statement's printed general formats together with everything the statement already wrote,
+/// the phrases (READ's AT END and INVALID KEY are two formats, §2023:14.9.30.2) AND the other syntax elements that only
 /// some of its formats print (<see cref="Selector"/>: READ NEXT, PREVIOUS or ADVANCING ON LOCK is Format 1 only and
 /// KEY IS Format 2 only, §2023:14.9.30.2; WRITE ADVANCING is Format 1 only, §2023:14.9.51.2; a CALL that names a program prototype is
 /// the program-prototype format, which prints no ON OVERFLOW, §2014:14.9.4.1; a COMPUTE boolean-expression that
-/// is no arithmetic expression is Format 2, which prints no SIZE ERROR phrase, §2023:14.9.8.2) — and is not one of the
+/// is no arithmetic expression is Format 2, which prints no SIZE ERROR phrase, §2023:14.9.8.2), and is not one of the
 /// phrases already written.
-/// <see cref="Owners"/> holds the general formats, one row per owning grammar rule. (kb/Work PB3830: a
-/// table of phrase brackets alone would let an inner <c>READ g NEXT</c> take the enclosing READ's NOT INVALID KEY.)</para>
+/// <see cref="Owners"/> holds the general formats, one row per owning grammar rule. A table of phrase brackets alone
+/// would let an inner <c>READ g NEXT</c> take the enclosing READ's NOT INVALID KEY.</para>
 ///
-/// <para><b>The superset reading, last of all — editions only.</b> The grammar parses the superset of every edition
-/// (DESIGN D7), so a phrase that only an EARLIER edition's format prints (CALL's ON OVERFLOW, removed at 2023)
-/// is still associated with its statement, for VersionConformancePass to refuse by name (COBOL0882) — but ONLY when no
+/// <para><b>The superset reading, last of all, editions only.</b> The grammar parses the superset of every edition,
+/// so a phrase that only an earlier edition's format prints (CALL's ON OVERFLOW, removed at 2023)
+/// is still associated with its statement, for VersionConformancePass to refuse by name (COBOL0882), but only when no
 /// enclosing open statement may take the phrase at the target edition, so the superset never moves a legal program's
 /// phrase to the wrong statement. The superset relaxes the EDITION and nothing else: a phrase no format of any edition
 /// admits beside what the statement already wrote (a NOT ON OVERFLOW on a CALL; a READ's INVALID KEY after its AT END,
 /// or after its NEXT) associates with nothing and is a syntax error, COBOL2269 (<see cref="UnownedPhraseMessage"/>).</para>
 ///
 /// <para><b>A format a name's category selects.</b> ACCEPT Format 3 and DISPLAY Format 2 differ from Format 1 by the
-/// CATEGORY of their operand (screen-name-1 where Format 1 writes identifier-1), and only they print the exception
+/// category of their operand (screen-name-1 where Format 1 writes identifier-1), and only they print the exception
 /// phrases. Their phrases join the statement when what it wrote proves the format (<see cref="Format.ProvedBy"/>): its
 /// operand is a screen-name the source element can write (<see cref="ScreenNameScopes"/>, which the parser fills as it
 /// reads each screen description entry), or it has the positioning phrase. So in
@@ -164,15 +164,16 @@ public static class ConditionalPhraseAssociation
     /// <summary>A syntax element of the owning statement that some of its general formats print and others do not, so
     /// that writing it rules those others out: <paramref name="Rule"/> is the element's grammar rule, and
     /// <paramref name="Words"/> names it as the standard prints it, for COBOL2269's message.
-    /// <para>⛔ The element is looked for among the owner's OWN syntax only: its child rules, and the alternative each
-    /// bracket child chose (one level down — READ's <c>readLockContentionPhrase</c> → <c>readAdvancingOnLock</c>), never
+    /// <para>The element is looked for among the owner's own syntax only: its child rules, and the alternative each
+    /// bracket child chose (one level down, READ's <c>readLockContentionPhrase</c> → <c>readAdvancingOnLock</c>), never
     /// inside an expression or a nested statement (a function argument may hold a boolean-expression).
     /// <c>ConditionalPhraseDriftTests</c> holds every selector to that depth in the grammar.</para>
-    /// <para>⛔ The test is on what the SOURCE wrote, never on which alternative the parser took:
+    /// <para>The test is on what the SOURCE wrote, never on which alternative the parser took:
     /// <see cref="AlsoPrinted"/> (given the edition in force) answers true for a written element that ALSO reads as syntax of the formats the
-    /// selector would rule out, and such an element selects nothing. (kb/Work PB3830: a sole figurative
+    /// selector would rule out, and such an element selects nothing. For example, a sole figurative
     /// ZERO parses through COMPUTE's <c>booleanExpression</c> alternative but is a §2023:8.8.1.1 arithmetic expression, so
-    /// <c>COMPUTE X = ZERO ON SIZE ERROR …</c> was refused and a nested one's phrase moved outward.)</para></summary>
+    /// judging by the alternative alone would refuse <c>COMPUTE X = ZERO ON SIZE ERROR …</c> and move a nested one's
+    /// phrase outward.</para></summary>
     public sealed record Selector(int Rule, string Words)
     {
         /// <summary>Whether the written element (a context of <see cref="Rule"/>) also reads as syntax the formats
@@ -185,9 +186,9 @@ public static class ConditionalPhraseAssociation
     /// screen-name-1.</summary>
     public readonly record struct AssociationFacts(EditionInfo Edition, ScreenNameScopes ScreenNames);
 
-    /// <summary>One printed general format's phrase bracket: the phrases it admits IN THE ORDER IT PRINTS THEM
+    /// <summary>One printed general format's phrase bracket: the phrases it admits in the order it prints them
     /// (<paramref name="Printed"/>), the construct that bounds the editions printing the format (null: every edition),
-    /// and <see cref="Unprinted"/>, the selectors it does NOT print — a statement that wrote one of them is not written
+    /// and <see cref="Unprinted"/>, the selectors it does not print: a statement that wrote one of them is not written
     /// in this format, so this format's phrases are not its phrases.
     /// <para>The printed order binds only below COBOL-2002: "Clauses must be written in the sequence given in the
     /// general formats" (§1985:IV.2.1), and every 1985 format prints the positive phrase before its NOT twin; ISO/IEC
@@ -202,7 +203,7 @@ public static class ConditionalPhraseAssociation
         public IReadOnlyList<Selector> Unprinted { get; init; } = [];
 
         /// <summary>The syntax elements of which a statement written in this format has at least one, for a format told
-        /// apart from the owner's other formats by the CATEGORY of a name: ACCEPT Format 3 and DISPLAY Format 2 write
+        /// apart from the owner's other formats by the category of a name: ACCEPT Format 3 and DISPLAY Format 2 write
         /// <c>screen-name-1</c> exactly where Format 1 writes <c>identifier-1</c> (§2023:14.9.1.2, §2023:14.9.11.2). Empty:
         /// the format needs no proof. Non-empty and none written: the statement is not written in this format, so
         /// <c>DELETE FILE F ON EXCEPTION DISPLAY X NOT ON EXCEPTION …</c> keeps the NOT phrase the DELETE's when X is a
@@ -217,12 +218,12 @@ public static class ConditionalPhraseAssociation
     private static Format Positive(ConditionalPhraseFamily f, string? construct = null) =>
         new([new ConditionalPhraseKind(f, false)], construct);
 
-    // The selectors of the owners whose formats print different phrase brackets within ONE grammar rule.
+    // The selectors of the owners whose formats print different phrase brackets within one grammar rule.
     private static readonly Selector ReadDirection = new(Core.RULE_readDirection, "NEXT or PREVIOUS");
     private static readonly Selector ReadAdvancingOnLock = new(Core.RULE_readAdvancingOnLock, "ADVANCING ON LOCK");
     private static readonly Selector ReadKey = new(Core.RULE_readKey, "KEY IS");
     private static readonly Selector WriteAdvancing = new(Core.RULE_writeBeforeAfter, "BEFORE or AFTER ADVANCING");
-    // A right side that parses as a booleanExpression yet is Format 1 AT THE EDITION IN FORCE (a sole figurative ZERO,
+    // A right side that parses as a booleanExpression yet is Format 1 at the edition in force (a sole figurative ZERO,
     // §2023:8.8.1.1; below COBOL-2002, where no Format 2 exists, every one) selects
     // neither COMPUTE format: ComputeFormats is the one reading, shared with ArithmeticBinder's re-route.
     private static readonly Selector BooleanCompute = new(Core.RULE_booleanExpression, "a boolean-expression")
@@ -241,7 +242,7 @@ public static class ConditionalPhraseAssociation
             || !ProgramPrototypeCall.NamesAPrototype((Core.CallTargetContext)e),
     };
     // ACCEPT Format 3 / DISPLAY Format 2 (screen) against the device formats (§2023:14.9.1.2, §2023:14.9.11.2). The screen format
-    // writes ONE operand, screen-name-1 — a word, never a literal, a function-identifier or an inline invocation — and
+    // writes one operand, screen-name-1 (a word, never a literal, a function-identifier or an inline invocation) and
     // none of FROM, UPON or NO ADVANCING, which only Format 1 prints; the positioning phrase only the screen format prints.
     private static readonly Selector AcceptFrom = new(Core.RULE_acceptSource, "FROM");
     private static readonly Selector DisplayUpon = new(Core.RULE_displayUpon, "UPON");
@@ -276,7 +277,7 @@ public static class ConditionalPhraseAssociation
         return n;
     }
 
-    /// <summary>⛔ THE OWNERS: every grammar rule that writes <c>conditionalPhrases</c>, with its general formats' phrase
+    /// <summary>The owners: every grammar rule that writes <c>conditionalPhrases</c>, with its general formats' phrase
     /// brackets (the §2023:14.9 general formats, read against Table 12 by <c>ConditionalPhraseDriftTests</c>).</summary>
     public static readonly FrozenDictionary<int, IReadOnlyList<Format>> Owners = new Dictionary<int, IReadOnlyList<Format>>
     {
@@ -287,11 +288,11 @@ public static class ConditionalPhraseAssociation
         [Core.RULE_divideStatement] = [Pair(ConditionalPhraseFamily.SizeError)],
         // §2023:14.9.8.2: Format 1 (arithmetic-compute) prints the pair; Format 2 (boolean-compute) prints no phrase, so a
         // COMPUTE whose right side is a boolean-expression and no arithmetic expression owns none. A right side both
-        // formats print — a sole identifier (parsed as Format 1) or a sole figurative ZERO (parsed as Format 2,
-        // BooleanCompute.AlsoPrinted) — may be either format, so it owns the pair, and ArithmeticBinder re-routes it
+        // formats print, a sole identifier (parsed as Format 1) or a sole figurative ZERO (parsed as Format 2,
+        // BooleanCompute.AlsoPrinted), may be either format, so it owns the pair, and ArithmeticBinder re-routes it
         // by the receiver's class, naming the phrase COBOL1511 when the statement proves to be Format 2.
         [Core.RULE_computeStatement] = [Pair(ConditionalPhraseFamily.SizeError) with { Unprinted = [BooleanCompute] }],
-        // §2023:14.9.4.2 Formats 1 and 2: [| ON EXCEPTION | NOT ON EXCEPTION |]; the 85–2014 format's [ ON OVERFLOW ] alone
+        // §2023:14.9.4.2 Formats 1 and 2: [| ON EXCEPTION | NOT ON EXCEPTION |]; the 85-2014 format's [ ON OVERFLOW ] alone
         // (§1985:X.5.2.2 Format 1; §2002:14.8.4.1 and §2014:14.9.4.1 Format 1: no NOT ON OVERFLOW at any edition), removed at 2023
         // (Annex E.2 1c). That format prints { identifier-1 | literal-1 } and no AS: the program-prototype format (Format 3 at 2002 and 2014)
         // prints the EXCEPTION phrases only.
@@ -349,7 +350,7 @@ public static class ConditionalPhraseAssociation
     }.ToFrozenDictionary();
 
     /// <summary>§2023:14.5.3.3: whether the phrase <paramref name="next"/> is the next phrase of the statement that owns
-    /// <paramref name="phrases"/> — the parse-time predicate's whole decision.</summary>
+    /// <paramref name="phrases"/>, the parse-time predicate's whole decision.</summary>
     public static bool Associates(Core.ConditionalPhrasesContext phrases, ConditionalPhraseKind next, AssociationFacts facts)
     {
         if (MayAssociate(phrases, next, facts, anyEditionConstruct: false)) return true;
@@ -365,7 +366,7 @@ public static class ConditionalPhraseAssociation
     /// <summary>The §2023:14.5.3.3 test proper: <paramref name="next"/> is not yet written, and one of the owner's general
     /// formats admits it together with every phrase already written, prints every <see cref="Selector"/> the statement
     /// wrote (read at the edition in force), and is proved by what the statement wrote (<see cref="Format.ProvedBy"/>).
-    /// <paramref name="anyEditionConstruct"/> is the ONE way to ask for the superset: false admits only the formats printed
+    /// <paramref name="anyEditionConstruct"/> is the one way to ask for the superset: false admits only the formats printed
     /// at the edition in force (a <see cref="Format.Construct"/> that edition lacks rules the format out); true admits a
     /// format of any edition.</summary>
     public static bool MayAssociate(Core.ConditionalPhrasesContext phrases, ConditionalPhraseKind next, AssociationFacts facts,
@@ -389,8 +390,8 @@ public static class ConditionalPhraseAssociation
             && !f.Unprinted.Any(s => Writes(owner, s, facts)));
     }
 
-    /// <summary>Whether the owner's own syntax writes <paramref name="selector"/>: holds its element — a child rule of
-    /// the owner, or the alternative a child bracket rule chose (see <see cref="Selector"/>) — and that element is not
+    /// <summary>Whether the owner's own syntax writes <paramref name="selector"/>: holds its element, a child rule of
+    /// the owner, or the alternative a child bracket rule chose (see <see cref="Selector"/>), and that element is not
     /// one the other formats also print (<see cref="Selector.AlsoPrinted"/>). The phrases and their imperative
     /// statements are never looked into.</summary>
     private static bool Writes(ParserRuleContext owner, Selector selector, AssociationFacts facts) =>
@@ -416,7 +417,7 @@ public static class ConditionalPhraseAssociation
     public static bool Prints(int ownerRule, ConditionalPhraseKind kind) =>
         FormatsOf(ownerRule).Any(f => f.Phrases.Contains(kind));
 
-    /// <summary>A written phrase that follows a phrase its general format prints AFTER it: <paramref name="Phrase"/> is
+    /// <summary>A written phrase that follows a phrase its general format prints after it: <paramref name="Phrase"/> is
     /// the late one (<paramref name="Kind"/>), <paramref name="PrintedAfter"/> the phrase written before it that the
     /// format prints after it, and <paramref name="Statement"/> the owning statement's verb.</summary>
     public readonly record struct PrintedOrderBreach(
@@ -424,7 +425,7 @@ public static class ConditionalPhraseAssociation
 
     /// <summary>The first written phrase of <paramref name="phrases"/> that no general format of its owner prints in the
     /// written order (<see cref="Format.Printed"/>), or null when some format that admits every written phrase prints
-    /// them in that order. Edition-blind: the caller decides whether the order binds — "Clauses must be written in the
+    /// them in that order. Edition-blind: the caller decides whether the order binds, "Clauses must be written in the
     /// sequence given in the general formats" (§1985:IV.2.1), relaxed by ISO/IEC 1989:2002 (Annex F.2 item 33, §2002:F.2).</summary>
     public static PrintedOrderBreach? OutOfPrintedOrder(Core.ConditionalPhrasesContext phrases)
     {
@@ -458,10 +459,10 @@ public static class ConditionalPhraseAssociation
     }
 
     /// <summary>
-    /// The COBOL2269 (statement-format-shape) message for a syntax error AT a conditional phrase that no statement
+    /// The COBOL2269 (statement-format-shape) message for a syntax error at a conditional phrase that no statement
     /// open there may take, or null when <paramref name="offending"/> opens no such phrase. Read from the parser state:
     /// the candidates are the statements still open at <paramref name="context"/> and the ones that ended just before
-    /// the phrase (the rightmost descendants — the parse ended them BECAUSE the phrase did not fit, §2023:14.5.3.3 GR2c) /
+    /// the phrase (the rightmost descendants: the parse ended them because the phrase did not fit, §2023:14.5.3.3 GR2c) /
     /// 4) b)). The message names the innermost candidate whose formats print the phrase's family and says why it may not
     /// take this one: already written ("If all permitted occurrences of a phrase have already been specified …"), or
     /// printed by no format that prints what the statement wrote, or only by a format the statement is not written in, or
@@ -567,8 +568,9 @@ public static class ConditionalPhraseAssociation
 
     /// <summary>The words of a phrase that no general format of a statement open at <paramref name="context"/> prints at
     /// <paramref name="edition"/> after <paramref name="previous"/>, when that is the NOT, ON or AT that opens a phrase; empty anywhere else.
-    /// One rule spells the phrases of every statement, so a syntax error after the word finds all of them expected (CALL ... ON: SIZE
-    /// ERROR, and at 2023 the OVERFLOW that edition deleted), and the message names only those a statement open there prints.</summary>
+    /// One rule spells the phrases of every statement, so a syntax error after the word finds all of them expected (after
+    /// CALL ... ON, for instance, SIZE ERROR and, at 2023, the OVERFLOW that edition deleted), and the message names only those
+    /// a statement open there prints.</summary>
     internal static IntervalSet WordsNotPrinted(ParserRuleContext? context, ITokenStream stream, IToken? previous, EditionInfo edition)
     {
         var none = new IntervalSet();

@@ -3,14 +3,14 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
-using WiseOwl.Cobol.Compiler.Binding.Bound;        // BoundOperand, BoundExpr: a compared operand
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;        // PicInfo / Usage / UsageFamilies
 using WiseOwl.Cobol.Frontend.Parsing;              // CobolParserCore
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ WHAT A WRITTEN OPERAND IS, ASKED BY PARSE NODE: the parser reads a function-identifier written without the word FUNCTION
+/// What a written operand is, asked by parse node: the parser reads a function-identifier written without the word FUNCTION
 /// (§2002:8.4.2.2.2 SR2) as a data reference, so no reader may tell the two apart by the node's shape. The binder answers before a
 /// statement binds (<see cref="Procedure.BinderContext"/>), silently, and <see cref="ResolvedOperands"/> after it, from what was bound.
 /// </summary>
@@ -26,7 +26,7 @@ internal interface IOperandFacts
 }
 
 /// <summary>
-/// ⛔ THE ONE RULE OF WHICH OPERATIONS USE NATIVE ARITHMETIC UNDER ARITHMETIC IS STANDARD.
+/// The one rule of which operations use native arithmetic under arithmetic is standard.
 /// §2002:8.8.1.3 (and §2014:8.8.1.3, word for word): "When a data item described with a usage of binary-char, binary-short,
 /// binary-long, binary-double, float-short, float-long, or float-extended is an operand in an arithmetic expression, an
 /// arithmetic statement, the SUM clause, or certain integer and numeric functions, the techniques used shall be those
@@ -40,7 +40,7 @@ internal interface IOperandFacts
 /// <see cref="UsesNativeArithmetic"/> of each operation as it binds, so an operation of a statement whose operations disagree
 /// is evaluated by its own arithmetic. Each passes what an operand is (<see cref="IOperandFacts"/>); neither restates the
 /// operation set.</para>
-/// <para>⛔ AN OPERAND IS A DATA ITEM HOWEVER IT IS WRITTEN: a data reference or object property, a user-defined function's
+/// <para>An operand is a data item however it is written: a data reference or object property, a user-defined function's
 /// function-identifier, or an inline method invocation, each of which denotes a temporary data item whose "description, class, and category"
 /// are those of the item in the RETURNING phrase (§2002:8.4.2.2.3 GR1, §2014:8.4.2.2.3 GR1) or of the property.</para>
 /// </summary>
@@ -75,7 +75,7 @@ internal static class NativeArithmeticOperations
         || node is CobolParserCore.DataReferenceContext or CobolParserCore.FunctionCallContext
             && facts.IntrinsicOf((ParserRuleContext)node) is null;
 
-    // The ONE query for "is this an arithmetic operation of its own". §2002:8.8.1.3 makes an operation use
+    // The one query for "is this an arithmetic operation of its own". §2002:8.8.1.3 makes an operation use
     // native arithmetic when a native-usage item "is an operand in an arithmetic expression, an arithmetic statement, the SUM
     // clause, or certain integer and numeric functions"; the operations asked are therefore
     //   - the arithmetic statements and the report SUM clause;
@@ -116,7 +116,7 @@ internal static class NativeArithmeticOperations
             CobolParserCore.AbbreviatedRelationContext => true,
             // A comparisonExpression with no operator, class name or OMITTED is a bare operand: a condition-name (no native
             // item, so nothing to flag) or the object of an abbreviated combined relation (IF N = 1 OR B), whose subject and
-            // operator §2002:8.8.4.2.4 SR1 insert, so it IS compared.
+            // operator §2002:8.8.4.2.4 SR1 insert, so it is compared.
             CobolParserCore.ComparisonExpressionContext expression =>
                 expression.OMITTED() is null && expression.refClassConditionName1 is null,
             _ => false,
@@ -124,7 +124,7 @@ internal static class NativeArithmeticOperations
 
     /// <summary>Whether a <c>functionArgument</c> (the grammar's one operand rule for function arguments, subscripts and
     /// reference-modification positions) is an operand of arithmetic. An argument of an intrinsic function is one when the
-    /// function's argument schema makes its WRITTEN position an arithmetic operand. A user-defined function's argument is passed to
+    /// function's argument schema makes its written position an arithmetic operand. A user-defined function's argument is passed to
     /// the function and is an operand of no arithmetic here; a subscript or reference-modification position is one only when it
     /// carries an operator.</summary>
     internal static bool IsArithmeticOperand(CobolParserCore.FunctionArgumentContext arg, IOperandFacts facts)
@@ -136,10 +136,10 @@ internal static class NativeArithmeticOperations
         return reference is not CobolParserCore.FunctionCallContext && HasOperator(arg);
     }
 
-    /// <summary>The reference a <c>functionArgument</c> is the Nth argument or subscript of — a function call through its argument list, or
+    /// <summary>The reference a <c>functionArgument</c> is the Nth argument or subscript of, a function call through its argument list, or
     /// through the subscript list of the reserved-word forms LENGTH / SIGN / SUM and RANDOM; a data reference, which is a function
-    /// written without the word FUNCTION or a subscripted item, through its list — or null for a reference-modification
-    /// position — with the number of arguments the list writes. N counts the arguments the way the function's schema does
+    /// written without the word FUNCTION or a subscripted item, through its list, or null for a reference-modification
+    /// position, with the number of arguments the list writes. N counts the arguments the way the function's schema does
     /// (<see cref="ArgSchema.WrittenAt"/>): a phrase word of the format (<c>fnArgPhraseWord</c>: TRIM's LEADING, FIND-STRING's
     /// LAST and START AFTER, §2023:15.96.2, §2023:15.37.2) is written among the arguments but is no position of the schema,
     /// so it is not counted. A phrase word that arrives as a plain name (ANYCASE, HEX …) is not skipped here:
@@ -187,8 +187,8 @@ internal static class NativeArithmeticOperations
         return arg is null ? position : throw new InvalidOperationException("a function argument is not in the argument list its parent names");
     }
 
-    /// <summary>True when the node sits inside an enclosing arithmetic operation — an arithmetic expression, an arithmetic
-    /// function or one of the arithmetic statements asked as a whole — whose operands include it.</summary>
+    /// <summary>True when the node sits inside an enclosing arithmetic operation (an arithmetic expression, an arithmetic
+    /// function or one of the arithmetic statements asked as a whole) whose operands include it.</summary>
     internal static bool IsCoveredArithmetic(ParserRuleContext node, IOperandFacts facts)
     {
         for (RuleContext? c = node.Parent; c is not null; c = c.Parent)
@@ -255,7 +255,7 @@ internal static class NativeArithmeticOperations
         IsOperationRoot(node, facts) && !IsCoveredArithmetic(node, facts);
 
     /// <summary>The arithmetic in force for <paramref name="statement"/> as a whole: true when it performs at least one operation
-    /// of its own and EVERY one uses native arithmetic (each operation decided over its own operands, §2002:8.8.1.3: "When a data
+    /// of its own and every one uses native arithmetic (each operation decided over its own operands, §2002:8.8.1.3: "When a data
     /// item described with a usage of binary-char ... is an operand in an arithmetic expression, an arithmetic statement ... the
     /// techniques used shall be those specified for native arithmetic"). An arithmetic statement is one operation. A statement
     /// whose operations disagree (<c>IF FL &gt; 1 AND D / 3 * 3 = 20</c>) is false: standard as a statement, and each of its

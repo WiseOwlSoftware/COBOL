@@ -11,14 +11,14 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// ⛔ WHAT DISPLAY WRITES FOR A NUMERIC FUNCTION'S RETURNED VALUE under <c>--numeric-display decimal</c>
+/// What DISPLAY writes for a numeric function's returned value under <c>--numeric-display decimal</c>
 /// (ISO/IEC 1989:2023 §2023:15.4 - "The evaluation of a function produces a returned value in a temporary elementary data item";
 /// §2023:15.4.1 - "When native arithmetic is in effect, the characteristics and representation of the returned value are defined
-/// by the implementor"; §2023:14.9.11.4 GR1; docs/CONFORMANCE.md DOC-A.1-92). A function's temporary is a data item, DISPLAY shows a
+/// by the implementor"; §2023:14.9.11.4 GR1; docs/conformance DOC-A.1-92). A function's temporary is a data item, DISPLAY shows a
 /// data item by its description (<c>DeviceNumber.DisplayDecimal</c>, DOC-A.1-56), and the standard leaves the description to
-/// the implementor - so the precedence of CLAUDE.md rule 1 gives it to GnuCOBOL 3.2.0, whose temporary is
+/// the implementor. WiseOwl COBOL follows GnuCOBOL 3.2.0 there, whose temporary is
 /// <list type="bullet">
-///   <item>for ABS, MAX, MIN, an odd count's MEDIAN and a single argument's MEAN (<see cref="FunctionDeviceForm.Argument"/>), a COPY of
+///   <item>for ABS, MAX, MIN, an odd count's MEDIAN and a single argument's MEAN (<see cref="FunctionDeviceForm.Argument"/>), a copy of
 ///         the argument whose content is returned: <c>FUNCTION MAX(U S)</c> shows what DISPLAY of the greater item shows;</item>
 ///   <item>for DATE-OF-INTEGER and DAY-OF-INTEGER (<see cref="FunctionDeviceForm.FixedDigits"/>), an unsigned DISPLAY integer of eight
 ///         and seven digits;</item>
@@ -26,12 +26,12 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// </list>
 /// <para>The same temporary is what FUNCTION LENGTH and FUNCTION BYTE-LENGTH measure (<see cref="Field"/>, <c>FunctionValueField.ByteLength</c>):
 /// the item is described once and asked two questions, what it shows and how long it is.</para>
-/// A binary64 result keeps the image a floating-point item has, and a call the binder FOLDED into a literal shows as that
+/// A binary64 result keeps the image a floating-point item has, and a call the binder folded into a literal shows as that
 /// literal when GnuCOBOL folds the same call (<see cref="FunctionDeviceForm.Literal"/>: LENGTH, BYTE-LENGTH) and as the value
-/// of the call it replaced otherwise (the ALGEBRAIC family).
-/// <para>⛔ DISPLAY ONLY, like <see cref="OperandCharacters.DeviceImage"/> that asks it: <see cref="OperandCharacters.AsString"/> serves MOVE, STRING
+/// of the call it replaced otherwise (the algebraic family).
+/// <para>DISPLAY only, like <see cref="OperandCharacters.DeviceImage"/> that asks it: <see cref="OperandCharacters.AsString"/> serves MOVE, STRING
 /// and the comparisons, whose text §2023:14.9.25.4 GR6 fixes, and keeps DOC-A.1-92's literal form there.</para>
-/// <para>The arguments are evaluated ONCE: a selecting function builds one <c>FunctionValueField</c> per argument (its value and
+/// <para>The arguments are evaluated once: a selecting function builds one <c>FunctionValueField</c> per argument (its value and
 /// its description) and the runtime picks, so a nested function, a RANDOM argument and a table(ALL) are each read a single time.</para>
 /// </summary>
 internal sealed class FunctionDeviceText(NumericRenderer num)
@@ -72,9 +72,9 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
         return Fold(B.Call(bytes ? RuntimeRefs.FunctionValueField.get_ByteLength : RuntimeRefs.FunctionValueField.get_Length, Field(function)));
     }
 
-    /// <summary>⛔ IS THIS OPERAND A NUMERIC OR INTEGER FUNCTION'S RETURNED VALUE, whose temporary <see cref="Field"/> describes?
+    /// <summary>Is this operand a numeric or integer function's returned value, whose temporary <see cref="Field"/> describes?
     /// A call, the run-time LENGTH sum of a variable-length group (<c>FUNCTION LENGTH (VG)</c>: GnuCOBOL's 4-byte
-    /// binary LENGTH temporary, which the value describes), or the literal the binder FOLDED a call to (<c>FUNCTION LENGTH(FUNCTION LENGTH(X))</c>). The ONE predicate the LENGTH and
+    /// binary LENGTH temporary, which the value describes), or the literal the binder folded a call to (<c>FUNCTION LENGTH(FUNCTION LENGTH(X))</c>). The one predicate the LENGTH and
     /// BYTE-LENGTH fold asks (<c>LengthBinder.FunctionResultLength</c>) and their renderer arm answers by, so the operand the binder sends to
     /// the runtime is the operand the renderer measures.</summary>
     public static bool IsNumericFunctionResult(BoundOperand op) => op is
@@ -84,7 +84,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
 
     private static bool IsFloatingPoint(string literal) => literal.AsSpan().IndexOfAny('E', 'e') >= 0;
 
-    /// <summary>Is this literal a call the binder FOLDED that GnuCOBOL leaves a call (the ALGEBRAIC family), so that it is a function's
+    /// <summary>Is this literal a call the binder folded that GnuCOBOL leaves a call (the algebraic family), so that it is a function's
     /// returned value described by its value? A floating-point value keeps the image a floating-point literal has, and LENGTH and
     /// BYTE-LENGTH are the literals GnuCOBOL folds them to. One predicate for the top-level call and for an argument.</summary>
     internal static bool IsUnfoldedByGnuCobol(BoundNumericLiteral lit) =>
@@ -100,7 +100,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
         ? FieldText(CallField(ic))
         : ValueText(num.Render(ic, ReceiverContext.None, keepWide: true));
 
-    /// <summary>⛔ A HELD VALUE IS SHOWN AND DESCRIBED AS THE EXPRESSION IT WAS COMPUTED FROM: by its value, or by the fixed digits its function gives it
+    /// <summary>A held value is shown and described as the expression it was computed from: by its value, or by the fixed digits its function gives it
     /// (<see cref="FunctionDeviceForm.FixedDigits"/>). A function whose temporary is a copy of an argument's item is not held as a value where its text is read
     /// (<c>OperandOrder.NeedsItsArguments</c>); its arguments are.</summary>
     private EmitExpr HeldText(BoundHeldValue held) =>
@@ -129,8 +129,8 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
         ic.Args is [var only] && only is not BoundFieldOperand { Place: TableAllPlace };
 
     /// <summary>The text of a value whose temporary the value alone describes.</summary>
-    /// <remarks>INTAKE(EXACT) - the value is read as the renderer carries it, a scaled integer, an SDIDI or the exact wide form
-    /// (a call's value is rendered with keepWide, and this is where that value SETTLES, into its every digit),
+    /// <remarks>INTAKE(exact) - the value is read as the renderer carries it, a scaled integer, an SDIDI or the exact wide form
+    /// (a call's value is rendered with keepWide, and this is where that value settles, into its every digit),
     /// never lifted or rounded.</remarks>
     private EmitExpr ValueText(NumX x)
     {
@@ -176,14 +176,14 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
 
     /// <summary>A binary64 value's temporary. An engine-produced approximation (a nested function's value) orders by the shortest
     /// image that names it, as the operand lift <c>DecFromApproximation</c> reads it; a binary64 the program computed (F + 0, which is no
-    /// approximation) orders by its EXACT value, as <c>DecFromBinary64</c> lifts it - the one order MAX, MIN and an odd MEDIAN take on
+    /// approximation) orders by its exact value, as <c>DecFromBinary64</c> lifts it - the one order MAX, MIN and an odd MEDIAN take on
     /// COMPUTE, so DISPLAY selects the same argument.</summary>
     private EmitExpr FloatField(NumX x) =>
         x.Carrier is Binary64Carrier { Approximate: true } ? B.Call(RuntimeRefs.FunctionValueField.OfFloat, null, x.Node) : B.Call(RuntimeRefs.FunctionValueField.OfBinary64, null, x.Node, num.IntermediateModeNode);
 
     /// <summary>A value that describes its own temporary, as a field.</summary>
-    /// <remarks>INTAKE(LIFTED) - an exact scaled value is lifted to the SDIDI through the one operand lift; an SDIDI and a binary64 pass
-    /// through, and a value on the exact wide form SETTLES here into a temporary that keeps every digit.</remarks>
+    /// <remarks>INTAKE(lifted) - an exact scaled value is lifted to the SDIDI through the one operand lift; an SDIDI and a binary64 pass
+    /// through, and a value on the exact wide form settles here into a temporary that keeps every digit.</remarks>
     private EmitExpr ValueField(NumX x) =>
         HoldsMoreThanSdidi(x) ? B.Call(RuntimeRefs.FunctionValueField.OfWide, null, NumericRenderer.WideOperand(x), Int(x.Scale))
         : x.Carrier switch
@@ -202,9 +202,8 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
 
     /// <summary>One operand as the <c>FunctionValueField</c> expression it evaluates to - its value and its description. For an argument of a
     /// selecting function it is the field the returned value would copy; for a numeric function's returned value
-    /// (<see cref="IsNumericFunctionResult"/>) it is the temporary that DISPLAY shows (<see cref="Of"/>) and LENGTH measures
-    ///.</summary>
-    /// <remarks>INTAKE(EXACT) - the argument's value and description are read once, unlanded and unrounded within the SDIDI's lift.</remarks>
+    /// (<see cref="IsNumericFunctionResult"/>) it is the temporary that DISPLAY shows (<see cref="Node"/>) and LENGTH measures.</summary>
+    /// <remarks>INTAKE(exact) - the argument's value and description are read once, unlanded and unrounded within the SDIDI's lift.</remarks>
     public EmitExpr Field(BoundOperand a)
     {
         using var own = Own();
@@ -215,15 +214,15 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
             // An argument held for §2023:8.4.3.2.4 GR2's order is described as the unheld argument is: by its value.
             case BoundComputedOperand { Expr: BoundHeldValue held }:
                 return HeldField(held);
-            // ⛔ A PARENTHESIZED ITEM OR LITERAL IS DESCRIBED AS THE ITEM OR LITERAL. The binder makes (I2) a
+            // A parenthesized item or literal is described as the item or literal. The binder makes (I2) a
             // computed operand (an arithmetic expression, §2023:8.8.1.1, whose position rules refuse it where a data item is required), but
-            // the description of the returned value's temporary is implementor-defined (§2023:15.4.1), CLAUDE.md rule 1 gives it to GnuCOBOL
-            // 3.2.0 (DOC-A.1-92), and its parser makes `(I2)` the identifier I2: ABS((I3)) shows +03 as ABS(I3) does, not the 9-digit
+            // the description of the returned value's temporary is implementor-defined (§2023:15.4.1), WiseOwl COBOL follows GnuCOBOL
+            // 3.2.0 there (DOC-A.1-92), and its parser makes `(I2)` the identifier I2: ABS((I3)) shows +03 as ABS(I3) does, not the 9-digit
             // image of an expression such as I3 + 0.
             case BoundComputedOperand { EnclosedOperand: { } enclosed }:
                 return Field(enclosed);
-            // A call the binder folded that GnuCOBOL does not fold (the ALGEBRAIC family) is a function's returned value, described
-            // by its value exactly as Of() describes it at top level; one GnuCOBOL folds (LENGTH) is the literal it folded to.
+            // A call the binder folded that GnuCOBOL does not fold (the algebraic family) is a function's returned value, described
+            // by its value exactly as Node() describes it at top level; one GnuCOBOL folds (LENGTH) is the literal it folded to.
             case BoundNumericLiteral { FunctionValue: true } lit when IsUnfoldedByGnuCobol(lit):
                 return ValueField(num.AsNum(lit, ReceiverContext.None));
             case BoundNumericLiteral lit:

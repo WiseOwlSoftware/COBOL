@@ -9,7 +9,7 @@
     "returning item\"; SR4 (function): \"a formal parameter with the BY REFERENCE phrase\"."
   ],
   "no1985Reason": "No1985Dynamic",
-  "doc": "COBOL5979 — any length subject not in header.",
+  "doc": "COBOL5979: an ANY LENGTH item is not referenced in the procedure division header as §2023:13.18.2.3 SR3, SR4 require.",
   "arms": [
     {
       "name": "FunctionSubjectAnyLengthClauseReferenced",

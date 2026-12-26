@@ -13,11 +13,11 @@
   ],
   "rule1985": "§1985:IV.4.2.2.1.1",
   "doc": [
-    "COBOL2692 — one user-defined word used as two TYPES of user-defined word within a source element.",
+    "COBOL2692: one user-defined word used as two types of user-defined word within a source element.",
     "§2023:8.3.2.2: \"Within a source element, a given user-defined word may be used as only one type",
-    "of user-defined word\" — with three exceptions the compiler holds as data (<c>UserWordKinds.MayBeOneWord</c>): a",
+    "of user-defined word\", with three exceptions the compiler holds as data (<c>UserWordKinds.MayBeOneWord</c>): a",
     "compilation-variable-name, a level-number beside a paragraph- or section-name, and the constant-name /",
-    "data-name / property-name / record-key-name / record-name group. Decided at the ONE declaration funnel",
+    "data-name / property-name / record-key-name / record-name group. Decided at the one declaration funnel",
     "(<c>UserWordDeclarations.DeclareUserWord</c>), so every declaring construct is covered."
   ],
   "arms": [

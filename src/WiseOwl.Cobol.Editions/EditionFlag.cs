@@ -3,7 +3,7 @@
 using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Editions;
 
-/// <summary>What an edition flag says of the construct it names (DESIGN-listing.md section 6.11).</summary>
+/// <summary>What an edition flag says of the construct it names.</summary>
 public enum EditionFlagKind
 {
     /// <summary>The construct is archaic in the edition in force (COBOL0903; ISO §2023:4.2.12, §2002:3.1.10): still conforming,
@@ -21,7 +21,7 @@ public enum EditionFlagKind
 }
 
 /// <summary>
-/// ⛔ THE FACT THAT A DIAGNOSTIC IS AN EDITION FLAG (DESIGN-listing.md section 6.11), carried on the diagnostic
+/// The fact that a diagnostic is an edition flag, carried on the diagnostic
 /// from the one place the flag is raised: <see cref="EditionWindow.VerdictAt"/> for an obsolete or removed element of a windowed
 /// catalog (the construct registry, the intrinsic-function catalog), <c>EditionContext.Extension</c> for a nonstandard extension of the extension register. A reader that
 /// groups the flags (the listing's table of flagged constructs by edition) reads this record, never the code or the message, so

@@ -6,34 +6,34 @@ namespace WiseOwl.Cobol.Runtime;
 [GeneratedCodeCallable]
 public enum FloatClassTest
 {
-    /// <summary>GR3 n) 1. b. — NUMERIC over a standard floating-point usage: "represents a finite numeric value".
+    /// <summary>GR3 n) 1. b., NUMERIC over a standard floating-point usage: "represents a finite numeric value".
     /// Also the whole of GR3 l)'s IN-ARITHMETIC-RANGE for a carrier the mode's intermediate contains.</summary>
     Finite,
-    /// <summary>GR3 g) — FARTHEST-FROM-ZERO: the carrier's largest finite magnitude, either sign.</summary>
+    /// <summary>GR3 g), FARTHEST-FROM-ZERO: the carrier's largest finite magnitude, either sign.</summary>
     FarthestFromZero,
-    /// <summary>GR3 h) — FLOAT-INFINITY: positive or negative infinity.</summary>
+    /// <summary>GR3 h), FLOAT-INFINITY: positive or negative infinity.</summary>
     Infinity,
-    /// <summary>GR3 i) — FLOAT-NOT-A-NUMBER: a quiet or a signaling NaN.</summary>
+    /// <summary>GR3 i), FLOAT-NOT-A-NUMBER: a quiet or a signaling NaN.</summary>
     NotANumber,
-    /// <summary>GR3 j) — FLOAT-NOT-A-NUMBER-QUIET.</summary>
+    /// <summary>GR3 j): FLOAT-NOT-A-NUMBER-QUIET.</summary>
     QuietNaN,
-    /// <summary>GR3 k) — FLOAT-NOT-A-NUMBER-SIGNALING.</summary>
+    /// <summary>GR3 k): FLOAT-NOT-A-NUMBER-SIGNALING.</summary>
     SignalingNaN,
-    /// <summary>GR3 m) — NEAREST-TO-ZERO: the carrier's smallest nonzero magnitude (the least subnormal), either
+    /// <summary>GR3 m), NEAREST-TO-ZERO: the carrier's smallest nonzero magnitude (the least subnormal), either
     /// sign.</summary>
     NearestToZero,
 }
 
 /// <summary>
-/// ⛔ THE ONE PLACE a floating-point class condition is decided (ISO §2023:8.8.4.4.4 GR3 g)–m) and n) 1. b.),
-///and it decides every question on the carrier's RAW ISO/IEC 60559:2020 bits — never on a
-/// <c>double</c> the value was converted to. That is not a style choice: a binary32 → binary64 widening QUIETS a
+/// The one place a floating-point class condition is decided (ISO §2023:8.8.4.4.4 GR3 g)-m) and n) 1. b.),
+/// and it decides every question on the carrier's raw ISO/IEC 60559:2020 bits, never on a
+/// <c>double</c> the value was converted to. That is not a style choice: a binary32 → binary64 widening quiets a
 /// signaling NaN, so GR3 j)/k) cannot be answered after one; and the extremes of g)/m) are exact bit patterns of
 /// the carrier's own format, which a comparison against a decimal literal widened to binary64 would miss for
 /// binary32 (3.4028235E+38 is not <c>(double)float.MaxValue</c>). The encodings are the ones
-/// <c>WiseOwl.Cobol.Compiler.Binding.IeeeSpecials</c> writes (SET Format 15), read back: exponent all ones with a zero
-/// significand is an infinity, with a nonzero one a NaN, and the LEADING significand bit tells quiet (set) from
-/// signaling (clear) — ISO/IEC 60559:2020 §2023:6.2.1.
+/// <c>WiseOwl.Cobol.Compiler.Binding.Model.IeeeSpecials</c> writes (SET Format 15), read back: exponent all ones with a zero
+/// significand is an infinity, with a nonzero one a NaN, and the leading significand bit tells quiet (set) from
+/// signaling (clear), ISO/IEC 60559:2020 §2023:6.2.1.
 /// </summary>
 [GeneratedCodeCallable]
 public static class CobolFloatClass
@@ -46,7 +46,7 @@ public static class CobolFloatClass
     [GeneratedCodeCallable]
     public static bool Is(double value, FloatClassTest test) => IsBits(BitConverter.DoubleToUInt64Bits(value), single: false, test);
 
-    /// <summary>A float item stored as its IEEE window image (a REDEFINES view, a whole-group-aliased leaf) — the
+    /// <summary>A float item stored as its IEEE window image (a REDEFINES view, a whole-group-aliased leaf): the
     /// bits are taken off the image by <see cref="NumericImage.ImageFloatBits"/>, never through a decoded value.</summary>
     [GeneratedCodeCallable]
     public static bool IsImage(string image, in NumProfile item, FloatClassTest test) =>

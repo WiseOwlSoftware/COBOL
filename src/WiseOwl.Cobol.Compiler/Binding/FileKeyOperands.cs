@@ -5,11 +5,11 @@ using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>The OPERANDS of a file control entry: one <see cref="FileKeyOperand"/> per operand each <see cref="FileKeyRole"/>
+/// <summary>The operands of a file control entry: one <see cref="FileKeyOperand"/> per operand each <see cref="FileKeyRole"/>
 /// contributes, which <see cref="FileControlKeyScreen.Screen"/> asks its rows of.</summary>
 internal static class FileKeyOperands
 {
-    /// <summary>One operand per data-name-2 of a SOURCE phrase (kb/Work PB1099 Q1), in the order specified; the
+    /// <summary>One operand per data-name-2 of a SOURCE phrase, in the order specified; the
     /// SUPPRESS WHEN operand rides the first only, so SR7 is asked once per clause.</summary>
     private static IEnumerable<FileKeyOperand> SourceOperands(FileKeyRole role, string face, RecordKeySource source,
                                                               SuppressWhenOperand? suppressWhen, int ordinal, EditionInfo edition)
@@ -25,8 +25,8 @@ internal static class FileKeyOperands
 
     /// <summary>The operands a role contributes to the entry. A RECORD KEY or ALTERNATE RECORD KEY clause written
     /// with a SOURCE phrase contributes one operand per data-name-2 (<see cref="SourceOperands"/>), so a rule about
-    /// the CLAUSE rather than the operand tests <see cref="FileKeyOperand.IsClauseHead"/> or it reports once per
-    /// data-name-2. Otherwise the prime and relative roles contribute EXACTLY ONE operand, with a null name when the
+    /// the clause rather than the operand tests <see cref="FileKeyOperand.IsClauseHead"/> or it reports once per
+    /// data-name-2. Otherwise the prime and relative roles contribute exactly one operand, with a null name when the
     /// clause is absent, which is what lets an absence rule and an operand rule be the same kind of row.</summary>
     internal static IEnumerable<FileKeyOperand> Operands(FileModel file, FileKeyRole role, EditionInfo edition)
     {
@@ -34,7 +34,7 @@ internal static class FileKeyOperands
         {
             case FileKeyRole.PrimeRecordKey:
                 // A SOURCE-phrase clause contributes its data-name-2 operands; an absent clause, one operand with a
-                // null name (which every prime-key row of FileControlKeyRules tests; the clause's ABSENCE is RequiredClauses' subject).
+                // null name (which every prime-key row of FileControlKeyRules tests; the clause's absence is RequiredClauses' subject).
                 if (file.RecordKeySource is { } pks)
                     foreach (var op in SourceOperands(role, "RECORD KEY", pks, null, 0, edition)) yield return op;
                 else
@@ -42,7 +42,7 @@ internal static class FileKeyOperands
                         file.RecordKeyAt, edition, Subscripts: file.RecordKeySubscripts, Refused: file.RecordKeyRefused);
                 break;
             case FileKeyRole.AlternateRecordKey:
-                // The clauses AS WRITTEN, not FileModel.AlternateKeys: a clause whose data-name-1 resolved to
+                // The clauses as written, not FileModel.AlternateKeys: a clause whose data-name-1 resolved to
                 // nothing is absent from the resolved list, and that is precisely the case SR2 speaks about.
                 for (int i = 0; i < file.AlternateKeyNames.Count; i++)
                 {
@@ -59,9 +59,9 @@ internal static class FileKeyOperands
                     file.RelativeKeyAt, edition, Refused: file.RelativeKeyRefused);
                 break;
             case FileKeyRole.Entry:
-                // Exactly one, with no name and no item: the ENTRY is the subject, and the rows on this role
+                // Exactly one, with no name and no item: the entry is the subject, and the rows on this role
                 // read the FileModel. The cursor is the entry's own, which is where a rule about the entry's
-                // FORMAT has to report — no single clause is the violation.
+                // format has to report: no single clause is the violation.
                 yield return new FileKeyOperand(role, "file control entry", null, null, file.EntryAt, edition);
                 break;
             case FileKeyRole.ClauseBeyondAssign:

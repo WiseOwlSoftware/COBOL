@@ -17,7 +17,7 @@
     "so a COBOL-85 compilation asks nothing here; the rule begins in COBOL-2002 (§2002:14.8.15.2 SR4)."
   ],
   "doc": [
-    "§2023:14.9.16.3 SR3/SR4, §2023:14.9.21.3 SR2, §2023:14.9.46.3 SR2 — a contained program's GENERATE, INITIATE or",
+    "§2023:14.9.16.3 SR3/SR4, §2023:14.9.21.3 SR2, §2023:14.9.46.3 SR2: a contained program's GENERATE, INITIATE or",
     "TERMINATE names a GLOBAL report (§2023:13.18.27.3 SR1e) of a containing program whose file description entry",
     "is not GLOBAL. The report is visible; the statement drives output to its file, which the",
     "contained program may not reference (the §2023:13.18.27.3 SR3 posture, restated per verb)."

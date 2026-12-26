@@ -424,7 +424,7 @@ public sealed class ExternalRepositoryResolutionTests
         });
     }
 
-    [Fact]   // REPO-2 (§2023:14.9.4.4 GR3b): two assemblies of one directory carry the program, so that the run unit takes neither; one alone draws no
+    [Fact]   // §2023:14.9.4.4 GR3b: two assemblies of one directory carry the program, so that the run unit takes neither; one alone draws no
     // warning, and neither do the two beside an assembly named after the program, which is the one a run unit takes.
     public void TwoAssembliesOfOneDirectoryThatCarryTheProgram_AreRepo2_WhateverTheirSignatures()
     {

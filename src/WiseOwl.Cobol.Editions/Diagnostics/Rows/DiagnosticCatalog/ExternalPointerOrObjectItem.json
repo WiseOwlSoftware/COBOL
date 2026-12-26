@@ -13,10 +13,10 @@
   ],
   "no1985Reason": "No1985Oo",
   "comment": [
-    "⛔ THE TWO SCREENS THE POINTER-CLASS STORAGE MODEL MAKES NECESSARY. A",
-    "pointer-class leaf under BASED / EXTERNAL / ADDRESS OF does not draw the byte-window residue diagnostic",
-    "COBOL1695 (\"recognized but not yet implemented\"), so without these screens each of these two NONCONFORMING",
-    "shapes would be a silent UNDER-REJECTION; the rules that actually bar them are enforced here."
+    "Screens that the pointer-class storage model makes necessary. A pointer-class leaf under BASED /",
+    "EXTERNAL / ADDRESS OF does not draw the byte-window diagnostic COBOL1695 (\"recognized but not yet",
+    "implemented\"), so a nonconforming shape would be silently accepted unless the syntax rule that bars it is",
+    "enforced by its own screen."
   ],
   "arms": [
     {

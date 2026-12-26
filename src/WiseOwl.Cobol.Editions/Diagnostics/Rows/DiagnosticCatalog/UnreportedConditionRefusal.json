@@ -10,7 +10,7 @@
   ],
   "citation": "WiseOwl COBOL internal (no ISO rule)",
   "doc": [
-    "The internal-error net under the ONE <c>BoundConditionError</c> construction site:",
+    "COBOL2319: the internal-error net under the one <c>BoundConditionError</c> construction site:",
     "a condition refused with no failing diagnostic recorded would compile clean and throw at run time."
   ]
 }

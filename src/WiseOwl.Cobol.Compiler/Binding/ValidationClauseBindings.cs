@@ -52,7 +52,7 @@ internal sealed record ValidateStatusFor(DataItem Item, IReadOnlyList<long>? Lit
 internal readonly record struct ValidateStatusOperandRule(DataItem Target, EditionContext Edition, DiagnosticCursor At, DiagnosticMessage Message);
 
 /// <summary>
-/// ⛔ A GLOBAL RECORD'S VALIDATION CLAUSES, BOUND ONCE WHERE THEY ARE WRITTEN. A data description
+/// A GLOBAL record's validation clauses, bound once where they are written. A data description
 /// entry's clause operands are references written in the source element that declares the entry, so they name what that element sees: a
 /// non-global item of its own (§2002:13.16.16.2 has no global-name rule for DEFAULT), or a name a program it contains re-declares
 /// (§2023:8.4.6.2.1 GR3a governs a reference written in the contained program, not one written in the container). A program contained in

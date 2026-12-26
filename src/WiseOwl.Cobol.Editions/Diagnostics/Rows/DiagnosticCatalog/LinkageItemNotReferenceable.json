@@ -13,7 +13,7 @@
   ],
   "rule1985": "§1985:X.5.1 GR4",
   "doc": [
-    "COBOL2746 — the procedure division references a LINKAGE SECTION data item that §2023:13.7.3 SR4 does not",
+    "COBOL2746: the procedure division references a LINKAGE SECTION data item that §2023:13.7.3 SR4 does not",
     "make referenceable. ISO §2023:13.7.3 SR4: \"a data item defined in the linkage section of a source",
     "element may be referenced within the procedure division of that source element if, and only if, it satisfies one",
     "of the following conditions: a) It is an operand of the USING phrase or the RETURNING phrase of the procedure",

@@ -14,8 +14,8 @@
   "rule1985": "§1985:XV.3.2.2",
   "comment": [
     "The ALL operand of the X3.23-1985 USE FOR DEBUGGING names a procedure, where the facility's",
-    "`ALL [REFERENCES OF] identifier-1` takes a data item. It was reported as COBOL1571's legal-but-unmodeled data",
-    "subject, which told the user the program was right and the compiler incomplete."
+    "`ALL [REFERENCES OF] identifier-1` takes a data item. It has its own code because the program is wrong:",
+    "COBOL1571, the legal-but-unmodeled data subject, would tell the user the compiler is incomplete."
   ],
   "arms": [
     {

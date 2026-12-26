@@ -30,7 +30,7 @@
           "type": "string"
         },
         "compiledAt": {
-          "description": "The compilation's one instant (DESIGN-listing.md section 5): the same instant WHEN-COMPILED and DATE-COMPILED's replacement denote.",
+          "description": "The compilation's one instant: the same instant WHEN-COMPILED and DATE-COMPILED's replacement denote.",
           "type": "string",
           "format": "date-time"
         },
@@ -193,7 +193,7 @@
       "description": "The source section, in listing order: every physical line of every file read, each inclusion's lines after the last line of its COPY statement.",
       "type": "array",
       "items": {
-        "description": "One physical line of the source section (DESIGN-listing.md section 4.2).",
+        "description": "One physical line of the source section.",
         "type": "object",
         "properties": {
           "number": {
@@ -338,7 +338,7 @@
             "description": "Each reference written on the line, in column order (the cross-reference's references placed on it, its definitions aside): the HTML listing links each to its definition; empty when the cross-reference was not asked for.",
             "type": "array",
             "items": {
-              "description": "One name written on a source line (DESIGN-listing.md section 4.2): the join of the cross-reference onto the line, made once, which the HTML listing links to the name's definition.",
+              "description": "One name written on a source line: the join of the cross-reference onto the line, made once, which the HTML listing links to the name's definition.",
               "type": "object",
               "properties": {
                 "column": {
@@ -375,7 +375,7 @@
             "description": "What the compiler read each stretch of Text as, in column order and never overlapping: its reference-format areas, comments, words, literals, picture character-strings and separators, at the edition in force. The HTML listing colours the text by them; text no span covers (spaces, a line no stage read) has no class.",
             "type": "array",
             "items": {
-              "description": "One classified stretch of a listing line's text (DESIGN-listing.md section 7.2).",
+              "description": "One classified stretch of a listing line's text.",
               "type": "object",
               "properties": {
                 "column": {
@@ -443,7 +443,7 @@
       "description": "Every source unit, in text order, with its nesting and listing line range.",
       "type": "array",
       "items": {
-        "description": "One source unit of the compilation group (DESIGN-listing.md section 6.5).",
+        "description": "One source unit of the compilation group.",
         "type": "object",
         "properties": {
           "id": {
@@ -541,7 +541,7 @@
       "description": "Every diagnostic the compilation reported of its source, in listing order: those placed on a line by line and column, then those placed on none in the order they were reported.",
       "type": "array",
       "items": {
-        "description": "One diagnostic of the compilation (DESIGN-listing.md section 6.3), placed on the listing line it names.",
+        "description": "One diagnostic of the compilation, placed on the listing line it names.",
         "type": "object",
         "properties": {
           "id": {
@@ -668,10 +668,10 @@
       }
     },
     "flaggedConstructs": {
-      "description": "The diagnostics section's table of flagged constructs by edition (DESIGN-listing.md section 6.11): one entry per construct an edition flag of Diagnostics names (Flag), by edition, kind and construct; empty when no diagnostic is an edition flag or the diagnostics section was not asked for.",
+      "description": "The diagnostics section's table of flagged constructs by edition: one entry per construct an edition flag of Diagnostics names (Flag), by edition, kind and construct; empty when no diagnostic is an edition flag or the diagnostics section was not asked for.",
       "type": "array",
       "items": {
-        "description": "One row of the table of flagged constructs by edition (DESIGN-listing.md section 6.11): a construct, the edition and kind of its flag, and every diagnostic that flags it.",
+        "description": "One row of the table of flagged constructs by edition: a construct, the edition and kind of its flag, and every diagnostic that flags it.",
         "type": "object",
         "properties": {
           "edition": {
@@ -716,7 +716,7 @@
       "description": "Every transfer of a DISPLAY directive to the listing, in the order the directives were processed.",
       "type": "array",
       "items": {
-        "description": "One transfer of a DISPLAY directive to the listing (§2023:7.3.12.4 GR1, GR5 a), GR6; DESIGN-listing.md section 6.10): printed at its directive's place whether or not a LISTING directive suppresses that line (GR2).",
+        "description": "One transfer of a DISPLAY directive to the listing (§2023:7.3.12.4 GR1, GR5 a), GR6 ): printed at its directive's place whether or not a LISTING directive suppresses that line (GR2).",
         "type": "object",
         "properties": {
           "line": {
@@ -738,7 +738,7 @@
       "description": "The options section: every option of the compilation with its value and whether it is the default, then the compiler and the host it ran on; empty when the section was not asked for.",
       "type": "array",
       "items": {
-        "description": "One row of the options section (DESIGN-listing.md section 6.4).",
+        "description": "One row of the options section.",
         "type": "object",
         "properties": {
           "name": {
@@ -981,7 +981,7 @@
           "description": "Every data description entry, condition-name, index-name, constant-name, report-name and cd-name of every program, class, method and interface, in the order written: FILLER entries, INDEXED BY index-names, named CAPACITY registers, constants, type declarations, level-66 and level-88 entries, the report group description entries of each report and the implicit description of each CD's record area included.",
           "type": "array",
           "items": {
-            "description": "One name of the data map (DESIGN-listing.md section 6.6).",
+            "description": "One name of the data map.",
             "type": "object",
             "properties": {
               "id": {
@@ -1240,7 +1240,7 @@
           "description": "Every file-name of every program, in the order written.",
           "type": "array",
           "items": {
-            "description": "One file-name of the file map (DESIGN-listing.md section 6.6).",
+            "description": "One file-name of the file map.",
             "type": "object",
             "properties": {
               "id": {
@@ -1332,7 +1332,7 @@
                 "description": "Each ALTERNATE RECORD KEY clause's key (ISO §2023:12.4.5.6), in the order written.",
                 "type": "array",
                 "items": {
-                  "description": "A key of an indexed file (the file map, DESIGN-listing.md section 6.6).",
+                  "description": "A key of an indexed file (the file map).",
                   "type": "object",
                   "properties": {
                     "name": {
@@ -1776,7 +1776,7 @@
                   "null"
                 ],
                 "items": {
-                  "description": "One line of a method's exception-handling structure, placed among a stretch's instructions (DESIGN-listing.md section 6.9): it prints before the instruction at Offset, or after the stretch's last instruction when no instruction of the stretch is at or after it.",
+                  "description": "One line of a method's exception-handling structure, placed among a stretch's instructions: it prints before the instruction at Offset, or after the stretch's last instruction when no instruction of the stretch is at or after it.",
                   "type": "object",
                   "properties": {
                     "offset": {
@@ -1834,10 +1834,10 @@
       ]
     },
     "sections": {
-      "description": "Each section the listing was asked for, in the order of ListingSection: produced, or why not (DESIGN-listing.md section 4.3). A section not asked for has no entry and its part of the document is empty: the lines and the DISPLAY transfers are the source section's, the diagnostics the diagnostics section's. The header, the files, the inclusions and the programs are always present, since the lines and every page heading refer to them.",
+      "description": "Each section the listing was asked for, in the order of ListingSection: produced, or why not. A section not asked for has no entry and its part of the document is empty: the lines and the DISPLAY transfers are the source section's, the diagnostics the diagnostics section's. The header, the files, the inclusions and the programs are always present, since the lines and every page heading refer to them.",
       "type": "array",
       "items": {
-        "description": "Whether a section was produced and, when not, why (DESIGN-listing.md section 4.3): a section is never left out silently.",
+        "description": "Whether a section was produced and, when not, why: a section is never left out silently.",
         "type": "object",
         "properties": {
           "section": {

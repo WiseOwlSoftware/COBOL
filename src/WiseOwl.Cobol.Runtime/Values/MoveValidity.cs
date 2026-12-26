@@ -2,17 +2,17 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>An operand's heading in ISO §2023:14.9.25.3 <b>Table 16 — Validity of types of MOVE statements</b>, as the table
-/// prints its ROWS: the numeric row split into Integer and Noninteger, the edited forms separate from their plain
+/// <summary>An operand's heading in ISO §2023:14.9.25.3 <b>Table 16, Validity of types of MOVE statements</b>, as the table
+/// prints its rows: the numeric row split into Integer and Noninteger, the edited forms separate from their plain
 /// categories. The COLUMNS pair "Alphanumeric-edited, Alphanumeric", "National, National-edited" and "Numeric,
 /// Numeric-edited", which is why a receiver is read through the same heading.
 /// <para>The table's Type-name row and column have no member: a strongly-typed group is <see cref="None"/>, because
 /// SR2 ("If identifier-2 references a strongly-typed group item, identifier-1 shall be specified and be described as
 /// a group item of the same type") refuses every "No" of the Type-name column before SR10 reads the table, and the
-/// Type-name row is all "Yes" — what §2023:14.9.25.4 GR4's group exemption gives every group sender.</para></summary>
+/// Type-name row is all "Yes", what §2023:14.9.25.4 GR4's group exemption gives every group sender.</para></summary>
 public enum Table16Category
 {
-    /// <summary>Not a heading of the table: a group (§2023:14.9.25.4 GR4 — an alphanumeric group moves as a character copy
+    /// <summary>Not a heading of the table: a group (§2023:14.9.25.4 GR4, an alphanumeric group moves as a character copy
     /// without conversion; a strongly-typed group is SR2's), or an operand of a class SR1 governs (index, object,
     /// pointer). The table admits every pair with this side.</summary>
     None = 0,
@@ -30,7 +30,7 @@ public enum Table16Category
     NationalEdited,
     /// <summary>Numeric, Integer.</summary>
     NumericInteger,
-    /// <summary>Numeric, Noninteger — digits to the right of the decimal point, or a floating-point item.</summary>
+    /// <summary>Numeric, Noninteger: digits to the right of the decimal point, or a floating-point item.</summary>
     NumericNoninteger,
     /// <summary>Numeric-edited.</summary>
     NumericEdited,
@@ -49,7 +49,7 @@ public enum FigurativeSender
     /// context (§2023:8.3.3.6.4 GR4), so SR7 lets it into a boolean receiver.</summary>
     Zero = 1,
     /// <summary>The figurative constant SPACE (SPACES, ALL SPACE): the one figurative constant §2023:14.9.25.3 SR5 keeps out
-    /// of a numeric or numeric-edited receiver at EVERY edition.</summary>
+    /// of a numeric or numeric-edited receiver at every edition.</summary>
     Space = 2,
     /// <summary>An ALL literal every one of whose characters is a boolean character ('0' or '1'), which SR7 lets into a
     /// boolean receiver.</summary>
@@ -79,7 +79,7 @@ public enum NumericFigurativeRule
     Alphanumeric,
 }
 
-/// <summary>⛔ THE CITATION OF EACH RULE <see cref="MoveValidity"/> STATES, as the edition in force numbers it (a
+/// <summary>The citation of each rule <see cref="MoveValidity"/> states, as the edition in force numbers it (a
 /// diagnostic cites the rule of the edition the program compiles under), and null for a rule that edition does not have. The rule texts are the runtime's, the editions are the
 /// compiler's, so the compiler hands the citations in: <see cref="Iso2002"/> and <see cref="Iso2014"/> at those editions
 /// (<c>ConformanceClauses.Move</c> carries each edition's), <see cref="Iso2023"/> at COBOL-2023 and for the run time,
@@ -122,24 +122,23 @@ public sealed record MoveCitations(string Space, string Zero, string Boolean, st
 }
 
 /// <summary>
-/// ⭐ THE RULES OF ISO §2023:14.9.25.3 THAT A DATA DESCRIPTION ALONE DECIDES, in ONE place for both phases:
+/// The rules of ISO §2023:14.9.25.3 that a data description alone decides, in one place for both phases:
 /// SR10's Table 16 (<see cref="Table16Refusal"/>) and SR8's fixed-width binary sender (<see cref="BinaryWidthRefusal"/>).
 /// <para>The compiler asks them for every MOVE it binds (<c>MoveTable16</c>'s chain, through
-/// <c>Table16Operand.Heading</c>), and the generated universal-dispatch switch asks them at RUN TIME, where §2023:9.3.6
+/// <c>Table16Operand.Heading</c>), and the generated universal-dispatch switch asks them at run time, where §2023:9.3.6
 /// match rule 7 needs "may be a sending item in a MOVE statement" between a method's returning item and the
-/// invocation's — two descriptions compiled independently, so the question cannot be answered at either compile
-/// (<see cref="ActivationMatch.ReturningMatches"/>). Before, the run-time side asked only whether both items were
-/// MOVE-class, and a method returning <c>PIC 9V99</c> matched an invocation returning <c>PIC X(4)</c>; a second copy
-/// of the table in the runtime would have been the next drift, so the table moved here and the compiler reads it.</para>
-/// <para>Every reason names its rule; the texts are the ones the compiler's MOVE diagnostics have always carried.</para>
+/// invocation's: two descriptions compiled independently, so the question cannot be answered at either compile
+/// (<see cref="ActivationMatch.ReturningMatches"/>). The table lives here, in the runtime, so that both phases read
+/// one copy of it.</para>
+/// <para>Every reason names its rule, and the compiler's MOVE diagnostics carry the same texts.</para>
 /// </summary>
 public static class MoveValidity
 {
-    /// <summary>ISO §2023:14.9.25.3 SR10 — "For all other cases not described in Syntax rules 8 and 9, table 16, Validity of
-    /// types of MOVE statements, specifies the validity of the move" — as the reason the table refuses the
+    /// <summary>ISO §2023:14.9.25.3 SR10 ("For all other cases not described in Syntax rules 8 and 9, table 16, Validity of
+    /// types of MOVE statements, specifies the validity of the move") as the reason the table refuses the
     /// <paramref name="sender"/> → <paramref name="receiver"/> pair, or null when it admits it. A
     /// <see cref="Table16Category.None"/> side is admitted (a group, §2023:14.9.25.4 GR4; a class SR1 governs).
-    /// <para>The arms are the table read AS PRINTED (specs/ISO_COBOL_2023.md, Table 16); with them every cell over the
+    /// <para>The arms are the table read as printed (§2023:14.9.25.3, Table 16); with them every cell over the
     /// nine headings is decided here (<c>Table16PrintedTableDriftTests</c> compares all 81). The classic '85 rows carry
     /// the same "No" cells, so the table is version-invariant.</para></summary>
     /// <param name="cites">The citations of the edition in force (<c>MoveTable16.CitationsOf</c> in the compiler); the run time
@@ -157,15 +156,15 @@ public static class MoveValidity
                   + $"to a boolean receiver ({cites.Table16})"
                 : null;
 
-        // ── NATIONAL column ("National, National-edited"): only a NONINTEGER numeric sender is "No" ──
+        // ── NATIONAL column ("National, National-edited"): only a noninteger numeric sender is "No" ──
         if (receiver is Table16Category.National or Table16Category.NationalEdited)
             return sender is Table16Category.NumericNoninteger
                 ? "a noninteger numeric sending operand does not move to a national receiver "
                   + $"({cites.Table16})"
                 : null;
 
-        // ── NATIONAL-EDITED row: the ONLY "Yes" is the "National, National-edited" column, decided above. It is a
-        //    SEPARATE ROW from National (which is "Yes" into boolean and into the numeric column) for the reason the
+        // ── NATIONAL-EDITED row: the only "Yes" is the "National, National-edited" column, decided above. It is a
+        //    separate row from National (which is "Yes" into boolean and into the numeric column) for the reason the
         //    alphanumeric-edited row differs from alphanumeric: an edit mask has no de-editable value and no boolean
         //    characters. ──
         if (sender is Table16Category.NationalEdited)
@@ -188,26 +187,26 @@ public static class MoveValidity
                   + $"({cites.Table16})"
                 : null;
 
-        // ── ALPHABETIC column: a numeric or numeric-edited sender is "No" (`MOVE 5 TO a-pic-a` stored "5   "). ──
+        // ── ALPHABETIC column: a numeric or numeric-edited sender is "No". ──
         if (receiver is Table16Category.Alphabetic && IsNumericColumn(sender))
             return "a numeric or numeric-edited sending operand does not move to an alphabetic receiver "
                  + $"({cites.NumericToAlphabetic})";
 
-        // ── ALPHABETIC row: numeric and numeric-edited receivers are "No" (a PIC A sender into PIC 9 stored zeros). ──
+        // ── ALPHABETIC row: numeric and numeric-edited receivers are "No". ──
         if (sender is Table16Category.Alphabetic && IsNumericColumn(receiver))
             return "an alphabetic sending operand does not move to a numeric or numeric-edited receiver "
                  + $"({cites.ToNumeric})";
 
         // ── ALPHANUMERIC-EDITED row: numeric and numeric-edited receivers are "No". The DE-EDITING move is the
-        //    NUMERIC-edited row's (numeric-edited → numeric is Yes) — an ALPHANUMERIC edit mask has no de-editable
+        //    numeric-edited row's (numeric-edited → numeric is Yes): an alphanumeric edit mask has no de-editable
         //    value, which is exactly why the two rows differ. ──
         if (sender is Table16Category.AlphanumericEdited && IsNumericColumn(receiver))
             return "an alphanumeric-edited sending operand does not move to a numeric or numeric-edited "
                  + $"receiver ({cites.ToNumeric})";
 
-        // ── NUMERIC row, Noninteger: alphanumeric and alphanumeric-edited receivers are "No" (`MOVE 5.5 TO a-pic-x`
-        //    printed "5.5"); the alphabetic receiver is refused by the column arm above, and the INTEGER row's Yes
-        //    is the classic digit-image move. ──
+        // ── NUMERIC row, Noninteger: alphanumeric and alphanumeric-edited receivers are "No"; the alphabetic
+        //    receiver is refused by the column arm above, and the Integer row's "Yes" is the classic digit-image
+        //    move. ──
         if (sender is Table16Category.NumericNoninteger
             && receiver is Table16Category.Alphanumeric or Table16Category.AlphanumericEdited)
             return "a noninteger numeric sending operand does not move to an alphabetic, alphanumeric or "
@@ -216,8 +215,8 @@ public static class MoveValidity
         return null;
     }
 
-    /// <summary>ISO §2023:14.9.25.3 SR8 — "If identifier-1 references a data item described with usage binary-char,
-    /// binary-short, binary-long, or binary-double, identifier-2 shall reference a numeric or numeric-edited item" — as
+    /// <summary>ISO §2023:14.9.25.3 SR8 ("If identifier-1 references a data item described with usage binary-char,
+    /// binary-short, binary-long, or binary-double, identifier-2 shall reference a numeric or numeric-edited item") as
     /// the reason, or null. SR10 defers to it ("for all other cases not described in Syntax rules 8 and 9"), so it is
     /// asked before <see cref="Table16Refusal"/>, never instead of it. A receiver that is no heading of the table (a
     /// group) is refused: a group item is neither numeric nor numeric-edited, and §2023:14.9.25.4 GR4's exemption is the
@@ -231,21 +230,21 @@ public static class MoveValidity
               + $"numeric-edited receiver ({cites.BinaryWidth})"
             : null;
 
-    /// <summary>The rules of ISO §2023:14.9.25.3 that a FIGURATIVE-CONSTANT sender meets beside Table 16 (whose figurative row
+    /// <summary>The rules of ISO §2023:14.9.25.3 that a figurative-constant sender meets beside Table 16 (whose figurative row
     /// is the context's choice, §2023:8.3.3.6.4 GR1, so the table cannot be the rule that refuses any of them), as the
     /// reason, or null:
     /// <list type="bullet">
     /// <item>SR5 and §2023:8.3.3.6.3 SR3, for a numeric or numeric-edited receiver, by the rule <see cref="NumericRuleOf"/> gives the pair. SPACE is refused at
-    /// EVERY edition: "The figurative constant SPACE shall not be moved to a numeric or numeric-edited item" (§2002:14.8.24.2 SR5, §2014:14.9.24.2 SR5), and
+    /// every edition: "The figurative constant SPACE shall not be moved to a numeric or numeric-edited item" (§2002:14.8.24.2 SR5, §2014:14.9.24.2 SR5), and
     /// 1985 refuses it too (§1985:VI.6.19.4 GR3a). The other arms hold where <paramref name="cites"/> has a citation of them.</item>
     /// <item>SR6: "The figurative constant ZERO shall not be moved to an alphabetic data item."</item>
     /// <item>SR7: "Any figurative constant for which the associated character or characters are not boolean characters
     /// shall not be moved to a boolean data item". ZERO is boolean zeros in a boolean context (§2023:8.3.3.6.4 GR4), and an
     /// ALL literal is exempt only when every one of its characters is a boolean character.</item>
     /// </list>
-    /// The ONE copy both the compiler's MOVE chain (<c>MoveTable16</c>) and the activation relations
+    /// The one copy both the compiler's MOVE chain (<c>MoveTable16</c>) and the activation relations
     /// (<see cref="ArgumentConformance"/>, a figurative argument BY CONTENT, §2023:14.8.2.3.3 rule 2 d)) ask.
-    /// <para>⛔ A move that an edition removed is one <c>--permissive</c> accepts, with a warning. The compiler reports it through the construct registry
+    /// <para>A move that an edition removed is one <c>--permissive</c> accepts, with a warning. The compiler reports it through the construct registry
     /// (<c>FigurativeAssociation.GateSr5</c>, which asks <see cref="NumericRuleOf"/>), so its MOVE chain hands in citations without those rules, and an argument
     /// of a permissive compilation says so (<see cref="FigurativeSender.RemovedMovesAccepted"/>).</para></summary>
     /// <param name="sender">What the rules read of the figurative constant.</param>
@@ -274,7 +273,7 @@ public static class MoveValidity
         };
     }
 
-    /// <summary>⛔ WHICH RULE DECIDES A FIGURATIVE CONSTANT AND A NUMERIC OR NUMERIC-EDITED ITEM, the ONE reading of §2023:14.9.25.3 SR5 with §2023:8.3.3.6.3 SR3.
+    /// <summary>Which rule decides a figurative constant and a numeric or numeric-edited item: the one reading of §2023:14.9.25.3 SR5 with §2023:8.3.3.6.3 SR3.
     /// The compiler gives each rule its edition row (<c>FigurativeAssociation.GateSr5</c>) and the activation relations its citation
     /// (<see cref="FigurativeRefusal"/>), so a written MOVE, an argument whose formal the compiler knows and one checked at run time are classified alike.
     /// <para>§2023:8.3.3.6.3 SR3 comes first: SR5's exception has no length qualifier, so <c>ALL "57"</c> to an integer item is inside what SR5 permits, and what

@@ -10,7 +10,7 @@
   ],
   "citation": "ISO §2023:14.9.25.3 SR10 / Table 16",
   "rule1985": "§1985:VI.6.19.4 GR3a / §1985:VI.6.19.4 GR3b / §1985:VI.6.19.4 GR3c / §1989:A.2.3 / §1985:IV.4.3.8.4.4 GR5",
-  "doc": "COBOL0819 — move shape invalid.",
+  "doc": "COBOL0819: move shape invalid.",
   "arms": [
     {
       "name": "AcceptedUnderPermissiveFunctionLiteralText",

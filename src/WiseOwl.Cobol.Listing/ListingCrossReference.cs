@@ -3,9 +3,9 @@
 
 namespace WiseOwl.Cobol.Listing;
 
-/// <summary>The cross-reference (DESIGN-listing.md section 6.7): every declared name with its definition and every reference the
+/// <summary>The cross-reference: every declared name with its definition and every reference the
 /// program wrote to it, each classified, and the PERFORM and CALL graphs the references make.</summary>
-/// <remarks>A view of the symbol table's entries and their occurrences (DESIGN-listing.md section 6.7.1), built once by the compiler's
+/// <remarks>A view of the symbol table's entries and their occurrences, built once by the compiler's
 /// <c>CrossReferenceBuilder</c>; the copy members are a view of the inclusions.</remarks>
 /// <param name="Symbols">Every symbol, sorted by name (the standard's case-insensitive fold of the name) and then by the line it is
 /// defined on.</param>
@@ -38,7 +38,7 @@ public sealed record ListingSymbol(int Id, string Name, ListingSymbolKind Kind, 
 /// ALTER, SORT, MERGE; the verb of a file or program reference), or null outside every statement.</param>
 public sealed record ListingReference(int Symbol, int? Line, int? Column, int Length, ListingUse Use, string? Verb);
 
-/// <summary>How a reference uses a name (DESIGN-listing.md section 6.7).</summary>
+/// <summary>How a reference uses a name.</summary>
 public enum ListingUse
 {
     /// <summary>The declaration.</summary>
@@ -133,7 +133,7 @@ public enum ListingSymbolKind
 /// that unit as its <see cref="ListingProgram.Name"/> gives it, with <paramref name="From"/> null; else null.</param>
 public sealed record ListingEdge(int? From, int To, int? Line, string Verb, string? FromUnit);
 
-/// <summary>One name written on a source line (DESIGN-listing.md section 4.2): the join of the cross-reference onto the line, made
+/// <summary>One name written on a source line: the join of the cross-reference onto the line, made
 /// once, which the HTML listing links to the name's definition.</summary>
 /// <param name="Column">The 1-based character position of its first character in the line's text.</param>
 /// <param name="Length">The characters it is written in on this line.</param>

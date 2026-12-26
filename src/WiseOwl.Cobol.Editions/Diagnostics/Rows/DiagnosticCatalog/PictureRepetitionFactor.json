@@ -13,7 +13,7 @@
   ],
   "rule1985": "§1985:VI.5.9.4 GR7",
   "doc": [
-    "COBOL2147 — a parenthesized repetition factor that is not an unsigned nonzero integer (ISO",
+    "COBOL2147: a parenthesized repetition factor that is not an unsigned nonzero integer (ISO",
     "§2023:13.18.40.3 SR6)."
   ],
   "arms": [

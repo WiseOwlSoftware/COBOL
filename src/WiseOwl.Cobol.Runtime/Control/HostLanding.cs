@@ -5,19 +5,19 @@ using System.ComponentModel;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE DOOR RULES OF THE .NET HOST ENTRY, WRITTEN ONCE (DESIGN-external-repository §4.3). A generated
+/// The door rules of the .NET host entry, written once. A generated
 /// host entry (<c>HostEntryEmitter</c>) is the .NET counterpart of a CALL statement: it lands every host value into a
 /// detached storage of its formal's description before anything is activated, and decodes that storage back after the
 /// activation. ISO §2023:14.2.3 GR9 lands a BY CONTENT argument into "a data item with the same description and the same number
 /// of bytes as the formal parameter" by "a COMPUTE statement without the ROUNDED phrase" when the formal is numeric and
 /// "otherwise, a MOVE statement"; §2023:14.2.3 GR10 lands BY VALUE by the same COMPUTE. §2023:14.2.3 GR13: "When either the activating
 /// or the activated runtime element is other than a COBOL runtime element, the implementor shall specify the restrictions
-/// and mechanisms for all supported language products" — and the ONE restriction stated for .NET (owner decision) is that
+/// and mechanisms for all supported language products", and the one restriction stated for .NET is that
 /// <b>the landing loses nothing</b>. A host site has no ON SIZE ERROR, and a silently narrowed amount
 /// is a wrong answer, so every landing here is the COMPUTE or MOVE exactly when it would store the value exactly, and an
 /// <see cref="ArgumentException"/> naming the parameter (and the member, for a group) otherwise.
 /// <para>Every landing, alias and validity decision a host entry makes is a call to this class, never an inline test in
-/// emitted code (§17.3 "The door rules are one function"). The numeric landings run the runtime's own COMPUTE store
+/// emitted code, so the rules of the host entry exist once. The numeric landings run the runtime's own COMPUTE store
 /// (<see cref="FixedPointStore.TryStore(Int128, int, in NumProfile, CobolRounding, out Int128)"/> under
 /// <see cref="CobolRounding.Prohibited"/>, which refuses an inexact transfer), so "exact" is decided by the same capacity
 /// rule every COBOL receiver of that description obeys; the text landing is the MOVE's own alignment
@@ -30,7 +30,7 @@ namespace WiseOwl.Cobol.Runtime;
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static class HostLanding
 {
-    // ── Numeric landings: a host number → the formal's UNSCALED carrier value (§2023:14.2.3 9)/10)'s COMPUTE, exact) ──────
+    // ── Numeric landings: a host number → the formal's unscaled carrier value (§2023:14.2.3 9)/10)'s COMPUTE, exact) ──────
 
     /// <summary>Land an integer host value into a fixed-point numeric formal of description <paramref name="formal"/>;
     /// returns the formal's unscaled value, which fits the formal's carrier because the landing is exact.</summary>
@@ -44,9 +44,9 @@ public static class HostLanding
     public static Int128 Land(Int128 value, in NumProfile formal, string parameter, string? member) =>
         LandUnscaled(value, 0, formal, parameter, member);
 
-    /// <summary>Land an unsigned 128-bit host value — the host type of an UNSIGNED 16-byte binary item with no fraction
-    /// positions, whose container holds [0, 2^128) (DOC-A.1-208; kb/Work R10) — into <paramref name="formal"/>.
-    /// For a 16-byte container the result is the container's BITS, which the emitted <c>unchecked((UInt128))</c> store
+    /// <summary>Land an unsigned 128-bit host value, the host type of an unsigned 16-byte binary item with no fraction
+    /// positions, whose container holds [0, 2^128) (DOC-A.1-208), into <paramref name="formal"/>.
+    /// For a 16-byte container the result is the container's bits, which the emitted <c>unchecked((UInt128))</c> store
     /// reinterprets exactly (<see cref="FixedPointStore.StoreU"/>).</summary>
     /// <exception cref="ArgumentOutOfRangeException">The COMPUTE would lose a digit.</exception>
     [GeneratedCodeCallable]
@@ -56,7 +56,7 @@ public static class HostLanding
             : throw Lossy(parameter, member, value.ToString(System.Globalization.CultureInfo.InvariantCulture), formal,
                 FixedPointStore.TryStoreU(value, 0, formal, CobolRounding.Truncation, out _) ? Loss.LowOrder : Loss.HighOrder);
 
-    /// <summary>Land a <see cref="decimal"/> host value — the host type of a fixed-point item with fraction positions —
+    /// <summary>Land a <see cref="decimal"/> host value (the host type of a fixed-point item with fraction positions)
     /// into <paramref name="formal"/>. The decimal's own scale is the sending operand's, so <c>1.50m</c> and <c>1.5m</c>
     /// land alike; a value with more nonzero fraction digits than the formal's scale is refused.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The COMPUTE would lose a digit or the sign.</exception>
@@ -70,8 +70,8 @@ public static class HostLanding
         return LandUnscaled(bits[3] < 0 ? -magnitude : magnitude, scale, formal, parameter, member);
     }
 
-    /// <summary>Land a <see cref="CobolDec"/> host value — the host type of a fixed-point item whose storage holds more
-    /// digits than <see cref="decimal"/> carries — into <paramref name="formal"/>.</summary>
+    /// <summary>Land a <see cref="CobolDec"/> host value (the host type of a fixed-point item whose storage holds more
+    /// digits than <see cref="decimal"/> carries) into <paramref name="formal"/>.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The COMPUTE would lose a digit or the sign.</exception>
     [GeneratedCodeCallable]
     public static Int128 Land(CobolDec value, in NumProfile formal, string parameter, string? member)
@@ -90,7 +90,7 @@ public static class HostLanding
             throw new InvalidOperationException($"HostLanding: '{parameter}' is a floating-point formal, which takes its own "
                 + "carrier unconverted (the host type of a floating-point item is the item's carrier)");
         // A negative value into an unsigned item: "the absolute value of the sending value is used, and no operational
-        // sign is generated for the receiving item" (ISO §2023:14.9.25.4 GR6), which drops the sign — a loss.
+        // sign is generated for the receiving item" (ISO §2023:14.9.25.4 GR6), which drops the sign, a loss.
         if (value < 0 && !formal.Signed)
             throw Lossy(parameter, member, NumericText.PlainValue(value, scale), formal, Loss.Sign);
         if (FixedPointStore.TryStore(value, scale, formal, CobolRounding.Prohibited, out Int128 stored))
@@ -101,8 +101,8 @@ public static class HostLanding
 
     // ── Text landings: a host string → the formal's character content (§2023:14.2.3 GR9's MOVE, exact) ─────────────────────
 
-    /// <summary>Land a host string into an elementary formal of FIXED length <paramref name="positions"/> — alphanumeric,
-    /// alphabetic, national, boolean, alphanumeric-edited or numeric-edited — as the MOVE fills it: aligned on the left
+    /// <summary>Land a host string into an elementary formal of fixed length <paramref name="positions"/> (alphanumeric,
+    /// alphabetic, national, boolean, alphanumeric-edited or numeric-edited) as the MOVE fills it: aligned on the left
     /// and filled on the right, or on the right under JUSTIFIED (ISO §2023:13.18.32.4 GR2), with spaces for a character item and
     /// zeros for a boolean one. An edited formal takes the string as its character content; a host that holds the number
     /// formats it. The string is refused when it is longer than the item (the MOVE would truncate it) or when a boolean
@@ -121,11 +121,11 @@ public static class HostLanding
             throw new ArgumentOutOfRangeException(parameter, Quote(text),
                 $"{Subject(parameter, member)} holds {positions} character position(s), and the {text.Length}-character "
                 + "string would be truncated by the MOVE (ISO §2023:14.2.3 GR9); a .NET host's argument is landed only when the "
-                + "landing loses nothing, DESIGN-external-repository §4.3).");
+                + "landing loses nothing).");
         return CobolString.Store(text, positions, justified, boolean ? '0' : ' ');
     }
 
-    /// <summary>Land a host string into a formal whose length is the argument's — a DYNAMIC LENGTH item, bounded by
+    /// <summary>Land a host string into a formal whose length is the argument's, a DYNAMIC LENGTH item, bounded by
     /// <paramref name="maximum"/> (ISO §2023:13.18.19.4 GR2)), or an ANY LENGTH item (<paramref name="maximum"/>
     /// <see cref="CobolArg.Unstated"/>; §2023:13.18.2.4 GR1: its length is the argument's). Nothing is filled.</summary>
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is null.</exception>
@@ -139,14 +139,13 @@ public static class HostLanding
         if (maximum != CobolArg.Unstated && text.Length > maximum)
             throw new ArgumentOutOfRangeException(parameter, Quote(text),
                 $"{Subject(parameter, member)} holds at most {maximum} character position(s), and the string has "
-                + $"{text.Length} (DESIGN-external-repository §4.3).");
+                + $"{text.Length}.");
         return text;
     }
 
     private static string Present(string? value, string parameter, string? member) =>
         value ?? throw new ArgumentNullException(parameter,
-            $"{Subject(parameter, member)} is not OPTIONAL, so a .NET host must pass a value for it (ISO §2023:14.2.3 GR13); "
-            + "DESIGN-external-repository §4.3).");
+            $"{Subject(parameter, member)} is not OPTIONAL, so a .NET host must pass a value for it (ISO §2023:14.2.3 GR13).");
 
     private static void RequireClass(string text, bool boolean, string parameter, string? member)
     {
@@ -161,8 +160,8 @@ public static class HostLanding
 
     // ── Shape rules: one storage for one variable; an OCCURS array's length ──────────────────────────────────────────
 
-    /// <summary>Refuse one variable given to two <c>ref</c> parameters whose formals have DIFFERENT descriptions. Two
-    /// formals of one description that are given one variable share one storage — the generated entry gives the second
+    /// <summary>Refuse one variable given to two <c>ref</c> parameters whose formals have different descriptions. Two
+    /// formals of one description that are given one variable share one storage, the generated entry gives the second
     /// the first's cell, so <c>Call(ref a, ref a)</c> is the host's <c>CALL … USING A A</c> (ISO §2023:14.2.3 GR8): the
     /// activated element "operates as if the formal parameter occupies the same storage area as the argument"). One
     /// storage cannot be two different descriptions, so such a variable is refused before anything is activated.</summary>
@@ -173,10 +172,10 @@ public static class HostLanding
         if (sameVariable)
             throw new ArgumentException(
                 $"The parameters '{first}' and '{second}' refer to one variable, and their formals have different "
-                + "descriptions, which one storage cannot be (ISO §2023:14.2.3 GR8; DESIGN-external-repository §4.3).", second);
+                + "descriptions, which one storage cannot be (ISO §2023:14.2.3 GR8).", second);
     }
 
-    /// <summary>Require a DYNAMIC-CAPACITY table member's array to be a capacity the table can have: its length is the
+    /// <summary>Require a dynamic-capacity table member's array to be a capacity the table can have: its length is the
     /// table's current capacity, which is never below the minimum capacity ("Integer-4 is the minimum capacity of the
     /// table", ISO §2023:13.18.38.4 GR16) and never above the maximum capacity, the implementor's limit (§2023:8.5.1.9.1,
     /// <see cref="CobolDynTable{T}.MaxOccurrences"/>); returns the array.</summary>
@@ -194,8 +193,8 @@ public static class HostLanding
         return array;
     }
 
-    /// <summary>Require an OCCURS member's array to have the table's <paramref name="occurrences"/> entries — the
-    /// declared count of a fixed table, the DEPENDING ON value of an OCCURS DEPENDING ON table — and that count to lie
+    /// <summary>Require an OCCURS member's array to have the table's <paramref name="occurrences"/> entries (the
+    /// declared count of a fixed table, the DEPENDING ON value of an OCCURS DEPENDING ON table) and that count to lie
     /// within the table's bounds <paramref name="minimum"/>..<paramref name="maximum"/>; returns the array.</summary>
     /// <exception cref="ArgumentNullException">The array is null.</exception>
     /// <exception cref="ArgumentException">The array's length is not <paramref name="occurrences"/>, or
@@ -211,14 +210,14 @@ public static class HostLanding
                 + $"its DEPENDING ON value is {occurrences} (ISO §2023:13.18.38.4 GR7).", parameter);
         if (array.Length != occurrences)
             throw new ArgumentException($"{Subject(parameter, member)} has {occurrences} entries, and its array has "
-                + $"{array.Length} (DESIGN-external-repository §4.3).", parameter);
+                + $"{array.Length}.", parameter);
         return array;
     }
 
     /// <summary>The current number of occurrences of an OCCURS DEPENDING ON table in a record a host is landing: "The value
     /// of the data item referenced by data-name-1 represents the current number of occurrences of the subject of the
-    /// entry" (ISO §2023:13.18.38.4 GR7), so it is the DEPENDING item's content in the record image — <paramref name="image"/>,
-    /// the item's own character image, already landed — decoded by the validity rule, and it "shall fall within the
+    /// entry" (ISO §2023:13.18.38.4 GR7), so it is the DEPENDING item's content in the record image (<paramref name="image"/>,
+    /// the item's own character image, already landed) decoded by the validity rule, and it "shall fall within the
     /// bounds from integer-1 through integer-2" (the same rule). The caller then requires the table's array to have that
     /// many entries (<see cref="RequireOccurrences{T}"/>).</summary>
     /// <exception cref="ArgumentException">The DEPENDING item's content is not a valid representation of its description
@@ -236,7 +235,7 @@ public static class HostLanding
     /// <summary>The current number of occurrences of an OCCURS DEPENDING ON table in a record image being decoded (ISO
     /// §2023:13.18.38.4 GR7): the DEPENDING item's content (<paramref name="image"/>) decoded by the validity rule
     /// (<see cref="TryDecode"/>) and within the table's bounds. Otherwise the record holds no table a .NET array can
-    /// present — a reference to it in COBOL would set EC-BOUND-ODO — so the method returns false, the first such
+    /// present (a reference to it in COBOL would set EC-BOUND-ODO) so the method returns false, the first such
     /// refusal is kept in <paramref name="failure"/>, and the record is not decoded.</summary>
     [GeneratedCodeCallable]
     public static bool TryOccurrences(string image, in NumProfile depending, int minimum, int maximum, string member,
@@ -254,7 +253,7 @@ public static class HostLanding
         {
             failure ??= new FormatException($"'{member}' is a table of {minimum} to {maximum} entries, and its DEPENDING ON "
                 + $"item '{dependingName}' holds {value}, outside those bounds (ISO §2023:13.18.38.4 GR7), so it was not decoded "
-                + "and its .NET variable is unchanged (DESIGN-external-repository §4.3).");
+                + "and its .NET variable is unchanged.");
             return false;
         }
         occurrences = (int)value;
@@ -274,14 +273,14 @@ public static class HostLanding
             throw new ArgumentNullException(parameter, $"The record image for '{parameter}' is null.");
         if (image.Length != width)
             throw new ArgumentException($"The record '{parameter}' is {width} character(s) of storage, and the image has "
-                + $"{image.Length} (DESIGN-external-repository §4.3).", parameter);
+                + $"{image.Length}.", parameter);
         return image;
     }
 
     // ── Decodes: the formal's storage → the host type (exact by HostSurface.TypeOf's construction) ───────────────────
 
     /// <summary>The host integer of a fixed-point item with no fraction positions: <paramref name="unscaled"/> at
-    /// <paramref name="scale"/> (≤ 0 — trailing P positions multiply it).</summary>
+    /// <paramref name="scale"/> (≤ 0, trailing P positions multiply it).</summary>
     /// <exception cref="OverflowException">The value has more than 38 digits, which no description whose host type is an
     /// integer can hold (a generated entry never passes one).</exception>
     [GeneratedCodeCallable]
@@ -308,11 +307,11 @@ public static class HostLanding
     [GeneratedCodeCallable]
     public static CobolDec Dec(Int128 unscaled, int scale) => CobolDec.From(unscaled, scale);
 
-    /// <summary>The host <see cref="CobolDec"/> of an UNSIGNED 16-byte binary item with a scale — the one storage no
-    /// exact .NET type holds: its container reaches 2^128 units (DOC-A.1-208; kb/Work R10) and
+    /// <summary>The host <see cref="CobolDec"/> of an unsigned 16-byte binary item with a scale, the one storage no
+    /// exact .NET type holds: its container reaches 2^128 units (DOC-A.1-208) and
     /// <see cref="CobolDec"/>'s significand 2^127. Content below 2^127 units decodes exactly; content at or above it is
-    /// the stated ISO §2023:14.2.3 GR13 restriction for .NET (DESIGN-external-repository §4.3): it is refused like content
-    /// that is not numeric — false, the host variable unchanged, and the first refusal kept in
+    /// the stated ISO §2023:14.2.3 GR13 restriction for .NET: it is refused like content
+    /// that is not numeric, false, the host variable unchanged, and the first refusal kept in
     /// <paramref name="failure"/> for the entry to throw after every other write-back.</summary>
     [GeneratedCodeCallable]
     public static bool TryDec(UInt128 unscaled, int scale, string name, ref FormatException? failure, out CobolDec value)
@@ -325,16 +324,16 @@ public static class HostLanding
         value = default;
         failure ??= new FormatException($"'{name}' holds {NumericText.PlainValue(unscaled, scale)}, which is 2^127 units or "
             + "more: an unsigned 16-byte binary item with fraction or P positions crosses to .NET only below 2^127 units "
-            + "(ISO §2023:14.2.3 GR13; DESIGN-external-repository §4.3), so its .NET variable is unchanged.");
+            + "(ISO §2023:14.2.3 GR13), so its .NET variable is unchanged.");
         return false;
     }
 
-    /// <summary>⛔ THE VALIDITY RULE (DESIGN-external-repository §4.3 "Write-back and RETURNING — one validity rule"): decode
+    /// <summary>The validity rule: decode
     /// the character <paramref name="image"/> of a numeric item of description <paramref name="item"/> only when it is a
-    /// valid representation of that description — the class test NUMERIC is true of it (ISO §2023:8.8.4.4.4 GR3n), as
+    /// valid representation of that description, the class test NUMERIC is true of it (ISO §2023:8.8.4.4.4 GR3n), as
     /// <see cref="NumericImage.IsNumericImage"/>, the runtime's one implementation of that test, answers. Content a
     /// REDEFINES alias, a reference modification or a non-conforming activator left there is refused: the method returns
-    /// false, the host variable is left unchanged, and the FIRST such refusal is kept in <paramref name="failure"/> as the
+    /// false, the host variable is left unchanged, and the first such refusal is kept in <paramref name="failure"/> as the
     /// <see cref="FormatException"/> naming <paramref name="name"/> and quoting the characters, which the entry throws
     /// after every other write-back (and never in place of an exception already propagating from the boundary).</summary>
     [GeneratedCodeCallable]
@@ -349,7 +348,7 @@ public static class HostLanding
         unscaled = 0;
         failure ??= new FormatException($"'{name}' holds {(image is null ? "no content" : Quote(image))}, which is not a "
             + "valid representation of its numeric description (the class test NUMERIC, ISO §2023:8.8.4.4.4 GR3n, is false), "
-            + "so it was not decoded and its .NET variable is unchanged (DESIGN-external-repository §4.3).");
+            + "so it was not decoded and its .NET variable is unchanged.");
         return false;
     }
 
@@ -367,8 +366,7 @@ public static class HostLanding
                     + "them at the low-order end",
                 _ => "is further from zero than the item holds: the COMPUTE would truncate it at the high-order end",
             }
-            + " (ISO §2023:14.2.3 GR9/GR10); a .NET host's argument is landed only when the landing loses nothing, "
-            + "DESIGN-external-repository §4.3).");
+            + " (ISO §2023:14.2.3 GR9/GR10); a .NET host's argument is landed only when the landing loses nothing.");
 
     private static string Describe(in NumProfile formal) =>
         $"{(formal.Signed ? "signed" : "unsigned")} numeric with {formal.Digits} digit(s) and scale {formal.FractionScale}"

@@ -10,7 +10,10 @@
   ],
   "citation": "§2023:14.9.30.2 / §2023:14.9.30.4 GR19 / §2023:12.4.5.5.3 GR1/GR3",
   "rule1985": "§1985:IX.2.4.4 GR1 / §1985:IX.2.4.4 GR3 / §1985:IX.4.5.2 / §1985:IX.4.5.3 SR2 / §1985:IX.4.5.3 SR4 / §1985:IX.4.5.3 SR6 / §1985:IX.4.5.4 GR2",
-  "doc": "COBOL0864 — read key on non indexed file.",
+  "doc": [
+    "COBOL0864: a READ statement's KEY phrase is specified for a file that is not indexed (§2023:14.9.30.3 SR10), ",
+    "or names a key the file does not define."
+  ],
   "arms": [
     {
       "name": "ReadKey",

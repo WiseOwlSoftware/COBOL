@@ -3,9 +3,9 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE PHYSICAL LAYOUT OF ONE DYNAMIC-LENGTH ITEM IN A RECORD IMAGE (ISO §2023:12.3.7.4 GR18 + GR19; docs/CONFORMANCE.md
+/// The physical layout of one dynamic-length item in a record image (ISO §2023:12.3.7.4 GR18 + GR19; docs/conformance
 /// §3 determination D-DL3). A dynamic-length item named by a DYNAMIC LENGTH STRUCTURE clause occupies,
-/// in the record a file carries, its data PREFIXED by a length field (PREFIXED / SHORT PREFIXED, GR18) and FOLLOWED
+/// in the record a file carries, its data PREFIXED by a length field (PREFIXED / SHORT PREFIXED, GR18) and followed
 /// by a delimiter (DELIMITED, GR19), in that order whichever order the clause wrote them:
 /// <code>[ length field ][ data ][ delimiter ]</code>
 /// <para>The program never sees these characters. §2023:8.5.1.11.2 makes a variable-length item behave "as though it were
@@ -15,14 +15,14 @@ namespace WiseOwl.Cobol.Runtime;
 /// and it is applied exactly once on the way out (<see cref="Frame"/>, through
 /// <see cref="CobolContiguousLayout.MediumImage"/>) and once on the way in (<see cref="ContentOf"/> /
 /// <see cref="TakeAt"/>, through <see cref="CobolContiguousLayout.Decompose"/>).</para>
-/// <para><b>The length field</b> is the item's current length in CHARACTER POSITIONS as an unsigned (or signed —
+/// <para><b>The length field</b> is the item's current length in character positions as an unsigned (or signed,
 /// the value is never negative, so the bytes are the same) binary integer in this implementation's binary byte order,
-/// MOST SIGNIFICANT BYTE FIRST (docs/CONFORMANCE.md DOC-A.1-205), <see cref="PrefixBytes"/> characters wide — four for
-/// PREFIXED, two for SHORT PREFIXED, the widths GR18's table names — one image character per byte (the storage-byte
-/// law). <b>The delimiter</b> is one character position of binary zeroes (GR19): <see cref="Unit"/> image characters of
+/// most significant byte first (docs/conformance DOC-A.1-205), <see cref="PrefixBytes"/> characters wide, four for
+/// PREFIXED, two for SHORT PREFIXED, the widths GR18's table names, one image character per storage byte.
+/// <b>The delimiter</b> is one character position of binary zeroes (GR19): <see cref="Unit"/> image characters of
 /// U+0000.</para>
 /// <para><b>Unit</b> is how many image characters one character position of the item's data occupies: one for an
-/// alphanumeric item, two for a national item, whether it IS the record or is a member of a group (its image is its
+/// alphanumeric item, two for a national item, whether it is the record or is a member of a group (its image is its
 /// UTF-16BE byte pairs, D-N1; DOC-A.1-63 - a member's image is its storage, so the group's displayed
 /// width, its LENGTH and its record image agree). The length field counts positions, the delimiter is one position
 /// wide, so both follow the data's own unit.</para>
@@ -44,7 +44,7 @@ public sealed class CobolDynStructure
         Unit = unit;
     }
 
-    /// <summary>The width of the length field in characters — 0 when the structure has no PREFIXED phrase.</summary>
+    /// <summary>The width of the length field in characters: 0 when the structure has no PREFIXED phrase.</summary>
     public int PrefixBytes { get; }
 
     /// <summary>The DELIMITED phrase is specified: a one-position binary-zero delimiter follows the data.</summary>
@@ -53,17 +53,17 @@ public sealed class CobolDynStructure
     /// <summary>Image characters per character position of the data (see the class summary).</summary>
     public int Unit { get; }
 
-    /// <summary>The characters this layout adds around the data — the length field and the delimiter.</summary>
+    /// <summary>The characters this layout adds around the data: the length field and the delimiter.</summary>
     public int Overhead => PrefixBytes + (Delimited ? Unit : 0);
 
     // ── The compact constant form the compiler passes (a layout is generated data, never allocated per call) ──
 
-    /// <summary>The structure as ONE int constant — bits 0-2 the length-field width, bit 3 DELIMITED, bits 4-7 the
-    /// unit — so a generated layout, and the cell-backed arm that cannot keep a static field, spell it as constant
+    /// <summary>The structure as one int constant (bits 0-2 the length-field width, bit 3 DELIMITED, bits 4-7 the
+    /// unit) so a generated layout, and the cell-backed arm that cannot keep a static field, spell it as constant
     /// data. 0 is "no structure" (a structure always has a length field or a delimiter, so no structure encodes to 0).</summary>
     public int Code => PrefixBytes | (Delimited ? 8 : 0) | (Unit << 4);
 
-    /// <summary>⛔ THE LAYOUT CODE OF A COMPONENT THAT NAMES NO STRUCTURE: bits 0-3 zero, bits 4-7 the unit
+    /// <summary>The layout code of a component that names no STRUCTURE: bits 0-3 zero, bits 4-7 the unit
     /// (<see cref="UnitOf"/>). A cell-backed group's component table (<c>VarGroupWindow.DynStructure</c>) carries one
     /// code per component, and the unit of a dynamic-length item's data (two image characters a national position, one
     /// an alphanumeric one) is a fact of its layout whether or not a structure frames it. Unit one is the bare 0.</summary>
@@ -73,7 +73,7 @@ public sealed class CobolDynStructure
     /// (<see cref="Code"/> or <see cref="PlainCode"/>): 1 for the bare 0.</summary>
     public static int UnitOf(int code) => code == 0 ? 1 : code >> 4;
 
-    /// <summary>Does <paramref name="code"/> name a STRUCTURE — a length field or a delimiter around the data — and not
+    /// <summary>Does <paramref name="code"/> name a structure (a length field or a delimiter around the data) and not
     /// only a unit (<see cref="PlainCode"/>)? A structure always has one of the two (§2023:12.3.7.4 GR18, GR19).</summary>
     private static bool NamesStructure(int code) => (code & 15) != 0;
 
@@ -100,14 +100,14 @@ public sealed class CobolDynStructure
         return all;
     }
 
-    /// <summary><see cref="Frame"/> through the structure <paramref name="code"/> encodes — what the WRITE of a
-    /// dynamic-length ELEMENTARY RECORD that names a structure sends (its image is the one component).</summary>
+    /// <summary><see cref="Frame"/> through the structure <paramref name="code"/> encodes: what the WRITE of a
+    /// dynamic-length elementary record that names a structure sends (its image is the one component).</summary>
     [GeneratedCodeCallable]
     public static string FrameWith(int code, string content) =>
         (FromCode(code) ?? throw new ArgumentOutOfRangeException(nameof(code), "no structure")).Frame(content);
 
-    /// <summary>The data of a dynamic-length ELEMENTARY RECORD that names a structure, from the record the file
-    /// holds (<see cref="TakeAt"/> at its start — the record has no extent table, so the structure itself says where
+    /// <summary>The data of a dynamic-length elementary record that names a structure, from the record the file
+    /// holds (<see cref="TakeAt"/> at its start, the record has no extent table, so the structure itself says where
     /// the data ends).</summary>
     [GeneratedCodeCallable]
     public static string UnframeWith(int code, string record)
@@ -136,13 +136,13 @@ public sealed class CobolDynStructure
 
     // ── In: the item's extent is known (the frame's extent table), or it is not (a file another program wrote) ──
 
-    /// <summary>The data of an item whose whole extent <paramref name="extent"/> in the record is known — the
+    /// <summary>The data of an item whose whole extent <paramref name="extent"/> in the record is known: the
     /// characters the extent table says it occupies. The length field names the data when there is one (clamped to what
-    /// the extent holds, so a damaged field cannot read past it). A DELIMITED-only item whose extent ENDS in its
+    /// the extent holds, so a damaged field cannot read past it). A DELIMITED-only item whose extent ends in its
     /// delimiter is exactly the data before it: the extent table is the length, so data that itself holds a binary-zero
     /// character survives the round trip (§2023:12.3.7.4 GR19 puts a delimiter after the data and says nothing of data that
-    /// holds one; a reader with no table cannot tell, see <see cref="TakeAt"/>). Otherwise — the fixed form's padded
-    /// extent — the first delimiter ends it, and an extent with none is all data.</summary>
+    /// holds one; a reader with no table cannot tell, see <see cref="TakeAt"/>). Otherwise (the fixed form's padded
+    /// extent) the first delimiter ends it, and an extent with none is all data.</summary>
     public string ContentOf(string extent)
     {
         int at = PrefixBytes;
@@ -158,7 +158,7 @@ public sealed class CobolDynStructure
     }
 
     /// <summary>Take one item from <paramref name="record"/> at <paramref name="at"/> with no extent table to say where
-    /// it ends — the structure itself must: the length field gives the data's length, otherwise the delimiter ends it.
+    /// it ends, the structure itself must: the length field gives the data's length, otherwise the delimiter ends it.
     /// A DELIMITED item also consumes its delimiter when it is there. Returns the characters consumed (length field +
     /// data + delimiter) and the data in <paramref name="content"/>; a record that ends early gives what is left.</summary>
     public int TakeAt(string record, int at, out string content)
@@ -189,8 +189,8 @@ public sealed class CobolDynStructure
         return n;
     }
 
-    // The start of the first delimiter at or after `from`, aligned to a position of the data's unit — a binary-zero
-    // POSITION, so a national pair whose first byte is zero is not one; -1 when there is none.
+    // The start of the first delimiter at or after `from`, aligned to a position of the data's unit: a delimiter is a
+    // whole binary-zero position, so a national pair whose first byte is zero is not one; -1 when there is none.
     private int DelimiterAt(string s, int from)
     {
         for (int i = from; i + Unit <= s.Length; i += Unit)

@@ -9,16 +9,16 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE EXTERNAL HALF OF THE DATA-NAME UNIQUENESS RULE, ASKED OF THE COMPILATION GROUP. §2023:8.4.2.1: "The
+/// The EXTERNAL half of the data-name uniqueness rule, asked of the compilation group. §2023:8.4.2.1: "The
 /// same name shall not be used both as the name of an external record and as the name of any other external data item
 /// described in the run unit." The 1985 text bounds the reach to the programs a program is nested with: "the same data-name must
 /// not be used as the name of an external record and as the name of any other external data item described in any program
 /// contained within or containing the program which describes that external data record" (§1985:IV.4.3.8.1 p2).
-/// <para>⛔ WHAT "ANY OTHER EXTERNAL DATA ITEM" IS. An item SUBORDINATE to an external record, and also ANOTHER EXTERNAL RECORD: a
+/// <para>What "any other external data item" is. An item subordinate to an external record, and also another EXTERNAL record: a
 /// record is a data item (the 1985 glossary: "Record. The most inclusive data item"), and the sentence counts it as one by saying
 /// "any other". So two external files each with a record R, or an external file's record R beside a working-storage record R, break
 /// the rule though a qualifier would tell the references apart: the rule is about the names, not the references.</para>
-/// <para>⛔ WHAT ONE EXTERNAL RECORD IS (<see cref="SameRecord"/>). Two descriptions of ONE external record share its name (that
+/// <para>What one EXTERNAL record is (<see cref="SameRecord"/>). Two descriptions of one external record share its name (that
 /// sharing is what the EXTERNAL clause is for) and are legal: records of one external file connector, known by the file's
 /// externalized name (§2023:13.18.22.4 GR5), and working-storage records of one externalized name. The name compared is the
 /// data-name, the word the source refers by (the clause opens "Every user-defined name in a source element"; §2002:8.4.1.1 says "the
@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <para>The GLOBAL half is <see cref="DataBinder.ScreenGlobalNameUniqueness"/> (COBOL6862), asked of one source element; this
 /// half crosses source elements, so it can only be asked once every element's data has bound, beside the other run-unit
 /// rules (<see cref="ExternalFileConnectorRules"/>).</para>
-/// <para>⛔ THE REACH IS THE EDITION'S, NOT A CHOICE. From COBOL-2002 the standard says "the run unit", and a compilation group
+/// <para>The reach is the edition's, not a choice. From COBOL-2002 the standard says "the run unit", and a compilation group
 /// is the part of it a compiler sees, so every source element of the group is compared with every other (and a class's
 /// object and factory halves are source elements). At COBOL-85 only a program and the programs it contains or is contained
 /// by are compared. Separately compiled programs are the run time's: <c>ExternalTable</c>.</para>
@@ -84,7 +84,7 @@ internal static class ExternalRecordNameRules
         item.HasExternalAttribute && !item.Root.IsTypedef && e.Data.Forest.DeclaringDepth(item) == 0;
 
     /// <summary>Whether two record description entries of one data-name describe one external record: in different source elements,
-    /// records of one external file connector; working-storage records of one externalized name. In ONE source element two entries
+    /// records of one external file connector; working-storage records of one externalized name. In one source element two entries
     /// are two records, except that two working-storage entries of one externalized name are the EXTERNAL clause's own error
     /// (COBOL2159, §2023:13.18.22.3 SR2), reported where it is written and not again here.</summary>
     private static bool SameRecord(Record a, Record b) =>
@@ -96,7 +96,7 @@ internal static class ExternalRecordNameRules
         };
 
     /// <summary>Whether two programs are one program or one contains the other, directly or indirectly (§1985:IV.4.3.8.1 p2's
-    /// "contained within or containing"). A class half has no container, so it is nested with nothing but its own program-less self.</summary>
+    /// "contained within or containing"). A class half has no program (null), so it is nested with nothing.</summary>
     private static bool Nested(BoundUnit? a, BoundUnit? b)
     {
         if (a is null || b is null) return false;

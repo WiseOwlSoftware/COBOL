@@ -13,12 +13,9 @@
   "citation": "§2023:4.2.2 ¶3",
   "rule1985": "§1985:IV.4.3.8.3.3 SR1",
   "comment": [
-    "kb/Work R19 (ledger F18). The OMITTED arm one line above it reports (COBOL1544) while this arm",
-    "returned a silent BoundOperandError — the program compiled with zero diagnostics and threw",
-    "NotImplementedCobolFeatureException at run time. §2023:4.2.2 ¶3 obliges the warning mechanism to indicate a",
-    "syntactically-distinguishable violation, and a reserved phrase word in an argument slot of a function",
-    "that takes no phrase is exactly that. Generic to every catalogued function — reported at the ONE arm,",
-    "never per function."
+    "§2023:4.2.2 ¶3 obliges the warning mechanism to indicate a syntactically-distinguishable violation, and a",
+    "reserved phrase word in an argument slot of a function that takes no phrase is exactly that. It is reported",
+    "at one place for every catalogued function, never per function."
   ],
   "arms": [
     {

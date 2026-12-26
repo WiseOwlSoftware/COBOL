@@ -6,7 +6,7 @@ using System.Text;
 namespace WiseOwl.Cobol.Editions.Diagnostics;
 
 /// <summary>
-/// ⛔ ONE MESSAGE OF A DIAGNOSTIC, STATED ONCE: the text of one rule a descriptor reports, with a hole for each name or value that only
+/// One message of a diagnostic, stated once: the text of one rule a descriptor reports, with a hole for each name or value that only
 /// the reporting site has and a hole for each citation. A site reports the arm with its values
 /// (<c>EditionContext.Error</c> and <c>EditionContext.Warning</c>), so it writes no rule text and no citation of its own. The arms are
 /// data (<c>Diagnostics/Rows/</c>, column <c>arms</c>), and <c>DiagnosticArms</c> is generated from them, a class for each descriptor.
