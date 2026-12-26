@@ -53,4 +53,90 @@ public sealed class SyntaxErrorReportTests
         Assert.Equal(CobolErrorListener.MaxErrors, places.Length);
         Assert.DoesNotContain(places, p => p.StartsWith("COBOL0314", StringComparison.Ordinal));
     }
+
+    // ── A removed construct beside a declaration of its word ──
+
+    /// <summary>With the removed constructs admitted, a program may declare a word the edition no longer reserves and still write the
+    /// construct the word was reserved for: the construct draws the warning of its removal and no syntax error, whichever word of it
+    /// the program declares.</summary>
+    [Theory]
+    [InlineData("AUTHOR", "COBOL0902", 2002)]
+    [InlineData("AUTHOR", "COBOL0902", 2014)]
+    [InlineData("AUTHOR", "COBOL0902", 2023)]
+    [InlineData("INSTALLATION", "COBOL0902", 2023)]
+    [InlineData("DATE-WRITTEN", "COBOL0902", 2023)]
+    [InlineData("DATE-COMPILED", "COBOL0902", 2023)]
+    [InlineData("SECURITY", "COBOL0902", 2023)]
+    [InlineData("ALTER", "COBOL0810", 2002)]
+    [InlineData("ALTER", "COBOL0810", 2014)]
+    [InlineData("ALTER", "COBOL0810", 2023)]
+    [InlineData("PROCEED", "COBOL0810", 2002)]
+    [InlineData("PROCEED", "COBOL0810", 2023)]
+    public void ARemovedConstruct_KeepsItsWarning_WhereTheProgramDeclaresItsWord(string word, string code, int edition)
+    {
+        string paragraph = code == "COBOL0902" ? $"{word}. TEXT." : "";
+        string statement = code == "COBOL0810" ? "ALTER P1 TO PROCEED TO P2." : "CONTINUE.";
+        var (ok, _, warnings) = EditionHarness.CompileFull($"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. REMOVEDP.
+                   {paragraph}
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01 {word} PIC X VALUE "A".
+                   PROCEDURE DIVISION.
+                   MAIN.
+                       {statement}
+                       DISPLAY {word}.
+                   P1.
+                       GO TO P3.
+                   P2.
+                       DISPLAY "2".
+                   P3.
+                       STOP RUN.
+
+            """, edition, permissive: true);
+        Assert.True(ok);
+        Assert.Contains(warnings, w => w.Code == code);
+    }
+
+    /// <summary>The same of the words of the environment and data divisions' removed clauses.</summary>
+    [Theory]
+    [InlineData("LABEL", "", "", "LABEL RECORDS ARE STANDARD", 2002)]
+    [InlineData("LABEL", "", "", "LABEL RECORDS ARE STANDARD", 2014)]
+    [InlineData("LABEL", "", "", "LABEL RECORDS ARE STANDARD", 2023)]
+    [InlineData("MEMORY", "MEMORY SIZE 10 WORDS", "", "", 2023)]
+    [InlineData("WORDS", "MEMORY SIZE 10 WORDS", "", "", 2023)]
+    [InlineData("SEGMENT-LIMIT", "SEGMENT-LIMIT IS 10", "", "", 2023)]
+    [InlineData("MULTIPLE", "", "MULTIPLE FILE TAPE CONTAINS F1", "", 2023)]
+    [InlineData("TAPE", "", "MULTIPLE FILE TAPE CONTAINS F1", "", 2023)]
+    [InlineData("RERUN", "", "RERUN ON CHECKPOINT-1 EVERY 10 RECORDS OF F1", "", 2023)]
+    [InlineData("EVERY", "", "RERUN ON CHECKPOINT-1 EVERY 10 RECORDS OF F1", "", 2023)]
+    public void ARemovedClause_KeepsItsWarning_WhereTheProgramDeclaresItsWord(
+        string word, string computer, string control, string file, int edition)
+    {
+        var (_, errors, warnings) = EditionHarness.CompileFull($"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. REMOVEDC.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   OBJECT-COMPUTER. XYZ {computer}.
+                   INPUT-OUTPUT SECTION.
+                   FILE-CONTROL.
+                       SELECT F1 ASSIGN TO "F1".
+                   {(control == "" ? "" : $"I-O-CONTROL. {control}.")}
+                   DATA DIVISION.
+                   FILE SECTION.
+                   FD F1 {file}.
+                   01 R1 PIC X(10).
+                   WORKING-STORAGE SECTION.
+                   01 {word} PIC X VALUE "A".
+                   PROCEDURE DIVISION.
+                   MAIN.
+                       DISPLAY {word}.
+                       STOP RUN.
+
+            """, edition, permissive: true);
+        Assert.Empty(errors);
+        Assert.Contains(warnings, w => w.Code == "COBOL0902");
+    }
 }

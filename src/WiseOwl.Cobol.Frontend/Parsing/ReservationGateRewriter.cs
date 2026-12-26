@@ -44,7 +44,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// a COBOL-85 SCREEN SECTION made the section header a COBOL0001, and <c>01 TYPEDEF PIC X.</c> made
 /// <c>01 T PIC X TYPEDEF.</c> an unknown clause, COBOL1941, instead of the clause's COBOL0900. So the gate
 /// remembers each token of a freed word that the pass before its retype read in a keyword position, and a later pass
-/// whose USER-WORD reading of that very token fails, a syntax error at it or a closed format's error production
+/// whose USER-WORD reading of that very token fails, a syntax error at it, one after it in its sentence that the keyword
+/// reading did not have (<c>ALTER P1 TO P2.</c> where the program declares ALTER), or a closed format's error production
 /// (<see cref="ClosedFormats.IsErrorProduction"/>) that holds it, gets its keyword back
 /// (<see cref="TokenRetypes.KeptKeywords"/>): the word's only readings are the user-defined word and its keyword
 /// (§2023:8.3.2.1), and the first has failed there. Decided per OCCURRENCE by the parse, never per word by a list: the same
@@ -117,6 +118,8 @@ public static class ReservationGateRewriter
         // The source offsets of the tokens of a freed word that a pass read in a keyword position before the word's retype:
         // the occurrences whose keyword reading the gate has SEEN parse, the only ones it may put back.
         var keywordReadings = new HashSet<int>();
+        // The source offsets of the syntax errors of the passes that read those keywords: faults the retype did not make.
+        var faultsOfTheKeywordReading = new HashSet<int>();
         while (true)
         {
             var passDiagnostics = new DiagnosticBag();
@@ -129,7 +132,7 @@ public static class ReservationGateRewriter
             // read as an unknown paragraph left `DEFAULT ROUNDED MODE …` no paragraph to sit in, and the syntax error at
             // DEFAULT would free DEFAULT too, so the restored OPTIONS paragraph lost its clause. A
             // declaration the pass found is found again by the next one.
-            if (NameReadingsRefused(tree, tokens, witness.Offenders, keywordReadings, retypes.KeptKeywords) is { Count: > 0 } refused)
+            if (NameReadingsRefused(tree, tokens, witness.Offenders, keywordReadings, faultsOfTheKeywordReading, retypes.KeptKeywords) is { Count: > 0 } refused)
             {
                 retypes = retypes with { KeptKeywords = new HashSet<int>(retypes.KeptKeywords.Concat(refused)) };
                 Retype(tokens, retypes.FreedReservedWords, retypes.KeptKeywords);
@@ -140,6 +143,7 @@ public static class ReservationGateRewriter
             if (parser.EditionWords.FreeGatedDeclarations.Where(freed.Add).ToList() is { Count: > 0 } newlyFreed)
             {
                 keywordReadings.UnionWith(KeywordsReadIn(tree, newlyFreed, witness.Offenders));
+                faultsOfTheKeywordReading.UnionWith(witness.Offenders.Select(t => t.StartIndex));
                 retypes = retypes with { FreedReservedWords = new HashSet<string>(freed, StringComparer.Ordinal) };
                 Retype(tokens, retypes.FreedReservedWords, retypes.KeptKeywords);
                 continue;
@@ -230,18 +234,22 @@ public static class ReservationGateRewriter
 
     /// <summary>⛔ THE TOKENS WHOSE USER-WORD READING THIS PASS REFUSED, AND WHOSE KEYWORD READING AN EARLIER PASS READ:
     /// each offset of <paramref name="keywordReadings"/> not yet in <paramref name="kept"/> whose token is now a
-    /// user-defined word and is either a syntax error's offending token (<paramref name="offenders"/>) or held by a closed
-    /// format's error production (<see cref="ClosedFormats.IsErrorProduction"/>, the run <c>ClosedFormatPass</c> refuses as no
+    /// user-defined word and is a syntax error's offending token (<paramref name="offenders"/>), or the last such token
+    /// of the sentence before one (<see cref="LastWaitingBefore"/>), or held by a closed format's error production (<see cref="ClosedFormats.IsErrorProduction"/>, the run <c>ClosedFormatPass</c> refuses as no
     /// clause or paragraph of the format). §2023:8.3.2.1 leaves a word §2023:8.9 frees two readings, the user-defined word and
     /// its keyword; the first failed there, so the token is the keyword the earlier pass read it as, and its construct
     /// draws its own diagnosis (<c>01 T PIC X TYPEDEF.</c> at COBOL-85 is the TYPEDEF clause's COBOL0900, not the unknown
     /// clause's COBOL1941). The tree is walked only while such an offset waits, which nearly no program has.</summary>
     private static List<int> NameReadingsRefused(IParseTree tree, CommonTokenStream tokens, List<IToken> offenders,
-        HashSet<int> keywordReadings, IReadOnlySet<int> kept)
+        HashSet<int> keywordReadings, HashSet<int> faultsOfTheKeywordReading, IReadOnlySet<int> kept)
     {
         var waiting = keywordReadings.Where(o => !kept.Contains(o)).ToHashSet();
         if (waiting.Count == 0) return [];
-        var refused = offenders.Select(t => t.StartIndex).Where(waiting.Contains).ToHashSet();
+        var refused = new HashSet<int>();
+        foreach (var offender in offenders)
+            if (waiting.Contains(offender.StartIndex)) refused.Add(offender.StartIndex);
+            else if (!faultsOfTheKeywordReading.Contains(offender.StartIndex) && LastWaitingBefore(tokens, offender, waiting) is { } word)
+                refused.Add(word);
         var work = new Stack<IParseTree>();
         work.Push(tree);
         while (work.TryPop(out var node))
@@ -256,6 +264,17 @@ public static class ReservationGateRewriter
             for (int i = 0; i < ctx.ChildCount; i++) work.Push(ctx.GetChild(i));
         }
         return [.. refused];
+    }
+
+    /// <summary>The source offset of the last token of <paramref name="waiting"/> between the last separator period and
+    /// <paramref name="offender"/>, or null. Read as a user-defined word, a construct's keyword can be taken as an operand or a
+    /// label and the sentence die after it: <c>ALTER P1 TO PROCEED TO P2.</c> dies at P1 where ALTER is the name, and at the
+    /// second TO where PROCEED is. Asked only of a fault the keyword reading did not have.</summary>
+    private static int? LastWaitingBefore(CommonTokenStream tokens, IToken offender, HashSet<int> waiting)
+    {
+        for (var t = TokenSpan.PreviousDefault(tokens, offender.TokenIndex); t is { Type: not CobolLexer.DOT }; t = TokenSpan.PreviousDefault(tokens, t.TokenIndex))
+            if (waiting.Contains(t.StartIndex)) return t.StartIndex;
+        return null;
     }
 
     /// <summary>Retype every default-channel reservation-gated keyword token whose word is in <paramref name="freed"/>
