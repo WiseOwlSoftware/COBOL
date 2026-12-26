@@ -439,13 +439,12 @@ internal sealed partial class OoEmitter
     }
 
     /// <summary>An argument into an ELEMENTARY string-carried formal whose record no MOVE fills whole (<see cref="ParameterRecord.Moved"/>): an identifier through
-    /// <see cref="StringRead"/>, a literal at its own length into an ANY LENGTH formal (§2023:13.18.2.4 GR1), and any other sender through the receiving category's ONE MOVE store
-    /// (§2023:14.8.2.3.3 rule 2d).</summary>
+    /// <see cref="StringRead"/>, and any other sender through the receiving category's ONE MOVE store (§2023:14.8.2.3.3 rule 2d).</summary>
     private EmitExpr StringArgument(EmitBuilder b, TreeEmission tree, BoundInvokeArg a, ArgumentSender sender, EmitExpr? profile)
     {
         if (a.Source is { } sp) return StringRead(b, tree, sp, a, profile);
         if (a.StringLiteral is { } slit)
-            return a.Formal.IsAnyLength ? b.Constant(Str, slit.Value) : StringStore(b, b.Constant(Str, slit.Value), b.Constant(Int, CallEmitter.ElementaryFormalWindow(a.Formal)));
+            return StringStore(b, b.Constant(Str, slit.Value), b.Constant(Int, CallEmitter.ElementaryFormalWindow(a.Formal)));
         return U.Converter.Convert(sender.Operand!, a.Formal);
     }
 

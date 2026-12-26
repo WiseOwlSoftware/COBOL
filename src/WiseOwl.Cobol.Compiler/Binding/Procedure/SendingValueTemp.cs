@@ -88,10 +88,10 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
         window.RegisterAt(at, () => Freeze(op, tag));
 
     /// <summary>⛔ THE VALUE MOVED INTO A RECORD OF THE FORMAL PARAMETER'S DESCRIPTION (§2023:14.2.3 GR9; §2023:14.8.2.3.3 rule 2 d): the item an INVOKE's numeric function argument
-    /// crosses by. A formal whose length is the argument's own (ANY LENGTH, DYNAMIC LENGTH), or that is a group read as one elementary item, takes the run-time-length
-    /// carrier of its category, which holds every character of the value.</summary>
+    /// crosses by. A DYNAMIC LENGTH formal, or a group read as one elementary item, takes the run-time-length carrier of its category, which holds every character of the value.
+    /// An ANY LENGTH formal describes no item to move the value into.</summary>
     internal Place? MaterializeFor(BoundOperand op, DataItem formal, string tag) => window.RegisterAt(null, () => FreezeAs(op,
-        formal is { IsGroup: false, IsAnyLength: false, IsDynamicLength: false } ? new TempModel(formal, DynLimit: 0)
+        formal is { IsGroup: false, IsDynamicLength: false } ? new TempModel(formal, DynLimit: 0)
             : CharacterCarrier("__SENDVAL-FORMAL", "__sendvalFormal", formal.OperandPic?.Category ?? PicCategory.Alphanumeric, UsageOf(formal), WiseOwl.Cobol.Runtime.CobolDynString.MaxLength),
         tag));
 

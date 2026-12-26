@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -81,7 +82,9 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
     /// <para>A boolean value and a figurative constant or ALL literal are whole for a group formal too: neither has a storage image of its own, and the constant takes the
     /// record's size (§2023:8.3.3.6.4 GR2). Every other sender fills an elementary record as the MOVE statement does (<see cref="MovedRecordBuilder.RecordValue"/>): `12.5` into
     /// PIC ZZ9.99 is edited, `-5` into PIC X(4) loses its sign (§2023:14.9.25.4 GR6), a literal into a JUSTIFIED formal is right-justified, and SPACE into PIC XX/XX keeps the
-    /// insertion character.</para></summary>
+    /// insertion character.</para>
+    /// <para>The record of an ANY LENGTH formal is the argument itself (<see cref="RecordFill.Argument"/>): one that is no data item gives its characters at its own length
+    /// (<see cref="OwnLength"/>), and an item's the carrier that reads it.</para></summary>
     public EmitExpr? Moved(ArgumentSender sender, DataItem formal)
     {
         if (sender.Boolean is { } boolean) return Boolean(boolean, formal);
@@ -91,7 +94,27 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
             null or BoundPredefinedNull => null,
             var sent when moved => records.RecordValue(sent, formal),
             var fill and (BoundFigurative or BoundAllLiteral) => Fill(fill, formal),
+            var own when sender.Place is null && FillOf(formal) is RecordFill.Argument => OwnLength(own),
             _ => null,
+        };
+    }
+
+    /// <summary>⛔ THE CHARACTERS OF A LITERAL OR A FUNCTION'S VALUE AT ITS OWN LENGTH, which an ANY LENGTH formal takes: n is "the length of the corresponding argument"
+    /// (§2023:13.18.2.4 GR1b), never the one symbol of the formal's PICTURE, and the record "a data item of the same category, usage, and length as the argument"
+    /// (§2023:14.2.3 GR9). A numeric literal has a position for every digit written and a function's value one for every digit of its text (docs/CONFORMANCE.md DOC-A.1-92), so
+    /// a call the binder folded and the same call evaluated at run time are of one length; the sign of a negative one is over-punched
+    /// (<see cref="CobolNum.SignedDigits"/>).</summary>
+    private EmitExpr OwnLength(BoundOperand argument)
+    {
+        var b = Tree.Builder;
+        var characters = new OperandCharacters(num);
+        return argument switch
+        {
+            BoundNumericLiteral literal => b.Constant(Text, CobolNum.SignedDigits(
+                NumericLiteral.TryUnscaledParts(literal.Text, out string unscaled, out _) ? unscaled : literal.Text, ctx.SignEncoding)),
+            BoundComputedOperand { Expr: not BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric } } value => b.Call(RuntimeRefs.CobolNum.SignedDigits, null,
+                characters.AsString(value), b.Constant(RuntimeRefs.Types.SignEncoding, (int)ctx.SignEncoding)),
+            _ => characters.AsString(argument),
         };
     }
 
