@@ -30,8 +30,6 @@ public enum IlRegionKind : byte
     Filter,
     /// <summary>A finally handler.</summary>
     Finally,
-    /// <summary>A fault handler.</summary>
-    Fault,
 }
 
 /// <summary>One exception-handling clause, its bounds as INSTRUCTION INDEXES with exclusive ends (an end may equal the

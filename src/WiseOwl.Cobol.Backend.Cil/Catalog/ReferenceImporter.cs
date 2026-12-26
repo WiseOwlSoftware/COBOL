@@ -59,9 +59,6 @@ internal sealed class ReferenceImporter
         return Instantiate(definition, [.. arguments], type.Signature);
     }
 
-    /// <summary>The module's reference to the named type <paramref name="type"/>: its definition, never a constructed generic.</summary>
-    public IlNamedType Named(TypeEntry type) => Named(Definition(type));
-
     /// <summary>The module's reference to <paramref name="method"/> (a method or constructor): of a member of a generic type,
     /// over <paramref name="declaringArguments"/>; of a generic method, instantiated over <paramref name="methodArguments"/>.</summary>
     public IlMethod Method(MemberEntry method, ImmutableArray<IlType> declaringArguments = default, ImmutableArray<IlType> methodArguments = default)
