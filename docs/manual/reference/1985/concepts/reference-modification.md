@@ -199,7 +199,7 @@ JIH
 - [COBOL2096](../../../../reference/diagnostics/cobol2096/) (error): A subscript is written on a data item that is not a table element.
 - [COBOL2309](../../../../reference/diagnostics/cobol2309/) (error): A data reference is followed by parentheses with nothing inside them — WS-X or WS-X.
 - [COBOL2363](../../../../reference/diagnostics/cobol2363/) (error): Something that is not a subscript is written in a subscript or reference-modifier position.
-- [COBOL2670](../../../../reference/diagnostics/cobol2670/) (error): A reference modification of an item of fixed size has a literal leftmost-position or length that lies outside the item…
+- [COBOL2670](../../../../reference/diagnostics/cobol2670/) (error): A reference modification of an item of fixed size has a leftmost-position or length known at compile time that lies…
 - [COBOL2776](../../../../reference/diagnostics/cobol2776/) (error): A subscript or a reference modifier is written before a qualifier of the same identifier.
 - [COBOL2876](../../../../reference/diagnostics/cobol2876/) (error): A reference modifier is written with nothing before the colon — X (:2) or X (:).
 - [COBOL2972](../../../../reference/diagnostics/cobol2972/) (error): A file-name operand is written qualified (OF / IN), subscripted, reference-modified, or as a special register.
