@@ -124,7 +124,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// <see cref="IntrinsicRenderer"/> (an intrinsic's working scale/mode derive from the SAME receiver).</summary>
     internal ReceiverContext Receiver => _rcv;
 
-    /// <summary>⛔ THE CONTEXT AN INTRINSIC FUNCTION ARGUMENT IS EVALUATED IN, AT EVERY POSITION (every <c>num.AsNum</c> of an argument in <c>IntrinsicRenderer</c> passes it):
+    /// <summary>⛔ THE CONTEXT AN INTRINSIC FUNCTION ARGUMENT IS EVALUATED IN, AT EVERY POSITION (every <c>num.AsNum</c> of an argument in the function renderers passes it):
     /// the statement's receiver
     /// with none of its floating-point facts, at its scale. An argument is an arithmetic expression of its own, evaluated "individually"
     /// (§2023:8.4.3.2.4 GR2), whose value is the function's input and never the resultant's, so its evaluation technique is decided by
@@ -725,7 +725,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     }
 
     /// <summary>⛔ THE FACTS OF <see cref="FieldNum"/>'S READ OF <paramref name="p"/>, WITHOUT ITS VALUE: the question a predicate asks of a table(ALL) argument
-    /// (<c>IntrinsicRenderer.ArgShape</c>), whose element is read only inside the enumeration that binds its index vector, answered from the element item's description by
+    /// (<c>FunctionNumericArguments.ArgShape</c>), whose element is read only inside the enumeration that binds its index vector, answered from the element item's description by
     /// the same dispatch that builds the read (<see cref="ReadOf"/>).</summary>
     internal NumShape ReadShape(Place p) => ReadOf(p, _sending, deEdits: true).Shape;
 
@@ -1929,7 +1929,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // scale and the mode: the resultant identifier's scale + the statement's mode for a final transfer into a
         // fixed-point resultant, NO QUANTIZATION AT ALL for a nested intermediate / a float receiver / a
         // receiver-less render. ⛔ THE RECEIVER-SHAPE HALF IS NOT SPELLED HERE: this
-        // method must not write `_rcv.Real || _rcv.Receiverless` out for itself, nor IntrinsicRenderer.RenderFloatNative the
+        // method must not write `_rcv.Real || _rcv.Receiverless` out for itself, nor Binary64FunctionRenderer.RenderFloatNative the
         // same pair, since a copy would miss that a nested operand must keep its binary64 —
         // else `COMPUTE R = FUNCTION SQRT(10) ** 2` would land 9.999999998 where a COMP-2 base gives 10.000000000.
         // The decision carries `Quantize` and this arm reads it.
@@ -2086,7 +2086,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// under ON SIZE ERROR / EC-SIZE checking: the value's landing past the Int128 carrier is then the
     /// SATURATING one (the receiver's capacity check raises); a MOVE sender or a no-phrase store — the default —
     /// takes the low-order digits. ONE spelling for the float family's <c>FromDouble</c>, native <c>**</c>, and the
-    /// NUMVAL family (<c>IntrinsicRenderer</c> reads it through <c>ReceiverContext.Checks</c>). The landing is EC-SIZE-TRUNCATION's
+    /// NUMVAL family (the function renderers read it through <c>ReceiverContext.Checks</c>). The landing is EC-SIZE-TRUNCATION's
     /// (<c>CobolSizeError.BeyondCarrier</c>), so it is checked only where that condition is taken — in the report
     /// compose's CHECKED twin, where the presenting statement's own enablement decides at run time.</summary>
     internal EmitExpr CheckedFlagNode =>

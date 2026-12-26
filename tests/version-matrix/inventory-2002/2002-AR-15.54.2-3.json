@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.54.2-3",
  "rule-digest": "775de02ed70d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UnitDataBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SwitchBindDecimalPoint; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#CommaFlag",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UnitDataBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SwitchBindDecimalPoint; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Lowering/Emit/FunctionSettings.cs#CommaFlag",
  "test-ref": "conformance:cases/15.68.3-Argument-rules/numval_separators_and_currency_string",
  "notes": "§2002:15.54.2 AR3: \"The character period in argument-1 represents the decimal separator\". Observed at --std 2002: with DECIMAL-POINT IS COMMA the values, signs (CR, DB, minus) and embedded spaces are read as derived. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (AR-15.67.3-5). retired-witness: conformance:cases/12.3-Configuration-section/nested_special_names_inheritance (nested_special_names_inheritance never calls the function of this rule)",
  "next": {

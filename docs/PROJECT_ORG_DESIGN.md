@@ -76,7 +76,7 @@ src/WiseOwl.Cobol.Compiler/
     StatementRules/  the pure syntax-rule checks a verb binder applies, one type per verb family or rule family
                    (OpenRules.cs, ReadRules.cs, InspectRules.cs, RelationConditionRules.cs, FileOperandResolution.cs, …)
   Lowering/Emit/    EmitCore.cs (the `EmitContext`), NumericRenderer.cs and NumNodes.cs (the NumX machinery), ConditionRenderer.cs,
-                   BooleanRenderer.cs, IntrinsicRenderer.cs, OperandCharacters.cs — the shared expression/condition renderers,
+                   BooleanRenderer.cs, IntrinsicRenderer.cs (with the function renderers), OperandCharacters.cs — the shared expression/condition renderers,
                    each building emit-tree nodes
   Lowering/DataDivision/  DataEmitter.cs, RecordStructEmitter.cs, GroupImageCodec.cs, BitImageCodec.cs,
                    ImageInitializer.cs, GroupValueSlicer.cs, PhysicalModel.cs, ValueInitializer.cs — DATA DIVISION → C# fields / record structs
