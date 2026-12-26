@@ -2794,6 +2794,7 @@ static WiseOwl.Cobol.Runtime.CobolNum.PositionOfWide(System.Int128 unscaled, int
 static WiseOwl.Cobol.Runtime.CobolNum.PositionOfWide(WiseOwl.Cobol.Runtime.CobolDec value) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.PositionOfWide(double value) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.SelectedImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
+static WiseOwl.Cobol.Runtime.CobolNum.SignedDigits(string! text, WiseOwl.Cobol.Runtime.SignEncoding encoding) -> string!
 static WiseOwl.Cobol.Runtime.CobolObject.Conforming<T>(object? reference) -> T!
 static WiseOwl.Cobol.Runtime.CobolObject.NarrowUniversal<T>(object? value, string! what, string! rule) -> T?
 static WiseOwl.Cobol.Runtime.CobolObject.ResolvesApart(object? receiver, string! name) -> bool

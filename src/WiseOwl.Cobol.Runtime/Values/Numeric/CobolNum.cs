@@ -1109,6 +1109,21 @@ public static partial class CobolNum
         return new string(digits);
     }
 
+    /// <summary>⛔ THE CHARACTERS OF A NUMERIC ARGUMENT THAT IS NO DATA ITEM, WHERE NO DESCRIPTION OF A FORMAL SIZES THEM: its digits (<see cref="GroupDigits"/>), a negative value's
+    /// sign over-punched on the last one. ISO §2023:14.2.3 GR9 makes the record of an ANY LENGTH formal parameter "a data item of the same category, usage, and length as the
+    /// argument", so a literal or a function's value is the DISPLAY item of the digits it is written with (docs/CONFORMANCE.md DOC-A.1-92), signed when it is negative, and keeps
+    /// the sign the way that item holds it. The compiler calls it on a literal's text, the emitted code on a function value's.</summary>
+    /// <param name="text">The value's text, as <see cref="GroupDigits"/> reads it.</param>
+    /// <param name="encoding">The program's over-punch convention.</param>
+    [GeneratedCodeCallable]
+    public static string SignedDigits(string text, SignEncoding encoding)
+    {
+        string digits = GroupDigits(text);
+        if (text is not ['-', ..] || digits.Length == 0) return digits;
+        bool negative = digits.AsSpan().ContainsAnyExcept('0');
+        return string.Concat(digits.AsSpan(0, digits.Length - 1), [ZonedSign.Punch(encoding, digits[^1] - '0', negative)]);
+    }
+
     // ── THE ALPHANUMERIC SENDING OPERAND (ISO §2023:14.9.25.4 GR6d) ─────────────────────────────────────────────
     //
     // GR6 d) governs "when a numeric or numeric-edited item is the receiving item". Its three clauses about an
