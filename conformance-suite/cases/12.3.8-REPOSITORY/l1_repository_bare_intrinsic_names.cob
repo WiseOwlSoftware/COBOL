@@ -1,63 +1,46 @@
 *>--- conformance-case
 *> id: l1_repository_bare_intrinsic_names
-*> rules: [GR-12.3.8.4-13, FMT-15.46.2, FMT-15.48.2,
-*>    2014-GR-12.3.7.3-14, 2014-GR-12.3.7.3-13]
-*> accept: [2014]
+*> rules: [2014-GR-12.3.7.3-14, 2014-GR-12.3.7.3-13,
+*>    GR-12.3.8.4-13, FMT-15.46.2, FMT-15.48.2]
+*> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
-      *> ISO §2023:15.46.2 / §2023:15.48.2 general formats — the ACCEPTING arm of the one
-      *> permission that lets the required word FUNCTION be left out.
-      *>
-      *> ⛔ A DISPATCH WITH TWO ARMS, BOTH WRITTEN DOWN. §2023:8.4.3.2.3 SR2 reads "If
-      *> intrinsic-function-name-1 or the ALL phrase is specified in the REPOSITORY
-      *> paragraph … the word FUNCTION may be omitted from the function-identifier;
-      *> otherwise the word FUNCTION is required." Its REJECTING arm is
-      *> negative/l1-integer-of-date-no-function-word and negative/l1-iofd-no-
-      *> function-word (no REPOSITORY paragraph, the name written bare). This is the
-      *> other arm: the ALL phrase IS specified, so the same two references are
-      *> legal written bare — and must return exactly what the FUNCTION-keyword
-      *> spelling of the same reference returns. Writing only the negative would
-      *> pin one arm of a two-arm rule and leave the permission itself unpinned.
-      *>
-      *> THE VALUE IS DERIVED ONCE, FROM THE RULES, NOT COPIED FROM A RUN.
-      *> §2023:15.46.4 RV1 ("The returned value is in integer date form") and §2023:15.48.4 RV1
-      *> ("The returned value is the integer date form equivalent of the date
-      *> represented by argument-2 when analyzed according to argument-1") both
-      *> resolve through §2023:15.5.2: an integer date form value is "a positive integer
-      *> that represents a number of days succeeding December 31, 1600, in the
-      *> Gregorian calendar", on "a starting date of Monday, January 1, 1601", over
-      *> the calendar §2023:15.5.1 names and its leap Note (÷4, except a century, except
-      *> a century ÷400). 1995-02-15 is 143,950 days after 1601-01-01, so its
-      *> integer date form is 143951 — the same number by both routes, which is why
-      *> all four lines below carry it. "YYYYMMDD" is §2023:15.3.1.2's basic calendar
-      *> date format (eight characters).
-      *>
-      *> ⚠ 2014, not 2002: SR2's permission arrives with the REPOSITORY FUNCTION
-      *> specifier at COBOL-2002 (§2023:12.3.8), but §2023:15.48 INTEGER-OF-FORMATTED-DATE
-      *> arrives at COBOL-2014, and one program that writes both bare names is the
-      *> honest shape for a rule both rows cite. The permission's own edition floor
-      *> is pinned separately by 2002/repository_paragraph.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. L1REPOBARE.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY. FUNCTION ALL INTRINSIC.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 A8 PIC X(8) VALUE "19950215".
-       01 R7 PIC 9(7).
-       PROCEDURE DIVISION.
-       MAIN.
-      *> §2023:15.46.2 — the word omitted, then the same reference with it written.
-           COMPUTE R7 = INTEGER-OF-DATE(19950215)
-           DISPLAY "BARE-IOD=" R7
-           COMPUTE R7 = FUNCTION INTEGER-OF-DATE(19950215)
-           DISPLAY "KW-IOD=" R7
-      *> §2023:15.48.2 — the same pair for the two-argument format.
-           COMPUTE R7 = INTEGER-OF-FORMATTED-DATE("YYYYMMDD" A8)
-           DISPLAY "BARE-IOFD=" R7
-           COMPUTE R7 = FUNCTION INTEGER-OF-FORMATTED-DATE("YYYYMMDD" A8)
-           DISPLAY "KW-IOFD=" R7
-           STOP RUN.
-       END PROGRAM L1REPOBARE.
+*> §2014:12.3.7.3 GR14: "If ALL is specified in the intrinsic format of
+*> the function-specifier, it is as if each of the
+*> intrinsic-function-names defined in 8.11, Intrinsic function names,
+*> were specified." GR13 (§2023:12.3.8.4 GR13): such a name "may be
+*> specified as a function-identifier without being preceded by the
+*> keyword FUNCTION". INTEGER-OF-DATE is a name of every list since
+*> 2002; TRIM and INTEGER-OF-FORMATTED-DATE are new in the list of 2014.
+*> Each is written without the word, and the two date functions with it
+*> too.
+*> The integer date form of a date is the number of days after December
+*> 31, 1600 (§2023:15.5.2). The year 1601 has 365 days, so February 15,
+*> 1602 has 365 + 31 + 15 = 411.
+*> Fails if ALL specifies the names of the 2002 list alone, or if the
+*> word FUNCTION is asked for (an undefined name).
+IDENTIFICATION DIVISION.
+PROGRAM-ID. L1REPOBARE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY. FUNCTION ALL INTRINSIC.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 A8 PIC X(8) VALUE "16020215".
+01 T5 PIC X(5) VALUE "  AB ".
+01 X4 PIC X(4).
+01 R-E PIC ZZZ9.
+PROCEDURE DIVISION.
+MAIN.
+    COMPUTE R-E = INTEGER-OF-DATE (16020215)
+    DISPLAY "INTEGER-OF-DATE " R-E
+    COMPUTE R-E = FUNCTION INTEGER-OF-DATE (16020215)
+    DISPLAY "THE SAME WITH FUNCTION " R-E
+    COMPUTE R-E = INTEGER-OF-FORMATTED-DATE ("YYYYMMDD" A8)
+    DISPLAY "INTEGER-OF-FORMATTED-DATE " R-E
+    COMPUTE R-E = FUNCTION INTEGER-OF-FORMATTED-DATE ("YYYYMMDD" A8)
+    DISPLAY "THE SAME WITH FUNCTION " R-E
+    MOVE TRIM (T5) TO X4
+    DISPLAY "TRIM [" X4 "]"
+    STOP RUN.
+END PROGRAM L1REPOBARE.
