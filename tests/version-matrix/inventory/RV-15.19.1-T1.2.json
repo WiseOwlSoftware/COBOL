@@ -2,7 +2,7 @@
  "rule-id": "RV-15.19.1-T1.2",
  "rule-digest": "6351e702eb77",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindConvert",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConvertBinder.cs#BindConvert",
  "test-ref": "conformance:cases/15.3-Arguments/intrinsics_convert",
  "editions": "2023",
  "notes": "§2023:15.19.1 table: ANUM HEX is alphanumeric. Line AH=41 moves the result to PIC X; a national result is refused there (COBOL0819).",

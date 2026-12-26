@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.23.2-2",
  "rule-digest": "940816213096",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckRepertoireArgs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OperandWidth.cs#KnownWidth",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RepertoireArgumentScreen.cs#CheckRepertoireArgs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OperandWidth.cs#KnownWidth",
  "test-ref": "conformance:cases/15.23@2014-DISPLAY-OF-function/2014-AR-15_23_2-2; conformance:cases/15.21@2002-DISPLAY-OF-FUNCTION/g2-display-of-arg2-length-refused; conformance:cases/_unassigned/pb59-display-of-group-substitution; conformance:cases/15.70.3-Argument-rule/pb8170_one_character_argument_at_run_time; conformance:cases/15.70.3-Argument-rule/pb8170_one_character_argument_dynamic_length; conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/pb8170_one_character_argument_result_unchecked; conformance:cases/15.23@2014-DISPLAY-OF-function/2014-AR-15_23_2-2-2; conformance:cases/15.23@2014-DISPLAY-OF-function/2014-AR-15_23_2-2-legal",
  "notes": "§2014:15.23.2 AR2. Class: an argument-2 of class national and one of class numeric are refused with COBOL1546 (the two placed refusals); class alphanumeric and class alphabetic are accepted, lines X ABC and A ABC of the placed accepted case. One character position known at compile time: g2-display-of-arg2-length-refused and pb59-display-of-group-substitution. Length known at run time only: the pb8170 cases print the argument-exception lines."
 }

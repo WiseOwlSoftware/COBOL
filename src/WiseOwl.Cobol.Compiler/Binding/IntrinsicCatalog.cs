@@ -549,7 +549,7 @@ public static class IntrinsicCatalog
         // ── COBOL-2023 additions (docs/VERSION_CHANGE_REFERENCE.md rows 65–73) ────────────────────────────────
         // §2023:15.12.3 AR1 — TWO sentences, two axes. Argument-1 "shall be a usage display or national data item or
         // literal" (+ the sub-11 unsigned-integer half) constrains USAGE, which no class kind expresses: its
-        // position is ArgClass.Unscreened and IntrinsicBinder.CheckBaseConvertArgs owns it over StaticUsageOf.
+        // position is ArgClass.Unscreened and RepertoireArgumentScreen.CheckBaseConvertArgs owns it over StaticUsageOf.
         // "Argument-2 and argument-3 shall be positive nonzero numeric integer literals or data items" is an
         // ordinary class rule (§2023:15.3 type 6 — Table 21 prints Int2, Int3), so both positions ride the ONE
         // screen: class numeric + the §2023:15.3 integer test, and "literals or data items" bars an arithmetic

@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.55.2-3",
  "rule-digest": "ee1404c10555",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckRepertoireArgs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RepertoireArgumentScreen.cs#CheckRepertoireArgs",
  "test-ref": "conformance:cases/15.59.3-Argument-rules/pb35-zero-length-literal-max-argument; conformance:cases/15.59-MAX-function/AR-15_59_3-3",
  "notes": "§2014:15.55.2 AR3: zero-length literal refused (pb35, one violation); non-empty literals accepted (AR-15_59_3-3)."
 }
