@@ -17,7 +17,7 @@
   "citation": "ISO §2002:13.16.20.3 GR4; §2014:13.18.22.3 GR4",
   "rule1985": "§1985:X.4.5.4 GR2",
   "doc": [
-    "COBOL7735 — two source elements of one compilation group describe one external record differently.",
+    "COBOL7735: two source elements of one compilation group describe one external record differently.",
     "§1985:X.4.5.4 GR2: \"the records must define the same number of standard data format characters\"; §2002:13.16.20.3 GR4 and",
     "§2014:13.18.22.3 GR4 add the identical VALUE clause of the record name. At COBOL-2023 the rule is the run time's",
     "EC-EXTERNAL-FORMAT-CONFLICT (§2023:14.8.4.3), so this is not reported there."

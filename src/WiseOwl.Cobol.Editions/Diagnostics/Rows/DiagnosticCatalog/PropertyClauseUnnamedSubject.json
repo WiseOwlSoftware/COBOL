@@ -10,7 +10,7 @@
   ],
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL0842 — a PROPERTY clause on an entry without a name (FILLER, or a data-name omitted): the",
+    "COBOL0842: a PROPERTY clause on an entry without a name (FILLER, or a data-name omitted): the",
     "clause may be specified only for an elementary item whose name does not require qualification (§2023:13.18.42.3",
     "SR3), and the property-name it defines is the subject's data-name."
   ],

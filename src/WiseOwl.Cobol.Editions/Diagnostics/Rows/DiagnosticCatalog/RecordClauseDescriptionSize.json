@@ -20,14 +20,14 @@
   "citation": "ISO §2023:13.18.43.3 SR3 / SR4",
   "rule1985": "§1985:VII.3.8.3 SR1 / §1985:VII.3.8.3 SR2",
   "doc": [
-    "COBOL2010 — a record description entry of the file describes a record whose size falls outside",
+    "COBOL2010: a record description entry of the file describes a record whose size falls outside",
     "the range the FD's RECORD clause states: ISO §2023:13.18.43.3 SR3 (Format 1) and SR4 (Format 2, whose single",
-    "sentence states TWO obligations — \"neither … a lesser number of bytes than … integer-2 nor … a greater",
-    "number of bytes than … integer-3\" — and therefore has one row per arm).",
+    "sentence states two obligations, \"neither … a lesser number of bytes than … integer-2 nor … a greater ",
+    "number of bytes than … integer-3\", and therefore has one row per arm).",
     "<para>The sizes compared are the standard's own: §2023:13.18.43.4 GR8 a) and b), the sum over the record's",
     "elementary items excluding redefinitions and renamings with every occurs-depending table at its minimum",
-    "and at its maximum occurrence count respectively. Format 3 has NO such rule — GR18 says the size of each",
-    "record \"is completely defined in the record description entry\" — so no row screens it.</para>"
+    "and at its maximum occurrence count respectively. Format 3 has no such rule (GR18 says the size of each ",
+    "record \"is completely defined in the record description entry\"), so no row screens it.</para>"
   ],
   "arms": [
     {

@@ -13,18 +13,16 @@
   "citation": "ISO §2023:14.9.14.3 SR1",
   "rule1985": "§1985:VI.6.14.3 SR1",
   "doc": [
-    "COBOL2966 — §2023:14.9.14.3 SR1: a Format 1 (simple) EXIT that is not a sentence by itself, or whose",
+    "COBOL2966: §2023:14.9.14.3 SR1: a Format 1 (simple) EXIT that is not a sentence by itself, or whose",
     "sentence is not the only one in its paragraph."
   ],
   "comment": [
-    "The statement-SEQUENCE placement family",
-    "Three syntax rules stated over a SEQUENCE of statements — which sentence a statement is in, whether that",
-    "sentence is alone in its paragraph, where the statement stands in its consecutive run of imperative",
-    "statements — and none was enforced anywhere: the binder knew SCOPE (section, method, enclosing PERFORM) and",
-    "had no POSITION axis to ask them of. Each is accepted silently with no wrong value, which is exactly why",
-    "the errors they exist to catch (a stray EXIT, a missing period, a GO TO written before the statements it",
-    "was meant to follow) never show up as a symptom. All three are asked by ONE funnel check,",
-    "PlacementRules.RefusedOutOfSequence, over one parse-tree position, StatementPosition."
+    "The statement-sequence placement family: syntax rules stated over a sequence of statements (which sentence a",
+    "statement is in, whether that sentence is alone in its paragraph, where the statement stands in its",
+    "consecutive run of imperative statements). Breaking one produces no wrong value, so the errors they catch",
+    "(a stray EXIT, a missing period, a GO TO written before the statements it was meant to follow) never show",
+    "up as a symptom. All are asked by one check, PlacementRules.RefusedOutOfSequence, over one parse-tree",
+    "position, StatementPosition."
   ],
   "arms": [
     {

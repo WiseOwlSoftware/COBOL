@@ -15,11 +15,10 @@
   ],
   "rule1985": "§1985:III.2 p142",
   "doc": [
-    "ISO §2023:5.5 SR1 / §1985:III.2 p142 — an <c>integer-n</c> operand of a general format is written with a sign.",
+    "ISO §2023:5.5 SR1 / §1985:III.2 p142: an <c>integer-n</c> operand of a general format is written with a sign.",
     "No associated rule of any format permits a sign on an <c>integer-n</c> (a slot that takes a signed",
     "integer is printed as something else, the <c>signedIntegerLiteral</c> of the Format 2 VALUE subscripts), so the one",
-    "screen, <c>Validation/IntegerOperandPass</c>, refuses it at every such position. Before it, the grammar refused the",
-    "sign as a parse error that named the closed clause list of the entry (COBOL0001 + COBOL1941), not the rule broken."
+    "screen, <c>Validation/IntegerOperandPass</c>, refuses it at every such position."
   ],
   "arms": [
     {

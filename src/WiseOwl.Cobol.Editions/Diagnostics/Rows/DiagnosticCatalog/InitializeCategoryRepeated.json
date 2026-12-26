@@ -8,7 +8,7 @@
     "repeated in a REPLACING phrase.\""
   ],
   "rule1985": "§1985:VI.6.17.3 SR3",
-  "doc": "COBOL0834 — initialize category repeated.",
+  "doc": "COBOL0834: initialize category repeated.",
   "arms": [
     {
       "name": "InitializeReplacingRepeatsCategoryNameEach",

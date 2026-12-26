@@ -18,9 +18,7 @@
   "no1985Reason": "No1985Dynamic",
   "comment": [
     "§2023:14.9.25.3 SR9 is the MOVE statement's own application of the §2023:8.5.1.12 compatibility",
-    "relation, and it is the SCREEN half of one hole with two rims: without it an INCOMPATIBLE program",
-    "compiled clean and aborted at run time inside a Tier-C guard, while a COMPATIBLE one compiled clean and",
-    "aborted in the same guard. The relation is the ONE VariableLengthCompatibility module;",
+    "relation. The relation is the one VariableLengthCompatibility module;",
     "this code reports its verdict for MOVE, including for every implicit move a phrase defines."
   ],
   "arms": [

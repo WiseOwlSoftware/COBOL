@@ -15,7 +15,7 @@
     "begins in COBOL-2002."
   ],
   "doc": [
-    "COBOL2496 — a multiple-character floating indicator split across a fixed-form continued line and",
+    "COBOL2496: a multiple-character floating indicator split across a fixed-form continued line and",
     "its continuation line: the continued line ends with the indicator's first character and the",
     "continuation line's program text begins with the rest, so the join spells it without its being written."
   ]

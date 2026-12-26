@@ -8,7 +8,10 @@
     "alternatives of one brace."
   ],
   "no1985Reason": "No1985Recursive",
-  "doc": "COBOL0886 — program initial recursive exclusive.",
+  "doc": [
+    "COBOL0886: a PROGRAM-ID paragraph specifies both INITIAL and RECURSIVE, which the §2023:11.10.2 general format ",
+    "prints as alternatives."
+  ],
   "arms": [
     {
       "name": "InitialRecursiveMutuallyExclusiveDefinitionFormat",

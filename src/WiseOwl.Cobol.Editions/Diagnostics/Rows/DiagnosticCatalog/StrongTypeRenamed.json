@@ -8,7 +8,7 @@
     "STRONG phrase, the subject of the entry shall not be renamed in whole or in part.\""
   ],
   "no1985Reason": "No1985Type",
-  "doc": "COBOL5992 — strong type renamed.",
+  "doc": "COBOL5992: a strongly-typed item renamed in whole or in part (§2023:13.18.57.3 SR3).",
   "arms": [
     {
       "name": "RenamesRenamesStronglyTypedItemWhole",

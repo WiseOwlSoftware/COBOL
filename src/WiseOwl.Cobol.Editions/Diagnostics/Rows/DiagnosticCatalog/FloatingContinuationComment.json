@@ -11,7 +11,7 @@
   "citation": "ISO §2023:6.3.7.3 / §2023:6.4.4.3",
   "no1985Reason": "No1985Floating",
   "doc": [
-    "COBOL2689 — an inline comment on a line that ends in a floating literal continuation indicator.",
+    "COBOL2689: an inline comment on a line that ends in a floating literal continuation indicator.",
     "§2023:6.3.7.3 / §2023:6.4.4.3: an inline comment may be written on any line except one that contains",
     "a floating literal continuation indicator."
   ]

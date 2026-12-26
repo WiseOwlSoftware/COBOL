@@ -14,9 +14,8 @@
   "citation": "ISO §2023:6.2.3.2 SR6 / §2023:6.3.5 p4 / §2023:6.4.2",
   "rule1985": "§1985:IV.7.2.2",
   "doc": [
-    "COBOL2684 — a continuation line of a literal whose first nonblank character is not the quotation",
-    "symbol of the literal's opening delimiter. One check for the fixed continuation",
-    "indicator and the floating one, in both reference formats: before, a fixed-form continuation line with no",
-    "quotation symbol, or the OTHER one, was spliced into the literal silently."
+    "COBOL2684: a continuation line of a literal whose first nonblank character is not the quotation",
+    "symbol of the literal's opening delimiter. It is one check for the fixed continuation",
+    "indicator and the floating one, in both reference formats."
   ]
 }

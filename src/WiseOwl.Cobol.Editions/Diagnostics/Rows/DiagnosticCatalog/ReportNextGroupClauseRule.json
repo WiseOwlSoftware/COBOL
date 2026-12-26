@@ -15,7 +15,7 @@
   "citation": "ISO §2023:13.18.37.3 SR1/SR3–SR7",
   "rule1985": "§1985:XIII.3.9.2 / §1985:XIII.3.16.3 SR1 / §1985:XIII.3.16.3 SR2 / §1985:XIII.3.16.3 SR3 / §1985:XIII.3.16.3 SR4 / §1985:XIII.3.16.3 SR5 / §1985:XIII.3.10.8 GR5 / §1985:XIII.3.10.6 GR4a / §1985:XIII.3.10.6 GR4b / §1985:XIII.3.10.9 GR4a / §1985:XIII.3.10.9 GR4b",
   "doc": [
-    "A NEXT GROUP clause (ISO §2023:13.18.37) that a syntax rule forbids where it is written:",
+    "COBOL2284: a NEXT GROUP clause (ISO §2023:13.18.37) that a syntax rule forbids where it is written: ",
     "outside a level 1 entry (§2023:13.15.3 SR6); an integer beyond the page limit, or 9999 when the report is not",
     "divided into pages (§2023:13.18.37.3 SR1); an absolute or NEXT PAGE form in a report that is not divided into",
     "pages (SR3); in a page heading or a report footing (SR4); NEXT PAGE in a page footing (SR5); or an",

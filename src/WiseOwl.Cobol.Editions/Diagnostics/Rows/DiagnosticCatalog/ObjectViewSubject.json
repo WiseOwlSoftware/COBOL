@@ -14,7 +14,7 @@
     "COBOL-2002)."
   ],
   "doc": [
-    "COBOL2870 — an object-view's identifier-1 is not of class object, or is the predefined NULL or SUPER:",
+    "COBOL2870: an object-view's identifier-1 is not of class object, or is the predefined NULL or SUPER:",
     "<c>N AS C</c> over a non-object item, <c>NULL AS C</c>, <c>SUPER AS C</c>."
   ],
   "arms": [

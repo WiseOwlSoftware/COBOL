@@ -11,9 +11,9 @@
   ],
   "no1985Reason": "No1985Pointer",
   "doc": [
-    "COBOL3979 — a data-, function- or program-address-identifier written as a receiving operand:",
+    "COBOL3979: a data-, function- or program-address-identifier written as a receiving operand:",
     "each of the three formats carries the same sentence as its own syntax rule. SET Format 7's receiving",
-    "<c>ADDRESS OF data-name-1</c> is NOT one of them (Annex D) and is not refused."
+    "<c>ADDRESS OF data-name-1</c> is not one of them (Annex D) and is not refused."
   ],
   "arms": [
     {

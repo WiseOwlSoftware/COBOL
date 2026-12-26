@@ -11,7 +11,10 @@
   ],
   "citation": "ISO §2023:10.6.2 SR2, SR3",
   "no1985Reason": "No1985Function",
-  "doc": "COBOL1513 — prototype definition signature mismatch.",
+  "doc": [
+    "COBOL1513: a function or program prototype and its definition share an externalized name but not a signature ",
+    "(§2023:10.6.2 SR2, SR3)."
+  ],
   "arms": [
     {
       "name": "TheyDifferFirstSignaturesTwoCompilation",

@@ -20,12 +20,11 @@
   "citation": "ISO §2023:13.18.33.4 GR2 / §2023:13.16.3",
   "rule1985": "§1985:VI.5.2.1 / §1985:VI.5.3.2 / §1985:VI.5.3.3 SR1 / §1985:X.4.1.1",
   "comment": [
-    "The SECOND level-number axis: the entry FORMAT. §2023:13.18.33.3 above bounds the level-number by the SECTION;",
-    "§2023:13.18.33.4 GR2 and §2023:13.16.3 bound it by the general format the entry is WRITTEN in, and the two are",
-    "independent — 78 in working-storage is a section violation, `05 R RENAMES A THRU B.` is a format one and its",
-    "level is perfectly in range. Kept a separate code because the user action differs: 1746 says \"this",
-    "level-number may not appear here at all\", 1747 says \"this level-number is fine, but the entry under it is",
-    "not the format it requires\". The format axis was the one that reached the EMITTER: a renames body at level",
-    "05 produced uncompilable C# rather than any diagnostic."
+    "The second rule on level-numbers, the entry format. §2023:13.18.33.3 bounds the level-number by the section;",
+    "§2023:13.18.33.4 GR2 and §2023:13.16.3 bound it by the general format the entry is written in, and the two are",
+    "independent: 78 in working-storage is a section violation, `05 R RENAMES A THRU B.` is a format violation and its",
+    "level is in range. It is a separate code because the user action differs: COBOL1746 says \"this",
+    "level-number may not appear here at all\", COBOL1747 says \"this level-number is fine, but the entry under it is",
+    "not the format it requires\"."
   ]
 }

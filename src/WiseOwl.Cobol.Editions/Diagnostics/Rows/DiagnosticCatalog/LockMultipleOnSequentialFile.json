@@ -9,7 +9,7 @@
     "or sequential access mode.\""
   ],
   "no1985Reason": "No1985Locking",
-  "doc": "COBOL1512 — lock multiple on sequential file.",
+  "doc": "COBOL1512: lock multiple on sequential file.",
   "arms": [
     {
       "name": "LockModeLockMultipleRecordsMay",

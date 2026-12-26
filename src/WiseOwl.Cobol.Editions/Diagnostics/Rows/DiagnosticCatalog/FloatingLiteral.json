@@ -13,8 +13,8 @@
   ],
   "no1985Reason": "No1985Float",
   "comment": [
-    "§2023:8.3.3.3.3 SR2/SR3/SR4 — the floating-point literal's form — and r3's implementor-defined exponent",
-    "range (binary64 for a procedure-division literal, D16; the receiver's binary form for a VALUE on a FLOAT item)."
+    "§2023:8.3.3.3.3 SR2/SR3/SR4 (the floating-point literal's form) and r3's implementor-defined exponent",
+    "range (binary64 for a procedure-division literal; the receiver's binary form for a VALUE on a FLOAT item)."
   ],
   "arms": [
     {

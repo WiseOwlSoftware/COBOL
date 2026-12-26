@@ -7,7 +7,8 @@ namespace WiseOwl.Cobol.Frontend.Diagnostics;
 /// <summary>
 /// The front end's own diagnostic descriptors: the generic parse error (COBOL0001), the parser's syntax hints (COBOL0100 to COBOL0313, chosen in
 /// <c>CobolErrorStrategy</c>), the parse-layer twins of <c>DiagnosticCatalog</c> descriptors (each takes its code from the catalog's, so the two
-/// cannot drift) and the errors of COPY (COBOL3620 to COBOL3622). Every other diagnostic is a <c>DiagnosticCatalog</c> descriptor.
+/// cannot drift), the errors of COPY (COBOL3620 to COBOL3622) and the compiler-limit error (COBOL9743). Every other diagnostic is a
+/// <c>DiagnosticCatalog</c> descriptor.
 /// </summary>
 public static class DiagnosticDescriptors
 {
@@ -16,25 +17,12 @@ public static class DiagnosticDescriptors
         "COBOL0001",
         "{0}");
 
-    // COBOL0100: Parser — a misplaced OCCURS KEY phrase ({0} the word as written, {1} the edition's general format)
+    // COBOL0100: parser hint for a misplaced OCCURS KEY phrase ({0} the word as written, {1} the edition's general format)
     public static readonly DiagnosticDescriptor COBOL0100 = new(
         "COBOL0100",
         "{0} KEY is out of place: the OCCURS clause writes its ASCENDING and DESCENDING KEY phrases before its INDEXED BY phrase ({1}).");
 
-    // COBOL0101-0107 were "may not be supported" / "not yet supported" hints keyed on a word's spelling, each
-    // claiming a limitation the compiler does not have: 0104 (OCCURS DEPENDING ON), 0105 (INSPECT CONVERTING) and
-    // 0106 (INITIALIZE REPLACING) are not defined; neither are 0101 (BLANK WHEN ZERO), 0102 (SET), 0103 (SEARCH) and
-    // 0107 (EVALUATE ALSO).
-    //
-    // COBOL0200 ("STATUS is a reserved word here") and COBOL0201 ("PROGRAM is a reserved word") are not defined: a reserved
-    // word where a user-defined word is due is COBOL0901 or COBOL5506, which name the word and the rule (kb/Work PB7361).
-    //
-    // COBOL0300–0312: Parser — syntax guidance
-    // COBOL0300 ("THROUGH/THRU is not recognized in this context") and COBOL0303 ("did you forget TO") are not defined: a
-    // THRU no format prints is the closed-format refusal (COBOL1941, COBOL1970) or COBOL2269, and a missing TO is COBOL5506's
-    // "expected TO" (kb/Work PB7361).
-    // COBOL0304 ("Missing period after paragraph name") is not defined: a check keyed on a token's text containing ".MOVE" and its
-    // siblings would fire on text only a literal or a PICTURE string can contain.
+    // COBOL0300 to COBOL0312 are the parser's syntax hints.
     public static readonly DiagnosticDescriptor COBOL0305 = new(
         "COBOL0305",
         "Unexpected token in SPECIAL-NAMES. Check implementor-name or mnemonic-name syntax.");
@@ -47,21 +35,17 @@ public static class DiagnosticDescriptors
         "COBOL0307",
         "A period may be missing at the end of the previous sentence.");
 
-    // COBOL0308 ("A data-name is expected here, not a literal.") and COBOL0309 ("A literal value is expected here, not
-    // a data-name.") named the kind a position admits in two shapes only; COBOL5506 names it in every shape.
     public static readonly DiagnosticDescriptor COBOL0310 = new(
         "COBOL0310",
         "The INDEXED phrase of the OCCURS clause names at least one index-name: INDEXED [BY] index-name-1 … ({0}).");
 
-    // COBOL0311 ("NOT = / NOT > / NOT < abbreviated condition not yet supported") was a hint for a
-    // feature that now works; removed (DEVLOG 232).
     public static readonly DiagnosticDescriptor COBOL0312 = new(
         "COBOL0312",
         "Unexpected token in FILE-CONTROL paragraph. Check SELECT/ASSIGN TO syntax.");
 
     // COBOL0313: a word reserved for a nonstandard extension written as a user-defined word, or a vendor JSON/XML
-    // statement behind a parse error — NOT the 0900 edition band (no ISO edition has the construct). Same single-sourcing
-    // as 2072/2073 below: the CODE comes from the catalogue descriptor, the message is composed at the hint site.
+    // statement behind a parse error. It is not in the 0900 edition band (no ISO edition has the construct). Single-sourced
+    // like 2072/2073: the code comes from the catalogue descriptor, the message is composed at the hint site.
     public static readonly DiagnosticDescriptor COBOL0313 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.ExtensionReservedWordWritten.Code,
         "{0}");
@@ -83,7 +67,7 @@ public static class DiagnosticDescriptors
         "{0}");
 
     // COBOL2072/2073: the required imperative-statement operand and the misplaced WHEN OTHER.
-    // Parse-layer twins of catalogue descriptors — the CODE is single-sourced from DiagnosticCatalog so the two
+    // Parse-layer twins of catalogue descriptors: the code is single-sourced from DiagnosticCatalog so the two
     // registries cannot drift. The message is composed at the CobolErrorStrategy site (it names the enclosing
     // statement and the offending token).
     public static readonly DiagnosticDescriptor COBOL2072 = new(
@@ -94,9 +78,9 @@ public static class DiagnosticDescriptors
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.WhenOtherOutOfPosition.Code,
         "{0}");
 
-    // COBOL2172/2173: a written shape NO general format of its clause prints — the
+    // COBOL2172/2173: a written shape that no general format of its clause prints: the
     // GO TO complement (§2023:14.9.17.2) and a CORRESPONDING phrase after a MOVE sending operand (§2023:14.9.25.2).
-    // Same single-sourcing as 2072/2073 above: the CODE comes from the catalogue descriptor, the message is
+    // Same single-sourcing as 2072/2073: the code comes from the catalogue descriptor, the message is
     // composed at the CobolErrorStrategy site from the format's own cardinalities.
     public static readonly DiagnosticDescriptor COBOL2172 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.GoToFormatShape.Code,
@@ -106,10 +90,10 @@ public static class DiagnosticDescriptors
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.MoveCorrespondingPosition.Code,
         "{0}");
 
-    // COBOL2269: a statement written in a shape none of its general formats prints — the
-    // parse-layer twin, for the shapes the grammar now REFUSES rather than admits and hands to the binder: the
+    // COBOL2269: a statement written in a shape none of its general formats prints. This is the
+    // parse-layer twin, for the shapes the grammar refuses rather than admits and hands to the binder: the
     // SEARCH phrases no SEARCH format prints (NOT AT END, a KEY phrase, a second Format-2 WHEN).
-    // Same single-sourcing as 2172/2173: ONE code, the message composed at the CobolErrorStrategy site.
+    // Same single-sourcing as 2172/2173: one code, the message composed at the CobolErrorStrategy site.
     public static readonly DiagnosticDescriptor COBOL2269 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.StatementFormatShape.Code,
         "{0}");
@@ -121,7 +105,7 @@ public static class DiagnosticDescriptors
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.FigurativeSpellingNotTheKeyword.Code,
         "{0}");
 
-    // COBOL2994: an inline method invocation's empty parenthesis pair — the grammar requires the
+    // COBOL2994: an inline method invocation's empty parenthesis pair: the grammar requires the
     // argument list inside the optional parentheses, and CobolErrorStrategy names the refused shape.
     public static readonly DiagnosticDescriptor COBOL2994 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.InlineInvocationEmptyArguments.Code,
@@ -132,8 +116,8 @@ public static class DiagnosticDescriptors
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.RequiredScopeTerminatorMissing.Code,
         "{0}");
 
-    // COBOL3620–3622: COPY preprocessing (ISO §2023:7.2.3). All three are unconditional errors: COBOL3620 is library
-    // text that cannot be located (§2023:7.2.3.4 GR1/GR2 — at every edition and on every path;
+    // COBOL3620 to COBOL3622: COPY preprocessing (ISO §2023:7.2.3). All three are unconditional errors: COBOL3620 is library
+    // text that cannot be located (§2023:7.2.3.4 GR1/GR2, at every edition and on every path;
     // the search is the DOC-A.1-40 determination); COBOL3621 a circular include; COBOL3622 over-deep nesting.
     public static readonly DiagnosticDescriptor COBOL3620 = new(
         "COBOL3620",
@@ -148,7 +132,7 @@ public static class DiagnosticDescriptors
         "COPY nesting too deep (limit {0}); possible recursive include ({1})");
 
     // COBOL5506: the element written is not of a kind the parse expects at its position (what is named is what the PARSE expects, a superset of the general format, less the keywords the compile edition
-    // does not have) — CobolErrorStrategy hint 0i, worded by AdmittedKinds. Same single-sourcing
+    // does not have). Reported by CobolErrorStrategy hint 0i, worded by AdmittedKinds. Same single-sourcing
     // as 2269.
     public static readonly DiagnosticDescriptor COBOL5506 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.WrittenKindNotAdmitted.Code,

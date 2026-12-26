@@ -11,7 +11,7 @@
     "circular reference."
   ],
   "no1985Reason": "No1985Type",
-  "doc": "COBOL1530 — type declaration self reference.",
+  "doc": "COBOL1530: a type declaration that references itself, directly or indirectly (§2023:13.18.58.3 SR2).",
   "arms": [
     {
       "name": "Type",

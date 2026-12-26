@@ -11,15 +11,12 @@
   ],
   "rule1985": "§1985:VI.5.10.3 SR5",
   "comment": [
-    "⛔ §2023:13.18.44.3 SR5 SENTENCE 1, RESTORED AS THE OBJECT-SIDE AUTHORITY.",
-    "SR5 is FOUR sentences and each side of this family quotes a different one. Sentence 4 (\"Neither the",
-    "original definition nor the redefinition shall include an occurs-depending table\") is COBOL0855's, and",
-    "reading only that one produced the claim that the OCCURS-bearing data-name-2 \"NO syntax rule literally",
-    "names\" — which is false: sentence 1 is \"The data description entry for data-name-2 shall not contain an",
-    "OCCURS clause\", and OCCURS DYNAMIC is Format 4 OF THE OCCURS CLAUSE (§2023:13.18.38), so sentence 1 covers the",
-    "dynamic-capacity object as squarely as the fixed one. That claim was true only of the SUBJECT side, which",
-    "keeps COBOL1525's §2023:13.18.44.4 GR1 / §2023:8.5.1.9.1 storage-model reasoning.",
-    "Measured before this screen: `05 T PIC X(3) OCCURS 4. 05 R REDEFINES T PIC X(12).` compiled CLEAN and ran."
+    "§2023:13.18.44.3 SR5 sentence 1 is the authority for the data-name-2 side. SR5 has four sentences, and the ",
+    "diagnostics of this family quote different ones: sentence 4 (\"Neither the original definition nor the redefinition ",
+    "shall include an occurs-depending table\") is COBOL0855's. Sentence 1 says \"The data description entry for ",
+    "data-name-2 shall not contain an OCCURS clause\", and OCCURS DYNAMIC is Format 4 of the OCCURS clause ",
+    "(§2023:13.18.38), so it covers a dynamic-capacity data-name-2 as well as a fixed table. A dynamic-capacity subject ",
+    "is COBOL1525's, under §2023:13.18.44.4 GR1 and §2023:8.5.1.9.1."
   ],
   "arms": [
     {

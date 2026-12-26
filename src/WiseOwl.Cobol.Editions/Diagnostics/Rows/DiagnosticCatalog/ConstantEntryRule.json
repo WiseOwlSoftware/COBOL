@@ -12,11 +12,11 @@
   "citation": "§2023:7.3.6.2",
   "rule1985": "§1985:III.2",
   "comment": [
-    "COBOL1547/1548/1549 — constant entries + CONSTANT RECORD, one code per rule family (§2023:13.10 /",
+    "COBOL1547/1548/1549: constant entries + CONSTANT RECORD, one code per rule family (§2023:13.10 /",
     "§2023:13.18.15). 1547 = the §2023:13.10 constant-entry syntax rules; 1548 = the receiving-operand",
-    "rejection (a constant substitutes a LITERAL — §2023:13.10.3 SR2/GR1 — and §2023:13.18.15.3 SR2 forbids storing",
+    "rejection (a constant substitutes a literal, §2023:13.10.3 SR2/GR1, and §2023:13.18.15.3 SR2 forbids storing",
     "into a structured constant); 1549 = the CONSTANT RECORD structural rules (§2023:13.18.15.3 SR1 +",
-    "§2023:13.16.3 SR3/SR6/SR13). 1540–1546 taken; 1550/1551/1552 are unallocated mid-band holes (the PHASE-12 earmark expired unused); 1560 is retired (the screen module, claimed)."
+    "§2023:13.16.3 SR3/SR6/SR13)."
   ],
   "arms": [
     {

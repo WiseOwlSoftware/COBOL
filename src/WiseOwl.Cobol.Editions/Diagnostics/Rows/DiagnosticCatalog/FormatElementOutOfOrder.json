@@ -17,7 +17,7 @@
   "citation": "ISO §2023:5.2.1",
   "rule1985": "§1985:IV.2.1",
   "doc": [
-    "COBOL2987 — an element of a general format whose printed sequence binds is written after one the",
+    "COBOL2987: an element of a general format whose printed sequence binds is written after one the",
     "figure prints later (§2023:5.2.1). Two emitters. The OPTIONS paragraph (§2023:11.9.2),",
     "the CONFIGURATION SECTION (§2023:12.3.2), the identification division (§2023:11.2.1) and the SPECIAL-NAMES paragraph",
     "(§2023:12.3.7.2, and the 2002 and 1985 figures' own sequences) print a fixed sequence of separate brackets and no rule",

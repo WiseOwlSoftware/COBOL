@@ -14,10 +14,8 @@
   "citation": "ISO §2023:14.9.27.3 SR7 / §2023:12.4.5.9.3 SR1 / §2023:12.4.6.4.3 SR11 / §2023:14.9.30.3 SR5 / §2023:14.9.35.3 SR5 / §2023:14.9.47.3 SR2",
   "no1985Reason": "No1985Commit",
   "comment": [
-    "The APPLY COMMIT antecedent family had no code anywhere — its rows were CONFORMS \"witnessed by the",
-    "refusal of the antecedent\" (the since-retired COBOL1709 refusing APPLY COMMIT), which was",
-    "accepted inert under --permissive, so there every forbidden shape compiled with zero errors.",
-    "ApplyCommitBinder.ScreenApplyCommitSubject is the ONE report."
+    "The rules that forbid a clause or statement for a file subject to APPLY COMMIT.",
+    "ApplyCommitBinder.ScreenApplyCommitSubject is the one report."
   ],
   "arms": [
     {

@@ -14,7 +14,7 @@
   ],
   "no1985Reason": "No1985InAlphabet",
   "doc": [
-    "COBOL1999 — §2023:14.9.13.3 SR3 sentence 2 / §2023:13.18.63.3 SR31 sentence 2: the CLASS of the alphabet",
+    "COBOL1999: §2023:14.9.13.3 SR3 sentence 2 / §2023:13.18.63.3 SR31 sentence 2, the class of the alphabet ",
     "shall match the class of the range's operands."
   ],
   "arms": [

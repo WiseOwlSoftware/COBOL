@@ -9,7 +9,7 @@
   ],
   "citation": "§2023:14.8.3.3 / §2023:9.3.6 / §2023:14.9.23",
   "no1985Reason": "No1985Oo",
-  "doc": "COBOL0828 — invoke argument not conforming.",
+  "doc": "COBOL0828: invoke argument not conforming.",
   "arms": [
     {
       "name": "UsingArgumentFormalParameterMethodCorrespondence",

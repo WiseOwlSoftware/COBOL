@@ -16,11 +16,10 @@
   "doc": [
     "A SPECIAL-NAMES switch-name / feature-name / device-name entry names a system-name this",
     "implementation does not make available, or writes ON/OFF STATUS on a name that is not a switch-name.",
-    "The available names are ONE table, <c>WiseOwl.Cobol.Editions/ImplementorNames.cs</c>, documented as",
+    "The available names are one table, <c>WiseOwl.Cobol.Editions/ImplementorNames.cs</c>, documented as",
     "Annex A.1 items 189/190/191 in docs/conformance §7. <c>SPECIAL-NAMES. WIBBLE WOBBLE.</c> would otherwise",
     "compile and register a mnemonic that names nothing."
   ],
-  "comment": "COBOL2241–2243 — what a SPECIAL-NAMES entry may consist of.",
   "arms": [
     {
       "name": "NotSwitchNameFeatureNameDevice",

@@ -1066,7 +1066,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         bool agrees = expected.Lanes.Contains(got)
             && (!expected.Known || got is not (NumericLane.Scaled or NumericLane.Wide) || (x.Scale == expected.Scale && x.Digits == expected.Digits));
         return agrees ? x : throw new InvalidOperationException(
-            $"INTERNAL COMPILER ERROR: a {node.GetType.Name} ({(node is BoundBinary b ? $"operator {b.Op}" : "its operation")}) is rendered on the {got} lane (scale {x.Scale}, "
+            $"INTERNAL COMPILER ERROR: a {node.GetType().Name} ({(node is BoundBinary b ? $"operator {b.Op}" : "its operation")}) is rendered on the {got} lane (scale {x.Scale}, "
             + $"digits {x.Digits}), but its lane is {string.Join(" or ", expected.Lanes.Order())}"
             + (expected.Known ? $" (scale {expected.Scale}, digits {expected.Digits})" : "") + operands
             + " — NumericLanes.LaneOf and the renderer disagree");

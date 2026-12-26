@@ -8,11 +8,6 @@
     "item may not redefine object or program data (ISO §2023:13.18.44.3)."
   ],
   "no1985Reason": "No1985Oo",
-  "comment": [
-    "1577 renumbered FROM a bare-literal \"COBOL1518\" in DataBinder that collided with the A.4.9 locale-module",
-    "non-support meaning (the P13 review batch-3 finding V11 — the THIRD collision of the class; 1518 stays",
-    "solely = locale non-support as docs/conformance item 25 documents)."
-  ],
   "arms": [
     {
       "name": "RedefinesTargetMethodDataItemNot",

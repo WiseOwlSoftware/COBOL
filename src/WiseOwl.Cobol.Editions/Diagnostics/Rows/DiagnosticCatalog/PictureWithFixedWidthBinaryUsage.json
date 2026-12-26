@@ -10,7 +10,7 @@
     "\""
   ],
   "no1985Reason": "No1985Binary",
-  "doc": "COBOL0870 — PICTURE beside a fixed-width binary usage.",
+  "doc": "COBOL0870: PICTURE beside a fixed-width binary usage.",
   "arms": [
     {
       "name": "PictureMayNotSpecifiedFixedWidth",

@@ -16,7 +16,7 @@
   ],
   "no1985Reason": "No1985PictureEditing",
   "doc": [
-    "COBOL2149 — a PICTURE EDITING phrase whose character-1 is written as a quoted literal",
+    "COBOL2149: a PICTURE EDITING phrase whose character-1 is written as a quoted literal",
     "(ISO §2023:13.18.40.2 Format 1 writes it bare)."
   ],
   "arms": [

@@ -10,7 +10,7 @@
   ],
   "citation": "ISO §2023:14.9.4.3 SR11, SR18",
   "no1985Reason": "No1985Dynamic",
-  "doc": "COBOL5981 — any length call argument.",
+  "doc": "COBOL5981: a CALL argument or returning item is described with ANY LENGTH (§2023:14.9.4.3 SR11, SR18).",
   "arms": [
     {
       "name": "CallDescribedAnyLengthClause",

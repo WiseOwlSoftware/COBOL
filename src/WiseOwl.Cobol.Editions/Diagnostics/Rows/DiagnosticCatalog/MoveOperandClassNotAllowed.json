@@ -9,7 +9,7 @@
   ],
   "citation": "ISO §2023:14.9.25.3 SR1",
   "rule1985": "§1985:VI.6.19.3 SR4 / §1985:VI.5.14.3 SR5",
-  "doc": "COBOL0809 — move operand class not allowed.",
+  "doc": "COBOL0809: move operand class not allowed.",
   "arms": [
     {
       "name": "Identifier1ValidSendingOperandMove",

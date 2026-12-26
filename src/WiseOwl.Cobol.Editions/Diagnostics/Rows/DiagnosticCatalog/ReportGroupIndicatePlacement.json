@@ -11,10 +11,9 @@
   ],
   "rule1985": "§1985:XIII.3.13.3 SR1 / §1985:III.2",
   "doc": [
-    "COBOL2519 — a GROUP INDICATE clause outside the placement §2023:13.18.28.3 SR1 admits: a report",
-    "group that is not a DETAIL, or an elementary entry lacking the COLUMN clause or the SOURCE-or-VALUE clause",
-    "that makes it a printed item. Only the rule's elementary half (§2023:13.15.3 SR11, COBOL2247) had a site, so",
-    "the clause in a control heading, or on a column-less entry, compiled in silence."
+    "COBOL2519: a GROUP INDICATE clause outside the placement §2023:13.18.28.3 SR1 admits: a report ",
+    "group that is not a DETAIL, or an elementary entry lacking the COLUMN clause or the SOURCE-or-VALUE clause ",
+    "that makes it a printed item. GROUP INDICATE on a group entry is §2023:13.15.3 SR11's (COBOL2247)."
   ],
   "arms": [
     {

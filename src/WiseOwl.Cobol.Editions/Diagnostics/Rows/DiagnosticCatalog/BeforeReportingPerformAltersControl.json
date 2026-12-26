@@ -12,7 +12,7 @@
   ],
   "rule1985": "§1985:XIII.4.9.3 SR4",
   "doc": [
-    "COBOL9760 — a PERFORM in a USE BEFORE REPORTING procedure whose range stores into a control data item. §2023:14.9.49.3 SR11:",
+    "COBOL9760: a PERFORM in a USE BEFORE REPORTING procedure whose range stores into a control data item. §2023:14.9.49.3 SR11:",
     "\"A USE BEFORE REPORTING procedure shall not alter the value of any control data item.\" The rule speaks of the effect of the",
     "procedure and does not say whether a performed statement counts (§1985:XIII.4.9.3 SR3 names the range of a PERFORM for",
     "GENERATE, INITIATE and TERMINATE; SR4 does not), so this is a warning, never a refusal (docs/conformance",

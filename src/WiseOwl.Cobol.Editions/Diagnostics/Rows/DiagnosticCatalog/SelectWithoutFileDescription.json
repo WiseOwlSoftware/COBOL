@@ -11,9 +11,9 @@
   ],
   "rule1985": "§1985:VII.2.3.3 SR2 / §1985:VIII.2.3.3 SR2 / §1985:IX.2.3.3 SR2 / §1985:XIII.2.3.3 SR2 / §1985:XI.2.3.3 SR1",
   "doc": [
-    "COBOL2635 — a SELECT clause names a file-name that has no file description entry and no sort-merge",
-    "file description entry in the file section (ISO §2023:12.4.5.2 SR3). Such a file would compile clean and",
-    "its first OPEN would abort the run unit as a \"compiler defect\". Reported by <c>FileSectionBinder.BindFileSection</c> at",
+    "COBOL2635: a SELECT clause names a file-name that has no file description entry and no sort-merge",
+    "file description entry in the file section (ISO §2023:12.4.5.2 SR3). Such a file has no record to",
+    "open, so it is refused at compile time. Reported by <c>FileSectionBinder.BindFileSection</c> at",
     "the file control entry."
   ],
   "arms": [

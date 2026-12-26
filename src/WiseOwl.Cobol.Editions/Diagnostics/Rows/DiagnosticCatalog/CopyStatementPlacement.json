@@ -7,8 +7,8 @@
   "citation": "ISO §2023:7.2.3.3 SR1 / SR2",
   "rule1985": "§1985:XII.2.3 SR2 / §1985:XII.2.3 SR7",
   "doc": [
-    "COBOL2451 — a COPY statement in a place §2023:7.2.3.3 forbids: within another COPY",
-    "statement (SR1 — in its header or its REPLACING operands, where it would otherwise have been spliced and",
+    "COBOL2451: a COPY statement in a place §2023:7.2.3.3 forbids: within another COPY",
+    "statement (SR1: in its header or its REPLACING operands, where it would otherwise be spliced and",
     "expanded), or not preceded by a space (SR2)."
   ]
 }

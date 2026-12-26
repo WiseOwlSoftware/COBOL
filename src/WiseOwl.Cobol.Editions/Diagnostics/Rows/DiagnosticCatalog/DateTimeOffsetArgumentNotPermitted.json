@@ -20,9 +20,9 @@
     "gate names the edition where the function begins (COBOL-2014)."
   ],
   "comment": [
-    "The VALUE half. Decidable at BIND time and therefore a diagnostic rather than a run-time check:",
-    "§2023:15.40.3 AR1 / §2023:15.41.3 AR1 make argument-1 a LITERAL, so the format's zone is known at compile time, and the",
-    "offset argument's PRESENCE is syntactic. Before this the argument was accepted and silently DISCARDED."
+    "Decidable at bind time and therefore a diagnostic rather than a run-time check:",
+    "§2023:15.40.3 AR1 / §2023:15.41.3 AR1 make argument-1 a literal, so the format's zone is known at compile time,",
+    "and the offset argument's presence is syntactic."
   ],
   "arms": [
     {

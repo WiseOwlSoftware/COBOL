@@ -22,12 +22,12 @@
     "can be declared. See the conformance statement, DOC-A.3-13."
   ],
   "doc": [
-    "COBOL2424 — the OPTIONS paragraph's FLOAT-DECIMAL clause (§2023:11.9.9), the §2023:4.2.6 ¶3 warning a",
+    "COBOL2424: the OPTIONS paragraph's FLOAT-DECIMAL clause (§2023:11.9.9), the §2023:4.2.6 ¶3 warning a",
     "declined processor-dependent element owes. Annex A.3 item 13 makes the clause dependent \"both on the",
     "capabilities of the processor and on support for the standard decimal floating-point usages\", and neither",
     "FLOAT-DECIMAL-16 nor FLOAT-DECIMAL-34 is provided (A.3 item 19, COBOL1564). The clause is never accepted with",
-    "NO diagnostic — an undiagnosed decline leaks, which R43 item 5 makes a defect rather",
-    "than a row to sign. ACCEPTED INERT rather than refused, the COBOL1778 precedent: every rule the clause",
+    "no diagnostic, because a declined element must be indicated. It is accepted and inert",
+    "rather than refused, like COBOL1778: every rule the clause",
     "states (§2023:11.9.9.3 SR1-SR6) implies a phrase \"for the USAGE clause in the data description entry of any data",
     "item described with a standard decimal floating-point usage\", and no such item can be declared, so no",
     "program-visible value can change."

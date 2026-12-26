@@ -17,9 +17,9 @@
   ],
   "no1985Reason": "No1985Function",
   "doc": [
-    "COBOL2272 — the body of a program, function or method PROTOTYPE carries something ISO §2023:10.6.2",
-    "SR4 a)–f) forbids. ONE code for the one rule, whichever kind of prototype and whichever of",
-    "the six restrictions — <c>PrototypeUnitRules.ScreenBody</c> is its only reporter."
+    "COBOL2272: the body of a program, function or method PROTOTYPE carries something ISO §2023:10.6.2",
+    "SR4 a) to f) forbids. One code for the one rule, whichever kind of prototype and whichever of",
+    "the six restrictions: <c>PrototypeUnitRules.ScreenBody</c> is its only reporter."
   ],
   "arms": [
     {

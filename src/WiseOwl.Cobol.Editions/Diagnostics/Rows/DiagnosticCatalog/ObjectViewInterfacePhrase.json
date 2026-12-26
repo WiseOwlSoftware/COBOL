@@ -10,5 +10,5 @@
   ],
   "citation": "ISO §2023:8.4.3.5.2; §2023:8.4.3.5.4 GR6",
   "no1985Reason": "No1985Oo",
-  "doc": "COBOL2872 — an object-view's AS phrase names an interface with FACTORY OF or ONLY."
+  "doc": "COBOL2872: an object-view's AS phrase names an interface with FACTORY OF or ONLY."
 }

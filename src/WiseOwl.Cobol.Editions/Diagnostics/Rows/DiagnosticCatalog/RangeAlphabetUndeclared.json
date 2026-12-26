@@ -17,9 +17,9 @@
     ")."
   ],
   "doc": [
-    "COBOL1997 — the <c>IN alphabet-name-1</c> phrase of a THROUGH range names a word that is not a",
-    "declared alphabet. The phrase is part of the EVALUATE grammar, so §2023:14.9.13.3 SR3",
-    "is enforced there."
+    "COBOL1997: the <c>IN alphabet-name-1</c> phrase of a THROUGH range names a word that is not a ",
+    "declared alphabet. EVALUATE ranges and VALUE clause condition-name ranges are judged by one reader, ",
+    "<c>SpecialNamesBinder.TryResolveRangeAlphabet</c>."
   ],
   "arms": [
     {

@@ -12,7 +12,7 @@
   "citation": "ISO §2023:14.2.1; §2023:14.4.1",
   "rule1985": "§1985:IV.6.4.1.4.2 / §1985:IV.6.4.1.2 / §1985:IV.6.4.1.1",
   "doc": [
-    "COBOL2797 — the procedure division body mixes §2023:14.2.1 Format 1 (with sections) and Format 2",
+    "COBOL2797: the procedure division body mixes §2023:14.2.1 Format 1 (with sections) and Format 2",
     "(without sections): a sentence or a paragraph outside every section in a division that has",
     "sections or DECLARATIVES, or a second DECLARATIVES portion. Refused by <c>ProcedureFormatPass</c> at every",
     "edition."

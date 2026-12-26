@@ -293,7 +293,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
     {
         var text = new StringBuilder();
         text.Append("namespace ").Append(CatalogueNamespace).Append(";\n\n");
-        text.Append("/// <summary>THE CATALOGUE of the runtime and base-library members a lowered module names, generated from the runtime's [GeneratedCodeCallable] members and the *.members.txt manifest.</summary>\n");
+        text.Append("/// <summary>The catalogue of the runtime and base-library members a lowered module names, generated from the runtime's [GeneratedCodeCallable] members and the *.members.txt manifest.</summary>\n");
         text.Append("[global::System.CodeDom.Compiler.GeneratedCode(\"" + typeof(RuntimeMembersGenerator).FullName + "\", \"1.0\")]\n");
         text.Append("internal static class RuntimeMembers\n{\n");
 

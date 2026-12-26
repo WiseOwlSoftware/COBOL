@@ -10,7 +10,7 @@
   "citation": "ISO §2023:7.2.3.3 SR4 / SR5",
   "rule1985": "§1985:XII.2.2 / §1985:IV.4.2.2.1.1 / §1985:IV.4.2.2.1 SR1a",
   "doc": [
-    "COBOL2450 — COPY literal-1 / literal-2 that is not a plain alphanumeric literal:",
+    "COBOL2450: COPY literal-1 / literal-2 that is not a plain alphanumeric literal:",
     "a concatenation expression or figurative constant (§2023:7.2.3.3 SR4), or a national or boolean literal (SR5",
     "\"Literal-1 and literal-2 shall be alphanumeric literals\")."
   ]

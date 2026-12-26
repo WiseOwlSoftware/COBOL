@@ -12,7 +12,7 @@
   ],
   "citation": "§2023:14.9.23.3 SR4",
   "no1985Reason": "No1985Oo",
-  "doc": "COBOL0825 — the invoked class or interface defines no such method.",
+  "doc": "COBOL0825: the invoked class or interface defines no such method.",
   "arms": [
     {
       "name": "ClassInheritanceChainDoesNotDefine",

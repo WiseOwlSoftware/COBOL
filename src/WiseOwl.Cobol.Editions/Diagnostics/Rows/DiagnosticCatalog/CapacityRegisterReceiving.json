@@ -9,7 +9,7 @@
     "except as the operand of a variable-table format SET statement.\""
   ],
   "no1985Reason": "No1985Dynamic",
-  "doc": "COBOL6001 — the CAPACITY register as a receiving operand; split from COBOL1523.",
+  "doc": "COBOL6001: the CAPACITY register is a receiving operand other than of a variable-table SET (§2023:13.18.38.3 SR32).",
   "arms": [
     {
       "name": "CapacityRegisterNotReceivingOperandExcept",

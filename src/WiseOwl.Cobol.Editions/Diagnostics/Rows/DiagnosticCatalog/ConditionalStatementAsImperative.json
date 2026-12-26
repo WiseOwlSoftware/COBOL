@@ -15,7 +15,7 @@
   "citation": "ISO §2023:14.5.1; Table 12; §2023:14.5.3.3; §2023:14.9.19.3 SR1",
   "rule1985": "§1985:IV.6.4.2.1.1 / §1985:IV.6.4.2.3.1",
   "doc": [
-    "COBOL2796 — a conditional statement (a statement whose conditional phrase is written and whose",
+    "COBOL2796: a conditional statement (a statement whose conditional phrase is written and whose",
     "explicit scope terminator is not) is written as the operand of a phrase whose general format prints",
     "imperative-statement-n: `READ F AT END IF X = 1 DISPLAY \"A\" NOT AT END …`. Refused by",
     "<c>ProcedureFormatPass</c> at every edition; IF's statement-1 / statement-2 are the one operand that admits",

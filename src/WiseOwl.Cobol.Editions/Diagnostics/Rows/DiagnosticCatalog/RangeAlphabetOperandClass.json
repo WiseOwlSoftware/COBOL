@@ -16,7 +16,7 @@
     "phrase, so no 1985 rule says what the phrase may range over (it begins in COBOL-2002)."
   ],
   "doc": [
-    "COBOL1998 — §2023:14.9.13.3 SR3 sentence 1 / §2023:13.18.63.3 SR31 sentence 1: alphabet-name-1 may be",
+    "COBOL1998: §2023:14.9.13.3 SR3 sentence 1 / §2023:13.18.63.3 SR31 sentence 1, alphabet-name-1 may be ",
     "written only over a range whose operands are of a class a collating sequence orders."
   ],
   "arms": [

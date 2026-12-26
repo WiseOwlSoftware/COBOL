@@ -16,17 +16,13 @@
   ],
   "rule1985": "§1985:IV.4.3.8.2.3 SR1 / §1985:IV.4.3.8.4",
   "doc": [
-    "COBOL2096 — §2023:8.4.2.3.3 SR2: a subscript is written on a data item whose description neither",
+    "COBOL2096: §2023:8.4.2.3.3 SR2: a subscript is written on a data item whose description neither",
     "contains an OCCURS clause nor is subordinate to one, so no subscript may be written on it at all."
   ],
   "comment": [
-    "COBOL2096/2097 — §2023:8.4.2.3.3 SR2 and SR3, the two rules about a WRITTEN subscript list, screened at",
-    "the one reference-resolution site. Both were decidable there and neither was decided:",
-    "the resolver returned a bare null and what the programmer saw depended on WHICH SIDE of the statement",
-    "the reference was on — the receiving chokepoint's catch-all promised `PLAIN(1)` was \"a reference shape",
-    "WiseOwl COBOL does not yet implement as a receiver\" (COBOL0899, a promise about permanently illegal",
-    "source), while the identical SENDING reference compiled clean and aborted at run",
-    "time. §2023:4.2.2 requires a compile-time mechanism for a syntax-rule violation."
+    "COBOL2096 and COBOL2097 are §2023:8.4.2.3.3 SR2 and SR3, the two rules about a written subscript list. Both are",
+    "screened at the one reference-resolution site, so a sending and a receiving reference are diagnosed alike.",
+    "§2023:4.2.2 requires a compile-time mechanism for a syntax-rule violation."
   ],
   "arms": [
     {

@@ -217,7 +217,7 @@ internal sealed class FileRegistry
     /// A status returned without being set would leave the FILE STATUS item reading its stale value while
     /// the statement's own branch local held another: one statement, two channels, opposite answers.</summary>
     internal static InvalidOperationException MisroutedVerb(string verb, string name, FileConnector c) =>
-        new($"{verb} reached a {c.GetType.Name} for '{name}' — the binder screens this");
+        new($"{verb} reached a {c.GetType().Name} for '{name}' — the binder screens this");
 
     /// <summary>The registered connector for <paramref name="name"/>: an unknown name is a compiler defect
     /// (every SELECTed non-SD file registers at unit start, and the SD screens reject the rest at bind time),

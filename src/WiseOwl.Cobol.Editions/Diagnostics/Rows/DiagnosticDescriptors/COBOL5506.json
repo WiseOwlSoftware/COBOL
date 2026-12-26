@@ -4,7 +4,7 @@
   "template": "{0}",
   "comment": [
     "COBOL5506: the element written is not of a kind the parse expects at its position (what is named is what the PARSE expects, a superset of the general format, less the keywords the compile edition",
-    "does not have) — CobolErrorStrategy hint 0i, worded by AdmittedKinds. Same single-sourcing",
+    "does not have). Reported by CobolErrorStrategy hint 0i, worded by AdmittedKinds. Same single-sourcing",
     "as 2269."
   ]
 }

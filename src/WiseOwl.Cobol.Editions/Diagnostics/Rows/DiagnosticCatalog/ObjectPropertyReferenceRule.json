@@ -10,7 +10,7 @@
     "writes the property-name, the word OF and the object: IN does not stand for OF there."
   ],
   "no1985Reason": "No1985Oo",
-  "doc": "COBOL0843 — object property reference rule.",
+  "doc": "COBOL0843: object property reference rule.",
   "arms": [
     {
       "name": "ObjectPropertyReferenceReceivingOperandClass",

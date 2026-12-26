@@ -13,10 +13,9 @@
   ],
   "rule1985": "§1985:VI.6.22.3 SR5",
   "doc": [
-    "COBOL2409 — ISO §2023:14.9.37.3 SR4, both SEARCH formats: END-SEARCH and a NEXT SENTENCE WHEN arm",
-    "in one statement. Before, the pair compiled and was given a MEANING — NEXT SENTENCE jumped",
-    "past the terminator to the separator period — with no message beyond the unrelated archaic-feature",
-    "warning, and none at all below COBOL-2023."
+    "COBOL2409 (ISO §2023:14.9.37.3 SR4, both SEARCH formats): END-SEARCH and a NEXT SENTENCE WHEN arm in one",
+    "statement. NEXT SENTENCE targets the separator period, which a statement ended by END-SEARCH does not run to,",
+    "so the standard gives the pair no meaning."
   ],
   "arms": [
     {

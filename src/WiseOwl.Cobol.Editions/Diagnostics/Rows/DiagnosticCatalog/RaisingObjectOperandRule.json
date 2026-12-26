@@ -13,12 +13,11 @@
   "citation": "ISO §2023:14.9.18.2 / §2023:14.9.18.3 SR4 / §2023:14.9.14.2 / §2023:14.9.14.3 SR5",
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL4211 — the RAISING phrase of a GOBACK or EXIT statement names an identifier-1 that breaks the",
+    "COBOL4211: the RAISING phrase of a GOBACK or EXIT statement names an identifier-1 that breaks the",
     "statement's object-reference rule (GOBACK §2023:14.9.18.3 SR4, EXIT §2023:14.9.14.3 SR5): it is",
-    "not an object reference (NULL included — it references no object), it is a universal object reference",
+    "not an object reference (NULL included, since it references no object), it is a universal object reference",
     "(sub-rule d)), or what its description names is not specified in the RAISING phrase of the procedure division",
-    "header (a) class, b) interface, c) ACTIVE-CLASS).",
-    "Split off COBOL0849, which had carried this mandatory rule beside the Annex A.4.10 decline."
+    "header (a) class, b) interface, c) ACTIVE-CLASS)."
   ],
   "arms": [
     {

@@ -9,7 +9,7 @@
     "immediately by a subordinate data description entry or a level 88 entry.\""
   ],
   "no1985Reason": "No1985Type",
-  "doc": "COBOL1537 — type entry followed by subordinate.",
+  "doc": "COBOL1537: a TYPE entry immediately followed by a subordinate or level-88 entry (§2023:13.18.57.3 SR2).",
   "arms": [
     {
       "name": "DataDescriptionEntrySpecifiesTypeClause",

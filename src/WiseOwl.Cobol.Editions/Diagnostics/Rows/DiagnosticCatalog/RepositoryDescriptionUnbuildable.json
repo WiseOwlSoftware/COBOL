@@ -12,7 +12,7 @@
   ],
   "no1985Reason": "No1985Repository",
   "doc": [
-    "COBOL5966 — REPO-5: a repository entry's description cannot be rebuilt into a data description",
+    "COBOL5966: a repository entry's description cannot be rebuilt into a data description",
     "."
   ],
   "arms": [

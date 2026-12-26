@@ -88,7 +88,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
         var (module, staged, stagedByPath) = _staging
             ?? throw new InvalidOperationException(
                 $"program {name} registered outside ProgramTable.RegisterModule: a module registers only through its "
-                + "__CobolModule.EnsureRegistered");
+                + "__CobolModule.EnsureRegistered()");
         var node = new ProgramNode
         {
             Path = path, Name = name, CallName = ExternalizedNames.Form(externalizedName ?? name), ParentPath = parentPath,

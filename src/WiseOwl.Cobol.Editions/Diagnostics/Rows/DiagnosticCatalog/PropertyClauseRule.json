@@ -18,8 +18,8 @@
     "in COBOL-2002)."
   ],
   "doc": [
-    "COBOL2563 — a PROPERTY clause breaks one of §2023:13.18.42.3's syntax rules: SR1 (only in",
-    "the working-storage section of a factory or instance definition — <c>DataEntryBinder.BindEntry</c>), SR3's elementary",
+    "COBOL2563: a PROPERTY clause breaks one of §2023:13.18.42.3's syntax rules: SR1 (only in",
+    "the working-storage section of a factory or instance definition: <c>DataEntryBinder.BindEntry</c>), SR3's elementary",
     "half (the clause-placement table's ElementaryOnly row), and SR2 / SR3's qualification half / SR5 / SR6, asked of",
     "the item that carries the clause by <c>OoDataBinder.BindPropertyClauses</c>, and SR4 (the subject's data-name is",
     "a property-name defined in a superclass), asked once every roster of the group is complete by",

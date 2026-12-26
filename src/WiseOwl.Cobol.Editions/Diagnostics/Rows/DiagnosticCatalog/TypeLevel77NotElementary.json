@@ -9,7 +9,7 @@
   ],
   "citation": "ISO §2023:13.18.57.3 SR7",
   "no1985Reason": "No1985Type",
-  "doc": "COBOL1536 — type level 77 not elementary.",
+  "doc": "COBOL1536: a level-77 item references a type that is not elementary (§2023:13.18.57.3 SR7).",
   "arms": [
     {
       "name": "Level77ItemReferencingRequiresElementary",

@@ -9,7 +9,7 @@
     "object, or pointer.\""
   ],
   "no1985Reason": "No1985Arguments",
-  "doc": "COBOL1553 — by value formal class.",
+  "doc": "COBOL1553: a BY VALUE formal parameter is not of class numeric, message-tag, object or pointer (§2023:14.2.2 SR2).",
   "arms": [
     {
       "name": "ValueFormalParameterClassClassNumeric",

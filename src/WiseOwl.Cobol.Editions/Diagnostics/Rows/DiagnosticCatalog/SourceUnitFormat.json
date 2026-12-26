@@ -15,7 +15,7 @@
   ],
   "rule1985": "§1985:X.2.5.4 GR2 / §1985:X.2.5.4 GR1",
   "doc": [
-    "COBOL2274 — a program, function, program prototype or function prototype is not written in its",
+    "COBOL2274: a program, function, program prototype or function prototype is not written in its",
     "§2023:10.6.1 source-unit format: it is contained where its format has no slot for it, contains a source unit its",
     "format has no slot for, omits the end marker its format prints unbracketed, closes with the other kind's end",
     "marker, or has contained programs without the procedure division that carries their slot (one screen for every kind,",

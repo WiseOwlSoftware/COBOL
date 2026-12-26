@@ -18,14 +18,14 @@
   ],
   "citation": "SR11 / SR13",
   "doc": [
-    "COBOL1900 — §2023:12.4.5.2 SR8, SR9 and SR11's SECOND sentence, which all print verbatim: \"The",
+    "COBOL1900: §2023:12.4.5.2 SR8, SR9 and SR11's second sentence, which all print verbatim: \"The",
     "associated file description entry shall not be a sort-merge file description entry\",",
-    "and the SD's own SR13 — Format 4 is the one format a sort-merge file's entry is written in.",
-    "<para>SEPARATE FROM <see cref=\"FileKeyClauseRule\"/> because the subject is DIFFERENT: not a key clause's",
-    "own rule but the ENTRY's format against the kind of file description entry that describes it, and the",
+    "and the SD's own SR13: Format 4 is the one format a sort-merge file's entry is written in.",
+    "<para>Separate from <see cref=\"FileKeyClauseRule\"/> because the subject is different: not a key clause's",
+    "own rule but the entry's format against the kind of file description entry that describes it, and the",
     "remedy is a different edit (describe the file with an FD, or stop writing the format's clauses). The",
     "format may be specified by the ORGANIZATION clause with no key clause present at all, so a key-clause code",
-    "could not carry it. ONE code for all four rules: the sentence is the same sentence, and the message names",
+    "could not carry it. It is one code for all four rules: the sentence is the same sentence, and the message names",
     "which format the entry specified and by which clause.</para>"
   ],
   "arms": [

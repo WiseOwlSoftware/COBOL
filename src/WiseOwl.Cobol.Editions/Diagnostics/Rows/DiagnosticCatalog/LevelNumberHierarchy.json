@@ -17,13 +17,13 @@
   "citation": "§2023:13.18.33.1",
   "rule1985": "§1985:IV.4.3.2.1 / §1985:VI.5.7.4 GR1",
   "doc": [
-    "COBOL2771 — a data description entry stands at a position in the record hierarchy its level-number",
-    "cannot take: it opens a record at a level other than 1 (§2023:13.11.1, §2023:13.18.33.4 GR1) — a",
+    "COBOL2771: a data description entry stands at a position in the record hierarchy its level-number",
+    "cannot take. It opens a record at a level other than 1 (§2023:13.11.1, §2023:13.18.33.4 GR1), for example a",
     "section or FD whose first entry is level 2-49, or a level 2-49 entry written after a level-77 item, which is",
-    "not itself subdivided (§2023:8.5.1.3.2) — or it joins a group whose other immediate members carry a different",
+    "not itself subdivided (§2023:8.5.1.3.2); or it joins a group whose other immediate members carry a different",
     "level-number (§2023:8.5.1.3.2: \"numerically equal level-numbers\"), which a report group description entry and a screen",
-    "description entry obey too (§2023:13.18.33.1). The set of level-numbers a SECTION admits is",
-    "COBOL1746, the FORMAT axis is COBOL1747; this is the POSITION axis, which only the binder's nesting",
+    "description entry obey too (§2023:13.18.33.1). The set of level-numbers a section admits is",
+    "COBOL1746 and the entry format is COBOL1747; this is the position in the hierarchy, which only the binder's nesting",
     "walk can decide. One code for the family; the message names the rule."
   ],
   "arms": [
