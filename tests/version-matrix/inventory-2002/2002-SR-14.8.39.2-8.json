@@ -2,9 +2,9 @@
  "rule-id": "2002-SR-14.8.39.2-8",
  "rule-digest": "55ea28d9af36",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitStringStatement",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IoConstructGate.cs#CheckStringStatement",
  "test-ref": "conformance:cases/14.9.43-STRING/pb1567_string_delimited_omitted",
- "notes": "§2002:14.8.39.2 SR8 \"The DELIMITED phrase may be omitted only immediately preceding the INTO phrase. If it is omitted, ...\" Observed at 2002: STRING A A INTO R moved both in full as DELIMITED BY SIZE does, also after a delimited group. Link right: SR-14.9.43.3-9 has the same words and effect.",
+ "notes": "§2002:14.8.39.2 SR8 \"The DELIMITED phrase may be omitted only immediately preceding the INTO phrase. If it is omitted, ...\" Observed at 2002: STRING A A INTO R moved both in full as DELIMITED BY SIZE does, also after a delimited group. Link right: SR-14.9.43.3-9 has the same words and effect. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitStringStatement (the member moved, DESIGN-architecture-review section 8.3)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
