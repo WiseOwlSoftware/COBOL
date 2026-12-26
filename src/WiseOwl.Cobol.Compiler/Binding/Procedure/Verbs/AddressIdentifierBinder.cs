@@ -30,18 +30,21 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     /// through <see cref="BindFunctionAddress"/> (§2023:8.4.3.12.3 SR1–SR2), the same binders the SET senders use — so every surface that takes the identifier (the CALL argument, the INVOKE
     /// argument, the relation operand) states its operand rules once. <paramref name="site"/> names the surface in
     /// a diagnostic. Null having reported.</summary>
-    internal BoundAddressOperand? BindAddressIdentifier(Core.AddressIdentifierContext ai, string site)
+    internal BoundAddressOperand? BindAddressIdentifier(Core.AddressIdentifierContext ai, string site) =>
+        BindArm(ai, site) is { } address ? (BoundAddressOperand)(address with { Written = WrittenSource.Of(ai) }).PlacedAt(ai) : null;
+
+    private BoundAddressOperand? BindArm(Core.AddressIdentifierContext ai, string site)
     {
         if (ai.dataAddressIdentifier() is { } dai)
-            return BindDataAddress(dai) is { } addr ? new BoundAddressOperand(addr, null) { Written = WrittenSource.Of(ai) } : null;
+            return BindDataAddress(dai) is { } addr ? new BoundAddressOperand(addr, null) : null;
         if (ai.functionAddressIdentifier() is { } fai)
         {
-            if (BindFunctionAddress(fai, site, out var unbuilt) is { } fa) return new BoundAddressOperand(null, null, fa) { Written = WrittenSource.Of(ai) };
+            if (BindFunctionAddress(fai, site, out var unbuilt) is { } fa) return new BoundAddressOperand(null, null, fa);
             unbuilt?.PlaceOrReported(ctx.Edition);   // 0899, reported
             return null;
         }
         return BindProgramAddress(ai.programAddressIdentifier(), site) is { } pa
-            ? new BoundAddressOperand(null, pa) { Written = WrittenSource.Of(ai) }
+            ? new BoundAddressOperand(null, pa)
             : null;
     }
 
