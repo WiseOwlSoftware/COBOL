@@ -112,9 +112,6 @@ public readonly record struct CobolArg(CobolPassMode Mode, ManagedPointer Carrie
     /// (<see cref="BoundaryItem"/>).</summary>
     public BoundaryItem Item => new(Num, Length, Description);
 
-    /// <summary>The carried storage's digit count; 0 when <see cref="Num"/> is null.</summary>
-    public int Digits => Num?.Digits ?? 0;
-
     /// <summary>The carried storage's net scale (§2023:13.18.40 — may be negative); 0 when <see cref="Num"/> is null.</summary>
     public int Scale => Num?.FractionScale ?? 0;
 }

@@ -116,12 +116,6 @@ internal readonly struct ConditionNodes(EmitBuilder b)
         return b.Call(method, null, nodes.W(left), nodes.W(right));
     }
 
-    /// <summary><c>Int128.Sign(value)</c> of an <c>Int128</c> significand against zero: <c>sign op 0</c> (the SDIDI's sign test).</summary>
-    public EmitExpr SignOf(EmitExpr significand) => b.Call(RuntimeRefs.Int128.Sign, null, significand);
-
-    /// <summary><c>CobolDec.Sig</c>: the significand of an SDIDI value.</summary>
-    public EmitExpr Significand(EmitExpr dec) => b.Call(RuntimeRefs.CobolDec.get_Sig, dec);
-
     // ── character comparison ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary><c>CobolString.Compare(a, b[, collation | pad])</c>: the three-way comparison of two character values (§2023:8.8.4.2).</summary>

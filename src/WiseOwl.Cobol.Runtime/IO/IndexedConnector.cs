@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// Positions are held as VALUES, not record references, so they survive an interleaved REWRITE/DELETE of the
 /// current record (§2023:14.9.10.4 GR9) and another run unit's change: every sequential READ is a fresh seek from them.</para>
 /// </summary>
-public sealed class IndexedConnector : KeyedConnector
+internal sealed class IndexedConnector : KeyedConnector
 {
     /// <summary>The prime key's byte windows, in order (<see cref="KeySegment"/>; one for data-name-1, one per
     /// data-name-2 of the SOURCE phrase), and their total width — the key's length.</summary>

@@ -100,19 +100,19 @@ public static class UnicodeNormalizer
     }
 
     /// <summary>Normalize both texts to <paramref name="form"/> and compare them with the collation engine
-    /// (<see cref="CollationEngine.Compare(string?,string?)"/> — the CLDR root order). Null is the empty string.
+    /// (<see cref="Collator.Root"/> — the CLDR root order). Null is the empty string.
     /// <para><b>This is not how canonical equivalence is achieved</b> — the engine already gives canonically
     /// equivalent texts the same place in the order, because it decomposes with the table's own data whenever a
     /// text holds a combining mark (and, at <see cref="CollationStrength.Identical"/>, whenever it holds any
     /// decomposable character). The value of this helper is (a) an NFC-normalized comparison for a caller whose
     /// semantics are stated in composed form, and (b) an EXPLICIT, host-visible normalization step, so that what
     /// the comparison saw is the text the caller can also print, log or store.</para>
-    /// <para>Consequently it returns the same SIGN as <see cref="CollationEngine.Compare(string?,string?)"/> on the
+    /// <para>Consequently it returns the same SIGN as <see cref="Collator.Root"/>'s comparison on the
     /// unnormalized texts for every canonically equivalent pair (asserted by
     /// <c>UnicodeNormalizerTests.CompareNormalized_AgreesWithTheEngine_OnACorpus</c>).</para></summary>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="form"/> is not one of the two forms.</exception>
     public static int CompareNormalized(string? a, string? b, UnicodeNormalizationForm form) =>
-        CollationEngine.Compare(Normalize(a ?? "", form), Normalize(b ?? "", form));
+        Collator.Root.Compare(Normalize(a ?? "", form), Normalize(b ?? "", form));
 
     // ---- the two forms ------------------------------------------------------------------------------------------
 

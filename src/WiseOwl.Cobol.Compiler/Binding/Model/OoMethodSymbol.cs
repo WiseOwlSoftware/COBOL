@@ -93,7 +93,7 @@ public sealed record OoMethodSymbol
     /// <see cref="Owner"/> for a factory method, its instance class otherwise; null for a method with no owner class (an
     /// interface prototype). THE one place that choice is made: an INVOKE of a factory method from a factory
     /// method (<c>SELF</c>, <c>SUPER</c>) qualifies the profile by the type that declares it, whatever the call form.</summary>
-    public string? ProfileOwnerClrName => Owner is null ? null : IsFactory ? Owner.FactoryClrName : Owner.ClrName;
+    public ClrTypeName? ProfileOwnerClrName => Owner is null ? null : IsFactory ? Owner.FactoryClrName : Owner.ClrName;
 
     /// <summary>METHOD-ID … OVERRIDE (§2023:11.7.3 SR3/SR4a — the OVERRIDE/FINAL wave, DEVLOG 605): an explicit
     /// override declaration. Redefinition WITHOUT it is the SR4a 0837 (error strict; warning + the pre-wave

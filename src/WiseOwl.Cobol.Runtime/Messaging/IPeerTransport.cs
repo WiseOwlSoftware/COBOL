@@ -55,8 +55,8 @@ internal sealed record BellRung(string Spelling) : TransportEvent;
 
 /// <summary>
 /// ⛔ THE SEAM BETWEEN THE PROTOCOL AND ITS MEDIUM (docs/rearchitecture/DESIGN-message-control.md design 5.4, §9 S2a): what <see cref="MessagingProtocol"/>'s
-/// actions are executed on. <c>SocketTransport</c> (slice S2b) answers it with AF_UNIX sockets and the socket directory, <c>InMemoryTransport</c>
-/// with a shared in-process network the tests script; the protocol runs identically over both because it sees only frames, links and
+/// actions are executed on. <c>SocketTransport</c> (slice S2b) answers it with AF_UNIX sockets and the socket directory, the unit tests
+/// with a shared in-process network they script; the protocol runs identically over both because it sees only frames, links and
 /// endpoints. One run unit owns one transport and drives it from one thread: every member is called from that thread, and the events arrive
 /// through <see cref="TryTake"/> in the order they happened per link.
 /// </summary>

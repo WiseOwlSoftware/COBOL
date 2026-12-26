@@ -121,8 +121,8 @@ public sealed class CollationTableTests
         Assert.Equal(0, aAcute[1].Primary);
         Assert.True(aAcute[1].Secondary > lowerA.Secondary);        // the accent's secondary (0024) > common (0020)
         Assert.Equal(lowerA.Primary, t.Lookup(0x00E1).Primary);      // Lookup = the first element
-        var plainKey = CollationKey.Build("a");
-        var acuteKey = CollationKey.Build("\U000000E1");
+        var plainKey = Collator.Root.GetKey("a");
+        var acuteKey = Collator.Root.GetKey("\U000000E1");
         Assert.Equal(plainKey.Primary, acuteKey.Primary);
         Assert.NotEqual(plainKey.Level(2).ToArray(), acuteKey.Level(2).ToArray());
     }

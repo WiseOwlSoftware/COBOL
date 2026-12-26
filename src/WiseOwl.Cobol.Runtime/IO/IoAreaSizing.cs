@@ -25,7 +25,7 @@ public static class IoAreaSizing
     /// <summary>The number of input-output areas a connector allocates when its file control entry writes no
     /// RESERVE clause — ISO §2023:12.4.5.14.3 GR1, <i>"If the RESERVE clause is not specified, the number of
     /// input-output areas allocated is specified by the implementor"</i>: one (DOC-A.1-164).</summary>
-    public const int ImplementorInputOutputAreas = 1;
+    internal const int ImplementorInputOutputAreas = 1;
 
     /// <summary>The largest RESERVE integer-1 this implementation accepts — ISO §2023:4.2.15, <i>"A conforming
     /// implementation may place such limits"</i>. A connector's areas are ONE contiguous buffer whose length is an
@@ -39,7 +39,7 @@ public static class IoAreaSizing
     /// <paramref name="areas"/> areas of <see cref="InputOutputAreaBytes"/>, as the one buffer the connector keeps
     /// between its record area and the medium (the sequential reader's and writer's; the buffer a relative or
     /// indexed store's load and persist pass through).</summary>
-    public static int InputOutputAreaBuffer(int areas)
+    internal static int InputOutputAreaBuffer(int areas)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(areas, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(areas, MaxInputOutputAreas);

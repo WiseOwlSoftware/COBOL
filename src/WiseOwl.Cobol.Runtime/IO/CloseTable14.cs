@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// `docs/CONFORMANCE.md` §7's A.1 item 24 row (Annex A.1 item 24 makes GR3's symbol c a REQUIRED documented
 /// implementor item).</para>
 /// </summary>
-public enum PhysicalFileCategory
+internal enum PhysicalFileCategory
 {
     /// <summary>(a) Non-unit — <i>"A file whose input or output medium is such that the concepts of rewind and
     /// units have no meaning."</i> (§2023:14.9.6.4 GR2a). Every <see cref="SequentialConnector"/> file: a host path
@@ -49,7 +49,7 @@ public enum PhysicalFileCategory
 /// the table is indexed by. <c>WITH LOCK</c> is deliberately absent: it is not a Table 14 row, it is the plain
 /// <see cref="Normal"/> form plus §2023:14.9.6.4's reopen prohibition, and <see cref="FileRegistry.CloseWithLock"/>
 /// layers it over this dispatch.</summary>
-public enum CloseFormat
+internal enum CloseFormat
 {
     /// <summary><c>CLOSE file-name</c>.</summary>
     Normal,
@@ -67,7 +67,7 @@ public enum CloseFormat
 /// Table 14 … are given below"</i>). A cell is a SET of them, so this is a flags enum and
 /// <see cref="Table14.Cell"/> returns the set the standard prints.</summary>
 [Flags]
-public enum CloseSymbol
+internal enum CloseSymbol
 {
     /// <summary>No symbol — never a Table 14 cell; the zero member a flags enum owes.</summary>
     None = 0,
@@ -111,7 +111,7 @@ public enum CloseSymbol
 /// representation at all, so the two Table 14 columns they head were unreachable AND unmentioned.
 /// <c>CloseTable14Tests</c> pins the transcription cell by cell against the printed table.
 /// </remarks>
-public static class Table14
+internal static class Table14
 {
     /// <summary>The cell at (<paramref name="format"/>, <paramref name="category"/>) — exactly the symbol set
     /// the standard prints in Table 14.</summary>

@@ -142,7 +142,7 @@ internal sealed class OoDriver(BindSession session)
         // The class's configuration and OPTIONS model (the §2023:11.9.4 GR1 baseline), then the half's own OPTIONS paragraph.
         ConfigurationStep.Produce(new ConfigurationSource.ClassHalf(classConfiguration, obj?.optionsParagraph()), data, session.DebuggingMode.IsOn(classCtx));
         var synthetic = OoReparent(obj?.environmentDivision(), obj?.dataDivision());
-        data.Oo.ReserveClassMemberNames(cls.Symbol.ClrName, cls.Symbol.Methods);   // one C# class holds the object data AND the methods
+        data.Oo.ReserveClassMemberNames(cls.Symbol.ClrName.Name, cls.Symbol.Methods);   // one C# class holds the object data AND the methods
         data.BindDeclarations(synthetic);
         foreach (var m in cls.Symbol.Methods.ToList())   // snapshot — property synthesis appends accessors
             data.Oo.BindMethodData(m, session.Sources.Of(m));
@@ -161,7 +161,7 @@ internal sealed class OoDriver(BindSession session)
         fdata.CallSeedUids(session.TakeUidBand());
         ConfigurationStep.Produce(new ConfigurationSource.ClassHalf(classConfiguration, fac?.optionsParagraph()), fdata, session.DebuggingMode.IsOn(classCtx));   // §2023:11.9.4 GR1
         var fsynthetic = OoReparent(fac?.environmentDivision(), fac?.dataDivision());
-        fdata.Oo.ReserveClassMemberNames(cls.Symbol.FactoryClrName, cls.Symbol.FactoryMethods);   // the factory class holds both, likewise
+        fdata.Oo.ReserveClassMemberNames(cls.Symbol.FactoryClrName.Name, cls.Symbol.FactoryMethods);   // the factory class holds both, likewise
         fdata.BindDeclarations(fsynthetic);
         foreach (var m in cls.Symbol.FactoryMethods.ToList())
             fdata.Oo.BindMethodData(m, session.Sources.Of(m));

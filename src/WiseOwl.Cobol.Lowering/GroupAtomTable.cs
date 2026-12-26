@@ -27,11 +27,7 @@ internal sealed class GroupAtomTable
     private readonly Dictionary<string, string> _fieldOfShape = new(StringComparer.Ordinal);
     private readonly List<(string Field, EmitExpr Array)> _fields = [];
 
-    /// <summary>The C# expression naming the field that holds <paramref name="atoms"/>; the first use of a shape adds
-    /// the field.</summary>
-    public string Ref(GroupAtom[] atoms) => $"{ClassName}.{Field(atoms)}";
-
-    /// <summary>The node of <see cref="Ref"/>: a read of the static field that holds <paramref name="atoms"/> (kb/Work PB6912: the host entry's <c>Call</c>
+    /// <summary>A read of the static field that holds <paramref name="atoms"/>, the first use of a shape adding the field (kb/Work PB6912: the host entry's <c>Call</c>
     /// states a variable-length record's area shape).</summary>
     public EmitExpr RefNode(EmitBuilder b, GroupAtom[] atoms) => b.Load(b.FieldAt(null, new FieldRef(TableType, Field(atoms), ArrayOfAtoms, true)));
 
@@ -52,8 +48,8 @@ internal sealed class GroupAtomTable
         return field;
     }
 
-    /// <summary>Declare the class holding every array <see cref="Ref"/> named — nothing when none was — as an emit-tree type (kb/Work PB6912): a node may then
-    /// name its fields (<see cref="RefNode"/>). Called once, after the last unit has been emitted; null when no array was named.</summary>
+    /// <summary>Declare the class holding every array <see cref="RefNode"/> named — nothing when none was — as an emit-tree type (kb/Work PB6912): a node
+    /// names its fields. Called once, after the last unit has been emitted; null when no array was named.</summary>
     public TypeDecl? Emit()
     {
         if (_fields.Count == 0) return null;

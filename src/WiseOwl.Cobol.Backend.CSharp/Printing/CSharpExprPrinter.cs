@@ -121,10 +121,10 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     /// (<c>global::Cobol.S.Host.Record</c>): an expression's first name finds a MEMBER of the enclosing type before a type, so a record member spelled like the host
     /// class would capture <c>Host</c> and the call would not bind. The same capture reaches a top-level type's static named from INSIDE a nested type
     /// (<see cref="Nested"/>): the nested type's member spelled like the outer class hides it, so that qualifier is rooted too. A type in a type context (a declaration,
-    /// <c>new</c>, a cast) finds only types and stays as written. A type of another module is already rooted (<c>NamingConvention.ImportedTypeName</c>: <c>global::Cobol.LIB.LEDGER</c>)
+    /// <c>new</c>, a cast) finds only types and stays as written. A type of another module is always rooted (<see cref="CSharpTypeText.Of"/>: <c>global::Cobol.LIB.LEDGER</c>)
     /// and stays as written too; one that the module imports under an alias (an expansion in an assembly of its own) is rooted at the namespace it is imported from.</summary>
     private string StaticQualifier(EmitType declaring) =>
-        moduleNamespace is not null && declaring is ModuleType { QualifiedName: var name } && !name.StartsWith("global::", StringComparison.Ordinal)
+        moduleNamespace is not null && declaring is ModuleType { OfAnotherModule: false, QualifiedName: var name }
         && (name.Contains('.', StringComparison.Ordinal) || selfType?.Contains('.', StringComparison.Ordinal) == true)
             ? importedTypes?.GetValueOrDefault(name) ?? $"global::{moduleNamespace}.{name}"
             : CSharpTypeText.Of(declaring);
@@ -339,9 +339,6 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     /// <summary><c>x is pattern d</c> (kb/Work PB6912): the designation, when there is one, after the pattern.</summary>
     string IEmitExprVisitor<string>.Visit(IsPattern n) => $"{Operand(n.Operand)} is {Pattern(n.Pattern)}{(n.Designation is { } d ? " " + d.Name : "")}";
 
-    /// <summary><c>x?.P</c> (kb/Work PB6912). It is no atom: as an operand it is parenthesized, so a member access after it never joins its null-propagating chain.</summary>
-    string IEmitExprVisitor<string>.Visit(NullConditionalGet n) => $"{Operand(n.Receiver)}?.{PropertyName(n.Getter)}";
-
     /// <summary><c>a.Length</c> of an array (kb/Work PB6912).</summary>
     string IEmitExprVisitor<string>.Visit(ArrayLength n) => $"{Operand(n.Array)}.Length";
 
@@ -376,10 +373,6 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     string IEmitExprVisitor<string>.Visit(ThrowExpr n) => $"throw {Operand(n.Exception)}";
 
     string IEmitExprVisitor<string>.Visit(IsNull n) => $"{Operand(n.Operand)} is {(n.Negated ? "not " : "")}null";
-
-    string IEmitExprVisitor<string>.Visit(IsType n) => $"{Operand(n.Operand)} is {CSharpTypeText.Of(n.Tested)}";
-
-    string IEmitExprVisitor<string>.Visit(AsType n) => $"{Operand(n.Operand)} as {CSharpTypeText.Of(n.Target)}";
 
     string IEmitExprVisitor<string>.Visit(StringConcat n) => string.Join(" + ", n.Parts.Select(Operand));
 
@@ -431,7 +424,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
 
         /// <summary>An operand of <c>and</c>: C# binds <c>and</c> tighter than <c>or</c>, so a disjunction there is parenthesized.</summary>
         private string Conjunct(EmitPattern operand) => operand is OrPattern ? $"({operand.Accept(this)})" : operand.Accept(this);
-        public string Visit(PropertyPattern n) => n.Subpatterns.IsEmpty ? "{ }" : $"{{ {string.Join(", ", n.Subpatterns.Select(s => $"{s.Property.Name}: {s.Pattern.Accept(this)}"))} }}";
+        public string Visit(PropertyPattern n) => "{ }";
     }
 
     private static string BinarySymbol(BinaryOp op) => op switch
@@ -478,8 +471,6 @@ internal static class ConstantText
         if (float.IsNegativeInfinity(f)) return "float.NegativeInfinity";
         return f.ToString("R", CultureInfo.InvariantCulture) + "f";
     }
-
-    public static string Of(Constant n) => Of(n, CSharpTypeText.Of);
 
     /// <summary><paramref name="n"/> with the type of an enum constant spelled by <paramref name="typeOf"/>.</summary>
     public static string Of(Constant n, Func<EmitType, string> typeOf)

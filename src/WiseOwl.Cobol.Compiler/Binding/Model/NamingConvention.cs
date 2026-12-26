@@ -22,26 +22,8 @@ public static class NamingConvention
     /// <c>__FACTORY_FOO</c>, a REAL sibling class; the runtime's standard class BASE is <c>__FACTORY_BASE</c>). A
     /// prefix family, so no class-name can spell it: the suffix form <c>FOO__FACTORY</c> it replaced was also the
     /// spelling of the legal class-name <c>FOO--FACTORY</c>.
-    /// <para>A class IMPORTED from another assembly is named by its full CLR name under <c>global::</c>
-    /// (<c>global::Cobol.LIB.LEDGER</c>; DESIGN-external-repository §10.1, §10.2), and its factory is the sibling in the
-    /// SAME namespace, so the prefix goes on the last segment: <c>global::Cobol.LIB.__FACTORY_LEDGER</c>.</para></summary>
-    public static string FactoryClassName(string classClrName)
-    {
-        int last = classClrName.LastIndexOf('.');
-        return last < 0 ? FactoryClassPrefix + classClrName
-            : classClrName[..(last + 1)] + FactoryClassPrefix + classClrName[(last + 1)..];
-    }
-
-    /// <summary>The name generated code gives a class of ANOTHER module (DESIGN-external-repository §10.1, §10.2): the type
-    /// <paramref name="clrName"/> in <paramref name="module"/>, rooted at <c>global::</c> so no namespace or type of the importing
-    /// module can capture it (<c>global::Cobol.LIB.LEDGER</c>).</summary>
-    public static string ImportedTypeName(ModuleNamespace module, string clrName) =>
-        $"{ImportedTypeRoot}{CsNames.CSharpNamespace(module)}.{clrName}";
-
-    private const string ImportedTypeRoot = "global::";
-
-    /// <summary>Whether <paramref name="clrName"/> is a name <see cref="ImportedTypeName"/> gives: a type of another module.</summary>
-    public static bool IsImportedTypeName(string clrName) => clrName.StartsWith(ImportedTypeRoot, StringComparison.Ordinal);
+    /// <para>The factory of a class of another module is its sibling in the SAME namespace (<see cref="ClrTypeName.Sibling"/>; DESIGN-external-repository §10.1).</para></summary>
+    public static ClrTypeName FactoryClassName(ClrTypeName classClrName) => classClrName.Sibling(FactoryClassPrefix);
 
     /// <summary>The <see cref="FactoryClassName"/> family's tag.</summary>
     public const string FactoryClassPrefix = "__FACTORY_";
@@ -50,10 +32,10 @@ public static class NamingConvention
     /// to the class, which the class and every copy of it implement, so an object of a subclass that carries the class
     /// as a copy is one of its objects (§2002:9.3.9). The <see cref="FactoryClassName"/> placement rule: an imported
     /// class's interface is its sibling in the same namespace.</summary>
-    public static string ClassInterfaceName(string classClrName) => OnLastSegment(classClrName, ClassInterfacePrefix);
+    public static ClrTypeName ClassInterfaceName(ClrTypeName classClrName) => classClrName.Sibling(ClassInterfacePrefix);
 
     /// <summary>The FACTORY interface of a carried class: the type of a FACTORY OF reference to it (§2023:13.18.60.4 GR22d.1.a).</summary>
-    public static string FactoryInterfaceName(string classClrName) => OnLastSegment(classClrName, FactoryInterfacePrefix);
+    public static ClrTypeName FactoryInterfaceName(ClrTypeName classClrName) => classClrName.Sibling(FactoryInterfacePrefix);
 
     /// <summary>The <see cref="ClassInterfaceName"/> family's tag.</summary>
     public const string ClassInterfacePrefix = "__CLASSIF_";
@@ -62,19 +44,16 @@ public static class NamingConvention
     /// that tag ends in an underscore where this one has an I).</summary>
     public const string FactoryInterfacePrefix = "__FACTORYIF_";
 
-    /// <summary>The class or interface that the type <paramref name="clrName"/> belongs to, without its namespace, as a message names it: the class of a factory half, of a class interface or of a factory interface.</summary>
-    public static string ClassOfType(string clrName)
-    {
-        string name = clrName[(clrName.LastIndexOf('.') + 1)..];
-        return ((string[])[FactoryClassPrefix, ClassInterfacePrefix, FactoryInterfacePrefix]).FirstOrDefault(p => name.StartsWith(p, StringComparison.Ordinal)) is { } prefix ? name[prefix.Length..] : name;
-    }
+    /// <summary>The class or interface that the type of the simple name <paramref name="name"/> belongs to, as a message names it: the class of a factory half, of a class interface or of a factory interface.</summary>
+    public static string ClassOfType(string name) =>
+        ((string[])[FactoryClassPrefix, ClassInterfacePrefix, FactoryInterfacePrefix]).FirstOrDefault(p => name.StartsWith(p, StringComparison.Ordinal)) is { } prefix ? name[prefix.Length..] : name;
 
     /// <summary>The emitted type of the <paramref name="index"/>-th (1-based) copy a class carries of a superclass's
     /// definitions (<c>OoClassSymbol.CopiedSuperclasses</c>; §2002:9.3.9 NOTE): <c>__COPY_2_FOO</c>. The index,
     /// not the superclass's name, makes it unique, because a class-name may itself contain <c>__</c>. Its factory half is
     /// <see cref="FactoryClassName"/> of it. An imported class's name keeps its namespace (a SUPER in an importing module reaches a
     /// copy that class's module emitted).</summary>
-    public static string CopyClassName(string classClrName, int index) => OnLastSegment(classClrName, $"{CopyClassPrefix}{index}_");
+    public static ClrTypeName CopyClassName(ClrTypeName classClrName, int index) => classClrName.Sibling($"{CopyClassPrefix}{index}_");
 
     /// <summary>The <see cref="CopyClassName"/> family's tag.</summary>
     public const string CopyClassPrefix = "__COPY_";
@@ -122,12 +101,6 @@ public static class NamingConvention
     /// <summary>The <see cref="SuperEntryName"/> family's tag (no <see cref="SuperTargetPrefix"/> name begins with it: that tag
     /// ends in an underscore where this one has a C).</summary>
     public const string SuperEntryPrefix = "__SUPERCALL_";
-
-    private static string OnLastSegment(string clrName, string prefix)
-    {
-        int last = clrName.LastIndexOf('.');
-        return last < 0 ? prefix + clrName : clrName[..(last + 1)] + prefix + clrName[(last + 1)..];
-    }
 
     /// <summary>The C# name of a method SLOT spelled like a type that declares one of its members — the class of the
     /// method, of an override of it, or the interface of a prototype it implements (a C# member may not be named like

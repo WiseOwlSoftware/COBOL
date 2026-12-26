@@ -307,7 +307,7 @@ public sealed class RecordFormat
         : throw new InvalidOperationException($"no program registered the operand entry '{operandEntry}' of this file with no record description entry");
 
     /// <summary>Why an image could not be translated.</summary>
-    public enum Failure
+    internal enum Failure
     {
         /// <summary>No failure.</summary>
         None,
@@ -327,7 +327,7 @@ public sealed class RecordFormat
     /// record of a SORT or MERGE transfer takes (ISO §2023:14.9.40.4 GR7 b, GR16 b; §2023:14.9.24.4 GR2 b, GR13 b: "the rules of the SELECT WHEN
     /// clause are applied to the record to select its description"). False when none is selected: the rule's
     /// last arm, "Otherwise", fills with alphanumeric spaces.</summary>
-    public bool SelectedIsNational(string internalImage)
+    internal bool SelectedIsNational(string internalImage)
     {
         int index = ByStatement ? throw StatementEntryRequired() : Selects ? Select!(internalImage) : 0;
         return index >= 0 && index < _plans.Length && _plans[index].National;
@@ -337,7 +337,7 @@ public sealed class RecordFormat
     /// (§2023:13.18.43.4 GR6): with the space of the medium's coded character set when the record is alphanumeric — the CODE-SET alphabet
     /// replaces the native space like every other character of the record (§2023:13.18.13.4 GR6b) — and the national space when it is national
     /// (§2023:14.9.51.4 GR22).</summary>
-    public string PadToWidth(string external, int width, bool national)
+    internal string PadToWidth(string external, int width, bool national)
     {
         if (external.Length >= width) return external;
         return national ? RecordFill.Fit(external, width, national: true) : external.PadRight(width, MediumSpace);
@@ -514,7 +514,7 @@ public sealed class RecordFormat
     /// <returns><see cref="Failure.None"/> and the internal image, or the reason there is none.</returns>
     /// <param name="operandEntry">The key of the INTO operand's entry the READ names, for a file with no record description entry
     /// (<see cref="ByStatementOperand"/>).</param>
-    public Failure ToInternal(string external, out string internalImage, string? operandEntry = null)
+    internal Failure ToInternal(string external, out string internalImage, string? operandEntry = null)
     {
         internalImage = "";
         try

@@ -221,7 +221,7 @@ public sealed class GraphemeBreakerTests(ITestOutputHelper output)
             var b = Clusters(nfc);
             Assert.Equal(b.Length, a.Length);
             for (int i = 0; i < a.Length; i++)
-                Assert.Equal(0, CollationEngine.Compare(a[i], b[i]));   // canonically equivalent clusters collate equal
+                Assert.Equal(0, Collator.Root.Compare(a[i], b[i]));   // canonically equivalent clusters collate equal
         }
     }
 
@@ -235,13 +235,13 @@ public sealed class GraphemeBreakerTests(ITestOutputHelper output)
         string safe = GraphemeBreaker.Truncate(s, 4);       // "café" (4 clusters)
         string unsafe_ = s[..4];                            // "cafe" — cut inside the 4th cluster
         Assert.Equal("cafe\U00000301", safe);
-        var full = CollationKey.Build(s);
-        var keptSafe = CollationKey.Build(safe);
-        var keptUnsafe = CollationKey.Build(unsafe_);
+        var full = Collator.Root.GetKey(s);
+        var keptSafe = Collator.Root.GetKey(safe);
+        var keptUnsafe = Collator.Root.GetKey(unsafe_);
         Assert.True(full.Level(2).ToArray().Take(keptSafe.Level(2).Length).SequenceEqual(keptSafe.Level(2).ToArray()));
         Assert.False(full.Level(2).ToArray().Take(keptUnsafe.Level(2).Length + 1).SequenceEqual(keptUnsafe.Level(2).ToArray().Append(full.Level(2).ToArray()[keptUnsafe.Level(2).Length])) && keptUnsafe.Level(2).Length == keptSafe.Level(2).Length);
-        Assert.True(CollationEngine.Compare(safe, "cafe") > 0);   // the accent survived
-        Assert.Equal(0, CollationEngine.Compare(unsafe_, "cafe")); // …and here it did not
+        Assert.True(Collator.Root.Compare(safe, "cafe") > 0);   // the accent survived
+        Assert.Equal(0, Collator.Root.Compare(unsafe_, "cafe")); // …and here it did not
     }
 
     /// <summary>Why the engine builds keys for WHOLE texts and not per cluster: a collation contraction may span a
@@ -254,16 +254,16 @@ public sealed class GraphemeBreakerTests(ITestOutputHelper output)
         // Thai: two clusters, one contraction.
         string thai = "\U00000E40\U00000E01";
         Assert.Equal(2, GraphemeBreaker.Count(thai));
-        var whole = CollationKey.Build(thai).Primary.ToArray();
-        var perCluster = Clusters(thai).SelectMany(c => CollationKey.Build(c).Primary).ToArray();
+        var whole = Collator.Root.GetKey(thai).Primary.ToArray();
+        var perCluster = Clusters(thai).SelectMany(c => Collator.Root.GetKey(c).Primary).ToArray();
         Assert.NotEqual(perCluster, whole);                 // the contraction reorders the two primaries
         // Czech: "ch" is two clusters and, under cs, one primary.
-        var cs = LocaleCollationResolver.ForLocale("cs");
+        var cs = LocaleCollationResolver.ResolveLocale("cs").Collator;
         Assert.Equal(2, GraphemeBreaker.Count("ch"));
         Assert.Single(cs.GetKey("ch").Primary);
         Assert.Equal(2, Clusters("ch").Sum(c => cs.GetKey(c).Primary.Count));
         // Level-major keys: the concatenation of per-cluster keys interleaves levels; the whole-text key does not.
         int[] LevelMajor(params CollationKey[] keys) => keys.SelectMany(k => Enumerable.Range(1, 4).SelectMany(l => k.Level(l).ToArray())).ToArray();
-        Assert.NotEqual(LevelMajor(CollationKey.Build("a"), CollationKey.Build("b")), LevelMajor(CollationKey.Build("ab")));
+        Assert.NotEqual(LevelMajor(Collator.Root.GetKey("a"), Collator.Root.GetKey("b")), LevelMajor(Collator.Root.GetKey("ab")));
     }
 }

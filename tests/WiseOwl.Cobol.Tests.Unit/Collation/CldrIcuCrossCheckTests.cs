@@ -82,7 +82,7 @@ public sealed class CldrIcuCrossCheckTests(ITestOutputHelper output)
         CompareInfo icu;
         try { icu = CultureInfo.GetCultureInfo(culture).CompareInfo; }
         catch (CultureNotFoundException) { return; }
-        var ours = LocaleCollationResolver.ForLocale(tag);
+        var ours = LocaleCollationResolver.ResolveLocale(tag).Collator;
         var known = KnownReleaseDifferences.TryGetValue(tag, out var k) ? k : [];
         var disagreements = new List<string>();
         for (int i = 0; i < corpus.Length; i++)

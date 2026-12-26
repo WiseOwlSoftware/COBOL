@@ -30,7 +30,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// record struct, a REDEFINES backing and an elementary record cross it identically and a byte-form leaf's 0xFF
 /// (imaged U+FFFF in memory by the same law) survives the round trip. The accepted cost: a real <c>ÿ</c>
 /// (U+00FF) also occupies 0xFF, so it reads back as HIGH-VALUE (DOC-A.1-31).</para></summary>
-public static class FileCharacterSet
+internal static class FileCharacterSet
 {
     /// <summary>True when <paramref name="record"/> holds at least one character with no byte image in the file
     /// coded character set — a code unit above U+00FF other than the HIGH-VALUE character
@@ -65,7 +65,7 @@ public static class FileCharacterSet
 /// <summary>⛔ THE ENCODING OF A FILE'S RECORD DATA ON ITS MEDIUM — the four cases a connector's
 /// <c>FileConnector.MediumEncoding</c> answers (owner decision kb/Work R51 item 3; design D29). Each maps the native record
 /// image to the byte CHANNEL (one char per medium byte) and back, so the framing above it never depends on it.</summary>
-public enum MediumEncoding
+internal enum MediumEncoding
 {
     /// <summary>One byte per character position, ISO/IEC 8859-1 under the storage-byte law (<see cref="FileCharacterSet"/>):
     /// the fixed-record organizations with no CODE-SET clause (DOC-A.1-31; owner decision kb/Work R47).</summary>

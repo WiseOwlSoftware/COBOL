@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// the GnuCOBOL behavior (a line sequential READ there transfers bytes unchanged).</para>
 /// <para><b>Byte-order mark.</b> A UTF-8 BOM (EF BB BF) at the start of the file is accepted and is not record
 /// data; a WRITE never writes one (<see cref="Bom"/>, <see cref="LineRecordCodec.ReadPhysicalRecord"/>).</para></summary>
-public static class LineSequentialEncoding
+internal static class LineSequentialEncoding
 {
     /// <summary>The UTF-8 byte-order mark as channel characters — skipped at the start of a file, never written.</summary>
     public const string Bom = "ï»¿";

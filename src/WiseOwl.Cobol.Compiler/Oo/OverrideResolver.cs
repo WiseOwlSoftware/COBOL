@@ -269,18 +269,18 @@ internal static class OverrideResolver
         void Join(OoMethodSymbol a, OoMethodSymbol b) => parent[Root(a)] = Root(b);
 
         foreach (var iface in table.Interfaces)
-            foreach (var proto in iface.Prototypes) Add(proto, iface.ClrName);
+            foreach (var proto in iface.Prototypes) Add(proto, iface.ClrName.Name);
         foreach (var cls in table.Classes)
         {
-            foreach (var m in cls.Methods) Add(m, cls.ClrName);
-            foreach (var m in cls.FactoryMethods) Add(m, cls.FactoryClrName);
+            foreach (var m in cls.Methods) Add(m, cls.ClrName.Name);
+            foreach (var m in cls.FactoryMethods) Add(m, cls.FactoryClrName.Name);
         }
         // A copy source's method is its imported class's method bound a second time, so its slot is that method's, whose name the
         // imported class's module fixed (OoClassTable.CopySources).
         foreach (var copy in table.CopySources)
             foreach (var m in copy.Methods.Concat(copy.FactoryMethods))
             {
-                Add(m, m.IsFactory ? copy.FactoryClrName : copy.ClrName);
+                Add(m, (m.IsFactory ? copy.FactoryClrName : copy.ClrName).Name);
                 if (MethodRoster.Of(copy.CopyOf!, m.IsFactory).FindOwn(m.RosterKey) is { } twin)
                 {
                     Add(twin, "");
@@ -291,7 +291,7 @@ internal static class OverrideResolver
             foreach (var m in cls.Methods.Concat(cls.FactoryMethods))
                 if (m.OverrideOf is { } baseM)
                 {
-                    Add(baseM, baseM.Owner is { } o ? (baseM.IsFactory ? o.FactoryClrName : o.ClrName) : "");
+                    Add(baseM, baseM.Owner is { } o ? (baseM.IsFactory ? o.FactoryClrName : o.ClrName).Name : "");
                     Join(m, baseM);
                 }
         foreach (var cls in table.Classes)

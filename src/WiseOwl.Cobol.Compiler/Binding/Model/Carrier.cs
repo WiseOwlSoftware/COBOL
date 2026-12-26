@@ -40,36 +40,6 @@ public enum CarrierKind
     Unstored,
 }
 
-/// <summary>The runtime-declared type of the standard class BASE a reference is typed by (<see cref="ClassRef.Standard"/>).</summary>
-public enum StandardClass
-{
-    /// <summary>A class the group declares or imports, or the universal reference.</summary>
-    None,
-    /// <summary>BASE's object half, <c>WiseOwl.Cobol.Runtime.BASE</c>.</summary>
-    Base,
-    /// <summary>BASE's factory half, <c>WiseOwl.Cobol.Runtime.__FACTORY_BASE</c> (FACTORY OF BASE).</summary>
-    BaseFactory,
-}
-
-/// <summary>The emitted type name of the class an object reference is bound to (<see cref="ObjectRefDescriptor.Class"/>), a
-/// value so two carriers of one class compare equal whoever built them. A built one always names a class; <c>default(ClassRef)</c>
-/// names none, and <see cref="Carrier.ObjectReference"/> refuses it.</summary>
-public readonly record struct ClassRef
-{
-    public ClassRef(string typeName, StandardClass standard = StandardClass.None)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(typeName);
-        (TypeName, Standard) = (typeName, standard);
-    }
-
-    public string TypeName { get; }
-
-    /// <summary>Which type of the standard class BASE (§2023:16.1; <c>OoSymbolOrigin.Standard</c>) the reference is typed by, or <see cref="StandardClass.None"/>: the RUNTIME declares them,
-    /// so a tree type names them by the runtime's type and never as a type of the module. A group's own class that shadows the name is none. It rides beside <see cref="TypeName"/> and is no
-    /// part of <see cref="Carrier.KeyText"/>, which is a wire contract.</summary>
-    public StandardClass Standard { get; }
-}
-
 /// <summary>⛔ THE TYPE AN ELEMENTARY ITEM'S VALUE IS HELD IN, AS A FACT (kb/Work PB6849, plan finding F7). The binder decides it
 /// once (<see cref="PicInfo.Carrier"/>, <see cref="DataItem.Carrier"/>); the lowering's tree states it as a type (<c>CarrierTypes</c>), and the
 /// type-identity key and the host surface read <see cref="KeyText"/>.</summary>
@@ -78,7 +48,7 @@ public readonly record struct ClassRef
 /// <c>default(Carrier)</c> is <see cref="CarrierKind.None"/>, which no reader accepts, so it can never stand for <c>long</c>.</remarks>
 public readonly record struct Carrier
 {
-    private Carrier(CarrierKind kind, ClassRef cls = default)
+    private Carrier(CarrierKind kind, ClrTypeName cls = default)
     {
         Kind = kind;
         Class = cls;
@@ -87,8 +57,8 @@ public readonly record struct Carrier
     /// <summary>Which storage type the value is held in.</summary>
     public CarrierKind Kind { get; }
 
-    /// <summary>The class an <see cref="CarrierKind.ObjectReference"/> is bound to; <c>default</c> for every other kind.</summary>
-    public ClassRef Class { get; }
+    /// <summary>The type of the class or interface an <see cref="CarrierKind.ObjectReference"/> is bound to (<see cref="ObjectRefDescriptor.Class"/>); <c>default</c> for every other kind.</summary>
+    public ClrTypeName Class { get; }
 
     public static Carrier Int64 { get; } = new(CarrierKind.Int64);
     public static Carrier Int128 { get; } = new(CarrierKind.Int128);
@@ -105,10 +75,10 @@ public readonly record struct Carrier
     public static Carrier Unstored { get; } = new(CarrierKind.Unstored);
 
     /// <summary>An object reference to <paramref name="cls"/> (nullable: the COBOL initial state is NULL, §2023:13.18.63). A
-    /// <c>default(ClassRef)</c> names no class and is refused.</summary>
-    public static Carrier ObjectReference(ClassRef cls) =>
-        cls.TypeName is null
-            ? throw new ArgumentException("an object-reference carrier needs a class; default(ClassRef) names none", nameof(cls))
+    /// <c>default(ClrTypeName)</c> names no class and is refused.</summary>
+    public static Carrier ObjectReference(ClrTypeName cls) =>
+        cls.Name is null
+            ? throw new ArgumentException("an object-reference carrier needs a class; default(ClrTypeName) names none", nameof(cls))
             : new(CarrierKind.ObjectReference, cls);
 
     /// <summary>⛔ THE TYPE-IDENTITY KEY TEXT: one frozen, compiler-owned switch, independent of every printer. Its spellings are the

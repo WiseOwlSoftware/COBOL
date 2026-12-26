@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <param name="Status">The I-O status of this attempt (§2023:9.1.13).</param>
 /// <param name="HolderOutsideRunUnit">True when <paramref name="Status"/> is a conflict held outside the executing run
 /// unit, so a later attempt can succeed.</param>
-public readonly record struct RetryAttempt(string Status, bool HolderOutsideRunUnit)
+internal readonly record struct RetryAttempt(string Status, bool HolderOutsideRunUnit)
 {
     /// <summary>An attempt whose outcome, success or conflict, was decided inside the executing run unit.</summary>
     public static RetryAttempt InRunUnit(string status) => new(status, HolderOutsideRunUnit: false);

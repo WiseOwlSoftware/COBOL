@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Lowering.Verbs;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -25,15 +27,15 @@ public sealed class IoStatusClassDriftTests
     [InlineData("30", false, false, false)]
     public void TheTable_MatchesTheStandardsClasses(string status, bool ok, bool atEnd, bool invalid)
     {
-        static bool Eval(string cond, string st) => cond switch
-        {
-            _ when cond == $"st[0] == '0'" => st[0] == '0',
-            _ when cond == $"st[0] == '1'" => st[0] == '1',
-            _ when cond == $"st[0] == '2'" => st[0] == '2',
-            _ => throw new InvalidOperationException("unexpected rendering: " + cond),
-        };
-        Assert.Equal(ok, Eval(WiseOwl.Cobol.Lowering.Verbs.IoStatusClass.Successful("st"), status));
-        Assert.Equal(atEnd, Eval(WiseOwl.Cobol.Lowering.Verbs.IoStatusClass.AtEnd("st"), status));
-        Assert.Equal(invalid, Eval(WiseOwl.Cobol.Lowering.Verbs.IoStatusClass.InvalidKey("st"), status));
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.FileInputOutput);
+        // each class test compares the status's first character with the class's own
+        bool Holds(Func<EmitBuilder, EmitExpr, EmitExpr> test) =>
+            test(b, b.Constant(new PrimitiveType(Primitive.String), status)) is Binary { Op: BinaryOp.Equal, Left: Call, Right: Constant { Value: char first } }
+                ? status[0] == first
+                : throw new InvalidOperationException("the test is no comparison of the status's first character with a constant");
+        Assert.Equal(ok, Holds(IoStatusClass.Successful));
+        Assert.Equal(atEnd, Holds(IoStatusClass.AtEnd));
+        Assert.Equal(invalid, Holds(IoStatusClass.InvalidKey));
     }
 }

@@ -218,7 +218,7 @@ public sealed class LocaleManagerTests
             Assert.True(info.IsTailored);
             Assert.Equal(Path.Combine(dir, "xx-SV.tailor"), info.Tailoring!.Source);
             Assert.True(info.Collator.Compare("ä", "z") > 0);       // ä after z under the site tailoring
-            Assert.True(CollationEngine.Root.Compare("ä", "z") < 0);
+            Assert.True(Collator.Root.Compare("ä", "z") < 0);
             Assert.Contains("xx-SV.tailor", TailoringSearch.DescribeSearch("xx-SV"));
         }
         finally

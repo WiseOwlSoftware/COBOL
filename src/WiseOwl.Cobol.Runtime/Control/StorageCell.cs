@@ -511,7 +511,7 @@ public sealed class StorageCell
         }
         // The occurrences beyond the OCCURS DEPENDING count carry no components: the table is the
         // group's trailing storage, so they are its last ones - the carrier a declared group builds
-        // (CobolTable.ConcatVarImages) holds the first `count` occurrences' only.
+        // holds the first `count` occurrences' only.
         var components = new VarComponent[dynFixedAt.Length - tail.CutComponents(count)];
         for (int k = 0; k < components.Length; k++)
         {

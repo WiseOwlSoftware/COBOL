@@ -593,7 +593,7 @@ content-validation half is answered by the same conjunction: a content-validatio
   (`ForceStringCanonical`) — now CARRY a national leaf: the class walk advances by each member's storage extent
   (`BitLayout.RunBits` → `WidthBits` → `ElementaryByteWidth`), the class width is the members' maximum
   `ByteWidth`, the in-class OCCURS stride is `ByteWidth`, and `Place.NationalWindow` transcodes the window's
-  UTF-16BE pairs through `NationalImage.ReadWindow`/`NatWriteWindow` — the same serialization `NatBytes` already
+  UTF-16BE pairs through `NationalImage.ReadWindow`/`StoreWindow` — the same serialization `NatBytes` already
   gave CONVERT's raw-storage channel. The §2023:13.18.44.3 SR8 size screen and the Tier-A alias arm read `ByteWidth`
   for the same reason. **A NATIONAL GROUP's own window is a `NationalWindow` too**
   (`NationalWindow.WindowPositionsOf` — §2023:13.18.29.4 GR2b: its VALUE is its m national positions over the 2m bytes

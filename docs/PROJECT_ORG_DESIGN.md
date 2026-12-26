@@ -84,7 +84,7 @@ src/WiseOwl.Cobol.Compiler/
   Lowering/        (its own assembly, kb/Work PB6839) The emitter god class is dissolved — ProgramEmitter.cs (run-unit orchestration) →
                    UnitEmitters.cs (per-unit composition root) → DispatchEmitter.cs/StatementEmitter.cs + the
                    Verbs/*Emitter.cs, with EcEmitter.cs, EmitterState.cs, NameAllocator.cs and the Roslyn/ helpers
-                   (PlaceTree*.cs, PlaceFacts.cs, ConstantFold.cs, ReceiverContext.cs, FigurativeLiterals.cs); every
+                   (PlaceTree*.cs, PlaceFacts.cs, ConstantFold.cs, ReceiverContext.cs); every
                    emitter builds emit-tree nodes through `EmitBuilder` (Tree/), returns the statements it lowers, and
                    Lowerer.cs answers the EmitModule; no Microsoft.CodeAnalysis reference.
   Backend.CSharp/         The `CodeGenBackend` seam: RoslynBackend.cs (primary — C# source), CSharpPrinter.cs (replays the

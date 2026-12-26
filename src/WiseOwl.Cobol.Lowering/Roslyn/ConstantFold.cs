@@ -35,13 +35,9 @@ internal static class ConstantFold
     private static readonly string[] s_cultures = ["", "tr-TR", "th-TH"];
 
     private static long s_folded;
-    private static long s_declined;
 
     /// <summary>The number of calls folded in this process.</summary>
     internal static long Folded => Interlocked.Read(ref s_folded);
-
-    /// <summary>The number of calls examined and left as run-time calls in this process.</summary>
-    internal static long Declined => Interlocked.Read(ref s_declined);
 
     /// <summary>Is the fold on? (Not inside <see cref="Disabled"/>.)</summary>
     internal static bool Enabled => !s_disabledHere.Value;
@@ -83,7 +79,6 @@ internal static class ConstantFold
             Interlocked.Increment(ref s_folded);
             return literal;
         }
-        Interlocked.Increment(ref s_declined);
         return call;
     }
 
@@ -331,5 +326,4 @@ internal static class ConstantHoles
         string name = Enum.ToObject(enumType, Convert.ToInt64(value, CultureInfo.InvariantCulture)).ToString()!;
         return char.IsDigit(name[0]) ? null : name.Split(", ");
     }
-
 }

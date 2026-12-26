@@ -76,7 +76,7 @@ internal sealed partial class GroupImageCodec(PhysicalModel phys)
         /// <summary>The group's OCCURS DEPENDING table itself, whose ELEMENTS are variable-length groups:
         /// <see cref="NestedTable"/> at a count that is a parameter. Its IMAGE is each of the first <c>__odo</c>
         /// occurrences' own <c>CurrentImage()</c>, in order (§2023:13.18.38.4 GR8); its CARRIER is those occurrences'
-        /// carriers concatenated (<c>CobolTable.ConcatVarImages</c>), and the receiving side takes every occurrence it
+        /// carriers concatenated, and the receiving side takes every occurrence it
         /// has from whatever was carried (<c>FromVarImage</c> loops to the maximum; a slice the carrier does not hold is
         /// the §2023:14.9.25.4 GR9b excess part). Its <see cref="VarPart.FixedWidth"/> / <see cref="VarPart.DynCount"/> are
         /// the MAXIMUM's, so every offset is the one the maximum-length formal sees (§2023:14.8.2.2) and the table, the
