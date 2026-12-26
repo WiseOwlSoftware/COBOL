@@ -557,8 +557,8 @@ public static partial class DiagnosticArms
     /// <summary>The messages of <see cref="DiagnosticCatalog.ExceptionPerformFileNameRepeated"/>.</summary>
     public static class ExceptionPerformFileNameRepeated
     {
-        public static readonly DiagnosticArm FileNameSpecifiedMoreThanOne = new(DiagnosticCatalog.ExceptionPerformFileNameRepeated,
-            "file-name '{0}' is specified in more than one WHEN phrase without an exception-name pairing ({rule0})",
+        public static readonly DiagnosticArm FileNameSpecifiedMoreThanOnce = new(DiagnosticCatalog.ExceptionPerformFileNameRepeated,
+            "file-name '{0}' is specified more than once in the WHEN phrases of this PERFORM statement, and not every instance is specified in conjunction with an exception-name ({rule0})",
             new ArmCitation("§2023:14.9.28.3 SR14", "§2023:14.9.28.3 SR14", null, null));
     }
 
