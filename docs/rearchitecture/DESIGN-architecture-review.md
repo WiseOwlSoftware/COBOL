@@ -1950,32 +1950,23 @@ the ProgramShell scope `EmitDispatcher` opens, so their origins are unchanged. I
 and the callers, the dispatcher's subjects and `DebugTriggerEmitter`'s data-name, file-name and cd-name triggers, call by the same
 references.
 
-**(19) `WiseOwl.Cobol.Lowering.Tree.EmitBodyChecker`** (one file; the per-body half of `EmitTreeChecker`).
-*Responsibilities, from the members.* The four visitors of one body (statements, expressions, places, member initializers),
-exhaustive by construction, and three things the arms use that are not a walk: static predicates over types and constants
-(`ConstantProblem`, `PrimitiveHolds`, `IsEnumUnderlying`, `ParamsElement`, `FoldsToConstant`, `IsIntegral`, `IsNumeric`,
-`IsOperand`, `IsRuntimeEnum`); the checks of a reference to a member the module declares (`ModuleField`, `ModuleMethod`,
-`ModuleProperty`, `ModuleCtor`, `ModuleDeclOf`, `Instance`, `OwnConstructorStore`, and the readonly-`this` rules
-`ReadOnlyThisWrite`, `ThroughThis`, `ReadOnlyThisCall`); and the flow state, ten fields the statement arms edit in place (the
-assigned set with its dead state, the declared locals and the open blocks' locals, the labels seen, declared and named, the
-forward flow into a label, the enclosing blocks' labels, the finally depth marks, the enclosing handlers).
-*Target types,* in `Lowering/Tree/` (`lowering`): `EmitTypeRules` (static, pure); `ModuleMemberChecks` (constructed over the
-module's declarations, the body's own type and method, whether the body is a lambda's, and the report); `BodyFlow` (constructed
-over the body's parameters and whether it is a lambda's or an open fragment; the state and its operations: fork and
-join at a branch, enter and leave a block, declare and assign a local, pass a label, take a goto, enter and leave a handler);
-`EmitBodyChecker` keeps the visitors, each arm stating its node's rule and asking the three.
-*Seams:* `EmitTypeRules.ConstantProblem(Constant, types)` and its predicates; `ModuleMemberChecks.Field` / `Method` /
-`Property` / `Ctor` / `Instance(at, …)`, reporting through the delegate the visitor hands it; `BodyFlow`'s operations, each
-returning the problem it finds for the arm to report at its node. A lambda's body gets a `BodyFlow` of its own, as it gets a
-checker of its own.
-*The visitor stays one type through these steps:* definite assignment threads statements and expressions alike, and while the
-flow is fields of the visitor no cut by root can share it. Once it is `BodyFlow`, the cut (20) makes is possible here too, and
-it is judged on the type as it then is.
-*Order:* the predicates (a move of static members), then the member checks (a move with one constructor), then the flow, the
-one step that rewrites arms. *Proof:* §4, and the checker's findings, by text and origin, on its rule tests.
-*In flight:* the conversion adds a node kind or a rule to this file most days. A new rule lands by its subject (a predicate
-over a type, a member reference, a flow fact, or an arm); a conflict with a conversion branch is resolved by the change that
-lands second (§2).
+**(19) `WiseOwl.Cobol.Lowering.Tree.EmitBodyChecker`** (landed; the per-body half of `EmitTreeChecker`).
+*Responsibilities.* The four visitors of one body (statements, expressions, places, member initializers), exhaustive by
+construction: each arm states its node's rule. What the arms ask that is not a walk is three types beside it in `Lowering/Tree/`.
+`EmitTypeRules` (static, pure): what a constant of a type may hold (`ConstantProblem`, which `EmitTreeChecker` asks for a
+declaration's constants), which expressions C# folds, a params parameter's element, the integral and the operand primitives, a
+runtime enum. `ModuleMemberChecks` (constructed over the module's declarations, the body's own type and method, whether the body is
+a lambda's, and the report): a `Field`, `Method`, `Property` or `Ctor` reference names a declared member of that shape (B1), an
+`Instance` is of the member's declaring type, and a readonly method writes and calls nothing mutating through `this` (D20).
+`BodyFlow` (constructed over the body's parameters and whether it is a lambda's): the point the walk has reached, forked, resumed and
+joined at a branch; the open scopes with their locals and labels; the forward flow into a label; the enclosing handlers. An
+operation that can break a rule returns its message, and the arm reports it at its node. A lambda's body and a local function's
+get a checker and a `BodyFlow` of their own; the closure environments, the local functions (B15) and the declaration spaces
+(`DeclarationSpaces`, B22), which nested bodies share, stay with the visitor.
+*A new rule* lands by its subject: a predicate over a type, a member reference, a flow fact, or an arm.
+*The visitor is one type:* its size is one arm per node kind, and an expression's arms are what a statement's arms call, so a cut by
+root would hand the whole of one visitor to the other. *Proof:* each refusal has a test by its text
+(`EmitBodyRefusalTests`, `EmitTreeCheckerTests`, `EmitDeclarationRulesTests`).
 
 **(20) `WiseOwl.Cobol.Backend.Cil.Emission.IlBodyEmitter`** (one file; `DESIGN-emit-tree.md` section 2). *Responsibilities, from
 the members.* One body of the emit tree translated to IL through `IlBodyBuilder`, which already owns the instruction-level
