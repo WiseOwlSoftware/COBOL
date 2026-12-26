@@ -142,8 +142,9 @@ public sealed class ReferenceResolver
     /// <summary>The data item <paramref name="reference"/> names, whether or not its description was refused, or null when it names none:
     /// the probe of a caller whose question is the NAME'S (is this word a data item, or a class-name, a program-prototype-name, an
     /// exception-name?) or the item's identity and place in its record. It is no description: a caller that asks the class,
-    /// category or usage of the operand asks <see cref="Probe"/>.</summary>
-    internal DataItem? NamedItem(WrittenReference reference) => ResolveImpl(reference, report: false).Place?.Item;
+    /// category or usage of the operand asks <see cref="Probe"/>. A reference that is itself in error (the number of its subscripts, a refused reference modifier) names its
+    /// item all the same: the caller goes on to <see cref="Resolve"/>, which reports that error, never that the word names nothing.</summary>
+    internal DataItem? NamedItem(WrittenReference reference) => ResolveImpl(reference, report: false).Place?.Item ?? ProbeDeclaration(reference);
 
     /// <summary>The <see cref="DataItem"/> a written data reference names, asked SILENTLY: the §2023:8.4.2.2
     /// lookup <see cref="Resolve"/> performs, with the declaration and nothing built from it — no
