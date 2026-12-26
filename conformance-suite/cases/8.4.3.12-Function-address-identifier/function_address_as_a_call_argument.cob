@@ -1,0 +1,134 @@
+      *>--- conformance-case
+      *> id: function_address_as_a_call_argument
+      *> rules: [SR-14.9.4.3-4, 2014-SR-14.9.4.2-4,
+      *>    GR-8.4.3.12.4-1, 2014-GR-8.4.2.12.3-1,
+      *>    GR-8.4.3.12.4-3, 2014-GR-8.4.2.12.3-3]
+      *> accept: {from: 2014}
+      *> source-format: fixed
+      *>---
+      *> §2023:14.9.4.3 SR4 (§2014:14.9.4.2 SR4): an identifier-2 that
+      *> is an address-identifier "is a sending operand", also BY
+      *> REFERENCE. §2023:8.4.3.12.4 GR4 calls the
+      *> function-address-identifier an address-identifier, and GR3
+      *> restricts it to the prototype it names, so FADDRB, of the
+      *> signature of FADDRA, is an argument for a parameter that is a
+      *> function-pointer TO FADDRA. Each program displays its name and
+      *> the result of the function its parameter addresses: FADDRA
+      *> returns 7 and FADDRB 9.
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. FADDRA IS PROTOTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  R PIC X(4).
+       PROCEDURE DIVISION RETURNING R.
+       END FUNCTION FADDRA.
+
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. FADDRB IS PROTOTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  R PIC X(4).
+       PROCEDURE DIVISION RETURNING R.
+       END FUNCTION FADDRB.
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FADDRS IS PROTOTYPE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION FADDRA.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  L-FP USAGE FUNCTION-POINTER TO FADDRA.
+       PROCEDURE DIVISION USING L-FP.
+       END PROGRAM FADDRS.
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FADDRV IS PROTOTYPE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION FADDRA.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  L-FP USAGE FUNCTION-POINTER TO FADDRA.
+       PROCEDURE DIVISION USING BY VALUE L-FP.
+       END PROGRAM FADDRV.
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FADDRM.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION FADDRA
+           FUNCTION FADDRB
+           PROGRAM FADDRS
+           PROGRAM FADDRV.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WN PIC X(8) VALUE "FADDRB".
+       PROCEDURE DIVISION.
+           CALL "FADDRS" USING BY CONTENT ADDRESS OF FUNCTION FADDRA
+           CALL "FADDRS" USING BY CONTENT ADDRESS OF FUNCTION WN
+           CALL FADDRS USING BY CONTENT ADDRESS OF FUNCTION FADDRB
+           CALL FADDRS USING BY CONTENT ADDRESS OF FUNCTION WN
+           CALL FADDRS USING BY REFERENCE ADDRESS OF FUNCTION FADDRB
+           CALL FADDRS USING ADDRESS OF FUNCTION FADDRA
+           CALL FADDRV USING BY VALUE ADDRESS OF FUNCTION FADDRB
+           CALL FADDRV USING BY VALUE ADDRESS OF FUNCTION WN
+           STOP RUN.
+       END PROGRAM FADDRM.
+
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. FADDRA.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  R PIC X(4).
+       PROCEDURE DIVISION RETURNING R.
+           MOVE "0007" TO R
+           GOBACK.
+       END FUNCTION FADDRA.
+
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. FADDRB.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  R PIC X(4).
+       PROCEDURE DIVISION RETURNING R.
+           MOVE "0009" TO R
+           GOBACK.
+       END FUNCTION FADDRB.
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FADDRS.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION FADDRA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N PIC X(4).
+       LINKAGE SECTION.
+       01  L-FP USAGE FUNCTION-POINTER TO FADDRA.
+       PROCEDURE DIVISION USING L-FP.
+           MOVE FUNCTION L-FP () TO N
+           DISPLAY "FADDRS " N
+           GOBACK.
+       END PROGRAM FADDRS.
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FADDRV.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION FADDRA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N PIC X(4).
+       LINKAGE SECTION.
+       01  L-FP USAGE FUNCTION-POINTER TO FADDRA.
+       PROCEDURE DIVISION USING BY VALUE L-FP.
+           MOVE FUNCTION L-FP () TO N
+           DISPLAY "FADDRV " N
+           GOBACK.
+       END PROGRAM FADDRV.

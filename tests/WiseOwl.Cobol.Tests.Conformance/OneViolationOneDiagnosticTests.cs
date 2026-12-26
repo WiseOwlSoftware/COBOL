@@ -45,6 +45,75 @@ public sealed partial class OneViolationOneDiagnosticTests
             STOP RUN.
         """, edition, "COBOL2423");
 
+    /// <summary>A hexadecimal literal whose content is no hexadecimal digit, or no whole number of digit groups, denotes no value
+    /// (§2023:8.3.3.2.3 SR5 and SR6, §2023:8.3.3.5.3 SR4), so no rule about the length of an argument or an operand is decided for it: X"GG" is
+    /// no argument "of zero length" (§2023:15.70.3 AR1) and NX"00G1" is no zero-length literal (§2023:15.59.3 AR3).</summary>
+    [Theory]
+    [InlineData("DISPLAY FUNCTION ORD(X\"GG\")", "COBOL2630")]
+    [InlineData("DISPLAY FUNCTION UPPER-CASE(X\"GG\")", "COBOL2630")]
+    [InlineData("DISPLAY FUNCTION MAX(NX\"00G1\")", "COBOL2630")]
+    [InlineData("DISPLAY FUNCTION MAX(X\"4\")", "COBOL1635")]
+    [InlineData("DISPLAY FUNCTION ORD(X\"GG\" & X\"4142\")", "COBOL2630")]
+    [InlineData("INSPECT W TALLYING N FOR ALL X\"GG\"", "COBOL2630")]
+    [InlineData("STRING W DELIMITED BY X\"GG\" INTO W2", "COBOL2630")]
+    public void AMalformedLiteral_HasNoLengthToJudge(string statement, string code)
+    {
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            AssertOnly($"""
+                IDENTIFICATION DIVISION.
+                PROGRAM-ID. BADLIT.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01  W PIC X(4) VALUE "AB".
+                01  W2 PIC X(4).
+                01  N PIC 9 VALUE 0.
+                PROCEDURE DIVISION.
+                    {statement}
+                    STOP RUN.
+                """, edition, code);
+    }
+
+    /// <summary>COBOL 2002 has the data-address-identifier (§2002:8.4.2.11) and the program-address-identifier (§2002:8.4.2.12), and no
+    /// function-address-identifier, which §2014:8.4.2.12 adds: every place it is written in is refused at 2002 as a construct the edition
+    /// lacks, COBOL0900 alone, and by no rule of the 2014 format.</summary>
+    [Theory]
+    [InlineData("INITIALIZE ADDRESS OF FUNCTION N")]
+    [InlineData("SET PP TO ADDRESS OF FUNCTION N")]
+    [InlineData("SET ADDRESS OF FUNCTION N TO PP")]
+    [InlineData("IF PP = ADDRESS OF FUNCTION N DISPLAY \"X\" END-IF")]
+    [InlineData("CALL \"XX\" USING BY CONTENT ADDRESS OF FUNCTION N")]
+    public void AFunctionAddressBelow2014_IsTheEditionGateOnly(string statement) => AssertOnly($"""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. FNADRCV.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01  N PIC X(8) VALUE "FNADRF".
+        01  PP USAGE PROGRAM-POINTER.
+        PROCEDURE DIVISION.
+            {statement}
+            STOP RUN.
+        """, 2002, "COBOL0900");
+
+    /// <summary>§2023:8.3.3.3.3 SR2: the significand of a floating-point literal "may be signed and shall include a decimal point". The
+    /// sign of the exponent is part of the character-string and no operator, so the missing point is reported alone; COBOL 85 has no
+    /// floating-point literal, and there the sign is an operator without its spaces (§1985:VI.6.2.2).</summary>
+    [Theory]
+    [InlineData("+1E2", 2002, "COBOL1661")]
+    [InlineData("3 * -1E-2", 2014, "COBOL1661")]
+    [InlineData("-1E+2", 2023, "COBOL1661")]
+    [InlineData("+1E2", 85, "COBOL2993")]
+    public void ASignedFloatingLiteralWithoutAPoint_IsTheMissingPointOnly(string expression, int edition, string code) => AssertOnly($"""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. FLTNOPT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01  X PIC 9(4).
+        PROCEDURE DIVISION.
+        P1.
+            COMPUTE X = {expression}.
+            STOP RUN.
+        """, edition, code);
+
     /// <summary>§2023:15.15.3 AR1: "Argument-1 shall be an integer." A national argument breaks it once: the intrinsic
     /// argument-class screen's COBOL1627, alone.</summary>
     [Theory]
