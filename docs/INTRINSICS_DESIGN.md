@@ -764,7 +764,7 @@ itself to the runtime's `CobolDec` overload, which forms ON THE EXACT CARRIER th
 conditioned in and narrows only that:
 
 - **SIN / COS / TAN** — the quadrant q and residue r of |x| = q·π/2 + r, r ∈ [−π/4, π/4]
-  (`CobolIntrinsics.ReduceQuarterTurns`, a decimal Payne–Hanek reduction on the Int128 fixed point: |x|/2π ≡ Sig·g
+  (`QuarterTurnReduction.ReduceQuarterTurns`, a decimal Payne–Hanek reduction on the Int128 fixed point: |x|/2π ≡ Sig·g
   (mod 1) with g = frac(10^Exp/2π), read as three base-10^18 limbs per significand limb (nine for an SDIDI, fifteen for an
   exact wide argument) — 162 or 270 places — of the constant digit string
   `InverseTwoPiDigits`, 6320 places of 1/(2π), enough for the SDIDI's top place 10^6144 plus the reduction;

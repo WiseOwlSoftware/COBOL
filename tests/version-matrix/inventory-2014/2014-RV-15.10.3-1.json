@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.10.3-1",
  "rule-digest": "f61ce510cae2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Asin; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericResults.cs#FromDouble; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#Asin; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericResults.cs#FromDouble; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
  "test-ref": "conformance:cases/15.10@2014-ASIN-function/2014-RV-15_10_3-1; conformance:cases/15.10-ASIN-function/AR-15_10_3-1; conformance:cases/15.10.4-Returned-value-rule/pb65_bounded_returned_value_landing",
  "notes": "§2014:15.10.3 RV1. Arcsine in [-pi/2, pi/2]: both bounds in native and STANDARD-DECIMAL arithmetic (the placed case); values: AR-15_10_3-1, pb65_bounded_returned_value_landing."
 }

@@ -145,7 +145,7 @@ public readonly struct CobolWide
     /// <summary>The magnitude as base-10^18 limbs, least significant first, into <paramref name="limbs"/>
     /// (<see cref="WideLimbs"/> long): long division of the four 64-bit limbs by 10^18, whose partial remainders are below
     /// 10^18 &lt; 2^60, so <c>(remainder &lt;&lt; 64) | limb</c> fits one <see cref="UInt128"/>. The input of the
-    /// quarter-turn reduction (<c>CobolIntrinsics.ReduceQuarterTurns</c>).</summary>
+    /// quarter-turn reduction (<c>QuarterTurnReduction.ReduceQuarterTurns</c>).</summary>
     internal void MagnitudeLimbs(Span<long> limbs)
     {
         const ulong Base = 1_000_000_000_000_000_000UL;   // 10^18

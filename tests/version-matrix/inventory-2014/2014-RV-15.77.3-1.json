@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.77.3-1",
  "rule-digest": "d41351b8b995",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Sin; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericResults.cs#FromDouble",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#Sin; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericResults.cs#FromDouble",
  "test-ref": "conformance:cases/15.82.3-Argument-rule/l1_sin_format_value",
  "notes": "§2014:15.77.3 RV1: QUARTER=+1.000000, NQUARTER=-1.000000, SIXTH=+0.500000, PEAK=IN, OOB=0 would change for a wrong approximation or a value outside [-1, 1]. PASS at 2014."
 }

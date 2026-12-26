@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.14",
  "rule-digest": "c215af628c02",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Cos",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#Cos",
  "test-ref": "conformance:cases/15.20-COS-function/AR-15_20_3-1; conformance:cases/15.20.3-Argument-rule/l1-cos-class-numeric; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_15-p2-2",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Arms: value - COS0, COSPI, COSPI3 OK; argument class - l1-cos-class-numeric ; type numeric - probe only."
