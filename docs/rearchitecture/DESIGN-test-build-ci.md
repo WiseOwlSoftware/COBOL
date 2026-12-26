@@ -265,7 +265,7 @@ The compiler's diagnostics are a first-class catalogue, `DiagnosticCatalog` (`sr
 rule has a `DiagnosticDescriptor` (`Code`, a stable `Id`, `Severity`, `Title`, `IsoSection`, `SuppressKey`), so the version matrix, `--suppress` and per-rule tests key on an address instead of a literal.
 `DiagnosticCatalog.All` reflects the public descriptor fields, so a new descriptor needs no hand-kept list.
 - Every descriptor has a unique `Id`, and codes are unique outside the declared split families.
-- `docs/DIAGNOSTICS.md` is a RENDERED view (`pwsh scripts/gen-diagnostics-doc.ps1`, §3.17.4), never committed.
+- `docs/DIAGNOSTICS.md` is a RENDERED view (`python scripts/gen_diagnostics.py --doc`, §3.17.4), never committed.
 - The diagnostic goldens of net (2) key on these stable codes.
 
 **The wire encoding of a diagnostic is part of the diagnostic**. A message carries its ISO citation, so it
@@ -883,7 +883,7 @@ collide only where they edit the same source.
   generator, never committed. `scripts/rendered_views.py` holds the ONE registry (`VIEWS`): `docs/DRIFT_RULES.md`
   (`drift_rules.py --out`), the conformance statement `docs/CONFORMANCE.md` (`conformance_doc.py --out`, from
   `docs/conformance/`), the `kb/Conformance` burn-down (`gen_conformance_notes.py --out`), `docs/DIAGNOSTICS.md`
-  (`gen-diagnostics-doc.ps1`), the `kb/Reference` and `kb/Grammar` vault views, and the ledger page. A new generated index is
+  (`gen_diagnostics.py --doc`), the `kb/Reference` and `kb/Grammar` vault views, and the ledger page. A new generated index is
   one row there plus a `.gitignore` entry. `rendered_views.py --check`, run by hand, checks per view: not tracked
   (`git ls-files` ∩ outputs = ∅), gitignored when inside the tree, its generator's own `--check` renders it in memory, plus
   a sweep that no tracked `docs/` or `kb/` markdown declares itself generated without a row. Every in-tree FILE view
@@ -891,7 +891,7 @@ collide only where they edit the same source.
   render refuses to overwrite a file at a view's path with no stamp or an edited body, so a hand edit to a gitignored view
   is never lost silently. The stamp has ONE writer, `write_view`: a generator's `--out` reaches it through
   `write_rendered` (stamped at a view's path, the body alone anywhere else, such as the package's copy under `obj/`), and
-  `gen-diagnostics-doc.ps1`, whose render a C# test makes, hands its raw file to `rendered_views.py diagnostics --write`; so
+  a generator that cannot import it hands its raw file to `rendered_views.py <view> --write`; so
   a generator run directly stamps its view exactly as `rendered_views.py` does, and `render_all` fails a generator that
   exits 0 without leaving a stamped view. A view that is only STALE (sources changed, body untouched) is replaced by the
   next render, and "absent" is never stale; a reader that needs a view refuses with the render command when it is absent,

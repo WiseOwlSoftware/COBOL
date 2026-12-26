@@ -571,7 +571,7 @@ def diagnostics_citing(pat: re.Pattern) -> dict:
     if not DIAGNOSTICS_DOC.exists():
         # The table is a RENDERED VIEW (kb/Work PB3026), absent until someone renders it. An empty read here would
         # say "no clause has a diagnostic", the one answer this function must never invent (verdict-evidence invariant).
-        sys.exit(f"{rel} is not rendered — run: pwsh scripts/gen-diagnostics-doc.ps1")
+        sys.exit(f"{rel} is not rendered — run: python scripts/rendered_views.py diagnostics")
     entries = []
     dropped = 0
     for i, line in enumerate(doc_lines(DIAGNOSTICS_DOC), 1):

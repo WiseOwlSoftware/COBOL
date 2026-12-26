@@ -30,6 +30,7 @@ AUDITS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("LINEAGE EDGE: the pairs are current and every read fits", ("scripts/spec/lineage_edge.py", "--check")),
     ("ISO RULE CHAINS are what the texts yield, every run-time citation with its older ones", ("scripts/spec/iso_rule_chains.py", "--check")),
     ("EDITION GATES rest on rules that change", ("scripts/spec/edition_gates.py", "--check")),
+    ("DIAGNOSTIC ROWS are valid and yield the descriptors", ("scripts/gen_diagnostics.py", "--check")),
     ("RULE CHAINS are what the catalogs yield", ("scripts/spec/rule_chains.py", "--check")),
     ("MARGIN LEVELS 2023", ("scripts/spec/measure_margin_levels.py", "--edition", "2023", "--check")),
     ("MARGIN LEVELS 2014", ("scripts/spec/measure_margin_levels.py", "--edition", "2014", "--check")),
