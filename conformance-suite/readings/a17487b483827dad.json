@@ -1,9 +1,7 @@
 {"rule-digest": "a17487b483827dad",
  "parts": [
   {"id": "required", "text": "with more than one library available, text-name is qualified each time it is referenced", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:IV.4.3.8.1", "quote": "If more than one COBOL library is available to the compiler during compilation"},
-  {"id": "one-library", "text": "with one library available it need not be qualified", "observable": "yes", "restricts": "no"},
-  {"id": "unqualified-copy-several-libraries-holding", "text": "an unqualified COPY with several libraries holding the text is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "one-library", "text": "with one library available it need not be qualified", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-XII_2_2-named-libraries", "test-digest": "6ffa7ba73bd20504", "shows": ["required"], "how": "read", "reader": "opus"},
-  {"test": "copy-unqualified-with-two-libraries-85", "test-digest": "56a9723e37ccaccd", "shows": ["unqualified-copy-several-libraries-holding"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_text_name_one_library", "test-digest": "6ae34cbe993b2303", "shows": ["one-library"], "how": "read", "reader": "opus"}]}
