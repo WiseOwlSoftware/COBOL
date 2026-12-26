@@ -17,5 +17,4 @@
   {"test": "r85-report-footing-own-page-above-the-heading-control", "test-digest": "32cc5ffe7a6cf2b7", "shows": ["own-page"], "how": "read", "reader": "opus"},
   {"test": "rw85-footings-within-the-limits-ok", "test-digest": "7e8d151888619f1f", "shows": ["after-footing"], "how": "read", "reader": "opus"},
   {"test": "rw85-report-footing-after-the-footing-line-ok", "test-digest": "f99f59623ad4a4ac", "shows": ["no-footing"], "how": "read", "reader": "opus"},
-  {"test": "rw85-report-footing-on-the-footing-line", "test-digest": "67607ccac8471697", "shows": ["above-no-footing"], "how": "read", "reader": "opus"},
-  {"test": "rw85-report-footing-on-the-page-footing", "test-digest": "7688114becb075f5", "shows": ["above-after-footing"], "how": "read", "reader": "opus"}]}
+  {"test": "rw85-report-footing-on-the-footing-line", "test-digest": "67607ccac8471697", "shows": ["above-no-footing"], "how": "read", "reader": "opus"}]}
