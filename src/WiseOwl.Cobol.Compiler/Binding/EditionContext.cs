@@ -642,6 +642,10 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     public void Error(DiagnosticDescriptor descriptor, string message) =>
         AddError(Record(DiagnosticSeverity.Error, descriptor.Code, message) with { Descriptor = descriptor });
 
+    /// <summary>Report the message <paramref name="arm"/> states, of the diagnostic it belongs to, with the names and values only the site
+    /// has (<see cref="DiagnosticArm.Render"/>).</summary>
+    public void Error(DiagnosticArm arm, params ReadOnlySpan<object?> values) => Error(arm.Descriptor, arm.Render(Edition, values));
+
     /// <summary><see cref="Error(DiagnosticDescriptor, string)"/> for a facility WiseOwl COBOL does not provide (<see cref="Diagnostic.StatesNotProvided"/>).</summary>
     public void NotProvided(DiagnosticDescriptor descriptor, string message) =>
         AddError(Record(DiagnosticSeverity.Error, descriptor.Code, message) with { Descriptor = descriptor, StatesNotProvided = true });
@@ -664,6 +668,9 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <see cref="DiagnosticEmitFormDriftTests"/> keeps it from returning.</summary>
     public void Warning(DiagnosticDescriptor descriptor, string message) =>
         AddWarningOnce(Record(DiagnosticSeverity.Warning, descriptor.Code, message) with { Descriptor = descriptor });
+
+    /// <summary>The <see cref="Warning(DiagnosticDescriptor, string)"/> twin of <see cref="Error(DiagnosticArm, ReadOnlySpan{object?})"/>.</summary>
+    public void Warning(DiagnosticArm arm, params ReadOnlySpan<object?> values) => Warning(arm.Descriptor, arm.Render(Edition, values));
 
     /// <summary>⛔ THE ONE SEAM FOR A NONSTANDARD EXTENSION IN USE (ISO §2023:4.2.10) — every binder
     /// site that ACCEPTS a construct ISO does not define names it through here, with the register row's id

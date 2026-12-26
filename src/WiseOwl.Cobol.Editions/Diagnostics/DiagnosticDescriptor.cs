@@ -52,9 +52,8 @@ public enum DeclinedAnnex
 /// <param name="Severity">The ONE <see cref="DiagnosticSeverity"/> every stage's diagnostic record carries;
 /// every catalogued diagnostic is <see cref="DiagnosticSeverity.Error"/> or <see cref="DiagnosticSeverity.Warning"/>.</param>
 /// <param name="Title">A short human summary of what the diagnostic reports — the <c>docs/DIAGNOSTICS.md</c> row
-/// text and the eventual <c>--explain</c> text. NOT the runtime message: the emitted message is composed at the
-/// call site (many of these diagnostics interpolate item names / ISO §s that only the site has). Converting the
-/// composed messages to descriptor-owned format strings is the broader P7 migration.</param>
+/// text and the eventual <c>--explain</c> text. NOT the runtime message: that is an arm of the diagnostic (<see cref="DiagnosticArm"/>), or
+/// is composed at a call site that does not report through an arm (kb/Work PB7040 to PB7043).</param>
 /// <param name="IsoSection">The ISO/IEC 1989:2023 § (or roadmap) citation this diagnostic enforces.</param>
 /// <param name="SuppressKey">The <c>--suppress</c> family key. <see langword="null"/> ⇒ falls back to
 /// <see cref="Code"/> (so an edition-band code, unique per descriptor, is suppressed by its code; the shared

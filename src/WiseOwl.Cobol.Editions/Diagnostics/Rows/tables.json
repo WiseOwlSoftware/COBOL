@@ -33,6 +33,10 @@
         "cannot drift) and the errors of COPY (COBOL3620 to COBOL3622). Every other diagnostic is a <c>DiagnosticCatalog</c> descriptor.",
         "</summary>"
       ]
+    },
+    {
+      "name": "DiagnosticArms",
+      "doc": "<summary>The messages of the diagnostics of <see cref=\"DiagnosticCatalog\"/>, a class for each diagnostic (<see cref=\"DiagnosticArm\"/>).</summary>"
     }
   ],
   "families": [

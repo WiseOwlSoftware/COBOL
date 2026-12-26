@@ -971,19 +971,19 @@ names a row, a shared name that is in its table) and the C# to the rows, byte fo
 descriptors. The two descriptor records stay two types: they serve two reporting channels with different contracts (a positional message
 template in the front end's bag; a title, a citation and the suppression behaviour in the edition catalog), and the duplicated RULE, code
 allocation, is unified by the one store. `DESIGN-edition-rules.md` section 6.2 designs what a row becomes when its rules are data too.
-*The message is part of the row.* A catalog descriptor states its rule text and its citation once, as one or
-more ARMS: `{ name, template, citations }`. `template` is the message a site composes today, with a positional hole for each
-name or value the site supplies and a hole for each citation; a citation is the four edition slots `EditionInfo.Cite` takes
-(1985, later, 2002, 2014), so an arm renders the clause of the edition in force. The arms are a column of the descriptor record
-(`DiagnosticDescriptor.Arms`), so the row schema above, the union of the records, carries them whichever of the two changes
-lands first. The emit seam is `EditionContext.Error` and `EditionContext.Warning` over an arm and the site's arguments (and the
-`Report` factories of the bound error nodes over the same pair): the seam renders the template, and a site supplies names and
-values only. `IsoSection` is derived, the union of the arms' citations, and `Title` is the summary the rendered document
-prints (a one-arm descriptor's is its template with the holes named). The citation analyzers read the arm's slots. The
-migration is a rewriter's, by file set: each slice moves emit calls that still pass a descriptor with a composed string,
-and the last slice deletes the string-taking overloads, after which no emit call outside the catalog can carry a
-citation. The arm, the seam, the rewriter and the first slice are one step; the later slices and the deletion are steps
-after it, notes of the register.
+*The message is part of the row.* A row states each message of its diagnostic once, as an ARM of its `arms` column:
+`{ name, template, citations }`. `template` is the message with a hole for each name or value the site supplies (`{0}`) and for each
+citation (`{cite0}`, or `{rule0}` with its standard named); a citation is the four slots `EditionInfo.Cite` takes, every one written, so an
+arm renders the clause of the edition in force. A null `y1985` is the rule the lineage derives from the 2023 one, as `CiteByChain` reads it.
+The generator writes an arm as `DiagnosticArms.<row>.<name>`, a `DiagnosticArm` that holds its descriptor; the descriptor does not list
+its arms, because a record that did would compare and print them with itself, and no reader at run time asks for them. The emit seam is
+`EditionContext.Error` and `EditionContext.Warning` over an arm and the site's values (and the `Report` factories of the bound error nodes
+over the same pair): the arm renders the message, and a site supplies names and values only. A count of values other than the template's
+throws. `gen_diagnostics.py` judges the shape of an arm (each hole a value or a citation, each edition's rule in the slot that edition
+prints), and `rule_chains.py` and `edition_cite_sites.py` judge its slots with the calls that cite by edition.
+The emit sites move by a rewriter, by file set (kb/Work PB7040 to PB7042). An arm is written into its diagnostic's own row file, so two slices
+touch a common file only where they report one diagnostic. The last step (PB7043) deletes the string-taking overloads, after which
+no emit call outside the rows can carry a citation, and generates `IsoSection` as the union of the arms' citations.
 
 **(3) `WiseOwl.Cobol.Runtime.CobolIntrinsics`** (its partials: `Dec`, `Exact`, `Float`, `NumvalLocale`,
 `RealArgs`, `Select`, `Text`, `TwoPi`; `Intrinsics/` under the root namespace); its members are emitted text
