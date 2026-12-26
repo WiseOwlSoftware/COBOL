@@ -121,7 +121,7 @@ LINES 002
 ## Proven by
 
 <!-- generated:proven-by -->
-27 conformance-suite test(s) name a rule of this entry in their header:
+28 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.27-GLOBAL/global-clause-at-level-77`
 - `conformance-suite/cases/13.18.27-GLOBAL/global-clause-below-level-1`
@@ -148,6 +148,7 @@ LINES 002
 - `conformance-suite/cases/X.4.6@1985-GLOBAL-CLAUSE/global-redefinition-leaves-its-object-local-85`
 - `conformance-suite/cases/X.4.6@1985-GLOBAL-CLAUSE/linkage_record_without_global`
 - `conformance-suite/cases/X.4.6@1985-GLOBAL-CLAUSE/pb6010-cd-record-global-85`
+- `conformance-suite/cases/X.4.6@1985-GLOBAL-CLAUSE/pb6010-cd-record-global-85-control`
 - `conformance-suite/cases/X.4.6@1985-GLOBAL-CLAUSE/pb7033_global_data_rules_85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5628_release_in_called_contained_program_85`
 <!-- /generated:proven-by -->

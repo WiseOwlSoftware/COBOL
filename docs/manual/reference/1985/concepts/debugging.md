@@ -154,12 +154,13 @@ DONE
 ## Proven by
 
 <!-- generated:proven-by -->
-36 conformance-suite test(s) name a rule of this entry in their header:
+37 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5466-debugging-line-no-mode-parses-both-ways`
 - `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/1985-GR-VI_7_2-p3`
 - `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/1985-GR-VI_7_3-p1`
 - `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/1985-SR-VI_7_3-p4`
+- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/debugging-line-in-the-data-division-85`
 - `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/debugging_line_of_a_contained_program_85`
 - `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/pb5924-debug-line-both-ways-runs-85`
 - `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/pb5924-debug-line-not-source-syntax-85`

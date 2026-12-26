@@ -277,7 +277,7 @@ conditional variable holds one of the values, or a value within one of the range
 ## Proven by
 
 <!-- generated:proven-by -->
-131 conformance-suite test(s) name a rule of this entry in their header:
+133 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws`
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws-ok`
@@ -405,6 +405,8 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/r85-report-value-out-of-range-control`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/r85-report-value-truncated`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/r85-report-value-truncated-control`
+- `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/report-value-negative-for-an-unsigned-item-85`
+- `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/report-value-negative-for-an-unsigned-item-85-control`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/rw85-alphanumeric-value-numeric`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/rw85-numeric-value-nonnumeric`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/rw85-sign-and-value-ok`

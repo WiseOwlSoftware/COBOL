@@ -517,7 +517,7 @@ LENGTH 0005 END KEY 2 STATUS 00
 ## Proven by
 
 <!-- generated:proven-by -->
-128 conformance-suite test(s) name a rule of this entry in their header:
+129 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-24`
 - `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-6-2`
@@ -568,6 +568,7 @@ LENGTH 0005 END KEY 2 STATUS 00
 - `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/cd-output-record-required-refusal-control`
 - `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/cd-output-second-record-alone-has-value`
 - `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/cd-output-second-value`
+- `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/cd-output-table-name-not-unique`
 - `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/cd-output-without-record`
 - `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/cd-record-area-redefinition`
 - `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/cd-same-data-names-in-two-entries`

@@ -252,7 +252,7 @@ Y = 8
 ## Proven by
 
 <!-- generated:proven-by -->
-125 conformance-suite test(s) name a rule of this entry in their header:
+126 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.2-Procedure-division-structure/declaratives-header-missing`
 - `conformance-suite/cases/14.2-Procedure-division-structure/declaratives-header-missing-ok`
@@ -293,6 +293,7 @@ Y = 8
 - `conformance-suite/cases/IV.6.4.1@1985-General-Description/1985-SR-IV_6_4_1_2-p4-control`
 - `conformance-suite/cases/IV.6.4.1@1985-General-Description/declaratives-without-end-declaratives-85`
 - `conformance-suite/cases/IV.6.4.1@1985-General-Description/declaratives-without-end-declaratives-85-control`
+- `conformance-suite/cases/IV.6.4.1@1985-General-Description/paragraph-after-declaratives-85`
 - `conformance-suite/cases/IV.6.4.1@1985-General-Description/pb5924-declaratives-first-85`
 - `conformance-suite/cases/IV.6.4.1@1985-General-Description/pb5924-declaratives-not-first-85`
 - `conformance-suite/cases/IV.6.4.1@1985-General-Description/pb5924-declaratives-not-first-85-control`

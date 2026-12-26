@@ -458,11 +458,13 @@ WRITTEN BY ADDLINE
 ## Proven by
 
 <!-- generated:proven-by -->
-111 conformance-suite test(s) name a rule of this entry in their header:
+114 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb773_legal_file_control_entries_85`
 - `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read`
 - `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read-control`
+- `conformance-suite/cases/13.4.5-File-description/fd-code-set-relative`
+- `conformance-suite/cases/13.4.5-File-description/fd-code-set-relative-control`
 - `conformance-suite/cases/13.4.5-File-description/fd-linage-indexed`
 - `conformance-suite/cases/13.4.5-File-description/fd-linage-indexed-ok`
 - `conformance-suite/cases/13.4.5-File-description/pb1171-report-fd-record-entry`
@@ -568,6 +570,7 @@ WRITTEN BY ADDLINE
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-report-file-entry-without-indicator-control`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-report-file-of-relative-organization`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-report-file-of-relative-organization-control`
+- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/report-file-of-indexed-organization-85`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb7034_report_clause_and_rd_forms_85`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-i-o`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-input`
