@@ -18948,6 +18948,12 @@
     "reached": false,
     "why": "Each of the five RELEASE statements names SF-REC, a record of four characters, the one record of a sort file without a RECORD clause: none is outside a record range."
    }
+  },
+  "w85_l1_open_optional_input_absent": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The values shown are 05 (OPEN INPUT of an absent optional file), 10 (READ) and 23 (START, random READ): §1985:IX.1.3.4 and §2002:9.1.12 give each the same value and the same meaning."
+   }
   }
  }
 }
