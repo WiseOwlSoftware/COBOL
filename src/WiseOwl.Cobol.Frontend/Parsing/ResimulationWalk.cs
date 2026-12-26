@@ -30,7 +30,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// failed prediction leaves it at the decision's first token, not at the token it reports.</para></summary>
 internal sealed class ResimulationWalk : ParserATNSimulator
 {
-    /// <summary>How far past the parser a closed format's residue may stand (<c>ParseErrorDiagnoses.ClosedFormatResidue</c>,
+    /// <summary>How far past the parser a closed format's residue may stand (<c>ClosedFormatResidues.ClosedFormatResidue</c>,
     /// <c>WrittenResidueItem</c>), and how many words a phrase may hold (<see cref="TakesPhraseAt"/>): a clause-list
     /// prediction that failed further ahead than this is not at a position anyone would call the list's place, and the 0g
     /// hint says nothing. It bounds those readings only, never a walk to a token (<see cref="To"/>): a dangling decision

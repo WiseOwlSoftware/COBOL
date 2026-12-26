@@ -96,13 +96,13 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         }
         // A foreign word run that the next entry follows with its period missing: the run is refused by
         // name in a report of its own, and this one is the missing period's, which the recovery conjures and goes on from.
-        if (at.EndsARunBeforeTheNextSentence && ParseErrorDiagnoses.ClosedFormatResidue(recognizer, at, predictionFailedAt: false) is { Format: var runFormat }
-            && ParseErrorDiagnoses.ResidueRefusal(recognizer, at, runFormat) is { Subject: { } opening } refusal && NoteRunRefused(opening))
+        if (at.EndsARunBeforeTheNextSentence && ClosedFormatResidues.ClosedFormatResidue(recognizer, at, predictionFailedAt: false) is { Format: var runFormat }
+            && ClosedFormatResidues.ResidueRefusal(recognizer, at, runFormat) is { Subject: { } opening } refusal && NoteRunRefused(opening))
         {
-            Notify(recognizer, opening, ParseErrorDiagnoses.BuildMessage(opening, ErrorKind.UnwantedToken, [refusal]), e);
+            Notify(recognizer, opening, ParseErrorReport.BuildMessage(opening, ErrorKind.UnwantedToken, [refusal]), e);
         }
         var hints = ParseErrorDiagnoses.GuessCobolIntent(recognizer, at);
-        if (!ParseErrorDiagnoses.HasStructuralHint(hints) && at.Carried is { } carried)
+        if (!ParseErrorReport.HasStructuralHint(hints) && at.Carried is { } carried)
         {
             if (Reported(carried)) return;
             carried.LeftStatementPrintingTheToken = at.LeftStatementPrintingTheToken;
@@ -152,7 +152,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         _fault.NamedAReservedWordUse = violation is not null && named == at.Token;
         if (violation is null && hints.Count > 0 && hints.MinBy(h => h.Rank) is { Unclosed: { } unclosed } && at.Token.Type == CobolLexer.DOT)
             _ledger.NoteUnclosed(unclosed.Statement, unclosed.Terminator);
-        // A refusal about an earlier token stands at that token (ParseErrorDiagnoses.DiagnosticHint.Subject).
+        // A refusal about an earlier token stands at that token (DiagnosticHint.Subject).
         var subject = violation is null ? hints.OrderBy(h => h.Rank).FirstOrDefault().Subject : null;
         // A word that ends in a hyphen is refused once, as a word (COBOL2773, WordCharacterScreen); the parse's death at the token after
         // its split-off hyphen is that fault's consequence, recovered from as any fault is, counted, and never reported twice.
@@ -175,7 +175,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         ParseError Diagnosis() => violation is not null ? RefusalOfTheWord(recognizer, named, at, violation)
             // ⛔ ONE FAULT, ONE WORDING: which decision met the word after a dangling level-number is the
             // grammar's shape (a data entry's optional name, a section's entry loop) and tells the user nothing.
-            : ParseErrorDiagnoses.BuildMessage(subject ?? at.Token, at.EntrySlotYields ? ErrorKind.InputMismatch : kind, hints);
+            : ParseErrorReport.BuildMessage(subject ?? at.Token, at.EntrySlotYields ? ErrorKind.InputMismatch : kind, hints);
     }
 
     /// <summary>What the report says of the reserved word <paramref name="named"/>: that it is no name (<paramref name="violation"/>), except
@@ -244,7 +244,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// <para>But where §2023:8.9 reserves the word the token IS its keyword, and the rule is broken only by a USE of it as a
     /// user-defined word. Three readings of the source say it does not use it so:
     /// <list type="bullet">
-    /// <item>the token is an explicit scope terminator no open statement owns (<see cref="ParseErrorDiagnoses.UnownedScopeTerminator"/>, hint
+    /// <item>the token is an explicit scope terminator no open statement owns (<see cref="ScopeTerminatorOwnership.UnownedScopeTerminator"/>, hint
     /// 13's COBOL0306, read from the ATN), written where a statement may end (<see cref="OffendingPosition.AStatementMayEndBefore"/>). ISO §2023:14.5.3.2: "The
     /// scope of a statement may be explicitly terminated by using its associated scope terminator as specified in Table
     /// 12": END-DISPLAY after a complete MOVE is that terminator with no DISPLAY to end, exactly as END-ADD there is,
@@ -286,7 +286,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             return null;
         if (isTheLocaleName) return violation;
         // No terminator ends a statement where an entry's name is due: END-IF there is a reserved word written as a name.
-        if (!at.EntryNameIsDue && ParseErrorDiagnoses.UnownedScopeTerminator(at.Token.Type, at.OpenRules()) is not null && at.AStatementMayEndBefore())
+        if (!at.EntryNameIsDue && ScopeTerminatorOwnership.UnownedScopeTerminator(at.Token.Type, at.OpenRules()) is not null && at.AStatementMayEndBefore())
             return null;
         // A verb that is its sentence's only word (`FREE.`) is a use of the word as a name only where a procedure reference
         // elsewhere shows one; with none it is the verb's statement lacking its operand, whose own report stands
@@ -299,7 +299,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         // A word where a closed format's clause list stands is a clause the format does not print, which that format's own
         // refusal names (hint 0g, COBOL1941 and its twins): it is not used as a name, whatever the value
         // clause before it could still take (PROPERTY WITH NO GET SET.).
-        if (ParseErrorDiagnoses.ClosedFormatResidue(recognizer, at, at.PredictionFailedAt) is not null) return null;
+        if (ClosedFormatResidues.ClosedFormatResidue(recognizer, at, at.PredictionFailedAt) is not null) return null;
         // No statement begins in the data division, so a verb where the entry's name is due is never the next statement's.
         return at.TakesAUserWord() && (at.EntryNameIsDue || !NextStatementBegins(parser, at)) ? violation : null;
     }
@@ -333,7 +333,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// its phrase's remaining words (TIMES, CHARACTERS) are met by the enclosing list as a clause or a statement of
     /// their own, with a false COBOL1941/COBOL1970/COBOL0306 for each. A MISSING token is no such fault: the recovery
     /// conjures it and the rule goes on, so there is no tail to place.</summary>
-    private static bool OrphansItsTail(List<ParseErrorDiagnoses.DiagnosticHint> hints, ErrorKind kind)
+    private static bool OrphansItsTail(List<DiagnosticHint> hints, ErrorKind kind)
         => EndsAConstructEarly(hints)
            || (kind != ErrorKind.MissingToken && hints.Count > 0
                && hints.MinBy(h => h.Rank) is { LeavesNoTail: false } first
@@ -349,9 +349,9 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// COBOL2073: the EVALUATE or PERFORM has taken its one) and an explicit scope terminator no open statement owns
     /// (hint 13, COBOL0306). All are found AFTER the parser has ended the statements around the word, because an
     /// optional END-x (and the lack of a phrase) lets every rule end where its next token is not its own and defers the
-    /// refusal to the sentence's period. The code that wins the message is the test, as <see cref="ParseErrorDiagnoses.BuildMessage"/>
+    /// refusal to the sentence's period. The code that wins the message is the test, as <see cref="ParseErrorReport.BuildMessage"/>
     /// picks it.</summary>
-    private static bool EndsAConstructEarly(List<ParseErrorDiagnoses.DiagnosticHint> hints)
+    private static bool EndsAConstructEarly(List<DiagnosticHint> hints)
         => hints.Count > 0 && hints.MinBy(h => h.Rank).Code
                is var code && (code == Diagnostics.DiagnosticDescriptors.COBOL2269.Code
                                || code == Diagnostics.DiagnosticDescriptors.COBOL2073.Code
@@ -412,7 +412,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// (<see cref="ProcedureNameReadings.procedureHeaderHere"/>), whose semantic predicate refuses it where no procedure
     /// reference elsewhere names the word (<see cref="ProcedureNameReadings.SentenceIsTheVerbsStatement"/>): the statement
     /// alternative dies at the period and the sole survivor, the header, is refused at the start token, so ANTLR's
-    /// exception stands at the verb (<see cref="ParseErrorDiagnoses.IsPredictionFailedAt"/>). The two are one fault of one shape, the
+    /// exception stands at the verb (<see cref="OffendingPosition.PredictionFailedAt"/>). The two are one fault of one shape, the
     /// missing operand, and are reported at one token: the period, where the exception of a verb whose only reading is
     /// the statement already stands.</summary>
     private static IToken? FaultOfABareVerb(Parser recognizer, NoViableAltException e)
@@ -421,7 +421,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             : null;
 
     /// <summary>⛔ A RESIDUE REFUSED WHERE ITS PREDICTION FAILED IS CONSUMED AS ONE RUN. When the 0g arm
-    /// names the decision's first token as a closed format's residue (<see cref="ParseErrorDiagnoses.ClosedFormatResidue"/> with
+    /// names the decision's first token as a closed format's residue (<see cref="ClosedFormatResidues.ClosedFormatResidue"/> with
     /// <c>predictionFailedAt</c>: a word a text-predicated clause refused, or a reserved word such as the CHARACTER of
     /// <c>OBJECT-COMPUTER. XYZ CHARACTER FOO IS X.</c>), the base recovery resynchronizes on the first token of the
     /// recovery set, and the run's own tokens are in it: an IDENTIFIER is in nearly every recovery set, because the
@@ -450,7 +450,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         var input = (ITokenStream)recognizer.InputStream;
         if (e is NoViableAltException { OffendingToken: { } word } && IsPredictionFailedAt(e, word)
             && input.LT(1).TokenIndex == word.TokenIndex
-            && ParseErrorDiagnoses.ClosedFormatResidue(recognizer, new OffendingPosition(recognizer, word), predictionFailedAt: true) is { } residue)
+            && ClosedFormatResidues.ClosedFormatResidue(recognizer, new OffendingPosition(recognizer, word), predictionFailedAt: true) is { } residue)
         {
             recognizer.Consume();
             ConsumeUntil(recognizer, GetErrorRecoverySet(recognizer).Subtract(ParserGrammarFacts.ResidueRunTokens(residue.Production)));
@@ -923,14 +923,14 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         if (token.Type is CobolLexer.IDENTIFIER or TokenConstants.EOF || atn.NextTokens(state).Contains(token.Type))
             return false;   // the production takes an IDENTIFIER itself; a token the rule continues with is legal
         // A word (a reserved word is the candidate) or a literal the production does not open with — in the data
-        // division's form, one that begins with an unsigned integer; ParseErrorDiagnoses.ClosedFormatResidue
+        // division's form, one that begins with an unsigned integer; ClosedFormatResidues.ClosedFormatResidue
         // decides.
         // A run the next entry follows with its period forgotten is not the Sync's: the missing period is the report there
         // (the run is refused beside it).
         var at = new OffendingPosition(recognizer, token);
-        return (ParseErrorDiagnoses.IsLiteral(token) || token.Text is [var first, ..] && char.IsAsciiLetter(first))
+        return (FaultTokenFacts.IsLiteral(token) || token.Text is [var first, ..] && char.IsAsciiLetter(first))
                && !atn.NextTokens(state, recognizer.Context).Contains(token.Type)
-               && ParseErrorDiagnoses.ClosedFormatResidue(recognizer, at, predictionFailedAt: false) is not null
+               && ClosedFormatResidues.ClosedFormatResidue(recognizer, at, predictionFailedAt: false) is not null
                && !at.EndsARunBeforeTheNextSentence;
     }
 

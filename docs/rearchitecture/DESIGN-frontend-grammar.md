@@ -1473,7 +1473,7 @@ reference formats, and the only place source comments are recognized. Its model:
   span, `MissingPeriodStream.IsVirtual`) before every area-A opening whose previous program-text token is no period, so the
   entry or sentence ends there by the grammar's own rule, and `CobolParserCoreBase.MissingPeriods` counts them into
   `NumberOfSyntaxErrors`. The report is the one COBOL0307 sentence (`MissingPeriodStream.Violations`, built by the one
-  `ParseErrorDiagnoses.BuildMessage`, "missing token before" the opening, since the period is the missing token) at the
+  `ParseErrorReport.BuildMessage`, "missing token before" the opening, since the period is the missing token) at the
   opening, placed among the parse's reports by position. A foreign run the virtual period ends (the error production's
   node whose last token precedes it: `01 W-X PIC X FOO` then `05 W-Y`) is refused by name before it, in a report of its
   own (`ClosedFormats.RefusalOf`, the refusal `ClosedFormatPass` makes, which a unit with the missing period never reaches),
@@ -1806,7 +1806,7 @@ target:
   END-…) is no terminator. It carries no edition logic: edition diagnosis lives in the
   `VersionConformancePass` (§3.2), and the recogniser call (`CobolErrorStrategy.cs:113`) is gone with the
   recogniser. It hosts the token-keyed vendor JSON/XML→COBOL0313 hint (§3.4), and the two §3.11 arms.
-- ⛔ **The report travels typed**: `ParseErrorDiagnoses.BuildMessage` returns a `ParseError` (code,
+- ⛔ **The report travels typed**: `ParseErrorReport.BuildMessage` returns a `ParseError` (code,
   message), and `CobolParserCoreBase.NotifyParseError` counts it and hands it to an `IParseErrorSink` (`CobolErrorListener`)
   as it is; no `[code] message` string is written or parsed back. The hints and their arms live in `ParseErrorDiagnoses`
   (an ordered `Arms` table, `HintRank`; declared in `CobolErrorStrategy.cs` for now), the recovery's left-statement records in `RecoveryLedger`, the re-simulation in

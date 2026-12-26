@@ -1544,14 +1544,13 @@ the recovery reads (`ReportedFault`, one record); `RecoveryLedger` (the statemen
 `UnitTailDiscard`; `ResimulationWalk` (with `Admitted`, `ResidueProbe`); `OffendingPosition`; `ParseErrorDiagnoses` (its own file,
 `ParseErrorDiagnoses.cs`, with `ErrorKind` and `HintRank`, since the 1985 code-read store was retired on 2026-12-16; the
 `DiagnosticHint` record ranked by `HintRank`, the ordered `Arms` table whose runner applies the structural-hint rule once,
-the sentence builders, `BuildMessage`); `StatementNames` and `ParseTreeTail` (the statement naming and tree-tail walks the
+the sentence builders; the report is `ParseErrorReport`'s, (21)); `StatementNames` and `ParseTreeTail` (the statement naming and tree-tail walks the
 others share); `ParseError` and `IParseErrorSink` (the typed report, `CobolParserCoreBase.NotifyParseError`), and
 `SyntaxErrorCauseNotes` (the listener's three cause readers, one location mapping, one once-per-cause set).
-*Seams:* `ParseErrorDiagnoses.GuessCobolIntent(Parser, OffendingPosition)` and `BuildMessage`; `RecoveryLedger`'s
+*Seams:* `ParseErrorDiagnoses.GuessCobolIntent(Parser, OffendingPosition)` and `ParseErrorReport.BuildMessage`; `RecoveryLedger`'s
 `NoteLeft`/`TakesTheTerminatorAhead`/`EndsAStatementTheRecoveryLeft`; `ResimulationWalk.To`/`After`/`AdmittedAt`;
 `IParseErrorSink.ParseError`. The strategy nests no concern but its verdict, every arm is one row of the table, no arm
-asks the structural rule itself, and every rank is a `HintRank`. The decomposition was one change; the file move of `ParseErrorDiagnoses` (and `UnownedScopeTerminator`
-with it) is step 1 of (21).
+asks the structural rule itself, and every rank is a `HintRank`. The decomposition was one change.
 
 **(12) `WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder`** — the binder step 7 of (1) carved whole out of
 `DataBinder`'s `Reports` partial; a later review found it.
@@ -1981,8 +1980,8 @@ expression emitter over it, the one back edge, inside one owner.
 end tests make. Each arm lands in the type its root names, and a lowering that is more than an arm (a pattern's decision tree)
 is a type of its own from the start.
 
-**(21) `WiseOwl.Cobol.Frontend.Parsing.ParseErrorDiagnoses`** (in `CobolErrorStrategy.cs`; a target type of (11), grown past the
-line). *Responsibilities, from the members.* The hint catalogue (`Fault`, the ordered `Arms` table, its runner
+**(21) `WiseOwl.Cobol.Frontend.Parsing.ParseErrorDiagnoses`** (landed; a target type of (11) that had grown past the
+line). *Responsibilities it held.* The hint catalogue (`Fault`, the ordered `Arms` table, its runner
 `GuessCobolIntent`, the arms and their sentence builders); the report (`DiagnosticHint`, `HasStructuralHint`, `BuildMessage`),
 which `CobolErrorStrategy` and `MissingPeriodStream` also make hints for; the closed-format residue (`ClosedFormatResidue`,
 `ResidueRefusal`, `Residue`, `WrittenResidueItem`), a structural question the strategy's recovery and `ResimulationWalk` ask
@@ -1999,7 +1998,7 @@ catalogue); `ParseErrorDiagnoses` keeps the catalogue, with
 OffendingPosition)`, unchanged.
 *The catalogue stays one type:* its arms are rows of one ordered table whose runner applies the structural-hint rule once,
 and a type per arm family would split the order the table exists to state.
-*Order:* the file move (11) left, then the report, the two readers and the shared helpers. *Proof:* §4, the diagnostic stream of every negative fixture.
+*Proof:* §4, the diagnostic stream of every negative fixture.
 
 **(22)–(24): types the review found.** A later review found three types of more than one responsibility that no entry
 above designs: `ArithmeticEmitter` and `KeyedConnector`, which the measurement lists by size, and `MetadataRepositoryProvider`,
