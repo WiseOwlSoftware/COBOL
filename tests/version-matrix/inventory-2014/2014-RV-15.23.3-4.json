@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.23.3-4",
  "rule-digest": "5dfc4bbc94aa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.DisplayOf",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#ConversionFunctions.DisplayOf",
  "test-ref": "conformance:cases/15.21@2002-DISPLAY-OF-FUNCTION/2002-RV-15_21_3-4; conformance:cases/15.21@2002-DISPLAY-OF-FUNCTION/g2-display-of-substitution-argument",
  "notes": "§2014:15.23.3 RV4, run at 2014: lengths 5 and 3 follow the number of characters of argument-1, and 3 with argument-2 present."
 }

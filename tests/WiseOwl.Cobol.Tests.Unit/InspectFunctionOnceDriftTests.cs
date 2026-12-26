@@ -70,8 +70,8 @@ public sealed class InspectFunctionOnceDriftTests
                05 QP PIC X VALUE "X".
             01 S PIC X(3) VALUE "B1X".
             """, """INSPECT S TALLYING QT FOR ALL "B" QT FOR ALL FUNCTION UPPER-CASE(Q)""");
-        Assert.Equal(1, Count(cs, @"CobolIntrinsics\.UpperCase\("));
-        Assert.Matches(@"\b__insOp\d+_0 = CobolIntrinsics\.UpperCase\(", cs);
+        Assert.Equal(1, Count(cs, @"TextFunctions\.UpperCase\("));
+        Assert.Matches(@"\b__insOp\d+_0 = TextFunctions\.UpperCase\(", cs);
         Assert.Equal(1, Count(cs, @"CobolInspect\.Tally\("));
     }
 }

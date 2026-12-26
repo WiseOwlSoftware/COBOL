@@ -211,7 +211,7 @@ public sealed class ConstantFoldDifferentialTests : WiseOwlCobolTestBase
     [InlineData(2023, "FUNCTION EXP(1.5E0)", "NumericFunctions.Exp")]
     [InlineData(2023, "FUNCTION MOD(5, 0)", "NumericFunctions.Mod")]
     [InlineData(2023, "FUNCTION FACTORIAL(-1)", "NumericFunctions.Factorial")]
-    [InlineData(2023, "FUNCTION CHAR(0)", "CobolIntrinsics.Char")]
+    [InlineData(2023, "FUNCTION CHAR(0)", "TextFunctions.Char")]
     [InlineData(2023, "FUNCTION INTEGER-OF-DATE(20230229)", "CobolDate.IntegerOfDate")]
     public void AValueTheRunFixes_IsNotFolded(int edition, string call, string body)
     {

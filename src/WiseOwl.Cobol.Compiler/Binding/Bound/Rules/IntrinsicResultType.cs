@@ -79,7 +79,7 @@ internal static class IntrinsicResultType
         {
             ValueBound.ByArguments => false,
             ValueBound.ByBooleanPositions => args is [{ } boolean, ..]
-                && (BooleanLengths.GreatestPositions(boolean) is not { } positions || positions > CobolIntrinsics.ScaledBooleanPositions),
+                && (BooleanLengths.GreatestPositions(boolean) is not { } positions || positions > ConversionFunctions.ScaledBooleanPositions),
             ValueBound.ByFactorial => args switch
             {
                 [BoundNumericLiteral literal, ..] => !NumericLiteral.TryGetIntegerValue(literal.Text, out Int128 n) || n > NumericFunctions.ScaledFactorialArgument,

@@ -8,5 +8,5 @@
   the bits 101, which are A0. E0 is the bits 111, and `§2023:15.19.4 RV4` pads to a whole national character, four digits.
   **Determination:** both examples are errors of the text. `CONVERT (X"41" HEX ANUM)` is refused (COBOL1514; EC-ARGUMENT-FUNCTION for an
   argument whose content is known at run time), and example c's reference returns 31303100, or A000 for an item of usage bit.
-  Code: `CobolIntrinsics.Convert`. Witnesses: `conformance:wiseowl/cases/15.19-CONVERT-function/pb9204-convert-one-hexadecimal-digit`
+  Code: `ConversionFunctions.Convert`. Witnesses: `conformance:wiseowl/cases/15.19-CONVERT-function/pb9204-convert-one-hexadecimal-digit`
   and `conformance:wiseowl/cases/15.19-CONVERT-function/pb9204_convert_note_3_example_c`.

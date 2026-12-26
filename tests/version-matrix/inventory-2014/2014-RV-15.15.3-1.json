@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.15.3-1",
  "rule-digest": "ce3746ce1857",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.CharNational; src/WiseOwl.Cobol.Runtime/Values/Text/LiteralPhraseCollation.cs#CharAt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#TextFunctions.CharNational; src/WiseOwl.Cobol.Runtime/Values/Text/LiteralPhraseCollation.cs#CharAt",
  "test-ref": "conformance:cases/15.16-CHAR-NATIONAL-function/RV-15_16_4-1; conformance:cases/12.3.6-OBJECT-COMPUTER/alphabet_national; conformance:cases/15.16.4-Returned-value-rules/char_national",
  "notes": "§2014:15.15.3 RV1, run at 2014: a literal-phrase national sequence gives Q and R at 1 and 2; the native sequence gives A at 66 (char_national EQ=YES)."
 }

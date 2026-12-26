@@ -24,7 +24,7 @@
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
-      "path": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs",
+      "path": "src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs",
       "match": "System.Numerics.BigInteger",
       "ordinal": 1,
       "reason": "tolerated debt that no note decides: BASECONVERT accumulates the value of an argument of any length"

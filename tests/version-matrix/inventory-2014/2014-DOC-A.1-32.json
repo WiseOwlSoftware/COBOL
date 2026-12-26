@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-32",
  "rule-digest": "7e5759fc1a81",
  "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-32; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Ord; src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs#ReadSourceText; src/WiseOwl.Cobol.Frontend/Common/SourceTextDecoder.cs#Decode; src/WiseOwl.Cobol.Frontend/Diagnostics/SourceTextFindings.cs#SourceTextFindings.Read",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-32; src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#Ord; src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs#ReadSourceText; src/WiseOwl.Cobol.Frontend/Common/SourceTextDecoder.cs#Decode; src/WiseOwl.Cobol.Frontend/Diagnostics/SourceTextFindings.cs#SourceTextFindings.Read",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions_wide",
  "notes": "§2014:A.1 item 32. Condition absent: the compile-time and runtime sets are one. The case MATCHes at 2014."
 }

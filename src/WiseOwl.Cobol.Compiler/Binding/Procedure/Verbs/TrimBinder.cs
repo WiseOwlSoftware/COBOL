@@ -44,7 +44,7 @@ internal sealed class TrimBinder(BinderContext ctx, IntrinsicArgumentBinder argu
                     if (sawKeyword) return Malformed("the [LEADING|TRAILING] group appears more than once");
                     // A table(ALL) in argument-1's place stands for argument-1 alone when one element is in its range; a range
                     // of several puts an argument-2 before the keyword, known here for a fixed table and asked at run time for a
-                    // run-time range (CobolIntrinsics.TrimEnumerated; docs/conformance/3/D-ALL-SUBSCRIPT-ARGUMENTS.md).
+                    // run-time range (TextFunctions.TrimEnumerated; docs/conformance/3/D-ALL-SUBSCRIPT-ARGUMENTS.md).
                     if (operands.Count > 1 || operands[0] is BoundFieldOperand { Place: TableAllPlace { StaticCount: > 1 } })
                         return Malformed($"{kw} follows an argument-2");
                     mode = kw == "LEADING" ? 1 : 2;

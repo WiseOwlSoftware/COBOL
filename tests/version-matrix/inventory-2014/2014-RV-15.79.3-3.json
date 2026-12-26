@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.79.3-3",
  "rule-digest": "629f7e68a3ba",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#StandardCompare",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#StandardCompare",
  "test-ref": "conformance:cases/15.69@2002-STANDARD-COMPARE-FUNCTION/g2-stdcmp-argument-classes; conformance:cases/15.85-STANDARD-COMPARE-function/RV-15_85_4-3",
  "notes": "Without the national conversion the R3 equalities (R3AN, R3LIT, R3NE) would not print =. Arms: national argument-1 (R3NX) and national argument-2 (R3XN, R3AN)."
 }

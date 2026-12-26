@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.13.3-1",
  "rule-digest": "b00a0a373458",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LiteralPhraseCollation.cs#Weight; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Char",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LiteralPhraseCollation.cs#Weight; src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#Char",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb59_char_representative; conformance:cases/12.3.7-SPECIAL-NAMES/ca26_char_unicode_pcs",
  "notes": "§2002:15.13.3 RV1: \"The returned value shall be the character in the alphanumeric program collating sequence having the ordinal position specified by argument-1\". Observed at --std 2002: under an alphabet with ALSO, the first character defined is returned, and ORD gives the shared position. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.15.4-1).",
  "next": {

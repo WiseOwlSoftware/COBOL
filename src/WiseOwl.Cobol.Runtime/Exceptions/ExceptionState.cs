@@ -746,8 +746,8 @@ public sealed class ExceptionEngine
     /// <remarks><para>⛔ ONE MECHANISM, ONE PLACE. The numeric half of "raise, then substitute"
     /// has always lived in exactly one place — <see cref="ArgumentError(string)"/>'s own <c>return 0</c>. The
     /// text half did not: every string-returning guard raised in one statement and wrote its own substitute in
-    /// the next, and two statements that must agree eventually do not. <c>CobolIntrinsics.BooleanOfInteger</c>
-    /// answered the one-position boolean <c>"0"</c> where its sibling <c>CobolIntrinsics.BaseConvert</c>
+    /// the next, and two statements that must agree eventually do not. <c>ConversionFunctions.BooleanOfInteger</c>
+    /// answered the one-position boolean <c>"0"</c> where its sibling <c>ConversionFunctions.BaseConvert</c>
     /// answered the zero-length value, for the SAME documented determination. Raise and substitute are one
     /// expression here, so the pair cannot drift.</para>
     /// <para>⚠ THIS METHOD DOES NOT DECIDE THAT THE ANSWER IS ZERO LENGTH — the CALL SITE's citation does, and
@@ -757,7 +757,7 @@ public sealed class ExceptionEngine
     /// <item>the standard hands the result to the implementor (§2023:15.3 AR14, §2023:15.4) and docs/CONFORMANCE.md
     /// writes the determination down — row <c>DOC-A.1-90</c>, whose zero-length class is every function whose
     /// returned LENGTH is itself derived from the rejected argument, and row <c>DOC-A.1-93</c>, a returned
-    /// value past the documented maximum (<c>CobolIntrinsics.ReturnedValueMaximum</c>).</item>
+    /// value past the documented maximum (<c>TextFunctions.ReturnedValueMaximum</c>).</item>
     /// </list>
     /// <para>So a rejected text function does NOT automatically come here. Its sibling
     /// <see cref="ArgumentErrorSpaces(string, int)"/> carries row DOC-A.1-90's OTHER text class — the general

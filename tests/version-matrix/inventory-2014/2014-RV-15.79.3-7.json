@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.79.3-7",
  "rule-digest": "3a16d5318450",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#StandardCompare",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#StandardCompare",
  "test-ref": "conformance:cases/15.85-STANDARD-COMPARE-function/RV-15_85_4-7; conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare",
  "notes": "A longer result would change the length line 1 and the bracketed [=]."
 }

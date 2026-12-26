@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.78.3-1",
  "rule-digest": "e50f080a4679",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#UpperCase; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#UpperCase; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderStringValue",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#UpperCase; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#UpperCase; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderStringValue",
  "test-ref": "conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_character_classification",
  "notes": "§2002:15.78.3 RV1: \"A character string with the content of argument-1 is returned, with any lowercase letters replaced by their corresponding uppercase letters\". Observed at --std 2002: letters change case, other characters stay. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.97.4-1).",
  "next": {

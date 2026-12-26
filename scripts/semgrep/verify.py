@@ -862,7 +862,7 @@ def self_test() -> int:
         repo.commit(f"fix {finding.match} #{finding.ordinal}", {listed_at: baseline_text(updated(doc, tree)),
                                                                **({"counts.json": per_rule(tree)} if with_counts else {})})
 
-    one = next(f for f in standing if f.path.endswith("/CobolIntrinsics.Text.cs"))
+    one = next(f for f in standing if f.path.endswith("/ConversionFunctions.cs"))
     two = next(f for f in standing if f.match == "private static int DigitCount(BigInteger")
     fix("one", one, True)
     fix("two", two, True)

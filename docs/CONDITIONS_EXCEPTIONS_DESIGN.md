@@ -561,7 +561,7 @@ sub-form D12 keeps staged; `RAISE identifier` itself binds to `BoundRaiseObject`
 exception-checking PERFORM WHEN is implemented (D12), and so is `>>PROPAGATE` ("Automatic propagation" above).
 VALIDATE/EC-VALIDATE is built in stages (docs/rearchitecture/DESIGN-validate-facility.md; docs/CONFORMANCE.md §4 item 3): the statement raises
 EC-VALIDATE-FORMAT from its stage five, and the other names are raised as their stages land. *(The national `-N` twins are LIVE — P10 Step 11:
-`EcFunctions.FileN`/`LocationN` (§2023:15.29/§2023:15.31) = the base renderings through the ONE `CobolIntrinsics.NationalOf`
+`EcFunctions.FileN`/`LocationN` (§2023:15.29/§2023:15.31) = the base renderings through the ONE `ConversionFunctions.NationalOf`
 repertoire translator, result category National; golden `exception_file_n`, matrix row `exception-file-n-2002`,
 85-window negative.)*
 

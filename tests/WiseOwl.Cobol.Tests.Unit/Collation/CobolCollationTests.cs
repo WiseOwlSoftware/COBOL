@@ -103,8 +103,8 @@ public sealed class CobolCollationTests
         Assert.Equal('\0', Loc.LowValue);
         Assert.Equal(Loc.PositionCount - 1, Loc.Weight('\U0000FFFF'));
         // The intrinsic bodies read the carrier.
-        Assert.Equal(Loc.Weight('Q') + 1L, CobolIntrinsics.Ord("Q", Loc));
-        Assert.Equal("Q", CobolIntrinsics.Char(Loc.Weight('Q') + 1, Loc));
+        Assert.Equal(Loc.Weight('Q') + 1L, TextFunctions.Ord("Q", Loc));
+        Assert.Equal("Q", TextFunctions.Char(Loc.Weight('Q') + 1, Loc));
         Assert.Equal("Zebra", SelectionFunctions.MaxString(Loc, "Zebra", "apple", "zebra"));
         Assert.Equal("apple", SelectionFunctions.MinString(Loc, "Zebra", "apple", "zebra"));
     }

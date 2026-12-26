@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// (§2023:15.28) — rendering <see cref="ExceptionState"/> per each function's returned-value rules. The national
 /// twins (EXCEPTION-FILE-N §2023:15.29 / EXCEPTION-LOCATION-N §2023:15.31 — ISO defines no -N twin for
 /// EXCEPTION-STATEMENT/-STATUS) are the SAME renderings projected to the national repertoire through the ONE
-/// <see cref="CobolIntrinsics.NationalOf"/> translator (§2023:15.66.4): each -N section's "converted at runtime to
+/// <see cref="ConversionFunctions.NationalOf"/> translator (§2023:15.66.4): each -N section's "converted at runtime to
 /// the runtime national character set" IS that alphanumeric→national conversion, and under the Annex A.1
 /// item-33 determination (both repertoires UTF-16; the correspondence is the total identity) every code
 /// point keeps its value. The compiler-side difference is the result CATEGORY — the catalog's National rows
@@ -73,12 +73,12 @@ public static class EcFunctions
     /// two national spaces for a RAISE / EXIT RAISING / GOBACK RAISING origin (r1b), else the two-character
     /// I-O status "in national characters" followed by the SELECT-spelled file-name "converted at runtime to
     /// the runtime national character set" (r1c). That conversion is the ONE alphanumeric→national repertoire
-    /// translation (<see cref="CobolIntrinsics.NationalOf"/>, §2023:15.66.4) applied to the SAME <see cref="File"/>
+    /// translation (<see cref="ConversionFunctions.NationalOf"/>, §2023:15.66.4) applied to the SAME <see cref="File"/>
     /// rendering — one mechanism, never a second EC formatter; digits/spaces/Latin-1 names keep their code
     /// points (D-N4). The 2023 file-connector-argument form (r2, E.3.3 item 26) is a PHASE-13 leg and renders
     /// loud compiler-side, like the base function's (VCR rows 68/69).</summary>
     [GeneratedCodeCallable]
-    public static string FileN() => CobolIntrinsics.NationalOf(File());
+    public static string FileN() => ConversionFunctions.NationalOf(File());
 
     /// <summary>FUNCTION EXCEPTION-FILE(file-connector-name) (§2023:15.28.4 RV2, COBOL-2023): the NAMED connector's I-O
     /// status + SELECT-spelled name (r2b), or two alphanumeric spaces when it was never opened/attempted/accessed
@@ -89,13 +89,13 @@ public static class EcFunctions
     /// <summary>FUNCTION EXCEPTION-FILE-N(file-connector-name) (§2023:15.29.4 RV2) — the national twin: the SAME
     /// <see cref="File(string)"/> rendering through the ONE alphanumeric→national repertoire translation.</summary>
     [GeneratedCodeCallable]
-    public static string FileN(string connectorKey) => CobolIntrinsics.NationalOf(File(connectorKey));
+    public static string FileN(string connectorKey) => ConversionFunctions.NationalOf(File(connectorKey));
 
     /// <summary>FUNCTION EXCEPTION-LOCATION-N (§2023:15.31.3) — the national twin of <see cref="Location"/>: one
     /// national space when no location information was saved (r1 — the same documented §2023:15.30.3-r1 choice) or
     /// when no exception was raised (r2a); else the saved three-part location string "converted at runtime to
-    /// the runtime national character set" (r2b) — the ONE <see cref="CobolIntrinsics.NationalOf"/> repertoire
+    /// the runtime national character set" (r2b) — the ONE <see cref="ConversionFunctions.NationalOf"/> repertoire
     /// translation over the SAME <see cref="Location"/> rendering.</summary>
     [GeneratedCodeCallable]
-    public static string LocationN() => CobolIntrinsics.NationalOf(Location());
+    public static string LocationN() => ConversionFunctions.NationalOf(Location());
 }

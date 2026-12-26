@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.61.3-1",
  "rule-digest": "a210acd92b14",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#NationalOf",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#NationalOf",
  "test-ref": "conformance:cases/15.2-Types-of-functions/national_intrinsics; conformance:cases/15.26.4-Returned-value-rules/pb59_repertoire_identity",
  "notes": "§2014:15.61.3 RV1. Arms: each character converted (national_intrinsics NOF=XYZ); the implementor correspondence is UTF-16 identity (pb59 NOF-RT =SAME on U+0160)."
 }

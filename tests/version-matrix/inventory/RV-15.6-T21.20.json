@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.20",
  "rule-digest": "a79b98b3d2a7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#DisplayOf",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#DisplayOf",
  "test-ref": "conformance:cases/15.26-DISPLAY-OF-function/RV-15_26_4-2; conformance:cases/15.26.3-Argument-rules/display-of-wrong-category; conformance:cases/15.6-Summary-of-functions/table21_20_alpha_accepted",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Type and argument class: table21_20_alpha."

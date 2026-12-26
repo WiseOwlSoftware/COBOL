@@ -22,15 +22,15 @@ public sealed class IntegerValuePastTheCarrierTests
     [Fact]
     public void IntegerOfBoolean_IsTheUnsignedValue_AtAndPastTheCarriersLimit()
     {
-        Assert.Equal(Int128.MaxValue, CobolIntrinsics.IntegerOfBoolean(new string('1', 127)));
-        Assert.Equal(UInt128.Parse(TwoTo127), Whole(CobolIntrinsics.IntegerOfBooleanExact("1" + new string('0', 127))));
-        Assert.Equal(UInt128.Parse(TwoTo128Less1), Whole(CobolIntrinsics.IntegerOfBooleanExact(new string('1', 128))));
+        Assert.Equal(Int128.MaxValue, ConversionFunctions.IntegerOfBoolean(new string('1', 127)));
+        Assert.Equal(UInt128.Parse(TwoTo127), Whole(ConversionFunctions.IntegerOfBooleanExact("1" + new string('0', 127))));
+        Assert.Equal(UInt128.Parse(TwoTo128Less1), Whole(ConversionFunctions.IntegerOfBooleanExact(new string('1', 128))));
         // Leading zeros carry no value, and neither does a zero-length configuration.
-        Assert.Equal((UInt128)5, Whole(CobolIntrinsics.IntegerOfBooleanExact(new string('0', 300) + "101")));
-        Assert.Equal(UInt128.Zero, Whole(CobolIntrinsics.IntegerOfBooleanExact("")));
+        Assert.Equal((UInt128)5, Whole(ConversionFunctions.IntegerOfBooleanExact(new string('0', 300) + "101")));
+        Assert.Equal(UInt128.Zero, Whole(ConversionFunctions.IntegerOfBooleanExact("")));
         // 2^200 - 1 = 1606938044258990275541962092341162602522202993782792835301375 is past the container: a size error checked,
         // its low-order 38 digits unchecked.
-        var past = CobolIntrinsics.IntegerOfBooleanExact(new string('1', 200));
+        var past = ConversionFunctions.IntegerOfBooleanExact(new string('1', 200));
         Assert.Equal(Int128.Parse("62092341162602522202993782792835301375"), past.ToUnscaled(0, CobolRounding.Truncation, checkedTransfer: false));
         Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(() => Whole(past)).EcName);
     }
@@ -39,19 +39,19 @@ public sealed class IntegerValuePastTheCarrierTests
     public void IntegerOfBoolean_OnTheSdidi_IsRoundedOnceTo34Digits()
     {
         // 2^128 - 1 = 3402823669209384634633746074317682|11455 and 2^127 = 1701411834604692317316873037158841|05728.
-        var value = CobolIntrinsics.IntegerOfBooleanDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), new string('1', 128));
+        var value = ConversionFunctions.IntegerOfBooleanDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), new string('1', 128));
         Assert.Equal((Int128.Parse("3402823669209384634633746074317682"), 5), (value.Sig, value.Exp));
-        var half = CobolIntrinsics.IntegerOfBooleanDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), "1" + new string('0', 127));
+        var half = ConversionFunctions.IntegerOfBooleanDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), "1" + new string('0', 127));
         Assert.Equal((Int128.Parse("1701411834604692317316873037158841"), 5), (half.Sig, half.Exp));
     }
 
     [Fact]
     public void BooleanOfInteger_OfAnIntegerPastTheCarrier_IsItsBits()
     {
-        var value = CobolIntrinsics.IntegerOfBooleanExact("1" + new string('0', 129));   // 2^129
-        Assert.Equal("1" + new string('0', 129), CobolIntrinsics.BooleanOfIntegerExact(value, 130));
-        Assert.Equal("01" + new string('0', 129), CobolIntrinsics.BooleanOfIntegerExact(value, 131));
-        Assert.Equal(new string('0', 129), CobolIntrinsics.BooleanOfIntegerExact(value, 129));   // the low-order positions
+        var value = ConversionFunctions.IntegerOfBooleanExact("1" + new string('0', 129));   // 2^129
+        Assert.Equal("1" + new string('0', 129), ConversionFunctions.BooleanOfIntegerExact(value, 130));
+        Assert.Equal("01" + new string('0', 129), ConversionFunctions.BooleanOfIntegerExact(value, 131));
+        Assert.Equal(new string('0', 129), ConversionFunctions.BooleanOfIntegerExact(value, 129));   // the low-order positions
     }
 
     [Fact]
