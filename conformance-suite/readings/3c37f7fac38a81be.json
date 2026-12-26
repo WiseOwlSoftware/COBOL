@@ -1,5 +1,7 @@
 {"rule-digest": "3c37f7fac38a81be",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the last exception status comes from checking without LOCATION: 31 spaces, unless the implementor saves the location", "observable": "yes", "restricts": "no"},
+  {"id": "last-exception-without-location-after-one-with", "text": "the last exception, checked without LOCATION, follows one checked with LOCATION: the value answers for the last, not for the earlier one", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_27_2-1", "test-digest": "98bce1e2c7bc0e5d", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "2002-RV-15_27_2-1", "test-digest": "98bce1e2c7bc0e5d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "exception_functions_of_the_last_of_two_exceptions", "test-digest": "60e70a04e5a4b5bb", "shows": ["last-exception-without-location-after-one-with"], "how": "read", "reader": "opus"}]}

@@ -5,7 +5,8 @@
   {"id": "f3", "text": "format 3, report file: every clause but the DEPENDING phrase", "observable": "yes", "restricts": "no"},
   {"id": "f1-both", "text": "format 1 with EXTERNAL and GLOBAL together and a series in VALUE OF", "observable": "yes", "restricts": "no"},
   {"id": "f2-omitted", "text": "format 2 with LABEL RECORDS OMITTED", "observable": "yes", "restricts": "no"},
-  {"id": "f3-depending", "text": "format 3 with RECORD VARYING DEPENDING ON", "observable": "yes", "restricts": "no"}],
+  {"id": "f3-depending", "text": "format 3 with RECORD VARYING DEPENDING ON", "observable": "yes", "restricts": "no"},
+  {"id": "format-3-value-of-series", "text": "format 3 (report file): the VALUE OF clause with a second implementor-name item, the '...' of that format repeated; formats 1 and 2 are shown with a series, format 3 only with one item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-X_4_2_2", "test-digest": "6b5cc3e3b1baed43", "shows": [], "how": "read", "reader": "opus"},
   {"test": "e85-label-records-omitted-rel-idx", "test-digest": "14e815d0cc7de64b", "shows": ["f2-omitted"], "how": "read", "reader": "opus"},
@@ -16,4 +17,5 @@
   {"test": "pb7033_fd_forms_85", "test-digest": "c8a814fb37e07efd", "shows": ["f1"], "how": "read", "reader": "opus"},
   {"test": "pb7033_fd_value_of_pairs_85", "test-digest": "a0880e9837c64551", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7033_rd_forms_85", "test-digest": "d918a04d6f40f777", "shows": ["f3"], "how": "read", "reader": "opus"},
+  {"test": "pb7198_report_file_value_of_85", "test-digest": "b65e5f73c1b1ae0e", "shows": ["format-3-value-of-series"], "how": "read", "reader": "opus"},
   {"test": "pb7199_report_fd_varying_85", "test-digest": "97417a6dc0b3f300", "shows": ["f3-depending"], "how": "read", "reader": "opus"}]}

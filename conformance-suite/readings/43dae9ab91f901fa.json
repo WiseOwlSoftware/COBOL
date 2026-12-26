@@ -24,7 +24,8 @@
   {"id": "declarative-section-use-alone", "text": "format 1, declaratives: section-name-1 SECTION. use-statement. with the sentences and the paragraphs both left out", "observable": "yes", "restricts": "no"},
   {"id": "sentence-then-paragraph-in-section", "text": "format 1: a section with a sentence before paragraph-name-1 and the paragraph after it", "observable": "yes", "restricts": "no"},
   {"id": "sentence-then-paragraph-without-sections", "text": "format 2: a sentence directly after the procedure division header and paragraphs after it", "observable": "yes", "restricts": "no"},
-  {"id": "by-reference-with-optional", "text": "using-phrase: BY REFERENCE and OPTIONAL written together before data-name-1", "observable": "yes", "restricts": "no"}],
+  {"id": "by-reference-with-optional", "text": "using-phrase: BY REFERENCE and OPTIONAL written together before data-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "declarative-section-sentence-then-paragraph", "text": "Format 1, declaratives portion: a declarative section with a sentence after the USE statement and a paragraph-name-1 after that sentence, both optional parts written together.", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_3_2-p1", "test-digest": "2c17e19b3a4fbefb", "shows": ["sentence-then-paragraph-without-sections"], "how": "read", "reader": "opus"},
   {"test": "GR-8_4_3_2_4-7", "test-digest": "1c717ff4c932da2f", "shows": ["by-reference-with-optional"], "how": "read", "reader": "opus"},
@@ -49,4 +50,5 @@
   {"test": "suite02-segment-number-removed-control", "test-digest": "c530875a1ef6cfab", "shows": ["sections"], "how": "read", "reader": "opus"},
   {"test": "suite14-procedure-header-raising-first", "test-digest": "52c7c379a47d2f97", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "suite14-procedure-header-returning-first", "test-digest": "7f8ceb6fede9ed6a", "shows": ["order"], "how": "read", "reader": "opus"},
-  {"test": "suite14_procedure_header_phrase_order", "test-digest": "a7ee51c1ae98e611", "shows": ["using", "returning", "raising-ec"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_procedure_header_phrase_order", "test-digest": "a7ee51c1ae98e611", "shows": ["using", "returning", "raising-ec"], "how": "read", "reader": "opus"},
+  {"test": "use-declaratives-reference-refusal-control", "test-digest": "44c20de6cd960158", "shows": ["declarative-section-sentence-then-paragraph"], "how": "read", "reader": "opus"}]}

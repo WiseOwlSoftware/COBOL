@@ -7,7 +7,7 @@
  "pairs": [
   {"test": "2002-SR-14_8_46_2-2", "test-digest": "13046bd3930eeb13", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_8_4_1_3_2-1", "test-digest": "a99260676fa47f59", "shows": ["other-class-accepted"], "how": "read", "reader": "opus"},
-  {"test": "class-condition-of-an-object-reference", "test-digest": "9b172acaf96d5172", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "class-condition-of-an-object-reference", "test-digest": "b3d512e09466c653", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "class-condition-on-an-index-data-item", "test-digest": "02adb28945dc5932", "shows": ["index"], "how": "read", "reader": "opus"},
   {"test": "class_condition_operand_classes_control", "test-digest": "067961bfc9269b39", "shows": ["other-class-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb3568-validate-index-operand", "test-digest": "c0c4a6f84d687717", "shows": ["index"], "how": "read", "reader": "opus"},

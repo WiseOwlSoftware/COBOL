@@ -3,8 +3,10 @@
   {"id": "absolute", "text": "a) the NEXT GROUP integer", "observable": "yes", "restricts": "no"},
   {"id": "relative", "text": "b) the last line plus the integer", "observable": "yes", "restricts": "no"},
   {"id": "none", "text": "c) the last line of the page footing", "observable": "yes", "restricts": "no"},
-  {"id": "nonprintable", "text": "d) a nonprintable group leaves LINE-COUNTER", "observable": "yes", "restricts": "no"}],
+  {"id": "nonprintable", "text": "d) a nonprintable group leaves LINE-COUNTER", "observable": "yes", "restricts": "no"},
+  {"id": "page-footing-of-two-lines-without-next-group", "text": "c: a page footing of two lines (11 and 12) and no NEXT GROUP clause: the final LINE-COUNTER setting is 12, its final print line", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf36_04", "test-digest": "c1ac817e422fe548", "shows": ["absolute", "relative", "none", "nonprintable"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5244_report_footing_after_page_footing_next_group", "test-digest": "95446f847617c87d", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "r85-page-footing-next-group-to-the-page-limit", "test-digest": "846ed9b51b60d58e", "shows": ["relative"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-page-footing-next-group-to-the-page-limit", "test-digest": "846ed9b51b60d58e", "shows": ["relative"], "how": "read", "reader": "opus"},
+  {"test": "rw85-page-footing-second-line-past-the-page-control", "test-digest": "a27f105d633cbb43", "shows": ["page-footing-of-two-lines-without-next-group"], "how": "read", "reader": "opus"}]}

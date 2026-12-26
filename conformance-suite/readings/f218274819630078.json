@@ -4,7 +4,11 @@
   {"id": "plus-integer", "text": "PLUS integer increases the line position by the integer", "observable": "yes", "restricts": "no"},
   {"id": "plus-identifier", "text": "PLUS identifier-1 increases the line position by its value", "observable": "yes", "restricts": "no"},
   {"id": "minus-integer", "text": "MINUS integer decreases the line position by the integer", "observable": "yes", "restricts": "no"},
-  {"id": "minus-identifier", "text": "MINUS identifier-1 decreases the line position by its value", "observable": "yes", "restricts": "no"}],
+  {"id": "minus-identifier", "text": "MINUS identifier-1 decreases the line position by its value", "observable": "yes", "restricts": "no"},
+  {"id": "line-relative-to-an-item-that-is-not-the-first", "text": "LINE PLUS and MINUS in the third or a later item count from the line of the item just before it, which is not the first item of the record", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_33_3-12", "test-digest": "3a2718452cafeab4", "shows": ["relative-to-end", "plus-integer", "plus-identifier", "minus-integer"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "2002-GR-13_16_36_3-6", "test-digest": "ae32bfe120dfbc82", "shows": ["relative-to-end", "plus-integer", "line-relative-to-an-item-that-is-not-the-first"], "how": "read", "reader": "opus"},
+  {"test": "scr-fmt-screen-description-entry-optional-words", "test-digest": "d49926bb39772c30", "shows": ["line-relative-to-an-item-that-is-not-the-first"], "how": "read", "reader": "opus"},
+  {"test": "scr-legal-plus-and-minus-after-the-first-item", "test-digest": "8a6b0a8f436e0aad", "shows": ["relative-to-end", "plus-integer", "minus-integer", "line-relative-to-an-item-that-is-not-the-first"], "how": "read", "reader": "opus"},
   {"test": "scr-show-minus-an-identifier", "test-digest": "189f4cee7c329b17", "shows": ["minus-identifier"], "how": "read", "reader": "opus-screen-a"}]}

@@ -4,8 +4,9 @@
   {"id": "varying", "text": "format 2: FROM and TO, TO alone, neither; DEPENDING", "observable": "yes", "restricts": "no"},
   {"id": "from", "text": "format 2: FROM alone", "observable": "yes", "restricts": "no"},
   {"id": "third", "text": "format 3", "observable": "yes", "restricts": "no"},
-  {"id": "characters-alone", "text": "format 2 with CHARACTERS and neither FROM nor TO", "observable": "yes", "restricts": "no"}],
+  {"id": "characters-alone", "text": "format 2 with CHARACTERS and neither FROM nor TO", "observable": "yes", "restricts": "no"},
+  {"id": "from-word", "text": "format 2 with the word FROM omitted before integer-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2002-record-formats-accepted", "test-digest": "fd6825aa5d25126d", "shows": ["fixed", "varying", "third", "characters-alone"], "how": "read", "reader": "opus"},
-  {"test": "pb7199_report_fd_varying_85", "test-digest": "97417a6dc0b3f300", "shows": ["from"], "how": "read", "reader": "opus"},
+  {"test": "g2002-record-formats-accepted", "test-digest": "2c5a1b92ea4f0781", "shows": ["fixed", "varying", "from", "third", "characters-alone"], "how": "read", "reader": "opus"},
+  {"test": "pb7199_report_fd_varying_85", "test-digest": "97417a6dc0b3f300", "shows": ["from", "from-word"], "how": "read", "reader": "opus"},
   {"test": "suite14_record_format_3", "test-digest": "7728d114e7d9ee7b", "shows": ["third"], "how": "read", "reader": "opus"}]}

@@ -11,13 +11,15 @@
       *> specified rollbacks in that only files and not any of the data
       *> items ... are restored to their values at the point of the
       *> previous commit". The file is subject to an APPLY COMMIT
-      *> clause. RECORD-1 is written before COMMIT and RECORD-2 after
-      *> it; then a fatal condition ends the run unit, and ROLLED.DAT
-      *> must hold RECORD-1 alone. That the data items are not restored
+      *> clause. RECORD-1 is written before a COMMIT, RECORD-2 before a
+      *> second COMMIT and RECORD-3 after it; then a fatal condition
+      *> ends the run unit, and ROLLED.DAT must hold RECORD-1 and
+      *> RECORD-2 alone. That the data items are not restored
       *> cannot be shown by the program: no statement is executed after
       *> the rollback.
       *> Fails if no rollback takes place: the file then holds
-      *> RECORD-2.
+      *> RECORD-3. Fails too if it goes back to the first COMMIT: the
+      *> file then lacks RECORD-2.
        >>TURN EC-RANGE-INDEX CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ABNROLL.
@@ -39,6 +41,9 @@
            WRITE ROLL-REC
            COMMIT
            MOVE "RECORD-2" TO ROLL-REC
+           WRITE ROLL-REC
+           COMMIT
+           MOVE "RECORD-3" TO ROLL-REC
            WRITE ROLL-REC
            DISPLAY "BEFORE"
            RAISE EXCEPTION EC-RANGE-INDEX

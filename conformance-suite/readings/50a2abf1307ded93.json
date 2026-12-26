@@ -7,7 +7,8 @@
   {"id": "other", "text": "4. invoked with any other object reference: the same description", "observable": "yes", "restricts": "no"},
   {"id": "factory", "text": "the presence or absence of the FACTORY phrase is that of the returning item", "observable": "yes", "restricts": "yes"},
   {"id": "other-description-kept", "text": "4. the ONLY phrase or the class of that object reference is part of the description: a receiving operand that needs more is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "returning-item-receiving-item-both", "text": "the returning item and the receiving item both have FACTORY: accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "returning-item-receiving-item-both", "text": "the returning item and the receiving item both have FACTORY: accepted", "observable": "yes", "restricts": "no"},
+  {"id": "factory-reference-returning-without-factory", "text": "b) 4. the method is invoked with an object reference described FACTORY OF a class and its ACTIVE-CLASS returning item has no FACTORY phrase: the sending operand has no FACTORY phrase, so a receiving item described for objects of the class is accepted (INVOKE F \"NEW\" RETURNING C).", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_2-2", "test-digest": "042cddf4b95bf53c", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_2_2-2-ok", "test-digest": "2da74cd2244049b5", "shows": [], "how": "read", "reader": "opus"},
@@ -15,6 +16,7 @@
   {"test": "pb1112_active_class_invocation", "test-digest": "370c47af3b46b7c5", "shows": ["self", "other"], "how": "read", "reader": "opus"},
   {"test": "pb1165_active_class_returning_subclass", "test-digest": "77e9319e21288433", "shows": ["class-name", "other"], "how": "read", "reader": "opus"},
   {"test": "pb1582-new-without-override-control", "test-digest": "fedbad438a7ab2f9", "shows": ["super"], "how": "read", "reader": "opus"},
+  {"test": "pb6969_class_reference_holds_subclass_object", "test-digest": "474bfe84a5925ca8", "shows": ["factory-reference-returning-without-factory"], "how": "read", "reader": "opus"},
   {"test": "returning-active-class-by-a-reference-to-an-only-item", "test-digest": "f4c21a63d793445a", "shows": ["other-description-kept"], "how": "read", "reader": "opus"},
   {"test": "returning-active-class-by-self-to-an-only-item", "test-digest": "630fec21615d39fb", "shows": ["self"], "how": "read", "reader": "opus"},
   {"test": "returning-factory-of-active-class-to-an-object", "test-digest": "ffb0028fdc641b4e", "shows": ["factory"], "how": "read", "reader": "opus"},

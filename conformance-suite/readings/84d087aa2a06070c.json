@@ -8,10 +8,11 @@
   {"id": "rounded-on-later-receiver-only", "text": "ROUNDED on a later receiver only, in format 1 and in format 2", "observable": "yes", "restricts": "no"},
   {"id": "size-error-not-size-error", "text": "SIZE ERROR and NOT SIZE ERROR without ON in formats 2 and 3", "observable": "yes", "restricts": "no"},
   {"id": "add-on-size-error-alone", "text": "ON SIZE ERROR imperative-statement-1 written without the NOT ON SIZE ERROR phrase", "observable": "yes", "restricts": "no"},
-  {"id": "add-not-size-error-alone", "text": "NOT ON SIZE ERROR imperative-statement-2 written without the ON SIZE ERROR phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "add-not-size-error-alone", "text": "NOT ON SIZE ERROR imperative-statement-2 written without the ON SIZE ERROR phrase", "observable": "yes", "restricts": "no"},
+  {"id": "format-1-bare", "text": "Format 1 with neither SIZE ERROR phrase and without END-ADD: a bare ADD 3 TO A B (no part records it; formats 2 and 3 are shown bare).", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_6_2", "test-digest": "24fde6beb7d2c641", "shows": ["rounded-on-later-receiver-only"], "how": "read", "reader": "opus"},
-  {"test": "2002-FMT-14_8_2_1", "test-digest": "cf80a93ab4c360cb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-FMT-14_8_2_1", "test-digest": "cf80a93ab4c360cb", "shows": ["format-1-bare"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_58_3-4", "test-digest": "8daa0c9832ccc240", "shows": ["giving-literal"], "how": "read", "reader": "opus"},
   {"test": "add_one_size_error_phrase_alone", "test-digest": "fc4282eb9bb4caf9", "shows": ["add-on-size-error-alone", "add-not-size-error-alone"], "how": "read", "reader": "opus"},
   {"test": "g2-add-three-formats", "test-digest": "ef741ce65883eb8d", "shows": ["simple", "giving", "corresponding"], "how": "read", "reader": "opus"},

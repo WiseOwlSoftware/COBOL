@@ -2,7 +2,7 @@
       *> id: g2_write_same_record_area
       *> rules: [2002-GR-14.8.47.3-2, 2014-GR-14.9.47.3-2,
       *>    2014-GR-14.9.47.3-7, GR-14.9.51.4-4, 2002-GR-14.8.47.3-6,
-      *>    GR-14.9.51.4-9]
+      *>    GR-14.9.51.4-9, FMT-14.9.51.2]
       *> accept: {from: 2002}
       *> requires: [A.4.13]
       *> source-format: fixed

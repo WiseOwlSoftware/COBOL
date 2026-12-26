@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: class-condition-on-an-index-data-item
       *> rules: [SR-8.8.4.4.3-1, 2014-SR-8.8.4.1.3.2-1,
-      *>    2002-SR-8.8.4.1.3.2-1]
+      *>    2002-SR-8.8.4.1.3.2-1, 2002-GR-13.16.58.3-9,
+      *>    2014-GR-13.18.60.3-9, GR-13.18.60.4-10]
       *> flag: {kind: syntax, at: {from: 2002}, why: "the item of a
       *>    class condition is not of class index"}
       *> control: class_condition_operand_classes_control

@@ -2,7 +2,7 @@
       *> id: pb6969_class_reference_holds_subclass_object
       *> rules: [GR-11.3.4-2, GR-13.18.60.4-22, 2014-GR-13.18.60.3-21,
       *>    2014-SR-8.10-T1.50, 2002-SR-14.8.35.2-12,
-      *>    2014-SR-14.9.35.2-12]
+      *>    2014-SR-14.9.35.2-12, GR-14.8.3.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

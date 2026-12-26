@@ -1,6 +1,7 @@
 {"rule-digest": "674b943ac68c75bc",
  "parts": [
   {"id": "last", "text": "the page footing is the last group of each page", "observable": "yes", "restricts": "no"},
-  {"id": "alone", "text": "not on a page with only a report heading or only a report footing", "observable": "yes", "restricts": "no"}],
+  {"id": "alone", "text": "not on a page with only a report heading or only a report footing", "observable": "yes", "restricts": "no"},
+  {"id": "second-to-last-before-the-report-footing", "text": "b: a page footing on a page that also holds a report footing is processed as the second to last report group: before the report footing (R1 page 2: PF on 9, RF on 10)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf35_05", "test-digest": "7ec082503c1a92ce", "shows": ["last", "alone"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf35_05", "test-digest": "7ec082503c1a92ce", "shows": ["last", "alone", "second-to-last-before-the-report-footing"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: commit_keeps_the_lock_of_a_file_opened_again
-*> rules: [GR-14.9.7.4-4]
+*> rules: [GR-14.9.7.4-4, GR-9.1.15-p8]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3, A.4.7]
 *> source-format: free

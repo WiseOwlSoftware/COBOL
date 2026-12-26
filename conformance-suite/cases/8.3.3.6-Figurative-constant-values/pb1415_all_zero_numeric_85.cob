@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1415_all_zero_numeric_85
-      *> rules: [SR-8.3.3.6.3-1, 1985-SR-IV.4.2.2.2.3-p4]
+      *> rules: [SR-8.3.3.6.3-1, 1985-SR-IV.4.2.2.2.3-p4,
+      *>    1985-GR-IV.4.2.2.2.3-1]
       *> accept: [85]
       *> requires: [A.3-23]
       *> source-format: fixed

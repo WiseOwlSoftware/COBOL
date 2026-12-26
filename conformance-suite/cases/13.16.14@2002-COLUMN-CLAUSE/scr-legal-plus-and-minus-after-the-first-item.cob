@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: scr-legal-plus-and-minus-after-the-first-item
 *> rules: [2002-SR-13.16.14.2-13, 2014-SR-13.18.14.2-13, SR-13.18.14.3-13, 2002-SR-13.16.33.2-13,
-*>    2014-SR-13.18.35.2-13, SR-13.18.35.3-13]
+*>    2014-SR-13.18.35.2-13, SR-13.18.35.3-13, 2002-GR-13.16.33.3-12, 2014-GR-13.18.35.3-12, GR-13.18.35.4-12,
+*>    2002-GR-13.16.14.3-15, 2014-GR-13.18.14.3-15, GR-13.18.14.4-15]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-legal-plus-and-minus-after-the-first-item.in

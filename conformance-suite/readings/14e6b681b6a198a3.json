@@ -1,6 +1,8 @@
 {"rule-digest": "14e6b681b6a198a3",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the last exception status comes from checking without LOCATION: one national space character, unless the implementor saves the location", "observable": "yes", "restricts": "no"},
+  {"id": "last-exception-without-location-after-one-with", "text": "the last exception, checked without LOCATION, follows one checked with LOCATION: the value answers for the last, not for the earlier one", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_26_2-1", "test-digest": "45422583ced8651a", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "2014-RV-15_28_2-1", "test-digest": "27db4e33d95f908f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-RV-15_26_2-1", "test-digest": "45422583ced8651a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2014-RV-15_28_2-1", "test-digest": "27db4e33d95f908f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "exception_functions_of_the_last_of_two_exceptions", "test-digest": "60e70a04e5a4b5bb", "shows": ["last-exception-without-location-after-one-with"], "how": "read", "reader": "opus"}]}

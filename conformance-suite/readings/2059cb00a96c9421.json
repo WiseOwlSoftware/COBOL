@@ -12,9 +12,11 @@
   {"id": "c-for-later-alternate-key", "text": "c. for a later alternate key: duplicates allowed for the first one, not for the second", "observable": "yes", "restricts": "no"},
   {"id": "outside-sequential-access-mode-lower", "text": "outside \"in the sequential access mode\": a lower prime key in the random or dynamic access mode is no invalid key condition", "observable": "yes", "restricts": "no"},
   {"id": "duplicated-value-second-alternate-key", "text": "the duplicated value is in the second alternate key without DUPLICATES (the first one allows them)", "observable": "yes", "restricts": "no"},
-  {"id": "write-extend-below-previous-record", "text": "a. file open in the extend mode, key not greater than that of the previous record released since the OPEN", "observable": "yes", "restricts": "no"}],
+  {"id": "write-extend-below-previous-record", "text": "a. file open in the extend mode, key not greater than that of the previous record released since the OPEN", "observable": "yes", "restricts": "no"},
+  {"id": "previous-record-is-not-the-refused-one", "text": "a. the previous record is the last one written, not the one of a refused WRITE: a key between the refused lower key and that of the previous record is refused too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IX_2_5_4-3", "test-digest": "5af93f157716a4e3", "shows": ["c-for-later-alternate-key", "duplicated-value-second-alternate-key"], "how": "read", "reader": "opus"},
   {"test": "g85_bf28_03", "test-digest": "d87d107635f46025", "shows": ["write-extend-below-previous-record"], "how": "read", "reader": "opus"},
   {"test": "g85_f16_08", "test-digest": "2de26dc9c44c9960", "shows": ["a-output", "a-extend", "a-equal", "b-output", "b-io", "c-output", "c-extend", "c-io"], "how": "read", "reader": "opus"},
-  {"test": "l1c38_write_key_any_order", "test-digest": "d214e70a13a29672", "shows": ["outside-sequential-access-mode-lower"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c38_write_key_any_order", "test-digest": "d214e70a13a29672", "shows": ["outside-sequential-access-mode-lower"], "how": "read", "reader": "opus"},
+  {"test": "write-indexed-sequence-after-a-refused-key-85", "test-digest": "8d7abb70d39865f7", "shows": ["a-output", "previous-record-is-not-the-refused-one"], "how": "read", "reader": "opus"}]}

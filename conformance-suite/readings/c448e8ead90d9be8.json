@@ -13,10 +13,12 @@
   {"id": "case", "text": "names exactly as written in the source (letter case preserved)", "observable": "yes", "restricts": "no"},
   {"id": "perform", "text": "the LOCATION phrase of the PERFORM statement that enabled the checking", "observable": "yes", "restricts": "no"},
   {"id": "prop-through", "text": "a condition propagated through an element between: the name is that of the element where it occurred, not of the one that passed it on", "observable": "yes", "restricts": "no"},
-  {"id": "exception-location-n-long-as-needed", "text": "b) the value is as long as is needed to contain the location information: no filler after it", "observable": "yes", "restricts": "no"}],
+  {"id": "exception-location-n-long-as-needed", "text": "b) the value is as long as is needed to contain the location information: no filler after it", "observable": "yes", "restricts": "no"},
+  {"id": "later-paragraph-and-section", "text": "the statement is in a paragraph that is not the first of its section, in a section that is not the first of the element: that paragraph and that section are named", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "exception_location_and_statement_with_location", "test-digest": "6610006af0929d86", "shows": ["none", "program", "prop", "pa", "para-section", "para-alone", "section-alone", "line", "case"], "how": "read", "reader": "opus"},
   {"test": "exception_location_ends_with_its_last_character", "test-digest": "85e100554d6ae969", "shows": ["line", "exception-location-n-long-as-needed"], "how": "read", "reader": "opus"},
+  {"test": "exception_location_in_a_later_section_and_paragraph", "test-digest": "2eaf303fea7621e3", "shows": ["program", "para-section", "later-paragraph-and-section"], "how": "read", "reader": "opus"},
   {"test": "exception_location_in_function_method_and_perform", "test-digest": "5bfbfb2957b98910", "shows": ["program", "function", "method", "para-section", "para-alone", "line", "case", "perform"], "how": "read", "reader": "opus"},
   {"test": "exception_location_names_as_written", "test-digest": "8fad6692fed2463b", "shows": ["none", "program", "prop", "pa", "para-section", "para-alone", "section-alone", "line", "case"], "how": "read", "reader": "opus"},
   {"test": "exception_location_through_a_middle_program", "test-digest": "3ccbb1f873f1c475", "shows": ["program", "prop", "para-section", "prop-through"], "how": "read", "reader": "opus"}]}
