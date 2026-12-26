@@ -32,13 +32,14 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 OUT = REPO / "src" / "WiseOwl.Cobol.Compiler" / "Binding" / "IntrinsicCitationConcordance.cs"
 BINDING = REPO / "src" / "WiseOwl.Cobol.Compiler" / "Binding"
-# The tables whose rows carry a citation, and every procedure binder that asks IntrinsicCitations for one.
+# The tables whose rows carry a citation, and every procedure binder that asks for one, of IntrinsicCitations or through
+# IntrinsicCallTail.ArgumentClause.
 SOURCES = [
     BINDING / "IntrinsicCatalog.cs",
     BINDING / "IntrinsicArgumentRules.cs",
     BINDING / "DateTimeFormatArgument.cs",
     BINDING / "SpecialNamesBinder.cs",
-    *sorted(p for p in (BINDING / "Procedure" / "Verbs").glob("*.cs") if "IntrinsicCitations." in p.read_text(encoding="utf-8")),
+    *sorted(p for p in (BINDING / "Procedure" / "Verbs").glob("*.cs") if re.search(r"IntrinsicCitations\.|\.ArgumentClause\(", p.read_text(encoding="utf-8"))),
 ]
 
 # The one reading of a §2023:15 citation: the clause, its subclauses, and an optional rule written as AR3, RV2, r1, rule 1 or
