@@ -42,16 +42,16 @@ public sealed class SortMergeStatementEcTests
         CobolSort.EnterProcedure(sd, output: false);
         try
         {
-            ExceptionState.FlowReturnChecking = true;
-            ExceptionState.SortMergeActiveChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.FlowReturn, true);
+            ExceptionState.SetChecking(CheckedCondition.SortMergeActive, true);
             Assert.Equal("EC-SORT-MERGE-ACTIVE", RaisedBy(() => CobolSort.ReturnStatement(sd, out _)));
-            ExceptionState.SortMergeActiveChecking = false;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeActive, false);
             Assert.Equal("EC-FLOW-RETURN", RaisedBy(() => CobolSort.ReturnStatement(sd, out _)));
         }
         finally
         {
-            ExceptionState.FlowReturnChecking = false;
-            ExceptionState.SortMergeActiveChecking = false;
+            ExceptionState.SetChecking(CheckedCondition.FlowReturn, false);
+            ExceptionState.SetChecking(CheckedCondition.SortMergeActive, false);
             CobolSort.Close(sd);
         }
     }
@@ -67,18 +67,18 @@ public sealed class SortMergeStatementEcTests
         CobolSort.EnterProcedure(sd, output: true);
         try
         {
-            ExceptionState.FlowReleaseChecking = true;
-            ExceptionState.SortMergeActiveChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.FlowRelease, true);
+            ExceptionState.SetChecking(CheckedCondition.SortMergeActive, true);
             Assert.Equal("EC-SORT-MERGE-ACTIVE", RaisedBy(() => CobolSort.ReleaseStatement(sd, "X", 0, 1)));
-            ExceptionState.SortMergeActiveChecking = false;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeActive, false);
             Assert.Equal("EC-FLOW-RELEASE", RaisedBy(() => CobolSort.ReleaseStatement(sd, "X", 0, 1)));
             CobolSort.Rewind(sd);
             Assert.Empty(Drain(sd));
         }
         finally
         {
-            ExceptionState.FlowReleaseChecking = false;
-            ExceptionState.SortMergeActiveChecking = false;
+            ExceptionState.SetChecking(CheckedCondition.FlowRelease, false);
+            ExceptionState.SetChecking(CheckedCondition.SortMergeActive, false);
             CobolSort.Close(sd);
         }
     }
@@ -94,11 +94,11 @@ public sealed class SortMergeStatementEcTests
         CobolSort.EnterProcedure(sd, output: false);
         try
         {
-            ExceptionState.SortMergeReleaseChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeRelease, true);
             Assert.Equal("EC-SORT-MERGE-RELEASE", RaisedBy(() => CobolSort.ReleaseStatement(sd, "AAAAA", 2, 5, size: 9)));
             Assert.Equal("EC-SORT-MERGE-RELEASE", RaisedBy(() => CobolSort.ReleaseStatement(sd, "AAAAA", 2, 5, size: 1)));
             CobolSort.ReleaseStatement(sd, "BBBBB", 2, 5, size: 3);          // in range: released at 3
-            ExceptionState.SortMergeReleaseChecking = false;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeRelease, false);
             CobolSort.ReleaseStatement(sd, "CCCCC", 2, 5, size: 7);          // unchecked: space-extended to 7
             CobolSort.ReleaseStatement(sd, "DDDDD", 2, 5, size: -1);         // unchecked: a negative size is the whole area
             CobolSort.Sort(sd, duplicatesInOrder: false);
@@ -106,7 +106,7 @@ public sealed class SortMergeStatementEcTests
         }
         finally
         {
-            ExceptionState.SortMergeReleaseChecking = false;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeRelease, false);
             CobolSort.Close(sd);
         }
     }
@@ -128,16 +128,16 @@ public sealed class SortMergeStatementEcTests
             Assert.False(CobolSort.ReleaseStatement(sd, "CCCCC", 3, 5, size: 0, rangeFailsStatement: true));
             Assert.True(CobolSort.ReleaseStatement(sd, "DDDDD", 3, 5, size: 3, rangeFailsStatement: true));
             Assert.True(CobolSort.ReleaseStatement(sd, "EEEEE", 3, 5, size: 5, rangeFailsStatement: true));
-            ExceptionState.SortMergeReleaseChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeRelease, true);
             Assert.Equal("EC-SORT-MERGE-RELEASE",
                 RaisedBy(() => CobolSort.ReleaseStatement(sd, "FFFFF", 3, 5, size: 6, rangeFailsStatement: true)));
-            ExceptionState.SortMergeReleaseChecking = false;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeRelease, false);
             CobolSort.Sort(sd, duplicatesInOrder: false);
             Assert.Equal(["DDD", "EEEEE"], Drain(sd));
         }
         finally
         {
-            ExceptionState.SortMergeReleaseChecking = false;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeRelease, false);
             CobolSort.Close(sd);
         }
     }
@@ -151,18 +151,18 @@ public sealed class SortMergeStatementEcTests
         CobolSort.Init(sd, OneCharKey);
         try
         {
-            ExceptionState.SortMergeReleaseChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeRelease, true);
             Assert.Equal("EC-SORT-MERGE-RELEASE", RaisedBy(() => CobolSort.Release(sd, "ABC", readSize: 5, min: 0, max: 3)));
             Assert.Equal("EC-SORT-MERGE-RELEASE", RaisedBy(() => CobolSort.Release(sd, "A", readSize: 1, min: 2, max: 3)));
             CobolSort.Release(sd, "ABC", readSize: 3, min: 0, max: 3);
-            ExceptionState.SortMergeReleaseChecking = false;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeRelease, false);
             CobolSort.Release(sd, "XYZ", readSize: 5, min: 0, max: 3);        // unchecked: accepted as shaped
             CobolSort.Sort(sd, duplicatesInOrder: false);
             Assert.Equal(["ABC", "XYZ"], Drain(sd));
         }
         finally
         {
-            ExceptionState.SortMergeReleaseChecking = false;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeRelease, false);
             CobolSort.Close(sd);
         }
     }
@@ -178,15 +178,15 @@ public sealed class SortMergeStatementEcTests
         CobolSort.ReleaseStatement(sd, "Q", 0, 1);
         try
         {
-            ExceptionState.SortMergeActiveChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeActive, true);
             Assert.Equal("EC-SORT-MERGE-ACTIVE", RaisedBy(() => CobolSort.Init(sd, OneCharKey)));
-            ExceptionState.SortMergeActiveChecking = false;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeActive, false);
             CobolSort.Sort(sd, duplicatesInOrder: false);
             Assert.Equal(["Q"], Drain(sd));
         }
         finally
         {
-            ExceptionState.SortMergeActiveChecking = false;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeActive, false);
             CobolSort.Close(sd);
         }
     }
@@ -208,20 +208,20 @@ public sealed class SortMergeStatementEcTests
         }
         try
         {
-            ExceptionState.SortMergeSequenceChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeSequence, true);
             Load(sd, ["A", "C"], ["B"]);
             CobolSort.Merge(sd);                                   // ordered: no raise
             Assert.Equal(["A", "B", "C"], Drain(sd));
             Load(sd, ["A", "C"], ["D", "B"]);
             Assert.Equal("EC-SORT-MERGE-SEQUENCE", RaisedBy(() => CobolSort.Merge(sd)));
-            ExceptionState.SortMergeSequenceChecking = false;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeSequence, false);
             Load(sd, ["A", "C"], ["D", "B"]);
             CobolSort.Merge(sd);                                   // unchecked: undefined, no raise
             Assert.Equal(4, Drain(sd).Count);
         }
         finally
         {
-            ExceptionState.SortMergeSequenceChecking = false;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeSequence, false);
             CobolSort.Close(sd);
         }
     }
@@ -230,17 +230,16 @@ public sealed class SortMergeStatementEcTests
     /// gate row, so <c>&gt;&gt;TURN … CHECKING ON</c> arms a raise site — a family left unwired stays green
     /// in the suite. -IMP is the implementor's own name, which
     /// WiseOwl COBOL never raises (docs/CONFORMANCE.md §7, DOC-A.1-100). A new EC-SORT-MERGE-* row in the catalog
-    /// fails here until it is wired, and <c>ExceptionRaiseHelperDriftTests</c> then pins its helper to the flag.</summary>
+    /// fails here until it is wired.</summary>
     [Fact]
     public void EverySortMergeCondition_HasAFlaggedFatalGate()
     {
-        var gates = EcEmitter.FatalAmbientGates.ToDictionary(g => g.Ec, g => g.Flag);
         var family = ExceptionCatalog.Level3Rows
             .Where(r => ExceptionCatalog.UnderLevel2(r.Name, "EC-SORT-MERGE") && r.Name != "EC-SORT-MERGE-IMP")
-            .Select(r => r.Name).ToList();
+            .ToList();
         Assert.Equal(5, family.Count);   // ACTIVE, FILE-OPEN, RELEASE, RETURN, SEQUENCE — Table 13's five
-        foreach (var name in family)
-            Assert.True(gates.TryGetValue(name, out var flag) && flag is not null, $"{name} has no flagged fatal gate row");
+        foreach (var row in family)
+            Assert.True(row is { Gate: not null, ThrownByOperand: false, IsFatal: true } && EcEmitter.Gates.Contains(row), $"{row.Name} has no fatal statement guard that sets it");
     }
 
     /// <summary>§2023:14.6.13.1.3 GR2 keys on the statement that EXECUTED: a condition a SORT/MERGE statement entry raises
@@ -255,13 +254,13 @@ public sealed class SortMergeStatementEcTests
         CobolSort.EnterProcedure(sd, output: true);
         try
         {
-            ExceptionState.SortMergeActiveChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeActive, true);
             Assert.True(Assert.Throws<CobolFatalException>(() => CobolSort.Init("PB1036-UNIT-MARK-2", OneCharKey)).RaisedBySortMerge);
             Assert.False(Assert.Throws<CobolFatalException>(() => CobolSort.ReleaseStatement(sd, "X", 0, 1)).RaisedBySortMerge);
         }
         finally
         {
-            ExceptionState.SortMergeActiveChecking = false;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeActive, false);
             CobolSort.Close(sd);
         }
         static BoundStatement Node(Type t) => (BoundStatement)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(t);
@@ -348,9 +347,9 @@ public sealed class SortMergeStatementEcTests
     {
         try
         {
-            ExceptionState.SortMergeFileOpenChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeFileOpen, true);
             CobolSort.FileNotOpen("PB1036-UNIT-SD", "PB1036-UNIT-NEVER-REGISTERED");
         }
-        finally { ExceptionState.SortMergeFileOpenChecking = false; }
+        finally { ExceptionState.SetChecking(CheckedCondition.SortMergeFileOpen, false); }
     }
 }

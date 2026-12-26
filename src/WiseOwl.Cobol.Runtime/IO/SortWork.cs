@@ -291,7 +291,7 @@ internal sealed class SortWork : IDisposable
     {
         var stream = _streams[^1];
         stream.Count++;
-        if (!ExceptionState.SortMergeSequenceChecking || stream.FirstOutOfOrder is not null) return;
+        if (!ExceptionState.IsChecked(CheckedCondition.SortMergeSequence) || stream.FirstOutOfOrder is not null) return;
         _orderCheck ??= new SortKeyColumns(_keys, _collation, _national, 2, check: null);   // GR6's test, not the merge's ordering
         int slot = _orderPrev == 0 ? 1 : 0;
         _orderCheck.Set(slot, frame);

@@ -21,10 +21,10 @@ public sealed class WholeRangeBodiesDriftTests
 
     private static void UnderChecking(bool on, Action body)
     {
-        bool saved = ExceptionState.ArgumentFunctionChecking;
-        ExceptionState.ArgumentFunctionChecking = on;
+        bool saved = ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
+        ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, on);
         try { body(); }
-        finally { ExceptionState.ArgumentFunctionChecking = saved; }
+        finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
     }
 
     [Fact]

@@ -37,12 +37,12 @@ public static class CobolPtr
         // reference reads blank storage (CellPointer.OmittedArgument).
         if (p is null || p.IsNull && p is not CellPointer)
         {
-            throw ExceptionState.DataPtrNullViolation(
+            throw ExceptionState.Violation(CheckedCondition.DataPtrNull,
                 "reference to a based item whose data-address pointer is NULL (ISO §2023:13.18.5.4 GR3)");
         }
         if (p is not CellPointer w)
         {
-            throw ExceptionState.BoundPtrViolation(
+            throw ExceptionState.Violation(CheckedCondition.BoundPtr,
                 "reference to a based item whose data-address pointer does not address data storage (ISO §2023:13.18.5.4 GR4)");
         }
         if (w.Generation != w.Cell.Generation)
@@ -51,7 +51,7 @@ public static class CobolPtr
             // or a CANCEL — §2023:13.18.5.4 GR4's "not a valid address of storage", with §2023:8.6.5 naming the ways the
             // association ceases ("the actual data no longer exists, as specified 8.6.4 … and in 14.9.3").
             string ended = DanglingDetail(w.Cell.LastEnd);
-            throw ExceptionState.BoundPtrViolation(ended);
+            throw ExceptionState.Violation(CheckedCondition.BoundPtr, ended);
         }
         // ⛔ THE SUBTRACTION IS ON THE CELL SIDE, and that is the whole point. The obvious
         // `w.Offset + classWidth > w.Cell.Length` WRAPS at 2^63 — and an offset that high is now a REACHABLE
@@ -65,7 +65,7 @@ public static class CobolPtr
         {
             string oob = $"reference to a based item outside its addressed storage (offset {w.Offset} + width "
                 + $"{classWidth} over {w.Cell.Length} positions — ISO §2023:13.18.5.4 GR4)";
-            throw ExceptionState.BoundPtrViolation(oob);
+            throw ExceptionState.Violation(CheckedCondition.BoundPtr, oob);
         }
         return w.Cell;
     }
@@ -134,7 +134,7 @@ public static class CobolPtr
         // UNCHANGED rather than terminating. Unlike Deref there IS a defined thing to return.
         if (p is null || p.IsNull)
         {
-            ExceptionState.DataPtrNullError(
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataPtrNull,
                 "SET pointer UP/DOWN BY with a NULL pointer operand (ISO §2023:14.9.39.4 GR18)");
             // `ManagedPointer.Null` IS the unchanged value here: the operand already held the predefined
             // address NULL (that is the condition), and the C#-null carrier normalises to the same thing.
@@ -142,7 +142,7 @@ public static class CobolPtr
         }
         if (p is not CellPointer w)
         {
-            ExceptionState.BoundPtrError(
+            ExceptionState.RaiseIfEnabled(CheckedCondition.BoundPtr,
                 "SET pointer UP/DOWN BY over a pointer that does not address data storage (ISO §2023:14.9.39.4 GR20)");
             return p;   // unchanged — a non-null carrier that simply does not address storage
         }
@@ -177,7 +177,7 @@ public static class CobolPtr
     /// aborted run units on legal COBOL.</summary>
     private static ManagedPointer Unrepresentable(ManagedPointer? p)
     {
-        ExceptionState.RangePtrError(
+        ExceptionState.RaiseIfEnabled(CheckedCondition.RangePtr,
             "a data-pointer displaced outside the implementor range of data-pointer values "
             + "(ISO §2023:14.9.39.4 GR20; the range is DOC-A.1-216 in docs/CONFORMANCE.md)");
         return p ?? ManagedPointer.Null;   // GR20 verbatim — identifier-9 is unchanged
@@ -229,7 +229,7 @@ public static class CobolPtr
     /// to exist (Table 13 Fatal), the SET is unsuccessful, and identifier-9 is unchanged.</summary>
     private static ManagedPointer NotAnInteger(ManagedPointer? p)
     {
-        ExceptionState.SizeAddressError(
+        ExceptionState.RaiseIfEnabled(CheckedCondition.SizeAddress,
             "SET pointer UP/DOWN BY an amount that does not evaluate to an integer (ISO §2023:14.9.39.4 GR19)");
         return p ?? ManagedPointer.Null;   // GR19 verbatim — unsuccessful; identifier-9 unchanged
     }

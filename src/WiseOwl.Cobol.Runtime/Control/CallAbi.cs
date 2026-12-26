@@ -520,7 +520,7 @@ public static class CobolArgAdapt
     public static ManagedPointer<string> Selected(long position, ManagedPointer<string> view, int width) =>
         OwnArea(position) ? ManagedPointer<string>.Cell(CobolString.Store(view.Value, width)) : view;
 
-    private static bool OwnArea(long position) => position < 0 && !ExceptionState.BoundSubscriptChecking;
+    private static bool OwnArea(long position) => position < 0 && !ExceptionState.IsChecked(CheckedCondition.BoundSubscript);
 
     /// <summary>⛔ THE BY CONTENT RECORD OF A GROUP WHOSE VALUES RIDE MANAGED SLOTS (ISO §2023:14.2.3 GR9 — "as if
     /// the record in the linkage section were allocated by the activating runtime element … and as if this record does

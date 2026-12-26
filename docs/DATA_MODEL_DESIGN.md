@@ -1596,7 +1596,7 @@ receiver — the `ResolveReceiving` chokepoint; and the SR30 implicit-definition
 `PlaceForItem` guard) rather than emitting a bare `CobolDynTable<T>` object. Goldens `dyn_capacity_read`/
 `dyn_capacity_set`/`dyn_capacity_bounds` (greenfield-only). **Landed since (P13):** (a) **EC-BOUND-OVERFLOW** on exceeding the
 TO/expected capacity is NONFATAL and checking-gated — the raise is LIVE (`ExceptionEngine.BoundOverflowError` via the
-ambient `BoundOverflowChecking` statement gate; first crossing only, §2023:8.5.1.9.6 GR1); with checking off (the default)
+ambient `CheckedCondition.BoundOverflow` statement gate; first crossing only, §2023:8.5.1.9.6 GR1); with checking off (the default)
 the operation continues either way, so the runtime `_expected` enforcement + the `>>TURN … CHECKING ON` gate
 ride the EC-integration pass (`dyn_capacity_bounds` proves the checking-off continue). (b) **FUNCTION LENGTH over a
 dynamic table** (= `Capacity × elemWidth`) + the `DynWholeTablePlace` whole-table place + its value-funnel loud belong
@@ -1694,13 +1694,13 @@ mixed entry where a Format 1 and a Format 2 VALUE sit over one dynamic table and
 IMPLICIT capacity change (§2023:8.5.1.9.6 GR1 — the receiving-subscript grow and the §2023:14.6.9.2
 recreation `FromCurrentImage` performs for a variable-length group MOVE / boundary transfer, which is its own
 primitive and never `SetCapacity`: it builds a new array of the sender's occurrences raised to the FROM minimum with
-space-filled elements) through the ambient `BoundOverflowChecking` gate, first crossing only, and a declarative's
+space-filled elements) through the ambient `CheckedCondition.BoundOverflow` gate, first crossing only, and a declarative's
 RESUME AT NEXT STATEMENT lets the change proceed (§2023:8.5.1.9.6 GR1). Growth that the runtime cannot
 allocate is EC-BOUND-TABLE-LIMIT with the table unchanged. New occurrences a statement creates
 take the table's one seed, as the opening ones do (`ValueInitializer.DynTableNew`).
 **EC-BOUND-SET**:
 `SetCapacity` raises it on EVERY SET Format 14 whose new capacity exceeds the expected maximum capacity
-(§2023:14.9.39.4 GR30's second arm — no first-crossing exemption), BEFORE the change, through `BoundSetChecking`, which
+(§2023:14.9.39.4 GR30's second arm — no first-crossing exemption), BEFORE the change, under `CheckedCondition.BoundSet`, which
 the EC binder enables precisely on `BoundSetCapacity`. `docs/CONFORMANCE.md` A.4.4 records the two determinations.
 
 **The ELEMENTS of a moved table go through the MOVE statement, not the carrier.** The §2023:14.9.25.4 GR9

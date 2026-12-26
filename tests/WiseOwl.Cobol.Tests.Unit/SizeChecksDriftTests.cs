@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// Size error checking is PER EC-SIZE NAME (§2023:14.6.13.1.1 NOTE 3: "An exception condition is set
 /// to exist only if checking for that condition is enabled"), and "per name" has ONE table: <see cref="EcState.SizeCheckRows"/>
-/// pairs each Table 13 name with its <see cref="SizeChecks"/> bit and the run-time flag a presenting GENERATE or TERMINATE
+/// pairs each Table 13 name with its <see cref="SizeChecks"/> bit and the run-time condition a presenting GENERATE or TERMINATE
 /// sets for the report compose. A condition that has a checked kernel with a continuing unchecked twin and no row here
 /// would be taken by no statement; a row with no bit, or no flag, would be taken by every statement at compile time and by
 /// none at run time. These tests keep the three in step, so a fourth name joins by construction.
@@ -35,21 +35,17 @@ public sealed class SizeChecksDriftTests
         }
     }
 
-    [Fact]   // Each row's flag exists on the runtime facade, and setting it alone makes SizeChecksEnabled answer exactly its bit.
-    public void EveryRow_FlagIsTheRuntimeSwitchOfItsBit()
+    [Fact]   // Each row's condition is its name's, and enabling it alone makes SizeChecksEnabled answer exactly its bit.
+    public void EveryRow_GateIsTheRuntimeSwitchOfItsBit()
     {
         var engine = new ExceptionEngine(new ModuleStack());
         foreach (var row in EcState.SizeCheckRows)
         {
-            var prop = typeof(ExceptionEngine).GetProperty(row.Flag);
-            Assert.True(prop is { PropertyType: var t, CanWrite: true } && t == typeof(bool),
-                $"ExceptionEngine.{row.Flag} (row {row.Ec}) must be a writable bool");
+            Assert.Equal(row.Ec, ExceptionCatalog.Of(row.Gate).Name);
             engine.PushAllCheckingOff();
             Assert.Equal(SizeChecks.None, engine.SizeChecksEnabled);
-            prop!.SetValue(engine, true);
+            engine.SetChecking(row.Gate, true);
             Assert.Equal(row.Bit, engine.SizeChecksEnabled);
-            prop.SetValue(engine, false);
-            Assert.NotNull(typeof(ExceptionState).GetProperty(row.Flag));   // the facade the emitted OpenGateFlags scope sets
         }
     }
 

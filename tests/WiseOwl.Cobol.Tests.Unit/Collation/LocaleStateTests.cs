@@ -96,7 +96,7 @@ public sealed class LocaleStateTests
             st.SetUserDefaultFromSaved(null);
             Assert.Equal("es-ES", st.Current(LocaleCategory.Collate));
             Assert.Null(ExceptionState.LastName);
-            ExceptionState.LocaleInvalidPtrChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.LocaleInvalidPtr, true);
             try
             {
                 var ex = Assert.Throws<CobolFatalException>(() => st.SetFromSaved(LocaleCategorySet.All, cell));
@@ -107,7 +107,7 @@ public sealed class LocaleStateTests
                 Assert.Equal("es-ES", st.Current(LocaleCategory.Collate));                  // GR21 — unsuccessful
                 st.SetFromSaved(LocaleCategorySet.All, st.Save(false));                      // a live handle: fine
             }
-            finally { ExceptionState.LocaleInvalidPtrChecking = false; }
+            finally { ExceptionState.SetChecking(CheckedCondition.LocaleInvalidPtr, false); }
         });
     }
 
@@ -122,7 +122,7 @@ public sealed class LocaleStateTests
             Assert.Equal(before, st.Current(LocaleCategory.Collate));
             st.SetUserDefaultFromLocale("xx-NOWHERE");
             Assert.Equal(LocaleValue.Of(before).Collate, st.UserDefault.Collate);
-            ExceptionState.LocaleMissingChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.LocaleMissing, true);
             try
             {
                 var ex = Assert.Throws<CobolFatalException>(() => st.SetFromLocale(LocaleCategorySet.Collate, "xx-NOWHERE"));
@@ -134,7 +134,7 @@ public sealed class LocaleStateTests
                 Assert.True(new LocaleCollation("").Compare("a", "b") < 0);
                 Assert.True(new LocaleCollation("es_ES.UTF-8").Compare("ñu", "nz") > 0);   // L1-normalized at use
             }
-            finally { ExceptionState.LocaleMissingChecking = false; }
+            finally { ExceptionState.SetChecking(CheckedCondition.LocaleMissing, false); }
         });
     }
 
@@ -147,7 +147,7 @@ public sealed class LocaleStateTests
             string lone = "a\uD800";                                                         // an unpaired surrogate
             int off = seq.Compare(lone, "a");                                                // checking off: an order, no raise
             Assert.NotEqual(0, off);
-            ExceptionState.LocaleIncompatibleChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.LocaleIncompatible, true);
             try
             {
                 var ex = Assert.Throws<CobolFatalException>(() => seq.Compare(lone, "a"));
@@ -155,7 +155,7 @@ public sealed class LocaleStateTests
                 Assert.Throws<CobolFatalException>(() => seq.KeyOf(lone));
                 Assert.True(seq.Compare("a", "b") < 0);                                      // well-formed: no raise
             }
-            finally { ExceptionState.LocaleIncompatibleChecking = false; }
+            finally { ExceptionState.SetChecking(CheckedCondition.LocaleIncompatible, false); }
         });
     }
 

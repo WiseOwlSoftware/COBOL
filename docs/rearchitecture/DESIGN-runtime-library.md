@@ -38,7 +38,7 @@ Run-unit-lifetime state is spread across five unrelated static classes, each wit
 *separate* entry points, so "start a clean run unit" has no single owner. Consequences: (a) two run units cannot
 coexist in one process (forces the test harness to spawn `dotnet out.dll` per program — see the efficiency critique);
 (b) the `[ThreadStatic]` vs plain-static split is a latent bug if a host ever thread-hops; (c) `AcceptSource.Now` and
-`ExceptionState.ArgumentFunctionChecking`/`DataConversionChecking` are genuine process-global mutable seams.
+the `ExceptionState` checking flags are genuine process-global mutable seams.
 
 ### 1.2 The three file organizations duplicate the ISO §2023:9.1.13 status machine + position state
 `SequentialFile` (438), `RelativeFile` (487), `IndexedFile` (707) each independently re-implement: the two-character
@@ -3564,7 +3564,7 @@ Exceptions/                     namespace WiseOwl.Cobol.Runtime.Exceptions
   Signals moved to Control/Signals/ (CobolFatalException stays here — it is an EC condition carrier)
 ```
 `ExceptionState` becomes an instance (all its `static … { get; private set; }` → instance members; the ambient gates
-`ArgumentFunctionChecking`/`DataConversionChecking` become instance flags). `ExceptionCatalog` is an immutable lookup
+become the engine's `CheckingFlags`). `ExceptionCatalog` is an immutable lookup
 table — legitimately static, kept. `EcFunctions` reads `RunUnit.Current.Exceptions`.
 
 ### 2.7 Intrinsics — keep the family split; only the `Pow10` dedup + clock change

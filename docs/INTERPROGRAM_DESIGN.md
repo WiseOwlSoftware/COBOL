@@ -513,7 +513,7 @@ adapter's character copy), and ONE receiving half fills it (`ElementaryMoveConve
   as nodes from the formal's own description), and `ActivationConformance.LandArguments` applies it for exactly the BY CONTENT arguments
   whose program the element has a program-specifier for — GR9's FIRST regime still crosses *"without conversion"*.
 
-**The raise needs no new machinery.** EC-SIZE-TRUNCATION is a FATAL ambient gate (`EcEmitter.FatalAmbientGates`)
+**The raise needs no new machinery.** EC-SIZE-TRUNCATION is a FATAL ambient gate (`EcEmitter.Gates`)
 and a CALL/INVOKE is not an `IArithmeticStatement`, so a statement compiled under EC-SIZE checking already
 carries the try/catch that sets the last exception status, runs the §2023:14.9.49 F3 selection and honours RESUME.
 The landing is emitted INSIDE the argument expression, so the raise happens while the `CobolArg[]` is being

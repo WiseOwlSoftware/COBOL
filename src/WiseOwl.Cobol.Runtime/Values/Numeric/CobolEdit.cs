@@ -508,8 +508,8 @@ public static partial class CobolEdit
         EditRule[]? edits = null, string? currencyString = null, bool blankWhenZero = false)
     {
         Int128 value = DeEditCore(image, picture, currency, commaMode, edits, currencyString, blankWhenZero,
-            verify: ExceptionState.DataIncompatibleChecking, out string? incompatible);
-        if (incompatible is not null) ExceptionState.DataIncompatibleError(incompatible);
+            verify: ExceptionState.IsChecked(CheckedCondition.DataIncompatible), out string? incompatible);
+        if (incompatible is not null) ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, incompatible);
         return value;
     }
 

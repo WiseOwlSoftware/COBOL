@@ -154,8 +154,8 @@ outcome outright — "no other effect", "no action is taken on the report", "the
 unsuccessful", "the state of the report is unchanged". So the engine's **return is unconditional** and only the
 **raise** is gated by checking (§2023:14.6.13.1.1), exactly as for EC-FLOW-SEARCH / EC-BOUND-TABLE-LIMIT. The raise
 channel is the ordinary one: `EcBinder` binds a PRECISE `BoundEcChecked` wrapper on `BoundInitiate` /
-`BoundGenerate` / `BoundTerminate`, `EcEmitter.FatalAmbientGates` sets the `ExceptionState.…Checking` flag
-around the statement, and `CobolReport` calls the matching `ExceptionState.…Error` helper — which raises a
+`BoundGenerate` / `BoundTerminate`, the statement guard (`EcEmitter.Gates`) sets the condition's
+checking around the statement, and `CobolReport` calls `RaiseIfEnabled` with it — which raises a
 `CobolFatalException` the statement guard catches for USE-F3 dispatch / RESUME. Each of the four has its raise site in `CobolReport`.
 
 A MULTI-NAME INITIATE or TERMINATE is several statements, not one: §2023:14.9.21.4 GR5 and §2023:14.9.46.4 GR4 make it
@@ -437,21 +437,21 @@ off-by-one through every later counter check.
   guard opens, as ONE FLAG PER SIZE CONDITION NAME (§2023:14.6.13.1.1 NOTE 3: a condition is set to exist
   "only if checking for that condition is enabled" — a family flag raised EC-SIZE-OVERFLOW from a PRESENT WHEN under
   EC-SIZE-TRUNCATION checking alone): the run-time twins of `EcState.EnabledChecks`, one row of `EcState.SizeCheckRows`
-  each — a GENERATE or TERMINATE whose line enables EC-SIZE-OVERFLOW sets `ExceptionState.SizeOverflowChecking`,
-  EC-SIZE-UNDERFLOW `SizeUnderflowChecking`, EC-SIZE-TRUNCATION `SizeTruncationChecking`, around its engine call
-  (`ReportWriterEmitter.EmitPresenting` → `EcEmitter.OpenGateScope`, so a USE BEFORE REPORTING procedure the engine
+  each — a GENERATE or TERMINATE whose line enables EC-SIZE-OVERFLOW sets `CheckedCondition.SizeOverflow`,
+  EC-SIZE-UNDERFLOW `SizeUnderflow`, EC-SIZE-TRUNCATION `SizeTruncation`, around its engine call
+  (`ReportWriterEmitter.EmitPresenting` → `EcEmitter.GateScope`, so a USE BEFORE REPORTING procedure the engine
   runs starts from its own baseline). `ExceptionState.SizeChecksEnabled` reads them back as the `SizeChecks` value the
   checked operators take.
   (1) **The checked kernels** (§2023:14.7.5 no-phrase rule 3): each numeric render the compose or the presence probe makes is
   rendered twice — as no statement's checking, and under `EcState.ComposeSizeChecking`, where every receiver-less
   render takes the checked operators exactly as inside a statement with EC-SIZE checking, but handing each the
   presenting statement's enablement AT RUN TIME (`NumericRenderer.RangeChecks` → `ExceptionState.SizeChecksEnabled`,
-  and `NumericRenderer.CheckedFlag` → `SizeTruncationChecking`) — and `ReportSectionEmitter.UnderPresentingChecking`
+  and `NumericRenderer.CheckedFlag` → `IsChecked(CheckedCondition.SizeTruncation)`) — and `ReportSectionEmitter.UnderPresentingChecking`
   selects on `SizeChecksEnabled != SizeChecks.None`; two equal renders (nothing arithmetic in them) emit once. So an
   intermediate past its range raises EC-SIZE-OVERFLOW under EC-SIZE-OVERFLOW checking alone (not only under EC-SIZE-TRUNCATION) and ONLY there: a range condition whose checking the
   presenting statement does not enable takes the not-enabled disposition, the IEEE value (DOC-A.1-70, DOC-A.1-179).
   (2) **The raising final transfer** (no-phrase rule 4, §2023:14.7.4.3 GR7): per implicit COMPUTE, under
-  `ExceptionState.SizeTruncationChecking` (`ElementaryMoveConverter.Convert`'s `raiseOnSizeError`, rendered with the checked
+  `CheckedCondition.SizeTruncation` (`ElementaryMoveConverter.Convert`'s `raiseOnSizeError`, rendered with the checked
   kernels: each numeric arm's checked landing and Try store, a failed store thrown as EC-SIZE-TRUNCATION —
   `CobolNum.StoreOrRaise`, and for an edited item `ElementaryMoveConverter`'s raising image over the Try format), and the checking-off transfer otherwise (the low-order
   digits, DOC-A.1-70, or the rule-7 keep). Each raise leaves the compose for the presenting statement's guard, which

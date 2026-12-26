@@ -91,11 +91,11 @@ public static class ActivationMatch
     /// compiler sees (§2023:14.9.23.3 SR5c — legal source) but one of which does not match its formal under <see cref="MatchViolation"/>. No
     /// method of the name an object of the receiver's class has matches either, so §2023:9.3.6 locates none: "otherwise, the EC-OO-METHOD exception condition is set to exist"
     /// (§2023:9.3.6 6); §2023:14.9.23.4 GR7b "the method invocation is not successful"). Raised when checking for it is enabled at the INVOKE;
-    /// unchecked, the run unit terminates with no condition raised (<see cref="ExceptionEngine.OoMethodViolation"/>), as the universal
+    /// unchecked, the run unit terminates with no condition raised (<see cref="ExceptionEngine.Violation"/>), as the universal
     /// switch's root (<see cref="CobolObject.__CobolInvoke"/>) answers the same pair. It never returns.</summary>
     [GeneratedCodeCallable]
     public static void NoMatchingMethod(string method, string reason) =>
-        throw ExceptionState.OoMethodViolation(
+        throw ExceptionState.Violation(CheckedCondition.OoMethod,
             $"INVOKE \"{method}\": no method of that name matches the invocation (ISO §2023:9.3.6 GRL2.6; §2023:14.9.23.4 GR7b): {reason}");
 
     /// <summary>⛔ THE MATCH OF A REFERENCE-MODIFIED ARGUMENT WHOSE LENGTH IS A RUN-TIME VALUE with a parameter that every method of the name describes alike

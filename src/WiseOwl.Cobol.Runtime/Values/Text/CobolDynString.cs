@@ -86,8 +86,8 @@ public static class CobolDynString
     public static string Agree(string? value, int maxSize)
     {
         value ??= "";
-        if (value.Length > maxSize && ExceptionState.DataIncompatibleChecking)
-            ExceptionState.DataIncompatibleError(
+        if (value.Length > maxSize && ExceptionState.IsChecked(CheckedCondition.DataIncompatible))
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible,
                 $"a dynamic-length item holds {value.Length} characters and its DYNAMIC LENGTH clause allows at most "
                 + $"{maxSize} (ISO §2023:14.6.13.2 GR5)");
         return value;
@@ -190,7 +190,7 @@ public static class CobolDynString
     /// RESUME does not undo it. One raise per statement.</summary>
     [GeneratedCodeCallable]
     public static void SizeNotAvailable() =>
-        ExceptionState.StorageNotAvailError(
+        ExceptionState.RaiseIfEnabled(CheckedCondition.StorageNotAvail,
             "SET SIZE: the evaluated length is not a nonnegative number, exceeds the item's maximum size, or needs storage "
             + "that is not available (ISO §2023:14.9.39.4 GR37 and GR38, Format 16)");
 

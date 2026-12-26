@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -77,7 +78,7 @@ internal static class TerminationNodes
         // whose syntax half (§2023:14.9.18.3 SR1) the binder refuses: the condition exists when the statement executes, before the return, and it is raised only where the name
         // is enabled at this statement (§2023:14.6.13.1.1).
         if (InGlobalDeclarativeRange(b, tree, dispatch, ctx.Element) is { } inRange && ec.EnabledHere("EC-FLOW-GLOBAL-GOBACK"))
-            head.Add(b.If(inRange, b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.FlowGlobalGobackError, null, b.Constant(Text, GlobalGobackDetail))))));
+            head.Add(b.If(inRange, b.Block(b.Do(EcEmitter.RaiseIfEnabled(b, CheckedCondition.FlowGlobalGoback, b.Constant(Text, GlobalGobackDetail))))));
         // §2002:14.8.17.3 GR1/GR3: a GOBACK in a function, or in a program under a calling element, operates as the EXIT FUNCTION / EXIT PROGRAM statement
         if (FlowGlobalExit(b, tree, dispatch, ctx.Element, ec, GobackAsExit) is { } exit) head.Add(exit);
         var tail = ImmutableArray.CreateBuilder<EmitStmt>();
@@ -169,7 +170,7 @@ internal static class TerminationNodes
     {
         if (InGlobalDeclarativeRange(b, tree, dispatch, element) is not { } inRange || !ec.EnabledHere("EC-FLOW-GLOBAL-EXIT")) return null;
         return b.If(element.Kind is EmittedElementKind.Method ? inRange : b.Logical(LogicalOp.AndAlso, AsCalled(b, tree), inRange),
-            b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.FlowGlobalExitError, null, b.Constant(Text, GlobalExitDetail(statement))))));
+            b.Block(b.Do(EcEmitter.RaiseIfEnabled(b, CheckedCondition.FlowGlobalExit, b.Constant(Text, GlobalExitDetail(statement))))));
     }
 
     /// <summary>"Is one of this element's GLOBAL declarative procedures activated and not yet returned" (§2023:14.9.18.4 GR6): the OR of the procedures' USE re-entrancy guards
