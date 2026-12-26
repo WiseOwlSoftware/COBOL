@@ -496,7 +496,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
             if (kinds[i] != SetOperandKind.CapacityRegister) continue;
             using var at = ctx.Edition.At(receivers[i]);
             ctx.Edition.Error(DiagnosticCatalog.CapacityRegisterReceiving,
-                $"SET {Written(receivers)}: the CAPACITY register '{WrittenSource.Of(receivers[i])}' shall not be a receiving operand "
+                $"SET '{WrittenSource.Of(receivers[i])}': the CAPACITY register shall not be a receiving operand "
                 + "except in a SET statement Format 14 ("
                 + ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR32", "§2023:13.18.38.3 SR32") + $"), and {sole}");
         }
