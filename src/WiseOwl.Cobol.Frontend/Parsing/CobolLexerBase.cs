@@ -227,6 +227,26 @@ public closed class CobolLexerBase : Lexer
     // its `1 -1` is an operator without its space.
     private bool _primeOperandList;
 
+    // The argument list of a USING phrase (CALL §2023:14.9.4.2, INVOKE §2023:14.9.23.2) is the same kind of place without
+    // parentheses: its operands follow one another, and one may be an arithmetic expression, so `USING A -2.5` is told from
+    // `USING A - 2.5` by the characters alone, as `MAX(A -2.5)` is. Open from the word USING to the period, or to the word
+    // that begins the next statement or WHEN phrase; a word this compile takes as a name ends nothing. The other USING phrases
+    // hold names only, so the region changes nothing in them.
+    private bool _inUsingList;
+
+    private void TrackUsingList(int type)
+    {
+        if (type == USING) _inUsingList = true;
+        else if (_inUsingList)
+            _inUsingList = type is not (DOT or WHEN)
+                && (!ParserGrammarFacts.StatementOpeners.Contains(type)
+                    || CobolLexerWordSet.DataNameTokens.Contains(type) && !_reservedNonNames.Contains(type));
+    }
+
+    // A sign that touches its digits begins a literal of its own here: anywhere in a parenthesized list, and between the
+    // operands of a list written without parentheses.
+    private bool InOperandList() => InListRegion() || (_primeOperandList || _inUsingList) && _parenRegions.Count == 0;
+
     private bool InListRegion() => _openListRegions > 0;
 
     // ⛔ A LIST SEPARATOR IS A BOUNDARY ONLY BETWEEN AN ITEM THAT HAS ENDED AND ONE THAT BEGINS. The comma or
@@ -412,14 +432,14 @@ public closed class CobolLexerBase : Lexer
 
     // A signed numeric literal's sign is the leftmost CHARACTER of the literal (ISO §2023:8.3.3.3.2 SR2): "If a sign is
     // used, it shall appear as the leftmost character of the literal") and an arithmetic operator "shall be
-    // preceded by a space and followed by a space" (§2023:8.7.1) — so inside a list region a [+-] that follows a
+    // preceded by a space and followed by a space" (§2023:8.7.1) — so inside an operand list (InOperandList) a [+-] that follows a
     // separator and touches its digits starts a NEW argument or subscript (a signed literal), never a binary
     // operator: MAX(A -4) and T(I -4) are two each, MAX(A - 4) and T(I - 4) one subtraction each. Asked by the
     // FN_SIGNED_* action after the match, so the separator test reads the character before the TOKEN'S START, not
     // before the input index.
     private bool SignedLiteralCanStart()
     {
-        if (!InListRegion() && !(_primeOperandList && _parenRegions.Count == 0)) return false;
+        if (!InOperandList()) return false;
         int start = TokenStartCharIndex;
         int before = InputStream.LA(start - 1 - InputStream.Index);   // LA(-k) is the character k before the index
         return before == ' ' || before == '\n' || before == ',' || before == ';'
@@ -580,6 +600,7 @@ public closed class CobolLexerBase : Lexer
                 _functionIsAddressOperand = _lastNonWsTokenType == ADDRESS
                     || (_lastNonWsTokenType == OF && _prevNonWsTokenType == ADDRESS);
             TrackInvocationName(token.Type);  // and this
+            TrackUsingList(token.Type);
             _prevNonWsTokenType = _lastNonWsTokenType;
             _lastNonWsTokenType = token.Type;
         }
