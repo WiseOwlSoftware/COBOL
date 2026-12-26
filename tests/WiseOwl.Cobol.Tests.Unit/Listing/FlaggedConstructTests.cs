@@ -128,8 +128,8 @@ public sealed class FlaggedConstructTests
         Assert.Equal(4, rows.Count);
         string[] Cells(XElement row) => [.. row.Elements("td").Select(td => td.Value)];
         Assert.Equal(["2023", "archaic", "2", "the EXIT PROGRAM statement (exit-program-archaic-2023)", "5 -"], Cells(rows[1]));
-        Assert.Equal(["#" + HtmlListingRenderer.DiagnosticId(2)], rows[1].Descendants("a").Select(a => (string?)a.Attribute("href")));
-        Assert.Equal(["#" + HtmlListingRenderer.DiagnosticId(1)], rows[3].Descendants("a").Select(a => (string?)a.Attribute("href")));
+        Assert.Equal(["#" + HtmlAnchors.DiagnosticId(2)], rows[1].Descendants("a").Select(a => (string?)a.Attribute("href")));
+        Assert.Equal(["#" + HtmlAnchors.DiagnosticId(1)], rows[3].Descendants("a").Select(a => (string?)a.Attribute("href")));
         var none = HtmlListingRendererTests.Read(WiseOwl.Cobol.Tests.Shared.ListingRendering.Html(Document([Diagnostic(1, 1, null)]), new ListingRequest()));
         Assert.DoesNotContain(none.Descendants("h3"), h => h.Value == FlaggedConstructText.Title);
     }
