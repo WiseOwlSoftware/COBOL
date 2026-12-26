@@ -224,7 +224,7 @@ public sealed record PositionBinary(Position Left, PositionOperator Op, Position
 public sealed record PositionNegate(Position Operand) : Position;
 
 /// <summary>⛔ A POSITION THAT RUNS STEPS EACH TIME IT IS READ — the position twin of
-/// <see cref="Bound.BoundUdfEvaluatedExpr"/>. A clause operand's subscript is evaluated where its clause identifies the operand
+/// <c>BoundUdfEvaluatedExpr</c>. A clause operand's subscript is evaluated where its clause identifies the operand
 /// (§2002:14.5.4 for FILE STATUS and RELATIVE KEY, a LINAGE operand at each page, a CONTROL at each control break, an
 /// OCCURS DEPENDING ON object at each reference to its table), and that is no statement the subscript was written in. A
 /// subscript the direct walk cannot read (a function, a division, a power: the §2023:15.4 temporary) therefore carries the
@@ -237,7 +237,7 @@ public sealed record PositionNegate(Position Operand) : Position;
 /// <param name="Value">The read of the temporary they store.</param>
 /// <param name="Temporaries">The temporaries of the clause operand's steps, each a local of the member that runs them: an activation in a step may
 /// lead to another evaluation of the same position (a method that references the same table), which holds its own values.</param>
-public sealed record PositionEvaluated(IReadOnlyList<Bound.BoundStatement> Steps, Position Value, IReadOnlyList<DataItem> Temporaries) : Position;
+public sealed record PositionEvaluated(IReadOnlyList<PositionStep> Steps, Position Value, IReadOnlyList<DataItem> Temporaries) : Position;
 
 /// <summary>The operands of an expression written with numeric literals alone.</summary>
 public enum LiteralOperands

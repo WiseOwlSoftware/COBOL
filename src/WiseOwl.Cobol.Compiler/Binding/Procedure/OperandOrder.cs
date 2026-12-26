@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Editions.Intrinsics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
@@ -493,7 +493,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
         // run-time length is the one shape no intermediate item can describe, and stays where it was.
         BoundOperand? held = operand switch
         {
-            BoundBoolOperand { Expr: var boolean } => BooleanExpressionBinder.BoolResultLength(boolean) is int positions and > 0
+            BoundBoolOperand { Expr: var boolean } => BooleanLengths.BoolResultLength(boolean) is int positions and > 0
                 ? Item(temps.MaterializeBoolean(boolean, positions, "fnarg", index))
                 : null,
             // A table(ALL) argument is a SEQUENCE of arguments (§2023:15.3), held as a table of its elements.

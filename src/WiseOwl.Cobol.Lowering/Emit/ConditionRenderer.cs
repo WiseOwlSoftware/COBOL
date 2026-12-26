@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Frontend.Common;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Runtime;
@@ -472,7 +472,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // use. An operand that is an operation of its own still renders by the arithmetic the binder stamped on it (AsNum): in
         // `IF D / T * T = BL` the quotient is standard, and the comparison, native for the BINARY-LONG, does not round it to 31 digits.
         using var arithmetic = ctx.NativeArithmeticOperation.Push(
-            NativeArithmeticOperations.IsNativeOperand(r.Left) || NativeArithmeticOperations.IsNativeOperand(r.Right));
+            NativeOperands.IsNativeOperand(r.Left) || NativeOperands.IsNativeOperand(r.Right));
         using var scope = Scope();
         var nodes = K;
         // Each side renders knowing the OTHER side's static scale (RV-15.68.4-1 half 2):

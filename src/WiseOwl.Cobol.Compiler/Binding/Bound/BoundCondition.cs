@@ -85,7 +85,7 @@ public sealed record BoundOmittedCondition(OmittedProbe Probe, bool Negated) : B
 
 /// <summary>A class condition: <paramref name="Operand"/> IS [NOT] {NUMERIC | ALPHABETIC | ALPHABETIC-UPPER |
 /// ALPHABETIC-LOWER, BOOLEAN} (ISO §2023:8.8.4.4). <paramref name="ClassKind"/> is one of
-/// <see cref="WiseOwl.Cobol.Compiler.Binding.ClassConditionModel"/>'s kind constants — N, A, U, L, B — which is also the tag
+/// <see cref="WiseOwl.Cobol.Compiler.Binding.Bound.Rules.ClassConditionModel"/>'s kind constants — N, A, U, L, B — which is also the tag
 /// its §2023:8.8.4.4.3 operand rules are keyed on. The class-name and alphabet-name alternatives have their own
 /// bound nodes (<see cref="BoundUserClassCondition"/>, <see cref="BoundCodedSetClassCondition"/>).</summary>
 public sealed record BoundClassCondition(BoundOperand Operand, char ClassKind, bool Negated) : BoundCondition;

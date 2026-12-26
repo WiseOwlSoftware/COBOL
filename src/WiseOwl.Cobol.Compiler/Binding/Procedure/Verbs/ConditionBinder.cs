@@ -359,7 +359,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
     /// (<see cref="AnalyzeBooleanExpression"/>), so §2023:14.9.13.3 SR6's "results in one boolean character" is asked of
     /// both through the same number.</summary>
     private static BareOperandAnalysis BooleanAnalysis(BoundBoolExpr b) =>
-        new(BareOperandForm.Boolean, null, b, BooleanExpressionBinder.BoolResultLength(b));
+        new(BareOperandForm.Boolean, null, b, BooleanLengths.BoolResultLength(b));
 
     /// <summary>⛔ THE ONE ANALYSIS OF A <c>booleanExpression</c> WRITTEN AS A SELECTION OPERAND —
     /// the EVALUATE subject <c>boolean-expression-1</c> and object <c>boolean-expression-2</c> of ISO §2023:14.9.13.2.

@@ -70,6 +70,9 @@ public sealed class DataBindState
     /// <see cref="ScreenSection.ScreenSectionBinder"/> alone.</summary>
     public ScreenSection.ScreenScope Screens { get; } = new();
 
+    /// <summary>What the entry walk kept of each screen description entry for the procedure phase.</summary>
+    internal ScreenSection.ScreenEntries ScreenEntries { get; } = new();
+
     /// <summary>The highest <see cref="PassPhase"/> whose producing pass has COMPLETED on this unit's forest (the P6 Step-6
     /// completion gate). Advanced by <c>DataBinder.BindResolve</c> (the per-unit prefix) and by <c>CompilationGroupBinder.Bind</c> (the
     /// group tail, which marks every binder of the group after each group pass); never regresses.</summary>

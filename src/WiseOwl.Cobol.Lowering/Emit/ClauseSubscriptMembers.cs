@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -90,7 +91,7 @@ internal sealed class ClauseSubscriptMembers(EmitContext ctx, StatementEmitter s
     private List<EmitStmt> Body(EmitBuilder b, TreeEmission tree, PositionEvaluated position)
     {
         var body = new List<EmitStmt>(Data.TemporaryLocals(position.Temporaries));
-        foreach (var step in position.Steps) body.AddRange(statements.EmitStatement(step).Statements);
+        foreach (BoundStatement step in position.Steps) body.AddRange(statements.EmitStatement(step).Statements);
         body.Add(b.Return(tree.Places.PositionOf(position.Value)));
         var (entry, exit) = ActivationPointerSeed.Around(b, [.. OoEmitter.ActivationPointerSeeds(ctx, b, tree.Self, ctx.Data, position.Temporaries)]);
         return entry.IsEmpty ? body : [.. entry, b.Try(b.Block([.. body]), [], b.Block(exit))];

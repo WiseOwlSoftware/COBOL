@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Frozen;
 using System.Collections.Immutable;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -418,7 +417,7 @@ internal sealed partial class EcEmitter
         var enclosing = ecState.StatusStores;
         var stores = ecState.StatusStores = new StatusStores();
         var b = B;
-        if (StatementRaiseDeclarations.IoOperation(statement) is var (io, file))
+        if (IoStatements.IoOperation(statement) is var (io, file))
             stores.SetOperation(stores.Add(file, () => SequentialIoEmitter.StatusBefore(ctx, b), () => RecordAreaStore.FileStatusFactory(ctx.RequiredTree("an input-output statement"), places, file)),
                 positions: io is BoundRead or BoundKeyedRead or BoundKeyedStart);
         var lowered = body();

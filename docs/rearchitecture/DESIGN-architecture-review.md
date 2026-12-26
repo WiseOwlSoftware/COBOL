@@ -176,7 +176,7 @@ and every compiler layer uses it, because the one numeric and text law is writte
 `ExceptionCatalog` are runtime types the front end names) and the compiler folds constants with the same code the
 generated program runs; the editions layer uses it for `CobolNames`, the Annex C fold its word tables are keyed by (the
 `["editions", "runtime"]` edge below). (3) **The compiler's own layers are namespaces**: `WiseOwl.Cobol.Compiler.Binding.Model`,
-`WiseOwl.Cobol.Compiler.Binding.Bound`, the binders (`WiseOwl.Cobol.Compiler.Binding` and its `.DataDescription`, `.NameTables`, `.Passes`,
+`WiseOwl.Cobol.Compiler.Binding.Bound` (with `.Rules`), the binders (`WiseOwl.Cobol.Compiler.Binding` and its `.DataDescription`, `.NameTables`, `.Passes`,
 `.Procedure`, `.Procedure.Verbs`, `.ReportSection`, `.Repository`, `.ScreenSection`, `.StatementRules`, with `WiseOwl.Cobol.Compiler.Oo` and
 `WiseOwl.Cobol.Compiler.Symbols`), `WiseOwl.Cobol.Compiler.Validation`, `WiseOwl.Cobol.Compiler.Listing` and
 `WiseOwl.Cobol.Compiler.Backend`; inside a layer the structure is §8.3's concern. Within the front end, the
@@ -206,7 +206,7 @@ The layers, bottom up:
 | 5 | `frontend.preprocessor` | `WiseOwl.Cobol.Frontend.Preprocessor` | the text manipulation stage (§2023:7.1) |
 | 6 | `frontend.pipeline` | `WiseOwl.Cobol.Frontend.Pipeline` | the front-end orchestrator (`FrontendDriver`) |
 | 7 | `compiler.model` | `WiseOwl.Cobol.Compiler.Binding.Model` | the compile-time facts: items, places, files, options, the bound unit, `DataBindResult` and `PlaceBuilder` |
-| 8 | `compiler.bound` | `WiseOwl.Cobol.Compiler.Binding.Bound` | the bound tree (the nine `[BoundNode]` roots and their leaves) |
+| 8 | `compiler.bound` | `WiseOwl.Cobol.Compiler.Binding.Bound`, `.Bound.Rules` | the bound tree (the nine `[BoundNode]` roots and their leaves), and the rules asked of a bound operand by the binders and the lowering alike (class, usage, MOVE Table 16, the intrinsic catalogue and its result and argument rules, the collating selection). `BoundOperandWalk` walks the types of `.Bound` itself, so a type that is no part of the tree is in a namespace below it |
 | 9 | `compiler.binding` | `WiseOwl.Cobol.Compiler.Binding`, `.Binding.DataDescription`, `.Binding.NameTables`, `.Binding.Passes`, `.Binding.Procedure`, `.Binding.Procedure.Verbs`, `.Binding.ReportSection`, `.Binding.Repository`, `.Binding.ScreenSection`, `.Binding.StatementRules`, `WiseOwl.Cobol.Compiler.Oo`, `WiseOwl.Cobol.Compiler.Symbols` | data and procedure binding (§2023:10.3's source units; §13, §14); the symbol table and its name tables (`Binding/NameTables/`, the ownership unit of the name rules) and the finished symbol table the listing reads (`Compiler.Symbols`) |
 | 10 | `compiler.validation` | `WiseOwl.Cobol.Compiler.Validation`, `.Validation.EditionGates` | the pre-bind syntax screens (`ValidationSchedule.Screen`, over the raw tree before the group is bound), the post-bind passes and the one edition gate (`VersionConformancePass`) |
 | 10a | `listing` | `WiseOwl.Cobol.Listing`, `.Html`, `.Json`, `.Text` (the assembly `WiseOwl.Cobol.Listing`, which references no other project) | the listing document and its writers (`DESIGN-listing.md`) |
@@ -255,7 +255,7 @@ edge inside a layer is always allowed; every product namespace is placed in exac
     { "id": "frontend.preprocessor", "namespaces": ["WiseOwl.Cobol.Frontend.Preprocessor"] },
     { "id": "frontend.pipeline", "namespaces": ["WiseOwl.Cobol.Frontend.Pipeline"] },
     { "id": "compiler.model", "namespaces": ["WiseOwl.Cobol.Compiler.Binding.Model"] },
-    { "id": "compiler.bound", "namespaces": ["WiseOwl.Cobol.Compiler.Binding.Bound"] },
+    { "id": "compiler.bound", "namespaces": ["WiseOwl.Cobol.Compiler.Binding.Bound", "WiseOwl.Cobol.Compiler.Binding.Bound.Rules"] },
     { "id": "compiler.binding", "namespaces": ["WiseOwl.Cobol.Compiler.Binding", "WiseOwl.Cobol.Compiler.Binding.DataDescription", "WiseOwl.Cobol.Compiler.Binding.NameTables", "WiseOwl.Cobol.Compiler.Binding.Passes", "WiseOwl.Cobol.Compiler.Binding.Procedure", "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs", "WiseOwl.Cobol.Compiler.Binding.ReportSection", "WiseOwl.Cobol.Compiler.Binding.Repository", "WiseOwl.Cobol.Compiler.Binding.ScreenSection", "WiseOwl.Cobol.Compiler.Binding.StatementRules", "WiseOwl.Cobol.Compiler.Oo", "WiseOwl.Cobol.Compiler.Symbols"] },
     { "id": "compiler.validation", "namespaces": ["WiseOwl.Cobol.Compiler.Validation", "WiseOwl.Cobol.Compiler.Validation.EditionGates"] },
     { "id": "listing", "namespaces": ["WiseOwl.Cobol.Listing", "WiseOwl.Cobol.Listing.*"] },
@@ -298,9 +298,9 @@ edge inside a layer is always allowed; every product namespace is placed in exac
   "tolerated": [
     { "from": "compiler.model", "to": "compiler.binding", "sites": "the binding value types DataBindResult holds: CellLifetime, CallExternalBacking, RangeCollationCarrier, ReportScope, ScreenScope", "removedBy": "PB2420" },
     { "from": "compiler.model", "to": "compiler.bound", "sites": "BoundUnit and OoClassUnit hold the bound tree", "removedBy": "PB2400" },
-    { "from": "compiler.bound", "to": "compiler.binding", "sites": "bound nodes name EditionContext, SortCollation, the MOVE, intrinsic and report rule families", "removedBy": "PB2405, PB2420" },
+    { "from": "compiler.bound", "to": "compiler.binding", "sites": "bound nodes name SortCollation, EnabledModes and the report and screen models", "removedBy": "PB2420" },
     { "from": "compiler.binding", "to": "compiler.validation", "sites": "the report section's PICTURE screen", "removedBy": "PB2404" },
-    { "from": "lowering", "to": "compiler.binding", "sites": "the rule and value families the emitters read: the report models, ClassConditionModel and the collating classes, AlgebraicRanges, OperandClass, OperandUsage, TypeSixClassifier, CellLifetime", "removedBy": "PB2405, PB2420" }
+    { "from": "lowering", "to": "compiler.binding", "sites": "the value types the emitters read: the report and screen models, CellLifetime, CallExternalBacking, SortCollation, RangeCollationCarrier, EnabledModes, FileEntryIdentity, ExternalRecordDescription", "removedBy": "PB2420" }
   ]
 }
 ```
@@ -311,7 +311,7 @@ is added to this list in a reviewed change. No edge runs from the compiler to th
 runs between back ends: the project references forbid both. The largest refusal is `lowering → compiler.binding`, and
 it is what keeps the backend-neutrality contract (`DESIGN-backend-abstraction.md` §1) checkable: the lowering reads no
 binder instance today (no `DataBinder`, `ReferenceResolver`, `CompilationGroupBinder` or `OoClassTable`), only rule and value
-types that live in the binder's namespace, and PB2405 and PB2420 move them to `compiler.bound` and `compiler.model`.
+types that live in the binder's namespace, and PB2420 moves the last of them to `compiler.bound` and `compiler.model`.
 
 **Where a moved type lands: its closure.** A Move changes no reference; it changes only the namespace a type is in. The
 rule: a type moves to the lowest layer whose allowed list admits every type it names, and every type it names that is

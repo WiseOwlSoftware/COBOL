@@ -9,7 +9,7 @@
   limit meets an integer the binder reaches by another road — an integer constant-name substituted for integer-n
   (§2023:13.10.4 GR1: OCCURS K where K is 77777777777) and a reference-modification literal of a CONTROL, TYPE CF or
   SUM … RESET ON operand (§2023:13.18.16.3 SR4; the prior control is laid out as the slice, §2023:13.18.16.4 GR3) — through
-  the one text reader `IntegerOperandRules.TryHostValue`, which reports "integer literal, saturated" rather than
+  the one text reader `HostIntegers.TryHostValue`, which reports "integer literal, saturated" rather than
   "not an integer literal", and the one sentence `BeyondLimitMessage`. Exempt,
   because their value is carried at full width: PERFORM integer-1 TIMES, WRITE ADVANCING integer-1 LINES, and
   the DYNAMIC LENGTH LIMIT (clamped by A.1 item 62's own determination). **(2) a run-time integer value handed to a host

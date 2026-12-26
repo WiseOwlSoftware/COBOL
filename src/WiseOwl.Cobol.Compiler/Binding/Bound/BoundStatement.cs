@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>A bound statement.</summary>
 [BoundNode]
-public closed record BoundStatement
+public closed record BoundStatement : PositionStep
 {
     /// <summary>True when this node is not a statement the programmer wrote but a step of EVALUATING AN OPERAND of
     /// one — every pre-op drained from <c>ProcedureBindState.PendingPreOps</c> (a user-function activation, an inline method
@@ -91,7 +91,7 @@ public sealed record BoundUnsupported(string Feature) : BoundStatement;
 /// formal-typed reference or a formal class-name, SELF or SUPER whose search runs into a formal superclass, an inline
 /// invocation or an object property of a formal-typed object — selects a method (or a property's description) only once
 /// the actual is substituted (ISO §2023:9.3.8.2.4), and every expansion re-binds it with that actual. Its operands were bound
-/// for their own rules before the site deferred (<see cref="Binding.EditionContext.NoteExpansionDeferred"/>); this node
+/// for their own rules before the site deferred (<c>EditionContext.NoteExpansionDeferred</c>); this node
 /// is what <c>StatementBinder.BindStatement</c> keeps in its place. Never emitted: no pass that produces code reads a
 /// skeleton's bound tree (<c>OoDriver.SkeletonClasses</c>). <paramref name="Construct"/> names what waits.
 /// <paramref name="Bound"/> is what the verb binder built for the statement, KEPT so the generated
@@ -130,7 +130,7 @@ public sealed record BoundRejected : BoundStatement
     /// one statement funnel fails the compile with COBOL2362 if the statement drew no error.
     /// <para>⛔ NOT for a null from the reference resolver: that null is either reported or a shape WiseOwl COBOL has not
     /// built, and only the funnel can tell which — bind a <see cref="BoundUnsupported"/> there.</para></summary>
-    public static BoundRejected Reported(EditionContext edition)
+    public static BoundRejected Reported(IRefusalLedger edition)
     {
         edition.NoteRefusal(Editions.Diagnostics.DiagnosticCatalog.UnreportedRefusal, "a statement");
         return new BoundRejected((string?)null);
@@ -144,8 +144,8 @@ public sealed record BoundRejected : BoundStatement
     /// would be a cascade of the first. The refusal is reported at the clause, outside this statement, so it is not put on the
     /// per-statement ledger (the funnel would read COBOL2362 for a statement that rightly drew no error of its own); the
     /// compile-wide backstop stands: with no error recorded when the group is bound the compile is failed under COBOL2362
-    /// (<see cref="EditionContext.NoteRestsOnRefusedClause"/>).</summary>
-    public static BoundRejected OnRefusedClause(EditionContext edition)
+    /// (<see cref="IRefusalLedger.NoteRestsOnRefusedClause"/>).</summary>
+    public static BoundRejected OnRefusedClause(IRefusalLedger edition)
     {
         edition.NoteRestsOnRefusedClause();
         return new BoundRejected((string?)null);
@@ -154,7 +154,7 @@ public sealed record BoundRejected : BoundStatement
     /// <summary>Report <paramref name="message"/> under <paramref name="rule"/> and return the refusal node. A
     /// warning-severity descriptor is a programming error: a refusal that does not fail the compile would reach
     /// code generation with no meaning to emit.</summary>
-    public static BoundRejected Report(EditionContext edition, Editions.Diagnostics.DiagnosticDescriptor rule,
+    public static BoundRejected Report(IRefusalLedger edition, Editions.Diagnostics.DiagnosticDescriptor rule,
         string message)
     {
         if (rule.Severity != Editions.Diagnostics.DiagnosticSeverity.Error)
@@ -165,7 +165,7 @@ public sealed record BoundRejected : BoundStatement
     }
 
     /// <summary>The same for the message an arm states, with the site's <paramref name="values"/>.</summary>
-    public static BoundRejected Report(EditionContext edition, Editions.Diagnostics.DiagnosticArm arm, params ReadOnlySpan<object?> values) =>
+    public static BoundRejected Report(IRefusalLedger edition, Editions.Diagnostics.DiagnosticArm arm, params ReadOnlySpan<object?> values) =>
         Report(edition, arm.Descriptor, arm.Render(edition.Edition, values));
 }
 

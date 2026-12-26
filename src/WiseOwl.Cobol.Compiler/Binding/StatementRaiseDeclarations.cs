@@ -154,55 +154,8 @@ internal static class StatementRaiseDeclarations
     internal static readonly string[] ActivationSiteNames =
         [.. ProgramNames, .. ExternalConditions.Names, .. FunctionActivationNames, .. OoInvokeNames];
 
-    // ── Source 1: the statement SHAPE ────────────────────────────────────────────────────────────────────────
-
-    /// <summary>The files an I-O statement touches (§2023:9.1.13.1 — every I-O verb is an I-O operation, including UNLOCK
-    /// (§2023:14.9.47) and the DELETE statement's FILE format (§2023:14.9.10 Format 2)). The SORT and
-    /// MERGE statements' USING / GIVING transfers perform as-if OPEN / READ / WRITE / CLOSE "such that any applicable USE
-    /// procedures are executed" (§2023:14.9.40.4 GR12 / GR15, §2023:14.9.24.4 GR7 / GR12), each rendering
-    /// <c>SequentialIoEmitter.EmitUseHook</c>, whose EC-I-O raise reads THIS statement's per-file mask — with no entry
-    /// here the mask is always 0 and `&gt;&gt;TURN EC-I-O CHECKING ON` over a SORT USING a missing file runs no declarative.
-    /// A bound statement that carries a FileModel belongs here.</summary>
-    internal static IEnumerable<FileModel> IoFilesOf(BoundStatement s) => s switch
-    {
-        BoundOpen o => o.Files.Select(f => f.File),
-        BoundClose c => c.Files.Select(f => f.File),
-        BoundUnlock ul => [ul.File],
-        BoundRead rd => [rd.File],
-        BoundWrite wr => [wr.File],
-        BoundRewrite rw => [rw.File],
-        BoundKeyedRead k => [k.File],
-        BoundKeyedWrite k => [k.File],
-        BoundKeyedRewrite k => [k.File],
-        BoundKeyedDelete k => [k.File],
-        BoundKeyedDeleteFile k => [k.File],
-        BoundKeyedStart k => [k.File],
-        BoundSort so => so.Using.Concat(so.Giving),
-        BoundMerge mg => mg.Using.Concat(mg.Giving),
-        // A COMMIT or ROLLBACK the medium refuses raises EC-I-O-PERMANENT-ERROR for the refused file (docs/CONFORMANCE.md
-        // §5, A.4.3 (a)): this element's files under commit control, and the
-        // GLOBAL files of its containers it can name, whose checking a directive naming one decides.
-        BoundCommitRollback cr => cr.Files.Concat(cr.ForeignFiles),
-        _ => [],
-    };
-
-    /// <summary>The input-output statement that <paramref name="s"/> is, or carries behind the steps that evaluate its operands, with its file; null for a
-    /// statement that is not one of the eight whose execution sets an I-O status ("a CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK or WRITE
-    /// statement", §2023:9.1.13.1). A SORT or MERGE sets the status of the as-if statement it is executing and no other, and a COMMIT or ROLLBACK that of
-    /// a file it is refused for, so neither is one. An OPEN or CLOSE of several files is one statement for each (§2023:14.9.27.4 GR20,
-    /// §2023:14.9.6.4 GR10), and the binder gives each its own node.</summary>
-    public static (BoundStatement Statement, FileModel File)? IoOperation(BoundStatement s) => s switch
-    {
-        BoundEcChecked ec => IoOperation(ec.Inner),
-        BoundActivationSite site => IoOperation(site.Inner),
-        BoundReceiverBrackets brackets => IoOperation(brackets.Inner),
-        BoundSequence { Steps: [.., var last] } => IoOperation(last),
-        BoundSort or BoundMerge or BoundCommitRollback => null,
-        _ => IoFilesOf(s).ToList() is [var file] ? (s, file) : null,
-    };
-
-    /// <summary>The EC-I-O family, once per file <see cref="IoFilesOf"/> names.</summary>
-    internal static readonly FileRaise IoRaise = new(IoFilesOf, IoNames);
+    /// <summary>The EC-I-O family, once per file <see cref="IoStatements.IoFilesOf"/> names.</summary>
+    internal static readonly FileRaise IoRaise = new(IoStatements.IoFilesOf, IoNames);
 
     /// <summary>⛔ THE LOCALE CONDITIONS AN INPUT-OUTPUT STATEMENT ON A FILE WITH A LOCALE-BASED KEY SEQUENCE SETS ITSELF
     /// (<see cref="ExceptionCatalog.KeySequenceMaskNames"/>): the connector answers each with an unsuccessful I-O status, which
@@ -212,7 +165,7 @@ internal static class StatementRaiseDeclarations
     /// (<c>EcEmitter.IoChecksFor</c>) then carries the names; TURN names no file for them (§2023:7.3.25.3), so
     /// their checking is that of the directive that names none.</summary>
     internal static readonly FileRaise KeySequenceRaise =
-        new(s => IoFilesOf(s).Where(f => f.OrdersKeysByLocale), ExceptionCatalog.KeySequenceMaskNames);
+        new(s => IoStatements.IoFilesOf(s).Where(f => f.OrdersKeysByLocale), ExceptionCatalog.KeySequenceMaskNames);
 
     /// <summary>The statement-shape declarations — one row per node kind that raises through its own shape. A row is the
     /// PRECISE form (the raise site is a precondition of the engine call the node emits, so the guard binds exactly
@@ -271,7 +224,7 @@ internal static class StatementRaiseDeclarations
         // ROLLBACK statement", which raises EC-FLOW-ROLLBACK under §2023:14.9.36.4 GR2 when the input-output statement runs in
         // a SORT or MERGE input or output procedure or under a recursive runtime element. The SORT and MERGE statements
         // themselves never reach item 8 (item 2: "the rules for those statements apply").
-        new(s => s is not (BoundSort or BoundMerge) && IoFilesOf(s).Any(f => f.SubjectToApplyCommit), ["EC-FLOW-ROLLBACK"]),
+        new(s => s is not (BoundSort or BoundMerge) && IoStatements.IoFilesOf(s).Any(f => f.SubjectToApplyCommit), ["EC-FLOW-ROLLBACK"]),
         new(s => s is BoundReturn, ["EC-FLOW-RETURN", "EC-SORT-MERGE-RETURN", "EC-SORT-MERGE-ACTIVE"]),
         // The SORT / MERGE statements themselves. PRECISE: every raise is CobolSort's, at the point
         // the verb's rule names. A name the statement's shape cannot raise is not asked (a SORT with no USING releases

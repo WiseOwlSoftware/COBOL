@@ -138,7 +138,7 @@ is a lower bound and says so.
 | What goes on without the value | every raise site answers `DispatchResult.NoValue`; a statement's landing falls through to the next statement, and `ReportSectionEmitter.WithoutValue` leaves the placement, the PRESENT WHEN condition, the SUM addend or the CODE evaluation | one answer, decided where the value is asked for |
 | The NOT phrase after a handled condition | `ActivationContext.HandledNonfatals`, compared by `EcEmitter.NothingHandled`; asked through `ConditionalPhrase` (13 uses in 9 files) | shared helper, called by each verb emitter that has a NOT phrase |
 | The SIZE ERROR phrase | `SizeErrorScope` (331 lines; 8 uses in 6 files) | the arithmetic family |
-| The I-O status before a handler | `EcEmitter.WithStatusStores`, `PendingStatusStores` (5 uses), `StatementRaiseDeclarations.IoOperation` | shared for the statement kinds that function lists |
+| The I-O status before a handler | `EcEmitter.WithStatusStores`, `PendingStatusStores` (5 uses), `IoStatements.IoOperation` | shared for the statement kinds that function lists |
 | When an operand is identified | the binder stages evaluations ahead of the statement (`Hoist` 18 calls, `Stage` 7, `HoistCell` 6, in 19 files of `Compiler/Binding`), `StatementBinder.ImplicitStatement` (6 uses) splits a statement into one per operand, `BoundSequence` (7 creation sites), `BoundHoldValue`, `BoundIdentify`; lowering then decides again with `PlaceIdentification.SenderFirst` (about 25 call sites), `InCaptureFrame` (6) and `Declare` (5); the range check of a subscript is in the place access each verb emitter writes | **per statement, in three layers** |
 | Edition differences | about 94 `DialectBehavior` members; 3 are read in `Runtime/Exceptions`, 37 uses in 20 lowering files (not all about interruption) | flags |
 
@@ -410,7 +410,7 @@ statement emits what it emits now.
   branch; it cannot emit a NOT phrase without the gate.
 - From `Completion`: the `StatementCompletion` the guard writes.
 - From `Status` steps: the status store ahead of every selection in the statement (today `PendingStatusStores`,
-  keyed by `StatementRaiseDeclarations.IoOperation`).
+  keyed by `IoStatements.IoOperation`).
 - From `Identify` steps (steps S5 and S6, per family): the identification code, in declared order, each identifier
   complete (its functions, then its subscripts **with their range checks**, then its length and reference
   modification) before the next begins. The verb emitter receives `IdentifiedOperand` values and has no other way to
