@@ -35,7 +35,7 @@
   | EC-FLOW-COMMIT | 2023 | goes on | The COMMIT is not executed (section 5, A.4.3). |
   | EC-FLOW-GLOBAL-EXIT | all | goes on | The EXIT returns to the activating element. No rule sets the condition at 2023 (D-GLOBAL-EXIT). |
   | EC-FLOW-GLOBAL-GOBACK | all | goes on | The GOBACK returns to the activating element. |
-  | EC-FLOW-RELEASE | all | goes on | The record is not released. Within an executing sort or merge: D-SMA (c). |
+  | EC-FLOW-RELEASE | all | goes on | The record is not released, and standard error says so (D-LOST-RECORDS). Within an executing sort or merge: D-SMA (c). |
   | EC-FLOW-REPORT | all | goes on | The GENERATE, INITIATE or TERMINATE is not executed, and the report does not change. |
   | EC-FLOW-RETURN | all | goes on | The at end condition: the AT END phrase is executed. |
   | EC-FLOW-ROLLBACK | 2023 | goes on | The ROLLBACK is not executed (section 5, A.4.3). |

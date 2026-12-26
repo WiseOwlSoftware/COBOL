@@ -168,7 +168,7 @@ public sealed class TransactionControlTests
     /// asked at the raise, under the statement's checking for the raised condition, and the ROLLBACK when it is due.</summary>
     private static void Item8(Run r, string name, bool checkingEnabled = false)
     {
-        if (r.Txn.RollbackDueOnFatal(name, checkingEnabled)) r.Txn.RollbackOnFatal();
+        if (r.Txn.RollbackDueOnFatal(name, checkingEnabled) is { } status) r.Txn.RollbackOnFatal(name, status);
     }
 
     // ── The data items' image (§2023:14.9.7.4 GR5, §2023:14.9.36.4 GR3) ─────────────────────────────────────────────────────
@@ -439,8 +439,8 @@ public sealed class TransactionControlTests
         r.Refuse = (_, _, op) => op[0] == 'W' ? Refusal : null;
         Assert.Equal("30", r.Write(9, "A009"));
         r.Refuse = null;
-        Assert.False(r.Txn.RollbackDueOnFatal("F", checkingEnabled: true));
-        Assert.True(r.Txn.RollbackDueOnFatal("F", checkingEnabled: false));   // the same status, checking off: due
+        Assert.Null(r.Txn.RollbackDueOnFatal("F", checkingEnabled: true));
+        Assert.NotNull(r.Txn.RollbackDueOnFatal("F", checkingEnabled: false));   // the same status, checking off: due
         Item8(r, "F", checkingEnabled: true);
         Assert.Equal("CHANGED", clause.Item);
         Assert.Null(r.Txn.Rollback());
@@ -479,8 +479,8 @@ public sealed class TransactionControlTests
         void Item8UnderTheControl()
         {
             r.Unit.Exceptions.SetChecking(CheckedCondition.FlowRollback, checking);
-            Assert.True(r.Txn.RollbackDueOnFatal("F", checkingEnabled: false));
-            raised = Record.Exception(r.Txn.RollbackOnFatal);
+            Assert.NotNull(r.Txn.RollbackDueOnFatal("F", checkingEnabled: false));
+            raised = Record.Exception(() => r.Txn.RollbackOnFatal("F", r.Txn.RollbackDueOnFatal("F", checkingEnabled: false)!));
             Assert.Equal("CHANGED", clause.Item);            // nothing was rolled back under the control
             ran = true;
         }
