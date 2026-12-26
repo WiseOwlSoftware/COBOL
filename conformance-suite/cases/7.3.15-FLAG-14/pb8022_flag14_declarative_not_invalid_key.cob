@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb8022_flag14_declarative_not_invalid_key
-*> rules: [GR-7.3.15.4-4]
+*> rules: [GR-7.3.15.4-4, GR-7.3.15.4-2]
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-36]
 *> flag: {kind: directive, at: {from: 2023}}

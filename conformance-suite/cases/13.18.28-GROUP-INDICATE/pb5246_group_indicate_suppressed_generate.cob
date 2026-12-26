@@ -1,15 +1,20 @@
       *>--- conformance-case
       *> id: pb5246_group_indicate_suppressed_generate
       *> rules: [GR-13.18.28.4-1, 2014-DOC-A.4.10-9, 2014-DOC-A.4.10-23,
-      *>    2014-GR-13.18.28.3-1]
-      *> accept: {from: 2014}
+      *>    2014-GR-13.18.28.3-1, 2002-GR-13.16.26.3-1,
+      *>    2002-GR-14.8.41.3-3, 2014-GR-14.9.41.3-3, GR-14.9.45.4-3]
+      *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> NOT PORTABLE: it reads the report file back, and the report
-      *>   writer logical record structure of that file is defined by
-      *>   the implementor (§2002:13.3.4.3 GR4).
+      *> §2023:14.9.45.4 GR3 e) (§2014:14.9.41.3 GR3, §2002:14.8.41.3
+      *>   GR3): "the SUPPRESS statement does not affect the sensing for
+      *>   control breaks or the subsequent control break processing".
+      *>   GENERATE 4, whose group is suppressed, senses the break from
+      *>   A to B, so GENERATE 5 senses none and its line has no
+      *>   indicated items. A compiler that leaves the control items of
+      *>   a suppressed GENERATE unsensed finds the break at GENERATE 5
+      *>   and prints AA B 5.
       *> kb/Work PB5246 - GROUP INDICATE after a GENERATE that SUPPRESS PRINTING kept from printing. Two editions, two rules:
       *>   §2023:13.18.28.4 GR1 (cite.py: OK; the 2002 text, 13.16.26.3 GR1, the same): GROUP INDICATE "has the same effect as a PRESENT WHEN
       *>   clause where the associated condition is true only on the first occasion that a GENERATE is issued for the current detail group
