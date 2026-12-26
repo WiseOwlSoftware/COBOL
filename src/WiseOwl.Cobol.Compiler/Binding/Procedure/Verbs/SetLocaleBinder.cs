@@ -35,8 +35,8 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBindContext ho
             setsUserDefault = true;
             if (words.Length > 2)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocaleCategories, $"SET LOCALE USER-DEFAULT {WrittenSource.Of(words[2])}: USER-DEFAULT as the first operand stands alone — "
-                    + $"the general format's outer brace is a plain alternation of the category list OR USER-DEFAULT ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 10", "§2023:14.9.39.2 Format 11", y2014: "§2014:14.9.35.1 Format 11")})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetLocaleCategories.UserDefaultFirstOperandStandsAlone,
+                    WrittenSource.Of(words[2]));
             }
         }
         else
@@ -61,9 +61,8 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBindContext ho
                 };
                 if (cat == LocaleCategorySet.None)
                 {
-                    return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocaleCategories, $"SET LOCALE {WrittenSource.Of(words[i])}: '{WrittenSource.Of(words[i])}' is not a locale category — "
-                        + "the first operand is one or more of LC_ALL, LC_COLLATE, LC_CTYPE, LC_MESSAGES, LC_MONETARY, LC_NUMERIC, LC_TIME, "
-                        + $"or USER-DEFAULT ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 10", "§2023:14.9.39.2 Format 11", y2014: "§2014:14.9.35.1 Format 11")})");
+                    return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetLocaleCategories.NotLocaleCategoryFirstOperandOne,
+                        WrittenSource.Of(words[i]), WrittenSource.Of(words[i]));
                 }
                 // §2023:5.2.6.4 — "any single alternative shall be specified only once": the SAME word twice is the violation
                 // (LC_ALL beside LC_TIME is two different alternatives — redundant, legal).
@@ -71,8 +70,8 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBindContext ho
                 for (int j = 1; j < i; j++) if (ctx.CobolWords.Is(words[j].GetText(), w)) duplicate = true;
                 if (duplicate)
                 {
-                    return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocaleCategories, $"SET LOCALE {string.Join(' ', words.Skip(1).Take(i).Select(x => x.GetText()))}: the category {w} is specified more than once — each alternative "
-                        + $"of the category brace shall be specified at most once ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 10 / §2002:5.1.5.3", "§2023:14.9.39.2 Format 11 / §2023:5.2.6.4", y2014: "§2014:14.9.35.1 Format 11 / §2014:5.2.5.3")})");
+                    return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetLocaleCategories.CategorySpecifiedMoreThanOnceEach,
+                        string.Join(' ', words.Skip(1).Take(i).Select(x => x.GetText())), w);
                 }
                 categories |= cat;
             }
@@ -88,14 +87,14 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBindContext ho
             bool user = ctx.CobolWords.Is(kw, "USER-DEFAULT");
             if (setsUserDefault)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocaleUserDefaultSource, $"{first} TO {kw.ToUpperInvariant()}: if USER-DEFAULT is specified as the first operand, "
-                    + $"identifier-10 or locale-name-1 shall be specified in the TO phrase ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR24", "§2023:14.9.39.3 SR25", y2014: "§2014:14.9.35.2 SR25")})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetLocaleUserDefaultSource.IfUserDefaultSpecifiedFirstOperand,
+                    first, kw.ToUpperInvariant());
             }
             return new BoundSetLocale(categories, false, user ? LocaleSetSource.UserDefault : LocaleSetSource.SystemDefault, null, null);
         }
         BoundStatement NotADataPointer(string written, string what) =>
-            BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocalePointerCategory, $"{first} TO {written}: identifier-10 shall reference an elementary data item of category "
-                + $"data-pointer ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR26", "§2023:14.9.39.3 SR27", y2014: "§2014:14.9.35.2 SR27")}) — '{written}' is {what}");
+            BoundRejected.Report(ctx.Edition, DiagnosticArms.SetLocalePointerCategory.Identifier10ReferenceElementaryDataItem, first,
+            written, what);
         string CategoryOf(DataItem item) => item.Pic is { } pic ? $"of category {ItemCategory.CategoryName(pic)}" : "a group";
         var identifier = source.sendingIdentifier();
         string toTextWritten = WrittenSource.Of(identifier);
@@ -147,17 +146,15 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBindContext ho
         if (words.Length != 2 || !userDefault && !ctx.CobolWords.Is(words[1].GetText(), "LC_ALL"))
         {
             using var _ = ctx.Edition.At(words.Length == 2 ? words[1] : words[2]);
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocaleCategories,
-                $"SET {WrittenSource.Of(sl.setReceivingIdentifier())} TO LOCALE {string.Join(' ', words.Skip(1).Select(WrittenSource.Of))}: "
-                + "the save-locale format saves a whole locale, so LOCALE is followed by LC_ALL or by USER-DEFAULT and by no other word "
-                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 11", "§2023:14.9.39.2 Format 12", y2014: "§2014:14.9.35.1 Format 12")})");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetLocaleCategories.SaveLocaleFormatSavesWholeLocale,
+                WrittenSource.Of(sl.setReceivingIdentifier()), string.Join(' ', words.Skip(1).Select(WrittenSource.Of)));
         }
         var target = sl.setReceivingIdentifier().dataReference();   // a data reference: BindSet refused any other form
         if (host.Receiving.ResolveReceiving(target) is not { } place) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
         if (place.Item.Pic?.Category is not PicCategory.Pointer)
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocalePointerCategory, $"SET {WrittenSource.Of(target)} TO LOCALE {(userDefault ? "USER-DEFAULT" : "LC_ALL")}: identifier-11 shall "
-                + $"reference an elementary data item of category data-pointer ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR27", "§2023:14.9.39.3 SR28", y2014: "§2014:14.9.35.2 SR28")})");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetLocalePointerCategory.Identifier11ReferenceElementaryDataItem,
+                WrittenSource.Of(target), userDefault ? "USER-DEFAULT" : "LC_ALL");
         }
         return new BoundSaveLocale(place, userDefault);
     }

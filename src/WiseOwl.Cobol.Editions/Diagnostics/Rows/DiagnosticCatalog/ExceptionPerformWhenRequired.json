@@ -21,5 +21,19 @@
     "ERROR at every edition the Format-3 PERFORM exists (COBOL-2023; the introduction gate is COBOL0900), reported",
     "by EcBinder (ExceptionPerformBinder.cs, EcBinder.cs) or ControlFlowBinder.BindExit, and positioned at the",
     "OFFENDING statement or WHEN item rather than at the PERFORM that contains it."
+  ],
+  "arms": [
+    {
+      "name": "ExceptionCheckingFormat3PerformRequires",
+      "template": "an exception-checking (Format-3) PERFORM requires at least one WHEN phrase ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.28.2 Format 3",
+          "later": "§2023:14.9.28.2 Format 3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

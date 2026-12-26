@@ -17,5 +17,28 @@
     "The record-locking phrases of READ (IGNORING LOCK, WITH LOCK, WITH NO LOCK, ADVANCING ON LOCK, RETRY) are not ",
     "in ANSI X3.23-1985, whose READ formats print no lock phrase (§1985:VII.4.4.2), so there is no 1985 rule to ",
     "cite (the facility begins in COBOL-2002)."
+  ],
+  "arms": [
+    {
+      "name": "LockPhraseNotSpecifiedSameRead",
+      "template": [
+        "READ on file '{0}': the LOCK phrase shall not be specified in the same READ statement as the IGNORING LOCK phrase ",
+        "({rule0}). WITH NO LOCK is a DIFFERENT phrase ({cite1} b)/d)) and may be combined with IGNORING LOCK."
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.30.3 SR3",
+          "later": "§2023:14.9.30.3 SR3",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:14.9.30.4 GR11",
+          "later": "§2023:14.9.30.4 GR11",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

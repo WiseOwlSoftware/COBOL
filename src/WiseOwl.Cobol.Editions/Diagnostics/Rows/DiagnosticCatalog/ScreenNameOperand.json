@@ -14,5 +14,12 @@
   "doc": [
     "COBOL9815: the operand of a screen statement is not a screen-name (§2023:14.9.1.2 Format 3, §2023:14.9.11.2 Format 2,",
     "§2023:14.9.39.2 Format 6)."
+  ],
+  "arms": [
+    {
+      "name": "OperandScreenFormatScreenName1",
+      "template": "{0} '{1}': {2}. The operand of the screen format is screen-name-1, the name of an entry of the SCREEN SECTION ({3})",
+      "citations": []
+    }
   ]
 }

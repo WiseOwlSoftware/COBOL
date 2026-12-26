@@ -10,5 +10,25 @@
   ],
   "citation": "ISO §2023:15.6",
   "rule1985": "§1989:A.2.4",
-  "doc": "COBOL1501 — intrinsic function unknown."
+  "doc": "COBOL1501 — intrinsic function unknown.",
+  "arms": [
+    {
+      "name": "FunctionNotIntrinsicFunctionIec1989",
+      "template": "FUNCTION {0} is not an intrinsic function of ISO/IEC 1989 ({cite0}){cite1}{1}",
+      "citations": [
+        {
+          "y1985": "§1989:A.2.4 summary of functions",
+          "later": "§2023:15.6 summary of functions",
+          "y2002": "§2002:15.5 summary of functions",
+          "y2014": "§2014:15.6 summary of functions"
+        },
+        {
+          "y1985": "",
+          "later": ", nor a function named in the REPOSITORY paragraph",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

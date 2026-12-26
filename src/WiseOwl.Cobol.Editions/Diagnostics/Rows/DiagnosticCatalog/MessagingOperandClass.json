@@ -10,5 +10,27 @@
   ],
   "citation": "ISO §2023:14.9.38.3; §2023:14.9.31.3",
   "no1985Rule": "The 1985 SEND and RECEIVE take a cd-name, not a literal or message-tag operand (§1985:XIV.3.6.3 SR1: \"Cd-name-1 must reference an output CD or input-output CD\"; §1985:XIV.3.5.3 SR1: \"Cd-name-1 must reference an input CD or input-output CD\"), so the 2023 operand-class rules have no 1985 counterpart; the 2023 statements are refused at 85 by the gate async-messaging-2023 (COBOL0900).",
-  "doc": "COBOL6265 — an operand of the asynchronous messaging facility's SEND or RECEIVE is not of the class its syntax rule requires."
+  "doc": "COBOL6265 — an operand of the asynchronous messaging facility's SEND or RECEIVE is not of the class its syntax rule requires.",
+  "arms": [
+    {
+      "name": "Literal1NotAlphanumericNationalLiteral",
+      "template": [
+        "SEND TO {0}: literal-1 is not an alphanumeric or national literal; {rule0}: \"Literal-1 shall be an alphanumeric or ",
+        "national literal.\""
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.38.3 SR1",
+          "later": "§2023:14.9.38.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ClassNot",
+      "template": "{0} '{1}' (class {2}) is not {3}; {4}: \"{5}\"",
+      "citations": []
+    }
+  ]
 }

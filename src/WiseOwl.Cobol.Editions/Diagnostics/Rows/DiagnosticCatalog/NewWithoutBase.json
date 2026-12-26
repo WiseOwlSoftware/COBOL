@@ -16,5 +16,24 @@
     "§2023:14.9.23.3 SR4 a)/c) for a FACTORY OF / FACTORY OF ACTIVE-CLASS reference, §2023:14.9.23.3 SR4 f)/h) for SELF/SUPER in",
     "a factory method. One descriptor for every arm, so a new receiver form cannot reintroduce the",
     "predefined-for-everyone reading."
+  ],
+  "arms": [
+    {
+      "name": "ClassDoesNotInheritFromStandard",
+      "template": [
+        "{0}: class '{1}' does not inherit from the standard class BASE, so its factory interface has no method New — New ",
+        "belongs to BASE's factory interface, BaseFactoryInterface ({2}), and a class has it only through INHERITS ({cite0}); ",
+        "write `INHERITS FROM BASE` in its CLASS-ID paragraph (or in a superclass's) with `CLASS BASE` in that class's ",
+        "REPOSITORY paragraph ({3})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:9.3.9",
+          "later": "§2023:9.3.9",
+          "y2002": "§2002:9.3.9",
+          "y2014": "§2014:9.3.9"
+        }
+      ]
+    }
   ]
 }

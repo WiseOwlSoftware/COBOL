@@ -20,5 +20,12 @@
     "character-wise only, so any string assembled from legal subfields would be accepted and the function",
     "would FABRICATE a value — `FORMATTED-DATE(\"hhmmss\" …)` would return \"000000\". Edition-invariant in substance; the",
     "functions themselves are 2014+ (§2023:15.39–§2023:15.41), so it is unreachable below that."
+  ],
+  "arms": [
+    {
+      "name": "FunctionArgument1",
+      "template": "FUNCTION {0} argument-1 is '{1}', which is {2} ({3}).",
+      "citations": []
+    }
   ]
 }

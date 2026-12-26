@@ -9,5 +9,19 @@
   ],
   "citation": "ISO §2023:14.9.10.3 SR1",
   "rule1985": "§1985:VII.1.2",
-  "doc": "COBOL0865 — DELETE RECORD on a sequential file."
+  "doc": "COBOL0865 — DELETE RECORD on a sequential file.",
+  "arms": [
+    {
+      "name": "DeleteRecordNotSpecifiedSequentialOrganization",
+      "template": "DELETE RECORD shall not be specified for sequential-organization file '{0}' ({cite0})",
+      "citations": [
+        {
+          "y1985": "the sequential I-O module has no DELETE statement: \"the Sequential I-O level 2 provides full capabilities for the CLOSE, OPEN, READ, REWRITE, USE, and WRITE statements\" (§1985:VII.1.2); \"DELETE file-name-1 RECORD\" is a statement of the relative and indexed I-O modules (§1985:VIII.4.3.2, §1985:IX.4.3.2)",
+          "later": "ISO §2023:14.9.10.3 SR1",
+          "y2002": "ISO §2002:14.8.9.2 SR1",
+          "y2014": "ISO §2014:14.9.9.2 SR1"
+        }
+      ]
+    }
+  ]
 }

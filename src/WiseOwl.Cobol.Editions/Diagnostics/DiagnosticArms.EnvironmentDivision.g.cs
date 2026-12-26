@@ -6,6 +6,35 @@ namespace WiseOwl.Cobol.Editions.Diagnostics;
 
 public static partial class DiagnosticArms
 {
+    /// <summary>The messages of <see cref="DiagnosticCatalog.UserFunctionPrototypeUnresolved"/>.</summary>
+    public static class UserFunctionPrototypeUnresolved
+    {
+        public static readonly DiagnosticArm DefinitionFollowsElementNotSpecifiedPreviously = new(DiagnosticCatalog.UserFunctionPrototypeUnresolved,
+            "FUNCTION {0} is declared in the REPOSITORY paragraph but the compilation group contains neither a FUNCTION-ID "
+            + "definition specified BEFORE this source element nor a FUNCTION-ID … IS PROTOTYPE for it ({1}: a definition that "
+            + "follows this element is not \"specified previously\") — declare a function prototype ({rule0}) so its signature is "
+            + "available for a separately-compiled or later target, or place the definition ahead of this element",
+            new ArmCitation("§2002:11.4 / §2002:12.2.7.2 SR10", "§2023:11.5 / §2023:12.3.8.3 SR10", "§2002:11.4 / §2002:12.2.7.2 SR10", "§2014:11.5 / §2014:12.3.7.2 SR10"));
+
+        public static readonly DiagnosticArm FunctionPointerRestrictedFunctionPrototypeCompilation = new(DiagnosticCatalog.UserFunctionPrototypeUnresolved,
+            "FUNCTION {0}: function-pointer '{1}' is restricted to function-prototype '{2}', but the compilation group contains "
+            + "neither a FUNCTION-ID definition specified before this source element nor a FUNCTION-ID … IS PROTOTYPE for it ({3}) — "
+            + "the prototype supplies the characteristics of the activated function ({rule0}) and the result's description",
+            new ArmCitation("§2014:8.4.2.2.3 GR4", "§2023:8.4.3.2.4 GR4", "§2014:8.4.2.2.3 GR4", "§2014:8.4.2.2.3 GR4"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.LocaleNameUndeclared"/>.</summary>
+    public static class LocaleNameUndeclared
+    {
+        public static readonly DiagnosticArm PositionAfterOperandAdmitsOnlyLocale = new(DiagnosticCatalog.LocaleNameUndeclared,
+            "{0}: the position after the operand(s) admits only a locale-name declared by a SPECIAL-NAMES LOCALE clause ({1}; the "
+            + "general format is {2})");
+
+        public static readonly DiagnosticArm WordAfterLocaleLocaleNameDeclared = new(DiagnosticCatalog.LocaleNameUndeclared,
+            "FUNCTION {0}'s LOCALE phrase: the word after LOCALE shall be a locale-name declared by a SPECIAL-NAMES LOCALE clause "
+            + "({1}), not '{2}'");
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.SymbolicCharactersViolation"/>.</summary>
     public static class SymbolicCharactersViolation
     {

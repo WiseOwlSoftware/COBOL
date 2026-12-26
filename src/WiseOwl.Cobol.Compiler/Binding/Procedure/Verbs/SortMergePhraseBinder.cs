@@ -37,20 +37,9 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
     internal void ScreenDeclarativePlacement(bool merge)
     {
         if (!ctx.Enclosing.InDeclarative) return;
-        ctx.Edition.Error(DiagnosticCatalog.SortMergePlacement, merge
-            ? "a MERGE statement shall not appear in a declarative procedure (" + ctx.Edition.Edition.CiteRule(
-                "§1985:XI.4.1.3 SR1: \"A MERGE statement may appear anywhere in the Procedure Division except in the declaratives portion\")",
-                "§2023:14.9.24.3 SR1: \"A MERGE statement may appear anywhere in the procedure division except … in a declarative procedure\")",
-                y2002: "§2002:14.8.23.2 SR1: \"A MERGE statement may appear anywhere in the procedure division except in the declaratives portion\")",
-                y2014: "§2014:14.9.23.2 SR1: \"A MERGE statement may appear anywhere in the procedure division except in the declaratives portion\")")
-            : "a SORT statement shall not appear in a declarative procedure (" + ctx.Edition.Edition.CiteRule(
-                "§1985:XI.4.4.3 SR1: \"A SORT statement may appear anywhere in the Procedure Division except in the declarative portion\")",
-                "§2023:14.9.40.3 SR3: \"A SORT statement shall not appear in imperative-statement-1 of an exception-checking PERFORM "
-                + "statement, in an input or output procedure, or in a declarative procedure\")",
-                y2002: "§2002:14.8.36.2 SR1: \"A SORT statement may appear anywhere in the procedure division except that a format 1 SORT "
-                + "statement shall not appear in the declarative portion\")",
-                y2014: "§2014:14.9.36.2 SR1: \"A SORT statement may appear anywhere in the procedure division except that a format 1 SORT "
-                + "statement shall not appear in the declarative portion\")"));
+        ctx.Edition.Error(merge
+            ? DiagnosticArms.SortMergePlacement.MergeStatementNotAppearDeclarativeProcedure
+            : DiagnosticArms.SortMergePlacement.SortStatementNotAppearDeclarativeProcedure);
     }
 
     /// <summary>⛔ A REFUSED SORT/MERGE TAKES ITS PROCEDURE RANGES WITH IT, SO THE STATEMENT IS TOLD APART FROM ITS CASCADE:
@@ -195,13 +184,11 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
             // every file whose records vary, including the implied Format 2 of a variable-length record (D-FRA);
             // it fires whether or not a RECORD clause writes integer-2.
             if (file.RecordSizeVaries && file.SpecifiedMinRecordSize is var min && win.MaxEnd > min)
-                ctx.Edition.Error(DiagnosticCatalog.SortKeyBeyondMinimumRecord, $"SORT/MERGE key '{WrittenSource.Of(dref)}' "
-                    + (win.FollowsVariable
+                ctx.Edition.Error(DiagnosticArms.SortKeyBeyondMinimumRecord.SortMergeKeyRecordDescribesVariable, WrittenSource.Of(dref),
+                    win.FollowsVariable
                         ? $"follows a variable-length member of record '{root.DisplayName}' and can reach byte {win.MaxEnd}"
-                        : $"occupies character positions {win.Offset + 1}..{win.MaxEnd}")
-                    + $" of the record, but '{file.DisplayName}' describes variable-length records with minimum size "
-                    + $"{min} — all key data items shall be contained within the first {min} bytes "
-                    + ctx.Edition.Edition.Cite($"({SortKeyAdmission.Clause(rules, ctx.Edition.Edition)} {SortKeyAdmission.MinimumSize(ctx.Edition.Edition)})",
+                        : $"occupies character positions {win.Offset + 1}..{win.MaxEnd}", file.DisplayName, min,
+                    ctx.Edition.Edition.Cite($"({SortKeyAdmission.Clause(rules, ctx.Edition.Edition)} {SortKeyAdmission.MinimumSize(ctx.Edition.Edition)})",
                         "(ISO §2023:14.9.40.3 SR6 g); §2023:14.9.24.3 SR4 g) for MERGE)",
                         y2002: "(ISO §2002:14.8.36.2 SR6g; §2002:14.8.23.2 SR4g for MERGE)",
                         y2014: "(ISO §2014:14.9.36.2 SR6g; §2014:14.9.23.2 SR4g for MERGE)"));
@@ -450,10 +437,10 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
             // so GR2c selects no entry and the standard defines no items to format: the statement is refused by name, never given an entry the standard does not name.
             if (other.FormatsByStatementOperand)
             {
-                ctx.Edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
-                    $"{verb} {(giving ? "GIVING" : "USING")} file '{other.DisplayName}' has a FORMAT clause and no record description entry, so the items to format are those of "
-                    + $"a READ INTO or WRITE FROM operand ({RecordFormatCitations.FormatGeneral(ctx.Edition.DialectLevel, "GR2c")}), which this transfer has none of, its implicit READ and WRITE naming neither phrase "
-                    + $"({(merge ? ctx.Edition.Edition.Cite("", "ISO §2023:14.9.24.4 GR7b, GR12b", y2002: "ISO §2002:14.8.23.3 GR7b, GR12b", y2014: "ISO §2014:14.9.23.3 GR7b, GR12b") : ctx.Edition.Edition.Cite("", "ISO §2023:14.9.40.4 GR12b, GR15b", y2002: "ISO §2002:14.8.36.3 GR11b, GR14b", y2014: "ISO §2014:14.9.36.3 GR12b, GR15b"))}): describe the records of the file");
+                ctx.Edition.Error(merge
+                    ? DiagnosticArms.RecordFormatLayoutUnsupported.DescribeRecordsFile
+                    : DiagnosticArms.RecordFormatLayoutUnsupported.DescribeRecordsFile2, verb, giving ? "GIVING" : "USING",
+                    other.DisplayName, RecordFormatCitations.FormatGeneral(ctx.Edition.DialectLevel, "GR2c"));
                 return false;
             }
             if (sd.Records.Count == 0 || other.Records.Count == 0 || sd.RecordClauseRefused || other.RecordClauseRefused) continue;
@@ -556,10 +543,8 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
             var named = statement.Where(reel.Members.Contains).ToList();
             if (named.Count < 2) continue;
             using var atSecond = ctx.Edition.At(WrittenOf(named[1], usingFiles, givingFiles));
-            ctx.Edition.Error(DiagnosticCatalog.MergeFilesOnOneReel,
-                $"MERGE files {string.Join(", ", named.Select(f => $"'{f.DisplayName}'"))} are named in one MULTIPLE FILE TAPE "
-                + "clause and so reside on the same multiple file reel: \"No two files specified in any one MERGE statement "
-                + "may reside on the same multiple file reel\" (§1985:XI.4.1.3 SR6)");
+            ctx.Edition.Error(DiagnosticArms.MergeFilesOnOneReel.NoTwoFilesSpecifiedAnyOne,
+                string.Join(", ", named.Select(f => $"'{f.DisplayName}'")));
             return false;
         }
         return true;

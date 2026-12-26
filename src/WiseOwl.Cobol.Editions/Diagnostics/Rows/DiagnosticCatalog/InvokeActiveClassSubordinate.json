@@ -17,5 +17,23 @@
     "or identifier-5 references a group item, there shall not be an item subordinate to that group item that is an",
     "object reference described with the ACTIVE-CLASS phrase.\" Typed and universal receivers alike, both passing",
     "modes and the RETURNING item."
+  ],
+  "arms": [
+    {
+      "name": "ThereNotItemSubordinateGroupItem",
+      "template": [
+        "{0} '{1}' is a group item with the subordinate object reference '{2}' described with the ACTIVE-CLASS phrase ",
+        "({rule0}: \"there shall not be an item subordinate to that group item that is an object reference described with the ",
+        "ACTIVE-CLASS phrase\")"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.23.3 SR13",
+          "later": "§2023:14.9.23.3 SR13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

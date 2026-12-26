@@ -33,8 +33,8 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
     {
         string why = $"the search for the method includes only the methods defined for '{searched.DisplayName}', and only '{other.DisplayName}' has the method ("
             + ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.8.3 GR4", "§2023:8.4.3.8.4 GR4", y2014: "§2014:8.4.2.8.3 GR4") + ")";
-        ctx.Edition.Warning(DiagnosticCatalog.SuperQualifierWithoutMethod,
-            $"{subject}: {why}, {NothingLocated(elsewhere: false)} ({host.InvokeOperand.InvokeResolutionRule}); write {other.DisplayName} OF SUPER to invoke it");
+        ctx.Edition.Warning(DiagnosticArms.SuperQualifierWithoutMethod.WriteSuperInvoke, subject, why, NothingLocated(elsewhere: false),
+            host.InvokeOperand.InvokeResolutionRule, other.DisplayName);
         return why;
     }
 
@@ -152,12 +152,8 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
                     && methods.All(m => m.Binding is not null && !stated.MatchesParameters(m.ParameterKinds)))
                     missed.Add($"'{cls.DisplayName}'");
         if (missed.Count == 0) return;
-        ctx.Edition.Warning(DiagnosticCatalog.InvokeArgumentNeverMatches,
-            $"{subject}: the invocation matches the prototype of interface '{presenting.DisplayName}' and no method of the class "
-            + $"{string.Join(", ", missed)}, which implements the interface, so the statement raises EC-OO-METHOD on an object of that class "
-            + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.22.3 GR7b; §2014:9.3.6 6)", "§2023:14.9.23.4 GR7b; §2023:9.3.6 6)")}): an argument passed by reference is "
-            + "described as the parameter of the prototype is, and the parameter of the method is a group where that one is elementary, or the reverse "
-            + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:9.3.6 GRL3.3e", "§2023:9.3.6 GRL3.3e")})");
+        ctx.Edition.Warning(DiagnosticArms.InvokeArgumentNeverMatches.InvocationMatchesPrototypeInterfaceNoMethod, subject,
+            presenting.DisplayName, string.Join(", ", missed));
     }
 
     /// <summary><paramref name="invoke"/>, bound to <paramref name="m"/>, with what it tells the class of the object

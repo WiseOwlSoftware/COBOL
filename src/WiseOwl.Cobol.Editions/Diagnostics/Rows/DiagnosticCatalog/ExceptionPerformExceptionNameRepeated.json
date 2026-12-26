@@ -13,5 +13,19 @@
   "doc": [
     "COBOL1600 — §2023:14.9.28.3 SR15: an exception-name repeats within one Format-3 PERFORM only in",
     "conjunction with different file-names."
+  ],
+  "arms": [
+    {
+      "name": "ExceptionNameSpecifiedMoreThanOnce",
+      "template": "exception-name '{0}' is specified more than once without a distinct file-name ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.28.3 SR15",
+          "later": "§2023:14.9.28.3 SR15",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

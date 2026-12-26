@@ -14,5 +14,22 @@
     "COBOL7558 — STOP followed by a word that names no symbolic-character: literal-1 of the",
     "X3.23-1985 STOP literal statement may be written as a word only when the word is a symbolic-character, a figurative",
     "constant (§1985:IV.4.2.2.2.3 GR7, p4)."
+  ],
+  "arms": [
+    {
+      "name": "NamesNoSymbolicCharacterNoLiteral",
+      "template": [
+        "STOP {0}: '{0}' names no symbolic-character, so it is no literal-1 — STOP is followed by RUN or by a literal, and the ",
+        "only word that stands for a literal at COBOL-85 is a symbolic-character, a figurative constant ({cite0}, GRL2.3)"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.2.2.2.3 GR7",
+          "later": "§1985:IV.4.2.2.2.3 GR7",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

@@ -58,9 +58,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBindCo
             OmittedProbe? formal = operands.Length >= 1 ? ctx.Symbols.FormalSpelled(operands[0], ctx.CurrentMethodScope?.Formals, out named) : null;
             if (formal is null)
             {
-                ctx.Edition.Error(DiagnosticCatalog.OmittedConditionOperand,
-                    $"omitted-argument condition '{fname} IS OMITTED': data-name-1 shall be a formal parameter "
-                    + "defined in the source element in which this condition is specified (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:8.8.4.1.7.2 SR1", "§2023:8.8.4.8.3 SR1", y2014: "§2014:8.8.4.1.7.2 SR1") + ")");
+                ctx.Edition.Error(DiagnosticArms.OmittedConditionOperand.DataName1FormalParameterDefined, fname);
                 return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"omitted-argument condition '{fname}'");
             }
             // The condition names the formal without reading it, so no identification records the reference.
@@ -75,13 +73,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBindCo
             if (operands[0].addressIdentifier() is { } signAddr)
             {
                 carry.Reset();
-                ctx.Edition.Error(DiagnosticCatalog.OperandIsNotACondition,
-                    $"'{WrittenSource.Of(signAddr)}' is an address-identifier — a data item of class pointer "
-                    + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.11.3 GR1 / §2002:8.4.2.12.3 GR1",
-                        "§2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1", y2014: "§2014:8.4.2.11.3 GR1 / §2014:8.4.2.13.3 GR1")}) — and "
-                    + ctx.Edition.Edition.CiteFrom2002(
-                        "a sign condition is written on an arithmetic expression (ISO §2002:8.8.4.1.6.1)",
-                        SignOperandWords + " (ISO §2023:8.8.4.7.3 SR1)", y2014: SignOperandWords + " (ISO §2014:8.8.4.1.6.2 SR1)"));
+                ctx.Edition.Error(DiagnosticArms.OperandIsNotACondition.AddressIdentifierDataItemClassPointer, WrittenSource.Of(signAddr));
                 return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"sign condition over '{WrittenSource.Of(signAddr)}'");
             }
             var written = cond.BindSignConditionOn(cmp.POSITIVE() is not null ? 'P' : cmp.NEGATIVE() is not null ? 'N' : 'Z',
@@ -178,10 +170,8 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBindCo
             // A member the walk does not reach is one the data division's rules already refused (a REDEFINES in a strong type, §2023:13.18.44.3 SR14):
             // that is the program's one mistake, and the relation adds none.
             if (!ctx.Edition.HasErrors)
-                ctx.Edition.Error(DiagnosticCatalog.StrongGroupComparisonMember, $"the comparison of the strongly-typed "
-                    + $"groups '{lp.Item.DisplayName}' and '{rp.Item.DisplayName}' reaches {unbuilt}, which this "
-                    + "implementation cannot yet compare element by element "
-                    + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.8.4.1.1.9", "§2023:8.8.4.2.12", y2014: "§2014:8.8.4.1.1.9")})");
+                ctx.Edition.Error(DiagnosticArms.StrongGroupComparisonMember.ComparisonStronglyTypedGroupsReachesImplementation,
+                    lp.Item.DisplayName, rp.Item.DisplayName, unbuilt);
             return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"strongly-typed group comparison over {unbuilt}");
         }
         return new BoundRelational(left, op, right);

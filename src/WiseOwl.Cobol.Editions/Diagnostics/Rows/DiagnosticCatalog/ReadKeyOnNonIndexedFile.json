@@ -28,6 +28,33 @@
           "y2014": "§2014:14.9.29.2 SR8"
         }
       ]
+    },
+    {
+      "name": "RecordKeyNameAnotherFileRecord",
+      "template": [
+        "READ KEY IS {0} on '{1}': '{2}' is a record-key-name of another file; record-key-name-1 shall be specified in the ",
+        "RECORD KEY clause or an ALTERNATE RECORD KEY clause associated with file-name-1 ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.30.3 SR11",
+          "y2002": "§2002:14.8.29.2 SR10",
+          "y2014": "§2014:14.9.29.2 SR9"
+        }
+      ]
+    },
+    {
+      "name": "OperandRecordKeyAlternateRecordKey",
+      "template": "READ KEY IS {0} on '{1}': the operand shall be the RECORD KEY or an ALTERNATE RECORD KEY of the file ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.30.3 SR11",
+          "y2002": "§2002:14.8.29.2 SR10",
+          "y2014": "§2014:14.9.29.2 SR9"
+        }
+      ]
     }
   ]
 }

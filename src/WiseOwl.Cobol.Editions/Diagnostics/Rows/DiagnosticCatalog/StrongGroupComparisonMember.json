@@ -32,5 +32,22 @@
     "a whole-group image comparison; ISO §2023:8.8.4.2.12 is now implemented element by element",
     "(`StrongGroupComparison`), so every leaf kind orders by its own rule and there is nothing left to stage.",
     "What remains unbuilt is a MEMBER SHAPE the element walk cannot reach, not a leaf kind:"
+  ],
+  "arms": [
+    {
+      "name": "ComparisonStronglyTypedGroupsReachesImplementation",
+      "template": [
+        "the comparison of the strongly-typed groups '{0}' and '{1}' reaches {2}, which this implementation cannot yet compare ",
+        "element by element ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.8.4.1.1.9",
+          "later": "§2023:8.8.4.2.12",
+          "y2002": "§2002:8.8.4.1.1.9",
+          "y2014": "§2014:8.8.4.1.1.9"
+        }
+      ]
+    }
   ]
 }

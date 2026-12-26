@@ -10,5 +10,43 @@
   ],
   "citation": "ISO §2023:15.66.3 rules 1-3; §2023:15.26.3 rules 1, 2",
   "no1985Reason": "No1985National",
-  "doc": "COBOL1546 — national conversion argument rule."
+  "doc": "COBOL1546 — national conversion argument rule.",
+  "arms": [
+    {
+      "name": "Argument1NotZeroLengthLiteral",
+      "template": "FUNCTION NATIONAL-OF: argument-1 shall not be a zero-length literal ({0})",
+      "citations": []
+    },
+    {
+      "name": "Argument1ClassNationalFunctionNational",
+      "template": [
+        "FUNCTION DISPLAY-OF: argument-1 shall be of class national ({0}) — FUNCTION NATIONAL-OF is the alphanumeric→national ",
+        "conversion"
+      ],
+      "citations": []
+    },
+    {
+      "name": "Argument1ClassAlphabeticAlphanumericFunction",
+      "template": [
+        "FUNCTION NATIONAL-OF: argument-1 shall be of class alphabetic or alphanumeric ({0}) — FUNCTION DISPLAY-OF is the ",
+        "national→alphanumeric conversion"
+      ],
+      "citations": []
+    },
+    {
+      "name": "Argument2SubstitutionCharacterClassAlphabetic",
+      "template": "FUNCTION DISPLAY-OF: argument-2 (the substitution character) shall be of class alphabetic or alphanumeric ({0})",
+      "citations": []
+    },
+    {
+      "name": "Argument2SubstitutionCharacterCategoryNational",
+      "template": "FUNCTION NATIONAL-OF: argument-2 (the substitution character) shall be of category national ({0})",
+      "citations": []
+    },
+    {
+      "name": "Argument2SubstitutionCharacterOneCharacter",
+      "template": "FUNCTION {0}: argument-2 (the substitution character) shall be one character position in length, not {1} ({2})",
+      "citations": []
+    }
+  ]
 }

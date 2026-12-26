@@ -13,5 +13,19 @@
   "doc": [
     "COBOL1601 — §2023:14.9.28.3 SR16: a WHEN phrase pairs a FILE operand with an exception-name that is not",
     "an EC-I-O name."
+  ],
+  "arms": [
+    {
+      "name": "WhenExceptionNamePairedFileDoes",
+      "template": "WHEN exception-name '{0}' is paired with FILE but does not begin with the COBOL characters 'EC-I-O' ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.28.3 SR16",
+          "later": "§2023:14.9.28.3 SR16",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

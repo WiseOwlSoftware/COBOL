@@ -106,11 +106,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
         {
             // The resolver's own §2023:8.4.2.3.3 screen already named the rule — once per reference.
             if (ctx.Refs.WasDiagnosed(addrRef)) return null;
-            ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
-                $"ADDRESS OF '{WrittenSource.Of(addrRef)}': identifier-1 shall reference a data item defined in the file, "
-                + "working-storage, local-storage or linkage section (ISO §2023:8.4.3.11.3 SR1) — the operand names "
-                + "none (an undeclared name, a SCREEN SECTION or REPORT SECTION entry, a constant-name or a special "
-                + "register) or is mis-subscripted (ISO §2023:8.4.2.3)");
+            ctx.Edition.Error(DiagnosticArms.PointerOperandShape.Identifier1ReferenceDataItemDefined, WrittenSource.Of(addrRef));
             return null;
         }
         if (!_addressScreen.Admit(addrRef, r)) return null;
@@ -137,9 +133,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
                 ? reason
                 : $"record '{root.DisplayName}' was not claimed for a cell by the data pass; its storage "
                   + $"tier is {(root.Class is { } stored ? stored.Tier.ToString() : "unassigned")}";
-            ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
-                $"ADDRESS OF '{WrittenSource.Of(addrRef)}': the operand's record could not be placed on addressable "
-                + $"cell storage ({why}; ISO §2023:8.4.3.11)");
+            ctx.Edition.Error(DiagnosticArms.PointerOperandShape.OperandRecordCouldNotPlacedAddressable, WrittenSource.Of(addrRef), why);
             return null;
         }
         return new BoundAddressOf(item, r.OccursDisplacement, AddressRefModOf(r)) { Written = r.Written };
@@ -266,11 +260,8 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
         if (operandRef is not null && ctx.Symbols.Identify(operandRef, NameClasses.ProgramPrototype, report: true)?.Symbol is { } proto)
         {
             if (proto.Container is not { } container) return new BoundProgramAddress(proto.ExternalizedName, null, word);
-            ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
-                $"{site} ADDRESS OF PROGRAM {wordWritten}: '{wordWritten}' is here the program contained in {container.Name} "
-                + $"({ctx.Edition.Edition.CiteFrom2002("§2002:8.4.5.7", "§2023:8.4.6.8", y2014: "§2014:8.4.5.7")}), and a contained program has no address: \"the address is "
-                + $"that of the outermost program identified by the externalized program-name\" ({ProgramAddressRule2}). To take the "
-                + $"address of an outermost program of that name, write the name as a literal");
+            ctx.Edition.Error(DiagnosticArms.ProgramAddressOperand.HereProgramContainedContainedProgramNo, site, wordWritten,
+                container.Name, ProgramAddressRule2);
             return null;
         }
 
@@ -288,9 +279,8 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
         if (ctx.Refs.NamedItem(operandRef!) is null && ctx.Symbols.Prototypes.DeclaresProgramSpecifier(word))
         {
             if (ctx.Edition.NoteCauseReportedAtEntry(ctx.Symbols.Prototypes.RefusedProgramSpecifier(word))) return null;   // reported at the specifier
-            ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
-                $"{site} ADDRESS OF PROGRAM {wordWritten}: '{wordWritten}' is no program-prototype-name here — "
-                + $"{ctx.Symbols.Prototypes.WhyNoPrototype(word, ctx.Edition.Edition)} ({ProgramAddressRule3}) — and no resolvable identifier (SR1)");
+            ctx.Edition.Error(DiagnosticArms.ProgramAddressOperand.NoProgramPrototypeNameHereNo, site, wordWritten,
+                ctx.Symbols.Prototypes.WhyNoPrototype(word, ctx.Edition.Edition), ProgramAddressRule3);
             return null;
         }
         // ── ARM 1: identifier-1 (§2023:8.4.3.13.3 SR1 / §2023:8.4.3.13.4 GR1a) ───────────────────────────────────────
@@ -299,9 +289,8 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
         {
             if (nameAnswer.Outcome == RefOutcome.Deferred) { nameAnswer.PlaceOrReported(ctx.Edition); return null; }   // 0899, reported
             if (nameAnswer.DescriptionRefused is not null) return null;   // it names an identifier; the entry's refusal is the one report
-            ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
-                $"{site} ADDRESS OF PROGRAM {wordWritten}: '{wordWritten}' is neither a program-prototype-name declared in "
-                + $"the REPOSITORY paragraph ({ProgramAddressRule3}) nor a resolvable identifier (SR1)");
+            ctx.Edition.Error(DiagnosticArms.ProgramAddressOperand.NeitherProgramPrototypeNameDeclaredRepository, site, wordWritten,
+                ProgramAddressRule3);
             return null;
         }
         if (!ScreenAddressName(namePlace, $"{site} ADDRESS OF PROGRAM {wordWritten}", wordWritten,
@@ -339,9 +328,8 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
         if (fault == ProgramNameFault.RefusedLiteral) return null;   // the literal's gate reported it (kb/Work PB7431)
         if (fault != ProgramNameFault.None)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
-                $"{site} ADDRESS OF PROGRAM {literal1.Spelling}: literal-1 shall be an alphanumeric or national "
-                + $"literal whose length is not zero ({ProgramAddressLiteralRule})");
+            ctx.Edition.Error(DiagnosticArms.ProgramAddressOperand.Literal1AlphanumericNationalLiteralWhose, site, literal1.Spelling,
+                ProgramAddressLiteralRule);
             return null;
         }
         return name;

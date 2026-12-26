@@ -6,10 +6,34 @@ namespace WiseOwl.Cobol.Editions.Diagnostics;
 
 public static partial class DiagnosticArms
 {
+    /// <summary>The messages of <see cref="DiagnosticCatalog.DirectiveInExceptionCheckingPerform"/>.</summary>
+    public static class DirectiveInExceptionCheckingPerform
+    {
+        public static readonly DiagnosticArm AssumesImplicitPushAllFollowedTurn = new(DiagnosticCatalog.DirectiveInExceptionCheckingPerform,
+            "the >>{0} directive on line {1} is written within an exception-checking (Format-3) PERFORM statement — \"{2}\" ({3} "
+            + "{4}). The program still compiles ({rule0} requires a compile-time warning mechanism for a violation of the syntax "
+            + "rules, not rejection). The checking state inside this statement is not the state the surrounding text reads as: "
+            + "{cite1} assumes \"an implicit PUSH ALL followed by TURN OFF ALL … at the end of imperative-statement-1\" and "
+            + "\"immediately preceding the END PERFORM phrase … an implicit POP ALL\", so a directive written in a WHEN or FINALLY "
+            + "phrase is discarded by that POP ALL instead of enabling checking \"for the procedure division statements … that follow "
+            + "in the compilation group\" ({cite2}), and one written in imperative-statement-1 competes with the implicit TURN "
+            + "directives GR14 assumes around it. Write it before the PERFORM, or after END-PERFORM.",
+            new ArmCitation("§2023:4.2.2", "§2023:4.2.2", null, null),
+            new ArmCitation("§2023:14.9.28.4 GR14", "§2023:14.9.28.4 GR14", null, null),
+            new ArmCitation("§2023:7.3.25.4 GR6", "§2023:7.3.25.4 GR6", null, null));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.DirectiveBetweenClausesPlacement"/>.</summary>
     public static class DirectiveBetweenClausesPlacement
     {
         public static readonly DiagnosticArm DirectiveStillProcessedMovePointBetween = new(DiagnosticCatalog.DirectiveBetweenClausesPlacement,
             "{0} The directive is still processed. Move it to a point between two clauses or statements of the compilation unit.");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.IntrinsicRemovedByCobolWords"/>.</summary>
+    public static class IntrinsicRemovedByCobolWords
+    {
+        public static readonly DiagnosticArm FunctionNotAvailableCompilationGroup = new(DiagnosticCatalog.IntrinsicRemovedByCobolWords,
+            "FUNCTION {0} is not available in this compilation group: {1}{2}");
     }
 }

@@ -15,5 +15,63 @@
     "what a receiver is (the P3 superset parse), and both are therefore rejected by NAME rather than by a",
     "general-format rejection dressed up as a syntax error. The universal arm is not a gap: §2023:14.9.23.4",
     "GR7c's dynamic path exists for it, and the INVOKE statement reaches it."
+  ],
+  "arms": [
+    {
+      "name": "InlineMethodInvocationIdentifier1Class",
+      "template": [
+        "an inline method invocation's identifier-1 shall be of class object; the predefined object reference NULL shall not ",
+        "be specified ({0})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "Literal1MethodNameNonZero",
+      "template": [
+        "the inline method invocation '{0}': literal-1 (the method name) shall be a non-zero-length literal of class ",
+        "alphanumeric or national, or a constant-name that stands for one ({rule0}; {cite1} → {cite2}; {cite3})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.4.1",
+          "later": "§2023:8.4.3.4.2",
+          "y2002": "§2002:8.4.2.4.1",
+          "y2014": "§2014:8.4.2.4.1"
+        },
+        {
+          "y1985": "§2002:8.4.2.4.2 SR3",
+          "later": "§2023:8.4.3.4.3 SR3",
+          "y2002": "§2002:8.4.2.4.2 SR3",
+          "y2014": "§2014:8.4.2.4.2 SR3"
+        },
+        {
+          "y1985": "§2002:14.8.22.2 SR2",
+          "later": "§2023:14.9.23.3 SR2",
+          "y2002": "§2002:14.8.22.2 SR2",
+          "y2014": "§2014:14.9.22.2 SR2"
+        },
+        {
+          "y1985": "§2002:13.9.2 SR2",
+          "later": "§2023:13.10.3 SR2",
+          "y2002": "§2002:13.9.2 SR2",
+          "y2014": "§2014:13.10.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "UniversalObjectReferenceNotSpecifiedIdentifier",
+      "template": [
+        "the inline method invocation through '{0}': a UNIVERSAL object reference shall not be specified as identifier-1 ({1}) ",
+        "— use an INVOKE statement, whose {cite0} dynamic path carries the runtime conformance check"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.22.3 GR7c",
+          "later": "§2023:14.9.23.4 GR7c",
+          "y2002": "§2002:14.8.22.3 GR7c",
+          "y2014": "§2014:14.9.22.3 GR7c"
+        }
+      ]
+    }
   ]
 }

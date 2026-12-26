@@ -63,9 +63,7 @@ internal sealed class InlineInvocationBinder(BinderContext ctx, StatementBindCon
         // receiver rule — see CobolOO.g4).
         if (term?.predefinedNull() is not null)
         {
-            ctx.Edition.Error(DiagnosticCatalog.InlineInvocationReceiver,
-                "an inline method invocation's identifier-1 shall be of class object; the predefined object "
-                + $"reference NULL shall not be specified ({InlineReceiverRule})");
+            ctx.Edition.Error(DiagnosticArms.InlineInvocationReceiver.InlineMethodInvocationIdentifier1Class, InlineReceiverRule);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "inline method invocation through NULL");
         }
         // The universal half asks the diagnostic-free PROBE's item, never a committing resolution: identifier-1 is
@@ -104,13 +102,7 @@ internal sealed class InlineInvocationBinder(BinderContext ctx, StatementBindCon
                 : host.InvokeOperand.OoMethodNameOf(seg.literal());
             if (segmentMethod is not { Length: > 0 } methodName)
             {
-                ctx.Edition.Error(DiagnosticCatalog.InlineInvocationReceiver,
-                    $"the inline method invocation '{WrittenSource.Of(seg)}': literal-1 (the method name) shall be a "
-                    + "non-zero-length literal of class alphanumeric or national, or a constant-name that stands for "
-                    + $"one ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.4.1", "§2023:8.4.3.4.2", y2014: "§2014:8.4.2.4.1")}; "
-                    + $"{ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.4.2 SR3", "§2023:8.4.3.4.3 SR3", y2014: "§2014:8.4.2.4.2 SR3")} → "
-                    + $"{ctx.Edition.Edition.CiteFrom2002("§2002:14.8.22.2 SR2", "§2023:14.9.23.3 SR2", y2014: "§2014:14.9.22.2 SR2")}; "
-                    + $"{ctx.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")})");
+                ctx.Edition.Error(DiagnosticArms.InlineInvocationReceiver.Literal1MethodNameNonZero, WrittenSource.Of(seg));
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, "inline method invocation method name");
             }
             ctx.Refs.Subscripts.ReadList(seg.argumentList);   // a '(' no table owns begins the next argument
@@ -162,10 +154,8 @@ internal sealed class InlineInvocationBinder(BinderContext ctx, StatementBindCon
         if (receiver.Pic is not { Category: PicCategory.ObjectReference } pic
             || !(pic.ObjectRef ?? ObjectRefDescriptor.Universal).IsUniversal)
             return null;
-        ctx.Edition.Error(DiagnosticCatalog.InlineInvocationReceiver,
-            $"the inline method invocation through '{written}': a UNIVERSAL object reference shall "
-            + $"not be specified as identifier-1 ({InlineReceiverRule}) — use an INVOKE statement, whose "
-            + $"{host.InvokeOperand.InvokeGeneralRule("GR7c")} dynamic path carries the runtime conformance check");
+        ctx.Edition.Error(DiagnosticArms.InlineInvocationReceiver.UniversalObjectReferenceNotSpecifiedIdentifier, written,
+            InlineReceiverRule);
         return BoundFailure.Refused<BoundExprError>(ctx.Edition, "inline method invocation through a universal object reference");
     }
 }

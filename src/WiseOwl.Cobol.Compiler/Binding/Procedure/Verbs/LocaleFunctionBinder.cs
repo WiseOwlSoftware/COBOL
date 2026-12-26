@@ -51,8 +51,8 @@ internal sealed class LocaleFunctionBinder(BinderContext ctx, IntrinsicArgumentB
             }
             else
             {
-                ctx.Edition.Error(DiagnosticCatalog.LocaleNameUndeclared, $"{site}: the position after the operand(s) admits only a locale-name declared by a "
-                    + $"SPECIAL-NAMES LOCALE clause ({rule}; the general format is {IntrinsicCitations.BareRule(ctx.Edition.Edition, LocaleFunctionClauses(sig.Id).Format)})");
+                ctx.Edition.Error(DiagnosticArms.LocaleNameUndeclared.PositionAfterOperandAdmitsOnlyLocale, site, rule,
+                    IntrinsicCitations.BareRule(ctx.Edition.Edition, LocaleFunctionClauses(sig.Id).Format));
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
             }
         }
@@ -83,8 +83,8 @@ internal sealed class LocaleFunctionBinder(BinderContext ctx, IntrinsicArgumentB
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
         if (argCtxs.Count != 3 || arguments.KeywordWordOf(argCtxs[1]) != "LOCALE")
         {
-            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name} takes argument-1 optionally followed by LOCALE locale-name-1 "
-                + $"({rule}); {argCtxs.Count} argument(s) given");
+            ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionFormInvalid.FunctionTakesArgument1OptionallyFollowed, sig.Name, rule,
+                argCtxs.Count);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
         }
         var operand = arguments.BindArgOperand(argCtxs[0], sig);
@@ -98,8 +98,8 @@ internal sealed class LocaleFunctionBinder(BinderContext ctx, IntrinsicArgumentB
         }
         else
         {
-            ctx.Edition.Error(DiagnosticCatalog.LocaleNameUndeclared, $"FUNCTION {sig.Name}'s LOCALE phrase: the word after LOCALE shall be a locale-name declared by a "
-                + $"SPECIAL-NAMES LOCALE clause ({rule}), not '{WrittenSource.Of(argCtxs[2]).Trim()}'");
+            ctx.Edition.Error(DiagnosticArms.LocaleNameUndeclared.WordAfterLocaleLocaleNameDeclared, sig.Name, rule,
+                WrittenSource.Of(argCtxs[2]).Trim());
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
         }
         return tail.PhraseCall(sig, [operand]) with { Locale = locale };   // §2023:15.97.1 / §2023:15.57.1 — the type follows argument-1

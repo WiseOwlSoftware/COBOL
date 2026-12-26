@@ -9,5 +9,19 @@
   ],
   "citation": "ISO §2023:14.9.23.3 SR1",
   "no1985Reason": "No1985Oo",
-  "doc": "COBOL0824 — the receiver of an INVOKE is not an object reference."
+  "doc": "COBOL0824 — the receiver of an INVOKE is not an object reference.",
+  "arms": [
+    {
+      "name": "Identifier1ObjectReferenceUsageObject",
+      "template": "INVOKE '{0}': identifier-1 shall be an object reference — a USAGE OBJECT REFERENCE data item ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.23.3 SR1",
+          "later": "§2023:14.9.23.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

@@ -16,5 +16,38 @@
     "COBOL9098 — a VALIDATE operand that contains or overlaps a data item a DESTINATION or DEFAULT clause of its elements names",
     "(§2002:14.8.46.3 GR9, GR10): stage two would change the operand it is distributing, and stage one would read a default",
     "from storage the statement validates before that storage's own entry was processed."
+  ],
+  "arms": [
+    {
+      "name": "DestinationClauseNamesContainsOverlapsData",
+      "template": [
+        "VALIDATE '{0}': the DESTINATION clause of '{1}' names '{2}', which '{0}' contains or overlaps; the data item ",
+        "referenced by identifier-1 shall not contain or overlap any data item specified in a DESTINATION clause contained in ",
+        "or subordinate to the description of identifier-1 ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:14.9.50.4 GR9",
+          "y2002": "§2002:14.8.46.3 GR9",
+          "y2014": "§2014:14.9.46.3 GR9"
+        }
+      ]
+    },
+    {
+      "name": "DefaultClauseNamesContainsOverlapsClause",
+      "template": [
+        "VALIDATE '{0}': the DEFAULT clause of '{1}' names '{2}', which '{0}' contains or overlaps, and the clause does not ",
+        "follow that item's description within the subordinate items of identifier-1 ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:14.9.50.4 GR10",
+          "y2002": "§2002:14.8.46.3 GR10",
+          "y2014": "§2014:14.9.46.3 GR10"
+        }
+      ]
+    }
   ]
 }

@@ -39,8 +39,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
         // PF3-STRUCT-WHEN-REQUIRED (COBOL1597): ≥1 ordinary WHEN — the outer brace is a required group in the
         // §2023:14.9.28.2 Format-3 general format (PDF-resolved). WHEN OTHER / WHEN COMMON / FINALLY alone is not admitted.
         if (whenPhrases.Length == 0)
-            ctx.Edition.Error(DiagnosticCatalog.ExceptionPerformWhenRequired, "an exception-checking (Format-3) PERFORM requires at least one WHEN "
-                + "phrase (ISO §2023:14.9.28.2 Format 3)");
+            ctx.Edition.Error(DiagnosticArms.ExceptionPerformWhenRequired.ExceptionCheckingFormat3PerformRequires);
 
         // Resolve each WHEN's operands (mode / exception-name / file) → the descriptor header, the GR14 overlay
         // enables, and the SR14/SR15 operand census.
@@ -190,8 +189,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
                 {
                     // PF3-SR16 (COBOL1601): if file-name-2 is specified, exception-name-2 shall begin 'EC-I-O'.
                     using var at = ctx.Edition.At(operand);
-                    ctx.Edition.Error(DiagnosticCatalog.ExceptionPerformFilePairingNotIo, $"WHEN exception-name '{info.Name}' is paired with FILE but does "
-                        + "not begin with the COBOL characters 'EC-I-O' (ISO §2023:14.9.28.3 SR16)");
+                    ctx.Edition.Error(DiagnosticArms.ExceptionPerformFilePairingNotIo.WhenExceptionNamePairedFileDoes, info.Name);
                 },
                 resolveFile: ResolveWhenFile,
                 select: (selector, at) =>
@@ -207,7 +205,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
     {
         if (ctx.Symbols.IdentifyFile(written, report: true) is { } file) return file;
         string name = WrittenSource.Of(written);
-        ctx.Edition.Error(DiagnosticCatalog.PerformWhenFileUnknown, $"WHEN names unknown file '{name}' (ISO §2023:14.9.28.2 Format 3)");
+        ctx.Edition.Error(DiagnosticArms.PerformWhenFileUnknown.WhenNamesUnknownFile, name);
         return null;
     }
 
@@ -229,8 +227,8 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
             if (FirstOffender(g, inst => inst.Count <= 1 || inst.All(c => c.Ec is not null)) is { } offender)
             {
                 using var at = ctx.Edition.At(offender.At);
-                ctx.Edition.Error(DiagnosticCatalog.ExceptionPerformFileNameRepeated, $"file-name '{CobolNames.UpperFold(g.Key.CobolName)}' is specified in more than one WHEN phrase "
-                    + "without an exception-name pairing (ISO §2023:14.9.28.3 SR14)");
+                ctx.Edition.Error(DiagnosticArms.ExceptionPerformFileNameRepeated.FileNameSpecifiedMoreThanOne,
+                    CobolNames.UpperFold(g.Key.CobolName));
             }
 
         // SR15: an exception-name may repeat ONLY "in conjunction with different file-names". A repeat is illegal
@@ -242,8 +240,8 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
                     && inst.Select(c => c.File!).Distinct().Count() == inst.Count)) is { } offender)
             {
                 using var at = ctx.Edition.At(offender.NameAt);
-                ctx.Edition.Error(DiagnosticCatalog.ExceptionPerformExceptionNameRepeated, $"exception-name '{g.Key.ToUpperInvariant()}' is specified more than once without a "
-                    + "distinct file-name (ISO §2023:14.9.28.3 SR15)");
+                ctx.Edition.Error(DiagnosticArms.ExceptionPerformExceptionNameRepeated.ExceptionNameSpecifiedMoreThanOnce,
+                    g.Key.ToUpperInvariant());
             }
     }
 
@@ -370,9 +368,8 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
         foreach (var transfer in finallyBody.SelectMany(TransfersOut))
         {
             using var at = ctx.Edition.At(transfer);   // the statement, not the PERFORM
-            ctx.Edition.Error(DiagnosticCatalog.ExceptionPerformFinallyTransferOut,
-                $"'{WrittenSource.Of(transfer)}' transfers control out of the PERFORM statement, and it is written "
-                + "in the FINALLY phrase (imperative-statement-5) of an exception-checking PERFORM (ISO §2023:14.9.28.4 GR16)");
+            ctx.Edition.Error(DiagnosticArms.ExceptionPerformFinallyTransferOut.TransfersControlOutPerformStatementWritten,
+                WrittenSource.Of(transfer));
         }
 
         CheckDirectiveBans(p);   // region B, by LINE — a directive is not in the parse tree
@@ -414,18 +411,8 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
             // is one violation and one warning, reported by whichever bind reaches it first.
             if (!ctx.EcState.ReportedDirectiveBans.Add(site.Line)) continue;
             using var _ = ctx.Edition.At(site.Line, 0);   // the directive is what breaks the rule, not the PERFORM
-            ctx.Edition.Warning(DiagnosticCatalog.DirectiveInExceptionCheckingPerform,
-                $"the >>{site.Word} directive on line {site.Line} is written within an exception-checking "
-                + $"(Format-3) PERFORM statement — \"{ban.Text}\" ({EditionInfo.Designated(ban.Clause)} {ban.Rule}). The program "
-                + "still compiles (ISO §2023:4.2.2 requires a compile-time warning mechanism for a violation of the "
-                + "syntax rules, not rejection). The checking state inside this statement is not the state the "
-                + "surrounding text reads as: §2023:14.9.28.4 GR14 assumes \"an implicit PUSH ALL followed by TURN "
-                + "OFF ALL … at the end of imperative-statement-1\" and \"immediately preceding the END PERFORM "
-                + "phrase … an implicit POP ALL\", so a directive written in a WHEN or FINALLY phrase is "
-                + "discarded by that POP ALL instead of enabling checking \"for the procedure division "
-                + "statements … that follow in the compilation group\" (§2023:7.3.25.4 GR6), and one written in "
-                + "imperative-statement-1 competes with the implicit TURN directives GR14 assumes around it. "
-                + "Write it before the PERFORM, or after END-PERFORM.");
+            ctx.Edition.Warning(DiagnosticArms.DirectiveInExceptionCheckingPerform.AssumesImplicitPushAllFollowedTurn, site.Word,
+                site.Line, ban.Text, EditionInfo.Designated(ban.Clause), ban.Rule);
         }
     }
 

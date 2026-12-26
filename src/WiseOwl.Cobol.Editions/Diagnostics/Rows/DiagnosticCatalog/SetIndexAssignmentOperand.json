@@ -14,5 +14,19 @@
   ],
   "citation": "ISO §2023:14.9.39.3 SR1-SR4",
   "rule1985": "§1985:VI.6.23.3 SR2 / §1985:VI.6.23.4 GR3b / §1985:VI.6.23.4 GR3c",
-  "doc": "A SET Format-1 (index-assignment) operand violates §2023:14.9.39.3 SR1–SR4."
+  "doc": "A SET Format-1 (index-assignment) operand violates §2023:14.9.39.3 SR1–SR4.",
+  "arms": [
+    {
+      "name": "SenderNeitherIdentifier2Identifier2",
+      "template": "SET {0} TO '{1}': the sender is {cite0}",
+      "citations": [
+        {
+          "y1985": "not identifier-2 — §1985:VI.6.23.3 SR2: \"Identifier-1 and identifier-2 must each reference an index data item or an elementary item described as an integer\" — nor integer-1",
+          "later": "neither identifier-2 — ISO §2023:14.9.39.3 SR2: \"Identifier-2 shall reference a data item of class index\" — nor a numeric operand of arithmetic-expression-1 (ISO §2023:8.8.1.1)",
+          "y2002": "neither identifier-2 — ISO §2002:14.8.35.2 SR2: \"Identifier-2 shall reference a data item of class index\" — nor a numeric operand of arithmetic-expression-1 (ISO §2002:8.8.1)",
+          "y2014": "neither identifier-2 — ISO §2014:14.9.35.2 SR2: \"Identifier-2 shall reference a data item of class index\" — nor a numeric operand of arithmetic-expression-1 (ISO §2014:8.8.1)"
+        }
+      ]
+    }
+  ]
 }

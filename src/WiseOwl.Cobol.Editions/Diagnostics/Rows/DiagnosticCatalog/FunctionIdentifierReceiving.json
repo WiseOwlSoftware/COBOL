@@ -21,5 +21,94 @@
     "function-identifiers in RECEIVING positions, and the remaining positions want the same",
     "verdict. Naming it after the rule rather than the statement is what stops the next site minting a second",
     "code for the same sentence (feedback_one_rule_one_place)."
+  ],
+  "arms": [
+    {
+      "name": "InspectIdentifier1InspectConvertsReceiving",
+      "template": [
+        "INSPECT identifier-1 is the {0} '{1}', but this INSPECT CONVERTS it ({cite0}) — a receiving operand, which {rule1} ",
+        "bars an inline method invocation from. An inline method invocation IS legal as INSPECT identifier-1 in Format 1 ",
+        "(TALLYING only)"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.18.4 GR18",
+          "later": "ISO §2023:14.9.22.2 Format 4, which §2023:14.9.22.4 GR20 executes as a Format 2 over the same identifier-1",
+          "y2002": "ISO §2002:14.8.21.1 Format 4, which §2002:14.8.21.3 GR19 executes as a Format 2 over the same identifier-1",
+          "y2014": "ISO §2014:14.9.21.1 Format 4, which §2014:14.9.21.3 GR20 executes as a Format 2 over the same identifier-1"
+        },
+        {
+          "y1985": "§2002:8.4.2.4.2 SR1",
+          "later": "§2023:8.4.3.4.3 SR1",
+          "y2002": "§2002:8.4.2.4.2 SR1",
+          "y2014": "§2014:8.4.2.4.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "InspectIdentifier1InspectConvertsReceivingOperand",
+      "template": [
+        "INSPECT identifier-1 is the {0} '{1}', but this INSPECT CONVERTS it ({cite0}) — a receiving operand, which {rule1} ",
+        "bars a function-identifier from. A function-identifier IS legal as INSPECT identifier-1 in Format 1 (TALLYING only)"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.18.4 GR18",
+          "later": "ISO §2023:14.9.22.2 Format 4, which §2023:14.9.22.4 GR20 executes as a Format 2 over the same identifier-1",
+          "y2002": "ISO §2002:14.8.21.1 Format 4, which §2002:14.8.21.3 GR19 executes as a Format 2 over the same identifier-1",
+          "y2014": "ISO §2014:14.9.21.1 Format 4, which §2014:14.9.21.3 GR20 executes as a Format 2 over the same identifier-1"
+        },
+        {
+          "y1985": "§1985:IV.4.3.8.3.3 SR3a",
+          "later": "§2023:8.4.3.2.3 SR1",
+          "y2002": "§2002:8.4.2.2.2 SR1",
+          "y2014": "§2014:8.4.2.2.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "InspectIdentifier1InspectReplacesCharacters",
+      "template": [
+        "INSPECT identifier-1 is the {0} '{1}', but this INSPECT REPLACES characters in it ({rule0}) — a receiving operand, ",
+        "which {rule1} bars an inline method invocation from. An inline method invocation IS legal as INSPECT identifier-1 in ",
+        "Format 1 (TALLYING only)"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.18.4 GR6",
+          "later": "§2023:14.9.22.2 Format 2/3, §2023:14.9.22.4 GR7",
+          "y2002": "§2002:14.8.21.1 Format 2/3, §2002:14.8.21.3 GR6",
+          "y2014": "§2014:14.9.21.1 Format 2/3, §2014:14.9.21.3 GR7"
+        },
+        {
+          "y1985": "§2002:8.4.2.4.2 SR1",
+          "later": "§2023:8.4.3.4.3 SR1",
+          "y2002": "§2002:8.4.2.4.2 SR1",
+          "y2014": "§2014:8.4.2.4.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "InspectIdentifier1InspectReplacesCharactersReceiving",
+      "template": [
+        "INSPECT identifier-1 is the {0} '{1}', but this INSPECT REPLACES characters in it ({rule0}) — a receiving operand, ",
+        "which {rule1} bars a function-identifier from. A function-identifier IS legal as INSPECT identifier-1 in Format 1 ",
+        "(TALLYING only)"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.18.4 GR6",
+          "later": "§2023:14.9.22.2 Format 2/3, §2023:14.9.22.4 GR7",
+          "y2002": "§2002:14.8.21.1 Format 2/3, §2002:14.8.21.3 GR6",
+          "y2014": "§2014:14.9.21.1 Format 2/3, §2014:14.9.21.3 GR7"
+        },
+        {
+          "y1985": "§1985:IV.4.3.8.3.3 SR3a",
+          "later": "§2023:8.4.3.2.3 SR1",
+          "y2002": "§2002:8.4.2.2.2 SR1",
+          "y2014": "§2014:8.4.2.2.2 SR1"
+        }
+      ]
+    }
   ]
 }

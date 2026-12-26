@@ -125,7 +125,6 @@ internal sealed class ObjectViewBinder(BinderContext ctx, StatementBindContext h
 
     /// <summary>§2023:8.4.3.5.3 SR1's refusal, naming identifier-1 as written.</summary>
     private BoundExpr RefuseViewSubject(string written, string why) =>
-        BoundFailure.Report<BoundExprError>(ctx.Edition, DiagnosticCatalog.ObjectViewSubject,
-            $"the object-view of '{written}': {why} — identifier-1 shall be of class object; the predefined object "
-            + "references SUPER and NULL shall not be specified (ISO §2023:8.4.3.5.3 SR1)", "object-view identifier-1");
+        BoundFailure.Report<BoundExprError>(ctx.Edition, DiagnosticArms.ObjectViewSubject.Identifier1ClassObjectPredefinedObject,
+        "object-view identifier-1", written, why);
 }

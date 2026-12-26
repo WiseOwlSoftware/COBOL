@@ -15,5 +15,19 @@
     "no object-oriented facility, so there is no 1985 rule to cite (the facility begins in COBOL-2002",
     ")."
   ],
-  "doc": "COBOL0813 — an object-class-name or interface-name the source element may not reference."
+  "doc": "COBOL0813 — an object-class-name or interface-name the source element may not reference.",
+  "arms": [
+    {
+      "name": "DeclaredClassNotClassCompilationGroup",
+      "template": "INVOKE '{0}': its declared class '{1}' is not a class of the compilation group ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.60.4",
+          "later": "§2023:13.18.60.4",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

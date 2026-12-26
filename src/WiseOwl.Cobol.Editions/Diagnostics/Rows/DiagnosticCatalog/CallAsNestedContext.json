@@ -9,5 +9,12 @@
     "nothing to name there."
   ],
   "citation": "ISO §2023:14.9.4.3 SR13",
-  "no1985Rule": "AS NESTED is a 2002 construct (call-as-phrase-2002), and function, method and prototype definitions are 2002 too; the 1985 CALL statement's general format (§1985:X.5.2.2) has no AS phrase."
+  "no1985Rule": "AS NESTED is a 2002 construct (call-as-phrase-2002), and function, method and prototype definitions are 2002 too; the 1985 CALL statement's general format (§1985:X.5.2.2) has no AS phrase.",
+  "arms": [
+    {
+      "name": "NestedPhraseMaySpecifiedOnlyProgram",
+      "template": "CALL AS NESTED inside a {0}: the NESTED phrase may be specified only in a program definition ({1})",
+      "citations": []
+    }
+  ]
 }

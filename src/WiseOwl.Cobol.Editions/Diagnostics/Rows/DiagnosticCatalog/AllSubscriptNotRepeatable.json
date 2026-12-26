@@ -13,5 +13,23 @@
     "SUBSTITUTE, TRIM's argument-2). Write the occurrence you mean."
   ],
   "citation": "ISO §2023:15.3 (the ALL subscript)",
-  "rule1985": "§1989:A.2.2"
+  "rule1985": "§1989:A.2.2",
+  "arms": [
+    {
+      "name": "AllSubscriptPermittedOnlyWhenFunction",
+      "template": [
+        "FUNCTION {0} argument '{1}(… ALL …)': the ALL subscript is permitted only when the function's definition permits an ",
+        "argument to be repeated a variable number of times ({rule0}), and FUNCTION {0}'s general format repeats none — write ",
+        "the occurrence you mean, or use a function whose format is `{{ argument }} …` (MAX, MIN, SUM, MEAN, …)."
+      ],
+      "citations": [
+        {
+          "y1985": "§1989:A.2.2",
+          "later": "§2023:15.3",
+          "y2002": "§2002:15.2",
+          "y2014": "§2014:15.3"
+        }
+      ]
+    }
+  ]
 }

@@ -355,9 +355,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         string where = $"RD '{r.DisplayName}': SOURCE {rs.Written}";
         if (MoveTable16.OperandItem(operand) is { } item && VariableLengthCompatibility.IsVariableLength(item))
         {
-            ctx.Edition.Error(DiagnosticCatalog.ReportSourceOperandRule, $"{where}: identifier-1 references the "
-                + $"variable-length group '{item.DisplayName}', which a SOURCE clause shall not name "
-                + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.53.2 SR8", "§2023:13.18.53.3 SR8")})");
+            ctx.Edition.Error(DiagnosticArms.ReportSourceOperandRule.Identifier1ReferencesVariableLengthGroup, where, item.DisplayName);
             return true;
         }
         // §2023:14.9.25.3 SR1's sending half is part of "a MOVE statement is valid": an index, message-tag, object or
@@ -368,14 +366,12 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         // (§2023:13.18.60.3 SR10 with §2023:8.4.5).
         if (MoveTable16.SenderClassRefusal(operand, ctx.Edition.Edition, procedureDivisionStatement: false) is { } classRefusal)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ReportSourceOperandRule, $"{where}: the implicit MOVE of {ImplicitMoveRule()} "
-                + $"from identifier-1 is invalid — {classRefusal} ({EditionInfo.Designated(SourceMoveRule())})");
+            ctx.Edition.Error(DiagnosticArms.ReportSourceOperandRule.ImplicitMoveFromIdentifier1Invalid, where, classRefusal);
             return true;
         }
         if (printable is null || MoveTable16.Validity(operand, Table16Operand.Of(printable), printable, ctx.Edition.Edition) is not { } refusal)
             return false;
-        ctx.Edition.Error(DiagnosticCatalog.ReportSourceOperandRule, $"{where}: the implicit MOVE of {ImplicitMoveRule()} "
-            + $"from identifier-1 to the printable item is invalid — {refusal.Reason} ({EditionInfo.Designated(SourceMoveRule())})");
+        ctx.Edition.Error(DiagnosticArms.ReportSourceOperandRule.ImplicitMoveFromIdentifier1Printable, where, refusal.Reason);
         return true;
     }
 
@@ -419,9 +415,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
             _ => null,   // rejected where it was bound
         };
         if (value is null && o.Source is not (FieldComputeSource { Rejected: true } or FieldReferenceSource { Rejected: true }))
-            ctx.Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"RD '{report.DisplayName}': the entry '{o.Family.Name}' is the data-name-1 of "
-                + "a SUM clause, but the operand of its SOURCE or VALUE clause is not a number a sum counter can add "
-                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:13.16.52.3 GR6", "§2023:13.18.54.4 GR6", y2014: "§2014:13.18.54.3 GR6")} — the value added is that of the operand; GR3 — added by the ADD statement's rules)");
+            ctx.Edition.Error(DiagnosticArms.ReportSumDataNameRule.EntryDataName1SumClause, report.DisplayName, o.Family.Name);
         // The SOURCE operand's own steps run again at the rolled addition: GR6 adds "the value of the
         // operand" when the entry's group is processed, which is an evaluation of its own.
         return value is not null && o.Source?.Steps is { } steps ? new BoundUdfEvaluatedExpr(steps, value) : value;
@@ -487,9 +481,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         {
             using var atReport = ctx.Edition.At(rn);
             if (ctx.Data.Symbols.IdentifyReport(rn, report: true) is not { } r)
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"{verb.Word} '{rn.GetText()}': report-name-1 shall be defined by a report "
-                    + $"description entry in the report section ({verb.DefinedIn(ctx.Edition.Edition)})"
-                    + HidingOfReportName(rn.GetText()));
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementOperandRule.ReportName1DefinedReportDescription,
+                    verb.Word, rn.GetText(), verb.DefinedIn(ctx.Edition.Edition), HidingOfReportName(rn.GetText()));
             ctx.Data.State.ResolvedOperands.RecordReport(rn, r);   // the report this operand names
             if (RejectContainedReportFile(r, $"{verb.Word} {r.DisplayName}", verb.Contained) is { } notGlobal) return notGlobal;
             members.Add(bindOne(this, r));
@@ -526,15 +519,11 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         {
             if (ctx.Edition.NoteCauseReportedAtEntry(summary)) return BoundRejected.Reported(ctx.Edition);   // reported at the second RD
             if (summary.Controls.Count == 0)
-                ctx.Edition.Error(DiagnosticCatalog.ReportGenerateNeedsControl, $"GENERATE {name}: the report-name form requires a CONTROL "
-                    + "clause in the report description entry ("
-                    + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.16.3 SR2", y2002: "§2002:14.8.15.2 SR2", y2014: "§2014:14.9.15.2 SR2") + ")");
+                ctx.Edition.Error(DiagnosticArms.ReportGenerateNeedsControl.ReportNameFormRequiresControlClause, name);
             // §1985:XIII.3.20.3 SR6 — the report-name form needs a report description with no more than one detail report
             // group; COBOL-2002 and later keep only the CONTROL-clause condition above.
             if (!DialectBehaviors.IsActive(DialectBehavior.GenerateReportNameSingleDetail, ctx.Edition.DialectLevel) && summary.Groups.Count(g => g.Kind == ReportGroupKindModel.Detail) is > 1 and var details)
-                ctx.Edition.Error(DiagnosticCatalog.ReportGenerateDetailCount, $"GENERATE {name}: the report description entry "
-                    + $"holds {details} detail report groups; when a GENERATE report-name statement is specified, the report "
-                    + "description entry must include no more than one detail report group (§1985:XIII.3.20.3 SR6)");
+                ctx.Edition.Error(DiagnosticArms.ReportGenerateDetailCount.ReportDescriptionEntryHoldsDetailReport, name, details);
             if (RejectContainedReportFile(summary, $"GENERATE {name}", ContainedReportRule.GenerateReport) is { } notGlobal) return notGlobal;
             // Summary reporting (GR2). §1985:XIII.3.20.4 GR11: a report with exactly one detail report group processes the
             // statement "as though a GENERATE data-name statement were being executed" for it, so the subtotalling designated
@@ -551,8 +540,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         if (match == ReportGroupResolution.Match.Found)
         {
             if (group!.Kind != ReportGroupKindModel.Detail)
-                ctx.Edition.Error(DiagnosticCatalog.ReportGenerateNotDetail, $"{where}: the named report group is not a "
-                    + "DETAIL group (" + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.16.3 SR1", y2002: "§2002:14.8.15.2 SR1", y2014: "§2014:14.9.15.2 SR1") + ")");
+                ctx.Edition.Error(DiagnosticArms.ReportGenerateNotDetail.NamedReportGroupNotDetailGroup, where);
             // SR3's REPORT half ("the report description entry in which data-name-1 is specified ... shall contain a
             // GLOBAL clause") holds by construction — a container's non-GLOBAL report is not visible here at all,
             // so its groups resolve to nothing (§2023:13.18.27.4 GR2). The FILE half is asked here.
@@ -562,8 +550,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         if (ctx.Edition.NoteCauseReportedAtEntry(ctx.Symbols.Reports.RefusedEntriesOf(name))) return BoundRejected.Reported(ctx.Edition);
         // Match.None is UNDIAGNOSED by contract ("leaves the 'this is not a report group' diagnostic to the
         // caller") — so this is the report, never a deferral.
-        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"{where}: '{name}' names neither a detail report group ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.16.3 SR1", y2002: "§2002:14.8.15.2 SR1", y2014: "§2014:14.9.15.2 SR1")}) "
-            + "nor a report description entry (SR2)" + (qualifier is null ? HidingOfReportName(name) : ""));
+        return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementOperandRule.NamesNeitherDetailReportGroupNor, where, name,
+            qualifier is null ? HidingOfReportName(name) : "");
     }
 
     /// <summary>⛔ §1985:X.1.3.8.2 GR3a IN A REPORT VERB'S REFUSAL: when the word a report-name position names is a
@@ -622,8 +610,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         // group AND contains the cursor".
         if (ctx.Enclosing.Declarative?.ReportGroup is not { } group)
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ReportSuppressContext,
-                $"SUPPRESS PRINTING may appear only in a USE BEFORE REPORTING procedure ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.45.3 SR1", y2002: "§2002:14.8.41.2 SR1", y2014: "§2014:14.9.41.2 SR1")})");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.ReportSuppressContext.SuppressPrintingMayAppearOnlyUse);
         }
         var report = ctx.Data.State.Reports.Visible.First(r => r.Groups.Contains(group));
         return new BoundSuppress(report, group);
@@ -645,10 +632,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     /// rule in each edition that has it.</para></summary>
     private BoundStatement? RejectContainedReportFile(ReportModel report, string where, ContainedReportRule rule) =>
         ctx.Edition.Edition.ContainedReportNeedsGlobalFile && ctx.Data.State.Reports.Depth(report) > 0 && report.File is { IsGlobal: false } file
-            ? BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ContainedReportFileNotGlobal,
-                $"{where}: report '{report.DisplayName}' is defined in a containing program and its file description entry "
-                + $"'{file.DisplayName}' does not contain a GLOBAL clause; the file description entry associated with a "
-                + $"containing program's report shall contain a GLOBAL clause ({rule.In(ctx.Edition.Edition)})")
+            ? BoundRejected.Report(ctx.Edition, DiagnosticArms.ContainedReportFileNotGlobal.ReportDefinedContainingProgramFileDescription,
+        where, report.DisplayName, file.DisplayName, rule.In(ctx.Edition.Edition))
             : null;
 
     /// <summary>The rule a report-driving verb restates for a containing program's report, in each edition that has it
@@ -675,11 +660,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     /// proceed.</summary>
     private BoundStatement? RejectInBeforeReporting(string verb) =>
         ctx.Enclosing.InBeforeReportingProcedure
-            ? BoundRejected.Report(ctx.Edition, DiagnosticCatalog.UseBeforeReportingRestriction,
-                $"{verb}: this statement is in USE BEFORE REPORTING declarative section "
-                + $"'{ctx.Enclosing.Declarative!.SectionName}' — \"The GENERATE, INITIATE, or TERMINATE statements "
-                + ctx.Edition.Edition.Cite("must", "shall", y2002: "shall", y2014: "shall") + " not appear in a paragraph within a USE BEFORE REPORTING procedure\" ("
-                + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.49.3 SR10", y2002: "§2002:14.8.45.2 SR10", y2014: "§2014:14.9.45.2 SR10") + ")")
+            ? BoundRejected.Report(ctx.Edition, DiagnosticArms.UseBeforeReportingRestriction.StatementUseBeforeReportingDeclarativeSection,
+        verb, ctx.Enclosing.Declarative!.SectionName)
             : null;
 
     /// <summary>ISO §2023:14.9.49.3 SR11: "A USE BEFORE REPORTING procedure shall not alter the value of
@@ -701,9 +683,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     public bool CheckControlDataStores(BoundStatement core)
     {
         if (ControlDataStoredBy(core, ControlDataItems()) is not { } hit) return false;
-        ctx.Edition.Error(DiagnosticCatalog.UseBeforeReportingRestriction,
-            $"this statement alters control data item '{hit.DisplayName}' in USE BEFORE REPORTING declarative section "
-            + $"'{ctx.Enclosing.Declarative!.SectionName}' — {ControlDataStoreRule()}");
+        ctx.Edition.Error(DiagnosticArms.UseBeforeReportingRestriction.StatementAltersControlDataItemUse, hit.DisplayName,
+            ctx.Enclosing.Declarative!.SectionName);
         return true;
     }
 
@@ -721,11 +702,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
             {
                 if (paragraph.Statements.Select(s => ControlDataStoredBy(s, controls)).FirstOrDefault(i => i is not null) is not { } hit) continue;
                 using var _ = ctx.Edition.At(perform.At);
-                ctx.Edition.Warning(DiagnosticCatalog.BeforeReportingPerformAltersControl,
-                    $"the performed range changes the control data item '{hit.DisplayName}' (paragraph '{paragraph.CobolName}'), and the "
-                    + $"PERFORM is in USE BEFORE REPORTING declarative section '{section.SectionName}': the next GENERATE statement tests the changed "
-                    + "value for a control break. The standard forbids the procedure to alter the item and does not say whether a performed "
-                    + $"statement counts; written in the section itself the store is refused — {ControlDataStoreRule()}");
+                ctx.Edition.Warning(DiagnosticArms.BeforeReportingPerformAltersControl.NextGenerateStatementTestsChangedValue,
+                    hit.DisplayName, paragraph.CobolName, section.SectionName);
                 break;
             }
     }
@@ -776,11 +754,9 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         foreach (var place in BoundReferences.Of(core).Places)
             if (place.NamedItem is var item && ReportGroupRules.ControlDataReferenceOf(report, group.Kind, item) is { } hit)
             {
-                ctx.Edition.Error(DiagnosticCatalog.ReportSourceControlData, "this statement of USE BEFORE REPORTING declarative "
-                    + $"section '{use.SectionName}', which names the "
-                    + $"{ReportGroupRules.ReportGroupTypeWords(group.Kind).ToLowerInvariant()} report group '{group.Name}' of "
-                    + $"RD '{report.DisplayName}', references '{item.DisplayName}', which {hit.Relation} '{hit.Control.Display}'; "
-                    + ReportGroupRules.ControlDataRuleWords(group.Kind, "USE statements"));
+                ctx.Edition.Error(DiagnosticArms.ReportSourceControlData.StatementUseBeforeReportingDeclarativeSection, use.SectionName,
+                    ReportGroupRules.ReportGroupTypeWords(group.Kind).ToLowerInvariant(), group.Name, report.DisplayName, item.DisplayName,
+                    hit.Relation, hit.Control.Display, ReportGroupRules.ControlDataRuleWords(group.Kind, "USE statements"));
                 return true;
             }
         return false;

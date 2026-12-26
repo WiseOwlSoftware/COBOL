@@ -18,5 +18,40 @@
     "POP ALL: a user's <c>&gt;&gt;TURN … ON</c> inside that bracket is unwound at END-PERFORM while",
     "§2023:7.3.25.4 GR6 leads a reader to expect it to persist, and the surprise is otherwise delivered at run time,",
     "in exception-checking state.</para>"
+  ],
+  "arms": [
+    {
+      "name": "AssumesImplicitPushAllFollowedTurn",
+      "template": [
+        "the >>{0} directive on line {1} is written within an exception-checking (Format-3) PERFORM statement — \"{2}\" ({3} ",
+        "{4}). The program still compiles ({rule0} requires a compile-time warning mechanism for a violation of the syntax ",
+        "rules, not rejection). The checking state inside this statement is not the state the surrounding text reads as: ",
+        "{cite1} assumes \"an implicit PUSH ALL followed by TURN OFF ALL … at the end of imperative-statement-1\" and ",
+        "\"immediately preceding the END PERFORM phrase … an implicit POP ALL\", so a directive written in a WHEN or FINALLY ",
+        "phrase is discarded by that POP ALL instead of enabling checking \"for the procedure division statements … that follow ",
+        "in the compilation group\" ({cite2}), and one written in imperative-statement-1 competes with the implicit TURN ",
+        "directives GR14 assumes around it. Write it before the PERFORM, or after END-PERFORM."
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:4.2.2",
+          "later": "§2023:4.2.2",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:14.9.28.4 GR14",
+          "later": "§2023:14.9.28.4 GR14",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:7.3.25.4 GR6",
+          "later": "§2023:7.3.25.4 GR6",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

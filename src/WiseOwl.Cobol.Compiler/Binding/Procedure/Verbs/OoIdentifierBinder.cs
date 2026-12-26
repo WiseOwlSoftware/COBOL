@@ -98,9 +98,8 @@ internal sealed class OoIdentifierBinder(BinderContext ctx, StatementBindContext
         string written = WrittenSource.Of(s);
         using var at = ctx.Edition.At(s);   // every refusal below is about the SELF / SUPER word
         if (s.SUPER() is not null)
-            return BoundFailure.Report<BoundExprError>(ctx.Edition, DiagnosticCatalog.SuperPosition,
-                $"'{written}' is written as an operand: SUPER may be specified only as the object in an object-property "
-                + "identifier or as the object used to invoke a method (ISO §2023:8.4.3.8.3 SR3)", "SUPER as an operand");
+            return BoundFailure.Report<BoundExprError>(ctx.Edition, DiagnosticArms.SuperPosition.SuperMaySpecifiedOnlyObjectObject,
+                "SUPER as an operand", written);
         if (!host.InMethod || host.OoCurrentClass is not { } cur)
         {
             _ = host.PredefinedObject.RefusePredefinedObjectOutsideMethod(written);

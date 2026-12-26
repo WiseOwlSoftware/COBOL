@@ -276,16 +276,9 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
                     var edition = ctx.Edition.Edition;
                     const string any = "\"any single numeric data item described with a usage other than a standard "
                         + "floating-point usage, or any form of arithmetic expression\"";
-                    ctx.Edition.Error(DiagnosticCatalog.OperandIsNotACondition,
-                        "the selection subject is a boolean expression, and "
-                        // COBOL-2002's sign condition has no syntax rule for its operand: its general format prints
-                        // arithmetic-expression-1.
-                        + edition.CiteFrom2002(
-                            "the sign condition determines \"whether or not the algebraic value of an arithmetic expression\" "
-                            + "is less than, greater than, or equal to zero (ISO §2002:8.8.4.1.6; §2002:14.8.12.2 SR8",
-                            $"a sign condition's operand shall be {any} (ISO §2023:8.8.4.7.3 SR1; §2023:14.9.13.3 SR8",
-                            y2014: $"a sign condition's operand shall be {any} (ISO §2014:8.8.4.1.6.2 SR1; §2014:14.9.12.2 SR8")
-                        + " splices the subject into the partial-expression)");
+                    // COBOL-2002's sign condition has no syntax rule for its operand: its general format prints
+                    // arithmetic-expression-1.
+                    ctx.Edition.Error(DiagnosticArms.OperandIsNotACondition.SelectionSubjectBooleanExpressionSignCondition, any);
                     return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "sign condition over a boolean-expression selection subject");
                 }
                 return cond.BindSignConditionOn(kind, not, subj.Node, carry);
@@ -371,12 +364,8 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
     /// <summary>The ONE report of an abbreviated relation with no subject to insert (COBOL2552),
     /// shared by <see cref="BindAbbreviatedRelation"/> and the standalone walk of a refused or surplus EVALUATE object.</summary>
     private void ReportAbbreviatedRelationWithoutSubject(Core.AbbreviatedRelationContext ar) =>
-        ctx.Edition.Error(DiagnosticCatalog.AbbreviatedRelationWithoutSubject,
-            $"'{WrittenSource.Of(ar)}' omits the subject of its relation, but no subject precedes it to insert: the "
-            + "insertion of an omitted subject terminates at a complete simple condition that is not a relation, and "
-            + "does not cross a parenthesis ("
-            + ctx.Edition.Edition.CiteRule("§1985:VI.6.3.3", "§2023:8.8.4.12.1; §2023:8.8.4.12.4 GR1",
-                y2002: "§2002:8.8.4.2.4; §2002:8.8.4.2.4.3 GR1", y2014: "§2014:8.8.4.2.4; §2014:8.8.4.2.4.3 GR1") + ")");
+        ctx.Edition.Error(DiagnosticArms.AbbreviatedRelationWithoutSubject.InsertionOmittedSubjectTerminatesAtComplete,
+        WrittenSource.Of(ar));
 
     /// <summary>⛔ ISO §2023:8.8.4.12.3 SR1 — a succeeding relation that omits its subject (or its subject and operator)
     /// after a BOOLEAN relation condition (<see cref="AbbrevCarry.BooleanRelation"/>). Both consumers of the carry —
@@ -387,10 +376,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
     internal BoundCondition RefuseAbbreviationAfterBooleanRelation(string written, System.Func<BoundOperand> bindObject)
     {
         _ = bindObject();
-        ctx.Edition.Error(DiagnosticCatalog.AbbreviatedRelationAfterBooleanRelation,
-            $"'{written}' abbreviates a relation after a boolean relation condition, and the first relation condition of "
-            + $"an abbreviated combined relation condition shall not be a boolean relation condition ({ctx.Edition.Edition.CiteRule("§2023:8.8.4.12.3 SR1", "§2023:8.8.4.12.3 SR1", y2002: "§2002:8.8.4.2.4.2 SR1", y2014: "§2014:8.8.4.2.4.2 SR1")}; "
-            + $"a relation involving operands of class boolean is a boolean relation, {ctx.Edition.Edition.CiteFrom2002("§2002:8.8.4.1.1", "§2023:8.8.4.2.1", y2014: "§2014:8.8.4.1.1")})");
+        ctx.Edition.Error(DiagnosticArms.AbbreviatedRelationAfterBooleanRelation.AbbreviatesRelationAfterBooleanRelationCondition, written);
         return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"abbreviated relation '{written}' after a boolean relation");
     }
 

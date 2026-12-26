@@ -66,6 +66,27 @@
         "such a file ({1})"
       ],
       "citations": []
+    },
+    {
+      "name": "FromIdentifierRenamesEntryFileFormat",
+      "template": "the FROM identifier '{0}' of this {1} is a RENAMES entry, and file '{2}' has a FORMAT clause ({3})",
+      "citations": []
+    },
+    {
+      "name": "RedefinesClauseDataDescriptionEntryFrom",
+      "template": [
+        "'{0}' has a REDEFINES clause and is in the data description entry of the FROM identifier '{1}' of this {2}, and file ",
+        "'{3}' has a FORMAT clause ({4})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "DataItemClassDataDescriptionEntry",
+      "template": [
+        "'{0}' is a data item of class {1} in the data description entry of the FROM identifier '{2}' of this {3}, and file ",
+        "'{4}' has a FORMAT clause ({5})"
+      ],
+      "citations": []
     }
   ]
 }

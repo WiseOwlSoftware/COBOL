@@ -42,9 +42,10 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         foreach (var a in inv.invokeUsing()?.invokeArgument() ?? [])
         {
             if (a.predefinedNull() is not null)
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeOperandSection,
-                    $"INVOKE USING BY REFERENCE NULL: {EditionInfo.Designated(StorageSectionRule.InvokeUsing(ctx.Edition.Edition).Clause)} — identifier-3 \"shall be an address-identifier "
-                    + $"or shall reference {StorageSectionRule.InvokeUsing(ctx.Edition.Edition).Sections}\", and the predefined NULL ({ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.7", "§2023:8.4.3.7", y2014: "§2014:8.4.2.7")} / {ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.10", "§2023:8.4.3.10", y2014: "§2014:8.4.2.10")}) is neither; pass it BY CONTENT or BY VALUE");
+                return BoundRejected.Report(ctx.Edition,
+                    DiagnosticArms.InvokeOperandSection.Identifier3AddressIdentifierReferencePredefined,
+                    EditionInfo.Designated(StorageSectionRule.InvokeUsing(ctx.Edition.Edition).Clause),
+                    StorageSectionRule.InvokeUsing(ctx.Edition.Edition).Sections);
             if (a.receivingIdentifier() is { } byRef && byRef.dataReference() is null)
             {
                 _ = host.Receiving.ResolveReceiving(byRef);
@@ -97,10 +98,9 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
             // it in the definition bound as itself too.
             if (computedReceiver is null && atom?.dataReference() is { } cref && ctx.Refs.NamedItem(cref) is null
                 && host.OoClasses?.Names.Lookup(cref, cref, OoNameWant.Class) is { Class: not null } or { IsFormal: true })
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
-                    $"INVOKE {WrittenSource.Of(cref)} {WrittenSource.Of(identifier2)}: when {host.InvokeOperand.ClassOperand} is specified, literal-1 "
-                    + $"shall be specified (ISO {host.InvokeOperand.InvokeSyntaxRule("SR3")}) — identifier-2 may be specified only when identifier-1 "
-                    + "is a universal object reference (SR7)");
+                return BoundRejected.Report(ctx.Edition,
+                    DiagnosticArms.InvokeUniversalReferenceRule.WhenSpecifiedLiteral1SpecifiedIdentifier, WrittenSource.Of(cref),
+                    WrittenSource.Of(identifier2), host.InvokeOperand.ClassOperand);
             // a reference that did not resolve is the resolver's diagnostic, never SR7's.
             Place? urecv = computedReceiver;
             if (urecv is null && atom?.dataReference() is { } uref
@@ -108,9 +108,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
                 return BoundRejected.Reported(ctx.Edition);
             if (urecv?.Item.Pic is not { Category: PicCategory.ObjectReference, ObjectRef.IsUniversal: true })
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
-                    "INVOKE: identifier-2 (a method name held in a data item) is permitted only when "
-                    + "identifier-1 is a UNIVERSAL object reference (ISO §2023:14.9.23.3 SR7)");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeUniversalReferenceRule.Identifier2MethodNameHeldData);
             }
             // The resolver reported (or, for a deferred shape, PlaceOrReported reported) why it did not resolve —
             // a second "not resolvable to storage" error on top named no rule.
@@ -132,25 +130,21 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
             if (computedName is null && (msrc is null || !ItemCategory.IsAlphanumericOrNational(msrc, ctx.Edition.Edition)))
             {
                 using var atName = ctx.Edition.At(identifier2);
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
-                    $"INVOKE: identifier-2 ('{WrittenSource.Of(identifier2)}') shall reference an alphanumeric or national data "
-                    + "item (ISO §2023:14.9.23.3 SR8)");
+                return BoundRejected.Report(ctx.Edition,
+                    DiagnosticArms.InvokeUniversalReferenceRule.Identifier2ReferenceAlphanumericNationalData,
+                    WrittenSource.Of(identifier2));
             }
             return host.UniversalInvoke.OoBindUniversalInvoke(site, urecv!, methodLiteral: computedName, methodSource: msrc);
         }
         string? methodName = methodAlias is { } alias ? host.InvokeOperand.OoMethodNameOf(alias) : host.InvokeOperand.OoMethodNameOf(inv.invokeMethodName().literal());
         if (methodName is null)
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNameInvalid,
-                "INVOKE: literal-1 (the method name) shall be of class alphanumeric or national "
-                + $"(ISO {host.InvokeOperand.InvokeSyntaxRule("SR2")})");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeMethodNameInvalid.Literal1MethodNameClassAlphanumeric);
         }
         if (methodName.Length == 0)
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNameInvalid,
-                $"INVOKE: literal-1 shall not be a zero-length literal ("
-                // COBOL-2002's SR2 does not say it: the literal's own rule forbids a zero-length literal there.
-                + ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.2.1.2 SR1", "§2023:14.9.23.3 SR2", y2014: "§2014:14.9.22.2 SR2") + ")");
+            // COBOL-2002's SR2 does not say it: the literal's own rule forbids a zero-length literal there.
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeMethodNameInvalid.Literal1NotZeroLengthLiteral);
         }
 
         // ⛔ THE RECEIVER DISPATCH IS SHARED WITH THE INLINE FORM: §2023:8.4.3.4.4 GR1 says an
@@ -221,10 +215,9 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
                 if (host.OoInFactory && IsStandardNew(methodName))
                     return NewWithoutBase($"INVOKE {predefined} \"{methodName}\"", searchRoot,
                         selfRule);
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNotDefined,
-                    $"INVOKE {predefined} \"{methodName}\": class '{searchRoot.DisplayName}' (and "
-                    + $"its inheritance chain) does not define a{(host.OoInFactory ? " factory" : "n instance")} "
-                    + "method named '" + methodName + $"' ({EditionInfo.Designated(selfRule)})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeMethodNotDefined.ClassInheritanceChainDoesNotDefine,
+                    predefined, methodName, searchRoot.DisplayName, host.OoInFactory ? " factory" : "n instance",
+                    EditionInfo.Designated(selfRule));
             }
             // An unqualified SUPER is GR3's search on the runtime class, a qualified one GR4's on object-class-name-1 (§2023:8.4.3.8.4).
             var selfForm = !isSuper ? InvokeForm.Self : superQualifier is null ? InvokeForm.Super : InvokeForm.SuperOf;
@@ -268,11 +261,9 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         // the REPOSITORY paragraph: say THAT ground, as the USAGE (COBOL0813) and USE (COBOL0859) arms do.
         if (dref.cobolWord() is { } classWord && host.OoClasses?.Names.ParameterizedGround(ctx.Edition.Edition, dref, classWord.GetText(),
                 WrittenSource.Of(dref), ruleCitation: null) is { } ground)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNameInvalid, $"INVOKE: {ground}");
-        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNameInvalid,
-            $"INVOKE: '{WrittenSource.Of(dref)}' is neither a resolvable data item nor a class this source element "
-            + "may reference (" + EditionInfo.Designated(ctx.Edition.Edition.CiteFrom2002("§2002:14.8.22.1", "§2023:14.9.23.2", y2014: "§2014:14.9.22.1")) + " — identifier-1 or class-name-1; "
-            + ctx.Edition.Edition.CiteFrom2002("§2002:8.4.5.3", "§2023:8.4.6.4", y2014: "§2014:8.4.5.3") + ")");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeMethodNameInvalid.Invoke, ground);
+        return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeMethodNameInvalid.NeitherResolvableDataItemNorClass,
+            WrittenSource.Of(dref));
     }
 
     /// <summary>⛔ INVOKE NULL — LEGAL source with one run-time meaning. §2023:14.9.23.3 SR1 asks only that
@@ -412,10 +403,8 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         if (IsStandardNew(method))
             return NewWithoutBase($"INVOKE {cls.DisplayName} \"{method}\"", cls,
                 $"{host.InvokeOperand.InvokeSyntaxRule("SR3")} — literal-1 shall be the name of a method defined in the factory interface of {host.InvokeOperand.ClassOperand}");
-        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNotDefined,
-            $"INVOKE {cls.DisplayName} \"{method}\": class '{cls.DisplayName}' (and its inheritance chain) does not "
-            + "define a FACTORY method named '" + method + $"' (ISO {host.InvokeOperand.InvokeSyntaxRule("SR3")} — literal-1 shall name "
-            + $"a method of the factory interface; the runtime analog is EC-OO-METHOD, {host.InvokeOperand.InvokeResolutionRule})");
+        return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeMethodNotDefined.ClassInheritanceChainDoesNotDefineFactory,
+            cls.DisplayName, method, host.InvokeOperand.InvokeResolutionRule);
     }
 
     /// <summary>True when <paramref name="method"/> names BaseFactoryInterface's New (§2023:16.2; method-names compare
@@ -428,11 +417,8 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
     /// BASE. <paramref name="rule"/> is the rule of INVOKE the receiver form is governed by (SR3, SR4 a/c/f/h), already cited
     /// at the edition in force.</summary>
     private BoundStatement NewWithoutBase(string where, OoClassSymbol cls, string rule) =>
-        BoundRejected.Report(ctx.Edition, DiagnosticCatalog.NewWithoutBase,
-            $"{where}: class '{cls.DisplayName}' does not inherit from the standard class BASE, so its factory interface "
-            + $"has no method New — New belongs to BASE's factory interface, BaseFactoryInterface ({StandardClassesRule}), and a "
-            + $"class has it only through INHERITS ({ctx.Edition.Edition.CiteFrom2002("§2002:9.3.9", "§2023:9.3.9", y2014: "§2014:9.3.9")}); write `INHERITS FROM BASE` in its CLASS-ID paragraph "
-            + $"(or in a superclass's) with `CLASS BASE` in that class's REPOSITORY paragraph ({rule})");
+        BoundRejected.Report(ctx.Edition, DiagnosticArms.NewWithoutBase.ClassDoesNotInheritFromStandard, where, cls.DisplayName,
+        StandardClassesRule, rule);
 
     /// <summary><c>INVOKE identifier-1 "method" …</c>: virtual dispatch through a TYPED object reference; the
     /// method resolves over the declared class's hierarchy at COMPILE time (§2023:14.9.23.3 SR4 a)/b) — for the typed
@@ -450,9 +436,8 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         method = WiseOwl.Cobol.Runtime.ExternalizedNames.Form(method);
         if (receiver.Item.Pic is not { Category: PicCategory.ObjectReference } pic)
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeReceiverNotObjectReference,
-                $"INVOKE '{recvName}': identifier-1 shall be an object reference — a USAGE OBJECT "
-                + "REFERENCE data item (ISO §2023:14.9.23.3 SR1)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeReceiverNotObjectReference.Identifier1ObjectReferenceUsageObject,
+                recvName);
         }
         // The receiver's §2023:13.18.60.2 DESCRIPTION picks the roster: universal → the dynamic
         // path; interface-name → the interface's prototype closure; object-class-name or ACTIVE-CLASS → the
@@ -475,10 +460,8 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
             if (proto is null)
             {
                 if (ctx.Edition.NoteCauseReportedAtEntry(recvIface)) return BoundRejected.Reported(ctx.Edition);
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNotDefined,
-                    $"INVOKE '{recvName}' \"{method}\": interface '{recvIface.DisplayName}' (and "
-                    + "its INHERITS closure) does not declare a method named '" + method + "' "
-                    + $"(ISO {host.InvokeOperand.InvokeSyntaxRule("SR4e")})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeMethodNotDefined.InterfaceInheritsClosureDoesNotDeclare,
+                    recvName, method, recvIface.DisplayName);
             }
             var ibound = host.MethodSearch.OoBindSearchedInvoke(site, proto, new MethodSearchBinder.MethodSearch(null, recvIface, Factory: false, null), InvokeForm.Instance, receiver, rdesc);
             return ibound is BoundInvoke ibi ? ibi with { OwnerClrName = recvIface.ClrName, ReceiverInterface = recvIface } : ibound;
@@ -486,9 +469,8 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         if (host.OoClasses?.Names.ClassOf(rdesc) is not { } cls)
         {
             // Unreachable when DataBinder validated the declared class (COBOL0813) — defensive, loud.
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectClassNameNotResolvable,
-                $"INVOKE '{recvName}': its declared class '{className}' is not a class of the "
-                + "compilation group (ISO §2023:13.18.60.4)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.ObjectClassNameNotResolvable.DeclaredClassNotClassCompilationGroup,
+                recvName, className);
         }
         // §2023:9.3.6: a class has TWO separate method interfaces, and which one a receiver selects is the FACTORY
         // axis of its own description — a FACTORY-OF reference holds the factory object (§2023:13.18.60.4 GR22d.1.a)
@@ -517,11 +499,9 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
                   + "§2023:9.3.6, and this receiver's description selects the "
                   + (rdesc.Factory ? "factory" : "instance") + " one)"
                 : "";
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNotDefined,
-                $"INVOKE '{recvName}' \"{method}\": class '{cls.DisplayName}' (and its inheritance "
-                + $"chain) does not define {(rdesc.Factory ? "a factory" : "an instance")} method named '"
-                + method + $"' ({EditionInfo.Designated(typedRule)}; compile-time for a typed receiver — the runtime analog is "
-                + $"EC-OO-METHOD, {host.InvokeOperand.InvokeResolutionRule}){hint}");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeMethodNotDefined.ClassInheritanceChainDoesNotDefineMethod,
+                recvName, method, cls.DisplayName, rdesc.Factory ? "a factory" : "an instance", EditionInfo.Designated(typedRule),
+                host.InvokeOperand.InvokeResolutionRule, hint);
         }
         // A method of the standard class BASE through a typed reference: the object it runs on is described by the
         // receiver itself (its class, ONLY or not, or ACTIVE-CLASS), which is what §2023:16.2's `active-class` means for

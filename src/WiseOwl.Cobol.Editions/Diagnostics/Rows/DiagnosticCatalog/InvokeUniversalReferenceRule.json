@@ -13,5 +13,89 @@
   ],
   "citation": "ISO §2023:14.9.23.3 SR6, SR7, SR8",
   "no1985Reason": "No1985Oo",
-  "doc": "COBOL0866 — an INVOKE through a universal object reference, or by a dynamic method name."
+  "doc": "COBOL0866 — an INVOKE through a universal object reference, or by a dynamic method name.",
+  "arms": [
+    {
+      "name": "WhenSpecifiedLiteral1SpecifiedIdentifier",
+      "template": [
+        "INVOKE {0} {1}: when {2} is specified, literal-1 shall be specified (ISO {cite0}) — identifier-2 may be specified ",
+        "only when identifier-1 is a universal object reference (SR7)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.22.2 SR3",
+          "later": "§2023:14.9.23.3 SR3",
+          "y2002": "§2002:14.8.22.2 SR3",
+          "y2014": "§2014:14.9.22.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "Identifier2MethodNameHeldData",
+      "template": [
+        "INVOKE: identifier-2 (a method name held in a data item) is permitted only when identifier-1 is a UNIVERSAL object ",
+        "reference ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.23.3 SR7",
+          "later": "§2023:14.9.23.3 SR7",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "Identifier2ReferenceAlphanumericNationalData",
+      "template": "INVOKE: identifier-2 ('{0}') shall reference an alphanumeric or national data item ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.23.3 SR8",
+          "later": "§2023:14.9.23.3 SR8",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "NeitherContentNorValueMaySpecified",
+      "template": [
+        "INVOKE through a universal object reference: neither BY CONTENT nor BY VALUE may be specified — BY REFERENCE is ",
+        "assumed implicitly ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.23.3 SR6",
+          "later": "§2023:14.9.23.3 SR6",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "LiteralArithmeticExpressionArgumentCannotCross",
+      "template": [
+        "INVOKE through a universal object reference: a literal or arithmetic-expression argument cannot cross BY REFERENCE ",
+        "({rule0} — every universal argument is implicitly BY REFERENCE)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.23.3 SR6",
+          "later": "§2023:14.9.23.3 SR6",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ArgumentNoCrossingForm",
+      "template": "INVOKE: the argument '{0}' has no crossing form — {1}",
+      "citations": []
+    },
+    {
+      "name": "NoCrossingForm",
+      "template": "INVOKE RETURNING '{0}': no crossing form — {1}",
+      "citations": []
+    }
+  ]
 }

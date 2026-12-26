@@ -52,9 +52,8 @@ internal sealed class PropertyObjectBinder(BinderContext ctx, StatementBindConte
             // §2023:8.4.3.9.3 SR2: "Identifier-1 shall be an object reference; neither a universal object reference nor the
             // predefined object reference NULL shall be specified."
             if (!probe)
-                ctx.Edition.Error(DiagnosticCatalog.PropertyObject,
-                    $"'{WrittenSource.Of(po.Parent.Parent as Antlr4.Runtime.ParserRuleContext ?? po)}': its object "
-                    + "shall not be the predefined object reference NULL (ISO §2023:8.4.3.9.3 SR2)");
+                ctx.Edition.Error(DiagnosticArms.PropertyObject.ObjectNotPredefinedObjectReferenceNull,
+                    WrittenSource.Of(po.Parent.Parent as Antlr4.Runtime.ParserRuleContext ?? po));
             return null;
         }
         if (probe)

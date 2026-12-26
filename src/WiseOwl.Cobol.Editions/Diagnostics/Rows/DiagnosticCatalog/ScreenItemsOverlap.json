@@ -12,5 +12,15 @@
   ],
   "citation": "ISO §2023:14.9.11.4 GR13 / §2023:14.9.1.4 GR22",
   "no1985Reason": "NoScreenSectionIn1985",
-  "doc": "COBOL9795 (warning): an ACCEPT or DISPLAY screen statement references two items that overlap at every execution."
+  "doc": "COBOL9795 (warning): an ACCEPT or DISPLAY screen statement references two items that overlap at every execution.",
+  "arms": [
+    {
+      "name": "ScreenItemAtLineColumnOccupies",
+      "template": [
+        "{0} '{1}': the screen item '{2}' at line {3}, column {4} occupies a character position of '{5}' at line {6}, column ",
+        "{7}, and the statement references both, so it sets EC-SCREEN-FIELD-OVERLAP each time it is executed ({8})"
+      ],
+      "citations": []
+    }
+  ]
 }

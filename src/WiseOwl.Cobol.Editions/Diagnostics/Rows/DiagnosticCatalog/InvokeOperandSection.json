@@ -21,5 +21,28 @@
     "The INVOKE twins of the CALL operand screens: the rules are written in the same",
     "words for both activation statements and are checked by ONE screen (ActivationOperandScreen); each statement",
     "keeps its own code because each has its own clause, exactly as COBOL2237 twins COBOL1685."
+  ],
+  "arms": [
+    {
+      "name": "Identifier3AddressIdentifierReferencePredefined",
+      "template": [
+        "INVOKE USING BY REFERENCE NULL: {0} — identifier-3 \"shall be an address-identifier or shall reference {1}\", and the ",
+        "predefined NULL ({cite0} / {cite1}) is neither; pass it BY CONTENT or BY VALUE"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.7",
+          "later": "§2023:8.4.3.7",
+          "y2002": "§2002:8.4.2.7",
+          "y2014": "§2014:8.4.2.7"
+        },
+        {
+          "y1985": "§2002:8.4.2.10",
+          "later": "§2023:8.4.3.10",
+          "y2002": "§2002:8.4.2.10",
+          "y2014": "§2014:8.4.2.10"
+        }
+      ]
+    }
   ]
 }

@@ -15,5 +15,146 @@
     "whose COMPUTE and conditions are arithmetic and relational only, so there is no 1985 rule to cite (the ",
     "facility begins in COBOL-2002)."
   ],
-  "doc": "COBOL1511 — boolean expression rule."
+  "doc": "COBOL1511 — boolean expression rule.",
+  "arms": [
+    {
+      "name": "BooleanComputeReceiverTakesBooleanExpression",
+      "template": "a boolean COMPUTE receiver takes a boolean expression, not '{0}' (ISO {1} Format 2 / {cite0})",
+      "citations": [
+        {
+          "y1985": "§2002:8.8.2",
+          "later": "§2023:8.8.2",
+          "y2002": "§2002:8.8.2",
+          "y2014": "§2014:8.8.2"
+        }
+      ]
+    },
+    {
+      "name": "BooleanComputeExpressionNotConsistSolely",
+      "template": "a boolean COMPUTE expression shall not consist solely of an ALL literal (ISO {cite0}, Format 2)",
+      "citations": [
+        {
+          "y1985": "§2002:14.8.7.2 SR3",
+          "later": "§2023:14.9.8.3 SR3",
+          "y2002": "§2002:14.8.7.2 SR3",
+          "y2014": "§2014:14.9.7.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "SizeErrorMayNotSpecifiedBoolean",
+      "template": "ON SIZE ERROR may not be specified on a boolean COMPUTE (ISO {0} Format 2 — no size-error phrase)",
+      "citations": []
+    },
+    {
+      "name": "RoundedMayNotSpecifiedBooleanCompute",
+      "template": "ROUNDED may not be specified on a boolean COMPUTE (ISO {0} Format 2)",
+      "citations": []
+    },
+    {
+      "name": "ReceiverBooleanComputeElementaryBooleanItem",
+      "template": "the receiver '{0}' of a boolean COMPUTE shall be an elementary boolean item (ISO {cite0}, Format 2)",
+      "citations": [
+        {
+          "y1985": "§2002:14.8.7.2 SR2",
+          "later": "§2023:14.9.8.3 SR2",
+          "y2002": "§2002:14.8.7.2 SR2",
+          "y2014": "§2014:14.9.7.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "FirstOperandBooleanShiftOperationNot",
+      "template": "the first operand of a boolean shift operation shall not be the figurative constant ALL literal ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:8.8.2 SR5",
+          "later": "§2023:8.8.2 SR5",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "BothOperandsBooleanOperatorNotAll",
+      "template": "both operands of a boolean operator shall not be ALL literals ({rule0} rule 4)",
+      "citations": [
+        {
+          "y1985": "§2023:8.8.2",
+          "later": "§2023:8.8.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "NotValidBooleanOperandOnlyFigurative",
+      "template": [
+        "'{0}' is not a valid boolean operand — the only figurative constants a boolean expression admits are ZERO (ZEROS, ",
+        "ZEROES) and ALL literal where the literal is a boolean literal ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.8.2",
+          "later": "§2023:8.8.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "NotValidBooleanOperandBooleanExpression",
+      "template": [
+        "'{0}' is not a valid boolean operand — a boolean expression admits boolean items, boolean literals, and the ",
+        "figurative ZERO / ALL B\"…\" only ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.8.2",
+          "later": "§2023:8.8.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "OperandBooleanExpressionBooleanOperandsOnly",
+      "template": "operand '{0}' in a boolean expression is {1} ({rule0} — boolean operands only)",
+      "citations": [
+        {
+          "y1985": "§2023:8.8.2",
+          "later": "§2023:8.8.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "OperandBooleanExpressionNotBooleanData",
+      "template": [
+        "operand '{0}' in a boolean expression is not a boolean data item — the function's, method's or object's item is not ",
+        "of category boolean ({rule0} — boolean operands only)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.8.2",
+          "later": "§2023:8.8.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SimpleBooleanConditionReferenceOnlyBoolean",
+      "template": "a simple boolean condition shall reference only boolean items and literals of length 1 ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:8.8.4.3.3 SR1",
+          "later": "§2023:8.8.4.3.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

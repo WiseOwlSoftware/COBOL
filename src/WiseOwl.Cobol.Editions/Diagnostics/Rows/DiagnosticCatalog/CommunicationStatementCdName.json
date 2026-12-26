@@ -14,5 +14,17 @@
   "doc": [
     "COBOL6170 — a statement of the communication facility names no communication description entry of the",
     "format its syntax rule requires."
+  ],
+  "arms": [
+    {
+      "name": "NotCdNameCommunicationDescriptionEntry",
+      "template": "{0}: '{1}' is not the cd-name of a communication description entry in this source element; {2}",
+      "citations": []
+    },
+    {
+      "name": "Message2",
+      "template": "{0}: '{1}' is {2}; {3}",
+      "citations": []
+    }
   ]
 }

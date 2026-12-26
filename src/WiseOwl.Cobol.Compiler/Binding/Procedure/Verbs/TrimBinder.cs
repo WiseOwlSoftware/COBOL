@@ -26,8 +26,8 @@ internal sealed class TrimBinder(BinderContext ctx, IntrinsicArgumentBinder argu
         const string Trim2014 = "argument-1 [LEADING|TRAILING]";   // §2014:15.89.1; argument-2 is 2023's (§2023:15.96.2)
         BoundExpr Malformed(string why)
         {
-            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION TRIM takes "
-                + ctx.Edition.Edition.Choose(Trim2014, "argument-1 [LEADING|TRAILING] [argument-2]…", Trim2014, Trim2014) + ", in that order (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.96.2") + $") — {why}");
+            ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionFormInvalid.FunctionTrimTakesArgument1Leading, Trim2014,
+                IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.96.2"), why);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION TRIM");
         }
         foreach (var a in argCtxs)
@@ -58,7 +58,9 @@ internal sealed class TrimBinder(BinderContext ctx, IntrinsicArgumentBinder argu
         }
         if (operands.Count == 0)
         {
-            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION TRIM takes at least a string argument-1 (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.96.2") + "; " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.96.3") + ")");
+            ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionFormInvalid.FunctionTrimTakesAtLeastString,
+                IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.96.2"),
+                IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.96.3"));
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION TRIM");
         }
         // The argument-2 form (delete characters OTHER than space) is a 2023 enhancement — TRIM removed only
@@ -69,9 +71,7 @@ internal sealed class TrimBinder(BinderContext ctx, IntrinsicArgumentBinder argu
         // as ONE operand and let `TRIM(ALL T)` through at 2014).
         using var characters = ctx.Edition.On(operands[Math.Min(1, operands.Count - 1)]);
         if ((operands.Count > 1 || sawAll) && !ctx.Edition.Edition.TrimNamesItsCharacters)
-            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionNotYetIntroduced, "the FUNCTION TRIM argument-2 form (removing characters other than "
-                + "space) was introduced by ISO/IEC 1989:2023 (§2023:15.96; Annex E.3.3 item 31) — it requires "
-                + $"--std 2023 or later (targeting COBOL-{ctx.Edition.DialectLevel}); TRIM removed only spaces through 2014");
+            ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionNotYetIntroduced.FunctionTrimArgument2FormRemoving, ctx.Edition.DialectLevel);
         // The §2023:15.96.1 result-type table follows argument-1, and the tail resolves it.
         return tail.PhraseCall(sig, operands) with { TrimMode = mode };
     }

@@ -195,6 +195,18 @@ public static partial class DiagnosticArms
             + "VARYING, in SET, or in a relation condition. SET a data item to the index first (SET data-item TO {1}) and reference "
             + "the data item",
             new ArmCitation("§1985:VI.5.8.3 SR13", "§2023:8.4.3.1.2", "§2002:8.4.2.1.1", "§2014:8.4.2.1.1"));
+
+        public static readonly DiagnosticArm AcceptReceiverIndexNameIndexName = new(DiagnosticCatalog.IndexNameContext,
+            "ACCEPT receiver '{0}' is an index-name — an index-name is not an identifier ({rule0}) and ACCEPT is not among the "
+            + "contexts that may reference one ({cite1}); SET a data item to it first ({cite2})",
+            new ArmCitation("§1985:VI.5.8.3 SR13", "§2023:8.4.3.1.2", "§2002:8.4.2.1.1", "§2014:8.4.2.1.1"),
+            new ArmCitation("the formats of the 1985 standard", "§2023:13.18.38.3 SR7", "§2002:13.16.36.2 SR7", "§2014:13.18.38.2 SR7"),
+            new ArmCitation("§1985:VI.6.23.1", "§2023:14.9.39", "§2002:14.8.35", "§2014:14.9.35"));
+
+        public static readonly DiagnosticArm InspectIdentifier1IndexNameNot = new(DiagnosticCatalog.IndexNameContext,
+            "INSPECT identifier-1 is the index-name '{0}', which is not an identifier ({rule0}); {1} as a subscript, in "
+            + "PERFORM/SEARCH VARYING, in SET, or in a relation condition",
+            new ArmCitation("§1985:VI.5.8.3 SR13", "§2023:8.4.3.1.2", "§2002:8.4.2.1.1", "§2014:8.4.2.1.1"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.RedefinesTargetUnresolved"/>.</summary>
@@ -512,6 +524,16 @@ public static partial class DiagnosticArms
             new ArmCitation("\"One through seven subscripts are permitted in level 2\" (§1985:VI.1.3.4)", "\"as long as the number of subscripts required does not exceed seven\" (ISO §2023:13.18.38.3 SR10) — at most seven subscripts may be specified (§2023:8.4.2.3.3 SR3)", "\"as long as the number of subscripts required does not exceed seven\" (ISO §2002:13.16.36.2 SR9) — at most seven subscripts may be specified (§2002:8.4.1.2.2 SR3)", "\"as long as the number of subscripts required does not exceed seven\" (ISO §2014:13.18.38.2 SR10) — at most seven subscripts may be specified (§2014:8.4.1.2.2 SR3)"));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ReportSumDataNameRule"/>.</summary>
+    public static class ReportSumDataNameRule
+    {
+        public static readonly DiagnosticArm EntryDataName1SumClause = new(DiagnosticCatalog.ReportSumDataNameRule,
+            "RD '{0}': the entry '{1}' is the data-name-1 of a SUM clause, but the operand of its SOURCE or VALUE clause is not a "
+            + "number a sum counter can add ({rule0} — the value added is that of the operand; GR3 — added by the ADD statement's "
+            + "rules)",
+            new ArmCitation("§2002:13.16.52.3 GR6", "§2023:13.18.54.4 GR6", "§2002:13.16.52.3 GR6", "§2014:13.18.54.3 GR6"));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.RedefinesEntryRule"/>.</summary>
     public static class RedefinesEntryRule
     {
@@ -568,6 +590,24 @@ public static partial class DiagnosticArms
             new ArmCitation("(§1985:VI.5.11.3 SR8: \"The beginning of the area described by data-name-3 must not be to the left of the beginning of the area described by data-name-2. The end of the area described by data-name-3 must be to the right of the end of the area described by data-name-2.\")", "(ISO §2023:13.18.45.3 SR11: \"The beginning of the storage area described by data-name-3 shall not precede the beginning of the storage area described by data-name-2. The end of the storage area described by data-name-3 shall follow the end of the storage area described by data-name-2.\")", "(ISO §2002:13.16.43.2 SR10: \"The beginning of the storage area described by data-name-3 shall not precede the beginning of the storage area described by data-name-2. The end of the storage area described by data-name-3 shall follow the end of the storage area described by data-name-2.\")", "(ISO §2014:13.18.45.2 SR11: \"The beginning of the storage area described by data-name-3 shall not precede the beginning of the storage area described by data-name-2. The end of the storage area described by data-name-3 shall follow the end of the storage area described by data-name-2.\")"));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ReportSourceOperandRule"/>.</summary>
+    public static class ReportSourceOperandRule
+    {
+        public static readonly DiagnosticArm Identifier1ReferencesVariableLengthGroup = new(DiagnosticCatalog.ReportSourceOperandRule,
+            "{0}: identifier-1 references the variable-length group '{1}', which a SOURCE clause shall not name ({rule0})",
+            new ArmCitation("§2014:13.18.53.2 SR8", "§2023:13.18.53.3 SR8", "§2014:13.18.53.2 SR8", "§2014:13.18.53.2 SR8"));
+
+        public static readonly DiagnosticArm ImplicitMoveFromIdentifier1Invalid = new(DiagnosticCatalog.ReportSourceOperandRule,
+            "{0}: the implicit MOVE of {cite0} from identifier-1 is invalid — {1} ({rule1})",
+            new ArmCitation("§1985:XIII.3.18.3 SR2", "§2023:13.18.53.4 GR1", "§2002:13.16.51.3 GR1", "§2014:13.18.53.3 GR1"),
+            new ArmCitation(null, "§2023:13.18.53.3 SR2", "§2002:13.16.51.2 SR2", "§2014:13.18.53.2 SR2"));
+
+        public static readonly DiagnosticArm ImplicitMoveFromIdentifier1Printable = new(DiagnosticCatalog.ReportSourceOperandRule,
+            "{0}: the implicit MOVE of {cite0} from identifier-1 to the printable item is invalid — {1} ({rule1})",
+            new ArmCitation("§1985:XIII.3.18.3 SR2", "§2023:13.18.53.4 GR1", "§2002:13.16.51.3 GR1", "§2014:13.18.53.3 GR1"),
+            new ArmCitation(null, "§2023:13.18.53.3 SR2", "§2002:13.16.51.2 SR2", "§2014:13.18.53.2 SR2"));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.OccursKeyItemNotAdmitted"/>.</summary>
     public static class OccursKeyItemNotAdmitted
     {
@@ -612,6 +652,15 @@ public static partial class DiagnosticArms
             new ArmCitation("§2023:13.18.57.3 SR3", "§2023:13.18.57.3 SR3", null, null));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CapacityRegisterReceiving"/>.</summary>
+    public static class CapacityRegisterReceiving
+    {
+        public static readonly DiagnosticArm CapacityRegisterNotReceivingOperandExcept = new(DiagnosticCatalog.CapacityRegisterReceiving,
+            "SET '{0}': the CAPACITY register shall not be a receiving operand except in a SET statement Format 14 ({rule0}), and "
+            + "{1}",
+            new ArmCitation("§2014:13.18.38.2 SR32", "§2023:13.18.38.3 SR32", "§2014:13.18.38.2 SR32", "§2014:13.18.38.2 SR32"));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.FormatClauseViolation"/>.</summary>
     public static class FormatClauseViolation
     {
@@ -637,6 +686,17 @@ public static partial class DiagnosticArms
         public static readonly DiagnosticArm OpenIOFileDescriptionEntry = new(DiagnosticCatalog.FormatClauseViolation,
             "OPEN I-O '{0}' — the file description entry specifies a FORMAT clause, and the I-O phrase shall not be specified for "
             + "such a file ({1})");
+
+        public static readonly DiagnosticArm FromIdentifierRenamesEntryFileFormat = new(DiagnosticCatalog.FormatClauseViolation,
+            "the FROM identifier '{0}' of this {1} is a RENAMES entry, and file '{2}' has a FORMAT clause ({3})");
+
+        public static readonly DiagnosticArm RedefinesClauseDataDescriptionEntryFrom = new(DiagnosticCatalog.FormatClauseViolation,
+            "'{0}' has a REDEFINES clause and is in the data description entry of the FROM identifier '{1}' of this {2}, and file "
+            + "'{3}' has a FORMAT clause ({4})");
+
+        public static readonly DiagnosticArm DataItemClassDataDescriptionEntry = new(DiagnosticCatalog.FormatClauseViolation,
+            "'{0}' is a data item of class {1} in the data description entry of the FROM identifier '{2}' of this {3}, and file "
+            + "'{4}' has a FORMAT clause ({5})");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.SelectWhenClauseViolation"/>.</summary>
@@ -680,5 +740,49 @@ public static partial class DiagnosticArms
     {
         public static readonly DiagnosticArm RecordDescriptionEntryFileTranslationItem = new(DiagnosticCatalog.RecordFormatLayoutUnsupported,
             "record description entry '{0}' of file '{1}' {2}, which the translation by item ({3}) needs");
+
+        public static readonly DiagnosticArm NamesOperandNoPlanItemsFormat = new(DiagnosticCatalog.RecordFormatLayoutUnsupported,
+            "this {0} names a {1} operand with no plan for the items to format, and file '{2}' has a FORMAT clause and no record "
+            + "description entry, so the items are those of the {1} operand's entry ({3}): {4}");
+
+        public static readonly DiagnosticArm NamesFromOperandItemUsageOther = new(DiagnosticCatalog.RecordFormatLayoutUnsupported,
+            "this {0} names a FROM operand with an item of a usage other than display, and file '{1}' has a CODE-SET clause and no "
+            + "record description entry, so the items to convert are those of the operand's entry ({2}): '{3}' {4}");
+
+        public static readonly DiagnosticArm DescribeRecordsFile = new(DiagnosticCatalog.RecordFormatLayoutUnsupported,
+            "{0} {1} file '{2}' has a FORMAT clause and no record description entry, so the items to format are those of a READ "
+            + "INTO or WRITE FROM operand ({3}), which this transfer has none of, its implicit READ and WRITE naming neither phrase "
+            + "({cite0}): describe the records of the file",
+            new ArmCitation("", "ISO §2023:14.9.24.4 GR7b, GR12b", "ISO §2002:14.8.23.3 GR7b, GR12b", "ISO §2014:14.9.23.3 GR7b, GR12b"));
+
+        public static readonly DiagnosticArm DescribeRecordsFile2 = new(DiagnosticCatalog.RecordFormatLayoutUnsupported,
+            "{0} {1} file '{2}' has a FORMAT clause and no record description entry, so the items to format are those of a READ "
+            + "INTO or WRITE FROM operand ({3}), which this transfer has none of, its implicit READ and WRITE naming neither phrase "
+            + "({cite0}): describe the records of the file",
+            new ArmCitation("", "ISO §2023:14.9.40.4 GR12b, GR15b", "ISO §2002:14.8.36.3 GR11b, GR14b", "ISO §2014:14.9.36.3 GR12b, GR15b"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ReportSumWithoutFunctionKeyword"/>.</summary>
+    public static class ReportSumWithoutFunctionKeyword
+    {
+        public static readonly DiagnosticArm WrittenFunctionCallWithoutWordFunction = new(DiagnosticCatalog.ReportSumWithoutFunctionKeyword,
+            "'{0}' is written as a function call without the word FUNCTION, and within a report description entry a SUM not "
+            + "preceded by FUNCTION is the SUM clause even when the REPOSITORY declares the intrinsic ({rule0}) — write 'FUNCTION "
+            + "{0}'.",
+            new ArmCitation("§2014:13.18.54.2 SR9", "§2023:13.18.54.3 SR9", "§2014:13.18.54.2 SR9", "§2014:13.18.54.2 SR9"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ContentValidationRule"/>.</summary>
+    public static class ContentValidationRule
+    {
+        public static readonly DiagnosticArm ClassClauseClassSubjectEntryClass = new(DiagnosticCatalog.ContentValidationRule,
+            "{0} has a CLASS clause and is of class {1}; the subject of the entry shall be of class alphabetic, alphanumeric, or "
+            + "national ({rule0})",
+            new ArmCitation("", "§2023:13.18.11.3 SR1", "§2002:13.16.11.2 SR1", "§2014:13.18.11.2 SR1"));
+
+        public static readonly DiagnosticArm FollowedContentValidationEntriesValidPhrase = new(DiagnosticCatalog.ContentValidationRule,
+            "{0} is followed by content-validation entries with the VALID phrase and with the INVALID phrase; the VALID phrase and "
+            + "the INVALID phrase shall not both be specified for the same conditional variable ({rule0})",
+            new ArmCitation("", "§2023:13.18.63.3 SR37", "§2002:13.16.61.2 SR27", "§2014:13.18.63.2 SR30"));
     }
 }

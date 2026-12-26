@@ -16,5 +16,42 @@
     "FLOAT-BINARY-32 or FLOAT-BINARY-64."
   ],
   "citation": "ISO §2023:14.9.39.3 SR32 / §2023:3.166 / §2023:3.167",
-  "no1985Reason": "No1985Float"
+  "no1985Reason": "No1985Float",
+  "arms": [
+    {
+      "name": "Identifier14ReferenceDataItemDescribed",
+      "template": [
+        "SET CONTENT OF '{0}' TO {1}: identifier-14 shall reference a data item described with a standard floating-point usage ",
+        "— FLOAT-BINARY-32/-64/-128 (ISO {cite0}) or FLOAT-DECIMAL-16/-34 ({cite1}). FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, ",
+        "COMP-1 and COMP-2 are floating-point but not STANDARD floating-point, and carry no {cite2} basic interchange format ",
+        "for the canonical representation to be taken from (ISO {cite3})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:4",
+          "later": "§2023:3.166",
+          "y2002": "§2014:4",
+          "y2014": "§2014:4"
+        },
+        {
+          "y1985": "§2014:4",
+          "later": "§2023:3.167",
+          "y2002": "§2014:4",
+          "y2014": "§2014:4"
+        },
+        {
+          "y1985": "ISO/IEC/IEEE 60559:2011",
+          "later": "ISO/IEC 60559:2020",
+          "y2002": "ISO/IEC/IEEE 60559:2011",
+          "y2014": "ISO/IEC/IEEE 60559:2011"
+        },
+        {
+          "y1985": "§2014:14.9.35.2 SR32",
+          "later": "§2023:14.9.39.3 SR32",
+          "y2002": "§2014:14.9.35.2 SR32",
+          "y2014": "§2014:14.9.35.2 SR32"
+        }
+      ]
+    }
+  ]
 }

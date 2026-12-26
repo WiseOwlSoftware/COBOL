@@ -21,5 +21,25 @@
     "ref-modified function-identifier died at COBOL0001 and the class question could not even be asked. The",
     "rule is edition-invariant — reference modification of a function-identifier is in the 1989 intrinsic",
     "amendment's model and unchanged since — so no introduction axis of its own."
+  ],
+  "arms": [
+    {
+      "name": "NotAlphanumericBooleanNationalFunctionResult",
+      "template": "'{0}' is not an {cite0}, so its result cannot be reference-modified ({rule1}).",
+      "citations": [
+        {
+          "y1985": "alphanumeric function",
+          "later": "alphanumeric, boolean, or national function",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§1985:IV.4.3.8.3.3 SR2",
+          "later": "§2023:8.4.3.3.3 SR2",
+          "y2002": "§2002:8.4.2.3.2 SR2",
+          "y2014": "§2014:8.4.2.3.2 SR2"
+        }
+      ]
+    }
   ]
 }

@@ -22,8 +22,8 @@ internal sealed class DateTimeFormatScreen(BinderContext ctx)
     {
         using var _ = ctx.Edition.On(args[0]);
         if (args[0] is not BoundStringLiteral)
-            ctx.Edition.Error(DiagnosticCatalog.FormattedDateFormatNotLiteral, $"FUNCTION {sig.Name} argument-1 shall be a national or alphanumeric "
-                + $"literal, the date and time format ({EditionInfo.Designated(format.LiteralRule)})");
+            ctx.Edition.Error(DiagnosticArms.FormattedDateFormatNotLiteral.FunctionArgument1NationalAlphanumericLiteral, sig.Name,
+                EditionInfo.Designated(format.LiteralRule));
 
         // §2023:15.38.3/§2023:15.39.3/§2023:15.40.3/§2023:15.41.3/§2023:15.48.3/§2023:15.79.3/§2023:15.92.3 AR2 — the format's CONTENT.
         // The literal screen above establishes only that argument-1 IS a literal; this asks
@@ -43,26 +43,21 @@ internal sealed class DateTimeFormatScreen(BinderContext ctx)
             && DateTimeFormatGrammar.Describe(zoneFmt.Value, ctx.Data.State.Configuration.DecimalPointIsComma) is { } zoneInfo
             && zoneInfo.Zone is DateTimeZone.Local)
             using (ctx.Edition.On(args[offIx]))
-                ctx.Edition.Error(DiagnosticCatalog.DateTimeOffsetArgumentNotPermitted,
-                    $"FUNCTION {sig.Name} is given an offset-from-UTC argument (argument-{offIx + 1}), but its format "
-                    + $"'{zoneFmt.Value}' has a LOCAL time portion — neither a UTC format (a trailing 'Z') nor an "
-                    + "offset format (an explicit '+hhmm' / '+hh:mm' subformat), " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3.3.4") + "–" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.3.3.6") + ". "
-                    + IntrinsicCitations.BareRule(ctx.Edition.Edition, offsetRule)
-                    + " bars the argument there. Use a UTC or offset format, or drop the argument");
+                ctx.Edition.Error(DiagnosticArms.DateTimeOffsetArgumentNotPermitted.FunctionGivenOffsetFromUtcArgument, sig.Name,
+                    offIx + 1, zoneFmt.Value, IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3.3.4"),
+                    IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.3.3.6"),
+                    IntrinsicCitations.BareRule(ctx.Edition.Edition, offsetRule));
 
         if (args[0] is BoundStringLiteral { NoValue: false } fmt
             && format is { Kinds: var admitted, KindRule: var kindRule })
         {
             var actual = DateTimeFormatGrammar.Classify(fmt.Value, ctx.Data.State.Configuration.DecimalPointIsComma);
             if (actual is null || !admitted.Contains(actual.Value))
-                ctx.Edition.Error(DiagnosticCatalog.DateTimeFormatKindMismatch,
-                    $"FUNCTION {sig.Name} argument-1 is '{fmt.Value}', which is "
-                    + (actual is null
+                ctx.Edition.Error(DiagnosticArms.DateTimeFormatKindMismatch.FunctionArgument1, sig.Name, fmt.Value, actual is null
                         ? "not a date, time or combined date-and-time format at all (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3.1.1") + " / " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.3.2") + " / "
                           + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.3.3.7") + " — note that basic and extended forms never mix)"
                         : $"a {Name(actual.Value)} format; this function admits "
-                          + string.Join(" or ", admitted.Select(Name)))
-                    + $" ({IntrinsicCitations.Rule(ctx.Edition.Edition, kindRule)}).");
+                          + string.Join(" or ", admitted.Select(Name)), IntrinsicCitations.Rule(ctx.Edition.Edition, kindRule));
         }
     }
 }

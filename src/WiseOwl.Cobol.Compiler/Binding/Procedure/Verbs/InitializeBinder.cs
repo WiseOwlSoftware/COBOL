@@ -243,12 +243,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext h
         // DiagnosticCatalog.InitializeTargetClass for why this cannot be folded into GR5a1's exclusion below.
         if (OperandClass.ClassOfPlace(place) is CobolClass.Index)
         {
-            ctx.Edition.Error(DiagnosticCatalog.InitializeTargetClass,
-                $"INITIALIZE '{WrittenSource.Of(dref)}' — identifier-1 is " + ctx.Edition.Edition.Cite(
-                    "an index data item, and \"An index data item may not appear as an operand of an INITIALIZE statement\" "
-                    + "(§1985:VI.6.17.3 SR5); only a SEARCH or SET statement, a relation condition and the USING phrase of a "
-                    + "Procedure Division header or CALL statement may reference one (§1985:VI.5.14.3 SR5)",
-                    Initialize2023, Initialize2002, Initialize2014));
+            ctx.Edition.Error(DiagnosticArms.InitializeTargetClass.InitializeIdentifier1ClassIndexOne, WrittenSource.Of(dref));
             return;
         }
         if (place is RefModPlace)

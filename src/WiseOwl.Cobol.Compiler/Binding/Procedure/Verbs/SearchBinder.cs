@@ -235,10 +235,8 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
                 bool admitted = OperandClassScreen.Screen(ctx.Edition, OperandPositions.SearchVaryingIdentifier, p, text);
                 if (table.Indexes.Count > 0 && ctx.Refs.Subscripts.SubscriptNamesIndex(v, table.Indexes[0]))
                 {
-                    ctx.Edition.Error(DiagnosticCatalog.SearchVaryingOperand,
-                        $"SEARCH VARYING identifier-2 '{text}' is subscripted by '{table.IndexNames[0]}', the first "
-                        + $"index-name in the INDEXED phrase of '{table.DisplayName}'s OCCURS clause, which "
-                        + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.37.3 SR5", y2002: "§2002:14.8.34.2 SR3", y2014: "§2014:14.9.34.2 SR3") + " prohibits");
+                    ctx.Edition.Error(DiagnosticArms.SearchVaryingOperand.SearchVaryingIdentifier2SubscriptedFirst, text,
+                        table.IndexNames[0], table.DisplayName);
                     admitted = false;
                 }
                 varyingRefused = !admitted;

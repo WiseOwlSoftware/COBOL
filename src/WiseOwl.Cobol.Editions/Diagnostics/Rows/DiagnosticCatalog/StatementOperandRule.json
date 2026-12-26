@@ -222,6 +222,177 @@
           "y2014": "§2014:14.9.32.2 SR1"
         }
       ]
+    },
+    {
+      "name": "InspectOperandFigurativeConstantOtherThan",
+      "template": [
+        "INSPECT operand '{0}' is a figurative constant other than ZERO, but identifier-1 is of class boolean, and only the ",
+        "figurative constant ZERO may be specified there (ISO {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.21.2 SR3",
+          "later": "§2023:14.9.22.3 SR3",
+          "y2002": "§2002:14.8.21.2 SR3",
+          "y2014": "§2014:14.9.21.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "InspectOperandZeroLengthLiteralLiteral",
+      "template": "INSPECT operand '{0}' is a zero-length literal, which {cite0}",
+      "citations": [
+        {
+          "y1985": "a nonnumeric literal is not: it is 1 through 160 characters in length (§1985:IV.4.2.2.2.1)",
+          "later": "literal-1 through literal-5 shall not be (ISO §2023:14.9.22.3 SR3)",
+          "y2002": "an alphanumeric literal is not: its length \"shall be greater than zero\" (ISO §2002:8.3.1.2.1.2 SR1)",
+          "y2014": "literal-1 through literal-5 shall not be (ISO §2014:14.9.21.2 SR3)"
+        }
+      ]
+    },
+    {
+      "name": "InspectOperandFigurativeConstantBeginsWord",
+      "template": "INSPECT operand '{0}' is a figurative constant that begins with the {cite0} ({1})",
+      "citations": [
+        {
+          "y1985": "word ALL, which each literal must not be",
+          "later": "word ALL, which literal-1, literal-2, literal-3 and literal-4 shall not be",
+          "y2002": "word ALL, which literal-1, literal-2, literal-3 and literal-4 shall not be",
+          "y2014": "word ALL, which literal-1, literal-2, literal-3 and literal-4 shall not be"
+        }
+      ]
+    },
+    {
+      "name": "InspectOperandNumericConstantNameEach",
+      "template": [
+        "INSPECT operand '{0}' is a numeric constant-name; each INSPECT literal shall be an alphanumeric, boolean, or national ",
+        "literal (ISO {cite0}, {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.21.2 SR3",
+          "later": "§2023:14.9.22.3 SR3",
+          "y2002": "§2002:14.8.21.2 SR3",
+          "y2014": "§2014:14.9.21.2 SR3"
+        },
+        {
+          "y1985": "§2002:13.9.2 SR2",
+          "later": "§2023:13.10.3 SR2",
+          "y2002": "§2002:13.9.2 SR2",
+          "y2014": "§2014:13.10.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "InspectOperandNumericLiteralEachInspect",
+      "template": "INSPECT operand '{0}' is a numeric literal; each INSPECT literal {cite0} ({1})",
+      "citations": [
+        {
+          "y1985": "must be a nonnumeric literal",
+          "later": "shall be an alphanumeric, boolean, or national literal",
+          "y2002": "shall be an alphanumeric, boolean, or national literal",
+          "y2014": "shall be an alphanumeric, boolean, or national literal"
+        }
+      ]
+    },
+    {
+      "name": "ReportName1DefinedReportDescription",
+      "template": "{0} '{1}': report-name-1 shall be defined by a report description entry in the report section ({2}){3}",
+      "citations": []
+    },
+    {
+      "name": "NamesNeitherDetailReportGroupNor",
+      "template": "{0}: '{1}' names neither a detail report group ({rule0}) nor a report description entry (SR2){2}",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.16.3 SR1",
+          "y2002": "§2002:14.8.15.2 SR1",
+          "y2014": "§2014:14.9.15.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "Identifier14DescribesUnsignedNumericItem",
+      "template": [
+        "SET CONTENT OF '{0}' TO {1} SIGN {2}: identifier-14 describes an unsigned numeric item, for which the SIGN phrase ",
+        "shall not be specified ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:14.9.35.2 SR31a",
+          "later": "§2014:14.9.35.2 SR31a",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "CurrentNumberOccurrencesCannotAddressed",
+      "template": "SORT of table '{0}': its current number of occurrences cannot be addressed ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.40.4 GR20",
+          "later": "§2023:14.9.40.4 GR20",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "IfDataItemIdentifiedKeyData",
+      "template": [
+        "SORT table key '{0}': \"If the data item identified by a key data-name is subordinate to data-name-2, it shall not be ",
+        "described with an OCCURS clause, and it shall not be subordinate to an entry that is also subordinate to data-name-2 ",
+        "and contains an OCCURS clause\" ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.36.2 SR14e",
+          "later": "§2023:14.9.40.3 SR14e",
+          "y2002": "§2002:14.8.36.2 SR14e",
+          "y2014": "§2014:14.9.36.2 SR14e"
+        }
+      ]
+    },
+    {
+      "name": "StringSendingOperandFigurativeConstantBegins",
+      "template": "STRING sending operand '{0}' is a figurative constant that begins with the word ALL, which literal-1 {cite0} ({rule1})",
+      "citations": [
+        {
+          "y1985": "must not be",
+          "later": "shall not be",
+          "y2002": "shall not be",
+          "y2014": "shall not be"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:14.9.43.3 SR2",
+          "y2002": "§2002:14.8.39.2 SR2",
+          "y2014": "§2014:14.9.39.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "DelimiterFigurativeConstantBeginsWordAll",
+      "template": [
+        "STRING DELIMITED BY '{0}{1}': the delimiter is a figurative constant that begins with the word ALL, which literal-2 ",
+        "{cite0} ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "must not be",
+          "later": "shall not be",
+          "y2002": "shall not be",
+          "y2014": "shall not be"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:14.9.43.3 SR2",
+          "y2002": "§2002:14.8.39.2 SR2",
+          "y2014": "§2014:14.9.39.2 SR2"
+        }
+      ]
     }
   ]
 }

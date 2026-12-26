@@ -14,5 +14,25 @@
     "mismatch is a diagnostic here instead of a run-time EC-PROGRAM-ARG-MISMATCH."
   ],
   "citation": "ISO §2023:14.9.4.3 SR25 / §2023:14.8.3",
-  "no1985Reason": "No1985Arguments"
+  "no1985Reason": "No1985Arguments",
+  "arms": [
+    {
+      "name": "ActivatedProgramProcedureDivisionHeaderDeclares",
+      "template": [
+        "{0}: the activated program's procedure division header declares RETURNING '{1}' but the CALL statement specifies no ",
+        "RETURNING item ({2} — one shall be specified if and only if the activated element specifies one)"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SpecifiesReturningItemActivatedProgramProcedure",
+      "template": "{0} specifies a RETURNING item but the activated program's procedure division header declares none ({1})",
+      "citations": []
+    },
+    {
+      "name": "ReturningDoesNotConformActivatedProgram",
+      "template": "{0} RETURNING '{1}' does not conform to the activated program's returning item '{2}': {3} ({4} via {5})",
+      "citations": []
+    }
+  ]
 }

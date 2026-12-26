@@ -23,6 +23,54 @@
       "name": "RecordDescriptionEntryFileTranslationItem",
       "template": "record description entry '{0}' of file '{1}' {2}, which the translation by item ({3}) needs",
       "citations": []
+    },
+    {
+      "name": "NamesOperandNoPlanItemsFormat",
+      "template": [
+        "this {0} names a {1} operand with no plan for the items to format, and file '{2}' has a FORMAT clause and no record ",
+        "description entry, so the items are those of the {1} operand's entry ({3}): {4}"
+      ],
+      "citations": []
+    },
+    {
+      "name": "NamesFromOperandItemUsageOther",
+      "template": [
+        "this {0} names a FROM operand with an item of a usage other than display, and file '{1}' has a CODE-SET clause and no ",
+        "record description entry, so the items to convert are those of the operand's entry ({2}): '{3}' {4}"
+      ],
+      "citations": []
+    },
+    {
+      "name": "DescribeRecordsFile",
+      "template": [
+        "{0} {1} file '{2}' has a FORMAT clause and no record description entry, so the items to format are those of a READ ",
+        "INTO or WRITE FROM operand ({3}), which this transfer has none of, its implicit READ and WRITE naming neither phrase ",
+        "({cite0}): describe the records of the file"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "ISO §2023:14.9.24.4 GR7b, GR12b",
+          "y2002": "ISO §2002:14.8.23.3 GR7b, GR12b",
+          "y2014": "ISO §2014:14.9.23.3 GR7b, GR12b"
+        }
+      ]
+    },
+    {
+      "name": "DescribeRecordsFile2",
+      "template": [
+        "{0} {1} file '{2}' has a FORMAT clause and no record description entry, so the items to format are those of a READ ",
+        "INTO or WRITE FROM operand ({3}), which this transfer has none of, its implicit READ and WRITE naming neither phrase ",
+        "({cite0}): describe the records of the file"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "ISO §2023:14.9.40.4 GR12b, GR15b",
+          "y2002": "ISO §2002:14.8.36.3 GR11b, GR14b",
+          "y2014": "ISO §2014:14.9.36.3 GR12b, GR15b"
+        }
+      ]
     }
   ]
 }

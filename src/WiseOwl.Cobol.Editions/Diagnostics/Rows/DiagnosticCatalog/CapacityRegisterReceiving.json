@@ -10,5 +10,22 @@
   ],
   "citation": "ISO §2023:13.18.38.3 SR32",
   "no1985Reason": "No1985Dynamic",
-  "doc": "COBOL6001 — the CAPACITY register as a receiving operand; split from COBOL1523."
+  "doc": "COBOL6001 — the CAPACITY register as a receiving operand; split from COBOL1523.",
+  "arms": [
+    {
+      "name": "CapacityRegisterNotReceivingOperandExcept",
+      "template": [
+        "SET '{0}': the CAPACITY register shall not be a receiving operand except in a SET statement Format 14 ({rule0}), and ",
+        "{1}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.38.2 SR32",
+          "later": "§2023:13.18.38.3 SR32",
+          "y2002": "§2014:13.18.38.2 SR32",
+          "y2014": "§2014:13.18.38.2 SR32"
+        }
+      ]
+    }
+  ]
 }

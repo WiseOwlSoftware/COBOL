@@ -49,15 +49,15 @@ internal sealed class ExceptionFileBinder(BinderContext ctx, StatementBindContex
         // container's GLOBAL FD — visible per §2023:13.18.27.4 GR1–2 — draw "not the name of a file connector" on legal source).
         if (written is null || ctx.Symbols.IdentifyFile(written, report: true) is not { } file)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ExceptionFileArgumentNotFile, $"FUNCTION {sig.Name} argument '{name}' "
-                + $"is not the name of a file connector specified in an FD statement ({EditionInfo.Designated(clause)})");
+            ctx.Edition.Error(DiagnosticArms.ExceptionFileArgumentNotFile.FunctionArgumentNotNameFileConnector, sig.Name, name,
+                EditionInfo.Designated(clause));
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
         }
         if (file.IsSortMerge || !file.HasFd)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ExceptionFileArgumentNotFile, $"FUNCTION {sig.Name} argument '{name}' "
-                + (file.IsSortMerge ? "names a sort-merge file (an SD entry)" : "names a SELECTed file that has no FD entry")
-                + $" — argument-1 shall be the name of a file connector specified in an FD statement ({EditionInfo.Designated(clause)})");
+            ctx.Edition.Error(DiagnosticArms.ExceptionFileArgumentNotFile.FunctionArgumentArgument1NameFile, sig.Name, name,
+                file.IsSortMerge ? "names a sort-merge file (an SD entry)" : "names a SELECTed file that has no FD entry",
+                EditionInfo.Designated(clause));
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
         }
         // §2023:13.4.5.3 SR9: a report file's name "may be referenced in the procedure division only by" USE, PERFORM's

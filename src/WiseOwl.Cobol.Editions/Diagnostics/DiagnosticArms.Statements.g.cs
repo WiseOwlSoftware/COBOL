@@ -6,6 +6,30 @@ namespace WiseOwl.Cobol.Editions.Diagnostics;
 
 public static partial class DiagnosticArms
 {
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ResumeOutsideDeclarativeOrWhen"/>.</summary>
+    public static class ResumeOutsideDeclarativeOrWhen
+    {
+        public static readonly DiagnosticArm ResumeMaySpecifiedOnlyDeclarativeWhen = new(DiagnosticCatalog.ResumeOutsideDeclarativeOrWhen,
+            "RESUME may be specified only in {cite0}",
+            new ArmCitation("a declarative (ISO §2002:14.8.31.2 SR1)", "a declarative or a WHEN phrase of an exception-checking PERFORM (ISO §2023:14.9.33.3 SR1)", "a declarative (ISO §2002:14.8.31.2 SR1)", "a declarative (ISO §2014:14.9.31.2 SR1)"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ResumeInGlobalDeclarative"/>.</summary>
+    public static class ResumeInGlobalDeclarative
+    {
+        public static readonly DiagnosticArm ResumeNotSpecifiedDeclarativeProcedureWhose = new(DiagnosticCatalog.ResumeInGlobalDeclarative,
+            "RESUME shall not be specified in a declarative procedure whose USE statement carries the GLOBAL phrase ({rule0})",
+            new ArmCitation("§2023:14.9.33.3 SR2", "§2023:14.9.33.3 SR2", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ResumeAtDeclarativeProcedure"/>.</summary>
+    public static class ResumeAtDeclarativeProcedure
+    {
+        public static readonly DiagnosticArm ProcedureNondeclarativePortionProgram = new(DiagnosticCatalog.ResumeAtDeclarativeProcedure,
+            "RESUME AT '{0}': the procedure shall be in the nondeclarative portion of the program ({rule0})",
+            new ArmCitation("§2023:14.9.33.3 SR3", "§2023:14.9.33.3 SR3", null, null));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.UseFileExceptionNameNotIo"/>.</summary>
     public static class UseFileExceptionNameNotIo
     {
@@ -22,6 +46,151 @@ public static partial class DiagnosticArms
             "declarative section '{0}': the exception-name/file pair '{1} FILE {2}' is already specified in another USE statement "
             + "of this procedure division ({rule0})",
             new ArmCitation("§2002:14.8.45.2 SR14", "§2023:14.9.49.3 SR14", "§2002:14.8.45.2 SR14", "§2014:14.9.45.2 SR14"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.EcUserNotSpecifiedInRaising"/>.</summary>
+    public static class EcUserNotSpecifiedInRaising
+    {
+        public static readonly DiagnosticArm EcUserExceptionNameSpecifiedRaising = new(DiagnosticCatalog.EcUserNotSpecifiedInRaising,
+            "{0} {1}: an EC-USER exception-name shall be specified in the RAISING phrase of the procedure division header ({2} — "
+            + "otherwise EC-RAISING-NOT-SPECIFIED, {rule0})",
+            new ArmCitation("§2002:14.5.12.1.5 Table 14", "§2023:14.6.13.1.6 Table 13", "§2002:14.5.12.1.5 Table 14", "§2014:14.6.12.1.5 Table 14"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.MoveOperandClassNotAllowed"/>.</summary>
+    public static class MoveOperandClassNotAllowed
+    {
+        public static readonly DiagnosticArm Identifier1ValidSendingOperandMove = new(DiagnosticCatalog.MoveOperandClassNotAllowed,
+            "{0} — {1}: identifier-1 shall be valid as a sending operand in a MOVE statement");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.MnemonicNameNotDevice"/>.</summary>
+    public static class MnemonicNameNotDevice
+    {
+        public static readonly DiagnosticArm NotMnemonicNameDeclaredSpecialNames = new(DiagnosticCatalog.MnemonicNameNotDevice,
+            "{0} '{1}': not a mnemonic-name declared in SPECIAL-NAMES ({rule0})",
+            new ArmCitation("{2} — mnemonic-name-1 shall be specified in SPECIAL-NAMES and associated with a hardware device", "{3} — mnemonic-name-1 shall be associated with an implementor device-name, §2023:12.3.7.2 'device-name-1 IS mnemonic-name-3'", "{3} — mnemonic-name-1 shall be associated with a hardware device, §2002:12.2.6.1 'device-name-1 IS mnemonic-name-3'", "{3} — mnemonic-name-1 shall be associated with an implementor device-name, §2014:12.3.6.1 'device-name-1 IS mnemonic-name-3'"));
+
+        public static readonly DiagnosticArm MnemonicNameNotDeviceNameMay = new(DiagnosticCatalog.MnemonicNameNotDevice,
+            "{0} '{1}': '{1}' is the mnemonic-name of the {2} '{3}', not of a device-name, and may be specified only in the SET "
+            + "statement ({cite0}; {5})",
+            new ArmCitation("§1985:VI.4.5.3 SR1", "{4} SR5", null, null));
+
+        public static readonly DiagnosticArm MnemonicNameNotDeviceNameMayNot = new(DiagnosticCatalog.MnemonicNameNotDevice,
+            "{0} '{1}': '{1}' is the mnemonic-name of the {2} '{3}', not of a device-name{cite0}",
+            new ArmCitation(" ({4} — mnemonic-name-1 shall be associated with a hardware device)", ", and may not be specified in the {5} statement ({6} SR6; {7})", null, null));
+
+        public static readonly DiagnosticArm DeviceNotAvailableDeviceNamesTheir = new(DiagnosticCatalog.MnemonicNameNotDevice,
+            "{0} '{1}': device '{2}' is not {3} ({rule0}: {7})",
+            new ArmCitation("{4}; the available device-names and their capabilities are this implementation's specification of the hardware devices", "{5}; the available device-names and their capabilities are this implementation's {6}.3 SR7/SR8 specification", "{5}; the available device-names and their capabilities are this implementation's {6}.2 SR7/SR8 specification", "{5}; the available device-names and their capabilities are this implementation's {6}.2 SR7/SR8 specification"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.AcceptReceiverExcluded"/>.</summary>
+    public static class AcceptReceiverExcluded
+    {
+        public static readonly DiagnosticArm TemporalTransferStoresMoveRulesMove = new(DiagnosticCatalog.AcceptReceiverExcluded,
+            "ACCEPT receiver '{0}': the temporal transfer stores by the MOVE rules ({rule0}) and this move is invalid — {1}",
+            new ArmCitation("§1985:VI.6.5.4 GR6", "§2023:14.9.1.4 GR6 / §2023:14.9.1.3 SR3", "§2002:14.8.1.3 GR6 / §2002:14.8.1.2 SR3", "§2014:14.9.1.3 GR6 / §2014:14.9.1.2 SR3"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.MoveShapeInvalid"/>.</summary>
+    public static class MoveShapeInvalid
+    {
+        public static readonly DiagnosticArm AcceptedUnderPermissiveFunctionLiteralText = new(DiagnosticCatalog.MoveShapeInvalid,
+            "{0}: {1}; accepted under --permissive as the function's literal text (a NUMERIC-typed function is the Noninteger "
+            + "sender, {cite0})",
+            new ArmCitation("§1989:A.2.3", "ISO §2023:15.2 GR4", "ISO §2002:15.1 GR4", "ISO §2014:15.2 GR4"));
+
+        public static readonly DiagnosticArm AcceptedUnderPermissiveReadingReferenceModified = new(DiagnosticCatalog.MoveShapeInvalid,
+            "{0}: {1}; accepted under --permissive reading the reference-modified view as plain alphanumeric ({rule0} keeps it "
+            + "alphabetic)",
+            new ArmCitation("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6", "§2002:8.4.2.3.3 GR6", "§2014:8.4.2.3.3 GR6"));
+
+        public static readonly DiagnosticArm MoveInvalidNumericTypedFunctionNoninteger = new(DiagnosticCatalog.MoveShapeInvalid,
+            "{0}: MOVE is invalid — {1} (a NUMERIC-typed function is the Noninteger sender, {cite0}; an INTEGER function moves to "
+            + "a character receiver; --permissive accepts this as the function's literal text)",
+            new ArmCitation("§1989:A.2.3", "§2023:15.2 GR4 / §2023:8.4.3.2.3 SR11", "§2002:15.1 GR4 / §2002:8.4.2.2.2 SR9", "§2014:15.2 GR4 / §2014:8.4.2.2.2 SR11"));
+
+        public static readonly DiagnosticArm MoveInvalid = new(DiagnosticCatalog.MoveShapeInvalid,
+            "{0}: MOVE is invalid — {1}");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.InvokeMethodNameInvalid"/>.</summary>
+    public static class InvokeMethodNameInvalid
+    {
+        public static readonly DiagnosticArm Literal1MethodNameClassAlphanumeric = new(DiagnosticCatalog.InvokeMethodNameInvalid,
+            "INVOKE: literal-1 (the method name) shall be of class alphanumeric or national (ISO {cite0})",
+            new ArmCitation("§2002:14.8.22.2 SR2", "§2023:14.9.23.3 SR2", "§2002:14.8.22.2 SR2", "§2014:14.9.22.2 SR2"));
+
+        public static readonly DiagnosticArm Literal1NotZeroLengthLiteral = new(DiagnosticCatalog.InvokeMethodNameInvalid,
+            "INVOKE: literal-1 shall not be a zero-length literal ({rule0})",
+            new ArmCitation("§2002:8.3.1.2.1.2 SR1", "§2023:14.9.23.3 SR2", "§2002:8.3.1.2.1.2 SR1", "§2014:14.9.22.2 SR2"));
+
+        public static readonly DiagnosticArm Invoke = new(DiagnosticCatalog.InvokeMethodNameInvalid,
+            "INVOKE: {0}");
+
+        public static readonly DiagnosticArm NeitherResolvableDataItemNorClass = new(DiagnosticCatalog.InvokeMethodNameInvalid,
+            "INVOKE: '{0}' is neither a resolvable data item nor a class this source element may reference ({rule0} — identifier-1 "
+            + "or class-name-1; {cite1})",
+            new ArmCitation("§2002:14.8.22.1", "§2023:14.9.23.2", "§2002:14.8.22.1", "§2014:14.9.22.1"),
+            new ArmCitation("§2002:8.4.5.3", "§2023:8.4.6.4", "§2002:8.4.5.3", "§2014:8.4.5.3"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.InvokeReceiverNotObjectReference"/>.</summary>
+    public static class InvokeReceiverNotObjectReference
+    {
+        public static readonly DiagnosticArm Identifier1ObjectReferenceUsageObject = new(DiagnosticCatalog.InvokeReceiverNotObjectReference,
+            "INVOKE '{0}': identifier-1 shall be an object reference — a USAGE OBJECT REFERENCE data item ({rule0})",
+            new ArmCitation("§2023:14.9.23.3 SR1", "§2023:14.9.23.3 SR1", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.InvokeMethodNotDefined"/>.</summary>
+    public static class InvokeMethodNotDefined
+    {
+        public static readonly DiagnosticArm ClassInheritanceChainDoesNotDefine = new(DiagnosticCatalog.InvokeMethodNotDefined,
+            "INVOKE {0} \"{1}\": class '{2}' (and its inheritance chain) does not define a{3} method named '{1}' ({4})");
+
+        public static readonly DiagnosticArm ClassInheritanceChainDoesNotDefineFactory = new(DiagnosticCatalog.InvokeMethodNotDefined,
+            "INVOKE {0} \"{1}\": class '{0}' (and its inheritance chain) does not define a FACTORY method named '{1}' (ISO {cite0} — "
+            + "literal-1 shall name a method of the factory interface; the runtime analog is EC-OO-METHOD, {2})",
+            new ArmCitation("§2002:14.8.22.2 SR3", "§2023:14.9.23.3 SR3", "§2002:14.8.22.2 SR3", "§2014:14.9.22.2 SR3"));
+
+        public static readonly DiagnosticArm InterfaceInheritsClosureDoesNotDeclare = new(DiagnosticCatalog.InvokeMethodNotDefined,
+            "INVOKE '{0}' \"{1}\": interface '{2}' (and its INHERITS closure) does not declare a method named '{1}' (ISO {cite0})",
+            new ArmCitation("§2002:14.8.22.2 SR4e", "§2023:14.9.23.3 SR4e", "§2002:14.8.22.2 SR4e", "§2014:14.9.22.2 SR4e"));
+
+        public static readonly DiagnosticArm ClassInheritanceChainDoesNotDefineMethod = new(DiagnosticCatalog.InvokeMethodNotDefined,
+            "INVOKE '{0}' \"{1}\": class '{2}' (and its inheritance chain) does not define {3} method named '{1}' ({4}; compile-time "
+            + "for a typed receiver — the runtime analog is EC-OO-METHOD, {5}){6}");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ExitStatementPlacement"/>.</summary>
+    public static class ExitStatementPlacement
+    {
+        public static readonly DiagnosticArm ExitPerformMaySpecifiedOnlyInline = new(DiagnosticCatalog.ExitStatementPlacement,
+            "EXIT PERFORM may be specified only in an {cite0}",
+            new ArmCitation("inline PERFORM statement (ISO §2002:14.8.13.2 SR10)", "inline or exception-checking PERFORM statement (ISO §2023:14.9.14.3 SR8)", "inline PERFORM statement (ISO §2002:14.8.13.2 SR10)", "inline PERFORM statement (ISO §2014:14.9.13.2 SR10)"));
+
+        public static readonly DiagnosticArm ExitProgramMaySpecifiedOnlyProgram = new(DiagnosticCatalog.ExitStatementPlacement,
+            "EXIT PROGRAM may be specified only in a program procedure division, not in {0} ({rule0}; the five source elements "
+            + "that may carry this procedure division are {cite1}'s — a function, function prototype or method definition returns "
+            + "via GOBACK)",
+            new ArmCitation("§2023:14.9.14.3 SR7", "§2023:14.9.14.3 SR7", null, null),
+            new ArmCitation("§2023:14.2.2 SR10", "§2023:14.2.2 SR10", null, null));
+
+        public static readonly DiagnosticArm ExitSectionMaySpecifiedOnlySection = new(DiagnosticCatalog.ExitStatementPlacement,
+            "EXIT SECTION may be specified only in a section ({rule0})",
+            new ArmCitation("§2023:14.9.14.3 SR9", "§2023:14.9.14.3 SR9", null, null));
+
+        public static readonly DiagnosticArm ExitFunctionMaySpecifiedOnlyFunction = new(DiagnosticCatalog.ExitStatementPlacement,
+            "EXIT FUNCTION may be specified only in a function definition (the pre-2023 {cite0} function form of the EXIT "
+            + "statement; this is not a function procedure division)",
+            new ArmCitation("§2023:14.9.14", "§2023:14.9.14", null, null));
+
+        public static readonly DiagnosticArm ExitMethodMaySpecifiedOnlyMethod = new(DiagnosticCatalog.ExitStatementPlacement,
+            "EXIT METHOD may be specified only in a method definition ({rule0} — the method form of the EXIT statement; this is "
+            + "not a method procedure division)",
+            new ArmCitation("§2023:14.9.14", "§2023:14.9.14", null, null));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.InitializeCategoryRepeated"/>.</summary>
@@ -68,6 +237,13 @@ public static partial class DiagnosticArms
             "INSPECT operand '{0}' is {1}, so it is not an elementary item {2} {3}");
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RaiseOperandRule"/>.</summary>
+    public static class RaiseOperandRule
+    {
+        public static readonly DiagnosticArm NullSuperNotSpecifiedRaisedObject = new(DiagnosticCatalog.RaiseOperandRule,
+            "RAISE {0}: NULL and SUPER shall not be specified as the raised object ({1})");
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.WriteEndOfPageWithoutLinage"/>.</summary>
     public static class WriteEndOfPageWithoutLinage
     {
@@ -91,6 +267,45 @@ public static partial class DiagnosticArms
         public static readonly DiagnosticArm WriteAdvancingMnemonicNameFileWhose = new(DiagnosticCatalog.IoStatementOperandRule,
             "WRITE ADVANCING mnemonic-name on file '{0}', whose file description entry contains a LINAGE clause ({rule0})",
             new ArmCitation(null, "§2023:14.9.51.3 SR13", "§2002:14.8.47.2 SR13", "§2014:14.9.47.2 SR13"));
+
+        public static readonly DiagnosticArm AccessModeSequentialDynamic = new(DiagnosticCatalog.IoStatementOperandRule,
+            "START on '{0}': the access mode shall be sequential or dynamic ({1})");
+
+        public static readonly DiagnosticArm RelationalOperatorNotNotEqual = new(DiagnosticCatalog.IoStatementOperandRule,
+            "START on '{0}': the relational operator shall not be 'IS NOT EQUAL TO' ({rule0})",
+            new ArmCitation("§1985:VIII.4.7.2", "§2023:14.9.41.3 SR3", "§2002:14.8.37.2 SR3", "§2014:14.9.37.2 SR3"));
+
+        public static readonly DiagnosticArm RelationalOperatorNotNotEqual2 = new(DiagnosticCatalog.IoStatementOperandRule,
+            "START on '{0}': the relational operator shall not be 'IS NOT EQUAL TO' ({rule0})",
+            new ArmCitation("§1985:IX.4.7.2", "§2023:14.9.41.3 SR3", "§2002:14.8.37.2 SR3", "§2014:14.9.37.2 SR3"));
+
+        public static readonly DiagnosticArm LengthPhraseRequiresIndexedOrganization = new(DiagnosticCatalog.IoStatementOperandRule,
+            "START WITH LENGTH on '{0}': the LENGTH phrase requires indexed organization ({rule0})",
+            new ArmCitation("§1985:IX.4.7.2 — START has no LENGTH phrase in COBOL-85, and the relative and indexed formats of START are the only ones", "§2023:14.9.41.3 SR8", "§2002:14.8.37.2 SR8", "§2014:14.9.37.2 SR8"));
+
+        public static readonly DiagnosticArm RecordKeyNameAnotherFileRecord = new(DiagnosticCatalog.IoStatementOperandRule,
+            "START on '{0}': '{1}' is a record-key-name of another file; record-key-name-1 shall be specified with the SOURCE "
+            + "phrase in the RECORD KEY clause or in the ALTERNATE RECORD KEY clause in the file control entry for file-name-1 "
+            + "({rule0})",
+            new ArmCitation("§2023:14.9.41.3 SR7", "§2023:14.9.41.3 SR7", null, null));
+
+        public static readonly DiagnosticArm EitherFirstLastPhraseSpecified = new(DiagnosticCatalog.IoStatementOperandRule,
+            "START on sequential-organization file '{0}': either the FIRST or the LAST phrase shall be specified ({rule0})",
+            new ArmCitation("§1985:VIII.4.7.1 — START positions a relative or an indexed file, the sequential I-O module (§1985:VII) has no START statement, and FIRST and LAST begin in COBOL-2002", "§2023:14.9.41.3 SR2", "§2002:14.8.37.2 SR2", "§2014:14.9.37.2 SR2"));
+
+        public static readonly DiagnosticArm DataName1RelativeKeyItem = new(DiagnosticCatalog.IoStatementOperandRule,
+            "START on '{0}': data-name-1 shall be the RELATIVE KEY item '{1}' ({2})");
+
+        public static readonly DiagnosticArm KeyPhraseOmittedRelativeKeyItem = new(DiagnosticCatalog.IoStatementOperandRule,
+            "START on '{0}': the KEY phrase is omitted, so {rule0} the RELATIVE KEY item — but this file control entry has no "
+            + "RELATIVE KEY clause, so there is no key to compare. Add a RELATIVE KEY clause to the SELECT, or write an explicit KEY "
+            + "phrase.",
+            new ArmCitation("§1985:VIII.4.7.4 GR2 and GR10 imply KEY IS EQUAL TO", "§2023:14.9.41.4 GR8 substitutes KEY IS EQUAL TO", "§2002:14.8.37.3 GR8 substitutes KEY IS EQUAL TO", "§2014:14.9.37.3 GR8 substitutes KEY IS EQUAL TO"));
+
+        public static readonly DiagnosticArm NeitherRecordKeyFileNorItem = new(DiagnosticCatalog.IoStatementOperandRule,
+            "START on '{0}': '{1}' is neither a record key of the file nor an item that begins at the leftmost character position "
+            + "of one within a record of that file, has the same class, category and usage as that key, and is no longer than it "
+            + "({2})");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.ReadKeyOnNonIndexedFile"/>.</summary>
@@ -102,6 +317,218 @@ public static partial class DiagnosticArms
         public static readonly DiagnosticArm KeyPhraseMaySpecifiedOnlyWhen = new(DiagnosticCatalog.ReadKeyOnNonIndexedFile,
             "READ KEY on '{0}': the KEY phrase may be specified only when ORGANIZATION IS INDEXED ({rule0})",
             new ArmCitation("§1985:IX.4.5.2", "§2023:14.9.30.3 SR10", "§2002:14.8.29.2 SR9", "§2014:14.9.29.2 SR8"));
+
+        public static readonly DiagnosticArm RecordKeyNameAnotherFileRecord = new(DiagnosticCatalog.ReadKeyOnNonIndexedFile,
+            "READ KEY IS {0} on '{1}': '{2}' is a record-key-name of another file; record-key-name-1 shall be specified in the "
+            + "RECORD KEY clause or an ALTERNATE RECORD KEY clause associated with file-name-1 ({rule0})",
+            new ArmCitation(null, "§2023:14.9.30.3 SR11", "§2002:14.8.29.2 SR10", "§2014:14.9.29.2 SR9"));
+
+        public static readonly DiagnosticArm OperandRecordKeyAlternateRecordKey = new(DiagnosticCatalog.ReadKeyOnNonIndexedFile,
+            "READ KEY IS {0} on '{1}': the operand shall be the RECORD KEY or an ALTERNATE RECORD KEY of the file ({rule0})",
+            new ArmCitation(null, "§2023:14.9.30.3 SR11", "§2002:14.8.29.2 SR10", "§2014:14.9.29.2 SR9"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.DeleteRecordOnSequentialFile"/>.</summary>
+    public static class DeleteRecordOnSequentialFile
+    {
+        public static readonly DiagnosticArm DeleteRecordNotSpecifiedSequentialOrganization = new(DiagnosticCatalog.DeleteRecordOnSequentialFile,
+            "DELETE RECORD shall not be specified for sequential-organization file '{0}' ({cite0})",
+            new ArmCitation("the sequential I-O module has no DELETE statement: \"the Sequential I-O level 2 provides full capabilities for the CLOSE, OPEN, READ, REWRITE, USE, and WRITE statements\" (§1985:VII.1.2); \"DELETE file-name-1 RECORD\" is a statement of the relative and indexed I-O modules (§1985:VIII.4.3.2, §1985:IX.4.3.2)", "ISO §2023:14.9.10.3 SR1", "ISO §2002:14.8.9.2 SR1", "ISO §2014:14.9.9.2 SR1"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.InvokeUniversalReferenceRule"/>.</summary>
+    public static class InvokeUniversalReferenceRule
+    {
+        public static readonly DiagnosticArm WhenSpecifiedLiteral1SpecifiedIdentifier = new(DiagnosticCatalog.InvokeUniversalReferenceRule,
+            "INVOKE {0} {1}: when {2} is specified, literal-1 shall be specified (ISO {cite0}) — identifier-2 may be specified "
+            + "only when identifier-1 is a universal object reference (SR7)",
+            new ArmCitation("§2002:14.8.22.2 SR3", "§2023:14.9.23.3 SR3", "§2002:14.8.22.2 SR3", "§2014:14.9.22.2 SR3"));
+
+        public static readonly DiagnosticArm Identifier2MethodNameHeldData = new(DiagnosticCatalog.InvokeUniversalReferenceRule,
+            "INVOKE: identifier-2 (a method name held in a data item) is permitted only when identifier-1 is a UNIVERSAL object "
+            + "reference ({rule0})",
+            new ArmCitation("§2023:14.9.23.3 SR7", "§2023:14.9.23.3 SR7", null, null));
+
+        public static readonly DiagnosticArm Identifier2ReferenceAlphanumericNationalData = new(DiagnosticCatalog.InvokeUniversalReferenceRule,
+            "INVOKE: identifier-2 ('{0}') shall reference an alphanumeric or national data item ({rule0})",
+            new ArmCitation("§2023:14.9.23.3 SR8", "§2023:14.9.23.3 SR8", null, null));
+
+        public static readonly DiagnosticArm NeitherContentNorValueMaySpecified = new(DiagnosticCatalog.InvokeUniversalReferenceRule,
+            "INVOKE through a universal object reference: neither BY CONTENT nor BY VALUE may be specified — BY REFERENCE is "
+            + "assumed implicitly ({rule0})",
+            new ArmCitation("§2023:14.9.23.3 SR6", "§2023:14.9.23.3 SR6", null, null));
+
+        public static readonly DiagnosticArm LiteralArithmeticExpressionArgumentCannotCross = new(DiagnosticCatalog.InvokeUniversalReferenceRule,
+            "INVOKE through a universal object reference: a literal or arithmetic-expression argument cannot cross BY REFERENCE "
+            + "({rule0} — every universal argument is implicitly BY REFERENCE)",
+            new ArmCitation("§2023:14.9.23.3 SR6", "§2023:14.9.23.3 SR6", null, null));
+
+        public static readonly DiagnosticArm ArgumentNoCrossingForm = new(DiagnosticCatalog.InvokeUniversalReferenceRule,
+            "INVOKE: the argument '{0}' has no crossing form — {1}");
+
+        public static readonly DiagnosticArm NoCrossingForm = new(DiagnosticCatalog.InvokeUniversalReferenceRule,
+            "INVOKE RETURNING '{0}': no crossing form — {1}");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ObjectReferenceAssignmentNotConforming"/>.</summary>
+    public static class ObjectReferenceAssignmentNotConforming
+    {
+        public static readonly DiagnosticArm SuperNotSendingOperandObjectReference = new(DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
+            "SET {0} TO {1}: SUPER shall not be the sending operand of an object-reference SET ({rule0} SR9)",
+            new ArmCitation("§2002:14.8.35.2", "§2023:14.9.39.3", "§2002:14.8.35.2", "§2014:14.9.35.2"));
+
+        public static readonly DiagnosticArm ReceivingOperandObjectReferenceSetUsage = new(DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
+            "SET '{0}': the receiving operand of an object-reference SET shall be a USAGE OBJECT REFERENCE data item ({rule0} SR8)",
+            new ArmCitation("§2002:14.8.35.2", "§2023:14.9.39.3", "§2002:14.8.35.2", "§2014:14.9.35.2"));
+
+        public static readonly DiagnosticArm SelfDefinedOnlyWithinMethodDefinition = new(DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
+            "SET {0} TO SELF: SELF is defined only within a method definition ({rule0})",
+            new ArmCitation("§2023:8.4.3.8.3 SR1", "§2023:8.4.3.8.3 SR1", null, null));
+
+        public static readonly DiagnosticArm SetSelf = new(DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
+            "SET '{0}' TO SELF: {1}");
+
+        public static readonly DiagnosticArm Identifier4ObjectReferenceSendingOperand = new(DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
+            "SET {0} TO {1}: identifier-4 shall be an object reference — the sending operand of an object-reference SET is an "
+            + "object-reference data item, a function-identifier or inline method invocation of class object, {2}, NULL or SELF, "
+            + "never a literal or an arithmetic expression ({rule0}, {cite1} SR9)",
+            new ArmCitation("§2002:14.8.35.1 Format 5", "§2023:14.9.39.2 Format 5", "§2002:14.8.35.1 Format 5", "§2014:14.9.35.1 Format 5"),
+            new ArmCitation("§2002:14.8.35.2", "§2023:14.9.39.3", "§2002:14.8.35.2", "§2014:14.9.35.2"));
+
+        public static readonly DiagnosticArm SendsFactoryObjectClass = new(DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
+            "SET '{0}' TO {1}: {2} sends the FACTORY OBJECT of class '{3}' ({rule0}), and {4}",
+            new ArmCitation("§2002:14.8.35.3 GR9", "§2023:14.9.39.4 GR10", "§2002:14.8.35.3 GR9", "§2014:14.9.35.3 GR10"));
+
+        public static readonly DiagnosticArm SendingOperandObjectReferenceDataItem = new(DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
+            "SET {0} TO '{1}': the sending operand shall be an object-reference data item, a function-identifier or inline method "
+            + "invocation of class object, NULL, SELF, or a class-name ({rule0} SR9/SR12/SR13)",
+            new ArmCitation("§2002:14.8.35.2", "§2023:14.9.39.3", "§2002:14.8.35.2", "§2014:14.9.35.2"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.PointerOperandShape"/>.</summary>
+    public static class PointerOperandShape
+    {
+        public static readonly DiagnosticArm Identifier1ReferenceDataItemDefined = new(DiagnosticCatalog.PointerOperandShape,
+            "ADDRESS OF '{0}': identifier-1 shall reference a data item defined in the file, working-storage, local-storage or "
+            + "linkage section ({rule0}) — the operand names none (an undeclared name, a SCREEN SECTION or REPORT SECTION entry, a "
+            + "constant-name or a special register) or is mis-subscripted ({rule1})",
+            new ArmCitation("§2023:8.4.3.11.3 SR1", "§2023:8.4.3.11.3 SR1", null, null),
+            new ArmCitation("§2023:8.4.2.3", "§2023:8.4.2.3", null, null));
+
+        public static readonly DiagnosticArm OperandRecordCouldNotPlacedAddressable = new(DiagnosticCatalog.PointerOperandShape,
+            "ADDRESS OF '{0}': the operand's record could not be placed on addressable cell storage ({1}; {rule0})",
+            new ArmCitation("§2023:8.4.3.11", "§2023:8.4.3.11", null, null));
+
+        public static readonly DiagnosticArm AnnexD922Restricted = new(DiagnosticCatalog.PointerOperandShape,
+            "{0}: {1}. {cite0}: a restricted data-pointer \"shall contain only the predefined address NULL or the address of a data "
+            + "item of the specified type\"",
+            new ArmCitation("Annex D.9.2.2", "Annex D.9.2.2", "§2002:13.16.58.3 GR15", "§2014:13.18.60.3 GR22"));
+
+        public static readonly DiagnosticArm Identifier6SendingOperandSetFormat = new(DiagnosticCatalog.PointerOperandShape,
+            "'{0}': identifier-6, the sending operand of SET Format 7, shall be of category data-pointer — the predefined address "
+            + "NULL, a USAGE POINTER data item, a function-identifier or inline method invocation of category data-pointer, or "
+            + "ADDRESS OF an identifier ({1})");
+
+        public static readonly DiagnosticArm AllocateCharactersRequiresReturningPhraseWithout = new(DiagnosticCatalog.PointerOperandShape,
+            "ALLOCATE CHARACTERS requires the RETURNING phrase ({rule0} — without a based item there is no other way to address "
+            + "the storage)",
+            new ArmCitation("§2023:14.9.3.3 SR2", "§2023:14.9.3.3 SR2", null, null));
+
+        public static readonly DiagnosticArm IndexNameCannotReceivingOperandData = new(DiagnosticCatalog.PointerOperandShape,
+            "SET '{0}': an index-name cannot be a receiving operand of a data-pointer SET — identifier-9 shall be of category "
+            + "data-pointer ({cite0}). An index-name operand belongs to Format 2, whose receiving operand is index-name-3",
+            new ArmCitation("ISO §2023:14.9.39.2 Format 10, §2023:14.9.39.3 SR23", "ISO §2023:14.9.39.2 Format 10, §2023:14.9.39.3 SR23", "ISO §2002:14.8.35.1 Format 9, §2002:14.8.35.2 SR22", "ISO §2014:14.9.35.1 Format 10, §2014:14.9.35.2 SR23"));
+
+        public static readonly DiagnosticArm UsagePointerDataItem = new(DiagnosticCatalog.PointerOperandShape,
+            "'{0}': {1} shall be a USAGE POINTER data item");
+
+        public static readonly DiagnosticArm OperandBasedLevel0177Item = new(DiagnosticCatalog.PointerOperandShape,
+            "'{0}': the operand shall be a BASED level-01/77 item ({rule0} / {cite1} — rebasing or allocating a non-BASED item is "
+            + "not ISO COBOL)",
+            new ArmCitation("§2023:14.9.39.3 SR18", "§2023:14.9.39.3 SR18", null, null),
+            new ArmCitation("§2023:14.9.3.3 SR1", "§2023:14.9.3.3 SR1", null, null));
+
+        public static readonly DiagnosticArm ReceivingOperandSetAddressFunctionUsage = new(DiagnosticCatalog.PointerOperandShape,
+            "SET '{0}': the receiving operand of SET … TO ADDRESS OF FUNCTION shall be USAGE FUNCTION-POINTER ({1} / {cite0})",
+            new ArmCitation("§2014:8.4.2.12.3 GR1", "§2023:8.4.3.12.4 GR1", "§2014:8.4.2.12.3 GR1", "§2014:8.4.2.12.3 GR1"));
+
+        public static readonly DiagnosticArm EntryLiteralAlphanumericNationalLiteralNot = new(DiagnosticCatalog.PointerOperandShape,
+            "SET {0} TO ENTRY {1}: the ENTRY literal shall be an alphanumeric or national literal, not zero-length, naming a "
+            + "program ({rule0})",
+            new ArmCitation("§2002:8.4.2.12.2 SR2 / §2002:8.3.1.1.1", "§2023:8.4.3.13.3 SR2 / §2023:8.3.2.2", "§2002:8.4.2.12.2 SR2 / §2002:8.3.1.1.1", "§2014:8.4.2.13.2 SR2 / §2014:8.3.1.1.1"));
+
+        public static readonly DiagnosticArm ReceivingOperandUsageProgramPointer = new(DiagnosticCatalog.PointerOperandShape,
+            "SET '{0}': the receiving operand of {1} shall be USAGE PROGRAM-POINTER ({rule0})",
+            new ArmCitation("§2002:14.8.35.1 Format 8 / §2002:14.8.35.2 SR20", "§2023:14.9.39.2 Format 9 / §2023:14.9.39.3 SR21", "§2002:14.8.35.1 Format 8 / §2002:14.8.35.2 SR20", "§2014:14.9.35.1 Format 9 / §2014:14.9.35.2 SR21"));
+
+        public static readonly DiagnosticArm IndexNameCannotSetOperandCategory = new(DiagnosticCatalog.PointerOperandShape,
+            "SET '{0}': an index-name cannot be the {1} of a {2} SET — that operand shall be of category {2} ({3}). An index-name "
+            + "operand belongs to Format 1, whose receiver is a data item of class index or an integer data item ({rule0})",
+            new ArmCitation("§1985:VI.6.23.3 SR2", "§2023:14.9.39.3 SR1", "§2002:14.8.35.2 SR1", "§2014:14.9.35.2 SR1"));
+
+        public static readonly DiagnosticArm SelfSuperObjectReferencesNotData = new(DiagnosticCatalog.PointerOperandShape,
+            "SET {0} TO {1}: SELF and SUPER are object references, not data pointers ({rule0} — the sender of a data-pointer SET "
+            + "is NULL or another pointer; SELF and SUPER belong to Format 5, the object-reference assignment)",
+            new ArmCitation("§2023:14.9.39.2 Format 7", "§2023:14.9.39.2 Format 7", "§2002:14.8.35.1 Format 7", "§2014:14.9.35.1 Format 7"));
+
+        public static readonly DiagnosticArm ReceivingOperandDataPointerSetCategory = new(DiagnosticCatalog.PointerOperandShape,
+            "SET '{0}': the receiving operand of a data-pointer SET shall be of category data-pointer ({cite0})",
+            new ArmCitation("§1985:VI.6.23.2, whose SET statement has no data-pointer format", "ISO §2023:14.9.39.2 Format 7, §2023:14.9.39.3 SR17", "ISO §2002:14.8.35.1 Format 7, §2002:14.8.35.2 SR17", "ISO §2014:14.9.35.1 Format 7, §2014:14.9.35.2 SR17"));
+
+        public static readonly DiagnosticArm Identifier6CategoryDataPointerData = new(DiagnosticCatalog.PointerOperandShape,
+            "SET {0} TO {1}: identifier-6 shall be of category data-pointer — a data-pointer sender is the predefined address "
+            + "NULL, another USAGE POINTER item, a function-identifier or inline method invocation of category data-pointer, or "
+            + "ADDRESS OF an identifier, never a literal or an arithmetic expression ({cite0})",
+            new ArmCitation("§1985:VI.6.23.2, whose SET statement has no data-pointer format", "ISO §2023:14.9.39.2 Format 7, §2023:14.9.39.3 SR17", "ISO §2002:14.8.35.1 Format 7, §2002:14.8.35.2 SR17", "ISO §2014:14.9.35.1 Format 7, §2014:14.9.35.2 SR17"));
+
+        public static readonly DiagnosticArm DataPointerSenderPredefinedAddressNull = new(DiagnosticCatalog.PointerOperandShape,
+            "SET {0} TO '{1}': a data-pointer sender shall be the predefined address NULL, another USAGE POINTER item, a "
+            + "function-identifier or inline method invocation of category data-pointer, or ADDRESS OF an identifier ({rule0})",
+            new ArmCitation("§2023:14.9.39 Format 7", "§2023:14.9.39 Format 7", "§2002:14.8.35 Format 7", "§2014:14.9.35 Format 7"));
+
+        public static readonly DiagnosticArm MessageTagSetNamesExactlyOne = new(DiagnosticCatalog.PointerOperandShape,
+            "SET {0} TO {1}: a message-tag SET names exactly one receiving data-name-4 ({rule0} prints no repetition of the "
+            + "receiving operand)",
+            new ArmCitation("§2023:14.9.39.2 Format 17", "§2023:14.9.39.2 Format 17", null, null));
+
+        public static readonly DiagnosticArm ReceivingOperandMessageTagSetMessage = new(DiagnosticCatalog.PointerOperandShape,
+            "SET '{0}': the receiving operand of a message-tag SET shall be a message-tag data item ({rule0} — \"Data-name-4 and "
+            + "data-name-5 shall be message-tag data items\")",
+            new ArmCitation("§2023:14.9.39.3 SR35", "§2023:14.9.39.3 SR35", null, null));
+
+        public static readonly DiagnosticArm DataName5MessageTagData = new(DiagnosticCatalog.PointerOperandShape,
+            "SET {0} TO {1}: data-name-5 shall be a message-tag data item — the sender of a message-tag SET is NULL or another "
+            + "message-tag item, never a literal or an arithmetic expression ({rule0}, {cite1})",
+            new ArmCitation("§2023:14.9.39.2 Format 17", "§2023:14.9.39.2 Format 17", null, null),
+            new ArmCitation("§2023:14.9.39.3 SR35", "§2023:14.9.39.3 SR35", null, null));
+
+        public static readonly DiagnosticArm DataName5MessageTagDataItem = new(DiagnosticCatalog.PointerOperandShape,
+            "SET {0} TO '{1}': data-name-5 shall be a message-tag data item or NULL ({rule0} — \"Data-name-4 and data-name-5 shall "
+            + "be message-tag data items\")",
+            new ArmCitation("§2023:14.9.39.3 SR35", "§2023:14.9.39.3 SR35", null, null));
+
+        public static readonly DiagnosticArm SelfSuperObjectReferencesNotSender = new(DiagnosticCatalog.PointerOperandShape,
+            "SET {0} TO {1}: SELF and SUPER are object references, not {2} ({3} — the sender of a {4} SET is NULL, another {4}, or "
+            + "{5}; SELF and SUPER belong to Format 5, the object-reference assignment)");
+
+        public static readonly DiagnosticArm ReceivingOperandSetUsage = new(DiagnosticCatalog.PointerOperandShape,
+            "SET '{0}': the receiving operand of a {1} SET shall be USAGE {2} ({3})");
+
+        public static readonly DiagnosticArm CategorySenderNullAnotherUsageItem = new(DiagnosticCatalog.PointerOperandShape,
+            "SET {0} TO {1}: {2} shall be of category {3} — a {3} sender is NULL, another USAGE {4} item, a function-identifier or "
+            + "inline method invocation of category {3}, or {5}, never a literal or an arithmetic expression ({6}, {7})");
+
+        public static readonly DiagnosticArm SenderNullAnotherUsageItemFunction = new(DiagnosticCatalog.PointerOperandShape,
+            "SET {0} TO '{1}': a {2} sender shall be NULL, another USAGE {3} item, a function-identifier or inline method "
+            + "invocation of category {2}, or {4} ({5} / {6})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SortKeyBeyondMinimumRecord"/>.</summary>
+    public static class SortKeyBeyondMinimumRecord
+    {
+        public static readonly DiagnosticArm SortMergeKeyRecordDescribesVariable = new(DiagnosticCatalog.SortKeyBeyondMinimumRecord,
+            "SORT/MERGE key '{0}' {1} of the record, but '{2}' describes variable-length records with minimum size {3} — all key "
+            + "data items shall be contained within the first {3} bytes {4}");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.DeclarativeUseRule"/>.</summary>
@@ -133,12 +560,167 @@ public static partial class DiagnosticArms
             new ArmCitation("§1985:II.2.2.2.1.1 and §1985:II.2.2.2.1.2: a sort or merge file is referred to and accessed only by the SORT or MERGE statement", "§2023:14.9.49.3 SR2", "§2002:14.8.45.2 SR2", "§2014:14.9.45.2 SR2"));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.StrongMoveMismatch"/>.</summary>
+    public static class StrongMoveMismatch
+    {
+        public static readonly DiagnosticArm MoveStronglyTypedGroup = new(DiagnosticCatalog.StrongMoveMismatch,
+            "MOVE to strongly-typed group '{0}': {1}{2}");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SetSizeTargetNotDynamicLength"/>.</summary>
+    public static class SetSizeTargetNotDynamicLength
+    {
+        public static readonly DiagnosticArm DataName3DynamicLengthElementary = new(DiagnosticCatalog.SetSizeTargetNotDynamicLength,
+            "SET SIZE OF '{0}': data-name-3 shall be a dynamic-length elementary item ({rule0}, Format 16)",
+            new ArmCitation("§2023:14.9.39.3 SR33", "§2023:14.9.39.3 SR33", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ReportSuppressContext"/>.</summary>
+    public static class ReportSuppressContext
+    {
+        public static readonly DiagnosticArm SuppressPrintingMayAppearOnlyUse = new(DiagnosticCatalog.ReportSuppressContext,
+            "SUPPRESS PRINTING may appear only in a USE BEFORE REPORTING procedure ({rule0})",
+            new ArmCitation(null, "§2023:14.9.45.3 SR1", "§2002:14.8.41.2 SR1", "§2014:14.9.41.2 SR1"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ExceptionPerformWhenRequired"/>.</summary>
+    public static class ExceptionPerformWhenRequired
+    {
+        public static readonly DiagnosticArm ExceptionCheckingFormat3PerformRequires = new(DiagnosticCatalog.ExceptionPerformWhenRequired,
+            "an exception-checking (Format-3) PERFORM requires at least one WHEN phrase ({rule0})",
+            new ArmCitation("§2023:14.9.28.2 Format 3", "§2023:14.9.28.2 Format 3", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ExceptionPerformFileNameRepeated"/>.</summary>
+    public static class ExceptionPerformFileNameRepeated
+    {
+        public static readonly DiagnosticArm FileNameSpecifiedMoreThanOne = new(DiagnosticCatalog.ExceptionPerformFileNameRepeated,
+            "file-name '{0}' is specified in more than one WHEN phrase without an exception-name pairing ({rule0})",
+            new ArmCitation("§2023:14.9.28.3 SR14", "§2023:14.9.28.3 SR14", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ExceptionPerformExceptionNameRepeated"/>.</summary>
+    public static class ExceptionPerformExceptionNameRepeated
+    {
+        public static readonly DiagnosticArm ExceptionNameSpecifiedMoreThanOnce = new(DiagnosticCatalog.ExceptionPerformExceptionNameRepeated,
+            "exception-name '{0}' is specified more than once without a distinct file-name ({rule0})",
+            new ArmCitation("§2023:14.9.28.3 SR15", "§2023:14.9.28.3 SR15", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ExceptionPerformFilePairingNotIo"/>.</summary>
+    public static class ExceptionPerformFilePairingNotIo
+    {
+        public static readonly DiagnosticArm WhenExceptionNamePairedFileDoes = new(DiagnosticCatalog.ExceptionPerformFilePairingNotIo,
+            "WHEN exception-name '{0}' is paired with FILE but does not begin with the COBOL characters 'EC-I-O' ({rule0})",
+            new ArmCitation("§2023:14.9.28.3 SR16", "§2023:14.9.28.3 SR16", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ExitPerformCycleInExceptionPerform"/>.</summary>
+    public static class ExitPerformCycleInExceptionPerform
+    {
+        public static readonly DiagnosticArm ExitPerformCycleNotAppearWithin = new(DiagnosticCatalog.ExitPerformCycleInExceptionPerform,
+            "EXIT PERFORM CYCLE shall not appear within an exception-checking PERFORM ({rule0})",
+            new ArmCitation("§2023:14.9.14.3 SR8", "§2023:14.9.14.3 SR8", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ResumeInWhenNotNextStatement"/>.</summary>
+    public static class ResumeInWhenNotNextStatement
+    {
+        public static readonly DiagnosticArm ResumeWhenPhraseExceptionCheckingPerform = new(DiagnosticCatalog.ResumeInWhenNotNextStatement,
+            "RESUME in a WHEN phrase of an exception-checking PERFORM shall specify NEXT STATEMENT ({rule0})",
+            new ArmCitation("§2023:14.9.33.3 SR1", "§2023:14.9.33.3 SR1", null, null));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.CharacterOperandUsage"/>.</summary>
     public static class CharacterOperandUsage
     {
         public static readonly DiagnosticArm InspectIdentifier1NotElementaryItem = new(DiagnosticCatalog.CharacterOperandUsage,
             "INSPECT identifier-1 '{0}' is {1}, so it is not an elementary item described implicitly or explicitly as {cite0}",
             new ArmCitation("USAGE IS DISPLAY (§1985:VI.6.18.3 SR1)", "usage display or national (ISO §2023:14.9.22.3 SR1)", "usage display or national (ISO §2002:14.8.21.2 SR1)", "usage display or national (ISO §2014:14.9.21.2 SR1)"));
+
+        public static readonly DiagnosticArm InspectIdentifier1Sr1AdmitsAlphanumeric = new(DiagnosticCatalog.CharacterOperandUsage,
+            "INSPECT identifier-1 '{0}' {1}; SR1 admits {cite0}",
+            new ArmCitation("a group item or an elementary item described implicitly or explicitly as USAGE IS DISPLAY (§1985:VI.6.18.3 SR1)", "an alphanumeric or national GROUP item or an ELEMENTARY item described implicitly or explicitly as usage display or national (ISO §2023:14.9.22.3 SR1)", "an alphanumeric or national GROUP item or an ELEMENTARY item described implicitly or explicitly as usage display or national (ISO §2002:14.8.21.2 SR1)", "an alphanumeric or national GROUP item or an ELEMENTARY item described implicitly or explicitly as usage display or national (ISO §2014:14.9.21.2 SR1)"));
+
+        public static readonly DiagnosticArm InspectIdentifier1Sr1AdmitsAlphanumericNational = new(DiagnosticCatalog.CharacterOperandUsage,
+            "INSPECT identifier-1 '{0}' is {1}; SR1 admits {cite0}",
+            new ArmCitation("a group item or an elementary item described implicitly or explicitly as USAGE IS DISPLAY (§1985:VI.6.18.3 SR1)", "an alphanumeric or national GROUP item or an ELEMENTARY item described implicitly or explicitly as usage display or national (ISO §2023:14.9.22.3 SR1)", "an alphanumeric or national GROUP item or an ELEMENTARY item described implicitly or explicitly as usage display or national (ISO §2002:14.8.21.2 SR1)", "an alphanumeric or national GROUP item or an ELEMENTARY item described implicitly or explicitly as usage display or national (ISO §2014:14.9.21.2 SR1)"));
+
+        public static readonly DiagnosticArm UnstringIntoRequiresUsageDisplayAlphabetic = new(DiagnosticCatalog.CharacterOperandUsage,
+            "UNSTRING INTO '{0}' requires {cite0}",
+            new ArmCitation("a usage-display alphabetic, alphanumeric or numeric receiver, a numeric one without the symbol P; edited, COMP, packed, index and float receivers have no character image (§1985:VI.6.27.3 SR3)", "a usage-display alphabetic/alphanumeric/numeric or usage-national national/numeric receiver, a numeric one without the symbol P; edited, COMP, packed, index, float and boolean (bit-group) receivers have no character image, and a strongly-typed group's category is its type-name (§2023:8.5.2.1) (ISO §2023:14.9.48.3 SR4)", "a usage-display alphabetic/alphanumeric/numeric or usage-national national/numeric receiver, a numeric one without the symbol P; edited, COMP, packed, index, float and boolean (bit-group) receivers have no character image, and a strongly-typed group's category is its type-name (§2002:8.5.2) (ISO §2002:14.8.44.2 SR4)", "a usage-display alphabetic/alphanumeric/numeric or usage-national national/numeric receiver, a numeric one without the symbol P; edited, COMP, packed, index, float and boolean (bit-group) receivers have no character image, and a strongly-typed group's category is its type-name (§2014:8.5.2) (ISO §2014:14.9.44.2 SR4)"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CallByValueOperandClass"/>.</summary>
+    public static class CallByValueOperandClass
+    {
+        public static readonly DiagnosticArm AcceptedUnderPermissive = new(DiagnosticCatalog.CallByValueOperandClass,
+            "{0}; accepted under --permissive");
+
+        public static readonly DiagnosticArm PermissiveAcceptsExtension = new(DiagnosticCatalog.CallByValueOperandClass,
+            "{0}. --permissive accepts it as an extension");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.EvaluateOperandCombinationInvalid"/>.</summary>
+    public static class EvaluateOperandCombinationInvalid
+    {
+        public static readonly DiagnosticArm SelectionSubjectSelectionObject = new(DiagnosticCatalog.EvaluateOperandCombinationInvalid,
+            "the selection subject is {0} and the selection object '{1}' is {2}; {rule0}",
+            new ArmCitation("{3} does not admit that combination.", "§2023:14.9.13.3 SR10 Table 15 marks that combination invalid.", "§2002:14.8.12.2 SR9 table 16 marks that combination invalid.", "§2014:14.9.12.2 SR10 table 16 marks that combination invalid."));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.PerformTimesCountNotInteger"/>.</summary>
+    public static class PerformTimesCountNotInteger
+    {
+        public static readonly DiagnosticArm PerformTimesCountIntegerIntegerData = new(DiagnosticCatalog.PerformTimesCountNotInteger,
+            "PERFORM TIMES count '{0}' shall be an integer ({rule0}) — {cite1}",
+            new ArmCitation(null, "§2023:14.9.28.3 SR2", "§2002:14.8.27.2 SR2", "§2014:14.9.27.2 SR2"),
+            new ArmCitation("an integer data item or an integer literal", "an integer data item, an integer literal, or an integer-type function-identifier (§2023:15.2 type 5)", "an integer data item, an integer literal, or an integer function-identifier (§2002:15.1)", "an integer data item, an integer literal, or an integer function-identifier (§2014:15.2)"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SetLocaleCategories"/>.</summary>
+    public static class SetLocaleCategories
+    {
+        public static readonly DiagnosticArm UserDefaultFirstOperandStandsAlone = new(DiagnosticCatalog.SetLocaleCategories,
+            "SET LOCALE USER-DEFAULT {0}: USER-DEFAULT as the first operand stands alone — the general format's outer brace is a "
+            + "plain alternation of the category list OR USER-DEFAULT ({rule0})",
+            new ArmCitation("§2002:14.8.35.1 Format 10", "§2023:14.9.39.2 Format 11", "§2002:14.8.35.1 Format 10", "§2014:14.9.35.1 Format 11"));
+
+        public static readonly DiagnosticArm NotLocaleCategoryFirstOperandOne = new(DiagnosticCatalog.SetLocaleCategories,
+            "SET LOCALE {0}: '{1}' is not a locale category — the first operand is one or more of LC_ALL, LC_COLLATE, LC_CTYPE, "
+            + "LC_MESSAGES, LC_MONETARY, LC_NUMERIC, LC_TIME, or USER-DEFAULT ({rule0})",
+            new ArmCitation("§2002:14.8.35.1 Format 10", "§2023:14.9.39.2 Format 11", "§2002:14.8.35.1 Format 10", "§2014:14.9.35.1 Format 11"));
+
+        public static readonly DiagnosticArm CategorySpecifiedMoreThanOnceEach = new(DiagnosticCatalog.SetLocaleCategories,
+            "SET LOCALE {0}: the category {1} is specified more than once — each alternative of the category brace shall be "
+            + "specified at most once ({rule0})",
+            new ArmCitation("§2002:14.8.35.1 Format 10 / §2002:5.1.5.3", "§2023:14.9.39.2 Format 11 / §2023:5.2.6.4", "§2002:14.8.35.1 Format 10 / §2002:5.1.5.3", "§2014:14.9.35.1 Format 11 / §2014:5.2.5.3"));
+
+        public static readonly DiagnosticArm SaveLocaleFormatSavesWholeLocale = new(DiagnosticCatalog.SetLocaleCategories,
+            "SET {0} TO LOCALE {1}: the save-locale format saves a whole locale, so LOCALE is followed by LC_ALL or by "
+            + "USER-DEFAULT and by no other word ({rule0})",
+            new ArmCitation("§2002:14.8.35.1 Format 11", "§2023:14.9.39.2 Format 12", "§2002:14.8.35.1 Format 11", "§2014:14.9.35.1 Format 12"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SetLocaleUserDefaultSource"/>.</summary>
+    public static class SetLocaleUserDefaultSource
+    {
+        public static readonly DiagnosticArm IfUserDefaultSpecifiedFirstOperand = new(DiagnosticCatalog.SetLocaleUserDefaultSource,
+            "{0} TO {1}: if USER-DEFAULT is specified as the first operand, identifier-10 or locale-name-1 shall be specified in "
+            + "the TO phrase ({rule0})",
+            new ArmCitation("§2002:14.8.35.2 SR24", "§2023:14.9.39.3 SR25", "§2002:14.8.35.2 SR24", "§2014:14.9.35.2 SR25"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SetLocalePointerCategory"/>.</summary>
+    public static class SetLocalePointerCategory
+    {
+        public static readonly DiagnosticArm Identifier10ReferenceElementaryDataItem = new(DiagnosticCatalog.SetLocalePointerCategory,
+            "{0} TO {1}: identifier-10 shall reference an elementary data item of category data-pointer ({rule0}) — '{1}' is {2}",
+            new ArmCitation("§2002:14.8.35.2 SR26", "§2023:14.9.39.3 SR27", "§2002:14.8.35.2 SR26", "§2014:14.9.35.2 SR27"));
+
+        public static readonly DiagnosticArm Identifier11ReferenceElementaryDataItem = new(DiagnosticCatalog.SetLocalePointerCategory,
+            "SET {0} TO LOCALE {1}: identifier-11 shall reference an elementary data item of category data-pointer ({rule0})",
+            new ArmCitation("§2002:14.8.35.2 SR27", "§2023:14.9.39.3 SR28", "§2002:14.8.35.2 SR27", "§2014:14.9.35.2 SR28"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.ArithmeticResultantCategory"/>.</summary>
@@ -148,12 +730,160 @@ public static partial class DiagnosticArms
             "the arithmetic resultant '{0}' is {1}; {2} requires an elementary numeric{3} data item");
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CallAsNestedScope"/>.</summary>
+    public static class CallAsNestedScope
+    {
+        public static readonly DiagnosticArm Literal1SpecifiedNestedPhraseNames = new(DiagnosticCatalog.CallAsNestedScope,
+            "CALL AS NESTED: literal-1 shall be specified — the NESTED phrase names a contained or COMMON program by its "
+            + "PROGRAM-ID literal, not through an identifier ({0})");
+
+        public static readonly DiagnosticArm NameProgramContainedDirectlyWithinCalling = new(DiagnosticCatalog.CallAsNestedScope,
+            "CALL AS NESTED \"{0}\": the name shall be a program contained directly within the calling program, or a visible common "
+            + "program ({1})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CallOperandSection"/>.</summary>
+    public static class CallOperandSection
+    {
+        public static readonly DiagnosticArm Identifier2ReferenceAddressIdentifierPredefined = new(DiagnosticCatalog.CallOperandSection,
+            "CALL USING BY REFERENCE NULL: {0} — identifier-2 \"shall reference an address-identifier or {1}\", and the predefined "
+            + "address NULL is neither; pass it BY CONTENT or BY VALUE");
+
+        public static readonly DiagnosticArm FunctionIdentifierInlineMethodInvocationReferences = new(DiagnosticCatalog.CallOperandSection,
+            "CALL USING {0}: a function-identifier or inline method invocation references a temporary, not {1} ({2}); move the "
+            + "value to a data item and pass that, or name the program's prototype in the CALL (or write AS NESTED), which passes "
+            + "the value BY CONTENT");
+
+        public static readonly DiagnosticArm CallNamesScreenSectionEntryRequires = new(DiagnosticCatalog.CallOperandSection,
+            "CALL {0} '{1}' names a SCREEN SECTION entry; {2} requires {3}");
+
+        public static readonly DiagnosticArm CallUsingArgumentReferencesRequiresAddress = new(DiagnosticCatalog.CallOperandSection,
+            "CALL USING argument '{0}' references {1}; {2} requires {cite0}{3}{cite1}",
+            new ArmCitation("", "an address-identifier or ", null, null),
+            new ArmCitation("", "; move the value to a data item and pass that, or name the program's prototype in the CALL (or write AS NESTED), which passes the value BY CONTENT", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CallByReferenceObjectData"/>.</summary>
+    public static class CallByReferenceObjectData
+    {
+        public static readonly DiagnosticArm Identifier2NotDefinedWorkingStorage = new(DiagnosticCatalog.CallByReferenceObjectData,
+            "CALL USING BY REFERENCE '{0}': identifier-2 shall not be defined in the working-storage or file section of a factory "
+            + "or an instance object ({1})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CallByReferenceOperandKind"/>.</summary>
+    public static class CallByReferenceOperandKind
+    {
+        public static readonly DiagnosticArm CallUsingReferenceFormat1Pass = new(DiagnosticCatalog.CallByReferenceOperandKind,
+            "CALL USING BY REFERENCE '{0}' is {1} ({2} — Format 1 shall pass neither by reference; the program-prototype CALL "
+            + "admits them under {3})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CallVariableLengthGroup"/>.</summary>
+    public static class CallVariableLengthGroup
+    {
+        public static readonly DiagnosticArm CallUsingArgumentReferencesVariableLength = new(DiagnosticCatalog.CallVariableLengthGroup,
+            "CALL USING argument '{0}' references a variable-length group (a DYNAMIC LENGTH item or dynamic-capacity table is "
+            + "subordinate to it) — {1}");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CallTargetCategory"/>.</summary>
+    public static class CallTargetCategory
+    {
+        public static readonly DiagnosticArm CallTargetAdmitsAlphanumericNationalProgram = new(DiagnosticCatalog.CallTargetCategory,
+            "CALL target '{0}' is {1}; {cite0}",
+            new ArmCitation("§1985:X.5.2.3 SR2 admits an alphanumeric data item whose value can be a program-name", "{2} admits an alphanumeric, national, or program-pointer data item", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CallAsNestedContext"/>.</summary>
+    public static class CallAsNestedContext
+    {
+        public static readonly DiagnosticArm NestedPhraseMaySpecifiedOnlyProgram = new(DiagnosticCatalog.CallAsNestedContext,
+            "CALL AS NESTED inside a {0}: the NESTED phrase may be specified only in a program definition ({1})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CallOmittedNeedsOptional"/>.</summary>
+    public static class CallOmittedNeedsOptional
+    {
+        public static readonly DiagnosticArm CorrespondingFormalParameterNotDeclaredOptional = new(DiagnosticCatalog.CallOmittedNeedsOptional,
+            "CALL USING OMITTED at argument {0}: the corresponding formal parameter '{1}' is not declared OPTIONAL ({2})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CallArgumentMode"/>.</summary>
+    public static class CallArgumentMode
+    {
+        public static readonly DiagnosticArm CallArgumentPassesWhereCorrespondingFormal = new(DiagnosticCatalog.CallArgumentMode,
+            "CALL argument {0} passes {1} where the corresponding formal parameter '{2}' is BY VALUE ({3})");
+
+        public static readonly DiagnosticArm CallArgumentPassesValueWhereCorresponding = new(DiagnosticCatalog.CallArgumentMode,
+            "CALL argument {0} passes BY VALUE where the corresponding formal parameter '{1}' is not BY VALUE ({2})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ArithmeticFormatOperand"/>.</summary>
+    public static class ArithmeticFormatOperand
+    {
+        public static readonly DiagnosticArm Format2PrintsIdentifier1Literal = new(DiagnosticCatalog.ArithmeticFormatOperand,
+            "ADD with GIVING writes one operand, '{0}', before GIVING: Format 2 prints identifier-1 or literal-1 and then "
+            + "identifier-2 or literal-2, the second after the {cite0} TO ({rule1})",
+            new ArmCitation("word", "optional word", "optional word", "optional word"),
+            new ArmCitation("§1985:VI.6.6.2 Format 2", "§2023:14.9.2.2 Format 2", "§2002:14.8.2.1 Format 2", "§2014:14.9.2.1 Format 2"));
+
+        public static readonly DiagnosticArm NoAddFormatPrintsOperandsAlone = new(DiagnosticCatalog.ArithmeticFormatOperand,
+            "ADD without a TO or GIVING phrase: no ADD format prints operands alone ({rule0})",
+            new ArmCitation("§1985:VI.6.6.2", "§2023:14.9.2.2", "§2002:14.8.2.1", "§2014:14.9.2.1"));
+
+        public static readonly DiagnosticArm NoSubtractFormatPrintsOperandsAlone = new(DiagnosticCatalog.ArithmeticFormatOperand,
+            "SUBTRACT without a FROM phrase: no SUBTRACT format prints operands alone ({rule0})",
+            new ArmCitation("§1985:VI.6.26.2", "§2023:14.9.44.2", "§2002:14.8.40.1", "§2014:14.9.40.1"));
+
+        public static readonly DiagnosticArm Formats45PrintGivingIdentifier = new(DiagnosticCatalog.ArithmeticFormatOperand,
+            "DIVIDE REMAINDER without GIVING: Formats 4–5 print GIVING identifier-3 before REMAINDER ({rule0})",
+            new ArmCitation("§1985:VI.6.11.2", "§2023:14.9.12.2", "§2002:14.8.11.1", "§2014:14.9.11.1"));
+
+        public static readonly DiagnosticArm Formats45PrintExactlyOne = new(DiagnosticCatalog.ArithmeticFormatOperand,
+            "DIVIDE REMAINDER with {0} GIVING receivers: Formats 4–5 print exactly one quotient receiver ({rule0})",
+            new ArmCitation("§1985:VI.6.11.2", "§2023:14.9.12.2", "§2002:14.8.11.1", "§2014:14.9.11.1"));
+
+        public static readonly DiagnosticArm EveryFormatDividePrintsGivingPhrase = new(DiagnosticCatalog.ArithmeticFormatOperand,
+            "DIVIDE BY without GIVING: every BY format of DIVIDE prints the GIVING phrase ({rule0})",
+            new ArmCitation("§1985:VI.6.11.2 Formats 3–5", "§2023:14.9.12.2 Formats 3–5", "§2002:14.8.11.1 Formats 3–5", "§2014:14.9.11.1 Formats 3–5"));
+
+        public static readonly DiagnosticArm GivingFormPrintsOneSendingOperand = new(DiagnosticCatalog.ArithmeticFormatOperand,
+            "{0} with GIVING writes {1} {2} operands ({3}): the GIVING form prints ONE sending operand, an identifier or a "
+            + "literal, after {2} ({4})");
+
+        public static readonly DiagnosticArm OperandSendingOnlyGivingReceiversTake = new(DiagnosticCatalog.ArithmeticFormatOperand,
+            "{0} with GIVING writes ROUNDED after the {1} operand '{2}': that operand is sending, and only the GIVING receivers "
+            + "take a rounded-phrase ({3})");
+
+        public static readonly DiagnosticArm Format1PrintsReceivingIdentifiersOnly = new(DiagnosticCatalog.ArithmeticFormatOperand,
+            "{0} without GIVING: Format 1 prints receiving identifiers only ({1}), and '{2}' is {3} — a sending operand belongs to "
+            + "the GIVING form");
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.CommitRollbackContext"/>.</summary>
     public static class CommitRollbackContext
     {
         public static readonly DiagnosticArm NotSpecifiedRecursiveSourceElementFunction = new(DiagnosticCatalog.CommitRollbackContext,
             "{0} shall not be specified in a recursive source element ({1}; a function or method is always recursive, {cite0})",
             new ArmCitation("§2023:8.6.6", "§2023:8.6.6", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.AcceptVariableLengthGroup"/>.</summary>
+    public static class AcceptVariableLengthGroup
+    {
+        public static readonly DiagnosticArm AcceptReceiverReferencesVariableLengthGroup = new(DiagnosticCatalog.AcceptVariableLengthGroup,
+            "ACCEPT receiver '{0}' references a variable-length group (a DYNAMIC LENGTH item or dynamic-capacity table is "
+            + "subordinate to it) — {rule0}",
+            new ArmCitation("§2014:14.9.1.2 SR6", "§2023:14.9.1.3 SR6", "§2014:14.9.1.2 SR6", "§2014:14.9.1.2 SR6"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ClosePhraseOrganization"/>.</summary>
+    public static class ClosePhraseOrganization
+    {
+        public static readonly DiagnosticArm ClosePhrasePhraseMayUsedOnly = new(DiagnosticCatalog.ClosePhraseOrganization,
+            "CLOSE '{0}' with the {1} phrase — the phrase may be used only with a sequential-organization file ({rule0})",
+            new ArmCitation("§1985:VIII.4.2.2 and §1985:IX.4.2.2: the relative and indexed CLOSE formats print WITH LOCK alone", "§2023:14.9.6.3 SR1", "§2002:14.8.6.2 SR1", "§2014:14.9.6.2 SR1"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.OperandClassExcluded"/>.</summary>
@@ -165,6 +895,45 @@ public static partial class DiagnosticArms
 
         public static readonly DiagnosticArm OperandClassStatementRulesExclude = new(DiagnosticCatalog.OperandClassExcluded,
             "{0} operand '{1}' is of class {2}, which the statement's rules exclude — {3}");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CancelTargetCategory"/>.</summary>
+    public static class CancelTargetCategory
+    {
+        public static readonly DiagnosticArm CancelTargetAdmitsAlphanumericNationalData = new(DiagnosticCatalog.CancelTargetCategory,
+            "CANCEL target '{0}' is {1}; {rule0}{cite1}",
+            new ArmCitation(null, "§2023:14.9.5.3 SR1", "§2002:14.8.5.2 SR1", "§2014:14.9.5.2 SR1"),
+            new ArmCitation(" admits an alphanumeric data item", " admits an alphanumeric or national data item", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.TerminationStatusOperand"/>.</summary>
+    public static class TerminationStatusOperand
+    {
+        public static readonly DiagnosticArm StopRunGoback = new(DiagnosticCatalog.TerminationStatusOperand,
+            "{0} ({rule0})",
+            new ArmCitation("{1}", "{1} for STOP RUN; §2023:14.9.18.3 {2} for GOBACK", "{3}", "§2014:14.9.38.2 {4}"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.IoPhraseForbiddenHere"/>.</summary>
+    public static class IoPhraseForbiddenHere
+    {
+        public static readonly DiagnosticArm IfOrganizationWriteFileIndexedRelative = new(DiagnosticCatalog.IoPhraseForbiddenHere,
+            "the {0} phrase shall not be specified for a WRITE statement that references the {1} file '{2}': {cite0}",
+            new ArmCitation("the {3} I-O module's WRITE statement is \"WRITE record-name-1 [FROM identifier-1]\" with the INVALID KEY phrases, and no print-control phrase ({4})", "\"If the organization of the write file is indexed or relative, format 2 shall be specified\" (ISO §2023:14.9.51.3 SR3), and Format 2 prints no print-control phrase", "\"If the organization of the write file is indexed or relative, format 2 shall be specified\" (ISO §2002:14.8.47.2 SR3), and Format 2 prints no print-control phrase", "\"If the organization of the write file is indexed or relative, format 2 shall be specified\" (ISO §2014:14.9.47.2 SR3), and Format 2 prints no print-control phrase"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CallReturningConformance"/>.</summary>
+    public static class CallReturningConformance
+    {
+        public static readonly DiagnosticArm ActivatedProgramProcedureDivisionHeaderDeclares = new(DiagnosticCatalog.CallReturningConformance,
+            "{0}: the activated program's procedure division header declares RETURNING '{1}' but the CALL statement specifies no "
+            + "RETURNING item ({2} — one shall be specified if and only if the activated element specifies one)");
+
+        public static readonly DiagnosticArm SpecifiesReturningItemActivatedProgramProcedure = new(DiagnosticCatalog.CallReturningConformance,
+            "{0} specifies a RETURNING item but the activated program's procedure division header declares none ({1})");
+
+        public static readonly DiagnosticArm ReturningDoesNotConformActivatedProgram = new(DiagnosticCatalog.CallReturningConformance,
+            "{0} RETURNING '{1}' does not conform to the activated program's returning item '{2}': {3} ({4} via {5})");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.StatementOperandRule"/>.</summary>
@@ -231,6 +1000,90 @@ public static partial class DiagnosticArms
             "RETURN '{0}' — file-name-1 shall be described by a sort-merge (SD) file description entry in the data division "
             + "({rule0}); this file is described by an FD",
             new ArmCitation(null, "§2023:14.9.34.3 SR1", "§2002:14.8.32.2 SR2", "§2014:14.9.32.2 SR1"));
+
+        public static readonly DiagnosticArm InspectOperandFigurativeConstantOtherThan = new(DiagnosticCatalog.StatementOperandRule,
+            "INSPECT operand '{0}' is a figurative constant other than ZERO, but identifier-1 is of class boolean, and only the "
+            + "figurative constant ZERO may be specified there (ISO {cite0})",
+            new ArmCitation("§2002:14.8.21.2 SR3", "§2023:14.9.22.3 SR3", "§2002:14.8.21.2 SR3", "§2014:14.9.21.2 SR3"));
+
+        public static readonly DiagnosticArm InspectOperandZeroLengthLiteralLiteral = new(DiagnosticCatalog.StatementOperandRule,
+            "INSPECT operand '{0}' is a zero-length literal, which {cite0}",
+            new ArmCitation("a nonnumeric literal is not: it is 1 through 160 characters in length (§1985:IV.4.2.2.2.1)", "literal-1 through literal-5 shall not be (ISO §2023:14.9.22.3 SR3)", "an alphanumeric literal is not: its length \"shall be greater than zero\" (ISO §2002:8.3.1.2.1.2 SR1)", "literal-1 through literal-5 shall not be (ISO §2014:14.9.21.2 SR3)"));
+
+        public static readonly DiagnosticArm InspectOperandFigurativeConstantBeginsWord = new(DiagnosticCatalog.StatementOperandRule,
+            "INSPECT operand '{0}' is a figurative constant that begins with the {cite0} ({1})",
+            new ArmCitation("word ALL, which each literal must not be", "word ALL, which literal-1, literal-2, literal-3 and literal-4 shall not be", "word ALL, which literal-1, literal-2, literal-3 and literal-4 shall not be", "word ALL, which literal-1, literal-2, literal-3 and literal-4 shall not be"));
+
+        public static readonly DiagnosticArm InspectOperandNumericConstantNameEach = new(DiagnosticCatalog.StatementOperandRule,
+            "INSPECT operand '{0}' is a numeric constant-name; each INSPECT literal shall be an alphanumeric, boolean, or national "
+            + "literal (ISO {cite0}, {cite1})",
+            new ArmCitation("§2002:14.8.21.2 SR3", "§2023:14.9.22.3 SR3", "§2002:14.8.21.2 SR3", "§2014:14.9.21.2 SR3"),
+            new ArmCitation("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", "§2002:13.9.2 SR2", "§2014:13.10.2 SR2"));
+
+        public static readonly DiagnosticArm InspectOperandNumericLiteralEachInspect = new(DiagnosticCatalog.StatementOperandRule,
+            "INSPECT operand '{0}' is a numeric literal; each INSPECT literal {cite0} ({1})",
+            new ArmCitation("must be a nonnumeric literal", "shall be an alphanumeric, boolean, or national literal", "shall be an alphanumeric, boolean, or national literal", "shall be an alphanumeric, boolean, or national literal"));
+
+        public static readonly DiagnosticArm ReportName1DefinedReportDescription = new(DiagnosticCatalog.StatementOperandRule,
+            "{0} '{1}': report-name-1 shall be defined by a report description entry in the report section ({2}){3}");
+
+        public static readonly DiagnosticArm NamesNeitherDetailReportGroupNor = new(DiagnosticCatalog.StatementOperandRule,
+            "{0}: '{1}' names neither a detail report group ({rule0}) nor a report description entry (SR2){2}",
+            new ArmCitation(null, "§2023:14.9.16.3 SR1", "§2002:14.8.15.2 SR1", "§2014:14.9.15.2 SR1"));
+
+        public static readonly DiagnosticArm Identifier14DescribesUnsignedNumericItem = new(DiagnosticCatalog.StatementOperandRule,
+            "SET CONTENT OF '{0}' TO {1} SIGN {2}: identifier-14 describes an unsigned numeric item, for which the SIGN phrase "
+            + "shall not be specified ({rule0})",
+            new ArmCitation("§2014:14.9.35.2 SR31a", "§2014:14.9.35.2 SR31a", null, null));
+
+        public static readonly DiagnosticArm CurrentNumberOccurrencesCannotAddressed = new(DiagnosticCatalog.StatementOperandRule,
+            "SORT of table '{0}': its current number of occurrences cannot be addressed ({rule0})",
+            new ArmCitation("§2023:14.9.40.4 GR20", "§2023:14.9.40.4 GR20", null, null));
+
+        public static readonly DiagnosticArm IfDataItemIdentifiedKeyData = new(DiagnosticCatalog.StatementOperandRule,
+            "SORT table key '{0}': \"If the data item identified by a key data-name is subordinate to data-name-2, it shall not be "
+            + "described with an OCCURS clause, and it shall not be subordinate to an entry that is also subordinate to data-name-2 "
+            + "and contains an OCCURS clause\" ({rule0})",
+            new ArmCitation("§2002:14.8.36.2 SR14e", "§2023:14.9.40.3 SR14e", "§2002:14.8.36.2 SR14e", "§2014:14.9.36.2 SR14e"));
+
+        public static readonly DiagnosticArm StringSendingOperandFigurativeConstantBegins = new(DiagnosticCatalog.StatementOperandRule,
+            "STRING sending operand '{0}' is a figurative constant that begins with the word ALL, which literal-1 {cite0} ({rule1})",
+            new ArmCitation("must not be", "shall not be", "shall not be", "shall not be"),
+            new ArmCitation(null, "§2023:14.9.43.3 SR2", "§2002:14.8.39.2 SR2", "§2014:14.9.39.2 SR2"));
+
+        public static readonly DiagnosticArm DelimiterFigurativeConstantBeginsWordAll = new(DiagnosticCatalog.StatementOperandRule,
+            "STRING DELIMITED BY '{0}{1}': the delimiter is a figurative constant that begins with the word ALL, which literal-2 "
+            + "{cite0} ({rule1})",
+            new ArmCitation("must not be", "shall not be", "shall not be", "shall not be"),
+            new ArmCitation(null, "§2023:14.9.43.3 SR2", "§2002:14.8.39.2 SR2", "§2014:14.9.39.2 SR2"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ProgramPrototypeUndeclared"/>.</summary>
+    public static class ProgramPrototypeUndeclared
+    {
+        public static readonly DiagnosticArm NotProgramPrototype = new(DiagnosticCatalog.ProgramPrototypeUndeclared,
+            "{0} {1}: '{1}' is not a program prototype — {2}{3}");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CallByValueLiteralKind"/>.</summary>
+    public static class CallByValueLiteralKind
+    {
+        public static readonly DiagnosticArm Literal2NumericLiteral = new(DiagnosticCatalog.CallByValueLiteralKind,
+            "CALL USING {0} with {1}: literal-2 shall be a NUMERIC literal ({2})");
+
+        public static readonly DiagnosticArm ArgumentRequiresLiteral2NumericLiteral = new(DiagnosticCatalog.CallByValueLiteralKind,
+            "CALL USING {0} with {1}: the argument is the {2}, and {3} requires literal-2 to be a numeric literal when it or its "
+            + "corresponding formal parameter is specified with the BY VALUE phrase");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ReadIgnoringWithLock"/>.</summary>
+    public static class ReadIgnoringWithLock
+    {
+        public static readonly DiagnosticArm LockPhraseNotSpecifiedSameRead = new(DiagnosticCatalog.ReadIgnoringWithLock,
+            "READ on file '{0}': the LOCK phrase shall not be specified in the same READ statement as the IGNORING LOCK phrase "
+            + "({rule0}). WITH NO LOCK is a DIFFERENT phrase ({cite1} b)/d)) and may be combined with IGNORING LOCK.",
+            new ArmCitation("§2023:14.9.30.3 SR3", "§2023:14.9.30.3 SR3", null, null),
+            new ArmCitation("§2023:14.9.30.4 GR11", "§2023:14.9.30.4 GR11", null, null));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.FormatRequiredPhraseOmitted"/>.</summary>
@@ -249,6 +1102,90 @@ public static partial class DiagnosticArms
             "WRITE BEFORE and AFTER ADVANCING PAGE: the BEFORE and AFTER phrases shall not both be specified if the PAGE phrase is "
             + "specified ({rule0})",
             new ArmCitation("§2023:14.9.51.3 SR17", "§2023:14.9.51.3 SR17", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.FromPhraseFunctionClass"/>.</summary>
+    public static class FromPhraseFunctionClass
+    {
+        public static readonly DiagnosticArm FunctionResultCategory = new(DiagnosticCatalog.FromPhraseFunctionClass,
+            "{0} {1}: {2} — this function's result is of category {3}");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.MoveVariableLengthIncompatible"/>.</summary>
+    public static class MoveVariableLengthIncompatible
+    {
+        public static readonly DiagnosticArm RequiresTwoGroupsCompatibleSpecified = new(DiagnosticCatalog.MoveVariableLengthIncompatible,
+            "MOVE involving the variable-length group '{0}': {1} — ISO {cite0} requires the two groups to be compatible as "
+            + "specified in {cite1}{2}",
+            new ArmCitation("§2014:14.9.24.2 SR9", "§2023:14.9.25.3 SR9", "§2014:14.9.24.2 SR9", "§2014:14.9.24.2 SR9"),
+            new ArmCitation("§2014:8.5.1.9", "§2023:8.5.1.12", "§2014:8.5.1.9", "§2014:8.5.1.9"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SetContentNotNumeric"/>.</summary>
+    public static class SetContentNotNumeric
+    {
+        public static readonly DiagnosticArm Identifier14ReferenceNumericDataItem = new(DiagnosticCatalog.SetContentNotNumeric,
+            "SET CONTENT OF '{0}' TO {1}: identifier-14 shall reference a numeric data item ({rule0})",
+            new ArmCitation("§2014:14.9.35.2 SR31", "§2023:14.9.39.3 SR31", "§2014:14.9.35.2 SR31", "§2014:14.9.35.2 SR31"));
+
+        public static readonly DiagnosticArm Identifier14ReferenceNumericDataItem2 = new(DiagnosticCatalog.SetContentNotNumeric,
+            "SET CONTENT OF '{0}' TO NEAREST-TO-ZERO: identifier-14 shall reference a numeric data item ({rule0})",
+            new ArmCitation("§2014:14.9.35.2 SR31", "§2023:14.9.39.3 SR31", "§2014:14.9.35.2 SR31", "§2014:14.9.35.2 SR31"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SetContentSignRequired"/>.</summary>
+    public static class SetContentSignRequired
+    {
+        public static readonly DiagnosticArm ItemPositiveNegativeValuesFarthestFrom = new(DiagnosticCatalog.SetContentSignRequired,
+            "SET CONTENT OF '{0}' TO FARTHEST-FROM-ZERO: this item's positive and negative values farthest from zero are {1} and "
+            + "{2}, whose absolute values differ, so the SIGN phrase shall be specified ({rule0})",
+            new ArmCitation("§2014:14.9.35.2 SR31b", "§2023:14.9.39.3 SR31a", "§2014:14.9.35.2 SR31b", "§2014:14.9.35.2 SR31b"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SetContentNotStandardFloat"/>.</summary>
+    public static class SetContentNotStandardFloat
+    {
+        public static readonly DiagnosticArm Identifier14ReferenceDataItemDescribed = new(DiagnosticCatalog.SetContentNotStandardFloat,
+            "SET CONTENT OF '{0}' TO {1}: identifier-14 shall reference a data item described with a standard floating-point usage "
+            + "— FLOAT-BINARY-32/-64/-128 (ISO {cite0}) or FLOAT-DECIMAL-16/-34 ({cite1}). FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, "
+            + "COMP-1 and COMP-2 are floating-point but not STANDARD floating-point, and carry no {cite2} basic interchange format "
+            + "for the canonical representation to be taken from (ISO {cite3})",
+            new ArmCitation("§2014:4", "§2023:3.166", "§2014:4", "§2014:4"),
+            new ArmCitation("§2014:4", "§2023:3.167", "§2014:4", "§2014:4"),
+            new ArmCitation("ISO/IEC/IEEE 60559:2011", "ISO/IEC 60559:2020", "ISO/IEC/IEEE 60559:2011", "ISO/IEC/IEEE 60559:2011"),
+            new ArmCitation("§2014:14.9.35.2 SR32", "§2023:14.9.39.3 SR32", "§2014:14.9.35.2 SR32", "§2014:14.9.35.2 SR32"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.PrototypePointerSignature"/>.</summary>
+    public static class PrototypePointerSignature
+    {
+        public static readonly DiagnosticArm ReceivingFunctionPointersRestrictedFunctionPrototypes = new(DiagnosticCatalog.PrototypePointerSignature,
+            "SET '{0}' '{1}' TO ADDRESS OF FUNCTION: the receiving function-pointers are restricted to function-prototypes '{2}' "
+            + "and '{3}', which do not have the same signature, so one sender cannot satisfy both ({4})");
+
+        public static readonly DiagnosticArm ReceivingFunctionPointerRestrictedFunctionPrototype = new(DiagnosticCatalog.PrototypePointerSignature,
+            "SET '{0}' TO ADDRESS OF FUNCTION {1}: the receiving function-pointer is restricted to function-prototype '{2}' and "
+            + "the function-address-identifier has the characteristics of a function-pointer restricted to '{1}' ({rule0}), and the "
+            + "two do not have the same signature ({3})",
+            new ArmCitation("§2014:8.4.2.12.3 GR3", "§2023:8.4.3.12.4 GR3", "§2014:8.4.2.12.3 GR3", "§2014:8.4.2.12.3 GR3"));
+
+        public static readonly DiagnosticArm ReceivingProgramPointersRestrictedProgramPrototypes = new(DiagnosticCatalog.PrototypePointerSignature,
+            "SET '{0}' '{1}' TO ADDRESS OF PROGRAM: the receiving program-pointers are restricted to program-prototypes '{2}' and "
+            + "'{3}', which do not have the same signature, so one sender cannot satisfy both ({rule0})",
+            new ArmCitation("§2023:14.9.39.3 SR22", "§2023:14.9.39.3 SR22", null, null));
+
+        public static readonly DiagnosticArm ReceivingProgramPointerRestrictedProgramPrototype = new(DiagnosticCatalog.PrototypePointerSignature,
+            "SET '{0}' TO ADDRESS OF PROGRAM {1}: the receiving program-pointer is restricted to program-prototype '{2}' and the "
+            + "program-address-identifier has the characteristics of a program-pointer restricted to '{1}' ({rule0}), and the two do "
+            + "not have the same signature ({rule1})",
+            new ArmCitation("§2023:8.4.3.13.4 GR3", "§2023:8.4.3.13.4 GR3", null, null),
+            new ArmCitation("§2023:14.9.39.3 SR22", "§2023:14.9.39.3 SR22", null, null));
+
+        public static readonly DiagnosticArm ReceivingProgramPointerRestrictedProgramPrototype2 = new(DiagnosticCatalog.PrototypePointerSignature,
+            "{0}: the receiving program-pointer is restricted to program-prototype '{1}', and {2}");
+
+        public static readonly DiagnosticArm Set = new(DiagnosticCatalog.PrototypePointerSignature,
+            "SET '{0}' TO '{1}': {2}");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.SearchAllTableNoKeyPhrase"/>.</summary>
@@ -311,6 +1248,35 @@ public static partial class DiagnosticArms
             + "area, so which type the area holds is not decidable from the statement.");
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.InitializeTargetClass"/>.</summary>
+    public static class InitializeTargetClass
+    {
+        public static readonly DiagnosticArm InitializeIdentifier1ClassIndexOne = new(DiagnosticCatalog.InitializeTargetClass,
+            "INITIALIZE '{0}' — identifier-1 is {cite0}",
+            new ArmCitation("an index data item, and \"An index data item may not appear as an operand of an INITIALIZE statement\" (§1985:VI.6.17.3 SR5); only a SEARCH or SET statement, a relation condition and the USING phrase of a Procedure Division header or CALL statement may reference one (§1985:VI.5.14.3 SR5)", "of class index, the one class ISO §2023:14.9.20.3 SR1's list excludes (it admits a strongly-typed item and classes alphabetic, alphanumeric, boolean, message-tag, national, numeric, object and pointer); only SET, SEARCH, a relation condition and the argument positions of §2023:13.18.60.3 SR10 may reference an index data item", "of class index, the one class ISO §2002:14.8.19.2 SR1's list excludes (it admits a strongly-typed item and classes alphabetic, alphanumeric, boolean, national, numeric, object and pointer); only SET, SEARCH, a relation condition and the argument positions of §2002:13.16.58.2 SR9 may reference an index data item", "of class index, the one class ISO §2014:14.9.19.2 SR1's list excludes (it admits a strongly-typed item and classes alphabetic, alphanumeric, boolean, national, numeric, object and pointer); only SET, SEARCH, a relation condition and the argument positions of §2014:13.18.60.2 SR10 may reference an index data item"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.InitializeReplacingMoveInvalid"/>.</summary>
+    public static class InitializeReplacingMoveInvalid
+    {
+        public static readonly DiagnosticArm InitializeReplacing = new(DiagnosticCatalog.InitializeReplacingMoveInvalid,
+            "INITIALIZE REPLACING BY {0}: {cite0}",
+            new ArmCitation("§1985:VI.6.17.3 SR5: \"An index data item may not appear as an operand of an INITIALIZE statement\"", "ISO §2023:14.9.20.3 SR4 requires the implicit MOVE to be valid, and {1}", "ISO §2002:14.8.19.2 SR3 requires the implicit MOVE to be valid, and {1}", "ISO §2014:14.9.19.2 SR3 requires the implicit MOVE to be valid, and {1}"));
+
+        public static readonly DiagnosticArm RequiresMoveItemCategoryValid = new(DiagnosticCatalog.InitializeReplacingMoveInvalid,
+            "INITIALIZE REPLACING {0} DATA BY {1}: {rule0} requires that `MOVE {1} TO <an item of category {2}>` be valid, and {3}",
+            new ArmCitation("§1985:VI.6.17.3 SR2", "§2023:14.9.20.3 SR4", "§2002:14.8.19.2 SR3", "§2014:14.9.19.2 SR3"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SetFalseWithoutFalsePhrase"/>.</summary>
+    public static class SetFalseWithoutFalsePhrase
+    {
+        public static readonly DiagnosticArm ValueClauseConditionNameWritesNo = new(DiagnosticCatalog.SetFalseWithoutFalsePhrase,
+            "SET '{0}' TO FALSE: the VALUE clause of condition-name '{0}' writes no WHEN SET TO FALSE phrase, so there is no "
+            + "literal-4 to place in the conditional variable ({rule0})",
+            new ArmCitation("§2002:14.8.35.2 SR7", "§2023:14.9.39.3 SR7", "§2002:14.8.35.2 SR7", "§2014:14.9.35.2 SR7"));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.ReturnInGlobalDeclarative"/>.</summary>
     public static class ReturnInGlobalDeclarative
     {
@@ -326,6 +1292,75 @@ public static partial class DiagnosticArms
             new ArmCitation("", " or a WHEN phrase of a PERFORM statement", "", ""));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.EvaluateSelectionObjectCount"/>.</summary>
+    public static class EvaluateSelectionObjectCount
+    {
+        public static readonly DiagnosticArm WhenPhraseWritesSelectionEvaluateStatement = new(DiagnosticCatalog.EvaluateSelectionObjectCount,
+            "the WHEN phrase '{0}' writes {1} selection {2} but the EVALUATE statement has {3} selection {4}; {rule0} requires the "
+            + "two counts to be equal (write ANY for a position the phrase does not test — {cite1})",
+            new ArmCitation(null, "§2023:14.9.13.3 SR2", "§2002:14.8.12.2 SR2", "§2014:14.9.12.2 SR2"),
+            new ArmCitation("§1985:VI.6.13.3 SR6c", "SR7 c", "SR7 c", "SR7 c"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.EvaluateRangeOperandInvalid"/>.</summary>
+    public static class EvaluateRangeOperandInvalid
+    {
+        public static readonly DiagnosticArm OperandRangeExpressionClassExcludesClass = new(DiagnosticCatalog.EvaluateRangeOperandInvalid,
+            "the {0} operand of the range-expression '{1}' is of class {2}; {rule0} {cite1}",
+            new ArmCitation("§2023:14.9.13.3 SR4", "§2023:14.9.13.3 SR4", "§2002:14.8.12.2 SR4", "§2014:14.9.12.2 SR4"),
+            new ArmCitation("excludes class boolean, object and pointer from a range-expression", "excludes class boolean, message-tag, object and pointer from a range-expression", "excludes class boolean, object and pointer from a range-expression", "excludes class boolean, object and pointer from a range-expression"));
+
+        public static readonly DiagnosticArm TwoOperandsRangeExpressionClassClass = new(DiagnosticCatalog.EvaluateRangeOperandInvalid,
+            "the two operands of the range-expression '{0}' are of class {1} and class {2}; {rule0} requires them to be of the "
+            + "same class ({cite1} — CLASS, not category, so alphabetic and alphanumeric are two classes)",
+            new ArmCitation(null, "§2023:14.9.13.3 SR4", "§2002:14.8.12.2 SR4", "§2014:14.9.12.2 SR4"),
+            new ArmCitation("§1985:IV.4.3.3", "§2023:8.5.2.1 Table 2", "§2002:8.5.2 Table 3", "§2014:8.5.2 Table 3"));
+
+        public static readonly DiagnosticArm TwoOperandsRangeExpressionClassClassShare = new(DiagnosticCatalog.EvaluateRangeOperandInvalid,
+            "the two operands of the range-expression '{0}' are of class {1} and class {2}, which share no class; {rule0} requires "
+            + "them to be of the same class (a figurative constant other than ZERO represents a character value, {cite1})",
+            new ArmCitation(null, "§2023:14.9.13.3 SR4", "§2002:14.8.12.2 SR4", "§2014:14.9.12.2 SR4"),
+            new ArmCitation("§1985:IV.4.2.2.2.3", "§2023:8.3.3.6.4 GR1", "§2002:8.3.1.2.5.3 GR1", "§2014:8.3.1.2.5.3 GR1"));
+
+        public static readonly DiagnosticArm OperandRangeExpressionReferencesVariableLength = new(DiagnosticCatalog.EvaluateRangeOperandInvalid,
+            "the {0} operand of the range-expression '{1}' references '{2}', a variable-length group ({rule0} — a dynamic-length "
+            + "elementary item or a dynamic-capacity table is subordinate to it); {rule1} forbids either end of a range-expression "
+            + "to reference one",
+            new ArmCitation("§2014:8.5.1.9", "§2023:8.5.1.12.1", "§2014:8.5.1.9", "§2014:8.5.1.9"),
+            new ArmCitation("§2014:14.9.12.2 SR9", "§2023:14.9.13.3 SR9", "§2014:14.9.12.2 SR9", "§2014:14.9.12.2 SR9"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SetNoFormatAdmitsReceiver"/>.</summary>
+    public static class SetNoFormatAdmitsReceiver
+    {
+        public static readonly DiagnosticArm NoSetGeneralFormatAdmitsReceiving = new(DiagnosticCatalog.SetNoFormatAdmitsReceiver,
+            "SET {0} {1} {2}: no SET general format admits this receiving operand list — {3}, and {4} ({5})");
+
+        public static readonly DiagnosticArm Set = new(DiagnosticCatalog.SetNoFormatAdmitsReceiver,
+            "SET '{0}': {1}, and '{2}' is {3} ({4})");
+
+        public static readonly DiagnosticArm Set2 = new(DiagnosticCatalog.SetNoFormatAdmitsReceiver,
+            "SET {0}: {1}");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SetLiteralAmountOutOfRange"/>.</summary>
+    public static class SetLiteralAmountOutOfRange
+    {
+        public static readonly DiagnosticArm Set = new(DiagnosticCatalog.SetLiteralAmountOutOfRange,
+            "SET '{0}' {1} {2}: {3} ({4})");
+
+        public static readonly DiagnosticArm Set2 = new(DiagnosticCatalog.SetLiteralAmountOutOfRange,
+            "SET {0}'{1}' TO {2}: {3} ({4})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.PerformVaryingOperandRule"/>.</summary>
+    public static class PerformVaryingOperandRule
+    {
+        public static readonly DiagnosticArm PerformVaryingOperandViolates = new(DiagnosticCatalog.PerformVaryingOperandRule,
+            "the PERFORM VARYING {0} operand '{1}' violates {rule0}",
+            new ArmCitation("§1985:VI.6.21.3 {2}: \"{3}\"", "§2023:14.9.28.3 {4}: \"{5}\"", "§2002:14.8.27.2 {6}: \"{5}\"", "§2014:14.9.27.2 {6}: \"{5}\""));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.PerformRangeDeclaratives"/>.</summary>
     public static class PerformRangeDeclaratives
     {
@@ -336,6 +1371,61 @@ public static partial class DiagnosticArms
             + "of the one declarative section.",
             new ArmCitation("\"Where procedure-name-1 and procedure-name-2 are both specified and either is the name of a procedure in the declaratives portion of the Procedure Division, both must be procedure-names in the same declarative section\" (§1985:VI.6.21.3 SR11)", "\"When procedure-name-1 and procedure-name-2 are both specified and either is the name of a procedure in the declaratives portion of the procedure division, both shall be procedure-names in the same declarative section\" (ISO §2023:14.9.28.3 SR11)", "\"When procedure-name-1 and procedure-name-2 are both specified and either is the name of a procedure in the declaratives portion of the procedure division, both shall be procedure-names in the same declarative section\" (ISO §2002:14.8.27.2 SR9)", "\"When procedure-name-1 and procedure-name-2 are both specified and either is the name of a procedure in the declaratives portion of the procedure division, both shall be procedure-names in the same declarative section\" (ISO §2014:14.9.27.2 SR9)"),
             new ArmCitation("§1985:VI.6.21.4 GR7 — control is transferred to \"the first statement of the specified set of statements\"", "§2023:14.9.28.4 GR4 — \"all statements beginning with the first statement of procedure-name-1 and ending with the last statement of procedure-name-2\"", "§2002:14.8.27.3 GR2 — \"all statements beginning with the first statement of procedure-name-1 and ending with the last statement of procedure-name-2\"", "§2014:14.9.27.3 GR2 — \"all statements beginning with the first statement of procedure-name-1 and ending with the last statement of procedure-name-2\""));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.InvokeOmittedNeedsOptional"/>.</summary>
+    public static class InvokeOmittedNeedsOptional
+    {
+        public static readonly DiagnosticArm OmittedArgumentCorrespondsFormalParameterMethod = new(DiagnosticCatalog.InvokeOmittedNeedsOptional,
+            "{0} \"{1}\": the OMITTED argument corresponds to formal parameter '{2}', which the method's procedure division header "
+            + "does not describe with the OPTIONAL phrase ({rule0})",
+            new ArmCitation("§2023:14.9.23.3 SR18", "§2023:14.9.23.3 SR18", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.WriteAdvancingMnemonicNotFeature"/>.</summary>
+    public static class WriteAdvancingMnemonicNotFeature
+    {
+        public static readonly DiagnosticArm MnemonicNameWhenMnemonicName1 = new(DiagnosticCatalog.WriteAdvancingMnemonicNotFeature,
+            "WRITE ADVANCING '{0}': '{0}' is the mnemonic-name of the {1} '{2}' — {cite0}",
+            new ArmCitation("\"When mnemonic-name-1 is specified, the name is associated with a particular feature specified by the implementor\" (§1985:VII.4.7.3 SR6), and a mnemonic-name that is not a feature's may not be specified in WRITE (§1985:VI.4.5.3 SR1, SR2)", "\"When mnemonic-name-1 is specified, the name is associated with a feature-name specified by the implementor\" (ISO §2023:14.9.51.3 SR16), and a mnemonic-name that is not a feature-name's may not be specified in WRITE (§2023:12.3.7.3 SR5, SR7)", "\"When mnemonic-name-1 is specified, the name is associated with a feature-name specified by the implementor\" (ISO §2002:14.8.47.2 SR16), and a mnemonic-name that is not a feature-name's may not be specified in WRITE (§2002:12.2.6.2 SR5, SR7)", "\"When mnemonic-name-1 is specified, the name is associated with a feature-name specified by the implementor\" (ISO §2014:14.9.47.2 SR16), and a mnemonic-name that is not a feature-name's may not be specified in WRITE (§2014:12.3.6.2 SR5, SR7)"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CharacterOperandClassMix"/>.</summary>
+    public static class CharacterOperandClassMix
+    {
+        public static readonly DiagnosticArm Inspect = new(DiagnosticCatalog.CharacterOperandClassMix,
+            "INSPECT '{0}' {1} ({2})");
+
+        public static readonly DiagnosticArm StringInto = new(DiagnosticCatalog.CharacterOperandClassMix,
+            "STRING INTO '{0}' {1} ({2})");
+
+        public static readonly DiagnosticArm Unstring = new(DiagnosticCatalog.CharacterOperandClassMix,
+            "UNSTRING '{0}' {1} ({2})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SearchVaryingOperand"/>.</summary>
+    public static class SearchVaryingOperand
+    {
+        public static readonly DiagnosticArm SearchVaryingIdentifier2SubscriptedFirst = new(DiagnosticCatalog.SearchVaryingOperand,
+            "SEARCH VARYING identifier-2 '{0}' is subscripted by '{1}', the first index-name in the INDEXED phrase of '{2}'s "
+            + "OCCURS clause, which {rule0} prohibits",
+            new ArmCitation(null, "§2023:14.9.37.3 SR5", "§2002:14.8.34.2 SR3", "§2014:14.9.34.2 SR3"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SetIndexAssignmentOperand"/>.</summary>
+    public static class SetIndexAssignmentOperand
+    {
+        public static readonly DiagnosticArm SenderNeitherIdentifier2Identifier2 = new(DiagnosticCatalog.SetIndexAssignmentOperand,
+            "SET {0} TO '{1}': the sender is {cite0}",
+            new ArmCitation("not identifier-2 — §1985:VI.6.23.3 SR2: \"Identifier-1 and identifier-2 must each reference an index data item or an elementary item described as an integer\" — nor integer-1", "neither identifier-2 — ISO §2023:14.9.39.3 SR2: \"Identifier-2 shall reference a data item of class index\" — nor a numeric operand of arithmetic-expression-1 (ISO §2023:8.8.1.1)", "neither identifier-2 — ISO §2002:14.8.35.2 SR2: \"Identifier-2 shall reference a data item of class index\" — nor a numeric operand of arithmetic-expression-1 (ISO §2002:8.8.1)", "neither identifier-2 — ISO §2014:14.9.35.2 SR2: \"Identifier-2 shall reference a data item of class index\" — nor a numeric operand of arithmetic-expression-1 (ISO §2014:8.8.1)"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.WriteAdvancingOperand"/>.</summary>
+    public static class WriteAdvancingOperand
+    {
+        public static readonly DiagnosticArm WriteAdvancingInteger1UnsignedInteger = new(DiagnosticCatalog.WriteAdvancingOperand,
+            "WRITE ADVANCING integer-1 '{0}' shall be an unsigned integer literal, positive or zero ({cite0}",
+            new ArmCitation("§1985:VII.4.7.3 SR5; §1985:III.2 — an integer \"must be neither signed nor zero unless explicitly allowed by the rules for that format\"), or identifier-2 an integer data item (SR4)", "ISO §2023:14.9.51.3 SR15; §2023:5.5 — integer-n \"shall be unsigned and nonzero unless otherwise specified\"), or identifier-2 an integer data item (SR14)", "ISO §2002:14.8.47.2 SR15; §2002:5.4 — integer-n \"shall be unsigned and non-zero unless otherwise specified\"), or identifier-2 an integer data item (SR14)", "ISO §2014:14.9.47.2 SR15; §2014:5.5 — integer-n \"shall be unsigned and nonzero unless otherwise specified\"), or identifier-2 an integer data item (SR14)"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.OpenReportFileMode"/>.</summary>
@@ -394,6 +1484,30 @@ public static partial class DiagnosticArms
             + "and shall appear in a sentence by itself ({0}); this one is {1}");
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.UseBeforeReportingRestriction"/>.</summary>
+    public static class UseBeforeReportingRestriction
+    {
+        public static readonly DiagnosticArm StatementUseBeforeReportingDeclarativeSection = new(DiagnosticCatalog.UseBeforeReportingRestriction,
+            "{0}: this statement is in USE BEFORE REPORTING declarative section '{1}' — \"The GENERATE, INITIATE, or TERMINATE "
+            + "statements {cite0} not appear in a paragraph within a USE BEFORE REPORTING procedure\" ({rule1})",
+            new ArmCitation("must", "shall", "shall", "shall"),
+            new ArmCitation(null, "§2023:14.9.49.3 SR10", "§2002:14.8.45.2 SR10", "§2014:14.9.45.2 SR10"));
+
+        public static readonly DiagnosticArm StatementAltersControlDataItemUse = new(DiagnosticCatalog.UseBeforeReportingRestriction,
+            "this statement alters control data item '{0}' in USE BEFORE REPORTING declarative section '{1}' — \"A USE BEFORE "
+            + "REPORTING procedure {cite0} not alter the value of any control data item\" ({rule1})",
+            new ArmCitation("must", "shall", "shall", "shall"),
+            new ArmCitation(null, "§2023:14.9.49.3 SR11", "§2002:14.8.45.2 SR11", "§2014:14.9.45.2 SR11"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ContainedReportFileNotGlobal"/>.</summary>
+    public static class ContainedReportFileNotGlobal
+    {
+        public static readonly DiagnosticArm ReportDefinedContainingProgramFileDescription = new(DiagnosticCatalog.ContainedReportFileNotGlobal,
+            "{0}: report '{1}' is defined in a containing program and its file description entry '{2}' does not contain a GLOBAL "
+            + "clause; the file description entry associated with a containing program's report shall contain a GLOBAL clause ({3})");
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.SearchEndSearchNextSentence"/>.</summary>
     public static class SearchEndSearchNextSentence
     {
@@ -401,6 +1515,84 @@ public static partial class DiagnosticArms
             "{0}: the END-SEARCH phrase is specified and a WHEN phrase's body is NEXT SENTENCE — \"If the {cite0}). Write CONTINUE "
             + "in that WHEN phrase, or remove END-SEARCH and end the sentence with a period.",
             new ArmCitation("END-SEARCH phrase is specified, the NEXT SENTENCE phrase must not be specified\" (§1985:VI.6.22.3 SR5", "END-SEARCH phrase is specified, the NEXT SENTENCE phrase shall not be specified\" (ISO §2023:14.9.37.3 SR4", "END-SEARCH phrase is specified, the NEXT SENTENCE phrase shall not be specified\" (ISO §2002:14.8.34.2 SR2", "END-SEARCH phrase is specified, the NEXT SENTENCE phrase shall not be specified\" (ISO §2014:14.9.34.2 SR2"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.NewWithoutBase"/>.</summary>
+    public static class NewWithoutBase
+    {
+        public static readonly DiagnosticArm ClassDoesNotInheritFromStandard = new(DiagnosticCatalog.NewWithoutBase,
+            "{0}: class '{1}' does not inherit from the standard class BASE, so its factory interface has no method New — New "
+            + "belongs to BASE's factory interface, BaseFactoryInterface ({2}), and a class has it only through INHERITS ({cite0}); "
+            + "write `INHERITS FROM BASE` in its CLASS-ID paragraph (or in a superclass's) with `CLASS BASE` in that class's "
+            + "REPOSITORY paragraph ({3})",
+            new ArmCitation("§2002:9.3.9", "§2023:9.3.9", "§2002:9.3.9", "§2014:9.3.9"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.InvokeOperandSection"/>.</summary>
+    public static class InvokeOperandSection
+    {
+        public static readonly DiagnosticArm Identifier3AddressIdentifierReferencePredefined = new(DiagnosticCatalog.InvokeOperandSection,
+            "INVOKE USING BY REFERENCE NULL: {0} — identifier-3 \"shall be an address-identifier or shall reference {1}\", and the "
+            + "predefined NULL ({cite0} / {cite1}) is neither; pass it BY CONTENT or BY VALUE",
+            new ArmCitation("§2002:8.4.2.7", "§2023:8.4.3.7", "§2002:8.4.2.7", "§2014:8.4.2.7"),
+            new ArmCitation("§2002:8.4.2.10", "§2023:8.4.3.10", "§2002:8.4.2.10", "§2014:8.4.2.10"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.InvokeArgumentZeroLengthLiteral"/>.</summary>
+    public static class InvokeArgumentZeroLengthLiteral
+    {
+        public static readonly DiagnosticArm ZeroLengthLiteral = new(DiagnosticCatalog.InvokeArgumentZeroLengthLiteral,
+            "{0} {1} is a zero-length literal; {cite0}",
+            new ArmCitation("ISO §2002:8.3.1.2.1.2 SR1: an alphanumeric literal's length \"shall be greater than zero\"", "ISO §2023:14.9.23.3 SR17: \"Literal-2 shall not be a zero-length literal\"", "ISO §2002:8.3.1.2.1.2 SR1: an alphanumeric literal's length \"shall be greater than zero\"", "ISO §2014:14.9.22.2 SR17: \"Literal-2 shall not be a zero-length literal\""));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SortMergePlacement"/>.</summary>
+    public static class SortMergePlacement
+    {
+        public static readonly DiagnosticArm MergeStatementNotAppearDeclarativeProcedure = new(DiagnosticCatalog.SortMergePlacement,
+            "a MERGE statement shall not appear in a declarative procedure ({rule0}",
+            new ArmCitation("§1985:XI.4.1.3 SR1: \"A MERGE statement may appear anywhere in the Procedure Division except in the declaratives portion\")", "§2023:14.9.24.3 SR1: \"A MERGE statement may appear anywhere in the procedure division except … in a declarative procedure\")", "§2002:14.8.23.2 SR1: \"A MERGE statement may appear anywhere in the procedure division except in the declaratives portion\")", "§2014:14.9.23.2 SR1: \"A MERGE statement may appear anywhere in the procedure division except in the declaratives portion\")"));
+
+        public static readonly DiagnosticArm SortStatementNotAppearDeclarativeProcedure = new(DiagnosticCatalog.SortMergePlacement,
+            "a SORT statement shall not appear in a declarative procedure ({rule0}",
+            new ArmCitation("§1985:XI.4.4.3 SR1: \"A SORT statement may appear anywhere in the Procedure Division except in the declarative portion\")", "§2023:14.9.40.3 SR3: \"A SORT statement shall not appear in imperative-statement-1 of an exception-checking PERFORM statement, in an input or output procedure, or in a declarative procedure\")", "§2002:14.8.36.2 SR1: \"A SORT statement may appear anywhere in the procedure division except that a format 1 SORT statement shall not appear in the declarative portion\")", "§2014:14.9.36.2 SR1: \"A SORT statement may appear anywhere in the procedure division except that a format 1 SORT statement shall not appear in the declarative portion\")"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.InvokeActiveClassSubordinate"/>.</summary>
+    public static class InvokeActiveClassSubordinate
+    {
+        public static readonly DiagnosticArm ThereNotItemSubordinateGroupItem = new(DiagnosticCatalog.InvokeActiveClassSubordinate,
+            "{0} '{1}' is a group item with the subordinate object reference '{2}' described with the ACTIVE-CLASS phrase "
+            + "({rule0}: \"there shall not be an item subordinate to that group item that is an object reference described with the "
+            + "ACTIVE-CLASS phrase\")",
+            new ArmCitation("§2023:14.9.23.3 SR13", "§2023:14.9.23.3 SR13", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.InvokeByValueOperandClass"/>.</summary>
+    public static class InvokeByValueOperandClass
+    {
+        public static readonly DiagnosticArm ValueOperandClass = new(DiagnosticCatalog.InvokeByValueOperandClass,
+            "{0}: BY VALUE operand '{1}' is of class {2}; {cite0}",
+            new ArmCitation("ISO §2002:14.8.22.2 SR15 admits only class numeric, object or pointer by value", "ISO §2023:14.9.23.3 SR15 admits only class message-tag, numeric, object or pointer by value", "ISO §2002:14.8.22.2 SR15 admits only class numeric, object or pointer by value", "ISO §2014:14.9.22.2 SR15 admits only class numeric, object or pointer by value"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ExceptionPerformFinallyTransferOut"/>.</summary>
+    public static class ExceptionPerformFinallyTransferOut
+    {
+        public static readonly DiagnosticArm TransfersControlOutPerformStatementWritten = new(DiagnosticCatalog.ExceptionPerformFinallyTransferOut,
+            "'{0}' transfers control out of the PERFORM statement, and it is written in the FINALLY phrase "
+            + "(imperative-statement-5) of an exception-checking PERFORM ({rule0})",
+            new ArmCitation("§2023:14.9.28.4 GR16", "§2023:14.9.28.4 GR16", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CallRestrictedProgramPointerSignature"/>.</summary>
+    public static class CallRestrictedProgramPointerSignature
+    {
+        public static readonly DiagnosticArm RestrictedProgramPointerDeclaredProgramPrototype = new(DiagnosticCatalog.CallRestrictedProgramPointerSignature,
+            "CALL {0} AS {1}: '{0}' is a restricted program-pointer declared with program-prototype '{2}', and the signature of "
+            + "'{2}' is not the same as the signature of program-prototype-name-1 '{1}' ({rule0}; {cite1})",
+            new ArmCitation("§2014:14.9.4.2 SR14", "§2023:14.9.4.3 SR14", "§2014:14.9.4.2 SR14", "§2014:14.9.4.2 SR14"),
+            new ArmCitation("§2014:13.18.60.3 GR24", "§2023:13.18.60.4 GR25", "§2002:13.16.58.3 GR17", "§2014:13.18.60.3 GR24"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.PerformUntilExitPlacement"/>.</summary>
@@ -413,6 +1605,114 @@ public static partial class DiagnosticArms
             + "VARYING phrase or either the TEST BEFORE or TEST AFTER phrase\" ({rule1})",
             new ArmCitation("§2023:14.9.28.4 GR1", "§2023:14.9.28.4 GR1", null, null),
             new ArmCitation("§2023:14.9.28.3 SR8", "§2023:14.9.28.3 SR8", null, null));
+
+        public static readonly DiagnosticArm UntilExitPhraseNotSpecifiedPerform = new(DiagnosticCatalog.PerformUntilExitPlacement,
+            "the UNTIL EXIT phrase is specified in a PERFORM statement with the VARYING phrase or a TEST BEFORE / TEST AFTER "
+            + "phrase: \"The UNTIL EXIT phrase shall not be specified in a PERFORM statement with or under a PERFORM statement with "
+            + "the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase\" ({rule0})",
+            new ArmCitation("§2023:14.9.28.3 SR8", "§2023:14.9.28.3 SR8", null, null));
+
+        public static readonly DiagnosticArm UntilExitPhraseNotSpecifiedPerformStatement = new(DiagnosticCatalog.PerformUntilExitPlacement,
+            "the UNTIL EXIT phrase is specified in a PERFORM statement under an inline PERFORM statement with the VARYING phrase "
+            + "or a TEST BEFORE / TEST AFTER phrase: \"The UNTIL EXIT phrase shall not be specified in a PERFORM statement with or "
+            + "under a PERFORM statement with the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase\" ({rule0})",
+            new ArmCitation("§2023:14.9.28.3 SR8", "§2023:14.9.28.3 SR8", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.EvaluateObjectNegationNotPermitted"/>.</summary>
+    public static class EvaluateObjectNegationNotPermitted
+    {
+        public static readonly DiagnosticArm SelectionObjectWritesNotBeforeWord = new(DiagnosticCatalog.EvaluateObjectNegationNotPermitted,
+            "the selection object '{0}' writes NOT before the word {1}; {cite0}",
+            new ArmCitation("§1985:VI.6.13.2 admits the bracketed NOT only before identifier-3, literal-3 and arithmetic-expression-1, with the THROUGH phrase that ends their range, never before {1}", "ISO §2023:14.9.13.2 admits the bracketed NOT only before identifier-2, literal-2, arithmetic-expression-2, boolean-expression-2 and a range-expression, never before {1}", "ISO §2002:14.8.12.1 admits the bracketed NOT only before identifier-2, literal-2, arithmetic-expression-2, boolean-expression-2 and a range-expression, never before {1}", "ISO §2014:14.9.12.1 admits the bracketed NOT only before identifier-2, literal-2, arithmetic-expression-2, boolean-expression-2 and a range-expression, never before {1}"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RaisingObjectOperandRule"/>.</summary>
+    public static class RaisingObjectOperandRule
+    {
+        public static readonly DiagnosticArm PredefinedNullReferencesNoObjectObject = new(DiagnosticCatalog.RaisingObjectOperandRule,
+            "{0} NULL: the predefined NULL references no object, and the object referenced by identifier-1 is what becomes the "
+            + "exception object in the activating runtime element ({1}; {rule0})",
+            new ArmCitation("§2002:14.8.13.3 GR3b", "§2023:14.9.18.4 GR1b.2", "§2002:14.8.13.3 GR3b", "§2014:14.9.13.3 GR3b"));
+
+        public static readonly DiagnosticArm Identifier1NotUniversalObjectReference = new(DiagnosticCatalog.RaisingObjectOperandRule,
+            "{0} '{1}': identifier-1 shall not be a UNIVERSAL object reference ({2})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.InvokeByValueLiteralNotNumeric"/>.</summary>
+    public static class InvokeByValueLiteralNotNumeric
+    {
+        public static readonly DiagnosticArm ValueLiteral2NumericLiteralWhen = new(DiagnosticCatalog.InvokeByValueLiteralNotNumeric,
+            "{0}: BY VALUE {1}: literal-2 shall be a numeric literal when it or its corresponding formal parameter is specified "
+            + "with the BY VALUE phrase ({rule0})",
+            new ArmCitation("§2002:14.8.22.2 SR16", "§2023:14.9.23.3 SR16", "§2002:14.8.22.2 SR16", "§2014:14.9.22.2 SR16"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.InvokeObjectDataByReference"/>.</summary>
+    public static class InvokeObjectDataByReference
+    {
+        public static readonly DiagnosticArm ReferenceArgumentObjectFactoryInstanceData = new(DiagnosticCatalog.InvokeObjectDataByReference,
+            "{0}: the BY REFERENCE argument '{1}' is OBJECT (factory/instance) data, which may not cross an INVOKE by reference "
+            + "({rule0}); {2}",
+            new ArmCitation("§2002:14.8.22.2 SR10", "§2023:14.9.23.3 SR10", "§2002:14.8.22.2 SR10", "§2014:14.9.22.2 SR10"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ValidateOperandForm"/>.</summary>
+    public static class ValidateOperandForm
+    {
+        public static readonly DiagnosticArm ValidateIdentifier1NotReferenceModified = new(DiagnosticCatalog.ValidateOperandForm,
+            "VALIDATE '{0}' — identifier-1 shall not be reference-modified ({rule0})",
+            new ArmCitation("", "§2023:14.9.50.3 SR1", "§2002:14.8.46.2 SR1", "§2014:14.9.46.2 SR1"));
+
+        public static readonly DiagnosticArm ValidateIdentifier1SpecialRegisterReference = new(DiagnosticCatalog.ValidateOperandForm,
+            "VALIDATE '{0}' — identifier-1 is a special register, and it shall reference a data item described in the file, "
+            + "linkage, local-storage, or working-storage section ({rule0})",
+            new ArmCitation("", "§2023:14.9.50.3 SR1", "§2002:14.8.46.2 SR1", "§2014:14.9.46.2 SR1"));
+
+        public static readonly DiagnosticArm ValidateIdentifier1ReferenceDataItem = new(DiagnosticCatalog.ValidateOperandForm,
+            "VALIDATE '{0}' — identifier-1 shall reference a data item described in the file, linkage, local-storage, or "
+            + "working-storage section ({rule0})",
+            new ArmCitation("", "§2023:14.9.50.3 SR1", "§2002:14.8.46.2 SR1", "§2014:14.9.46.2 SR1"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ValidateOperandDescription"/>.</summary>
+    public static class ValidateOperandDescription
+    {
+        public static readonly DiagnosticArm ValidateEntryContainsValidateStatusClause = new(DiagnosticCatalog.ValidateOperandDescription,
+            "VALIDATE '{0}' — the entry of '{1}' {2} and contains a VALIDATE-STATUS clause referencing identifier-1 or an item "
+            + "subordinate to it; the data description entry for the data item referenced by identifier-1 or any data item "
+            + "subordinate to identifier-1 shall not contain a VALIDATE-STATUS clause referencing identifier-1 or an item "
+            + "subordinate to identifier-1 ({rule0})",
+            new ArmCitation("", "§2023:14.9.50.3 SR3", "§2002:14.8.46.2 SR3", "§2014:14.9.46.2 SR3"));
+
+        public static readonly DiagnosticArm ValidateIdentifier1NotReference66 = new(DiagnosticCatalog.ValidateOperandDescription,
+            "VALIDATE '{0}' — identifier-1 shall not reference a 66-level entry ({rule0})",
+            new ArmCitation("", "§2023:14.9.50.3 SR4", "§2002:14.8.46.2 SR4", "§2014:14.9.46.2 SR4"));
+
+        public static readonly DiagnosticArm ValidateIdentifier1NotDescribedAny = new(DiagnosticCatalog.ValidateOperandDescription,
+            "VALIDATE '{0}' — identifier-1 shall not be described with the ANY LENGTH clause ({rule0})",
+            new ArmCitation("", "§2023:14.9.50.3 SR5", "§2002:14.8.46.2 SR5", "§2014:14.9.46.2 SR5"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SendPhrasesOfTwoFormats"/>.</summary>
+    public static class SendPhrasesOfTwoFormats
+    {
+        public static readonly DiagnosticArm SendWrittenOnlyFormat1Message = new(DiagnosticCatalog.SendPhrasesOfTwoFormats,
+            "SEND is written with {0}, which only Format 1 (to-message-server) prints, and with {1}, which only Format 2 "
+            + "(message-server-response) prints ({rule0}; {cite1}, SR4)",
+            new ArmCitation("§2023:14.9.38.2", "§2023:14.9.38.2", null, null),
+            new ArmCitation("§2023:14.9.38.3 SR2", "§2023:14.9.38.3 SR2", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.LockPhraseUnderAutomaticLocking"/>.</summary>
+    public static class LockPhraseUnderAutomaticLocking
+    {
+        public static readonly DiagnosticArm PhraseMayNotSpecifiedWhenFile = new(DiagnosticCatalog.LockPhraseUnderAutomaticLocking,
+            "{0} on file '{1}': the {2} phrase may not be specified when the file's LOCK MODE is AUTOMATIC — the lock is implicit "
+            + "({rule0} / {cite1} / {cite2})",
+            new ArmCitation("§2023:14.9.30.3 SR4", "§2023:14.9.30.3 SR4", null, null),
+            new ArmCitation("§2023:14.9.51.3 SR22", "§2023:14.9.51.3 SR22", null, null),
+            new ArmCitation("§2023:14.9.35.3 SR4", "§2023:14.9.35.3 SR4", null, null));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.OpenSharingAllRequiresLockMode"/>.</summary>
@@ -421,5 +1721,166 @@ public static partial class DiagnosticArms
         public static readonly DiagnosticArm OpenFileSharingAllOtherRequires = new(DiagnosticCatalog.OpenSharingAllRequiresLockMode,
             "OPEN of file '{0}' with SHARING WITH ALL OTHER requires the file to have a LOCK MODE clause ({rule0})",
             new ArmCitation("§2002:14.8.26.2 SR6", "§2023:14.9.27.3 SR8", "§2002:14.8.26.2 SR6", "§2014:14.9.26.2 SR6"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.PerformWhenFileUnknown"/>.</summary>
+    public static class PerformWhenFileUnknown
+    {
+        public static readonly DiagnosticArm WhenNamesUnknownFile = new(DiagnosticCatalog.PerformWhenFileUnknown,
+            "WHEN names unknown file '{0}' ({rule0})",
+            new ArmCitation("§2023:14.9.28.2 Format 3", "§2023:14.9.28.2 Format 3", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.MessagingOperandClass"/>.</summary>
+    public static class MessagingOperandClass
+    {
+        public static readonly DiagnosticArm Literal1NotAlphanumericNationalLiteral = new(DiagnosticCatalog.MessagingOperandClass,
+            "SEND TO {0}: literal-1 is not an alphanumeric or national literal; {rule0}: \"Literal-1 shall be an alphanumeric or "
+            + "national literal.\"",
+            new ArmCitation("§2023:14.9.38.3 SR1", "§2023:14.9.38.3 SR1", null, null));
+
+        public static readonly DiagnosticArm ClassNot = new(DiagnosticCatalog.MessagingOperandClass,
+            "{0} '{1}' (class {2}) is not {3}; {4}: \"{5}\"");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.MessagingMessageArea"/>.</summary>
+    public static class MessagingMessageArea
+    {
+        public static readonly DiagnosticArm DataDescriptionEntriesIdentifier1Any = new(DiagnosticCatalog.MessagingMessageArea,
+            "{0} {1} '{2}': {3} has {4}; {5}: \"The data description entries of identifier-1 or any data items subordinate to it "
+            + "shall not contain {6}.\"");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.FilePhraseRequiresFrom"/>.</summary>
+    public static class FilePhraseRequiresFrom
+    {
+        public static readonly DiagnosticArm FileName1NoFromPhrase = new(DiagnosticCatalog.FilePhraseRequiresFrom,
+            "{0} file-name-1 on '{1}' has no FROM phrase ({2})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.FilePhraseOperand"/>.</summary>
+    public static class FilePhraseOperand
+    {
+        public static readonly DiagnosticArm Literal1AlphanumericBooleanNationalLiteral = new(DiagnosticCatalog.FilePhraseOperand,
+            "{0} {1}: literal-1 shall be an alphanumeric, boolean, or national literal and shall not be a figurative constant ({2})");
+
+        public static readonly DiagnosticArm DescriptionIdentifier1IncludingSubordinateData = new(DiagnosticCatalog.FilePhraseOperand,
+            "{0} {1}: the description of identifier-1, including its subordinate data items, shall not contain a data item "
+            + "described with a USAGE OBJECT REFERENCE clause ({2})");
+
+        public static readonly DiagnosticArm OperandNoDescriptionImplicitRecordCan = new(DiagnosticCatalog.FilePhraseOperand,
+            "{0} {1}: this operand has no description the implicit record can take ({2})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ValidateOperandUnbuilt"/>.</summary>
+    public static class ValidateOperandUnbuilt
+    {
+        public static readonly DiagnosticArm WiseOwlCobolDoesNotYetValidate = new(DiagnosticCatalog.ValidateOperandUnbuilt,
+            "VALIDATE '{0}': {1}; WiseOwl COBOL does not yet validate an operand of this form, and a validation of part of the "
+            + "operand would report as valid a record the standard calls invalid ({rule0})",
+            new ArmCitation("§2023:14.9.50.4 GR7", "§2023:14.9.50.4 GR7", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CallProgramNameLiteral"/>.</summary>
+    public static class CallProgramNameLiteral
+    {
+        public static readonly DiagnosticArm ZeroLengthLiteralProgramName = new(DiagnosticCatalog.CallProgramNameLiteral,
+            "{0} with a zero-length literal program name ({1})");
+
+        public static readonly DiagnosticArm LiteralProgramNameAlphanumericNationalLiteral = new(DiagnosticCatalog.CallProgramNameLiteral,
+            "{0} '{1}': the literal program name {cite0} ({2})",
+            new ArmCitation("must be a nonnumeric literal", "shall be an alphanumeric or national literal", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ValidateOperandOverlap"/>.</summary>
+    public static class ValidateOperandOverlap
+    {
+        public static readonly DiagnosticArm DestinationClauseNamesContainsOverlapsData = new(DiagnosticCatalog.ValidateOperandOverlap,
+            "VALIDATE '{0}': the DESTINATION clause of '{1}' names '{2}', which '{0}' contains or overlaps; the data item "
+            + "referenced by identifier-1 shall not contain or overlap any data item specified in a DESTINATION clause contained in "
+            + "or subordinate to the description of identifier-1 ({rule0})",
+            new ArmCitation("", "§2023:14.9.50.4 GR9", "§2002:14.8.46.3 GR9", "§2014:14.9.46.3 GR9"));
+
+        public static readonly DiagnosticArm DefaultClauseNamesContainsOverlapsClause = new(DiagnosticCatalog.ValidateOperandOverlap,
+            "VALIDATE '{0}': the DEFAULT clause of '{1}' names '{2}', which '{0}' contains or overlaps, and the clause does not "
+            + "follow that item's description within the subordinate items of identifier-1 ({rule0})",
+            new ArmCitation("", "§2023:14.9.50.4 GR10", "§2002:14.8.46.3 GR10", "§2014:14.9.46.3 GR10"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ReportGenerateNeedsControl"/>.</summary>
+    public static class ReportGenerateNeedsControl
+    {
+        public static readonly DiagnosticArm ReportNameFormRequiresControlClause = new(DiagnosticCatalog.ReportGenerateNeedsControl,
+            "GENERATE {0}: the report-name form requires a CONTROL clause in the report description entry ({rule0})",
+            new ArmCitation(null, "§2023:14.9.16.3 SR2", "§2002:14.8.15.2 SR2", "§2014:14.9.15.2 SR2"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ReportGenerateNotDetail"/>.</summary>
+    public static class ReportGenerateNotDetail
+    {
+        public static readonly DiagnosticArm NamedReportGroupNotDetailGroup = new(DiagnosticCatalog.ReportGenerateNotDetail,
+            "{0}: the named report group is not a DETAIL group ({rule0})",
+            new ArmCitation(null, "§2023:14.9.16.3 SR1", "§2002:14.8.15.2 SR1", "§2014:14.9.15.2 SR1"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CallContentPhraseOmitted"/>.</summary>
+    public static class CallContentPhraseOmitted
+    {
+        public static readonly DiagnosticArm CallUsingArgumentPermittedReceivingOperand = new(DiagnosticCatalog.CallContentPhraseOmitted,
+            "CALL USING argument '{0}' is permitted as a receiving operand and cannot be passed BY REFERENCE ({1}), so BY CONTENT "
+            + "shall not be omitted ({2}); write BY CONTENT {3}");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.BeforeReportingPerformAltersControl"/>.</summary>
+    public static class BeforeReportingPerformAltersControl
+    {
+        public static readonly DiagnosticArm NextGenerateStatementTestsChangedValue = new(DiagnosticCatalog.BeforeReportingPerformAltersControl,
+            "the performed range changes the control data item '{0}' (paragraph '{1}'), and the PERFORM is in USE BEFORE REPORTING "
+            + "declarative section '{2}': the next GENERATE statement tests the changed value for a control break. The standard "
+            + "forbids the procedure to alter the item and does not say whether a performed statement counts; written in the section "
+            + "itself the store is refused — \"A USE BEFORE REPORTING procedure {cite0} not alter the value of any control data item\" "
+            + "({rule1})",
+            new ArmCitation("must", "shall", "shall", "shall"),
+            new ArmCitation(null, "§2023:14.9.49.3 SR11", "§2002:14.8.45.2 SR11", "§2014:14.9.45.2 SR11"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ScreenItemsOverlap"/>.</summary>
+    public static class ScreenItemsOverlap
+    {
+        public static readonly DiagnosticArm ScreenItemAtLineColumnOccupies = new(DiagnosticCatalog.ScreenItemsOverlap,
+            "{0} '{1}': the screen item '{2}' at line {3}, column {4} occupies a character position of '{5}' at line {6}, column "
+            + "{7}, and the statement references both, so it sets EC-SCREEN-FIELD-OVERLAP each time it is executed ({8})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.AcceptScreenGroupWithoutInputItem"/>.</summary>
+    public static class AcceptScreenGroupWithoutInputItem
+    {
+        public static readonly DiagnosticArm GroupHoldsScreenItemsFromValue = new(DiagnosticCatalog.AcceptScreenGroupWithoutInputItem,
+            "ACCEPT '{0}': the group holds screen items with a FROM or VALUE clause and none with a TO or USING clause, so the "
+            + "statement has no field to accept into. Screen-name-1 may reference a group item containing screen items with FROM or "
+            + "VALUE clauses only if the group also contains screen items with TO or USING clauses ({1})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SetScreenAttributeRepeated"/>.</summary>
+    public static class SetScreenAttributeRepeated
+    {
+        public static readonly DiagnosticArm WrittenMoreThanOnceSetAttribute = new(DiagnosticCatalog.SetScreenAttributeRepeated,
+            "'{0}' is written more than once in SET '{1}' ATTRIBUTE. Any particular screen-attribute shall not be specified more "
+            + "than once in a SET statement ({2})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ScreenNameOperand"/>.</summary>
+    public static class ScreenNameOperand
+    {
+        public static readonly DiagnosticArm OperandScreenFormatScreenName1 = new(DiagnosticCatalog.ScreenNameOperand,
+            "{0} '{1}': {2}. The operand of the screen format is screen-name-1, the name of an entry of the SCREEN SECTION ({3})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SetScreenAttributeBothIntensities"/>.</summary>
+    public static class SetScreenAttributeBothIntensities
+    {
+        public static readonly DiagnosticArm SecondIntensitySetAttributeHighlightLowlight = new(DiagnosticCatalog.SetScreenAttributeBothIntensities,
+            "'{0}' is the second intensity in SET '{1}' ATTRIBUTE. HIGHLIGHT and LOWLIGHT shall not both be specified in the same "
+            + "SET statement ({2})");
     }
 }

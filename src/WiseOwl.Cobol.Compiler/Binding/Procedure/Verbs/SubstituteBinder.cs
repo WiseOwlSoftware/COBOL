@@ -40,13 +40,13 @@ internal sealed class SubstituteBinder(BinderContext ctx, IntrinsicArgumentBinde
         // out; past an element count that is a run-time value SubstituteFlat asks them and raises EC-ARGUMENT-FUNCTION.
         bool flat = false;
         var partFlags = new List<int>();           // the keywords preceding each operand; argument-1 has none
-        BoundExpr Malformed() { ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION SUBSTITUTE takes argument-1 and one "
-            + "or more [ANYCASE][FIRST|LAST] argument-2 argument-3 pairs (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.87.2") + ")"); return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION SUBSTITUTE"); }
+        BoundExpr Malformed() { ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionFormInvalid.FunctionSubstituteTakesArgument1One,
+            IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.87.2")); return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION SUBSTITUTE"); }
 
         BoundExpr MalformedOrder(string why)
         {
-            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION SUBSTITUTE's phrase keywords precede their pair in the "
-                + "format's order — [ANYCASE] [FIRST|LAST] argument-2 argument-3 (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.87.2") + $") — {why}");
+            ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionFormInvalid.FunctionSubstitutePhraseKeywordsPrecedeTheir,
+                IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.87.2"), why);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION SUBSTITUTE");
         }
         foreach (var a in argCtxs)
@@ -115,8 +115,8 @@ internal sealed class SubstituteBinder(BinderContext ctx, IntrinsicArgumentBinde
             long firstArg2Slot = (slot & 1) == 1 ? slot : (c >= 2 ? slot + 1 : 0);
             slot += c;
             if (firstArg2Slot != 0 && OperandWidth.KnownWidth(operand) is 0)
-                ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass, $"FUNCTION SUBSTITUTE argument-2 of pair "
-                    + $"{(firstArg2Slot + 1) / 2} is of zero length, which " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.87.3 AR3") + " does not admit");
+                ctx.Edition.Error(DiagnosticArms.IntrinsicArgumentClass.FunctionSubstituteArgument2PairZero, (firstArg2Slot + 1) / 2,
+                    IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.87.3 AR3"));
         }
     }
 }

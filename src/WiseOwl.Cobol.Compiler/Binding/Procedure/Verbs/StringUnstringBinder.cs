@@ -46,10 +46,10 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
             using var atOperand = ctx.Edition.At(phrases[i].strUnstrOperand());
             values[i] = order.Operand(() => StrUnstrOperand(phrases[at].strUnstrOperand(), "STRING sending operand"));
             if (BeginsWithAllWord(phrases[i].strUnstrOperand(), values[i]))   // SR2 — literal-1 shall not be a figurative beginning with the word ALL (a bare symbolic character is not)
-                values[i] = BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
-                    $"STRING sending operand '{WrittenSource.Of(phrases[i].strUnstrOperand())}' is a figurative constant that "
-                    + $"begins with the word ALL, which literal-1 {ctx.Edition.Edition.Cite("must not be", "shall not be", y2002: "shall not be", y2014: "shall not be")} ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR2", y2002: "§2002:14.8.39.2 SR2", y2014: "§2014:14.9.39.2 SR2")})",
-                    $"STRING sending ALL literal ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR2", y2002: "§2002:14.8.39.2 SR2", y2014: "§2014:14.9.39.2 SR2")})");
+                values[i] = BoundFailure.Report<BoundOperandError>(ctx.Edition,
+                    DiagnosticArms.StatementOperandRule.StringSendingOperandFigurativeConstantBegins,
+                    $"STRING sending ALL literal ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR2", y2002: "§2002:14.8.39.2 SR2", y2014: "§2014:14.9.39.2 SR2")})",
+                    WrittenSource.Of(phrases[i].strUnstrOperand()));
             // ⛔ SR1 IS ONE SENTENCE ABOUT EVERY OPERAND OF THE STATEMENT, and it is enforced at ALL of its
             // three identifier positions.
             // `STRING P DELIMITED BY SIZE INTO A` over a USAGE POINTER sender would otherwise reach the emitter, which has no
@@ -68,10 +68,10 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
             var d = order.Operand(() => StrUnstrOperand(dp.strUnstrOperand(), "STRING delimiter"));
             // SR2 — literal-2 shall not be an ALL figurative; the grammar's (ALL)? token is not in the ISO format.
             if (dp.ALL() is not null || BeginsWithAllWord(dp.strUnstrOperand(), d))
-                d = BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
-                    $"STRING DELIMITED BY '{(dp.ALL() is not null ? "ALL " : "")}{WrittenSource.Of(dp.strUnstrOperand())}': the delimiter is a figurative constant that begins with "
-                    + $"the word ALL, which literal-2 {ctx.Edition.Edition.Cite("must not be", "shall not be", y2002: "shall not be", y2014: "shall not be")} ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR2", y2002: "§2002:14.8.39.2 SR2", y2014: "§2014:14.9.39.2 SR2")})",
-                    $"STRING DELIMITED BY ALL literal ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR2", y2002: "§2002:14.8.39.2 SR2", y2014: "§2014:14.9.39.2 SR2")})");
+                d = BoundFailure.Report<BoundOperandError>(ctx.Edition,
+                    DiagnosticArms.StatementOperandRule.DelimiterFigurativeConstantBeginsWordAll,
+                    $"STRING DELIMITED BY ALL literal ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR2", y2002: "§2002:14.8.39.2 SR2", y2014: "§2014:14.9.39.2 SR2")})",
+                    dp.ALL() is not null ? "ALL " : "", WrittenSource.Of(dp.strUnstrOperand()));
             if (Sr1Offence(d, ctx.Edition.Edition) is { } delimOffence)     // identifier-2 / literal-2 — SR1's second named position
                 return Sr1Reject($"STRING DELIMITED BY '{WrittenSource.Of(dp.strUnstrOperand())}'", delimOffence);
             // SR3 — literal-2 shall not be a zero-length literal (§2023:8.3.3.1: contiguous delimiters). The run-time kernel
@@ -149,8 +149,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         if (AllOrNothingClass.Violated(ctx.Edition.Edition, CobolClass.National, stringClasses))
         {
             string rule = ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.39.2 SR1", "§2023:14.9.43.3 SR1", y2014: "§2014:14.9.39.2 SR1");
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandClassMix, $"STRING INTO '{intoText}' "
-                + AllOrNothingClass.Offence(CobolClass.National, rule) + $" ({rule})");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.CharacterOperandClassMix.StringInto, intoText,
+                AllOrNothingClass.Offence(CobolClass.National, rule), rule);
         }
 
         Place? pointer = null;
@@ -313,14 +313,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
                     ? target.Item.GroupUsage is GroupUsage.Bit || StrongTypeModel.IsStrongGroup(target.Item)
                     : !UnstringReceiverAllowed(target.Item.Pic)))
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandUsage,
-                    $"UNSTRING INTO '{WrittenSource.Of(drefs[0])}' requires "
-                    + ctx.Edition.Edition.Cite(
-                        "a usage-display alphabetic, alphanumeric or numeric receiver, a numeric one without the symbol P; "
-                        + "edited, COMP, packed, index and float receivers have no character image (§1985:VI.6.27.3 SR3)",
-                        UnstringReceiverSr4("§2023:8.5.2.1", "ISO §2023:14.9.48.3 SR4"),
-                        y2002: UnstringReceiverSr4("§2002:8.5.2", "ISO §2002:14.8.44.2 SR4"),
-                        y2014: UnstringReceiverSr4("§2014:8.5.2", "ISO §2014:14.9.44.2 SR4")));
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.CharacterOperandUsage.UnstringIntoRequiresUsageDisplayAlphabetic,
+                    WrittenSource.Of(drefs[0]));
             }
             bool hasDelim = t.DELIMITER() is not null, hasCount = t.COUNT() is not null;
             if ((hasDelim || hasCount) && un.unstringDelimiterPhrase() is null)
@@ -380,8 +374,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         if (AllOrNothingClass.Violated(ctx.Edition.Edition, CobolClass.National, sr3Classes))
         {
             string rule = ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.44.2 SR3", "§2023:14.9.48.3 SR3", y2014: "§2014:14.9.44.2 SR3");
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandClassMix, $"UNSTRING '{senderText}' "
-                + AllOrNothingClass.Offence(CobolClass.National, rule) + $" ({rule})");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.CharacterOperandClassMix.Unstring, senderText,
+                AllOrNothingClass.Offence(CobolClass.National, rule), rule);
         }
 
         Place? pointer = null;
