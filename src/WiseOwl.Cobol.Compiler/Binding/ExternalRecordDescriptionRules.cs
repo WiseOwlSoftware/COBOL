@@ -42,12 +42,12 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// </summary>
 internal static class ExternalRecordDescriptionRules
 {
-    public static void Check(IReadOnlyList<ExternalRecordNameRules.Element> elements, EditionContext edition)
+    public static void Check(ExternalDescribers describers, EditionContext edition)
     {
         if (edition.Edition.ExternalDisagreementIsRunTime) return;   // the run time's EC-EXTERNAL-FORMAT-CONFLICT (§2023:14.8.4.3), above
         // Each external record of every element, by its externalized name, in the run-unit store's own comparison.
         Dictionary<string, (string Describer, ExternalRecordDescriptor Descriptor)>? first = null;
-        foreach (var e in elements)
+        foreach (var e in describers.Elements)
         {
             // The names this element has already described: its own repeat is COBOL2159's, never compared (above).
             var describedHere = new HashSet<string>(ExternalizedNames.Comparer);

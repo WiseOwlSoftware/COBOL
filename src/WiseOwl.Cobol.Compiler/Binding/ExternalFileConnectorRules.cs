@@ -43,7 +43,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 /// (§2023:14.6.13.1.3), and a check is made only when it "is enabled in both the activating and activated runtime elements" (§2023:14.8.4.1). So a disagreement is
 /// refused here unless an activation of one of the two can raise one of its conditions (<see cref="ExternalActivationChecks.CanRaise"/>); then it is the activation's
 /// (<c>ExternalTable</c>). A rule that has no condition (the file description entry's, the LINAGE items excepted) and an item that is not external are refused always.</para>
-/// The compile-time reach is the group's source elements, its programs and its classes' OBJECT and FACTORY files (<see cref="Connectors"/>);
+/// The compile-time reach is the group's source elements, its programs and its classes' OBJECT and FACTORY files (<see cref="ExternalDescribers"/>);
 /// cross-compilation sameness is the run time's
 /// (<c>ExternalTable</c>, EC-EXTERNAL-DATA-MISMATCH and EC-EXTERNAL-FILE-MISMATCH).
 /// <para>⛔ EVERY REPORT HERE IS POSITIONED: this is a group-level pass, so no walker has set the
@@ -57,33 +57,21 @@ internal static class ExternalFileConnectorRules
     /// (<see cref="FileModel.WrittenWithAdvancing"/>), so a plain WRITE that runs before the unit that names the phrase is
     /// first activated is still the §1985:VII.4.7.4 GR16 automatic advance (AFTER ADVANCING 1 LINE). A describer compiled
     /// apart from the group is reached by the run time's own merge at its registration (<c>FileRegistry.Register</c>).</summary>
-    public static void ShareAdvancing(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes)
+    public static void ShareAdvancing(ExternalDescribers describers)
     {
-        foreach (var group in Connectors(units, classes))
+        foreach (var group in describers.FileConnectors)
         {
             if (!group.Any(f => f.WrittenWithAdvancing)) continue;
             foreach (var f in group) f.WrittenWithAdvancing = true;
         }
     }
 
-    /// <summary>⛔ THE ONE ENUMERATION OF THE GROUP'S EXTERNAL FILE CONNECTORS, each with the file control entries that describe it, in
-    /// source order. The describers are the programs' files AND the classes' OBJECT and FACTORY files: an external file
-    /// connector "may be referenced from any runtime element that describes that file connector" (§2023:9.1.5 GR1), and §2023:12.4.5.3 GR1 binds "all file control entries in the run unit that reference
-    /// this file connector", whichever source element holds them. <see cref="Check"/> reads the classes' files too: reading the programs' files alone would let a class
-    /// OBJECT that described a program's external file with another organization compile clean while two programs were refused.</summary>
-    private static IEnumerable<IGrouping<string, FileModel>> Connectors(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes) =>
-        units.SelectMany(u => u.Data.Files.Declared)
-            .Concat(classes.SelectMany(c => c.Data.Files.Declared.Concat(c.FactoryData.Files.Declared)))
-            .Where(f => f is { IsExternal: true, ExternalName: not null })
-            .GroupBy(f => f.ExternalName!, CobolNames.Comparer);
-
-    public static void Check(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes, EditionContext edition)
+    public static void Check(ExternalDescribers describers, EditionContext edition)
     {
-        var checks = new ExternalActivationChecks(units, classes, edition.Edition);
-        var byExternalName = Connectors(units, classes);
+        var checks = new ExternalActivationChecks(describers, edition.Edition);
         bool itemsShallBeExternal = edition.Edition.ExternalFileItemsShallBeExternal;
         var newIn2023 = EditionSeverityPolicy.For(ConstructAvailability.Removed, edition.Edition);
-        foreach (var group in byExternalName)
+        foreach (var group in describers.FileConnectors)
         {
             string externalName = group.Key.ToUpperInvariant();   // the name as the diagnostics show it; equality was the fold's above
             // A describer whose kind of file was refused where it is described agrees or disagrees with nothing: the rules would compare
