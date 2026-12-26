@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Cst;
@@ -309,71 +310,91 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         var valueClause = w.Clause<Core.ValueClauseContext>(Core.RULE_valueClause);
         string? valueRaw = null;
         Core.ValueClauseOperandContext? valueOperand = null;
-        bool valueIsNumeric = false, valueIsFigurative = false;
+        bool valueIsFigurative = false;
         if (valueClause is not null)
         {
             using var at = Edition.At(valueClause);
-            var raws = host.ScreenValueLiterals(valueClause, where);
-            if (raws is { Count: 1 })
+            if (!IsFormat1(valueClause))
+                Edition.Error(DiagnosticCatalog.ScreenValueLiteral, $"{where}: the VALUE clause of a screen description entry has one "
+                    + $"literal and no other phrase ({Rule("§2002:13.16.61.1", "§2014:13.18.63.1", "§2023:13.18.63.2")}, format 1)");
+            else if (host.ScreenValueLiterals(valueClause, where) is [var raw])
             {
-                valueRaw = raws[0];
+                valueRaw = raw;
                 valueOperand = valueClause.valueItem()[0].valueClauseOperand()[0];
                 var classified = FigurativeConstants.Classify(valueRaw, includeNull: true);
                 valueIsFigurative = classified.Kind is not null || classified.AllLiteral is not null;
-                valueIsNumeric = !valueIsFigurative && !CobolLiteral.IsStringLiteral(valueRaw);
             }
-            else if (raws is not null)
-                Edition.Error(DiagnosticCatalog.ScreenValueLiteral, $"{where}: the VALUE clause of a screen description entry has one "
-                    + $"literal ({Rule("§2002:13.16.61.1", "§2014:13.18.63.1", "§2023:13.18.63.2")}, format 1)");
         }
 
         // §2023:13.18.63.3 SR15 (2002 SR13, 2014 SR14): "literal-1 shall be an alphanumeric literal if usage display is specified
-        // or a national literal if usage national is specified. Literal-1 shall not be a figurative constant." A literal the
-        // rule refuses implies no PICTURE and is no source of a transfer, so the rules of the PICTURE and of the MOVE are not
-        // asked of it as well.
-        bool OtherUsage() => DataBinder.Sr9ImpliedFor(valueRaw!, usage) is { } literal
-            && (literal.Class is LiteralClass.National && usage != Usage.National || literal.Class is LiteralClass.Alphanumeric && usage == Usage.National);
-        bool valueRefused = valueRaw is not null && (valueIsFigurative || explicitUsage && OtherUsage());
+        // or a national literal if usage national is specified. Literal-1 shall not be a figurative constant." A usage is
+        // specified by the USAGE clause of the entry or of a group above it; §2023:13.18.60.3 SR13 says "implied" of the usage of an
+        // item with neither. The rule names the one class of literal the specified usage takes, so it refuses a boolean and a
+        // numeric literal as it refuses the character literal of the other usage. An item without a USAGE clause takes the literal
+        // of its category (SR2, SR4, SR5, SR10), by the screen of every VALUE clause below. A refused literal implies no PICTURE
+        // and is no source of a transfer, so the rules of the PICTURE and of the MOVE are not asked of it as well.
+        LiteralClass? valueClass = valueRaw is null || valueIsFigurative ? null : CobolLiteral.ClassOf(valueRaw);
+        bool valueIsNumeric = valueRaw is not null && !valueIsFigurative && valueClass is null;
+        bool otherClass = explicitUsage && valueRaw is not null && !valueIsFigurative
+            && valueClass != (usage == Usage.National ? LiteralClass.National : LiteralClass.Alphanumeric);
+        bool valueRefused = valueClause is not null && valueRaw is null || valueIsFigurative || otherClass && !valueIsNumeric;
 
         var pictureClause = w.Clause<Core.PictureClauseContext>(Core.RULE_pictureClause);
         bool blankWhenZero = w.Has(Core.RULE_blankWhenZeroClause), justified = w.Has(Core.RULE_justifiedClause);
         // The PICTURE a VALUE literal implies: a syntax rule from 2014 (§2014:13.17.2 SR10), a general rule in 2002 (§2002:13.15.3 GR3).
         PicInfo? picture = host.ScreenItemPicture(pictureClause, usage, explicitUsage, ownSign, inheritedSign, blankWhenZero,
-            pictureClause is null && !valueIsNumeric && !valueRefused ? valueRaw : null, where);
-        // §2023:13.18.60.3 SR13: "When a USAGE clause is not specified for an elementary data item or for any group to which the
-        // data item belongs: a) if the explicit or implicit picture character-string contains the symbol 'N', a USAGE NATIONAL
-        // clause is implied", and otherwise a USAGE DISPLAY clause. The analyzed PICTURE holds that usage, so a national literal
-        // without a PICTURE and a USAGE clause, which implies PICTURE N(length), is the literal of its usage. A PICTURE that was
-        // refused tells no usage, and the literal is not judged by one.
-        if (!explicitUsage && picture is { IsRecovery: false })
+            pictureClause is null && valueClass is not null && !valueRefused ? valueRaw : null, where);
+        // The one numeric literal the rule admits is that of a numeric-edited item: "after conversion it is treated as though it
+        // were an alphanumeric or national literal according to the specified usage" (NOTE 4). It is COBOL-2023's; the screen below
+        // has the edition's answer. A PICTURE that was refused tells no category, and the literal is not judged by one.
+        valueRefused |= otherClass && picture is not ({ IsRecovery: true } or { Category: PicCategory.NumericEdited });
+        if (valueClause is not null && valueRaw is not null)
         {
-            usage = picture.Usage;
-            valueRefused |= valueRaw is not null && OtherUsage();
-        }
-        if (valueRefused)
-        {
-            using var at = Edition.At(valueClause!);
+            using var at = Edition.At(valueClause);
             string valueRule = Rule("§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15");
-            valueOperand = null;
             if (valueIsFigurative)
                 Edition.Error(DiagnosticCatalog.ScreenValueLiteral, $"{where}: the VALUE clause writes the figurative constant "
                     + $"{valueRaw}; literal-1 shall not be a figurative constant ({valueRule})");
-            else
+            else if (valueRefused)
                 Edition.Error(DiagnosticCatalog.ScreenValueLiteral, $"{where}: the VALUE clause writes "
-                    + (usage == Usage.National ? "an alphanumeric literal for an item of usage national" : "a national literal for an item of usage display")
-                    + $"; literal-1 shall be an alphanumeric literal if usage display is specified or a national literal if usage "
-                    + $"national is specified ({valueRule})");
+                    + valueClass switch
+                    {
+                        LiteralClass.Alphanumeric => "an alphanumeric literal",
+                        LiteralClass.National => "a national literal",
+                        LiteralClass.Boolean => "a boolean literal",
+                        _ => "a numeric literal",
+                    }
+                    + $" for an item with USAGE {(usage == Usage.National ? "NATIONAL" : "DISPLAY")} specified; literal-1 shall be an "
+                    + $"alphanumeric literal if usage display is specified or a national literal if usage national is specified ({valueRule})");
+            else if (picture is not null)
+            {
+                // The rules of every VALUE clause: the literal's class, range and size (§2023:13.18.63.3 SR2 to SR7 and SR10).
+                var findings = Edition.Gather(() => host.ValueLiterals.ScreenValueLiteral(picture, valueRaw, where,
+                    ValueSubject.ForScreenEntry(picture, implicitPicture: pictureClause is null)));
+                foreach (var finding in findings) Edition.Report(finding);
+                valueRefused = findings.Any(finding => finding.IsError);
+            }
         }
+        if (valueRefused) valueOperand = null;
 
         // §2023:13.17.3 SR7: what an elementary entry holds at the least.
         bool source = w.Has(Core.RULE_screenFromClause) || w.Has(Core.RULE_screenToClause) || w.Has(Core.RULE_screenUsingClause);
-        bool complete = pictureClause is not null && (source || valueClause is not null && valueIsNumeric)
-            || valueClause is not null && !valueIsNumeric && (pictureClause is not null || picture is not null || valueRefused)
+        bool complete = pictureClause is not null && (source || valueIsNumeric) || valueClass is not null || valueRefused
             || w.Has(Core.RULE_screenBlankClause) || w.Has(Core.RULE_screenEraseClause) || w.Has(Core.RULE_screenBellClause);
         if (!complete)
             Edition.Error(DiagnosticCatalog.ScreenElementaryIncomplete, $"{where}: an elementary screen item has a PICTURE clause with "
                 + "a FROM, TO or USING clause, a PICTURE clause with a VALUE clause of a numeric literal, a VALUE clause of an "
                 + $"alphanumeric, boolean or national literal, a BLANK clause, an ERASE clause or a BELL clause ({EntryRule(7)})");
+        // §2023:13.17.3 SR10 (2014 SR10, 2002 GR3): an item with content has a PICTURE clause, written or implied by a literal that is
+        // not numeric and, from 2014, not of zero length. A BLANK, ERASE or BELL clause is enough for SR7 and describes no content.
+        // In 2002 the gate of the zero-length literal is its one refusal.
+        else if (pictureClause is null && picture is null && !valueRefused && (source || valueRaw is not null)
+            && !(valueClass is not null && Edition.GateRefuses(Constructs.ZeroLengthLiteral2014)))
+            Edition.Error(DiagnosticCatalog.ScreenPictureOmitted, $"{where}: the entry has "
+                + (w.Has(Core.RULE_screenFromClause) ? "a FROM clause" : w.Has(Core.RULE_screenUsingClause) ? "a USING clause"
+                    : w.Has(Core.RULE_screenToClause) ? "a TO clause" : $"a VALUE clause with a {(valueIsNumeric ? "numeric" : "zero-length")} literal")
+                + " and no PICTURE clause; the PICTURE clause may be omitted when an alphanumeric, boolean, or national literal "
+                + $"is specified in the VALUE clause ({Rule("§2002:13.15.3 GR3", "§2014:13.17.2 SR10", "§2023:13.17.3 SR10")})");
 
         // The behavior, resolved through the hierarchy (§2023:13.17.4 GR1; the rule of each clause names the items it reaches).
         ScreenBehavior behavior = ScreenBehavior.None;
@@ -418,6 +439,12 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         return Finish(entry, written, index, operands, picture is { IsRecovery: false } ? CharacterPositions(picture) : 0,
             picture is { IsRecovery: false } ? picture.DigitCharacterPositions : 0, category, behavior, where);
     }
+
+    /// <summary>Whether the clause is format 1 of the VALUE clause, <c>VALUE IS literal-1</c>, the one format a screen description entry
+    /// has (§2023:13.17.2): one operand, and no phrase of the table, condition-name and content-validation formats.</summary>
+    private static bool IsFormat1(Core.ValueClauseContext value) =>
+        value.valueItem() is [var item] && item.valueClauseOperand().Length == 1 && item.valueClauseRange() is null
+        && ReferenceEquals(value.children[^1], item);
 
     /// <summary>The character positions of a screen item: one position is one column, for usage display and national alike
     /// (docs/rearchitecture/DESIGN-screen-facility.md row I11). They are the positions the item has as text
