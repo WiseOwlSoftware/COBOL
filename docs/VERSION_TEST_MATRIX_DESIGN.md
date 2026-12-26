@@ -477,7 +477,7 @@ the edition in force has no such rule, the message cites the edition where the r
   as an internal error rather than default to a later edition's text: the strategy's one `CiteAt`, `AdmittedKinds`, `GoToFormats`, the empty-block message, the
   extension-reserved-word sentence (§1985:I.1.5.2.5.2) and a closed format's `Refusal(word, owner, edition)` all take it. No other parser member answers an edition question for a message.
 - **A rule that differs by I-O module is chosen by the file** (kb/Work PB4950 slice 6): COBOL-85 states a READ, REWRITE, DELETE,
-  WRITE or SAME rule once per module (sequential VII, relative VIII, indexed IX, sort-merge XI), so `StatementValidation.IoRule`
+  WRITE or SAME rule once per module (sequential VII, relative VIII, indexed IX, sort-merge XI), so `StatementPhraseRules.IoRule`
   picks the module's text by the file's organization and every later edition's single text by `Cite`. The parse-stage messages
   (statement shape, phrase association, mnemonic-name suffix, SEARCH shape) and `MnemonicNameSlot.SuffixMessage` receive the
   strategy's `CiteAt` as a delegate.

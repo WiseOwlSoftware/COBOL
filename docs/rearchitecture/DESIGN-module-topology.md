@@ -180,8 +180,8 @@ WiseOwl.Cobol.Compiler/
 │
 ├─ Editions/  →  MOVED OUT to the WiseOwl.Cobol.Editions assembly (see §2.11)
 │
-├─ Validation/                               WiseOwl.Cobol.Compiler.Validation
-│    └─ StatementValidation.cs                   (NEW — the inline SR checks lifted out of the binder; §2.4.
+├─ Binding/StatementRules/                   WiseOwl.Cobol.Compiler.Binding.StatementRules
+│    └─ *Rules.cs                                (the SR checks a verb binder applies, one type per verb or rule family; §2.4.
 │                                                 Edition legality is NOT here — Pipeline/VersionConformancePass is the sole gate)
 │
 ├─ Backend.CSharp/        →  its OWN assembly, src/WiseOwl.Cobol.Backend.CSharp/, namespace WiseOwl.Cobol.Backend.CSharp
@@ -236,7 +236,7 @@ WiseOwl.Cobol.Compiler/
 | `AcceptDisplayBinder` | `.Accept` (RENAME — this is the ACCEPT verb) | |
 | `SetAlterBinder` | `.AlterSwitches` | |
 | `ExceptionBinder` | `.Exceptions` + `.Boolean` | |
-| `StatementValidation` | the inline `data.Edition.Error(...)` SR checks | non-edition statement legality only — "what is legal at which edition" is the `Pipeline/VersionConformancePass`; the binder is edition-agnostic (zero `ConstructRegistry.Check` calls) |
+| `Binding/StatementRules/*Rules` | the inline `data.Edition.Error(...)` SR checks | non-edition statement legality only — "what is legal at which edition" is the `Pipeline/VersionConformancePass`; the binder is edition-agnostic (zero `ConstructRegistry.Check` calls) |
 
 A shared `PhraseBlocks.BuildPair(StatementBlockContext[], bool notFirst)` helper (in `Binding/Procedure/`) replaces the
 ~8 duplicated ON/NOT-ON extractors.
@@ -413,7 +413,7 @@ Legend: **S**=split, **M**=move, **R**=rename, **X**=delete, **C**=create, **F**
 | 26 | M/R | `StatementBinder.{KeyedIo,FileLock,Sort,StringUnstring,Inspect,Initialize,Call,Intrinsics,Udf,ReportWriter}.cs` | `Binding/Procedure/Verbs/{KeyedIo,FileLock,Sort,String,Inspect,Initialize,Call,Intrinsic,Udf,ReportWriter}Binder.cs` | One class per verb family |
 | 27 | R | `StatementBinder.Accept.cs` | `Binding/Procedure/Verbs/AcceptDisplayBinder.cs` | Kill misleading "Accept" name |
 | 28 | M | `StatementBinder.{Oo,MoveFigurative→Move,Evaluate→IfEvaluate,Corresponding,Boolean+Exceptions→Exception,AlterSwitches→SetAlter}.cs` | per §2.4 rows | Cohesion |
-| 29 | C | (inline `data.Edition.Error` SR checks) | `Validation/StatementValidation.cs` (edition legality → `Pipeline/VersionConformancePass.cs`) | Validation layer, binder stays "no-IR" and edition-agnostic |
+| 29 | C | (inline `data.Edition.Error` SR checks) | `Binding/StatementRules/*Rules.cs` (edition legality → `Pipeline/VersionConformancePass.cs`) | Validation layer, binder stays "no-IR" and edition-agnostic |
 | 30 | C | (8 ON/NOT-ON extractors) | `Binding/Procedure/PhraseBlocks.cs` | ONE phrase-pair helper |
 | 31 | R | `Binding/Bound/BoundStores.cs` | `Binding/Bound/BoundStoreAnalysis.cs` | It is an analysis, not storage |
 | 32 | C | (BoundTree dispatch) | `Binding/Bound/BoundNode.Visitor.cs` + `IBoundError.cs` | Exhaustive compile-checked dispatch |

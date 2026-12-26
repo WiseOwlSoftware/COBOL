@@ -301,7 +301,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     // ⛔ `OoScopeHint` IS GONE. It appended "names resolve METHOD-LOCALLY (§2023:11.7)" to the four
     //    unknown-procedure BoundUnsupported guards — a hint on a RUN-TIME abort that told the user WiseOwl COBOL had
     //    not implemented a feature. The hint survives where it belongs: on the compile-time diagnostic, composed
-    //    once by StatementValidation.RejectProcedureName from the ONE resolution's own method-scope fact, so no
+    //    once by ProcedureReferenceRules.RejectProcedureName from the ONE resolution's own method-scope fact, so no
     //    site can carry the hint without the report or the report without the hint.
 
     /// <summary>
@@ -498,7 +498,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // ISO §2023:13.4.6.3 SR4 — asked HERE, of every statement, because this is the one funnel every statement
         // passes through: the screen asks whether the statement is an input-output statement of the edition, so a
         // new operand position in any of them is screened without a verb binder remembering to ask.
-        Ctx.Validation.ScreenSortMergeRecordReferences(s, Ctx.Refs);
+        Ctx.SortMerge.ScreenSortMergeRecordReferences(s, Ctx.Refs);
         // ⛔ BELOW THE MESSAGE-TAG INTRODUCTION A STATEMENT NAMING A GATED TAG IS THE GATE'S, WHATEVER ITS VERB: asked
         // HERE, once, because this is the one funnel every statement passes through, so no verb binder has to remember to stay quiet beside COBOL0900.
         // ⛔ THE ARITHMETIC IN FORCE FOR THE STATEMENT, decided HERE, once, before it binds (BinderContext.NativeArithmeticOperation).
@@ -930,7 +930,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// that print it — IF Format 2's THEN or ELSE phrase (ISO §2023:14.9.19.2) and a WHEN phrase of either SEARCH
     /// format (§2023:14.9.37.2) — and so the WHOLE of that phrase: a brace offers alternatives, one of which is
     /// written (§2023:5.2.6.3), never both. Read from the parse tree's own shape, so the funnel that binds the
-    /// statement and the SEARCH SR4 screen (<c>StatementValidation.CheckSearchEndSearchNextSentence</c>) ask the
+    /// statement and the SEARCH SR4 screen (<c>SearchRules.CheckSearchEndSearchNextSentence</c>) ask the
     /// same question. Anywhere else the grammar lets NEXT SENTENCE through — an AT END phrase (whose operand is
     /// an imperative-statement), an inline PERFORM or EVALUATE body, a sentence of its own, beside another
     /// statement — no format prints it. IF Format 2's arms under an END-IF are refused by

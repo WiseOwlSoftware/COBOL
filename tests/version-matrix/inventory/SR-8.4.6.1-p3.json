@@ -2,7 +2,7 @@
  "rule-id": "SR-8.4.6.1-p3",
  "rule-digest": "304158247083",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#StatementValidation.RejectProcedureName",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureReferenceRules.cs#ProcedureReferenceRules.RejectProcedureName",
  "test-ref": "conformance:cases/8.4@2002-References/2002-SR-8_4_5-p4-2; conformance:cases/8.4.6-Scope-of-names/SR-8_4_6_1-p3",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:8.4.6.1 p3. A paragraph-name of another source element is refused COBOL1639. Section-name: draft. GO TO, SORT INPUT PROCEDURE and another method's paragraph are also refused (probed). add 2023 to 2002-SR-8_4_5-p4-2 (run at 2023: passes).",

@@ -307,7 +307,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// PERFORM COMPILED, produced an assembly, and aborted the run unit claiming WiseOwl COBOL had not implemented a
     /// feature; on a path the flow skipped it said nothing at all. ISO §2023:4.2.2 ¶2 requires the compile-time
     /// mechanism. The message itself lives in the ONE syntax-rule catalog
-    /// (<see cref="Validation.StatementValidation.RejectProcedureName"/>), never here.</para>
+    /// (<see cref="ProcedureReferenceRules.RejectProcedureName"/>), never here.</para>
     /// <para>⛔ THE DECLARATIVES BOUNDARY IS TESTED HERE, ONCE, FOR EVERY STATEMENT. ISO §2023:14.9.49.3
     /// SR3 and SR4 restrict every procedure-name REFERENCE, and this is the funnel every statement reference passes
     /// through, so a verb that takes a procedure-name inherits both rules by construction. The quiet prescan
@@ -326,7 +326,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         using var atName = ctx.Edition.At(pn);
         var resolved = Resolve(pn, report: true);
         if (resolved.Procedure is { } procedure)
-            return ctx.Validation.CheckDeclarativesBoundary(procedure, ctx.CurrentSection, ProcedureNameShape.AsWritten(pn), verb, kind)
+            return ctx.ProcedureReferences.CheckDeclarativesBoundary(procedure, ctx.CurrentSection, ProcedureNameShape.AsWritten(pn), verb, kind)
                 ? procedure : null;
         string head = ProcedureNameShape.Head(pn);
         // ⛔ "IDENTIFIES MORE THAN ONE" IS NOT "IDENTIFIES NONE". Both fail §2023:8.4.2.1's "a
@@ -336,10 +336,10 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         // a program that carries the name twice.
         if (resolved.Ambiguity is { } ambiguity)
         {
-            ctx.Validation.RejectAmbiguousProcedureName(ambiguity, verb);
+            ctx.ProcedureReferences.RejectAmbiguousProcedureName(ambiguity, verb);
             return null;
         }
-        ctx.Validation.RejectProcedureName(ProcedureNameShape.AsWritten(pn), head, verb, rule, ctx.CurrentMethodScope is not null);
+        ctx.ProcedureReferences.RejectProcedureName(ProcedureNameShape.AsWritten(pn), head, verb, rule, ctx.CurrentMethodScope is not null);
         return null;
     }
 

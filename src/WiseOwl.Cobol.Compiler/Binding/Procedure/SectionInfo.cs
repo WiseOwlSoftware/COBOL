@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// procedure division (they are entered by the USE dispatch or an explicit PERFORM — ISO §2023:14.9.49.3 SR4), so "is this pc
 /// below <c>EntryPc</c>" is an arithmetic re-derivation of a fact the collection already knows. The rules that
 /// ask — §2023:14.9.28.3 SR11's PERFORM range, and §2023:14.9.49.3 SR3/SR4's declaratives boundary on every procedure-name
-/// reference (<c>StatementValidation.CheckDeclarativesBoundary</c>) — ask about the SECTION.</param>
+/// reference (<c>ProcedureReferenceRules.CheckDeclarativesBoundary</c>) — ask about the SECTION.</param>
 /// <param name="segment">The section's segment-number (<see cref="Segmentation.ValueOf"/>): the written one, else 0
 /// (§1985:XVI.3.2.3 SR2).</param>
 internal sealed class SectionInfo(string name, int startPc, int headerLine, bool isDeclarative = false, int segment = 0)

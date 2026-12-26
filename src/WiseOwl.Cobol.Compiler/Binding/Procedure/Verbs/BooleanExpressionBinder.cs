@@ -373,7 +373,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             // abbreviation may insert from — and says why, so the refusal names the rule.
             carry.BooleanRelation = true;
             // ⛔ The Format 2 rules themselves (equality only; a boolean operand against a boolean operand or ZERO) are the ONE
-            // relation checkpoint's, StatementValidation.CheckRelationalOperands (COBOL5995), which RelationConditionBinder.WrittenRelational reaches:
+            // relation checkpoint's, RelationConditionRules.CheckRelationalOperands (COBOL5995), which RelationConditionBinder.WrittenRelational reaches:
             // written here too they drew a second diagnostic for one fault.
             return cond.Relation.WrittenRelational(cond.Relation.HeldBefore(order, left), op, right);
         }

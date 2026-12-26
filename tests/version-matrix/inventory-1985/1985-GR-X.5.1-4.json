@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-X.5.1-4",
  "rule-digest": "990482496376",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#NameResolution; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#LinkageBinder; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ScreenImplicitLinkageFileOperands; src/WiseOwl.Cobol.Compiler/Binding/Procedure/DebugDeclarativeResolver.cs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#NameResolution; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#LinkageBinder; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ScreenImplicitLinkageFileOperands; src/WiseOwl.Cobol.Compiler/Binding/Procedure/DebugDeclarativeResolver.cs",
  "test-ref": "conformance:cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/1985-GR-X_5_1-4; conformance:cases/13.7-Linkage-section/pb7006-file-status-linkage-not-referenceable; conformance:cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/pb7006-file-status-linkage-using-operand; conformance:cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/pb7006-debugging-linkage-not-referenceable",
  "notes": "Re-read by the 1985 refuter and OVERTURNED: a FILE STATUS item (and the file's other clause operands) in the Linkage Section outside USING compiled, and so did USE FOR DEBUGGING ON such an item. Fixed by kb/Work PB7006: every statement naming the file asks FileModel.ClauseOperandItems, and the USE FOR DEBUGGING identifier passes ScreenLinkageReference; COBOL2746. CONFORMS holds from that fix."
 }

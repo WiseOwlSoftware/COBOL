@@ -4,6 +4,7 @@ using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -192,6 +193,8 @@ internal sealed record FilePhraseCites(EditionCite From, EditionCite Literal, Ed
 /// </remarks>
 internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, CorrespondingBinder corr)
 {
+    private readonly IntoReceiverRules _intoRules = new(ctx.Edition);
+
     private int _elementLoopVar;   // program-unique §2023:14.6.9.2 element-loop ordinal (a StatementLocalRole.ElementMoveOccurrence local)
 
     public BoundStatement Bind(Core.MoveStatementContext move)
@@ -519,7 +522,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // identifier-1 shall not be the file's record area (§1985:IX.4.9.3 SR1 and siblings) — the rule is the
         // verb's own, asked before the implicit MOVE's, exactly as BindIntoPhrase asks it through CheckIntoReceiver.
         if (source is BoundFieldOperand { Place: var sender })
-            ctx.Validation.CheckPhraseOperandIsNotRecordArea(file, sender, rules.AreaVerb, rules.Statement);
+            _intoRules.CheckPhraseOperandIsNotRecordArea(file, sender, rules.AreaVerb, rules.Statement);
         // §2023:8.4.3.1.2 Format 4: the per-verb FunctionCategories screen below is deliberately NOT
         // extended to an inline method invocation. §2023:14.9.51.3 SR4, §2023:14.9.35.3 SR9 and §2023:14.9.32.3 SR2 each restrict
         // "a FUNCTION-IDENTIFIER" by name, and none states a rule for an inline invocation, so what governs it is
@@ -631,7 +634,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     /// it is bound here, with the move it belongs to, because an operand is a bind-time object.</para>
     ///
     /// <para>⛔ The verb's OWN syntax rules for the phrase are applied FIRST — §2023:14.9.30.3 SR1/SR2 for READ and
-    /// §2023:14.9.34.3 SR2/SR3 for RETURN, through <c>StatementValidation.CheckIntoReceiver</c> —
+    /// §2023:14.9.34.3 SR2/SR3 for RETURN, through <c>IntoReceiverRules.CheckIntoReceiver</c> —
     /// exactly as <see cref="BindFromPhrase"/> applies each FROM verb's own rules before handing the pair to
     /// <see cref="BindMoveOf"/>. Without this check they would be applied by NO ONE: the operand would be resolved and never inspected, so a
     /// strongly-typed group could be filled from an alphanumeric record image, which nothing else in this
@@ -639,13 +642,13 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     /// three funnel through — the next INTO-bearing verb inherits it by construction.</para>
     ///
     /// <para>The move is bound EVEN WHEN the phrase is refused, because these are pure checks (the
-    /// <c>StatementValidation</c> contract) and the bound shape downstream — <c>BoundRead.IntoMove</c> and its
+    /// <see cref="IntoReceiverRules"/> contract) and the bound shape downstream — <c>BoundRead.IntoMove</c> and its
     /// siblings — stays what every emitter and drift test expects for a statement that was written.</para>
     /// </summary>
     public BoundMove BindIntoPhrase(FileModel file, Place area, Place receiver, IntoPhraseRules rules)
     {
         using var atReceiver = ctx.Edition.On(receiver);
-        ctx.Validation.CheckIntoReceiver(file, receiver, rules);
+        _intoRules.CheckIntoReceiver(file, receiver, rules);
         // §2023:13.18.43.4 GR16a reads the DEPENDING item; GR16 b) applies when the phrase is absent. Resolved
         // HERE, once, for all three INTO arms — the sequential READ, the keyed READ and the sort RETURN.
         Place? depending = file is { Varying.DependingOperand: not null, VaryingDependingItem: { } d }

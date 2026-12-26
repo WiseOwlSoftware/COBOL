@@ -4457,7 +4457,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// VARYING DEPENDING ON, FILE STATUS and LINAGE operands), which the contained program's I-O statements on the file read although
     /// ISO §2023:13.18.27.4 GR2 lets it name only the global names;</item>
     /// <item>the same operands, and the file's non-global record roots, of a file whose FD has no GLOBAL clause but one of whose records is a
-    /// global name. The arm has no edition gate: the edition rule is <c>StatementValidation.ResolveRecordName</c>'s, which hands a contained
+    /// global name. The arm has no edition gate: the edition rule is <c>FileOperandResolution.ResolveRecordName</c>'s, which hands a contained
     /// program the file of a global record under a non-GLOBAL entry for a RELEASE at every edition (an SD takes no GLOBAL clause), and for a
     /// WRITE or REWRITE only below 2002 (§1985:X.4.6.4 GR2; from 2002 §2023:14.9.51.3 SR21 refuses the statement);</item>
     /// <item>the items a GLOBAL entry's DEFAULT and DESTINATION clauses name (<see cref="ValidationOperandItems"/>), which the stage two of
@@ -4484,7 +4484,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             else if (file.Records.Any(r => r.IsGlobalName))
             {
                 // A contained program's RELEASE reaches such a sort file at every edition, and its WRITE or REWRITE such a file at COBOL-85
-                // (StatementValidation.ResolveRecordName: no §2023:14.9.51.3 SR21 below 2002, §1985:X.4.6.4 GR2): the file is the container's, reached through its GLOBAL record,
+                // (FileOperandResolution.ResolveRecordName: no §2023:14.9.51.3 SR21 below 2002, §1985:X.4.6.4 GR2): the file is the container's, reached through its GLOBAL record,
                 // and the statement reads every item the file's clauses name and writes the record area, global or not.
                 foreach (var item in file.ClauseOperandItems) Add(item);
                 foreach (var record in file.Records) Add(record);

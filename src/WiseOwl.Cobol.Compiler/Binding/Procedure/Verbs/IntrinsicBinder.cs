@@ -1164,7 +1164,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         Core.CobolWordContext? written = null;   // null: the argument is no name, so it is never looked up
         if (SoleOperand.DataRef(argCtx.arithmeticExpression()) is { } dref)
         {
-            if (ctx.Validation.ScreenFileNameOperand(dref, $"FUNCTION {sig.Name}") is not { } word)
+            if (ctx.FileOperands.ScreenFileNameOperand(dref, $"FUNCTION {sig.Name}") is not { } word)
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
             (name, written) = (word.GetText(), word);
         }
@@ -1193,7 +1193,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         // §2023:13.4.5.3 SR9: a report file's name "may be referenced in the procedure division only by" USE, PERFORM's
         // WHEN phrase, CLOSE and OPEN OUTPUT / EXTEND — a function argument is none of them.
-        if (!ctx.Validation.ScreenReportFileReference(file, $"FUNCTION {sig.Name}"))
+        if (!ctx.FileOperands.ScreenReportFileReference(file, $"FUNCTION {sig.Name}"))
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
         host.Ec.EcNoteFunction();
         return PhraseCall(sig, []) with { FileArg = file };

@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-XI.3.2.3-3",
  "rule-digest": "bb3e18d27a23",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#RecordLessSd; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ScreenSortMergeFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#UnsupportedOrg; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/FileLockBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/InputOutputStatementForms.cs#Of",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#RecordLessSd; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/SortMergeRules.cs#ScreenSortMergeFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#UnsupportedOrg; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/FileLockBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/InputOutputStatementForms.cs#Of",
  "test-ref": "conformance:cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g85_f26_04",
  "notes": "§1985:XI.3.2.3 SR3: \"One or more record description entries must follow the sort-merge file description entry; however, no input-output statements may be ...\" Observed at --std 85: OPEN, WRITE and an SD without a record refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-13.4.6.3-2, SR-13.4.6.3-3, SR-13.4.6.3-4).",
  "next": {

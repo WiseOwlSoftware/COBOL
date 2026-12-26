@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.30.2-2",
  "rule-digest": "35e17388a3de",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckPhraseOperandIsNotRecordArea; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#ScreenFromFunctionClass; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/IntoReceiverRules.cs#CheckPhraseOperandIsNotRecordArea; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#ScreenFromFunctionClass; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease",
  "test-ref": "conformance:cases/14.8.30@2002-RELEASE-STATEMENT/2002-SR-14_8_30_2-2; conformance:cases/14.8.30@2002-RELEASE-STATEMENT/2002-SR-14_8_30_2-2-legal; conformance:cases/14.9.32-RELEASE/pb348-release-from-integer-function",
  "notes": "§2002:14.8.30.2 SR2 'Record-name-1 and identifier-1 shall not reference the same storage area.' and 'If identifier-1 is a function-identifier, it shall reference an alphanumeric or national function.' Both sentences are refusals. 2002-SR-14_8_30_2-2 (sidecar refuse-at [2002], COBOL6827) is refused at --std 2002 on RELEASE SORT-REC FROM SORT-REC, with COBOL6827 citing §2002:14.8.30.2 SR2. pb348-release-from-integer-function (refuse-at includes 2002) is refused with COBOL1914 for FROM FUNCTION LENGTH. The control 2002-SR-14_8_30_2-2-legal (alphanumeric functions UPPER-CASE/REVERSE) MATCHes at 2002. CheckPhraseOperandIsNotRecordArea refuses the shared record area through 2002, and the function-class screen admits only alphanumeric or national functions."
 }

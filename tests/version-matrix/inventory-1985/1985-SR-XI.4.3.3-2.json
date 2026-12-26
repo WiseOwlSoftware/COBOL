@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-XI.4.3.3-2",
  "rule-digest": "bed275bce950",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckReturnFile; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveFile",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/SortMergeRules.cs#CheckReturnFile; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ResolveFile",
  "test-ref": "conformance:cases/14.9.34-RETURN/pb236-return-file-not-sd",
  "notes": "§1985:XI.4.3.3 SR2: \"File-name-1 must be described by a sort-merge file description entry in the Data Division.\" Observed at --std 85: RETURN of an SD file accepted, of an FD file refused by the test-ref. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-14.9.34.3-1).",
  "next": {

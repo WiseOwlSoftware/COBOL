@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.32.2-2",
  "rule-digest": "f752a4832c8d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckReturnFile; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveFile",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/SortMergeRules.cs#CheckReturnFile; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ResolveFile",
  "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t1_sort_locale_snapshot; conformance:cases/14.9.34-RETURN/pb236-return-file-not-sd; conformance:cases/14.9.34-RETURN/pb6488-s2-return-not-sd-2002",
  "notes": "§2002:14.8.32.2 SR2 \"File-name-1 shall be described by a sort-merge file description entry in the data division.\" Observed at 2002: RETURN of an FD file is refused COBOL1757. Link right: SR-14.9.34.3-1 has the same words and effect.",
  "next": {

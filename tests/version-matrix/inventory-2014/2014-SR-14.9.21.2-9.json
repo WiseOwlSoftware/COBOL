@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.21.2-9",
  "rule-digest": "96f369e3f4d2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckInspectLiteralSizes; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#InspectLiteralSize",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/InspectRules.cs#CheckInspectLiteralSizes; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/InspectRules.cs#InspectLiteralSize",
  "test-ref": "conformance:cases/14.9.21@2014-INSPECT-statement/2014-SR-14_9_21_2-9; conformance:cases/14.9.22-INSPECT/pb3233-inspect-figurative-literal4-size; conformance:cases/14.9.22-INSPECT/pb3233_inspect_figurative_pattern_size",
  "notes": "§2014:14.9.21.2 SR9. Two ordinary literals of unequal size in CONVERTING are refused (literal draft, COBOL0846; equal sizes run in the control). Suite arms: a figurative literal-4 opposite a two-character literal refused (pb3233-inspect-figurative-literal4-size), equal accepted and figurative literal-5 exempt (pb3233_inspect_figurative_pattern_size). Draft: refute/same-054-drafts/2014-SR-14.9.21.2-9-literal.cob."
 }

@@ -964,7 +964,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         // §2023:14.9.34.4 GR3 — the at end condition: control transfers to imperative-statement-1, and on return from
         // it to the end of the statement. ⚠ The null guard is DEFENSIVE ONLY, and must not become an empty
         // else that reads as licensed: §2023:14.9.34.2 prints the AT END line unbracketed, so the phrase is required
-        // and COBOL1850 (SortBinder.BindReturn → StatementValidation.ScreenOmittedRequiredPhrase) rejects the
+        // and COBOL1850 (SortBinder.BindReturn → StatementPhraseRules.ScreenOmittedRequiredPhrase) rejects the
         // program before codegen. An empty arm here is exactly the wrong answer: control
         // falling through onto a record area the same rule leaves undefined.
         var atEnd = b.Block(rt.AtEnd is { } at ? statements.EmitStatementList(at).Statements : []);

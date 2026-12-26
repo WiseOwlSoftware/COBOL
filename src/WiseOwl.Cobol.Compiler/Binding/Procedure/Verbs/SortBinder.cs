@@ -53,7 +53,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         // The FILE reading of the operand is file-name-1, which is written alone — `SORT S OF X …` named the SD `S`
         // with its qualifier dropped in silence until. The table reading's data-name-2 MAY be
         // qualified and subscripted, which is why the split is decided by the base word and the shape asked after.
-        return ctx.Validation.ScreenFileNameOperand(operand, "SORT") is null
+        return ctx.FileOperands.ScreenFileNameOperand(operand, "SORT") is null
             ? BoundRejected.Reported(ctx.Edition)
             : SortBindFile(s, file);
     }
@@ -86,7 +86,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         if (!file.IsSortMerge)
         {
             if (ctx.Edition.NoteCauseReportedAtEntry(file)) return BoundRejected.Reported(ctx.Edition);   // reported where the file is described
-            ctx.Validation.RejectStatementOperand($"SORT file '{file.DisplayName}' is not described in a sort-merge "
+            ctx.Phrases.RejectStatementOperand($"SORT file '{file.DisplayName}' is not described in a sort-merge "
                 + $"description entry ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.40.3 SR4", y2002: "§2002:14.8.36.2 SR4", y2014: "§2014:14.9.36.2 SR4")} — file-name-1 shall be described in an SD)");
             return BoundRejected.Reported(ctx.Edition);
         }
@@ -104,7 +104,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         // arity is screened here, where the operand's format is known.
         if (s.sortKeyPhrase().Length == 0)
         {
-            ctx.Validation.RejectStatementOperand($"SORT of file '{file.DisplayName}' requires at least one "
+            ctx.Phrases.RejectStatementOperand($"SORT of file '{file.DisplayName}' requires at least one "
                 + "ASCENDING/DESCENDING KEY phrase ("
                 + ctx.Edition.Edition.CiteRule("§1985:XI.4.4.2 general format — the KEY phrase is braced with an ellipsis",
                     "§2023:14.9.40.2 Format 1 general format — the KEY phrase is braced with an ellipsis; only the Format-2 table "
@@ -156,7 +156,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         }
         if ((usingFiles.Count == 0 && inputProc is null) || (givingFiles.Count == 0 && outputProc is null))
         {
-            ctx.Validation.RejectStatementOperand("SORT Format 1 requires {INPUT PROCEDURE | USING} and "
+            ctx.Phrases.RejectStatementOperand("SORT Format 1 requires {INPUT PROCEDURE | USING} and "
                 + $"{{OUTPUT PROCEDURE | GIVING}} ({ctx.Edition.Edition.CiteRule("§1985:XI.4.4.2", "§2023:14.9.40.2", y2002: "§2002:14.8.36.1", y2014: "§2014:14.9.36.1")} general format)");   
             return BoundRejected.Reported(ctx.Edition);
         }
@@ -180,7 +180,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         if (s.sortUsingPhrase() is not null || s.sortGivingPhrase() is not null
             || s.sortInputProcedurePhrase() is not null || s.sortOutputProcedurePhrase() is not null)
         {
-            ctx.Validation.RejectStatementOperand($"SORT of '{name}': USING/GIVING/INPUT/OUTPUT PROCEDURE apply "
+            ctx.Phrases.RejectStatementOperand($"SORT of '{name}': USING/GIVING/INPUT/OUTPUT PROCEDURE apply "
                 + $"only to a sort-merge FILE operand ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.36.1", "§2023:14.9.40.2", y2014: "§2014:14.9.36.1")} "
                 + "— Format 2 sorts the table in place)");
             return BoundRejected.Reported(ctx.Edition);
@@ -198,7 +198,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         if (table is not { IsTable: true })
         {
             if (declared && table is null && ctx.Refs.WasDiagnosed(operand)) return BoundRejected.Reported(ctx.Edition);
-            ctx.Validation.RejectStatementOperand($"SORT of '{name}' — neither a SELECTed/SD file nor an OCCURS "
+            ctx.Phrases.RejectStatementOperand($"SORT of '{name}' — neither a SELECTed/SD file nor an OCCURS "
                 + $"table: file-name-1 shall be described in an SD ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.40.3 SR4", y2002: "§2002:14.8.36.2 SR4", y2014: "§2014:14.9.36.2 SR4")}) and data-name-2 shall be "
                 + "described with an OCCURS clause (SR13)");
             return BoundRejected.Reported(ctx.Edition);
@@ -273,7 +273,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
             var specKeys = table.OccursSpec?.Keys ?? [];
             if (specKeys.Count == 0)
             {
-                ctx.Validation.RejectStatementOperand($"SORT of table '{name}' omits the KEY phrase, but the OCCURS "
+                ctx.Phrases.RejectStatementOperand($"SORT of table '{name}' omits the KEY phrase, but the OCCURS "
                     + $"clause of the table has no KEY phrase either ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.36.2 SR15", "§2023:14.9.40.3 SR15", "§2014:14.9.36.2 SR15")} — the KEY phrase may be "
                     + "omitted only if the description of the table referenced by data-name-2 contains a KEY phrase)");
                 return BoundRejected.Reported(ctx.Edition);
@@ -334,7 +334,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
                 if (key is null)
                 {
                     if (!ambiguous)
-                        ctx.Validation.RejectStatementOperand($"SORT table key '{kn}' is not data-name-2 nor "
+                        ctx.Phrases.RejectStatementOperand($"SORT table key '{kn}' is not data-name-2 nor "
                             + $"subordinate to it ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.36.2 SR14a", "§2023:14.9.40.3 SR14a", "§2014:14.9.36.2 SR14a")})");
                     return BoundRejected.Reported(ctx.Edition);
                 }
@@ -390,7 +390,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         BoundStatement? Inadmissible(DataItem key)
         {
             if (SortKeyAdmission.Violation(key, SortKeyRules.TableSort, ctx.Edition.Edition) is not { } violation) return null;
-            ctx.Validation.RejectStatementOperand(violation);
+            ctx.Phrases.RejectStatementOperand(violation);
             return BoundRejected.Reported(ctx.Edition);
         }
     }
@@ -408,10 +408,10 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         _phrases.ScreenDeclarativePlacement(merge: true);   // §2023:14.9.24.3 SR1, the declarative leg
         // TWO verdicts, not one: "no such file-name" is §2023:8.4.2.1, "declared but under an FD"
         // is §2023:14.9.24.3 — and neither is answered by a run-time loud.
-        if (!ctx.Validation.ResolveFile(operand, "MERGE", out var file)) return BoundRejected.Reported(ctx.Edition);
+        if (!ctx.FileOperands.ResolveFile(operand, "MERGE", out var file)) return BoundRejected.Reported(ctx.Edition);
         if (!file.IsSortMerge)
         {
-            ctx.Validation.RejectStatementOperand($"MERGE file '{file.DisplayName}' is not described in a sort-merge "
+            ctx.Phrases.RejectStatementOperand($"MERGE file '{file.DisplayName}' is not described in a sort-merge "
                 + $"description entry ({ctx.Edition.Edition.CiteRule("§1985:XI.4.1.3 SR2", "§2023:14.9.24.3 SR2", y2002: "§2002:14.8.23.2 SR2", y2014: "§2014:14.9.23.2 SR2")} — file-name-1 shall be described in an SD)");
             return BoundRejected.Reported(ctx.Edition);
         }
@@ -437,7 +437,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
             return BoundRejected.Reported(ctx.Edition);   // SortMapIoFiles REPORTED
         if (usingFiles.Count < 2)
         {
-            ctx.Validation.RejectStatementOperand("MERGE requires at least two USING files ("
+            ctx.Phrases.RejectStatementOperand("MERGE requires at least two USING files ("
                 + $"{EditionInfo.Designated(ctx.Edition.Edition.Cite("§1985:XI.4.1.2", "§2023:14.9.24.2", y2002: "§2002:14.8.23.1", y2014: "§2014:14.9.23.1"))} general format — USING file-name-2 {{file-name-3}}…)");   
             return BoundRejected.Reported(ctx.Edition);
         }
@@ -455,7 +455,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         }
         if (givingFiles.Count == 0 && outputProc is null)
         {
-            ctx.Validation.RejectStatementOperand("MERGE requires {OUTPUT PROCEDURE | GIVING} "
+            ctx.Phrases.RejectStatementOperand("MERGE requires {OUTPUT PROCEDURE | GIVING} "
                 + $"({ctx.Edition.Edition.CiteRule("§1985:XI.4.1.2", "§2023:14.9.24.2", y2002: "§2002:14.8.23.1", y2014: "§2014:14.9.23.1")} general format)");   
             return BoundRejected.Reported(ctx.Edition);
         }
@@ -467,7 +467,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
             if (!written.Add(f.File))
             {
                 using var atRepeated = ctx.Edition.At(f.Written);
-                ctx.Validation.RejectStatementOperand($"MERGE file '{f.File.DisplayName}' is repeated: "
+                ctx.Phrases.RejectStatementOperand($"MERGE file '{f.File.DisplayName}' is repeated: "
                     + ctx.Edition.Edition.Cite("\"File-names must not be repeated within the MERGE statement\" (§1985:XI.4.1.3 SR7)",
                         "\"File-names shall not be repeated within the MERGE statement\" (ISO §2023:14.9.24.3 SR7)",
                         y2002: "\"File-names shall not be repeated within the MERGE statement\" (ISO §2002:14.8.23.2 SR7)",
@@ -505,7 +505,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
                 y2014: "record-name-1 \"shall be the name of a logical record in a sort-merge file description entry and it may be qualified\" "
                     + "(ISO §2014:14.9.30.2 SR1)");
         using var atRecord = ctx.Edition.At(rn);
-        if (ctx.Validation.RefuseCounterAsRecordName(rn, "RELEASE", rule)) return BoundRejected.Reported(ctx.Edition);
+        if (ctx.FileOperands.RefuseCounterAsRecordName(rn, "RELEASE", rule)) return BoundRejected.Reported(ctx.Edition);
         if (host.Expr.ResolveSending(rn) is var recordAnswer && recordAnswer.Place is not { } record)
             return recordAnswer.Refusal(ctx.Edition);   // the resolver's answer
         // ⛔ SR1 IS A SYNTAX RULE AND IS DECIDED HERE, NOT AT RUN TIME (row SR-14.9.32.3-1).
@@ -518,12 +518,12 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         // ResolveRecordName's, held in common with WRITE §2023:14.9.51.3 SR5 and REWRITE §2023:14.9.35.3 SR1 (and it is
         // what rejects `RELEASE SR-DATA` and `RELEASE SRT-REC(1:3)`); "in a SORT-MERGE file description entry"
         // is RELEASE's alone, and CheckReleaseRecord asks it of a reference that already IS a logical record.
-        if (!ctx.Validation.ResolveRecordName(rn, record, "RELEASE", rule,
+        if (!ctx.FileOperands.ResolveRecordName(rn, record, "RELEASE", rule,
                 // A GLOBAL record of a containing program's SD: §2023:13.18.27.3 SR3 forbids a contained program's INPUT-OUTPUT
                 // statements only, RELEASE is none (InputOutputStatementForms), and an SD takes no GLOBAL clause (§2023:13.4.6.2).
                 containedRule: null, out var file))
             return BoundRejected.Reported(ctx.Edition);
-        if (!ctx.Validation.CheckReleaseRecord(file, WrittenSource.Of(rn))) return BoundRejected.Reported(ctx.Edition);
+        if (!ctx.SortMerge.CheckReleaseRecord(file, WrittenSource.Of(rn))) return BoundRejected.Reported(ctx.Edition);
         // RELEASE ... FROM is an IMPLICIT MOVE and is bound as one (ISO §2023:14.9.32.4 GR4a), so
         // §2023:14.9.32.3 SR2 (the function-identifier class), SR3 (valid as a MOVE sending operand with
         // record-name-1 as the receiver) and SR4 (no zero-length literal-1) are applied HERE, at bind time,
@@ -570,8 +570,8 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         // FD", which is §2023:14.9.34.3 SR1, and neither is answered with a run-time loud. They are different diagnoses and
         // the user needs the right one: telling someone whose file has an FD that the name is undefined sends
         // them hunting for a declaration that is right there.
-        if (!ctx.Validation.ResolveFile(r.fileName(), "RETURN", out var file)) return BoundRejected.Reported(ctx.Edition);
-        if (!ctx.Validation.CheckReturnFile(file)) return BoundRejected.Reported(ctx.Edition);
+        if (!ctx.FileOperands.ResolveFile(r.fileName(), "RETURN", out var file)) return BoundRejected.Reported(ctx.Edition);
+        if (!ctx.SortMerge.CheckReturnFile(file)) return BoundRejected.Reported(ctx.Edition);
         // GR3 makes the record available in the WHOLE record area — resolve it through the LARGEST record's view
         // (PlaceTable.RecordArea, ISO §2023:13.18.33.4 GR3); a shorter Records[0] window would truncate the
         // store (ST111A's 50/75/100 SD). SortRecordOf stays the usability gate (the Tier-C byte-island fence).
@@ -597,7 +597,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         // phrases, never omitting either. ONE test covers every spelling because the phrases are bound by ROLE:
         // `atEnd is null` holds for no phrase at all AND for a RETURN that writes only NOT AT END (the two-arm trap:
         // screening "no phrase written" alone would leave the NOT-only spelling compiling).
-        ctx.Validation.ScreenOmittedRequiredPhrase(atEnd is null, "AT END", "RETURN",
+        ctx.Phrases.ScreenOmittedRequiredPhrase(atEnd is null, "AT END", "RETURN",
             "its general format prints the AT END line without brackets, and "
             + ctx.Edition.Edition.CiteByChain("§2023:14.9.34.4 GR3", y2002: "§2002:14.8.32.3 GR3", y2014: "§2014:14.9.32.3 GR3")
             + " gives that phrase "

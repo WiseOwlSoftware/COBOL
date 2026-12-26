@@ -707,7 +707,7 @@ off-by-one through every later counter check.
   in the FD loop after the clauses (`DataBinder`, **COBOL2578**). §2023:13.4.5.3 SR9 (= §2023:13.18.46.3 SR3) — the
   file-name "may be referenced in the procedure division only by the USE statement, the WHEN phrase of a PERFORM
   statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase" — is ONE screen,
-  `StatementValidation.ScreenReportFileReference` (**COBOL2577**), asked by `ResolveFile` for every statement
+  `FileOperandResolution.ScreenReportFileReference` (**COBOL2577**), asked by `ResolveFile` for every statement
   except OPEN and CLOSE (`admitsReportFile`), so a new file statement is refused a report file by construction;
   SORT / MERGE USING-GIVING resolve through `ResolveFile` with their own restatement (§2023:14.9.40.3 SR8, §2023:14.9.24.3
   SR9), WRITE / REWRITE ask it of their record's file (§2023:14.9.51.3 SR12, §2023:14.9.35.3 SR11), and FUNCTION

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// with a numeric or numeric-edited item"</i> — in ONE place, for every ASSOCIATION a program can write. §2023:8.3.3.6.4 GR2's NOTE 1 names the associations: "the figurative constant is moved to it, compared with it, or
 /// paired with it in a binary operation". The askers are therefore every asker of the MOVE rules, through
 /// <see cref="GateSr5"/> (the written MOVE, every implicit FROM/INTO move, INITIALIZE REPLACING's hypothetical MOVE and a
-/// BY CONTENT argument into a numeric-edited formal) and the ONE relation checkpoint (<c>StatementValidation.CheckRelationalOperands</c>, which IF, EVALUATE
+/// BY CONTENT argument into a numeric-edited formal) and the ONE relation checkpoint (<c>RelationConditionRules.CheckRelationalOperands</c>, which IF, EVALUATE
 /// pairings and ranges, PERFORM UNTIL and SEARCH WHEN all pass through). The third association, a binary
 /// operation, cannot reach a numeric item: the boolean-expression binder refuses every non-boolean operand first
 /// (COBOL1511).

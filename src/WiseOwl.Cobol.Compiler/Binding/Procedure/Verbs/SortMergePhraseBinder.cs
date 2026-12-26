@@ -217,7 +217,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         }
         return true;
 
-        bool Reject(string err) { ctx.Validation.RejectStatementOperand(err); return false; }   
+        bool Reject(string err) { ctx.Phrases.RejectStatementOperand(err); return false; }   
     }
 
     /// <summary>Resolve the COLLATING SEQUENCE phrase into the GR5 sequence PAIR. ISO §2023:14.9.40.4 GR5 /
@@ -336,10 +336,10 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         foreach (var dref in list?.dataReference() ?? [])
         {
             using var atFile = ctx.Edition.At(dref);
-            if (!ctx.Validation.ResolveFile(dref, verb, out var f, statementRule: reportRule))
+            if (!ctx.FileOperands.ResolveFile(dref, verb, out var f, statementRule: reportRule))
                 return false;
             if (f.IsSortMerge)
-                return ctx.Validation.RejectStatementOperand(
+                return ctx.Phrases.RejectStatementOperand(
                     $"{verb} file '{f.DisplayName}' shall not be a sort-merge file "
                     + $"({(merge ? ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR5", "ISO §2023:14.9.24.3 SR9", y2002: "ISO §2002:14.8.23.2 SR9", y2014: "ISO §2014:14.9.23.2 SR9") : ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR6", "ISO §2023:14.9.40.3 SR8", y2002: "ISO §2002:14.8.36.2 SR8", y2014: "ISO §2014:14.9.36.2 SR8"))})");
             // ⛔ THE ACCESS-MODE RULE, BY NAME. §2023:12.4.5.5.2 SR1 — "The RANDOM clause shall not be
@@ -348,7 +348,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // relative or an indexed file, its access mode shall be sequential or dynamic"). The refusal does not say
             // the keyed organizations are "the G5 slice" — a statement about the compiler — for every such file.
             if (f.AccessMode == FileAccessMode.Random)
-                return ctx.Validation.RejectStatementOperand(
+                return ctx.Phrases.RejectStatementOperand(
                     $"{verb} file '{f.DisplayName}' is described with ACCESS MODE IS RANDOM: \""
                     // COBOL-85 words it of the ACCESS MODE clause in the relative and indexed modules (§1985:VIII.2.4.3 SR4, IX.2.4.3 SR1).
                     + ctx.Edition.Edition.Cite("The ACCESS MODE IS RANDOM clause must not", "The RANDOM clause shall not",
@@ -401,7 +401,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                 default:
                     continue;   // an ASCENDING first key on exactly the prime key's bytes: the conforming case
             }
-            return ctx.Validation.RejectStatementOperand($"{(merge ? "MERGE" : "SORT")} GIVING file '{g.DisplayName}' is an indexed file, "
+            return ctx.Phrases.RejectStatementOperand($"{(merge ? "MERGE" : "SORT")} GIVING file '{g.DisplayName}' is an indexed file, "
                 + $"so the first key shall be ASCENDING and lie at the prime record key's byte location and size: {why} "
                 + $"({(merge ? ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR10", "ISO §2023:14.9.24.3 SR10", y2002: "ISO §2002:14.8.23.2 SR10", y2014: "ISO §2014:14.9.23.2 SR10") : ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR8", "ISO §2023:14.9.40.3 SR9", y2002: "ISO §2002:14.8.36.2 SR9", y2014: "ISO §2014:14.9.36.2 SR9"))})");
         }
@@ -476,7 +476,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             string Describe(FileModel f) =>
                 f.RecordSizeVaries ? $"variable-length records of {f.RecordSizeRange.Min} to {f.RecordSizeRange.Max} bytes"
                 : $"fixed-length records of {f.RecordSizeRange.Max} bytes";
-            ctx.Validation.RejectStatementOperand($"{verb} {(giving ? "GIVING" : "USING")} file '{other.DisplayName}': "
+            ctx.Phrases.RejectStatementOperand($"{verb} {(giving ? "GIVING" : "USING")} file '{other.DisplayName}': "
                 + $"'{bound.DisplayName}' describes {Describe(bound)} but '{measured.DisplayName}' describes {Describe(measured)} — "
                 + $"the file description entry for '{measured.DisplayName}' shall "
                 + (bound.RecordSizeVaries ? "describe neither records smaller than the smallest record nor larger than the largest record"
@@ -536,7 +536,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // the one arm whose rule is the 1985 text's alone: the 2023 sentence does not bar a record area
             string cited = clause.Kind == SameClauseKind.RecordArea && !merge ? "§1985:XI.4.4.3 SR9" : rule;
             using var atSecond = ctx.Edition.At(WrittenOf(named[1], usingFiles, givingFiles));
-            ctx.Validation.RejectStatementOperand($"{verb} files {string.Join(", ", named.Select(f => $"'{f.DisplayName}'"))} "
+            ctx.Phrases.RejectStatementOperand($"{verb} files {string.Join(", ", named.Select(f => $"'{f.DisplayName}'"))} "
                 + $"are named in one SAME clause: {why} ({cited})");
             return false;
         }
@@ -580,7 +580,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     {
         if (names.Length == 0)
         {
-            ctx.Validation.RejectStatementOperand(
+            ctx.Phrases.RejectStatementOperand(
                 $"{phrase} — the general format prints procedure-name-1 ({EditionInfo.Designated(formatClause)})");
             return null;
         }

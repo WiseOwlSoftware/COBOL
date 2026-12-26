@@ -116,9 +116,7 @@ internal static class BindPipeline
         // genuinely-semantic gates. Reports through the session's edition sink, so the Bind result carries every
         // edition diagnostic for BOTH a full compile and a CheckOnly verdict.
         new("VersionConformancePass", PassPhase.StorageComputed, PassPhase.EditionConformanceChecked, PassFacility.Always,
-            // Fully qualified: WiseOwl.Cobol.Compiler.Binding.Validation (StatementValidation, P7 Step 10c) shadows the
-            // relative `Validation.` lookup from inside WiseOwl.Cobol.Compiler.Binding.*.
-            ctx => WiseOwl.Cobol.Compiler.Validation.VersionConformancePass.Run(ctx, ctx.Session.Edition.Edition, ctx.Session.Edition)),
+            ctx => Validation.VersionConformancePass.Run(ctx, ctx.Session.Edition.Edition, ctx.Session.Edition)),
     };
 
     /// <summary>⛔ THE DESCRIPTION-COMPLETION PASSES, IN THE PIPELINE'S ORDER: every pass of <see cref="Build"/> that

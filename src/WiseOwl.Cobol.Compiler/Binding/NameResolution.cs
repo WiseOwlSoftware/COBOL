@@ -252,7 +252,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// <summary>⛔ THE ONE WORDING OF "THIS NAME IS HIDDEN HERE": what <paramref name="written"/> names in this
     /// program (<see cref="DeclarationFact.Placed"/>), which GLOBAL name of a containing program it hides (<paramref name="globalKind"/>,
     /// "report-name" or "file-name") and the rule that makes the nearer declaration the referenced one. The report verbs' refusals
-    /// (<c>ReportWriterBinder.HidingOfReportName</c>) and the file verbs' (<c>StatementValidation.ResolveFileWord</c>, the I-O-CONTROL
+    /// (<c>ReportWriterBinder.HidingOfReportName</c>) and the file verbs' (<c>FileOperandResolution.ResolveFileWord</c>, the I-O-CONTROL
     /// clauses) each say it, so the file verbs never tell the programmer that no SELECT gave a name that one gives.</summary>
     internal static string HidingClause(DeclarationFact hider, string written, string globalKind, EditionInfo edition) =>
         $"'{written}' here names {hider.Placed(edition)}, which hides the GLOBAL {globalKind} '{written}' of a containing program "

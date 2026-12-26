@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.4.5.2-4",
  "rule-digest": "7fe715b3407d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ScreenSortMergeFile",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/SortMergeRules.cs#ScreenSortMergeFile",
  "test-ref": "conformance:cases/13.4.5@2014-Sort-merge-file-description-entry/2014-SR-13_4_5_2-4; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-12-2; conformance:cases/13.4.6-Sort-merge-file-description/pb1291-sd-record-advancing; conformance:cases/13.4.6-Sort-merge-file-description/pb1291_sd_record_from_into_85; conformance:cases/13.4.6-Sort-merge-file-description/SR-13_4_6_3-4",
  "notes": "§2014:13.4.5.2 SR4. A record of a sort or merge file is not a record-name of an input-output statement: WRITE (2002-SR-14_8_47_2-12-2), the ADVANCING operand (pb1291-sd-record-advancing), REWRITE (the placed refusal). FROM and INTO stay legal (pb1291_sd_record_from_into_85, SR-13_4_6_3-4)."
 }
