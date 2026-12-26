@@ -33,17 +33,6 @@ public sealed record BoundTableComparison(MethodLocal Var, AllCount? LeftCount, 
         return this with { Both = Step(Both), LeftOnly = Step(LeftOnly), RightOnly = Step(RightOnly) };
         TableComparisonStep? Step(TableComparisonStep? s) => s is null ? null : new(s.Decides is { } d ? rewrite(d) : null, rewrite(s.Continues));
     }
-
-    /// <summary>Every condition of the steps.</summary>
-    public IEnumerable<BoundCondition> Conditions()
-    {
-        foreach (var step in (TableComparisonStep?[])[Both, LeftOnly, RightOnly])
-        {
-            if (step is null) continue;
-            if (step.Decides is { } decides) yield return decides;
-            yield return step.Continues;
-        }
-    }
 }
 
 /// <summary>What one occurrence contributes to a <see cref="BoundTableComparison"/>.</summary>

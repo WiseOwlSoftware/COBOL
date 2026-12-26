@@ -121,9 +121,6 @@ public sealed record BoundConditionError : BoundCondition, IBoundErrorNode<Bound
     /// <summary>What could not be bound — the text of the run-time guard.</summary>
     public string Feature => Failure.Feature;
 
-    /// <summary>True for a shape WiseOwl COBOL has not built (a deferred reference); false for a refusal.</summary>
-    public bool IsUnbuilt => Failure.IsUnbuilt;
-
     private BoundConditionError(BoundFailure failure) { Failure = failure; }
 
     static BoundConditionError IBoundErrorNode<BoundConditionError>.Of(BoundFailure failure) => new(failure);

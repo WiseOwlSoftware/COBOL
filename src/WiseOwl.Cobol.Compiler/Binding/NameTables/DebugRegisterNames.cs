@@ -46,13 +46,6 @@ internal sealed class DebugRegisterNames(ElementEntries entries, ImplicitRegiste
     internal static bool IsRegisterWord(string word, int year) =>
         RegisterWords.Contains(word) && Editions.ReservedWordSet.Default.RejectsAt(word, year);
 
-    /// <summary>The ONE wording of COBOL6442 (§1985:XV.3.2.3 SR11), for both sites that report it: the statement funnel,
-    /// over a statement whose reference resolved to an activated register, and the name resolver, over a reference to the
-    /// family in an element that activated none (no debugging section, or no WITH DEBUGGING MODE).</summary>
-    internal const string OutsideDebuggingSectionMessage =
-        "the statement references the DEBUG-ITEM special register or one of its members outside a debugging section; "
-        + "§1985:XV.3.2.3 SR11 restricts references to DEBUG-ITEM to references from within a debugging section";
-
     /// <summary>The DEBUG-ITEM register or member one word names, as the <see cref="DebugRegisterPlace"/> a reference reads, or
     /// null.</summary>
     internal (DebugRegisterPlace? Symbol, SymbolId Id) Named(CobolName key) =>

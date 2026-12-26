@@ -22,9 +22,6 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
     /// <summary>One more each time the store adopted page 2 from another run unit and dropped its page cache.</summary>
     public int CacheEpoch => _cacheEpoch;
 
-    /// <summary>The pages the cache holds at most.</summary>
-    public int CacheCapacity => _cache.Capacity;
-
     /// <summary>A refusal of the medium: what every operation of the store answers as '30' (or the boundary) rather than
     /// letting it escape.</summary>
     public static bool IsRefusal(Exception e) => e is IOException or UnauthorizedAccessException;

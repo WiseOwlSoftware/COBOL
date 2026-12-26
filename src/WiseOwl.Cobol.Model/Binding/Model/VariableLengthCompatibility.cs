@@ -351,27 +351,6 @@ internal static class VariableLengthCompatibility
     /// (§2023:13.18.45.4 GR2), which owns no subordinates: the table is the record's, at the outer occurrences the part names.</summary>
     public readonly record struct TableSite(DataItem Table, RenamesSpanPart? Part);
 
-    /// <summary>⛔ THE PAIR-RELATIVE LENGTHS of two groups at least one of which is a variable-length group, in
-    /// CHARACTER positions — the only lengths a size rule may compare for such a pair. A
-    /// variable-length group has no length of its own: its collapsed <see cref="DataItemLayout.extension(DataItem).ImageWidth"/> counts a
-    /// dynamic-capacity table as one element, which is a convention for a pair of MATCHING dynamic-capacity
-    /// tables only (§2023:8.5.1.12.3 sentence 4). When the corresponding table is NOT a dynamic-capacity table,
-    /// §2023:8.5.1.12.3 sentence 3 decides instead — "For purposes of determining compatibility, the dynamic-capacity
-    /// table is considered to be the same length as the corresponding table" — a fact about the PAIR, so it is
-    /// answered by the SAME walk that decides the correspondence, never by either item alone. Comparing the
-    /// collapsed width is what refused a compatible variable-length argument BY REFERENCE into a fixed-length
-    /// formal ("the formal (7 character positions) exceeds the argument (5)"). Material past the shorter group's
-    /// last character counts on its own side only. Null when the pair is not compatible (<see cref="Mismatch"/>
-    /// says why) or either side is not a group.</summary>
-    public static (long One, long Other)? PairCharWidths(DataItem one, DataItem other)
-    {
-        if (!ItemCategory.IsGroupItem(one) || !ItemCategory.IsGroupItem(other)) return null;
-        var tally = new GroupCharTally();
-        return GroupCompatibility.Walk(AtomsOf(one).Atoms, AtomsOf(other).Atoms, tally: tally) is null
-            ? (tally.First, tally.Second)
-            : null;
-    }
-
     /// <summary>A §2023:8.5.1.12 reason (<see cref="GroupMismatch"/>) worded for a diagnostic, naming the items its
     /// atoms come from in <paramref name="a"/> / <paramref name="b"/> (the groups <paramref name="ga"/> /
     /// <paramref name="gb"/>).</summary>

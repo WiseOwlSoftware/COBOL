@@ -69,9 +69,6 @@ public sealed record BoundBoolError : BoundBoolExpr, IBoundErrorNode<BoundBoolEr
     /// <summary>What could not be bound — the text of the run-time guard.</summary>
     public string Feature => Failure.Feature;
 
-    /// <summary>True for a shape WiseOwl COBOL has not built; false for a refusal of the source.</summary>
-    public bool IsUnbuilt => Failure.IsUnbuilt;
-
     private BoundBoolError(BoundFailure failure) { Failure = failure; }
 
     static BoundBoolError IBoundErrorNode<BoundBoolError>.Of(BoundFailure failure) => new(failure);

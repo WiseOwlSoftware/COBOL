@@ -26,9 +26,6 @@ public sealed record BoundAcceptScreen(
     /// <inheritdoc/>
     public BoundStatement WithCheckingProfile(EcCheckingProfile profile) => this with { CheckingProfile = profile };
 
-    /// <summary>The statement is written with END-ACCEPT.</summary>
-    public bool HasEndTerminator { get; init; }
-
     /// <summary>The CRT status item and the cursor locator of the source element: the one instance its configuration holds
     /// (<c>ConfigurationSlice.Screen</c>), referenced here so that every pass over the statement sees the two items it stores
     /// into (§2023:14.9.1.4 GR23) and the one it reads (GR18).</summary>
@@ -51,9 +48,6 @@ public sealed record BoundDisplayScreen(
 
     /// <inheritdoc/>
     public BoundStatement WithCheckingProfile(EcCheckingProfile profile) => this with { CheckingProfile = profile };
-
-    /// <summary>The statement is written with END-DISPLAY.</summary>
-    public bool HasEndTerminator { get; init; }
 }
 
 /// <summary>One attribute phrase of SET format 6: the attribute and whether it is set ON or OFF.</summary>

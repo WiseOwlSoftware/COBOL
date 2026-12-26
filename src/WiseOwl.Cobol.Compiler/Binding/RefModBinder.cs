@@ -166,31 +166,12 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         return new RefModPlace(inner, spec.Start, spec.Length) { AllowZeroLength = spec.AllowZeroLength };
     }
 
-    /// <summary>A ref-mod view of an ALREADY-RESOLVED item whose leftmost-position and length are COMPILE-TIME
-    /// INTEGERS — the DATA-DIVISION form. The three data-division clauses that admit a reference-modified operand
-    /// all restrict it to integer literals for the same reason (ISO §2023:13.18.16.3 SR4 "Data-name-1 may be
-    /// reference-modified. If it is, leftmost-position and length shall be integer literals."; §2023:13.18.54.3 SR8;
-    /// §2023:13.18.57.3 SR10), so there is no expression to evaluate and no statement context to evaluate it in — the
-    /// view is the SAME <see cref="RefModView"/> the procedure division builds, reached without a parse context.
-    /// <para><paramref name="length"/> null is §2023:8.4.3.3.2's bracketed, omitted length — the slice runs to the
-    /// rightmost position (§2023:8.4.3.3.4 GR5c last sentence). Null return: the item has no place, or §2023:8.4.3.3.3 SR1
-    /// does not admit it (the CALLER rejects that at bind with COBOL1647 — this is the backstop).</para>
-    /// <para>SR1 and the view read the PLACE's item, as <see cref="Resolve"/> does — a no-THROUGH level-66 alias is
-    /// described by data-name-2 (§2023:13.18.45.4 GR1), never by its own entry.</para></summary>
-    public Place? ResolveItemRefMod(DataItem item, IReadOnlyList<int> subscripts, int start, int? length, bool allowZeroLength = false) =>
-        ResolveItemRefMod(item, ClauseOccurrence.Of(subscripts), start, length, allowZeroLength);
-
     /// <summary>The slice of the occurrence a clause operand's subscripts name, literal or read at run time (<see cref="ClauseOccurrence"/>).</summary>
     public Place? ResolveItemRefMod(DataItem item, ClauseOccurrence occurrence, int start, int? length, bool allowZeroLength = false) =>
         refs.Places.ResolveOccurrence(item, occurrence) is { } inner
             && RefModExclusion(inner.Item, data.Edition.Edition) is null
             ? RefModView(inner.Item, inner, new RefModSpec(new PositionConstant(start), length is { } l ? new PositionConstant(l) : null, allowZeroLength))
             : null;
-
-    /// <summary>The citation of §2023:8.4.3.3.3 SR1 in the edition in force: COBOL-85 says "Data-name-1 must reference a data
-    /// item whose usage is DISPLAY" (§1985:IV.4.3.8.4.3 SR1; kb/Work PB4950).</summary>
-    internal static string RefModIdentifierRule(EditionInfo edition) =>
-        edition.CiteByChain("§2023:8.4.3.3.3 SR1", y2002: "§2002:8.4.2.3.2 SR1", y2014: "§2014:8.4.2.3.2 SR1");
 
     /// <summary>ISO §2023:8.4.3.3.3 SR1, read as an EXCLUSION test: the reason <paramref name="item"/> may NOT be
     /// identifier-1 of a reference modification, or null when it may. Admitted: a boolean, national, alphanumeric or
