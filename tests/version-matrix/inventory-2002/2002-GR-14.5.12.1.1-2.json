@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.5.12.1.1-2",
  "rule-digest": "8d79b7d051f3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#UseMachinery; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#DeclarativeNotNormal",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#UseMachinery; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#DeclarativeNotNormal",
  "test-ref": "conformance-test:RunUnitTermination2002Tests.ADeclarativesActivatedElementThatEndsTheRunUnit_IsNoNormalCompletion",
  "notes": "§2002:14.5.12.1.1 GR2: a declarative has not completed normally when an activated element, \"directly or indirectly\", terminates the run unit. At --std 2002 the declarative of a fatal EC-SIZE-ZERO-DIVIDE CALLs a program: STOP RUN there, or in a program it calls, ends the run unit normally (exit 0, empty stderr); when the program returns, the fatal condition ends it abnormally (exit 1). Code: DispatchEmitter.UseMachinery."
 }

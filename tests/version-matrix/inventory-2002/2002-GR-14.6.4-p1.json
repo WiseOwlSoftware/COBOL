@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.6.4-p1",
  "rule-digest": "f4f3c4aa7937",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EnabledSizeNames",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith; src/WiseOwl.Cobol.Lowering/EmitterState.cs#EnabledSizeNames",
  "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-p1; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb4092_size_checking_is_per_name",
  "notes": "§2002:14.6.4 p1 (size error in ADD/COMPUTE/DIVIDE/MULTIPLY/SUBTRACT or the evaluation of an arithmetic expression; checking enabled by the SIZE ERROR phrase or by a TURN directive for EC-SIZE). Phrase leg: 2002-GR-14_6_4-p1 MATCH (ADD 1 TO X, PIC 9 = 9, shows SIZE ERROR, X 9). TURN leg and expression leg: pb4092 (from 2002) MATCH: with >>TURN EC-SIZE-OVERFLOW only, IF WS-D * WS-D > 0 raises EC-SIZE-OVERFLOW in an expression outside an arithmetic statement (step 4), and the same overflow is silent when checking for that name is off. Supplementary draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w4/drafts/w4s10/2002-GR-14.6.4-p1.cob MATCH: >>TURN EC-SIZE, ADD with no phrase raises EC-SIZE-TRUNCATION, IF (A / Z) > 1 raises EC-SIZE-ZERO-DIVIDE, RESUME AT NEXT STATEMENT continues after the IF (§2002:14.8.31.3 GR2)."
 }

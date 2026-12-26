@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-XIII.4.8.3-2",
  "rule-digest": "92bcab32136b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUseF3; src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#Resolve; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUseF3; src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#Resolve; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitUseMachinery",
  "test-ref": "conformance:cases/14.9.49-USE/pb365_report_group_qualified_85",
  "notes": "§1985:XIII.4.8.3 SR2 \"The USE statement is never executed; it merely defines the conditions calling ...\". Observed at 85: the USE procedures run on their conditions only, not in sequence. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.49.4-1).",
  "next": {

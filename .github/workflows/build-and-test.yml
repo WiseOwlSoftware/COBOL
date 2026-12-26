@@ -110,6 +110,11 @@ jobs:
         timeout-minutes: 5
         with:
           submodules: false
+      # The rotating sample of the real command (RotatingRealRuns) counts the first-parent commits: the checkout has one.
+      - name: Fetch the history without its files (6 seconds)
+        shell: bash
+        timeout-minutes: 3
+        run: git fetch -q --no-tags --filter=tree:0 --unshallow origin "$GITHUB_SHA"
       - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
         uses: ./.github/actions/setup-toolchain
         timeout-minutes: 5
@@ -232,6 +237,11 @@ jobs:
         timeout-minutes: 5
         with:
           submodules: false
+      # The rotating sample of the real command (RotatingRealRuns) counts the first-parent commits: the checkout has one.
+      - name: Fetch the history without its files (6 seconds)
+        shell: bash
+        timeout-minutes: 3
+        run: git fetch -q --no-tags --filter=tree:0 --unshallow origin "$GITHUB_SHA"
       - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
         uses: ./.github/actions/setup-toolchain
         timeout-minutes: 5

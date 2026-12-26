@@ -292,8 +292,8 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     §2023:14.9.35.3 SR2; DELETE unless the file is in sequential access mode, §2023:14.9.10.3 SR2)
     lacking its INVALID KEY phrase, when the unit has ANY open-mode USE declarative; (2) an AT-END-capable READ (a
     sequential retrieval — a NEXT/PREVIOUS direction, or AccessMode Sequential) lacking AT END, when the unit has an
-    INPUT or I-O declarative. The modes are read from the BOUND model (`BoundDeclarative.ModeIndex` is the
-    `FileOpenMode` ordinal; null for a file-name / Format-3/4 declarative, which GR4 d does not consider) from
+    INPUT or I-O declarative. The modes are read from the BOUND model (`BoundDeclarative.Mode`, a
+    `FileOpenMode`; null for a file-name / Format-3/4 declarative, which GR4 d does not consider) from
     the element's recorded procedure state (`ProcedureElement.Declaratives`): a program unit's (`unit.Bound.Declaratives` and its containers' GLOBAL ones), a
     method's own (its half's `BoundProgram.Methods[i].Declaratives`, §2023:14.2.2 SR10 admits them in a method; kb/Work
     PB5932), entered with the element and restored on exit (order-independent, so it never depends on the declaratives

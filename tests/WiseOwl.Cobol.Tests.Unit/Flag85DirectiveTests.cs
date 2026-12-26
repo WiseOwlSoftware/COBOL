@@ -117,6 +117,9 @@ public sealed class Flag85DirectiveTests
     public void FlagNativeArithmetic_Operand_IsRefused(string operand) =>
         Assert.False(FlagDirectiveLine.TryParse(FlagDirective.FlagNativeArithmetic, operand, out _, out _, out string? error, out _) || error is null);
 
+    private static List<FlagOption> OptionsOf(FlagDirective directive) =>
+        [.. FlagOptions.All.Where(o => o.Directive == directive).Select(o => o.Option)];
+
     [Fact]
     public void TheFourDirectiveWords_ResolveToTheirDirective_AndRows()
     {
@@ -124,7 +127,7 @@ public sealed class Flag85DirectiveTests
         {
             Assert.Equal(d, FlagDirectiveLine.OfWord(FlagDirectiveLine.DirectiveWord(d).ToLowerInvariant()));
             Assert.NotNull(WiseOwl.Cobol.Editions.ConstructRegistry.Find(FlagDirectiveLine.Row(d)));
-            Assert.NotEmpty(FlagOptions.OptionsOf(d));
+            Assert.NotEmpty(OptionsOf(d));
         }
         Assert.Null(FlagDirectiveLine.OfWord("FLAG-86"));
     }
@@ -149,8 +152,8 @@ public sealed class Flag85DirectiveTests
     {
         var s = FlagState.Build([new FlagEvent(1, FlagDirective.FlagNativeArithmetic, true, [])]);
         Assert.True(s.IsOnAt(2, FlagOption.FlagNativeArithmeticOperation));
-        Assert.All(FlagOptions.OptionsOf(FlagDirective.Flag85), o => Assert.False(s.IsOnAt(2, o)));
-        Assert.All(FlagOptions.OptionsOf(FlagDirective.Flag14), o => Assert.False(s.IsOnAt(2, o)));
+        Assert.All(OptionsOf(FlagDirective.Flag85), o => Assert.False(s.IsOnAt(2, o)));
+        Assert.All(OptionsOf(FlagDirective.Flag14), o => Assert.False(s.IsOnAt(2, o)));
     }
 
     // ── The warning mechanism, end to end at --std 2002 (§2002:7.2.11.3 GR1, GR4; §2002:7.2.12.3 GR1, GR2) ──────────────

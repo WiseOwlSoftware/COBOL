@@ -31,13 +31,12 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// </summary>
 internal static class FalsePathSyntax
 {
-    /// <summary>Judge <paramref name="omitted"/>, a run of lines the driver omitted, reporting into <paramref name="diagnostics"/>.
-    /// <paramref name="copy"/> is null when the driver runs without COPY processing (conditional compilation alone).</summary>
-    public static void Check(MappedText omitted, CopyProcessor? copy, EditionInfo edition, DiagnosticBag diagnostics)
+    /// <summary>Judge <paramref name="omitted"/>, a run of lines the driver omitted, reporting into <paramref name="diagnostics"/>.</summary>
+    public static void Check(MappedText omitted, CopyProcessor copy, EditionInfo edition, DiagnosticBag diagnostics)
     {
         string text = omitted.Text;
         if (CobolSpace.IsBlank(text.AsSpan())) return;
-        var copies = copy?.CheckOmittedCopyStatements(omitted) ?? [];
+        var copies = copy.CheckOmittedCopyStatements(omitted);
         var words = TextWordScanner.MatchWords(text, edition.HasCompilerDirectives);
         int nextCopy = 0;
         bool pseudoText = false;   // of a REPLACE statement, which is not read here

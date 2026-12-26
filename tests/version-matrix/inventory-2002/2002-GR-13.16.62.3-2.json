@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.62.3-2",
  "rule-digest": "c4997c7426ff",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#DeclareCounters; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#DeclareCounters",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#DeclareCounters; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScope.cs#DeclareCounters",
  "test-ref": "conformance:cases/13.16.62@2002-VARYING-clause/2002-GR-13_16_62_3-2",
  "notes": "§2002:13.16.62.3 GR2: \"it is ignored during the execution of any statement other than a VALIDATE statement\". 2002-GR-13_16_62_3-2 (WS-ENT PIC 9 OCCURS 3 VARYING WS-VAR FROM 5 BY 2 VALUE 1, then DISPLAY/MOVE/ADD with no VALIDATE) MATCH at 2002: 111 / 171 / 294 / 4. The table behaves as if the clause were absent. The counters are declared and established only inside the VALIDATE emitter, and no other statement reads them. Before PB5577 this program was refused (COBOL1708), which is the read's defect; that defect no longer reproduces (vary-validate.cob prints ABCD)."
 }

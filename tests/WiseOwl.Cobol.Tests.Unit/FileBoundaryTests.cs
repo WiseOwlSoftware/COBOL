@@ -148,8 +148,8 @@ public sealed class FileBoundaryTests : IDisposable
         try
         {
             KeyedConnector c = indexed
-                ? new IndexedConnector(host, 4, KeyedAccess.Dynamic, [new(0, 1)]) { Edition = edition }
-                : new RelativeConnector(host, 4, KeyedAccess.Random, 4) { Edition = edition };
+                ? new IndexedConnector(host, 4, FileAccessMode.Dynamic, [new(0, 1)]) { Edition = edition }
+                : new RelativeConnector(host, 4, FileAccessMode.Random, 4) { Edition = edition };
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
             Assert.Equal(FileStatusCode.Success, Write(1, "AAAA"));
             refusing = true;
@@ -245,7 +245,7 @@ public sealed class FileBoundaryTests : IDisposable
     public void IndexedRecord_IsNPlusOneEntries_TheOrdinalsInItsFrameAndInItsCompositeKeys()
     {
         string host = Host("ix-entries.dat");
-        var c = new IndexedConnector(host, 8, KeyedAccess.Dynamic, [new(0, 4)]);
+        var c = new IndexedConnector(host, 8, FileAccessMode.Dynamic, [new(0, 4)]);
         c.AddAlternateKey([new(4, 4)], duplicates: true, suppress: "ZZZZ");
         Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
         Assert.Equal(FileStatusCode.Success, c.Write("K002DDDD"));
@@ -339,7 +339,7 @@ public sealed class FileBoundaryTests : IDisposable
 
         static IndexedConnector Indexed(string host, int edition)
         {
-            var c = new IndexedConnector(host, 8, KeyedAccess.Dynamic, [new(0, 4)]) { Edition = edition };
+            var c = new IndexedConnector(host, 8, FileAccessMode.Dynamic, [new(0, 4)]) { Edition = edition };
             c.AddAlternateKey([new(4, 4)], duplicates: false);
             return c;
         }
@@ -361,7 +361,7 @@ public sealed class FileBoundaryTests : IDisposable
     public void RelativeWrite_BoundaryIsTheHosts_AndTheKeyRangeIs34(int edition)
     {
         string host = Host($"rel-{edition}.dat");
-        var c = new RelativeConnector(host, 4, KeyedAccess.Random, 18) { Edition = edition };
+        var c = new RelativeConnector(host, 4, FileAccessMode.Random, 18) { Edition = edition };
         Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
         foreach (long key in new long[] { 536_870_888, RelativeConnector.HighestRelativeRecordNumber, 5 })
         {
@@ -393,7 +393,7 @@ public sealed class FileBoundaryTests : IDisposable
     public void RelativeWrite_KeyOutOfRange_BelowTheFirstEditionWithGR29b_Is24(int edition)
     {
         string host = Host($"range-{edition}.dat");
-        var c = new RelativeConnector(host, 4, KeyedAccess.Random, 18) { Edition = edition };
+        var c = new RelativeConnector(host, 4, FileAccessMode.Random, 18) { Edition = edition };
         Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
         c.SetPendingKey(RelativeConnector.HighestRelativeRecordNumber + 1);
         Assert.Equal(FileStatusCode.BoundaryViolation, c.Write("ABCD"));
@@ -433,7 +433,7 @@ public sealed class FileBoundaryTests : IDisposable
             write: page => refusing && Grows(inner, page) ? HandlePageMedium.Refusal(new IOException("refused by the host", hresult)) : null);
         try
         {
-            var c = new RelativeConnector(host, 4, KeyedAccess.Random, 4) { Edition = edition };
+            var c = new RelativeConnector(host, 4, FileAccessMode.Random, 4) { Edition = edition };
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
             c.SetPendingKey(1);
             Assert.Equal(FileStatusCode.Success, c.Write("AAAA"));
@@ -482,7 +482,7 @@ public sealed class FileBoundaryTests : IDisposable
             });
         try
         {
-            var c = new RelativeConnector(host, 4, KeyedAccess.Random, 4);
+            var c = new RelativeConnector(host, 4, FileAccessMode.Random, 4);
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
             c.SetPendingKey(1);
             Assert.Equal(FileStatusCode.Success, c.Write("AAAA"));
@@ -497,7 +497,7 @@ public sealed class FileBoundaryTests : IDisposable
             Assert.Equal(FileStatusCode.Success, c.Close());
 
             string created = Host("refuse-create.dat");
-            var o = new RelativeConnector(created, 4, KeyedAccess.Random, 4);
+            var o = new RelativeConnector(created, 4, FileAccessMode.Random, 4);
             refusing = true;
             refused = 0;
             Assert.Equal(FileStatusCode.PermanentError, o.Open(FileOpenMode.Output));
@@ -564,7 +564,7 @@ public sealed class FileBoundaryTests : IDisposable
 
         static IndexedConnector Indexed(string host)
         {
-            var c = new IndexedConnector(host, 8, KeyedAccess.Dynamic, [new(0, 4)]);
+            var c = new IndexedConnector(host, 8, FileAccessMode.Dynamic, [new(0, 4)]);
             c.AddAlternateKey([new(4, 4)], duplicates: false);
             return c;
         }
@@ -574,7 +574,7 @@ public sealed class FileBoundaryTests : IDisposable
     /// (the next OPEN).</summary>
     private static List<string> Records(string host)
     {
-        var r = new RelativeConnector(host, 4, KeyedAccess.Sequential, 18);
+        var r = new RelativeConnector(host, 4, FileAccessMode.Sequential, 18);
         Assert.Equal(FileStatusCode.Success, r.Open(FileOpenMode.Input));
         var all = new List<string>();
         while (r.ReadNext(out string image) == FileStatusCode.Success) all.Add($"{r.LastSlot}={image}");
@@ -605,7 +605,7 @@ public sealed class FileBoundaryTests : IDisposable
     [Fact]
     public void KeyedRewrite_OfARecordWithoutAByteImage_Is91_AndReplacesNothing()
     {
-        var r = new RelativeConnector(Host("rw.dat"), 4, KeyedAccess.Random, 4);
+        var r = new RelativeConnector(Host("rw.dat"), 4, FileAccessMode.Random, 4);
         Assert.Equal(FileStatusCode.Success, r.Open(FileOpenMode.Output));
         r.SetPendingKey(1);
         Assert.Equal(FileStatusCode.Success, r.Write("ABCD"));
@@ -617,7 +617,7 @@ public sealed class FileBoundaryTests : IDisposable
         Assert.Equal("ABCD", rel);
         Assert.Equal(FileStatusCode.Success, r.Close());
 
-        var ix = new IndexedConnector(Host("ix.dat"), 8, KeyedAccess.Random, [new(0, 4)]);
+        var ix = new IndexedConnector(Host("ix.dat"), 8, FileAccessMode.Random, [new(0, 4)]);
         Assert.Equal(FileStatusCode.Success, ix.Open(FileOpenMode.Output));
         Assert.Equal(FileStatusCode.Success, ix.Write("K001DATA"));
         Assert.Equal(FileStatusCode.Success, ix.Close());

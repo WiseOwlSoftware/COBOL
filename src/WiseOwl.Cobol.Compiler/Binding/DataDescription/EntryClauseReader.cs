@@ -97,7 +97,7 @@ internal sealed class EntryClauseReader(DataBinder host) : DataDescriptionPart(h
         else if (clause.selectWhenClause() is { } selectWhen) clauses.SelectWhen = CaptureSelectWhen(selectWhen);
         else if (clause.validationClause() is { } validation)
             // The validation-clauses group (docs/rearchitecture/DESIGN-validate-facility.md), captured as written, the operands resolved in
-            // the procedure phase (ValidateBinder.ScreenClauses). A validationClause is an alternation of the group's clauses, so its
+            // the procedure phase (ValidationClauseScreen.ScreenClauses). A validationClause is an alternation of the group's clauses, so its
             // one child is the clause. PRESENT WHEN and VARYING are the VALIDATE formats: a report group description entry's are the
             // report writer's own rules (reportPresentWhenClause, reportVaryingClause).
             (clauses.Validation ??= []).Add((Antlr4.Runtime.ParserRuleContext)validation.GetChild(0));

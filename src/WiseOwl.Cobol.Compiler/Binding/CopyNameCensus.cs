@@ -1,13 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>A COPY statement's text-name or library-name as a user-defined word of the program unit it stands in: the word, its type
-/// and the RESULTANT line the diagnostic about it is positioned at.</summary>
-internal readonly record struct CopyWord(string Word, UserWordKind Kind, int Line);
+/// and the cursor of a diagnostic about it (<see cref="EditionContext.CursorOf"/>).</summary>
+internal readonly record struct CopyWord(string Word, UserWordKind Kind, DiagnosticCursor At);
 
 /// <summary>⛔ THE ONE PLACE A COPY STATEMENT'S NAMES ARE ASSIGNED TO A SOURCE PROGRAM. §1985:IV.4.2.2.1.1: "Within a
 /// given source program, but excluding any contained program, the user-defined words are grouped into the following disjoint
@@ -36,12 +37,12 @@ internal sealed class CopyNameCensus
         var byUnit = new Dictionary<BoundUnit, List<CopyWord>>();
         foreach (var use in edition.CopyNames)
         {
-            int line = edition.LineMap?.ResultantLineOf(use.At) is > 0 and var found ? found : use.At.Line;
-            var owner = spans.LastOrDefault(s => s.Lines.First <= line && line <= s.Lines.Last);
+            var at = edition.CursorOf(use);
+            var owner = spans.LastOrDefault(s => s.Lines.First <= at.Line && at.Line <= s.Lines.Last);
             if (owner.Unit is null) continue; // between programs or outside the group: no source program contains it
             var kind = use.IsLibraryName ? UserWordKind.LibraryName : UserWordKind.TextName;
             if (!byUnit.TryGetValue(owner.Unit, out var words)) byUnit[owner.Unit] = words = [];
-            words.Add(new CopyWord(use.Name, kind, line));
+            words.Add(new CopyWord(use.Name, kind, at));
         }
         return new CopyNameCensus(byUnit);
     }

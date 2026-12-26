@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// ⛔ THE ONE KEY A DECLARED TYPE IS FOUND BY, AND THE ONE RULE A NAME OF THE TREE FINDS IT BY (kb/Work PB7251, PB7815; DESIGN-emit-tree.md section 6). A declared type's key is its
 /// qualified name, <c>Outer.Inner</c>. A <see cref="ModuleType"/> is read as C# reads a type name (ECMA-334 clause 7.8): from the innermost enclosing type outward, then at the module's top
 /// level. So the record struct a data description declares for a group (<c>_T_&lt;uid&gt;</c>, <c>RecordStructEmitter</c>) is named by its simple name wherever it is in scope, a contained
-/// program's class included, and each copy of a superclass's definitions (<c>OoEmitter.EmitCopy</c>) declares the structs of that class again and finds its own.
+/// program's class included, and each copy of a superclass's definitions (<c>ClassUnitEmitter.EmitCopy</c>) declares the structs of that class again and finds its own.
 /// The checker (<c>DeclaredTypes</c>) and the IL emitter (<c>IlReferences.Enter</c>) read both from here.
 /// </summary>
 public static class ModuleTypeKeys

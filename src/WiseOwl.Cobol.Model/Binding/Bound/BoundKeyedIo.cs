@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
@@ -61,7 +62,7 @@ public sealed record BoundKeyedWrite(
 {
     /// <summary>The explicit record-lock phrase (ISO §2023:14.9.51 — WITH LOCK / WITH NO LOCK), or None; WITH LOCK
     /// locks the record written on a sharing-active file (GR11), single locking releases the prior lock (GR10).</summary>
-    public BoundRecordLock Lock { get; init; } = BoundRecordLock.None;
+    public FileRecordLock Lock { get; init; } = FileRecordLock.None;
     /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.51.4 GR16), or null.</summary>
     public RetrySpec? Retry { get; init; }
 }
@@ -75,7 +76,7 @@ public sealed record BoundKeyedRewrite(
 {
     /// <summary>The explicit record-lock phrase (ISO §2023:14.9.35 — WITH LOCK / WITH NO LOCK), or None; a record
     /// locked by another connector blocks the rewrite (GR11 → status 51), the GR12 discipline follows.</summary>
-    public BoundRecordLock Lock { get; init; } = BoundRecordLock.None;
+    public FileRecordLock Lock { get; init; } = FileRecordLock.None;
     /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.35.4 GR11), or null.</summary>
     public RetrySpec? Retry { get; init; }
 }

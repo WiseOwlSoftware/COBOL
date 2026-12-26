@@ -89,7 +89,7 @@ edition is matched to the words and the clause:
 | A rule value or a helper that answers by edition | 7 | `CounterResolver.cs:219` (`LinageCounterRule`) |
 | A `§2023:` literal left to the rewriter, or of a construct only 2023 has | 5 | `TurnDirectiveProcessor.cs:221` |
 | Whole sentences chosen by edition (`Cite` over message text) | 4 | `ReferenceFormatDiagnostics.cs:247` |
-| A private three-slot helper for a construct of 2002 | 4 | `ValidateBinder.Rule(2002, 2014, 2023)` |
+| A private three-slot helper for a construct of 2002 | 4 | `ValidationClauseScreen.Rule(2002, 2014, 2023)` |
 | No citation: the descriptor's title, or a finding only | 4 | `LexerErrorListener.cs:39` |
 
 In no sampled site does a type or a check tie the words of the message to the edition of the citation beside them.

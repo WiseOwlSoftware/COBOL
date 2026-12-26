@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// <see cref="CobolCallException.CarriedNames"/> is what a CALL site's emitted catch arms filter on
-/// (<c>CallEmitter.EnabledOtherCallNames</c> — ISO §2023:14.9.4.4 GR3h item 2's second disjunct), so a level-3 name
+/// (<c>CallSiteEmitter.EnabledOtherCallNames</c> — ISO §2023:14.9.4.4 GR3h item 2's second disjunct), so a level-3 name
 /// this carrier can raise but that the list omits reaches NO arm at all: with checking enabled the condition
 /// silently bypasses its declarative and terminates the run unit instead. That is exactly how
 /// EC-FUNCTION-NOT-FOUND can go unhandled: nothing in the tree contradicts a name that is

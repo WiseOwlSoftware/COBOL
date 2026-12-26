@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.16.2-20",
  "rule-digest": "6139619154f7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenEntry",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenEntry",
  "test-ref": "conformance:cases/13.16-Data-description/l1-present-when-level-01; conformance:cases/13.16-Data-description/l1-present-when-level-77; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-18-legal",
  "notes": "§2014:13.16.2 SR20. Level 1 and level 77 refused (each COBOL9097 would go; refused without a VALIDATE statement too, by probe); a subordinate level accepted (2002-SR-13_14_2-18-legal)."
 }

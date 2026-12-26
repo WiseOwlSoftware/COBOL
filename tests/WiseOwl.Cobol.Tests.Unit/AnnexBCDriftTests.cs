@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ THE ANNEX B AND ANNEX C TABLES ARE THE STANDARD'S, LIST FOR LIST. The characters of a COBOL word
 /// (Annex B.3's three position classes) and the case fold of a COBOL word (Annex C.2) are transcribed by
 /// <c>scripts/spec/gen_annex_bc.py</c> into <c>CobolCharacterRepertoire.Table.cs</c> and <c>CobolNames.Table.cs</c>,
-/// together with the Annex E lists that reverse them for COBOL 2002/2014 (E.2 items 4 and 14, E.3.3 items 4, 5 and 6).
-/// This test re-reads every one of those ten lists from <c>specs/ISO_COBOL_2023.md</c> and requires the tables to equal
+/// together with the Annex E lists that reverse the fold for COBOL 2014 (E.2 item 14, E.3.3 item 6).
+/// This test re-reads every one of those lists from <c>specs/ISO_COBOL_2023.md</c> and requires the tables to equal
 /// them, so a transcription repair in the spec reaches the compiler or fails here; the three pair lists equal the
 /// standard's LESS the pairs that cross between a basic and an extended letter, which the generator moves to
 /// <c>CobolNames.NotApplied</c> (§2023:8.1.3.2 GR4b, kb/Work PB4420), and no extended letter folds to a basic one at any
@@ -72,7 +72,6 @@ public sealed class AnnexBCDriftTests
     private const string B3 = @"3\) The following characters are permitted in a user-defined word except as the start or last character.";
     private const string E24 = @"4\) **Characters permitted in user-defined words.** The following character, represented";
     private const string E24Medial = "   The following character has been changed so it is not allowed for the start or last character";
-    private const string E33i4 = @"4\) **Characters permitted in user-defined words.** The following characters have been changed";
     private const string E33i5 = @"5\) **Characters permitted in user-defined words.** The following characters have been added.";
     private const string E33i6 = @"6\) **General case mappings.** The following case mappings have been added.";
 
@@ -81,10 +80,6 @@ public sealed class AnnexBCDriftTests
         { nameof(CobolCharacterRepertoire.B3Anywhere), B1, B2 },
         { nameof(CobolCharacterRepertoire.B3NotFirst), B2, B3 },
         { nameof(CobolCharacterRepertoire.B3Medial), B3, "<a id=\"section-annex-c\"></a>" },
-        { nameof(CobolCharacterRepertoire.E2Item4Deleted), E24, E24Medial },
-        { nameof(CobolCharacterRepertoire.E2Item4MadeMedial), E24Medial, "   Justification:" },
-        { nameof(CobolCharacterRepertoire.E33Item4MadeFirst), E33i4, E33i5 },
-        { nameof(CobolCharacterRepertoire.E33Item5Added), E33i5, E33i6 },
     };
 
     [Theory]
@@ -179,8 +174,8 @@ public sealed class AnnexBCDriftTests
         var repertoire = letters.Union(special).Union(additional).Union(combining).ToHashSet();
         var reversed = CodePoints(CobolCharacterRepertoire.B3Anywhere).Union(CodePoints(CobolCharacterRepertoire.B3NotFirst))
             .Union(CodePoints(CobolCharacterRepertoire.B3Medial)).ToHashSet();
-        reversed.ExceptWith(CodePoints(CobolCharacterRepertoire.E33Item5Added));
-        reversed.UnionWith(CodePoints(CobolCharacterRepertoire.E2Item4Deleted));
+        reversed.ExceptWith(CodePoints(Section(E33i5, E33i6)));
+        reversed.UnionWith(CodePoints(Section(E24, E24Medial)));
         reversed.RemoveWhere(cp => cp < 0x80);
         repertoire.RemoveWhere(cp => cp < 0x80);
         Assert.Equal(reversed.Order(), repertoire.Order());

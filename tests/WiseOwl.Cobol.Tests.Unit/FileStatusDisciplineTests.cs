@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class FileStatusDisciplineTests
 {
-    private const int SeqAccess = 0;   // KeyedAccess.Sequential
+    private const FileAccessMode SeqAccess = FileAccessMode.Sequential;
 
     /// <summary>A relative ACCESS SEQUENTIAL connector loaded with <paramref name="records"/> and reopened I-O
     /// — the §2023:9.1.13.7 GR3 DELETE-gate scenario's starting state.</summary>
@@ -256,7 +256,7 @@ public sealed class FileStatusDisciplineTests
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("rand");
-        reg.Registration.RegisterRelative("F", host, 8, false, 1 /* Random */, 4, -1, -1);
+        reg.Registration.RegisterRelative("F", host, 8, false, FileAccessMode.Random, 4, -1, -1);
         try
         {
             reg.OpenStatic("F", FileOpenMode.Output);

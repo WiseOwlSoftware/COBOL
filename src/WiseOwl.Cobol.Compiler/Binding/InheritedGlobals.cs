@@ -63,7 +63,7 @@ public sealed class InheritedGlobals
 
     /// <summary>The containers' DEFAULT and DESTINATION clauses as written and as each container bound them in its own scope, nearest container first. A contained program's VALIDATE statement may name a container's GLOBAL record (§2023:13.18.27.4
     /// GR2), and the stage two of its elements is the clauses the CONTAINER's entries wrote, whose operands name what the container sees
-    /// (<see cref="ValidationClauseBindings"/>, read by <c>ValidateBinder.ClausesOf</c>).</summary>
+    /// (<see cref="ValidationClauseBindings"/>, read by <c>ValidationClauseScope.ClausesOf</c>).</summary>
     internal IReadOnlyList<ValidationClauseBindings> ContainerValidationClauses { get; private set; } = [];
 
     /// <summary>Record one containing program's files, <paramref name="depth"/> containment levels out: a non-GLOBAL one is known

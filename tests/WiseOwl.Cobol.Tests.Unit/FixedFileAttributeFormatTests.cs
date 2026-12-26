@@ -45,7 +45,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
     private static void MakeRelativeTenByteFile(string host)
     {
         CobolFile.Init();
-        CobolFile.RegisterRelative("MK", host, 10, false, 0, 0);
+        CobolFile.RegisterRelative("MK", host, 10, false, FileAccessMode.Sequential, 0);
         CobolFile.OpenOutput("MK", host, assignDynamic: false, page: null);
         Assert.Equal(FileStatusCode.Success, CobolFile.Status("MK"));
         CobolFile.Close("MK");
@@ -68,7 +68,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
     private static string OpenContradictingRelativeConnector(string host)
     {
         CobolFile.Init();   // ⛔ a NEW registry: no connector and no status survives from above
-        CobolFile.RegisterRelative("RD", host, 40, false, 0, 0);
+        CobolFile.RegisterRelative("RD", host, 40, false, FileAccessMode.Sequential, 0);
         CobolFile.OpenInput("RD", host, assignDynamic: false, page: null);
         return CobolFile.Status("RD");
     }
@@ -107,7 +107,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         string host = Host("ffa-match.dat");
         MakeRelativeTenByteFile(host);
         CobolFile.Init();
-        CobolFile.RegisterRelative("RD", host, 10, false, 0, 0);
+        CobolFile.RegisterRelative("RD", host, 10, false, FileAccessMode.Sequential, 0);
         CobolFile.OpenInput("RD", host, assignDynamic: false, page: null);
         Assert.Equal(FileStatusCode.Success, CobolFile.Status("RD"));   // the check rejects only real conflicts
         CobolFile.Close("RD");
@@ -146,7 +146,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         // Even the connector that MATCHES the file's declared attributes is refused, because the refusal is
         // about the format and not about the attributes: nothing here can be read back to be compared.
         CobolFile.Init();
-        CobolFile.RegisterRelative("RD", host, 10, false, 0, 0);
+        CobolFile.RegisterRelative("RD", host, 10, false, FileAccessMode.Sequential, 0);
         CobolFile.OpenInput("RD", host, assignDynamic: false, page: null);
         Assert.Equal(expected, CobolFile.Status("RD"));
     }
@@ -171,14 +171,14 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         MakeRelativeTenByteFile(host);
 
         CobolFile.Init();
-        CobolFile.RegisterRelative("DK", host, 10, false, 0, 0);
+        CobolFile.RegisterRelative("DK", host, 10, false, FileAccessMode.Sequential, 0);
         Assert.Equal(FileStatusCode.Success, CobolFile.DeleteFile("DK"));
         Assert.Empty(Directory.GetFiles(_dir));
 
         // ... and a file later created at that path by an OPEN OUTPUT states its OWN attributes, which the
         // once-contradicting connector now matches.
         CobolFile.Init();
-        CobolFile.RegisterRelative("WR", host, 40, false, 0, 0);
+        CobolFile.RegisterRelative("WR", host, 40, false, FileAccessMode.Sequential, 0);
         CobolFile.OpenOutput("WR", host, assignDynamic: false, page: null);
         CobolFile.Close("WR");
         Assert.Equal(FileStatusCode.Success, OpenContradictingRelativeConnector(host));
@@ -222,7 +222,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         MakeSequentialTwentyByteFile(host);
 
         CobolFile.Init();
-        CobolFile.RegisterRelative("RD", host, 20, false, 0, 0);
+        CobolFile.RegisterRelative("RD", host, 20, false, FileAccessMode.Sequential, 0);
         CobolFile.OpenInput("RD", host, assignDynamic: false, page: null);
         Assert.Equal(FileStatusCode.FixedAttributeConflict, CobolFile.Status("RD"));
     }
@@ -279,7 +279,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         MakeRelativeTenByteFile(host);
 
         CobolFile.Init();
-        CobolFile.RegisterRelative("RD", host, 40, false, 0, 0);
+        CobolFile.RegisterRelative("RD", host, 40, false, FileAccessMode.Sequential, 0);
         CobolFile.OpenInput("RD", host, assignDynamic: false, page: null);
         Assert.Equal(FileStatusCode.FixedAttributeConflict, CobolFile.Status("RD"));
     }
@@ -293,7 +293,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         MakeRelativeTenByteFile(host);
 
         CobolFile.Init();
-        CobolFile.RegisterRelative("RD", host, 10, false, 0, 0, varyMin: 1, varyMax: 10);
+        CobolFile.RegisterRelative("RD", host, 10, false, FileAccessMode.Sequential, 0, varyMin: 1, varyMax: 10);
         CobolFile.OpenInput("RD", host, assignDynamic: false, page: null);
         Assert.Equal(FileStatusCode.FixedAttributeConflict, CobolFile.Status("RD"));
     }
@@ -382,7 +382,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
     private static void MakeIndexedFile(string host)
     {
         CobolFile.Init();
-        CobolFile.RegisterIndexed("IX", host, 20, false, 0, primeKey: [new(0, 4)]);
+        CobolFile.RegisterIndexed("IX", host, 20, false, FileAccessMode.Sequential, primeKey: [new(0, 4)]);
         CobolFile.AddAlternateKey("IX", [new(4, 5)], duplicates: true, suppress: "ZZZZZ");
         CobolFile.OpenOutput("IX", host, assignDynamic: false, page: null);
         CobolFile.Close("IX");
@@ -397,7 +397,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         // The header is what a later run reads back, so the round trip is asserted through the comparison the
         // OPEN performs: the same description matches, and each single-attribute change is a '39'.
         CobolFile.Init();
-        CobolFile.RegisterIndexed("RD", host, 20, false, 0, primeKey: [new(0, 4)]);
+        CobolFile.RegisterIndexed("RD", host, 20, false, FileAccessMode.Sequential, primeKey: [new(0, 4)]);
         CobolFile.AddAlternateKey("RD", [new(4, 5)], duplicates: true, suppress: "ZZZZZ");
         CobolFile.OpenInput("RD", host, assignDynamic: false, page: null);
         Assert.Equal(FileStatusCode.Success, CobolFile.Status("RD"));
@@ -417,7 +417,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         MakeIndexedFile(host);
 
         CobolFile.Init();
-        CobolFile.RegisterIndexed("RD", host, 20, false, 0, [new(primeOff, primeLen)]);
+        CobolFile.RegisterIndexed("RD", host, 20, false, FileAccessMode.Sequential, [new(primeOff, primeLen)]);
         CobolFile.AddAlternateKey("RD", [new(4, 5)], dups, suppress: suppress);
         CobolFile.OpenInput("RD", host, assignDynamic: false, page: null);
         Assert.Equal(FileStatusCode.FixedAttributeConflict, CobolFile.Status("RD"));
@@ -434,7 +434,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         MakeIndexedFile(host);
 
         CobolFile.Init();
-        CobolFile.RegisterIndexed("RD", host, 20, false, 0, primeKey: [new(0, 4)]);
+        CobolFile.RegisterIndexed("RD", host, 20, false, FileAccessMode.Sequential, primeKey: [new(0, 4)]);
         CobolFile.OpenInput("RD", host, assignDynamic: false, page: null);
         Assert.Equal(FileStatusCode.FixedAttributeConflict, CobolFile.Status("RD"));
     }
@@ -451,7 +451,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
 
         Environment.SetEnvironmentVariable(FileRegistration.KeyCheckVariable, "OFF");
         CobolFile.Init();
-        CobolFile.RegisterIndexed("RD", host, 20, false, 0, primeKey: [new(0, 6)]);
+        CobolFile.RegisterIndexed("RD", host, 20, false, FileAccessMode.Sequential, primeKey: [new(0, 6)]);
         CobolFile.OpenInput("RD", host, assignDynamic: false, page: null);
         Assert.Equal(FileStatusCode.Success, CobolFile.Status("RD"));
         CobolFile.Close("RD");
@@ -460,7 +460,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         // sizes stay validated — an opt-out that switched the whole comparison off would pass the assertion
         // above for the wrong reason.
         CobolFile.Init();
-        CobolFile.RegisterIndexed("SZ", host, 44, false, 0, primeKey: [new(0, 4)]);
+        CobolFile.RegisterIndexed("SZ", host, 44, false, FileAccessMode.Sequential, primeKey: [new(0, 4)]);
         CobolFile.AddAlternateKey("SZ", [new(4, 5)], duplicates: true, suppress: "ZZZZZ");
         CobolFile.OpenInput("SZ", host, assignDynamic: false, page: null);
         Assert.Equal(FileStatusCode.FixedAttributeConflict, CobolFile.Status("SZ"));
@@ -519,13 +519,13 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         // so a legal COBOL program cannot write a store its own next OPEN refuses.
         string host = Host("ffa-suppress.dat");
         CobolFile.Init();
-        CobolFile.RegisterIndexed("IX", host, 12, false, 0, primeKey: [new(0, 4)]);
+        CobolFile.RegisterIndexed("IX", host, 12, false, FileAccessMode.Sequential, primeKey: [new(0, 4)]);
         CobolFile.AddAlternateKey("IX", [new(4, 4)], duplicates: false, suppress: "a,\r\n\0b");
         CobolFile.OpenOutput("IX", host, assignDynamic: false, page: null);
         CobolFile.Close("IX");
 
         CobolFile.Init();
-        CobolFile.RegisterIndexed("RD", host, 12, false, 0, primeKey: [new(0, 4)]);
+        CobolFile.RegisterIndexed("RD", host, 12, false, FileAccessMode.Sequential, primeKey: [new(0, 4)]);
         CobolFile.AddAlternateKey("RD", [new(4, 4)], duplicates: false, suppress: "a,\r\n\0b");
         CobolFile.OpenInput("RD", host, assignDynamic: false, page: null);
         Assert.Equal(FileStatusCode.Success, CobolFile.Status("RD"));
@@ -544,7 +544,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         // creates the file" — and §2023:9.1.6 fixes the attributes at creation. So OPEN OUTPUT is never judged
         // against the previous file's attributes; it replaces them, in the store header it writes.
         CobolFile.Init();
-        CobolFile.RegisterRelative("WR", host, 40, false, 0, 0);
+        CobolFile.RegisterRelative("WR", host, 40, false, FileAccessMode.Sequential, 0);
         CobolFile.OpenOutput("WR", host, assignDynamic: false, page: null);
         Assert.Equal(FileStatusCode.Success, CobolFile.Status("WR"));
         CobolFile.Close("WR");
@@ -554,7 +554,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
 
         // ... and the one that matched before now conflicts.
         CobolFile.Init();
-        CobolFile.RegisterRelative("RD", host, 10, false, 0, 0);
+        CobolFile.RegisterRelative("RD", host, 10, false, FileAccessMode.Sequential, 0);
         CobolFile.OpenInput("RD", host, assignDynamic: false, page: null);
         Assert.Equal(FileStatusCode.FixedAttributeConflict, CobolFile.Status("RD"));
     }
@@ -635,9 +635,9 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         Assert.Equal(FixedFileAttributes.Sequential,
             new SequentialConnector("l.dat", 20, lineSequential: true).DeclaredAttributes.Organization);
         Assert.Equal(FixedFileAttributes.Relative,
-            new RelativeConnector("r.dat", 20, KeyedAccess.Sequential, 0).DeclaredAttributes.Organization);
+            new RelativeConnector("r.dat", 20, FileAccessMode.Sequential, 0).DeclaredAttributes.Organization);
         Assert.Equal(FixedFileAttributes.Indexed,
-            new IndexedConnector("i.dat", 20, KeyedAccess.Sequential, [new(0, 4)]).DeclaredAttributes.Organization);
+            new IndexedConnector("i.dat", 20, FileAccessMode.Sequential, [new(0, 4)]).DeclaredAttributes.Organization);
 
         // §2023:9.1.6 names exactly three organizations — "There are three organizations: sequential, relative, and
         // indexed" — so those three constants are the whole vocabulary, and each is distinct.
@@ -646,10 +646,10 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
 
         // The RECORD clause half, also assembled once on the base for every organization (§2023:13.18.43.4 GR9/GR10):
         // a fixed connector reports its width for both bounds, a varying one its declared bounds.
-        var fixedRec = new RelativeConnector("f.dat", 20, KeyedAccess.Sequential, 0).DeclaredAttributes;
+        var fixedRec = new RelativeConnector("f.dat", 20, FileAccessMode.Sequential, 0).DeclaredAttributes;
         Assert.False(fixedRec.Varying);
         Assert.Equal((20, 20), (fixedRec.MinRecordSize, fixedRec.MaxRecordSize));
-        var varyRec = new RelativeConnector("v.dat", 40, KeyedAccess.Sequential, 0, varyMin: 5, varyMax: 40)
+        var varyRec = new RelativeConnector("v.dat", 40, FileAccessMode.Sequential, 0, varyMin: 5, varyMax: 40)
             .DeclaredAttributes;
         Assert.True(varyRec.Varying);
         Assert.Equal((5, 40), (varyRec.MinRecordSize, varyRec.MaxRecordSize));

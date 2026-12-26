@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.6.12.1.2-4",
  "rule-digest": "c95ea58dbfa6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#Select; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#FatalTermination",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ConditionRaiseEmitter.cs#Select; src/WiseOwl.Cobol.Lowering/ConditionRaiseEmitter.cs#FatalTermination",
  "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_2-4; conformance:cases/14.6.13.1-Exception-conditions/GR-14_6_13_1_3-7; conformance-test:RunUnitTermination2002Tests.AStopRunAndAnAbnormalEnd_BothCloseTheOpenFile_BeforeTheNextRunUnitOpensIt",
  "notes": "§2014:14.6.12.1.2 GR4. Arms: the run unit ends (AFTER absent in the cases); it ends abnormally (the RunUnitTermination theory at 2014 prints ENDED ABNORMAL=True for the fatal EC-BOUND-SUBSCRIPT)."
 }

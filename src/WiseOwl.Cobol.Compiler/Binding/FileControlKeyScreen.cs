@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Runtime.IO;
 using static WiseOwl.Cobol.Compiler.Binding.FileControlKeyRules;
 using static WiseOwl.Cobol.Compiler.Binding.FileEntryFormats;
 
@@ -77,7 +78,7 @@ internal static class FileControlKeyScreen
     {
         if (file.IsSortMerge || !file.IsSequential || file.AccessMode is not (FileAccessMode.Random or FileAccessMode.Dynamic)) return;
         file.KindUndecided = true;   // the clause belongs to another organization's entry
-        using var _ = edition.At(file.ClauseOrEntryAt(file.AccessModeAt));
+        using var _ = edition.At(file.ClauseOrEntryAt(FileControlClause.AccessMode));
         edition.Error(DiagnosticArms.AccessModeNotSequentialOnSequentialFile.AccessModeMayNotSpecifiedSequential, file.DisplayName,
             file.AccessMode.ToString().ToUpperInvariant(), file.OrganizationFace(edition.Edition));
     }

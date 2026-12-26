@@ -50,7 +50,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     /// <summary>Emit the host-entry class of every unit the compilation publishes (<paramref name="entryUnits"/>,
     /// <see cref="BoundCompilation.EntryUnits"/>: DESIGN-external-repository §7.2), each named by the one allocator in the module
     /// namespace's type scope (<paramref name="moduleTypes"/> — the names the module already declares there). A group item
-    /// <see cref="PublishedRecordEmitter.Renders"/> refuses is an internal compiler error in <c>EmitEntry</c>, never a missing
+    /// <see cref="PublishedRecordShape.Renders"/> refuses is an internal compiler error in <c>EmitEntry</c>, never a missing
     /// entry (the binder admits no such shape: COBOL0853, COBOL0854). Returns the classes, in the order of <paramref name="entryUnits"/>: declarations of the
     /// module, which the module's builder places (kb/Work PB6980).</summary>
     internal ImmutableArray<TypeDecl> Emit(IReadOnlyList<BoundUnit> entryUnits, IEnumerable<string> moduleTypes)
@@ -64,7 +64,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     /// built for it (<see cref="BoundUnit.FormalDescriptions"/>, <see cref="BoundUnit.ReturningDescription"/>), null for an item with no crossing form.
     /// <paramref name="Position"/> is its <c>Call</c> parameter's index (the RETURNING item has none), <paramref name="Cell"/> the local of its detached storage.</summary>
     private sealed record Item(DataItem Description, ActivationDescription? Activation, HostType Type, EmitType Host, bool NullableReference,
-        PublishedRecordEmitter.RecordMethods? Record, string? RecordName, string Name, int Position, Local Cell, string? Profile, bool ByValue, bool Optional,
+        PublishedRecordMethods? Record, string? RecordName, string Name, int Position, Local Cell, string? Profile, bool ByValue, bool Optional,
         string? Seed = null)
     {
         /// <summary>The variable the <c>Call</c> parameter names: the host type, or its <see cref="Nullable{T}"/> for an OPTIONAL formal of a value type (null is the
@@ -75,7 +75,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         public Nullability Nullability => NullableReference || (Optional && !IsValueType(Type)) ? Nullability.Nullable : Nullability.Oblivious;
 
         /// <summary>A record holding references: its storage is the CALL lane's cell area, which the argument's carrier reads and writes through closures.</summary>
-        public bool IsArea => Type.Kind is HostTypeKind.Group && PublishedRecordEmitter.HoldsSlots(Description);
+        public bool IsArea => Type.Kind is HostTypeKind.Group && PublishedRecordShape.HoldsSlots(Description);
     }
 
     private TypeDecl EmitEntry(BoundUnit unit, string className)
@@ -110,13 +110,13 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             int n = serial++;
             HostType type = HostSurface.TypeOf(description);
             string? profile = null;
-            if (CallEmitter.BoundaryProfileNode(description, signEncoding) is { } init)
+            if (BoundaryFacts.BoundaryProfileNode(description, signEncoding) is { } init)
             {
                 profile = $"__hp{n}";
                 profiles.Add((profile, init));
             }
             string? seed = null;
-            if (type.Kind is HostTypeKind.Group && PublishedRecordEmitter.HoldsSlots(description) && PublishedRecordEmitter.HoldsComponents(description))
+            if (type.Kind is HostTypeKind.Group && PublishedRecordShape.HoldsSlots(description) && PublishedRecordShape.HoldsComponents(description))
             {
                 seed = $"__hs{n}";
                 var profiled = RecordTree.DescendantsOf(description).Where(d => d.IsElementary && d.Pic is { Category: PicCategory.Numeric }).ToList();
@@ -129,18 +129,18 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             if (type.Kind is HostTypeKind.Group)
             {
                 string recordName = Record(description);
-                var record = new PublishedRecordEmitter.RecordMethods(new ModuleType($"{className}.{recordName}"));
+                var record = new PublishedRecordMethods(new ModuleType($"{className}.{recordName}"));
                 return new Item(description, activation, type, record.Self, false, record, recordName, name, position, cell, profile, byValue, optional, seed);
             }
-            var (host, nullableReference) = PublishedRecordEmitter.HostTreeType(type, description);
+            var (host, nullableReference) = PublishedRecordShape.HostTreeType(type, description);
             return new Item(description, activation, type, host, nullableReference, null, null, name, position, cell, profile, byValue, optional, seed);
         }
         // A group formal's published record struct, named `<word>_Record` in the class's member scope (DESIGN-external-repository §4.3 "Names").
         string Record(DataItem group)
         {
-            if (!PublishedRecordEmitter.Renders(group))
+            if (!PublishedRecordShape.Renders(group))
                 throw new InvalidOperationException($"HostEntryEmitter: {(unit.IsFunction ? "function" : "program")} '{unit.Name}' has the group "
-                    + $"'{group.CobolName}' as a formal or RETURNING item, which PublishedRecordEmitter.Renders refuses; the binder admits no such "
+                    + $"'{group.CobolName}' as a formal or RETURNING item, which PublishedRecordShape.Renders refuses; the binder admits no such "
                     + "shape (kb/Work PB3273), so a DOC-A.1-141 row and a compile-time refusal must precede any withholding (DESIGN-external-repository §7.2).");
             string name = CsNames.Allocate($"{CsNames.Sanitize(group.CobolName ?? "FILLER")}_Record", members);
             records.Add((group, name));
@@ -167,7 +167,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             decl.Add(b.Stamp(new FieldDecl(field, RuntimeRefs.Types.NumProfile, Nullability.Oblivious, IsStatic: true, IsReadOnly: true, Visibility.Private, [], init)));
         // the description's fresh cell
         foreach (var (field, factory) in seeds)
-            decl.Add(b.Stamp(new FieldDecl(field, CellFactoryType, Nullability.Oblivious, IsStatic: true, IsReadOnly: true, Visibility.Private, [], factory)));
+            decl.Add(b.Stamp(new FieldDecl(field, PublishedRecordMethods.CellFactory, Nullability.Oblivious, IsStatic: true, IsReadOnly: true, Visibility.Private, [], factory)));
         decl.AddRange(recordTypes);
         // The unit's repository record (DESIGN-external-repository §6.2 "Anchoring"): its identity always; with
         // --repository-update on, its signature too — the unit facts on [CobolUnit], the record's tables on the class,
@@ -197,8 +197,6 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     private static readonly EmitType Str = new PrimitiveType(Primitive.String);
     private static readonly EmitType IntType = new PrimitiveType(Primitive.Int32);
     private static readonly EmitType CharType = new PrimitiveType(Primitive.Char);
-    /// <summary>A description's fresh-cell factory, <c>Func&lt;StorageCell&gt;</c> (<see cref="DataEmitter.FreshArea"/>).</summary>
-    private static readonly EmitType CellFactoryType = new GenericInstance(RuntimeRefs.Types.Func_1, [RuntimeRefs.Types.StorageCell]);
     private static readonly EmitType NullableProfile = NullableOf(RuntimeRefs.Types.NumProfile);
     private static readonly EmitType NullableArg = NullableOf(RuntimeRefs.Types.CobolArg);
 
@@ -212,10 +210,10 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     /// reference or message-tag item a cell of its own carrier.</summary>
     private static EmitType CellType(HostType type, DataItem d) => type.Kind switch
     {
-        HostTypeKind.Group => PublishedRecordEmitter.HoldsSlots(d) ? RuntimeRefs.Types.StorageCell
-            : PublishedRecordEmitter.HoldsComponents(d) ? CellOf(RuntimeRefs.Types.CobolVarGroup) : CellOf(Str),
+        HostTypeKind.Group => PublishedRecordShape.HoldsSlots(d) ? RuntimeRefs.Types.StorageCell
+            : PublishedRecordShape.HoldsComponents(d) ? CellOf(RuntimeRefs.Types.CobolVarGroup) : CellOf(Str),
         HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec or HostTypeKind.Text => CellOf(Str),
-        _ => CellOf(PublishedRecordEmitter.HostTreeType(type, d).Type),
+        _ => CellOf(PublishedRecordShape.HostTreeType(type, d).Type),
     };
 
     /// <summary>Whether the host type is a value type, so an OPTIONAL formal's parameter is a <see cref="Nullable{T}"/>.</summary>
@@ -362,7 +360,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                     // when it also holds variable-length components, those in the cell's component slots, the cell the
                     // description's own fresh cell.
                     ? b.Call(r.Area(f.Seed is not null), receiver, [S(f.Name), .. Seed(f)])
-                    : PublishedRecordEmitter.HoldsComponents(d)
+                    : PublishedRecordShape.HoldsComponents(d)
                     // A variable-length record: the CALL lane's variable-length carrier of its description (ISO §2023:8.5.1.12).
                     ? NewCell(RuntimeRefs.Types.CobolVarGroup, b.Call(r.Var, receiver, S(f.Name), S("")))
                     : NewCell(Str, GroupCrossing(d, b.Call(r.Land, receiver, S(f.Name), S(""))));
@@ -372,7 +370,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             return f.Type.Kind switch
             {
                 HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec =>
-                    NewCell(Str, FormatImage(b, Unsigned16(b, pic, HostEntryEmitter.Land(b, Value(), ProfileIn(f.Profile!), S(f.Name), member)), ProfileIn(f.Profile!))),
+                    NewCell(Str, HostNumericNodes.FormatImage(b, HostNumericNodes.Unsigned16(b, pic, HostNumericNodes.Land(b, Value(), ProfileIn(f.Profile!), S(f.Name), member)), ProfileIn(f.Profile!))),
                 // A data pointer's NULL is the runtime's Null singleton (the value the predefined address NULL denotes),
                 // never a .NET null reference, which the activated program's pointer reads would dereference.
                 HostTypeKind.Pointer when pic.Category is PicCategory.Pointer =>
@@ -384,7 +382,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                 HostTypeKind.Text when d.IsDynamicLength =>
                     NewCell(Str, b.Call(RuntimeRefs.HostLanding.LandVariable, null, Value(), I(d.DynMaxSize), Flag(pic.Category is PicCategory.Boolean), S(f.Name), member)),
                 HostTypeKind.Text =>
-                    NewCell(Str, b.Call(RuntimeRefs.HostLanding.LandText, null, Value(), I(CallEmitter.BoundaryImageWidth(d)), Flag(d.Justified), Flag(pic.Category is PicCategory.Boolean),
+                    NewCell(Str, b.Call(RuntimeRefs.HostLanding.LandText, null, Value(), I(BoundaryFacts.BoundaryImageWidth(d)), Flag(d.Justified), Flag(pic.Category is PicCategory.Boolean),
                         S(f.Name), member)),
                 _ => throw Unsupported(f),
             };
@@ -392,10 +390,10 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
 
         /// <summary>The description's fresh-cell factory a record holding references and variable-length components builds its area from.</summary>
         private IEnumerable<EmitExpr> Seed(Item f) =>
-            f.Seed is null ? [] : [b.Load(b.FieldAt(null, new FieldRef(classType, f.Seed, CellFactoryType, true)))];
+            f.Seed is null ? [] : [b.Load(b.FieldAt(null, new FieldRef(classType, f.Seed, PublishedRecordMethods.CellFactory, true)))];
 
         /// <summary>A group's record image (<paramref name="image"/>, one character per byte) as the CALL lane's TEXT crossing
-        /// of a group of <paramref name="group"/>'s description carries it (<c>CallArgumentNodes.BoundaryImage</c>): the image
+        /// of a group of <paramref name="group"/>'s description carries it (<c>BoundaryImages.BoundaryImage</c>): the image
         /// itself, except that a bit or national group crosses as the elementary item it is treated as (ISO §2023:14.8.2.1's NOTE) — its boolean or national character positions.</summary>
         private EmitExpr GroupCrossing(DataItem group, EmitExpr image) =>
             !group.IsAsIfElementary ? image
@@ -419,7 +417,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                 EmitExpr blank = b.New(record.New);
                 return r.IsArea
                     ? b.Call(record.Area(r.Seed is not null), blank, [S(r.RecordName!), .. Seed(r)])
-                    : PublishedRecordEmitter.HoldsComponents(d)
+                    : PublishedRecordShape.HoldsComponents(d)
                     ? NewCell(RuntimeRefs.Types.CobolVarGroup, b.Call(record.Var, blank, S(r.RecordName!), S("")))
                     : NewCell(Str, GroupCrossing(d, b.Call(record.Land, blank, S(r.RecordName!), S(""))));
             }
@@ -427,14 +425,14 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             return r.Type.Kind switch
             {
                 HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec =>
-                    NewCell(Str, FormatImage(b, b.Convert(I(0), new PrimitiveType(Primitive.Int128), ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int32),
+                    NewCell(Str, HostNumericNodes.FormatImage(b, b.Convert(I(0), new PrimitiveType(Primitive.Int128), ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int32),
                         ProfileIn(r.Profile!))),
                 HostTypeKind.Pointer when pic.Category is PicCategory.Pointer => NewCell(r.Host, b.Load(b.FieldAt(null, RuntimeRefs.ManagedPointer.Null))),
                 HostTypeKind.Float or HostTypeKind.Index or HostTypeKind.Pointer or HostTypeKind.ObjectReference or HostTypeKind.MessageTag =>
                     NewCell(r.Host, b.Default(r.Host)),
                 HostTypeKind.Text when d.IsAnyLength || d.IsDynamicLength => NewCell(Str, S("")),
                 HostTypeKind.Text => NewCell(Str, b.New(RuntimeRefs.String.New_Char_Int32, b.Constant(CharType, pic.Category is PicCategory.Boolean ? '0' : ' '),
-                    I(CallEmitter.BoundaryImageWidth(d)))),
+                    I(BoundaryFacts.BoundaryImageWidth(d)))),
                 _ => throw Unsupported(r),
             };
         }
@@ -456,14 +454,14 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                 b.Constant(NullableOf(RuntimeRefs.Types.MoveSending), null));
 
         /// <summary>⛔ THE ARGUMENT OVER THE DETACHED STORAGE, stating what a CALL site that checks EC-PROGRAM-ARG-MISMATCH
-        /// states for storage of this description (<c>CallEmitter</c>'s carried description): a numeric
+        /// states for storage of this description (<c>BoundaryFacts</c>' carried description): a numeric
         /// item's <c>NumProfile</c>, the fixed storage length (§2023:14.8.2.3.2 GRL2.1), and the §2023:14.8.2 description, so §2023:14.9.4.4 GR3d
         /// compares it with the activated program's formal when that program enables the check. The length and the description
-        /// are stated by the CALL lane's own renderer, <see cref="CallEmitter.Described(EmitBuilder, EmitExpr, EmitExpr?, EmitExpr?)"/>
+        /// are stated by the CALL lane's own renderer, <see cref="ArgumentFacts.Described(EmitBuilder, EmitExpr, EmitExpr?, EmitExpr?)"/>
         /// (DESIGN-external-repository §17.3 "One renderer").</summary>
         private EmitExpr ArgOver(Item f, CobolPassMode mode)
         {
-            // A record holding references crosses as a COBOL argument of cell-backed storage does (CallEmitter.AreaOf): its
+            // A record holding references crosses as a COBOL argument of cell-backed storage does (ArgumentFacts.AreaNode): its
             // characters, and the cell area the activated program's formal is laid over (ISO §2023:14.2.3 GR8).
             EmitExpr carrier = Cell(f);
             EmitExpr? area = null;
@@ -475,17 +473,17 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                     b.Lambda(null, [value], b.Block(b.Do(b.Call(RuntimeRefs.StorageCell.set_Ref, Cell(f), b.Load(b.ParamAt(0, "__v", Str))))),
                         new GenericInstance(RuntimeRefs.Types.Action_1, [Str]), isStatic: false));
                 // A record that also holds variable-length components states the group's §2023:8.5.1.12 atoms and its first component
-                // (ordinal 0 of its own cell), as a CALL's area of such a group does (CallEmitter.AreaOf): the formal of the
+                // (ordinal 0 of its own cell), as a CALL's area of such a group does (ArgumentFacts.AreaNode): the formal of the
                 // same storage is laid over this area only when it can show it shares the shape (CobolArgAdapt.Area).
                 var at = b.New(RuntimeRefs.CellPointer.New_StorageCell_Int64, Cell(f), b.Constant(new PrimitiveType(Primitive.Int64), 0L));
-                area = PublishedRecordEmitter.HoldsComponents(f.Description)
+                area = PublishedRecordShape.HoldsComponents(f.Description)
                     ? b.ObjectInit(at, b.PropertyInit(RuntimeRefs.CellPointer.DynBase, I(0)),
                         b.PropertyInit(RuntimeRefs.CellPointer.Shape, atoms.RefNode(b, VariableLengthCompatibility.GroupAtoms(f.Description)!)))
                     : at;
             }
             var built = NewArg(mode, b.Convert(carrier, RuntimeRefs.Types.ManagedPointer, ConversionKind.Reference),
                 f.Profile is { } p ? b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.NumProfile), b.Load(ProfileAt(p))) : b.Constant(NullableProfile, null), area);
-            return CallEmitter.Described(b, built, CallEmitter.StatedLength(b, StorageLength(f)), f.Activation is { } d ? ActivationDescriptionTree.Of(d) : null);
+            return ArgumentFacts.Described(b, built, ArgumentFacts.StatedLength(b, StorageLength(f)), f.Activation is { } d ? ActivationDescriptionTree.Of(d) : null);
         }
 
         /// <summary>⛔ THE ONE VALIDITY RULE (DESIGN-external-repository §4.3 "Write-back and RETURNING"): the storage's content
@@ -504,7 +502,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                 EmitExpr test = f.IsArea
                     // The cell area read back: its image, each reference from its slot, and its components from its slots.
                     ? b.Call(record.TryGetArea, null, Cell(f), S(word + "."), b.AddressOf(b.LocalAt(_bad)), b.AddressOf(b.LocalAt(got), EmitRefKind.Out))
-                    : PublishedRecordEmitter.HoldsComponents(f.Description)
+                    : PublishedRecordShape.HoldsComponents(f.Description)
                     ? b.Call(record.TryGetCarrier, null, CellValue(f, RuntimeRefs.Types.CobolVarGroup), b.Constant(RuntimeRefs.Types.StorageCell, null), S(word + "."),
                         b.AddressOf(b.LocalAt(_bad)), b.AddressOf(b.LocalAt(got), EmitRefKind.Out))
                     : b.Call(record.TryGet, null, GroupImage(f.Description, CellValue(f, Str)), b.Constant(RuntimeRefs.Types.StorageCell, null), I(0), S(word + "."),
@@ -513,7 +511,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             }
             PicInfo pic = f.Description.Pic ?? throw Unsupported(f);
             return f.Type.Kind is HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec
-                ? NumericDecode(b, f.Type, pic, CellValue(f, Str), ProfileIn(f.Profile!), () => S(word), Assign, b.LocalAt(_bad), null)
+                ? HostNumericNodes.NumericDecode(b, f.Type, pic, CellValue(f, Str), ProfileIn(f.Profile!), () => S(word), Assign, b.LocalAt(_bad), null)
                 : Assign(CellValue(f, f.Type.Kind is HostTypeKind.Text ? Str : f.Host));
         }
 
@@ -522,70 +520,9 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     }
 
     /// <summary>The fixed storage length the argument states: the CALL lane's own rule
-    /// (<see cref="CallEmitter.ArgumentLength(DataItem, CallCrossing)"/>) for the detached storage's crossing.</summary>
+    /// (<see cref="BoundaryFacts.ArgumentLength(DataItem, CallCrossing)"/>) for the detached storage's crossing.</summary>
     private static int StorageLength(Item f) =>
-        CallEmitter.ArgumentLength(f.Description, ActivationCrossing.Of(f.Description, CrossingStorage.HostImage));
-
-    /// <summary><c>HostLanding.Land(value, in profile, parameter, member)</c> (<see cref="HostLanding"/>): the overload of the value's host type, the one C# binds.</summary>
-    internal static EmitExpr Land(EmitBuilder b, EmitExpr value, EmitExpr profile, EmitExpr parameter, EmitExpr member) =>
-        b.Call(value.Type switch
-        {
-            PrimitiveType { Kind: Primitive.Int64 } => RuntimeRefs.HostLanding.Land_Int64_RefNumProfile_String_String,
-            PrimitiveType { Kind: Primitive.Int128 } => RuntimeRefs.HostLanding.Land_Int128_RefNumProfile_String_String,
-            PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.HostLanding.Land_UInt128_RefNumProfile_String_String,
-            PrimitiveType { Kind: Primitive.Decimal } => RuntimeRefs.HostLanding.Land_Decimal_RefNumProfile_String_String,
-            var t when EmitTypeText.Same(t, RuntimeRefs.Types.CobolDec) => RuntimeRefs.HostLanding.Land_CobolDec_RefNumProfile_String_String,
-            var t => throw new InvalidOperationException($"HostEntryEmitter.Land: no landing of a {EmitTypeText.Format(t)} host value"),   // partial function: the host value types the landing rows cover
-        }, null, value, profile, parameter, member);
-
-    /// <summary>An UNSIGNED 16-byte binary item's landed value is its container's BITS (<c>HostLanding.Land</c>), read as the unsigned value it is
-    /// (<see cref="NumericImage.FormatImage(UInt128, in NumProfile)"/>): the landed <c>Int128</c> converted to <c>UInt128</c>.</summary>
-    internal static EmitExpr Unsigned16(EmitBuilder b, PicInfo pic, EmitExpr landed) =>
-        IsUnsigned16(pic) ? b.Convert(landed, new PrimitiveType(Primitive.UInt128), ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_UInt128) : landed;
-
-    /// <summary><c>NumericImage.FormatImage(number, in profile)</c> of an <c>Int128</c> or, for an unsigned 16-byte item, a <c>UInt128</c> (<see cref="Unsigned16(EmitBuilder, PicInfo, EmitExpr)"/>).</summary>
-    internal static EmitExpr FormatImage(EmitBuilder b, EmitExpr number, EmitExpr profile) =>
-        b.Call(EmitTypeText.Is(number.Type, Primitive.UInt128) ? RuntimeRefs.NumericImage.FormatImage_UInt128_RefNumProfile : RuntimeRefs.NumericImage.FormatImage_Int128_RefNumProfile,
-            null, number, profile);
-
-    /// <summary>⛔ THE ONE NUMERIC DECODE of a fixed-point item's record image into its host type — an elementary formal's storage and a published record's member alike
-    ///: <see cref="HostLanding.TryDecode"/>'s validity rule (the first refusal kept in <paramref name="failure"/>, the target unchanged and
-    /// <paramref name="onFail"/> run), then the host type's exact conversion:
-    /// <c>{ Int128 __hu; if (HostLanding.TryDecode(image, in profile, name, ref failure, out __hu)) assign(convert); else onFail }</c>.</summary>
-    internal static EmitStmt NumericDecode(EmitBuilder b, HostType type, PicInfo pic, EmitExpr image, EmitExpr profile, Func<EmitExpr> name, Func<EmitExpr, EmitStmt> assign,
-        EmitPlace failure, EmitStmt? onFail)
-    {
-        var int128 = new PrimitiveType(Primitive.Int128);
-        var hu = b.NewLocal("__hu", int128);
-        EmitExpr Hu() => b.Load(b.LocalAt(hu));
-        var scale = b.Constant(new PrimitiveType(Primitive.Int32), pic.Scale);
-        var tryDecode = b.Call(RuntimeRefs.HostLanding.TryDecode, null, image, profile, name(), b.AddressOf(failure), b.AddressOf(b.LocalAt(hu), EmitRefKind.Out));
-        Block? otherwise = onFail is null ? null : b.Block(onFail);
-        if (type.Kind is HostTypeKind.Dec && IsUnsigned16(pic))
-        {
-            var hd = b.NewLocal("__hd", RuntimeRefs.Types.CobolDec);
-            return b.Block(b.LocalDecl(hu), b.LocalDecl(hd),
-                b.If(b.Logical(LogicalOp.AndAlso, tryDecode, b.Call(RuntimeRefs.HostLanding.TryDec, null, Unsigned16(b, pic, Hu()), scale, name(), b.AddressOf(failure),
-                    b.AddressOf(b.LocalAt(hd), EmitRefKind.Out))), b.Block(assign(b.Load(b.LocalAt(hd)))), otherwise));
-        }
-        EmitExpr convert = type.Kind switch
-        {
-            HostTypeKind.Integer => type.Carrier?.Kind switch
-            {
-                CarrierKind.UInt128 => b.Convert(Hu(), new PrimitiveType(Primitive.UInt128), ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_UInt128),
-                CarrierKind.Int128 => b.Call(RuntimeRefs.HostLanding.Integer, null, Hu(), scale),
-                _ => b.Convert(b.Call(RuntimeRefs.HostLanding.Integer, null, Hu(), scale), new PrimitiveType(Primitive.Int64), ConversionKind.UserDefined, false,
-                    RuntimeRefs.Int128.op_Explicit_Int128_Returns_Int64),
-            },
-            HostTypeKind.Decimal => b.Call(RuntimeRefs.HostLanding.Decimal, null, Hu(), scale),
-            HostTypeKind.Dec => b.Call(RuntimeRefs.HostLanding.Dec, null, Hu(), scale),
-            _ => throw new InvalidOperationException($"HostEntryEmitter.NumericDecode: {type.Kind} is not a fixed-point row"),   // partial function: the fixed-point host type rows only
-        };
-        return b.Block(b.LocalDecl(hu), b.If(tryDecode, b.Block(assign(convert)), otherwise));
-    }
-
-    private static bool IsUnsigned16(PicInfo pic) =>
-        pic is { Truncation: NumericTruncation.BinaryCapacity, Signed: false, StorageWidth: 16 };
+        BoundaryFacts.ArgumentLength(f.Description, ActivationCrossing.Of(f.Description, CrossingStorage.HostImage));
 
     private static InvalidOperationException Unsupported(Item f) =>
         new($"HostEntryEmitter: the host entry has no landing for '{f.Description.CobolName}' ({f.Type.Kind})");

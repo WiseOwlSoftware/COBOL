@@ -61,13 +61,13 @@ internal sealed class FileRegistration(FileRegistry registry)
     /// <summary>Register a SELECTed RELATIVE file (§2023:12.4.5.13; <paramref name="relativeKeyDigits"/> drives the
     /// '14'/'24' RRN-digit statuses, 0 = no RELATIVE KEY clause).</summary>
     public void RegisterRelative(string cobolName, string assignTarget, int recordWidth, bool optional,
-        int accessMode, int relativeKeyDigits, int varyMin, int varyMax, string? selectName = null,
+        FileAccessMode accessMode, int relativeKeyDigits, int varyMin, int varyMax, string? selectName = null,
         int edition = 2023)
     {
         if (FileRegistryKey.IsExternal(cobolName) && registry.Connectors.ContainsKey(cobolName))
             return;   // §2023:13.18.22.4 GR4a
         registry.Enter(cobolName, new RelativeConnector(CobolFile.ResolveHostPath(assignTarget), recordWidth,
-            (KeyedAccess)accessMode, relativeKeyDigits, varyMin, varyMax)
+            accessMode, relativeKeyDigits, varyMin, varyMax)
         {
             IsOptional = optional, SelectName = selectName ?? FileRegistry.KeyTail(cobolName), SharedStores = registry.Stores,
             KeyCheck = KeyCheck, Edition = edition, KeptSink = kept => registry.Transactions.Keep(cobolName, kept), Transactions = registry.Transactions.Sequential,
@@ -78,7 +78,7 @@ internal sealed class FileRegistration(FileRegistry registry)
     /// the SOURCE phrase, GR2 — <see cref="KeySegment"/>) and its optional §2023:12.4.5.7 collating sequence (null = native
     /// ordinal; <paramref name="primeNational"/> when it is a national one).</summary>
     public void RegisterIndexed(string cobolName, string assignTarget, int recordWidth, bool optional,
-        int accessMode, KeySegment[] primeKey, int varyMin, int varyMax, CobolCollation? primeCollation = null,
+        FileAccessMode accessMode, KeySegment[] primeKey, int varyMin, int varyMax, CobolCollation? primeCollation = null,
         bool primeNational = false, string? selectName = null, int edition = 2023)
     {
         if (FileRegistryKey.IsExternal(cobolName) && registry.Connectors.ContainsKey(cobolName))
@@ -90,7 +90,7 @@ internal sealed class FileRegistration(FileRegistry registry)
         }
         _alternateKeysDescribed = null;
         registry.Enter(cobolName, new IndexedConnector(CobolFile.ResolveHostPath(assignTarget), recordWidth,
-            (KeyedAccess)accessMode, primeKey, varyMin, varyMax, primeCollation, primeNational)
+            accessMode, primeKey, varyMin, varyMax, primeCollation, primeNational)
         {
             IsOptional = optional, SelectName = selectName ?? FileRegistry.KeyTail(cobolName), SharedStores = registry.Stores,
             KeyCheck = KeyCheck, Edition = edition, KeptSink = kept => registry.Transactions.Keep(cobolName, kept), Transactions = registry.Transactions.Sequential,

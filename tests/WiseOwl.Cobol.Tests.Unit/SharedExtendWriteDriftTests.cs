@@ -249,9 +249,9 @@ public sealed class SharedExtendWriteDriftTests
             Assert.Equal(FileStatusCode.Success, Write(reg, "S", "SEED"));
             reg.Close("S");
 
-            reg.Registration.RegisterRelative("A", host, 4, false, 0, 4, -1, -1);
-            reg.Registration.RegisterRelative("B", host, 4, false, 0, 4, -1, -1);
-            reg.Registration.RegisterRelative("O", host, 4, false, 0, 4, -1, -1);   // the observer; never opened
+            reg.Registration.RegisterRelative("A", host, 4, false, FileAccessMode.Sequential, 4, -1, -1);
+            reg.Registration.RegisterRelative("B", host, 4, false, FileAccessMode.Sequential, 4, -1, -1);
+            reg.Registration.RegisterRelative("O", host, 4, false, FileAccessMode.Sequential, 4, -1, -1);   // the observer; never opened
             Share(reg, "A", spelling);
             Share(reg, "B", spelling);
             Share(reg, "O", spelling);
@@ -268,7 +268,7 @@ public sealed class SharedExtendWriteDriftTests
             reg.Close("B");
 
             var back = new FileRegistry();
-            back.Registration.RegisterRelative("R", host, 4, false, 0, 4, -1, -1);
+            back.Registration.RegisterRelative("R", host, 4, false, FileAccessMode.Sequential, 4, -1, -1);
             back.OpenStatic("R", FileOpenMode.Input);
             var got = new List<string>();
             while (back.ReadShared("R", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string rec) == FileStatusCode.Success) got.Add(rec);
@@ -290,7 +290,7 @@ public sealed class SharedExtendWriteDriftTests
         try
         {
             var reg = new FileRegistry();
-            reg.Registration.RegisterRelative("D", host, 4, optional: false, accessMode: (int)KeyedAccess.Dynamic, relativeKeyDigits: 4, -1, -1);
+            reg.Registration.RegisterRelative("D", host, 4, optional: false, accessMode: FileAccessMode.Dynamic, relativeKeyDigits: 4, -1, -1);
             reg.OpenStatic("D", FileOpenMode.Output);
             foreach (long rrn in new long[] { 3, 1, 7 })
             {
@@ -307,7 +307,7 @@ public sealed class SharedExtendWriteDriftTests
             Assert.Equal(FileStatusCode.Success, reg.DeleteShared("D", "", FileRetryKind.None, 0));          // a non-maximum: the highest stays 3
             reg.Close("D");
 
-            reg.Registration.RegisterRelative("E", host, 4, false, 0, 4, -1, -1);
+            reg.Registration.RegisterRelative("E", host, 4, false, FileAccessMode.Sequential, 4, -1, -1);
             reg.OpenStatic("E", FileOpenMode.Extend);
             Assert.Equal(FileStatusCode.Success, Write(reg, "E", "XTND"));
             Assert.Equal(4, reg.RelativeSlot("E"));   // re-derived after the DELETE of 7, never left at 7
@@ -337,8 +337,8 @@ public sealed class SharedExtendWriteDriftTests
             Assert.Equal(FileStatusCode.Success, Write(reg, "S", "K002SSS"));
             reg.Close("S");
 
-            reg.Registration.RegisterIndexed("A", host, 7, false, 0, [new(0, 4)], -1, -1);
-            reg.Registration.RegisterIndexed("B", host, 7, false, 0, [new(0, 4)], -1, -1);
+            reg.Registration.RegisterIndexed("A", host, 7, false, FileAccessMode.Sequential, [new(0, 4)], -1, -1);
+            reg.Registration.RegisterIndexed("B", host, 7, false, FileAccessMode.Sequential, [new(0, 4)], -1, -1);
             Share(reg, "A", spelling);
             Share(reg, "B", spelling);
             reg.OpenStatic("A", FileOpenMode.Extend);
@@ -349,7 +349,7 @@ public sealed class SharedExtendWriteDriftTests
             reg.Close("B");
 
             var back = new FileRegistry();
-            back.Registration.RegisterIndexed("R", host, 7, false, 0, [new(0, 4)], -1, -1);
+            back.Registration.RegisterIndexed("R", host, 7, false, FileAccessMode.Sequential, [new(0, 4)], -1, -1);
             back.OpenStatic("R", FileOpenMode.Input);
             var got = new List<string>();
             while (back.ReadShared("R", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string rec) == FileStatusCode.Success) got.Add(rec);

@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VIII.1.3.5-2",
  "rule-digest": "53adcd2fbce1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase",
  "test-ref": "conformance:cases/9.1.14-Invalid-key-condition/l1_delete_invalid_key_transfer",
  "notes": "§1985:VIII.1.3.5 GR2: \"If the INVALID KEY phrase is specified in the input-output statement, any USE AFTER ...\" Observed at --std 85: with INVALID KEY the file's USE procedure did not run, NOT INVALID KEY was skipped, control went on after the statement, and GO TO out of the phrase was obeyed. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-9.1.14-2).",
  "next": {

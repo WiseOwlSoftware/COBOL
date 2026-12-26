@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.22.4-1",
  "rule-digest": "eb08e14ab478",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/Signals/NotImplemented.cs#Value; src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#LowerCase; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#StrArgVisitor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#FigurativeOperand",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/Signals/NotImplemented.cs#Value; src/WiseOwl.Cobol.Lowering/Emit/FunctionTextArguments.cs#StrArgVisitor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#FigurativeOperand; src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#LowerCase",
  "test-ref": "conformance:cases/A.2.22@1985-LOWER-CASE-FUNCTION/g85_bf38_06",
  "notes": "§1989:A.2.22.4 RV1 \"The same character string as argument-1 is returned, except that each uppercase letter replaced ...\" \"AbZ09-[@`{\" gives \"abz09-[@`{\"; PIC X and PIC A arguments; nothing but letters changes. Link right: the linked rule has the same effect on a 1985 program. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FigurativeOperand (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)",
  "next": {

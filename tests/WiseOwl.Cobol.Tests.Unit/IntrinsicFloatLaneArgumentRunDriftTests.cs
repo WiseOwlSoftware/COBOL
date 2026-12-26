@@ -103,7 +103,7 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
 
     /// <summary>The binary64 bodies of the lowering's recipes.</summary>
     private static readonly string[] Binary64Bodies =
-        [.. FunctionTable<FunctionRecipe>.Functions.Select(f => (IntrinsicRenderer.Recipe(f) as NumericRecipe)?.Binary64?.Body.Method).OfType<string>()];
+        [.. FunctionTable<FunctionRecipe>.Functions.Select(f => (FunctionRecipes.Recipe(f) as NumericRecipe)?.Binary64?.Body.Method).OfType<string>()];
 
     [Fact]
     public void AFloatArgument_NeverMovesACallWithoutABinary64BodyToTheBinary64Lane()

@@ -90,7 +90,7 @@ internal sealed class IndexedConnector : KeyedConnector
     /// §2023:14.9.10.4 GR3 — the ACCESS MODE alone selects the target, see <see cref="KeyedConnector"/>)
     protected override string MutationTargetRecordIdCore(string recordImage, RecordExtents? recordExtents)
     {
-        if (Access == KeyedAccess.Sequential) return SequentialMutationTarget;
+        if (Access == FileAccessMode.Sequential) return SequentialMutationTarget;
         string named = AreaKey(recordImage, recordExtents, PrimeKey);
         // ⛔ THE RECORD'S LOCK IDENTITY IS THE SPELLING ITS PRIME TREE HOLDS (§2023:12.4.5.12.4 GR1: key equality is the file's
         // collating sequence's, so the key a statement names the record by may be another image of the same key), the one
@@ -113,7 +113,7 @@ internal sealed class IndexedConnector : KeyedConnector
     /// precedes it.</param>
     /// <param name="primeNational">Whether <paramref name="primeCollation"/> is a national sequence, declared for a key of
     /// class national (§2023:12.4.5.7.4 GR3 and GR6).</param>
-    public IndexedConnector(string hostPath, int recordWidth, KeyedAccess access, KeySegment[] primeKey,
+    public IndexedConnector(string hostPath, int recordWidth, FileAccessMode access, KeySegment[] primeKey,
         int varyMin = -1, int varyMax = -1, CobolCollation? primeCollation = null, bool primeNational = false)
         : base(hostPath, recordWidth, access, varyMin, varyMax)
     {
@@ -734,7 +734,7 @@ internal sealed class IndexedConnector : KeyedConnector
         // ⛔ The open mode is NOT a disjunct here: a random- or dynamic-access connector open
         // in the extend mode is illegal source (§2023:14.9.27.3 SR2) but a REACHABLE runtime state, and Table 20
         // leaves its WRITE cell blank — item 8 b) is what it must answer, not GR38's append.
-        bool sequentialRelease = Access == KeyedAccess.Sequential;
+        bool sequentialRelease = Access == FileAccessMode.Sequential;
         // '48' §2023:9.1.13.7 8 a) by the sequential access mode, else 8 b) (Table 20's Random/Extend and Dynamic/Extend WRITE cells are blank)
         if (WriteOpenModeGuard(sequentialRelease) is { } notOpen) return Status = notOpen;
         // ⛔ AFTER THE OPEN MODE, BEFORE THE KEYS (DOC-A.1-104): GR3's '48' is stated before GR14's
@@ -806,7 +806,7 @@ internal sealed class IndexedConnector : KeyedConnector
         // §2023:14.9.35.4 GR18 — an indexed record's size MAY differ from the replaced record's; GR20 still bounds it.
         // ⛔ IN THE GENERAL RULES' ORDER (DOC-A.1-104): GR3's '49' and GR5's '43' are stated before GR20's '44'.
         if (AccessedRecordRefusal(PrevOpWasSuccessfulRead) is { } refusedFirst) return Status = refusedFirst;   // '49' GR3, '43' GR5
-        bool sequential = Access == KeyedAccess.Sequential;   // §2023:14.9.35.4 GR22 vs. GR23 — the ACCESS MODE alone
+        bool sequential = Access == FileAccessMode.Sequential;   // §2023:14.9.35.4 GR22 vs. GR23 — the ACCESS MODE alone
         if (ImplicitRecord is null) image = Area.WithAreaTail(image, length, extents);   // the record area past the program's storage
         if (RecordRulesFailure(image, length, out string stored) is { } badRecord)
             return Status = badRecord;                                                          // '44' GR20, then '91'
@@ -882,11 +882,11 @@ internal sealed class IndexedConnector : KeyedConnector
     public string Delete(string keyedRecordImage, RecordExtents? areaExtents = null)
     {
         if (AccessedRecordRefusal(PrevOpWasSuccessfulRead) is { } refusedFirst) return Status = refusedFirst;   // '49' GR1, '43' GR2
-        byte[]? prime = Access == KeyedAccess.Sequential   // §2023:14.9.10.4 GR2 vs. GR3 — the ACCESS MODE alone
+        byte[]? prime = Access == FileAccessMode.Sequential   // §2023:14.9.10.4 GR2 vs. GR3 — the ACCESS MODE alone
             ? _lastReadPrime
             : KeyBytes(AreaKey(keyedRecordImage, areaExtents, PrimeKey));
         if (prime is null) return Status = FileStatusCode.RecordNotFound;
-        if (Access != KeyedAccess.Sequential && KeyUnordered(PrimeKey, prime) is { } unordered) return unordered;   // '9A' §2023:8.8.4.2.11
+        if (Access != FileAccessMode.Sequential && KeyUnordered(PrimeKey, prime) is { } unordered) return unordered;   // '9A' §2023:8.8.4.2.11
         if (_st.Get(_orders, prime, out var storedPrime, out var frame) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
         if (frame is null) return Status = FileStatusCode.RecordNotFound;
         prime = storedPrime!;   // the record's identity is the spelling its prime tree holds (IndexedStore.Get)

@@ -455,26 +455,26 @@ internal static class IlEmitter
                     case ConstructorDecl c:
                         IlMethodDef ctor = _constructors[c];
                         lambdas.Member = ConstructorDecl.MetadataName;
-                        ctor.Body = IlBodyEmitter.Print(refs, lambdas, document, false, c.Parameters, Void(), c.Body, ctor.Signature, p => InstancePrologue(p, instanceInits, type, def, c.Base));
+                        ctor.Body = IlBodyEmitter.Print(refs, lambdas, document, false, c.Parameters, Void(), c.Body, ctor.Signature, (il, expressions) => InstancePrologue(il, expressions, instanceInits, type, def, c.Base));
                         break;
                 }
             if (_defaultConstructors.TryGetValue(def, out IlMethodDef? implicitCtor))
             {
                 lambdas.Member = ConstructorDecl.MetadataName;
-                implicitCtor.Body = IlBodyEmitter.Print(refs, lambdas, document, false, [], Void(), new Block([]), implicitCtor.Signature, p => InstancePrologue(p, instanceInits, type, def, null));
+                implicitCtor.Body = IlBodyEmitter.Print(refs, lambdas, document, false, [], Void(), new Block([]), implicitCtor.Signature, (il, expressions) => InstancePrologue(il, expressions, instanceInits, type, def, null));
             }
             if (_staticConstructors.TryGetValue(def, out IlMethodDef? cctor))
             {
                 lambdas.Member = ".cctor";
                 // the static field initializers, then the declared type initializer's body (ECMA-334 clause 15.12; rule D24: at most one)
                 Block declared = type.StaticConstructors is [var initializer] ? initializer.Body : new Block([]);
-                cctor.Body = IlBodyEmitter.Print(refs, lambdas, document, true, [], Void(), declared, cctor.Signature, p =>
+                cctor.Body = IlBodyEmitter.Print(refs, lambdas, document, true, [], Void(), declared, cctor.Signature, (il, expressions) =>
                 {
                     foreach (FieldDecl f in type.Fields.Where(f => f.IsStatic && f.Initializer is not null))
                     {
-                        p.Push(f.Initializer!);
-                        p.Builder.Emit(IlOp.Stsfld, _fields[f]);
-                        p.Builder.ReleaseTemporaries();
+                        expressions.Push(f.Initializer!);
+                        il.Emit(IlOp.Stsfld, _fields[f]);
+                        il.ReleaseTemporaries();
                     }
                 });
             }
@@ -485,30 +485,30 @@ internal static class IlEmitter
         /// <summary>What every instance constructor of a class runs before its body (ECMA-334 clause 15.11.3): the instance field initializers in textual order, then
         /// the base's constructor: <c>object</c>'s for a class with no base type, the one the constructor's base call names (rule D23), or, for the constructor C# gives a
         /// derived class that declares none, the base's parameterless one (ECMA-334 clause 15.11.5).</summary>
-        private void InstancePrologue(IlBodyEmitter printer, FieldDecl[] initialized, TypeDecl type, IlTypeDef def, BaseConstructorCall? call)
+        private void InstancePrologue(IlBodyBuilder il, IlExprEmitter expressions, FieldDecl[] initialized, TypeDecl type, IlTypeDef def, BaseConstructorCall? call)
         {
             if (type.Kind == TypeDeclKind.RecordStruct)
             {
                 // A struct's constructor calls no base constructor (ECMA-334 clause 16.4.9), and every field it does not assign is its default (C# 11's auto-default structs):
                 // the instance is zeroed first, then the initializers and the body assign what they state.
                 if (call is not null) throw new IlModelException($"the record struct {type.Name}'s constructor states a base call, which a struct has none of");
-                printer.Builder.EmitArgument(IlOp.Ldarg, 0);
-                printer.Builder.Emit(IlOp.Initobj, def);
+                il.EmitArgument(IlOp.Ldarg, 0);
+                il.Emit(IlOp.Initobj, def);
             }
             foreach (FieldDecl f in initialized)
             {
-                printer.Builder.EmitArgument(IlOp.Ldarg, 0);
-                printer.Push(f.Initializer!);
-                printer.Builder.Emit(IlOp.Stfld, _fields[f]);
-                printer.Builder.ReleaseTemporaries();
+                il.EmitArgument(IlOp.Ldarg, 0);
+                expressions.Push(f.Initializer!);
+                il.Emit(IlOp.Stfld, _fields[f]);
+                il.ReleaseTemporaries();
             }
             if (type.Kind == TypeDeclKind.RecordStruct) return;
-            if (call is not null) printer.BaseConstructor(call);
-            else if (type.BaseType is { } baseType) printer.BaseConstructor(new BaseConstructorCall(new CtorRef(baseType, []), []));
+            if (call is not null) expressions.BaseConstructor(call);
+            else if (type.BaseType is { } baseType) expressions.BaseConstructor(new BaseConstructorCall(new CtorRef(baseType, []), []));
             else
             {
-                printer.Builder.EmitArgument(IlOp.Ldarg, 0);
-                printer.Builder.Emit(IlOp.Call, refs.Imports.Method(RuntimeMembers.Object.New));
+                il.EmitArgument(IlOp.Ldarg, 0);
+                il.Emit(IlOp.Call, refs.Imports.Method(RuntimeMembers.Object.New));
             }
         }
 

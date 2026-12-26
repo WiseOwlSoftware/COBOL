@@ -203,7 +203,7 @@ public sealed class ListingFlaggedConstructsTests : IDisposable
             Assert.Equal([FlaggedConstructText.EditionText(expected[i].Edition), FlaggedConstructText.KindWord(expected[i].Kind),
                 expected[i].Lines.Length.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 expected[i].Description + " (" + expected[i].Construct + ")", string.Join(" ", expected[i].Lines)], cells);
-            Assert.Equal(listing.FlaggedConstructs[i].Diagnostics.Select(id => "#" + HtmlListingRenderer.DiagnosticId(id)),
+            Assert.Equal(listing.FlaggedConstructs[i].Diagnostics.Select(id => "#" + HtmlAnchors.DiagnosticId(id)),
                 pageRows[i].Descendants("a").Select(a => (string?)a.Attribute("href")));
         }
     }

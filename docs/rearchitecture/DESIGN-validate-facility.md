@@ -34,6 +34,9 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
   that is an element of its own (a DESTINATION, CLASS or content-validation entry) holding its subordinates' steps, so each stage orders the group
   against them by its own rule (stages one and two: the group first, definition order; stages three and four: every subordinate first, GR6c, GR6d)
   through the emitter's `GroupOrder`. A group with no stage of its own is no step; its subordinates' steps stand in its place.
+- Four types bind the facility. `ValidationClauseScope` holds the entries the clauses describe and the VARYING counters a clause can name;
+  `ValidationClauseScreen` asks each clause's syntax rules once, before any statement binds; `ValidateBinder` binds one statement over what they
+  resolved; `ValidateChecks` makes the format test and the class tests of one element, and reads no state of the compilation.
 - The plan is built by `ValidateBinder` (`Binding/Procedure/Verbs/ValidateBinder.cs`) walking the operand's elements (GR2: the
   operand and every subordinate item except class index, object and pointer) in DEFINITION ORDER over a `PlaceCursor`. Each element
   becomes a `ValidateElement` carrying its `Place`, and the clauses
@@ -125,7 +128,7 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    'A' by the ALPHABETIC class test under the program's classification, '9' a digit). The same positional test answers an ALPHANUMERIC item whose
    picture holds an 'A' or a '9' beside its other symbols (`PIC A9XX`, `PIC X9`, `PIC 99A`): §2023:13.18.40.4 GR15 goes by symbol, not by category, and GR14
    NOTE 1 says of it that "The symbol 'A' is equivalent to the symbol 'X' except within the execution of a VALIDATE statement"
-   (`ValidateBinder.PositionsOf` is the one place that tells which pictures are asked position by position). None raises: the check classifies. The DEFAULT
+   (`ValidateChecks.PositionsOf` is the one place that tells which pictures are asked position by position). None raises: the check classifies. The DEFAULT
    value is established for every item §2002:13.16.16 covers, even with no DEFAULT clause. EC-DATA-INCOMPATIBLE raised by
    the format test is non-fatal inside VALIDATE (GR6).
 2. **Input distribution.** DESTINATION receivers get the item by an implicit MOVE: the existing MOVE path.
@@ -133,7 +136,7 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    (GR6c): the content stage walks a `ValidateGroup` with `GroupOrder.AfterSubordinates`.
    Each element carries one `ContentValid` condition (`ValidateElement`), the AND of: every CLASS test that applies to it (its own
    entry's; for an elementary item each group's above it within the operand, §2002:13.16.11.3 GR4), each a class condition bound by the
-   class condition's own rules (`ValidateBinder.ClassTest`, retargeted to the element by `ClassTestOn`); and the value sets of the
+   class condition's own rules (`ValidationClauseScreen.ClassTest`, retargeted to the element by `ClassTestOn`); and the value sets of the
    content-validation entries that follow its entry, each a `BoundCondition88` over the element. An entry whose WHEN condition is false is
    omitted (GR22): VALID entries give `OR(when_i AND in_i)`, true too when no VALID entry applies (`NOT OR(when_i)`; an entry with no WHEN
    always applies, GR23), INVALID entries `NOT OR(when_i AND in_i)` (GR24). Where §2002:13.16.16.3 GR1 makes stage three read the default
@@ -148,7 +151,7 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    level 88 is this clause, never the VALUE clause's format-5 phrase (§2023:13.18.63.3 SR33; the parser's `contentValidationPhraseHere`).
    A reference either condition makes to an element of the operand reads the default value (section 4a). An element whose content check's
    WHEN phrase activates a function is built: the function runs once per check, in stage three. A container's GLOBAL entry validated in a
-   contained program is checked by the condition the container's screen bound in its own scope (`ValidateBinder.ScreenCondition`,
+   contained program is checked by the condition the container's screen bound in its own scope (`ValidationClauseScreen.ScreenCondition`,
    `ValidationClauseBindings.TryCondition`; section 6, S2's contained-program paragraph), with the counters and defaults the contained
    program's statement establishes. A condition that activates a function or a method is recorded with its activations (a
    `BoundUdfEvaluated`), which the contained program's statement runs at each evaluation (§2023:8.4.3.2.4 GR1), through the temporaries the
@@ -198,7 +201,7 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
 5. **Error indication.** Set EC-VALIDATE and, per kind, EC-VALIDATE-FORMAT, -CONTENT, -RELATION; then update every
    VALIDATE-STATUS item whose FOR names an element, in data-division order (GR6e, §2002:13.16.60).
 
-EC raising goes through the existing `EcEmitter`/`EcBinder` machinery (`StatementRaiseDeclarations.cs`): the VALIDATE node
+EC raising goes through the existing `ConditionRaiseEmitter`/`EcBinder` machinery (`StatementRaiseDeclarations.cs`): the VALIDATE node
 is the statement `NodeKindRaises` declares the EC-VALIDATE names for (S1: `EC-VALIDATE-FORMAT`; S3: `EC-VALIDATE-CONTENT`; each later stage adds its name), the emitter
 raises with `EmitConditionRaise` when `EnabledHere`, and `ExceptionCatalog`'s existing rows
 (`EC-VALIDATE-FORMAT/CONTENT/RELATION` nonfatal, `-VARYING` fatal, `-IMP`) stay. The level-2 name EC-VALIDATE is the category of the
@@ -226,11 +229,11 @@ VALUE and BASED alone (§2023:13.18.57.4 GR3, GR4). The content-validation entri
 A name in a copied clause is bound in the copy: `DataBinder.EnterEntryClauseOf` makes the groups above the clause's subject implicit
 qualifiers (§2023:8.4.2.2.1 SR5), so `INVALID WHEN KD = "A"` of a type names the KD of the same copy, however many entries the type
 describes, and the same holds of an entry written directly. The rule is about data-names; a condition-name two copies share stays
-ambiguous. The screen asks a type declaration what its own text decides (`ValidateBinder.Decides`: a clause whose names are all members of
+ambiguous. The screen asks a type declaration what its own text decides (`ValidationClauseScope.Decides`: a clause whose names are all members of
 the declaration) and each copy the rest: SR4 of VALIDATE-STATUS, a name outside the type, the level of a PRESENT WHEN subject. A copy whose
 source was refused is refused without a second message.
 
-**VALIDATE-STATUS (stage five).** `ValidateBinder.ScreenStatus` asks each clause's syntax rules once per entry (SR1 by the MOVE statement's own
+**VALIDATE-STATUS (stage five).** `ValidationClauseScreen.ScreenStatus` asks each clause's syntax rules once per entry (SR1 by the MOVE statement's own
 screen, SR2, SR3, the ON phrase's duplicate stage; `ScreenStatusTarget` SR5 to SR8 and, of a level 66 entry, SR4: VALIDATE may not reference one,
 §2023:14.9.50.3 SR4, and it is subordinate to nothing, §2023:8.5.1.3.2), and `ScreenStatusOperands` asks SR4 (some VALIDATE statement
 of the compilation group reaches identifier-2) once the procedure divisions are bound. Each statement binds, per entry of the operand with
@@ -249,7 +252,7 @@ OCCURS takes one status per occurrence (GR8).
   COBOL1710 retired, the EC-VALIDATE names resolve. NOT in S1 (DEFAULT is a clause, so it comes with its clause): the DEFAULT value
   of §2023:13.18.17 (S2) and the edited-picture format check (S4).
 - **S2 (BUILT)** DEFAULT and DESTINATION (stage 2) and the overlap rules (§2002:14.8.46.3 GR9, GR10). The data phase
-  captures the clauses with their entry (`ClauseSyntax.ValidationOf`); `ValidateBinder.ScreenClauses` asks their syntax rules once
+  captures the clauses with their entry (`ClauseSyntax.ValidationOf`); `ValidationClauseScreen.ScreenClauses` asks their syntax rules once
   per entry at the start of the procedure phase, in the scope of the source element that declares the entry (a method's own items for a
   method's entry, the object's for the object's, even inside a method's VALIDATE; `DataBinder.EnterEntryClauseOf`), and each
   statement's stage two resolves the operands in the same scope (DEFAULT SR1 and DESTINATION SR3 are COBOL9097, SR3 asking every
@@ -268,16 +271,16 @@ OCCURS takes one status per occurrence (GR8).
   counter and every store stage two made before it; the DEFAULT identifier's identification runs with the steps that fill its default
   (`ClauseOperands.DefaultIdentification`, `ValidateDefault.Reads`), and a VALIDATE-STATUS identifier's ahead of its move
   (`ValidateStatusClause.Reads`). A contained program
-  validating its container's GLOBAL record takes the container's clauses AS THE CONTAINER BOUND THEM (`ValidationClauseBindings`): the declaring element's `ValidateBinder.ScreenClauses` binds each GLOBAL entry's operands once, in its own scope, and
+  validating its container's GLOBAL record takes the container's clauses AS THE CONTAINER BOUND THEM (`ValidationClauseBindings`): the declaring element's `ValidationClauseScreen.ScreenClauses` binds each GLOBAL entry's operands once, in its own scope, and
   every contained program moves through those operands, never resolving the clause's words in its own scope, so a local item of the
   container (DEFAULT has no global-name rule, §2002:13.16.16.2) and a name the contained program re-declares (§2023:8.4.6.2.1 GR3a reads a
   reference in the element that writes it) are the container's items; their roots are bridged and placed in the contained program
   (`DataForests.GlobalOperandRoots`). The container's PRESENT WHEN, INVALID and content-validation WHEN conditions are carried the same way:
-  its screen binds each GLOBAL entry's condition once (`ValidateBinder.ScreenCondition`) and records it
+  its screen binds each GLOBAL entry's condition once (`ValidationClauseScreen.ScreenCondition`) and records it
   (`ValidationClauseBindings.RecordCondition`), the items its words name, a condition-name's conditional variable included, are bridged
   with the operands' roots (`DataForests.ValidationOperandItems`), and the contained program's statement evaluates the recorded condition
   through `ValidateBinder.BindWhen`, which substitutes its default reads (section 4a). A GLOBAL entry's operands are resolved by the screen
-  as a statement of the container resolves them (`ValidateBinder.ResolveOperands`): a DESTINATION receiver identified at its store, the
+  as a statement of the container resolves them (`ValidationClauseScreen.ResolveOperands`): a DESTINATION receiver identified at its store, the
   identification of each operand kept with it, and what else the resolution staged (`ClauseOperands.Staged`)
   carried for the contained program's statement, as are the VARYING expressions the screen bound. A function such an operand activates runs
   in the contained program's statement, through the screen's temporaries, which every contained program bridges and places
@@ -297,11 +300,11 @@ OCCURS takes one status per occurrence (GR8).
 - **S3 (BUILT)** CLASS and the level-88 VALID/INVALID entries (stage 3), EC-VALIDATE-CONTENT. The data phase captures the CLASS clause with
   its entry and each format-5 entry, named or nameless, as a `ContentValidationEntry` of its conditional variable
   (`ClauseFacts.RecordContentEntry`; `ConditionNameEntryBinder.BindCondition` binds its value set as it binds a format-3 entry, and a named one is also
-  an ordinary condition-name, §2023:13.16.4 GR4). `ValidateBinder.ScreenEntry` asks CLASS SR1 and format-5 SR27 (VALID with INVALID) once
+  an ordinary condition-name, §2023:13.16.4 GR4). `ValidationClauseScreen.ScreenEntry` asks CLASS SR1 and format-5 SR27 (VALID with INVALID) once
   per entry, COBOL9446, and binds each CLASS operand once as a class condition; a FALSE phrase on a format-5 entry is COBOL9446 and the
   format's connective pairing (SR29) COBOL2177. From COBOL-2023 no such entry stands below a group that has one (§2023:13.18.63.3 SR36,
   SR13): `CheckGroupValueDeclarationsPass` asks it with the rule of the group-level initial value, COBOL1702. A container's entry with a WHEN phrase validated in a contained program is checked by the
-  condition the container bound (section 4), the functions it activates included. `ValidateBinder.GroupClassCheck` decides how a group's CLASS test applies to each subordinate: an item of the test's own
+  condition the container bound (section 4), the functions it activates included. `ValidateChecks.GroupClassCheck` decides how a group's CLASS test applies to each subordinate: an item of the test's own
   classes as it is; an item of another class whose usage is display or national (numeric, numeric-edited, boolean) on its characters,
   a reference-modified view of its whole storage (§2023:13.18.11.4 GR3: "each character of the value"; `ClassView.Characters`); an item
   of another usage, which holds no characters, only for NUMERIC over a numeric item, as the class condition over the item, and

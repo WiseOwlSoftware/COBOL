@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-16.1.2.1-1",
  "rule-digest": "d12c76170660",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#FACTORYOBJECT; src/WiseOwl.Cobol.Model/Binding/Model/OoStandardClasses.cs#BuildBase; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitClassUnit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MethodActivationBinder.cs#OoBindStandardInvoke",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#FACTORYOBJECT; src/WiseOwl.Cobol.Lowering/Verbs/ClassUnitEmitter.cs#EmitClassUnit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MethodActivationBinder.cs#OoBindStandardInvoke; src/WiseOwl.Cobol.Model/Binding/Model/OoStandardClasses.cs#BuildBase",
  "test-ref": "conformance:cases/16.2.1-New-method/pb1548_standard_class_base; conformance:cases/16.1@2002-BASE-class/pb7676_factory_new_by_name; conformance:cases/16.1@2002-BASE-class/pb7676_standard_method_conformance_checked",
  "notes": "§2002:16.1.2.1 GR1: \"When invoked on an instance object, the FactoryObject method determines the class of the object and returns a reference to the factory object associated with that class\". Observed at --std 2002: FactoryObject returns the factory of the object, through a universal and a FACTORY OF reference. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-16.2.2.2-1). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindStandardInvoke (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)",
  "next": {

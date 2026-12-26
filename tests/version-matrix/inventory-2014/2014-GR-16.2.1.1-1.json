@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-16.2.1.1-1",
  "rule-digest": "d9cda389cf74",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#__New; src/WiseOwl.Cobol.Model/Binding/Model/OoStandardClasses.cs#BuildBase; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#EmitNew; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MethodActivationBinder.cs#OoBindStandardInvoke",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#__New; src/WiseOwl.Cobol.Lowering/Verbs/InvokeEmitter.cs#EmitNew; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MethodActivationBinder.cs#OoBindStandardInvoke; src/WiseOwl.Cobol.Model/Binding/Model/OoStandardClasses.cs#BuildBase",
  "test-ref": "conformance:cases/16.2.1@2014-New-method/2014-GR-16_2_1_1-1; conformance:cases/16.1.1@2002-New-method/2002-GR-16_1_1_1-1; conformance:cases/16.2.1-New-method/oo_instance_data; conformance:cases/16.2.1-New-method/pb1548_standard_class_base; conformance:cases/9.3.1-Objects-and-classes/oo_object_file_two_instances",
  "notes": "§2014:16.2.1.1 GR1. Arms: storage per object (oo_instance_data ---/---/XYZ); VALUE initial state (007 then 008); reference returned (DIFFERENT); internal file connector of a second object while the first is open (oo_object_file_two_instances); table VALUE restored and pointer and object reference NULL in a new object after the first set its own (draft). retired-witness: conformance:cases/_unassigned/oo_object_file_two_instances (the test moved to cases/9.3.1-Objects-and-classes) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindStandardInvoke (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

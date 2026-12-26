@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.62.2-5",
  "rule-digest": "5029887bb43b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#Random; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/Binary64FunctionRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#Random",
  "test-ref": "conformance:cases/15.75.3-Argument-rules/pb1_intrinsic_formats",
  "notes": "§2002:15.62.2 AR5: \"In each case, subsequent references without specifying argument-1 return the next number in the current sequence\". Observed at --std 2002: equal seeds repeat, the next reference differs, all values lie in [0,1). The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (AR-15.75.3-5).",
  "next": {

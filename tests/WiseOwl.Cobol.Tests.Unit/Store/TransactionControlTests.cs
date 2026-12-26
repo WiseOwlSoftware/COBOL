@@ -618,7 +618,7 @@ public sealed class TransactionControlTests
 
     /// <summary>§2023:14.9.7.4 GR2 and §2023:14.9.36.4 GR2: <i>"under the control of a recursive runtime element"</i>, and §2023:8.6.6:
     /// <i>"Functions and methods are always recursive."</i> A method's frame on the run unit's module stack (pushed by the
-    /// emitted method body, <c>OoEmitter.EmitMethod</c>) is such a control, and so is a plain program the method CALLs:
+    /// emitted method body, <c>MethodEmitter.EmitMethod</c>) is such a control, and so is a plain program the method CALLs:
     /// with checking on COMMIT and ROLLBACK raise their fatal conditions and change nothing, with it off they are not
     /// executed.</summary>
     [Theory]

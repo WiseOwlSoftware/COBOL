@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.27.3-1",
  "rule-digest": "68bb206737e7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformVaryingBinder.cs#BindVarying; src/WiseOwl.Cobol.Model/Binding/Bound/BoundPerformControl.cs#VaryingOperandKind; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#PerformVaryingIndexError; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#InitVaryingTarget; src/WiseOwl.Cobol.Lowering/EcEmitter.cs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformVaryingBinder.cs#BindVarying; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#PerformVaryingIndexError; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#InitVaryingTarget; src/WiseOwl.Cobol.Lowering/EcCheckingEmitter.cs#Gates; src/WiseOwl.Cobol.Model/Binding/Bound/BoundPerformControl.cs#VaryingOperandKind",
  "test-ref": "conformance:cases/14.9.28-PERFORM/ec_range_perform_varying",
  "notes": "§2002:14.8.27.3 GR1 \"If an index-name is specified in the VARYING or AFTER phrase, and an identifier is specified ...\" Observed at 2002: FROM an item of 0 or -1 for an index, in VARYING and in AFTER, raised EC-RANGE-PERFORM-VARYING; 2 did not. Link right: GR-14.9.28.4-3 has the same words and effect.",
  "next": {

@@ -24,7 +24,7 @@ public sealed class CopyReplacingBarredWordTests : IDisposable
         File.WriteAllText(Path.Combine(_dir, "liba.cpy"), "DISPLAY \"OK\".\n");
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([_dir], bag, dialectLevel: level, permissive: permissive);
-        TextManipulationDriver.ProcessWithCopy($"COPY liba REPLACING {operand} BY DISPLAY.\n", copy,
+        ManipulatedText.Of($"COPY liba REPLACING {operand} BY DISPLAY.\n", copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: level);
         return bag;
     }

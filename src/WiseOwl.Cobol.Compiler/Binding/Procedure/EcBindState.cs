@@ -53,7 +53,7 @@ internal sealed class EcBindState(int dialectLevel)
 
     /// <summary>This unit contains at least one exception-checking (Format-3) PERFORM → the emitter must install
     /// the ambient F3-frame stack and route raise sites through <c>__EcPerform</c> even when the unit declares no
-    /// F3 USE declaratives (the <c>EcEmitter.Selector</c> UnitHasF3 gate is insufficient — §2023:5.4/§2023:5.2-6).</summary>
+    /// F3 USE declaratives (the <c>ConditionRaiseEmitter.Selector</c> UnitHasF3 gate is insufficient — §2023:5.4/§2023:5.2-6).</summary>
     public bool F3Perform { get; set; }
 
     /// <summary>Allocate the next per-unit Format-3 PERFORM id (0-based) — disambiguates nested F3 PERFORMs for the

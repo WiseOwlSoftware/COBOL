@@ -65,9 +65,9 @@ public sealed class PhaseTimingsTests : WiseOwlCobolTestBase
     [Fact]
     public void WithNoRecording_ASpanIsEmpty()
     {
-        Assert.False(PhaseTimings.Active);
+        Assert.Null(PhaseTimings.Current);
         using var span = PhaseTimings.Begin(CompilePhase.Bind);
         using var pass = PhaseTimings.BeginPass("x");
-        Assert.False(PhaseTimings.Active);
+        Assert.Null(PhaseTimings.Current);
     }
 }

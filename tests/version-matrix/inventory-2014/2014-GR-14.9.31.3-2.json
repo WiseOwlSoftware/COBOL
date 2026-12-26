@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.31.3-2",
  "rule-digest": "05173133ec18",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/Signals/ResumeSignal.cs#ResumeSignal; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitRunUseBody",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/Signals/ResumeSignal.cs#ResumeSignal; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitRunUseBody",
  "test-ref": "conformance:cases/14.8.31@2002-RESUME-STATEMENT/2002-GR-14_8_31_3-2; conformance:cases/14.9.4-CALL/pb606_call_not_on_propagated; conformance:cases/8.4.3.4-Inline-method-invocation/pb892_inline_invocation_resume; conformance:cases/14.9.18-GOBACK/pb892_operand_activation_resume; conformance:cases/14.9.33-RESUME/pb892_performed_declarative_resume",
  "notes": "§2014:14.9.31.3 GR2. Arms: a1/a3) lowest containing statement: 2002-GR-14_8_31_3-2 prints AFTER DIVIDE; a2) propagated via CALL: pb606 skips NOT-ON after DECL-A; via inline invocation and function: the pb892 inline and operand cases; b) performed declarative: pb892_performed_declarative_resume."
 }

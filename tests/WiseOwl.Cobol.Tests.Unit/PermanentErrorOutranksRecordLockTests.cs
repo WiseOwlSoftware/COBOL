@@ -45,7 +45,7 @@ public sealed class PermanentErrorOutranksRecordLockTests
     /// <summary>The program's SELECT: SHARING WITH ALL OTHER under manual lock mode when <paramref name="shared"/>, else no
     /// sharing clause.</summary>
     private static void Register(FileRegistry reg, string name, string host, FileOrg org, bool shared,
-        KeyedAccess access = KeyedAccess.Dynamic) =>
+        FileAccessMode access = FileAccessMode.Dynamic) =>
         FileHarness.Register(reg, name, host, org, sharing: shared ? FileSharing.AllOther : null, access: access);
 
     private static readonly string[] Payloads = ["AAAA", "BBBB", "CCCC"];
@@ -188,7 +188,7 @@ public sealed class PermanentErrorOutranksRecordLockTests
             var a = new FileRegistry();
             var b = place == Place.SameRunUnit ? a : new FileRegistry();
             Register(a, "A", host, org, shared: true);
-            Register(b, "B", host, org, shared: true, KeyedAccess.Sequential);
+            Register(b, "B", host, org, shared: true, FileAccessMode.Sequential);
             a.OpenStatic("A", FileOpenMode.IO);
             b.OpenStatic("B", FileOpenMode.IO);
             Assert.Equal("00", a.Status("A"));

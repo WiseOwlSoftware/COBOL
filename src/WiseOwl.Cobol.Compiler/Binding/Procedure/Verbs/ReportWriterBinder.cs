@@ -571,7 +571,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
 
     /// <summary>⛔ THE LANDING OF A PRESENTING STATEMENT — a GENERATE, or one implicit TERMINATE of a series — for a RESUME out of
     /// something the report engine runs inside it. Two things can produce one, and either makes the statement a
-    /// <see cref="BoundActivationSite"/>, whose emitted catch is the landing (<c>EcRaiseSites.EmitActivationSite</c>):
+    /// <see cref="BoundActivationSite"/>, whose emitted catch is the landing (<c>EcCheckingEmitter.EmitActivationSite</c>):
     /// <list type="bullet">
     /// <item>A report clause's operand-evaluation steps (see <see cref="BindReportGroupClauses"/>), counted when ANY report the
     /// statement can reach carries them (a GENERATE of one report runs the SUM UPON additions and the rolled totals of another,
@@ -682,7 +682,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     public bool CheckControlDataStores(BoundStatement core)
     {
         if (ControlDataStoredBy(core, ControlDataItems()) is not { } hit) return false;
-        ctx.Edition.Error(DiagnosticArms.UseBeforeReportingRestriction.StatementAltersControlDataItemUse, hit.DisplayName,
+        using var _ = ctx.Edition.On(hit.Through);
+        ctx.Edition.Error(DiagnosticArms.UseBeforeReportingRestriction.StatementAltersControlDataItemUse, hit.Item.DisplayName,
             ctx.Enclosing.Declarative!.SectionName);
         return true;
     }
@@ -702,7 +703,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
                 if (paragraph.Statements.Select(s => ControlDataStoredBy(s, controls)).FirstOrDefault(i => i is not null) is not { } hit) continue;
                 using var _ = ctx.Edition.At(perform.At);
                 ctx.Edition.Warning(DiagnosticArms.BeforeReportingPerformAltersControl.NextGenerateStatementTestsChangedValue,
-                    hit.DisplayName, paragraph.CobolName, section.SectionName);
+                    hit.Item.DisplayName, paragraph.CobolName, section.SectionName);
                 break;
             }
     }
@@ -711,15 +712,16 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     private List<DataItem> ControlDataItems() =>
         [.. ctx.Data.State.Reports.Visible.SelectMany(r => r.Controls).Select(c => c.Item).OfType<DataItem>()];
 
-    /// <summary>The first of <paramref name="controls"/> whose storage <paramref name="statement"/>, or a statement nested in it, stores into; or null.</summary>
-    private DataItem? ControlDataStoredBy(BoundStatement statement, List<DataItem> controls)
+    /// <summary>The first of <paramref name="controls"/> whose storage <paramref name="statement"/>, or a statement nested in it, stores into, and
+    /// the place it stores through; or null.</summary>
+    private (DataItem Item, Place Through)? ControlDataStoredBy(BoundStatement statement, List<DataItem> controls)
     {
         if (controls.Count == 0) return null;
-        DataItem? hit = null;
+        (DataItem, Place)? hit = null;
         BoundStores.StoresInto(statement, stored =>
         {
             foreach (var c in controls)
-                if (StorageExtent.SameStorageLine(stored, c)) { hit = c; return true; }
+                if (StorageExtent.SameStorageLine(stored, c)) { hit = (c, stored); return true; }
             return false;
         }, ctx.Refs.Places.ConnectorStores);
         return hit;
@@ -747,6 +749,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         foreach (var place in BoundReferences.Of(core).Places)
             if (place.NamedItem is var item && ReportGroupRules.ControlDataReferenceOf(report, group.Kind, item) is { } hit)
             {
+                using var _ = ctx.Edition.On(place);
                 ctx.Edition.Error(DiagnosticArms.ReportSourceControlData.StatementUseBeforeReportingDeclarativeSection, use.SectionName,
                     ReportGroupRules.ReportGroupTypeWords(group.Kind).ToLowerInvariant(), group.Name, report.DisplayName, item.DisplayName,
                     hit.Relation, hit.Control.Display, ReportGroupRules.ControlDataRuleWords(group.Kind, "USE statements"));

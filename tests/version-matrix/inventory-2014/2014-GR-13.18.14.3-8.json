@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.14.3-8",
  "rule-digest": "f3c82cdee658",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/ReportLineEmitter.cs#FieldPlacements",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb951_relative_sign_synonyms; conformance:cases/13.18.14-COLUMN/GR-13_18_14_4-7; conformance:cases/13.18.14-COLUMN/pb4557_column_absolute_and_relative",
  "notes": "Arms: the first item in a line takes column integer-2 (' Z', ' ABC'); a later item is at counter plus integer-2 ('W XY', 'ABC DE')."
 }

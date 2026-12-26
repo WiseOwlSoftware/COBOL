@@ -262,9 +262,9 @@ public sealed class WriteWithLockCompetitionTests
         if (organization is "sequential") return Sequential(host, lines: false, mode);
         var unit = new FileRegistry();
         if (organization is "relative")
-            unit.Registration.RegisterRelative("F", host, recordWidth: 8, optional: false, (int)KeyedAccess.Sequential, relativeKeyDigits: 4, varyMin: -1, varyMax: -1);
+            unit.Registration.RegisterRelative("F", host, recordWidth: 8, optional: false, FileAccessMode.Sequential, relativeKeyDigits: 4, varyMin: -1, varyMax: -1);
         else
-            unit.Registration.RegisterIndexed("F", host, recordWidth: 8, optional: false, (int)KeyedAccess.Sequential, primeKey: [new(0, 8)], varyMin: -1, varyMax: -1);
+            unit.Registration.RegisterIndexed("F", host, recordWidth: 8, optional: false, FileAccessMode.Sequential, primeKey: [new(0, 8)], varyMin: -1, varyMax: -1);
         return Opened(unit, mode);
     }
 

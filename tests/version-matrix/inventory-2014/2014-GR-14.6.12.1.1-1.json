@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.6.12.1.1-1",
  "rule-digest": "6e25f972ed07",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#EnterDeclarative; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#MarkDeclarativesNotNormal; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EmitResume",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#EnterDeclarative; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#MarkDeclarativesNotNormal; src/WiseOwl.Cobol.Lowering/Verbs/RaiseStatementEmitter.cs#EmitResume",
  "test-ref": "conformance:wiseowl/cases/14.6.12@2014-Condition-handling/2014-GR-14_6_12_1_1-1-exits; conformance:wiseowl/cases/14.6.12@2014-Condition-handling/2014-GR-14_6_12_1_1-1-stop; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_1-1-2; conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2_exit_raising_last_in_declarative; conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_2-2; conformance:cases/14.6.13.1.2-Normal-completion-of-a-declarative-procedure/pb8080_declarative_completion_sort; conformance:cases/14.6.13.1.2-Normal-completion-of-a-declarative-procedure/pb8080_declarative_completion_merge",
  "notes": "§2014:14.6.12.1.1 GR1. Arms: GOBACK, EXIT PROGRAM and RESUME (the three 2002 cases); EXIT FUNCTION, EXIT METHOD and STOP (the hand-placed cases); a declarative that runs to its end completes normally, a fatal condition it handled included (pb8080)."
 }

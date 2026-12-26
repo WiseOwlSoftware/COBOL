@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// (§2023:14.9.32.4 GR3): the image the statement sends, and the store that makes it also available in the SAME RECORD AREA
 /// the file shares. One of the parts <see cref="SequentialIoEmitter"/> composes (DESIGN-architecture-review §8.3).
 /// </summary>
-internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, SequentialIoEmitter io, EcEmitter ec)
+internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, SequentialIoEmitter io, EcState ecState)
 {
 
     /// <summary>⛔ THE IMAGE A WRITE / REWRITE SENDS (determination D-WRT1, docs/CONFORMANCE.md §3; kb/Work PB1907).
@@ -63,7 +63,7 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
         image = SentRecordImage(file, record);
         if (!IsImplicitRecord(file, record)) return [];
         var move = ImmutableArray.CreateBuilder<EmitStmt>();
-        if (!record.Item.IsGroup && ec.EnabledHere("EC-DATA-INCOMPATIBLE")
+        if (!record.Item.IsGroup && ecState.Checks("EC-DATA-INCOMPATIBLE")
             && (record.Item.Pic?.Category is PicCategory.Boolean || record.Item.Pic?.Category is PicCategory.Numeric && PlaceFacts.HoldsNumericImage(record)))
             move.Add(b.Do(new FieldCharacters(Tree).Of(record, deSign: false, SendingRef.SameUsageMove, deviceComma: null)));
         if (ItemIdentification.IdentifiesAtRunTime(record))

@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.IO;
+
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>The statements that can be written with an INVALID KEY phrase.</summary>

@@ -206,7 +206,7 @@ public sealed record BoundSequence(IReadOnlyList<BoundStatement> Steps, bool Rep
 /// processing procedure UNLESS GENERAL RULES ASSOCIATED WITH THE APPLICABLE STATEMENT SPECIFY OTHERWISE" — so a
 /// multi-operand verb's resumption point is a PER-OPERAND boundary, never the end of the written statement. The
 /// compiler's resume protocol addresses STATEMENT SITES (a declarative's <c>-2</c> action falls out of the
-/// statement's own EC guard, EcEmitter's dispatch-result protocol), so the boundary exists exactly when each
+/// statement's own EC guard, the dispatch-result protocol), so the boundary exists exactly when each
 /// operand owns a site — and this node is that and nothing else. <c>EcNameSetBinder.EcWrap</c> DISTRIBUTES the
 /// <see cref="BoundEcChecked"/> wrapper over <paramref name="Members"/>, which is what makes each member a site
 /// the <c>-2</c> action lands AFTER rather than past the whole verb (a declarative that resumes

@@ -324,7 +324,7 @@ public sealed class IndexedEngineTests
             writer.OpenStatic("W", FileOpenMode.IO);
             Assert.Equal("00", writer.Status("W"));
             var reader = new FileRegistry();
-            Register(reader, "R", host, FileOrg.Indexed, FileSharing.AllOther, access: KeyedAccess.Dynamic, alternateKey: true);
+            Register(reader, "R", host, FileOrg.Indexed, FileSharing.AllOther, access: FileAccessMode.Dynamic, alternateKey: true);
             reader.OpenStatic("R", FileOpenMode.Input);
             Assert.Equal("00", reader.Status("R"));
             var writes = Task.Run(() =>
@@ -503,7 +503,7 @@ public sealed class IndexedEngineTests
 
         static IndexedConnector Connector(string host)
         {
-            var c = new IndexedConnector(host, 8, KeyedAccess.Dynamic, [new(0, 4)]);
+            var c = new IndexedConnector(host, 8, FileAccessMode.Dynamic, [new(0, 4)]);
             c.AddAlternateKey([new(4, 4)], duplicates: true);
             return c;
         }
@@ -519,7 +519,7 @@ public sealed class IndexedEngineTests
         string host = Tmp("gr24");
         try
         {
-            var c = new IndexedConnector(host, 16, KeyedAccess.Dynamic, [new(0, 4)]);
+            var c = new IndexedConnector(host, 16, FileAccessMode.Dynamic, [new(0, 4)]);
             for (int k = 0; k < 3; k++) c.AddAlternateKey([new(4 + 4 * k, 4)], duplicates: true);
             Assert.Equal("00", c.Open(FileOpenMode.Output));
             Assert.Equal("00", c.Write("0001AAAABBBBCCCC"));
@@ -589,7 +589,7 @@ public sealed class IndexedEngineTests
             wide.Close("W");
 
             var narrow = new FileRegistry();
-            narrow.Registration.RegisterIndexed("N", host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+            narrow.Registration.RegisterIndexed("N", host, recordWidth: 8, optional: false, accessMode: FileAccessMode.Dynamic,
                 primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);   // no alternate key: the file's tree is not its
             narrow.OpenStatic("N", FileOpenMode.IO);
             Assert.Equal("00", narrow.Status("N"));
@@ -624,7 +624,7 @@ public sealed class IndexedEngineTests
             byte[] before = File.ReadAllBytes(host);
             foreach (var mode in new[] { FileOpenMode.Input, FileOpenMode.IO, FileOpenMode.Extend })
             {
-                var c = new IndexedConnector(host, 8, KeyedAccess.Sequential, [new(0, 4)]);
+                var c = new IndexedConnector(host, 8, FileAccessMode.Sequential, [new(0, 4)]);
                 Assert.Equal("39", c.Open(mode));
                 Assert.Equal(before, File.ReadAllBytes(host));
             }
@@ -647,7 +647,7 @@ public sealed class IndexedEngineTests
         try
         {
             int width = primeLength + alternateLength;
-            var c = new IndexedConnector(host, width, KeyedAccess.Dynamic, [new(0, primeLength)]);
+            var c = new IndexedConnector(host, width, FileAccessMode.Dynamic, [new(0, primeLength)]);
             c.AddAlternateKey([new(primeLength, alternateLength)], duplicates: false);
             Assert.Equal(holds ? "00" : "39", c.Open(FileOpenMode.Output));
             if (!holds)
@@ -676,7 +676,7 @@ public sealed class IndexedEngineTests
         string host = Tmp("torn");
         try
         {
-            var c = new IndexedConnector(host, 8, KeyedAccess.Dynamic, [new(0, 4)]);
+            var c = new IndexedConnector(host, 8, FileAccessMode.Dynamic, [new(0, 4)]);
             c.AddAlternateKey([new(4, 4)], duplicates: false);
             Assert.Equal("00", c.Open(FileOpenMode.Output));
             Assert.Equal("00", c.Write("0004DDDD"));
@@ -689,7 +689,7 @@ public sealed class IndexedEngineTests
                     && file.AsSpan(p * PageHeader.PageSize, PageHeader.PageSize).IndexOf("0004DDDD"u8) >= 0);
             file[leaf * PageHeader.PageSize + 100] ^= 0xFF;   // the prime tree's leaf, which holds the frame
             File.WriteAllBytes(host, file);
-            var t = new IndexedConnector(host, 8, KeyedAccess.Dynamic, [new(0, 4)]);
+            var t = new IndexedConnector(host, 8, FileAccessMode.Dynamic, [new(0, 4)]);
             t.AddAlternateKey([new(4, 4)], duplicates: false);
             Assert.Equal("00", t.Open(FileOpenMode.IO));
             Assert.Equal("30", t.ReadRandom(-1, "0004    ", out _));
@@ -715,7 +715,7 @@ public sealed class IndexedEngineTests
         string first = "0001AA" + new string('X', Length - 6), second = "0002AA" + new string('Y', Length - 6);
         try
         {
-            var c = new IndexedConnector(host, Length, KeyedAccess.Dynamic, [new(0, 4)]);
+            var c = new IndexedConnector(host, Length, FileAccessMode.Dynamic, [new(0, 4)]);
             c.AddAlternateKey([new(4, 2)], duplicates: true);
             Assert.Equal("00", c.Open(FileOpenMode.Output));
             Assert.Equal("00", c.Write(first));
@@ -729,7 +729,7 @@ public sealed class IndexedEngineTests
                     .IndexOf(Encoding.ASCII.GetBytes(new string('X', 64))) >= 0),
                 p => Assert.True(before.AsSpan(p * page, page).SequenceEqual(after.AsSpan(p * page, page)),
                     $"page {p} carries the FIRST record and must stay intact"));
-            var t = new IndexedConnector(host, Length, KeyedAccess.Dynamic, [new(0, 4)]) { Edition = edition };
+            var t = new IndexedConnector(host, Length, FileAccessMode.Dynamic, [new(0, 4)]) { Edition = edition };
             t.AddAlternateKey([new(4, 2)], duplicates: true);
             Assert.Equal("00", t.Open(FileOpenMode.Input));
             Assert.Equal(expected, t.ReadRandom(0, new string(' ', 4) + "AA" + new string(' ', Length - 6), out string image));
@@ -998,7 +998,7 @@ public sealed class IndexedEngineTests
             PageMediumObserver.Value = inner => new RefusingPageMedium(inner, write: _ => { xWrites++; return null; });
             try
             {
-                Register(x, "XI", host, FileOrg.Indexed, FileSharing.AllOther, access: KeyedAccess.Random, alternateKey: true);
+                Register(x, "XI", host, FileOrg.Indexed, FileSharing.AllOther, access: FileAccessMode.Random, alternateKey: true);
                 x.OpenStatic("XI", FileOpenMode.Input);
                 Assert.Equal("00", x.Status("XI"));
                 Register(x, "XO", host, FileOrg.Indexed, FileSharing.AllOther, alternateKey: true);

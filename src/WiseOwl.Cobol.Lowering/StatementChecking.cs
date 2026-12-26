@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Lowering;
 
-/// <summary>What a statement's checking scope sets in the run time's <see cref="CheckingFlags"/> (<see cref="EcEmitter.GateScope"/>).</summary>
+/// <summary>What a statement's checking scope sets in the run time's <see cref="CheckingFlags"/> (<see cref="CheckingScopeEmitter.GateScope"/>).</summary>
 /// <param name="Conditions">The conditions whose checking the statement's own line enables.</param>
 /// <param name="EndsAtIdentification">The statement ends where a condition of its operands' identification was processed (<c>ExceptionState.IdentificationEndsStatement</c>).</param>
 /// <param name="GoesOnAfterNonfatal">The statement's own rule goes on after a nonfatal condition (<c>ExceptionState.NonfatalGoesOnChecking</c>).</param>
