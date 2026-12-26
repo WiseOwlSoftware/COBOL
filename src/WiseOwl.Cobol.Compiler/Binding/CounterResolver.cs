@@ -287,8 +287,18 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     /// resolves only when the program has exactly one report. Null — with the diagnostic already raised — when
     /// the qualifier names no report, when no report description entry exists, or when an unqualified reference
     /// is ambiguous. Written once so a program cannot be told the qualification rule on one side of a statement
-    /// and a different one on the other.</summary>
+    /// and a different one on the other.
+    /// <para>A reference modifier is refused here for the same reason: the counters are binary integers
+    /// (<see cref="PicInfo.ReportCounterItem"/>), and §2023:8.4.3.3.3 SR1 admits a numeric item of usage display or national only.</para></summary>
     internal ReportModel? ReportOf(Core.DataReferenceContext dref)
+    {
+        var report = CounterReportOf(dref);
+        if (report is null || dref.refModPart().Length == 0) return report;
+        refs.RefMods.RefuseReportCounter(dref);
+        return null;
+    }
+
+    private ReportModel? CounterReportOf(Core.DataReferenceContext dref)
     {
         string reg = dref.PAGE_COUNTER() is not null ? "PAGE-COUNTER" : "LINE-COUNTER";
         if (dref.counterQualifier()?.cobolWord() is { } q)   // qualified: COUNTER OF/IN report-name

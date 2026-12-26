@@ -41,7 +41,10 @@
   be … of usage display or national", and INSPECT's identifier-1 and its identifier-3 to identifier-n shall be so described
   (§2023:14.9.22.3 SR1 and SR2), so **LINAGE-COUNTER takes a STRING sender, an alphanumeric relation and every sending operand of
   INSPECT, and PAGE-COUNTER / LINE-COUNTER are refused in all three** (COBOL1626, COBOL2532, COBOL0847), because those rules read the item's usage
-  "described implicitly or explicitly" and the registers' implicit usage is binary. **§2023:14.9.25.3 SR8 does not reach the
+  "described implicitly or explicitly" and the registers' implicit usage is binary. **Reference modification follows it too**:
+  §2023:8.4.3.3.3 SR1 admits "a numeric data item of usage display or national", so `PAGE-COUNTER (1:2)` and `LINE-COUNTER (1:2)` are
+  refused (COBOL1647) as sender, as receiver and in a SOURCE clause. A program that wants the digits moves the counter to an item of
+  usage display. **§2023:14.9.25.3 SR8 does not reach the
   registers**: it keys on "a data item described with usage binary-char, binary-short, binary-long, or binary-double" —
   a USAGE clause a program wrote — and §2023:8.4.3.15.4 GR1 gives the counters no usage clause, only the category numeric and
   the unsigned-integer shape the implementor pins above; so `MOVE PAGE-COUNTER TO` an alphanumeric item is judged by
@@ -53,4 +56,5 @@
   asks (`OperandText.AsString`, `OperandClass.IsIntegerOperand`, `RelationComparability`, the STRING / UNSTRING
   and INSPECT binders, the LENGTH / BYTE-LENGTH folds). Witnesses: `conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_character_image`,
   `conformance:cases/_unassigned/algebraic_counter_registers`, `wiseowl:cases/8.4.3.15-Report-counters/pb1746_report_counter_description`,
-  `wiseowl:cases/8.4.3.15-Report-counters/pb1746_page_counter_advance_wraps` and the `pb1746-*` and `pb9101-*` refusals.
+  `wiseowl:cases/8.4.3.15-Report-counters/pb1746_page_counter_advance_wraps` and the `pb1746-*`, `pb9101-*`,
+  `page-counter-reference-modified-*` and `line-counter-reference-modified-in-source-clause` refusals.

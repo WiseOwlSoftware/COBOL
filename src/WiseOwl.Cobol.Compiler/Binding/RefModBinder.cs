@@ -214,13 +214,23 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             { Category: PicCategory.Numeric, Usage: Usage.Display or Usage.National, IsFloat: false } =>
                 underStrong ? "a numeric item subordinate to a strongly-typed group item" : null,
             { Category: PicCategory.Numeric } p =>
-                $"a numeric item of USAGE {UsageFamilies.UsageWord(p.Usage)} (SR1 admits usage "
-                + edition.Cite("DISPLAY only", "DISPLAY or NATIONAL only", y2002: "DISPLAY or NATIONAL only", y2014: "DISPLAY or NATIONAL only") + ")",
+                $"a numeric item of USAGE {UsageFamilies.UsageWord(p.Usage)} ({AdmittedUsages(edition)})",
             { Category: PicCategory.ObjectReference } => "an object reference",
             { Category: PicCategory.Pointer or PicCategory.ProgramPointer or PicCategory.FunctionPointer } => "a pointer",
             { } p => $"an item of category {ItemCategory.CategoryName(p)}",
         };
     }
+
+    /// <summary>What §2023:8.4.3.3.3 SR1 admits of the numeric items, as a refusal says it.</summary>
+    private static string AdmittedUsages(EditionInfo edition) => "SR1 admits usage "
+        + edition.Cite("DISPLAY only", "DISPLAY or NATIONAL only", y2002: "DISPLAY or NATIONAL only", y2014: "DISPLAY or NATIONAL only");
+
+    /// <summary>Refuse the reference modification of LINE-COUNTER or PAGE-COUNTER. §2023:8.4.3.3.3 SR1 admits a numeric item of usage
+    /// display or national, and the counters are unsigned binary integers (<see cref="PicInfo.ReportCounterItem"/>): the standard gives
+    /// them no usage, so the message says what they are and names no USAGE clause the program could look for.</summary>
+    internal void RefuseReportCounter(Core.DataReferenceContext counter) =>
+        data.Edition.Error(DiagnosticArms.RefModIdentifierNotPermitted.ReferenceModificationNotPermitted, WrittenSource.Of(counter),
+            $"a report counter, which is a binary integer ({AdmittedUsages(data.Edition.Edition)}),");
 
     /// <summary>⛔ THE ONE COMPILE-TIME RANGE SCREEN of a reference modification (owner decision
     /// R60) — the bind-time half of <c>CobolString.RefModOutOfRange</c>, written for LITERAL positions. ISO §2023:8.4.3.3.4
