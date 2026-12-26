@@ -49,10 +49,10 @@ public sealed class PhysicalLinesTests
     public void TheColumnMapIsPresentOnlyWhereATabOrASupplementaryCharacterWas()
     {
         var set = PhysicalLines.Read("plain\n\tX\n\U0001D400X\n");
-        Assert.Null(set[0].Columns);
-        Assert.NotNull(set[1].Columns);
-        Assert.NotNull(set[2].Columns);
-        Assert.Equal(2, set[1].Number);
+        Assert.Null(set.Lines[0].Columns);
+        Assert.NotNull(set.Lines[1].Columns);
+        Assert.NotNull(set.Lines[2].Columns);
+        Assert.Equal(2, set.Lines[1].Number);
     }
 
     [Fact] // DOC-A.1-157 / §2023:6.1 GR1c: over every line of up to four characters drawn from {X, TAB, space, a
@@ -72,7 +72,7 @@ public sealed class PhysicalLinesTests
                 int rest = n;
                 for (int i = 0; i < length; i++) { characters[i] = alphabet[rest % alphabet.Length]; rest /= alphabet.Length; }
                 string physical = string.Concat(characters);
-                var line = PhysicalLines.Read(physical)[0];
+                var line = PhysicalLines.Read(physical).Lines[0];
                 Assert.DoesNotContain('\t', line.Text);
 
                 // The oracle: the expanded text and, for each of its UTF-16 indexes, the physical position that made it.
@@ -237,7 +237,7 @@ public sealed class PhysicalLinesTests
     public void SegmentsKeepFileLineNumbers()
     {
         var bag = new DiagnosticBag();
-        var m = LogicalLineConverter.NormalizeToFreeFormMapped(
+        var m = FreeFormText.Mapped(
             ">>SOURCE FORMAT FIXED\n      *\n" + "000100" + "X" + "DISPLAY \"A\".\n", new ReferenceFormatDiagnostics(2023, false, bag), "t.cob",
             InitialReferenceFormat.Free);
         Assert.Contains(bag.Diagnostics, d => d.Code == "COBOL2616" && d.Location!.Value.Line == 2);   // line 3 (0-based 2)
@@ -254,8 +254,8 @@ public sealed class PhysicalLinesTests
     [InlineData("      \t==\"A\"", 3)]      // a tab in position 7 fills through position 8: == at positions 9-10, the quote at offset 3; file column 9
     public void ProgramTextOffsetAt_CountsATabAsTheStopItFillsTo(string line, int offset)
     {
-        var lines = PhysicalLines.Read(line + "\n");
-        var map = ReferenceFormatMap.Create(initialFixed: true, detected: false, [], [], lines.Lines, new PhysicalLineKind[lines.Lines.Length]);
+        var lines = PhysicalLines.Read(line + "\n").Lines;
+        var map = ReferenceFormatMap.Create(initialFixed: true, detected: false, [], [], lines, new PhysicalLineKind[lines.Length]);
         Assert.Equal(offset, map.ProgramTextOffsetAt(1, line.IndexOf('"')));
     }
 

@@ -84,9 +84,8 @@ public sealed class CompileTimeExpressionEvaluator
     /// syntax rule (§2023:8.3.3.3.2), so it is not asked, and a literal past it has no value here either.</summary>
     public bool ReadsNoNames { get; init; }
 
-    /// <summary>The final value of one compile-time arithmetic operand (§2023:7.3.6). <paramref name="WasSingleLiteral"/>
-    /// is true when the operand was a single numeric literal (§2023:7.3.11.4 GR5 / §2023:13.10.3 SR1 — treated as a literal,
-    /// NOT truncated). <paramref name="Value"/> is the value in the <see cref="CtNumeric"/> carrier.
+    /// <summary>The final value of one compile-time arithmetic operand (§2023:7.3.6). A single numeric literal is
+    /// treated as a literal and NOT truncated (§2023:7.3.11.4 GR5 / §2023:13.10.3 SR1). <paramref name="Value"/> is the value in the <see cref="CtNumeric"/> carrier.
     /// <paramref name="Literal"/> is the literal the operand STANDS FOR, as source text — the substitution form a
     /// consumer stores: a single literal EXACTLY AS WRITTEN (its sign and its decimal separator included — §2023:13.10.4
     /// GR1, "as if literal-1 … were written where constant-name-1 is written"), or an expression's
@@ -94,7 +93,7 @@ public sealed class CompileTimeExpressionEvaluator
     /// <paramref name="Value"/>, and one that re-binds the literal takes it through its own literal chokepoint in the
     /// active DECIMAL-POINT mode, exactly as it would the written literal. <paramref name="IsInteger"/> is true for
     /// an integer literal (fixed-point, no decimal separator) and for every expression result (GR3).</summary>
-    public readonly record struct CtNumber(bool WasSingleLiteral, CobolDec Value, string Literal, bool IsInteger)
+    public readonly record struct CtNumber(CobolDec Value, string Literal, bool IsInteger)
     {
         /// <summary>True for an operand whose value is not read (<see cref="ReadsNoNames"/>): its <see cref="Value"/> is meaningless.</summary>
         public bool IsUnread { get; init; }
@@ -142,9 +141,9 @@ public sealed class CompileTimeExpressionEvaluator
             ReportSeparator(issue, lit);
             bool floating = WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsFloatingPointForm(text);
             if (!floating && !WithinLiteralCapacity(text, lit, where))
-                return ReadsNoNames ? new CtNumber(true, default, lit, WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm(text)) { IsUnread = true } : null;
+                return ReadsNoNames ? new CtNumber(default, lit, WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm(text)) { IsUnread = true } : null;
             if (CtNumeric.TryParseLiteral(text, out var v))
-                return new CtNumber(true, v, lit, IsInteger: WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm(text));
+                return new CtNumber(v, lit, IsInteger: WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm(text));
             _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the numeric literal '{lit}' lies outside the "
                 + "decimal128 range this compiler gives a numeric literal, about 1E-6176 to 9.99E+6144 (ISO "
                 + "" + _edition.CiteFrom2002("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", y2014: "§2014:8.3.1.2.2.2 SR3") + "; " + _edition.CiteFrom2014("§2014:8.8.1.5.1", "§2023:8.8.1.5.2") + " r2; CONFORMANCE.md §7)");
@@ -156,18 +155,18 @@ public sealed class CompileTimeExpressionEvaluator
         // (§2023:8.3.3.3.2) — reachable only under standard arithmetic, whose 32- or 34-digit intermediates can carry a
         // product of two 31-digit operands that no literal of this edition can spell.
         if (EvalArith(expr, where) is not { } result) return null;
-        if (result.IsUnread) return new CtNumber(false, default, "", IsInteger: true) { IsUnread = true };
+        if (result.IsUnread) return new CtNumber(default, "", IsInteger: true) { IsUnread = true };
         CobolDec truncated = result.Value.TruncateToInteger();
         int digits = CtNumeric.IntegerDigits(truncated);
         if (digits > _literalDigits)
         {
-            if (ReadsNoNames) return new CtNumber(false, default, "", IsInteger: true) { IsUnread = true };
+            if (ReadsNoNames) return new CtNumber(default, "", IsInteger: true) { IsUnread = true };
             _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the final result of the compile-time arithmetic "
                 + $"expression has {digits} digits, but it is an integer numeric literal (ISO " + _edition.CiteFrom2002("§2002:7.2.5.2 GR2", "§2023:7.3.6.3 GR3", y2014: "§2014:7.3.5.2 GR2") + $") and a "
                 + $"fixed-point numeric literal has at most {_literalDigits} digits (ISO " + _edition.CiteFrom2002("§2002:8.3.1.2.2.1", "§2023:8.3.3.3.2", y2014: "§2014:8.3.1.2.2.1") + $")");
             return null;
         }
-        return new CtNumber(false, truncated, CtNumeric.ToIntegerText(truncated), IsInteger: true);
+        return new CtNumber(truncated, CtNumeric.ToIntegerText(truncated), IsInteger: true);
     }
 
     /// <summary>The §2023:8.3.3.3.2 fixed-point literal capacity (<see cref="EditionInfo.MaxDigits"/>), counted the way
@@ -525,9 +524,9 @@ public sealed class CompileTimeExpressionEvaluator
         if (SoleOperand.DataRef(count) is not { } dref) return EvaluateDirectiveArithmetic(count, where);
         if (dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w)
         {
-            if (ReadsNoNames) return new CtNumber(true, default, w.GetText(), IsInteger: true) { IsUnread = true };
+            if (ReadsNoNames) return new CtNumber(default, w.GetText(), IsInteger: true) { IsUnread = true };
             if (_resolveName(w) is { Category: CtCategory.Numeric } cv)
-                return new CtNumber(true, cv.Number, cv.Text,
+                return new CtNumber(cv.Number, cv.Text,
                     IsInteger: WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm(cv.Text));
             if (IsRefusedName(w)) return null;   // its DEFINE was reported
         }
