@@ -263,7 +263,7 @@ internal static class OoExpansion
                     using var __ = edition.At(t.Symbol);
                     int count = formals.Count(f => ExpansionNames.IsFormal([f], t.GetText()));
                     edition.Error(DiagnosticArms.ParameterizedDefinitionUsing.ParameterNameWrittenTimesUsingClause, header, name,
-                        t.GetText(), count, edition.Edition.Quote(inOrderTo: true));
+                        WrittenSource.Of(t), count, edition.Edition.Quote(inOrderTo: true));
                 }
             // §2023:12.3.8.3 SR12 / SR13: a parameter-name is a user-defined word (§2023:8.3.2.2) in the scope
             // of this definition's REPOSITORY paragraph, so one its FUNCTION … INTRINSIC specifier identifies is
@@ -280,7 +280,7 @@ internal static class OoExpansion
             foreach (var w in DeclarationSlotWords(ctx).Where(w => ExpansionNames.IsFormal(formals, w.GetText())))
             {
                 using var __ = edition.At(w);
-                edition.Error(DiagnosticArms.ParameterizedDefinitionUsing.ParameterNameWrittenParameterNameMay, header, name, w.GetText(),
+                edition.Error(DiagnosticArms.ParameterizedDefinitionUsing.ParameterNameWrittenParameterNameMay, header, name, WrittenSource.Of(w),
                     SlotKind(w), edition.Edition.AnObjectClassName, rules.Placement);
             }
             foreach (var r in repo.Where(r => r.expandsPhrase() is not null))
@@ -416,7 +416,7 @@ internal static class OoExpansion
                 else if (sk.FormalIsInterface[i] is { } fk && fk != actualIsInterface)
                 {
                     edition.Error(DiagnosticArms.ExpandsPhraseInvalid.ActualParameterFormalDeclaredReplacingFormal, where, a,
-                        actualIsInterface.Value ? "an interface" : "a class", sk.Formals[i].GetText(),
+                        actualIsInterface.Value ? "an interface" : "a class", WrittenSource.Of(sk.Formals[i]),
                         fk ? "an interface-specifier" : "a class-specifier", sk.Name, gr,
                         fk ? "an interface-specifier" : "a class-specifier", actualIsInterface.Value ? "an interface" : "a class");
                     ok = false;

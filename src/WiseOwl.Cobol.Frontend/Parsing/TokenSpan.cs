@@ -113,6 +113,29 @@ internal static class TokenSpan
             TokenSpan.NextDefault(stream, token.TokenIndex) is { } next && next.Type == type && token.StopIndex + 1 == next.StartIndex ? next : null;
     }
 
+    /// <summary>The integer that begins the comma decimal <c>1,5</c> whose comma is <paramref name="comma"/>, or null where that token is no
+    /// such comma: the three tokens are one character-string (<see cref="NumericLiteralWidth(IToken?, ITokenStream)"/>).</summary>
+    internal static IToken? IntegerHeadOfTheCommaDecimalAt(ITokenStream stream, IToken comma) =>
+        comma.Type == CobolLexer.COMMA && PreviousDefault(stream, comma.TokenIndex) is { Type: CobolLexer.INTEGERLIT } head
+        && head.StopIndex + 1 == comma.StartIndex && NumericLiteralWidth(head, stream) == 3 ? head : null;
+
+    /// <summary>The comma decimal that <paramref name="token"/> begins, or whose comma it is, as the ONE literal it is
+    /// (ISO §2023:8.3.5 SR2, §2023:8.3.3.3.2): a fixed-point literal token over the literal's whole extent, at the index of its first
+    /// token, with the index of its last. Null for every other token. A report reads it in place of the piece the parse died at, so a
+    /// literal assembled from tokens is quoted and named as the one-token <c>1.5</c> is.</summary>
+    internal static (IToken Literal, int Last)? CommaDecimalAt(ITokenStream stream, IToken token)
+    {
+        var first = IntegerHeadOfTheCommaDecimalAt(stream, token) ?? token;
+        int width = NumericLiteralWidth(first, stream);
+        if (width < 2) return null;
+        var last = first;
+        for (int i = 1; i < width; i++) last = NextDefault(stream, last.TokenIndex)!;
+        return (new CommonToken(first)
+        {
+            Type = CobolLexer.DECIMALLIT, StopIndex = last.StopIndex, Text = WrittenSource.Of(first, last), TokenIndex = first.TokenIndex,
+        }, last.TokenIndex);
+    }
+
     /// <summary>Are the <paramref name="count"/> tokens of <paramref name="stream"/> starting at
     /// <c>LT(<paramref name="first"/>)</c> one character-string (see <see cref="LookaheadPredicates.tokensAreContiguous"/>)?</summary>
     internal static bool TokensAreContiguous(ITokenStream stream, int first, int count)

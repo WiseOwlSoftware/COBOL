@@ -110,7 +110,7 @@ public sealed partial class SpecialNamesBinder
                 : refuseHexadecimal && hex ? "a hexadecimal literal"
                 : cls is LiteralClass.Boolean ? "a boolean literal"
                 : null;
-            spelling = ConcatFolder.Spelling(lit);
+            spelling = WrittenSource.Of(lit);
             // CURRENCY: no NATIONAL phrase; SR11 names no literal-7/-8.
             if (what is null)
                 value = new(LiteralCharsOf(lit, sr11: false), hex,
@@ -124,12 +124,12 @@ public sealed partial class SpecialNamesBinder
             // not "names no constant entry" (TryClauseTextLiteral asks the same of literal-4/-9).
             if (IsSymbolicCharacterName(word.GetText()))
             {
-                Edition.Error(DiagnosticArms.CurrencySignClauseForm.FigurativeConstantSymbolicCharacter, word.GetText(),
-                    op.NameAt(Edition.Edition), op.RequirementAt(Edition.Edition), word.GetText(),
+                Edition.Error(DiagnosticArms.CurrencySignClauseForm.FigurativeConstantSymbolicCharacter, WrittenSource.Of(word),
+                    op.NameAt(Edition.Edition), op.RequirementAt(Edition.Edition), WrittenSource.Of(word),
                     EditionInfo.Designated(op.CitationAt(Edition.Edition)));
                 return null;
             }
-            if (_host.SpecialNamesConstant(word, DiagnosticCatalog.CurrencySignClauseForm, $"CURRENCY SIGN {word.GetText()}", op.NameAt(Edition.Edition)) is not { } k)
+            if (_host.SpecialNamesConstant(word, DiagnosticCatalog.CurrencySignClauseForm, $"CURRENCY SIGN {WrittenSource.Of(word)}", op.NameAt(Edition.Edition)) is not { } k)
                 return null;
             // A constant's literal-1 is never a figurative constant (§2023:13.10.3 SR6), so its class and its form remain;
             // the form is literal-1 as written (ConstantDef.WrittenLiteral: through a constant-name written AS another,
@@ -143,7 +143,7 @@ public sealed partial class SpecialNamesBinder
                 _ when refuseHexadecimal && hex => "a hexadecimal literal",
                 _ => null,
             };
-            spelling = $"{word.GetText()} (the constant-name for {k.StandsFor})";
+            spelling = $"{WrittenSource.Of(word)} (the constant-name for {k.StandsFor})";
             if (what is null)
                 value = new(k.Text, hex, k.Category is PicCategory.National ? LiteralClass.National : LiteralClass.Alphanumeric);
         }

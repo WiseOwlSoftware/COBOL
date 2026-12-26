@@ -464,7 +464,7 @@ public static class OoConformance
             var second = protos.Skip(1).First(o => InheritedPrototypeMismatches(table, edition.Edition, isym, first, o).Any());
             using var atInterface = edition.At(sources.Of(isym).interfaceName(0));
             edition.Error(DiagnosticArms.InterfaceInheritedPrototypesConflict.MethodInheritedFromInterfacesWhosePrototypes,
-                isym.DisplayName, first.Proto.DisplayName, string.Join(", ", protos.Select(p => $"'{p.Iface.DisplayName}'")),
+                isym.DisplayName, first.Proto.InvokedName, string.Join(", ", protos.Select(p => $"'{p.Iface.DisplayName}'")),
                 string.Join("; ", InheritedPrototypeMismatches(table, edition.Edition, isym, first, second)));
         }
     }

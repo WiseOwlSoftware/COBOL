@@ -45,10 +45,11 @@ internal sealed class InvocationArgumentVerdicts(BinderContext ctx, StatementBin
         // question is §2002:14.7 conformance (§2002:14.8.22.2 SR5c), the one relation the universal switch asks at run time
         // (DialectBehavior.MethodResolutionBySignatureMatch).
         if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch, edition.Year))
-            return ArgumentVerdict.Refused(formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass2002
+            return new ArgumentVerdict(formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass2002
                 ? OoConformance.ActiveClassFormalMismatch(null, activeClass2002,
                     argument.Item.Pic?.ObjectRef ?? ObjectRefDescriptor.Universal, invokedWith, byReference: true, setRules, clauses)
-                : WiseOwl.Cobol.Runtime.ArgumentConformance.NameBoundParameterViolation(a, f));
+                : WiseOwl.Cobol.Runtime.ArgumentConformance.NameBoundParameterViolation(a, f),
+                Untransferable(a, f, clauses) ?? OverOtherStorage(argument.Item, formal.Item, a, f));
         if (WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, f, clauses) is { } noMatch)
         {
             // SR5c's conformance decides legality: an elementary pair's rules are the identities the match compared, so its
@@ -88,8 +89,8 @@ internal sealed class InvocationArgumentVerdicts(BinderContext ctx, StatementBin
             return ArgumentVerdict.Refused(refusal);
         if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch,
                 ctx.Edition.DialectLevel))
-            return default;
-        if (ActivationDescriptions.OfCallArgument(argument, prototypeRestriction: null, host.OoClasses) is not { } a
+            return new ArgumentVerdict(null, NameBoundUntransferable(formal, argument));
+        if (ActivationDescriptions.OfCallArgument(argument, ctx.Symbols.Prototypes.RestrictionOf(argument.Address), host.OoClasses, ctx.Edition.Edition) is not { } a
             || ActivationDescriptions.OfFormal(formal, host.OoClasses) is not { } f) return default;
         var clauses = ConformanceChapter.Of(ctx.Edition.Edition);
         if (formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass && invokedWith is { } invocation
@@ -110,17 +111,62 @@ internal sealed class InvocationArgumentVerdicts(BinderContext ctx, StatementBin
         bool DescribedAs(WiseOwl.Cobol.Runtime.ActivationDescription parameter) => described is { } d && WiseOwl.Cobol.Runtime.ActivationMatch.DescribedAlike(d, parameter, clauses);
     }
 
+    /// <summary><see cref="Untransferable"/> for an argument that is not necessarily a data item, of a method COBOL-2002 binds by its name.</summary>
+    private string? NameBoundUntransferable(OoFormal formal, BoundCallArg argument) =>
+        ActivationDescriptions.OfCallArgument(argument, ctx.Symbols.Prototypes.RestrictionOf(argument.Address), host.OoClasses, ctx.Edition.Edition) is { } a
+        && ActivationDescriptions.OfFormal(formal, host.OoClasses) is { } f ? Untransferable(a, f, ConformanceChapter.Of(ctx.Edition.Edition)) : null;
+
+    /// <summary><see cref="Untransferable"/> for the returning item <paramref name="sending"/> of a method and the item <paramref name="receiving"/> of the statement that activates it.</summary>
+    internal string? UntransferableReturning(DataItem sending, Place receiving) =>
+        ActivationDescriptions.OfPlace(receiving, host.OoClasses) is { } r && ActivationDescriptions.Of(sending, host.OoClasses) is { } d
+        && WiseOwl.Cobol.Runtime.ActivationMatch.Untransferable(d, r, ConformanceChapter.Of(ctx.Edition.Edition)) is { } why
+            ? $"no SET and no MOVE statement transfers the method's returning item ({d}) to the invocation's returning item ({r}): {why}" : null;
+
+    /// <summary>Why no statement transfers an argument to a parameter at COBOL-2002, where a method is bound by its name (§2002:9.3.5) and no match is asked: one side is of class index, object or
+    /// pointer and the other is not of that class, or a boolean argument meets a numeric parameter (<see cref="WiseOwl.Cobol.Runtime.ActivationMatch.Untransferable"/>), so there is nothing the parameter could hold. The conformance
+    /// rules refuse the pair, so it is met only when they are not checked (§2023:4.2.2); the statement then raises EC-OO-METHOD, as it does at the later editions, whose match refuses the
+    /// pair (docs/conformance/3/D-NONCONFORMING-ACTIVATION.md). Null for every other pair.</summary>
+    private static string? Untransferable(WiseOwl.Cobol.Runtime.ActivationDescription argument, WiseOwl.Cobol.Runtime.ActivationDescription formal, WiseOwl.Cobol.Runtime.ConformanceClauses clauses) =>
+        WiseOwl.Cobol.Runtime.ActivationMatch.Untransferable(argument, formal, clauses) is { } why
+            ? $"no SET and no MOVE statement transfers the argument ({argument}) to the formal parameter ({formal}): {why}" : null;
+
+    /// <summary>Why a floating-point parameter cannot be laid over the storage of an argument passed by reference, or null: "the activated runtime element operates as if the formal parameter
+    /// occupies the same storage area as the argument" (§2002:14.1.3 GR8), and the representation of a floating-point item is no other item's. The conformance rules ask the same USAGE
+    /// clause, so this too is met only when they are not checked.</summary>
+    private static string? OverOtherStorage(DataItem argument, DataItem formal, WiseOwl.Cobol.Runtime.ActivationDescription a, WiseOwl.Cobol.Runtime.ActivationDescription f) =>
+        formal.Pic is { IsFloat: true } to && !(argument.Pic is { IsFloat: true } from && from.Usage == to.Usage)
+            ? $"the formal parameter ({f}) is a floating-point item and the argument passed by reference ({a}) is not of its usage" : null;
+
+    /// <summary>The verdict on an address-identifier whose conformance is decided already (<c>PtrBinder.AddressConformanceReason</c>), or suppressed by §2023:4.2.2's suboption: whether it matches its
+    /// formal, as every other argument is asked (match rule 3 for one passed by reference, rules 4 and 5 for a sending one). The function of <c>ADDRESS OF FUNCTION identifier-1</c> is known when
+    /// the statement runs, so the match is asked there (<see cref="WiseOwl.Cobol.Runtime.ActivationMatch.RequireFunction"/>).</summary>
+    internal ArgumentVerdict AddressArgumentVerdict(OoFormal formal, BoundCallArg argument)
+    {
+        bool byReference = argument.Mode is CobolPassMode.Reference;
+        var verdict = new ArgumentVerdict(null, null, Exact: byReference || SameDescription(formal, argument)) { ByName = OfAnotherSignature(argument, formal.ByValue) };
+        if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch, ctx.Edition.DialectLevel))
+            return verdict with { NoMatch = NameBoundUntransferable(formal, argument) };
+        if (argument.Address is { LocatesFunctionAtRunTime: true } && !byReference && formal.Item.Pic?.Category is PicCategory.FunctionPointer
+            || ActivationDescriptions.OfCallArgument(argument, ctx.Symbols.Prototypes.RestrictionOf(argument.Address), host.OoClasses, ctx.Edition.Edition) is not { } a
+            || ActivationDescriptions.OfFormal(formal, host.OoClasses) is not { } f) return verdict;
+        var clauses = ConformanceChapter.Of(ctx.Edition.Edition);
+        return verdict with
+        {
+            NoMatch = byReference ? WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, f, clauses) : WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, f, clauses),
+        };
+    }
+
     /// <summary><paramref name="argument"/>, passed by content or by value, for a method whose parameter this statement does not see (<see cref="BoundInvokeArg.ByName"/>), or null when the
     /// class of the object cannot have one. A <paramref name="literal"/> is described for the exact match as the data item it is equivalent to, and with the positions a parameter may truncate.</summary>
     internal ArgumentByName? OfAnotherSignature(BoundCallArg argument, bool byValue, bool literal = false) =>
-        !host.MethodSearch.ResolvedByObject || ActivationDescriptions.OfCallArgument(argument, ctx.Symbols.Prototypes.RestrictionOf(argument.Address), host.OoClasses) is not { } description ? null
+        !host.MethodSearch.ResolvedByObject || ActivationDescriptions.OfCallArgument(argument, ctx.Symbols.Prototypes.RestrictionOf(argument.Address), host.OoClasses, ctx.Edition.Edition) is not { } description ? null
             : new(description, literal ? ActivationDescriptions.OfLiteral(argument, ctx.Edition) : description, literal ? LiteralTruncation.ShapeOf(argument) : null, argument,
                 byValue ? CobolPassMode.Value : CobolPassMode.Content);
 
     /// <summary>Whether an argument passed by content or by value is an exact match of its formal (§2023:9.3.6, the three criteria after match
     /// rule 7): the same class and category, the same object reference description, or the same clauses (<see cref="WiseOwl.Cobol.Runtime.ActivationMatch.DescribedAlike"/>).</summary>
     internal bool SameDescription(OoFormal formal, BoundCallArg argument) =>
-        ActivationDescriptions.OfCallArgument(argument, prototypeRestriction: null, host.OoClasses) is { } a
+        ActivationDescriptions.OfCallArgument(argument, ctx.Symbols.Prototypes.RestrictionOf(argument.Address), host.OoClasses, ctx.Edition.Edition) is { } a
         && ActivationDescriptions.OfFormal(formal, host.OoClasses) is { } f
         && WiseOwl.Cobol.Runtime.ActivationMatch.DescribedAlike(a, f, ConformanceChapter.Of(ctx.Edition.Edition));
 

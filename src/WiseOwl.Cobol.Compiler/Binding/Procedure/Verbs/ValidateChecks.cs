@@ -16,8 +16,9 @@ internal static class ValidateChecks
     /// answer read through its Table 2 class column (<see cref="ItemClass.TableTwoClass"/>), so a numeric-edited item is of class
     /// alphanumeric when its usage is display and of class national when its usage is national (§2002:8.5.2 Table 3; §2023:8.5.2.1 Table 2).
     /// A strongly-typed group's class is its type-name ("Both the class and the category of a strongly-typed group item are the type-name",
-    /// §2023:8.5.2.1), where the lattice answers alphanumeric for a function argument alone.</summary>
-    public static bool IsCharacterClass(Place p) => !StrongTypeModel.IsStrongGroup(p.Item)
+    /// §2023:8.5.2.1), where the lattice answers alphanumeric for a function argument alone. A variable-length group has none of the classes: "Unlike other
+    /// group items, a variable-length group is not equivalent to an alphanumeric data item" (§2023:8.5.1.12.1).</summary>
+    public static bool IsCharacterClass(Place p) => !StrongTypeModel.IsStrongGroup(p.Item) && !VariableLengthCompatibility.IsVariableLength(p.Item)
         && OperandClass.ClassOfPlace(p) is { } cls
         && ItemClass.TableTwoClass(cls) is Table2Class.Alphabetic or Table2Class.Alphanumeric or Table2Class.National;
 

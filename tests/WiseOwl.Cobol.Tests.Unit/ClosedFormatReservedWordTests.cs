@@ -403,8 +403,8 @@ public sealed class ClosedFormatReservedWordTests
 
     /// <summary>After a foreign word the level-number is never the one run <c>FOO 05 W-Y</c>, which read
     /// W-Y's PICTURE as W-X's second (COBOL2423); the missing period is reported, and so is the run:
-    /// FOO is no clause whichever way the period goes, and <c>ClosedFormatPass</c>, which would name it, never runs once
-    /// the unit has a parse error. One case per list a level-number follows; the run's refusal comes first, at its word.</summary>
+    /// FOO is no clause whichever way the period goes, and <c>ClosedFormatPass</c>, which would name it, judges no entry that holds
+    /// a fault. One case per list a level-number follows; the run's refusal comes first, at its word.</summary>
     [Theory]
     [InlineData("data-entry-after-run", "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X PIC X FOO\n       05 W-Y PIC X.\n",
         "COBOL1941", "'FOO' is not a clause of the data description entry for 'W-X'", "'05'")]

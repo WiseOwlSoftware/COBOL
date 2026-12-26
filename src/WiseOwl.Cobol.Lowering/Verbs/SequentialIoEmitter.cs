@@ -422,17 +422,16 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// the shared rule <see cref="NumericRenderer.AlignRoundedUpNode"/> owns (ALLOCATE §2023:14.9.3.4 GR1 is its only
     /// sibling).</item>
     /// <item>SECONDS: §2023:14.7.9.3 GR2 instead stores the timeout period through an implicit COMPUTE without the
-    /// ROUNDED phrase into a 9(n)V9(m) temporary, i.e. TRUNCATION at the implementor's m. WiseOwl COBOL's
-    /// determination is n = 1, m = 0 with a maximum meaningful value of 0 (A.1 item 166, docs/conformance
-    /// §7), so the amount is clamped to a zero-length period at the runtime and is inert, but it is still
-    /// passed, because it is the GR4a screen input, and it is still landed by the truncating
-    /// <see cref="NumericRenderer.AlignNode"/>, because merging the two arms would re-merge the two rules.</item>
+    /// ROUNDED phrase into a 9(n)V9(m) temporary, i.e. TRUNCATION at the implementor's m, and puts the maximum meaningful value
+    /// there for a greater one. CONTINUE AFTER has the same rule (§2023:14.9.9.4 GR1), with the same n, m and maximum (A.1 item 166,
+    /// docs/CONFORMANCE.md §7), so <see cref="NumericRenderer.IntervalNode"/> evaluates it: whole milliseconds, and below zero for a
+    /// negative amount, which is GR4a's to answer.</item>
     /// </list>
-    /// Both amounts narrow to the <c>long</c> through the saturating <c>CobolNum.Position</c> (<see cref="NumNodes.HostInt64"/>): an <c>(int)</c> cast would make 4294967297 one
+    /// The TIMES count narrows to the <c>long</c> through the saturating <c>CobolNum.Position</c> (<see cref="NumNodes.HostInt64"/>): an <c>(int)</c> cast would make 4294967297 one
     /// re-attempt and turn [2^31, 2^32) negative, which GR4 a) would then screen as "negative".</summary>
     public (FileRetryKind Kind, EmitExpr Amount) Retry(EmitBuilder b, RetrySpec? retry) => (retry?.Kind ?? FileRetryKind.None, retry switch
     {
-        { Kind: FileRetryKind.Seconds, Amount: { } seconds } => NumericRenderer.HostInt64Node(num.Render(seconds, ReceiverContext.None)),
+        { Kind: FileRetryKind.Seconds, Amount: { } seconds } => NumericRenderer.IntervalNode(num.Render(seconds, ReceiverContext.None)),
         { Kind: FileRetryKind.Times, Amount: { } times } => new NumNodes(b).HostInt64(NumericRenderer.AlignRoundedUpNode(num.Render(times, ReceiverContext.None))),
         _ => NoRetryAmount(b),
     });

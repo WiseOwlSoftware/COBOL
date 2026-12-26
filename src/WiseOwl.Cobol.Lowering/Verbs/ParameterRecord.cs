@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -38,14 +39,18 @@ internal enum RecordFill
 /// <param name="Value">The literal, the figurative constant, the expression or function value, or the predefined NULL, or null.</param>
 /// <param name="Boolean">The boolean expression or literal, or null.</param>
 /// <param name="Address">The address-identifier, or null.</param>
-/// <param name="ScreenedBySet">Whether the SET that sends a function pointer screens its address (§2023:14.9.39.4 GR14).</param>
+/// <param name="ScreenedBySet">Whether the activating element performs the SET that sends a function pointer, and so screens its address (§2023:14.9.39.4 GR14). A function located at
+/// run time can have another signature than the formal's prototype, and then the activation is not successful before any record is filled, so its address crosses as it is: the
+/// activation of a program or function compares it and then performs the SET (<c>FunctionLanding</c>), and an INVOKE matches it (<c>ActivationMatch.RequireFunction</c>).</param>
 internal readonly record struct ArgumentSender(Place? Place, BoundOperand? Value, BoundBoolExpr? Boolean, BoundAddressOperand? Address, bool ScreenedBySet)
 {
     /// <summary>The sender of an argument of a CALL or of a function reference.</summary>
-    public static ArgumentSender Of(BoundCallArg a) => new(a.Place, a.Value, a.ContentBool, a.Address, a.IsSetFunctionPointer);
+    public static ArgumentSender Of(BoundCallArg a) => new(a.Place, a.Value, a.ContentBool, a.Address, ScreensHere(a.IsSetFunctionPointer, a.Address));
 
     /// <summary>The sender of an argument of an INVOKE.</summary>
-    public static ArgumentSender Of(BoundInvokeArg a) => new(a.Source, ValueOf(a), a.ContentBool, a.Address, a.IsSetFunctionPointer);
+    public static ArgumentSender Of(BoundInvokeArg a) => new(a.Source, ValueOf(a), a.ContentBool, a.Address, ScreensHere(a.IsSetFunctionPointer, a.Address));
+
+    private static bool ScreensHere(bool isSet, BoundAddressOperand? address) => isSet && address is not { LocatesFunctionAtRunTime: true };
 
     /// <summary>The operand a MOVE sends, or null when the argument is a boolean value, an address or SELF.</summary>
     public BoundOperand? Operand => Place is { } place ? new BoundFieldOperand(place) : Value;
@@ -84,7 +89,10 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
     /// PIC ZZ9.99 is edited, `-5` into PIC X(4) loses its sign (§2023:14.9.25.4 GR6), a literal into a JUSTIFIED formal is right-justified, and SPACE into PIC XX/XX keeps the
     /// insertion character.</para>
     /// <para>The record of an ANY LENGTH formal is the argument itself (<see cref="RecordFill.Argument"/>): one that is no data item gives its characters at its own length
-    /// (<see cref="OwnLength"/>), and an item's the carrier that reads it.</para></summary>
+    /// (<see cref="OwnLength"/>), and an item's the carrier that reads it.</para>
+    /// <para>A pair that no MOVE admits is refused at bind, and reaches this when the compilation does not check the conformance rules for parameters (§2023:4.2.2). An operand of class
+    /// index, object, pointer or message-tag then has no characters to move, so the argument crosses as its own carrier, as it does to a program located by name at run time, and the
+    /// activated element's adapter answers for the pair (docs/conformance/3/D-NONCONFORMING-ACTIVATION.md).</para></summary>
     public EmitExpr? Moved(ArgumentSender sender, DataItem formal)
     {
         if (sender.Boolean is { } boolean) return Boolean(boolean, formal);
@@ -92,6 +100,8 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
         return sender.Operand switch
         {
             null or BoundPredefinedNull => null,
+            // §2023:14.9.25.3 SR1: no MOVE sends an operand of these classes, so none fills the record and the argument crosses as it is.
+            var refused when OperandClass.ClassOf(refused) is Table2Class.Index or Table2Class.Object or Table2Class.Pointer or Table2Class.MessageTag => null,
             var sent when moved => records.RecordValue(sent, formal),
             var fill and (BoundFigurative or BoundAllLiteral) => Fill(fill, formal),
             var own when sender.Place is null && FillOf(formal) is RecordFill.Argument => OwnLength(own),
@@ -199,11 +209,10 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
     /// <summary>The address <paramref name="value"/> of a pointer argument as the SET sends it: a function pointer through the screen of §2023:14.9.39.4 GR14
     /// (<see cref="PtrEmitter.SentFunctionPointer"/>), every other address as it is.</summary>
     /// <param name="sender">The argument.</param>
-    /// <param name="formal">The formal parameter, when the activating element knows it.</param>
     /// <param name="value">The address the argument has.</param>
-    public EmitExpr SetAddress(ArgumentSender sender, DataItem? formal, EmitExpr value) =>
+    public EmitExpr SetAddress(ArgumentSender sender, EmitExpr value) =>
         sender.ScreenedBySet
-            ? ptr.SentFunctionPointer(sender.Address is { } address ? address.Function!.Restriction : sender.Place!.Item.RestrictedPrototype, formal, value)
+            ? ptr.SentFunctionPointer(sender.Address is { } address ? address.Function!.Signature : PointerRestrictions.SignatureRestriction(sender.Place!.Item), value)
             : value;
 
     private static readonly PrimitiveType Text = new(Primitive.String);

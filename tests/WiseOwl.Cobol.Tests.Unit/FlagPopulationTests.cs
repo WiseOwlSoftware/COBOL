@@ -214,10 +214,14 @@ public sealed class FlagPopulationTests
     }
 
     [Fact]
-    public void MoveToSameName_SubordinateOdo_IsAPropertyOfTheEntry_NotOfTheReferenceModification()
+    public void MoveToSameName_SubordinateOdo_IsFlagged_AndNotForAReferenceModifiedOperand()
     {
+        // §2023:14.6.10: "the unique data item produced by reference modification is not considered to be the same data
+        // description entry as any other data description entry", so the first condition of the flag does not hold.
         const string entries = "01 G.|   05 CNT PIC 9 VALUE 3.|   05 T OCCURS 1 TO 5 DEPENDING ON CNT PIC X.";
-        Assert.Single(Warnings(MoveProgram(entries, "    MOVE G(1:2) TO G(3:2)."), "COBOL1620"));
+        Assert.Single(Warnings(MoveProgram(entries, "    MOVE G TO G."), "COBOL1620"));
+        Assert.Empty(Warnings(MoveProgram(entries, "    MOVE G(1:2) TO G(3:2)."), "COBOL1620"));
+        Assert.Empty(Warnings(MoveProgram(entries, "    MOVE G TO G(3:2)."), "COBOL1620"));
     }
 
     [Fact]

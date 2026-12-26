@@ -86,6 +86,7 @@ otherwise, that happens once, as the first operation of the statement
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
+- **D-COUNTER-REGISTERS** (determination): The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER
 - **D-INIT85** (determination): when INITIALIZE identifies identifier-1's subscripts and reference modifier
 - **DOC-A.1-70** (Annex A.1, implementor-defined): Fatal exception condition — whether execution continues, and how a numeric receiving operand is affected, when checking for the condition is NOT enabled: the arithmetic size error condition without a…
 
@@ -199,7 +200,7 @@ JIH
 - [COBOL2096](../../../../reference/diagnostics/cobol2096/) (error): A subscript is written on a data item that is not a table element.
 - [COBOL2309](../../../../reference/diagnostics/cobol2309/) (error): A data reference is followed by parentheses with nothing inside them — WS-X or WS-X.
 - [COBOL2363](../../../../reference/diagnostics/cobol2363/) (error): Something that is not a subscript is written in a subscript or reference-modifier position.
-- [COBOL2670](../../../../reference/diagnostics/cobol2670/) (error): A reference modification of an item of fixed size has a literal leftmost-position or length that lies outside the item…
+- [COBOL2670](../../../../reference/diagnostics/cobol2670/) (error): A reference modification of an item of fixed size has a leftmost-position or length known at compile time that lies…
 - [COBOL2776](../../../../reference/diagnostics/cobol2776/) (error): A subscript or a reference modifier is written before a qualifier of the same identifier.
 - [COBOL2876](../../../../reference/diagnostics/cobol2876/) (error): A reference modifier is written with nothing before the colon — X (:2) or X (:).
 - [COBOL2972](../../../../reference/diagnostics/cobol2972/) (error): A file-name operand is written qualified (OF / IN), subscripted, reference-modified, or as a special register.
@@ -209,7 +210,7 @@ JIH
 ## Proven by
 
 <!-- generated:proven-by -->
-37 conformance-suite test(s) name a rule of this entry in their header:
+38 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.43-STRING/pb88-string-into-refmod`
 - `conformance-suite/cases/8.4.2.3@2014-Reference-modification/2014-SR-8_4_2_3_2-4`
@@ -248,4 +249,5 @@ JIH
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf12_01`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb6230_initialize_receiver_identified_at_store_85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb7952_content_slice_of_numeric`
+- `conformance-suite/wiseowl/cases/IV.4.3.8.4@1985-Reference-Modification/linage-counter-reference-modified-1985`
 <!-- /generated:proven-by -->

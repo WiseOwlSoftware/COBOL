@@ -1318,21 +1318,21 @@ public static partial class DiagnosticCatalog
         + " / DOC-A.1-68",
         No1985Rule: No1985Externalized);
 
-    /// <summary>COBOL2670: a reference modification whose leftmost-position and/or length are integer literals
+    /// <summary>COBOL2670: a reference modification whose leftmost-position and/or length are integer literals or expressions of literals
     /// and whose range violates §2023:8.4.3.3.4 5) b)/c) against an item of FIXED size, at a statement where checking
     /// for EC-BOUND-REF-MOD is not enabled. Reported by
     /// <c>RefModBinder.ScreenRefModLiterals</c> at the reference; the statement is refused. <see cref="RefModLiteralOutOfRangeChecked"/>
     /// is the same finding where checking IS enabled.</summary>
     public static readonly DiagnosticDescriptor RefModLiteralOutOfRange = new(
         "COBOL2670", "refmod-literal-out-of-range", DiagnosticSeverity.Error,
-        "A reference modification of an item of fixed size has a literal leftmost-position or length that lies "
+        "A reference modification of an item of fixed size has a leftmost-position or length known at compile time that lies "
         + "outside the item, and checking for EC-BOUND-REF-MOD is not enabled at this statement. ISO §2023:8.4.3.3.4 5) "
         + "b) and c): the leftmost position shall be positive and not exceed the number of positions in the data "
         + "item, and \"The sum of leftmost-position and length minus the value one shall be less than or equal to "
         + "the number of positions in the data item referenced by identifier-1\"; a violation is the fatal "
         + "EC-BOUND-REF-MOD. §2023:14.6.13.1.3 8) (last paragraph) licenses the compiler, when checking is not enabled "
         + "and it detects a fatal condition, to produce no executable code, and WiseOwl COBOL (as GnuCOBOL) refuses "
-        + "the statement rather than build a program that can only terminate. Correct the literal, or enable "
+        + "the statement rather than build a program that can only terminate. Correct the reference, or enable "
         + "checking (>>TURN EC-BOUND-REF-MOD CHECKING ON) to have the run unit raise the condition at run time.",
         "ISO §2023:8.4.3.3.4 GR5b, GR5c"
         + " / §2023:14.6.13.1.3 8)",
@@ -1343,7 +1343,7 @@ public static partial class DiagnosticCatalog
     /// program asked for (a USE declarative may handle it), and the compiler warns that the raise is certain.</summary>
     public static readonly DiagnosticDescriptor RefModLiteralOutOfRangeChecked = new(
         "COBOL2671", "refmod-literal-out-of-range-checked", DiagnosticSeverity.Warning,
-        "A reference modification of an item of fixed size has a literal leftmost-position or length that lies "
+        "A reference modification of an item of fixed size has a leftmost-position or length known at compile time that lies "
         + "outside the item (ISO §2023:8.4.3.3.4 5) b)/c)). Checking for EC-BOUND-REF-MOD is enabled at this statement, so "
         + "the program compiles and every execution of the statement raises the fatal EC-BOUND-REF-MOD.",
         "ISO §2023:8.4.3.3.4 5) b)/c) / §2023:14.6.13.1.3 8)",
@@ -1821,15 +1821,16 @@ public static partial class DiagnosticCatalog
         Rule1985: "§1985:IV.4.2.1 SR3");
 
     /// <summary>COBOL5963: a later entry of the external repository publishes the unit the resolver chose, from
-    /// another build, with a different signature.</summary>
+    /// another build, with a different signature, or lies beside it in one directory.</summary>
     public static readonly DiagnosticDescriptor RepositoryEntryShadowedDiffers = new(
         "COBOL5963", "repository-entry-shadowed-differs", DiagnosticSeverity.Warning,
         "Two assemblies of the external repository publish the program or function a REPOSITORY specifier names, and their "
-        + "signatures differ. The first entry in the documented search order is used (the --repository directories in the order "
+        + "signatures differ or both lie in one directory. The first entry in the documented search order is used (the --repository directories in the order "
         + "given, then the --reference files); the later one is not. ISO §2023:8.13 makes the repository the information \"required "
         + "for activating programs, functions, or methods and for checking conformance\", so two different signatures under one "
         + "name mean a caller compiled against the other entry is not checked against this one. At run time the program is "
-        + "activated by its name from the run unit's application directory.",
+        + "activated by its name from the run unit's application directory, and a directory that holds two different assemblies "
+        + "with that name locates neither, whether their signatures differ or not: remove the one that is not wanted, or give the assembly that is wanted the program's name.",
         "ISO §2023:8.13 / §2023:9.3.12 / §2023:9.3.13",
         No1985Rule: No1985Repository);
 
@@ -1929,6 +1930,15 @@ public static partial class DiagnosticCatalog
         "ISO §2023:8.13"
         + " / §2023:12.3.8.4 GR6",
         No1985Rule: No1985Repository);
+
+    /// <summary>COBOL5985: an alphabet-name is referenced but no SPECIAL-NAMES ALPHABET clause declares it (§2023:12.3.7.4 GR7).</summary>
+    public static readonly DiagnosticDescriptor AlphabetNameNotDeclared = new(
+        "COBOL5985", "alphabet-name-not-declared", DiagnosticSeverity.Error,
+        "An alphabet-name referenced where a coded character set is required is not declared by a SPECIAL-NAMES ALPHABET "
+        + "clause, so the reference identifies no resource (§2023:8.4.2.1). Declare the alphabet-name in an ALPHABET clause (§2023:12.3.7), or "
+        + "correct its spelling.",
+        "ISO §2023:8.4.2.1 / §2023:12.3.7",
+        Rule1985: "§1985:III.2 / §1985:VI.4.5.4 GR4");
 
     /// <summary>COBOL5995: a relation over boolean operands has a form the general format does not define (§2023:8.8.4.2.3).</summary>
     public static readonly DiagnosticDescriptor BooleanRelationForm = new(

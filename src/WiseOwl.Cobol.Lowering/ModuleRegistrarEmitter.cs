@@ -148,7 +148,7 @@ internal static class ModuleRegistrarEmitter
             retItem is null ? b.Constant(NullableItem, null) : b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.BoundaryItem), retItem),
             formalItems.Any(f => f is not null)
                 ? b.ArrayInit(RuntimeRefs.Types.BoundaryItem, [.. formalItems.Select(f => f ?? BoundaryItemNodes.UnstatedItem(b))])
-                : b.Constant(new ArrayType(RuntimeRefs.Types.BoundaryItem), null)));
+                : b.Constant(new ArrayType(RuntimeRefs.Types.BoundaryItem), null), b.Constant(Str, u.SignatureIdentity)));
     }
 
     /// <summary>The current unit's <see cref="BoundaryItemNodes"/>, which renders each registered unit's formal and RETURNING descriptions (they

@@ -1215,6 +1215,10 @@ internal sealed partial class PlaceTree
     private EmitExpr NumericImage(Place item)
     {
         var value = Read(item);
+        // LINAGE-COUNTER is described by no entry, so no class declares a profile of it: its characters are its value's digits, zero-filled to the
+        // digit count of the page size (§2023:8.4.3.14.4 GR1), as the register written without a modifier shows them.
+        if (item is LinageCounterPlace)
+            return _b.Call(RuntimeRefs.ZonedImage.FormatUnsignedDisplay, null, new NumNodes(_b).W(value), _b.Constant(Int, item.Item.Pic!.Digits));
         var profile = Profile(item.Item);
         if (item.Item is { Pic.IsFloat: true, StoreAsImage: false } floating)
             return floating.Pic!.IsSingle

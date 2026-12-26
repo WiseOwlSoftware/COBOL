@@ -22,9 +22,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// when the activating element could not at compile time (<see cref="Land"/>), a NUMERIC formal's typed carrier
 /// (<see cref="CarrierLanding{T}"/>, ISO §2023:14.2.3 GR9 and GR10's "COMPUTE statement without the ROUNDED phrase" into
 /// <see cref="Num"/>'s description) or a non-numeric elementary formal's record builder (<see cref="MoveLanding"/>, GR9's
-/// "otherwise, a MOVE statement"). Stated by every unit for each such formal, whatever its checking state, because the
+/// "otherwise, a MOVE statement"), or a function-pointer formal's (<see cref="FunctionLanding"/>, GR9's "a SET statement"). Stated by every unit for each such formal, whatever its checking state, because the
 /// crossing's conversion is not a check; null for every other item (a group formal, whose GR4 move is its text adapter's
-/// character copy, and a formal of class index, object or pointer).</param>
+/// character copy, and a formal of class index or object, or of another category of class pointer).</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct BoundaryItem(NumProfile? Num, int Length = CobolArg.Unstated, ActivationDescription? Description = null,
@@ -44,8 +44,8 @@ public readonly record struct BoundaryItem(NumProfile? Num, int Length = CobolAr
     /// formal at compile time (<see cref="CarrierLanding{T}"/> runs <see cref="CobolArgAdapt.LandForFormal{T}"/>, and
     /// <see cref="MoveLanding"/> the record builder the compiler renders from the receiving half of that MOVE), so the two
     /// lanes cannot answer differently; <paramref name="checking"/> is the activating CALL statement's EC-SIZE-TRUNCATION
-    /// state, as there. The argument unchanged when this formal states no landing: a formal of class index, object or
-    /// pointer, whose SET is the activated element's adapter's.</summary>
+    /// state, as there. The argument unchanged when this formal states no landing: a formal of class index or object, or of
+    /// another category of class pointer than function-pointer, whose SET is the activated element's adapter's.</summary>
     public CobolArg Land(in CobolArg arg, bool checking) => Landing is { } landing ? landing.Land(arg, Num, checking) : arg;
 
     /// <summary>The item in the words of an EC-PROGRAM-ARG-MISMATCH message.</summary>

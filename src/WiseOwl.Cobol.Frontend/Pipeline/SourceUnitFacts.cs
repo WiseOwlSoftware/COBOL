@@ -123,7 +123,7 @@ public sealed class SourceUnitFacts
         CobolParserCore.FactoryParagraphContext => (SourceUnitKind.Factory, "FACTORY"),
         CobolParserCore.ObjectParagraphContext => (SourceUnitKind.Object, "OBJECT"),
         CobolParserCore.MethodDefinitionContext m =>
-            (SourceUnitKind.Method, Written(m.methodName(0)) ?? m.methodPropertySelector()?.GetText()),
+            (SourceUnitKind.Method, Written(m.methodName(0)) ?? (m.methodPropertySelector() is { } selector ? WrittenSource.Of(selector) : null)),
         _ => (null, null),
     };
 

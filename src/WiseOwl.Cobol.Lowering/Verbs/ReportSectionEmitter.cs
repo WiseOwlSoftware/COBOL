@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
@@ -78,10 +79,37 @@ internal sealed class ReportSectionEmitter(EmitContext ctx, EcState ecState, Bou
         return members.ToImmutable();
     }
 
+    /// <summary>The state of each report <paramref name="data"/> declares, as fields of the unit's static storage (<see cref="StaticStorage"/>).</summary>
+    public static IEnumerable<EmitMember> StaticStateFields(EmitBuilder b, DataBindResult data)
+    {
+        using var scope = b.Family(EmitFamily.ReportScreenCommunicationSections);
+        foreach (var r in data.Reports.Declared)
+            yield return b.Stamp(new FieldDecl(MemberNames.ReportStateField(r.CsIndex), RuntimeRefs.Types.ReportState, Nullability.Oblivious, false, false,
+                Visibility.Internal, [], InitialState(b))) with
+            {
+                Comments = [b.Stamp(new Comment($"the state of report {r.Name}: a static item (ISO §2023:8.6.4)", CommentPlacement.EndOfLine))],
+            };
+    }
+
+    /// <summary>The statements of the static storage's <c>__Reset</c> for the reports <paramref name="data"/> declares. Static data placed in the initial state has its
+    /// file connectors in no open mode (§2023:14.6.2.3.2), so no report of them is active: each report's state field receives the value its declaration carries.</summary>
+    public static ImmutableArray<EmitStmt> StateResets(EmitBuilder b, DataBindResult data, ModuleType unit)
+    {
+        if (data.Reports.Declared.Count == 0) return [];
+        using var scope = b.Family(EmitFamily.ReportScreenCommunicationSections);
+        return [.. data.Reports.Declared.Select(r => b.Commented(b.Do(b.Store(StaticStorage.Own(b, unit, MemberNames.ReportStateField(r.CsIndex), RuntimeRefs.Types.ReportState), InitialState(b))),
+            $"report {r.Name} is not active (§2023:14.6.2.3.2)"))];
+    }
+
+    /// <summary>The state of a report no statement has been executed for.</summary>
+    private static EmitExpr InitialState(EmitBuilder b) => b.New(RuntimeRefs.ReportState.New);
+
     /// <summary>The per-instance report-engine construction (inside <c>__Activate</c>'s once-per-instance block, right after the file registration, or an OO class
     /// half's constructor; the report FD must be registered before the engine's first write): the engine with its
     /// §2023:13.18.39.4 geometry, each group with its compose table, the CODE clause (§2023:13.18.12), the CONTROL get/set delegates (§2023:13.18.16) and the
-    /// SUM counters (§2023:13.18.54).</summary>
+    /// SUM counters (§2023:13.18.54). The engine is per instance because its delegates read that activation's data. What the report keeps from one statement to the next lives as
+    /// long as its file connector (§2023:8.6.4): in the unit's static storage where it has one (<see cref="StaticStateFields"/>), so a report initiated in one
+    /// activation is active in the next, else with the instance.</summary>
     public ImmutableArray<EmitStmt> EmitReportConstruction()
     {
         var reports = Ctx.Data.Reports.Declared;
@@ -94,7 +122,9 @@ internal sealed class ReportSectionEmitter(EmitContext ctx, EcState ecState, Bou
         {
             if (r.File is null) continue;   // diagnosed at bind (§2023:13.18.46): compile already failed
             statements.Add(b.Do(b.Store(Tree.Places.ReportEnginePlace(r.CsIndex, 0), b.ObjectInit(
-                b.New(RuntimeRefs.CobolReport.New, b.Constant(Str, r.Name), UseTierEmitter.FileKey(b, r.File, Tree.Self), I(r.LineWidth), I(r.EnginePageWidth), b.Constant(Bool, r.Paged),
+                b.New(RuntimeRefs.CobolReport.New,
+                    Ctx.Data.UnitStaticWs ? b.Load(StaticStorage.Member(b, Tree.Self, MemberNames.ReportStateField(r.CsIndex), RuntimeRefs.Types.ReportState)) : InitialState(b),
+                    b.Constant(Str, r.Name), UseTierEmitter.FileKey(b, r.File, Tree.Self), I(r.LineWidth), I(r.EnginePageWidth), b.Constant(Bool, r.Paged),
                     I(r.PageLimit), I(r.Heading), I(r.FirstDetail), I(r.LastControlHeading), I(r.LastDetail), I(r.Footing)),
                 b.PropertyInit(RuntimeRefs.CobolReport.Edition, I(Ctx.Data.DialectLevel))))));
             if (r.Code is { } code) statements.Add(Code(r, code));

@@ -82,6 +82,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
             var fpF = a.Formal.Pic!;
             NumX fv = a.Source is { } lsrc ? num.AsNum(new BoundFieldOperand(lsrc), ReceiverContext.None)
                 : a.ContentExpr is { } fex ? ComputedFor(fex, fpF)
+                : a.StringLiteral is { } text ? num.AsNum(text, ReceiverContext.None)   // no COMPUTE takes one, so it is met only when the conformance rules are not checked
                 : UnscaledLit(a.NumericLiteral!);
             var landed = new NumNodes(b).FloatResultantStore(fv, CobolRounding.Truncation, fpF.IsSingle, ecState.SizeTruncationChecking,
                 FloatUnderflow.IsSizeError(ctx, fpF, phrase: false));
@@ -102,13 +103,13 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
         // The PICTURE-less carriers (object reference, data pointer, program pointer) cross verbatim: no picture, no scale and no character image, so the crossing is a
         // reference or handle copy. An address-identifier argument crosses the same verbatim carrier, its value the one address-operand node: a detached pointer value
         // (§2023:14.9.23.3 SR19).
-        if (a.Address is { } ao) return parameterRecord.SetAddress(sender, a.Formal, ptr.AddressOperand(ao));
+        if (a.Address is { } ao) return parameterRecord.SetAddress(sender, ptr.AddressOperand(ao));
         // The predefined NULL (§2023:8.4.3.7 / §2023:8.4.3.10): BY CONTENT, the formal's own null, the value INITIALIZE's implicit SET TO NULL stores.
         if (a.PredefinedNull)
             return a.Formal.Pic is { Category: PicCategory.ObjectReference } ? b.Constant(crossing, null) : SeedNodes.DefaultOf(b, a.Formal.Pic!.InitialState);
         // SELF (§2023:8.4.3.8): the object the containing method runs on, the SET F5 rendering.
         if (a.SelfObject) return ObjectNodes.ReferenceAs(b, b.Load(b.ThisAt(tree.Self)), crossing, cast: false);
-        if (a.IsSetFunctionPointer) return parameterRecord.SetAddress(sender, a.Formal, places.Read(a.Source!));   // §2023:14.2.3 GR9: a SET, which screens the address
+        if (a.IsSetFunctionPointer) return parameterRecord.SetAddress(sender, places.Read(a.Source!));   // §2023:14.2.3 GR9: a SET, which screens the address
         if (a.Formal.Pic is { Category: PicCategory.ObjectReference or PicCategory.Pointer or PicCategory.ProgramPointer or PicCategory.FunctionPointer })
             // a universal crossing of an interface-typed reference is a cast: C# converts an interface to a class only explicitly
             return ObjectNodes.ReferenceAs(b, places.Read(a.Source!), crossing,

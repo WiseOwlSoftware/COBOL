@@ -272,7 +272,7 @@ public static class ArgumentConformance
         // Rule 2 a): "If the formal parameter is numeric, the conformance rules are the same as for a COMPUTE statement",
         // a numeric sending operand (§2023:8.8.1.1: an identifier of class numeric, a numeric literal, ZERO, an expression).
         if (formal.Category is ActivationCategory.Numeric && !formal.AnyLength)
-            return argument.Category is ActivationCategory.Numeric or ActivationCategory.FigurativeZero ? null
+            return argument.Category is ActivationCategory.Numeric || ActivationClauses.FigurativeSenderOf(argument)?.HasFlag(FigurativeSender.Zero) is true ? null
                 : $"the argument ({argument}) is not a numeric sending operand of the COMPUTE into the numeric formal "
                   + $"parameter ({formal}) (ISO {c.ByContent} rule 2 a); {c.ArithmeticExpressions})";
         // Rule 2 c): an ANY LENGTH formal's "length is considered to match", length only, so rule 2 d)'s MOVE asks the

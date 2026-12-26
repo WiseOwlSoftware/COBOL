@@ -137,11 +137,10 @@ internal static class IntegerOperandRules
         typeof(Core.DynamicLengthClauseContext),
     };
 
-    /// <summary>True when <paramref name="operand"/> is bound into the compiler's model (it is not one of
-    /// <see cref="FullValueSlots"/>) and its value exceeds <see cref="HostIntegers.HostLimit"/>: the one question
-    /// <c>IntegerOperandPass</c> asks before any binder reads the value.</summary>
+    /// <summary>True when <paramref name="operand"/> takes the host limit (<see cref="TakesHostLimit"/>) and its value exceeds
+    /// <see cref="HostIntegers.HostLimit"/>: the one question <c>IntegerOperandPass</c> asks before any binder reads the value.</summary>
     internal static bool BeyondHostLimit(Core.IntegerLiteralContext operand) =>
-        !IsFullValueSlot(operand)
+        TakesHostLimit(operand)
         && HostIntegers.TryHostValue(operand.Digits(), out _, out bool saturated) && saturated;
 
     /// <summary>Whether <c>IntegerOperandPass</c> refused the VALUE of the written literal <paramref name="operand"/>: zero where the position
@@ -150,11 +149,14 @@ internal static class IntegerOperandRules
         BeyondHostLimit(operand)
         || operand.Digits().AsSpan().Trim('0').IsEmpty && Classify(operand, dialectLevel).Kind == IntegerSlotKind.NonZero;
 
-    /// <summary>True when <paramref name="operand"/> sits in one of the <see cref="FullValueSlots"/>: the written
-    /// literal and the integer constant-name that stands for it (ISO §2023:13.10.3 SR2) are both exempt from the host limit
-    /// there.</summary>
-    internal static bool IsFullValueSlot(ParserRuleContext operand) =>
-        OwnerOf(operand) is { } owner && FullValueSlots.Contains(owner.GetType());
+    /// <summary>Whether the host limit is asked of <paramref name="operand"/>, the written literal or the integer constant-name that stands
+    /// for it (ISO §2023:13.10.3 SR2). It is not in one of the <see cref="FullValueSlots"/>, which are read wide, nor in a slot whose range
+    /// is a rule of its own (<see cref="IntegerSlotKind.NotGoverned"/>: a SYMBOLIC CHARACTERS ordinal, a segment-number): that rule
+    /// refuses every value past its range, one past the host limit among them.</summary>
+    internal static bool TakesHostLimit(ParserRuleContext operand) =>
+        OwnerOf(operand) is not { } owner
+        || !FullValueSlots.Contains(owner.GetType())
+           && !(Slots.TryGetValue(owner.GetType(), out var classify) && classify(owner, operand).Kind == IntegerSlotKind.NotGoverned);
 
     /// <summary>The <c>integerOperand</c> node an operand sits in: the operand itself when it is one, its parent
     /// when it is the <c>integerLiteral</c> arm of one, and the operand unchanged when the clause writes a bare
@@ -232,17 +234,8 @@ internal static class IntegerOperandRules
         if (owner is Core.ReportLineOperandContext or Core.ReportColumnOperandContext)
             owner = owner.Parent as ParserRuleContext;
         if (owner is null) return "integer operand";
-        string text = string.Join(' ', Tokens(owner));
+        string text = WrittenSource.Of(owner);
         return text.Length <= 60 ? text : text[..57] + "...";
-    }
-
-    private static IEnumerable<string> Tokens(IParseTree node)
-    {
-        if (node is ITerminalNode t) { yield return t.GetText(); yield break; }
-        // A signed integer literal is one character-string (the grammar's contiguity predicate): name it as written, '+3'.
-        if (node is Core.IntegerLiteralContext literal) { yield return literal.GetText(); yield break; }
-        for (int i = 0; i < node.ChildCount; i++)
-            foreach (var s in Tokens(node.GetChild(i))) yield return s;
     }
 
     private static bool PrecededBy(ParserRuleContext owner, IParseTree operand, int tokenType)

@@ -80,9 +80,9 @@ unrecognizedDataClause
 // outside the list and argument regions), the DECIMAL-POINT IS COMMA literals (including the leading-comma `, 5`, so that `OBJECT-COMPUTER. XYZ, 5.` quotes XYZ)
 // and a concatenation (§2023:8.8.3.3 GR3,
 // "equivalent to a literal"), whose `&` continues the run (residueItem) with the operand after it.
-// The leading-comma decimal is numericLiteralCore's alternative, with its contiguity predicate (5`
-// is a separator and an integer), and ClosedFormatDriftTests holds the split: residueOpening's numeric shapes and
-// residueInteger's are numericLiteralCore's alternatives, each exactly once.
+// The leading-comma decimal is numericLiteralCore's alternative, with its predicate (`, 5` is a separator and an integer,
+// and the comma of `1,5` begins nothing, whatever took its 1), and ClosedFormatDriftTests holds the split: residueOpening's
+// numeric shapes and residueInteger's are numericLiteralCore's alternatives, each exactly once.
 // A run shaped like a text-predicated clause. Where a clause of the same list is recognized by the
 // TEXT of its word (`SEGMENT-LIMIT IS? integer`, `MEMORY SIZE …`, PICTURE's `LOCALE … SIZE …`, the SPECIAL-NAMES
 // LOCALE clause) and the run cannot continue at the reserved word that clause takes next (`OBJECT-COMPUTER. XYZ FOO
@@ -93,7 +93,7 @@ unrecognizedDataClause
 residueOpening
     : IDENTIFIER
     | residueLiteral
-    | {Lookahead.tokensAreContiguous(2)}? COMMA INTEGERLIT
+    | {Lookahead.leadingCommaDecimalAhead()}? COMMA INTEGERLIT
     | (PLUS | MINUS) numericLiteralCore
     ;
 
@@ -972,7 +972,7 @@ numericLiteralCore
     | SIGNED_DECIMALLIT                    // -15.6, -1,5 (sign-adjacent literal, list regions only)
     | SIGNED_INTEGERLIT                    // -4 (sign-adjacent literal, FUNCTION-argument regions only)
     | {Lookahead.tokensAreContiguous(3)}? INTEGERLIT COMMA INTEGERLIT  // 123,45 (comma decimal, DECIMAL-POINT IS COMMA)
-    | {Lookahead.tokensAreContiguous(2)}? COMMA INTEGERLIT             // ,45 (leading comma decimal)
+    | {Lookahead.leadingCommaDecimalAhead()}? COMMA INTEGERLIT         // ,45 (leading comma decimal)
     | INTEGERLIT  // 123 (integer)
     ;
 
@@ -1013,7 +1013,7 @@ integerLiteral
 // whose integer position takes this rule is classified by the clause that owns it (IntegerOperandRules.Slots), never
 // by this rule, so the zero permissions stay per clause. The OCCURS bounds, the report-writer LINE / COLUMN / NEXT
 // GROUP / PAGE operands and the OCCURS STEP integer are the sites so far; the next clause whose format prints an
-// `integer-n` writes `integerOperand`, not `integerLiteral` (IntegerOperandSlotDriftTests holds the inventory).
+// `integer-n` writes `integerOperand`, not `integerLiteral`.
 integerOperand
     : integerLiteral
     | refCobolWord1=cobolWord
@@ -1088,13 +1088,16 @@ dataReference
     // LINAGE-COUNTER special register (ISO §2023:8.4.3.14): a read-only unsigned integer holding the
     // current line within the page body of a LINAGE file, optionally qualified by file-name when more
     // than one LINAGE file exists. Listed first so the distinct LINAGE_COUNTER token is recognized as
-    // the register rather than a data name.
-    : LINAGE_COUNTER counterQualifier?
+    // the register rather than a data name. Its implicit description is a numeric item of usage DISPLAY, so it may be
+    // reference-modified (ISO §2023:8.4.3.3.3 SR1).
+    : LINAGE_COUNTER counterQualifier? refModPart*
     // LINE-COUNTER / PAGE-COUNTER special registers (ISO §2023:8.4.3.15/§13.x): read-only counters the Report
     // Writer Control System maintains per report, optionally qualified by report-name. Listed before the
-    // generic data-name alternative so the distinct tokens are recognized as registers, not data names.
-    | LINE_COUNTER counterQualifier?
-    | PAGE_COUNTER counterQualifier?
+    // generic data-name alternative so the distinct tokens are recognized as registers, not data names. The reference
+    // modifier is a superset parse: the two are binary integers, which §2023:8.4.3.3.3 SR1 does not admit, and
+    // CounterResolver.ReportOf refuses it by that rule (COBOL1647).
+    | LINE_COUNTER counterQualifier? refModPart*
+    | PAGE_COUNTER counterQualifier? refModPart*
     | refCobolWord1=cobolWord dataReferenceSuffix*
     ;
 

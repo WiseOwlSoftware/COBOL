@@ -98,6 +98,9 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
         return body.ToImmutable();
     }
 
+    /// <summary>Whether <paramref name="argument"/> is a sending address whose function, and so whose match with the parameter, only the run time knows (§2023:9.3.6 match rules 4 c) and 5).</summary>
+    private static bool LocatesFunction(BoundInvokeArg argument) => argument is { IsSetFunctionPointer: true, Address.LocatesFunctionAtRunTime: true };
+
     /// <summary>The elements that the statement's receiving operands reference (§2023:14.9.23.3 SR20, SR22).</summary>
     private static ImmutableArray<EmitStmt> ReceivingElements(TreeEmission tree, BoundInvoke inv) =>
         [.. tree.Places.ReferenceElements([.. (inv.Args ?? []).Where(a => a.WriteBack).Select(a => a.Source), inv.Returning], AccessDir.Receiving)];
@@ -126,6 +129,9 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
             ? args.Index().Aggregate(resolution.Invocation(b, stated), (told, a) => a.Item is { MatchingLength: { } matching, Source: RefModPlace slice }
                 ? b.Call(RuntimeRefs.MethodInvocation.ForSlice, told, b.Constant(Int, a.Index), tree.Places.SlicePositions(slice), b.Constant(Int, matching)) : told)
             : OoSignatureNodes.NoInvocation(b);
+        // A match that a run-time value decides is asked of an object there is: a null identifier-1 is GR5's EC-OO-NULL, which terminates the statement first.
+        if (inv.Form is InvokeForm.Instance && inv.Receiver is { } nullable && args.Any(a => a is { MatchingLength: not null, Source: RefModPlace } || LocatesFunction(a)))
+            body.Add(b.Commented(b.Do(ObjectNodes.RequireNonNull(b, tree.Places.Read(nullable), ObjectNodes.ObjectTypeOf(nullable))), "§2023:14.9.23.4 GR5"));
         if (inv.Invocation is null)
             foreach (var a in args)
                 if (a is { MatchingLength: { } matching, Source: RefModPlace slice })
@@ -141,6 +147,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
         // operators of any (OperandUnit).
         using var unit = num.OpenUnit();
         var cells = new List<(Local Cell, EmitExpr Value)>();
+        var located = new List<(Local Address, DataItem Formal)>();
         for (int i = 0; i < args.Count; i++)
         {
             var a = args[i];
@@ -172,6 +179,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
                 continue;
             }
             var tmp = b.NewLocal(NameStems.InvokeArgument.At(id, i), crossing);
+            if (LocatesFunction(a)) located.Add((tmp, a.Formal));
             cells.Add((tmp, forwarded is null ? value : b.Conditional(Presence(), b.Default(crossing), value)));
             using var convertedAgain = num.OutsideUnit();
             argList.Add(answered is not null && a.ConvertedForOtherKind is { } other
@@ -186,6 +194,9 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
         EmitExpr[] values = [.. cells.Select(c => c.Value)];
         body.AddRange(unit.Steps(values));
         for (int i = 0; i < values.Length; i++) body.Add(b.LocalDecl(cells[i].Cell, values[i]));
+        foreach (var (address, formal) in located)
+            body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ActivationMatch.RequireFunction, null, b.Constant(Str, m.DisplayName), b.Load(b.LocalAt(address)),
+                b.Constant(Str, PointerRestrictions.SignatureRestriction(formal)))), "§2023:9.3.6: the signature of the located function decides the match"));
 
         // The trailing __retLen of an ANY LENGTH RETURNING item (OoSignatureNodes; §2023:13.18.2.4 GR1b): the length of the item the result is delivered to, and, when the
         // statement has no RETURNING phrase, GR1 is silent, so the declared PICTURE length (docs/conformance; the program ABI's CobolArgAdapt.ReturningSeed agrees).

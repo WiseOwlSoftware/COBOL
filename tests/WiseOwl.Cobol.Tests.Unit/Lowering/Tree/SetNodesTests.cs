@@ -402,7 +402,7 @@ public sealed class SetNodesTests
             "PP2 = __ppE0;",
             "string __ppNm1 = ExternalizedNames.FormInEdition(W_NAME, ",
             "ProgramRegistry.FunctionAddressOf(__fpNm2, out __fpNf2);",
-            "bool __fpBad2 = !ProgramRegistry.FunctionSignatureMatches(__fpA2, 0);",
+            "bool __fpBad2 = !ProgramRegistry.FunctionSignatureMatches(__fpA2, \"SIG ",
             "if (!__fpBad2)",
         ];
         foreach (string line in expected)

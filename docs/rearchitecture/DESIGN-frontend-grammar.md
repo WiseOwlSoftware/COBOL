@@ -622,7 +622,9 @@ lost its edition refusal the same way. `ReservationGateRewriter.ParseToFixpoint`
 word's retype, `KeywordsReadIn` records the source offset of every token of it the pass's tree holds outside
 `reservedGatedWord`, in a rule that spells the token, that was no syntax error's offending token: the occurrences whose
 keyword reading the gate has SEEN parse. A later pass whose user-word reading of such a token fails, a syntax error at it
-or a closed format's error production (`ClosedFormats.IsErrorProduction`) that holds it (`NameReadingsRefused`), gives it
+or a closed format's error production (`ClosedFormats.IsErrorProduction`) that holds it (`NameReadingsRefused`), or a syntax
+error later in its sentence that the keyword reading did not have (`ALTER P1 TO PROCEED TO P2` beside `01 PROCEED`: the name
+reading of PROCEED parses and the statement dies at the TO after it), gives it
 its keyword type back (`TokenRetypes.KeptKeywords`, by source offset, so a re-lex of the same text keeps it and a
 fragment, a slice of it, applies none: `TokenRetypes.RewriteSlice`; a token retyped earlier in the same stream remembers
 its keyword type, `RetypedToken`), and the source is parsed again. §2023:8.3.2.1 leaves such a word two readings, the
@@ -1476,7 +1478,7 @@ reference formats, and the only place source comments are recognized. Its model:
   `ParseErrorReport.BuildMessage`, "missing token before" the opening, since the period is the missing token) at the
   opening, placed among the parse's reports by position. A foreign run the virtual period ends (the error production's
   node whose last token precedes it: `01 W-X PIC X FOO` then `05 W-Y`) is refused by name before it, in a report of its
-  own (`ClosedFormats.RefusalOf`, the refusal `ClosedFormatPass` makes, which a unit with the missing period never reaches),
+  own (`ClosedFormats.RefusalOf`, the refusal `ClosedFormatPass` makes, which judges no unit the parse mended),
   as the parse layer does at an edition without areas. A fault AT a virtual
   period is the missing period itself, so `CobolErrorListener` hears none (a construct that wanted an operand there meets
   the period instead). Two arms, one per division, each told from the tokens (the division is read off its header words:
@@ -2106,6 +2108,14 @@ join the table the same way, which is the table doing its job: a tenth format is
   refusal in a `DataEntryBinder.BindEntry` hook would never run on the level-66 and level-88 paths, which return before it, so
   `88 CN WIBBLE VALUE 1.` would drop the word in silence (only
   COBOL1747 would fire). Four of the other formats bind nothing at all by construction.
+- **A SOURCE WITH A SYNTAX ERROR HAS ITS OTHER FORMAT VIOLATIONS NAMED TOO.** §2023:4.2.2 asks for the violations of the
+  general formats, and a parse that failed elsewhere is no reason to be silent on one that the grammar parsed and a later
+  check refuses. `Compiler/Validation/FaultedSourceScreens.cs`, run by `CompilerDriver` where the front end reported an error,
+  runs over the last tree the parse built (`FrontendResult.RecoveredTree`) the checks that read a format from the tree alone:
+  `ClosedFormatPass` and the ADD, SUBTRACT and DIVIDE operand shapes (`ArithmeticFormatShape`, COBOL1689, which the binder asks
+  too). `ParseFaults` says which nodes the parse read as written; a node that holds a fault, ends at one or follows one before the
+  next separator period is not judged, because the recovery chose what it holds. A place the front end already reported is not
+  reported again. No semantic check runs: a declaration the recovery dropped would make a right reference wrong.
 - **THE COMPUTER-NAME SLOT.** A run that opens right after the header of a SOURCE-COMPUTER or
   OBJECT-COMPUTER paragraph that wrote no name is the computer-name written as something that is none (a literal or a number: a
   computer-name is a system-name, a COBOL word, §1985:VI.4.3.3 SR1, §1985:VI.4.4.3 SR1, §2023:8.3.2.3.1). The grammar meets it as the
@@ -2221,7 +2231,7 @@ join the table the same way, which is the table doing its job: a tenth format is
   it, and the data division's form holds no literal that begins with an unsigned integer.**
   `unrecognizedClause : (residueOpening | residueInteger) (residueItem | residueInteger)*` and
   `unrecognizedDataClause : residueOpening residueItem*`. The opening is `IDENTIFIER | residueLiteral |
-  {tokensAreContiguous(2)}? COMMA INTEGERLIT | (PLUS | MINUS) numericLiteralCore`; an item is `residueOpening |
+  {leadingCommaDecimalAhead()}? COMMA INTEGERLIT | (PLUS | MINUS) numericLiteralCore`; an item is `residueOpening |
   AMPERSAND concatOperand`; `residueInteger` is the integer and the integer-led comma decimal.
   `residueLiteral` is every one-token literal except the unsigned integer  (the set derives
   from `quotedLiteral` and `numericLiteralCore` in the generated parser), and `ClosedFormatPass` quotes the
@@ -2243,10 +2253,12 @@ join the table the same way, which is the table doing its job: a tenth format is
   forgotten period (`01 X PIC X FOO` then `05 Y PIC X.` is the missing period at 05, not the one run
   `FOO 05 Y` and a false COBOL2423 for Y's PICTURE), and even the comma decimal `1,5`, which is no level-number,
   cannot be admitted, because a predicated alternative that is the only one viable at its first token throws
-  NoViableAlt at that token when its predicate fails (`05 Y` would draw one). The parse layer refuses `1,5` instead:
-  the 0g arm's after-period exclusion spares a token that heads a longer literal
-  (`TokenSpan.NumericLiteralWidth`, the one reading of a literal's extent, shared with
-  `numericExpressionAhead`), and the refusal quotes the literal whole. The tail is the `literal` rule
+  NoViableAlt at that token when its predicate fails (`05 Y` would draw one). The parse layer refuses `1,5` instead,
+  as the one literal it is: `OffendingPosition` reads a token that begins a comma decimal as the whole literal
+  (`TokenSpan.CommaDecimalAt`), every hint and the message see that literal, and the recovery consumes it whole
+  (`,5` after an integer opens no run of its own: `leadingCommaDecimalAhead` asks that no integer is joined to the comma).
+  An integer that is no level-number (three digits or more, ISO §2023:8.3.2.2.13; `OffendingPosition.IsNoLevelNumber`) begins no
+  entry, so it is refused as a foreign word is and no period is called missing before it. The tail is the `literal` rule
   less its reserved words: a figurative constant (and NULL) is a reserved word, and in the run it read
   `OBJECT-COMPUTER. XYZ ZERO.` as the run `XYZ ZERO`; every other literal shape stays, so a sign-led numeric
   literal, a DECIMAL-POINT IS COMMA literal and a concatenation (whose `&` continues the run) never end the run at a
@@ -2750,8 +2762,9 @@ unterminated-literal screen (`LiteralScreen`), `PictureSeparatorPeriodRule`, `Se
 embedded-block reading — yields `ScreenViolation(Token, Descriptor, Message)` and hands it to
 `CobolErrorListener.Report(ScreenViolation)`, which locates it exactly as a syntax error is located. A screen never forges
 a `SyntaxError` call and never spells a `[COBOLxxxx]` prefix into its message: the code travels as the descriptor, and
-`SyntaxError` alone parses the error strategy's prefix. The listener's `MaxErrors` cap bounds the cascade one parse
-fault starts, so it applies to `SyntaxError` only; each screen violation breaks a rule of its own and every one is
+`SyntaxError` alone parses the error strategy's prefix. The listener's `MaxErrors` cap bounds the syntax errors of one
+parse, so it applies to `SyntaxError` only, and the first one past it is reported as COBOL0314, which says that the list
+is cut short (`docs/conformance/3/D-SYNTAX-ERROR-LIMIT.md`); each screen violation breaks a rule of its own and every one is
 reported.
 
 **COBOL-85's own operator spacing.** The §2023:8.7.1 exception for a unary operator beside a left parenthesis

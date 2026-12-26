@@ -19,6 +19,18 @@
     GR7a; `BoundInvoke.ReturningVia`).
   - COBOL-2002 binds a method by its name alone (§2002:9.3.5) and asks no match. Every nonconforming elementary returning
     item takes the same route; one no MOVE admits transfers the sender's characters, as the converter does.
+  - **A pair that no SET and no MOVE transfers** has no such crossing. "The class of identifier-1 or identifier-2 shall not be
+    index, message-tag, object, or pointer" for a MOVE (`§2023:14.9.25.3 SR1`, OK), and a SET takes two items of one of these
+    classes; a boolean item has no numeric value for a numeric one (`ActivationMatch.Untransferable`).
+    - In a **CALL or a function reference** the argument crosses as it is. A character formal of the 8 positions an item of
+      class pointer or object occupies holds its storage image; a formal that cannot hold it makes the activation unsuccessful
+      with EC-PROGRAM-ARG-MISMATCH (§2023:14.9.4.4 GR3d). The result is the same whether the compiler knows the formal or not.
+    - An **INVOKE** raises EC-OO-METHOD. From COBOL-2014 that is §2023:9.3.6's own answer, for no method matches. At
+      COBOL-2002 it is the determination, for an argument and for a returning item, so that the three editions give a program
+      one result; a floating-point formal BY REFERENCE over an item of another usage, whose storage it cannot read, joins it.
+    Rejected: terminating the run unit, because the program can handle both conditions.
   - A BY REFERENCE pair shares the argument's storage, so the formal reads and writes those character positions as its own
     description (the CALL lane's rule; D-85-ARGUMENT-BREACH is its 1985 face).
-  - Witness: `conformance:wiseowl/cases/9.3.6-Method-invocation/pb7521_checking_off_moves_the_value`.
+  - Witnesses: `conformance:wiseowl/cases/9.3.6-Method-invocation/pb7521_checking_off_moves_the_value`,
+    `conformance:wiseowl/cases/9.3.6-Method-invocation/invoke_of_a_pair_no_statement_transfers` and
+    `conformance:wiseowl/cases/14.9.4-CALL/class_pointer_argument_with_checking_off`.

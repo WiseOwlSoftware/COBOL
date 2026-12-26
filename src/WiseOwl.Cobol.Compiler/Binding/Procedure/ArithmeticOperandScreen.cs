@@ -285,13 +285,13 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
             // both `ALL()` and `zeroWord()` are non-null: ZERO with or without ALL goes to ZeroOperand, which
             // carries the ALL half's edition edge.
             if (fig.zeroWord() is not null)
-                return ZeroOperand(writtenAll: fig.ALL() is not null, ConcatFolder.Spelling(fig), where);
-            if (statement is not null) return RefusedByStatement(statement, $"figurative constant '{ConcatFolder.Spelling(fig)}'");
+                return ZeroOperand(writtenAll: fig.ALL() is not null, WrittenSource.Of(fig), where);
+            if (statement is not null) return RefusedByStatement(statement, $"figurative constant '{WrittenSource.Of(fig)}'");
             // A bare BoundExprError with no diagnostic would render as a runtime NotImplemented,
             // the wrong stage for a syntax-rule violation.
             ctx.Edition.Error(DiagnosticArms.ArithmeticOperandNotNumeric.FigurativeConstantNotNumericOperandOnly,
-                ConcatFolder.Spelling(fig), where);
-            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}' in a numeric context");
+                WrittenSource.Of(fig), where);
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"figurative constant '{WrittenSource.Of(fig)}' in a numeric context");
         }
         var quoted = QuotedLiteral.In(nn);
         if (quoted is { Class: LiteralClass.National or LiteralClass.Boolean } other)

@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class ReportCounterDescriptionDriftTests
 {
-    private static CobolReport NewReport() => new("R", "P::F", 80, 80, true, 10, 1, 2, 2, 8, 9);
+    private static CobolReport NewReport() => new(new ReportState(), "R", "P::F", 80, 80, true, 10, 1, 2, 2, 8, 9);
 
     [Fact]
     public void Description_IsAnUnsignedBinaryIntegerAsWideAsTheRuntimeModulus()

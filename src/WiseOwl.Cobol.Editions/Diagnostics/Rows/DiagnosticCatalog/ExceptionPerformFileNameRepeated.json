@@ -17,8 +17,8 @@
   ],
   "arms": [
     {
-      "name": "FileNameSpecifiedMoreThanOne",
-      "template": "file-name '{0}' is specified in more than one WHEN phrase without an exception-name pairing ({rule0})",
+      "name": "FileNameSpecifiedMoreThanOnce",
+      "template": "file-name '{0}' is specified more than once in the WHEN phrases of this PERFORM statement, and not every instance is specified in conjunction with an exception-name ({rule0})",
       "citations": [
         {
           "y1985": "§2023:14.9.28.3 SR14",

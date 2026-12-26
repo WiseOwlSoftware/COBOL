@@ -119,7 +119,9 @@ Derived from §2023:13.18.14.4 GR13 to GR19, §2023:13.18.35.4 GR10 to GR14, §2
 4. Validity, tested against the terminal's size at the start of the statement:
    - line zero or beyond the last line: EC-SCREEN-LINE-NUMBER and the item does not participate (§2023:13.18.35.4 GR14);
    - column zero: EC-SCREEN-STARTING-COLUMN and "the results are as if 1 were specified for the column number" (§2023:13.18.14.4 GR18);
-   - starting column beyond the last column: EC-SCREEN-STARTING-COLUMN and the item does not participate (GR19);
+   - starting column beyond the last column: EC-SCREEN-STARTING-COLUMN and the item does not participate (GR19). The rule is about "the
+     first character of the screen item", so an item with no character positions (BLANK, ERASE or BELL alone, §2023:13.17.3 SR7)
+     participates at any column: after a field that ends in the last column its clause acts all the same;
    - the item runs past the end of the line: "the EC-SCREEN-ITEM-TRUNCATED exception condition is set to exist and the field is truncated
      at the end of the line" (GR19).
 
@@ -344,7 +346,7 @@ practice recalled, not measured for this design, unless a GnuCOBOL record is nam
 | I10 | SECURE: does the cursor move | §2023:A.1 item 172; §2023:13.18.50.3 GR4 | Yes; nothing is drawn in the field. | The operator sees how much is typed without seeing what. |
 | I11 | Column of a national character | §2023:A.1 item 199; §2023:9.2.1 | One character position (one UTF-16 code unit) of a screen item is one column, for usage display and national alike. On a device a character of East Asian width W or F takes two cells; each field is drawn at its own column and clipped to its column count (section 5.6). A character outside the basic plane is a surrogate pair and so has two character positions; the editor takes it as the one character it is (section 4.4). | The repertoires are one (`DOC-A.1-33`); NOTE 3 of §2023:13.18.14.4 expects it: "Columns might not line up on a screen". |
 | I12 | Number of lines and columns of the terminal | §2023:13.18.35.4 GR14, §2023:13.18.14.4 GR19 (not in A.1) | The window's size at the start of the statement; 24 by 80, or `WISEOWL_COBOL_TERMINAL_SIZE`, when there is no screen device. | Section 5.5. |
-| I13 | The implementor's standard display device while a screen is shown | §2023:A.1 item 59; §2023:14.9.11.4 GR8 | The same terminal; a device DISPLAY writes at the terminal's cursor and scrolls at the last line (section 5.4). | One device, one cursor. GnuCOBOL writes each operand at column 1 (kb/GnuCOBOL PB9086). |
+| I13 | The implementor's standard display device while a screen is shown | §2023:A.1 item 59; §2023:14.9.11.4 GR8 | The same terminal; a device DISPLAY writes at the terminal's cursor and scrolls at the last line (section 5.4). | One device, one cursor; a terminal over a writer that is not standard output is another device. GnuCOBOL writes each operand at column 1 (kb/GnuCOBOL PB9086). |
 | U1 | A group's LINE or COLUMN clause | not stated beyond §2023:13.18.35.4 GR10, §2023:13.17.4 GR1 | The group's clause sets the running position once, where the group begins; the group's first elementary item that writes neither clause starts there, and later items follow rule 3 of section 2.4. | Read as inherited by every item, `01 G LINE 5.` would put every item without a COLUMN at column 1 (§2023:13.18.14.4 GR16). Section 11, L1. |
 | U2 | SET ATTRIBUTE on a group whose item writes the attribute | not stated | The item's own clause wins (§2023:13.17.4 GR1). | The one hierarchy rule. |
 | U3 | Content of a screen item between statements; INITIALIZE SCREEN | §2023:A.2 GR19 names the screen section | No content is kept (section 2.11). | Nothing can observe it. |
@@ -740,7 +742,7 @@ terminal. The benefit is a runtime with no third-party dependency, no licence in
 | Type | Chosen when | Screen | Keyboard |
 |---|---|---|---|
 | `ConsoleTerminal` | standard output is a terminal | control sequences through `Console.Out` | `Console.ReadKey` when standard input is a terminal, else the key stream of standard input |
-| `StreamTerminal` | standard output is redirected | none: the virtual screen is kept and nothing is written (or, under `WISEOWL_COBOL_TERMINAL=vt`, control sequences to the stream) | the key stream of standard input |
+| `StreamTerminal` | standard output is redirected | none: the virtual screen is kept and nothing is written (or, under `WISEOWL_COBOL_TERMINAL=vt`, control sequences through `Console.Out`) | the key stream of standard input |
 | `NoTerminal` | a run unit a host embeds, unless the host assigns one; an object of each such run unit, so that two of them share no screen (section 4.2) | none | none: ACCEPT screen gives 9001 |
 
 Only a process entry installs a console terminal, by the rule `StandardStreams` states for the console's encoding: "A host's process console
@@ -796,20 +798,29 @@ U4), and BEL. COBOL's color numbers are not ECMA-48's: 1 blue, 3 cyan, 4 red and
 Before the first screen statement of a run unit nothing changes: `DISPLAY` is `Console.Write`, `ACCEPT` reads a line of `Console.In`. A
 program with no screen never constructs a terminal.
 
-`EnterScreenMode` on a `ConsoleTerminal` replaces `Console.Out` with a writer that draws on the virtual screen at its cursor (a line feed
-moves to column 1 of the next line; at the last line the screen scrolls) and presents it, and replaces `Console.In` with a reader whose
-`ReadLine` runs the field editor over one unnamed alphanumeric field from the cursor to the end of the line. So:
+**One rule for device DISPLAY.** The writer of a terminal that has one belongs to a `ScreenDevice`, for the console and the stream terminal
+alike. While the terminal is in screen mode, a standard stream that writes to the terminal's device draws on the virtual screen: when the
+terminal's writer is `Console.Out` (a console, or any standard output under `WISEOWL_COBOL_TERMINAL=vt`), `Console.Out` is a writer that puts
+its text on the virtual screen at the cursor (`DeviceText`: a line feed moves to column 1 of the next line; at the last line the screen
+scrolls) and presents it. So:
 
-- the lowering of device DISPLAY and device ACCEPT does not change, and a module compiled before screens existed behaves correctly when a
-  program it calls has put the terminal in screen mode;
-- the virtual screen always equals what the device shows, which is what makes repainting after a resize correct;
-- `Console.Error` is replaced by the same writer when standard error is the console too: a `DISPLAY … UPON SYSERR` and a report of the
-  runtime are then text at the cursor like any device DISPLAY, and the virtual screen stays what the device shows. A standard error that
-  is redirected keeps its writer; the user
-  documentation says so.
+- the lowering of device DISPLAY does not change, and a module compiled before screens existed behaves correctly when a program it calls
+  has put the terminal in screen mode;
+- the virtual screen always equals what the device shows, which is what makes the differential writer, a BLANK SCREEN after a device
+  DISPLAY and repainting after a resize correct;
+- `Console.Error` is replaced by the same writer when it writes to the same device: it is the writer of standard output, or both standard
+  streams are the console. A `DISPLAY … UPON SYSERR` and a report of the runtime are then text at the cursor like any device DISPLAY. A
+  standard error that goes elsewhere keeps its writer; the user documentation says so;
+- a terminal whose writer is not `Console.Out` is a device of its own: a stream terminal with no writer (standard output redirected, the
+  default: a test's result lines are exactly its `.out` lines), or one that a host made over its own writer. Device DISPLAY writes its line to
+  standard output, which is no part of that device, so nothing of the screen is disturbed;
+- standard output that a terminal took is given back when the terminal leaves screen mode, at the process's exit and at an interrupt too.
 
-On a `StreamTerminal` nothing is replaced. Device DISPLAY writes its line to the stream as today, so a test's result lines are exactly its
-`.out` lines, and device ACCEPT and screen ACCEPT read the one `Console.In`, in order.
+**One rule for device ACCEPT.** Standard input has one position. When a terminal's keys are the key stream of `Console.In`, the terminal
+makes its reader of line ends `Console.In` (`LineEndReader.Of`), and every terminal that reads standard input has that same reader, whichever run
+unit it serves: device ACCEPT and screen ACCEPT read the one stream, in order. When the keys are the console's keyboard, `EnterScreenMode`
+replaces `Console.In` with a reader whose `ReadLine` runs the field editor over one unnamed alphanumeric field from the cursor to the end of
+the line.
 
 **The console's keyboard.** When standard input is the terminal, the keys are those of `Console.ReadKey`. A Unix terminal shows what is
 typed at its cursor and holds it until a line is complete for as long as the process has not asked `System.Console` for a key (M10), so
@@ -824,10 +835,11 @@ return, and a carriage return with its line feed are each one Enter, a horizonta
 and VT220 sequences are the named keys (`ESC O P` or `ESC [ 1 1 ~` is F1, `ESC [ A` is Up, `ESC [ Z` is Shift+Tab, `ESC [ 5 ~` is Page Up;
 Shift with F1 to F12, a second parameter of 2, is F13 to F24), an escape followed by anything else is Escape and what follows stays in the
 stream, any other control character and any other sequence is a key the editor refuses, any other character is itself, and the end of the
-stream is the end of the input. The decoder reads one character at a time and never one it does not use: a carriage return is Enter when
-it arrives, with no look for its line feed, so an operator's Enter through a pipe ends the ACCEPT at once. The line ends are read through
-`LineEndReader`, which gives each as one line feed and drops the line feed after a carriage return at the next read; a terminal of the
-process makes that reader `Console.In`, so a device ACCEPT after a screen ACCEPT reads the next line whole. `printf 'ABCDE\n' | prog` therefore types ABCDE and presses
+stream is the end of the input. A carriage return is Enter when it arrives, with no look for its line feed, so an operator's Enter through a
+pipe ends the ACCEPT at once. The line ends are read through `LineEndReader`, which gives each as one line feed and drops the line feed after
+a carriage return at the next read. A character the decoder read to decide a sequence and does not use (after an escape, or in a sequence that is
+cut off) goes back to that reader, not into the decoder. So the reader stands after the characters of the last key, and a device ACCEPT after a
+screen ACCEPT reads everything that follows them. `printf 'ABCDE\n' | prog` therefore types ABCDE and presses
 Enter, which is also what GnuCOBOL does with that input (kb/GnuCOBOL PB9084).
 
 ### 5.5 Size, resize, no terminal

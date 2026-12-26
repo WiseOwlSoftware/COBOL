@@ -26,7 +26,11 @@ public enum ExtendRefusal
 /// <summary>The LOCK MODE clause as written (ISO §2023:12.4.5.9): <paramref name="Kind"/> is MANUAL or AUTOMATIC (an entry with
 /// no clause has no <see cref="LockModeInfo"/>), and <paramref name="Multiple"/> is WITH LOCK ON MULTIPLE RECORDS (else single:
 /// any I-O except START releases the prior lock, §2023:12.4.5.9.4 GR6).</summary>
-public sealed record LockModeInfo(FileLockMode Kind, bool Multiple);
+public sealed record LockModeInfo(FileLockMode Kind, bool Multiple)
+{
+    /// <summary>The implicit lock mode of a file subject to commit and rollback (ISO §2023:9.1.16).</summary>
+    public static readonly LockModeInfo UnderCommitControl = new(FileLockMode.Automatic, Multiple: true);
+}
 
 /// <summary>Which I-O-CONTROL SAME clause format (ISO §2023:12.4.6.4.2): Format 1 <c>SAME AREA</c> (file-area), Format 2
 /// <c>SAME RECORD AREA</c> (record-area), Format 3 <c>SAME SORT AREA</c> / <c>SAME SORT-MERGE AREA</c>
@@ -822,9 +826,18 @@ public sealed class FileModel
     /// the bound OPEN).</summary>
     public FileSharing? Sharing { get; set; }
 
-    /// <summary>The LOCK MODE clause (ISO §2023:12.4.5.9), or null when absent (locking off, the single-run-unit
-    /// default is no record locking).</summary>
+    /// <summary>The LOCK MODE clause as the file control entry writes it (ISO §2023:12.4.5.9), or null when it writes none. A rule
+    /// about the clause reads this; a rule about how the file's records are locked reads <see cref="EffectiveLockMode"/>.</summary>
     public LockModeInfo? LockMode { get; set; }
+
+    /// <summary>The lock mode in effect for the file: AUTOMATIC WITH LOCK ON MULTIPLE RECORDS for a file named in an APPLY COMMIT
+    /// clause (ISO §2023:9.1.16: "an implicit LOCK MODE IS AUTOMATIC WITH LOCK ON MULTIPLE RECORDS is applied automatically"), otherwise
+    /// the LOCK MODE clause; null when neither is written: such a file sets no record locks (§2023:12.4.5.9.4 GR1). The rules of the
+    /// statements ask this one property (the lock phrases of READ, REWRITE and WRITE; §2023:14.9.27.3 SR8 of OPEN). The entries of an
+    /// external file are compared by the clause as written (<c>FileEntryIdentity</c>), because this mode ends with the APPLY COMMIT clause's
+    /// activity. Decided once the I-O-CONTROL paragraph is bound. The run
+    /// time gives the connector the same mode when the APPLY COMMIT clause is activated (<c>SharingPolicy.PutUnderCommitControl</c>).</summary>
+    public LockModeInfo? EffectiveLockMode => SubjectToApplyCommit ? LockModeInfo.UnderCommitControl : LockMode;
 
     /// <summary>The file description clauses the X3.23-1985 external-connector agreement rules compare across the run unit's entries (LABEL RECORDS, BLOCK CONTAINS,
     /// CODE-SET, VALUE OF; <c>FileDescriptionIdentity</c> names the keys and reads the LINAGE clause from <see cref="Linage"/>), each as the value the entry
@@ -905,6 +918,10 @@ public sealed class FileModel
     /// WRITE END-OF-PAGE phrases (§2023:14.9.51.3 SR19). Data-name operands resolve post-build in
     /// <c>FileResolver.ResolveFiles</c> (the <see cref="VaryingDependingItem"/> pattern).</summary>
     public LinageInfo? Linage { get; set; }
+
+    /// <summary>The implicit description of the file's LINAGE-COUNTER as a data item (ISO §2023:8.4.3.14.4 GR1), made by the first reference that
+    /// modifies the register (<c>CounterResolver.ModifiedLinageCounter</c>); null before it.</summary>
+    public DataItem? LinageCounterRegister { get; set; }
 
     /// <summary>The one rule of whether a file can be opened EXTEND, as the causes that say it cannot: only a file
     /// in the sequential access mode (§1985:VIII.4.4.3 SR1, §1985:IX.4.4.3 SR1), with no LINAGE clause (§1985:VII.4.3.3 SR3), that

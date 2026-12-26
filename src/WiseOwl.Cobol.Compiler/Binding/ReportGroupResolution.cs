@@ -76,13 +76,8 @@ internal static class ReportGroupResolution
         }
     }
 
-    /// <summary>The form every diagnostic about <paramref name="written"/> quotes: the words <see cref="Words"/> reads.</summary>
-    internal static string Written(ParserRuleContext written) => Words(written) switch
-    {
-        (var head, null) => head,
-        (var head, var qualifier) => $"{head} OF {qualifier}",
-        null => written.GetText(),
-    };
+    /// <summary>The form every diagnostic about <paramref name="written"/> quotes: the source as written.</summary>
+    internal static string Written(ParserRuleContext written) => WrittenSource.Of(written);
 
     /// <summary>The reference's head word with no qualifier, as the data-name lookup takes it: the count of the data items an
     /// unqualified report-group name shares its spelling with (§2023:8.4.2.2.3 SR1). <paramref name="written"/> has words (the table

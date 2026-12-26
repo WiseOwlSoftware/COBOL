@@ -1926,17 +1926,16 @@ public static partial class DiagnosticCatalog
         "ISO §2023:14.9.42.3 SR1",
         Rule1985: "§1985:VI.6.24.3 SR2");
 
-    // The rules that forbid a clause or statement for a file subject to APPLY COMMIT.
-    // ApplyCommitBinder.ScreenApplyCommitSubject is the one report.
+    // ApplyCommitBinder.ScreenApplyCommitSubject is the ONE report.
     public static readonly DiagnosticDescriptor ApplyCommitSubjectRule = new(
         "COBOL2974", "apply-commit-subject-rule", DiagnosticSeverity.Error,
         "A clause or statement that a syntax rule forbids for a file subject to an I-O-CONTROL APPLY COMMIT clause is "
         + "written for such a file: the LOCK MODE clause (ISO §2023:12.4.5.9.3 SR1), a SAME clause naming it with a file "
         + "not subject to one (§2023:12.4.6.4.3 SR11), OPEN's sharing phrase (§2023:14.9.27.3 SR7), READ's IGNORING LOCK / WITH "
-        + "LOCK / WITH NO LOCK (§2023:14.9.30.3 SR5), REWRITE's WITH LOCK / WITH NO LOCK (§2023:14.9.35.3 SR5), or UNLOCK "
-        + "(§2023:14.9.47.3 SR2). For a file subject to commit and rollback §2023:9.1.16 applies an implicit LOCK MODE IS "
+        + "LOCK / WITH NO LOCK (§2023:14.9.30.3 SR5), REWRITE's WITH LOCK / WITH NO LOCK (§2023:14.9.35.3 SR5), WRITE's WITH "
+        + "LOCK / WITH NO LOCK (§2023:14.9.51.3 SR22), or UNLOCK (§2023:14.9.47.3 SR2). For a file subject to commit and rollback §2023:9.1.16 applies an implicit LOCK MODE IS "
         + "AUTOMATIC WITH LOCK ON MULTIPLE RECORDS instead.",
-        "ISO §2023:14.9.27.3 SR7 / §2023:12.4.5.9.3 SR1 / §2023:12.4.6.4.3 SR11 / §2023:14.9.30.3 SR5 / §2023:14.9.35.3 SR5 / §2023:14.9.47.3 SR2",
+        "ISO §2023:14.9.27.3 SR7 / §2023:12.4.5.9.3 SR1 / §2023:12.4.6.4.3 SR11 / §2023:14.9.30.3 SR5 / §2023:14.9.35.3 SR5 / §2023:14.9.51.3 SR22 / §2023:14.9.47.3 SR2",
         No1985Rule: No1985Commit);
 
     /// <summary>COBOL2996: a statement whose general format prints its explicit scope terminator outside brackets (the inline

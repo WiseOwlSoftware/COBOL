@@ -246,8 +246,8 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
             if (lit.nonNumericLiteral()?.figurativeConstant() is { } fig)
             {
                 if (CodeFigurativeCharacters(fig, where) is not { } figChars) return null;
-                return Screen85CodeLiteral(figChars, lit.GetText(), where)
-                    ? new ReportCodeModel { Literal = figChars, Written = lit.GetText() } : null;
+                return Screen85CodeLiteral(figChars, WrittenSource.Of(lit), where)
+                    ? new ReportCodeModel { Literal = figChars, Written = WrittenSource.Of(lit) } : null;
             }
             if (lit.nonNumericLiteral()?.predefinedNull() is { } predefinedNull)
             {
@@ -263,7 +263,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
                 return null;
             }
             string chars = _d.SpecialNames.LiteralCharsOf(lit, sr11: false);
-            return Screen85CodeLiteral(chars, lit.GetText(), where) ? new ReportCodeModel { Literal = chars, Written = lit.GetText() } : null;
+            return Screen85CodeLiteral(chars, WrittenSource.Of(lit), where) ? new ReportCodeModel { Literal = chars, Written = WrittenSource.Of(lit) } : null;
         }
         if (cc.sendingOperand()?.sendingIdentifier() is not { } identifier) return null;   // a syntax error, reported by the parser
         var dref = identifier.dataReference();

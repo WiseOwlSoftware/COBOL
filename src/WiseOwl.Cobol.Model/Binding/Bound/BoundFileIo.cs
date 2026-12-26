@@ -45,8 +45,7 @@ public enum BoundCloseKind
 /// <summary>A RETRY phrase (ISO §2023:14.7.9): retry a locked operation N TIMES (§2023:14.7.9.3 GR1), FOR N SECONDS
 /// (GR2), or FOREVER (GR3), as <paramref name="Kind"/> says; a statement that writes no RETRY phrase has no
 /// <see cref="RetrySpec"/>, so the kind is never <see cref="FileRetryKind.None"/>. The three forms are not INTERCHANGEABLE:
-/// GR1's count is a bounded loop over the connector registry, GR2's timeout period is clamped to this
-/// implementation's maximum meaningful value of ZERO (Annex A.1 item 166) so it makes no further attempt, and
+/// GR1's count bounds the attempts by number, GR2's timeout period bounds them by time (Annex A.1 item 166), and
 /// GR3's unbounded wait is the one form whose failure this implementation reports as the §2023:9.1.13.8 GR2
 /// deadlock. Which of them is which is decided in exactly one place, <c>RetryDiscipline.RetryLoop</c>;
 /// nothing upstream may restate the outcome. GR4 a), "the result of the

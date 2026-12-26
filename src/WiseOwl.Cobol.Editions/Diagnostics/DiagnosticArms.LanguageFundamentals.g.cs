@@ -1998,8 +1998,8 @@ public static partial class DiagnosticArms
             "{0}: leftmost-position {1} is not a position of the {2}-position item ({rule0})",
             new ArmCitation("§1985:IV.4.3.8.4.4 GR4a", "§2023:8.4.3.3.4 GR5b", "§2002:8.4.2.3.3 GR5b", "§2014:8.4.2.3.3 GR5b"));
 
-        public static readonly DiagnosticArm ZeroLengthNotPositiveNonzeroInteger = new(DiagnosticCatalog.RefModLiteralOutOfRange,
-            "{0}: a zero length is not a positive nonzero integer ({rule0}{1}",
+        public static readonly DiagnosticArm LengthNotPositiveNonzeroInteger = new(DiagnosticCatalog.RefModLiteralOutOfRange,
+            "{0}: length {1} is not a positive nonzero integer ({rule0}{2}",
             new ArmCitation("§1985:IV.4.3.8.4.4 GR4b", "§2023:8.4.3.3.4 GR5c", "§2002:8.4.2.3.3 GR5c", "§2014:8.4.2.3.3 GR5c"));
 
         public static readonly DiagnosticArm ReferenceModificationExtendsPastPositionItem = new(DiagnosticCatalog.RefModLiteralOutOfRange,
@@ -2326,6 +2326,11 @@ public static partial class DiagnosticArms
             "{0} is used; {1} comes later in the search order and differs in {2} ({rule0})",
             new ArmCitation("§2023:8.13", "§2023:8.13", null, null));
 
+        public static readonly DiagnosticArm TwoAssembliesOneDirectory = new(DiagnosticCatalog.RepositoryEntryShadowedDiffers,
+            "{0} is used; '{1}' in the same directory is a different assembly that carries it too, and a run unit whose application "
+            + "directory holds both locates neither ({2}): remove one of them, or name the assembly of the {3} after it ({rule0})",
+            new ArmCitation("§2023:8.13", "§2023:8.13", null, null));
+
         public static readonly DiagnosticArm TwoClassesDifferentActualParametersNot = new(DiagnosticCatalog.RepositoryEntryShadowedDiffers,
             "the expansion \"{0}\" in '{1}' expands {2} USING {3}, which is not what this compilation's expansion of that name is: "
             + "two classes with different actual parameters are not the same class instance and shall not have the same externalized "
@@ -2434,6 +2439,14 @@ public static partial class DiagnosticArms
             "the repository entry '{0}' publishes the {1} \"{2}\" in the namespace {3}, which {4}; one assembly simple name names "
             + "one assembly per load context ({rule0})",
             new ArmCitation("§2023:8.13", "§2023:8.13", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.AlphabetNameNotDeclared"/>.</summary>
+    public static class AlphabetNameNotDeclared
+    {
+        public static readonly DiagnosticArm NotAlphabetNameDeclaredSpecialNames = new(DiagnosticCatalog.AlphabetNameNotDeclared,
+            "{0}: '{1}' is not an alphabet-name declared by a SPECIAL-NAMES ALPHABET clause ({cite0})",
+            new ArmCitation("§1985:III.2; §1985:VI.4.5.4 GR4", "§2023:8.4.2.1; §2023:12.3.7", "§2002:8.4.1; §2002:12.2.6", "§2014:8.4.1; §2014:12.3.6"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.BooleanRelationForm"/>.</summary>

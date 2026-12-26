@@ -138,6 +138,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-ADDRNF** (determination): a fatal address-resolution condition with checking OFF continues ([§2023:14.6.13.1.3 GR8](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr8); [§2023:8.4.3.13.4 GR4](../../../../standard/2023/clause-8-4/#8-4-3-13-4-gr4); [§2023:8.4.3.12.4 GR4](../../../../standard/2023/clause-8-4/#8-4-3-12-4-gr4))
 - **D-ARGEXPR** (determination): a keyword-less N + 1 in a CALL, INVOKE or inline-invocation argument list is ONE argument (decision R59)
 - **D-B4** (determination): a numeric literal, and the value of a numeric function, sent to a group store their DIGITS ONLY
 - **D-B5** (determination): a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean zero

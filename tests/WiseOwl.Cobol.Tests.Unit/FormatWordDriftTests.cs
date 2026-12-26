@@ -61,9 +61,9 @@ public sealed class FormatWordDriftTests
 
     /// <summary>The funnel's NON-positional allowances — deliberately restated here rather than called, so a new
     /// exemption must be a named decision in two places (the whole point of retiring the ladder).</summary>
-    private static bool IsNonPositionalUse(CobolParserCore.CobolWordContext w, string word)
+    private static bool IsNonPositionalUse(CobolParserCore.CobolWordContext w, string word, CobolWordsMap map)
     {
-        if (CobolWordGate.IsBareFunctionArgumentWord(w)) return true;          // §15 phrase word
+        if (CobolWordGate.IsFunctionPhraseWord(w, map)) return true;          // §15 phrase word
         if (word == "EXCEPTION-OBJECT")                                                  // §2023:8.4.3.6 register
             for (Antlr4.Runtime.RuleContext? a = w.Parent; a is not null; a = a.Parent)
                 if (a is CobolParserCore.StatementContext) return true;
@@ -80,7 +80,7 @@ public sealed class FormatWordDriftTests
         {
             if (w.Start.Type != CobolLexer.IDENTIFIER) continue;
             string word = w.Start.Text.ToUpperInvariant();
-            if (!words.Contains(word) || !reserved.RejectsAt(word, edition) || IsNonPositionalUse(w, word)) continue;
+            if (!words.Contains(word) || !reserved.RejectsAt(word, edition) || IsNonPositionalUse(w, word, fe.Directives.CobolWordsMap)) continue;
             string parent = w.Parent is { } p ? CobolParserCore.ruleNames[p.RuleIndex] : "?";
             yield return $"{label}:{w.Start.Line} '{word}' in {parent}";
         }

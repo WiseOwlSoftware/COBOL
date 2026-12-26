@@ -50,7 +50,10 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// construct of another edition (§2023:8.9), it is source no edition of the standard admits, and there is no
 /// permissive reading of it that is not "compile something the programmer did not write".</para>
 /// </summary>
-internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkParticipant
+/// <param name="edition">The compilation's diagnostics and edition.</param>
+/// <param name="judges">Which nodes the parse read as written, in a source with a syntax error (<see cref="FaultedSourceScreens"/>);
+/// null for a tree that parsed.</param>
+internal sealed class ClosedFormatPass(EditionContext edition, Func<ParserRuleContext, bool>? judges = null) : IRuleWalkParticipant
 {
     private readonly EditionContext _edition = edition;
 
@@ -74,9 +77,10 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
     /// <c>BindEntry</c> early, included), and a new clause list is one table row.</para></summary>
     private bool OnRule(ParserRuleContext node)
     {
+        if (node is CobolParserCore.ProcedureDivisionContext) return false;
+        if (judges?.Invoke(node) == false) return true;
         switch (node)
         {
-            case CobolParserCore.ProcedureDivisionContext: return false;
             case CobolParserCore.UnrecognizedClauseContext c: return Refuse(c);
             case CobolParserCore.UnrecognizedDataClauseContext d: return Refuse(d);
             case CobolParserCore.MisplacedSpecialNamesForPhraseContext m: return OnMisplacedSpecialNamesForPhrase(m);
@@ -275,14 +279,14 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
     {
         string clause = ctx.Parent switch
         {
-            CobolParserCore.AlphabetClauseContext a => $"ALPHABET {a.cobolWord().GetText()}",
-            CobolParserCore.ClassDefinitionClauseContext c => $"CLASS {c.cobolWord(0).GetText()}",
+            CobolParserCore.AlphabetClauseContext a => $"ALPHABET {WrittenSource.Of(a.cobolWord())}",
+            CobolParserCore.ClassDefinitionClauseContext c => $"CLASS {WrittenSource.Of(c.cobolWord(0))}",
             _ => "SYMBOLIC CHARACTERS",
         };
         string where = ctx.Parent is CobolParserCore.SymbolicCharactersClauseContext
             ? "before the first symbolic-character-1" : "between the name and IS";
         var phrase = ctx.specialNamesForPhrase();
-        string words = string.Join(" ", Enumerable.Range(0, phrase.ChildCount).Select(i => phrase.GetChild(i).GetText()));
+        string words = WrittenSource.Of(phrase);
         _edition.Error(DiagnosticArms.SpecialNamesForPhraseMisplaced.PhraseFollowsClauseDefinitionPhraseBelongs, clause, words, where);
         return false;
     }

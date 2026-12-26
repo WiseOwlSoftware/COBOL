@@ -86,6 +86,10 @@ public sealed record BoundFunctionAddress(string? NameLiteral, Place? NamePlace,
 {
     /// <summary>The prototype <see cref="Prototype"/> names; null for the identifier-1 arm and when its signature is not known.</summary>
     internal RestrictedPrototype? Restriction { get; init; }
+
+    /// <summary>The identity of the signature of <see cref="Restriction"/>, as a function-pointer restricted to it has it
+    /// (<see cref="DataItem.PointerRestrictionIdentity"/>); null with it.</summary>
+    internal string? Signature { get; init; }
 }
 
 /// <summary>A bound address-identifier used as an ordinary operand, ISO §2023:8.4.3.1.2 identifier FORMAT 9, exactly
@@ -103,6 +107,10 @@ public sealed record BoundAddressOperand(BoundAddressOf? Data, BoundProgramAddre
     /// <summary>The §2023:8.5.2.1 Table 2 category of the unique data item the identifier creates.</summary>
     public PicCategory Category => Data is not null ? PicCategory.Pointer
         : Program is not null ? PicCategory.ProgramPointer : PicCategory.FunctionPointer;
+
+    /// <summary>Whether the identifier is <c>ADDRESS OF FUNCTION identifier-1</c>: the content of identifier-1 names the function
+    /// (§2023:8.4.3.12.4 GR1 a), so its signature is known when the address is, and not when the statement is compiled.</summary>
+    public bool LocatesFunctionAtRunTime => Function is { Prototype: null };
 
     /// <summary>The identifier as the source writes it, for a message about it; empty for an operand the compiler made.</summary>
     public string Written { get; init; } = "";
@@ -150,11 +158,12 @@ public sealed record BoundSetMessageTag(Place Target, Place? Source, bool ToNull
 /// through the run-unit ProgramTable at statement time (§2023:8.4.3.12.4 GR2, the externalized function-name).
 /// <paramref name="Address"/> names the function. Not locatable → GR4: the targets take NULL
 /// and EC-FUNCTION-NOT-FOUND is set to exist. A located function whose signature does not match
-/// <paramref name="ExpectedFormals"/> → §2023:14.9.39.4 GR14: EC-FUNCTION-PTR-INVALID, "no data items are changed,
+/// <paramref name="Signature"/> → §2023:14.9.39.4 GR14: EC-FUNCTION-PTR-INVALID, "no data items are changed,
 /// and the execution of the SET statement is terminated".</summary>
-/// <param name="ExpectedFormals">The receiving items' declared function-prototype's formal count, the run-time
-/// signature the located function is screened against. Every receiver carries the same one: SR20 requires it.</param>
-public sealed record BoundSetFunctionAddress(IReadOnlyList<Place> Targets, BoundFunctionAddress Address, int ExpectedFormals) : BoundStatement;
+/// <param name="Signature">The identity of the signature of the receiving items' function-prototype, which the located function is
+/// screened against. Every receiver carries the same one: SR20 requires it. Null when there is none to compare: the receiver is the
+/// compiler's own temporary, or its prototype was refused where it was declared.</param>
+public sealed record BoundSetFunctionAddress(IReadOnlyList<Place> Targets, BoundFunctionAddress Address, string? Signature) : BoundStatement;
 
 /// <summary><c>SET pointer… {UP|DOWN} BY integer</c> (ISO §2023:14.9.39 Format 10; 2002+): the address moves by
 /// bytes (GR20, character positions in this model); NULL → EC-DATA-PTR-NULL at runtime (GR18).</summary>

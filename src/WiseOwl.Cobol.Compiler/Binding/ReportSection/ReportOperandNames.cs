@@ -123,7 +123,7 @@ internal sealed class ReportOperandNames(DataBinder host, ReportScope scope) : R
                 {
                     using var at = Edition.At(spec);
                     Edition.Error(DiagnosticArms.ReportGroupClauseRule.ReferencedVaryingClauseReportSectionPage, model.DisplayName,
-                        ge.dataName().NameOrNull() ?? "FILLER", spec.cobolWord().GetText(), counter, Since2002);
+                        ge.dataName().NameOrNull() ?? "FILLER", WrittenSource.Of(spec.cobolWord()), counter, Since2002);
                 }
     }
 

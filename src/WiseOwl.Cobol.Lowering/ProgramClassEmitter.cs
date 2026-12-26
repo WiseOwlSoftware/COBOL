@@ -92,8 +92,8 @@ internal sealed class ProgramClassEmitter
             // fresh per-activation instances therefore share one registration (its guard is in the unit's static storage, whose __Reset returns it
             // to false on the initial-state cases), while an INITIAL or canceled unit re-registers per fresh instance.
             if (data.Files.Declared.Count > 0 && !data.UnitStaticWs) members.Add(Field(MemberNames.FilesRegisteredField, flag));
-            // The report engines are per-instance objects with their own per-instance guard (riding the sometimes static registration
-            // guard would let a RECURSIVE unit's second activation skip the block and NRE on a null __RPT_n). One guard per scope.
+            // The report engines are per-instance objects with their own per-instance guard, because their delegates read the instance's data. The state an engine
+            // works on is the instance's own, or the report's in the static storage of a unit that has one (ReportSectionEmitter.EmitReportConstruction; §2023:8.6.4).
             if (data.Reports.Declared.Count > 0) members.Add(Field("__reportsConstructed", flag));
             // The screen engines likewise: one per instance, because their callbacks read the instance's data. The attribute settings an engine reads are the
             // instance's own, or the record's in the static storage of a unit that has one (ScreenSectionEmitter.EmitScreenConstruction; §2023:8.6.4).

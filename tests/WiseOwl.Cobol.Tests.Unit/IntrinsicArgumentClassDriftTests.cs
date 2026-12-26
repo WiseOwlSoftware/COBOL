@@ -536,9 +536,26 @@ public sealed class IntrinsicArgumentClassDriftTests
     [Fact]
     public void AnOperandsNumber_IsTheGeneralFormats()
     {
-        Assert.Equal([1, 2, 4], Enumerable.Range(0, 3).Select(ScreenedSchemas.ByFunction[IntrinsicFunction.StandardCompare].NumberOf));
+        Assert.Equal(["1", "2", "4"], Enumerable.Range(0, 3).Select(ScreenedSchemas.ByFunction[IntrinsicFunction.StandardCompare].NumberOf));
+
+        // The formats that repeat an argument print its one number under the ellipsis: §2023:15.96.2 "argument-1 … [ argument-2 ] …",
+        // §2023:15.74.2 "argument-1 { argument-2 } …", §2023:15.18.2 "argument-1, argument-2 …", §2023:15.87.2's repeated pair
+        // "argument-2 argument-3", and "{ argument-1 } …" of the others.
+        string[] second = ["1", "2", "2 (occurrence 2)", "2 (occurrence 3)", "2 (occurrence 4)"];
+        string[] first = ["1", "1 (occurrence 2)", "1 (occurrence 3)", "1 (occurrence 4)", "1 (occurrence 5)"];
         foreach (var (key, schema) in ScreenedSchemas.ByFunction.Where(kv => kv.Key != IntrinsicFunction.StandardCompare))
-            for (int i = 0; i < schema.OperandCount + (schema.Tail is null ? 0 : 3); i++)
-                Assert.True(schema.NumberOf(i) == i + 1, $"FUNCTION {key}: operand {i + 1} is called argument-{schema.NumberOf(i)}");
+        {
+            bool repeats = IntrinsicCatalog.Of(key).MaxArgs == int.MaxValue;
+            int count = repeats ? 5 : schema.OperandCount + (schema.Tail is null ? 0 : 3);
+            string[] expected = !repeats ? [.. Enumerable.Range(1, count).Select(n => n.ToString(System.Globalization.CultureInfo.InvariantCulture))]
+                : key switch
+                {
+                    IntrinsicFunction.Trim or IntrinsicFunction.PresentValue or IntrinsicFunction.Concat => second,
+                    IntrinsicFunction.Substitute => ["1", "2", "3", "2 (occurrence 2)", "3 (occurrence 2)"],
+                    _ => first,
+                };
+            string[] called = [.. Enumerable.Range(0, count).Select(schema.NumberOf)];
+            Assert.True(expected.SequenceEqual(called), $"FUNCTION {key} calls its operands {string.Join(", ", called)}");
+        }
     }
 }

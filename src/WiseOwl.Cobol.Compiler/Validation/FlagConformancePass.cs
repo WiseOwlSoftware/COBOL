@@ -517,10 +517,9 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
 
     // ── FLAG-02 d MOVE-TO-SAME-NAME (§2023:7.3.14.4 GR4d), a MOVE whose sending and a receiving operand are described
     //    by the same data description entry (symbol identity: both resolve to the one <see cref="DataItem"/>, so
-    //    differing subscripts / ref-mod of one item still count, §2023:14.6.10 "same data description entry"), when that
-    //    DDE is (1) of category alphanumeric-edited, the category of the operands, so a reference-modified operand
-    //    (alphanumeric, §2023:8.4.3.3.4 GR6a) does not meet it, or (2) has a subordinate OCCURS…DEPENDING whose DEPENDING
-    //    item is subordinate to it. Each operand is the data item the binder resolved it to. ──
+    //    differing subscripts of one item still count), when that DDE is (1) of category alphanumeric-edited or (2) has a
+    //    subordinate OCCURS…DEPENDING whose DEPENDING item is subordinate to it. A reference-modified operand is a unique
+    //    data item that is not the same data description entry as any other (§2023:14.6.10), so a MOVE of one is not flagged. Each operand is the data item the binder resolved it to. ──
     public override object? VisitMoveStatement(CobolParserCore.MoveStatementContext ctx)
     {
         _flag85.CheckMove(ctx);   // FLAG-85 b CORRESPONDING, c DE-EDITING, f MOVE, k ZERO-LENGTH
@@ -528,30 +527,26 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
         // GR4 d flags the MOVE once, however many pairs share a data description entry.
         if (_flags.Resolved.PairsOf(ctx).Any(pair => pair.Sending is BoundFieldOperand { Place: var sending }
                 && ReferenceEquals(sending.Item, pair.Receiving.Item)
-                && MoveToSameNameFlaggable(sending.Item, operandsRefModified: sending is RefModPlace || pair.Receiving is RefModPlace))
+                && sending is not RefModPlace && pair.Receiving is not RefModPlace && MoveToSameNameFlaggable(sending.Item))
             || ctx.sendingIdentifier()?.dataReference() is { } from && ctx.receivingIdentifier()?.dataReference() is { } to
                 && _flags.Resolved.ItemOf(from) is { } group && ReferenceEquals(group, _flags.Resolved.ItemOf(to))
-                && MoveToSameNameFlaggable(group, operandsRefModified: false))
+                && MoveToSameNameFlaggable(group))
             _flags.Flag(FlagOption.Flag02MoveToSameName, ctx.Start.Line,
                 "the MOVE whose sending and receiving operands are the same data description entry");
         return base.VisitChildren(ctx);
     }
 
     /// <summary>Whether a same-DDE MOVE operand triggers GR4 d: (1) the operands are category alphanumeric-edited (the
-    /// one established test, <see cref="PicCategory.Alphanumeric"/> storage carrying an edit mask, §2023:13.18.40, on an
-    /// operand that is not reference-modified: for a reference-modified unique data item "the category
-    /// alphanumeric-edited is considered class and category alphanumeric", §2023:8.4.3.3.4 GR6 a, so the operand's category
-    /// is not the DDE's), or (2) the DDE includes a subordinate OCCURS…DEPENDING clause whose DEPENDING item is
-    /// subordinate to it (§2023:13.18.38, a group moved to itself whose length depends on a count inside the moved region;
-    /// a property of the entry, which a reference modification does not change).
+    /// one established test, <see cref="PicCategory.Alphanumeric"/> storage carrying an edit mask, §2023:13.18.40), or (2) the DDE includes a subordinate OCCURS…DEPENDING clause whose DEPENDING item is
+    /// subordinate to it (§2023:13.18.38, a group moved to itself whose length depends on a count inside the moved region).
     /// <para>National-edited is deliberately absent, and it is not an oversight: §2023:7.3.14.4
     /// GR4 d) 1. names "category alphanumeric-edited" and stops, while §2023:14.9.25.4 GR6b.1, the rule about the
     /// same overlap, names "alphanumeric-edited or national-edited". The FLAG is narrower than the undefined
     /// behaviour it flags, in the printed standard, so this reads <see cref="PicInfo.EditMask"/> beside the
     /// alphanumeric category rather than <c>PicInfo.IsCharacterEdited</c>. Widening it would flag conforming
     /// source under a directive whose own rule does not cover it.</para></summary>
-    private static bool MoveToSameNameFlaggable(DataItem item, bool operandsRefModified)
-        => (!operandsRefModified && item.Pic is { Category: PicCategory.Alphanumeric, EditMask: not null })
+    private static bool MoveToSameNameFlaggable(DataItem item)
+        => item.Pic is { Category: PicCategory.Alphanumeric, EditMask: not null }
         || (RecordTree.OdoTableBeneath(item) is { OccursSpec.Depending: { } dep } && OdoModel.IsWithin(dep, item));
 
     // ── FLAG-02 e RANGE-EXCEPTION-FOR-INDEX (§2023:7.3.14.4 GR4e), a Format-1 index-assignment (SET … TO) or Format-2

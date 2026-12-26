@@ -143,4 +143,86 @@ public sealed class ScreenProgramStreamTests : IClassFixture<RunUnitProcessBound
         const string first = "\n  XY\n\n     LOW", second = "\n  XY\n         NEXT\n     LOW";
         Assert.Equal([(first, 2, 5), (second, 3, 14)], places);
     }
+
+    /// <summary>A device DISPLAY in screen mode writes at the terminal's cursor (docs/conformance, DOC-A.1-59), on the screen that the
+    /// screen statements draw on. So BLANK SCREEN clears its text: "the screen is cleared and the cursor is placed at line 1, column
+    /// 1" (§2002:13.16.7.2 GR2, §2014:13.18.7.2 GR2, §2023:13.18.7.3 GR2). The terminal shows each state the program makes: the two
+    /// texts after their fields, then Z alone, then the text after Z.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void WhatADeviceDisplayWrites_IsPartOfTheScreen_AndBlankScreenClearsIt(int edition)
+    {
+        string written = Run("SCRMIX", """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGID.
+            DATA DIVISION.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 2 COLUMN 5 VALUE "ONE".
+            01 S2.
+               05 LINE 3 COLUMN 5 VALUE "TWO".
+            01 S3.
+               05 BLANK SCREEN.
+               05 LINE 4 COLUMN 1 VALUE "Z".
+            PROCEDURE DIVISION.
+            P1.
+                DISPLAY "BEFORE".
+                DISPLAY S1.
+                DISPLAY "PLAIN".
+                DISPLAY S2.
+                DISPLAY "TAIL".
+                DISPLAY S3.
+                DISPLAY "AFTER".
+                GOBACK.
+
+            """, edition);
+        Ecma48Screen device = NewDevice();
+        var states = new List<string>();
+        foreach (char c in written)
+        {
+            bool wasVisible = device.CursorVisible;
+            device.Write([c]);
+            if (!wasVisible && device.CursorVisible && (states.Count == 0 || states[^1] != device.Text())) states.Add(device.Text());
+        }
+        Assert.Equal(
+            ["\n    ONE", "\n    ONEPLAIN", "\n    ONEPLAIN\n    TWO", "\n    ONEPLAIN\n    TWOTAIL", "\n\n\nZ", "\n\n\nZAFTER"], states);
+    }
+
+    /// <summary>The screen scrolls at its last line, and a clause of a screen item then acts on the lines as they stand: eight lines
+    /// from line 1 of 6 leave the last five and an empty one. BLANK LINE clears "the entire line" of its item (§2023:13.18.7.3 GR1;
+    /// §2002:13.16.7.2, §2014:13.18.7.2 GR1), and ERASE EOL from its column "to the end of the line" (§2023:13.18.21.4 GR1;
+    /// §2002:13.16.19.3, §2014:13.18.21.3 GR1).</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void AfterDeviceDisplaysScrolledTheScreen_BlankLineAndEraseActOnTheLinesTheTerminalShows(int edition)
+    {
+        Ecma48Screen device = NewDevice();
+        device.Write(Run("SCRROLL", """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGID.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 N PIC 9.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 VALUE "TITLE".
+            01 S2.
+               05 LINE 2 COLUMN 1 BLANK LINE VALUE "NEW".
+               05 LINE 3 COLUMN 5 ERASE EOL.
+            PROCEDURE DIVISION.
+            P1.
+                DISPLAY S1.
+                PERFORM VARYING N FROM 1 BY 1 UNTIL N > 8
+                    DISPLAY "LINE " N
+                END-PERFORM.
+                DISPLAY S2.
+                GOBACK.
+
+            """, edition));
+        Assert.Equal("LINE 4\nNEW\nLINE\nLINE 7\nLINE 8", device.Text());
+    }
 }

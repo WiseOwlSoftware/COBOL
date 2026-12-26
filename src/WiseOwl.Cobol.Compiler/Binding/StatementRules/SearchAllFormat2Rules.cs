@@ -585,7 +585,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         for (int i = 0; i < node.ChildCount; i++) CollectDataReferences(node.GetChild(i), into);
     }
 
-    private static string Written(List<IToken> toks) => string.Concat(toks.Select(t => t.Text));
+    private static string Written(List<IToken> toks) => WrittenSource.Of(toks[0], toks[^1]);
 
     private static string KeyList(IReadOnlyList<OccursKey> keys) =>
         string.Join(", ", keys.Select(k => $"{(k.Descending ? "DESCENDING" : "ASCENDING")} {k.Written}"));

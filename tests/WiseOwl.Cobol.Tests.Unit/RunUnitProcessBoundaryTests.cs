@@ -163,6 +163,7 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
             "       01 REC PIC X(8).",
             "       WORKING-STORAGE SECTION.",
             "       01 ST PIC XX.",
+            "       01 CMD PIC X(8).",
             "       PROCEDURE DIVISION.",
         ]);
         if (declarative)
@@ -702,6 +703,130 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
         Assert.Equal(0, retrying.WaitForExit());
     }
 
+    /// <summary>§2023:14.7.9.3 GR2 between two run units, on a file: <i>"During the timeout period, the mass storage control system shall
+    /// attempt to gain access to the locked resource and complete the requested input-output operation"</i>. While the holder keeps the
+    /// file, the OPEN ends unsuccessful with '61' (§2023:9.1.13.9 GR1) and the DELETE FILE with '62' (GR2), neither before its period has; once
+    /// the holder closes the file within a period, the statement completes. No upper limit is asked of the time, which a loaded machine
+    /// may stretch.</summary>
+    [Fact]
+    public void ARetryForSeconds_LastsItsPeriodWhileTheHolderHoldsTheFile_AndSucceedsOnceItIsClosed()
+    {
+        SeedFile("shared.dat");
+        string prober = _programs.Build("pb2485_file_seconds", Prober("PB2485FSEC", true, false,
+        [
+            "           DISPLAY \"READY\".",
+            "           ACCEPT CMD.",
+            "           OPEN I-O RETRY FOR 1 SECONDS F.",
+            "           DISPLAY \"OPEN \" ST.",
+            "           ACCEPT CMD.",
+            "           DELETE FILE F RETRY FOR 1 SECONDS.",
+            "           DISPLAY \"DELETE \" ST.",
+            "           DISPLAY \"TRYING\".",
+            "           OPEN I-O RETRY FOR 600 SECONDS F.",
+            "           DISPLAY \"OPEN \" ST.",
+            "           CLOSE F.",
+        ]));
+        using var holder = StartHolder(NoOtherHolder());
+        using var retrying = StartExpecting(prober, "READY");
+        AssertLasts(retrying, "OPEN 61", TimeSpan.FromSeconds(1));
+        AssertLasts(retrying, "DELETE 62", TimeSpan.FromSeconds(1));
+        Assert.Equal("TRYING", retrying.ExpectLine());
+
+        holder.Send("CLOSE");
+        Assert.Equal("CLOSED 00", holder.ExpectLine());
+        Assert.Equal("OPEN 00", retrying.ExpectLine());
+        retrying.ExpectCleanExit();
+    }
+
+    /// <summary>The same rule on a record, for each organization: the READ WITH LOCK of a record another run unit has locked is '51'
+    /// (§2023:9.1.13.8 GR1) when the holder outlasts the period, and '00' with the record once the holder unlocks it within one.</summary>
+    [Theory]
+    [InlineData("SEQUENTIAL")]
+    [InlineData("RELATIVE")]
+    [InlineData("INDEXED")]
+    public void ARetryForSeconds_LastsItsPeriodWhileTheHolderHoldsTheRecord_AndReadsItOnceItIsUnlocked(string organization)
+    {
+        string holderDll = _programs.Build($"pb2485_rec_holder_{organization}", RecordProgram($"PB2485RH{organization[0]}", organization,
+        [
+            "           OPEN OUTPUT F.",
+            "           MOVE \"KEY1DATA\" TO REC.",
+            "           WRITE REC.",
+            "           CLOSE F.",
+            "           OPEN I-O F.",
+            "           READ F WITH LOCK.",
+            "           DISPLAY \"HELD \" ST.",
+            "           ACCEPT CMD.",
+            "           UNLOCK F.",
+            "           DISPLAY \"UNLOCKED \" ST.",
+            "           ACCEPT CMD.",
+        ]));
+        string prober = _programs.Build($"pb2485_rec_seconds_{organization}", RecordProgram($"PB2485RS{organization[0]}", organization,
+        [
+            "           OPEN I-O F.",
+            "           DISPLAY \"READY\".",
+            "           ACCEPT CMD.",
+            "           MOVE \"KEY1\" TO REC-KEY.",
+            "           READ F RETRY FOR 1 SECONDS WITH LOCK.",
+            "           DISPLAY \"READ \" ST.",
+            "           DISPLAY \"TRYING\".",
+            "           READ F RETRY FOR 600 SECONDS WITH LOCK.",
+            "           DISPLAY \"READ \" ST \" \" REC.",
+        ]));
+        using var holder = StartHolder(holderDll);
+        using var retrying = StartExpecting(prober, "READY");
+        AssertLasts(retrying, "READ 51", TimeSpan.FromSeconds(1));
+        Assert.Equal("TRYING", retrying.ExpectLine());
+
+        holder.Send("UNLOCK");
+        Assert.Equal("UNLOCKED 00", holder.ExpectLine());
+        Assert.Equal("READ 00 KEY1DATA", retrying.ExpectLine());
+        retrying.ExpectCleanExit();
+    }
+
+    /// <summary>The program waits for a line before the statement and prints <paramref name="result"/> after it, so the time between the two is at
+    /// least the statement's own.</summary>
+    private static void AssertLasts(LiveProcess program, string result, TimeSpan atLeast)
+    {
+        long start = Stopwatch.GetTimestamp();
+        program.Send("GO");
+        Assert.Equal(result, program.ExpectLine());
+        Assert.True(Stopwatch.GetElapsedTime(start) >= atLeast, $"{result} came before the timeout period ended");
+    }
+
+    /// <summary>A program over the shared file of <paramref name="organization"/> with manual record locks, a relative or indexed one read
+    /// by the key of its one record.</summary>
+    private static string RecordProgram(string id, string organization, string[] body) => Cobol(
+    [
+        "       IDENTIFICATION DIVISION.",
+        $"       PROGRAM-ID. {id}.",
+        "       ENVIRONMENT DIVISION.",
+        "       INPUT-OUTPUT SECTION.",
+        "       FILE-CONTROL.",
+        $"           SELECT F ASSIGN TO \"rec.dat\" ORGANIZATION IS {organization}",
+        .. organization switch
+        {
+            "RELATIVE" => new[] { "               ACCESS MODE IS RANDOM RELATIVE KEY IS RK" },
+            "INDEXED" => ["               ACCESS MODE IS RANDOM RECORD KEY IS REC-KEY"],
+            _ => [],
+        },
+        "               SHARING WITH ALL OTHER LOCK MODE IS MANUAL",
+        "               FILE STATUS IS ST.",
+        "       DATA DIVISION.",
+        "       FILE SECTION.",
+        "       FD F.",
+        "       01 REC.",
+        "          05 REC-KEY PIC X(4).",
+        "          05 REC-DATA PIC X(4).",
+        "       WORKING-STORAGE SECTION.",
+        "       01 RK PIC 9 VALUE 1.",
+        "       01 ST PIC XX.",
+        "       01 CMD PIC X(8).",
+        "       PROCEDURE DIVISION.",
+        "       MAIN.",
+        .. body,
+        "           STOP RUN.",
+    ]);
+
     // ── 7. RETRY in a COBOL-2002 and a COBOL-2014 program (§2002:14.6.8.2, §2014:14.7.8.2) ──────────────────────────────
 
     private delegate void Entry(ref string argument);
@@ -769,8 +894,9 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
 
     /// <summary>The two determinations §2002:14.6.8.2 asks of the implementor, in a COBOL-2002 program. GR1, the interval (docs/CONFORMANCE.md
     /// 2002-DOC-B.1-132, DOC-A.1-165): 100 milliseconds before each attempt against a holder outside the run unit, none against one inside it. GR2, the
-    /// maximum meaningful time-out (2002-DOC-B.1-133, DOC-A.1-166): zero, so FOR 30 SECONDS makes no further attempt and does not wait, whoever
-    /// the holder is. The seam reports the length of every wait, so no clock is read. In a COBOL-2014 program the two determinations are
+    /// timeout period (2002-DOC-B.1-133, DOC-A.1-166): attempts at that interval and one at the period's end, a number of seconds with three
+    /// fraction digits and the rest cut off, and a value far above the maximum meaningful one is the maximum and never a short period. GR4 a): none for
+    /// a value that is not above zero. The seam reports the length of every wait, so no clock is read. In a COBOL-2014 program the two determinations are
     /// §2014:A.1 items 146 and 147 (§2014:14.7.8.2 GR1 and GR2), the same as COBOL-2023's.</summary>
     [Theory]
     [InlineData(2002)]
@@ -778,21 +904,30 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
     public async Task TheRetryIntervalAndTheMaximumTimeOut_AreTheDocumentedOnes(int edition)
     {
         Assert.Equal(("61", 3), AskWhileHeld(OpenWithRetry(edition, "RTINTERVAL", "RETRY 3 TIMES "), releaseBeforeAttempt: null));
-        Assert.Equal(("61", 0), AskWhileHeld(OpenWithRetry(edition, "RTSECONDS", "RETRY FOR 30 SECONDS "), releaseBeforeAttempt: null));
+        Assert.Equal(("61", 300), AskWhileHeld(OpenWithRetry(edition, "RTSECONDS", "RETRY FOR 30 SECONDS "), releaseBeforeAttempt: null));
+        Assert.Equal(("00", 300), AskWhileHeld(OpenWithRetry(edition, "RTSECONDS", "RETRY FOR 30 SECONDS "), releaseBeforeAttempt: 300));
+        Assert.Equal(("51", 20), AskWhileHeld(ReadWithRetry(edition, "RTSECREC", "RETRY FOR 2 SECONDS "), releaseBeforeAttempt: null, record: true));
+        Assert.Equal(("61", 0), AskWhileHeld(OpenWithRetry(edition, "RTSECZERO", "RETRY FOR WS-N - 5 SECONDS "), releaseBeforeAttempt: null));
+        Assert.Equal(("61", 0), AskWhileHeld(OpenWithRetry(edition, "RTSECNEG", "RETRY FOR WS-N - 5.5 SECONDS "), releaseBeforeAttempt: null));
+        Assert.Equal(("00", 900), AskWhileHeld(OpenWithRetry(edition, "RTSECMAX", "RETRY FOR 4294967297 SECONDS "), releaseBeforeAttempt: 900));
+
+        var waits = new List<double>();
+        Assert.Equal(("61", 3), AskWhileHeld(OpenWithRetry(edition, "RTSECFRAC", "RETRY FOR WS-N / 20.0001 SECONDS "), releaseBeforeAttempt: null, waits: waits));
+        Assert.Equal([100, 100, 49], waits);   // 0.24999875 seconds is 0.249 in the temporary item
 
         // The holder is another file connector of the program itself: nothing waits, neither for the time nor for the count.
         foreach (var (id, retry) in new[] { ("RTOWNSEC", "RETRY FOR 30 SECONDS "), ("RTOWNTIMES", "RETRY 1000 TIMES ") })
         {
             SeedFile("shared.dat");
             string argument = SharedFile.PadRight(240);
-            int waits = 0;
+            int ownWaits = 0;
             var open = OpenWithRetry(edition, id, retry, ownHolder: true);
             await Task.Run(() =>
             {
-                RetryDiscipline.PauseObserver.Value = _ => waits++;
+                RetryDiscipline.PauseObserver.Value = _ => ownWaits++;
                 open(ref argument);
             });
-            Assert.Equal(("61", 0), (argument.TrimEnd(), waits));
+            Assert.Equal(("61", 0), (argument.TrimEnd(), ownWaits));
         }
     }
 
@@ -872,15 +1007,15 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
     /// <summary>Run <paramref name="statement"/> while a registry of this process, another run unit to it, holds the shared file in the sharing with no
     /// other mode, or with <paramref name="record"/> a lock on the shared file's one record in the sharing with all other mode; the holder closes the
     /// file before the program's further attempt <paramref name="releaseBeforeAttempt"/> (null: never). Returns the I-O status and the number
-    /// of further attempts.</summary>
-    private (string Status, int Attempts) AskWhileHeld(Entry statement, int? releaseBeforeAttempt, bool record = false)
+    /// of further attempts. <paramref name="waits"/> receives the milliseconds of each wait; without it every one is a whole interval.</summary>
+    private (string Status, int Attempts) AskWhileHeld(Entry statement, int? releaseBeforeAttempt, bool record = false, List<double>? waits = null)
     {
         SeedFile("shared.dat");
         var holder = new FileRegistry();
         holder.Registration.Register("A", SharedFile, recordWidth: 8, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
         holder.Sharing.RegisterSharing("A", record ? FileSharing.AllOther : FileSharing.NoOther, record ? FileLockMode.Manual : FileLockMode.None, multiple: false);
         string argument = SharedFile.PadRight(240);
-        int waits = 0;
+        int attempts = 0;
         try
         {
             holder.OpenStatic("A", FileOpenMode.IO);
@@ -891,15 +1026,16 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
             {
                 RetryDiscipline.PauseObserver.Value = interval =>
                 {
-                    Assert.Equal(TimeSpan.FromMilliseconds(100), interval);   // docs/CONFORMANCE.md DOC-A.1-165
-                    if (++waits == releaseBeforeAttempt) holder.Close("A");
-                    if (waits > 1000) throw new InvalidOperationException("the RETRY did not end");
+                    if (waits is null) Assert.Equal(TimeSpan.FromMilliseconds(100), interval);   // docs/CONFORMANCE.md DOC-A.1-165
+                    else waits.Add(interval.TotalMilliseconds);
+                    if (++attempts == releaseBeforeAttempt) holder.Close("A");
+                    if (attempts > 1000) throw new InvalidOperationException("the RETRY did not end");
                 };
                 statement(ref argument);
             }).GetAwaiter().GetResult();
         }
         finally { holder.CloseAll(); }
-        return (argument.TrimEnd(), waits);
+        return (argument.TrimEnd(), attempts);
     }
 
     /// <summary>§2002:14.8.47.3 GR15: "The RETRY phrase is used to control the behavior of the WRITE statement for files opened for file sharing for the case where

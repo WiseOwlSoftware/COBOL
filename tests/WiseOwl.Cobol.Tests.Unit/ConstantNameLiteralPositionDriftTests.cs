@@ -18,15 +18,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// table (CALL, CANCEL, ADDRESS OF PROGRAM, CODE, INVOKE). So the positions are DERIVED here from the grammar text:
 /// every literal reference that sits in a block offering no word alternative is a position a constant-name cannot
 /// be written in, and must be argued in <see cref="NotAConstantPosition"/> as a position no constant-name can stand in.
-/// The integer positions are held by the same rule elsewhere (<see cref="IntegerOperandSlotDriftTests"/>: an
-/// <c>integer-n</c> writes <c>integerOperand</c>); this class owns the alphanumeric, national, boolean and numeric
+/// An integer position writes <c>integerOperand</c>, which admits the word everywhere; this class owns the alphanumeric, national, boolean and numeric
 /// literal positions.
 /// </summary>
 public sealed class ConstantNameLiteralPositionDriftTests
 {
     /// <summary>The rules that name a literal position: a reference to one of them in a format's rule is a place the
-    /// format specifies a literal. <c>integerLiteral</c> is the <c>integer-n</c> spelling, owned by
-    /// <see cref="IntegerOperandSlotDriftTests"/>.</summary>
+    /// format specifies a literal. <c>integerLiteral</c> is the integer of <c>integerOperand</c>, which offers
+    /// the word itself.</summary>
     private static readonly HashSet<string> LiteralRules =
         ["literal", "nonNumericLiteral", "quotedLiteral", "numericLiteral", "signedNumericLiteral", "signedIntegerLiteral"];
 

@@ -189,7 +189,8 @@ internal static class ActivationClauses
     /// <item>program-pointer, Format 9 SR21 / SR22: a program-pointer, and a restricted receiver needs a sender whose
     /// program-prototype has the same signature; an unrestricted receiver takes any.</item>
     /// <item>function-pointer, Format 8 SR20: "The function-prototypes associated with identifier-12 and
-    /// identifier-13 shall have the same signature".</item>
+    /// identifier-13 shall have the same signature". The prototype of <c>ADDRESS OF FUNCTION identifier-1</c> is the one the content of
+    /// identifier-1 names when the statement runs (§2023:8.4.3.12.4 GR1), so <paramref name="sending"/> is what <see cref="SentAddress"/> gives.</item>
     /// <item>the predefined NULL, which is no data item and has no CLASS of its own here: it is the null object
     /// reference opposite an object reference (SR10 to SR14 each list it among their senders) and the null address opposite any
     /// class pointer, restricted or not (SR19, SR20 and SR22: "shall be the predefined address NULL or shall reference ..."), and
@@ -218,7 +219,24 @@ internal static class ActivationClauses
         };
     }
 
-    /// <summary>The SET relation's "same restriction" for two class pointers,§2023:14.9.39.3 SR19 ("restricted to the same
+    /// <summary>The sending operand of the SET that passes an argument BY CONTENT or BY VALUE, when its value is known. The one description a value
+    /// completes is <c>ADDRESS OF FUNCTION identifier-1</c>'s: "Identifier-1 shall reference a function prototype specified in the REPOSITORY
+    /// paragraph" (§2023:8.4.3.12.4 GR1), so a prototype is associated with it, as §2023:14.9.39.3 SR20 asks, but only its content says which. The
+    /// address then has the signature of the function it located, or is the predefined address NULL when it located none (GR4). Every other address
+    /// has its restriction when it is compiled: a function-prototype-name's by GR3, a function-pointer item's by its USAGE clause, and a
+    /// program-address-identifier that names no prototype has none, because no rule of §2023:8.4.3.13.4 gives its operand one.</summary>
+    /// <param name="described">The argument as its statement was compiled.</param>
+    /// <param name="value">The value it has.</param>
+    internal static ActivationDescription SentAddress(ActivationDescription described, ManagedPointer? value)
+    {
+        if (described is not { Shape: ActivationShape.Elementary, Category: ActivationCategory.FunctionPointer, ContentRestriction: ActivationDescription.Unrestricted }
+            || value is not ManagedPointer<FunctionPointer> { Value: var address }) return described;
+        return address.IsNull ? new ActivationDescription { Shape = ActivationShape.PredefinedNull }
+            : RunUnit.Current.Programs.SignatureOf(address) is { } signature ? described with { ContentRestriction = signature }
+            : described;
+    }
+
+    /// <summary>The SET relation's "same restriction" for two class pointers, §2023:14.9.39.3 SR19 ("restricted to the same
     /// type"), SR20 and SR22 ("the same signature"), over their <see cref="ActivationDescription.ContentRestriction"/>s, and
     /// so the rules that send to SET: §2023:14.8.2.3.3 ("the same as if a SET statement were performed") and §2023:9.3.6 match rules
     /// 4 c), 5 c) and 6: the restrictions are equal. Every prototype a restricted pointer names has a compile-time

@@ -97,6 +97,19 @@ public static class ReportLinePlacement
         return lowest;
     }
 
+    /// <summary>Whether a line that can be the group's first (§2023:13.18.35.4 GR5: every line before it is under a condition and can be
+    /// absent) is relative with an integer-2 of zero: it is printed on the last line of the group before it and overwrites
+    /// that line's characters (GR3).</summary>
+    internal static bool OverwritesPrecedingGroup(ReportGroupLine[] lines)
+    {
+        foreach (var line in lines)
+        {
+            if (line.Kind != ReportLineKind.Absolute && RelativeOperand(line.Kind, line.Value, line.RelativeBase) == 0) return true;
+            if (line.PresentSlot < 0) return false;
+        }
+        return false;
+    }
+
     /// <summary>The LINE-COUNTER a report heading's or page footing's NEXT GROUP clause leaves after the group's last line
     /// <paramref name="lastLine"/> (ISO §2023:13.18.37.4 GR3 a)/b) and GR5 a)/b); §1985:XIII.3.10.6 GR5 and
     /// §1985:XIII.3.10.9 GR5): absolute →

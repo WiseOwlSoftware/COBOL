@@ -50,6 +50,10 @@ public sealed record FrontendResult(
     /// beside those of <see cref="DirectiveResults.CobolWordsMap"/>.</summary>
     public IReadOnlyList<OmittedCobolWords> OmittedCobolWords { get; init; } = [];
 
+    /// <summary>The tree the parser recovered of a source it refused (<see cref="Tree"/> is null), or null. It holds the faults
+    /// (<see cref="ParseFaults"/>), so only a screen that passes over them reads it, and it is never bound.</summary>
+    public CobolParserCore.CompilationUnitContext? RecoveredTree { get; init; }
+
     /// <summary>The result of a source whose text was never read: no tree and every fact at its empty value.</summary>
     public static FrontendResult None { get; } = new(null, SourceLineMap.Identity("<source>", 0), DirectiveResults.None, FixedFormAreas.None, [],
         ListedPass.None);

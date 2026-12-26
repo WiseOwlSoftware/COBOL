@@ -18,8 +18,12 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     /// <summary>The per-run-unit record-lock ceiling (§2023:12.4.5.9.4 GR7, implementor max, ≥255) → status 53.</summary>
     private const int RunUnitLockMax = 255;
 
-    /// <summary>record-id → the connector name that holds its lock.</summary>
-    private readonly Dictionary<string, string> _owners = new(StringComparer.Ordinal);
+    /// <summary>The file connector that holds a lock, and whether the lock is one of those the two maxima count: a lock set
+    /// under commit control is not (<see cref="ExemptFromMaxima"/>).</summary>
+    private readonly record struct LockOwner(string Connector, bool Counted);
+
+    /// <summary>record-id → the holder of its lock.</summary>
+    private readonly Dictionary<string, LockOwner> _owners = new(StringComparer.Ordinal);
 
     /// <summary>record-id → the handle through which that lock is published to other run units
     /// (<see cref="HostRegionLocks.RecordLockByte"/>), a subset of <see cref="_owners"/>:
@@ -34,6 +38,9 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     /// <summary>How many records of the file this run unit's connectors have locked.</summary>
     public int Count => _owners.Count;
 
+    /// <summary>How many of them the run-unit maximum counts (<see cref="PhysicalFileTable.RunUnitLocks"/>).</summary>
+    public int CountedLocks { get; private set; }
+
     /// <summary>Whether a file connector of this run unit, whichever it is, holds the lock on <paramref name="recId"/>.</summary>
     public bool IsHeld(string recId) => _owners.ContainsKey(recId);
 
@@ -41,7 +48,7 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     /// (§2023:9.1.16, <i>"While locked by a given file connector"</i>)? A connector is its registry key, compared as COBOL
     /// compares names.</summary>
     public bool HeldBy(string name, string recId) =>
-        _owners.TryGetValue(recId, out var owner) && CobolNames.Same(owner, name);
+        _owners.TryGetValue(recId, out var owner) && CobolNames.Same(owner.Connector, name);
 
     /// <summary>How many record locks the file connector <paramref name="name"/> holds on the file: what its maximum counts
     /// (<see cref="Preflight"/>).</summary>
@@ -77,7 +84,9 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
                 case RegionLockResult.Ok: Announce(recId, regions); break;
             }
         }
-        _owners[recId] = name;
+        bool counted = !ExemptFromMaxima(holder);
+        _owners[recId] = new LockOwner(name, counted);
+        if (counted) CountedLocks++;
         return FileStatusCode.Success;
     }
 
@@ -255,7 +264,7 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     /// every other run unit.</summary>
     private void Unlock(string recId)
     {
-        _owners.Remove(recId);
+        if (_owners.Remove(recId, out var owner) && owner.Counted) CountedLocks--;
         if (!_published.Remove(recId, out var regions)) return;
         regions.Release(HostRegionLocks.RecordLockByte(recId));
         int left = _publishedPerEndpoint[regions] - 1;
@@ -268,15 +277,18 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     /// §2023:12.4.5.9.4 GR7 ceiling? Returns 54/53/00 without acquiring: the one statement of the two ceilings, asked by
     /// <see cref="Acquire"/> at the grant and, before it, by a verb whose statement must be unsuccessful with the operation not
     /// performed (§2023:14.9.51.4 GR15 / §2023:14.9.35.4 GR14) rather than lock-fail after the record already changed.
-    /// <para>The one statement of the COMMIT posture's exemption: the record locks of a keyed connector under
-    /// commit control (<paramref name="holder"/>) have no ceiling but the host's (DOC-A.1-154/155):
-    /// §2023:12.4.5.9.4 GR7 lets the implementor set the maximum, and D.2.5's deferred commits make it unbounded.
-    /// READ, WRITE and REWRITE WITH LOCK ask it here, so no verb refuses a lock the grant would give.</para></summary>
+    /// <para>READ, WRITE and REWRITE WITH LOCK ask it here, so no verb refuses a lock the grant would give.</para></summary>
     public string Preflight(string name, FileConnector? holder)
     {
-        if (holder is KeyedConnector { CommitControlled: true }) return FileStatusCode.Success;
+        if (ExemptFromMaxima(holder)) return FileStatusCode.Success;
         if (HeldCount(name) >= ConnectorLockMax) return FileStatusCode.ConnectorLockLimit;       // 54 (§2023:12.4.5.9.4 GR7)
         if (files.RunUnitLocks() >= RunUnitLockMax) return FileStatusCode.RunUnitLockLimit;      // 53 (§2023:12.4.5.9.4 GR7)
         return FileStatusCode.Success;
     }
+
+    /// <summary>The locks of a connector under commit control are outside both maxima, whatever the file's organization: they
+    /// have no limit but the host's, and the run unit's maximum does not count them, so a long transaction takes no lock from
+    /// the run unit's other connectors. Such a connector locks every record it reads and only a COMMIT or ROLLBACK
+    /// releases the locks (§2023:9.1.16); §2023:12.4.5.9.4 GR7 lets the implementor set the maxima (DOC-A.1-154, DOC-A.1-155).</summary>
+    private static bool ExemptFromMaxima(FileConnector? holder) => holder is { CommitControlled: true };
 }

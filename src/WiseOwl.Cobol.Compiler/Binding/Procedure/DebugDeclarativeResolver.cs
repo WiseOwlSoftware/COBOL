@@ -124,11 +124,11 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
         // A counter register (LINAGE-COUNTER, LINE-COUNTER, PAGE-COUNTER) is a keyword token, optionally qualified:
         // X3.23-1985 USE FOR DEBUGGING GR13 (§1985:XV.3.2.4) names the word and all its qualifiers separated by IN or OF.
         if (operand.GetChild(0) is Antlr4.Runtime.Tree.ITerminalNode keyword)
-            return operand.counterQualifier() is { } of ? $"{keyword.GetText()} {of.GetChild(0).GetText()} {ProcedureNameShape.WordAsWritten(of.cobolWord())}" : keyword.GetText();
-        string written = operand.cobolWord() is { } word ? ProcedureNameShape.WordAsWritten(word) : operand.GetText();
+            return operand.counterQualifier() is { } of ? $"{WrittenSource.Of(keyword)} {WrittenSource.Of(of.GetChild(0))} {WrittenSource.Of(of.cobolWord())}" : WrittenSource.Of(keyword);
+        string written = operand.cobolWord() is { } word ? WrittenSource.Of(word) : WrittenSource.Of(operand);
         foreach (var suffix in operand.dataReferenceSuffix())
             if (suffix.qualification() is { } q)
-                written += " " + q.GetChild(0).GetText() + " " + ProcedureNameShape.WordAsWritten(q.cobolWord());
+                written += " " + WrittenSource.Of(q.GetChild(0)) + " " + WrittenSource.Of(q.cobolWord());
         return written;
     }
 
@@ -293,7 +293,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
         // identifier-1 is written in a Procedure Division statement, an explicit reference (§1985:IV.4.4.1), so a LINKAGE item the header does
         // not admit is refused as every written reference is (§1985:X.5.1 GR4).
         if (item is not null) ctx.Refs.Names.ScreenLinkageReference(operand, item);
-        if (operand.dataReferenceSuffix().Any(s => s.subscriptPart() is not null || s.refModPart() is not null
+        if (operand.refModPart().Length > 0 || operand.dataReferenceSuffix().Any(s => s.subscriptPart() is not null || s.refModPart() is not null
                 || s.qualification() is { } q && (q.subscriptPart().Length > 0 || q.refModPart().Length > 0)))
         {
             ctx.Edition.Error(DiagnosticArms.DebugTargetSubscripted.UseDebuggingSubscriptedIndexedReferenceModified, section.Name, phrase);

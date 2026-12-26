@@ -18,6 +18,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL0310](cobol0310/) | error | The INDEXED phrase of the OCCURS clause names at least one index-name: INDEXED [BY] index-name-1 … ({0}). |
 | [COBOL0312](cobol0312/) | error | Unexpected token in FILE-CONTROL paragraph. |
 | [COBOL0313](cobol0313/) | error | A word that WiseOwl COBOL reserves for a nonstandard extension is written where a user-defined word is due (a… |
+| [COBOL0314](cobol0314/) | error | The parse of a source reports its first 20 syntax errors. |
 | [COBOL0710](cobol0710/) | error | The exception-name of a RAISE, GOBACK, EXIT or STOP statement is not a level-3 exception-name. |
 | [COBOL0711](cobol0711/) | error | A written exception-name is neither in the §2023:14.6.13.1 catalog nor a valid EC-USER- name (suffix of basic… |
 | [COBOL0712](cobol0712/) | error | A RESUME statement is neither in a declarative nor in an imperative statement of a WHEN phrase of an exception-checking… |
@@ -561,8 +562,8 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2651](cobol2651/) | error | A &gt;&gt;DEFINE directive does not match its general format (ISO §2023:7.3.11.2): &gt;&gt;DEFINE compilation-variable-name-1 [AS]… |
 | [COBOL2652](cobol2652/) | error | A compiler directive is written where its syntax rules forbid it: LEAP-SECOND (§2023:7.3.17.3 SR1) and PROPAGATE… |
 | [COBOL2653](cobol2653/) | error | A free-form line has more than 255 character positions. |
-| [COBOL2670](cobol2670/) | error | A reference modification of an item of fixed size has a literal leftmost-position or length that lies outside the item… |
-| [COBOL2671](cobol2671/) | warning | A reference modification of an item of fixed size has a literal leftmost-position or length that lies outside the item… |
+| [COBOL2670](cobol2670/) | error | A reference modification of an item of fixed size has a leftmost-position or length known at compile time that lies… |
+| [COBOL2671](cobol2671/) | warning | A reference modification of an item of fixed size has a leftmost-position or length known at compile time that lies… |
 | [COBOL2684](cobol2684/) | error | The first nonblank character of a continuation line of a literal is not the quotation symbol used in the literal's… |
 | [COBOL2685](cobol2685/) | error | A national literal is continued with the fixed continuation indicator (a hyphen in column 7). |
 | [COBOL2686](cobol2686/) | error | A line whose fixed continuation indicator (a hyphen in column 7) continues a literal ends in a floating literal… |
@@ -717,7 +718,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL5982](cobol5982/) | error | The VALUE of a boolean item is not a boolean literal, the literal exceeds the item's size, or a boolean literal seeds… |
 | [COBOL5983](cobol5983/) | error | A condition-name entry whose conditional variable is boolean specifies THROUGH. |
 | [COBOL5984](cobol5984/) | error | The VALUE literal of a numeric-edited item is of the wrong class. |
-| [COBOL5985](cobol5985/) | error | An alphabet-name referenced where a coded character set is required is not declared by a SPECIAL-NAMES ALPHABET clause. |
+| [COBOL5985](cobol5985/) | error | An alphabet-name referenced where a coded character set is required is not declared by a SPECIAL-NAMES ALPHABET clause… |
 | [COBOL5986](cobol5986/) | error | A coded character set is named in the wrong branch of the ALPHABET clause: the national coded character sets only after… |
 | [COBOL5987](cobol5987/) | error | An operand of a SPECIAL-NAMES clause that takes literal-4 or literal-9 is not an alphanumeric or national literal. |
 | [COBOL5988](cobol5988/) | error | An operand of a SPECIAL-NAMES clause is a symbolic-character figurative constant or a zero-length literal. |

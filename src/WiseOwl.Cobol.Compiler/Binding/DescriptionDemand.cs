@@ -98,24 +98,111 @@ internal sealed class DescriptionDemand(DataBinder owner)
         _openDescriptions.Any(d => owner.Symbols.Declared.EntryDeclares(d.Entry, name));
 
     /// <summary>Is <paramref name="item"/>'s description still open: the item of the entry being bound, or an ancestor
-    /// of it, so a group whose subordinates are still being described? A level-66 item is open while the group its operands lie in is, or, with
-    /// THROUGH, its record, whose storage it is a window of.</summary>
-    internal bool IsDescriptionOpen(DataItem item) =>
-        _openDescriptions.Any(d => ReferenceEquals(d.Item, item)) || HasSubordinatesBeingDescribed(item)
-        || item.Renames is { } renames && (IsDescriptionOpen(item.Parent!) || !renames.IsAlias && IsDescriptionOpen(item.Root));
+    /// of it, so a group whose subordinates are still being described, or one that holds an entry whose TYPE or SAME AS clause copies an open
+    /// description (<see cref="OpenSourceOf(DataItem)"/>)? A level-66 item has no description of its own: what it needs of its record is
+    /// <see cref="RecordOutline"/>'s question.</summary>
+    internal bool IsDescriptionOpen(DataItem item) => IsDescriptionOpen(item, new(ReferenceEqualityComparer.Instance));
 
-    /// <summary>The RENAMES clause of the level-66 entry that declares <paramref name="name"/> in a record still being described, its own
-    /// entry not reached, or null. No item can stand for the entry yet: it follows the record's last entry (§2023:13.18.45.3 SR2).</summary>
-    internal Core.RenamesClauseContext? RenamesOfOpenRecord(string name)
+    private bool IsDescriptionOpen(DataItem item, HashSet<DataItem> asked) =>
+        _openDescriptions.Count > 0 && item.Renames is null
+        && (_openDescriptions.Any(d => ReferenceEquals(d.Item, item)) || HasSubordinatesBeingDescribed(item)
+            || RecordTree.SelfAndDescendantsOf(item).Any(i => OpenSourceOf(i, asked) is not null));
+
+    /// <summary>The type declaration or data-name-1 whose description <paramref name="item"/>'s TYPE or SAME AS clause has still to copy, while that
+    /// description is open; null otherwise. The clause is "as though the data description … had been coded in place of" it (§2023:13.18.57.4
+    /// GR1, §2023:13.18.49.4 GR1), all of it, so it copies nothing before the source is whole.</summary>
+    internal DataItem? OpenSourceOf(DataItem item) => OpenSourceOf(item, new(ReferenceEqualityComparer.Instance));
+
+    private DataItem? OpenSourceOf(DataItem item, HashSet<DataItem> asked)
     {
-        foreach (var (run, index, _) in owner.Symbols.DataNames.DataEntriesDeclaring(name))
+        if (_openDescriptions.Count == 0 || !IsUncomposed(item) || !asked.Add(item)) return null;
+        return SourceOf(item) is { } source && IsDescriptionOpen(source, asked) ? source : null;
+    }
+
+    private static bool IsUncomposed(DataItem item) => item.TypeRefName is not null || item.SameAs is not null;
+
+    /// <summary>What the TYPE or SAME AS clause of the uncomposed <paramref name="item"/> names, or null.</summary>
+    private DataItem? SourceOf(DataItem item) =>
+        item.SameAs is not { } operand ? owner.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.TypeClause)
+            : owner.Symbols.IdentifyEntryClauseOperand(item, operand, owner.ScopeOf(item.Root)).Single;
+
+    /// <summary>Binds what the TYPE and SAME AS clauses of <paramref name="item"/> and its subordinates name, and what these name in turn, where
+    /// it is described later. An entry there may need the constant being evaluated, which then finds the subject whole or not begun.</summary>
+    private void BindLaterSources(DataItem item, HashSet<DataItem> asked)
+    {
+        foreach (var entry in RecordTree.SelfAndDescendantsOf(item).Where(IsUncomposed).ToList())
         {
+            if (!asked.Add(entry)) continue;
+            if (entry.SameAs is { Name: var name })
+            {
+                if (IsDescribedLater(name)) BindLaterRecords(name);
+            }
+            else BindLaterTypeDeclaration(entry, entry.TypeRefName!);
+            if (IsUncomposed(entry) && SourceOf(entry) is { } source) BindLaterSources(source, asked);
+        }
+    }
+
+    /// <summary>The records, each once, that hold an entry outside a type declaration whose TYPE or SAME AS clause copies an open description.</summary>
+    internal List<RecordOutline> OutlinesWithOpenSource() =>
+        [.. _entryItems.Values.Where(i => !DataForests.InTypeDeclaration(i) && OpenSourceOf(i) is not null).Select(static i => i.Root)
+            .Distinct<DataItem>(ReferenceEqualityComparer.Instance).ToList().Select(root => PlaceOf(root) is { } place ? new RecordOutline(owner, place, root) : null)
+            .OfType<RecordOutline>()];
+
+    /// <summary>The outline in which the operands of <paramref name="renames"/>, a bound level-66 item, are identified: its record as written, or,
+    /// for one that a type declaration brought, the group it is brought to (§2023:13.18.58.4 GR1), whose description is then complete.</summary>
+    internal RecordOutline OutlineOf(DataItem renames)
+    {
+        var group = renames.Parent!;
+        if (renames.ClonedFrom is null && PlaceOf(group) is { } place) return new RecordOutline(owner, place, group);
+        CompleteDescriptionAhead(group);
+        return new RecordOutline(owner, group);
+    }
+
+    /// <summary>Where the entry of the bound <paramref name="item"/> is written in this source element; null for an item no entry of it describes.</summary>
+    internal DataEntryPlace? PlaceOf(DataItem item)
+    {
+        foreach (var place in owner.Symbols.DataNames.DataEntriesDeclaring(item.CobolName ?? ""))
+            if (ReferenceEquals(_entryItems.GetValueOrDefault(place.Entry), item)) return place;
+        return null;
+    }
+
+    /// <summary>The RENAMES clause of the level-66 entry that <paramref name="name"/> and <paramref name="qualifiers"/> name in a record still
+    /// being described, its own entry not reached, and the record as written; or null. No item can stand for the entry yet: it follows the
+    /// record's last entry (§2023:13.18.45.3 SR2).</summary>
+    internal (Core.RenamesClauseContext Clause, RecordOutline Record)? RenamesOfOpenRecord(string name, IReadOnlyList<string> qualifiers)
+    {
+        foreach (var place in owner.Symbols.DataNames.DataEntriesDeclaring(name))
+        {
+            var (run, index, _) = place;
             if (DataBinder.EntryLevel(run[index]) != 66 || _entriesBound.Contains(run[index])) continue;
             int start = index;
             while (start > 0 && !DataBinder.EndsRecord(run[start])) start--;
-            if (_entriesBound.Contains(run[start]) && run[index].dataDescriptionBody()?.renamesClause() is { } renames) return renames;
+            // "Data-name-1 may be qualified only by the names of the associated level 01, FD, or SD entries" (§2023:13.18.45.3 SR3); that of a
+            // type declaration by the names of the subject it is brought to and of its superordinates (§2023:13.18.58.4 GR1).
+            if (_entryItems.TryGetValue(run[start], out var record) && run[index].dataDescriptionBody()?.renamesClause() is { } renames
+                && (record.IsTypedef ? _entryItems.Values.Where(i => !DataForests.InTypeDeclaration(i) && ReferenceEquals(OpenSourceOf(i), record)) : [record])
+                    .Any(subject => NameTables.QualifierChains.QualifierWalk(NamesUp(subject), qualifiers,
+                        q => owner.Symbols.Files.FileQualifies(q, subject.Root))))
+                return (renames, new RecordOutline(owner, place with { Index = start }, record));
         }
         return null;
+    }
+
+    private static IEnumerable<string?> NamesUp(DataItem? item)
+    {
+        for (; item is not null; item = item.Parent) yield return item.CobolName;
+    }
+
+    /// <summary>The item the entry at <paramref name="place"/>, of a record whose walk has begun, describes: bound now when its bind has not begun,
+    /// alone or <paramref name="withSubordinates"/>. Null while the entry is being described, or when it is subordinate to one that is.</summary>
+    internal DataItem? EntryItemAhead(DataEntryPlace place, bool withSubordinates)
+    {
+        if (_openDescriptions.Any(d => ReferenceEquals(d.Entry, place.Entry))) return null;
+        if (!_entriesBound.Contains(place.Entry)) BindLaterEntry(place);
+        if (_entryItems.GetValueOrDefault(place.Entry) is not { } item) return null;
+        if (!withSubordinates) return item;
+        CompletePreboundGroup(item);
+        return HasSubordinatesBeingDescribed(item) ? null : item;
     }
 
     /// <summary>Is <paramref name="item"/> an ancestor of an entry being bound: a group whose subordinate entries are
@@ -148,7 +235,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
             int end = start + 1;
             while (end < run.Count && !DataBinder.EndsRecord(run[end])) end++;
             var record = run.Skip(start).Take(end - start).ToList();
-            var roots = owner.DataEntries.BindRecordOutOfOrder(record, section);
+            var roots = owner.Constants.WhileWaiting(() => owner.DataEntries.BindRecordOutOfOrder(record, section));
             _preboundRecordRoots[run[start]] = roots;
             _preboundEntries.UnionWith(record);
             any = true;
@@ -177,26 +264,33 @@ internal sealed class DescriptionDemand(DataBinder owner)
     internal bool BindLaterEntriesOfOpenRecord(string name)
     {
         bool any = false;
-        foreach (var (run, index, section) in owner.Symbols.DataNames.DataEntriesDeclaring(name).ToList())   // a copy: a bind may declare more
+        foreach (var place in owner.Symbols.DataNames.DataEntriesDeclaring(name).ToList())   // a copy: a bind may declare more
+            any |= !_entriesBound.Contains(place.Entry) && BindLaterEntry(place);
+        return any;
+    }
+
+    /// <summary><see cref="BindLaterEntriesOfOpenRecord"/> for the one entry at <paramref name="place"/>, whose bind has not begun.</summary>
+    private bool BindLaterEntry(DataEntryPlace place)
+    {
+        var (run, index, section) = place;
+        if (DataBinder.EntryLevel(run[index]) == 66) return false;   // it follows the record's last entry (§2023:13.18.45.3 SR2): RenamesOfOpenRecord
+        bool any = false;
+        int start = index;
+        while (start > 0 && !DataBinder.EndsRecord(run[start])) start--;
+        if (!DataBinder.OpensRecord(run[start]) || !_entriesBound.Contains(run[start])) return false;   // not begun: BindLaterRecords
+        if (UnboundAncestry(run, start, index) is not ({ } parent, var chain)) return false;
+        foreach (int j in chain)
         {
-            if (_entriesBound.Contains(run[index])) continue;
-            int start = index;
-            while (start > 0 && !DataBinder.EndsRecord(run[start])) start--;
-            if (!DataBinder.OpensRecord(run[start]) || !_entriesBound.Contains(run[start])) continue;   // not begun: BindLaterRecords
-            if (UnboundAncestry(run, start, index) is not ({ } parent, var chain)) continue;
-            foreach (int j in chain)
-            {
-                // The operand's own entry carries its subordinate run; an ancestor group entry binds alone.
-                int end = j == index ? SubordinateRunEnd(run, j) : j + 1;
-                var entries = run.Skip(j).Take(end - j).ToList();
-                owner.DataEntries.BindEntriesAheadOfWalk(entries, section, parent);
-                if (!_entryItems.TryGetValue(run[j], out var bound)) break;   // the entry described no item (reported)
-                _preboundEntryItems[run[j]] = bound;
-                foreach (var subordinate in entries.Skip(1)) _preboundEntryItems[subordinate] = null;
-                if (j != index) _preboundGroups[bound] = new DataEntryPlace(run, j, section);
-                parent = bound;
-                any = true;
-            }
+            // The operand's own entry carries its subordinate run; an ancestor group entry binds alone.
+            int end = j == index ? SubordinateRunEnd(run, j) : j + 1;
+            var entries = run.Skip(j).Take(end - j).ToList();
+            owner.DataEntries.BindEntriesAheadOfWalk(entries, section, parent);
+            if (!_entryItems.TryGetValue(run[j], out var bound)) break;   // the entry described no item (reported)
+            _preboundEntryItems[run[j]] = bound;
+            foreach (var subordinate in entries.Skip(1)) _preboundEntryItems[subordinate] = null;
+            if (j != index) _preboundGroups[bound] = new DataEntryPlace(run, j, section);
+            parent = bound;
+            any = true;
         }
         return any;
     }
@@ -319,18 +413,6 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// holding it, is complete already. See the class remarks.</summary>
     internal void CompleteDescriptionAhead(DataItem item)
     {
-        // A level-66 item has no description of its own: §2023:13.18.45.4 GR1 and GR2 give it data-name-2's attributes or the storage from
-        // data-name-2 through data-name-3, so the region it is read from is completed and linked, and its operands are resolved, by the
-        // bodies of the passes that do so. The THROUGH form's storage window is measured in the whole record; the form without THROUGH
-        // needs data-name-2's attributes, so the item that owns the alias is enough.
-        if (item.Renames is { } renames)
-        {
-            var region = renames.IsAlias ? item.Parent! : item.Root;
-            CompleteDescriptionAhead(region);
-            LinkRedefinitionsPass.Link(owner, RecordTree.SelfAndDescendantsOf(region));
-            ResolveRedefinesPass.DecideAliasAhead(owner, item);
-            return;
-        }
         for (var d = item; d is not null; d = d.Parent)
             if (_completedAhead.Contains(d)) return;
         ComposeAhead(item);
@@ -348,6 +430,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// expanded clause is marked expanded), so the pipeline passes over what this did.</summary>
     private void ComposeAhead(DataItem item)
     {
+        BindLaterSources(item, new(ReferenceEqualityComparer.Instance));
         foreach (var pass in BindPipeline.DescriptionCompletion)
             if (pass.Stage is DescriptionStage.Composition) pass.CompleteAhead(owner, item);
     }
@@ -358,8 +441,8 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// AS), so `01 V TYPE T.` has the subordinate `M OF V`, but those subordinates exist only once the clause is
     /// expanded, and the pipeline expands after the DATA DIVISION is bound, while a constant's length phrase is
     /// evaluated during it. When a length operand's name finds no item, every bound subject whose composition is still
-    /// pending (outside a type declaration, which <see cref="TypeExpansion.ExpandTemplate"/> composes) is composed now
-    /// (<see cref="ComposeAhead"/>); true when one was.
+    /// pending (outside a type declaration, which <see cref="TypeExpansion.ExpandTemplate"/> composes) and whose source is whole
+    /// (<see cref="OpenSourceOf(DataItem)"/>) is composed now (<see cref="ComposeAhead"/>); true when one was.
     /// <para>That includes the subject of the entry whose OCCURS bound demanded the constant: `05 V TYPE
     /// T OCCURS K.` with `01 K CONSTANT AS LENGTH OF M OF V (1).` §2023:13.18.57.4 GR1 makes the clause "as though the data
     /// description identified by type-name-1 had been coded in place of the TYPE clause", so the source is `05 V OCCURS
@@ -371,7 +454,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     {
         var pending = _entryItems.Values
             .Where(i => (i.TypeRefName is not null || i.SameAs is not null)
-                && !DataForests.InTypeDeclaration(i) && !HasSubordinatesBeingDescribed(i))
+                && !DataForests.InTypeDeclaration(i) && !HasSubordinatesBeingDescribed(i) && OpenSourceOf(i) is null)
             .ToList();
         foreach (var subject in pending) ComposeAhead(subject);
         return pending.Count > 0;

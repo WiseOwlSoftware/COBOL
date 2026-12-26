@@ -1134,6 +1134,8 @@ WiseOwl.Cobol.Runtime.CharacterArea.UnstringFrom(int view, int length) -> WiseOw
 WiseOwl.Cobol.Runtime.CharacterArea.Window(int leftmost, int length) -> string!
 WiseOwl.Cobol.Runtime.CobolArg.Asked.get -> WiseOwl.Cobol.Runtime.ResultLength?
 WiseOwl.Cobol.Runtime.CobolArg.Asked.init -> void
+WiseOwl.Cobol.Runtime.CobolArg.LocatedFunctionChecking.get -> bool?
+WiseOwl.Cobol.Runtime.CobolArg.LocatedFunctionChecking.init -> void
 WiseOwl.Cobol.Runtime.CobolArg.Occurrences.get -> int
 WiseOwl.Cobol.Runtime.CobolArg.Occurrences.init -> void
 WiseOwl.Cobol.Runtime.CobolDec.AdjustedExponent.get -> int
@@ -1606,14 +1608,19 @@ WiseOwl.Cobol.Runtime.ExternalRecordFacts.Size = 1 -> WiseOwl.Cobol.Runtime.Exte
 WiseOwl.Cobol.Runtime.ExternalRecordFacts.StrongType = 4 -> WiseOwl.Cobol.Runtime.ExternalRecordFacts
 WiseOwl.Cobol.Runtime.ExternalRecordFacts.ValueClause = 2 -> WiseOwl.Cobol.Runtime.ExternalRecordFacts
 WiseOwl.Cobol.Runtime.FigurativeSender
-WiseOwl.Cobol.Runtime.FigurativeSender.BooleanCharacters = 3 -> WiseOwl.Cobol.Runtime.FigurativeSender
+WiseOwl.Cobol.Runtime.FigurativeSender.BooleanCharacters = 4 -> WiseOwl.Cobol.Runtime.FigurativeSender
+WiseOwl.Cobol.Runtime.FigurativeSender.Digits = 8 -> WiseOwl.Cobol.Runtime.FigurativeSender
+WiseOwl.Cobol.Runtime.FigurativeSender.MultiCharacter = 16 -> WiseOwl.Cobol.Runtime.FigurativeSender
 WiseOwl.Cobol.Runtime.FigurativeSender.Other = 0 -> WiseOwl.Cobol.Runtime.FigurativeSender
+WiseOwl.Cobol.Runtime.FigurativeSender.RemovedMovesAccepted = 32 -> WiseOwl.Cobol.Runtime.FigurativeSender
 WiseOwl.Cobol.Runtime.FigurativeSender.Space = 2 -> WiseOwl.Cobol.Runtime.FigurativeSender
 WiseOwl.Cobol.Runtime.FigurativeSender.Zero = 1 -> WiseOwl.Cobol.Runtime.FigurativeSender
 WiseOwl.Cobol.Runtime.FinancialFunctions
 WiseOwl.Cobol.Runtime.FixedPointStore
 WiseOwl.Cobol.Runtime.FloatEdit
 WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.FloatMask(string! picture, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, bool blankWhenZero = false, bool commaMode = false) -> void
+WiseOwl.Cobol.Runtime.FunctionLanding
+WiseOwl.Cobol.Runtime.FunctionLanding.FunctionLanding(string! Signature) -> void
 WiseOwl.Cobol.Runtime.FunctionResult
 WiseOwl.Cobol.Runtime.FunctionValueField
 WiseOwl.Cobol.Runtime.FunctionValueField.Abs() -> WiseOwl.Cobol.Runtime.FunctionValueField
@@ -1754,6 +1761,9 @@ WiseOwl.Cobol.Runtime.IO.ReportPageRegions.Heading.get -> int
 WiseOwl.Cobol.Runtime.IO.ReportPageRegions.Paged.get -> bool
 WiseOwl.Cobol.Runtime.IO.ReportPageRegions.ReportPageRegions() -> void
 WiseOwl.Cobol.Runtime.IO.ReportPageRegions.ReportPageRegions(bool paged, int heading, int firstDetail, int footing) -> void
+WiseOwl.Cobol.Runtime.IO.ReportState
+WiseOwl.Cobol.Runtime.IO.ReportState.IsActive.get -> bool
+WiseOwl.Cobol.Runtime.IO.ReportState.ReportState() -> void
 WiseOwl.Cobol.Runtime.IO.Store.KeySegment
 WiseOwl.Cobol.Runtime.IO.Store.KeySegment.Deconstruct(out int Offset, out int Length, out WiseOwl.Cobol.Runtime.CobolContiguousLayout? Layout) -> void
 WiseOwl.Cobol.Runtime.IO.Store.KeySegment.Equals(WiseOwl.Cobol.Runtime.IO.Store.KeySegment other) -> bool
@@ -1892,13 +1902,17 @@ WiseOwl.Cobol.Runtime.ModuleStack.Running.set -> void
 WiseOwl.Cobol.Runtime.ModuleStack.RunningIsMain.get -> bool
 WiseOwl.Cobol.Runtime.MoveCitations
 WiseOwl.Cobol.Runtime.MoveCitations.<Clone>$() -> WiseOwl.Cobol.Runtime.MoveCitations!
+WiseOwl.Cobol.Runtime.MoveCitations.AlphanumericFigurative.get -> string?
+WiseOwl.Cobol.Runtime.MoveCitations.AlphanumericFigurative.init -> void
 WiseOwl.Cobol.Runtime.MoveCitations.BinaryWidth.get -> string!
 WiseOwl.Cobol.Runtime.MoveCitations.BinaryWidth.init -> void
 WiseOwl.Cobol.Runtime.MoveCitations.Boolean.get -> string!
 WiseOwl.Cobol.Runtime.MoveCitations.Boolean.init -> void
-WiseOwl.Cobol.Runtime.MoveCitations.Deconstruct(out string! Space, out string! Zero, out string! Boolean, out string! BinaryWidth, out string! ToNumeric, out string! NumericToAlphabetic, out string! Noninteger, out string! Table16) -> void
+WiseOwl.Cobol.Runtime.MoveCitations.Deconstruct(out string! Space, out string! Zero, out string! Boolean, out string! BinaryWidth, out string! ToNumeric, out string! NumericToAlphabetic, out string! Noninteger, out string! Table16, out string? MultiCharacterAll, out string? AlphanumericFigurative) -> void
 WiseOwl.Cobol.Runtime.MoveCitations.Equals(WiseOwl.Cobol.Runtime.MoveCitations? other) -> bool
-WiseOwl.Cobol.Runtime.MoveCitations.MoveCitations(string! Space, string! Zero, string! Boolean, string! BinaryWidth, string! ToNumeric, string! NumericToAlphabetic, string! Noninteger, string! Table16) -> void
+WiseOwl.Cobol.Runtime.MoveCitations.MoveCitations(string! Space, string! Zero, string! Boolean, string! BinaryWidth, string! ToNumeric, string! NumericToAlphabetic, string! Noninteger, string! Table16, string? MultiCharacterAll, string? AlphanumericFigurative) -> void
+WiseOwl.Cobol.Runtime.MoveCitations.MultiCharacterAll.get -> string?
+WiseOwl.Cobol.Runtime.MoveCitations.MultiCharacterAll.init -> void
 WiseOwl.Cobol.Runtime.MoveCitations.Noninteger.get -> string!
 WiseOwl.Cobol.Runtime.MoveCitations.Noninteger.init -> void
 WiseOwl.Cobol.Runtime.MoveCitations.NumericToAlphabetic.get -> string!
@@ -1929,6 +1943,12 @@ WiseOwl.Cobol.Runtime.NumericArguments.ArgumentDomain.AboveMinusOne = 3 -> WiseO
 WiseOwl.Cobol.Runtime.NumericArguments.ArgumentDomain.ClosedUnit = 0 -> WiseOwl.Cobol.Runtime.NumericArguments.ArgumentDomain
 WiseOwl.Cobol.Runtime.NumericArguments.ArgumentDomain.NonNegative = 1 -> WiseOwl.Cobol.Runtime.NumericArguments.ArgumentDomain
 WiseOwl.Cobol.Runtime.NumericArguments.ArgumentDomain.Positive = 2 -> WiseOwl.Cobol.Runtime.NumericArguments.ArgumentDomain
+WiseOwl.Cobol.Runtime.NumericFigurativeRule
+WiseOwl.Cobol.Runtime.NumericFigurativeRule.Alphanumeric = 4 -> WiseOwl.Cobol.Runtime.NumericFigurativeRule
+WiseOwl.Cobol.Runtime.NumericFigurativeRule.DigitsToInteger = 3 -> WiseOwl.Cobol.Runtime.NumericFigurativeRule
+WiseOwl.Cobol.Runtime.NumericFigurativeRule.MultiCharacterAll = 2 -> WiseOwl.Cobol.Runtime.NumericFigurativeRule
+WiseOwl.Cobol.Runtime.NumericFigurativeRule.None = 0 -> WiseOwl.Cobol.Runtime.NumericFigurativeRule
+WiseOwl.Cobol.Runtime.NumericFigurativeRule.Space = 1 -> WiseOwl.Cobol.Runtime.NumericFigurativeRule
 WiseOwl.Cobol.Runtime.NumericFunctions
 WiseOwl.Cobol.Runtime.NumericImage
 WiseOwl.Cobol.Runtime.NumericResults
@@ -2805,6 +2825,7 @@ override WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.<Clone>$() -> WiseOwl.Co
 override WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.Equals(object? obj) -> bool
 override WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.ToString() -> string!
+override WiseOwl.Cobol.Runtime.FunctionLanding.Land(in WiseOwl.Cobol.Runtime.CobolArg arg, WiseOwl.Cobol.Runtime.NumProfile? formal, bool checking) -> WiseOwl.Cobol.Runtime.CobolArg
 override WiseOwl.Cobol.Runtime.Globalization.LocaleTag.ToString() -> string!
 override WiseOwl.Cobol.Runtime.GroupPair.Equals(object? obj) -> bool
 override WiseOwl.Cobol.Runtime.GroupPair.GetHashCode() -> int
@@ -2849,7 +2870,9 @@ static WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(WiseOwl.Cobol
 static WiseOwl.Cobol.Runtime.ActivationMatch.DescribedAlike(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses) -> bool
 static WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses) -> string?
 static WiseOwl.Cobol.Runtime.ActivationMatch.NoMatchingMethod(string! method, string! reason) -> void
+static WiseOwl.Cobol.Runtime.ActivationMatch.RequireFunction(string! method, WiseOwl.Cobol.Runtime.FunctionPointer address, string? signature) -> void
 static WiseOwl.Cobol.Runtime.ActivationMatch.RequireSlice(string! method, int positions, int matching) -> void
+static WiseOwl.Cobol.Runtime.ActivationMatch.Untransferable(WiseOwl.Cobol.Runtime.ActivationDescription! sending, WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses) -> string?
 static WiseOwl.Cobol.Runtime.ActivationSignature.InterfaceDifference(WiseOwl.Cobol.Runtime.ActivationDescription! first, WiseOwl.Cobol.Runtime.ActivationDescription! second, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses, string! firstRole = "item", string! secondRole = "corresponding item") -> string?
 static WiseOwl.Cobol.Runtime.ActivationSignature.SignatureDifference(WiseOwl.Cobol.Runtime.ActivationDescription! first, WiseOwl.Cobol.Runtime.ActivationDescription! second, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses, string! firstRole = "item", string! secondRole = "corresponding item", bool everyClause = false) -> string?
 static WiseOwl.Cobol.Runtime.ArgumentConformance.ActiveClassFormalViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses? clauses = null) -> string?
@@ -3325,6 +3348,7 @@ static WiseOwl.Cobol.Runtime.MoveCitations.operator !=(WiseOwl.Cobol.Runtime.Mov
 static WiseOwl.Cobol.Runtime.MoveCitations.operator ==(WiseOwl.Cobol.Runtime.MoveCitations? left, WiseOwl.Cobol.Runtime.MoveCitations? right) -> bool
 static WiseOwl.Cobol.Runtime.MoveValidity.BinaryWidthRefusal(bool binaryWidthSender, WiseOwl.Cobol.Runtime.Table16Category receiver, WiseOwl.Cobol.Runtime.MoveCitations! cites) -> string?
 static WiseOwl.Cobol.Runtime.MoveValidity.FigurativeRefusal(WiseOwl.Cobol.Runtime.FigurativeSender sender, WiseOwl.Cobol.Runtime.Table16Category receiver, WiseOwl.Cobol.Runtime.MoveCitations! cites) -> string?
+static WiseOwl.Cobol.Runtime.MoveValidity.NumericRuleOf(WiseOwl.Cobol.Runtime.FigurativeSender sender, WiseOwl.Cobol.Runtime.Table16Category receiver) -> WiseOwl.Cobol.Runtime.NumericFigurativeRule
 static WiseOwl.Cobol.Runtime.MoveValidity.Table16Refusal(WiseOwl.Cobol.Runtime.Table16Category sender, WiseOwl.Cobol.Runtime.Table16Category receiver, WiseOwl.Cobol.Runtime.MoveCitations! cites) -> string?
 static WiseOwl.Cobol.Runtime.NationalImage.Bytes(string! s) -> string!
 static WiseOwl.Cobol.Runtime.NationalImage.FromStorage(string! image) -> string!
@@ -3479,7 +3503,7 @@ static WiseOwl.Cobol.Runtime.ProgramRegistry.NoteReportNotTerminated() -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.RegisterModule(string! registrar, string! runtimeVersion, int callAbi, System.Action! register, System.Action![]! references) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.RegisterModule(string! registrar, string! runtimeVersion, int callAbi, System.Action! register, System.Action![]! references, WiseOwl.Cobol.Runtime.SignEncoding signEncoding) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.RunModule(System.Action! ensureRegistered, string! mainPath) -> void
-static WiseOwl.Cobol.Runtime.ProgramRegistry.SentFunctionPointer(WiseOwl.Cobol.Runtime.FunctionPointer p, int expectedFormals, bool check) -> WiseOwl.Cobol.Runtime.FunctionPointer
+static WiseOwl.Cobol.Runtime.ProgramRegistry.SentFunctionPointer(WiseOwl.Cobol.Runtime.FunctionPointer p, string? signature, bool check) -> WiseOwl.Cobol.Runtime.FunctionPointer
 static WiseOwl.Cobol.Runtime.ProgramTable.ClassHalfPath(string! externalizedName, bool factory) -> string!
 static WiseOwl.Cobol.Runtime.ProgramTable.ClassPath(string! externalizedName) -> string!
 static WiseOwl.Cobol.Runtime.ProgramTable.ContainedPath(string! containerPath, string! name) -> string!

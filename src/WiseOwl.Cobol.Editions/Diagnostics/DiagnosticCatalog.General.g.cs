@@ -18,6 +18,17 @@ public static partial class DiagnosticCatalog
         "ISO §2023:4.2.10",
         Rule1985: "§1985:I.1.5.2.5.2");
 
+    /// <summary>COBOL0314 — the notice at the first syntax error past the limit of a parse (<c>CobolErrorListener.MaxErrors</c>): without
+    /// it a source with more faults than the limit reads as one whose faults are all listed. Given once a parse, and never for the
+    /// violations of the token screens, which have no limit.</summary>
+    public static readonly DiagnosticDescriptor SyntaxErrorLimitReached = new(
+        "COBOL0314", "syntax-error-limit-reached", DiagnosticSeverity.Error,
+        "The parse of a source reports its first 20 syntax errors. This one stands where the next was found, and says that it and every "
+        + "later syntax error are not shown. ISO §2023:4.2.2 requires that violations of the general formats be indicated and leaves the "
+        + "presentation to the implementor. Correct the errors reported and compile again to see the rest.",
+        "ISO §2023:4.2.2",
+        No1985Rule: "ANSI X3.23-1985 has no rule of how an implementation indicates a syntax error, so its text has none of how many are shown.");
+
     /// <summary>COBOL0806: ARITHMETIC IS STANDARD-BINARY, a processor-dependent element this implementation does not support (§2023:4.2.6).</summary>
     public static readonly DiagnosticDescriptor ArithmeticStandardBinaryUnsupported = new(
         "COBOL0806", "arithmetic-standard-binary-unsupported", DiagnosticSeverity.Error,

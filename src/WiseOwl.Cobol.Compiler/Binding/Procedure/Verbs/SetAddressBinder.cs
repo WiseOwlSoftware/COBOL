@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
@@ -60,8 +59,9 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
         }
         // §2023:14.9.39.4 GR14's run-time screen compares the stored address with one signature. The receivers agree
         // (the pair test above), so any restricted receiver states it; with none (every receiver unrestricted), the screen
-        // is suppressed (ExpectedFormalsOf).
-        int expectedFormals = ExpectedFormalsOf(targets.Select(t => ctx.Symbols.Prototypes.FunctionSignatureOf(t.Item)).FirstOrDefault(s => s is not null));
+        // has nothing to compare, and GR4's not-found screen alone runs: locating the function needs no signature.
+        string? signature = targets.Select(t => ctx.Symbols.Prototypes.FunctionSignatureOf(t.Item)).FirstOrDefault(s => s is not null) is { } stated
+            ? PrototypeSignatures.Identity(function: true, stated) : null;
 
         // The receiving operands as written: every echo of the statement below names them.
         string written = SetFormatSelection.Written(drefs);
@@ -83,20 +83,11 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
                     wordWritten, receiverProto, FunctionPointerSetRule);
             }
         }
-        return new BoundSetFunctionAddress(targets, operand, expectedFormals);
+        return new BoundSetFunctionAddress(targets, operand, signature);
     }
 
     /// <summary>The same-signature rule of a SET of function-pointers, at the edition in force.</summary>
     private string FunctionPointerSetRule => ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.35.2 SR20", "§2023:14.9.39.3 SR20");
-
-    /// <summary>The run-time signature granularity of §2023:14.9.39.4 GR14 for a receiver restricted to a prototype of
-    /// <paramref name="signature"/> (the symbol table's <see cref="PrototypeNames.FunctionSignatureOf"/>, the one reader every
-    /// function-pointer signature comparison asks, §2023:14.9.39.3 SR20), the prototype's formal count, or −1 when no receiver is
-    /// restricted or the name has no table entry (refused where it was declared; null either way). −1 suppresses the emitted GR14 screen rather
-    /// than defaulting it to zero: with no prototype there is nothing for "the same signature as the function referenced
-    /// in the definition of identifier-13" to name. GR4's not-found screen still runs, because locating the function
-    /// needs no signature.</summary>
-    private static int ExpectedFormalsOf(CalleeSignature? signature) => signature is { } s ? s.Formals.Count : -1;
 
     /// <summary><c>SET program-pointer… TO ENTRY {literal | identifier}</c> - the Micro Focus / IBM vendor
     /// spelling, not an ISO format: the words <c>TO ENTRY</c> occur nowhere in ISO/IEC 1989:2023. The ISO form is

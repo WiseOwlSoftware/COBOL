@@ -56,9 +56,6 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
 {
     private IDiagnosticSink Sink { get; } = sink;
 
-    /// <summary>ISO §2023:8.3.2.2.13: "A level-number, expressed as a one-digit or two-digit number".</summary>
-    private const int MaxLevelNumberDigits = 2;
-
     /// <summary>The screen of every level-number in the group's raw parse tree, for the fused pre-bind walk.</summary>
     internal static LevelNumberPass For(WiseOwl.Cobol.Compiler.Binding.EditionContext edition) => new(edition, edition.Edition);
 
@@ -83,7 +80,7 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
             // level-number in the range of 1 through 9 may be specified as 01 through 09". `001` has the VALUE 1
             // and is no level-number at all, so the value test below cannot see it; the grammar's INTEGERLIT takes
             // any digit run, which is why the length is asked here, in the one place every arm's level-number passes.
-            if (text.Length > MaxLevelNumberDigits)
+            if (!LevelNumberCst.IsWrittenAsALevelNumber(text))
                 Report(ctx, DiagnosticCatalog.LevelNumberOutOfRange, text,
                     edition.Cite(
                         "a level-number is expressed as a one or two digit number, and a level-number in the "

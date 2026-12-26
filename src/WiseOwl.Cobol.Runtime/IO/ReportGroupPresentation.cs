@@ -16,10 +16,11 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// resets through <see cref="SumCounters"/> and reads the control values a page group sees from
 /// <see cref="ReportControlBreaks"/>.
 /// </summary>
-internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance page, SumCounters sums,
+internal sealed class ReportGroupPresentation(CobolReport report, ReportState state, PageAdvance page, SumCounters sums,
     ReportControlBreaks controls, int lastControlHeading, int lastDetail)
 {
     private readonly CobolReport _report = report;
+    private readonly ReportState _state = state;
     private readonly PageAdvance _page = page;
     private readonly SumCounters _sums = sums;
     private readonly ReportControlBreaks _controls = controls;
@@ -37,7 +38,6 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
 
     // ── The CODE clause (ISO §2023:13.18.12) ──────────────────────────────────────────────────────────────────────
     private Func<string>? _codeRead;       // literal-1 (a constant) or identifier-1 (read at each evaluation); null = no CODE clause
-    private string _code = "";             // the characters in force: "used until the next evaluation" (GR3)
 
     /// <summary>Register the report's CODE clause (§2023:13.18.12.2): <paramref name="read"/> yields literal-1, or the
     /// character image of identifier-1 each time it is called. The engine calls it at the points GR3 names
@@ -46,7 +46,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
 
     /// <summary>The characters in force: what an evaluation of identifier-1 that gave no value leaves (§2023:13.18.12.4 GR3). Before any evaluation has given one they are spaces,
     /// <paramref name="positions"/> of them, because the characters of the code "are included in the logical record size" (GR2) whatever they are.</summary>
-    internal string CodeInForce(int positions) => _code.Length > 0 ? _code : new string(' ', positions);
+    internal string CodeInForce(int positions) => _state.Code.Length > 0 ? _state.Code : new string(' ', positions);
 
     /// <summary>The one evaluation of the CODE clause (§2023:13.18.12.4 GR3, "If identifier-1 is specified, it is evaluated
     /// at the start of the processing for each body group, either during page advance processing, as detailed in the
@@ -57,7 +57,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// the code too, else by <see cref="PresentBody"/>. A literal re-reads as the same constant.</summary>
     internal void EvaluateCode()
     {
-        _code = _codeRead?.Invoke() ?? "";
+        _state.Code = _codeRead?.Invoke() ?? "";
         _codeIsForNextBody = true;
     }
 
@@ -67,10 +67,6 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
 
     /// <summary>Every group of the report, indexed by <see cref="ReportGroup.Index"/> (report-description order).</summary>
     private readonly List<ReportGroup> _groups = [];
-
-    /// <summary>The lowest line of a page that a group of the report can print above a line already printed
-    /// (<see cref="ReportGroup.LowestReturn"/>).</summary>
-    private long _lowestReturn = long.MaxValue;
 
     /// <summary>Slot <paramref name="slot"/> of group <paramref name="group"/>'s current presence snapshot: what a
     /// generated compose asks for a conditioned printable item (ISO §2023:13.18.41.4 GR2). The compose
@@ -96,8 +92,9 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     internal void Add(ReportGroup g)
     {
         g.Index = _groups.Count;
+        g.Indicated = _state.Indicated(g.Index);
         _groups.Add(g);
-        _lowestReturn = Math.Min(_lowestReturn, g.LowestReturn);
+        _page.Add(g);
         switch (g.Kind)
         {
             case ReportGroupKind.ReportHeading: _reportHeading = g; break;
@@ -314,7 +311,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         }
         // The group the OR PAGE headings were reprinted for: when the lines their NEXT GROUP clauses leave blank take it past
         // its lower limit it follows the last of them directly, for every further page would hold the same headings.
-        if (firstTarget is null && _reprintedHeadingEnd is { } end && lines[first].Kind != ReportLineKind.Absolute && !RelativeGroupFits(group))
+        if (firstTarget is null && _state.ReprintedHeadingEnd is { } end && lines[first].Kind != ReportLineKind.Absolute && !RelativeGroupFits(group))
             firstTarget = end + ReportLinePlacement.RelativeOperand(lines[first].Kind, lines[first].Value, lines[first].RelativeBase);
 
         // §2023:13.18.35.4 GR5 for the first PRESENT line, unless the preceding body group's absolute NEXT GROUP placed
@@ -325,16 +322,12 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         // own NEXT GROUP clause (ApplyNextGroup) sets it again: §1985:XIII.3.10.8 GR3 asks whether it "was set when the final body group was
         // presented on the preceding page". It is still filled here at --std 85 alone, for a group that fitted on the page of the one that filled it.
         _page.NextGroupSave = 0;
-        _reprintedHeadingEnd = reprint ? _page.LineCounter : null;
+        _state.ReprintedHeadingEnd = reprint ? _page.LineCounter : null;
         if (!whole) return true;   // a raised EC-REPORT-PAGE-LIMIT: resume at the next report group (PresentLine)
         if (applyNextGroup) ApplyNextGroup(group, reprint);   // §2023:13.18.37.4 GR2: after the group's last line is printed
         _sums.EndOfGroupSumReset(group);
         return true;
     }
-
-    /// <summary>The line the last OR PAGE heading reprinted on this page ended on, before its NEXT GROUP clause moved LINE-COUNTER; null
-    /// when none was, and once the body group they were reprinted for has been presented (<see cref="PresentBody"/>).</summary>
-    private long? _reprintedHeadingEnd;
 
     /// <summary>The trial sum of §2023:13.18.35.4 GR4c: whether a group of relative lines placed from LINE-COUNTER ends within its lower
     /// limit.</summary>
@@ -413,7 +406,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         }
         if (!DialectBehaviors.IsActive(DialectBehavior.RelativeGroupLeavesSavedNextGroupInPlace, _report.Edition))
             _page.LineCounter = saved;                                             // §1985:XIII.3.10.8 GR3b
-        else if (_reprintedHeadingEnd > saved)
+        else if (_state.ReprintedHeadingEnd > saved)
             return null;                                                           // a reprinted OR PAGE heading occupies the line saved + 1
         if (LowestLine(group, saved + 1) <= LowerLimit(group)) return saved + 1;  // GR4a 3
         AdvancePage(group);                                                       // the page devoid of body groups
@@ -582,12 +575,16 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         return group.FirstPresentLine();
     }
 
-    /// <summary>The body group's lower limit for the page-fit test (ISO §2023:13.18.57.4 GR8d/e/f).</summary>
+    /// <summary>The lowest line a line of <paramref name="group"/> may take (ISO §2023:13.18.57.4 GR8 d to g): what the page-fit test of a body group
+    /// is measured against, and what every line is held to when it is printed (<see cref="PresentLine"/>). A heading that runs into the region of the
+    /// body groups is held to the page limit here: its lines and theirs then overlap, which is a rule of its own
+    /// (docs/conformance/4/REPORT-LAYOUT-SCREENS.md).</summary>
     private int LowerLimit(ReportGroup group) => group.Kind switch
     {
         ReportGroupKind.ControlHeading => _lastControlHeading,   // GR8d
         ReportGroupKind.ControlFooting => _page.Footing,              // GR8f
-        _ => _lastDetail,                                        // GR8e: detail
+        ReportGroupKind.Detail => _lastDetail,                   // GR8e
+        _ => _page.PageLimit,                                    // GR8g
     };
 
     /// <summary>The §2023:14.9.16.4 GR6 page advance, in the GR's order: (a) the page footing, (b) the physical
@@ -644,8 +641,8 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// an event that re-arms GROUP INDICATE (§2023:13.18.28.4 GR1b).</summary>
     private void PageFeed()
     {
-        _page.Feed();
-        _reprintedHeadingEnd = null;
+        _page.Feed(_state.Code);                                                   // GR6b precedes GR6c: the ended page has the old value
+        _state.ReprintedHeadingEnd = null;
         ArmGroupIndicate();                                                  // §2023:13.18.28.4 GR1b: a page advance
     }
 
@@ -676,12 +673,10 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
             if (!group.IsPresent(l.PresentSlot)) continue;                  // §2023:13.18.41.4 GR2b
             long target = !isFirst ? SubsequentTarget(l, _page.LineCounter) : firstTarget ?? FirstLineTarget(group, l);
             isFirst = false;
-            if (!PresentLine(target, l)) { whole = false; break; }
+            if (!PresentLine(group, target, l)) { whole = false; break; }
         }
         _page.Presented(group.Kind);
-        // The next group starts at or below LINE-COUNTER (§2023:13.18.35.4 GR4 b), GR5), and only a line that a description puts
-        // out of order goes above it.
-        _page.Settle(Math.Min(_page.LineCounter, _lowestReturn));
+        _page.Settle();
         return whole;
     }
 
@@ -765,16 +760,18 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// "that are not in increasing numerical order" and b) for lines that "overlap each other", and GR3 names the second
     /// alone. GR7 gives the line integer-1 and prints it "on the page at that vertical location": line 3 after line 5 stands
     /// above it, and LINE-COUNTER is then 3 (GR1). <see cref="PageAdvance"/> holds back the lines this needs.</para>
-    /// <para>A line past the page limit. §2023:13.18.35.4 GR2: "A report group shall never be split
-    /// between two pages. If this rule is violated the EC-REPORT-PAGE-LIMIT exception condition is set to exist and
-    /// the results are undefined." A line of a paged report placed below the page's last line is exactly that
-    /// split. When the condition is raised, §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 resume at the next unit "whichever
+    /// <para>A line past the GROUP'S LOWER limit. §2023:13.18.35.4 GR2: "each report group shall be described such that it
+    /// may be printed on one page. A report group shall never be split between two pages. If this rule is violated the
+    /// EC-REPORT-PAGE-LIMIT exception condition is set to exist and the results are undefined." The page fit of a body group is measured
+    /// against its lower limit (GR4 c), and "each report group shall be confined within one or more of these regions" (§2023:13.18.39.4 GR1),
+    /// so a detail that passes LAST DETAIL fits no page, though the page has lines below. The first group since INITIATE takes no page-fit test,
+    /// and one that fails it is printed from FIRST DETAIL of the next page: both meet the limit here. When the condition is raised, §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 resume at the next unit "whichever
     /// follows in logical order", and the unit that cannot be printed on one page is the GROUP: the line and the
     /// rest of its group are abandoned (false is returned), so the group's remaining processing (its NEXT GROUP
     /// clause and its end-of-group sum reset) does not take place. With checking off GR2's undefined result is
     /// the line printed below the limit.</para></summary>
     /// <returns>False when the rest of the group is abandoned (a raised EC-REPORT-PAGE-LIMIT).</returns>
-    internal bool PresentLine(long target, ReportGroupLine line)
+    private bool PresentLine(ReportGroup group, long target, ReportGroupLine line)
     {
         // No clamp to line 1. The rules compute the line, and 0 is one of them: in a report not
         // divided into pages INITIATE leaves LINE-COUNTER 0 and a first LINE PLUS 0 adds zero to it, "The sum of the
@@ -782,9 +779,9 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         // first print line is presented" (§1985:XIII.3.10.8 GR4d; §2023:13.18.35.4 GR5c, the same arithmetic), and the
         // final LINE-COUNTER is that line (§1985:XIII.3.10.8 GR6d). Where line 0 sits on the device is the travel's
         // business below, never LINE-COUNTER's.
-        if (_page.Paged && target > _page.PageLimit
-            && ExceptionState.RaiseIfEnabled(CheckedCondition.ReportPageLimit, $"report {_report.Name}: line {target} is past the page limit {_page.PageLimit} "
-                + "- the report group is split between two pages (ISO §2023:13.18.35.4 GR2)"))
+        if (_page.Paged && target > LowerLimit(group)
+            && ExceptionState.RaiseIfEnabled(CheckedCondition.ReportPageLimit, $"report {_report.Name}: line {target} is past line {LowerLimit(group)}, the last line a report group "
+                + "of its type may take - the group cannot be printed on one page (ISO §2023:13.18.35.4 GR2)"))
             return false;                         // §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5: resume at the next report group
         SeedAnchor(line, target);
         // An abandoned line is never printed, so LINE-COUNTER keeps naming the line that was (GR1, "the line
@@ -797,10 +794,8 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
                 + "(ISO §2023:13.18.35.4 GR3)"))
             return true;                            // §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5: resume at the next line
         _page.LineCounter = target;                     // §2023:13.18.35.4 GR6: before the compose
-        // §2023:13.18.12.4 GR1: the CODE characters stand "in the first characters of each logical record written to the
-        // report file for this report" (the line the compose returns is the report line alone, GR2).
-        string image = _code + line.Compose();    // §2023:13.18.53.4 GR1/GR3: evaluated at presentation time
-        _page.Print(target, image);
+        // §2023:13.18.53.4 GR1/GR3: evaluated at presentation time; the CODE characters are no part of the line (§2023:13.18.12.4 GR2).
+        _page.Print(target, _state.Code, line.Compose());
         return true;
     }
 }

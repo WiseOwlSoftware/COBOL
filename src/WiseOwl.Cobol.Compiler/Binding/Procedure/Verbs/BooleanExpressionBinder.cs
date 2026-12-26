@@ -134,8 +134,8 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
                 return new BoundBoolAll(literal1.Value, IsAllLiteral: true);   // the one Format-6 construction site
             // The refusal carries a diagnostic (`COMPUTE B = B B-AND SPACE` must not compile clean and abort the
             // run unit); it is the §2023:8.8.2 operand list's figurative half, reported as its siblings are.
-            ctx.Edition.Error(DiagnosticArms.BooleanExpressionRule.NotValidBooleanOperandOnlyFigurative, ConcatFolder.Spelling(fig));
-            return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}' in a boolean expression "
+            ctx.Edition.Error(DiagnosticArms.BooleanExpressionRule.NotValidBooleanOperandOnlyFigurative, WrittenSource.Of(fig));
+            return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"figurative constant '{WrittenSource.Of(fig)}' in a boolean expression "
                 + "(ISO §2023:8.8.2)");
         }
         // A sole data reference or sole function reference: through the enclosing parentheses, as the routing

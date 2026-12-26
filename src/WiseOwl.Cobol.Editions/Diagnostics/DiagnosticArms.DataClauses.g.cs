@@ -2552,7 +2552,7 @@ public static partial class DiagnosticArms
     public static class ContentValidationRule
     {
         public static readonly DiagnosticArm ClassClauseClassSubjectEntryClass = new(DiagnosticCatalog.ContentValidationRule,
-            "{0} has a CLASS clause and is of class {1}; the subject of the entry shall be of class alphabetic, alphanumeric, or "
+            "{0} has a CLASS clause and is {1}; the subject of the entry shall be of class alphabetic, alphanumeric, or "
             + "national ({rule0})",
             new ArmCitation("", "§2023:13.18.11.3 SR1", "§2002:13.16.11.2 SR1", "§2014:13.18.11.2 SR1"));
 

@@ -35,6 +35,7 @@ public static class SectionDataItem
     {
         PlaceDecorator d => NonSectionKind(edition, d.Inner),
         ReportPageCounterPlace => CounterKind(edition, SpecialRegister.PageCounter),
+        LinageCounterPlace => CounterKind(edition, SpecialRegister.LinageCounter),
         // COBOL-2002 calls it "an internal register" (§2002:13.16.52.3 GR1), the later texts "a conceptual data item"; COBOL-85 says only that
         // the SUM clause establishes it.
         ReportSumCounterPlace => "a REPORT SECTION sum counter, "

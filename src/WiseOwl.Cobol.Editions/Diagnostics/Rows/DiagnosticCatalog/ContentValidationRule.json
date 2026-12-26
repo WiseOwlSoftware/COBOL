@@ -21,7 +21,7 @@
     {
       "name": "ClassClauseClassSubjectEntryClass",
       "template": [
-        "{0} has a CLASS clause and is of class {1}; the subject of the entry shall be of class alphabetic, alphanumeric, or ",
+        "{0} has a CLASS clause and is {1}; the subject of the entry shall be of class alphabetic, alphanumeric, or ",
         "national ({rule0})"
       ],
       "citations": [

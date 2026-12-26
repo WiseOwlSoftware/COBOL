@@ -48,14 +48,32 @@ public sealed record ArgSchema(ArgRule[] Positions, ArgRule? Tail, CrossArgRule 
 
     /// <summary>The number the general format gives operand <paramref name="operand"/> (0-based, as <see cref="At"/> counts), which a
     /// message names it by. A name position counts, written or not: STANDARD-COMPARE's format is "argument-1 argument-2
-    /// [ ordering-name-1 ] [ argument-4 ]" (§2023:15.85.2), so its third operand is argument-4 always. An operand of the repeated tail
-    /// is numbered on from the declared positions, by its place in the list.</summary>
-    public int NumberOf(int operand)
+    /// [ ordering-name-1 ] [ argument-4 ]" (§2023:15.85.2), so its third operand is argument-4 always. An argument the format repeats
+    /// (<see cref="Repeated"/>) has one number however often it is written, so from its second occurrence on the occurrence is named
+    /// with it: the third operand of TRIM is <c>2 (occurrence 2)</c> (§2023:15.96.2).</summary>
+    public string NumberOf(int operand)
     {
         for (int written = 0; written < Positions.Length; written++)
-            if (!IsName(Positions[written].Class) && operand-- == 0) return written + 1;
-        return Positions.Length + operand + 1;
+            if (!IsName(Positions[written].Class) && operand-- == 0) return Numbered(written + 1);
+        return Numbered(Positions.Length + operand + 1);
     }
+
+    private string Numbered(int place)
+    {
+        if (Repeated is not { } group || place < group.First + group.Count)
+            return place.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        int past = place - group.First;
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{group.First + past % group.Count} (occurrence {past / group.Count + 1})");
+    }
+
+    /// <summary>The arguments the general format prints under an ellipsis: the number of the first and how many repeat together
+    /// (<c>{ argument-1 } …</c> of §2023:15.59.2 is (1, 1); the argument-2 argument-3 pair of §2023:15.87.2 is (2, 2)). Null for a format
+    /// that repeats none. Every function of unbounded arity states it (<c>IntrinsicCatalog</c> refuses a row that does not).</summary>
+    public (int First, int Count)? Repeated { get; private init; }
+
+    /// <summary>This schema for a general format that repeats <paramref name="count"/> argument(s) from argument
+    /// <paramref name="first"/> on (<see cref="Repeated"/>).</summary>
+    public ArgSchema Repeating(int first, int count = 1) => this with { Repeated = (first, count) };
 
     /// <summary>The argument list a table(all) writes, for every position rule. "The effect is as if each table element associated
     /// with that subscript position were specified" (§2023:15.3), so an operand over a fixed number of elements stands at that many

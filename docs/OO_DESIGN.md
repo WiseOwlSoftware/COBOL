@@ -747,7 +747,7 @@ one has; `MethodRoster.Resolve` states the steps. Its askers:
   several methods of the name selects among them by the steps above, and one with a single method asks whether it matches. COBOL9508 is the compile-time warning on
   each typed route: for an argument the described class's methods do not match, and, through an interface, for one that matches the prototype and no method
   of a class of the compilation that implements the interface (`MethodSearchBinder.WarnOfImplementers`; docs/CONFORMANCE.md D-GROUP-ELEMENTARY-MATCH).
-- **A universal INVOKE** (`OoClassTable.UniversalAnswer`, `UniversalDispatchEmitter.CobolInvokeMembers`). Every argument is passed by reference, so each is an
+- **A universal INVOKE** (`UniversalAnswers.Of`, `UniversalDispatchEmitter.CobolInvokeMembers`). Every argument is passed by reference, so each is an
   exact match and the first method that matches is the answer. The object's class asks its candidates in order in one switch section.
 
 **Reaching the method.** A CLR member has one description (`MethodSignatureKey`, whose digest is part of its name). `OoMethodSymbol.Slot` is the member: the method-name, the half and the
@@ -893,7 +893,7 @@ word mapping (`CobolObject.NormalizeMethodName`) the INVOKE literal (bind time) 
 key the typed path resolves by, so `METHOD-ID M2 AS "MixedExt"` answers `"MixedExt"` and not `"M2"`.
 A UNIVERSAL reference emits as **`CobolObject?`** (CobolObject IS the
 runtime universal type, GR2b defers non-COBOL interop, no cast at dispatch sites). Which names a type has a
-section for is `OoClassTable.UniversalAnswer`'s: a method that overrides nothing; a name with several candidates, asked in resolution
+section for is `UniversalAnswers.Of`'s: a method that overrides nothing; a name with several candidates, asked in resolution
 order ("Method resolution" above); and an override the section below would ask by another method's words, because its descriptions
 differ (COBOL-2002 overrides by name) or it does not check EC-OO-UNIVERSAL alike. Any other override is delivered by the
 inherited section and C# virtual dispatch (oo_universal_inherit's DERIVED-VOICE). An absent or non-matching name chains base;

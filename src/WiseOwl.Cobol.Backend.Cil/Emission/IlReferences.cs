@@ -318,18 +318,25 @@ internal sealed partial class IlReferences
         return _imports.Method(entry, arguments.IsDefaultOrEmpty ? default : [.. arguments.Select(Type)]);
     }
 
-    /// <summary>Whether the interface <paramref name="face"/>, or an interface it extends, declares the instance method <paramref name="name"/> with these parameter and return
+    /// <summary>Whether one of the interfaces <paramref name="faces"/>, or an interface one extends, declares the instance method <paramref name="name"/> with these parameter and return
     /// types, abstract or default-implemented: the interface mapping of an implicit implementation (ECMA-334 clause 18.6.5). A runtime interface is read from the catalogue's
-    /// slots, an interface of this module from its declaration's methods and getters, and one another assembly declares from that assembly's metadata.</summary>
-    public bool InterfaceDeclares(EmitType face, string name, ImmutableArray<EmitType> parameters, EmitType returns) => face switch
+    /// slots, an interface of this module from its declaration's methods and getters, and one another assembly declares from that assembly's metadata.
+    /// Each interface is asked once, however many of the others extend it.</summary>
+    public bool InterfaceDeclares(ImmutableArray<EmitType> faces, string name, ImmutableArray<EmitType> parameters, EmitType returns)
+    {
+        var asked = new HashSet<string>(StringComparer.Ordinal);
+        return faces.Any(face => InterfaceDeclares(face, name, parameters, returns, asked));
+    }
+
+    private bool InterfaceDeclares(EmitType face, string name, ImmutableArray<EmitType> parameters, EmitType returns, HashSet<string> asked) => asked.Add(IdentityOf(face)) && face switch
     {
         RuntimeType r => RuntimeInterfaceDeclares(TypeKey(r), name, parameters, returns),
         ModuleType m when DeclarationOf(m) is { } decl =>
             decl.Methods.Any(x => !x.IsStatic && x.Name == name && EmitTypeText.Same(x.Return, returns) && x.Parameters.Length == parameters.Length
                     && x.Parameters.Select(p => p.SignatureType).Zip(parameters).All(pair => EmitTypeText.Same(pair.First, pair.Second)))
                 || (parameters.IsEmpty && decl.Properties.Any(x => !x.IsStatic && x.GetterName == name && EmitTypeText.Same(x.Type, returns)))
-                || decl.Interfaces.Any(inherited => InterfaceDeclares(inherited, name, parameters, returns)),
-        ModuleType m when _ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home) => ForeignInterfaceDeclares(home, name, parameters, returns),
+                || decl.Interfaces.Any(inherited => InterfaceDeclares(inherited, name, parameters, returns, asked)),
+        ModuleType m when _ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home) => ForeignInterfaceDeclares(home, name, parameters, returns, asked),
         _ => false,
     };
 
@@ -339,12 +346,12 @@ internal sealed partial class IlReferences
 
     /// <summary>Whether the interface another assembly declares at <paramref name="home"/>, or one it extends, declares the instance method, by that assembly's metadata
     /// (an extended interface of the runtime by the catalogue).</summary>
-    private bool ForeignInterfaceDeclares(TypeRef home, string name, ImmutableArray<EmitType> parameters, EmitType returns)
+    private bool ForeignInterfaceDeclares(TypeRef home, string name, ImmutableArray<EmitType> parameters, EmitType returns, HashSet<string> asked)
     {
         var (type, members) = Foreign(home);
         return members.ContainsKey(MemberKey(Key(home.Assembly, Qualified(home)), name, parameters, returns, isStatic: false, arity: 0))
             || type.Interfaces.Select(HomeOf).Any(inherited => _catalogs.ContainsKey(inherited.Assembly)
-                ? ForeignInterfaceDeclares(inherited, name, parameters, returns)
+                ? asked.Add(Foreign(inherited).Type.Text) && ForeignInterfaceDeclares(inherited, name, parameters, returns, asked)
                 : RuntimeInterfaceDeclares(Key(inherited.Assembly, Qualified(inherited)), name, parameters, returns));
     }
 
@@ -368,6 +375,7 @@ internal sealed partial class IlReferences
     public IReadOnlyList<IlType> InheritedInterfaces(ImmutableArray<EmitType> declared)
     {
         var known = new HashSet<string>(declared.Select(IdentityOf), StringComparer.Ordinal);
+        var followed = new HashSet<string>(StringComparer.Ordinal);
         var inherited = new List<IlType>();
         void Foreigns(TypeRef home)
         {
@@ -386,6 +394,7 @@ internal sealed partial class IlReferences
         }
         void Bases(EmitType face)
         {
+            if (!followed.Add(IdentityOf(face))) return;
             if (DeclarationOf(face) is { } declaration)
                 foreach (EmitType next in declaration.Interfaces)
                 {

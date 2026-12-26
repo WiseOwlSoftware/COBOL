@@ -154,6 +154,25 @@ public sealed class KeyStreamDecoderTests
         Assert.Equal([Named(TerminalKeyKind.Escape), TerminalKey.Function(3)], Keys(Esc + Esc + "OR"));
     }
 
+    /// <summary>A character that a sequence does not use stays in the reader, not in the decoder, so the line that a device ACCEPT
+    /// reads next is whole.</summary>
+    [Theory]
+    [InlineData("", TerminalKeyKind.Escape, "second")]
+    [InlineData("[1\u0001", TerminalKeyKind.Other, "\u0001second")]
+    [InlineData("O\u0001", TerminalKeyKind.Other, "\u0001second")]
+    [InlineData("\r\n", TerminalKeyKind.Escape, "")]
+    [InlineData("O\n", TerminalKeyKind.Other, "")]
+    public void AfterAKey_TheReaderHoldsEveryCharacterTheKeyDidNotUse(string afterEscape, TerminalKeyKind kind, string line)
+    {
+        var reader = new LineEndReader(new StringReader(Esc + afterEscape + "second\nthird\n"));
+        var decoder = new KeyStreamDecoder(reader);
+        Assert.Equal(Named(kind), decoder.Read());
+        Assert.Equal(line, reader.ReadLine());
+        if (line.Length == 0) Assert.Equal("second", reader.ReadLine());
+        Assert.Equal("third", reader.ReadLine());
+        Assert.Null(decoder.Read());
+    }
+
     [Fact]
     public void ASequenceTheStreamCutsOff_IsAKeyTheEditorRefuses_AndThenTheEnd()
     {

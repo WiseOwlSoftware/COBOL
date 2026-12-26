@@ -11,7 +11,8 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// outermost entry of the item's hierarchy that writes an OCCURS clause and <paramref name="Occurrence2"/> the number in the next
 /// one: each counts from 1, also for <c>OCCURS 1 TIMES</c>, and is 0 when the hierarchy has no such entry; <paramref name="Line"/> and <paramref name="Column"/> are positions of the
 /// terminal, valid when <paramref name="Participates"/>; <paramref name="VisibleLength"/> is the number of character positions that fit
-/// on the line (§2023:13.18.14.4 GR19), 0 for a field that does not participate; <paramref name="Conditions"/> are the conditions this
+/// on the line (§2023:13.18.14.4 GR19), 0 for a field that does not participate and for an item with no character positions, whose
+/// column can lie beyond the last one of the terminal; <paramref name="Conditions"/> are the conditions this
 /// field's position sets to exist.
 /// </summary>
 public readonly record struct PlacedField(int Item, int Occurrence1, int Occurrence2, int Line, int Column, int VisibleLength,
@@ -106,14 +107,19 @@ public static class ScreenPlacement
     {
         ArgumentNullException.ThrowIfNull(layout);
         int end = EndOf(layout, item);
+        // For each line, the fields read so far in the order of their columns. No two of them overlap, so the fields that a later
+        // one overlaps stand next to each other in that order.
+        var lines = new Dictionary<int, List<int>>();
         for (int later = 0; later < fields.Length; later++)
         {
-            if (!TakesPart(layout, fields[later], item, end, kind)) continue;
-            for (int earlier = 0; earlier < later; earlier++)
-            {
-                if (TakesPart(layout, fields[earlier], item, end, kind) && Share(fields[earlier], fields[later]))
-                    return (earlier, later);
-            }
+            PlacedField field = fields[later];
+            if (!TakesPart(layout, field, item, end, kind)) continue;
+            if (!lines.TryGetValue(field.Line, out List<int>? line)) lines.Add(field.Line, line = []);
+            int at = FirstNotLeftOf(fields, line, field.Column);
+            int earliest = int.MaxValue;
+            for (int k = at; k < line.Count && Share(fields[line[k]], field); k++) earliest = Math.Min(earliest, line[k]);
+            if (earliest != int.MaxValue) return (earliest, later);
+            line.Insert(at, later);
         }
         return (-1, -1);
     }
@@ -151,8 +157,27 @@ public static class ScreenPlacement
         field.Participates && field.VisibleLength > 0 && field.Item >= item && field.Item < end
         && (layout[field.Item].Behavior & kind) != 0;
 
+    /// <summary>Whether two fields of one line have a character position in common.</summary>
     private static bool Share(PlacedField a, PlacedField b) =>
-        a.Line == b.Line && a.Column < b.Column + b.VisibleLength && b.Column < a.Column + a.VisibleLength;
+        a.Column < b.Column + b.VisibleLength && b.Column < a.Column + a.VisibleLength;
+
+    /// <summary>The place in <paramref name="line"/>, fields without a common position in the order of their columns, of the first
+    /// that does not end to the left of <paramref name="column"/>. Fields are mostly declared from left to right, so the end of
+    /// the line is looked at first.</summary>
+    private static int FirstNotLeftOf(ReadOnlySpan<PlacedField> fields, List<int> line, int column)
+    {
+        int low = 0, high = line.Count;
+        if (high > 0 && EndsLeftOf(fields[line[high - 1]])) return high;
+        while (low < high)
+        {
+            int middle = (low + high) / 2;
+            if (EndsLeftOf(fields[line[middle]])) low = middle + 1;
+            else high = middle;
+        }
+        return low;
+
+        bool EndsLeftOf(PlacedField field) => field.Column + field.VisibleLength <= column;
+    }
 
     private static void AddInOrder(ref ScreenConditionLog log, ScreenConditions conditions)
     {
@@ -225,7 +250,9 @@ public static class ScreenPlacement
         }
 
         /// <summary>The validity rules of one elementary item's position (§2023:13.18.35.4 GR14, §2023:13.18.14.4 GR18 and GR19).
-        /// A column number below 1 becomes 1 for this item and for the items placed after it.</summary>
+        /// A column number below 1 becomes 1 for this item and for the items placed after it. GR19 is about "the column number of
+        /// the first character of the screen item", so it says nothing of an item with no character positions (BLANK, ERASE or
+        /// BELL alone, §2023:13.17.3 SR7): such an item takes part at any column of a line the terminal has.</summary>
         private PlacedField Field(int index, int occurrence1, int occurrence2, int length, long line, ref long column)
         {
             var conditions = ScreenConditions.None;
@@ -249,7 +276,7 @@ public static class ScreenPlacement
                 conditions |= ScreenConditions.StartingColumn;
                 screenColumn = 1;
             }
-            if (screenColumn > size.Columns)
+            if (length > 0 && screenColumn > size.Columns)
             {
                 conditions |= ScreenConditions.StartingColumn;
                 participates = false;
@@ -258,7 +285,7 @@ public static class ScreenPlacement
             int visible = 0;
             if (participates)
             {
-                visible = (int)Math.Min(length, size.Columns - screenColumn + 1);
+                visible = (int)Math.Min(length, Math.Max(size.Columns - screenColumn + 1, 0));
                 if (visible < length) conditions |= ScreenConditions.ItemTruncated;
             }
             return new PlacedField(index, occurrence1, occurrence2, Saturate(screenLine), Saturate(screenColumn), visible,

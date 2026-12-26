@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 /// The COBOL-2002 file-sharing / record-locking verb binder (ISO §2023:14.9.47 UNLOCK, the READ/WRITE/REWRITE
 /// record-lock phrases §2023:14.9.30/.51/.35, the RETRY phrase §2023:14.7.9). The SHARING clause + OPEN SHARING phrase +
 /// connector-registry semantics live in DataBinder / BindOpen / the runtime; this collaborator binds UNLOCK,
-/// validates the per-verb lock-phrase syntax rules (COBOL1512 for the AUTOMATIC-locking ban §2023:14.9.30.3 SR4 and
+/// validates the per-verb lock-phrase syntax rules (COBOL5993 for the AUTOMATIC-locking ban §2023:14.9.30.3 SR4 and
 /// its WRITE/REWRITE twins; COBOL1818 for §2023:14.9.30.3 SR3's IGNORING-LOCK/LOCK exclusion), and supplies the lock/RETRY services the
 /// verb binders thread into their bound nodes, READ/WRITE/REWRITE carry <c>Lock</c>+<c>Retry</c> (all
 /// organizations), DELETE RECORD / DELETE FILE carry <c>Retry</c> (§2023:14.9.10.4 GR6/GR15), which the emitters
@@ -43,7 +43,7 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBindContext hos
 
     /// <summary>Bind and validate a verb's LOCK-RETENTION phrase (the printed <c>[ WITH LOCK | WITH NO LOCK ]</c>
     /// bracket of ISO §2023:14.9.30.2 / §2023:14.9.51.2 / §2023:14.9.35.2) against the file's effective LOCK MODE (§2023:14.9.30.3 SR4
-    /// / §2023:14.9.51.3 SR22 / §2023:14.9.35 SR4 → COBOL1512): no explicit lock phrase is permitted when the effective
+    /// / §2023:14.9.51.3 SR22 / §2023:14.9.35.3 SR4 → COBOL5993): no explicit lock phrase is permitted when the effective
     /// LOCK MODE is AUTOMATIC, because the lock is then implicit. Called from the READ/WRITE/REWRITE binders,
     /// which thread the returned <see cref="FileRecordLock"/> into their bound nodes for the emitters'
     /// governed-verb routing (§2023:9.1.16).
@@ -85,24 +85,29 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBindContext hos
     /// <summary>§2023:14.9.30.3 SR4 / §2023:14.9.51.3 SR22 / §2023:14.9.35.3 SR4: <i>"If automatic locking has been specified
     /// for file-name-1, none of the phrases IGNORING LOCK, WITH LOCK, or WITH NO LOCK shall be specified."</i>
     /// one screen for all three phrases, so the two brackets cannot drift apart on the rule that names both.
-    /// <para>The APPLY COMMIT twin rides the same screen for the same reason: §2023:14.9.30.3 SR5 forbids
-    /// all three phrases on a READ of a file subject to an APPLY COMMIT clause and §2023:14.9.35.3 SR5 the two retention
-    /// phrases on a REWRITE. WRITE's format has the retention bracket and §2023:14.9.51.3 states no such rule, so a
-    /// WRITE is not asked.</para></summary>
+    /// <para>The question is the file's lock mode in effect (<see cref="FileModel.EffectiveLockMode"/>), so a file subject to an
+    /// APPLY COMMIT clause, whose locking is automatic by §2023:9.1.16, is asked with the files that write LOCK MODE IS AUTOMATIC. For
+    /// it the message names the APPLY COMMIT clause (COBOL2974) and the rule the statement breaks: READ and REWRITE have a rule of
+    /// their own for such a file (§2023:14.9.30.3 SR5, §2023:14.9.35.3 SR5); WRITE's is §2023:14.9.51.3 SR22.</para></summary>
     private void ScreenLockPhraseAgainstAutomatic(FileModel file, string verb, string phrase)
     {
-        if (file.LockMode is { Kind: FileLockMode.Automatic })
+        if (file.EffectiveLockMode is not { Kind: FileLockMode.Automatic }) return;
+        if (!file.SubjectToApplyCommit)
+        {
             ctx.Edition.Error(DiagnosticArms.LockPhraseUnderAutomaticLocking.PhraseMayNotSpecifiedWhenFile, verb, file.DisplayName, phrase);
-        string? applyCommitRule = verb switch
+            return;
+        }
+        ctx.Data.ApplyCommit.ScreenApplyCommitSubject(file, true, $"{verb} with the {phrase} phrase", verb switch
         {
             "READ" => "ISO §2023:14.9.30.3 SR5: \"If file-name-1 is subject to an APPLY COMMIT clause, none of the phrases "
                 + "IGNORING LOCK, WITH LOCK, or WITH NO LOCK shall be specified\"",
             "REWRITE" => "ISO §2023:14.9.35.3 SR5: \"If the rewrite file is subject to an APPLY COMMIT clause, neither the "
                 + "WITH LOCK phrase nor the WITH NO LOCK phrase shall be specified\"",
-            _ => null,
-        };
-        if (applyCommitRule is not null)
-            ctx.Data.ApplyCommit.ScreenApplyCommitSubject(file, true, $"{verb} with the {phrase} phrase", applyCommitRule);
+            "WRITE" => "ISO §2023:14.9.51.3 SR22: \"If automatic locking has been specified for the write file, neither the WITH "
+                + "LOCK phrase nor the WITH NO LOCK phrase shall be specified\"; automatic locking is implicit for such a file "
+                + "(ISO §2023:9.1.16)",
+            _ => throw new ArgumentOutOfRangeException(nameof(verb), verb, "no lock phrase in this statement's general format"),
+        });
     }
 
     /// <summary>The RETRY phrase of a statement (OPEN, READ, WRITE, REWRITE, DELETE), or null when it is not written.</summary>
@@ -112,8 +117,8 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBindContext hos
     /// expression. Nothing about the outcome is decided here: §2023:14.7.9 has no Syntax rules clause at all, so a
     /// non-integer or out-of-range amount is legal source that §2023:14.7.9.3 GR1/GR2/GR4 a) define at RUN time, and
     /// the one place that executes them is <c>RetryDiscipline.RetryLoop</c>.
-    /// The three forms stay three: GR1's count is a bounded loop, GR2's timeout period is clamped to this
-    /// implementation's maximum meaningful value of zero, and GR3's unbounded wait is the only one whose
+    /// The three forms stay three: GR1's count bounds the attempts by number, GR2's timeout period bounds them by
+    /// time, and GR3's unbounded wait is the only one whose
     /// failure is reported as the §2023:9.1.13.8 GR2 deadlock, so no two of them may be collapsed here.</summary>
     private RetrySpec BindRetry(Core.RetryPhraseContext rp) =>
         rp.FOREVER() is not null ? new RetrySpec(FileRetryKind.Forever, null)

@@ -11,12 +11,15 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// procedure-division reads and stores of a counter's image (GR12). An owned collaborator of <see cref="CobolReport"/>,
 /// which keeps the entries the emitted code calls.
 /// </summary>
-internal sealed class SumCounters(CobolReport report)
+internal sealed class SumCounters(CobolReport report, ReportState state)
 {
     /// <summary>The report the counters belong to: its name for a message, its edition for a dialect question.</summary>
     private readonly CobolReport _report = report;
 
-    /// <summary>One <c>SUM … [UPON …]</c> group of a SUM clause (ISO §2023:13.18.54.3 SR1, the SUM keyword may appear
+    /// <summary>Where the counters are: they outlive the activation this description belongs to.</summary>
+    private readonly ReportState _state = state;
+
+    /// <summary>ONE <c>SUM … [UPON …]</c> group of a SUM clause (ISO §2023:13.18.54.3 SR1, the SUM keyword may appear
     /// more than once, and §2023:13.18.54.4 GR1 still gives the entry one counter): the group's one addition as the
     /// counter's new content, <paramref name="Apply"/> takes the counter's current content (unscaled, at its own
     /// scale) and returns its content after adding the group's addends "consistent with the general rules of the
@@ -43,91 +46,12 @@ internal sealed class SumCounters(CobolReport report)
         }
     }
 
-    /// <summary>One SUM counter (ISO §2023:13.18.54): an unscaled integer accumulation at the counter's scale (GR1,
-    /// digits derived from the entry's PICTURE), its size error indicator, the clause's <see cref="Terms"/> over
+    /// <summary>One entry with a SUM clause (ISO §2023:13.18.54): its counter, the clause's <see cref="Terms"/> over
     /// the program's typed storage, the RESET control level (GR2; −1 = reset where printed), and the group it
     /// prints in.</summary>
-    private sealed class SumEntry(int resetLevel, ReportGroup printedIn, int presentSlot)
+    private sealed class SumEntry(SumCounter counter, int resetLevel, ReportGroup printedIn, int presentSlot)
     {
-        /// <summary>The counter's content, unscaled at its own scale. The carrier is <see cref="Int128"/>, the
-        /// widest native fixed-point carrier the compiler uses (the 19-38-digit tier of <c>PicInfo.Carrier</c>),
-        /// not a <c>long</c>. GR1 derives the counter's digit count from the
-        /// entry's PICTURE, and a numeric PICTURE may describe up to 31 digit positions (§2023:13.18.40.3 SR14), so
-        /// a <c>long</c> (18 digits) would wrap a 20-digit total modulo 2^64 or report a false size error.</summary>
-        public Int128 Value;
-
-        /// <summary>The counter's character cell, held only while it is not its value's own image.
-        /// The counter is a signed USAGE DISPLAY item (docs/conformance A.4.11), so a procedure-division store of
-        /// characters, through a reference modifier (§2023:8.4.3.3.4 GR5: "a subset of the data item referenced by
-        /// identifier-1"), or a pre-2023 figurative fill, puts those characters in it, a non-digit included, exactly
-        /// as it would in a stored item. <see cref="Value"/> alone cannot hold them, so they are kept here, with
-        /// <see cref="Value"/> the image's lenient decode, until a numeric store replaces the content. A reference to
-        /// the content while they are not a valid numeric image is §2023:14.6.13.2 GR2's incompatible data (<see cref="Current"/>).</summary>
-        public string? Image;
-
-        /// <summary>The counter's GR1 profile <see cref="Image"/> was stored under (the decode it is read back with).</summary>
-        public NumProfile ImageProfile;
-
-        /// <summary>ISO §2023:13.18.54.4 GR1: "Each entry containing a SUM clause establishes an independent sum
-        /// counter AND SIZE ERROR INDICATOR". Set by an addition that is a size error (GR3);
-        /// unset with the counter's reset, at INITIATE (§2023:14.9.21.4 GR1a) and at the end of the group that
-        /// prints it or of its RESET level's control footing (GR2). While it is set the printable item is filled
-        /// with spaces (GR4).</summary>
-        public bool SizeError;
-
-        /// <summary>ISO §2023:13.18.54.4 GR3, one addition "consistent with the general rules of the ADD statement with
-        /// the ON SIZE ERROR phrase": <paramref name="apply"/> is the compiler's own ADD evaluation of the group's
-        /// addends into this counter (the counter's content, then the addends, summed at the wider of their scales
-        /// and stored once at the counter's scale with its ROUNDED mode and its GR1 capacity, the digit count of
-        /// the entry's PICTURE, enforced by the store through the counter's profile). When
-        /// that evaluation or store is a size error, a sum past the capacity, an intermediate past the Int128
-        /// carrier, a PROHIBITED-inexact transfer, the counter is left unchanged (§2023:14.7.5 GRL2.1, with the phrase,
-        /// "the values of all of the resultant data items remain unchanged from the values they had at the start
-        /// of the execution of the arithmetic statement") and the size error indicator is set. Returns false on a
-        /// size error.</summary>
-        public bool Add(Func<Int128, Int128> apply)
-        {
-            Int128 next;
-            try { next = apply(Current()); }
-            catch (Exception e) when (e is CobolSizeError or OverflowException)
-            {
-                ExceptionState.EndArguments(0);   // the size error may have left a function's arguments
-                SizeError = true;
-                return false;
-            }
-            Value = next;
-            Image = null;
-            return true;
-        }
-
-        /// <summary>The counter's content as the addition's first operand (GR3: "consistent with the general rules of
-        /// the ADD statement"): its value, or (when a store left characters that are not a numeric image) their
-        /// decode through the one checked sending read, which sets EC-DATA-INCOMPATIBLE (§2023:14.6.13.2 GR2: "the
-        /// content of a numeric sending item … would evaluate to false in a numeric class condition").</summary>
-        private Int128 Current() => Image is null ? Value : NumericImage.ParseImageSending(Image, ImageProfile);
-
-        /// <summary>The counter's character image under its GR1 <paramref name="profile"/>: the characters a store left
-        /// (<see cref="Image"/>), else its value's DISPLAY image.</summary>
-        public string ImageOf(in NumProfile profile) => Image ?? NumericImage.FormatImage(Value, profile);
-
-        /// <summary>A procedure-division store of the counter's character image (GR12): a valid numeric image becomes the
-        /// counter's value; the characters are kept as they were stored (<see cref="Image"/>) unless they are the value's
-        /// own image, so a valid but non-canonical image (a plain digit in the sign position, a negative zero) reads
-        /// back character for character (§2023:8.4.3.3.4 GR5).</summary>
-        public void Store(string image, in NumProfile profile)
-        {
-            Value = NumericImage.ParseImage(image, profile);
-            Image = image == NumericImage.FormatImage(Value, profile) ? null : image;
-            ImageProfile = profile;
-        }
-
-        /// <summary>GR2 / §2023:14.9.21.4 GR1a: the counter set to zero and its size error indicator unset.</summary>
-        public void Reset()
-        {
-            Value = 0;
-            Image = null;
-            SizeError = false;
-        }
+        public SumCounter Counter { get; } = counter;
 
         /// <summary>The clause's <c>SUM … [UPON …]</c> groups in written order, each with its own UPON filter.</summary>
         public List<SumTerm> Terms { get; } = [];
@@ -161,7 +85,7 @@ internal sealed class SumCounters(CobolReport report)
             throw new InvalidOperationException(
                 $"report '{_report.Name}': sum counter {id} registered out of order (expected {_sums.Count}) — the "
                 + "counter's identity is its entry's ordinal (ISO §2023:13.18.54.4 GR1)");
-        _sums.Add(new SumEntry(resetLevel, printedIn, presentSlot));
+        _sums.Add(new SumEntry(_state.Sum(id), resetLevel, printedIn, presentSlot));
     }
 
     /// <summary>Register one <c>SUM … [UPON …]</c> group of counter <paramref name="id"/> (<see cref="CobolReport.AddSumTerm"/>).</summary>
@@ -206,14 +130,14 @@ internal sealed class SumCounters(CobolReport report)
 
     /// <summary>The one addition into a SUM counter (§2023:13.18.54.4 GR3, "Each addition is tested for size error; if a
     /// size error occurs, the EC-REPORT-SUM-SIZE exception condition is set to exist"): the GENERATE accumulation, a
-    /// rolled addition and a GENERATE-driven one from another report all reach <see cref="SumEntry.Add"/> through it, so
+    /// rolled addition and a GENERATE-driven one from another report all reach <see cref="SumCounter.Add"/> through it, so
     /// they fail identically.</summary>
     private void Accumulate(int sumId, Func<Int128, Int128> apply)
     {
-        // The addition always sets the entry's size error indicator (SumEntry.Add). Raising at the addition is the 2014 and
+        // The addition always sets the entry's size error indicator (SumCounter.Add). Raising at the addition is the 2014 and
         // later rule; §2002:13.16.52.3 GR3 stops at the indicator and GR4 raises when the item is presented (Presentable;
         // DialectBehavior.SumSizeErrorRaisedAtAddition).
-        if (!_sums[sumId].Add(apply) && DialectBehaviors.IsActive(DialectBehavior.SumSizeErrorRaisedAtAddition, _report.Edition))
+        if (!_sums[sumId].Counter.Add(apply) && DialectBehaviors.IsActive(DialectBehavior.SumSizeErrorRaisedAtAddition, _report.Edition))
             ExceptionState.RaiseIfEnabled(CheckedCondition.ReportSumSize, $"report {_report.Name}: an addition into sum counter {sumId + 1} is a size "
                 + "error (ISO §2023:13.18.54.4 GR3)");
     }
@@ -261,30 +185,30 @@ internal sealed class SumCounters(CobolReport report)
     }
 
     /// <summary>Counter <paramref name="id"/>'s character image under its GR1 <paramref name="profile"/> (<see cref="CobolReport.SumImage(int, in NumProfile)"/>).</summary>
-    internal string Image(int id, in NumProfile profile) => _sums[id].ImageOf(profile);
+    internal string Image(int id, in NumProfile profile) => _sums[id].Counter.ImageOf(profile);
 
     /// <summary>The image of the occurrence <paramref name="subscripts"/> select (<see cref="SumOccurrence"/>); zero's image
     /// after an out-of-range subscript raised EC-BOUND-SUBSCRIPT.</summary>
     internal string Image(int baseId, ReadOnlySpan<int> extents, ReadOnlySpan<Occurrence> subscripts, in NumProfile profile) =>
         SumOccurrence(baseId, extents, subscripts) is int id and >= 0
-            ? _sums[id].ImageOf(profile)
+            ? _sums[id].Counter.ImageOf(profile)
             : NumericImage.FormatImage(Int128.Zero, profile);
 
-    /// <summary>A procedure-division store into counter <paramref name="id"/> (GR12; <see cref="SumEntry.Store"/>).</summary>
-    internal void SetImage(int id, string image, in NumProfile profile) => _sums[id].Store(image, profile);
+    /// <summary>A procedure-division store into counter <paramref name="id"/> (GR12; <see cref="SumCounter.Store"/>).</summary>
+    internal void SetImage(int id, string image, in NumProfile profile) => _sums[id].Counter.Store(image, profile);
 
     /// <summary>A store into the occurrence <paramref name="subscripts"/> select; nothing after an out-of-range subscript
     /// raised EC-BOUND-SUBSCRIPT.</summary>
     internal void SetImage(int baseId, ReadOnlySpan<int> extents, ReadOnlySpan<Occurrence> subscripts, string image,
                            in NumProfile profile)
     {
-        if (SumOccurrence(baseId, extents, subscripts) is int id and >= 0) _sums[id].Store(image, profile);
+        if (SumOccurrence(baseId, extents, subscripts) is int id and >= 0) _sums[id].Counter.Store(image, profile);
     }
 
     /// <summary>§2023:14.9.21.4 GR1a: "All sum counters and all size error indicators are set to zero" by an INITIATE.</summary>
     internal void ResetAll()
     {
-        foreach (var s in _sums) s.Reset();
+        foreach (var s in _sums) s.Counter.Reset();
     }
 
     /// <summary>§2023:13.18.54.4 GR2: the end of the processing of control level <paramref name="level"/>'s control
@@ -292,7 +216,7 @@ internal sealed class SumCounters(CobolReport report)
     internal void ResetLevel(int level)
     {
         foreach (var s in _sums)
-            if (s.ResetLevel == level) s.Reset();
+            if (s.ResetLevel == level) s.Counter.Reset();
     }
 
     /// <summary>ISO §2023:13.18.54.4 GR4: may sum counter <paramref name="id"/> be moved to its printable item? True
@@ -305,7 +229,7 @@ internal sealed class SumCounters(CobolReport report)
     {
         // §1985:XIII.3.19.4 GR4 has no size error indicator: the counter is moved to the printable item by the rules of MOVE,
         // and nothing is raised (DialectBehavior.SumSizeErrorBlanksPrintableItem).
-        if (!_sums[id].SizeError
+        if (!_sums[id].Counter.SizeError
             || !DialectBehaviors.IsActive(DialectBehavior.SumSizeErrorBlanksPrintableItem, _report.Edition)) return true;
         ExceptionState.RaiseIfEnabled(CheckedCondition.ReportSumSize, $"report {_report.Name}: sum counter {id + 1} is presented with its size error "
             + "indicator set (ISO §2023:13.18.54.4 GR4)");
@@ -322,6 +246,91 @@ internal sealed class SumCounters(CobolReport report)
     {
         foreach (var s in _sums)
             if (s.ResetLevel < 0 && ReferenceEquals(s.PrintedIn, group) && group.IsPresent(s.PresentSlot))
-                s.Reset();
+                s.Counter.Reset();
+    }
+}
+
+/// <summary>The sum counter of one SUM entry occurrence (ISO §2023:13.18.54.4 GR1): an unscaled integer accumulation at the counter's scale
+/// (the digits derived from the entry's PICTURE) and its size error indicator.</summary>
+internal sealed class SumCounter
+{
+    /// <summary>The counter's content, unscaled at its own scale. The carrier is <see cref="Int128"/>, the
+    /// widest native fixed-point carrier the compiler uses (the 19-38-digit tier of <c>PicInfo.Carrier</c>),
+    /// not a <c>long</c>. GR1 derives the counter's digit count from the
+    /// entry's PICTURE, and a numeric PICTURE may describe up to 31 digit positions (§2023:13.18.40.3 SR14), so
+    /// a <c>long</c> (18 digits) would wrap a 20-digit total modulo 2^64 or report a false size error.</summary>
+    public Int128 Value;
+
+    /// <summary>The counter's character cell, held only while it is not its value's own image.
+    /// The counter is a signed USAGE DISPLAY item (docs/conformance A.4.11), so a procedure-division store of
+    /// characters, through a reference modifier (§2023:8.4.3.3.4 GR5: "a subset of the data item referenced by
+    /// identifier-1"), or a pre-2023 figurative fill, puts those characters in it, a non-digit included, exactly
+    /// as it would in a stored item. <see cref="Value"/> alone cannot hold them, so they are kept here, with
+    /// <see cref="Value"/> the image's lenient decode, until a numeric store replaces the content. A reference to
+    /// the content while they are not a valid numeric image is §2023:14.6.13.2 GR2's incompatible data (<see cref="Current"/>).</summary>
+    public string? Image;
+
+    /// <summary>The counter's GR1 profile <see cref="Image"/> was stored under (the decode it is read back with).</summary>
+    public NumProfile ImageProfile;
+
+    /// <summary>ISO §2023:13.18.54.4 GR1: "Each entry containing a SUM clause establishes an independent sum
+    /// counter AND SIZE ERROR INDICATOR". Set by an addition that is a size error (GR3);
+    /// unset with the counter's reset, at INITIATE (§2023:14.9.21.4 GR1a) and at the end of the group that
+    /// prints it or of its RESET level's control footing (GR2). While it is set the printable item is filled
+    /// with spaces (GR4).</summary>
+    public bool SizeError;
+
+    /// <summary>ISO §2023:13.18.54.4 GR3, one addition "consistent with the general rules of the ADD statement with
+    /// the ON SIZE ERROR phrase": <paramref name="apply"/> is the compiler's own ADD evaluation of the group's
+    /// addends into this counter (the counter's content, then the addends, summed at the wider of their scales
+    /// and stored once at the counter's scale with its ROUNDED mode and its GR1 capacity, the digit count of
+    /// the entry's PICTURE, enforced by the store through the counter's profile). When
+    /// that evaluation or store is a size error, a sum past the capacity, an intermediate past the Int128
+    /// carrier, a PROHIBITED-inexact transfer, the counter is left unchanged (§2023:14.7.5 GRL2.1, with the phrase,
+    /// "the values of all of the resultant data items remain unchanged from the values they had at the start
+    /// of the execution of the arithmetic statement") and the size error indicator is set. Returns false on a
+    /// size error.</summary>
+    public bool Add(Func<Int128, Int128> apply)
+    {
+        Int128 next;
+        try { next = apply(Current()); }
+        catch (Exception e) when (e is CobolSizeError or OverflowException)
+        {
+            ExceptionState.EndArguments(0);   // the size error may have left a function's arguments
+            SizeError = true;
+            return false;
+        }
+        Value = next;
+        Image = null;
+        return true;
+    }
+
+    /// <summary>The counter's content as the addition's first operand (GR3: "consistent with the general rules of
+    /// the ADD statement"): its value, or (when a store left characters that are not a numeric image) their
+    /// decode through the one checked sending read, which sets EC-DATA-INCOMPATIBLE (§2023:14.6.13.2 GR2: "the
+    /// content of a numeric sending item … would evaluate to false in a numeric class condition").</summary>
+    private Int128 Current() => Image is null ? Value : NumericImage.ParseImageSending(Image, ImageProfile);
+
+    /// <summary>The counter's character image under its GR1 <paramref name="profile"/>: the characters a store left
+    /// (<see cref="Image"/>), else its value's DISPLAY image.</summary>
+    public string ImageOf(in NumProfile profile) => Image ?? NumericImage.FormatImage(Value, profile);
+
+    /// <summary>A procedure-division store of the counter's character image (GR12): a valid numeric image becomes the
+    /// counter's value; the characters are kept as they were stored (<see cref="Image"/>) unless they are the value's
+    /// own image, so a valid but non-canonical image (a plain digit in the sign position, a negative zero) reads
+    /// back character for character (§2023:8.4.3.3.4 GR5).</summary>
+    public void Store(string image, in NumProfile profile)
+    {
+        Value = NumericImage.ParseImage(image, profile);
+        Image = image == NumericImage.FormatImage(Value, profile) ? null : image;
+        ImageProfile = profile;
+    }
+
+    /// <summary>GR2 / §2023:14.9.21.4 GR1a: the counter set to zero and its size error indicator unset.</summary>
+    public void Reset()
+    {
+        Value = 0;
+        Image = null;
+        SizeError = false;
     }
 }

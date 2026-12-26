@@ -13,11 +13,11 @@ public enum FileRetryKind
     /// the run unit after <c>RetryDiscipline.RetryInterval</c> (A.1 item 165); a zero or negative n makes no further
     /// attempt (GR4a).</summary>
     Times,
-    /// <summary>RETRY FOR n SECONDS: a timeout period clamped by GR2 to the implementor's maximum meaningful
-    /// value, which WiseOwl COBOL defines as ZERO (Annex A.1 item 166, recorded in docs/conformance/7). The
-    /// period is therefore zero-length, no further attempt is made, and the conflict's own §2023:9.1.13 status stands.
-    /// (The ground for that value, that no holder could release during a wait, holds only for this run
-    /// unit's own connectors.)</summary>
+    /// <summary>RETRY FOR n SECONDS: attempts during a timeout period of n seconds (GR2; A.1 item 166), each after
+    /// <c>RetryDiscipline.RetryInterval</c> and the last at the period's end, while the holder is outside the run unit. Against a
+    /// holder inside it, which cannot release while the statement runs, one re-check. A zero or negative n makes no further
+    /// attempt (GR4a). The conflict's own §2023:9.1.13 status stands when no attempt completes the operation. The amount
+    /// passed with it is in milliseconds.</summary>
     Seconds,
     /// <summary>RETRY FOREVER: GR3: attempts until the operation completes, waiting between attempts while the
     /// holder is outside the run unit. A holder inside it (another file connector of this run unit) can never

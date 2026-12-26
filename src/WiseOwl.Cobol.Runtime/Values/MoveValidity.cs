@@ -36,27 +36,51 @@ public enum Table16Category
     NumericEdited,
 }
 
-/// <summary>Which figurative-constant sender ISO §2023:14.9.25.3's figurative rules tell apart
-/// (<see cref="MoveValidity.FigurativeRefusal"/>): SR5's SPACE arm, SR6's ZERO, and SR7's exemption for a sender whose
-/// associated characters are all boolean characters. Every other figurative constant and ALL literal is
-/// <see cref="Other"/>.</summary>
+/// <summary>What the figurative rules of ISO §2023:14.9.25.3 (SR5 to SR7) and of §2023:8.3.3.6.3 (SR3) read of a figurative-constant sender
+/// (<see cref="MoveValidity.NumericRuleOf"/>, <see cref="MoveValidity.FigurativeRefusal"/>). The facts are independent of each other:
+/// <c>ALL "10"</c> is an ALL literal of boolean characters, of digits, and longer than one character.</summary>
+[Flags]
 public enum FigurativeSender
 {
-    /// <summary>A figurative constant or ALL literal that none of the other members names.</summary>
+    /// <summary>A figurative constant or ALL literal of which none of the other facts holds: QUOTE, HIGH-VALUE, LOW-VALUE, a symbolic-character,
+    /// or ALL of one character that is no digit.</summary>
     Other = 0,
     /// <summary>The figurative constant ZERO (ZEROS, ZEROES, ALL ZERO): SR6's sender, and boolean zeros in a boolean
     /// context (§2023:8.3.3.6.4 GR4), so SR7 lets it into a boolean receiver.</summary>
-    Zero,
+    Zero = 1,
     /// <summary>The figurative constant SPACE (SPACES, ALL SPACE): the one figurative constant §2023:14.9.25.3 SR5 keeps out
     /// of a numeric or numeric-edited receiver at every edition.</summary>
-    Space,
+    Space = 2,
     /// <summary>An ALL literal every one of whose characters is a boolean character ('0' or '1'), which SR7 lets into a
     /// boolean receiver.</summary>
-    BooleanCharacters,
+    BooleanCharacters = 4,
+    /// <summary>An ALL literal "containing only digits", which SR5 lets into an integer numeric receiver.</summary>
+    Digits = 8,
+    /// <summary>An ALL literal longer than one character, which §2023:8.3.3.6.3 SR3 associates with no numeric or numeric-edited item.</summary>
+    MultiCharacter = 16,
+    /// <summary>Not a fact of the constant but of the compilation that wrote it: it accepts the moves its edition removed (<c>--permissive</c>), so the rules that
+    /// hold from an edition on do not refuse this sender (<see cref="MoveValidity.FigurativeRefusal"/>).</summary>
+    RemovedMovesAccepted = 32,
+}
+
+/// <summary>Which rule decides a figurative constant sent to a numeric or numeric-edited item (<see cref="MoveValidity.NumericRuleOf"/>).</summary>
+public enum NumericFigurativeRule
+{
+    /// <summary>None of them: the receiver is no numeric or numeric-edited item, or the sender is ZERO, which is a numeric value there.</summary>
+    None = 0,
+    /// <summary>§2023:14.9.25.3 SR5's SPACE, prohibited at every edition.</summary>
+    Space,
+    /// <summary>§2023:8.3.3.6.3 SR3: an ALL literal longer than one character, prohibited from COBOL-2002.</summary>
+    MultiCharacterAll,
+    /// <summary>§2023:14.9.25.3 SR5's exception, an ALL literal of digits to an integer numeric item: permitted at every edition, obsolete in COBOL-2023.</summary>
+    DigitsToInteger,
+    /// <summary>The rest of §2023:14.9.25.3 SR5 ("the move of an alphanumeric figurative constant … to either a numeric item or a numeric-edited item is
+    /// prohibited"), prohibited from COBOL-2023.</summary>
+    Alphanumeric,
 }
 
 /// <summary>The citation of each rule <see cref="MoveValidity"/> states, as the edition in force numbers it (a
-/// diagnostic cites the rule of the edition the program compiles under). The rule texts are the runtime's, the editions are the
+/// diagnostic cites the rule of the edition the program compiles under), and null for a rule that edition does not have. The rule texts are the runtime's, the editions are the
 /// compiler's, so the compiler hands the citations in: <see cref="Iso2002"/> and <see cref="Iso2014"/> at those editions
 /// (<c>ConformanceClauses.Move</c> carries each edition's), <see cref="Iso2023"/> at COBOL-2023 and for the run time,
 /// where nothing is shown, and for COBOL-85 the paragraphs of its MOVE statement (§1985:VI.6.19.4 general rule 3) that say what
@@ -70,27 +94,31 @@ public enum FigurativeSender
 /// <param name="NumericToAlphabetic">Table 16: a numeric or numeric-edited sender to an alphabetic receiver.</param>
 /// <param name="Noninteger">Table 16: a noninteger numeric sender to an alphanumeric or alphanumeric-edited receiver.</param>
 /// <param name="Table16">Table 16 for every other cell (the national and boolean rows and columns).</param>
+/// <param name="MultiCharacterAll">§2023:8.3.3.6.3 SR3: an ALL literal longer than one character with a numeric or numeric-edited item, which every edition from
+/// COBOL-2002 prohibits.</param>
+/// <param name="AlphanumericFigurative">SR5 past SPACE: every other alphanumeric figurative constant to a numeric or numeric-edited item, which COBOL-2023 prohibits
+/// (§2023:E.2 item 1) and no earlier edition does, so it is null in theirs.</param>
 public sealed record MoveCitations(string Space, string Zero, string Boolean, string BinaryWidth, string ToNumeric,
-    string NumericToAlphabetic, string Noninteger, string Table16)
+    string NumericToAlphabetic, string Noninteger, string Table16, string? MultiCharacterAll, string? AlphanumericFigurative)
 {
     /// <summary>The citations of ISO §2023:14.9.25.3.</summary>
     public static readonly MoveCitations Iso2023 = new(
         "ISO §2023:14.9.25.3 SR5", "ISO §2023:14.9.25.3 SR6", "ISO §2023:14.9.25.3 SR7", "ISO §2023:14.9.25.3 SR8",
         "ISO §2023:14.9.25.3 SR10, Table 16", "ISO §2023:14.9.25.3 SR10, Table 16", "ISO §2023:14.9.25.3 SR10, Table 16",
-        "ISO §2023:14.9.25.3 SR10, Table 16");
+        "ISO §2023:14.9.25.3 SR10, Table 16", MultiCharacterAll: "ISO §2023:8.3.3.6.3 SR3", AlphanumericFigurative: "ISO §2023:14.9.25.3 SR5");
 
     /// <summary>The citations of ISO §2002:14.8.24.2: SR5 to SR7 as printed, and SR8, which closes with Table 17, "Validity of types of
     /// MOVE statements".</summary>
     public static readonly MoveCitations Iso2002 = new(
         "ISO §2002:14.8.24.2 SR5", "ISO §2002:14.8.24.2 SR6", "ISO §2002:14.8.24.2 SR7", "ISO §2002:14.8.24.2 SR8",
         "ISO §2002:14.8.24.2 SR8, Table 17", "ISO §2002:14.8.24.2 SR8, Table 17", "ISO §2002:14.8.24.2 SR8, Table 17",
-        "ISO §2002:14.8.24.2 SR8, Table 17");
+        "ISO §2002:14.8.24.2 SR8, Table 17", MultiCharacterAll: "ISO §2002:8.3.1.2.5.2 SR3", AlphanumericFigurative: null);
 
     /// <summary>The citations of ISO §2014:14.9.24.2, whose SR10 is the table's rule, Table 17.</summary>
     public static readonly MoveCitations Iso2014 = new(
         "ISO §2014:14.9.24.2 SR5", "ISO §2014:14.9.24.2 SR6", "ISO §2014:14.9.24.2 SR7", "ISO §2014:14.9.24.2 SR8",
         "ISO §2014:14.9.24.2 SR10, Table 17", "ISO §2014:14.9.24.2 SR10, Table 17", "ISO §2014:14.9.24.2 SR10, Table 17",
-        "ISO §2014:14.9.24.2 SR10, Table 17");
+        "ISO §2014:14.9.24.2 SR10, Table 17", MultiCharacterAll: "ISO §2014:8.3.1.2.5.2 SR3", AlphanumericFigurative: null);
 }
 
 /// <summary>
@@ -206,14 +234,9 @@ public static class MoveValidity
     /// is the context's choice, §2023:8.3.3.6.4 GR1, so the table cannot be the rule that refuses any of them), as the
     /// reason, or null:
     /// <list type="bullet">
-    /// <item>SR5's SPACE arm ("the move of an alphanumeric figurative constant (SPACE, …) to either a numeric item or a
-    /// numeric-edited item is prohibited"), the one arm of SR5 that holds at every edition. The 2002
-    /// text states it alone, "The figurative constant SPACE shall not be moved to a numeric or numeric-edited item"
-    /// (§2002:14.8.24.2 SR5; the same sentence is §2014:14.9.24.2 SR5), and its Annex G.1 item 2 names "any
-    /// figurative constant except SPACE" (§2002:G.1 item 2) as the archaic move. 1985 refuses it too: "The figurative constant SPACE,
-    /// an alphanumeric edited data item, or an alphabetic data item must not be moved to a numeric or numeric edited
-    /// data item." (§1985:VI.6.19.4 GR3a; VCR row 7.41). SR5's other arms (HIGH-VALUE, LOW-VALUE, QUOTE, an ALL literal) were permitted through 2014, so
-    /// they are edition rows rather than refusals, and <c>FigurativeAssociation.GateSr5</c> (compiler side) owns them.</item>
+    /// <item>SR5 and §2023:8.3.3.6.3 SR3, for a numeric or numeric-edited receiver, by the rule <see cref="NumericRuleOf"/> gives the pair. SPACE is refused at
+    /// every edition: "The figurative constant SPACE shall not be moved to a numeric or numeric-edited item" (§2002:14.8.24.2 SR5, §2014:14.9.24.2 SR5), and
+    /// 1985 refuses it too (§1985:VI.6.19.4 GR3a). The other arms hold where <paramref name="cites"/> has a citation of them.</item>
     /// <item>SR6: "The figurative constant ZERO shall not be moved to an alphabetic data item."</item>
     /// <item>SR7: "Any figurative constant for which the associated character or characters are not boolean characters
     /// shall not be moved to a boolean data item". ZERO is boolean zeros in a boolean context (§2023:8.3.3.6.4 GR4), and an
@@ -221,21 +244,48 @@ public static class MoveValidity
     /// </list>
     /// The one copy both the compiler's MOVE chain (<c>MoveTable16</c>) and the activation relations
     /// (<see cref="ArgumentConformance"/>, a figurative argument BY CONTENT, §2023:14.8.2.3.3 rule 2 d)) ask.
-    ///</summary>
-    /// <param name="sender">Which of the figurative senders the rules tell apart.</param>
+    /// <para>A move that an edition removed is one <c>--permissive</c> accepts, with a warning. The compiler reports it through the construct registry
+    /// (<c>FigurativeAssociation.GateSr5</c>, which asks <see cref="NumericRuleOf"/>), so its MOVE chain hands in citations without those rules, and an argument
+    /// of a permissive compilation says so (<see cref="FigurativeSender.RemovedMovesAccepted"/>).</para></summary>
+    /// <param name="sender">What the rules read of the figurative constant.</param>
     /// <param name="receiver">The receiving operand's heading.</param>
     /// <param name="cites">The citations of the edition in force; the run time passes the running element's.</param>
-    public static string? FigurativeRefusal(FigurativeSender sender, Table16Category receiver, MoveCitations cites) => receiver switch
+    public static string? FigurativeRefusal(FigurativeSender sender, Table16Category receiver, MoveCitations cites)
     {
-        _ when sender is FigurativeSender.Space && IsNumericColumn(receiver) =>
-            $"the figurative constant SPACE shall not be moved to a numeric or numeric-edited item ({cites.Space})",
-        Table16Category.Alphabetic when sender is FigurativeSender.Zero =>
-            $"the figurative constant ZERO shall not be moved to an alphabetic data item ({cites.Zero})",
-        Table16Category.Boolean when sender is not (FigurativeSender.Zero or FigurativeSender.BooleanCharacters) =>
-            "a figurative constant whose characters are not boolean characters shall not be moved to a boolean data "
-            + $"item ({cites.Boolean})",
-        _ => null,
-    };
+        bool holds = !sender.HasFlag(FigurativeSender.RemovedMovesAccepted);
+        return NumericRuleOf(sender, receiver) switch
+        {
+            NumericFigurativeRule.Space =>
+                $"the figurative constant SPACE shall not be moved to a numeric or numeric-edited item ({cites.Space})",
+            NumericFigurativeRule.MultiCharacterAll when holds && cites.MultiCharacterAll is { } cite =>
+                $"an ALL literal longer than one character shall not be associated with a numeric or numeric-edited item ({cite})",
+            NumericFigurativeRule.Alphanumeric when holds && cites.AlphanumericFigurative is { } cite =>
+                $"an alphanumeric figurative constant shall not be moved to a numeric or numeric-edited item ({cite})",
+            _ => receiver switch
+            {
+                Table16Category.Alphabetic when sender.HasFlag(FigurativeSender.Zero) =>
+                    $"the figurative constant ZERO shall not be moved to an alphabetic data item ({cites.Zero})",
+                Table16Category.Boolean when (sender & (FigurativeSender.Zero | FigurativeSender.BooleanCharacters)) is 0 =>
+                    "a figurative constant whose characters are not boolean characters shall not be moved to a boolean data "
+                    + $"item ({cites.Boolean})",
+                _ => null,
+            },
+        };
+    }
+
+    /// <summary>Which rule decides a figurative constant and a numeric or numeric-edited item: the one reading of §2023:14.9.25.3 SR5 with §2023:8.3.3.6.3 SR3.
+    /// The compiler gives each rule its edition row (<c>FigurativeAssociation.GateSr5</c>) and the activation relations its citation
+    /// (<see cref="FigurativeRefusal"/>), so a written MOVE, an argument whose formal the compiler knows and one checked at run time are classified alike.
+    /// <para>§2023:8.3.3.6.3 SR3 comes first: SR5's exception has no length qualifier, so <c>ALL "57"</c> to an integer item is inside what SR5 permits, and what
+    /// bars it is SR3.</para></summary>
+    /// <param name="sender">What the rules read of the figurative constant.</param>
+    /// <param name="receiver">The receiving operand's heading.</param>
+    public static NumericFigurativeRule NumericRuleOf(FigurativeSender sender, Table16Category receiver) =>
+        !IsNumericColumn(receiver) || sender.HasFlag(FigurativeSender.Zero) ? NumericFigurativeRule.None
+        : sender.HasFlag(FigurativeSender.Space) ? NumericFigurativeRule.Space
+        : sender.HasFlag(FigurativeSender.MultiCharacter) ? NumericFigurativeRule.MultiCharacterAll
+        : sender.HasFlag(FigurativeSender.Digits) && receiver is Table16Category.NumericInteger ? NumericFigurativeRule.DigitsToInteger
+        : NumericFigurativeRule.Alphanumeric;
 
     /// <summary>Table 16's "Numeric, Numeric-edited" column (and the three rows it pairs).</summary>
     private static bool IsNumericColumn(Table16Category c) =>

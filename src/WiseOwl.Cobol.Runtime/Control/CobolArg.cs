@@ -93,6 +93,12 @@ public readonly record struct CobolArg(CobolPassMode Mode, ManagedPointer Carrie
     [GeneratedCodeCallable]
     public ResultLength? Asked { get; init; }
 
+    /// <summary>Stated for an argument <c>ADDRESS OF FUNCTION identifier-1</c> passed by content or by value, whose function is located when it is
+    /// evaluated: whether the activating statement checks EC-FUNCTION-PTR-INVALID, for the SET that the activation performs into the
+    /// formal's record (<see cref="FunctionLanding"/>). Null for every other argument.</summary>
+    [GeneratedCodeCallable]
+    public bool? LocatedFunctionChecking { get; init; }
+
     /// <summary>The description facts of this item that a dynamic CALL can compare with the activated unit's own
     /// (<see cref="BoundaryItem"/>).</summary>
     public BoundaryItem Item => new(Num, Length, Description);

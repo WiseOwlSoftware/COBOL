@@ -76,7 +76,7 @@ internal static class ItemIdentification
             => EvaluatesBesidesItsAddress(((PlaceDecorator)place).Inner),
         MemberPlace m => PathEvaluates(m.Path),
         RedefViewPlace v => PathEvaluates(v.Backing),
-        RenamesPlace or CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or DebugRegisterPlace
+        RenamesPlace or CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or LinageCounterPlace or DebugRegisterPlace
             or ExceptionObjectPlace => false,
     };
 
@@ -120,7 +120,7 @@ internal static class ItemIdentification
             ? [new BoundsTest(place is RefModPlace ? "EC-BOUND-REF-MOD" : "EC-BOUND-ODO", null, null, null, place)] : Enumerable.Empty<BoundsTest>()),
         TableAllPlace or NumericImagePlace or NationalBytesPlace or GroupImagePlace or BitImagePlace or NatImagePlace
             => BoundsTests(((PlaceDecorator)place).Inner),
-        RenamesPlace or CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or DebugRegisterPlace or ExceptionObjectPlace => [],
+        RenamesPlace or CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or LinageCounterPlace or DebugRegisterPlace or ExceptionObjectPlace => [],
     };
 
     private static IEnumerable<BoundsTest> PathTests(AccessPath path, Place place) => path.Segments.SelectMany((s, i) => s switch
@@ -151,7 +151,7 @@ internal static class ItemIdentification
         TableAllPlace or NumericImagePlace or NationalBytesPlace or GroupImagePlace or BitImagePlace or NatImagePlace => place,
         // The kinds with no run-time address fragment of their own. One arm per Place kind, no discard: a new kind that carries a run-time
         // subscript is a compile error here, where a discard would return it unfrozen and IdentifiesAtRunTime would answer false for it.
-        RenamesPlace or CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or DebugRegisterPlace
+        RenamesPlace or CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or LinageCounterPlace or DebugRegisterPlace
             or ExceptionObjectPlace => place,
     };
 

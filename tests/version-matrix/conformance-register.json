@@ -663,7 +663,7 @@
   },
   {
    "key": "DOC-A.1-166",
-   "lead": "Internal representation: `9(1)V9(0)` — n = 1, m = 0** (GR2 requi"
+   "lead": "n = 5, m = 3, and the maximum meaningful value is 86,400 seconds"
   },
   {
    "key": "DOC-A.1-167",
@@ -5468,6 +5468,7 @@
   "D-SUBSTITUTE-LAST",
   "D-SUPER-RUNTIME-CLASS",
   "D-SWK",
+  "D-SYNTAX-ERROR-LIMIT",
   "D-TABLE-21-WIDER-ARGUMENTS",
   "D-TERMINATION-STATUS",
   "D-TFD1",

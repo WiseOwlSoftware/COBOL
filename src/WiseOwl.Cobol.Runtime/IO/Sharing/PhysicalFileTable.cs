@@ -148,14 +148,14 @@ internal sealed class PhysicalFileTable
         _byIdentity.Clear();
     }
 
-    /// <summary>How many record locks this run unit holds, on all its physical files: what §2023:12.4.5.9.4 GR7's run-unit maximum
-    /// counts (<see cref="RecordLockTable.Preflight"/>).</summary>
+    /// <summary>How many record locks of this run unit, on all its physical files, §2023:12.4.5.9.4 GR7's run-unit maximum
+    /// counts (<see cref="RecordLockTable.Preflight"/>): every one but those of a connector under commit control.</summary>
     internal int RunUnitLocks()
     {
         int n = 0;
-        foreach (var st in _byIdentity.Values) n += st.Locks.Count;
+        foreach (var st in _byIdentity.Values) n += st.Locks.CountedLocks;
         foreach (var st in _byHost.Values)
-            if (st.Identity is null) n += st.Locks.Count;   // the others are counted above
+            if (st.Identity is null) n += st.Locks.CountedLocks;   // the others are counted above
         return n;
     }
 }

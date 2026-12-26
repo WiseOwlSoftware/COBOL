@@ -173,7 +173,7 @@ public sealed class OoClassTable
     /// it is what the table's own later question about a definition (<see cref="MethodDefinedBy"/>) reads.</summary>
     private readonly SourceMap _sources;
 
-    /// <summary>The one writer of the §2023:11.6.3 SR5 PRESENTED-PROTOTYPE choice. For each method-name an interface
+    /// <summary>The one writer of the §2023:11.6.3 SR5 PRESENTED-PROTOTYPE choice. For each method-name, the externalized one, an interface
     /// inherits from several interfaces and does not declare itself, the prototype every other one conforms to (<see cref="OoConformance.InheritedPrototypeMismatches"/>)
     /// is what the interface presents (<see cref="ObjectClassNames.ChooseInheritedPrototype"/>): <see cref="ObjectClassNames.AllPrototypes"/>
     /// answers it from then on, and the IMPLEMENTS check, INVOKE binding, <c>StorageFormPass</c> and the emitter's
@@ -268,6 +268,7 @@ public sealed class OoClassTable
     /// do the standard class BASE's runtime types (the SUPER contract), so no SUPER is refused.</summary>
     internal void ResolveSuperCalls(EditionInfo edition)
     {
+        var universal = new UniversalAnswers(edition);
         foreach (var cls in Classes.Where(c => c.Origin is OoSymbolOrigin.Source))
         {
             // Each definition the class's emitted type carries, nearest first: the class itself, then each copy (an imported class's
@@ -303,7 +304,7 @@ public sealed class OoClassTable
             foreach (bool factory in new[] { false, true })
                 foreach (var key in cls.NamesAnsweredHere(factory))
                 {
-                    if (UniversalAnswer(cls, key, factory, edition) is not { } methods) continue;
+                    if (universal.Of(cls, key, factory) is not { } methods) continue;
                     cls.RecordUniversalSearch(new MethodSearchByName(factory, methods, OoConformance.MembersHoldResults(this, edition, methods)));
                     foreach (var m in methods)
                         if (methods.Count > 1 || !ReferenceEquals(cls.SelfCallReach(0, m.Slot), m)) Reach(cls, 0, m);
@@ -323,37 +324,6 @@ public sealed class OoClassTable
         {
             if (!cls.SuperCallReaches(position, method)) RecordTarget(cls, method);
         }
-    }
-
-    /// <summary>What a class's own universal dispatch asks for a name it can answer (<see cref="OoClassSymbol.NamesAnsweredHere"/>), or null when
-    /// the dispatch it inherits answers it. Several methods of the name an invocation can bind are asked here, in resolution order
-    /// (<see cref="MethodRoster.Candidates"/>). One method that overrides none is asked here too. One that overrides another is
-    /// delivered by C# dispatch from the section below, which calls <c>this.M(…)</c>, unless that section would ask it by another
-    /// method's words: its descriptions differ (COBOL-2002 relates an override to its method by name, §2002:11.6.2 SR3, so its
-    /// returning item can be of a subclass; the bound method's own descriptions are the ones §2002:14.8.22.3 GR7c compares), or the two do
-    /// not check EC-OO-UNIVERSAL alike ("in both the activated method and the activating runtime element", §2023:14.9.23.4 GR7c).</summary>
-    private static IReadOnlyList<OoMethodSymbol>? UniversalAnswer(OoClassSymbol cls, ExternalizedMethodName key, bool factory, EditionInfo edition)
-    {
-        if (!cls.NamesAnsweredHere(factory).Contains(key)) return null;
-        var candidates = MethodRoster.Of(cls, factory).Candidates(key);
-        if (candidates.Count > 1) return candidates;
-        if (candidates is not [{ Standard: StandardMethod.None } only] || cls.SelfCallReach(0, only.Slot) is not { } bound) return null;
-        if (ReferenceEquals(bound.Owner, cls) && cls.BaseCallReach(0, bound.Slot) is null) return [bound];
-        return Below(cls) is { } section && !AskedAlike(bound, section) ? [bound] : null;
-
-        // The method whose section the dispatch below the class's own type asks: a copy has one for a method that overrides nothing there.
-        OoMethodSymbol? Below(OoClassSymbol c)
-        {
-            var copies = c.CopiedSuperclasses();
-            for (int k = 1; k <= copies.Count; k++)
-                if (copies[k - 1].OwnMethod(key, factory) is { } m && c.CopyRenders(k, m) && c.BaseCallReach(k, m.Slot) is null) return m;
-            return c.EmittedBase is { } b ? UniversalAnswer(b, key, factory, edition)?[0] ?? Below(b) : null;
-        }
-
-        bool AskedAlike(OoMethodSymbol a, OoMethodSymbol b) =>
-            a.Checking.OoUniversalChecking == b.Checking.OoUniversalChecking
-            && a.Binding is { } x && b.Binding is { } y && x.Formals.Count == y.Formals.Count && (x.Returning is null) == (y.Returning is null)
-            && x.SignatureItems.Zip(y.SignatureItems).All(p => OoConformance.SignatureDifference(p.First, p.Second, "", "", edition) is null);
     }
 
     /// <summary>Make the definition of <paramref name="method"/> callable on an object of <paramref name="cls"/> whatever C# dispatch of

@@ -61,9 +61,9 @@ internal sealed class ReportWriterConstructGate(ConformanceWalk walk) : Construc
         string? form = ctx.reportColumnOperand().Length > 1 ? "the multiple COLUMN clause form"
             : ctx.reportColumnOperand().Any(o => o.reportRelativeSign() is not null) ? "the relative (PLUS) COLUMN operand"
             : ctx.reportColumnAlignment() is { } aligned   // the §2023:13.18.14.4 GR6 alignment phrase
-                ? $"the {aligned.GetText().ToUpperInvariant()} alignment word of the COLUMN clause"
+                ? $"the {WrittenSource.Of(aligned).ToUpperInvariant()} alignment word of the COLUMN clause"
             : (ctx.COL() ?? ctx.COLS() ?? ctx.COLUMNS() ?? ctx.NUMBERS()) is { } spelled
-                ? $"the {spelled.GetText().ToUpperInvariant()} spelling of the COLUMN clause"
+                ? $"the {WrittenSource.Of(spelled).ToUpperInvariant()} spelling of the COLUMN clause"
             : null;
         if (form is not null)
             Check(Constructs.ReportMultiColumn2002, form + " (report group description)");
@@ -129,7 +129,7 @@ internal sealed class ReportWriterConstructGate(ConformanceWalk walk) : Construc
         {
             using var _ = Sink.At(word.Symbol);
             Check(Constructs.ReportControlOperandForms2002,
-                $"the word {word.GetText().ToUpperInvariant()} before a TYPE clause's control operand (report group description)");
+                $"the word {WrittenSource.Of(word).ToUpperInvariant()} before a TYPE clause's control operand (report group description)");
         }
         if (ctx.dataReference() is { } name)
             CheckCobol85ControlName(name, "TYPE clause's control operand (report group description)", mayBeQualified: false);
@@ -202,7 +202,7 @@ internal sealed class ReportWriterConstructGate(ConformanceWalk walk) : Construc
     {
         string? form = ctx.reportLineOperand().Length > 1 ? "the multiple LINE clause form"
             : (ctx.LINES() ?? ctx.NUMBERS() ?? ctx.ARE()) is { } spelled
-                ? $"the {spelled.GetText().ToUpperInvariant()} spelling of the LINE clause"
+                ? $"the {WrittenSource.Of(spelled).ToUpperInvariant()} spelling of the LINE clause"
             : null;
         if (form is not null)
             Check(Constructs.ReportMultiLine2002, form + " (report group description)");

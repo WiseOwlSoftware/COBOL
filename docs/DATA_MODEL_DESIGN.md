@@ -265,14 +265,21 @@ length phrase whose operand is described later waits when reached in order; when
 whole record (its 01/77 entry up to the next 01/77/constant entry, 66 and 88 entries included) is bound then through
 the same `BindEntries` walk with `outOfOrder: true` and parked, and the section's own walk places the parked roots at
 their source position (`DescriptionDemand.cs`), so `Roots`, a file's record list and every post-build pass see
-source order. The SR4 cycle is an item whose own description, or an ancestor group's, is open where the constant is
+source order. While that record binds, the constants being evaluated wait again (`ConstantEntryBinder.WhileWaiting`),
+because another of its entries may use one of them without a cycle; the entry that does evaluates it. The SR4 cycle is an item whose own description, or an ancestor group's, is open where the constant is
 referenced (`IsBeingDescribed`, `IsDescriptionOpen`). An operand described later INSIDE the record that is still open
 binds ahead at the granularity of its own ENTRY (`BindLaterEntriesOfOpenRecord`): the entry with its
 subordinate run, and each group entry between it and its nearest already-bound ancestor ALONE, each LINKED to its
 parent at once (so qualification, the OCCURS depth and the ancestor screens see the real chain) but joined to the
 parent's members only when the walk reaches it (`TakePreboundEntry` → the walk's one `AttachToHierarchy` tail), so
 member order stays source order; a group bound alone is completed — its remaining subordinates bound under it — before
-anything measures it (`CompletePreboundGroup`). An operand SUBORDINATE to the very entry whose OCCURS bound references
+anything measures it (`CompletePreboundGroup`). A level-66 item of the open record cannot be bound ahead, because it follows the
+record's last entry (§2023:13.18.45.3 SR2), so it is measured from the record as written (`RecordOutline`): its operands are
+identified in the tree of the entries, only the entries whose sizes the area from data-name-2 through data-name-3 needs are bound
+ahead, and `RenamesWindowTiler` measures them, so an entry the area does not need may take its size from the constant.
+A TYPE or SAME AS clause copies its source whole, so it is not composed while the source is open (`OpenSourceOf`); the subordinate it will
+supply is identified in the same outline, which follows the clause into the open description, and measured there. An
+operand SUBORDINATE to the very entry whose OCCURS bound references
 the constant links to that entry's item: a data description entry's item is created, attached and recorded BEFORE its
 table bounds are evaluated (`BindTableBounds`; `DataItem.TableBoundsPending` keeps it a table meanwhile, so the operand's
 subscripts are screened against the real dimensions), with the entry's description still open, so measuring the entry

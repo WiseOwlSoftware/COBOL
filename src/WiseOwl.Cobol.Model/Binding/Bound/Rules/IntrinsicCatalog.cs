@@ -54,10 +54,13 @@ public static class IntrinsicCatalog
 
     /// <summary>The catalog: a row for every function, which states what the function is and never its name or its edition window
     /// (<see cref="IntrinsicFunctionNames"/> has those).</summary>
-    private static readonly FunctionTable<IntrinsicSig> Table = new(function => Build(function) with
+    private static readonly FunctionTable<IntrinsicSig> Table = new(function =>
     {
-        Id = function,
-        Window = IntrinsicFunctionNames.WindowOf(function),
+        var row = Build(function);
+        if (row.Schema is { } schema && row.MaxArgs == Unbounded != schema.Repeated is not null)
+            throw new InvalidOperationException($"IntrinsicCatalog: {function} takes {(row.MaxArgs == Unbounded ? "any number of" : "a limited number of")} "
+                + "arguments, and its schema says otherwise (ArgSchema.Repeating)");
+        return row with { Id = function, Window = IntrinsicFunctionNames.WindowOf(function) };
     });
 
     /// <summary>Every function's row.</summary>
@@ -132,7 +135,7 @@ public static class IntrinsicCatalog
             Schema("§2023:15.9.3 AR1/AR3", [ArgClass.Numeric, ArgClass.Integer]),
             Domain: IntrinsicDomain.NonNegative, DomainRule: "§2023:15.9.3 rule 2", DomainRule1989: 2),
         IntrinsicFunction.PresentValue => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 2, Unbounded, IntrinsicBind.Runtime,   // §2023:15.74
-            Uniform(ArgClass.Numeric, "§2023:15.74.3 AR1"),   // argument-1 and argument-2 class numeric
+            Uniform(ArgClass.Numeric, "§2023:15.74.3 AR1").Repeating(2),   // argument-1 and argument-2 class numeric
             Domain: IntrinsicDomain.AboveMinusOne, DomainRule: "§2023:15.74.3 rule 2", DomainRule1989: 2),
         // RANDOM's argument is §2023:15.3 type 6, integer (Table 21 prints "Int1") and AR1 ("class numeric") is
         // only the class half of it, with AR2 ("zero or a positive integer") the value half (a
@@ -143,9 +146,9 @@ public static class IntrinsicCatalog
             ValueSource: IntrinsicValueSource.RunUnitState),
         // The statistical trio: "Argument-1 shall be of class numeric" (variadic tail form):
         IntrinsicFunction.StandardDeviation => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.86
-            Uniform(ArgClass.Numeric, "§2023:15.86.3 AR1")),
+            Uniform(ArgClass.Numeric, "§2023:15.86.3 AR1").Repeating(1)),
         IntrinsicFunction.Variance => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.98
-            Uniform(ArgClass.Numeric, "§2023:15.98.3 AR1")),
+            Uniform(ArgClass.Numeric, "§2023:15.98.3 AR1").Repeating(1)),
 
         // Exact numeric / integer family (unscaled Int128 at a known scale).
         // Partial by construction: §2023:15.36.3 AR1 is "an integer greater than or equal to zero". The Integer kind
@@ -167,34 +170,34 @@ public static class IntrinsicCatalog
         // AR1's "nor shall it be a strongly-typed group item" is the NotStrongGroup predicate and AR3's "argument-1 shall
         // not be a zero-length literal" the NoZeroLengthClause.
         IntrinsicFunction.Max => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.59.1
-            Uniform(ArgClass.Polymorphic, "§2023:15.59.3 AR1", CrossArgRule.AllSameClass, "§2023:15.59.3 AR2", "§2023:15.59.3 AR3")
+            Uniform(ArgClass.Polymorphic, "§2023:15.59.3 AR1", CrossArgRule.AllSameClass, "§2023:15.59.3 AR2", "§2023:15.59.3 AR3").Repeating(1)
                 .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.59.3 AR1")),
             Result: IntrinsicResultRule.FollowsUniformArguments, DeviceForm: FunctionDeviceForm.Argument, Length: IntrinsicResultLength.OfOneArgument),
         IntrinsicFunction.Min => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.63.1
-            Uniform(ArgClass.Polymorphic, "§2023:15.63.3 AR1", CrossArgRule.AllSameClass, "§2023:15.63.3 AR2", "§2023:15.63.3 AR3")
+            Uniform(ArgClass.Polymorphic, "§2023:15.63.3 AR1", CrossArgRule.AllSameClass, "§2023:15.63.3 AR2", "§2023:15.63.3 AR3").Repeating(1)
                 .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.63.3 AR1")),
             Result: IntrinsicResultRule.FollowsUniformArguments, DeviceForm: FunctionDeviceForm.Argument, Length: IntrinsicResultLength.OfOneArgument),
         // AR1's negative class list (Polymorphic) + "nor shall it be a strongly-typed group item" (the predicate);
         // AR2 no zero-length literal; AR3 all-same-class (ORD-MAX/ORD-MIN carry the cross rule MAX and MIN carry).
         IntrinsicFunction.OrdMax => new(IntrinsicType.Integer, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.71
-            Uniform(ArgClass.Polymorphic, "§2023:15.71.3 AR1", CrossArgRule.AllSameClass, "§2023:15.71.3 AR3", "§2023:15.71.3 AR2")
+            Uniform(ArgClass.Polymorphic, "§2023:15.71.3 AR1", CrossArgRule.AllSameClass, "§2023:15.71.3 AR3", "§2023:15.71.3 AR2").Repeating(1)
                 .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.71.3 AR1"))),
         IntrinsicFunction.OrdMin => new(IntrinsicType.Integer, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.72
-            Uniform(ArgClass.Polymorphic, "§2023:15.72.3 AR1", CrossArgRule.AllSameClass, "§2023:15.72.3 AR3", "§2023:15.72.3 AR2")
+            Uniform(ArgClass.Polymorphic, "§2023:15.72.3 AR1", CrossArgRule.AllSameClass, "§2023:15.72.3 AR3", "§2023:15.72.3 AR2").Repeating(1)
                 .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.72.3 AR1"))),
         IntrinsicFunction.Sum => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.88.1
-            Uniform(ArgClass.Numeric, "§2023:15.88.3 AR1"),
+            Uniform(ArgClass.Numeric, "§2023:15.88.3 AR1").Repeating(1),
             Result: IntrinsicResultRule.IntegerFollowsAllArguments),
         IntrinsicFunction.Mean => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.60
-            Uniform(ArgClass.Numeric, "§2023:15.60.3 AR1"),   // shall be of class numeric
+            Uniform(ArgClass.Numeric, "§2023:15.60.3 AR1").Repeating(1),   // shall be of class numeric
             DeviceForm: FunctionDeviceForm.Argument),
         IntrinsicFunction.Median => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.61
-            Uniform(ArgClass.Numeric, "§2023:15.61.3 AR1"),   // shall be of class numeric
+            Uniform(ArgClass.Numeric, "§2023:15.61.3 AR1").Repeating(1),   // shall be of class numeric
             DeviceForm: FunctionDeviceForm.Argument),
         IntrinsicFunction.Midrange => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.62
-            Uniform(ArgClass.Numeric, "§2023:15.62.3 AR1")),   // shall be of class numeric
+            Uniform(ArgClass.Numeric, "§2023:15.62.3 AR1").Repeating(1)),   // shall be of class numeric
         IntrinsicFunction.Range => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.76.1
-            Uniform(ArgClass.Numeric, "§2023:15.76.3 AR1"),   // shall be of class numeric
+            Uniform(ArgClass.Numeric, "§2023:15.76.3 AR1").Repeating(1),   // shall be of class numeric
             Result: IntrinsicResultRule.IntegerFollowsAllArguments),
         // The NUMVAL family, argument-1 "an alphanumeric or national literal or … data item":
         // category versus class, row by row. §2023:15.67.3 AR1 / §2023:15.69.3 AR1 say "an alphanumeric or
@@ -509,7 +512,7 @@ public static class IntrinsicCatalog
         // MatchedPositions' tail arm, the same cross rule.
         IntrinsicFunction.Trim => new(IntrinsicType.Alphanumeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.96.1: arg-1 + the LEADING/TRAILING phrase + one-or-more argument-2 trim chars (special bind path)
             Schema("§2023:15.96.3 AR1/AR2", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational], tail: ArgClass.AlphabeticAlphanumericOrNational,
-                cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.96.3 AR2")
+                cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.96.3 AR2").Repeating(2)
                 // AR1's "shall be a data item" (§2014:15.89.2 AR1 too) is narrower than its class-worded siblings, which
                 // admit any argument of the class: a literal or figurative constant is refused; a nested function-identifier
                 // is a temporary data item (§2023:8.4.3.2.4 GR1) and is admitted.
@@ -543,7 +546,7 @@ public static class IntrinsicCatalog
         // the shape predicate rides the tail. A parenthesized item or literal is an arithmetic expression (§2023:8.8.1.1) and so
         // neither, although the class kind admits class numeric.
         IntrinsicFunction.Concat => new(IntrinsicType.Alphanumeric, IntrinsicArity.Variadic, 2, Unbounded, IntrinsicBind.Runtime,   // §2023:15.18.1
-            Uniform(ArgClass.Concat, "§2023:15.18.3 AR1").WithTailPredicate(ArgPredicate.DataItemOrLiteralOnly("§2023:15.18.3 AR1")),
+            Uniform(ArgClass.Concat, "§2023:15.18.3 AR1").Repeating(2).WithTailPredicate(ArgPredicate.DataItemOrLiteralOnly("§2023:15.18.3 AR1")),
             Result: IntrinsicResultRule.FollowsConcatArguments),
         IntrinsicFunction.Convert => new(IntrinsicType.Alphanumeric, IntrinsicArity.Variadic, 3, 4, IntrinsicBind.Runtime,   // §2023:15.19.1/.2: arg-1 source-format destination-format = 3 arguments minimum, 4 with the trailing HEX (bespoke positional bind; the destination keywords, not an argument, decide the type)
             new ArgumentRule.Unscreened("§2023:15.19.3 keys the admissible argument-1 on the source-format KEYWORD, an axis this "
@@ -574,7 +577,7 @@ public static class IntrinsicCatalog
         // BindSubstitute's own walk.
         IntrinsicFunction.Substitute => new(IntrinsicType.Alphanumeric, IntrinsicArity.Variadic, 3, Unbounded, IntrinsicBind.Runtime,   // §2023:15.87.1: arg-1 + one-or-more [ANYCASE][FIRST|LAST] arg-2 arg-3 pairs (special bind path)
             Schema("§2023:15.87.3 AR1/AR2", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational], tail: ArgClass.AlphabeticAlphanumericOrNational,
-                cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.87.3 AR2")
+                cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.87.3 AR2").Repeating(2, 2)
                 .WithPredicate(0, ArgPredicate.MinWidth(1, "§2023:15.87.3 AR3")),
             Result: IntrinsicResultRule.FollowsArgument1),
     };
