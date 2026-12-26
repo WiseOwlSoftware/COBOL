@@ -77,7 +77,7 @@ internal sealed record Format1SortRegistration(object? UseScope, long Ordinal);
 /// abandoned statement's store would outlive its run unit, and one run unit's procedure phase could raise
 /// EC-SORT-MERGE-ACTIVE in another. A run unit executes on one logical thread (<see cref="RunUnit"/>), so the
 /// table needs no lock; a new run unit is a new object, so it starts with no store.</summary>
-public sealed class SortFileTable
+internal sealed class SortFileTable
 {
     private readonly Dictionary<string, SortStore> _stores = new(CobolNames.Comparer);
     private long _ordinals;

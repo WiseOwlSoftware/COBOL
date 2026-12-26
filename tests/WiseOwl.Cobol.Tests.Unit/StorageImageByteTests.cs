@@ -48,7 +48,7 @@ public sealed class StorageImageByteTests
             ExceptionState.SetChecking(CheckedCondition.DataConversion, true);
             Assert.Equal(Units(0x3F41, 0x4243), NationalImage.ReadWindow(EuroAbc, 0, 2));
             Assert.Equal("EC-DATA-CONVERSION", ExceptionState.LastName);
-            Assert.False(ExceptionState.LastFatal);   // Table 13: EC-DATA-CONVERSION is nonfatal
+            Assert.False(RunUnit.Current.Exceptions.LastFatal);   // Table 13: EC-DATA-CONVERSION is nonfatal
         });
     }
 
@@ -75,7 +75,9 @@ public sealed class StorageImageByteTests
         {
             ExceptionState.Clear();
             string national = NationalImage.ReadWindow(EuroAbc, 0, 2);
-            Assert.Equal("?ABC", NationalImage.WriteWindow("????", 0, 2, national));
+            char[] stored = [.. "????"];
+            NationalImage.StoreWindow(stored, 0, 2, national);
+            Assert.Equal("?ABC", new string(stored));
         });
     }
 

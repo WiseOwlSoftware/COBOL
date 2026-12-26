@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// that item is the authority for WHICH statements set the status; the summaries of 05, 37, 41, 42, 43, 53 and 54
 /// also list those statements, and the others may name only the leading one. The two-character code is stored into the FILE STATUS data item after each I/O verb and steers the AT END /
 /// declarative branches.</summary>
-public static class FileStatusCode
+internal static class FileStatusCode
 {
     /// <summary>00 — successful completion.</summary>
     public const string Success = "00";

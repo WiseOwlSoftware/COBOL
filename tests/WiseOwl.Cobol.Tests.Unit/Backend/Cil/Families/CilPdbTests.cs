@@ -8,7 +8,6 @@ using System.Reflection.PortableExecutable;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Lowering;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;

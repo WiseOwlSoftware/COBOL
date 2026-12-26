@@ -35,7 +35,7 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
         if (Locate(RepositoryFamily.Class, identity, table) is not { } located) return null;
         var (hit, module) = located;
         var facts = hit.Record.Class!;
-        var symbol = new OoClassSymbol(OoClassTable.ImportedKey(identity), NamingConvention.ImportedTypeName(module, facts.ClrName), OoSymbolOrigin.Imported)
+        var symbol = new OoClassSymbol(OoClassTable.ImportedKey(identity), new ClrTypeName(facts.ClrName, module), OoSymbolOrigin.Imported)
         {
             Imported = new ImportedFrom(hit.Origin.Path, hit.Origin.Mvid, module.ClrName, hit.Origin.AssemblyName),
             ExternalizedName = hit.Record.ExternalizedName,
@@ -92,7 +92,7 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
         if (Locate(RepositoryFamily.Interface, identity, table) is not { } located) return null;
         var (hit, module) = located;
         var symbol = new OoInterfaceSymbol(OoClassTable.ImportedInterfaceKey(identity),
-            NamingConvention.ImportedTypeName(module, hit.Record.Class!.ClrName), OoSymbolOrigin.Imported)
+            new ClrTypeName(hit.Record.Class!.ClrName, module), OoSymbolOrigin.Imported)
         {
             Imported = new ImportedFrom(hit.Origin.Path, hit.Origin.Mvid, module.ClrName, hit.Origin.AssemblyName),
             ExternalizedName = hit.Record.ExternalizedName,

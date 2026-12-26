@@ -91,7 +91,7 @@ internal sealed record ElementEmissionScope(
     bool UnitHasF3Perform,
     bool UnitHasF4,
     AutomaticPropagation? Propagation,
-    IReadOnlyList<ClassRef> PdRaisingObjectCsTypes,
+    IReadOnlyList<ClrTypeName> PdRaisingObjectCsTypes,
     string SelfPath,
     Place? ReturningPlace,
     IReadOnlyList<LinkageFormal> Formals,

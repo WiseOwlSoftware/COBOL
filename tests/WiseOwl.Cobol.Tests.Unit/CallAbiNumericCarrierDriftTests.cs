@@ -164,7 +164,7 @@ public sealed class CallAbiNumericCarrierDriftTests
         var landed = CobolArgAdapt.LandForFormal<long>(byValue[0], Wide, 9, checking: false, underflowIsSizeError: false);
         Assert.Equal(expected, ((ManagedPointer<long>)landed.Carrier).Value);
         Assert.Equal(9, landed.Scale);
-        Assert.Equal(Wide.Digits, landed.Digits);
+        Assert.Equal(Wide.Digits, landed.Num?.Digits);
         Assert.Equal(expected, CobolArgAdapt.NumValue<long>([landed], 0, Wide, 9).Value);
         Assert.Equal(expected, CobolArgAdapt.Num<long>([landed with { Mode = CobolPassMode.Content }], 0, Wide, 9).Value);
     }

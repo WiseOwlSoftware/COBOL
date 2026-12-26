@@ -51,8 +51,6 @@ public sealed class ReferenceImporterArityTests
         Assert.IsType<IlGenericInstanceType>(imports.Type(RuntimeMembers.Types.Nullable_1, I4));
         Assert.Throws<IlModelException>(() => imports.Type(RuntimeMembers.Types.Nullable_1));
         Assert.Throws<IlModelException>(() => imports.Type(RuntimeMembers.Types.Int128, I4));
-        // its definition stays reachable, for an instantiation the lowering builds itself
-        Assert.Equal("Nullable`1", imports.Named(RuntimeMembers.Types.Nullable_1).Name);
     }
 
     [Fact]

@@ -61,9 +61,6 @@ internal static class McsFrame
         return frame;
     }
 
-    /// <summary>Writes one frame as a single <see cref="Stream.Write(ReadOnlySpan{byte})"/>.</summary>
-    internal static void Write(Stream stream, McsFrameKind kind, ReadOnlySpan<byte> payload) => stream.Write(Encode(kind, payload));
-
     /// <summary>Reads one frame; null when the stream ends before its first byte (the peer closed between frames).</summary>
     /// <exception cref="InvalidDataException">The stream ends inside a frame, the length reaches <see cref="PayloadLimit"/>, the kind byte names no
     /// <see cref="McsFrameKind"/>, or the kind forbids the payload it carries.</exception>

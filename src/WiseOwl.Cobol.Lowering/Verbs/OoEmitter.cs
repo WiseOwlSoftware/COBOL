@@ -124,8 +124,6 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     private UnitEmitters U => program.Current;
     private EmitContext Ctx => U.Ctx;
 
-    /// <summary>The module's static field holding a §2023:8.5.1.12 atom array (<see cref="GroupAtomTable"/>).</summary>
-    private string Atoms(GroupAtom[] shape) => Ctx.Atoms.Ref(shape);
     private NumericRenderer Num => U.Num;
     private PlaceTable Places => U.Places;
 
@@ -342,13 +340,13 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// never a host connector. The registration is FileRegistrationEmitter's nodes; the report construction is ReportSectionEmitter's.</summary>
     /// <para>⛔ Nothing else installs here. Dynamic file assignment (ISO §2023:12.4.5.3 GR3 b / §2023:9.1.21) and the LINAGE operand values (§2023:13.18.34.4 GR6b) travel with
     /// the OPEN/WRITE statements that read them, so this constructor and DispatchEmitter's <c>__Activate</c> cannot drift apart on them.</para>
-    private ImmutableArray<EmitMember> FileMembers(string csName, EmitType baseType, DataBindResult data)
+    private ImmutableArray<EmitMember> FileMembers(ClrTypeName csName, EmitType baseType, DataBindResult data)
     {
         var hostFiles = data.Files.Declared.Where(f => !f.IsSortMerge).ToList();
         if (hostFiles.Count == 0 && data.Screens.Declared.Count == 0) return [];
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.ObjectOrientedUnits);
-        var self = new ModuleType(csName);
+        var self = CarrierTypes.OfModuleClass(csName);
         var members = ImmutableArray.CreateBuilder<EmitMember>();
         foreach (var f in hostFiles.Where(f => f.InstanceKeyField is not null))
             members.Add(b.Stamp(new FieldDecl(f.InstanceKeyField!, Str, Nullability.Oblivious, false, true, Visibility.Private, [],
@@ -385,14 +383,14 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         // A copy whose lineage holds a copy stacked above it implements its interfaces here (OoClassSymbol.CopiesImplementedAt).
         var copies = cls.Symbol.CopiedSuperclasses();
         var implementedHere = cls.Symbol.CopiesImplementedAt(0).ToList();
-        var instBase = ClassNamed(CopyBaseOf(cls.Symbol, copies, 0, factory: false));
+        var instBase = CarrierTypes.OfClass(CopyBaseOf(cls.Symbol, copies, 0, factory: false));
         var instFaces = cls.Symbol.Implements.Select(i => i.ClrName)
             .Concat(cls.Symbol.IsCarried ? [NamingConvention.ClassInterfaceName(cls.Symbol.ClrName)] : [])
             .Concat(implementedHere.SelectMany(c => c.Implements.Select(i => i.ClrName).Append(NamingConvention.ClassInterfaceName(c.ClrName))))
             .Distinct().ToList();
         var members = new EmitBuilder();
         using var memberFamily = members.Family(EmitFamily.ObjectOrientedUnits);
-        var instSelf = new ModuleType(cls.Symbol.ClrName);
+        var instSelf = CarrierTypes.OfModuleClass(cls.Symbol.ClrName);
         var instExtras = new List<EmitMember>(Adapters(members, cls.Symbol, instSelf, cls.Symbol, factory: false));
         foreach (var c in implementedHere) instExtras.AddRange(Adapters(members, cls.Symbol, instSelf, c, factory: false));
         instExtras.AddRange(ClassInterfaceAdapters(members, cls.Symbol, 0, instSelf, factory: false));   // §2002:11.2.2 SR7: one name, two inherited prototypes
@@ -431,7 +429,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         // inherited factory data; SELF-in-factory polymorphism SR4f + GR2; §2023:9.3.6 chain resolution). Every
         // CLASS-ID emits one — a class with no FACTORY paragraph still needs its own factory object and a
         // chain node for inherited factory methods.
-        var facBase = ClassNamed(CopyBaseOf(cls.Symbol, copies, 0, factory: true));
+        var facBase = CarrierTypes.OfClass(CopyBaseOf(cls.Symbol, copies, 0, factory: true));
         var facFaces = cls.Symbol.FactoryImplements.Select(i => i.ClrName)
             .Concat(cls.Symbol.IsCarried ? [NamingConvention.FactoryInterfaceName(cls.Symbol.ClrName)] : [])
             .Concat(implementedHere.SelectMany(c => c.FactoryImplements.Select(i => i.ClrName).Append(NamingConvention.FactoryInterfaceName(c.ClrName))))
@@ -442,7 +440,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             FactoryInstance(members, cls.Symbol.FactoryClrName, hides: cls.Symbol.Base is not null),
             InstanceClassTypeOverride(members, cls.Symbol.ClrName),
         };
-        var facSelf = new ModuleType(cls.Symbol.FactoryClrName);
+        var facSelf = CarrierTypes.OfModuleClass(cls.Symbol.FactoryClrName);
         foreach (var c in implementedHere.Prepend(cls.Symbol)) extras.AddRange(Adapters(members, cls.Symbol, facSelf, c, factory: true));
         extras.AddRange(ClassInterfaceAdapters(members, cls.Symbol, 0, facSelf, factory: true));
         // New's creation step (§2023:16.2.1.2 GR1), exactly when the class has BaseFactoryInterface through INHERITS
@@ -451,8 +449,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         // constructor IS the initialization (deep-dive D4); __FACTORY_BASE.__New wraps it with GR2's
         // resource-failure leg. A class that does not inherit BASE has no New at all.
         if (lifeCycle)
-            extras.Add(CreateOverride(members, cls.Symbol.ClrName, ClassNamed(CopyBaseOf(cls.Symbol, copies, copies.Count, factory: true)),
-                ClassNamed(CopyBaseOf(cls.Symbol, copies, copies.Count, factory: false))));   // New (ISO §2023:16.2.1.2 GR1)
+            extras.Add(CreateOverride(members, cls.Symbol.ClrName, CarrierTypes.OfClass(CopyBaseOf(cls.Symbol, copies, copies.Count, factory: true)),
+                CarrierTypes.OfClass(CopyBaseOf(cls.Symbol, copies, copies.Count, factory: false))));   // New (ISO §2023:16.2.1.2 GR1)
         // The class's METHOD working-storage is static data (OO deep-dive D3), so a new run unit cannot make it fresh
         // by construction: each half that has any emits __ResetStatics (the ONE predicate, DataBindResult.EmitsStaticReset,
         // shared with RecordStructEmitter), and the factory ADOPTS both into the run unit that creates it — reset at
@@ -486,7 +484,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
 
     /// <summary>The types of <paramref name="cls"/>'s derivation whose method WORKING-STORAGE its factory adopts (OO deep-dive D3): each half, its own and each copy's, that emits
     /// <c>__ResetStatics</c> (the ONE predicate, <see cref="DataBindResult.EmitsStaticReset"/>, shared with RecordStructEmitter).</summary>
-    private static List<string> StaticResetOwners(OoClassUnit cls, IReadOnlyList<OoClassUnit> group) =>
+    private static List<ClrTypeName> StaticResetOwners(OoClassUnit cls, IReadOnlyList<OoClassUnit> group) =>
         [.. new[] { (cls.Data, cls.Symbol.ClrName), (cls.FactoryData, cls.Symbol.FactoryClrName) }
             .Concat(CopyUnits(cls, group).SelectMany((u, k) => new[]
             {
@@ -501,11 +499,11 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// factory type (Roslyn reads it; the IL emitter refuses a module that names one). A copy's factory declares none: its class's factory adopts the copy's storage.</summary>
     private static MethodRef BaseAdoption(OoClassSymbol cls, IReadOnlyList<OoClassUnit> group)
     {
-        for (var below = cls.EmittedBase; below is not null && ClassNamed(below.ClrName) is ModuleType; below = below.EmittedBase)
+        for (var below = cls.EmittedBase; below is not null && CarrierTypes.OfClass(below.ClrName) is ModuleType; below = below.EmittedBase)
         {
             var unit = group.FirstOrDefault(u => ReferenceEquals(u.Symbol, below));
             if (unit is null || StaticResetOwners(unit, group).Count > 0)
-                return new MethodRef(new ModuleType(NamingConvention.FactoryClassName(below.ClrName)), "__AdoptRunUnitStorage", [RuntimeRefs.Types.RunUnit], OoSignatureNodes.Void, false, 0);
+                return new MethodRef(CarrierTypes.OfModuleClass(NamingConvention.FactoryClassName(below.ClrName)), "__AdoptRunUnitStorage", [RuntimeRefs.Types.RunUnit], OoSignatureNodes.Void, false, 0);
         }
         return RuntimeRefs.CobolObject.__AdoptRunUnitStorage;
     }
@@ -526,30 +524,21 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
 
     /// <summary>The emitted C# type at <paramref name="position"/> of <paramref name="stack"/>'s derivation, one half of it: the
     /// class's own type (0) or its copy (see <see cref="CopyBaseOf"/>).</summary>
-    private static string DerivationTypeName(OoClassSymbol stack, int position, bool factory)
+    private static ClrTypeName DerivationTypeName(OoClassSymbol stack, int position, bool factory)
     {
-        string type = position == 0 ? stack.ClrName : NamingConvention.CopyClassName(stack.ClrName, position);
+        ClrTypeName type = position == 0 ? stack.ClrName : NamingConvention.CopyClassName(stack.ClrName, position);
         return factory ? NamingConvention.FactoryClassName(type) : type;
     }
 
     /// <summary>The C# base of the emitted type at <paramref name="position"/> of a class's derivation stack: position 0 is the
     /// class's own type, position k (1-based) its k-th copy (<see cref="EmitCopy"/>). Each derives from the copy below it, and the
     /// last from the emitted base's type — the derivation every C# base call walks.</summary>
-    private static string CopyBaseOf(OoClassSymbol cls, IReadOnlyList<OoClassSymbol> copies, int position, bool factory)
+    private static ClrTypeName CopyBaseOf(OoClassSymbol cls, IReadOnlyList<OoClassSymbol> copies, int position, bool factory)
     {
-        string type = position < copies.Count ? NamingConvention.CopyClassName(cls.ClrName, position + 1)
-            : cls.EmittedBase is { } b ? b.ClrName
-            : "CobolObject";
-        return factory && type != "CobolObject" ? NamingConvention.FactoryClassName(type) : type;
+        if (position >= copies.Count && cls.EmittedBase is null) return ObjectRefDescriptor.UniversalClrName;
+        ClrTypeName type = position < copies.Count ? NamingConvention.CopyClassName(cls.ClrName, position + 1) : cls.EmittedBase!.ClrName;
+        return factory ? NamingConvention.FactoryClassName(type) : type;
     }
-
-    /// <summary>The class an emitted type derives from, by its C# name: the runtime's universal root, the standard class BASE and its factory (§2023:16.1) are the runtime's types
-    /// (<see cref="CarrierTypes.OfClass"/> names them the same way), every other a class of the module or an imported one the module names.</summary>
-    private static EmitType ClassNamed(string name) =>
-        name == ObjectRefDescriptor.UniversalClrName ? RuntimeRefs.Types.CobolObject
-        : name == OoStandardClasses.BaseClrName ? RuntimeRefs.Types.BASE
-        : name == OoStandardClasses.BaseFactoryClrName ? RuntimeRefs.Types.__FACTORY_BASE
-        : new ModuleType(name);
 
     /// <summary>⛔ ONE COPY OF A SUPERCLASS'S DEFINITIONS (§2002:9.3.9 NOTE: "the subclasses are treated as if their source code had a
     /// copy of the superclass definitions"). The <paramref name="k"/>-th class of
@@ -569,14 +558,14 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         var implementedHere = cls.CopiesImplementedAt(k + 1).ToList();
         foreach (bool factory in new[] { false, true })
         {
-            string type = NamingConvention.CopyClassName(cls.ClrName, k + 1);
-            var copyBase = ClassNamed(CopyBaseOf(cls, copies, k + 1, factory));
+            ClrTypeName type = NamingConvention.CopyClassName(cls.ClrName, k + 1);
+            var copyBase = CarrierTypes.OfClass(CopyBaseOf(cls, copies, k + 1, factory));
             var copyFaces = implementedHere.SelectMany(c => (factory ? c.FactoryImplements : c.Implements).Select(i => i.ClrName)
                     .Append(factory ? NamingConvention.FactoryInterfaceName(c.ClrName) : NamingConvention.ClassInterfaceName(c.ClrName)))
                 .Distinct().ToList();
             var members = new EmitBuilder();
             using var memberFamily = members.Family(EmitFamily.ObjectOrientedUnits);
-            var self = new ModuleType(factory ? NamingConvention.FactoryClassName(type) : type);
+            var self = CarrierTypes.OfModuleClass(factory ? NamingConvention.FactoryClassName(type) : type);
             List<EmitMember> adapterExtras = [.. implementedHere.SelectMany(c => Adapters(members, cls, self, c, factory)),
                 .. ClassInterfaceAdapters(members, cls, k + 1, self, factory)];
             // A copy of an imported class: its factory type, initialized before any of its methods runs (RunUnit.FactoryObject), verifies the
@@ -624,7 +613,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         var carriedAncestors = sym.Lineage().Skip(1).Where(c => c.IsCarried).ToList();
         foreach (bool factory in new[] { false, true })
         {
-            string name = factory ? NamingConvention.FactoryInterfaceName(sym.ClrName) : NamingConvention.ClassInterfaceName(sym.ClrName);
+            ClrTypeName name = factory ? NamingConvention.FactoryInterfaceName(sym.ClrName) : NamingConvention.ClassInterfaceName(sym.ClrName);
             var implemented = sym.Lineage().Where(c => ReferenceEquals(c, sym) || !c.IsCarried)
                 .SelectMany(c => factory ? c.FactoryImplements : c.Implements).DistinctBy(i => i.ClrName).ToList();
             var baseNames = carriedAncestors.Select(c => factory ? NamingConvention.FactoryInterfaceName(c.ClrName) : NamingConvention.ClassInterfaceName(c.ClrName))
@@ -638,9 +627,9 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             {
                 if (!seen.Add(m.Slot)) continue;
                 // METHOD-ID m of its owner (§2023:9.3.8.2.1): the signature of the method's own type, its return type that of the root of its override chain
-                members.Add(OoSignatureNodes.Slot(b, new ModuleType(name), sym.DisplayName, m, m.OverriddenRoot, record: null, hides: hidden.Contains(m.Slot)));
+                members.Add(OoSignatureNodes.Slot(b, CarrierTypes.OfModuleClass(name), sym.DisplayName, m, m.OverriddenRoot, record: null, hides: hidden.Contains(m.Slot)));
             }
-            types.Add(b.Stamp(new TypeDecl(name, TypeDeclKind.Interface, Visibility.Public, [.. baseNames.Select(CarrierTypes.OfInterface)], members.ToImmutable(), [])));
+            types.Add(b.Stamp(new TypeDecl(name.Name, TypeDeclKind.Interface, Visibility.Public, [.. baseNames.Select(CarrierTypes.OfClass)], members.ToImmutable(), [])));
         }
         return types.ToImmutable();
     }
@@ -654,7 +643,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// extras differ). <paramref name="typeAttributes"/> are the type's repository attributes and
     /// <paramref name="methodRecords"/>, when the module carries signatures, the roster's method records in roster order. Returns the half as one run of the
     /// module's top-level text.</summary>
-    private TypeDecl EmitTypeHalf(string cobolName, string csName, string describerPath, EmitType baseType, IReadOnlyList<string> interfaces,
+    private TypeDecl EmitTypeHalf(string cobolName, ClrTypeName csName, string describerPath, EmitType baseType, IReadOnlyList<ClrTypeName> interfaces,
         DataBindResult data, PlaceTable places, BoundProgram bound, IReadOnlyList<OoMethodSymbol> roster,
         IReadOnlyList<EmitMember> headerMembers, bool sealedType,
         IReadOnlyList<AttributeApplication> typeAttributes, IReadOnlyList<MethodRecord>? methodRecords, Func<OoMethodSymbol, bool>? emits = null,
@@ -664,7 +653,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             throw new InvalidOperationException($"OoEmitter: {csName} has {roster.Count} methods and {methodRecords.Count} method records");
         // A class half is a source element of its own: its facts are built once, as the root of its unit's
         // emission context, so nothing of the program or class half emitted before it is in force here.
-        program.BeginUnit(data, places, container: null, ElementEmissionScope.OfClassHalf(bound, describerPath), selfType: csName);
+        program.BeginUnit(data, places, container: null, ElementEmissionScope.OfClassHalf(bound, describerPath), selfType: csName.Name);
         dispatch.BeforeReportingSelectors.Clear();   // no GR4 report selector crosses into a class unit
 
         // The class's members, in declaration order: the nodes its producers return.
@@ -680,7 +669,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // classification is NOT a field of a class: a method is re-entered on the same object, so each method body
             // resolves its own activation LOCAL (EmitMethod).
             foreach (var member in ObjectComputerEmit.Members(new EmitBuilder(), data, classificationField: false)) classMembers.Add(member);
-            var self = new ModuleType(csName);
+            var self = CarrierTypes.OfModuleClass(csName);
             var members = new EmitBuilder();
             foreach (var member in ExternalBackings(members, data, self)) classMembers.Add(member);   // M2-OO-1i inc 5: a class EXTERNAL FD record → the shared run-unit cell
             // §2023:14.9.23.4 GR7d: each METHOD activation checks the external items its statements can
@@ -748,13 +737,13 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         }
         var typeBuilder = Ctx.Tree!.Builder;
         using var family = typeBuilder.Family(EmitFamily.ObjectOrientedUnits);
-        return typeBuilder.Stamp(new TypeDecl(csName, sealedType ? TypeDeclKind.SealedClass : TypeDeclKind.Class, Visibility.Public,
-            [.. interfaces.Select(CarrierTypes.OfInterface)], classMembers.ToImmutable(), [.. typeAttributes.Select(a => RepositoryAttributeNodes.Node(typeBuilder, a))]) { BaseType = baseType });
+        return typeBuilder.Stamp(new TypeDecl(csName.Name, sealedType ? TypeDeclKind.SealedClass : TypeDeclKind.Class, Visibility.Public,
+            [.. interfaces.Select(CarrierTypes.OfClass)], classMembers.ToImmutable(), [.. typeAttributes.Select(a => RepositoryAttributeNodes.Node(typeBuilder, a))]) { BaseType = baseType });
     }
 
     /// <summary>The factory singleton class of the class an INVOKE names by class-name (the New and Factory forms): the
     /// binder sets that form's class C# name, so a null here is a binder defect, never a name to emit.</summary>
-    private static string FactoryClassOf(string? classClrName) =>
+    private static ClrTypeName FactoryClassOf(ClrTypeName? classClrName) =>
         NamingConvention.FactoryClassName(classClrName
             ?? throw new InvalidOperationException("a class-name INVOKE form carries no class C# name"));
 
@@ -1275,7 +1264,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         var data = ifaceData[iface];
         // Interface units emit no statements, so the per-unit resolver is never consulted — and none can
         // exist: interfaces emit FIRST, before any program/class unit begins.
-        program.BeginUnit(data, null!, container: null, ElementEmissionScope.None, selfType: iface.ClrName);
+        program.BeginUnit(data, null!, container: null, ElementEmissionScope.None, selfType: iface.ClrName.Name);
         var b = Ctx.Tree!.Builder;
         using var family = b.Family(EmitFamily.ObjectOrientedUnits);
         var record = ifaceRecords.GetValueOrDefault(iface);
@@ -1286,7 +1275,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 .Select(a => RepositoryAttributeNodes.Node(b, a)));
         var members = ImmutableArray.CreateBuilder<EmitMember>();
         members.AddRange(new DataEmitter(Ctx).Emit());   // profiles + struct types only (LINKAGE roots are suppressed)
-        MethodDecl Prototype(OoMethodSymbol proto, MethodRecord? methodRecord, bool hides) => OoSignatureNodes.Slot(b, new ModuleType(iface.ClrName), iface.DisplayName, proto, proto, methodRecord, hides);
+        MethodDecl Prototype(OoMethodSymbol proto, MethodRecord? methodRecord, bool hides) => OoSignatureNodes.Slot(b, CarrierTypes.OfModuleClass(iface.ClrName), iface.DisplayName, proto, proto, methodRecord, hides);
         // A prototype of another signature than an inherited one of its name (§2023:11.7.3 SR4 b)) conforms to it, so the two have one member name, and this one hides that one.
         var inheritedMembers = iface.InheritedClosure(includeSelf: false).SelectMany(i => i.Prototypes).Select(p => p.ClrName).ToHashSet();
         for (int i = 0; i < iface.Prototypes.Count; i++)   // METHOD-ID (prototype, §2023:10.6.2 SR4f)
@@ -1298,7 +1287,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         // no [CobolMethod] here (§2023:6.2 "Anchoring": a reader skips a CLR method without one).
         foreach (var presented in iface.PresentedInherited)
             members.Add(Prototype(presented, methodRecord: null, hides: true));
-        return b.Stamp(new TypeDecl(iface.ClrName, TypeDeclKind.Interface, Visibility.Public, [.. iface.Inherits.Select(i => CarrierTypes.OfInterface(i.ClrName))],
+        return b.Stamp(new TypeDecl(iface.ClrName.Name, TypeDeclKind.Interface, Visibility.Public, [.. iface.Inherits.Select(i => CarrierTypes.OfClass(i.ClrName))],
             members.ToImmutable(), attributes.ToImmutable()));
     }
 

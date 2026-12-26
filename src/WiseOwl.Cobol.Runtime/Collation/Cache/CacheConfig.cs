@@ -47,9 +47,6 @@ public sealed record CacheConfig(
     /// <summary>The defaults: enabled, 8,192 keys per collator, LRU, texts up to 512 code units, evict a quarter at a time.</summary>
     public static CacheConfig Default { get; } = new();
 
-    /// <summary>A pass-through configuration.</summary>
-    public static CacheConfig Disabled { get; } = new(Enabled: false, MaxEntries: 0);
-
     /// <summary>The configuration the environment asks for (see <see cref="SizeVariable"/>, <see cref="EvictionVariable"/>),
     /// over <see cref="Default"/>. ⛔ A variable SET to a value outside its vocabulary throws a <see cref="FormatException"/>
     /// naming the variable, its value and what it accepts: it is an input the runtime cannot resolve, and

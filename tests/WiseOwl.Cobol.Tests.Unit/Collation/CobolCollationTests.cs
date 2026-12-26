@@ -47,10 +47,9 @@ public sealed class CobolCollationTests
         Assert.Equal(0, Loc.Compare(null, ""));
         Assert.True(Loc.Compare("", " ") < 0);                 // "" trims to ""; " " (all spaces) trims to ONE space, not ""
         Assert.True(Loc.Compare("a", "") > 0);
-        Assert.Equal("", LocaleCollation.TrimForLocale(""));
-        Assert.Equal(" ", LocaleCollation.TrimForLocale("    "));
-        Assert.Equal("a  b", LocaleCollation.TrimForLocale("a  b   "));
-        Assert.Same("ab", LocaleCollation.TrimForLocale("ab"));   // no allocation when nothing trims
+        Assert.Equal("", LocaleCollation.TrimForLocale("").ToString());
+        Assert.Equal(" ", LocaleCollation.TrimForLocale("    ").ToString());
+        Assert.Equal("a  b", LocaleCollation.TrimForLocale("a  b   ").ToString());
     }
 
     /// <summary>DETERMINATION L6: the derived table orders every well-formed text, so the only operand "the locale
@@ -75,7 +74,7 @@ public sealed class CobolCollationTests
                 var ex = Assert.Throws<CobolFatalException>(() => Loc.Compare("a\uD800", "a"));
                 Assert.Equal("EC-LOCALE-INCOMPATIBLE", ex.EcName);
                 Assert.Equal("EC-LOCALE-INCOMPATIBLE", ExceptionState.LastName);
-                Assert.True(ExceptionState.LastFatal);
+                Assert.True(RunUnit.Current.Exceptions.LastFatal);
                 ExceptionState.Clear();
                 Loc.Compare("a\U0001F600", "a");                // a well-formed supplementary character: no condition
                 Assert.Null(ExceptionState.LastName);
@@ -171,7 +170,7 @@ public sealed class CobolCollationTests
             {
                 Assert.False(Loc.ThruMember("m", "z", "a"));     // the same inverted range, checking ON
                 Assert.Equal("EC-RANGE-INVALID", ExceptionState.LastName);
-                Assert.False(ExceptionState.LastFatal);
+                Assert.False(RunUnit.Current.Exceptions.LastFatal);
             }
             finally { ExceptionState.SetChecking(CheckedCondition.RangeInvalid, false); }
             Assert.True(CobolString.ThruMember("m", "a", "z", Loc));

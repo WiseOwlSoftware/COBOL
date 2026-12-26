@@ -1,7 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Collections.Immutable;
-
 namespace WiseOwl.Cobol.Backend.Cil.Catalog;
 
 /// <summary>
@@ -29,16 +27,11 @@ internal readonly record struct TypeEntry(string Signature)
     public override string ToString() => Signature;
 }
 
-/// <summary>One declared parameter of a catalogued method: its name (a lowering that supplies arguments by name states it) and
-/// the default value the library declares, when it declares one.</summary>
-internal readonly record struct ParameterEntry(string Name, bool HasDefault = false, object? Default = null);
-
 /// <summary>
 /// A METHOD, CONSTRUCTOR OR FIELD of the generated catalogue <see cref="RuntimeMembers"/> (kb/Work PB6850): its canonical
-/// signature text (the member's declaring type, name, parameter and return types, custom modifiers) and its parameters'
-/// names and defaults. A lowering names a member only through one of these; it is never a reflection object.
+/// signature text (the member's declaring type, name, parameter and return types, custom modifiers). A lowering names a member only through one of these; it is never a reflection object.
 /// </summary>
-internal sealed record MemberEntry(string Signature, ImmutableArray<ParameterEntry> Parameters)
+internal sealed record MemberEntry(string Signature)
 {
     /// <summary>The member's name (<c>.ctor</c> for a constructor): the text between <c>::</c> and the parameter list, the arity or the field's type.</summary>
     public string Name

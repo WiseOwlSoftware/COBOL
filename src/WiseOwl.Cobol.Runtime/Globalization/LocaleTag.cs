@@ -64,16 +64,6 @@ public sealed class LocaleTag
         }
     }
 
-    /// <summary>The language subtag of <see cref="Base"/> ("es" of "es-MX"); "" for the root.</summary>
-    public string Language
-    {
-        get
-        {
-            int dash = Base.IndexOf('-');
-            return dash < 0 ? Base : Base[..dash];
-        }
-    }
-
     /// <summary>Parse any spelling of a tag into its canonical form (the class summary's rules). Never throws.</summary>
     public static LocaleTag Parse(string? text)
     {

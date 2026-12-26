@@ -23,7 +23,7 @@ internal sealed record IlFixture(string Name, Func<IlModule> Build, Action<Assem
 /// <item><see cref="Branches"/>: a forward branch over exactly 127 bytes (short) and 128 (long), a backward branch at
 /// both edges of the signed byte, <c>switch</c>, every <c>ldloc</c>/<c>stloc</c>/<c>ldloca</c>, <c>ldarg</c>/<c>starg</c>/<c>ldarga</c>
 /// and <c>ldc</c> form, and a built-in type as a token (<c>box int32</c>, a TypeRef into <see cref="IlModule.CoreLibrary"/>).</item>
-/// <item><see cref="Exceptions"/>: two catch clauses on one try, a filter, a fault and a finally around them, declared
+/// <item><see cref="Exceptions"/>: two catch clauses on one try, a filter and a finally around them, declared
 /// outer first so the body builder must reorder them.</item>
 /// <item><see cref="Generics"/>: a generic class and a generic value type instantiated (methods and a field on a TypeSpec
 /// parent) and a generic method instantiated (a MethodSpec).</item>
@@ -238,7 +238,7 @@ internal static class IlFixtures
         IlTypeDef t = m.DefineType("Fixtures", "Exceptions", StaticClass, bcl.Object);
 
         // r = r * 10 + step at each step the run passes: 1 (try), 2 (catch InvalidOperationException; the second catch,
-        // of Exception, does not run), 3 (try), 4 (the filter accepts ArgumentException), 5 (try; its fault does not run),
+        // of Exception, does not run), 3 (try), 4 (the filter accepts ArgumentException), 5 (after them),
         // 6 (the outer finally): 123456.
         Method(t, "Run", Static(I4), [], b =>
         {
@@ -247,7 +247,6 @@ internal static class IlFixtures
             IlLabel outerTry = b.DefineLabel(), outerHandler = b.DefineLabel(), end = b.DefineLabel();
             IlLabel t1 = b.DefineLabel(), h1 = b.DefineLabel(), h1b = b.DefineLabel(), after1 = b.DefineLabel();
             IlLabel t2 = b.DefineLabel(), f2 = b.DefineLabel(), h2 = b.DefineLabel(), after2 = b.DefineLabel();
-            IlLabel t3 = b.DefineLabel(), h3 = b.DefineLabel(), after3 = b.DefineLabel();
 
             b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Stloc, r);
             b.MarkLabel(outerTry);
@@ -261,10 +260,7 @@ internal static class IlFixtures
             b.MarkLabel(f2); b.Emit(IlOp.Isinst, arg); b.Emit(IlOp.Ldnull); b.Emit(IlOp.Cgt_Un); b.Emit(IlOp.Endfilter);
             b.MarkLabel(h2); b.Emit(IlOp.Pop); Step(4); b.Branch(IlOp.Leave, after2);
             b.MarkLabel(after2);
-            b.MarkLabel(t3);
-            Step(5); b.Branch(IlOp.Leave, after3);
-            b.MarkLabel(h3); Step(9); b.Emit(IlOp.Endfinally);
-            b.MarkLabel(after3);
+            Step(5);
             b.Branch(IlOp.Leave, end);
             b.MarkLabel(outerHandler); Step(6); b.Emit(IlOp.Endfinally);
             b.MarkLabel(end);
@@ -275,7 +271,6 @@ internal static class IlFixtures
             b.AddCatch(t1, h1, h1, h1b, ioe);
             b.AddCatch(t1, h1, h1b, after1, ex);
             b.AddFilter(t2, f2, f2, h2, after2);
-            b.AddFault(t3, h3, h3, after3);
         });
 
         // Fat(): a try block of 301 bytes, past the 255 a small clause's TryLength holds (ECMA-335 II.25.4.6), so the

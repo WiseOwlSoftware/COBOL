@@ -361,26 +361,12 @@ public sealed record ThrowExpr(EmitExpr Exception, EmitType ValueType) : EmitExp
     public override EmitType Type => ValueType;
 }
 
-/// <summary><c>x is T</c>.</summary>
-public sealed record IsType(EmitExpr Operand, EmitType Tested) : EmitExpr
-{
-    /// <inheritdoc/>
-    public override EmitType Type => new PrimitiveType(Primitive.Boolean);
-}
-
 /// <summary><c>x is null</c>, or with <paramref name="Negated"/> <c>x is not null</c> (kb/Work PB6908): a test of a reference for null that binds no operator (a
 /// <c>string</c>'s <c>==</c> is its <c>op_Equality</c>), the <c>brfalse</c>/<c>brtrue</c> of the CLI. Rule B9: the operand is of a reference type.</summary>
 public sealed record IsNull(EmitExpr Operand, bool Negated) : EmitExpr
 {
     /// <inheritdoc/>
     public override EmitType Type => new PrimitiveType(Primitive.Boolean);
-}
-
-/// <summary><c>x as T</c>: the value as <paramref name="Target"/>, or null.</summary>
-public sealed record AsType(EmitExpr Operand, EmitType Target) : EmitExpr
-{
-    /// <inheritdoc/>
-    public override EmitType Type => Target;
 }
 
 /// <summary>"Concatenate these strings, in order." The IL emitter chooses the <c>string.Concat</c> overload.</summary>
@@ -413,13 +399,8 @@ public sealed record TypePattern(EmitType Tested) : EmitPattern;
 /// <see cref="AndPattern"/>.</summary>
 public sealed record OrPattern(EmitPattern Left, EmitPattern Right) : EmitPattern;
 
-/// <summary><c>{ P: pattern, … }</c> (kb/Work PB6912 step 3: the published record's <c>{ Length: n }</c>): the subject is not null and each property of it, read through its
-/// getter, matches its pattern; with no subpattern, <c>{ }</c>, it tests only that the subject is not null. The subject is a reference.</summary>
-public sealed record PropertyPattern(ImmutableArray<PropertySubpattern> Subpatterns) : EmitPattern;
-
-/// <summary>One <c>P: pattern</c> of a <see cref="PropertyPattern"/>: a property of the subject's type (an array's <c>Length</c> is <c>System.Array</c>'s) and the pattern its value
-/// matches.</summary>
-public sealed record PropertySubpattern(PropertyRef Property, EmitPattern Pattern) : EmitNode;
+/// <summary><c>{ }</c> (kb/Work PB6912 step 3: the published record's <c>__r.M is { } __t</c>): the subject, a reference or a <c>Nullable&lt;T&gt;</c>, is not null.</summary>
+public sealed record PropertyPattern : EmitPattern;
 
 /// <summary><c>var</c> (kb/Work PB7244: the 1985 and 2002 sign holder's store, <c>sender is var __sg0 ? store : default!</c>): the subject, read once, matches always and is
 /// assigned to the <see cref="IsPattern"/>'s designation, so the store reads the sender's value and its sign from one read (§1985:VI.6.19.4 GR2). It stands only as the whole
@@ -433,14 +414,6 @@ public sealed record IsPattern(EmitExpr Operand, EmitPattern Pattern, Local? Des
 {
     /// <inheritdoc/>
     public override EmitType Type => new PrimitiveType(Primitive.Boolean);
-}
-
-/// <summary><c>x?.P</c> (kb/Work PB6912 step 3; no lowering produces it, the carrier's one component list reading <c>CobolVarGroup.ValueComponents</c>): the property read through <paramref name="Getter"/> when the receiver, a reference,
-/// is not null, else null. The property is of a reference type: C# lifts a value type's into <c>Nullable&lt;T&gt;</c>, which the node does not state.</summary>
-public sealed record NullConditionalGet(EmitExpr Receiver, MethodRef Getter) : EmitExpr
-{
-    /// <inheritdoc/>
-    public override EmitType Type => Getter.ReturnType;
 }
 
 /// <summary>One arm of a <see cref="SwitchExpr"/>: the value when the subject matches the pattern.</summary>

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Benchmarks.Collation;
 /// PARSE a CLDR file (the pack entry → <see cref="CldrLocaleData"/>), to BUILD a locale's table from its rules
 /// (Spanish: 3 rules; Danish: 40-odd with caseFirst; Vietnamese: closure over 900 composites; Chinese pinyin: some
 /// 40,000 relations with a reorder), and what a RESOLVED locale costs afterwards (a cache hit —
-/// <see cref="LocaleCollationResolver.ForLocale"/>). The one-off costs are paid once per process per locale; the resolved
+/// <see cref="LocaleCollationResolver.ResolveLocale"/>). The one-off costs are paid once per process per locale; the resolved
 /// cost is what every comparison pays.
 /// </summary>
 [Config(typeof(BenchmarkConfig))]
@@ -34,8 +34,8 @@ public class CldrBenchmarks
         _da = CldrLocaleLoader.ResolveCollation("da");
         _vi = CldrLocaleLoader.ResolveCollation("vi");
         _zh = CldrLocaleLoader.ResolveCollation("zh");
-        _ = LocaleCollationResolver.ForLocale("es");
-        _ = LocaleCollationResolver.ForLocale("zh");
+        _ = LocaleCollationResolver.ResolveLocale("es").Collator;
+        _ = LocaleCollationResolver.ResolveLocale("zh").Collator;
     }
 
     /// <summary>Parse es.xml (1 KB: three collations, a handful of rules).</summary>
@@ -68,9 +68,9 @@ public class CldrBenchmarks
 
     /// <summary>What a program pays once the locale is resolved: the engine's per-tag cache lookup.</summary>
     [Benchmark(Baseline = true), BenchmarkCategory(Resolve)]
-    public int Resolve_Cached_Es() => LocaleCollationResolver.ForLocale("es").Table.MappingCount;
+    public int Resolve_Cached_Es() => LocaleCollationResolver.ResolveLocale("es").Collator.Table.MappingCount;
 
     /// <summary>The same for the heaviest locale — identical, by design: resolution is per process.</summary>
     [Benchmark, BenchmarkCategory(Resolve)]
-    public int Resolve_Cached_Zh() => LocaleCollationResolver.ForLocale("zh").Table.MappingCount;
+    public int Resolve_Cached_Zh() => LocaleCollationResolver.ResolveLocale("zh").Collator.Table.MappingCount;
 }

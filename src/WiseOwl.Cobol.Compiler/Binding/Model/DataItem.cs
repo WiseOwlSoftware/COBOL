@@ -1781,10 +1781,14 @@ public sealed class DataItem
     {
         get
         {
-            string element = IsGroup ? StructName : Carrier.Kind is CarrierKind.ObjectReference ? Carrier.Class.TypeName + "?" : Carrier.KeyText;
+            string element = IsGroup ? StructName : Carrier.Kind is CarrierKind.ObjectReference ? ListedClassName(Carrier.Class) + "?" : Carrier.KeyText;
             return IsDynamicTable ? $"dynamic table of {element}" : Occurs is not null ? element + "[]" : element;
         }
     }
+
+    /// <summary>The class a reference is typed by, as the data map shows it: a type of another module or of the runtime by <c>global::</c> and its full name, which tells it from a type of this
+    /// module of the same name. A name with a lower-case letter (<c>CobolObject</c>) is of no module's type, whose name is an upper-case fold (<see cref="WordIdentifier"/>), so it is shown alone.</summary>
+    private static string ListedClassName(ClrTypeName cls) => cls.Module is null || cls.Name.Any(char.IsLower) ? cls.Name : $"global::{cls.FullName}";
 
     /// <summary>
     /// Convert a COBOL word (or another name, such as an assembly simple name) to the BASE of a CLR name, the same for

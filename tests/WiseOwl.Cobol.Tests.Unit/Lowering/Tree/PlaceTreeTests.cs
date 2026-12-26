@@ -66,7 +66,7 @@ public sealed class PlaceTreeTests
         var carriers = new[]
         {
             Carrier.Int64, Carrier.Int128, Carrier.UInt64, Carrier.UInt128, Carrier.Double, Carrier.Single, Carrier.Decimal, Carrier.String, Carrier.Pointer,
-            Carrier.ProgramPointer, Carrier.FunctionPointer, Carrier.MessageTag, Carrier.Unstored, Carrier.ObjectReference(new ClassRef("Account")),
+            Carrier.ProgramPointer, Carrier.FunctionPointer, Carrier.MessageTag, Carrier.Unstored, Carrier.ObjectReference(new ClrTypeName("Account")),
         };
         Assert.Equal(Enum.GetValues<CarrierKind>().Length - 1, carriers.Select(c => c.Kind).Distinct().Count());   // every kind but None
         foreach (var carrier in carriers)
@@ -82,9 +82,13 @@ public sealed class PlaceTreeTests
     [Fact]
     public void AReferenceToTheStandardClassBase_IsTheRuntimesType()
     {
-        Assert.Same(RuntimeRefs.Types.BASE, CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("BASE", StandardClass.Base))));
-        Assert.Same(RuntimeRefs.Types.__FACTORY_BASE, CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("__FACTORY_BASE", StandardClass.BaseFactory))));
-        Assert.Equal(new ModuleType("BASE"), CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("BASE"))));   // the group's own BASE shadows the standard one
+        Assert.Same(RuntimeRefs.Types.CobolObject, CarrierTypes.Of(Carrier.ObjectReference(ObjectRefDescriptor.UniversalClrName)));
+        Assert.Same(RuntimeRefs.Types.BASE, CarrierTypes.Of(Carrier.ObjectReference(OoStandardClasses.BaseClrName)));
+        Assert.Same(RuntimeRefs.Types.__FACTORY_BASE, CarrierTypes.Of(Carrier.ObjectReference(OoStandardClasses.BaseFactoryClrName)));
+        Assert.Same(RuntimeRefs.Types.IBaseInterface, CarrierTypes.OfClass(OoStandardClasses.BaseInterfaceClrName));
+        Assert.Same(RuntimeRefs.Types.IBaseFactoryInterface, CarrierTypes.OfClass(OoStandardClasses.BaseFactoryInterfaceClrName));
+        Assert.Equal(new ModuleType("BASE"), CarrierTypes.Of(Carrier.ObjectReference(new ClrTypeName("BASE"))));   // the group's own BASE shadows the standard one
+        Assert.Throws<InvalidOperationException>(() => CarrierTypes.OfModuleClass(OoStandardClasses.BaseClrName));
     }
 
     [Fact]

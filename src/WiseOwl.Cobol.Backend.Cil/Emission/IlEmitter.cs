@@ -404,6 +404,7 @@ internal static class IlEmitter
         {
             RuntimeType r => (r.Type.Namespace.Length == 0 ? "" : r.Type.Namespace + ".") + r.Type.Name.Replace('+', '.'),
             // a module interface by its full name, as C# names an explicit implementation's method
+            ModuleType { OfAnotherModule: true } m => m.QualifiedName,
             ModuleType m => (refs.Namespace.Length == 0 ? "" : refs.Namespace + ".") + m.QualifiedName,
             _ => throw new IlModelException($"an explicit implementation names {EmitTypeText.Format(face)}, which is no interface"),
         };

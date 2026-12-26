@@ -18,7 +18,6 @@ internal sealed partial class OoEmitter
     private static readonly EmitType Description = RuntimeRefs.Types.ActivationDescription;
     private static readonly EmitType InvokeArgs = new ArrayType(RuntimeRefs.Types.CobolInvokeArg);
     private static readonly EmitType NullableInvokeArg = new NullableType(RuntimeRefs.Types.CobolInvokeArg);
-    private static readonly EmitType NullableText = new NullableType(Str);
 
     /// <summary>The class's <c>__CobolInvoke</c> override and the descriptions it reads (D10/D-U2/D-U4): a switch over the names this type answers
     /// (<see cref="UniversalCasesOf"/>), keyed by each

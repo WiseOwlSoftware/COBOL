@@ -95,15 +95,12 @@ public sealed class RelationalOperatorFoldTests
         _ => throw new ArgumentOutOfRangeException(nameof(op)),
     };
 
-    /// <summary>The Roslyn backend's spelling is total and one-to-one over the six relations and the three logical operations; the
-    /// bound tree carries the enums and spells nothing.</summary>
+    /// <summary>The Roslyn backend's spelling is total and one-to-one over the six relations; the
+    /// bound tree carries the enum and spells nothing.</summary>
     [Fact]
     public void TheBackendSpelling_IsOneToOne()
     {
         var spelled = Enum.GetValues<RelationalOperator>().Select(WiseOwl.Cobol.Lowering.Emit.CSharpOperators.Spell).ToList();
         Assert.Equal(["==", "!=", "<", "<=", ">", ">="], spelled);
-        var logical = Enum.GetValues<WiseOwl.Cobol.Compiler.Binding.Bound.LogicalOperator>()
-            .Select(WiseOwl.Cobol.Lowering.Emit.CSharpOperators.Spell).ToList();
-        Assert.Equal(["&&", "||", "^"], logical);
     }
 }

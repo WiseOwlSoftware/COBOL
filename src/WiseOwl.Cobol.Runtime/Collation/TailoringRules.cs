@@ -51,16 +51,12 @@ public sealed class TailoringRules
     private const string ResourcePrefix = "Collation/Tailoring/";
     private const string FileExtension = ".tailor";
 
-    private readonly Dictionary<CodePointKey, Entry> _byKey;
-
     private TailoringRules(string source, string? locale, string? ucaVersion, List<Entry> entries)
     {
         Source = source;
         Locale = locale;
         UcaVersion = ucaVersion;
         Entries = [.. entries];
-        _byKey = new Dictionary<CodePointKey, Entry>(entries.Count);
-        foreach (var e in entries) _byKey[new CodePointKey(e.CodePoints.AsSpan())] = e;
     }
 
     /// <summary>Where the rules came from (a path or an embedded resource name) — for diagnostics.</summary>
@@ -77,15 +73,6 @@ public sealed class TailoringRules
 
     /// <summary>The tailoring's name: its locale, else its source's file name without extension.</summary>
     public string Name => Locale ?? Path.GetFileNameWithoutExtension(Source);
-
-    /// <summary>True when the rules define an override for exactly this code point sequence.</summary>
-    public bool Defines(int[] codePoints) => _byKey.ContainsKey(new CodePointKey(codePoints));
-
-    /// <summary>The override for a code point sequence, or null.</summary>
-    public Entry? Find(params int[] codePoints) => _byKey.TryGetValue(new CodePointKey(codePoints), out var e) ? e : null;
-
-    /// <summary>The base table with these rules layered over it — a new table.</summary>
-    public CollationTable Apply(CollationTable baseTable) => baseTable.WithTailoring(this);
 
     // ---- loading -------------------------------------------------------------------------------------------------
 
