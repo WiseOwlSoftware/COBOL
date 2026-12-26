@@ -97,7 +97,8 @@ public sealed record OoMethodSymbol
 
     /// <summary>METHOD-ID … OVERRIDE (§2023:11.7.3 SR3/SR4a — the OVERRIDE/FINAL wave, DEVLOG 605): an explicit
     /// override declaration. Redefinition WITHOUT it is the SR4a 0837 (error strict; warning + the pre-wave
-    /// name-match inference under <c>--permissive</c> — the documented migration leniency).</summary>
+    /// name-match inference under <c>--permissive</c> — the documented migration leniency). A prototype that writes the phrase breaks
+    /// SR2 (4212) and not SR4b, whose condition is that the phrase is not specified.</summary>
     public bool HasOverride { get; init; }
 
     /// <summary>METHOD-ID … [IS] FINAL (§2023:11.7.4 GR3 — shall not be overridden; 0839 on the attempt). Emits

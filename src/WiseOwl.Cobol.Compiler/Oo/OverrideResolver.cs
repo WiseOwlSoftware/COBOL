@@ -207,7 +207,7 @@ internal static class OverrideResolver
                     if (inherited.FindOwnPrototype(own.RosterKey) is not { } proto) continue;
                     if (ResolvesBySignature(edition) && (HasRefusedSignature(own) || HasRefusedSignature(proto))) continue;   // as for a class's method (CheckSignatures)
                     using var atPrototype = edition.At(sources.Of(own));
-                    if (own.ResolutionSignature == proto.ResolutionSignature)
+                    if (!own.HasOverride && own.ResolutionSignature == proto.ResolutionSignature)   // "If the OVERRIDE phrase is not specified"; SR2 refuses the phrase itself
                     {
                         edition.Error(DiagnosticCatalog.InterfacePrototypeRedeclaresInherited,
                             $"interface '{isym.DisplayName}', method '{own.DisplayName}': the method prototype has the same "
