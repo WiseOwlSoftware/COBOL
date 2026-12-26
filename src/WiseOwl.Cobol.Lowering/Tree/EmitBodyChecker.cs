@@ -40,6 +40,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly string? _selfType;
     private readonly MethodDecl? _method;
     private readonly bool _isLambda;
+    private readonly ModuleMemberChecks _members;                       // B1 and D20's body half: the references to members of the module's types
     private readonly ImmutableArray<ParameterDecl> _parameters;
     private readonly EmitType? _returns;
     private readonly string? _lambdaReturn;                             // a lambda's: its delegate's Invoke return as a signature shape (TypeTextParts.Shape, B4), null when the delegate is unknown
@@ -96,6 +97,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         (_types, _findings, _where, _selfType, _method, _isLambda, _parameters, _returns, _environments, _lambdaReturn) =
             (types, findings, where, selfType, method, isLambda, parameters, returns, environments, lambdaReturn);
         _ooTypes = ooTypes ?? EmptyNames;
+        _members = new ModuleMemberChecks(types, selfType, method, isLambda, Report);
         (_functionScopes, _inFunction, _capturable) = (functionScopes ?? [], inFunction, capturable ?? []);
     }
 
@@ -687,9 +689,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitPlaceVisitor<EmitType>.Visit(FieldPlace n)
     {
-        ModuleField(n, n.Field, writes: false);
+        _members.Field(n, n.Field, writes: false);
         if (n.Field.IsStatic != (n.Instance is null)) Report(n, n.Field.IsStatic ? $"static field '{n.Field.Name}' is accessed through an instance" : $"instance field '{n.Field.Name}' has no instance");
-        if (n.Instance is { } instance) Instance(n, Value(instance), n.Field.DeclaringType, $"the instance of field '{n.Field.Name}'");
+        if (n.Instance is { } instance) _members.Instance(n, Value(instance), n.Field.DeclaringType, $"the instance of field '{n.Field.Name}'");
         return n.Type;
     }
 
@@ -780,11 +782,11 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         }
         EmitType type = Place(n.Place, reading: n.Kind != EmitRefKind.Out);
         if (AssignedId(n.Place) is { } id) _flow.Assigned.Add(id);     // taking an address to pass as ref or out: the callee assigns, or the variable was already assigned
-        if (n.Kind is EmitRefKind.Ref or EmitRefKind.Out) ReadOnlyThisWrite(n, n.Place, "takes the address of");
+        if (n.Kind is EmitRefKind.Ref or EmitRefKind.Out) _members.ReadOnlyThisWrite(n, n.Place, "takes the address of");
         if (n.Kind == EmitRefKind.None) Report(n, "the address of a place is not a by-value reference");
         if (n.Place is ValuePlace && n.Kind != EmitRefKind.In)
             Report(n, $"B14: the temporary that holds a value is taken by {n.Kind}; only its read-only address (in) is taken, a receiver C# does not write");
-        if (n.Kind is EmitRefKind.Ref or EmitRefKind.Out && n.Place is FieldPlace field) ModuleField(n, field.Field, writes: true);
+        if (n.Kind is EmitRefKind.Ref or EmitRefKind.Out && n.Place is FieldPlace field) _members.Field(n, field.Field, writes: true);
         return new ByRefType(type, n.Kind);
     }
 
@@ -795,8 +797,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (n.Place is ValuePlace) Report(n, "B14: a value is stored to the temporary that holds a value, which C# never names");
         Same(n, value, place, "the value stored");
         if (AssignedId(n.Place) is { } id) _flow.Assigned.Add(id);
-        ReadOnlyThisWrite(n, n.Place, "stores to");
-        if (n.Place is FieldPlace field) ModuleField(n, field.Field, writes: true, OwnConstructorStore(field));
+        _members.ReadOnlyThisWrite(n, n.Place, "stores to");
+        if (n.Place is FieldPlace field) _members.Field(n, field.Field, writes: true, _members.OwnConstructorStore(field));
         return place;
     }
 
@@ -806,13 +808,13 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (method.IsStatic == (n.Receiver is not null)) Report(n, method.IsStatic ? $"static method '{method.Name}' is called on a receiver" : $"instance method '{method.Name}' has no receiver");
         if (n.Target is MethodInstance && n.Target.TypeArguments.Length != method.GenericArity) Report(n, $"'{method.Name}' has {method.GenericArity} type parameter(s), {n.Target.TypeArguments.Length} given");
         if (n.Target is MethodRef && method.GenericArity != 0) Report(n, $"generic method '{method.Name}' is called without its type arguments");
-        ModuleMethod(n, method);
-        ReadOnlyThisCall(n, method, n.Receiver);
+        _members.Method(n, method);
+        _members.ReadOnlyThisCall(n, method, n.Receiver);
         if (n.IsBaseCall) BaseCall(n, method);
         else if (n.Receiver is { } receiver)
         {
             var actual = Value(receiver);
-            Instance(n, actual, method.DeclaringType, $"the receiver of '{method.Name}'");
+            _members.Instance(n, actual, method.DeclaringType, $"the receiver of '{method.Name}'");
             // ⛔ B23: a receiver's address is a value type's, whose member C# reaches through its place; a reference type's member is reached through the reference, its value
             if (receiver is AddressOf && EmitTypeText.Unref(actual) is var addressed && addressed is not GenericParameter && !EmitDeclarationChecker.IsValueType(_types, addressed))
                 Report(n, $"B23: the receiver of '{method.Name}' is the address of a {T(addressed)}, a reference type, whose member a call reaches through its value");
@@ -833,7 +835,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (_selfType is null || !_types.TryGetValue(_selfType, out var self)) { Report(n, $"B17: the base call of '{method.Name}' stands in no declared type"); return; }
         if (EmitDeclarationChecker.IsProperBase(_types, self, method.DeclaringType) == false)
             Report(n, $"B17: the base call names '{method.Name}' of {T(method.DeclaringType)}, which is no base class of {_selfType}");
-        else if (ModuleDeclOf(method.DeclaringType) is { } decl && decl.Methods.Any(m => m.Name == method.Name && m.Slot == MethodSlot.Abstract))
+        else if (_members.DeclarationOf(method.DeclaringType) is { } decl && decl.Methods.Any(m => m.Name == method.Name && m.Slot == MethodSlot.Abstract))
             Report(n, $"B17: the base call names the abstract method '{method.Name}' (CS0205)");
     }
 
@@ -852,14 +854,14 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         OpenScope();
         _family = call.Origin;
-        ModuleCtor(call, call.Ctor);
+        _members.Ctor(call, call.Ctor);
         Arguments(call, "the base constructor of " + T(call.Ctor.DeclaringType), call.Ctor.ParameterTypes, EmitTypeText.ArgumentsOf(call.Ctor.DeclaringType), [], call.Args, call.Ctor.IsParams);
         CloseScope();
     }
 
     EmitType IEmitExprVisitor<EmitType>.Visit(New n)
     {
-        ModuleCtor(n, n.Ctor);
+        _members.Ctor(n, n.Ctor);
         Arguments(n, "constructor of " + T(n.Ctor.DeclaringType), n.Ctor.ParameterTypes, EmitTypeText.ArgumentsOf(n.Ctor.DeclaringType), [], n.Args, n.Ctor.IsParams, n.Ctor.Defaults);
         return n.Type;
     }
@@ -947,7 +949,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     Unit IMemberInitVisitor<Unit>.Visit(PropertyInit n)
     {
-        ModuleProperty(n, n.Property);
+        _members.Property(n, n.Property);
         if (n.Property.Setter is null) Report(n, $"property '{n.Property.Name}' has no setter");
         Same(n, TargetValue(n.Value), n.Property.Type, $"the value of property '{n.Property.Name}'");
         return default;
@@ -955,7 +957,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     Unit IMemberInitVisitor<Unit>.Visit(FieldInit n)
     {
-        ModuleField(n, n.Field, writes: true);
+        _members.Field(n, n.Field, writes: true);
         Same(n, TargetValue(n.Value), n.Field.Type, $"the value of field '{n.Field.Name}'");
         return default;
     }
@@ -993,7 +995,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             if (n.UserMethod is not { } user) Report(n, "a user-defined conversion names no operator");
             else
             {
-                ModuleMethod(n, user);
+                _members.Method(n, user);
                 if (!user.IsStatic || user.ParameterTypes.Length != 1) Report(n, $"'{user.Name}' is no conversion operator (static, one parameter)");
                 else Same(n, from, EmitTypeText.Substitute(user.ParameterTypes[0], EmitTypeText.ArgumentsOf(user.DeclaringType), []), $"the operand of '{user.Name}'");
                 Same(n, EmitTypeText.Substitute(user.ReturnType, EmitTypeText.ArgumentsOf(user.DeclaringType), []), n.To, $"the result of '{user.Name}'");
@@ -1274,7 +1276,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     /// object the delegate binds; a module type declares no virtual method, so <c>ldftn</c> binds it, and an object type the module does not declare is refused), whose parameters and return are its delegate's Invoke signature, by the runtime's metadata; a module method is held to its declaration (B1).</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(MethodGroup n)
     {
-        ModuleMethod(n, n.Method);
+        _members.Method(n, n.Method);
         if (n.Method.IsStatic && n.Receiver is not null) Report(n, $"B5: the method group {n.Method.Name} is a static method bound to a receiver");
         if (!n.Method.IsStatic)
         {
@@ -1282,9 +1284,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             else if (n.Method.DeclaringType is not ModuleType declaring) Report(n, $"B5: the method group {n.Method.Name} is an instance method of {T(n.Method.DeclaringType)}, not of a module type");
             // an object class the OO emitter writes as text may declare the method virtual, which a delegate binds by ldvirtftn: the node binds by ldftn
             else if (_ooTypes.Contains(declaring.QualifiedName)) Report(n, $"B5: the method group {n.Method.Name} is an instance method of the object type {T(declaring)}, which may be virtual");
-            else if (ModuleDeclOf(declaring) is { } decl && decl.Methods.Any(m => m.Name == n.Method.Name && m.Slot != MethodSlot.Direct))
+            else if (_members.DeclarationOf(declaring) is { } decl && decl.Methods.Any(m => m.Name == n.Method.Name && m.Slot != MethodSlot.Direct))
                 Report(n, $"B5: the method group {n.Method.Name} is a virtual slot of {T(declaring)}, which a delegate binds by ldvirtftn");
-            else Instance(n, Value(receiver), n.Method.DeclaringType, $"the receiver of the method group {n.Method.Name}");
+            else _members.Instance(n, Value(receiver), n.Method.DeclaringType, $"the receiver of the method group {n.Method.Name}");
         }
         if (n.Method.GenericArity != 0) Report(n, $"B5: the method group {n.Method.Name} is generic");
         // compared as signature shapes, as B4 compares a lambda
@@ -1318,127 +1320,6 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     }
 
     // ── rules ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-    /// <summary>A receiver or a field's instance (or a by-ref to one) is a value of the member's declaring type (the module declares no base class, so no member is
-    /// inherited from one).</summary>
-    private void Instance(EmitNode at, EmitType actual, EmitType declaring, string what)
-    {
-        // an array is a System.Array (ECMA-335 I.8.9.1): its Clone, Length and the like are the base class's
-        if (EmitTypeText.Unref(actual) is ArrayType && declaring is RuntimeType { Type: { Namespace: "System", Name: "Array" } }) return;
-        // a module class's instance is an instance of each class it derives from and each interface it implements (kb/Work PB7251 wave D: an OO class half calls the
-        // members it inherits, ECMA-335 III.4.2 callvirt on an object of a derived type); a class the module only names is Roslyn's to read
-        if (EmitTypeText.Unref(actual) is ModuleType && EmitDeclarationChecker.ConvertsByReference(_types, EmitTypeText.Unref(actual), declaring) != false) return;
-        if (!EmitTypeText.Same(EmitTypeText.Unref(actual), declaring)) Report(at, $"{what} is {T(actual)}, expected {T(declaring)}");
-    }
-
-    // ── B1: a body names a module member as the module declares it ─────────────────────────────────────────────────────────────────────────────
-
-    /// <summary>The declaration B1 holds a reference into <paramref name="declaring"/> to, or null when it names no module type.</summary>
-    private TypeDecl? ModuleDeclOf(EmitType declaring) =>
-        declaring is ModuleType m && _types.TryGetValue(m.QualifiedName, out var decl) ? decl : null;
-
-    /// <summary>Whether <paramref name="field"/> is an instance field of the type whose constructor this body is, stored through <c>this</c> (kb/Work PB6902): the one store to a
-    /// readonly field C# and the CLI allow (CS0191; ECMA-335 II.16.1.2, <c>initonly</c>). A lambda inside the constructor is another method, and may not.</summary>
-    private bool OwnConstructorStore(FieldPlace field) =>
-        _method is { Name: ConstructorDecl.MetadataName } && !_isLambda && !field.Field.IsStatic && field.Instance is Load { Place: ThisPlace }
-        && field.Field.DeclaringType is ModuleType m && _types.KeyOf(m.QualifiedName) == _selfType;
-
-    /// <summary>A field reference into a module type names a declared field of its type and staticness, never a constant (a use of a constant is the
-    /// <see cref="Constant"/>: a literal field has no storage, ECMA-335 II.16.1.2), and writes no readonly field outside a constructor of its type through <c>this</c>.</summary>
-    private void ModuleField(EmitNode at, FieldRef field, bool writes, bool inOwnConstructor = false)
-    {
-        if (ModuleDeclOf(field.DeclaringType) is not { } decl) return;
-        if (decl.Constants.Any(c => c.Name == field.Name)) { Report(at, $"B1: constant '{field.Name}' is read through a field reference (a use of a constant is the Constant)"); return; }
-        var declared = decl.Fields.FirstOrDefault(f => f.Name == field.Name);
-        if (declared is null) Report(at, $"B1: {T(field.DeclaringType)} declares no field '{field.Name}'");
-        else if (!EmitTypeText.Same(declared.Type, field.Type) || declared.IsStatic != field.IsStatic)
-            Report(at, $"B1: field '{field.Name}' is declared {Static(declared.IsStatic)}{T(declared.Type)}, referenced as {Static(field.IsStatic)}{T(field.Type)}");
-        else if (writes && declared.IsReadOnly && !inOwnConstructor) Report(at, $"B1: readonly field '{field.Name}' is written outside a constructor of its type through this");
-    }
-
-    /// <summary>A method reference into a module type names a declared method, or a property's getter, of its exact signature and staticness.</summary>
-    private void ModuleMethod(EmitNode at, MethodRef method)
-    {
-        if (ModuleDeclOf(method.DeclaringType) is not { } decl) return;
-        // an explicit implementation is no member a body can name: it is reached through its interface (kb/Work PB6879, rule D16)
-        bool declared = method.GenericArity == 0 && decl.Methods.Where(m => m.ExplicitInterface is null).Concat(decl.Properties.Where(p => p.ExplicitInterface is null).Select(EmitDeclarationChecker.Getter))
-            .Concat(decl.AutoProperties.SelectMany(EmitDeclarationChecker.Accessors)).Any(m => m.Name == method.Name
-            && m.IsStatic == method.IsStatic && EmitTypeText.Same(m.Return, method.ReturnType) && m.Parameters.Length == method.ParameterTypes.Length
-            && m.Parameters.Zip(method.ParameterTypes).All(x => EmitTypeText.Same(x.First.SignatureType, x.Second)));
-        if (!declared)
-            Report(at, $"B1: {T(method.DeclaringType)} declares no {Static(method.IsStatic)}method {EmitDeclarationChecker.Signature(method.Name, method.ParameterTypes)}:{T(method.ReturnType)}"
-                + (method.GenericArity == 0 ? "" : $" of {method.GenericArity} type parameter(s)"));
-    }
-
-    /// <summary>A property reference into a module type names a declared get-only property of its type, through the getter the property declares.</summary>
-    private void ModuleProperty(EmitNode at, PropertyRef property)
-    {
-        if (ModuleDeclOf(property.DeclaringType) is not { } decl) return;
-        if (decl.AutoProperties.FirstOrDefault(p => p.Name == property.Name) is { } auto)
-        {
-            // an auto-implemented property (kb/Work PB6912): its getter and, when the reference states one, its setter, never an init accessor
-            bool Accessor(MethodRef? accessor, MethodDecl declared) => accessor is null || (accessor.Name == declared.Name && EmitTypeText.Same(accessor.DeclaringType, property.DeclaringType)
-                && accessor.ParameterTypes.Length == declared.Parameters.Length && accessor.ParameterTypes.Zip(declared.Parameters).All(x => EmitTypeText.Same(x.First, x.Second.Type))
-                && EmitTypeText.Same(accessor.ReturnType, declared.Return) && accessor.IsStatic == declared.IsStatic && accessor.GenericArity == 0);
-            var accessors = EmitDeclarationChecker.Accessors(auto).ToArray();
-            if (!EmitTypeText.Same(auto.Type, property.Type) || property.Getter is null || !Accessor(property.Getter, accessors[0]) || !Accessor(property.Setter, accessors[1]) || property.InitOnly)
-                Report(at, $"B1: property '{property.Name}' is declared auto-implemented {Static(auto.IsStatic)}{T(auto.Type)} with {auto.GetterName} and {auto.SetterName}, and referenced otherwise");
-            return;
-        }
-        var declared = decl.Properties.FirstOrDefault(p => p.ExplicitInterface is null && p.Name == property.Name);
-        if (declared is null) { Report(at, $"B1: {T(property.DeclaringType)} declares no property '{property.Name}'"); return; }
-        bool getterMatches = property.Getter is { } g && g.Name == declared.GetterName && EmitTypeText.Same(g.DeclaringType, property.DeclaringType)
-            && g.ParameterTypes.IsEmpty && EmitTypeText.Same(g.ReturnType, declared.Type) && g.IsStatic == declared.IsStatic && g.GenericArity == 0;
-        if (!EmitTypeText.Same(declared.Type, property.Type) || !getterMatches || property.Setter is not null || property.InitOnly)
-            Report(at, $"B1: property '{property.Name}' is declared get-only {Static(declared.IsStatic)}{T(declared.Type)} with getter {declared.GetterName}, and referenced otherwise");
-    }
-
-    /// <summary>⛔ D20, the body half (kb/Work PB6912): a readonly method of a record struct writes nothing through <c>this</c>. A store to (or the address of) <c>this</c> itself,
-    /// or an instance field reached from <c>this</c> through instance fields of value type (<c>this.a.b</c> with <c>a</c> a struct), is CS1604 (its address, CS1605); C# reads the
-    /// struct's <c>this</c> there as a readonly reference, and a field of a value-typed field is part of that same storage. A field of a reference-typed field is another object's.</summary>
-    private void ReadOnlyThisWrite(EmitNode at, EmitPlace place, string what)
-    {
-        if (_method is not { IsReadOnly: true } || _isLambda) return;
-        if (ThroughThis(place) is { } reached) Report(at, $"D20: the readonly method '{_method.Name}' {what} {reached} through this");
-    }
-
-    /// <summary>The storage of <c>this</c> a place names, as the message spells it, or null when the place is not <c>this</c>'s own storage (see <see cref="ReadOnlyThisWrite"/>).</summary>
-    private string? ThroughThis(EmitPlace place) => place switch
-    {
-        ThisPlace => "this itself",
-        FieldPlace { Field: { IsStatic: false } field, Instance: Load { Place: var inner } }
-            when inner is ThisPlace || (inner is FieldPlace outer && EmitDeclarationChecker.IsValueType(_types, outer.Field.Type) && ThroughThis(inner) is not null)
-            => $"the instance field '{field.Name}'",
-        _ => null,
-    };
-
-    /// <summary>D20, the body half: a readonly method calls through <c>this</c> neither the setter of its type's auto-implemented property (CS1604) nor an instance method of its
-    /// type that is not readonly (C# would call it on a defensive copy, CS8656, which no printer of the tree makes); an auto-implemented property's getter is readonly.</summary>
-    private void ReadOnlyThisCall(EmitNode at, MethodRef method, EmitExpr? receiver)
-    {
-        if (_method is not { IsReadOnly: true } || _isLambda || receiver is not Load { Place: ThisPlace } || method.IsStatic || ModuleDeclOf(method.DeclaringType) is not { } decl) return;
-        if (decl.AutoProperties.Any(p => p.SetterName == method.Name)) Report(at, $"D20: the readonly method '{_method.Name}' calls the setter {method.Name} through this");
-        else if (decl.AutoProperties.Any(p => p.GetterName == method.Name)) return;
-        // a get-only property's getter is no readonly member either: the node set states none (PropertyDecl), so C# would copy for it too
-        else if (decl.Methods.Concat(decl.Properties.Where(p => p.ExplicitInterface is null).Select(EmitDeclarationChecker.Getter)).Any(m => m.Name == method.Name && !m.IsStatic && !m.IsReadOnly && m.Parameters.Length == method.ParameterTypes.Length
-            && m.Parameters.Zip(method.ParameterTypes).All(x => EmitTypeText.Same(x.First.SignatureType, x.Second))))
-            Report(at, $"D20: the readonly method '{_method.Name}' calls the instance method {method.Name} through this, which is not readonly");
-    }
-
-    /// <summary>A constructor of a module type is one it declares (<see cref="ConstructorDecl"/>, by its parameter types), or, when it declares none, the parameterless one C# gives
-    /// a sealed class or a record struct; a static class has none (kb/Work PB6902).</summary>
-    private void ModuleCtor(EmitNode at, CtorRef ctor)
-    {
-        if (ModuleDeclOf(ctor.DeclaringType) is not { } decl) return;
-        var declared = decl.Constructors;
-        bool exists = decl.Kind != TypeDeclKind.StaticClass && (declared.IsEmpty
-            ? ctor.ParameterTypes.IsEmpty
-            : declared.Any(c => c.Parameters.Length == ctor.ParameterTypes.Length && c.Parameters.Zip(ctor.ParameterTypes).All(x => EmitTypeText.Same(x.First.SignatureType, x.Second))));
-        if (!exists)
-            Report(at, $"B1: {T(ctor.DeclaringType)} has no constructor ({string.Join(", ", ctor.ParameterTypes.Select(T))}): a type has the constructors it declares, a sealed class or record struct that declares none the parameterless one, a static class none");
-    }
-
-    private static string Static(bool isStatic) => isStatic ? "static " : "";
 
     /// <summary>B12 (kb/Work PB6902): what is wrong with <paramref name="value"/> as the value a by-reference return hands its caller, or null. A by-reference return is
     /// <c>ref</c> of a place that outlives the call (C#'s ref-safety rules; a managed pointer to a local or an argument is invalid once its method returns): a static field, a field of an object (an instance of a reference type), a field of a struct place that itself outlives the call, an element of
