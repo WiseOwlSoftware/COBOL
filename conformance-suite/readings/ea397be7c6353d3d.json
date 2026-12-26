@@ -11,4 +11,5 @@
   {"test": "2002-SR-11_6_2-4-legal", "test-digest": "f5498ccc12867416", "shows": ["method-another-name-without-override"], "how": "read", "reader": "opus"},
   {"test": "g2mid06-interface-prototype-same-name", "test-digest": "73772d7816c737df", "shows": ["interface"], "how": "read", "reader": "opus"},
   {"test": "interface-prototype-redeclares-an-indirectly-inherited", "test-digest": "6e29b68ef1d227d4", "shows": ["prototype-of-indirect-interface-redeclared"], "how": "read", "reader": "opus"},
-  {"test": "method-of-an-indirect-superclass-without-override", "test-digest": "d37047edccc57466", "shows": ["class", "class-indirect"], "how": "read", "reader": "opus"}]}
+  {"test": "method-of-an-indirect-superclass-without-override", "test-digest": "d37047edccc57466", "shows": ["class", "class-indirect"], "how": "read", "reader": "opus"},
+  {"test": "pb7817-returning-kind-needs-override-2002", "test-digest": "33fd87f288844f72", "shows": ["2002-class-method-other-signature"], "how": "read", "reader": "opus"}]}

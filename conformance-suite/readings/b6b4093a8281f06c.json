@@ -11,6 +11,7 @@
   {"id": "evaluate-also-expression-range", "text": "after ALSO, a range whose ends are arithmetic-expression-3 and arithmetic-expression-4", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_13_2", "test-digest": "01679e0165dd3693", "shows": ["subjects", "objects", "range", "when"], "how": "read", "reader": "opus"},
+  {"test": "pb1668_evaluate_truth_word_pairs", "test-digest": "b317548c2f71b482", "shows": ["evaluate-true-false-each-place"], "how": "read", "reader": "opus"},
   {"test": "pb2722_evaluate_object_not_ownership", "test-digest": "d993b872fc59a162", "shows": ["optional-word-not-before-selection"], "how": "read", "reader": "opus"},
   {"test": "pb7030_evaluate_through_thru_85", "test-digest": "a92e3b5a701f9a9b", "shows": ["range"], "how": "read", "reader": "opus"},
   {"test": "r85-evaluate-literal-subject-and-expression-range", "test-digest": "be7cba561b426515", "shows": ["subject-literal", "range-expression", "evaluate-also-expression-range"], "how": "read", "reader": "opus"}]}

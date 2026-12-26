@@ -19,7 +19,8 @@
   {"id": "sort-merge", "text": "table 19 with the implicit opens of SORT and MERGE", "observable": "yes", "restricts": "no"},
   {"id": "output-available", "text": "table 18, OUTPUT: normal open of an available file; the file contains no records", "observable": "yes", "restricts": "no"},
   {"id": "input-optional-invalid-key", "text": "table 18, INPUT (optional file), unavailable: the first read causes the invalid key condition", "observable": "yes", "restricts": "no"},
-  {"id": "most-restrictive", "text": "table 19, the head of its columns: of several connectors that have the file open the most restrictive one decides, whether it was opened first or last", "observable": "yes", "restricts": "no"}],
+  {"id": "most-restrictive", "text": "table 19, the head of its columns: of several connectors that have the file open the most restrictive one decides, whether it was opened first or last", "observable": "yes", "restricts": "no"},
+  {"id": "open-optional-file-available", "text": "Table 18: OPEN I-O and OPEN EXTEND of an optional file that is available is a normal open", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_12_8-1", "test-digest": "9d576795d7cfbb49", "shows": ["open-no-other", "request-no-other", "request-all-output"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_26_3-2", "test-digest": "ca7e84d66e77e3f8", "shows": ["open-no-other", "request-no-other", "request-read-only-input", "request-read-only-io-extend", "request-read-only-output", "request-all-input", "request-all-io-extend", "request-all-output"], "how": "read", "reader": "opus"},
@@ -31,6 +32,7 @@
   {"test": "merge_opens_its_using_files_shared_read_only", "test-digest": "2943d9f61be45cf1", "shows": ["sort-merge"], "how": "read", "reader": "opus"},
   {"test": "open_against_two_connectors_most_restrictive", "test-digest": "fb04d1dbe5790f51", "shows": ["request-all-io-extend", "most-restrictive"], "how": "read", "reader": "opus"},
   {"test": "open_against_two_open_connectors", "test-digest": "f3866f526d726491", "shows": ["request-all-io-extend", "most-restrictive"], "how": "read", "reader": "opus"},
+  {"test": "open_optional_file_that_is_present", "test-digest": "9fe81b9297a1c1bc", "shows": ["open-optional-file-available"], "how": "read", "reader": "opus"},
   {"test": "open_shared_with_read_only", "test-digest": "1671a1498e6f9560", "shows": ["request-read-only-input", "request-all-input", "request-all-io-extend"], "how": "read", "reader": "opus"},
   {"test": "pb3492_keyed_file_replaced_or_removed", "test-digest": "09fac59ea3762a3b", "shows": ["output-available", "input-optional-invalid-key"], "how": "read", "reader": "opus"},
   {"test": "pb714_sort_using_sharing_read_only", "test-digest": "30c980fef99cb81f", "shows": ["sort-merge"], "how": "read", "reader": "opus"},

@@ -23,6 +23,7 @@
   {"test": "evaluate-second-object-of-a-set-invalid-ok", "test-digest": "04f0a3d6e81348e2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "evaluate-true-object-against-identifier", "test-digest": "0acc6b1d50c9af31", "shows": ["true"], "how": "read", "reader": "opus"},
   {"test": "evaluate-true-object-against-identifier-ok", "test-digest": "ca4278d7eaa9b551", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1668_evaluate_truth_word_pairs", "test-digest": "b317548c2f71b482", "shows": ["evaluate-truth-word-against-truth-word"], "how": "read", "reader": "opus"},
   {"test": "pb5481_literal_subject_literal_object_85", "test-digest": "b6ae4a130ce5a84a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb842_evaluate_condition_subject", "test-digest": "273c2173662c0c32", "shows": ["any"], "how": "read", "reader": "opus"},
   {"test": "r85-evaluate-condition-subject-item-object", "test-digest": "cf6e48f79e276829", "shows": ["evaluate-value-object-against-condition-85"], "how": "read", "reader": "opus"},

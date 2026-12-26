@@ -11,6 +11,7 @@
   {"id": "source-count-two-higher-levels", "text": "the number of operands is multiplied by the repetitions of two successive repeating entries at higher levels", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_51_2-6", "test-digest": "6306922985b0d86d", "shows": ["equal"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_53_2-6", "test-digest": "93a9f6b47204f92a", "shows": ["source-count-skips-a-level"], "how": "read", "reader": "opus"},
   {"test": "c13r-source-clause-2002-legal", "test-digest": "ef082ec1b2be1618", "shows": ["equal"], "how": "read", "reader": "opus"},
   {"test": "c13r-source-operand-count-flagged", "test-digest": "92cf3256eacf5b48", "shows": ["count"], "how": "read", "reader": "opus"},
   {"test": "c13r-source-two-operands-not-repeating-flagged", "test-digest": "cca9f9fa110f0c4c", "shows": ["repeating"], "how": "read", "reader": "opus"},

@@ -9,6 +9,7 @@
   {"id": "subordinate-items-of-inequivalent-types", "text": "subordinate items at the same relative position and of the same length, but in type declarations that are not equivalent, are not of the same type", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-8_5_3-p5", "test-digest": "07f1b00ce3b46c7c", "shows": ["declarations"], "how": "read", "reader": "opus"},
+  {"test": "move-typed-group-to-another-type", "test-digest": "82c17c7100f48abf", "shows": ["types-of-two-names-differ"], "how": "read", "reader": "opus"},
   {"test": "same-length-at-another-position-is-another-type", "test-digest": "426854a94eae61ae", "shows": ["other-position"], "how": "read", "reader": "opus"},
   {"test": "same-length-at-another-position-is-another-type-control", "test-digest": "d25a27d21aaa5625", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "same-position-with-another-length-is-another-type", "test-digest": "ce6335ea2dc3d445", "shows": ["other-length"], "how": "read", "reader": "opus"},

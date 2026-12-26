@@ -2,13 +2,15 @@
  "parts": [
   {"id": "data-name-1", "text": "data-name-1 (BYTE-LENGTH)", "observable": "yes", "restricts": "yes"},
   {"id": "data-name-2", "text": "data-name-2 (LENGTH)", "observable": "yes", "restricts": "yes"},
-  {"id": "later-subscript", "text": "a subscript after the first shall be a literal too", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-subscript", "text": "a subscript after the first shall be a literal too", "observable": "yes", "restricts": "yes"},
+  {"id": "constant-length-expression-subscript", "text": "a subscript of data-name-2 that is an arithmetic expression of literals and so no literal", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_10_3-3", "test-digest": "304d5a87e5adbf2a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "constant-byte-length-data-name-subscript", "test-digest": "38e79e455bc40192", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
   {"test": "constant-byte-length-data-name-subscript-ok", "test-digest": "1f535632689aa7da", "shows": [], "how": "read", "reader": "opus"},
   {"test": "constant-length-second-subscript-data-name", "test-digest": "2db2e5f868db25c4", "shows": ["later-subscript"], "how": "read", "reader": "opus"},
   {"test": "constant-length-second-subscript-data-name-ok", "test-digest": "736ee6690be819a3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant-length-subscript-expression", "test-digest": "b51d36fdad44568d", "shows": ["constant-length-expression-subscript"], "how": "read", "reader": "opus"},
   {"test": "constant_byte_length_and_literal_operands", "test-digest": "0247341441da4a25", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1232_constant_length_constant_subscript", "test-digest": "a85b8967daee9fe3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5709-constant-length-data-name-subscript-from-2014", "test-digest": "e51c4804c7b1722a", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
