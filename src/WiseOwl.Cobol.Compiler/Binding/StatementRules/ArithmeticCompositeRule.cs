@@ -63,7 +63,7 @@ internal sealed class ArithmeticCompositeRule(DataBinder data)
             {
                 case BoundIntrinsicCall: leftOut = true; break;
                 case BoundNumRef { Place.Item.Pic: { } p } when InComposite(p):
-                    var (d, s) = ValueLiteralScreen.StoredShapeOf(p);   // the ONE fixed-point geometry (edited: mask-derived)
+                    var (d, s) = p.StoredShape;   // the ONE fixed-point geometry (edited: mask-derived)
                     Shape(d, s);
                     break;
                 case BoundNumRef { Place.Item.Pic: { } p } when LeftOutByUsage(p): leftOut = true; break;
@@ -96,7 +96,7 @@ internal sealed class ArithmeticCompositeRule(DataBinder data)
             {
                 if (LeftOutByUsage(rp)) leftOut = true;
                 if (!InComposite(rp)) continue;
-                var (rd, rs) = ValueLiteralScreen.StoredShapeOf(rp);
+                var (rd, rs) = rp.StoredShape;
                 Shape(rd, rs);
             }
 

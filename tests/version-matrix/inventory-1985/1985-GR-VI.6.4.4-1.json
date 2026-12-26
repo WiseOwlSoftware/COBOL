@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.6.4.4-1",
  "rule-digest": "70b771d75a91",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#StoredShapeOf",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#StoredShape",
  "test-ref": "conformance:cases/14.7.7-Arithmetic-statements/l1c04_arith_mixed_descriptions",
  "notes": "§1985:VI.6.4.4 GR1: DISPLAY, COMP and COMP-3 operands of different scales are aligned and converted.",
  "next": {

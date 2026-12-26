@@ -896,8 +896,8 @@ no member of a linkage fact type.
 owns the VALUE-clause literal screen (§2023:13.18.63.3): the one funnel every VALUE format's literal passes
 (`ScreenValueLiteral`), its category and range halves (`ValidateValueCategory`, `ValidateNumericValue`,
 `ScreenNumericEditedNumericLiteral`), the THROUGH pair's one-finding merge (`ScreenRangeLiterals`), the format-2 per-occurrence
-screen (`ScreenTableValueLiterals`), the PICTURE digit-capacity screen (`ScreenPictureDigitCapacity`) and the fixed-point
-stored shape (`StoredShapeOf`, static, which the §2023:14.7.7 composite reads too). It reads only the `EditionContext`, so the
+screen (`ScreenTableValueLiterals`) and the PICTURE digit-capacity screen (`ScreenPictureDigitCapacity`). The fixed-point stored
+shape it compares with is the picture's own (`PicInfo.StoredShape`, which the §2023:14.7.7 composite reads too). It reads only the `EditionContext`, so the
 entry walk, the condition-name binder, `ReportSectionBinder` and the two VALUE passes share one instance and none of them
 needs a `DataBinder` member for the rule. Reading a literal out of the parse tree (`RawValueOperandText`) and ordering a
 condition-name's values against the collating sequence (`ConditionValueOf`) stay with the entry walk. `ValueLiteralScreen` is

@@ -900,6 +900,19 @@ public sealed record PicInfo(
             ? mask.Any(c => c is '+' or '-') || EditingRules?.Any(r => !r.SimpleInsertion) is true || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "CR") || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "DB")
             : Signed;
 
+    /// <summary>The stored digit-position span and P-signed scale of a FIXED-POINT item — plain numeric
+    /// (Digits/Scale), numeric-edited (the MASK's geometry: DigitPositions less its P positions, at
+    /// <c>CobolEdit.MaskScale</c> — the '.' or V, P-signed; SR6 "no truncation of digits or sign" spans the
+    /// digit positions, P excluded because P scales and stores nothing), or locale-edited format 2
+    /// (DigitPositions at the analyzer's Scale — there is no mask for MaskScale to read, and 'P' does not
+    /// exist in format 2). The scale is <see cref="ReceiverScale"/>, the ONE receiver-scale rule, never a
+    /// second spelling of it here. The ONE (digits, scale) shape the §2023:13.18.63.3
+    /// SR2/SR6 VALUE-fit check and the §2023:14.7.7 SR2 composite of operands both align on. Callers exclude floating-point forms
+    /// first (<see cref="IsFloat"/> / <see cref="IsFloatEdited"/> — no fixed decimal
+    /// alignment exists for them).</summary>
+    internal (int Digits, int Scale) StoredShape =>
+        (Category is PicCategory.NumericEdited ? DigitPositions - (EditMask ?? "").Count(c => c == 'P') : Digits, ReceiverScale());
+
     /// <summary>The ONE PicInfo-keyed receiver-scale rule (one home for <c>ReceiverContext.SendingTo</c>,
     /// <c>NumericStoreEmitter.ScaleOf</c> and the
     /// report-writer SUM binder, so each answers the same question; a copy that fell to
