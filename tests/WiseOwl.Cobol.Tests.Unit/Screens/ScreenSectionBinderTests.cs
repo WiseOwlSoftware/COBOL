@@ -55,6 +55,14 @@ public sealed class ScreenSectionBinderTests
         // §2023:13.17.3 SR7: a PICTURE alone, or attributes alone, is none of the combinations.
         { "COBOL9775", "01 S1.\n  02 F1 PIC X(5).", "§2002:13.15.2 SR7", "§2014:13.17.2 SR7", "§2023:13.17.3 SR7" },
         { "COBOL9775", "01 S1.\n  02 F1 LINE 2 COLUMN 3 HIGHLIGHT.", "§2002:13.15.2 SR7", "§2014:13.17.2 SR7", "§2023:13.17.3 SR7" },
+        { "COBOL9775", "01 S1.\n  02 F1 VALUE 123.", "§2002:13.15.2 SR7", "§2014:13.17.2 SR7", "§2023:13.17.3 SR7" },
+        // §2023:13.17.3 SR10 (2002: GR3): a clause that is enough for SR7 does not replace the PICTURE clause of an item with content.
+        { "COBOL9820", "01 S1.\n  02 F1 BELL VALUE 123.", "§2002:13.15.3 GR3", "§2014:13.17.2 SR10", "§2023:13.17.3 SR10" },
+        { "COBOL9820", "01 S1.\n  02 F1 ERASE EOL VALUE 123.", "§2002:13.15.3 GR3", "§2014:13.17.2 SR10", "§2023:13.17.3 SR10" },
+        { "COBOL9820", "01 S1.\n  02 F1 BLANK LINE VALUE 123.", "§2002:13.15.3 GR3", "§2014:13.17.2 SR10", "§2023:13.17.3 SR10" },
+        { "COBOL9820", "01 S1.\n  02 F1 BELL FROM WS-A.", "§2002:13.15.3 GR3", "§2014:13.17.2 SR10", "§2023:13.17.3 SR10" },
+        { "COBOL9820", "01 S1.\n  02 F1 BELL TO WS-A.", "§2002:13.15.3 GR3", "§2014:13.17.2 SR10", "§2023:13.17.3 SR10" },
+        { "COBOL9820", "01 S1.\n  02 F1 ERASE EOS USING WS-A.", "§2002:13.15.3 GR3", "§2014:13.17.2 SR10", "§2023:13.17.3 SR10" },
         // §2023:13.17.3 SR8.
         { "COBOL9776", "01 S1.\n  02 F1 PIC X(5) USING WS-A FULL JUSTIFIED.", "§2002:13.15.2 SR8", "§2014:13.17.2 SR8", "§2023:13.17.3 SR8" },
         // §2023:13.17.3 SR9: "If the LOCALE phrase of the PICTURE clause is specified, the SIGN clause shall not be specified."
@@ -66,9 +74,29 @@ public sealed class ScreenSectionBinderTests
         { "COBOL9779", "01 S1.\n  02 F1 PIC 9(3) USAGE BINARY FROM WS-N.", "§2002:13.16.58.2 SR16", "§2014:13.18.60.2 SR17", "§2023:13.18.60.3 SR17" },
         // §2023:13.18.63.3 SR15 (2002: SR13; 2014: SR14).
         { "COBOL9780", "01 S1.\n  02 F1 PIC X(5) VALUE SPACES.", "§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15" },
-        { "COBOL9780", "01 S1.\n  02 F1 PIC X(5) VALUE N\"ABCDE\".", "§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15" },
-        // A PICTURE with the symbol N implies usage national (§2023:13.18.60.3 SR13 a), so the alphanumeric literal is the wrong one.
-        { "COBOL9780", "01 S1.\n  02 F1 PIC N(5) VALUE \"ABCDE\".", "§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15" },
+        // The rule speaks of a usage that is specified, by the entry or a group above it, and names the one class of literal it
+        // takes: neither a numeric nor a boolean literal is of that class.
+        { "COBOL9780", "01 S1.\n  02 F1 PIC X(5) USAGE DISPLAY VALUE N\"ABCDE\".", "§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15" },
+        { "COBOL9780", "01 S1.\n  02 F1 PIC N(5) USAGE NATIONAL VALUE \"ABCDE\".", "§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15" },
+        { "COBOL9780", "01 S1.\n  02 F1 PIC 9(2) USAGE DISPLAY VALUE 12.", "§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15" },
+        { "COBOL9780", "01 S1.\n  02 F1 PIC 9(2) USAGE NATIONAL VALUE 12.", "§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15" },
+        { "COBOL9780", "01 S1.\n  02 G1 USAGE DISPLAY.\n    03 F1 PIC 9(2) VALUE 12.", "§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15" },
+        { "COBOL9780", "01 S1.\n  02 F1 PIC X(2) USAGE DISPLAY VALUE 12.", "§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15" },
+        { "COBOL9780", "01 S1.\n  02 F1 USAGE DISPLAY VALUE 12.", "§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15" },
+        { "COBOL9780", "01 S1.\n  02 F1 PIC 1(2) USAGE DISPLAY VALUE B\"10\".", "§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15" },
+        { "COBOL9780", "01 S1.\n  02 F1 USAGE NATIONAL VALUE B\"10\".", "§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15" },
+        // The format of the clause is format 1, one literal.
+        { "COBOL9780", "01 S1.\n  02 F1 VALUE \"A\" \"B\".", "§2002:13.16.61.1", "§2014:13.18.63.1", "§2023:13.18.63.2" },
+        { "COBOL9780", "01 S1.\n  02 F1 VALUE \"A\" THRU \"B\".", "§2002:13.16.61.1", "§2014:13.18.63.1", "§2023:13.18.63.2" },
+        { "COBOL9780", "01 S1.\n  02 F1 VALUE \"A\" WHEN SET TO FALSE IS \"B\".", "§2002:13.16.61.1", "§2014:13.18.63.1", "§2023:13.18.63.2" },
+        // An entry with no usage specified takes the literal of its category, by the rules of every VALUE clause.
+        { "COBOL5982", "01 S1.\n  02 F1 PIC X(5) VALUE B\"101\".", "§2002:13.16.61.2 SR4", "§2014:13.18.63.2 SR4", "§2023:13.18.63.3 SR4" },
+        { "COBOL0898", "01 S1.\n  02 F1 PIC N(5) VALUE \"ABCDE\".", "§2002:13.16.61.2 SR5", "§2014:13.18.63.2 SR5", "§2023:13.18.63.3 SR5" },
+        { "COBOL1657", "01 S1.\n  02 F1 PIC 9(2) VALUE \"12\".", "§2002:13.16.61.2 SR2", "§2014:13.18.63.2 SR2", "§2023:13.18.63.3 SR2" },
+        { "COBOL1657", "01 S1.\n  02 F1 PIC X(3) VALUE 123.", "§2002:13.16.61.2 SR4", "§2014:13.18.63.2 SR4", "§2023:13.18.63.3 SR4" },
+        { "COBOL1740", "01 S1.\n  02 F1 PIC X(2) VALUE \"ABC\".", "§2002:13.16.61.2 SR4", "§2014:13.18.63.2 SR4", "§2023:13.18.63.3 SR4" },
+        { "COBOL1625", "01 S1.\n  02 F1 PIC 9(2) VALUE 123.", "§2002:13.16.61.2 SR2", "§2014:13.18.63.2 SR2", "§2023:13.18.63.3 SR2" },
+        { "COBOL1625", "01 S1.\n  02 F1 PIC 9(2) VALUE -1.", "§2002:13.16.61.2 SR3", "§2014:13.18.63.2 SR3", "§2023:13.18.63.3 SR3" },
         { "COBOL9780", "01 S1 USAGE NATIONAL.\n  02 F1 VALUE \"ABCDE\".", "§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15" },
         { "COBOL9780", "01 S1.\n  02 F1 USAGE DISPLAY VALUE N\"ABCDE\".", "§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15" },
         { "COBOL9780", "01 S1.\n  02 F1 VALUE SPACES.", "§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15" },
@@ -196,9 +224,9 @@ public sealed class ScreenSectionBinderTests
     }
 
     /// <summary>§2023:13.18.63.3 SR15: "In the screen section, literal-1 shall be an alphanumeric literal if usage display is
-    /// specified or a national literal if usage national is specified." With no USAGE clause in the hierarchy the usage is the
-    /// one the PICTURE implies (§2023:13.18.60.3 SR13: "if the explicit or implicit picture character-string contains the symbol
-    /// 'N', a USAGE NATIONAL clause is implied"), and a national literal without a PICTURE clause implies 'PICTURE N(length)'
+    /// specified or a national literal if usage national is specified." With no USAGE clause in the hierarchy the literal is the one
+    /// of the item's category: "a PICTURE clause and a VALUE clause with a numeric literal", "a VALUE clause specifying an
+    /// alphanumeric, boolean, or national literal" (§2023:13.17.3 SR7), and a literal without a PICTURE clause implies its picture
     /// (§2023:13.17.3 SR10; a general rule in 2002, §2002:13.15.3 GR3). So each of these entries is legal.</summary>
     [Theory]
     [InlineData("02 F1 LINE 1 COLUMN 1 VALUE N\"ABC\".")]
@@ -207,6 +235,14 @@ public sealed class ScreenSectionBinderTests
     [InlineData("02 G1 USAGE NATIONAL.\n    03 F1 LINE 1 COLUMN 1 VALUE N\"ABC\".")]
     [InlineData("02 F1 LINE 1 COLUMN 1 VALUE \"ABC\".")]
     [InlineData("02 F1 LINE 1 COLUMN 1 PIC X(3) USAGE DISPLAY VALUE \"ABC\".")]
+    [InlineData("02 F1 LINE 1 COLUMN 1 PIC 9(2) VALUE 12.")]
+    [InlineData("02 F1 LINE 1 COLUMN 1 PIC S9(2) SIGN LEADING SEPARATE VALUE -12.")]
+    [InlineData("02 F1 LINE 1 COLUMN 1 PIC 1(2) VALUE B\"10\".")]
+    [InlineData("02 F1 LINE 1 COLUMN 1 BELL VALUE B\"10\".")]
+    [InlineData("02 F1 LINE 1 COLUMN 1 BELL.")]
+    [InlineData("02 F1 LINE 1 COLUMN 1 PIC ZZ9 USAGE DISPLAY VALUE \" 12\".")]
+    [InlineData("02 F1 LINE 1 COLUMN 1 PIC ZZ9 USAGE NATIONAL VALUE N\" 12\".")]
+    [InlineData("02 G1 USAGE NATIONAL.\n    03 F1 LINE 1 COLUMN 1 PIC X(3) USAGE DISPLAY VALUE \"ABC\".")]
     public void AValueLiteralOfTheUsageThatIsSpecifiedOrImpliedIsAccepted(string entry)
     {
         foreach (var edition in new[] { 2002, 2014, 2023 })
@@ -214,6 +250,34 @@ public sealed class ScreenSectionBinderTests
             var result = Check(edition, Data, "01 S1.\n  " + entry);
             Assert.True(result.Errors.Count == 0, $"{edition}:\n" + string.Join("\n", result.Errors));
         }
+    }
+
+    /// <summary>§2023:13.18.63.3 SR15 NOTE 4: "Where a numeric literal is used for a numeric-edited data item, after conversion it is
+    /// treated as though it were an alphanumeric or national literal according to the specified usage." The numeric literal of such
+    /// an item is COBOL-2023's (SR6): in 2002 and 2014 its VALUE literal is of the class of its usage (§2002:13.16.61.2 SR4,
+    /// §2014:13.18.63.2 SR4).</summary>
+    [Theory]
+    [InlineData("PIC ZZ9 VALUE 12")]
+    [InlineData("PIC ZZ9 USAGE DISPLAY VALUE 12")]
+    [InlineData("PIC ZZ9 USAGE NATIONAL VALUE 12")]
+    public void ANumericLiteralOfANumericEditedItemIsAcceptedFrom2023(string clauses)
+    {
+        string screen = $"01 S1.\n  02 F1 LINE 1 COLUMN 1 {clauses}.";
+        Assert.Empty(Check(2023, Data, screen).Errors);
+        foreach (var edition in new[] { 2002, 2014 })
+            Assert.Contains("COBOL0900", Assert.Single(Check(edition, Data, screen).Errors), StringComparison.Ordinal);
+    }
+
+    /// <summary>§2023:13.17.3 SR10 and §2014:13.17.2 SR10: a zero-length literal implies no PICTURE clause. COBOL-2002 has no zero-length
+    /// literal, and the gate of the literal is the one report.</summary>
+    [Theory]
+    [InlineData(2002, "COBOL0900")]
+    [InlineData(2014, "COBOL9820")]
+    [InlineData(2023, "COBOL9820")]
+    public void AZeroLengthLiteralImpliesNoPicture(int edition, string code)
+    {
+        foreach (string clauses in new[] { "VALUE \"\"", "BELL VALUE \"\"" })
+            Assert.Contains(code, Assert.Single(Check(edition, Data, $"01 S1.\n  02 F1 {clauses}.").Errors), StringComparison.Ordinal);
     }
 
     /// <summary>§2023:13.18.52.3 SR1: "The SIGN clause may be specified only for: a numeric data or screen description entry whose

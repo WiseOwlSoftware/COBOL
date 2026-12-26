@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-7.1.2.3-15",
  "rule-digest": "0de6c4933fda",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ReplacingMatcher",
- "test-ref": "conformance:cases/7.1.2@2002-COPY-STATEMENT/2002-GR-7_1_2_3-15; conformance:cases/7.1.2@2002-COPY-STATEMENT/2002-GR-7_1_2_3-15-copy-introduced; conformance:cases/7.1.2@2002-COPY-STATEMENT/2002-GR-7_1_2_3-15-copy-control",
- "notes": "§2002:7.1.2.3 GR15: a partial-word replacement that would introduce a COPY statement is refused (COBOL2574); one that introduces none is applied; a literal holding comment and COPY characters is not an introduction. A comment, SOURCE FORMAT directive or blank line cannot be written by a pseudo-text operand in these cases."
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ReplacingMatcher; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingResultScreen.cs#Judge",
+ "test-ref": "conformance:cases/7.1.2@2002-COPY-STATEMENT/2002-GR-7_1_2_3-15; conformance:cases/7.1.2@2002-COPY-STATEMENT/2002-GR-7_1_2_3-15-copy-introduced; conformance:cases/7.1.2@2002-COPY-STATEMENT/2002-GR-7_1_2_3-15-copy-control; conformance:cases/7.2.3-COPY/copy-replacing-joins-a-copy-statement",
+ "notes": "§2002:7.1.2.3 GR15: a partial-word replacement that would introduce a COPY statement is refused (COBOL2574); one that introduces none is applied; a literal holding comment and COPY characters is not an introduction. A comment, SOURCE FORMAT directive or blank line cannot be written by a pseudo-text operand in these cases. What the action introduces is judged in the resultant text, so a COPY statement that a replacement only completes with the text beside it is refused too: CO(4)PY under REPLACING ==(4)== BY ==== is COBOL2574 (kb/Work PB9840)."
 }

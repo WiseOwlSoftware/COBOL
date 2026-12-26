@@ -24,13 +24,56 @@ A screen description entry writes the FULL clause and the JUSTIFIED clause. ISO 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A screen entry writes both FULL and JUSTIFIED. FULL asks the operator to fill the whole field or leave it empty,
+while JUSTIFIED aligns shorter data to the right, and
+[§2023:13.17.3 SR8](../../../standard/2023/clause-13-17/#13-17-3-sr8) rules the pair out: "If the FULL clause is specified, the JUSTIFIED
+clause shall not be specified."
+
+To fix it, remove whichever clause the field does not need.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This input field writes both:
+
+```cobol edition=2002 format=fixed expect=COBOL9776
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FULLJUST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-CODE       PIC X(5).
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 PIC X(5) TO PART-CODE
+               FULL JUSTIFIED RIGHT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program keeps FULL:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FULLJUST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-CODE       PIC X(5).
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 PIC X(5) TO PART-CODE
+               FULL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

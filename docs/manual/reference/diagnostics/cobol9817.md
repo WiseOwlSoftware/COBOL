@@ -24,13 +24,62 @@ The data item that the SPECIAL-NAMES CRT STATUS clause names cannot hold the CRT
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The item named in `CRT STATUS IS` has the wrong description. The CRT status is four characters
+([§2023:9.2.3](../../../standard/2023/clause-9/#9-2-3)), and [§2023:12.3.7.3 SR30](../../../standard/2023/clause-12/#12-3-7-3-sr30) says: "Data-name-2 shall be
+described in the working-storage or local-storage section as an alphanumeric data item 4 characters in length." A
+numeric `PIC 9(4)` item does not qualify.
+
+To fix it, describe the item `PIC X(4)`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This status item is numeric:
+
+```cobol edition=2002 format=fixed expect=COBOL9817
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CRTSTAT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CRT STATUS IS KEY-STATUS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  KEY-STATUS      PIC 9(4).
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "MENU".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program describes it alphanumeric:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CRTSTAT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CRT STATUS IS KEY-STATUS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  KEY-STATUS      PIC X(4).
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "MENU".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

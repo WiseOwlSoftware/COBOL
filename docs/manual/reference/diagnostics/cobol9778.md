@@ -24,13 +24,48 @@ A screen description entry writes a clause more than once, or writes both the HI
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A screen entry writes the same clause twice, or writes both HIGHLIGHT and LOWLIGHT. The general format
+([§2023:13.17.2](../../../standard/2023/clause-13-17/#13-17-2)) has each clause once, with HIGHLIGHT and LOWLIGHT as alternatives.
+
+To fix it, keep one of the two.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This entry asks for both intensities:
+
+```cobol edition=2002 format=fixed expect=COBOL9778
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BOTHINT.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "MENU" HIGHLIGHT LOWLIGHT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program keeps one:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BOTHINT.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "MENU" HIGHLIGHT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

@@ -24,13 +24,55 @@ The USAGE clause of a screen description entry names a usage other than DISPLAY 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A screen entry, or a group above it, has a USAGE other than DISPLAY or NATIONAL, such as COMPUTATIONAL, BINARY,
+INDEX or POINTER. A screen item is made of characters, and
+[§2023:13.18.60.3 SR17](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr17) says: "In a screen description entry, only DISPLAY or
+NATIONAL may be specified."
+
+To fix it, remove the USAGE clause from the screen entry. The data item that FROM, TO or USING names may still be
+binary: its value is moved to the screen item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This screen item is described COMPUTATIONAL:
+
+```cobol edition=2002 format=fixed expect=COBOL9779
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SCRUSAGE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  QUANTITY        PIC 9(4) VALUE 12.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 PIC 9(4) COMPUTATIONAL FROM QUANTITY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program makes the data item binary instead:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SCRUSAGE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  QUANTITY        PIC 9(4) COMPUTATIONAL VALUE 12.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 PIC 9(4) FROM QUANTITY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->
