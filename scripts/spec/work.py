@@ -867,6 +867,7 @@ def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[s
     bad += work_editions.problems(items)
     bad += topology_problems(items)
     bad += running_limit_problems(items)
+    bad += umbrella_problems(items)
     bad += sites_problems(items)
     ids = [it.get("id") for it in items]
     for i in set(ids):
@@ -1128,8 +1129,8 @@ def print_view(items: list[dict], view: str, as_json: bool, top: int | None = No
 # list, and a `check` that held the flag to the list would make its verdict depend on OTHER notes' status, so a blocker
 # landing ahead of its dependent in the merge queue would turn a branch's green check red with no change to the branch.
 # `waiting_on` is the ONE reading: a note waits on each `blocked_by` note that is not terminal (an id the register lacks
-# counts as open), waits while it is the umbrella of a campaign with open members (`open_led`: a lead
-# its own `cluster` does not name; its work is its members), and is held while its `status` is `owner` or `blocked`:
+# counts as open), waits while it is the umbrella of a campaign with open members (`open_led`: a lead marked
+# `umbrella: true`; its work is its members), and is held while its `status` is `owner` or `blocked`:
 # a hold on something that is not a note (the owner, a document) is spelled with that status and said in the body. `check` REFUSES a stored `blocked:` key
 # (`topology_problems`), so that spelling cannot silently stop holding anything.
 #
@@ -1185,18 +1186,40 @@ def open_blockers(it: dict, by_id: dict[str, dict]) -> list[str]:
             if by_id.get(b, {}).get("status") not in TERMINAL_STATUSES]
 
 
+#: The mark of a campaign's umbrella (`open_led`): `umbrella: true` in the frontmatter of the note whose work is its members.
+UMBRELLA_FIELD = "umbrella"
+
+
+def umbrella_problems(items: list[dict]) -> list[str]:
+    """`umbrella:`, when present, is `true` on a note that has no work of its own: it declares no code site (one that does
+    is a defect its follow-ups would hold) and is no member of the campaign it leads."""
+    bad: list[str] = []
+    for it in items:
+        if UMBRELLA_FIELD not in it:
+            continue
+        f, cl = it["_file"], it.get("cluster")
+        if it[UMBRELLA_FIELD] is not True:
+            bad.append(f"{f}: {UMBRELLA_FIELD} is {it[UMBRELLA_FIELD]!r}: write `{UMBRELLA_FIELD}: true`, or drop the field")
+        if (sites := note_sites(it.get("_body", "")).paths):
+            bad.append(f"{f}: {UMBRELLA_FIELD} on a note that declares its own code sites ({', '.join(sites)}): its open members would "
+                       f"hold that work; drop the field, or move the work to a member")
+        if isinstance(cl, list) and it.get("id") in cl:
+            bad.append(f"{f}: {UMBRELLA_FIELD} on a note its own `cluster` names: an umbrella is no member of the campaign it leads")
+    return bad
+
+
 def open_led(it: dict, by_id: dict[str, dict]) -> list[str]:
     """The open members of the campaign `it` leads that hold it, empty unless `it` is the campaign's UMBRELLA: a lead
-    whose own `cluster` list does not name itself, so its campaign never plans it and its work is its members. A lead
-    that names itself is a working member of its own campaign
-    (kb/Work PB3353), ordered there by `blocked_by` like any member, and nothing holds it here. A member is every
+    that says `umbrella: true`, whose work is its members and nothing else (`umbrella_problems`). The mark is explicit
+    because `cluster` cannot say it: a follow-up names the note it came from in the same list, and that note has work of
+    its own. A lead without the mark is ordered by `blocked_by` like any note, and nothing holds it here. A member is every
     non-terminal note but `it` whose `cluster` list names it (cluster_members' rule), less one that cannot hold it
     without a deadlock: a member whose `blocked_by` names `it` (it waits on the lead), and a SIBLING, a member whose
     campaign `it`'s own `cluster` names (two notes that each name the other are siblings, neither one's umbrella)."""
+    if it.get(UMBRELLA_FIELD) is not True:
+        return []
     nid = it.get("id")
     own = it.get("cluster") if isinstance(it.get("cluster"), list) else []
-    if nid in own:
-        return []
     return [m["id"] for m in by_id.values()
             if m is not it and isinstance(m.get("cluster"), list) and nid in m["cluster"]
             and m.get("status") not in TERMINAL_STATUSES and nid not in (m.get("blocked_by") or [])
