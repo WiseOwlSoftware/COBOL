@@ -1656,9 +1656,16 @@ code:
     (`OpenStatements`), and knows at each line which PERFORM an END-PERFORM there closes. While an exception-checking PERFORM is open
     that saved another format than the one in force, each physical line whose text the two formats read differently is read by the
     areas of the format saved, and nothing else of it counts; the phrase is the first line that closes the PERFORM so, or the
-    END-PERFORM the pass read. A line may be whole in both formats: a comment, text past margin R, a literal or a word of a COPY
-    statement in the one in force, and the phrase in the other. It is read as the first, and only a source that has no legal text
-    so is read a second time with such a line as the phrase (`ImplicitOpFixedPoint.Run`). The search parses nothing and is linear in
+    END-PERFORM the pass read. The phrase is one of the text that text manipulation gives, so the line is asked as the REPLACING phrase
+    and the REPLACE statements in force there leave it (`ReplacementsInForce`, which the text stages keep for the locator as they keep
+    `InclusionFormats`), with as much of the lines after it as an operand can compare. A line may be whole in both formats: a comment,
+    text past margin R, a literal, a word of a COPY statement or the END-PERFORM of a nested PERFORM in the one in force, and the
+    phrase in the other. It is read as the first, and the locator keeps the other reading. A reading that comes to a parse error, or
+    to a PERFORM without its END-PERFORM, is no legal text, and `ImplicitOpFixedPoint.Run` takes back the last such line before that
+    place, then the one before it, depth first: each other reading is the ops through its line, so a line taken back stays the phrase
+    in the passes that follow, and ops that ran before are not run again. A sentence that ends whole settles its lines, unless a format
+    directive or an error stands after them. The first reading without an error is the program; a source that has none is refused for
+    what the first reading says of it, after at most `MaxReadings`. The search parses nothing and is linear in
     the text; a program none of whose handlers changes the format is read once. The tokens also place the ops of a pass that did not
     parse, so no recovered tree is asked. Each pass finds one phrase, and the next reads the text after it: re-runs are made
     while they place ops the previous run did not have (each settles at least one more bracket; at most `SpeculationBound` — the
