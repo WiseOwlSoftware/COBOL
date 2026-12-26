@@ -76,6 +76,20 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// <summary>The LENGTH OF / BYTE-LENGTH OF operand's reader.</summary>
     private ConstantLengthOperand Length => field ??= new ConstantLengthOperand(owner);
 
+    /// <summary>Binds a record described later for the constants being evaluated (<paramref name="bind"/>). One of its entries may need one of
+    /// them, which is no circle when the length measured is another entry's: the record is then being described, and the constant is evaluated
+    /// again as the reference in it needs (§2023:13.10.3 SR4 forbids the length that depends on the constant, not the record that uses it). So
+    /// they wait meanwhile, and that reference finds them unevaluated; a record binds once, so this ends.</summary>
+    internal T WhileWaiting<T>(Func<T> bind)
+    {
+        var evaluating = _constantsInProgress.Where(static c => c.State is ConstantBindState.Evaluating).ToList();
+        foreach (var constant in evaluating) constant.State = ConstantBindState.Postponed;
+        var bound = bind();
+        foreach (var constant in evaluating)
+            if (constant.State is not ConstantBindState.Finished) constant.State = ConstantBindState.Evaluating;
+        return bound;
+    }
+
     // The constant-names themselves (each element's declared and bound entries, a method's other words, the containers'
     // GLOBAL constants) and their resolution are SymbolTable's (ConstantNames.cs; docs/rearchitecture/DESIGN-listing.md
     // section 6.7.1, listing step 6b slice 3): this binder declares the entries, binds them in order or on the table's
@@ -192,8 +206,9 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         }
         finally
         {
-            _constantsInProgress.Remove(d);
+            _constantsInProgress.RemoveAt(_constantsInProgress.Count - 1);
         }
+        if (d.State is ConstantBindState.Finished) return;   // settled by an entry of a record bound for it (WhileWaiting)
         if (waits)
         {
             d.State = ConstantBindState.Postponed;
@@ -204,7 +219,11 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         {
             // The entry yielded no value, and the evaluation reported why (here, or at an entry it depends on): on the refusal
             // ledger, so a reference to the constant-name is that report's consequence (NameResolution; kb/Work PB7440).
-            if (owner.Edition.ErrorsRecorded != evaluated
+            // A length phrase over a description another rule refuses reports nothing, and that refusal may still be to come (a RENAMES clause
+            // is judged when its record is whole), so the end of the group bind holds it to a report.
+            bool onRefusedDescription = d.IsLengthPhrase && Length.RestsOnRefusedDescription;
+            if (onRefusedDescription) owner.Edition.NoteRestsOnRefusedClause();
+            if (onRefusedDescription || owner.Edition.ErrorsRecorded != evaluated
                 || ParseTreeWalk.Descendants(d.Body).OfType<Core.CobolWordContext>().Any(owner.Symbols.Constants.IsFailedConstant))
                 owner.Edition.NoteEntryRefusalReported(d);
             return;
@@ -251,7 +270,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     {
         if (reentered.CycleReported) return;
         reentered.CycleReported = true;
-        int from = _constantsInProgress.IndexOf(reentered);
+        int from = _constantsInProgress.LastIndexOf(reentered);
         var cycle = _constantsInProgress.Skip(Math.Max(from, 0)).ToList();
         string path = string.Join(" → ", cycle.Append(reentered).Select(c => c.NameCtx?.GetText() ?? "?"));
         string name = reentered.NameCtx?.GetText() ?? "?";

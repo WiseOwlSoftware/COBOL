@@ -42,6 +42,19 @@ public sealed class OneMistakeOneDiagnosticTests
                 + $"01 K CONSTANT AS 2.\n{entries}\nPROCEDURE DIVISION.\n    STOP RUN.\n", edition, "COBOL1547");
     }
 
+    /// <summary>A constant that is the length of an item whose description another rule refuses has no value (§2023:13.10.4 GR6), so a statement
+    /// that names the constant reports nothing more: the one report is the description's.</summary>
+    [Theory]
+    [InlineData("01 A PIC X(NOPE).\n01 KL CONSTANT AS LENGTH OF A.", "COBOL1547")]
+    [InlineData("01 REC.\n   02 A PIC X(2).\n   02 Z PIC X(KL).\n   66 R RENAMES A THRU NOPE.\n01 KL CONSTANT AS LENGTH OF R.", "COBOL1655")]
+    [InlineData("01 REC.\n   02 A PIC X(2).\n   02 B PIC X(NOPE).\n   02 Z PIC X(KL).\n   66 R RENAMES A THRU B.\n01 KL CONSTANT AS LENGTH OF R.", "COBOL1547")]
+    public void AConstantOfTheLengthOfARefusedItem_IsReportedAtTheItem(string entries, string code)
+    {
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            SingleError($"       >>SOURCE FORMAT FREE\nIDENTIFICATION DIVISION.\nPROGRAM-ID. PB9766.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n"
+                + $"{entries}\nPROCEDURE DIVISION.\n    DISPLAY KL.\n    STOP RUN.\n", edition, code);
+    }
+
     /// <summary>The same rule for the printable item of a report group (§2023:13.15.4 GR2 takes over the PICTURE and VALUE clauses).</summary>
     [Fact]
     public void ARefusedPictureRepetitionOfAReportItem_IsReportedOnce() => SingleError("       >>SOURCE FORMAT FREE\n" + """
