@@ -67,8 +67,7 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         // no PICTURE and no as-if PICTURE, so `cat` is null for it and CollatingSelection.ForComparison(null,
         // null) is the documented alphanumeric branch — the IsGroup disjunct here is only about taking the
         // character IMAGE rather than the record struct.
-        bool isString = c.Parent.Item.IsGroup || cat is PicCategory.Alphanumeric
-            or PicCategory.NumericEdited or PicCategory.National or PicCategory.Boolean;
+        bool isString = c.Parent.Item.IsGroup || cat is { } category && category.IsComparedAsText();
         // ISO §2023:8.8.4.5.3 GR2: a condition-name test compares the conditional variable by the RELATION-CONDITION rules, so
         // the variable is read as a comparison operand exactly as a relation condition reads it — an alphanumeric
         // GROUP is treated as an elementary alphanumeric data item (§2023:8.8.4.1), i.e. its character IMAGE, not the raw
