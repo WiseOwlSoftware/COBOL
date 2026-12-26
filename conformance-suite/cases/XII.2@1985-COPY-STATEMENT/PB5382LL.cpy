@@ -1,1 +1,1 @@
-      D    DISPLAY XLIT.
+<<    D    DISPLAY XLIT.
