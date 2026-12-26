@@ -25,13 +25,4 @@ internal static class CSharpOperators
         RelationalOperator.GreaterOrEqual => ">=",
         _ => throw new ArgumentOutOfRangeException(nameof(op), op, "not a relational operator"),
     };
-
-    /// <summary>The C# boolean operator of <paramref name="op"/>: the short-circuit AND and OR, and the exclusive OR.</summary>
-    internal static string Spell(LogicalOperator op) => op switch
-    {
-        LogicalOperator.And => "&&",
-        LogicalOperator.Or => "||",
-        LogicalOperator.Xor => "^",
-        _ => throw new ArgumentOutOfRangeException(nameof(op), op, "not a logical operator"),
-    };
 }
