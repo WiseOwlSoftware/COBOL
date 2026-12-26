@@ -550,7 +550,9 @@ What is listed is decided by the collector's STATE, never by which return was ta
   may ask for both) has no object-code map ("check-only compile: no code generated"); an expansion's failure (return 306) and a
   backend error have the symbol-table sections and no object-code map; a host that refuses the assembly write (return 321) gets the
   listing written if its own path is writable, and each listing file the host refuses to write adds one error to
-  `Result.Diagnostics` (`Diagnostic.OfTheHost`) without changing the outcome, the other formats still written (step 2).
+  `Result.Diagnostics` (`Diagnostic.OfTheHost`), the other formats still written (step 2). A compilation that had succeeded
+  is then `OutputNotWritable` (exit status 73, as for a refused assembly: a listing is an output the user asked for), and any
+  other outcome stays what it was; the header of a listing names the outcome of the compilation it lists.
 
 A return point added to the body later needs no listing code. The no-listing path is the body alone, with a null
 collector. (Step 1:) `Compile` builds the facts, runs `CompileCore`, returns at once when no source text was deposited

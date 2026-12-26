@@ -102,6 +102,11 @@ public sealed class Condition88CloneDriftTests
                 p.SetValue(src, new WiseOwl.Cobol.Editions.DiagnosticCursor(7, 11));
                 populated.Add(p.Name);
             }
+            else if (p.CanWrite && p.PropertyType == typeof(bool))
+            {
+                p.SetValue(src, true);
+                populated.Add(p.Name);
+            }
             else if (p.CanWrite)
             {
                 Assert.Fail($"Condition88.{p.Name} is a writable member of a type this drift test does not know "

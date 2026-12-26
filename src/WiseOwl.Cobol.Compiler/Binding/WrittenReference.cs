@@ -42,10 +42,11 @@ internal readonly struct WrittenReference
     }
 
     /// <summary>A slice: <paramref name="head"/> and <paramref name="parts"/> of a reference, written at <paramref name="node"/> and ending
-    /// at <paramref name="stop"/>.</summary>
-    private WrittenReference(ParserRuleContext node, Core.CobolWordContext head, WrittenPart[] parts, IToken stop)
+    /// at <paramref name="stop"/>; the slice is what the parse node <paramref name="whole"/> names, when it names no more than the slice.</summary>
+    private WrittenReference(ParserRuleContext node, Core.CobolWordContext head, WrittenPart[] parts, IToken stop, Core.DataReferenceContext? whole = null)
     {
         Node = node;
+        Whole = whole;
         Head = head;
         _parts = parts.Length == 0 ? null : parts;
         _qualifiers = QualifierWords(_parts);
@@ -59,8 +60,9 @@ internal readonly struct WrittenReference
     /// report by.</summary>
     public ParserRuleContext Node { get; }
 
-    /// <summary>The whole <c>dataReference</c> this value decomposes, or null for a slice of one: a fact about what a parse node names
-    /// (<see cref="ResolvedOperands"/>) is the whole reference's, never a part's.</summary>
+    /// <summary>The <c>dataReference</c> this value is the reference of, or null for a slice that names a part of it: a fact about what a parse node names
+    /// (<see cref="ResolvedOperands"/>) is the whole reference's, never a part's. A reference parsed with the word of a phrase after it
+    /// (<see cref="WithoutTrailingWord"/>) is still its node's.</summary>
     public Core.DataReferenceContext? Whole { get; }
 
     /// <summary>The word the reference begins with; null for a counter register, which names no word, and for a parse-error recovery node.</summary>
@@ -90,12 +92,16 @@ internal readonly struct WrittenReference
     /// the phrase <c>IN alphabet-name-1</c> of a THROUGH range is parsed as after an identifier.</summary>
     public Core.CobolWordContext? TrailingInWord => Parts is [.., { ByIn: true, Node: Core.CobolWordContext word }] ? word : null;
 
+    /// <summary>Whether <see cref="TrailingInWord"/> follows a subscript or a reference modifier. Those come after every qualifier
+    /// (§2023:8.4.2.3.2, §2023:8.4.3.1.2 Format 3), so the word is none: it belongs to the enclosing construct whatever it names.</summary>
+    public bool TrailingWordFollowsSuffix => Parts is [.., { Node: Core.SubscriptPartContext or Core.RefModPartContext }, _];
+
     /// <summary>The slice of this reference without its last qualifier (<see cref="TrailingInWord"/>): the reference the programmer wrote when the
     /// symbols show that the word belongs to the enclosing construct.</summary>
     public WrittenReference WithoutTrailingWord()
     {
         var kept = Parts[..^1].ToArray();
-        return new(Node, Head!, kept, kept is [.., var last] ? last.Node.Stop : Head!.Stop);
+        return new(Node, Head!, kept, kept is [.., var last] ? last.Node.Stop : Head!.Stop, Whole);
     }
 
     /// <summary>The slice that is identifier-3 of a property reference written as a word chain: the reference less its head word (the

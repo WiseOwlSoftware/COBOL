@@ -381,6 +381,15 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         => Report(recognizer, FaultOfABareVerb(recognizer, e) ?? e.OffendingToken ?? recognizer.CurrentToken, e,
             ErrorKind.NoViableAlternative);
 
+    /// <summary>⛔ A PREDICATE THAT REFUSES THE TOKEN IS A TOKEN THE FORMAT DOES NOT TAKE THERE. A word of a general format that
+    /// has no lexer token (the RECEIVED of <c>CONTINUE AFTER MESSAGE RECEIVED</c>, ISO §2023:14.9.31.2) is an IDENTIFIER with a
+    /// predicate on its text, so another word there fails the predicate where a keyword's token would fail to match. The runtime's
+    /// own report of it names the grammar rule and the predicate's source text; the user reads the one report every
+    /// refused token draws, whose hints name what the position expects, the words the refusing predicate tests among
+    /// them (<see cref="WordPredicates.EvaluateTestingWords"/>).</summary>
+    protected override void ReportFailedPredicate(Parser recognizer, FailedPredicateException e)
+        => Report(recognizer, e.OffendingToken ?? recognizer.CurrentToken, e, ErrorKind.InputMismatch);
+
     /// <summary>⛔ A SENTENCE THAT IS A GATED VERB ALONE IS REPORTED AND SKIPPED WHOLE WHERE A SENTENCE MAY BEGIN.
     /// At the loop that takes the paragraph's sentences the prediction between another sentence and the end of
     /// the paragraph keeps the paragraph-header reading of a gated verb alive beside the statement's, the statement
@@ -945,10 +954,11 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     private static void Notify(Parser recognizer, IToken token, ParseError error, RecognitionException? e)
         => ((CobolParserCoreBase)recognizer).NotifyParseError(token, error, e);
 
-    /// <summary>Did an adaptive prediction find no viable alternative AT <paramref name="token"/>, the decision's first
+    /// <summary>Did a semantic predicate refuse <paramref name="token"/>: did an adaptive prediction find no viable alternative AT it, the decision's first
     /// token? A NoViableAltException carries the decision's start token and the token it reports; they are one token
     /// when the sole survivor's semantic predicate refused the start token (ANTLR rewinds the input to it before it
-    /// evaluates an accept state's predicates), the case names.</summary>
+    /// evaluates an accept state's predicates). The predicate of a rule the parser has entered
+    /// (<see cref="ReportFailedPredicate"/>) refuses the token the parser stands at in the same way.</summary>
     private static bool IsPredictionFailedAt(RecognitionException? e, IToken token)
-        => e is NoViableAltException { StartToken: { } start } && start.TokenIndex == token.TokenIndex;
+        => e is FailedPredicateException || e is NoViableAltException { StartToken: { } start } && start.TokenIndex == token.TokenIndex;
 }

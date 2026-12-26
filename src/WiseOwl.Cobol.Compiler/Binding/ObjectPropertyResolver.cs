@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -198,13 +199,14 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
             // identifier-3 by the ordinary identifier resolver: whatever it is, it shall be an object reference (SR2).
             if (refs.Probe(identifier3) is not { Item.Pic.Category: PicCategory.ObjectReference } sniff)
             {
-                // A declared property-name in front of a data item that is no object reference breaks SR2; any other head word
-                // is no property reference, and the caller's diagnosis of the name stands.
-                if (refs.Probing || refs.NamedItem(identifier3) is null
+                // A declared property-name in front of a name that identifies an item (or a property) is a property reference, whose object breaks SR2 or a rule of
+                // its own; any other head word is no property reference, and the caller's diagnosis of the name stands.
+                if (refs.Probing || !NamesItemOrProperty(identifier3)
                     || !ConstructRegistry.IsAvailable(data.Edition.Edition, Constructs.RepositoryProperty2002) || !data.Symbols.Properties.DeclaresPropertySpecifier(name))
                     return default;
-                // Whether identifier-3 is an object reference is not known when its description was refused: its own answer stands.
-                if (refs.Resolve(identifier3) is { DescriptionRefused: not null } undescribed) return (null, undescribed);
+                // Whether identifier-3 is an object reference is not known when its description was refused, nor of a reference that is itself in error (its subscripts, its
+                // qualification): its own answer stands.
+                if (refs.Resolve(identifier3) is { Place: null } unidentified) return (null, unidentified);
                 if (refs.ReportOnce(reference))
                     data.Edition.Error(DiagnosticCatalog.ObjectPropertyReferenceRule,
                         $"the object-property reference '{name}' OF '{objWritten}': '{objWritten}' is not an object reference, and the object "
@@ -321,6 +323,12 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         });
         return (temp, null);
     }
+
+    /// <summary>Whether the name of <paramref name="reference"/> identifies a data item, one the written qualifiers do not single out among several included, or is itself a property-name of the
+    /// REPOSITORY paragraph written with its object. It asks the name alone: a reference whose subscripts are in error names its item all the same.</summary>
+    private bool NamesItemOrProperty(WrittenReference reference) =>
+        WrittenQualifiedName.Of(reference) is { } written && data.Symbols.IdentifyDataName(written, report: false).Count > 0
+        || reference.Head?.GetText() is { } head && (reference.Qualifiers.Count > 0 || reference.PropertyObject is not null) && data.Symbols.Properties.DeclaresPropertySpecifier(head);
 
     /// <summary>The roster an object-reference item of <paramref name="item"/>'s description selects (§2023:8.4.3.9.3 SR3/SR4):
     /// FACTORY OF selects the factory half, an interface-typed reference its prototype closure (§2023:11.8.4 GR2). A universal reference is SR2's refusal (reported unless probing), and a reference described

@@ -72,6 +72,12 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     internal bool reservedHere(string keyword)
         => ReservedWords.Find(CobolKeywords.Spelling(keyword))?.IsReservedAt(parser.Edition.Year) ?? false;
 
+    /// <summary>Is <paramref name="token"/> a word §2023:8.9 reserves at this edition, whether the lexer has a token for it (FREE) or not
+    /// (LOCALE)? Diagnosis only; never called while parsing.</summary>
+    internal bool IsReserved(IToken token)
+        => CobolWordsRewriter.CanonicalWordOf(token, parser.CobolWords) is { } word
+           && ReservedWords.Find(word)?.IsReservedAt(parser.Edition.Year) == true;
+
     /// <summary>⛔ WHETHER A GENERAL FORMAT OF THIS EDITION CAN PRINT <paramref name="keyword"/> — what a syntax
     /// diagnostic may name as EXPECTED (<c>AdmittedKinds</c>). The parse is the superset of the four
     /// editions, so its expected set holds words the compile edition does not have (B-SHIFT-L at COBOL-2014, PROTOTYPE

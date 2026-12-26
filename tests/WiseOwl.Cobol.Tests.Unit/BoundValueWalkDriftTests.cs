@@ -157,6 +157,34 @@ public sealed class BoundValueWalkDriftTests
         Assert.True(failures.Count == 0, "the generated walks skip an operand position:\n" + string.Join("\n", failures));
     }
 
+    /// <summary>Every property of a value node that holds statements is read by <see cref="BoundStatementTree.EvaluationSteps"/>: a function in a
+    /// condition is evaluated "if and when the conditions containing them are evaluated" (§2023:8.8.4.13 GR2), so its activation and the
+    /// moves around it hang off the value node, and a pass that asks what a program's statements use has no other way to them.</summary>
+    [Fact]
+    public void EveryStatementAValueNodeHoldsIsAnEvaluationStep()
+    {
+        var failures = new List<string>();
+        int positions = 0;
+        foreach (var leaf in ValueRoots.SelectMany(LeavesOf))
+            foreach (var p in Properties(leaf))
+            {
+                bool one = IsStatement(p.PropertyType);
+                bool many = !one && p.PropertyType.GetInterfaces().Append(p.PropertyType).Any(i => i.IsGenericType
+                    && i.GetGenericTypeDefinition() == typeof(IEnumerable<>) && IsStatement(i.GetGenericArguments()[0]));
+                if ((!one && !many) || Backing(p) is not { } field) continue;
+                positions++;
+                var step = (BoundStatement)Uninit(typeof(BoundIf));
+                object node = Uninit(leaf);
+                object? held = one ? step : p.PropertyType.IsAssignableFrom(typeof(BoundStatement[])) ? new[] { step } : null;
+                if (held is null) { failures.Add($"{leaf.Name}.{p.Name}: statements held in a {p.PropertyType.Name}"); continue; }
+                field.SetValue(node, held);
+                if (!BoundStatementTree.EvaluationSteps(node).Any(s => ReferenceEquals(s, step)))
+                    failures.Add($"{leaf.Name}.{p.Name}: not yielded by EvaluationSteps");
+            }
+        Assert.True(positions >= 3, $"only {positions} value node(s) hold statements: a condition, an expression and a range do");
+        Assert.True(failures.Count == 0, string.Join("\n", failures));
+    }
+
     /// <summary>The by-name shape: a function-identifier CANCEL target is held in a value tuple.</summary>
     [Fact]
     public void CancelYieldsItsDynamicNameFromTheTuple()

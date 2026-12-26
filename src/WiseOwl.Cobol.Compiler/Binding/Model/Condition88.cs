@@ -61,6 +61,9 @@ public sealed class Condition88
     /// (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 4").</para></summary>
     public RangeCollationId? Collation { get; set; }
 
+    /// <summary>The clause writes <c>IN alphabet-name-1</c> and the phrase was refused (reported), so <see cref="Collation"/> is null and the order of the ranges is not known.</summary>
+    public bool CollationRefused { get; set; }
+
     /// <summary>literal-4 of the clause's <c>[ WHEN SET TO FALSE IS literal-4 ]</c> phrase (ISO §2023:13.18.63.2
     /// format 3 — the bracket printed on the line after the IN phrase) as WRITTEN, in the same raw-operand-text
     /// convention as <see cref="Values"/>, or null when the phrase is absent. §2023:13.18.63.4 GR20 makes it the value
@@ -109,7 +112,8 @@ public sealed class Condition88
     /// CLONE's storage, not the template's.</para></summary>
     public Condition88 CopyOnto(DataItem newParent)
     {
-        var c = new Condition88 { Name = Name, WrittenName = WrittenName, Parent = newParent, DeclaredAt = DeclaredAt, Collation = Collation, FalseValue = FalseValue };
+        var c = new Condition88 { Name = Name, WrittenName = WrittenName, Parent = newParent, DeclaredAt = DeclaredAt, Collation = Collation,
+            CollationRefused = CollationRefused, FalseValue = FalseValue };
         c.Values.AddRange(Values);
         c._clonedFrom = this;
         return c;

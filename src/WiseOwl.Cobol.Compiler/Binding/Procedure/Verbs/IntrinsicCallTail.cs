@@ -198,15 +198,16 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
             if (notADataItem) { refusedPositions.Add(i); continue; }
             if (classViolation is not { } why) continue;
             refusedPositions.Add(i);
-            ReportClass($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Id, rule.Clause)})", operand,
-                // A date and time format is read when the program is compiled, so no coercion gives it another class.
-                isRead: i == 0 && DateTimeFormatArgument.Of(sig.Id) is not null);
+            // A date and time format is read when the program is compiled, so no coercion gives it another class.
+            bool isRead = i == 0 && DateTimeFormatArgument.Of(sig.Id) is not null;
+            Emit($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Id, rule.Clause)})",
+                coercible: !isRead && IntrinsicArgumentRules.IsClassCoercible(rule, operand));
         }
 
         // CROSS-ARGUMENT — §2023:15.59.3 AR2 and its siblings, which no per-position check can see.
         if (IntrinsicArgumentRules.CrossViolation(schema, written, refusedPositions, ctx.Edition.Edition, sig.Id) is ({ } disagreeing, { } cross))
             using (ctx.Edition.On(disagreeing))
-                Report($"FUNCTION {sig.Name} {cross}");
+                Emit($"FUNCTION {sig.Name} {cross}", coercible: !IsNumberBesideUnreadableText());
 
         // CONCAT's USAGE halves: §2023:15.18.3 AR2 "If any argument is usage national, all arguments
         // shall be usage national, otherwise all arguments shall be usage display", and r3 "If argument-1 or
@@ -215,16 +216,16 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
         // structurally cannot carry. Static shapes only; a runtime-shaped operand (a group, a figurative) fails open.
         if (sig.Id == IntrinsicFunction.Concat) CheckConcatArgs(written, (where, operand) =>
         {
-            if (!written.Exists(w => refusedPositions.Contains(w.Position) && ReferenceEquals(w.Operand, operand))) ReportClass(where, operand);
+            if (!written.Exists(w => refusedPositions.Contains(w.Position) && ReferenceEquals(w.Operand, operand)))
+                Emit(where, OperandClass.HasCharacters(operand));
         });
 
-        // ⛔ The --permissive coercion exists only for an operand that HOLDS CHARACTERS to coerce: an item of class
-        // pointer or object holds a reference (§2023:8.5.2.1 Table 2), so there is nothing to render or decode and the
-        // class violation stays an error — the same IsDigitDecodable question the §2023:8.8.1.1 operand screen asks
-        // (ArithmeticExpressionBinder). Otherwise `BASECONVERT("1A" P 10)` / `ABS(P)` under --permissive would warn, then die in
-        // Roslyn (CS1503: ManagedPointer to Int128).
-        void ReportClass(string where, BoundOperand operand, bool isRead = false) =>
-            Emit(where, !isRead && OperandClass.IsDigitDecodable(operand));
+        // MAX and MIN return the content of an argument and take their type from the argument types (§2023:15.59.1, §2023:15.63.1), and no
+        // type is given for a number beside text: there is no result to coerce to. ORD-MAX and ORD-MIN return an ordinal number, so the text is
+        // read as a number there where it has digits.
+        bool IsNumberBesideUnreadableText() => sig.Schema is { IsPolymorphic: true } && written.Exists(w => OperandClass.IsNumberOnly(w.Operand))
+            && written.Exists(w => OperandClass.IsTextOnly(w.Operand)
+                && (sig.Id is IntrinsicFunction.Max or IntrinsicFunction.Min || !OperandClass.IsDigitDecodable(w.Operand)));
 
         void Report(string where) => Emit(where, coercible: true);
 
@@ -238,8 +239,8 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
     /// and a display+national mixture is the disagreement. r3: a NUMERIC argument (class numeric — a numeric item
     /// or numeric literal) shall be usage display or national AND an unsigned integer: a signed or scaled numeric
     /// item, and a signed or fractional numeric literal, are rejected. Each violation is reported with its operand, so
-    /// the --permissive coercion is offered only for an operand that holds characters (a pointer or object argument
-    /// stays an error whose text does not advertise --permissive; <c>ReportClass</c>).</summary>
+    /// the --permissive coercion is offered only for an operand that has characters (<see cref="OperandClass.HasCharacters"/>: a pointer, object or
+    /// index argument stays an error whose text does not advertise --permissive).</summary>
     private void CheckConcatArgs(IReadOnlyList<(BoundOperand Operand, int Position)> args, Action<string, BoundOperand> report)
     {
         bool anyNational = args.Any(a => OperandUsage.StaticUsageOf(a.Operand) is Usage.National);
