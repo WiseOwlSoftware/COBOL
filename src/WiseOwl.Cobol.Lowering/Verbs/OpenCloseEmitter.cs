@@ -202,7 +202,6 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
 
     private EmitBuilder? _unitBuilder;
 
-    private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType Flag = new(Primitive.Boolean);
 
     // ⛔ THERE IS NO COMPILE-TIME LOCK-GOVERNANCE PREDICATE, AND THERE MUST NEVER BE ONE AGAIN.

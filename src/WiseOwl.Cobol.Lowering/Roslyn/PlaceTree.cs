@@ -37,7 +37,6 @@ internal sealed partial class PlaceTree
     private static readonly MethodRef DigitsOfLong = RuntimeRefs.CobolPosition.Digits_Int64;
     private static readonly MethodRef OmittedRef = RuntimeRefs.OmittedFormal.Ref;
     private static readonly MethodRef OmittedCarrier = RuntimeRefs.OmittedFormal.Carrier;
-    private static readonly MethodRef Window = RuntimeRefs.CobolString.Window;
     private static readonly MethodRef WindowInto = RuntimeRefs.CobolString.WindowInto;
     private static readonly MethodRef Displacement = RuntimeRefs.CobolTable.Displacement_Occurrence_Int64_Int64;
     private static readonly MethodRef DisplacementOdo = RuntimeRefs.CobolTable.Displacement_Occurrence_Int64_Int64_Occurrence_Int32_Int32;
@@ -154,29 +153,9 @@ internal sealed partial class PlaceTree
         public void Dispose() => bound.Remove(identity);
     }
 
-    /// <summary>The variable <paramref name="identity"/> names: the place it is bound to (<see cref="Bind"/>), else the local a family declared, else, inside an adoption scope
-    /// (<see cref="AdoptTextLocals"/>), the local adopted for it.</summary>
+    /// <summary>The variable <paramref name="identity"/> names: the place it is bound to (<see cref="Bind"/>), else the local a family declared.</summary>
     private EmitPlace VariableAt(MethodLocal identity) =>
-        _boundPlaces.TryGetValue(identity, out var bound) ? bound
-        : !_locals.ContainsKey(identity) && _adoptingTextLocals > 0 && TextVariableType(identity) is { } type ? _b.LocalAt(Adopted(identity, type))
-        : _b.LocalAt(Local(identity));
-
-    /// <summary>The type of a position variable adopted while <see cref="AdoptTextLocals"/> lasts: the backend's own loop counter is an <c>int</c>
-    /// (<see cref="CSharpLocal"/>: a leaf, sort or recreation loop), a table(ALL) enumeration's index vector a <c>long[]</c>, a report VARYING counter the <c>Int128</c> declared for
-    /// §2023:13.18.64.4 GR1's temporary integer data item (<c>ReportWriterEmitter.EmitVaryingCounters</c>). Null for every other local.</summary>
-    private static EmitType? TextVariableType(MethodLocal identity) => identity switch
-    {
-        CSharpLocal => Int,
-        StatementLocal { Role: StatementLocalRole.ReportVaryingCounter } => new PrimitiveType(Primitive.Int128),
-        StatementLocal { Role: StatementLocalRole.TableAllIndices or StatementLocalRole.HeldTableAllIndices or StatementLocalRole.WholeTableIndices } => new ArrayType(Long),
-        _ => null,
-    };
-
-    private Local Adopted(MethodLocal identity, EmitType type)
-    {
-        if (!_textLocals.TryGetValue(identity, out var adopted)) _textLocals[identity] = adopted = _b.NewLocal(LocalNames.Of(identity), type);
-        return adopted;
-    }
+        _boundPlaces.TryGetValue(identity, out var bound) ? bound : _b.LocalAt(Local(identity));
 
     /// <summary>How many times an identification point declared <paramref name="identity"/> before this one (<see cref="PlaceIdentification.Declare"/>), which counts it.</summary>
     public int TimesIdentified(MethodLocal identity)
@@ -376,19 +355,6 @@ internal sealed partial class PlaceTree
         VarGroupWindow g => Received(v, recordReceipt, _b.Do(_b.Call(RuntimeRefs.StorageCell.StoreContiguousAt, Value(Walk(g.Cell, AccessDir.Receiving)), Int32Of(v.Offset),
             _b.Constant(Int, v.Width), Int32Of(g.DynBase), CellLayoutNodes.Span(_b, g.DynFixedAt), CellLayoutNodes.Span(_b, g.DynMax), CellLayoutNodes.Span(_b, g.DynUnitCodes), CellLayoutNodes.Span(_b, g.DynTable), CellLayoutNodes.OdoTail(_b, g.Odo), rhs,
             _b.Constant(RuntimeRefs.Types.RecordExtents, null), _b.Constant(Bool, false), _b.Constant(Int, int.MaxValue)))),
-    };
-
-    /// <summary>The type of the value <see cref="Write"/> stores into <paramref name="p"/>: a data item's own storage type where the place is the item (a native carrier, or the characters of an item stored as
-    /// its image) and a pointer-class member of a shared area (its slot holds the value), the characters of every other place (a slice, an image, a window, a group's value).</summary>
-    public EmitType StoredType(Place p) => p switch
-    {
-        // PAGE-COUNTER is stored as the integer its register describes (§2023:8.4.3.15.3 SR1)
-        ReportPageCounterPlace pc => CarrierTypes.Of(pc.RegisterItem.Pic!.Carrier),
-        MemberPlace { Item.IsAsIfElementary: false } m => StorageTypes.Of(m.Path.Segments[^1].Type),
-        DynTablePlace { Item.IsAsIfElementary: false } d => StorageTypes.Of(d.Path.Segments[^1].Type),
-        // a pointer-class member of a shared area is stored as its value in the area's managed slot (CodedWindowWrite)
-        RedefViewPlace { Coding: SlotWindow } v => v.ViewItem.ElementTreeType(),
-        _ => new PrimitiveType(Primitive.String),
     };
 
     /// <summary>The carrier that is the storage of the function result <paramref name="result"/> (<see cref="Compiler.Binding.Model.FormalCarrier.Result"/>): its path without the step
@@ -907,7 +873,7 @@ internal sealed partial class PlaceTree
                 isStatic ? null : _b.Load(_b.ThisAt(_self))), null, root.Type)
             : Placed(Member(root.MemberClrName, StorageTypes.Of(root.Type)), root);
 
-    /// <summary>The value of the root <paramref name="root"/> names, read through its storage and never through a guard: <c>PlaceFacts.RootStorage</c>, the cell a statement
+    /// <summary>The value of the root <paramref name="root"/> names, read through its storage and never through a guard: the cell a statement
     /// holds while it identifies a class's storage once (<see cref="PlaceIdentification.Declare"/>).</summary>
     public EmitExpr RootStorage(RootFieldSegment root) => Value(RootField(root));
 
@@ -958,32 +924,9 @@ internal sealed partial class PlaceTree
         _locals.TryGetValue(identity, out var local) ? local : throw Unbuilt($"the local {identity} that no family declared (PlaceTree.Declare)");
 
     /// <summary>The storage a local root names: the place it is bound to (<see cref="Bind"/>: a recreated table's element cell), the local a family
-    /// declared, or, while an adoption scope is open (<see cref="AdoptTextLocals"/>), the local adopted for it, of the root's type.</summary>
-    private EmitPlace RootVariable(LocalRootSegment root)
-    {
-        if (_boundPlaces.TryGetValue(root.Local, out var bound)) return bound;
-        if (_locals.ContainsKey(root.Local) || _adoptingTextLocals == 0) return StorageOf(Local(root.Local));
-        return _b.LocalAt(Adopted(root.Local, StorageTypes.Of(root.Type)));
-    }
-
-    private int _adoptingTextLocals;
-    private readonly Dictionary<MethodLocal, Local> _textLocals = [];
-
-    /// <summary>⛔ A LOCAL ROOT NO FAMILY DECLARED, ADOPTED (kb/Work PB7251): while the returned scope lasts, a local root no family declared names a local spelled by
-    /// <see cref="LocalNames.Of"/> and of the root's type (a table SORT's element lambda, a recreation's element cell).</summary>
-    public IDisposable AdoptTextLocals()
-    {
-        _adoptingTextLocals++;
-        return new TextLocalScope(this);
-    }
-
-    private sealed class TextLocalScope(PlaceTree places) : IDisposable
-    {
-        public void Dispose()
-        {
-            if (--places._adoptingTextLocals == 0) places._textLocals.Clear();
-        }
-    }
+    /// declared.</summary>
+    private EmitPlace RootVariable(LocalRootSegment root) =>
+        _boundPlaces.TryGetValue(root.Local, out var bound) ? bound : StorageOf(Local(root.Local));
 
     private static UnbuiltPlaceException Unbuilt(string what) =>
         new($"PlaceTree builds no tree for {what} yet: the family package that first needs it adds the fact and the arm (kb/Work PB6869)");

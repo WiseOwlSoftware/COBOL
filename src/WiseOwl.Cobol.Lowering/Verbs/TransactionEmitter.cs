@@ -25,7 +25,6 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
 
     private static readonly PrimitiveType Flag = new(Primitive.Boolean);
     private static readonly PrimitiveType Str = new(Primitive.String);
-    private static readonly PrimitiveType VoidType = new(Primitive.Void);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly EmitType Items = new ArrayType(RuntimeRefs.Types.CommitItem);
     private const string ItemsMethod = "__CommitItems", StatusMethod = "__CommitStatus";

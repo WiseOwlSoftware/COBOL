@@ -22,9 +22,6 @@ internal readonly struct IntrinsicNodes(EmitBuilder b)
     /// <summary>A named argument: the parameter it fills and its value.</summary>
     internal readonly record struct Named(string Parameter, EmitExpr Value);
 
-    /// <summary>The builder the nodes are made by.</summary>
-    public EmitBuilder B => b;
-
     /// <summary>The numeric kernels over the same builder.</summary>
     public NumNodes K => new(b);
 
@@ -32,20 +29,11 @@ internal readonly struct IntrinsicNodes(EmitBuilder b)
 
     // ── constants ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>A string constant.</summary>
-    public EmitExpr S(string value) => b.Constant(Str, value);
-
     /// <summary>A string constant, or the null string when <paramref name="value"/> is null.</summary>
     public EmitExpr SOrNull(string? value) => b.Constant(Str, value);
 
     /// <summary>An <c>int</c> constant.</summary>
     public EmitExpr I(int value) => b.Constant(NumNodes.Int, value);
-
-    /// <summary>A <c>bool</c> constant.</summary>
-    public EmitExpr Flag(bool value) => b.Constant(NumNodes.Bool, value);
-
-    /// <summary>The runtime enum member <paramref name="member"/> of <paramref name="type"/>, as the typed constant of its underlying value.</summary>
-    public EmitExpr Enum(EmitType type, int member) => b.Constant(type, member);
 
     // ── the runtime bodies ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -69,9 +57,6 @@ internal readonly struct IntrinsicNodes(EmitBuilder b)
 
     /// <summary>A last-exception read, <c>EcFunctions.{method}(arguments)</c> (an <see cref="EcBody"/> constant).</summary>
     public EmitExpr Ec(string method, params EmitExpr[] arguments) => Call("EcFunctions", method, arguments, []);
-
-    /// <summary>A call of the static member <paramref name="method"/> of the runtime type <paramref name="type"/>, folded when every argument is a constant.</summary>
-    public EmitExpr Static(string type, string method, params EmitExpr[] arguments) => Fold(Call(type, method, arguments, []));
 
     /// <summary>A call of the static member <paramref name="method"/> of the runtime type <paramref name="type"/>, never folded (a body that reads the run unit).</summary>
     public EmitExpr StaticUnfolded(string type, string method, params EmitExpr[] arguments) => Call(type, method, arguments, []);
@@ -198,13 +183,6 @@ internal readonly struct IntrinsicNodes(EmitBuilder b)
         }
     }
 
-    /// <summary>The span type <c>ReadOnlySpan&lt;T&gt;</c> of <paramref name="element"/>.</summary>
-    public static EmitType SpanOf(EmitType element) => new GenericInstance(RuntimeRefs.Types.ReadOnlySpan_1, [element]);
-
     /// <summary>The array <c>T[]</c> of the written <paramref name="items"/>.</summary>
     public EmitExpr Array(EmitType element, IEnumerable<EmitExpr> items) => b.ArrayInit(element, [.. items]);
-
-    /// <summary>The return type of the body <paramref name="method"/> of the runtime type <paramref name="type"/> (its first overload's: the bodies of a name agree).</summary>
-    public static EmitType ReturnOf(string type, string method) =>
-        Catalogue.Value[(type, method)].FirstOrDefault()?.ReturnType ?? throw new InvalidOperationException($"the runtime catalogue has no static member {type}.{method}");
 }

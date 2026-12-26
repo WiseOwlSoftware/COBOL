@@ -38,12 +38,9 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 internal static class NumericMove
 {
     private static readonly PrimitiveType Long = new(Primitive.Int64);
-    private static readonly PrimitiveType Wide = new(Primitive.Int128);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly MethodRef Store = RuntimeRefs.CobolNum.Store_Int128_Int32_RefNumProfile_CobolRounding;
     private static readonly MethodRef DigitMagnitude = RuntimeRefs.CobolNum.DigitMagnitude_String;
-    private static readonly PrimitiveType ULong = new(Primitive.UInt64);
-    private static readonly PrimitiveType UWide = new(Primitive.UInt128);
     private static readonly MethodRef StoreUnsigned = RuntimeRefs.CobolNum.StoreU;
     private static readonly PrimitiveType Text = new(Primitive.String);
     private static readonly MethodRef FromAlphanumericSending = RuntimeRefs.CobolNum.FromAlphanumericSending;

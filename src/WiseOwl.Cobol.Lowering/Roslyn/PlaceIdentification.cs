@@ -21,12 +21,18 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// counted J up before the write-back, so the replaced image landed in <c>YE(4)</c>, not the <c>YE(1)</c> the
 /// statement identified.</para>
 /// <para>The binder decides what a statement identifies (<see cref="ItemIdentification.Freeze"/>, <c>OperandIdentification</c>) and records it as a <see cref="BoundIdentify"/>; this
-/// renders the step (<see cref="Declarations"/>, <see cref="Declare"/>) and orders a store's sender before its receiver (<see cref="SenderFirst(BoundOperand, Place, string, Func{string, string})"/>).</para>
+/// renders the step (<see cref="Declarations"/>, <see cref="Declare"/>) and orders a store's sender before its receiver (<see cref="SenderFirst"/>).</para>
 /// </summary>
 internal static class PlaceIdentification
 {
+    /// <summary>⛔ THE ONE TEST OF WHETHER A STORE EVALUATES ITS SENDING VALUE FIRST (kb/Work PB6874): both the sender and the receiver identify an item at run time, so
+    /// §2023:14.9.25.4 GR1's order (the sending operand is identified before the receiving one) is observable. <see cref="SenderFirst"/> and every family whose store
+    /// keeps the order itself ask this, so the rule is stated once.</summary>
+    public static bool SenderFirstApplies(BoundOperand sender, Place receiver) =>
+        ItemIdentification.IdentifiesAtRunTime(sender) && ItemIdentification.IdentifiesAtRunTime(receiver);
+
     /// <summary>⛔ THE SENDING OPERAND IS EVALUATED BEFORE THE RECEIVING OPERAND IS IDENTIFIED — the
-    /// store <paramref name="store"/> of <paramref name="value"/> (the rendered sending value) into
+    /// store <paramref name="store"/> of <paramref name="value"/> (the sending value) into
     /// <paramref name="receiver"/>, ordered so that every run-time step of evaluating the sender happens before any
     /// run-time step of identifying the receiver.
     /// <para><b>The rule.</b> ISO §2023:14.9.25.4 GR1: "If identifier-1 is reference-modified, subscripted, or is a
@@ -45,22 +51,9 @@ internal static class PlaceIdentification
     /// When both sides identify at run time the value is evaluated into a block-scoped local first; otherwise the
     /// order is unobservable and the store is rendered as it always was.</para>
     /// <para>A caller whose verb identifies the receiver FIRST (§2023:14.6.4 GR7)'s left-to-right default with the receiver
-    /// written first, as INITIALIZE's identifier-1) does not call this.</para></summary>
-    public static string SenderFirst(BoundOperand sender, Place receiver, string value, Func<string, string> store) =>
-        SenderFirstApplies(sender, receiver)
-            ? $"{{ var {SendingValueLocal} = {value}; {store(SendingValueLocal)} }}"
-            : store(value);
-
-    /// <summary>⛔ THE ONE TEST OF WHETHER A STORE EVALUATES ITS SENDING VALUE FIRST (kb/Work PB6874): both the sender and the receiver identify an item at run time, so
-    /// §2023:14.9.25.4 GR1's order (the sending operand is identified before the receiving one) is observable. The text (<see cref="SenderFirst"/>) and every converted family
-    /// (<c>AlphanumericMove</c>, <c>SetNodes</c>) ask this, so the rule is stated once.</summary>
-    public static bool SenderFirstApplies(BoundOperand sender, Place receiver) =>
-        ItemIdentification.IdentifiesAtRunTime(sender) && ItemIdentification.IdentifiesAtRunTime(receiver);
-
-    /// <summary>⛔ <see cref="SenderFirst(BoundOperand, Place, string, Func{string, string})"/> AS NODES, THE ONE NODE FORM OF §2023:14.9.25.4 GR1's ORDER: when <paramref name="keepsOrder"/> (the store keeps its statement's own order of identification) and <see cref="SenderFirstApplies"/>, the block of
-    /// <see cref="SendingValueLocal"/>, of <paramref name="type"/>, holding <paramref name="value"/>, and the store <paramref name="store"/> makes of the local; otherwise the
-    /// store of <paramref name="value"/> itself. Null when the store has no tree. Every converted family's store asks it (<c>AlphanumericMove</c>, <c>NumericMove</c>,
-    /// <c>GroupMove</c>, <c>SetNodes</c>), so the local's name, its scope and the test are stated once in text and once in nodes.</summary>
+    /// written first, as INITIALIZE's identifier-1) does not call this.</para>
+    /// <para>The local, <see cref="SendingValueLocal"/> of <paramref name="type"/>, is made only when <paramref name="keepsOrder"/> (the store keeps its statement's own order of
+    /// identification) and <see cref="SenderFirstApplies"/>; otherwise the store is of <paramref name="value"/> itself. Null when the store has no tree.</para></summary>
     public static EmitStmt? SenderFirst(EmitBuilder b, bool keepsOrder, BoundOperand sender, Place receiver, EmitExpr value, EmitType type, Func<EmitExpr, EmitStmt?> store)
     {
         if (!keepsOrder || !SenderFirstApplies(sender, receiver)) return store(value);
@@ -68,7 +61,7 @@ internal static class PlaceIdentification
         return store(b.Load(b.LocalAt(sending))) is { } stored ? b.Block(b.LocalDecl(sending, value), stored) : null;
     }
 
-    /// <summary>The block-scoped local <see cref="SenderFirst(BoundOperand, Place, string, Func{string, string})"/> evaluates the sending value into, in text and in nodes. Each use is its own
+    /// <summary>The block-scoped local <see cref="SenderFirst"/> evaluates the sending value into. Each use is its own
     /// block, and no store nests another, so one name serves every statement.</summary>
     internal const string SendingValueLocal = "__sending";
 
