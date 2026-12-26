@@ -398,6 +398,34 @@ public sealed class DeclarativesStructuralRulesTests
         Assert.Single(d, x => x.Contains("COBOL2378") && x.Contains(citation));
     }
 
+    /// <summary>The refusal stands at the operand the statement stores through, the group of an INITIALIZE or a CORRESPONDING phrase included, and at the
+    /// statement when it writes none (a file's record area, FILE STATUS and key items).</summary>
+    [Theory]
+    [InlineData("MOVE SPACES TO", "WS-CGRP")]
+    [InlineData("MOVE SPACES TO WS-CSRC2", "WS-CCTL OF WS-CGRP")]
+    [InlineData("MOVE CORRESPONDING WS-CSRC2 TO", "WS-CGRP")]
+    [InlineData("INITIALIZE WS-CSRC2", "WS-CGRP")]
+    [InlineData("STRING \"A\" DELIMITED BY SIZE INTO", "WS-CGRP")]
+    public void TheRefusal_StandsAtTheReceiverThatHoldsTheControlItem(string before, string receiver)
+    {
+        const string indent = "                       ";
+        string source = CorrespondingReportProgram(before + "\n" + indent + receiver);
+        int line = source[..source.IndexOf("\n" + indent + receiver + ".", StringComparison.Ordinal)].Count(c => c == '\n') + 2;
+        foreach (int level in new[] { 85, 2023 })
+            Assert.Contains($"({line},{indent.Length + 1}): ", Assert.Single(BindDiagnostics(source, level), x => x.Contains("COBOL2378")));
+    }
+
+    [Theory]
+    [InlineData("READ INF AT END MOVE 1 TO WS-N")]
+    [InlineData("CLOSE STF")]
+    [InlineData("WRITE RELF-REC INVALID KEY MOVE 1 TO WS-N")]
+    public void TheRefusalOfAStoreThroughAFile_StandsAtTheStatement(string statement)
+    {
+        string source = FileReportProgram(statement);
+        int line = source[..source.IndexOf(statement, StringComparison.Ordinal)].Count(c => c == '\n') + 1;
+        Assert.Contains($"({line},", Assert.Single(BindDiagnostics(source, 2023), x => x.Contains("COBOL2378")));
+    }
+
     /// <summary>The control: an I-O statement that stores none of its file's connector items that is a control data item alters
     /// none.</summary>
     [Theory]

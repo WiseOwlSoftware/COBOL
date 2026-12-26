@@ -393,20 +393,20 @@ public sealed class FileModel
     /// entry (<see cref="FileControlKeyRules"/>, §2023:12.4.5.2 SR13).</summary>
     public bool AccessModeWritten { get; set; }
 
-    /// <summary>The source position of the ACCESS MODE clause.</summary>
-    public WiseOwl.Cobol.Editions.DiagnosticCursor AccessModeAt { get; set; }
-
     /// <summary>True for a SELECT OPTIONAL file.</summary>
     public bool Optional { get; set; }
 
-    /// <summary>Everything the file control entry wrote beyond <c>SELECT file-name-1 ASSIGN …</c> — the OPTIONAL phrase,
-    /// then each clause other than ASSIGN, in source order — as written, with its position; empty when the entry is
-    /// exactly SELECT and ASSIGN. It is the 1985 sort-merge entry's one question: §1985:XI.2.3.2 prints
+    /// <summary>What the file control entry writes after SELECT and beside file-name-1: the OPTIONAL phrase, then each clause, in source
+    /// order, as written and where. A rule about a clause stands at it (<see cref="ClauseOrEntryAt(FileControlClause)"/>).</summary>
+    public List<WrittenFileControlClause> WrittenClauses { get; } = [];
+
+    /// <summary>Everything the file control entry wrote beyond <c>SELECT file-name-1 ASSIGN …</c>: the <see cref="WrittenClauses"/> other than
+    /// ASSIGN; none when the entry is exactly SELECT and ASSIGN. It is the 1985 sort-merge entry's one question: §1985:XI.2.3.2 prints
     /// <c>SELECT file-name-1 ASSIGN TO …</c> and nothing else, and §1985:XI.2.3.3 SR2 says "only the ASSIGN clause is
     /// permitted to follow file-name-1" (<see cref="FileControlKeyRules"/>). Every clause counts,
     /// including the ones no 2023 format carries (PADDING CHARACTER), so it is captured as written rather than
     /// re-derived from the per-clause facts.</summary>
-    public List<(string Written, WiseOwl.Cobol.Editions.DiagnosticCursor At)> BeyondAssign { get; } = [];
+    public IEnumerable<WrittenFileControlClause> BeyondAssign => WrittenClauses.Where(static c => c.Kind != FileControlClause.Assign);
 
     /// <summary>The ASSIGN clause's refusals that are rules of the entry's FORMAT rather than of one operand's lexical shape —
     /// a figurative constant as literal-1 (§2023:12.4.5.2 SR4) and a list the SR5 determination does not allow
@@ -522,6 +522,10 @@ public sealed class FileModel
     /// standing and, from a post-build or group-level pass, prints the diagnostic with no file and line.</summary>
     public WiseOwl.Cobol.Editions.DiagnosticCursor ClauseOrEntryAt(WiseOwl.Cobol.Editions.DiagnosticCursor clause) =>
         clause.IsSet ? clause : EntryAt;
+
+    /// <summary>Where a rule about the clauses of <paramref name="kind"/> reports: at the first of them this entry writes, else at the entry.</summary>
+    public WiseOwl.Cobol.Editions.DiagnosticCursor ClauseOrEntryAt(FileControlClause kind) =>
+        ClauseOrEntryAt(WrittenClauses.Find(c => c.Kind == kind)?.At ?? default);
 
     /// <summary>The source position of the file description entry (FD) or sort-merge file description entry (SD), set with
     /// <see cref="HasFd"/>: where a rule about that entry reports. The file control entry is another entry, in another
