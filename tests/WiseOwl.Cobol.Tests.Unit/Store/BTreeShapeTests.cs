@@ -65,6 +65,30 @@ public sealed class BTreeShapeTests
         Assert.Equal(StoreStatus.PermanentError, StoreKit.Delete(store, 2));
     }
 
+    /// <summary>A read hands its caller arrays of the caller's own: a caller that changes the key or the value it was given changes
+    /// nothing a later read of the cached node answers.</summary>
+    [Fact]
+    public void A_key_or_value_a_read_returned_is_not_the_cached_nodes()
+    {
+        var (_, _, store) = StoreKit.NewStore(coherent: false);
+        Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, 1, "first"));
+        var tree = StoreKit.Prime(store);
+        byte[] key = StoreKit.Key(1);
+        Assert.Equal(StoreStatus.Ok, tree.TryGet(key, out byte[]? storedKey, out byte[]? value));
+        byte[] expected = [.. value!];
+        Array.Clear(storedKey!);
+        Array.Clear(value!);
+        Assert.Equal(StoreStatus.Ok, tree.First(out var cursor));
+        Assert.Equal(key, cursor.Key);
+        Array.Clear(cursor.Key);
+        Assert.Equal(key, cursor.Key);
+        Assert.Equal(StoreStatus.Ok, cursor.ReadValue(out value));
+        Assert.Equal(expected, value);
+        Array.Clear(value);
+        Assert.Equal(StoreStatus.Ok, StoreKit.Prime(store).TryGet(key, out value));
+        Assert.Equal(expected, value);
+    }
+
     [Fact]
     public void A_cursor_under_a_root_another_run_unit_replaced_re_seeks_from_its_key_after_the_adoption()
     {

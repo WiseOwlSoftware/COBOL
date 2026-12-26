@@ -18,6 +18,12 @@ internal closed class MessageEndpoint(EndpointKind kind, string[] path, string? 
 {
     internal string Name => path[^1];
 
+    /// <summary>What the endpoint is and where: the key of a wait on it.</summary>
+    internal (EndpointKind Kind, string[] Path) Key => (kind, path);
+
+    /// <summary>Whether the store holds the endpoint. A definition file that another run unit read since may have dropped it, and then nothing reaches it any more.</summary>
+    internal bool IsHeld => tables.Endpoint(kind, path) is not null;
+
     /// <summary>The tables of the statement this view belongs to.</summary>
     protected McsTables Tables => tables;
 
@@ -203,6 +209,41 @@ internal sealed class MessageStoreState
     /// so a message the MCS already holds is still the program's to receive. Where a disabled terminal acts is where its input enters the MCS (<see cref="Deliver"/>).</summary>
     internal (string[] Path, StoredMessage Message)? TakeFromTerminal(string name) =>
         FindTerminal(name) is { } terminal && _tables!.TakeTerminalMessage(terminal.Name) is { } message ? ([terminal.Name], message) : null;
+
+    /// <summary>The run unit <paramref name="runId"/> found no data at <paramref name="endpoint"/> and waits for a ring at <paramref name="bellPath"/>. The row takes a new stamp at every ask,
+    /// so <see cref="DropWait"/> can tell a waiter that asked again from one that has gone.</summary>
+    internal void Wait(MessageEndpoint endpoint, string runId, string bellPath) =>
+        _tables!.PutWait(new McsWait(endpoint.Key.Kind, endpoint.Key.Path, runId, _tables.DrawSerial(), bellPath));
+
+    /// <summary>Every run unit that waits.</summary>
+    internal IReadOnlyList<McsWait> Waits() => _tables!.Waits();
+
+    /// <summary>The run unit <paramref name="runId"/> waits no longer: its row goes, and one a refused statement left behind.</summary>
+    internal void EndWaitsOf(string runId)
+    {
+        foreach (var wait in _tables!.Waits().Where(w => w.RunId == runId)) _tables.DeleteWait(wait.Kind, wait.Path, wait.RunId);
+    }
+
+    /// <summary>The ring of <paramref name="wait"/> could not be delivered: its row goes, unless the waiter has asked again since the row was read. An unchanged stamp says that it has not,
+    /// so it is dead, or it has other rings to wake on and writes its row again then.</summary>
+    internal void DropWait(McsWait wait)
+    {
+        if (_tables!.WaitsOn(wait.Kind, wait.Path).Any(w => w.RunId == wait.RunId && w.Stamp == wait.Stamp)) _tables.DeleteWait(wait.Kind, wait.Path, wait.RunId);
+    }
+
+    /// <summary>A RECEIVE asked again because no ring came, and did or did not find data: a find is a ring that was lost.</summary>
+    internal void CountBackstop(bool found)
+    {
+        var meta = _tables!.Meta!;
+        _tables.Meta = meta with { BackstopFires = meta.BackstopFires + 1, BackstopFinds = meta.BackstopFinds + (found ? 1UL : 0) };
+    }
+
+    /// <summary>A run unit that waits has no bell.</summary>
+    internal void CountBellUnavailable()
+    {
+        var meta = _tables!.Meta!;
+        _tables.Meta = meta with { BellUnavailable = meta.BellUnavailable + 1 };
+    }
 
     internal void TransmitLater(string device, StoredMessage message) => _transmissions.Add((device, message));
 

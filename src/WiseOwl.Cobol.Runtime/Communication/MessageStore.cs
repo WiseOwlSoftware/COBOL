@@ -77,15 +77,18 @@ internal sealed class MessageStore : IDisposable
     /// <summary>Whether a status is this store's refusal, which says the statement took no action the run unit may rely on, and not an action's answer.</summary>
     internal static bool IsRefusal(string status) => status is UnreadableDefinitions or StoreRefused or UnknownOutcome;
 
-    /// <summary>One statement's transaction. Returns the action's status key, or the 9x this store reports instead of acting.</summary>
-    internal string Run(Func<MessageStoreState, string> action)
+    /// <summary>The MCS directory, or null where nobody defined an MCS, whose statements never wait.</summary>
+    internal string? Root => _root;
+
+    /// <summary>One statement's transaction. Returns the action's status key, or the 9x this store reports instead of acting. <paramref name="rings"/>: <see cref="McsStore.Statement"/>.</summary>
+    internal string Run(Func<MessageStoreState, string> action, List<McsWait> rings)
     {
         if (_broken) return UnreadableDefinitions;
         if (_root is null) return action(MessageStoreState.Undefined());
         try
         {
             _store ??= McsStore.Open(_root);
-            return _store.Statement(_definitions!, action);
+            return _store.Statement(_definitions!, action, rings);
         }
         catch (Exception e) when (IsUnusable(e))
         {

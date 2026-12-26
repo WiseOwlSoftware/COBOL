@@ -20,8 +20,11 @@ internal sealed class BTreeCursor
     /// <summary>Whether the cursor is on an entry.</summary>
     public bool HasCurrent { get; private set; }
 
-    /// <summary>The current entry's key (empty with no current entry).</summary>
-    public byte[] Key { get; private set; } = [];
+    /// <summary>The current entry's key as its leaf holds it (empty with no current entry).</summary>
+    private byte[] _key = [];
+
+    /// <summary>The current entry's key in an array of the caller's own (empty with no current entry).</summary>
+    public byte[] Key => [.. _key];
 
     /// <summary>The current entry's value, its overflow chain read and verified when it has one. When the tree changed
     /// since the cursor was positioned the value is looked up by the current key (the path's nodes may have changed
@@ -31,7 +34,7 @@ internal sealed class BTreeCursor
         if (!HasCurrent) throw new InvalidOperationException("the cursor has no current entry");
         if (_tree.Version != _positionedAt)
         {
-            var looked = _tree.TryGet(Key, out var current);
+            var looked = _tree.TryGet(_key, out var current);
             if (looked == StoreStatus.Ok && current is null)
                 throw new InvalidOperationException("the cursor's current entry was deleted after it was positioned");
             value = current ?? [];
@@ -56,7 +59,7 @@ internal sealed class BTreeCursor
     private StoreStatus Step(bool forward)
     {
         if (!HasCurrent) return StoreStatus.Ok;
-        var key = Key;
+        var key = _key;
         if (_tree.Version != _positionedAt)
             return Guard(() => Position(key, forward ? SeekRelation.GreaterThan : SeekRelation.LessThan, prefix: false));
         return Guard(() =>
@@ -99,7 +102,7 @@ internal sealed class BTreeCursor
         switch (relation)
         {
             case SeekRelation.Equal:
-                if (HasCurrent && search.Against(Key) != 0) Clear();
+                if (HasCurrent && search.Against(_key) != 0) Clear();
                 break;
             case SeekRelation.LessThan or SeekRelation.LessOrEqual:
                 StepBackFromSeat();
@@ -132,12 +135,12 @@ internal sealed class BTreeCursor
         var exact = new KeySearch.KeyProbe(_tree.Order, probe, prefix: true);   // GR17's comparison, its probe prepared once for the walk
         while (HasCurrent)
         {
-            if (bound.Against(Key) != 0)
+            if (bound.Against(_key) != 0)
             {
                 if (relation == SeekRelation.Equal) Clear();
                 return;
             }
-            int c = exact.Against(Key);
+            int c = exact.Against(_key);
             bool satisfied = relation switch
             {
                 SeekRelation.Equal => c == 0,
@@ -209,7 +212,7 @@ internal sealed class BTreeCursor
     {
         _path.Clear();
         HasCurrent = false;
-        Key = [];
+        _key = [];
     }
 
     /// <summary>From a leaf position that may lie past either end of its leaf, move to the nearest entry in the
@@ -222,7 +225,7 @@ internal sealed class BTreeCursor
             if (at >= 0 && at < leaf.Keys.Count)
             {
                 HasCurrent = true;
-                Key = leaf.Keys[at];
+                _key = leaf.Keys[at];
                 return;
             }
             if (!(forward ? CrossForward() : CrossBackward()))

@@ -249,7 +249,7 @@ internal closed class KeyedStore
         const int MaxSkips = 1 << 16;
         ulong id = file.TransactionMint;
         for (int skips = 0; skips < MaxSkips; skips++, id++)
-            switch (drawer.Hold(HostRegionLocks.TransactionLivenessByte(id), exclusive: true, wait: false))
+            switch (drawer.Hold(HostRegionLocks.OwnerLivenessByte(id), exclusive: true, wait: false))
             {
                 case RegionLockResult.Ok: return id;
                 case RegionLockResult.Unavailable: return id;
@@ -267,7 +267,7 @@ internal closed class KeyedStore
     internal void HoldLivenessThrough(RegionLocks to)
     {
         if (Transaction == 0 || ReferenceEquals(_liveness, to)) return;
-        long liveness = HostRegionLocks.TransactionLivenessByte(Transaction);
+        long liveness = HostRegionLocks.OwnerLivenessByte(Transaction);
         _liveness?.Release(liveness);
         _liveness = to.Hold(liveness, exclusive: to.CanHoldExclusive, wait: false) == RegionLockResult.Ok ? to : null;
     }
@@ -284,7 +284,7 @@ internal closed class KeyedStore
     /// <summary>A first change refused before its page 2 gives the byte it drew back: no entry carries the id.</summary>
     private static void GiveBack(RegionLocks? drawer, ulong drawn)
     {
-        if (drawn != 0) drawer?.Release(HostRegionLocks.TransactionLivenessByte(drawn));
+        if (drawn != 0) drawer?.Release(HostRegionLocks.OwnerLivenessByte(drawn));
     }
 
     /// <summary>End this run unit's transaction: its liveness byte given back (only after the transaction's entry has been
@@ -373,7 +373,7 @@ internal closed class KeyedStore
     /// <see cref="OwnerLiveness.Unknowable"/>. A transient host failure is never the third answer: the host asks again
     /// before it answers (<c>OfdRegionLocks.Classify</c>; the lock-file host's bounded publication and observation).</summary>
     internal static OwnerLiveness OwnerOf(RegionLocks prober, ulong id) =>
-        prober.HeldByAnother(HostRegionLocks.TransactionLivenessByte(id)) switch
+        prober.HeldByAnother(HostRegionLocks.OwnerLivenessByte(id)) switch
         {
             RegionLockResult.Ok => OwnerLiveness.Dead,
             RegionLockResult.Held => OwnerLiveness.Alive,

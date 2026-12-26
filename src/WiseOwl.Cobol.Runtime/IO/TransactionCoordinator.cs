@@ -269,8 +269,9 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// restores the before file through a handle of the run unit (<see cref="KeyedJournalData"/>), and before its decision the run
     /// unit's store of the file adopts the restored file and rolls back the keyed transaction it holds, the run unit's uncommitted
     /// changes of before the capture (<see cref="AdoptRestoredStores"/>); the transaction in the replaced file goes with it. A
-    /// creation (START <c>A</c>): the run unit's keyed transaction in the file rolled back, every handle of the run unit on the
-    /// file given back and the file removed; the connectors that opened it since are closed first (<see cref="CloseOpenedSince"/>).
+    /// creation (START <c>A</c>): the connectors that opened the file since are closed (<see cref="CloseOpenedSince"/>), every handle of the
+    /// run unit on it is given back and the file is removed. The run unit's keyed transaction in the file is not rolled back
+    /// first: it ends with the file, whose store nothing reads again.
     /// A journal that never captured (a capture refused
     /// before its <c>K</c>) changed nothing: the keyed transaction rolls back as any does. A refused step leaves the rollback owed.</summary>
     private StoreStatus RollbackKeyed(SequentialJournal journal)

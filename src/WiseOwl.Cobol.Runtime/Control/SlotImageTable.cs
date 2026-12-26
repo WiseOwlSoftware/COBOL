@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Runtime;
 internal sealed class SlotImageTable
 {
     private const int FirstSweepAt = 1024;
-    private const int SerialBits = 8;                        // the message-serial bits a token carries itself
+    internal const int SerialBits = 8;                       // the message-serial bits a token carries itself
     private const long SerialMask = (1L << SerialBits) - 1;
     private static long s_lastTagBlock;   // process-wide, like the pointer bases: two run units of one process never issue the same tag block
 

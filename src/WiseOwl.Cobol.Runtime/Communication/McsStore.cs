@@ -31,7 +31,7 @@ internal sealed class McsStore : IDisposable
     private PagedFile? _file;
 
     /// <summary>This session's run unit id: the owner of the partly received messages it holds (<see cref="McsTables.PutPartialReceive"/>), alive for as long as the session holds
-    /// <see cref="HostRegionLocks.McsRunUnitLivenessByte"/>; 0 when the host let it take none (<see cref="DrawRunUnit"/>), and every statement then answers 92.</summary>
+    /// <see cref="HostRegionLocks.OwnerLivenessByte"/>; 0 when the host let it take none (<see cref="DrawRunUnit"/>), and every statement then answers 92.</summary>
     private readonly ulong _runUnit;
 
     /// <summary>Whether the run unit's first statement has landed: it seeds a new or changed store and cuts each device to its committed end.</summary>
@@ -62,7 +62,7 @@ internal sealed class McsStore : IDisposable
         {
             ulong id = BitConverter.ToUInt64(RandomNumberGenerator.GetBytes(sizeof(ulong))) & ((1UL << 60) - 1);
             if (id == 0) continue;
-            switch (regions.Hold(HostRegionLocks.McsRunUnitLivenessByte(id), exclusive: true, wait: false))
+            switch (regions.Hold(HostRegionLocks.OwnerLivenessByte(id), exclusive: true, wait: false))
             {
                 case RegionLockResult.Ok: return id;
                 case RegionLockResult.Unavailable: return 0;
@@ -73,7 +73,7 @@ internal sealed class McsStore : IDisposable
 
     /// <summary>Whether the run unit <paramref name="owner"/> is still alive: its liveness byte is held by another endpoint. A host that cannot tell is read as alive, so nothing is dropped on a guess.</summary>
     private bool OwnerIsAlive(ulong owner) =>
-        owner == _runUnit || _regions.HeldByAnother(HostRegionLocks.McsRunUnitLivenessByte(owner)) != RegionLockResult.Ok;
+        owner == _runUnit || _regions.HeldByAnother(HostRegionLocks.OwnerLivenessByte(owner)) != RegionLockResult.Ok;
 
     /// <summary>The session's store of the MCS directory <paramref name="root"/>: <c>mcs.store</c> opened, created when absent, and shared with every other run unit's handle.
     /// Throws what the host throws for a file it refuses, which <see cref="MessageStore"/> answers with status 92.</summary>
@@ -83,13 +83,14 @@ internal sealed class McsStore : IDisposable
     /// <summary>The engine's medium over the session's handle, through the one fault seam of the engine's media (<see cref="PageMediumObserver"/>).</summary>
     private IPageMedium Medium() => PageMediumObserver.Observe(new HandlePageMedium(_handle));
 
-    /// <summary>One statement's transaction. Returns the action's status key, or the 9x this store reports instead of acting: 92 (no action) and 93 (the outcome is not known).</summary>
-    internal string Statement(DefinitionFile definitions, Func<MessageStoreState, string> action)
+    /// <summary>One statement's transaction. Returns the action's status key, or the 9x this store reports instead of acting: 92 (no action) and 93 (the outcome is not known).
+    /// <paramref name="rings"/> takes the run units the caller rings now that the mutex is released: a statement that did not land may add some too, because a ring decides nothing.</summary>
+    internal string Statement(DefinitionFile definitions, Func<MessageStoreState, string> action, List<McsWait> rings)
     {
         if (_runUnit == 0 || HostRegionLocks.HoldStoreMutex(_regions) != RegionLockResult.Ok) return MessageStore.StoreRefused;
         try
         {
-            return Held(definitions, action);
+            return Held(definitions, action, rings);
         }
         finally
         {
@@ -98,7 +99,7 @@ internal sealed class McsStore : IDisposable
     }
 
     /// <summary>The statement, the store mutex held.</summary>
-    private string Held(DefinitionFile definitions, Func<MessageStoreState, string> action)
+    private string Held(DefinitionFile definitions, Func<MessageStoreState, string> action, List<McsWait> rings)
     {
         if (!Enter()) return MessageStore.StoreRefused;
         var file = _file!;
@@ -106,12 +107,13 @@ internal sealed class McsStore : IDisposable
         var before = file.Meta.PrimeRoot;
         string? status = null;
         List<Written> written = [];
+        McsTables? tables = null;
         try
         {
-            var tables = new McsTables(new PagedTree(file, KeyOrders.Ordinal, before));
+            tables = new McsTables(new PagedTree(file, KeyOrders.Ordinal, before));
             if (!_prepared)
             {
-                tables = Prepare(file, tables, definitions);
+                tables = Prepare(file, tables, definitions, rings);
                 claimed = file.LastClaim;
                 before = file.Meta.PrimeRoot;
             }
@@ -125,6 +127,7 @@ internal sealed class McsStore : IDisposable
                 tables.FlushMeta();
                 if (StatementLanding.Complete(file, [new TreeChange(tables.Tree, TreeChange.PrimeRoot)]) != StoreStatus.Ok)
                     throw new McsRefusalException("the store did not land the statement");
+                rings.AddRange(tables.Rung);
             }
             _prepared = true;
             return status;
@@ -133,6 +136,7 @@ internal sealed class McsStore : IDisposable
         {
             string answer = Refused(file, claimed, before, status);
             if (answer == MessageStore.StoreRefused) CutBack(written);
+            else if (tables is not null) rings.AddRange(tables.Rung);
             return answer;
         }
     }
@@ -180,7 +184,7 @@ internal sealed class McsStore : IDisposable
     /// a device file sees a dead statement's tail only until then. A file at or below its committed end is never opened for write. The cut is best effort like <see cref="CutBack"/>:
     /// the positional protocol of <see cref="Transmit"/> does not depend on it, so a device the host refuses to cut never refuses a statement that does not transmit to it.
     /// Returns the tables on the tree as seeding left it.</summary>
-    private McsTables Prepare(PagedFile file, McsTables tables, DefinitionFile definitions)
+    private McsTables Prepare(PagedFile file, McsTables tables, DefinitionFile definitions, List<McsWait> rings)
     {
         if (tables.Meta is not { } meta || !meta.DefinitionsHash.AsSpan().SequenceEqual(definitions.Hash))
         {
@@ -201,6 +205,7 @@ internal sealed class McsStore : IDisposable
             tables.FlushMeta();
             if (StatementLanding.Complete(file, [new TreeChange(tables.Tree, TreeChange.PrimeRoot)]) != StoreStatus.Ok)
                 throw new McsRefusalException("the store did not land the seeding");
+            rings.AddRange(tables.Rung);
             if (file.Promote() != StoreStatus.Ok)
                 throw new McsRefusalException("the store did not promote the seeding");
             tables = new McsTables(new PagedTree(file, KeyOrders.Ordinal, file.Meta.PrimeRoot));

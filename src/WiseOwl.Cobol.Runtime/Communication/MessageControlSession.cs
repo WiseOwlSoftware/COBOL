@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
+using WiseOwl.Cobol.Runtime.Mcs;
 
 namespace WiseOwl.Cobol.Runtime.Communication;
 
@@ -13,8 +14,10 @@ namespace WiseOwl.Cobol.Runtime.Communication;
 /// the statement acts on a copy of the CD's area and a copy of the dialogue, and only a store that committed publishes them.</para>
 /// </summary>
 /// <param name="store">The store; null opens the one the run unit's environment names, at the first statement.</param>
-/// <param name="awaitData">What a RECEIVE that found no data does before it asks again (§2002:A.2.5.3 GR5b); null is the polling interval.</param>
-internal sealed class MessageControlSession(MessageStore? store = null, Action? awaitData = null) : IDisposable
+/// <param name="bell">What ends the wait of a RECEIVE that found no data (§2002:A.2.5.3 GR5b), and rings the other run units; null is this run unit's <see cref="MessageBell"/>.</param>
+/// <param name="backstop">How long a RECEIVE waits for a ring before it asks again; null is what <see cref="MessageBackstop"/> reads.</param>
+/// <param name="runId">This run unit's run id; null draws one.</param>
+internal sealed class MessageControlSession(MessageStore? store = null, IMessageBell? bell = null, TimeSpan? backstop = null, string? runId = null) : IDisposable
 {
     /// <summary>The status key values of Table A.1 this implementation reports.</summary>
     private const string Ok = "00", Disabled = "10", AlreadySet = "15", Unknown = "20", UnknownSource = "21", BadCount = "30",
@@ -23,15 +26,53 @@ internal sealed class MessageControlSession(MessageStore? store = null, Action? 
     /// <summary>The error key values of Table 2 (§1985:XIV.2.2.6) this implementation reports.</summary>
     private const char NoErrorKey = '0', UnknownKey = '1', DisabledKey = '2', NoPartialKey = '4', AlreadyKey = '5', FullKey = '6';
 
-    /// <summary>The polling interval of a RECEIVE that waits for data (§2002:A.2.5.3 GR5b).</summary>
-    private static readonly TimeSpan WaitInterval = TimeSpan.FromMilliseconds(100);
-
     private Dialogue _dialogue = new();
+
+    /// <summary>The waiters whose rings could not be delivered (<see cref="MessageStoreState.DropWait"/>): the next statement drops their rows.</summary>
+    private readonly List<McsWait> _undelivered = [];
+
+    /// <summary>Whether the store may hold a <c>Waits</c> row of this run unit, and whether it has counted that this run unit has no bell.</summary>
+    private bool _waiting, _countedUnavailable;
 
     private MessageStore Store => store ??= MessageStore.Open();
 
-    /// <summary>The end of the run unit (<c>RunUnit.Terminate</c>): the store's handle, endpoint and presence byte given back. Idempotent; a store never opened is nothing to close.</summary>
-    public void Dispose() => store?.Dispose();
+    private string RunId => runId ??= McsSocketDirectory.NewRunId();
+
+    private IMessageBell Bell => bell ??= new MessageBell(Store.Root ?? "", RunId);
+
+    /// <summary>The end of the run unit (<c>RunUnit.Terminate</c>): the rows this run unit owes the store dropped, the store's handle, endpoint and presence byte given back, and the
+    /// bell closed. Idempotent; a store never opened is nothing to close.</summary>
+    public void Dispose()
+    {
+        if (store is not null && (_waiting || _undelivered.Count > 0))
+        {
+            store.Run(state =>
+            {
+                foreach (var wait in _undelivered) state.DropWait(wait);
+                state.EndWaitsOf(RunId);
+                return Ok;
+            }, []);
+            _waiting = false;
+            _undelivered.Clear();
+        }
+        store?.Dispose();
+        bell?.Dispose();
+    }
+
+    /// <summary>One statement of the store, and after it the rings it owes. A ring that cannot be delivered is remembered for the next statement, which drops the waiter's row.</summary>
+    private string Ask(Func<MessageStoreState, string> action)
+    {
+        List<McsWait> rings = [];
+        string status = Store.Run(state =>
+        {
+            foreach (var wait in _undelivered) state.DropWait(wait);
+            return action(state);
+        }, rings);
+        if (!MessageStore.IsRefusal(status)) _undelivered.Clear();
+        foreach (var waiter in rings.GroupBy(wait => wait.BellPath, StringComparer.Ordinal))
+            if (!Bell.Ring(waiter.Key)) _undelivered.AddRange(waiter);
+        return status;
+    }
 
     /// <summary>One statement over one area: the action's area and dialogue become the run unit's only when the store committed. A refused statement
     /// answers the area it was handed with only the status key changed.</summary>
@@ -39,7 +80,7 @@ internal sealed class MessageControlSession(MessageStore? store = null, Action? 
     {
         var area = new CommunicationArea(image);
         var dialogue = _dialogue.Copy();
-        string status = Store.Run(state => action(area, dialogue, state));
+        string status = Ask(state => action(area, dialogue, state));
         if (MessageStore.IsRefusal(status))
         {
             area = new CommunicationArea(image);
@@ -74,13 +115,13 @@ internal sealed class MessageControlSession(MessageStore? store = null, Action? 
             {
                 case CommunicationPath.Input:
                     string[] queuePath = area.QueuePath();
-                    if (state.FindQueue(queuePath) is { } queue) return SetPaths(queue, key, enable, () => state.SetQueuePaths(queue, enable));
+                    if (state.FindQueue(queuePath) is { } queue) return SetPaths(queue, key, () => state.SetQueuePaths(queue, enable));
                     // The levels the MCS knows are judged for condition 15 beside the unknown ones below them: "new communication status key condition 15 and
                     // communication status key condition 20 both apply" is 80 (§1985:B.2.2). Neither answer takes any action.
                     return state.FindQueuePrefix(queuePath) is { } known && state.QueuePathsAre(known, enable) ? Combination : Unknown;
                 case CommunicationPath.InputTerminal:
                     return state.FindSource(area.SourceName(format)) is { } source
-                        ? SetPaths(source, key, enable, () => state.SetSourcePaths(source, enable))
+                        ? SetPaths(source, key, () => state.SetSourcePaths(source, enable))
                         : UnknownSource;
                 case CommunicationPath.InputOutputTerminal:
                     if (dialogue.LockedTerminalChanged(cd, area, format)) return UnknownSource;
@@ -91,7 +132,7 @@ internal sealed class MessageControlSession(MessageStore? store = null, Action? 
         }).Area;
 
     /// <summary>The statements that act on logical paths (§1985:XIV.3.2.4 GR3, GR4; §1985:XIV.3.3.4 GR2, GR3): a statement that finds every path it names already so changes nothing.</summary>
-    private static string SetPaths(IMessageEndpoint endpoint, string? key, bool enable, Func<bool> set) =>
+    private static string SetPaths(IMessageEndpoint endpoint, string? key, Func<bool> set) =>
         !endpoint.Admits(key) ? BadKey : set() ? Ok : AlreadySet;
 
     private static string SetOne(IMessageEndpoint endpoint, string? key, bool enable)
@@ -276,26 +317,33 @@ internal sealed class MessageControlSession(MessageStore? store = null, Action? 
     private static string TerminalKey(string name) => "T:" + McsNames.Key(name);
 
     /// <summary>A.2.5.3. A remainder this run unit holds answers first (GR10: "only subsequent execution of RECEIVE statements in that
-    /// run unit shall cause the remaining portion of the message to be returned").</summary>
+    /// run unit shall cause the remaining portion of the message to be returned").
+    /// <para>A RECEIVE that finds nothing and has no NO DATA phrase waits (GR5 b). The statement that finds nothing writes this run unit's <c>Waits</c> row, and the bell listens before that,
+    /// so a statement that adds data later sees the row and rings, and a ring that comes before the wait begins is kept by the bell: no data added after the ask is missed. A ring that is lost
+    /// all the same costs the wait until the backstop, which asks once more. The statement that finds data deletes the row.</para></summary>
     internal CommunicationReceipt Receive(CdActivation cd, CommunicationFormat format, string image, bool segment, string into, bool noDataPhrase)
     {
+        bool backstopFired = false;
         while (true)
         {
             string? filled = null;
+            bool waits = false, unavailable = false;
             var (answered, status) = Statement(format, image, (area, dialogue, state) =>
             {
                 string[] path;
+                MessageEndpoint endpoint;
                 if (format is CommunicationFormat.InputOutput)
                 {
                     if (dialogue.LockedTerminalChanged(cd, area, format)) return UnknownSource;
-                    string terminal = area.SourceName(format);
-                    if (state.FindTerminal(terminal) is null) return UnknownSource;
-                    path = [terminal];
+                    path = [area.SourceName(format)];
+                    if (state.FindTerminal(path[0]) is not { } terminal) return UnknownSource;
+                    endpoint = terminal;
                 }
                 else
                 {
                     path = area.QueuePath();
-                    if (state.FindQueue(path) is null) return Unknown;
+                    if (state.FindQueue(path) is not { } queue) return Unknown;
+                    endpoint = queue;
                 }
                 var pending = dialogue.Receives.Find(r => r.Format == format && r.Answers(path));
                 if (pending is null)
@@ -303,23 +351,43 @@ internal sealed class MessageControlSession(MessageStore? store = null, Action? 
                     var next = format is CommunicationFormat.Input
                         ? state.TakeFromQueue(path)
                         : state.TakeFromTerminal(path[0]);
-                    if (next is not { } found)   // no data: the caller decides between GR5 a) and b)
+                    if (backstopFired) state.CountBackstop(found: next is not null);
+                    if (next is not { } found)
                     {
+                        if (!noDataPhrase)
+                        {
+                            if (!endpoint.IsHeld) return format is CommunicationFormat.InputOutput ? UnknownSource : Unknown;   // nothing can reach an endpoint the MCS has dropped, so nobody waits on one
+                            waits = true;
+                            if (Bell.Bind() is { } bellPath) state.Wait(endpoint, RunId, bellPath);
+                            else if (!_countedUnavailable)
+                            {
+                                unavailable = true;
+                                state.CountBellUnavailable();
+                            }
+                        }
                         area.SetNothingReceived(format);
                         return Ok;
                     }
                     pending = new PendingReceive(format, found.Path, found.Message, dialogue.NextReceive++);
                     dialogue.Receives.Add(pending);
                 }
+                if (_waiting) state.EndWaitsOf(RunId);
                 filled = Transfer(dialogue, pending, area, format, segment, into, state);
                 return Ok;
             });
             if (status != Ok) return new CommunicationReceipt(answered, into, DataAvailable: true);   // GR5 c): refused, control passes "as if data had been made available"
-            if (filled is not null) return new CommunicationReceipt(answered, filled, DataAvailable: true);
-            if (noDataPhrase) return new CommunicationReceipt(answered, into, DataAvailable: false);   // GR5 a): "terminated with the indication that action is complete"
+            if (filled is not null)
+            {
+                _waiting = false;
+                return new CommunicationReceipt(answered, filled, DataAvailable: true);
+            }
+            if (!waits) return new CommunicationReceipt(answered, into, DataAvailable: false);   // GR5 a): "terminated with the indication that action is complete"
+            bool rings = Bell.Bind() is not null;
+            _waiting |= rings;
+            _countedUnavailable |= unavailable;
             RunUnit.Current.Files.ReleaseWaitingRecords();
-            if (awaitData is not null) awaitData();   // GR5 b): another run unit, or a device, may yet make data available
-            else Thread.Sleep(WaitInterval);
+            var limit = backstop ??= MessageBackstop.OfThisProcess();
+            backstopFired = !Bell.Wait(!rings && limit == Timeout.InfiniteTimeSpan ? MessageBackstop.Default : limit);   // GR5 b): another run unit may yet make data available
         }
     }
 

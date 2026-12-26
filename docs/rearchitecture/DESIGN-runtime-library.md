@@ -1237,11 +1237,12 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
 - **A cached tree page keeps its decoded node.** A walk asks the store for a NODE (`PagedFile.ReadNode`), not for
   bytes: the first read of a page through its stamp decodes it once (`BTreeNodeCodec.Decode`) into the page cache's entry beside
   the verified bytes (`CachedPage.Node`), and every later read through the same stamp is served that node, so a warm TryGet or
-  cursor step allocates no page buffer and no key array (`BTreeShapeTests`' warm-read witness). This is sound because a node
+  cursor step allocates no page buffer and decodes no entry (`BTreeShapeTests`' warm-read witness). This is sound because a node
   that carries a page is never changed: an edit copies the nodes on its path (`BTreeNode.Clone`), and the resident load sets its
   in-memory children on a copy. The node is the page's at its generation and leaves with its bytes — replaced when the store
   writes the page again, evicted with it, dropped with the cache at an adoption (2.2.1.7) — and the key and value arrays a read
-  returns are the node's, which no caller changes (each frame is decoded into a new record).
+  returns are copies of the node's (`BTree.TryGet`, `BTreeCursor.Key`, `BTreeCursor.ReadValue`), so nothing a caller does to one
+  reaches the cached node.
 - **Free space.** A page leaves a tree in one of two ways and the LEDGER (2.2.1.6 R2) records which: a page the COMMITTED tree
   references is `freed` and quarantined until the promotion that makes its freeing durable (R4); a page allocated since the
   committed generation is `released` and reusable by any LATER statement (R1 keeps the work meta's own tree intact). At a
@@ -1616,14 +1617,14 @@ of `SidecarRegionLocks` on every other host, and the reason the Windows locks ar
 changes freed are its HOLDINGS, pages of the file (the HOLDINGS tree, 2.2.1.10), not bytes of the region: a region lock dies
 with its holder's handle, and a holding must outlive it. The region keeps exactly today's kinds — the record
 identity a READ locks (under commit control too, §2023:12.4.5.9.4 GR4) and the explicit postures' locks — and `PhysicalFileTable`
-tables only those. **Added: the TRANSACTION-LIVENESS region at 2^62 + 2^61, one byte per transaction id (`TransactionLivenessByte`
+tables only those. **Added: the TRANSACTION-LIVENESS region at 2^62 + 2^61, one byte per transaction id (`OwnerLivenessByte`
 = base + (id mod 2^60)), held EXCLUSIVELY through the owner's writable handle for the life of the transaction** (2.2.1.10): the
 operating environment releases it with the handle when the owner dies, and the lock-file host already deletes a dead holder's
 file (`SidecarLockFiles`: *"delete it when its holder is dead"*), so "is this transaction's owner alive" is one test of one
 byte on every host, by the same primitive and with the same liveness the record locks have. **Added for Windows: the Table 19 COLUMN region at `ColumnRegionBase` = 2^62 + 2^61 + 2^60, one 2^32-byte range per column (`ColumnRangeStart`: base + wire
 number × 2^32), and the OWED-WRITES range at base + 5 × 2^32 (`OwedWritesRangeStart`),** each published as one random exclusive byte of
 its range through the holder's own read handle (`HandleColumnLockHost`; the owed-writes byte only by an INPUT opener that holds a handle open
-for writing, 2.2.1.10 As built (3)). **Added for the sequential organization (2.2.2.4): the ENTRY MUTEX byte, `EntryMutexByte` at 2^62 + 0x102, expressed by `SidecarRegionLocks` on EVERY host** — its holder is a file in the lock directory, so it exists whether or not the physical file does, which a byte of the file's region cannot (a DELETE FILE removes the file; a creation precedes it); for the same reason a sequential transaction's liveness is its holder file `txn-<id>.live`, not a byte of the file's region, and `TransactionLivenessByte` stays the keyed engine's. `PhysicalFileTable` (the run
+for writing, 2.2.1.10 As built (3)). **Added for the sequential organization (2.2.2.4): the ENTRY MUTEX byte, `EntryMutexByte` at 2^62 + 0x102, expressed by `SidecarRegionLocks` on EVERY host** — its holder is a file in the lock directory, so it exists whether or not the physical file does, which a byte of the file's region cannot (a DELETE FILE removes the file; a creation precedes it); for the same reason a sequential transaction's liveness is its holder file `txn-<id>.live`, not a byte of the file's region, and `OwnerLivenessByte` stays the keyed engine's. `PhysicalFileTable` (the run
 unit's lock table, `LockRecord`/`HolderOf`/`Unlock`, the ceilings 54 and 53), the presence-byte shortcut, the publish-then-test
 discipline for a reader on Linux, `RetryAttempt.HolderOutsideRunUnit` and the wait outside the mutex (`WaitOutsideStatement`)
 keep their code and their witnesses (`StoreCoherenceTests` holds the adoption cases of 2.2.1.7 and 2.2.1.12, and `ReadOnlyKeyedWriterStoreMutexTests` the rule that a
@@ -2293,7 +2294,7 @@ formulas), s = the pages a statement's splits add (one per level that splits, a 
 statements together add exactly the pages its trees gain), ℓ = the ledger's path copy — its root and every ledger leaf
 the statement's entries land on, at most the ledger tree's pages: 1 for a load whose pages are adjacent (an ascending
 load), but the ledger is keyed by page number and a statement of scattered keys releases pages anywhere in the file, so
-there ℓ grows with the ledger's fill up to the whole tree, which held at most 9 pages at R2's checkpoint in the measured workload (the ledger lists 1 024 entries plus the pages of the one statement that begins at it, and a leaf holds 213 of them when full, but the ledger is keyed by page number, so a scattered load leaves its leaves anywhere from half full to full and the page count follows that fill, not the entry count; measured,
+there ℓ grows with the ledger's fill up to the whole tree, which held at most 9 pages at R2's checkpoint in the measured workload (the ledger lists 1 024 entries plus the pages of the one statement that begins at it, and a leaf holds 213 of them when full, but the ledger is keyed by page number, so a scattered load splits its leaves at the middle, and the page count follows their fill, not the entry count: the tree keeps no least fill, because an append split leaves the appended entry alone in its leaf and a leaf that a deletion shrank is merged only below a quarter of a body; measured,
 a random relative load writes ℓ ≈ 5 at 20 000 records, the ascending one 1, and the largest ledger of the twelve load
 cells, 1 028 entries under two alternate keys, fills 9 pages; the load witness asserts that measured 9 for every statement of every cell
 (`KeyedStorePerformanceWitnessTests.LedgerPagesAtCheckpoint`), and the OPEN-after-a-death witness asserts it for the
@@ -2975,7 +2976,7 @@ program reading F without this runtime would need: a copy of F taken without its
 transience, and that F stays byte-identical to what a program with no transactions would write, is what distinguishes it from
 the catalog kb/Work PB802 refused ("no sidecar of any type": a `.cbattr` file describing every data file for ever,
 consulted at every OPEN); the owner decided that those words do not cover it ("option a approved"; kb/Work PB802
-carries the clarification), and 2.2.2.11 keeps the rejected shapes. *Why the liveness is a holder file and not a byte of F's region* (2.2.1.10's `TransactionLivenessByte`,
+carries the clarification), and 2.2.2.11 keeps the rejected shapes. *Why the liveness is a holder file and not a byte of F's region* (2.2.1.10's `OwnerLivenessByte`,
 which stays the keyed engine's): a byte of F's region is held through a handle on F, and this transaction's F may be DELETED
 (a DELETE FILE under commit control removes the physical file, and its kept handle with it) or not yet EXIST (a creation's
 first change precedes the file); a holder in the lock directory is independent of F's existence, and the one primitive gives

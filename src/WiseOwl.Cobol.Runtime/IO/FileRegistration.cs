@@ -48,10 +48,11 @@ internal sealed class FileRegistration(FileRegistry registry)
     {
         if (FileRegistryKey.IsExternal(cobolName) && registry.Connectors.ContainsKey(cobolName))
             return;   // the run-unit EXTERNAL connector already exists (§2023:13.18.22.4 GR4a)
-        // lineSequential: false is deliberate for every report file, whatever ORGANIZATION it names (docs/conformance
-        // DOC-A.1-159): the report writer's line end is the host newline either way, so the
-        // connector never takes the line sequential arm and a print line holding a character above U+00FF is refused
-        // with '91' (§2023:9.1.13.11), never the '71' of §2023:14.9.51.4 GR23, which is a line sequential file's WRITE rule.
+        // The two arguments answer two questions, whatever ORGANIZATION the file names (docs/conformance DOC-A.1-159).
+        // recordDescribed: false makes the line end the host newline (SequentialConnector.SelectLineEnd).
+        // lineSequential: false keeps the connector off the line sequential arm of the WRITE rules, so a print line
+        // holding a character above U+00FF is refused with '91' (§2023:9.1.13.11), never the '71' of
+        // §2023:14.9.51.4 GR23, which is a line sequential file's WRITE rule.
         // The value is not observable: GENERATE sets no FILE STATUS item and runs no USE procedure (§2023:9.1.13.1).
         registry.Enter(cobolName, new SequentialConnector(CobolFile.ResolveHostPath(assignTarget), lineWidth,
             lineSequential: false, recordDescribed: false)

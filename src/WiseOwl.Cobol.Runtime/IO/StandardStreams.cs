@@ -74,9 +74,12 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// </remarks>
 public static class StandardStreams
 {
-    /// <summary>0 = not yet applied, 1 = applied. The encoding is a process-wide property, so the work is
+    /// <summary>Held while the streams are configured, so a caller that meets another at work returns only when the streams are ready.</summary>
+    private static readonly Lock Applying = new();
+
+    /// <summary>Whether the streams are configured. The encoding is a process-wide property, so the work is
     /// done once however many run units, CALLs or compilations pass through.</summary>
-    private static int _applied;
+    private static bool _applied;
 
     /// <summary>
     /// Make this process's standard streams carry the UTF-16 repertoire: UTF-8 on every redirected stream, the
@@ -86,8 +89,16 @@ public static class StandardStreams
     /// </summary>
     public static void EnsureUtf8()
     {
-        if (Interlocked.Exchange(ref _applied, 1) != 0) return;
+        lock (Applying)
+        {
+            if (_applied) return;
+            Apply();
+            _applied = true;
+        }
+    }
 
+    private static void Apply()
+    {
         // BOM-less: a BOM would prefix every capture, and every golden, with three bytes of nothing.
         var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
 

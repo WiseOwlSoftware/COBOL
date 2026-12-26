@@ -46,25 +46,36 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
         if (definition.Start is not { Count: > 0 } command) throw new IOException($"server '{name}' has no start command");
         string spelling = McsServerName.Spell(name);
         string lockPath = Path.Combine(sockets.Path, "start", spelling + ".lock");
-        SocketTransport.CreateDirectory(Path.GetDirectoryName(lockPath)!);
-        using var lockFile = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
-        using var region = HostRegionLocks.Open(lockFile.SafeFileHandle, lockPath, writable: true);
-        var held = region.Hold(HostRegionLocks.McsStartByte, exclusive: true, wait: true);
-        if (held != RegionLockResult.Ok)
-            throw new IOException($"the activation lock '{lockPath}' of server '{name}' cannot be taken: {(held == RegionLockResult.Unavailable ? "this host cannot carry the lock" : "another requestor holds it")}");
-        try
+        while (true)
         {
-            stop.ThrowIfCancellationRequested();
-            if (transport.EnumerateServers(spelling).Count > 0) return new ActivationEnded(true, null);   // started by the requestor that held the lock before this one
-            var ended = Launch(sockets, mcsDirectory, runId, name, command, stop, out var started, out var drained);
-            // Nothing in a requestor uses the started process: its handle and pipes are released when the pipes end (the server is its own run unit and logs through its own console).
-            if (started is not null) _ = drained.ContinueWith(_ => started.Dispose(), TaskContinuationOptions.ExecuteSynchronously);
-            return ended;
+            using var lockFile = sockets.PublishIn(() => new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete), "start");
+            using var region = HostRegionLocks.Open(lockFile.SafeFileHandle, lockPath, writable: true);
+            var held = region.Hold(HostRegionLocks.McsStartByte, exclusive: true, wait: true);
+            if (held != RegionLockResult.Ok)
+                throw new IOException($"the activation lock '{lockPath}' of server '{name}' cannot be taken: {(held == RegionLockResult.Unavailable ? "this host cannot carry the lock" : "another requestor holds it")}");
+            try
+            {
+                // The requestor that held the lock deletes its file before it releases it, so a lock on a file the name no longer reaches excludes nobody: take the one it reaches now.
+                if (HostFileIdentity.Of(lockFile.SafeFileHandle) is { } mine && HostFileIdentity.At(lockPath) != mine) continue;
+                try { return RunHeld(name, spelling, command, stop); }
+                finally { McsSocketDirectory.DeleteQuietly(lockPath); }
+            }
+            finally
+            {
+                region.Release(HostRegionLocks.McsStartByte);
+            }
         }
-        finally
-        {
-            region.Release(HostRegionLocks.McsStartByte);
-        }
+    }
+
+    /// <summary><see cref="Run"/> with the name's lock held.</summary>
+    private ActivationEnded RunHeld(string name, string spelling, IReadOnlyList<string> command, CancellationToken stop)
+    {
+        stop.ThrowIfCancellationRequested();
+        if (transport.EnumerateServers(spelling).Count > 0) return new ActivationEnded(true, null);   // started by the requestor that held the lock before this one
+        var ended = Launch(sockets, mcsDirectory, runId, name, command, stop, out var started, out var drained);
+        // Nothing in a requestor uses the started process: its handle and pipes are released when the pipes end (the server is its own run unit and logs through its own console).
+        if (started is not null) _ = drained.ContinueWith(_ => started.Dispose(), TaskContinuationOptions.ExecuteSynchronously);
+        return ended;
     }
 
     /// <summary>The one launch of a message server: binds and listens at <c>n/&lt;runId&gt;</c> under <paramref name="sockets"/>, runs
@@ -80,20 +91,17 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
         string spelling = McsServerName.Spell(name);
         string notifyPath = Path.Combine(sockets.Path, "n", runId);
         var endPoint = McsSocketDirectory.EndPointOf(notifyPath);
-        SocketTransport.CreateDirectory(Path.GetDirectoryName(notifyPath)!);
-        SocketTransport.DeleteQuietly(notifyPath);
         string logDirectory = Path.Combine(mcsDirectory, "servers");
         Directory.CreateDirectory(logDirectory);
         string logPath = Path.Combine(logDirectory, $"{spelling}.{runId}.log");
         var log = SharedAppendLog.Open(logPath);
-        using var listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        Socket? listener = null;
         Process? process = null;
         try
         {
             try
             {
-                listener.Bind(endPoint);
-                listener.Listen(1);
+                listener = sockets.PublishIn(() => ListenForNotification(notifyPath, endPoint), "n");
             }
             catch (SocketException e)
             {
@@ -150,8 +158,25 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
             if (started is null) process?.Dispose();                 // a started server keeps its pipes and the log: both go on being drained until the pipes end
             if (started is null) log.Dispose();
             else _ = drained.ContinueWith(_ => log.Dispose(), TaskContinuationOptions.ExecuteSynchronously);
-            listener.Close();                                        // releases the notify socket, so its file can be deleted; a connection never taken is refused with it
-            SocketTransport.DeleteQuietly(notifyPath);
+            listener?.Dispose();                                     // releases the notify socket, so its file can be deleted; a connection never taken is refused with it
+            McsSocketDirectory.DeleteQuietly(notifyPath);
+        }
+    }
+
+    private static Socket ListenForNotification(string path, System.Net.EndPoint endPoint)
+    {
+        McsSocketDirectory.DeleteQuietly(path);
+        var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        try
+        {
+            socket.Bind(endPoint);
+            socket.Listen(1);
+            return socket;
+        }
+        catch
+        {
+            socket.Dispose();
+            throw;
         }
     }
 
