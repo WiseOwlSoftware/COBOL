@@ -2,8 +2,8 @@
  "rule-id": "GR-9.1.1-p1",
  "rule-digest": "e28a941acf8b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.BindBlockContainsClause",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#FileSectionBinder.BindBlockContainsClause",
  "test-ref": "conformance:cases/13.18.10-BLOCK-CONTAINS/FMT-13_18_10_2; conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb324_assign_using_dynamic",
  "editions": "85,2002,2014,2023",
- "notes": "A lead-in naming what the physical aspects of a file include; the items it introduces are carried by the BLOCK CONTAINS clause rows (§2023:13.18.10.1) and the ASSIGN clause rows of 12.4.5. (§2023:13.18.10.1 \"specifies the size of a physical record\")"
+ "notes": "A lead-in naming what the physical aspects of a file include; the items it introduces are carried by the BLOCK CONTAINS clause rows (§2023:13.18.10.1) and the ASSIGN clause rows of 12.4.5. (§2023:13.18.10.1 \"specifies the size of a physical record\") retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.BindBlockContainsClause (the FILE SECTION binder is a type of its own (kb/Work PB7044))"
 }

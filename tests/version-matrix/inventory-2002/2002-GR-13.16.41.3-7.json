@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.41.3-7",
  "rule-digest": "5d8584cd9786",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMax; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Stored",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMax; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindRecordClause; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Stored",
  "test-ref": "conformance:cases/13.18.43-RECORD/l1c23_record_varying_bounds_depending; conformance:cases/13.16.41@2002-RECORD-CLAUSE/2002-GR-13_16_41_3-7",
  "notes": "§2002:13.16.41.3 GR7: \"Format 2 is used to specify variable-length records. Integer-2 specifies the minimum number of bytes to ...\" Observed: VARYING FROM 2 TO 8: 1 and 9 give status 44, 2 and 8 are written.",
  "next": {

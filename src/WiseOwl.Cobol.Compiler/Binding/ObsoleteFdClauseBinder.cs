@@ -17,8 +17,17 @@ using WiseOwl.Cobol.Runtime;
 // this implementation does not perform, so neither changes the program's I-O; their syntax rules are rules of the source
 // program and are enforced (COBOL6849). Their general formats are the grammar's (CobolData.g4 dataRecordsClause,
 // valueOfClause). The LABEL RECORDS clause has no operand rule: its format is the whole rule (STANDARD or OMITTED).
-public sealed partial class FileControlBinder
+/// <summary>
+/// The DATA RECORDS, VALUE OF and LABEL RECORDS clauses of the FD and SD entries (§1985:VII.3.5, §1985:VII.3.6, §1985:VII.3.9), which
+/// <see cref="FileSectionBinder"/> hands it as it walks an entry; <see cref="Passes.ResolveFilesPass"/> resolves the VALUE OF
+/// data-names. The data binder constructs one per unit (<see cref="DataBinder.ObsoleteFdClauses"/>).
+/// </summary>
+internal sealed class ObsoleteFdClauseBinder(DataBinder host, EditionContext edition)
 {
+    private readonly DataBinder _host = host;
+
+    private EditionContext Edition { get; } = edition;
+
     /// <summary>VALUE OF data-name-1 operands as written, resolved and screened once the data division is bound
     /// (<see cref="ResolveValueOfDataNames"/>): a Working-Storage item may be described after the FILE SECTION.</summary>
     private readonly List<(WrittenDataName Operand, Editions.DiagnosticCursor At)> _valueOfDataNames = [];
@@ -26,7 +35,7 @@ public sealed partial class FileControlBinder
     /// <summary>§1985:VII.3.5.3 SR1: "Data-name-1 is the name of a data record and must have an 01 level-number record
     /// description, with the same name, associated with it." Asked of each data-name against the 01 entries of THIS file
     /// description (or sort-merge file description) entry.</summary>
-    private void ScreenDataRecords(Core.DataRecordsClauseContext clause, IReadOnlyList<DataItem> records, string fileName)
+    internal void ScreenDataRecords(Core.DataRecordsClauseContext clause, IReadOnlyList<DataItem> records, string fileName)
     {
         foreach (var word in clause.cobolWord())
         {
@@ -42,7 +51,7 @@ public sealed partial class FileControlBinder
     /// <summary>Capture the VALUE OF clause: its entries, each literal-1 by its VALUE, for the external file connector's consistency
     /// rule (<see cref="FileDescriptionIdentity.ValueOfValue"/>), and its data-name-1 operands for <see cref="ResolveValueOfDataNames"/>.
     /// A literal-1's own rules are its token's (LiteralScreen, the format's edition gates included).</summary>
-    private void CaptureValueOf(Core.ValueOfClauseContext clause, FileModel file)
+    internal void CaptureValueOf(Core.ValueOfClauseContext clause, FileModel file)
     {
         using (Edition.At(clause))
             file.FdClauses[FdClause.ValueOf] = new(
@@ -106,7 +115,7 @@ public sealed partial class FileControlBinder
 
     /// <summary>The LABEL RECORDS clause's specification, STANDARD or OMITTED, which an external file connector's entries agree in (§1985:VII.3.6.3 GR4,
     /// imported by the relative file description, §1985:VIII.3.2.4). Labels are not processed, so it changes no I-O.</summary>
-    private void CaptureLabelRecords(Core.LabelRecordsClauseContext clause, FileModel file)
+    internal void CaptureLabelRecords(Core.LabelRecordsClauseContext clause, FileModel file)
     {
         using (Edition.At(clause))
         {
@@ -124,7 +133,7 @@ public sealed partial class FileControlBinder
     /// each elementary item in the group", §1985:VI.5.14.4 GR1), so the group's own usage is asked beside an elementary item's
     /// resolved one, which a subordinate inherits. A group that merely CONTAINS an index item is not described
     /// with the clause and is admitted.</summary>
-    private void ResolveValueOfDataNames()
+    internal void ResolveValueOfDataNames()
     {
         foreach (var (operand, at) in _valueOfDataNames)
         {

@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// programs of one source that page one external file by two different external counters are refused, not compiled clean.</para>
 /// <para>The implementor's consistency rule for VALUE OF (the clause's implementor-names name label fields this implementation never reads, docs/CONFORMANCE.md
 /// §3.7): two entries are consistent when every implementor-name they both write is given the same literal-1 VALUE (its class and value,
-/// never its spelling: FileControlBinder.ValueOfLiteralValue); a data-name-1 holds its value at run time, so it agrees with anything at compile time.</para>
+/// never its spelling: ObsoleteFdClauseBinder.ValueOfLiteralValue); a data-name-1 holds its value at run time, so it agrees with anything at compile time.</para>
 /// </summary>
 internal static class FileDescriptionIdentity
 {
@@ -168,7 +168,7 @@ internal static class FileDescriptionIdentity
     }
 
     /// <summary>The VALUE OF entries as <c>NAME=value</c> or <c>NAME=~</c>, joined by <c>|</c> (the implementor-name folded): each value
-    /// is the literal-1's value key, which carries neither separator (FileControlBinder.ValueOfLiteralValue).</summary>
+    /// is the literal-1's value key, which carries neither separator (ObsoleteFdClauseBinder.ValueOfLiteralValue).</summary>
     internal static string ValueOfValue(IEnumerable<(string Name, string? Value)> entries) =>
         string.Join("|", entries.Select(e => $"{WiseOwl.Cobol.Runtime.CobolNames.UpperFold(e.Name)}={e.Value ?? Undecided}"));
 

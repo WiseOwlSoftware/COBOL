@@ -497,7 +497,7 @@ public sealed class FileModel
     /// <summary>True for a file description entry of a sequential, relative or indexed file (the "FORMATS 1 AND 2"
     /// heading SR3 is written under) that specifies NO record description entries — the antecedent of ISO §2023:13.4.5.3 SR3, "When no record description
     /// entries are specified:". Asked of <see cref="WrittenRecords"/>, so it holds whether or not
-    /// <c>FileControlBinder.MaterializeImpliedRecord</c> could synthesize the implied record (an entry with no RECORD
+    /// <c>FileSectionBinder.MaterializeImpliedRecord</c> could synthesize the implied record (an entry with no RECORD
     /// maximum, COBOL1836, or an indexed one, COBOL1837, has none, and still has no record description
     /// entries). A REPORT file (Format 3, SR8) and a sort-merge file description entry (§2023:13.4.6) are not SR3's
     /// subject, and a SELECT no entry describes has nothing to ask (COBOL2635).</summary>
@@ -507,7 +507,7 @@ public sealed class FileModel
     /// file description entry requires record description entries (§1985:VII.3.2.3 SR3, §1985:VIII.3.2.3 SR3,
     /// §1985:IX.3.2.3 SR3), and for an indexed file at every later edition (§2023:13.4.5.3 SR7). §2023:13.4.5.3 SR3's verb
     /// rules for a record-less entry (the READ INTO rule, COBOL3983) speak of an entry SR3 permits; over a refused one they
-    /// would be a cascade of the one error. Set by <c>FileControlBinder.MaterializeImpliedRecord</c>, which reports it.</summary>
+    /// would be a cascade of the one error. Set by <c>FileSectionBinder.MaterializeImpliedRecord</c>, which reports it.</summary>
     public bool RecordLessEntryRefused { get; set; }
 
     /// <summary>The source position of the file control entry itself — the cursor the entry's own syntax rules
@@ -732,7 +732,7 @@ public sealed class FileModel
     public bool KindUndecided { get; set; }
 
     /// <summary>True once an FD or SD was matched to this SELECT. A SELECT that never gets one is ISO §2023:12.4.5.2 SR3's
-    /// error, reported by <c>FileControlBinder.ScreenSelectsHaveDescriptions</c>.</summary>
+    /// error, reported by <c>FileSectionBinder.ScreenSelectsHaveDescriptions</c>.</summary>
     public bool HasFd { get; set; }
 
     /// <summary>True for an <c>FD … IS EXTERNAL</c> file (ISO §2023:13.18.22.4 GR4a/GR4b): the file connector is an
@@ -1349,7 +1349,7 @@ public sealed record VaryingRecordInfo(int? Min, int? Max, WrittenDataName? Depe
     /// completely defined in the record description entry" (§1985:VII.3.8.4 GR14).
     /// <see cref="FileModel.VaryMin"/>/<see cref="FileModel.VaryMax"/> then answer the record descriptions' own range,
     /// the one answer an unstated integer already gets (GR9/GR10), so the connector needs no second arm.
-    /// Decided ONCE, by <c>FileControlBinder.BindRecordClause</c>.</summary>
+    /// Decided ONCE, by <c>FileSectionBinder.BindRecordClause</c>.</summary>
     public bool BoundsEnforced { get; init; } = true;
 
     /// <summary>The source position of the DEPENDING ON data-name — where its post-build resolution reports.

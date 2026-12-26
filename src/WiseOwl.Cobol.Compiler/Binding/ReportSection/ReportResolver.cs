@@ -260,7 +260,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                 using var _ = Edition.At(at);   // each rule is about the report-name as written
                 // The REPORT clause's report-name-1 is a reference to a report description entry of the same source element
                 // (§2023:13.18.46.3 SR1), so it identifies an RD of this element's own (NameReach.Own).
-                if (_d.Symbols.IdentifyReport(_d.FileControl.WrittenReportName(clauseName), report: true, NameReach.Own)
+                if (_d.Symbols.IdentifyReport(_d.FileSection.WrittenReportName(clauseName), report: true, NameReach.Own)
                     is not { } named)
                     Edition.Error(DiagnosticCatalog.ReportClauseNameRule, $"file '{file.DisplayName}': the REPORT clause names "
                         + $"'{name}', which is not the subject of a report description entry in the report section: each "

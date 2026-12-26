@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VII.2.13.4-2",
  "rule-digest": "3a8cf856d000",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#LinkRecordAreas; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#OutOfLineRecordsOfArea; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#EmitReleasedRecordAlsoAvailable",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#LinkRecordAreas; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#OutOfLineRecordsOfArea; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#EmitReleasedRecordAlsoAvailable",
  "test-ref": "conformance:cases/VII.2.13@1985-SAME-CLAUSE/g85_bf07_05",
  "notes": "§1985:VII.2.13.4 GR2: three files open together share one record area; it holds the record most recently read or written. The code location is that of the linked rule (GR-12.4.6.4.4-2, GR-14.9.51.4-4, GR-14.9.35.4-6).",
  "next": {

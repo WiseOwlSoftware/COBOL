@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.4.4.2-6",
  "rule-digest": "b9a7373b54e4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Of; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#MaterializeImpliedRecord; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileDescriptionClauseAdmitted; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenRecordDependingOccurs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Of; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#MaterializeImpliedRecord; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#FileDescriptionClauseAdmitted; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenRecordDependingOccurs",
  "test-ref": "conformance:cases/13.4.4@2014-File-description-entry/2014-SR-13_4_4_2-4; conformance:cases/13.4.5-File-description/pb345-indexed-no-record; conformance:cases/13.4.5-File-description/pb1238-fd-linage-relative; conformance:cases/13.4.4@2014-File-description-entry/2014-FMT-13_4_4_1-6; conformance:cases/13.4.5-File-description/pb345_record_less_fd_area_2023; conformance:cases/13.4.4@2014-File-description-entry/2014-SR-13_4_4_2-4-2; conformance:cases/13.4.4@2014-File-description-entry/2014-SR-13_4_4_2-6",
  "notes": "§2014:13.4.4.2 SR6. A relative or indexed file takes format 2: a record description is required (pb345-indexed-no-record); relative refuses LINAGE (pb1238-fd-linage-relative) and FORMAT (2014-FMT-13_4_4_1-6); indexed refuses LINAGE, CODE-SET and FORMAT (the placed refusals). Accept side: the placed control."
 }

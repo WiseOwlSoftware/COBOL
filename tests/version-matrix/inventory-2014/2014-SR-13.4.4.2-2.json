@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.4.4.2-2",
  "rule-digest": "ed6f09471ea5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionClauses; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionClauses; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindFileSection",
  "test-ref": "conformance:cases/13.4.5-File-description/l1_fd_clauses_any_order",
  "notes": "§2014:13.4.4.2 SR2. Arm: clauses reversed in sequential, relative and report entries (the program would not compile). One repetition over all clauses in the grammar."
 }

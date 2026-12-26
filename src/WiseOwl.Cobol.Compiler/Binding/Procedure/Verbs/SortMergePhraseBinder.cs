@@ -78,7 +78,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
 
     /// <summary>⛔ An SD with NO record description entry is ILLEGAL SOURCE, not a compiler gap.
     /// §2023:13.4.6.3 SR2 — "One or more record description entries shall be associated with the sort-merge file
-    /// description entry." — and <c>FileControlBinder.BindFileSection</c> has already rejected it, COBOL1837. Were the three sort-family verbs to fall into their
+    /// description entry." — and <c>FileSectionBinder.BindFileSection</c> has already rejected it, COBOL1837. Were the three sort-family verbs to fall into their
     /// <c>BoundUnsupported</c> arms instead, the ONLY
     /// diagnostic a record-less SD ever drew would be <c>SORT 'S1' without an SD record — not implemented</c>
     /// (COBOL1756, a WARNING): the compiler apologising for the source's error and then aborting the run unit

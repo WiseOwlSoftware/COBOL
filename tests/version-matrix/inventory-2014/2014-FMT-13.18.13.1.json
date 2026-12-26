@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-13.18.13.1",
  "rule-digest": "e6702f27202c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#codeSetClause; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitCodeSetClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindCodeSetClause",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#codeSetClause; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitCodeSetClause; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindCodeSetClause",
  "test-ref": "conformance:cases/13.16.13@2002-CODE-SET-CLAUSE/g2-code-set-forms; conformance:cases/13.4.4@2014-File-description-entry/2014-FMT-13_4_4_1-4; conformance:cases/_unassigned/pb695_code_set_for_omitted; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb1075-code-set-for-repeated; conformance:cases/13.18.13@2014-CODE-SET-clause/2014-FMT-13_18_13_1",
  "notes": "§2014:13.18.13.1. Arms: IS a1 and IS a1 a2, FOR ALPHANUMERIC and FOR NATIONAL in either order: g2-code-set-forms; IS omitted: 2014-FMT-13_4_4_1-4; FOR omitted: pb695_code_set_for_omitted; a FOR phrase repeated refused: pb1075-code-set-for-repeated (COBOL2104). The list and the FOR group exclusive: the refusal in place-r36b."
 }

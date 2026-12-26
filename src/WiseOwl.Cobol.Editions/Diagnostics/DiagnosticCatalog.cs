@@ -3922,13 +3922,13 @@ public static class DiagnosticCatalog
     /// <summary>COBOL4250 — a SECOND declaration, in one source element, of a name that cannot be qualified:
     /// an alphabet-name, a class-name, a locale-name, an ordering-name, a dynamic-length-structure-name, a
     /// mnemonic-name, a switch's condition-name, a cd-name or a report-name, and a file-name's SECOND file description entry or sort-merge file
-    /// description entry (reported by <c>FileControlBinder.DescriptionRepeated</c>, the SELECT half being
+    /// description entry (reported by <c>FileSectionBinder.DescriptionRepeated</c>, the SELECT half being
     /// COBOL2634). §2023:8.4.2.1: "In order to use a resource, a statement shall contain a
     /// reference that uniquely identifies that resource" — and none of these has a qualifier to identify one of two.
     /// Every name but a file-name is decided at the ONE declaration funnel (<c>UserWordDeclarations.DeclareUserWord</c>,
     /// <c>UserWordKinds.DeclaredUnqualifiable</c>), so every declaring clause, and the next one added, is covered; a
     /// file-name's description entries are not declarations through it and are decided by
-    /// <c>FileControlBinder.DescriptionRepeated</c>. The first declaration in source stands.</summary>
+    /// <c>FileSectionBinder.DescriptionRepeated</c>. The first declaration in source stands.</summary>
     public static readonly DiagnosticDescriptor SpecialNameDeclaredTwice = new(
         "COBOL4250", "special-name-declared-twice", DiagnosticSeverity.Error,
         "A name that cannot be qualified — an alphabet-name, class-name, locale-name, ordering-name, "
@@ -4957,7 +4957,7 @@ public static class DiagnosticCatalog
         "ISO §2023:13.4.5.3 SR7 / §2023:13.4.6.3 SR2 / §1985:VII.3.2.3 SR3 / §1985:VIII.3.2.3 SR3 / §1985:IX.3.2.3 SR3");
 
     /// <summary>COBOL3983 — the READ half of the record-less entry's verb rules. The implied record
-    /// <c>FileControlBinder.MaterializeImpliedRecord</c> builds has no record-name, so a READ without INTO would fill an
+    /// <c>FileSectionBinder.MaterializeImpliedRecord</c> builds has no record-name, so a READ without INTO would fill an
     /// area the program can never name; the standard gives that READ no meaning, because §2023:14.9.30.4 GR6 defines the
     /// implied record only for the INTO form. SR3 b), the WRITE/REWRITE half, needs no code of its own: the
     /// record-name-1 alternative cannot name a record-less file (§2023:14.9.51.3 SR5, §2023:14.9.35.3 SR1), and the
@@ -8482,7 +8482,7 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL2635 — a SELECT clause names a file-name that has no file description entry and no sort-merge
     /// file description entry in the file section (ISO §2023:12.4.5.2 SR3). Such a file would compile clean and
-    /// its first OPEN would abort the run unit as a "compiler defect". Reported by <c>FileControlBinder.BindFileSection</c> at
+    /// its first OPEN would abort the run unit as a "compiler defect". Reported by <c>FileSectionBinder.BindFileSection</c> at
     /// the file control entry.</summary>
     public static readonly DiagnosticDescriptor SelectWithoutFileDescription = new(
         "COBOL2635", "select-without-file-description", DiagnosticSeverity.Error,
@@ -8496,7 +8496,7 @@ public static class DiagnosticCatalog
     /// <summary>COBOL2636 — a file description entry or a sort-merge file description entry names a file-name that
     /// no file control entry specifies (ISO §2023:13.4.5.3 SR1 for an FD, §2023:13.4.6.3 SR1 for an SD).
     /// The binder must not synthesize a file with an empty
-    /// assignment, or the program would compile and even run I-O against it. Reported by <c>FileControlBinder.BindFileSection</c>
+    /// assignment, or the program would compile and even run I-O against it. Reported by <c>FileSectionBinder.BindFileSection</c>
     /// at the entry.</summary>
     public static readonly DiagnosticDescriptor FileDescriptionWithoutSelect = new(
         "COBOL2636", "file-description-without-select", DiagnosticSeverity.Error,
@@ -11172,7 +11172,7 @@ public static class DiagnosticCatalog
     /// <summary>COBOL6848 — the operand of a PADDING CHARACTER clause breaks the clause's syntax rules:
     /// literal-1 that is not one alphanumeric character (§1985:VII.2.7.3 SR1, §2002:12.3.4.10.2 SR1), or data-name-1 that is
     /// not a one-character alphanumeric item of the working-storage, local-storage or linkage section (§1985:VII.2.7.3 SR3,
-    /// §2002:12.3.4.10.2 SR3). Emitted by <c>FileControlBinder.CapturePadding</c>; the clause exists at COBOL-85 and COBOL-2002.</summary>
+    /// §2002:12.3.4.10.2 SR3). Emitted by <c>PaddingClauseBinder.CapturePadding</c>; the clause exists at COBOL-85 and COBOL-2002.</summary>
     public static readonly DiagnosticDescriptor PaddingCharacterOperand = new(
         "COBOL6848", "padding-character-operand", DiagnosticSeverity.Error,
         "The operand of the PADDING CHARACTER clause is not one character. §1985:VII.2.7.3 SR1: \"Literal-1 must be a "
@@ -11184,7 +11184,7 @@ public static class DiagnosticCatalog
     /// <summary>COBOL6849 — an operand of an obsolete COBOL-85 file description clause breaks the clause's syntax rules:
     /// a DATA RECORDS data-name that names no 01 record description of the entry (§1985:VII.3.5.3 SR1), or a
     /// VALUE OF data-name-1 described USAGE IS INDEX or outside the Working-Storage Section (§1985:VII.3.9.3 SR1, SR2). Emitted
-    /// by <c>FileControlBinder.ScreenDataRecords</c> and <c>FileControlBinder.ResolveValueOfDataNames</c>; both clauses exist at
+    /// by <c>ObsoleteFdClauseBinder.ScreenDataRecords</c> and <c>ObsoleteFdClauseBinder.ResolveValueOfDataNames</c>; both clauses exist at
     /// COBOL-85 and are deleted from COBOL-2002.</summary>
     public static readonly DiagnosticDescriptor FileDescriptionClauseOperand = new(
         "COBOL6849", "file-description-clause-operand", DiagnosticSeverity.Error,

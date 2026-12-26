@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VIII.3.2.3-2",
  "rule-digest": "68e537e3eba2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionClauses; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionClauses; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindFileSection",
  "test-ref": "conformance:cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_bf22_02",
  "notes": "§1985:VIII.3.2.3 SR2: \"The clauses which follow file-name-1 may appear in any order.\" Observed at --std 85: DATA RECORD, RECORD, LABEL and BLOCK written in reverse order are accepted. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-13.4.5.3-2).",
  "next": {

@@ -186,7 +186,7 @@ public enum DialectBehavior
     /// unsuccessful"; its I-O status 44 item c names the fixed-or-variable-length format of the RECORD clause), whereas
     /// §1985:VII.1.3.5 names only "the RECORD IS VARYING clause", with Format 3's size "completely defined in the
     /// record description entry" (§1985:VII.3.8.4 GR14). So at <c>--std 85</c> a Format 3 range only documents the record
-    /// sizes and no WRITE is refused for it. The consumer is <c>FileControlBinder.BindRecordClause</c>.</summary>
+    /// sizes and no WRITE is refused for it. The consumer is <c>FileSectionBinder.BindRecordClause</c>.</summary>
     RecordContainsRangeBindsRecordSize = 13,
 
     /// <summary>ISO/IEC 1989:2023 §2023:14.9.51.4 GR29b — a random or dynamic WRITE of a relative file whose key item holds

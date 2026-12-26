@@ -171,7 +171,7 @@ fileReserveClause
 // rejected: NIST SQ216A writes `PADDING CHARACTER IS "9"` and SQ217A the operand form `PADDING PADDING-CHARACTER`
 // (both compiled at --std 85), so the 85/2002 reading has to stay. WiseOwl COBOL has no blocking model, so the
 // padding character changes no I-O, but the clause IS captured (FileModel.Padding, kb/Work PB5069, PB5070) for its two
-// readers: its own syntax rules (§1985:VII.2.7.3 SR1, SR3; FileControlBinder.CapturePadding, COBOL6848) and the external file
+// readers: its own syntax rules (§1985:VII.2.7.3 SR1, SR3; PaddingClauseBinder.CapturePadding, COBOL6848) and the external file
 // connector's entry identity (§1985:VII.2.7.4 GR6; FileEntryIdentity.Segments, ExternalFileConnectorRules).
 // ⛔ TWO ARMS, ONE TOKEN (kb/Work PB300 — the second arm is why a decline may not cost the user the WORD):
 // PADDING is also a `reservationGated` row in tests/version-matrix/cobol-words.json, so `01 PADDING PIC X.` is a

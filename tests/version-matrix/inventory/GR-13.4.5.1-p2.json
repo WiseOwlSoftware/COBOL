@@ -2,7 +2,7 @@
  "rule-id": "GR-13.4.5.1-p2",
  "rule-digest": "e220a6229bc9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindFileSection",
  "test-ref": "conformance:cases/13.4.5-File-description/GR-13_4_5_4-3; conformance:cases/9.1-Files/GR-9_1_5-1; conformance:cases/13.14-Report-description/GR-13_14_4-1; conformance:cases/13.18.27-GLOBAL/pb1193-write-global-record-local-fd; conformance:cases/14.9.16-GENERATE/pb369-contained-report-file-not-global; conformance:cases/13.4.5-File-description/local_file_name_not_visible_to_contained",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:13.4.5.1 p2. A contained program cannot OPEN a file that is not GLOBAL (local_file_name_not_visible_to_contained)."

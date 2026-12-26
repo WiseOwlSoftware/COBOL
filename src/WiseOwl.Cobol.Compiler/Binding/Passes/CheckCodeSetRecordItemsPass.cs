@@ -146,7 +146,7 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
         {
             // The clause's report-name was referenced where the REPORT clauses are screened (ReportResolver.ScreenReportClauseNames),
             // so this reading is a probe; an unresolved REPORT name is that screen's to refuse.
-            if (binder.Symbols.IdentifyReport(binder.FileControl.WrittenReportName(name), report: false)
+            if (binder.Symbols.IdentifyReport(binder.FileSection.WrittenReportName(name), report: false)
                 is not { } report) continue;
             foreach (var group in report.Groups)
                 foreach (var line in group.Lines)

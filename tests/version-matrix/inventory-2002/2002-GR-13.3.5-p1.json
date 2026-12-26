@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.3.5-p1",
  "rule-digest": "73fbe0ce3fc8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionEntry",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindFileSection; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionEntry",
  "test-ref": "conformance:cases/13.3@2002-FILE-SECTION/2002-GR-13_3_5-p1",
  "notes": "§2002:13.3.5 p1: the clauses of an SD entry 'specify the size and the names of the records associated with a sort file'. The case RELEASEs through both record names of one SD (RECORD CONTAINS 3) and returns AAA BBB CCC, so both names are records of the sort file. The remaining sentences are descriptive or leave storage to the SORT/MERGE implementation."
 }

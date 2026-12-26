@@ -56,7 +56,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
             // KeyedIoEmitter.Registration returning outright), so a legal record-description-less FD
             // (ISO §2023:13.4.5.3 SR3) would produce NO file connector on either arm and its first I-O verb would abort
             // the run unit. Every such FD carries §2023:14.9.30.4 GR6's implied record description, synthesized at
-            // bind time (FileControlBinder.MaterializeImpliedRecord), so exactly TWO shapes reach here with no record:
+            // bind time (FileSectionBinder.MaterializeImpliedRecord), so exactly TWO shapes reach here with no record:
             //   • a REPORT FILE, which legally has none (ISO §2023:9.1.22 / §2023:13.18.46 / §2023:13.4.5.3 SR8) and MUST still
             //     register, or its OPEN falls through to the keyed registries and the report engine's writes go
             //     into a void (the silent-OPEN-no-op hazard, REPORT_WRITER_DESIGN §7); its record width
