@@ -700,7 +700,7 @@ length sentence applies only when "neither of them is strongly typed or a variab
 §2023:14.8.2.2 SR1 binds only an ALPHANUMERIC group item (§2023:3.11 excludes a variable-length group), so two
 variable-length groups take compatibility alone and a fixed group opposite one compares in the lengths §2023:8.5.1.12.3
 sentence 3 gives the PAIR ("the dynamic-capacity table is considered to be the same length as the corresponding
-table") — `VariableLengthCompatibility.PairCharWidths`, the SAME walk that decides the correspondence. Override and
+table") — `ArgumentConformance.ReferenceGroupViolation`, the SAME walk that decides the correspondence. Override and
 prototype signature equality (§2023:9.3.8.2.3) keeps strict equality. The admitted VARIABLE-into-FIXED pairs run through
 the same correspondence: every group formal states its atoms to `CobolArgAdapt.Text` / `TextValue`
 (`ProgramEmitter.GroupFormalAtoms`; `System.Array.Empty<GroupAtom>()` for a table-less group, read as `FixedRun(width)`),

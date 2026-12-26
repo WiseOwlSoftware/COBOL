@@ -134,10 +134,6 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
         return answer?.Refusal(ctx.Edition) ?? BoundRejected.Reported(ctx.Edition);
     }
 
-    /// <summary>What a program does about an operand that SR3 refuses in the CALL that names no prototype.</summary>
-    internal const string NoSectionRemedy = "move the value to a data item and pass that, or name the program's prototype in the CALL (or write AS NESTED), "
-        + "which passes the value BY CONTENT";
-
     /// <summary>⛔ SR3 OF THE CALL THAT NAMES NO PROTOTYPE, asked of an argument that is no reference to storage. "Identifier-2 shall reference
     /// an address-identifier or a data item defined in the file, working-storage, local-storage, or linkage section" (§2023:14.9.4.3 SR3; §2014:14.9.4.2
     /// SR3; §2002:14.8.4.2 SR3 with the communication section) stands before the rule's BY REFERENCE sentence and has no condition, so it governs the BY

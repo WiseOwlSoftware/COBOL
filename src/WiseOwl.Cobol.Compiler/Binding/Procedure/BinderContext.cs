@@ -110,9 +110,6 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     /// function-name synonym / removal through it. <c>Empty</c> when there is no directive.</summary>
     public WiseOwl.Cobol.Editions.CobolWordsMap CobolWords => data.CobolWords;
 
-    /// <summary>The post-lex token decisions every fragment re-parse applies.</summary>
-    public WiseOwl.Cobol.Frontend.Parsing.TokenRetypes Retypes => data.Retypes;
-
     // ── The statement rules more than one verb binder asks (Binding.StatementRules; a rules type one binder asks is that
     //    binder's own). Pure checks: each reports to Edition and returns the verdict; the verb binder owns the control flow.
     //    An edition edge inside a rule is DialectBehaviors' or the construct registry's, never a comparison of years. ──

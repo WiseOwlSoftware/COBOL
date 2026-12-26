@@ -113,10 +113,6 @@ performFinally
     : FINALLY statementBlock
     ;
 
-performTarget
-    : refProcedureName1=procedureName ((THRU | THROUGH) refProcedureName2=procedureName)?
-    ;
-
 performOptions
     : performTimes
     | performUntil

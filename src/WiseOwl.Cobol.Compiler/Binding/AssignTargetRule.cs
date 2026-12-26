@@ -188,17 +188,6 @@ internal static class AssignTargetRule
         edition.Error(DiagnosticArms.AssignNameOfAnotherType.ImplementationDeviceName1DeviceName, spelling, type);
     }
 
-    /// <summary>The file control entry's syntax rule <paramref name="rule"/> ("SR4") in the edition in force, or
-    /// <paramref name="rule1985"/> at COBOL-85; 2002, 2014 and 2023 number its SR4 and SR5 alike.</summary>
-    public static string SyntaxRule(EditionInfo edition, string rule1985, string rule) =>
-        edition.CiteRule(rule1985, SyntaxRule2023(rule), y2002: SyntaxRule2002(rule), y2014: SyntaxRule2014(rule));
-
-    private static string SyntaxRule2023(string rule) => $"§2023:12.4.5.2 {rule}";
-
-    private static string SyntaxRule2002(string rule) => $"§2002:12.3.4.2 {rule}";
-
-    private static string SyntaxRule2014(string rule) => $"§2014:12.4.4.2 {rule}";
-
     /// <summary>⛔ THE 1985 RULE OF THE ASSIGN CLAUSE IS ITS MODULE'S: §1985:VII.2.3.3 SR3 for a sequential file,
     /// §1985:VIII.2.3.3 SR3 for a relative and §1985:IX.2.3.3 SR3 for an indexed one, each "Literal-1 must be a nonnumeric literal
     /// and must not be a figurative constant. The meaning and rules for the allowable content of implementor-name-1 and the value
