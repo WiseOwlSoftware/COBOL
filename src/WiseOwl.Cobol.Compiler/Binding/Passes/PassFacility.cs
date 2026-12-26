@@ -28,7 +28,7 @@ public enum PassFacility
     OccursKeys = 1 << 6,
     /// <summary>An item carries format-2 VALUE table values (§2023:13.18.63).</summary>
     TableValues = 1 << 7,
-    /// <summary>A group item carries a VALUE clause (§2023:13.18.63 group value).</summary>
+    /// <summary>A group item carries a VALUE clause (§2023:13.18.63 group value) or a content-validation entry (its format 5).</summary>
     GroupValue = 1 << 8,
     /// <summary>An item lies within a CONSTANT RECORD (§2023:13.16.3).</summary>
     ConstantRecord = 1 << 9,
@@ -70,7 +70,7 @@ internal sealed class FacilityPresence
             if (spec.Keys.Count > 0) f |= PassFacility.OccursKeys;
         }
         if (item.TableValues is { Count: > 0 }) f |= PassFacility.TableValues;
-        if (item.HasGroupValue) f |= PassFacility.GroupValue;
+        if (item.HasGroupValue || (item.IsGroup && item.ContentEntryValues.Any())) f |= PassFacility.GroupValue;
         if (item.IsWithinConstantRecord) f |= PassFacility.ConstantRecord;
         if (item.IsAligned) f |= PassFacility.Aligned;
         if (item.SelectWhen is not null) f |= PassFacility.RecordFormat;

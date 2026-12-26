@@ -812,6 +812,9 @@ public sealed class DataItem
             ? Own88s.Concat(validation.ContentEntries.Select(static e => e.Values).Where(static v => v.Name.Length == 0))
             : Own88s;
 
+    /// <summary>The value set of each content-validation entry of this item (§2023:13.18.63.2 format 5), in the order written.</summary>
+    internal IEnumerable<Condition88> ContentEntryValues => Validation?.ContentEntries.Select(static e => e.Values) ?? [];
+
     /// <summary>Where this item's data description entry begins — the diagnostic cursor captured when it was bound,
     /// so a POST-BUILD pass (REDEFINES / RENAMES resolution, ODO, ANY LENGTH, TYPE expansion, …)
     /// can position its diagnostics at the entry: <c>using var _ = Edition.At(item);</c>. Default (unset) for a
@@ -1255,7 +1258,10 @@ public sealed class DataItem
     /// <summary>A GROUP entry carrying a VALUE clause — format 1 (<see cref="RawValue"/>) or, per §2023:13.18.63.3 SR16,
     /// format 2 (<see cref="TableValues"/>) — WRITTEN or ASSUMED: the subject of the group-level VALUE screen
     /// (<c>CheckGroupValueDeclarationsPass</c>, ISO §2023:13.18.63.3 SR13/SR14).</summary>
-    public bool HasGroupValue => IsGroup && (RawValue is not null || TableValues is not null);
+    public bool HasGroupValue => IsGroup && HasInitialValue;
+
+    /// <summary>The entry has a format 1 or format 2 VALUE clause (§2023:13.18.63.2), written or assumed.</summary>
+    internal bool HasInitialValue => RawValue is not null || TableValues is not null;
 
     /// <summary>⛔ THE GROUP-ITEM QUESTION IN THE ENTRY'S OWN FORM: the entry has subordinates and no PICTURE the program
     /// wrote (<see cref="Pic"/> absent, or the profile entry bind synthesized for a picture-less usage,

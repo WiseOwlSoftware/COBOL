@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:13.18.63.3 SR13](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr13)/SR14
 - **At `--std 85`:** [§1985:VI.5.15.6 GR3](../../../standard/1985/section-vi-5/#vi-5-15-6-gr3) / [§1985:VI.5.15.6 GR4](../../../standard/1985/section-vi-5/#vi-5-15-6-gr4)
 
-ISO [§2023:13.18.63.3](../../../standard/2023/clause-13-18-63/#13-18-63-3) syntax rule 14: "If a VALUE clause is specified at the group level, subordinate items within that group shall not be described with a JUSTIFIED or SYNCHRONIZED clause, and all data items subordinate to an alphanumeric group item shall be explicitly or implicitly described with usage DISPLAY."; syntax rule 13, sentence 2: "The VALUE clause shall not be specified at subordinate levels within this group." (Syntax rule 16 applies both to the format 2 (table) VALUE.)
+ISO [§2023:13.18.63.3](../../../standard/2023/clause-13-18-63/#13-18-63-3) syntax rule 14: "If a VALUE clause is specified at the group level, subordinate items within that group shall not be described with a JUSTIFIED or SYNCHRONIZED clause, and all data items subordinate to an alphanumeric group item shall be explicitly or implicitly described with usage DISPLAY."; syntax rule 13, sentence 2: "The VALUE clause shall not be specified at subordinate levels within this group." (Syntax rule 16 applies both to the format 2 (table) VALUE. From COBOL-2023, syntax rule 36 applies rule 13 to the entries with the VALID or INVALID phrase: none stands below a group that has one.)
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -37,6 +37,11 @@ than USAGE IS DISPLAY)." From COBOL-2002 the rules are
 To fix it, keep one of the two: give the initial value of the whole group in the group's VALUE clause, or remove the
 group's VALUE clause and give each elementary item its own. Remove JUSTIFIED and SYNCHRONIZED from the subordinate
 items of a group that keeps its VALUE clause.
+
+From COBOL-2023 the same holds between content-validation entries, the level-88 entries with the VALID or INVALID phrase:
+a group and an item below it may not both have one ([§2023:13.18.63.3 SR36](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr36)
+applies SR13 to them). A condition-name without the phrase is not affected. COBOL-2002 and COBOL-2014 allow entries at both
+levels. To fix it, keep the entries of the group or those of the items, or check the items with the CLASS clause.
 <!-- /hand:cause -->
 
 ## Example
@@ -93,5 +98,24 @@ literal:
 
 ```text title="Output"
 WORLD
+```
+
+This COBOL-2023 program has a content-validation entry for the group and another for an item of the group:
+
+```cobol edition=2023 format=fixed expect=COBOL1702
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GRPVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-CODE.
+           88  VALUE "XX00" IS INVALID.
+           05  PART-CLASS      PIC X(2).
+               88  VALUE "ZZ" IS INVALID.
+           05  PART-NUMBER     PIC X(2).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "AB12" TO PART-CODE
+           VALIDATE PART-CODE
+           STOP RUN.
 ```
 <!-- /hand:example -->

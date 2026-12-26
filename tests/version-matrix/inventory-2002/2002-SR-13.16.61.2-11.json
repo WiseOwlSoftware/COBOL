@@ -3,6 +3,6 @@
  "rule-digest": "c691ab6ba99d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateValueCategory",
- "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-11; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-11-legal; conformance:cases/13.18.63-VALUE/pb206-group-value-numeric-literal",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-11; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-11-legal; conformance:cases/13.18.63-VALUE/pb206-group-value-numeric-literal; conformance:cases/13.16.61@2002-VALUE-CLAUSE/content-entries-of-a-group-and-below-it-before-2023",
  "notes": "§2002:13.16.61.2 SR11: \"literal-1 shall be of the same category as the group item\" and \"The VALUE clause shall not be specified at subordinate levels within this group\". 2002-SR-13_16_61_2-11 (sidecar refuse-at [2002], COBOL1702) refused at 2002 on the subordinate VALUE; pb206-group-value-numeric-literal (refuse-at includes 2002, COBOL1657) refused at 2002 for a numeric literal on an alphanumeric group; the -legal control (alphanumeric literal, ALL \"*\") runs MATCH. CheckGroupValueDeclarationsPass.Run raises GroupValueSubordinate; ValidateValueCategory raises ValueLiteralClass for the group category."
 }

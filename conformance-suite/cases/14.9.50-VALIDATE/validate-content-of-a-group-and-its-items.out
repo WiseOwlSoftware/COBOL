@@ -1,0 +1,18 @@
+1 group and items allowed
+  CHECK G
+2 an item of the group
+  CHECK G
+  EC-VALIDATE-CONTENT
+3 the group alone
+  CHECK G
+  EC-VALIDATE-CONTENT
+4 each occurrence
+  CHECK X
+  CHECK X
+5 the second occurrence
+  CHECK X
+  CHECK X
+  EC-VALIDATE-CONTENT
+6 after stage two
+  EC-VALIDATE-CONTENT
+RCV Y
