@@ -1196,15 +1196,15 @@ LC_COLLATE locale from its caller (`Snapshot` and the current-locale resolve rec
 
 **(8) `src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs`** — a god FILE, not a god type (its measures are on its Extract note): the seven `[BoundNode]` roots (`BoundExpr`, `BoundOperand`, `BoundBoolExpr`, `BoundCondition`,
 `BoundStatement`, `BoundPerformControl`, `BoundSetTarget`) and their records; the folder's other files already split by
-verb family. Also in `Bound/` and not nodes: `MoveClassifier`,
-`MoveOverlap` and `BoundStores`' visitor (`StatementBinder` moved to `Binding/Procedure/`, PB2347).
+verb family. Also in `Bound/` and not nodes, and staying there: the bound-tree
+computations `BoundStores`, `BoundReferences`, `MoveClassifier` and `MoveOverlap`, which read the tree and the model alone and which nodes,
+`DebugTriggerPlanner` and the emitters ask (§8.1; PB2391).
 *Target.* One family file per root, named for it (`BoundExpr.cs`, `BoundOperand.cs`, `BoundBoolExpr.cs`,
 `BoundCondition.cs`, `BoundPerformControl.cs`, `BoundSetTarget.cs`), `BoundStatement`'s leaves absorbed by the
 verb-family files that exist (`BoundCall.cs`, `BoundSort.cs`, …) plus the ones the arithmetic, MOVE, control-flow,
 pointer and program-shell leaves need; the rule tables in the file (`ImplicitMovePhrase`, `IntoPhraseRules`,
 `EcFeatures`) to `compiler.model`. *Seam:* the node families themselves (the unit §8.5 converts). *Steps* (no R0 god-class finding names the file, so they are designed records):
-`StatementBinder` out and its `StatementBindContext` (done, PB2347: §8.3's `StatementBinder` row); `BoundStores` out (`MoveClassifier` and `MoveOverlap`
-stay, §8.1's bound-tree computations); the rule tables; the six small families; and `BoundStatement`'s leaves. The
+`StatementBinder` out and its `StatementBindContext` (done, PB2347: §8.3's `StatementBinder` row); the rule tables; the six small families; and `BoundStatement`'s leaves. The
 families step closes the file's §8.2 rule 2–3 findings.
 
 **(9) The runtime catalogue: `RuntimeRefs` and `RuntimeMembers`.** No lowering spells a runtime member as text. `RuntimeMembersGenerator`
