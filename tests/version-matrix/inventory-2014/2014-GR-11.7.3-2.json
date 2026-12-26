@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-11.7.3-2",
  "rule-digest": "4a0f5cab2daf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Lowering/Verbs/MethodSlotEmitter.cs#SlotOf",
  "test-ref": "conformance:cases/11.7-METHOD-ID/GR-11_7_4-2; conformance:cases/11.7-METHOD-ID/oo_override_final",
  "notes": "§2014:11.7.3 GR2. OVERRIDE replaces the inherited method: GR-11_7_4-2 (CHILD), oo_override_final (WOOF through an ANIMAL reference changes)."
 }

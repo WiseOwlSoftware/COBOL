@@ -26,7 +26,7 @@ internal static class OoSignatureNodes
     /// of the item's description. ⛔ A function of the DESCRIPTION alone, never of how an element stores the item: separately compiled classes, interfaces and invoking elements each
     /// build this type from the description they hold, their own or the external repository's (§2023:8.13), and the CLR binds them by it.</summary>
     public static EmitType CrossingType(DataItem item) =>
-        OoEmitter.OoVarGroupCarried(item) ? RuntimeRefs.Types.CobolVarGroup
+        VarGroupCarried(item) ? RuntimeRefs.Types.CobolVarGroup
         : ActivationCrossing.LeafCarried(item) ? new ArrayType(new NullableType(new PrimitiveType(Primitive.Object)))
         : ActivationCrossing.MethodCrossesAsCharacters(item) ? Str
         : item.Pic is { Category: PicCategory.Numeric } numeric ? CarrierTypes.Of(numeric.Carrier)
@@ -35,10 +35,10 @@ internal static class OoSignatureNodes
     /// <summary>⛔ THE CROSSING TYPE OF A METHOD FORMAL. An ACTIVE-CLASS formal names "the same class as the object that was used to invoke the method" (§2023:13.18.60.4 GR22e) —
     /// a property of the ACTIVATION, not of the description (§2023:9.3.8.2.3 GR2d compares only the phrase and the FACTORY presence) — so it crosses the method ABI as the
     /// universal object type, whatever class the method is written in: one wire type for the method, for every override of it and for the interface prototype that has no class
-    /// at all. The body views the formal as its containing class through the checked cast of its copy-in (<c>OoEmitter.EmitMethod</c>). Every other formal crosses as
+    /// at all. The body views the formal as its containing class through the checked cast of its copy-in (<see cref="MethodEmitter"/>). Every other formal crosses as
     /// <see cref="CrossingType"/>.</summary>
     public static EmitType FormalCrossingType(DataItem formal) =>
-        OoEmitter.OoIsActiveClassFormal(formal) ? new NullableType(RuntimeRefs.Types.CobolObject) : CrossingType(formal);
+        IsActiveClassFormal(formal) ? new NullableType(RuntimeRefs.Types.CobolObject) : CrossingType(formal);
 
     /// <summary>⛔ THE C# RETURN TYPE OF A METHOD: <see cref="CrossingType"/> of its RETURNING item, except that a method whose returning item is an object reference returns
     /// the type of the method at the root of its override chain (<see cref="OoMethodSymbol.OverriddenRoot"/>). §2023:9.3.8.2.3 GR5 admits in it a returning item that conforms to the
@@ -89,14 +89,14 @@ internal static class OoSignatureNodes
     /// the conformance between them compares neither the OCCURS clause nor, for an alphanumeric group, whether the item is a group at all (§2023:9.3.8.2.3), so the
     /// parameter depends on the CLR return type the two share and on nothing else.</summary>
     public static bool TakesResultLength(OoMethodSymbol m) => !m.HasRuntimeMember && m.Binding!.Returning is { } returning
-        && (OoEmitter.OoVarGroupCarried(returning) || ActivationCrossing.LeafCarried(returning) || ActivationCrossing.MethodCrossesAsCharacters(returning));
+        && (VarGroupCarried(returning) || ActivationCrossing.LeafCarried(returning) || ActivationCrossing.MethodCrossesAsCharacters(returning));
 
     /// <summary>The position in <paramref name="parameters"/> of the trailing parameter <paramref name="name"/>, which the method has.</summary>
     public static int TrailingIndex(ImmutableArray<ParameterDecl> parameters, string name)
     {
         for (int i = parameters.Length - 1; i >= 0; i--)
             if (parameters[i].Name == name) return i;
-        throw new InvalidOperationException($"OoEmitter: a method of {parameters.Length} parameters has no '{name}'");
+        throw new InvalidOperationException($"OoSignatureNodes: a method of {parameters.Length} parameters has no '{name}'");
     }
 
     /// <summary>The formals of <paramref name="m"/> as parameters: the carrier, the area and the omitted flag of each, then the receiver length, the question of the result's length and
@@ -106,7 +106,7 @@ internal static class OoSignatureNodes
     {
         var formals = m.Binding!.Formals;
         if (record is not null && (record.Formals.Count != formals.Count || record.Formals.Where((r, i) => r.Position != formals[i].Position).Any()))
-            throw new InvalidOperationException($"OoEmitter: the record of '{m.SourceName}' does not state its formals by position");
+            throw new InvalidOperationException($"OoSignatureNodes: the record of '{m.SourceName}' does not state its formals by position");
         var parameters = ImmutableArray.CreateBuilder<ParameterDecl>();
         for (int i = 0; i < formals.Count; i++)
         {
@@ -117,7 +117,7 @@ internal static class OoSignatureNodes
             parameters.Add(b.Stamp(new ParameterDecl(f.AreaParam, RuntimeRefs.Types.CellPointer, Nullability.Nullable, null)));
             parameters.Add(b.Stamp(new ParameterDecl(f.OmittedFlag, Flag, Nullability.Oblivious, null)));
         }
-        if (OoEmitter.OoReturnsAnyLength(m)) parameters.Add(b.Stamp(new ParameterDecl(OoEmitter.RetLenParam, Int, Nullability.Oblivious, null)));
+        if (ReturnsAnyLength(m)) parameters.Add(b.Stamp(new ParameterDecl(RetLenParam, Int, Nullability.Oblivious, null)));
         if (TakesResultLength(m))
             parameters.Add(b.Stamp(new ParameterDecl(ResultLengthParam, RuntimeRefs.Types.ResultLength, Nullability.Nullable, b.Constant(RuntimeRefs.Types.ResultLength, null))));
         if (m.TakesInvocation)
@@ -136,4 +136,47 @@ internal static class OoSignatureNodes
             ReturnAttributes = record.Returning is { } returning ? [.. RepositoryAttributes.ReturningAttributes(returning).Select(a => RepositoryAttributeNodes.Node(b, a))] : [],
         };
     }
+
+    /// <summary>True when an OO boundary item crosses as the §2023:8.5.1.12 VARIABLE-LENGTH carrier — the THIRD
+    /// crossing form, the exact twin of <see cref="ActivationCrossing.Of(Place)"/>'s variable-length arm at the CALL
+    /// boundary. §2023:14.9.23.3 contains no prohibition on such an operand and §2023:14.8.2.2 / §2023:14.8.3.2 ADMIT it
+    /// subject to compatibility, so an INVOKE crossing one is conforming source.</summary>
+    public static bool VarGroupCarried(DataItem item) => item.CurrentExtentImageCapable;
+
+    /// <summary>True for a method formal described <c>USAGE OBJECT REFERENCE [FACTORY OF] ACTIVE-CLASS</c>.</summary>
+    public static bool IsActiveClassFormal(DataItem formal) =>
+        formal.Pic is { Category: PicCategory.ObjectReference, ObjectRef: { IsActiveClass: true } };
+
+    /// <summary>True when the method's RETURNING item is described with ANY LENGTH — the one test that adds
+    /// <see cref="RetLenParam"/> to the signature, the typed INVOKE, the covariant adapter and the seed.</summary>
+    public static bool ReturnsAnyLength(OoMethodSymbol m) => m.Binding!.Returning is { IsAnyLength: true };
+
+    /// <summary>The trailing parameter that carries the INVOKE receiver's length to an ANY LENGTH RETURNING item
+    /// (ISO §2023:13.18.2.4 GR1b).</summary>
+    public const string RetLenParam = "__retLen";
+
+    /// <summary>The C# return type of <paramref name="m"/> as the method ABI states it, its nullability set apart (<see cref="Return"/>).</summary>
+    public static EmitType ReturnTypeOf(OoMethodSymbol m) => Return(m).Type;
+
+    /// <summary>The parameter types of <paramref name="m"/>'s C# method (<see cref="Parameters"/>).</summary>
+    private static ImmutableArray<EmitType> ParameterTypesOf(OoMethodSymbol m)
+    {
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.ObjectOrientedUnits);
+        return [.. Parameters(b, m, null).Select(p => p.Type)];
+    }
+
+    /// <summary><paramref name="m"/>'s C# method, declared by <paramref name="declaring"/> under <paramref name="name"/> (its own name, or its SUPER target's), returning the type
+    /// of <paramref name="typed"/> (by default <paramref name="m"/>; a class's C# interface types each method by the root of its override chain).</summary>
+    public static MethodRef MethodRefOf(EmitType declaring, string name, OoMethodSymbol m, OoMethodSymbol? typed = null) =>
+        new(declaring, name, ParameterTypesOf(m), ReturnTypeOf(typed ?? m), false, 0);
+
+    /// <summary>The invocation argument of a call whose method is already bound.</summary>
+    public static EmitExpr NoInvocation(EmitBuilder b) => b.Constant(new NullableType(RuntimeRefs.Types.MethodInvocation), null);
+
+    /// <summary>The result-length argument of a call that asks nothing.</summary>
+    public static EmitExpr NoQuestion(EmitBuilder b) => b.Constant(new NullableType(RuntimeRefs.Types.ResultLength), null);
+
+    /// <summary>The area argument of a formal that is laid over no caller storage: <c>null</c>.</summary>
+    public static EmitExpr NoArea(EmitBuilder b) => b.Constant(RuntimeRefs.Types.CellPointer, null);
 }

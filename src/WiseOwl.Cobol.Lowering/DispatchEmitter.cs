@@ -180,7 +180,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// class's ONE pc space, a pc outside it hits <c>default:</c> and exits). <paramref name="toPc"/> is the LAST paragraph of the source element, past which the
     /// §2023:14.6.3 implicit GOBACK executes (<paramref name="inMethod"/> picks the method's return signal); [<paramref name="handlerFromPc"/>..<paramref name="handlerToPc"/>]
     /// is the element's appended Format-3 handler pc-range. A method's dispatcher is the body of the LOCAL FUNCTION <c>__MDispatch</c> of the emitted method (kb/Work PB6907),
-    /// built with the method's builder <paramref name="method"/>, whose body declares it (<c>OoEmitter</c>); a program's is the body of its declared <c>__Dispatch</c>.
+    /// built with the method's builder <paramref name="method"/>, whose body declares it (<c>MethodEmitter</c>); a program's is the body of its declared <c>__Dispatch</c>.
     /// <para>Each sentence is the nodes its statement list returns (<see cref="IStatementSink.EmitStatementList"/>).</para></summary>
     public Block EmitDispatchMethod(BoundProgram bound, EmitBuilder? method, int fromPc, int toPc, bool inMethod, int handlerFromPc = 0, int handlerToPc = -1,
         LocalFunction? dispatchFunction = null)

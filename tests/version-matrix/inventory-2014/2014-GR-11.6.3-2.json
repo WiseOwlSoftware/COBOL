@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-11.6.3-2",
  "rule-digest": "94bb97b2909c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#AllPrototypes; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitInterfaceUnit",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#AllPrototypes; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Lowering/Verbs/InterfaceUnitEmitter.cs#EmitInterfaceUnit",
  "test-ref": "conformance:cases/11.6-INTERFACE-ID/l1p5_interface_inherits_multiple",
  "notes": "§2014:11.6.3 GR2 with §2014:9.3.10. One arm, INHERITS names the inherited interfaces (two bases): l1p5_interface_inherits_multiple (the inherited methods are not reachable through the derived reference if INHERITS is dropped)."
 }

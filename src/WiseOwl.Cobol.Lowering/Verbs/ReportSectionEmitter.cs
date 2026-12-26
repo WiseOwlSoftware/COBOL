@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <see cref="ReportPresenceEmitter"/>'s, CONTROL <see cref="ReportControlEmitter"/>'s and SUM <see cref="ReportSumEmitter"/>'s. The statements that drive the engine (GENERATE, INITIATE,
 /// TERMINATE, SUPPRESS) and their USE BEFORE REPORTING selectors are <see cref="ReportWriterEmitter"/>'s.
 /// </summary>
-internal sealed class ReportSectionEmitter(EmitContext ctx, EcState ecState, CallEmitter calls, ReportClauseEmitter clauses, ReportPresenceEmitter presence, ReportLineEmitter lines,
+internal sealed class ReportSectionEmitter(EmitContext ctx, EcState ecState, BoundaryImages images, ReportClauseEmitter clauses, ReportPresenceEmitter presence, ReportLineEmitter lines,
     ReportControlEmitter controls, ReportSumEmitter sums) : ReportEmitter(ctx)
 {
     private const string CodeWithoutValue = "no function was activated, so the evaluation gives no value: the one in force stays (§2023:13.18.12.4 GR3)";
@@ -136,7 +136,7 @@ internal sealed class ReportSectionEmitter(EmitContext ctx, EcState ecState, Cal
         {
             int evaluated = ecState.ArgumentEvaluations;
             var read = new List<EmitStmt>(clauses.Steps(code.Steps));
-            read.Add(b.Return(calls.BoundaryImage(codePlace)));
+            read.Add(b.Return(images.BoundaryImage(codePlace)));
             read = clauses.WithoutValue(evaluated, read, CodeWithoutValue, b.Return(b.Call(RuntimeRefs.CobolReport.CodeInForce, Engine(r), I(code.Length))));
             return b.Commented(b.Do(b.Call(RuntimeRefs.CobolReport.SetCode, Engine(r), b.Lambda(null, [], b.Block([.. read]), ReportClauseEmitter.ReadImage, isStatic: false))), "CODE identifier-1 (§2023:13.18.12.4 GR3)");
         }

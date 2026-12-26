@@ -12,13 +12,13 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>THE CONTROL CLAUSE (ISO §2023:13.18.16): the registration of each control level with the engine as delegates that read, restore and compare its data item, and the fields that hold
 /// a subscript each GENERATE and TERMINATE identifies.</summary>
-internal sealed class ReportControlEmitter(EmitContext ctx, NumericRenderer num, ConditionRenderer cond, CallEmitter calls, ReportClauseEmitter clauses) : ReportEmitter(ctx)
+internal sealed class ReportControlEmitter(EmitContext ctx, NumericRenderer num, ConditionRenderer cond, BoundaryImages images, ReportClauseEmitter clauses) : ReportEmitter(ctx)
 {
     private static readonly EmitType WriteImage = new GenericInstance(RuntimeRefs.Types.Action_1, [Str]);
     private static readonly EmitType ImagesEqual = new GenericInstance(RuntimeRefs.Types.Func_3, [Str, Str, Bool]);
 
     /// <summary>One CONTROL hierarchy level (§2023:13.18.16), major→minor: get/set image delegates over the typed storage — the activation boundary's one image pair
-    /// (<c>CallEmitter.BoundaryImage</c> / <c>BoundaryStore</c>), reused verbatim.</summary>
+    /// (<c>BoundaryImages.BoundaryImage</c> / <c>BoundaryStore</c>), reused verbatim.</summary>
     public EmitStmt Control(ReportModel r, ReportControlModel ctl, ImmutableArray<EmitStmt>.Builder identification)
     {
         if (ctl.Held.Count == 0) return ControlDelegates(r, ctl);
@@ -128,8 +128,8 @@ internal sealed class ReportControlEmitter(EmitContext ctx, NumericRenderer num,
         // restore decodes through StoreDisplay for a native numeric leaf (the NumericImagePlace shape),
         // or splices the image for string-carried storage. A reference-modified operand is a slice whatever carries its item (GR3,
         // §2023:8.4.3.3.4 GR5), so its characters go back through the slice and never through the item's numeric profile.
-        Func<EmitExpr, ImmutableArray<EmitStmt>> set = CallEmitter.CallPlaceIsString(place)
-            ? v => [calls.BoundaryStore(place, v)]
+        Func<EmitExpr, ImmutableArray<EmitStmt>> set = BoundaryFacts.CallPlaceIsString(place)
+            ? v => [images.BoundaryStore(place, v)]
             : v =>
             {
                 var current = places.Read(place);
@@ -151,11 +151,11 @@ internal sealed class ReportControlEmitter(EmitContext ctx, NumericRenderer num,
         // An image-carried numeric item (zoned, packed or a REDEFINES view) can hold -0 and +0 as two different
         // images, so its break test decodes both images through the item's own profile; every other numeric
         // item's image is a function of its value, and the engine's equal-length image compare is the test.
-        EmitExpr? equal = CallEmitter.IsImageCarriedNumeric(place)
+        EmitExpr? equal = BoundaryFacts.IsImageCarriedNumeric(place)
             ? Equality(a => b.Call(RuntimeRefs.CobolReport.NumericControlEqual, null, a.Left, a.Right, places.Profile(place.Item)))
             : collation is null ? null
             : Equality(a => b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.CobolString.Compare_String_String_CobolCollation, null, a.Left, a.Right, collation), I(0)));
-        return AddControl(false, clauses.Getter([], calls.BoundaryImage(place)), Setter(set), equal);
+        return AddControl(false, clauses.Getter([], images.BoundaryImage(place)), Setter(set), equal);
     }
 
     /// <summary>The static equality delegate <c>(__a, __b) =&gt; test</c> of two saved control images.</summary>

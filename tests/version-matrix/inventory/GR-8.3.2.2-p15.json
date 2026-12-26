@@ -2,7 +2,7 @@
  "rule-id": "GR-8.3.2.2-p15",
  "rule-digest": "74cce09d8589",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OoMethodSymbol.cs#DispatchKey; src/WiseOwl.Cobol.Lowering/Verbs/OoUniversalDispatch.cs#CobolInvokeMembers",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OoMethodSymbol.cs#DispatchKey; src/WiseOwl.Cobol.Lowering/Verbs/UniversalDispatchEmitter.cs#CobolInvokeMembers",
  "test-ref": "conformance:cases/8.3.2.2-User-defined-words/w1095g_pb661_entry_convention_invoke_mapping; conformance:cases/8.3.2.2-User-defined-words/w67q_pb1405_universal_externalized_name; conformance:cases/14.9.23-INVOKE/pb4893-interface-externalized-method-name",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.3.2.2: a typed reference maps by the class's entry convention (w1095g line 1), a universal one ignores it (line 2); both cases MATCH at 2023 by probe. Only the COBOL convention exists (DOC-A.1-68), so the two arms cannot differ in output."

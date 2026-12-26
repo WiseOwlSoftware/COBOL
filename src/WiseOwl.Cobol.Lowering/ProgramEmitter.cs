@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// run-unit entry wrapper. One instance per <c>Lowerer.Lower</c>; owns the run-unit-scoped emitter state (the
 /// <see cref="NameAllocator"/> + the three Step-9b state objects) and the CURRENT per-unit composition root:
 /// <see cref="BeginUnit"/> re-creates <see cref="Current"/> at every unit switch (program class, OO class
-/// half, interface unit) — consumers that span switches (OoEmitter) read through <see cref="Current"/> LIVE,
+/// half, interface unit) — consumers that span switches (ClassUnitEmitter) read through <see cref="Current"/> LIVE,
 /// never a captured copy (the Step-9m hazard).
 /// </summary>
 internal sealed class ProgramEmitter
@@ -36,7 +36,7 @@ internal sealed class ProgramEmitter
     private readonly MethodLinkTable _links = new();   // ONE per run unit, like _atoms
     private readonly DispatchState _dispatchState = new();
     private readonly EcState _ecState = new();
-    private OoEmitter _oo = null!;
+    private OtherModules _modules = null!;
     private ProgramClassEmitter _programClasses = null!;
 
     /// <summary>The WHEN-COMPILED stamp for THIS compilation (§2023:15.99.3 RV2 — "the date and time of compilation
@@ -81,7 +81,7 @@ internal sealed class ProgramEmitter
     internal void BeginUnit(DataBindResult data, PlaceTable places, BoundUnit? container, ElementEmissionScope element,
         string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null, IReadOnlySet<string>? cellBridges = null,
         IReadOnlyList<DataItem>? classRegisters = null)
-        => Current = new UnitEmitters(data, places, _names, _atoms, _dispatchState, _ecState, _oo,
+        => Current = new UnitEmitters(data, places, _names, _atoms, _dispatchState, _ecState, _modules, _resolution,
             _clauseSubscriptMembers, _whenCompiledStamp, RangeCollationFields.Of(data, container), element, Containers(container), selfType, unitType, referenceBridges, cellBridges, classRegisters);
 
     /// <summary>The containing programs of a unit whose innermost container is <paramref name="container"/>, nearest first, each with its class's qualified name: the
@@ -104,9 +104,10 @@ internal sealed class ProgramEmitter
     internal EmitModule Emit(BoundCompilation comp, string assemblySimpleName)
     {
         _ecState.Active = comp.EcActive;
-        _oo = new OoEmitter(_dispatchState, _ecState, this, _resolution, _links, comp.InterfaceData, comp.InterfaceRecords, comp.OoAdapters,
-            comp.Imported, comp.Expansions);
-        _programClasses = new ProgramClassEmitter(this, _dispatchState, _ecState, _oo,
+        _modules = new OtherModules(_links, comp.Imported, comp.Expansions);
+        var interfaceUnits = new InterfaceUnitEmitter(this, comp.InterfaceData, comp.InterfaceRecords, comp.Expansions);
+        var classUnits = new ClassUnitEmitter(this, _dispatchState, _ecState, _resolution, _links, _modules, new InterfaceAdapterEmitter(comp.OoAdapters, _modules), comp.Expansions);
+        _programClasses = new ProgramClassEmitter(this, _dispatchState, _ecState,
             new ActivatedFormalEmitter(_atoms));
         var units = comp.Units;
         var classes = comp.ClassUnits;
@@ -160,18 +161,18 @@ internal sealed class ProgramEmitter
         // empty Main.
         foreach (var iface in comp.Interfaces)
             if (comp.Expansions.EmittedHere(iface.ClrName))
-                Unit($"interface {iface.ClrName}", null, _oo.EmitInterfaceUnit(iface));
+                Unit($"interface {iface.ClrName}", null, interfaceUnits.EmitInterfaceUnit(iface));
         // A class's copies render from the units of the group's classes and from the copy sources of the imported classes it carries.
         IReadOnlyList<OoClassUnit> rendered = comp.CopyUnits.Count == 0 ? classes : [.. classes, .. comp.CopyUnits];
         foreach (var cls in classes)
             if (comp.Expansions.EmittedHere(cls.Symbol.ClrName))
             {
-                var (halves, interfaces, copies) = _oo.EmitClassUnit(cls, rendered);
+                var (halves, interfaces, copies) = classUnits.EmitClassUnit(cls, rendered);
                 Unit($"class {cls.Symbol.ClrName}", null, [.. halves, .. interfaces]);
                 if (!copies.IsEmpty) Unit($"class {cls.Symbol.ClrName} copies", null, [.. copies]);
             }
         foreach (var skeleton in comp.Expansions.Skeletons)
-            Unit($"skeleton {skeleton.ClrName}", null, OoEmitter.EmitSkeletonUnit(skeleton, comp.PublishesSignatures));
+            Unit($"skeleton {skeleton.ClrName}", null, ClassUnitEmitter.EmitSkeletonUnit(skeleton, comp.PublishesSignatures));
         // the class halves, class interfaces and skeletons are TypeDecls of the module, in one type scope with the host entries
         var oneScopeTypes = classes.SelectMany(c => c.Symbol.FactoryOrInstanceClrNames)
             .Concat(comp.Interfaces.Select(i => i.ClrName)).Select(t => t.Name)
@@ -231,7 +232,7 @@ internal sealed class ProgramEmitter
                 units.Where(u => u.Parent is null).Select(u => u.ClassName).Concat(oneScopeTypes).Concat(ModuleNamespace.ReservedTypeNames)));
             signEncoding = ModuleSignEncoding.Of(types, comp.SignEncoding);
             Unit("module trailer", null,
-                ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null, references, signEncoding));
+                ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.BoundaryItems : null, references, signEncoding));
         }
         Unit("method resolution", null, _resolution.Emit());   // every invocation and returning description §2023:9.3.6 reads at run time, once, after the units that named them
         Unit("method links", null, _links.Emit());   // every member of another module a statement names, once, after the units that named them

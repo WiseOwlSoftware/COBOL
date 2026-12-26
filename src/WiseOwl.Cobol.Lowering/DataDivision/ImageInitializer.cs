@@ -72,7 +72,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
 
     /// <summary>A FRESH cell holding <paramref name="root"/>'s initial storage: its image (<see cref="AreaImage"/>) and its
     /// dynamic-length half (<see cref="CellDynSeeds"/>). An ADDRESS-OF-taken record's cell, declared and
-    /// re-made per activation (<c>OoEmitter</c>), a formal's fresh area and an EXTERNAL record's cell (<c>DataEmitter</c>).</summary>
+    /// re-made per activation (<c>MethodEmitter</c>), a formal's fresh area and an EXTERNAL record's cell (<c>DataEmitter</c>).</summary>
     public EmitExpr NewCell(DataItem root, int width, bool useValues = true, int? firstOrdinal = null)
     {
         var b = new EmitBuilder();

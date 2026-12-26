@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>⛔ THE RECORD §2023:14.2.3 GR9 FILLS BY A MOVE AT THE ACTIVATION BOUNDARY: the builder of the
 /// C# value of a non-numeric formal parameter's record, which exists only as a value. <see cref="RecordValue"/> builds it when the
 /// activating element sees the formal (a CALL or a typed INVOKE), <see cref="MovedRecord"/> when the activated element registers it
-/// for a sending operand known only at run time. Its callers are the activation boundary's (<c>CallEmitter</c>, <c>OoEmitter</c>),
+/// for a sending operand known only at run time. Its callers are the activation boundary's (<c>BoundaryItemNodes</c>, <c>InvokeArgumentEmitter</c>),
 /// never the MOVE statement; it reaches the MOVE's one elementary conversion through <c>converter</c>
 /// (<see cref="ElementaryMoveConverter.Convert"/>, <see cref="ElementaryMoveConverter.GroupSenderImage"/> and the receiving half
 /// <see cref="ElementaryMoveConverter.CharacterStore"/>), so the record a
@@ -36,7 +36,7 @@ internal sealed class MovedRecordBuilder(ElementaryMoveConverter converter)
 
     /// <summary>⛔ THE SAME RECORD, FILLED AT THE ACTIVATION BOUNDARY — <see cref="RecordValue"/>'s record over a sending operand known only at run time, the
     /// <see cref="MoveSending"/> whose read-only address <paramref name="sending"/> builds (the struct receiver of its members, a fresh node each time it is asked), which the activating element states for its argument
-    /// (<c>CallArgumentNodes.NewSending</c>). It is the body of what an activated unit registers for each non-numeric elementary formal (<see cref="MoveLanding"/>), so a CALL
+    /// (<c>MoveSendingNodes.NewSending</c>). It is the body of what an activated unit registers for each non-numeric elementary formal (<see cref="MoveLanding"/>), so a CALL
     /// that could not see the formal — a CALL by data-name or through a program-pointer, or a prototype whose details §2023:12.3.8.4 GR10c takes from the external
     /// repository — fills the record exactly as one that could.
     /// <para>The receiving half is the MOVE statement's, arm for arm: GR4's group move (<see cref="ReceivingStore.GroupMoveCharacters"/>, the one rule a group sender's

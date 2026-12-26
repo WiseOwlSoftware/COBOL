@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-11.8.3-1",
  "rule-digest": "136fbf638ec1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ValidateImplements; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ValidateImplements; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Lowering/Verbs/ClassUnitEmitter.cs#EmitTypeHalf",
  "test-ref": "conformance:cases/11.8-OBJECT/oo_interface; conformance:cases/11.8-OBJECT/GR-11_8_4-1",
  "notes": "§2014:11.8.3 GR1 with §2014:9.3.11. IMPLEMENTS names the interfaces the objects implement: oo_interface, GR-11_8_4-1 (the SET to an interface reference and the INVOKE through it are refused if the clause is dropped)."
 }

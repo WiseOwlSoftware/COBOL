@@ -46,9 +46,9 @@ internal sealed class TreeEmission
     /// <param name="profileOwners">The class that declares each <c>NumProfile</c> field the unit's code may name (<see cref="ProfileOwners"/>).</param>
     /// <param name="referenceBridges">The members of the unit's class that alias a containing program's storage by reference (a contained program's GLOBAL bridges,
     /// <c>ProgramClassEmitter.ReferenceBridges</c>): each is a by-reference property, never a field.</param>
-    /// <param name="cellProperties">The cells of the unit's cell-backed classes that are properties, each to whether it is static (<c>OoEmitter.CellProperties</c>).</param>
+    /// <param name="cellProperties">The cells of the unit's cell-backed classes that are properties, each to whether it is static (<c>ObjectCellEmitter.CellProperties</c>).</param>
     /// <param name="containerClasses">The qualified names of the unit's containing programs' classes, nearest first (<see cref="PlaceTree"/>'s walk out of a contained program).</param>
-    /// <param name="pointerFields">The implicit data-address pointer of each BASED item of the unit, each to whether it is static (<c>OoEmitter.PointerFieldStatics</c>).</param>
+    /// <param name="pointerFields">The implicit data-address pointer of each BASED item of the unit, each to whether it is static (<c>ObjectCellEmitter.PointerFieldStatics</c>).</param>
     public TreeEmission(string selfType, Func<string, bool> isStaticMember, IReadOnlyDictionary<string, string> profileOwners,
         IReadOnlySet<string> referenceBridges, IReadOnlyDictionary<string, bool> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlyDictionary<string, bool> pointerFields)
     {

@@ -2,7 +2,7 @@
  "rule-id": "GR-8.6.4-p9",
  "rule-digest": "75b9d0f07f93",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#OoEmitter",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ClassUnitEmitter.cs#ClassUnitEmitter",
  "test-ref": "conformance:cases/8.6-Scope-and-life-cycle-of-data/GR-8_6_4-p6; conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_8_6_3-p8",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.6.4 p8 \"For static items that are object data\": a cross-reference that obliges nothing by itself; GR-8.6.4-p8 and the rows of 9.3.1, 9.3.9 and 9.3.14 carry the requirements."

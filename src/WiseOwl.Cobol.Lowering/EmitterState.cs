@@ -91,7 +91,7 @@ internal sealed partial class DispatchState
     public const string DirectParam = "__direct";
 
     /// <summary>The index of <see cref="DirectParam"/> among a dispatch method's parameters (<c>this</c> not counted): every dispatch method is declared
-    /// <c>(int __startPc, int __exitPc, bool __direct = false, …)</c>, the order <c>DispatchEmitter</c> and <c>OoEmitter</c> write and the tree's parameter place names.</summary>
+    /// <c>(int __startPc, int __exitPc, bool __direct = false, …)</c>, the order <c>DispatchEmitter</c> and <c>MethodEmitter</c> write and the tree's parameter place names.</summary>
     public const int DirectParamIndex = 2;
 
     /// <summary>⛔ THE SAME RETURN AS EMIT-TREE NODES (a method's too): <c>if (__direct) return ElementReturn.Returned;</c> then <c>throw new ProgramReturn()</c>
@@ -663,7 +663,7 @@ internal sealed class EcState
     /// per level-3 NAME, not per family). One bit of <see cref="EnabledChecks"/>, read by the ONE
     /// store shape that has no arithmetic statement to latch a flag in and therefore RAISES instead: the
     /// §2023:14.2.3 GR9/GR10 argument crossing performed by the ACTIVATING element, on both the CALL lane
-    /// (<c>CallEmitter.LandedForFormal</c>) and the INVOKE lane (<c>OoEmitter</c>'s BY CONTENT arms). It lives HERE rather than in either emitter because those two lanes are one rule, and a
+    /// (<c>CallArgumentRenderer.LandedForFormal</c>) and the INVOKE lane (<c>InvokeArgumentEmitter</c>'s BY CONTENT arms). It lives HERE rather than in either emitter because those two lanes are one rule, and a
     /// per-emitter copy of the enablement test is how they would come to disagree.</summary>
     public bool SizeTruncationChecking => (EnabledChecks & SizeChecks.Truncation) != 0;
 }
