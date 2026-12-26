@@ -1,6 +1,6 @@
 {
  "_comment": [
-  "THE LINEAGE SCREEN'S REGRESSION FIXTURE for 2002 (kb/Work PB5589): samples of candidate pairs, each read blind and",
+  "THE LINEAGE SCREEN'S REGRESSION FIXTURE for 2002: samples of candidate pairs, each read blind and",
   "whole (an Opus reader and a refuter per pair, text only) and labelled SAME, DIFFERENT or DOUBTFUL, each sample with",
   "its expectation. `caught`: the screen's triggers were built from it, and lineage_screen.py --check fails when any of",
   "its DIFFERENT pairs goes unflagged. `known-misses`: the screen was not built from it; --check reports how many of its",

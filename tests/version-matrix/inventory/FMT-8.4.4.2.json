@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.4.4.2",
- "rule-digest": "b4e24bfbc895",
+ "rule-digest": "dd5726ed841b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#AnalyzeBareOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchCondOf; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#BindImplementorNameEntry",
  "test-ref": "conformance:cases/8.4.4-Condition-name/pb390_procedure_and_condition_operands; conformance:cases/8.4.4-Condition-name/FMT-8_4_4_2; conformance:cases/8.4.4-Condition-name/pb8065-switch-status-name-subscripted; conformance:cases/8.4.4-Condition-name/pb8065-switch-status-name-qualified",

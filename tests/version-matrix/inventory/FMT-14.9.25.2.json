@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.25.2",
- "rule-digest": "4fe0dc4c9ea8",
+ "rule-digest": "2fbc3ac665d0",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#Bind; src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs#GuessCobolIntent; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#moveStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#moveReceivingPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sendingOperand",
  "test-ref": "conformance:cases/14.9.25-MOVE/pb421_move_general_formats; conformance:cases/14.9.25-MOVE/pb421-move-sending-then-corresponding; conformance:cases/14.9.25-MOVE/pb421-move-literal-then-corr; conformance-test:PrintedFormatComplementTests.EverySpellingTheMoveFormatsAdmit_CompilesAtEveryEdition; conformance-test:PrintedFormatComplementTests.ACorrespondingPhraseAfterASendingOperand_IsRefusedAtEveryEdition; unit:PrintedFormatAlternativeDriftTests.MoveStatement_HasOneAlternativePerPrintedFormat; unit:PrintedFormatAlternativeDriftTests.TheCorrespondingKeyword_IsNamedOnlyByStatementRules; conformance:cases/14.9.25-MOVE/FMT-14_9_25_2",

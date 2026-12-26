@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.21.2",
- "rule-digest": "988281242521",
+ "rule-digest": "b75a3c4af46f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenEraseClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
  "test-ref": "conformance:cases/13.16.19@2002-ERASE-clause/scr-fmt-erase-optional-words; conformance:cases/13.16.19@2002-ERASE-clause/scr-fmt-erase",

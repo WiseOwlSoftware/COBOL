@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.46.2",
- "rule-digest": "b20316e2c2f5",
+ "rule-digest": "5c0b05900e15",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#reportClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReports",
  "test-ref": "conformance:cases/13.18.12-CODE/pb1050_reports_share_file; conformance:cases/13.18.46-REPORT/FMT-13_18_46_2",

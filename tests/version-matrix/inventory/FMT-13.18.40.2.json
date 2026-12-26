@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.40.2",
- "rule-digest": "2b76e79719eb",
+ "rule-digest": "4e73219be10e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LocaleEditedPicture.cs#AnalyzeLocaleEdited",
  "test-ref": "conformance:cases/13.18.40-PICTURE/pb64t6_picture_locale_smoke; unit:CobolLocaleEditTests.Format_InvariantLocale_EditsPerTheRules; conformance:cases/13.18.40-PICTURE/FMT-13_18_40_2",

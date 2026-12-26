@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.18.2",
- "rule-digest": "5fbf4705177c",
+ "rule-digest": "080c794ea140",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionArgList; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionArgument; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#FNARG_SEPARATOR",
  "test-ref": "conformance:cases/15.8-ACOS/general_format_intrinsics_batch1; conformance:cases/15.3-Arguments/pb7934-concat-one-element-table",

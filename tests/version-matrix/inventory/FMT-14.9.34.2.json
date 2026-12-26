@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.34.2",
- "rule-digest": "1c9ba88c98d5",
+ "rule-digest": "e898e7182449",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#IsConditional; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#OnStatementBlock",
  "test-ref": "conformance:cases/14.9.34-RETURN/pb350_return_at_end_required; conformance:cases/14.9.34-RETURN/pb350_return_at_end_required_85; conformance:cases/14.9.34-RETURN/pb350-return-without-at-end; conformance:cases/14.9.34-RETURN/pb350-return-reversed-not-only; unit:RequiredFormatPhraseDriftTests.EveryUnbracketedConditionalPhrase_IsScreenedOrAdjudicated; conformance:cases/14.9.34-RETURN/pb351-return-at-end-conditional; conformance:cases/14.9.34-RETURN/pb351_delimited_conditional_operand",

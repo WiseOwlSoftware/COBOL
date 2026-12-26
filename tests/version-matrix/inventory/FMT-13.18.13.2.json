@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.13.2",
- "rule-digest": "321e4fea0731",
+ "rule-digest": "7b5963fc7f8e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#codeSetClause; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindCodeSetClause; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/DataConstructGate.cs#CheckCodeSetClause",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb110_code_set_identity; conformance:cases/13.18.13-CODE-SET/pb110-code-set-nonidentity; conformance:cases/13.18.13-CODE-SET/pb110-code-set-locale-alphabet; conformance:cases/13.18.13-CODE-SET/pb1219_code_set_record_less_fd; conformance:cases/13.18.13-CODE-SET/select_when_code_set_both_alphabets; conformance:cases/13.18.13-CODE-SET/pb4544_code_set_for_alphanumeric",

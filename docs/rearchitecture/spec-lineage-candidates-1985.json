@@ -11,13 +11,20 @@
  "bridge": true,
  "counts": {
   "rules": 3110,
-  "paired": 2,
+  "paired": 4,
   "exact": 2,
-  "normalized": 0,
+  "normalized": 2,
   "ambiguous": 0,
-  "unpaired": 3108
+  "unpaired": 3106
  },
  "pairs": [
+  {
+   "rule-id": "1985-FMT-VI.5.7.2",
+   "to": [
+    "FMT-13.18.33.2"
+   ],
+   "match": "normalized"
+  },
   {
    "rule-id": "1985-GR-VI.6.3.2-T1.1",
    "to": [
@@ -31,6 +38,13 @@
     "GR-8.8.4.9-T1.3"
    ],
    "match": "exact"
+  },
+  {
+   "rule-id": "1985-FMT-XIII.3.14.2",
+   "to": [
+    "FMT-13.18.33.2"
+   ],
+   "match": "normalized"
   }
  ],
  "unpaired": [
@@ -699,7 +713,6 @@
   "1985-GR-VI.5.6.4-1",
   "1985-GR-VI.5.6.4-2",
   "1985-GR-VI.5.7.1-p1",
-  "1985-FMT-VI.5.7.2",
   "1985-SR-VI.5.7.3-1",
   "1985-SR-VI.5.7.3-2",
   "1985-SR-VI.5.7.3-3",
@@ -2475,7 +2488,6 @@
   "1985-GR-XIII.3.13.4-1",
   "1985-GR-XIII.3.13.4-2",
   "1985-GR-XIII.3.14.1-p1",
-  "1985-FMT-XIII.3.14.2",
   "1985-SR-XIII.3.14.3-1",
   "1985-SR-XIII.3.14.3-2",
   "1985-GR-XIII.3.14.4-1",

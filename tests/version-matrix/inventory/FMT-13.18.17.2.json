@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.17.2",
- "rule-digest": "810e4ee7b5c3",
+ "rule-digest": "f71e8ecf36ca",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#DefaultSender",
  "test-ref": "conformance:cases/13.18.18-DESTINATION/pb5577-validate-default-destination; conformance:cases/13.18.17-DEFAULT/pb5577-default-clause-twice",

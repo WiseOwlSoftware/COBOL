@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.4.3.9.2",
- "rule-digest": "b35b86858e12",
+ "rule-digest": "3a1d610414fc",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#propertyObject; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PropertyObjectBinder.cs#OoBindPropertyObject",
  "test-ref": "conformance:cases/11.7-METHOD-ID/pb1449_interface_property; conformance:cases/8.4.3.1-Identifier/pb1425_object_property_identifier; conformance:cases/8.4.3.9-Object-property/pb1425-property-object-null; conformance:cases/8.4.3.9-Object-property/FMT-8_4_3_9_2; conformance:cases/8.4.3.9-Object-property/pb7805-property-name-alone",

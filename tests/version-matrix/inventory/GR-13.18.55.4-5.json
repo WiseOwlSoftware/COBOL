@@ -3,7 +3,7 @@
  "rule-digest": "6089952086fc",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/SynchronizedPhrase.cs; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Model/Binding/Model/StrongTypeModel.cs#SameEssentialCharacteristics; docs/CONFORMANCE.md#DOC-A.1-197",
- "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler; conformance:cases/13.18.55-SYNCHRONIZED/pb538-sync-left-right-differ",
+ "test-ref": "conformance:cases/13.16.53@2002-SYNCHRONIZED-CLAUSE/left_and_right_meet_at_the_boundary",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB538 (landed, wave 20261032). The twin of GR-13.18.55.4-4: under DOC-A.1-197's one-byte natural boundary an item always terminates on the right byte of the boundary it occupies, so SYNC RIGHT needs no adjustment; the RIGHT phrase is recorded (SynchronizedPhrase.Right) and compared by the 8.5.3.1 equivalence (golden pb538-sync-left-right-differ)."
+ "notes": "SYNCHRONIZED RIGHT: DOC-A.1-197 puts a natural boundary at every byte, so an item begins at the left byte of the boundary it occupies and ends at its right byte, and neither phrase leaves an unused byte. The witness puts a RIGHT item before an ordinary one and before a LEFT one and finds no byte between them. The phrase is held as DataItem.Synchronized and compared by the 8.5.3.1 equivalence. retired-witness: conformance:cases/13.18.55-SYNCHRONIZED/pb538-sync-left-right-differ (the first measures implicit filler and the second type equivalence; neither can fail on this rule) retired-witness: conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler (the first measures implicit filler and the second type equivalence; neither can fail on this rule)"
 }

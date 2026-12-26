@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.26.2",
- "rule-digest": "d6d62317478b",
+ "rule-digest": "f11d9862aa00",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindMultiply; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticOperandRole.cs#FirstNonReceiver; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#Format1Receivers; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#GivingSendingOperand; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#multiplyStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#arithmeticPhraseOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticReceiverBinder.cs#Receivers",
  "test-ref": "conformance:cases/14.9.2-ADD/phrase_order_arithmetic; conformance:cases/14.9.26-MULTIPLY/pb1142_arithmetic_identifier_operands; conformance-test:ArithmeticIdentifierOperandTests.Format1_NonReceiverOperand_IsRejected_NotDroppedOrCrashed; unit:ArithmeticOperandRoleDriftTests.TheClassifier_PartitionsEveryOperandArm; conformance:cases/14.9.26-MULTIPLY/pb2144-multiply-by-function-rounded",

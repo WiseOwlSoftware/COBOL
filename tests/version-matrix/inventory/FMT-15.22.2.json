@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.22.2",
- "rule-digest": "4cc823ec1b60",
+ "rule-digest": "8ae90e3cff5f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#BindIntrinsicArgs",
  "test-ref": "conformance-test:IntrinsicFunctionDifferentialTests.IntegerDateForm_Epoch_PinnedToSpec; conformance:cases/15.22-DATE-OF-INTEGER-function/FMT-15_22_2",

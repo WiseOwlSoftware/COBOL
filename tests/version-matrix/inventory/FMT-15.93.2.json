@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.93.2",
- "rule-digest": "becb6bf6f740",
+ "rule-digest": "491ac9a537d2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.90.4-Returned-value-rule/intrinsics_test_validators; conformance:cases/15.93-TEST-NUMVAL-function/FMT-15_93_2",

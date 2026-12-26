@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.87.2",
- "rule-digest": "8f62c3fb4b43",
+ "rule-digest": "c0417b89c5f2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SubstituteBinder.cs#BindSubstitute; src/WiseOwl.Cobol.Lowering/Emit/TextFunctionRenderer.cs#RenderSubstitute; src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#SubstituteFlat",
  "test-ref": "conformance:cases/15.87.3-Argument-rules/substitute; conformance:cases/15.87.4-Returned-value-rules/pb81_substitute_table_all; conformance:cases/15.39.3-Argument-rules/pb15_result_type_follows_argument; conformance:cases/15.3-Arguments/pb7935_all_subscript_argument_1; conformance:cases/15.3-Arguments/pb7935-substitute-keyword-before-argument-1",

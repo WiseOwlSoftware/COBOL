@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.41.2",
- "rule-digest": "c416ab542617",
+ "rule-digest": "2a7166dc4bbd",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#NATLIT",
  "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar",

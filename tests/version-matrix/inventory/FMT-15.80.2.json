@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.80.2",
- "rule-digest": "84630ff3306d",
+ "rule-digest": "4c5422ba4396",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore",
  "test-ref": "conformance:cases/15.80.3-Returned-value-rules/seconds_past_midnight; conformance:cases/15.80-SECONDS-PAST-MIDNIGHT-function/FMT-15_80_2",

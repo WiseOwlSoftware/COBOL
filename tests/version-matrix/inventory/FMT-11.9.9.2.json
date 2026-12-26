@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-11.9.9.2",
- "rule-digest": "371d3c918b2f",
+ "rule-digest": "99e946d62645",
  "verdict": "DOCUMENTED-NON-SUPPORT",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#DeclineFloatDecimal; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#floatDecimalClause; src/WiseOwl.Cobol.Compiler/Binding/ChoiceIndicators.cs#AtMostOnce",
  "test-ref": "conformance:cases/4.2.10-Nonstandard-extensions/w59_float_decimal_clause_witness; conformance-test:DocumentedNonSupportWitnessTests.FloatDecimalClause_NamedNonSupportWarning_PinnedToSpec; conformance-test:DocumentedNonSupportWitnessTests.FloatDecimalClause_EveryPhraseOrder_ReachesTheWarning_NotAParseError; conformance:cases/11.9.9-FLOAT-DECIMAL/pb9147-float-decimal-two-encodings; conformance:cases/11.9.9-FLOAT-DECIMAL/pb9147-float-decimal-endianness-twice; conformance-test:DocumentedNonSupportWitnessTests.FloatDecimalClause_AnAlternativeWrittenTwice_IsRefused",

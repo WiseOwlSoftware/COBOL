@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.56.2",
- "rule-digest": "1d0ad8849bbc",
+ "rule-digest": "b89111e57845",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#FLOATLIT; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#FN_SIGNED_DECIMALLIT; src/WiseOwl.Cobol.Frontend/Parsing/CobolLexerBase.cs#SignedLiteralCanStart",
  "test-ref": "conformance:cases/15.56-LOG10/l1_log10_format; conformance:cases/15.56-LOG10/l1-log10-two-arguments",

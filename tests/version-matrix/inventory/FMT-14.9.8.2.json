@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.8.2",
- "rule-digest": "d7ab7b752d04",
+ "rule-digest": "b7ec75902feb",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#computeStatement",
  "test-ref": "conformance:cases/14.9.2-ADD/phrase_order_arithmetic; conformance:cases/14.9.2-ADD/optional_on_size_error; conformance:cases/8.8.2-Boolean-expressions/boolean_shift; conformance:cases/14.9.8-COMPUTE/pb157_compute_bit_group; conformance:cases/14.9.8-COMPUTE/ca5b_prohibited_multi_receiver_size_error",

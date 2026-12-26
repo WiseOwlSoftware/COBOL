@@ -1166,16 +1166,6 @@
   {
    "clause": "12.3.7.4",
    "follows": "GR14",
-   "digest": "6e1f769b5a89",
-   "order": 0,
-   "page": 332,
-   "level": 2,
-   "x_offset_pt": 35.0,
-   "text": "The character written in character-strings, and inserted in numeric-edited items"
-  },
-  {
-   "clause": "12.3.7.4",
-   "follows": "GR14",
    "digest": "f34d81b72a4c",
    "order": 0,
    "page": 332,
@@ -1222,27 +1212,6 @@
    "level": 1,
    "x_offset_pt": 17.5,
    "text": "The maximum size of records described with a DYNAMIC LENGTH phrase is defined by"
-  },
-  {
-   "clause": "12.3.8.3",
-   "follows": "SR6",
-   "digest": "85189626a312",
-   "order": 0,
-   "page": 335,
-   "level": 1,
-   "x_offset_pt": 17.5,
-   "text": "&nbsp;&nbsp;&nbsp;&nbsp;a) If literal-1 is specified, there shall be information"
-  },
-  {
-   "clause": "12.3.8.3",
-   "follows": "SR6",
-   "digest": "a6fae919a1cf",
-   "order": 0,
-   "page": 335,
-   "level": "continues the rule (read on the page)",
-   "x_offset_pt": null,
-   "text": "&nbsp;&nbsp;&nbsp;&nbsp;b) If literal-1 is not specified, there shall be informa",
-   "read_on_page": 335
   },
   {
    "clause": "12.3.8.4",
@@ -1307,32 +1276,12 @@
   {
    "clause": "13.18.35.4",
    "follows": "GR4",
-   "digest": "98e53ca18ae2",
+   "digest": "15d97f35199c",
    "order": 0,
    "page": 452,
    "level": 1,
    "x_offset_pt": 17.5,
    "text": "The page fit test takes one of the following forms: a) If the first LINE clause "
-  },
-  {
-   "clause": "13.18.35.4",
-   "follows": "GR4",
-   "digest": "da477a4cc838",
-   "order": 0,
-   "page": 453,
-   "level": 2,
-   "x_offset_pt": 35.1,
-   "text": "If any of the LINE clauses used in computing the trial sum are subject to a PRES"
-  },
-  {
-   "clause": "13.18.35.4",
-   "follows": "GR4",
-   "digest": "fc252d1baf43",
-   "order": 0,
-   "page": 453,
-   "level": 2,
-   "x_offset_pt": 35.1,
-   "text": "If the trial sum is less than or equal to the lower limit for the report group, "
   },
   {
    "clause": "13.18.35.4",
@@ -3777,22 +3726,12 @@
   {
    "clause": "14.9.51.4",
    "follows": "GR8",
-   "digest": "d8fc95afc418",
+   "digest": "eae94147bc07",
    "order": 0,
    "page": 819,
    "level": 3,
    "x_offset_pt": 52.6,
-   "text": "MOVE literal-1 TO implicit-record-1 b) The statement:"
-  },
-  {
-   "clause": "14.9.51.4",
-   "follows": "GR8",
-   "digest": "320a74149907",
-   "order": 0,
-   "page": 819,
-   "level": 3,
-   "x_offset_pt": 52.6,
-   "text": "WRITE implicit-record-1 where implicit-record-1 refers to the record area for fi"
+   "text": "MOVE literal-1 TO implicit-record-1 b) The statement: WRITE implicit-record-1 wh"
   },
   {
    "clause": "14.9.51.4",
@@ -4204,7 +4143,7 @@
    "page": 961,
    "level": 3,
    "x_offset_pt": 52.6,
-   "text": "(FUNCTION LENGTH (argument-1) + 1)**.** NOTE These errors include, but are not l"
+   "text": "(FUNCTION LENGTH (argument-1) + 1). NOTE These errors include, but are not limit"
   },
   {
    "clause": "15.99.3",

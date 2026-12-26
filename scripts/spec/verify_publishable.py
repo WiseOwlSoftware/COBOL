@@ -30,8 +30,7 @@ and the acknowledgment's wording, is keyed by edition below, and an edition with
 
   5. **Its reserved-word list keeps the order the standard prints it in**: every adjacent pair
      of words in order, and the printed blank between letter groups where the transcription keeps the columns. The
-     rules, the per-edition readers and the pairs kept as printed are `reserved_word_order.py`'s; an edition whose
-     list has not been swept (2002) has no row there and is named, not checked.
+     rules, the per-edition readers and the pairs kept as printed are `reserved_word_order.py`'s.
 
 THE WHOLE TRACKED TREE, TOO (the owner's rule: redact the stamp everywhere, history included). The repository is
 public, and a reconciliation agent could quote the stamp, purchaser's name and order number included, into its ledger.
@@ -378,11 +377,8 @@ RECONCILIATION: dict[int, str] = {
 
 
 def ledger_pages(ledger: dict) -> set[int]:
-    """The PDF pages a reconciliation ledger records as compared: 2023's merge lists them (`pages_swept`); a page-keeping
-    batch ledger compared every page of its book and records how many (`pages`, LEDGER-1985.json's `about`)."""
-    if "pages_swept" in ledger:
-        return set(ledger["pages_swept"])
-    return set(range(1, int(ledger.get("pages", 0)) + 1))
+    """The PDF pages a reconciliation ledger records as compared (`pages_swept`, which every edition's ledger has)."""
+    return set(ledger["pages_swept"])
 
 
 def reconciled(edition: int, repo: pathlib.Path = REPO) -> bool:
@@ -634,13 +630,10 @@ def main(edition: int = spec_pdf.DEFAULT_EDITION) -> int:
         print("\nheading levels — every heading at its number's depth, derived from the printed contents (kb/Work PB6057):")
         print("\n".join(f"  ✗ {finding}" for finding in levels[:20]) or "  ✓ every heading of the standard at its derived level")
         failures.extend(levels)
-    if edition in reserved_word_order.LISTS:
-        order = reserved_word_order.check(text, edition)
-        print("\nreserved-word list — in the printed order:")
-        print("\n".join(f"  ✗ {finding}" for finding in order) or f"  ✓ {reserved_word_order.verified(edition)}")
-        failures.extend(order)
-    else:
-        print(f"\nreserved-word list — the {edition} list is not swept (kb/Work PB5060), so its order is not checked")
+    order = reserved_word_order.check(text, edition)
+    print("\nreserved-word list — in the printed order:")
+    print("\n".join(f"  ✗ {finding}" for finding in order) or f"  ✓ {reserved_word_order.verified(edition)}")
+    failures.extend(order)
     failures.extend(check_tree())
 
     if failures:
@@ -677,10 +670,10 @@ def self_test() -> int:
         short = reconciled(2023, root)
         (root / RECONCILIATION[2023]).write_text(json.dumps({"pages_swept": list(range(1, pages23 + 1))}),
                                                  encoding="utf-8", newline="\n")
-        (root / RECONCILIATION[1985]).write_text(json.dumps({"pages": spec_pdf.EDITIONS[1985].pages}), encoding="utf-8",
-                                                 newline="\n")
-        check("an edition is reconciled when its ledger records every page compared, in either ledger's shape, and not "
-              "with a page short or with no ledger (2002)",
+        (root / RECONCILIATION[1985]).write_text(json.dumps({"pages_swept": list(
+            range(1, spec_pdf.EDITIONS[1985].pages + 1))}), encoding="utf-8", newline="\n")
+        check("an edition is reconciled when its ledger records every page compared, and not with a page "
+              "short or with no ledger (2002)",
               not short and reconciled(2023, root) and reconciled(1985, root) and not reconciled(2002, root))
     good = ("# Preface\n\nCOBOL is an industry language and is not the property of any company\n"
             "No warranty, expressed or implied, is made by any contributor\n"

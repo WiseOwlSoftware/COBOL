@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-12.4.5.15.2",
- "rule-digest": "4e2e57a5f46c",
+ "rule-digest": "5c8da12f1af9",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sharingClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sharingMode; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapSharing; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IoConstructGate.cs#CheckSharingClause",
  "test-ref": "conformance:cases/12.4.5.15-SHARING/pb321_table19_open_arbitration; conformance:cases/12.4.5.15-SHARING/FMT-12_4_5_15_2",

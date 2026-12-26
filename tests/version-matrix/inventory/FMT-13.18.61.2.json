@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.61.2",
- "rule-digest": "22c4195b83b2",
+ "rule-digest": "68db40296e3b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenUsingClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#BindTransfers",
  "test-ref": "conformance:cases/13.16.23@2002-FROM-clause/scr-fmt-from-to-using",

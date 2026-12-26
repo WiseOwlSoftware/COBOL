@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.43.2",
- "rule-digest": "9c524883950a",
+ "rule-digest": "7524950a6456",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#recordClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#BYTES; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ScreenRecordDependingOccurs; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/DataConstructGate.cs#CheckRecordClause",
  "test-ref": "conformance:cases/13.18.43-RECORD/pb721_record_bytes_synonym; conformance:cases/13.18.43-RECORD/pb5810-record-depending-table-element-indexed; conformance:cases/13.18.43-RECORD/pb5810_record_depending_elementary_relative; conformance:cases/13.18.43-RECORD/record_varying_bytes_alone",

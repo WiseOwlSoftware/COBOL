@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-7.3.8.4.2",
- "rule-digest": "a2a51d5636f6",
+ "rule-digest": "6db0461a5174",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#definedCondition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#DEFINED; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvalCcePrimary",
  "test-ref": "unit:CompileTimeBooleanCceTests.Cce_DefinedCondition; conformance:cases/7.3.8.4-Defined-condition/FMT-7_3_8_4_2",

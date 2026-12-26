@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.17.2",
- "rule-digest": "39b7f82878e4",
+ "rule-digest": "63cbdaff4cfd",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#goToStatement; src/WiseOwl.Cobol.Frontend/Parsing/GoToFormat.cs#GoToFormats; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindGoTo; src/WiseOwl.Cobol.Frontend/Parsing/ParseErrorDiagnoses.cs#GoToComplementMessage; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/ControlFlowConstructGate.cs#CheckGoToStatement",
  "test-ref": "conformance:cases/14.9.17-GO-TO/pb412_go_to_general_formats; conformance:cases/14.9.17-GO-TO/pb412-go-to-names-without-depending; conformance:cases/14.9.17-GO-TO/pb412-go-to-depending-without-names; conformance-test:PrintedFormatComplementTests.EverySpellingTheGoToFormatsAdmit_CompilesAtEveryEdition; conformance-test:PrintedFormatComplementTests.AGoToShapeNeitherFormatPrints_IsRefusedAtEveryEdition; conformance-test:PrintedFormatComplementTests.TheAnsi85TargetLessGoTo_KeepsItsNamedEditionGate; unit:PrintedFormatAlternativeDriftTests.GoToStatement_HasOneAlternativePerPrintedFormatPlusTheGatedLegacyArm; conformance:cases/14.9.17-GO-TO/pb1421_goto_depending_function_identifier",

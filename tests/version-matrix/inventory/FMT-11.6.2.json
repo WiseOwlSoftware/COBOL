@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-11.6.2",
- "rule-digest": "fc29d6c22d92",
+ "rule-digest": "bca632b5d64b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classIdParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#interfaceDefinition",
  "test-ref": "conformance:cases/11.3-CLASS-ID/pb759_parameterized_class; conformance:cases/11.6-INTERFACE-ID/pb303_as_interface_id_literal; conformance:cases/11.6-INTERFACE-ID/FMT-11_6_2",

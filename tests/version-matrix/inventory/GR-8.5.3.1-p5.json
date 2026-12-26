@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-8.5.3.1-p5",
- "rule-digest": "a3ea38288080",
+ "rule-digest": "3a37e4fe1968",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/StrongTypeModel.cs#SameType",
  "test-ref": "conformance:cases/8.5.3-Types/pb7956_same_type_through_any_declaration; conformance:cases/8.5.3-Types/pb7956-same-type-neither-case",

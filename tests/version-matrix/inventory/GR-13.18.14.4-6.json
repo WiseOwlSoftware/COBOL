@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-13.18.14.4-6",
- "rule-digest": "16e6422fe15f",
+ "rule-digest": "174373d85cf5",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportColumnClause; src/WiseOwl.Cobol.Lowering/Verbs/ReportLineEmitter.cs#FieldPlacements; src/WiseOwl.Cobol.Model/Binding/Bound/Reports/ReportColumnSpec.cs#ReportColumnSpec",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb1220_column_alignment; conformance:cases/13.18.14-COLUMN/pb1220-column-alignment-left-of-line; conformance:cases/13.18.14-COLUMN/GR-13_18_14_4-6",

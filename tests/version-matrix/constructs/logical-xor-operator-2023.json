@@ -7,6 +7,6 @@
  "introducedIn": 2023,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",
- "vcr": "VCR rows 32/41 (Annex E.2 item 25); W3 regating (DEVLOG 596)",
+ "vcr": "VCR rows 32/41 (Annex E.2 item 25)",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. LXOR1.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 WS-A PIC 9 VALUE 1.\n01 WS-B PIC 9 VALUE 0.\nPROCEDURE DIVISION.\nMAIN.\n    IF WS-A = 1 XOR WS-B = 1 DISPLAY \"T\" ELSE DISPLAY \"F\".\n    STOP RUN.\n"
 }

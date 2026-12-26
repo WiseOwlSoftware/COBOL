@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.33.2",
- "rule-digest": "b3952c0c356a",
+ "rule-digest": "7450378d05c8",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#OnLevelNumber",
  "test-ref": "conformance:cases/13.18.33-Level-number/pb1246-level-number-three-digits; conformance:cases/13.18.33-Level-number/FMT-13_18_33_2; conformance:cases/13.18.33-Level-number/pb1246_level_hierarchy_legal_2023",

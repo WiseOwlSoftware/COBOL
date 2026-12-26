@@ -595,7 +595,13 @@ def build(page, lo, hi, extract, classify_page):
             return rindex[below[0]] if below else raw_near(y)
         return raw_near(y)
 
-    glyph_raw = [(x, min(hook_row(b) for b in grp), max(hook_row(b) for b in grp), grp)
+    def top_row(grp):
+        """The row a delimiter begins on: its top hook's. An extender below the hook may lie nearer to the row ABOVE the
+        delimiter than to its first enclosed row (PERFORM Format 3, §2023:14.9.28.2, whose outer brace opens under
+        `imperative-statement-1`), so an extender decides only where a piece has no top hook."""
+        return min(hook_row(b) for b in ([b for b in grp if GLYPH_PIECES[b["text"]][2] == "top"] or grp))
+
+    glyph_raw = [(x, top_row(grp), max(hook_row(b) for b in grp), grp)
                  for x, ps in gx.items() for grp in split_delimiters(ps)]
     label_x = collections.defaultdict(list)                  # raw row -> the x of each word printed on it
     for w in text_w:

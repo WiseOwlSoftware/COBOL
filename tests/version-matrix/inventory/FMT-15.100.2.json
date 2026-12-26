@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.100.2",
- "rule-digest": "a65228649d80",
+ "rule-digest": "271bb99b0294",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore",
  "test-ref": "conformance:cases/15.23.4-Returned-value-rule/intrinsics_date_window; conformance:cases/15.100-YEAR-TO-YYYY-function/FMT-15_100_2",

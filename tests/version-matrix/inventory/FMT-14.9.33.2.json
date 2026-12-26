@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.33.2",
- "rule-digest": "7a3c19da9cc7",
+ "rule-digest": "66144f2efa9e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#RESUME; src/WiseOwl.Cobol.Editions/ConstructRegistry.g.cs#resume-statement-2002; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#resumeStatement; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/ProcedureConstructGate.cs#CheckResumeStatement",
  "test-ref": "unit:PerformFormat3ParseTests.ResumeAtOptional_AllFourSpellingsParse; conformance:cases/14.9.33-RESUME/FMT-14_9_33_2",

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.24.2",
- "rule-digest": "0e03355cfa77",
+ "rule-digest": "d59179864b66",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#mergeStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sortCollatingPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MergeBinder.cs#BindMerge",
  "test-ref": "conformance:cases/14.9.24-MERGE/pb1139_sort_collating_word_optional; conformance:cases/14.9.24-MERGE/FMT-14_9_24_2; conformance:cases/14.9.24-MERGE/merge_general_format_every_phrase",

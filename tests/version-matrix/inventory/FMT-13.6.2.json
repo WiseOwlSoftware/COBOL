@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.6.2",
- "rule-digest": "609cf5f89642",
+ "rule-digest": "1d8ce60e0b75",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#localStorageSection; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#Bind; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDivision; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/DataConstructGate.cs#CheckLocalStorageSection",
  "test-ref": "conformance:cases/13.10-Constant/pb1227_constant_byte_length; conformance:cases/13.6-Local-storage-section/FMT-13_6_2",

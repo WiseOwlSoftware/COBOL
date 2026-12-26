@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.49.2",
- "rule-digest": "a338cd45fe98",
+ "rule-digest": "7d9f122f2a7f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sameAsClause; src/WiseOwl.Cobol.Frontend/Cst/DataDescriptionCst.cs#SameAsTarget; src/WiseOwl.Cobol.Compiler/Binding/SubscriptedClauseOperand.cs#SameAs; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/DataConstructGate.cs#CheckSameAsClause",
  "test-ref": "conformance:cases/13.18.49-SAME-AS/typedef_same_as; conformance:cases/13.18.49-SAME-AS/FMT-13_18_49_2",

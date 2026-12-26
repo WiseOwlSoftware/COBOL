@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.8.4.12.2",
- "rule-digest": "d9c5b85cd264",
+ "rule-digest": "947c8e8a2839",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalOrExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalXorExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalAndExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingXorExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingAndExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingCondition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#xorOperator; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#abbreviatedRelation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#partialExpression",
  "test-ref": "conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb1390_abbreviated_tail_and_or; conformance:cases/7.3.8-Constant-conditional-expression/pb1390_abbreviated_tail_xor; conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb5861-not-not-relational-operator-2023",

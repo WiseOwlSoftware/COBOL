@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.85.2",
- "rule-digest": "0a649edd0a0d",
+ "rule-digest": "275cf955332a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StandardCompareBinder.cs#BindStandardCompare",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare; unit:StandardCompareTests.TheClauseAndEveryReferenceShape_Compile; conformance:cases/15.85-STANDARD-COMPARE-function/FMT-15_85_2",

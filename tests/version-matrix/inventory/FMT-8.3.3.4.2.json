@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.3.3.4.2",
- "rule-digest": "9042dc02b501",
+ "rule-digest": "5613699d1686",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#BOOL_BODY; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#BOOLLIT; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#Decode",
  "test-ref": "conformance:cases/8.3.3.4-Boolean-literals/l1c02_boolean_literal_forms; conformance:cases/8.3.3.4-Boolean-literals/FMT-8_3_3_4_2",

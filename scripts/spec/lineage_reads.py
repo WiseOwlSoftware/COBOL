@@ -1326,7 +1326,8 @@ def own_stored_errors(ed: Edition, row: dict[str, Any], read: Read | None, by_sl
     """Why a STORED own verdict (a verdict, no `next` kind) does not stand as one from a read. `read` is the rule's
     tracked read when it decides `own-verdict-from-pointer` (`own_reads`). A record whose notes name its read
     (`OWN_SOURCE`, which `own_verdict` writes) claims that read: it must hold a read of the rule, a SAME its refuter
-    UPHELD, of a rule with no candidate pair. Every such record, whatever its notes, is held (with `w`) to the KEPT row's
+    UPHELD; a rule word-identical to a newer edition's keeps its own verdict, since each edition stands on its own text.
+    Every such record, whatever its notes, is held (with `w`) to the KEPT row's
     test of its OWN witnesses (`Witnesses.own_problems`: each test-ref a conformance-suite case that runs at the edition,
     of the kind the rule needs, the read's licence for a diagnosis), and must carry one: no pointer is read here, as
     none is for a KEPT row (kb/Work PB5675). A row decided on its own text since may rest on what any own verdict of its
@@ -1344,8 +1345,6 @@ def own_stored_errors(ed: Edition, row: dict[str, Any], read: Read | None, by_sl
         if named.verdict != "SAME" or f is None or f.verdict != "UPHELD":
             return [f"{rid}: its read is {named.verdict} and its refuter {f.verdict if f else 'absent'}: an own verdict "
                     "from a read needs a SAME the refuter UPHELD"]
-        if rid in lin.pairs:
-            return [f"{rid}: the rule has a candidate pair: its read writes a KEPT record, not an own verdict"]
         read = named
     if read is None or w is None:
         return []

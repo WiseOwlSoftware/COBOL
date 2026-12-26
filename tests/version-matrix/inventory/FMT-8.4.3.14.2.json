@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.4.3.14.2",
- "rule-digest": "92e5991719f6",
+ "rule-digest": "c1dc71cc3d40",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#LinageFileOf; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#dataReference",
  "test-ref": "conformance-test:LinageConformanceTests.QualifiedCounter_TwoLinageFiles; conformance:cases/8.4.3.14-LINAGE-COUNTER/FMT-8_4_3_14_2",

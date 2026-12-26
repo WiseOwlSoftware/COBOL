@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-13.18.14.4-8",
- "rule-digest": "0b8251a51d24",
+ "rule-digest": "599a62dba021",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/ReportLineEmitter.cs#FieldPlacements",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb951_relative_sign_synonyms; conformance:cases/13.18.14-COLUMN/pb4557_column_absolute_and_relative",

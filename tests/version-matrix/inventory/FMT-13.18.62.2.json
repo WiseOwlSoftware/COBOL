@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.62.2",
- "rule-digest": "52bc959b8f2e",
+ "rule-digest": "3426cbc51ae4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenStatus; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateStatusClause",
  "test-ref": "conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-stages; conformance:cases/_unassigned/pb695-validate-status-no-when; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-stage-twice; conformance:cases/13.18.62-VALIDATE-STATUS/validate_status_stage_order",

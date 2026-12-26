@@ -1420,7 +1420,7 @@
    "edits": [
     {
      "was": "| FLOAT-NOT-A-NUMBER- | LESS | PAGE |\n| SIGNALING | LIMIT | PAGE-COUNTER |",
-     "now": "| FLOAT-NOT-A-NUMBER-SIGNALING | LESS | PAGE |\n|  | LIMIT | PAGE-COUNTER |"
+     "now": "| FLOAT-NOT-A-NUMBER-SIGNALING | LESS | PAGE |\n| FLOAT-SHORT | LIMIT | PAGE-COUNTER |"
     }
    ]
   },
@@ -3504,7 +3504,7 @@
    "page": 192,
    "sweep": "table-row-ejected(p49-1)",
    "was": "| GROUP-USAGE | MOVE | QUOTES |",
-   "now": "| JUSTIFIED | ORGANIZATION |  |"
+   "now": "|  | ORGANIZATION |  |"
   },
   {
    "page": 193,

@@ -1,6 +1,6 @@
 {
  "rule-id": "RV-15.20.4-1",
- "rule-digest": "0c794832c6ee",
+ "rule-digest": "eb4f97b33bf4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Emit/DecimalFunctionRenderer.cs#RenderDec; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#SignDec; src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#Cos; src/WiseOwl.Cobol.Runtime/Intrinsics/QuarterTurnReduction.cs#ReduceQuarterTurns; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericArguments.cs#OfExact",
  "test-ref": "conformance:cases/15.4.1-Numeric-and-integer-functions/pb56_dec_carrier_intrinsics; conformance:cases/15.20.4-Returned-value-rule/pb999_log_trig_decimal_range; unit:WholeRangeBodiesDriftTests.Trig_ReducesTheExactArgumentModuloTwoPi; unit:InverseTwoPiDigitsDriftTests.TheDigitString_IsOneOverTwoPi; conformance:cases/15.8.4-Returned-value-rule/pb1041_trig_log_arc_exact_argument; conformance:cases/15.20.4-Returned-value-rule/pb1041_exp_and_wide_exact_argument; unit:WholeRangeBodiesDriftTests.EveryExactIntakeArm_AnswersForTheExactArgument; conformance:cases/15.34.4-Returned-value-rules/pb8316_one_argument_value_one_result; unit:WholeRangeBodiesDriftTests.ABinary64Value_HasOneResult_OnEveryCarrier",

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-12.4.6.3.2",
- "rule-digest": "c33bfc2bf469",
+ "rule-digest": "8df1fe9a9c11",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#applyCommitClause; src/WiseOwl.Cobol.Compiler/Binding/ApplyCommitBinder.cs#BindApplyCommitClause; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IoConstructGate.cs#CheckApplyCommitClause",
  "test-ref": "conformance:cases/14.9.36-ROLLBACK/pb3338_apply_commit_rollback; conformance:cases/12.4.6-I-O-CONTROL/pb3338_apply_commit_no_operand; conformance:cases/12.4.6-I-O-CONTROL/pb3338_apply_commit_below_2023",

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.30.2",
- "rule-digest": "eee650fed63c",
+ "rule-digest": "71b868c2211a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenHighlightClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
  "test-ref": "conformance:cases/8@2002-Language-fundamentals/scr-show-word-highlight",

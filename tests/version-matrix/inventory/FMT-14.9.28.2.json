@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.28.2",
- "rule-digest": "4d598817cb92",
+ "rule-digest": "bc783005ba31",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformBinder.cs#CheckInlineHeadCardinality; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformVaryingBinder.cs#BindVaryingOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformBinder.cs#BindPerform",
  "test-ref": "conformance:cases/14.9.28-PERFORM/pb431-inline-head-two-control-phrases; conformance:cases/14.9.28-PERFORM/pb431-format3-control-phrase; conformance:cases/14.9.28-PERFORM/pb432-varying-operand-expression; conformance:cases/14.9.28-PERFORM/pb432-varying-from-nonnumeric-literal; conformance:cases/14.9.28-PERFORM/pb432_varying_brace_group; conformance:cases/14.9.28-PERFORM/perform_common_without_the_word_when; unit:PerformFormat3ParseTests.OtherCommon_OptionalWords_Parse",

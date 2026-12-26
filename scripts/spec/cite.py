@@ -730,8 +730,8 @@ def rule_book(edition: int, repo: pathlib.Path = spec_pdf.REPO, catalog: pathlib
     for r in rows:
         loc = r.get("locator") or r["section"]
         if r["kind"] == "FMT":
-            # The catalog decides which clause prints a general format; its text is read whole from the transcription
-            # (the row's `text` is cut at 4,000 characters, and its `formats` count misses a bold `**Format n**` label).
+            # The catalog decides which clause prints a general format; its lines are read from the transcription,
+            # where each `Format n` label and its diagram stand on lines of their own.
             formats[loc] = "\n".join(lines[i] for i in spans.get(loc, []))
         elif r["kind"] in KIND_NAMES:
             by_loc.setdefault(loc, []).append(r)

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.4.3.6.2",
- "rule-digest": "3e2f6c177dd4",
+ "rule-digest": "6b805ef5f318",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#IsExceptionObjectRegister; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#Resolve; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#Read",
  "test-ref": "conformance:cases/8.4.3.1-Identifier/pb922_exception_object_reference; conformance:cases/8.4.3.6-EXCEPTION-OBJECT/FMT-8_4_3_6_2",

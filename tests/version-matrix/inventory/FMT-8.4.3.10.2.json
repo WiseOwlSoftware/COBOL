@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.4.3.10.2",
- "rule-digest": "57a051c943cd",
+ "rule-digest": "34fcb50207f2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#predefinedNull; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#NULL_",
  "test-ref": "conformance:cases/8.4.3.1-Identifier/pb1427_null_operand_model; conformance:cases/8.4.3.10-NULL-address-pointer-and-message-tag/FMT-8_4_3_10_2",

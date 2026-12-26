@@ -65,7 +65,7 @@
       "no code spells a kind. `digests` (kb/Work PB5256, branch review R1-4) maps each `to` rule to the `rule-digest` of",
       "the text the record was decided against; the writer stamps it, and a target whose text has since changed under its",
       "id makes the record STALE (`lineage.stale_targets`), as a store record's own `rule-digest` does for its rule.",
-      "`answers` (kb/Work PB5589, PB5597) maps each trigger of the lineage screen that flags the pair to the flag it",
+      "`answers` (kb/Work PB5597) maps each trigger of the lineage screen that flags the pair to the flag it",
       "answers and why the read decision still holds, {\"flag\": the flag's detail, \"answer\": a sentence}: keyed to the",
       "flag's content, so a changed flag needs a new answer. lineage_screen.unanswered refuses a record that leaves a flag",
       "unanswered when it is written (audit_batch.py change-batch, record_verdicts.py); a stored record a flag later asks",

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.22.2",
- "rule-digest": "41674d41b2f8",
+ "rule-digest": "09ce531bf932",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#externalClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionClause; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IdentificationConstructGate.cs#CheckExternalizedNamePhrase",
  "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb511_external_as_name; conformance:cases/13.18.22-EXTERNAL/FMT-13_18_22_2; conformance:cases/13.18.22-EXTERNAL/pb4554_fd_external_as_literal",

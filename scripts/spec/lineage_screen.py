@@ -630,7 +630,7 @@ def triggers(table: dict[str, Any]) -> list[dict[str, Any]]:
         if bad := control_characters(t.get("params", {})):
             raise SystemExit(f"lineage_screen: trigger {t['name']} holds a control character in {bad}: a JSON escape such "
                              "as \\b decodes to one (a backspace, which no rule text holds); write a pattern's \\b as "
-                             "\\\\b in the JSON (kb/Work PB5597, branch review R2-3 of PB5589)")
+                             "\\\\b in the JSON (kb/Work PB5597)")
     return rows
 
 
@@ -668,7 +668,7 @@ def screen_document(s: Screen) -> dict[str, Any]:
             (by_rule if name in barring else measured).setdefault(rid, {})[name] = detail
     diff = s.diff
     return {"_comment": [
-        f"THE LINEAGE SCREEN of the {s.year} candidate pairs (lineage_screen.py, kb/Work PB5589; DESIGN-spec-conformance-",
+        f"THE LINEAGE SCREEN of the {s.year} candidate pairs (lineage_screen.py; DESIGN-spec-conformance-",
         "review.md section 10.5). It FLAGS pairs; an unflagged pair is not thereby the same requirement, and every pair is",
         "decided by a read. `pending`: each pending clause against its counterpart (class, ratio, the differing word runs);",
         "`definitions`: the terms whose definition differs or is not given in the other edition's definitions clause;",
@@ -786,7 +786,7 @@ def measure(year: int, pattern: str, among: str | None) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="The lineage screen of an older edition's candidate pairs (kb/Work PB5589).")
+    ap = argparse.ArgumentParser(description="The lineage screen of an older edition's candidate pairs.")
     ap.add_argument("--write", type=int, nargs="?", const=0, metavar="YEAR")
     ap.add_argument("--check", type=int, nargs="?", const=0, metavar="YEAR",
                     help="fail when the committed screen is stale, the judgment table no longer fits, a stored record "

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.52.2",
- "rule-digest": "f2585a3f548d",
+ "rule-digest": "21e9cd6fe9a1",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#signClause; src/WiseOwl.Cobol.Frontend/Cst/ClauseCardinality.cs#ClauseCardinalities; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#ScreenClauseRepetition",
  "test-ref": "conformance:cases/13.18.52-SIGN/pb486-sign-written-twice; conformance:cases/13.16-Data-description/pb917-data-usage-twice; conformance:cases/13.18.52-SIGN/pb917-report-group-picture-twice; conformance:cases/13.18.52-SIGN/FMT-13_18_52_2; conformance:cases/13.18.52-SIGN/sign_clause_every_form",

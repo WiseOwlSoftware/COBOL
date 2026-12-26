@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.4.2",
- "rule-digest": "30cd0a649abb",
+ "rule-digest": "6f1f04c32350",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileSection; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionEntry; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindFileSection",
  "test-ref": "conformance:cases/13.4-File-section/l1c11_file_section_constant_typedef; conformance:cases/13.4-File-section/l1c11-file-section-entry-before-fd; conformance:cases/13.4-File-section/FMT-13_4_2",

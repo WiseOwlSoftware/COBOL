@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.2.1",
- "rule-digest": "604c99f50235",
+ "rule-digest": "cea595ed43bc",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProcedureHeaderScreen.cs#OptionalNeedsByReference; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#CollectNondeclaratives; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#OnProcedureDivision",
  "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb1145-optional-after-by-value; conformance:cases/14.2-Procedure-division-structure/pb1146_procedure_division_formats; conformance:cases/14.2-Procedure-division-structure/pb1146-paragraph-before-section; conformance:cases/14.2-Procedure-division-structure/pb1146-sentence-before-section; conformance:cases/14.2-Procedure-division-structure/pb1146-paragraph-after-declaratives; conformance:cases/14.2-Procedure-division-structure/pb1146-second-declaratives; conformance:cases/14.2-Procedure-division-structure/pb4230_section_owns_its_paragraphs; conformance:cases/14.2-Procedure-division-structure/pb5901_using_by_reference; conformance:cases/14.2-Procedure-division-structure/pb5901-using-by-reference-at-85",

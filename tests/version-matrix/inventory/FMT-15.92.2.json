@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.92.2",
- "rule-digest": "48f3516a9684",
+ "rule-digest": "702c2d1949f7",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb23_week_date_beyond_integer_date_form; conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime; conformance-test:IntrinsicFunctionDifferentialTests.TestFormattedDatetime_ErrorPosition_2014",

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.44.2",
- "rule-digest": "e102923bbe5e",
+ "rule-digest": "57f045f6cdfc",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindSubtract; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#BindSubtractCorresponding; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#GivingSendingOperand; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#subtractStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#receivingArithmeticOperand; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sendingOperand; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#arithmeticGivingPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#arithmeticPhraseOperand",
  "test-ref": "conformance:cases/14.9.2-ADD/phrase_order_arithmetic; conformance:cases/14.9.44-SUBTRACT/pb2144-subtract-from-two-giving",

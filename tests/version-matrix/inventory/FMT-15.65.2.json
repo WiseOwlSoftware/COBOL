@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.65.2",
- "rule-digest": "76161c7632f3",
+ "rule-digest": "85a295ec58fd",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ModuleNameBinder.cs#BindModuleName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#KeywordWordOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsic; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KeywordOmittedFunction; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance-test:IntrinsicFunctionDifferentialTests.ModuleName_MainProgram_2023; conformance-test:IntrinsicFunctionDifferentialTests.ModuleName_GatedBelow2023_1502; conformance:cases/15.65-MODULE-NAME-function/FMT-15_65_2",

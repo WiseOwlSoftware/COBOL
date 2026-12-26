@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.99.2",
- "rule-digest": "c390feb11f70",
+ "rule-digest": "e6ec40d01fbe",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore",
  "test-ref": "conformance-test:IntrinsicFunctionDifferentialTests.WhenCompiled_CompileTimeConstant_PinnedToSpec; conformance:cases/15.99-WHEN-COMPILED-function/FMT-15_99_2",

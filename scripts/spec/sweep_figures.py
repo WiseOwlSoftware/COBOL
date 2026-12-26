@@ -1088,8 +1088,12 @@ def main() -> int:
             # A DOCUMENTED CORRECTION outranks the printed page. Where the transcription deliberately departs
             # from the standard it says so in place and lists the change in the Addendum, so regenerating from
             # the page would silently revert it — 12.3.6.2 corrects the standard's `locae-name-1` under C3.
+            # A correction of an underline alone keeps the words (C2: 14.9.9.2 prints CONTINUE without one).
             near = chr(10).join(lines[max(a - 3, 0):min(b + 8, len(lines))])
-            if have != want and documented.search(near):
+            drawn = [l for l in lines[a:b] if not l.startswith(("<pre", "</pre>"))]
+            underline_only = drawn != body and [re.sub("</?u>", "", l) for l in drawn] == [
+                re.sub("</?u>", "", l) for l in body]
+            if (have != want or underline_only) and documented.search(near):
                 stats["documented_correction"] += 1
                 continue
             if have != want:

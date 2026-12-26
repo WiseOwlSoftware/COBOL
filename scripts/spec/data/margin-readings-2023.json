@@ -5,15 +5,6 @@
  ],
  "readings": [
   {
-   "clause": "12.3.8.3",
-   "follows": "SR6",
-   "digest": "a6fae919a1cf",
-   "order": 0,
-   "page": 335,
-   "read": "continues the rule",
-   "evidence": "p335 item b) of rule 6: its label prints at the rule's hanging indent, under a), its text one level deeper (the text layer gives the label a line of its own, so no line opens with it)"
-  },
-  {
    "clause": "14.9.10.4",
    "follows": "GR15",
    "digest": "f1eca897be0a",

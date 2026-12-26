@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.38.2",
- "rule-digest": "362c91cc86eb",
+ "rule-digest": "58922ca30aa1",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#NarrowToDataDivisionFormats; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#ReportOccursOf",
  "test-ref": "conformance:cases/13.18.38-OCCURS/pb1265_occurs_printed_formats; conformance:cases/13.18.38-OCCURS/pb1265-occurs-depending-without-to; conformance:cases/13.18.38-OCCURS/pb1265-occurs-to-without-depending; conformance:cases/13.18.38-OCCURS/pb1265-occurs-step-in-working-storage; conformance:cases/13.18.38-OCCURS/pb1265-occurs-dynamic-phrase-repeated; conformance:cases/13.18.38-OCCURS/pb1265-occurs-dynamic-phrases-reordered; conformance:cases/13.18.38-OCCURS/FMT-13_18_38_2",

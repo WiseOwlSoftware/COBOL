@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.8.4.11.2",
- "rule-digest": "77d59cb63e9d",
+ "rule-digest": "036b63ba1e05",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalXorExpression; src/WiseOwl.Cobol.Frontend/Parsing/CobolLexerBase.cs#PreviousTokenCouldBeDataName",
  "test-ref": "conformance:cases/8.8.4.11-Complex-Combined-conditions/logical_xor; conformance:cases/8.8.4.11-Complex-Combined-conditions/pb1392-partial-xor-below-2023; conformance:cases/8.8.4.11-Complex-Combined-conditions/w73a_xor_parenthesized_condition; conformance:cases/7.3.8-Constant-conditional-expression/pb1390_abbreviated_tail_xor; conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb7804-condition-or-after-and; conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb7804_condition_pairs_permitted; conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb7804-condition-right-parenthesis-after-not",

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.88.2",
- "rule-digest": "2d94fcbb3e4d",
+ "rule-digest": "1e39a42f2294",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "unit:IntrinsicRepeatedArgumentDriftTests.RepeatsAnArgument_IsExactly_TheFormatsEllipsis; conformance:cases/8.4.2.3-Subscripts/pb62_all_subscript_runtime_ranges",

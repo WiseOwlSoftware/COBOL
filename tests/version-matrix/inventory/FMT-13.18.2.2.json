@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.2.2",
- "rule-digest": "a7ea93383b81",
+ "rule-digest": "ea9648a82bf0",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#anyLengthClause; src/WiseOwl.Cobol.Editions/ConstructRegistry.g.cs#any-length-clause-2002; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/DataConstructGate.cs#CheckAnyLengthClause",
  "test-ref": "conformance:cases/13.18.2-ANY-LENGTH/any_length_contained; conformance:cases/13.18.2-ANY-LENGTH/FMT-13_18_2_2",

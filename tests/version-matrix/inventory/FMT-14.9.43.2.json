@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.43.2",
- "rule-digest": "26bd5f803b1b",
+ "rule-digest": "3e23659fcb77",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#stringStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#delimitedByPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/phrase_order_overflow; conformance:cases/14.9.43-STRING/fmt_14_9_43_2_sender_groups_and_optional_words",

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.14.2",
- "rule-digest": "c8b4d661f878",
+ "rule-digest": "cd149818d83b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFamily; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/15.14.2-General-format/pb4308-byte-length-physical-below-2014; conformance:cases/15.50.4-Returned-value-rules/pb4308_length_physical_2014",

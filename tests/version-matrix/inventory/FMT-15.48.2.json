@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.48.2",
- "rule-digest": "672059ae3e50",
+ "rule-digest": "614263ecd0e2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionArgList; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KeywordOmittedFunction; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#Resolve",
  "test-ref": "conformance:cases/15.48-INTEGER-OF-FORMATTED-DATE/l1_iofd_two_argument_format; conformance:cases/15.48-INTEGER-OF-FORMATTED-DATE/l1-iofd-arity1; conformance:cases/15.48-INTEGER-OF-FORMATTED-DATE/l1-iofd-arity3; conformance:cases/15.48-INTEGER-OF-FORMATTED-DATE/l1-iofd-no-function-word; conformance:cases/12.3.8-REPOSITORY/l1_repository_bare_intrinsic_names; conformance-test:IntrinsicFunctionDifferentialTests.IntegerOfFormattedDate_Ordinal_2014; conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime; conformance:cases/15.48-INTEGER-OF-FORMATTED-DATE/FMT-15_48_2",

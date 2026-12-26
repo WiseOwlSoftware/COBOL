@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.18.2",
- "rule-digest": "054932039581",
+ "rule-digest": "82df8aa6aaba",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindElement",
  "test-ref": "conformance:cases/13.18.18-DESTINATION/pb5577-validate-default-destination; conformance:cases/13.18.18-DESTINATION/pb5577-destination-clause-below-2002",

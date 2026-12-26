@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.4.3.3.2",
- "rule-digest": "39fb6e57d078",
+ "rule-digest": "039d2618023c",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#ReadRefMod; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenEmptyParentheses; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#refModPart; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#refModSpec",
  "test-ref": "conformance:cases/13.18.38-OCCURS/pb202_odo_refmod_group_direction; conformance:cases/8.4.3.1-Identifier/pb1407-ref-mod-leftmost-position-omitted; conformance:cases/8.4.3.3-Reference-modification/FMT-8_4_3_3_2",

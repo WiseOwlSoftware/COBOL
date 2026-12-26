@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.42.2",
- "rule-digest": "a8f494071dc4",
+ "rule-digest": "07a3e771ea71",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#propertyClause; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindPropertyClauses",
  "test-ref": "conformance:cases/13.18.42-PROPERTY/l1c21_property_clause_format; conformance:cases/13.18.42-PROPERTY/l1c21-property-no-get-and-set; conformance:cases/13.18.42-PROPERTY/FMT-13_18_42_2",

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.40.2",
- "rule-digest": "1d580f40a446",
+ "rule-digest": "bc60188399d4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall",
  "test-ref": "conformance:cases/15.40-FORMATTED-DATETIME/l1_fdt_general_format; conformance:cases/15.40-FORMATTED-DATETIME/l1-fdt-arity-two-arguments; conformance:cases/15.40-FORMATTED-DATETIME/l1-fdt-arity-five-arguments",

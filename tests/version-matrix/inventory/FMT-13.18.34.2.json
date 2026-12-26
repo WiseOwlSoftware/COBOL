@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.34.2",
- "rule-digest": "dedf15ecbb63",
+ "rule-digest": "35596567ba56",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#linageClause; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataNameOperands.cs#ClauseDataName; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindLinageClause",
  "test-ref": "conformance:cases/13.18.34-LINAGE/pb489_linage_qualified_operands; conformance:cases/13.18.34-LINAGE/pb489-linage-phrases-out-of-order; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb489-linage-operand-is-linage-counter; conformance:cases/13.18.34-LINAGE/pb489-linage-operand-subscripted; conformance-test:LinageConformanceTests.Gr26b_FootingEop_AtBranchReadsPostAdvanceCounter; conformance:cases/13.18.34-LINAGE/FMT-13_18_34_2",

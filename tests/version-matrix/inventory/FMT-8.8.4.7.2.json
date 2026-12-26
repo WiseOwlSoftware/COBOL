@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.8.4.7.2",
- "rule-digest": "212118559708",
+ "rule-digest": "b657970a1208",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#comparisonExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#partialComparison; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindSignConditionOn; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#BindComparison",
  "test-ref": "conformance:cases/8.8.4.7-Simple-sign-condition/l1c32_sign_condition_format1; conformance:cases/8.8.4.7-Simple-sign-condition/l1c32_sign_condition_format2; conformance:cases/8.8.4.7-Simple-sign-condition/FMT-8_8_4_7_2",
