@@ -281,7 +281,4 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         Braced($"{CSharpTypeText.Of(n.Function.Return)} {n.Function.Name}({string.Join(", ", n.Parameters.Select(p => CSharpDeclPrinter.Parameter(p, expressions)))})", n.Body);
         return true;
     }
-
-    private static NotSupportedException Unbuilt(EmitStmt node) =>
-        new($"the C# printer prints no {node.GetType().Name} yet: the family package that first builds one adds its arm (kb/Work PB6838, PB6863)");
 }

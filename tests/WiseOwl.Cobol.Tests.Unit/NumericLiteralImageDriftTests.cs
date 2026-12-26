@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -18,8 +17,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class NumericLiteralImageDriftTests
 {
-    private static string Binding(params string[] path) => TestRepo.Src(["WiseOwl.Cobol.Compiler", "Binding", .. path]);
-
     /// <summary>The image of a literal whose VALUE is zero shows '+' for a written '-' (GnuCOBOL 3.2.0
     /// default and cobol2014, DOC-A.1-56), in either separator; the value text and every non-zero literal are untouched.</summary>
     [Theory]
