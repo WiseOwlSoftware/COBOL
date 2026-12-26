@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_36_3-13
-      *> rules: [2002-GR-13.16.36.3-13, 2014-GR-13.18.38.3-13]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-13.16.36.3-13, 2014-GR-13.18.38.3-13,
+      *>    GR-13.18.38.4-13]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
@@ -22,6 +23,11 @@
       *> the first LINE clause of the report group" (GR13), so DET2 has
       *> 2 lines. A compiler that reads WS-N when GENERATE starts
       *> prints 4.
+      *> DET3 has OCCURS 2 TO 5. WS-N is 1, 2 and 4: 1 is "not in the
+      *> range integer-1 to (integer-2 - 1)", so the group is processed
+      *> without the TO and DEPENDING phrases and has 5 lines; 2, the
+      *> least value of the range, gives 2 lines, and 4 gives 4. A
+      *> compiler that takes the range from 1 prints 1 for the first.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OCCDEP.
        ENVIRONMENT DIVISION.
@@ -37,6 +43,9 @@
        01  WS-L2 PIC 999.
        01  WS-L3 PIC 999.
        01  WS-L4 PIC 999.
+       01  WS-L5 PIC 999.
+       01  WS-L6 PIC 999.
+       01  WS-L7 PIC 999.
        01  WS-D  PIC 999.
        01  WS-E  PIC ZZ9.
        REPORT SECTION.
@@ -51,6 +60,9 @@
        01  DET2 TYPE DETAIL.
            05  LINE PLUS 1 OCCURS 1 TO 5 TIMES DEPENDING ON WS-N.
                10  COLUMN 1 PIC X(3) VALUE "TWO".
+       01  DET3 TYPE DETAIL.
+           05  LINE PLUS 1 OCCURS 2 TO 5 TIMES DEPENDING ON WS-N.
+               10  COLUMN 1 PIC X(3) VALUE "THR".
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-DET2 SECTION.
@@ -72,6 +84,15 @@
            MOVE 4 TO WS-N
            GENERATE DET2
            MOVE LINE-COUNTER OF RPT TO WS-L4
+           MOVE 1 TO WS-N
+           GENERATE DET3
+           MOVE LINE-COUNTER OF RPT TO WS-L5
+           MOVE 2 TO WS-N
+           GENERATE DET3
+           MOVE LINE-COUNTER OF RPT TO WS-L6
+           MOVE 4 TO WS-N
+           GENERATE DET3
+           MOVE LINE-COUNTER OF RPT TO WS-L7
            TERMINATE RPT
            CLOSE RPT-FILE
            SUBTRACT WS-L1 FROM WS-L2 GIVING WS-D
@@ -81,6 +102,15 @@
            MOVE WS-D TO WS-E
            DISPLAY WS-E
            SUBTRACT WS-L3 FROM WS-L4 GIVING WS-D
+           MOVE WS-D TO WS-E
+           DISPLAY WS-E
+           SUBTRACT WS-L4 FROM WS-L5 GIVING WS-D
+           MOVE WS-D TO WS-E
+           DISPLAY WS-E
+           SUBTRACT WS-L5 FROM WS-L6 GIVING WS-D
+           MOVE WS-D TO WS-E
+           DISPLAY WS-E
+           SUBTRACT WS-L6 FROM WS-L7 GIVING WS-D
            MOVE WS-D TO WS-E
            DISPLAY WS-E
            STOP RUN.
