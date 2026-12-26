@@ -160,7 +160,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     /// A NEXT SENTENCE arm binds through the statement funnel, which admits it only as the WHOLE arm
     /// (<see cref="StatementBinder.IsNextSentenceArm"/>).</summary>
     /// <param name="table">identifier-1's table; when it is a dynamic-capacity table nested under other tables the
-    /// WHEN conditions are bound under <see cref="SubscriptBinder.CaptureEnclosingSubscripts"/>.</param>
+    /// WHEN conditions are bound for the occurrence they name (<see cref="EnclosingOccurrenceReading"/>).</param>
     private (List<BoundStatement>? AtEnd, List<BoundSearchWhen> Whens, EnclosingOccurrence? WhenEnclosing) Phrases(
         string verb, DataItem table, Core.ConditionalPhrasesContext phrases, ITerminalNode? endSearch,
         IReadOnlyList<(Core.ConditionContext Cond, Core.StatementBlockContext Arm)> whens)
@@ -174,17 +174,15 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
         // evaluation: the per-evaluation wrapper (§2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 GR2).
         // A nested table's enclosing occurrence is named by the WHEN phrases (GR1): a dynamic-capacity table's scan is bounded by that
         // occurrence's capacity, and every nested table's whole-table operand (WrittenTable) is that occurrence's.
-        bool capture = table.SubscriptArity > 1;
+        bool nested = table.SubscriptArity > 1;
         EnclosingOccurrence? whenEnclosing = null;
         var bound = whens.Select(w =>
             {
                 var udfMark = host.Window.Mark;
-                BoundCondition condition = null!;
-                var named = capture
-                    ? ctx.Refs.Subscripts.CaptureEnclosingSubscripts(table, () => condition = host.Cond.BindCondition(w.Cond))
-                    : null;
-                if (!capture) condition = host.Cond.BindCondition(w.Cond);
-                whenEnclosing ??= named;   // the first WHEN phrase that references the table names the occurrence
+                BoundCondition condition;
+                var occurrence = new EnclosingOccurrenceReading(table);
+                using (ctx.Resolving(nested ? ctx.Refs.Naming(occurrence) : ctx.Refs)) condition = host.Cond.BindCondition(w.Cond);
+                whenEnclosing ??= occurrence.Named;   // the first WHEN phrase that references the table names the occurrence
                 var cond = host.Window.AttachPerEvaluation(condition, udfMark);
                 return new BoundSearchWhen(cond, host.BindBlocks([w.Arm]));
             })
