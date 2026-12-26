@@ -692,7 +692,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     }
     public NumX Visit(BoundOperandError n) => LoudNum(n.Feature);
     // An address-identifier is class pointer: the binder admits it only as a relation operand, which
-    // ConditionRenderer's pointer arms render, and an INVOKE argument, which OoEmitter renders — never a
+    // ConditionRenderer's pointer arms render, and an INVOKE argument, which InvokeArgumentEmitter renders — never a
     // character or numeric value. Reaching this is a binder hole, so it is LOUD, never a guessed value.
     public NumX Visit(BoundAddressOperand n) => LoudNum("address-identifier as a numeric operand");
     // THE CURRENT RECORD in a NUMERIC context: an alphanumeric operand decoded as an unsigned

@@ -436,7 +436,7 @@ Legend: **S**=split, **M**=move, **R**=rename, **X**=delete, **C**=create, **F**
 | # | Action | From | To | Why |
 |---|---|---|---|---|
 | 39 | S | the binder passes | `CompilationGroupBinder.Bind`, which returns the `BoundCompilation` every back end consumes | Real Bind phase; the lowering renders only |
-| 40 | R/M | the statement lowering | `Lowering/Verbs/` (`EvaluateEmitter`, `AcceptDisplayEmitter`, `CorrespondingEmitter`, `InspectEmitter`, `AlterSwitchEmitter`, `SortEmitter`, `ReportWriterEmitter`, `KeyedIoEmitter`, `PtrEmitter`, `OoStatements`, `InitializeEmitter`, …) | Match binder decomposition |
+| 40 | R/M | the statement lowering | `Lowering/Verbs/` (`EvaluateEmitter`, `AcceptDisplayEmitter`, `CorrespondingEmitter`, `InspectEmitter`, `AlterSwitchEmitter`, `SortEmitter`, `ReportWriterEmitter`, `KeyedIoEmitter`, `PtrEmitter`, `InvokeEmitter`, `InitializeEmitter`, …) | Match binder decomposition |
 | 41 | M/S | `Lowering/Emit/FieldEmitter.cs` | `Lowering/DataDivision/{RecordStructEmitter,GroupImageCodec,GroupValueSlicer,ValueInitializer}.cs` | Miscategorized; 4 concerns |
 | 42 | F | `Lowering/Emit/OperandText.cs` | merged into `Lowering/Emit/OperandRenderer.cs` | ONE operand channel |
 | 43 | R/refactor | `Lowering/Emit/EmitCore.cs` (`EmissionContext`, `EmitText`) | `Emit/EmitContext.cs` + `CsLiteralCodec.cs` + `FigurativeConstants.cs` + `LoudGuards.cs` | Rename + split grab-bag; scoped ReceiverContext |

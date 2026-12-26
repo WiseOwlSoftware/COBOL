@@ -62,7 +62,7 @@ internal readonly record struct ArgumentSender(Place? Place, BoundOperand? Value
 
 /// <summary>⛔ THE RECORD OF A KNOWN FORMAL PARAMETER, FILLED BY THE ACTIVATING ELEMENT (ISO §2023:14.2.3 GR9, GR10; §2023:14.8.2.3.3): the ONE decision of which statement fills it
 /// (<see cref="FillOf"/>) and the ONE value that statement gives it, for a CALL, a function reference and an INVOKE alike. The caller keeps only how its lane carries the value: a
-/// CALL and a function wrap it in a <c>CobolArg</c> (<c>CallArgumentNodes</c>), an INVOKE in the typed cell or view the method's signature takes (<c>OoStatements</c>).
+/// CALL and a function wrap it in a <c>CobolArg</c> (<c>CallArgumentNodes</c>), an INVOKE in the typed cell or view the method's signature takes (<c>InvokeArgumentEmitter</c>).
 /// <para>What the activated unit registers for an argument its activating element could not land (<see cref="CallEmitter.RegisterFormal"/>) asks <see cref="FillOf"/> too, so the
 /// two ends of a crossing cannot disagree about a formal.</para></summary>
 internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcState ecState, MovedRecordBuilder records, PtrEmitter ptr)
