@@ -40,6 +40,9 @@ internal sealed class SourceElementScopes
     /// entry id is unique in the group. Every binder of the group reaches this one (<c>DataBinder.Elements</c>).</summary>
     internal EntryStore Entries { get; } = new();
 
+    /// <summary>The parse trees behind the group's report descriptions and VARYING counters (<see cref="Binding.ClauseSyntax"/>).</summary>
+    internal ClauseSyntax ClauseSyntax { get; } = new();
+
     private readonly EditionContext _edition;
     private readonly DirectiveTimeline<CompilationVariableEvent> _variables;
 

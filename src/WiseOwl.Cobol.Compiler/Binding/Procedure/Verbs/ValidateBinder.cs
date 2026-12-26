@@ -162,6 +162,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
     private void DeclareCounters()
     {
         var bindings = ctx.Data.State.ValidationBindings;
+        var syntax = ctx.Data.ClauseSyntax.VaryingCounters;
         // Where the clause is no syntax of the edition its syntax rules are not asked (ClausesAreSyntax), but its counters are still declared, so a
         // reference to one is not reported as an undefined name beside the edition's refusal; so are those of a copy whose source was refused.
         foreach (var clauses in EntriesSourceFirst())
@@ -198,21 +199,24 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
                         $"{name} has a VARYING clause whose data-name-1 '{counter}' {conflict}; data-name-1 shall not be defined elsewhere in the source "
                         + "element, except as data-name-1 in another VARYING clause of an entry not subordinate to the subject of the current entry "
                         + $"({Rule("§2002:13.16.62.2 SR2", "§2014:13.18.64.2 SR2", "§2023:13.18.64.3 SR2")})");
-                group.Add(new ValidateVaryingModel
+                var fromCtx = spec.FROM() is not null ? spec.arithmeticExpression(0) : null;
+                var byCtx = spec.BY() is not null ? spec.arithmeticExpression(spec.FROM() is not null ? 1 : 0) : null;
+                var declared = new ValidateVaryingModel
                 {
                     Name = counter,
-                    Word = word,
-                    FromCtx = spec.FROM() is not null ? spec.arithmeticExpression(0) : null,
-                    ByCtx = spec.BY() is not null ? spec.arithmeticExpression(spec.FROM() is not null ? 1 : 0) : null,
+                    FromWords = fromCtx is null ? null : ReportGroupRules.WordsOf(fromCtx),
+                    ByWords = byCtx is null ? null : ReportGroupRules.WordsOf(byCtx),
                     Uid = ctx.Data.TakeUid(),
                     Item = item,
                     Enclosing = enclosing,
-                });
+                };
+                syntax.Add(declared, new(word, fromCtx, byCtx));
+                group.Add(declared);
             }
             foreach (var v in group) v.Group = group;
             bindings.RecordCounters(item, group);
             foreach (var v in group)
-                if (asks && v.FromCtx is { } from && group.FirstOrDefault(g => ReportGroupRules.HasWord(from, g.Name)) is { } own)
+                if (asks && v.FromWords is { } from && group.FirstOrDefault(g => from.Contains(g.Name)) is { } own)
                     ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
                         $"{name} has a VARYING clause whose data-name-1 '{own.Name}' is referenced in arithmetic-expression-1 of the same clause; "
                         + "data-name-1 shall not be referenced in arithmetic-expression-1 of the same VARYING clause "
@@ -221,8 +225,9 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
             IReadOnlyList<VaryingCounterModel> scope = [.. enclosing, .. group];
             foreach (var v in group)
             {
-                if (v.FromCtx is { } from) v.From = BindCounterExpr(from, item, scope);
-                if (v.ByCtx is { } by) v.By = BindCounterExpr(by, item, scope);
+                var (_, from, by) = syntax[v];
+                if (from is not null) v.From = BindCounterExpr(from, item, scope);
+                if (by is not null) v.By = BindCounterExpr(by, item, scope);
             }
             if (sourceRefused || ctx.Edition.ErrorsRecorded != errors) _refusedCounters.Add(item);
         }
@@ -296,13 +301,14 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
         string phrase = $"the VARYING clause of '{child.DisplayName}'";
         foreach (var counter in counters)
         {
-            if (counter.FromCtx is null && counter.ByCtx is null)
+            var (_, fromCtx, byCtx) = ctx.Data.ClauseSyntax.VaryingCounters[counter];
+            if (fromCtx is null && byCtx is null)
             {
                 bound.Add(new ValidateCounter(counter.Local, counter.Name, null, null));
                 continue;
             }
             BoundExpr? from = null, by = null;
-            foreach (var (e, declared, isFrom) in new[] { (counter.FromCtx, counter.From, true), (counter.ByCtx, counter.By, false) })
+            foreach (var (e, declared, isFrom) in new[] { (fromCtx, counter.From, true), (byCtx, counter.By, false) })
             {
                 if (e is null) continue;
                 if (declared is null) return null;   // its binding was refused where the entry is declared (reported there)

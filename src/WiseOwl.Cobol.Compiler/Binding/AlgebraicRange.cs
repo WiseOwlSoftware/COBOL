@@ -269,7 +269,7 @@ internal static class AlgebraicRanges
     /// <item><paramref name="standardDecimal"/> — a value carried as the SDIDI (NUMVAL / NUMVAL-C in every mode,
     /// every function under a standard arithmetic mode): the SDIDI's own extremes, the same text
     /// <see cref="ArithmeticModes.IntermediateExtremes"/> states for that form.</item>
-    /// <item>otherwise the NOMINAL returned-value item (<c>SendingValueTemp</c>): S9(30) for an INTEGER function
+    /// <item>otherwise the NOMINAL returned-value item (<see cref="PicInfo.FunctionValuePic"/>): S9(30) for an INTEGER function
     /// (§2023:15.2 GR5 — "no digits to the right of the decimal point", so its nearest nonzero value is 1), and
     /// S9(21)V9(9) for a NUMERIC function. It is nominal because the temporary DISPLAY shows and LENGTH measures
     /// (<c>FunctionValueField</c>) has a description that follows the function and its value, so no
@@ -282,7 +282,7 @@ internal static class AlgebraicRanges
             var (far, near) = ArithmeticModes.IntermediateExtremes(ArithmeticMode.StandardDecimal);
             return new AlgebraicRange(far, "-" + far, near, Zero: "0");
         }
-        return Of(integer ? Procedure.SendingValueTemp.IntegerFunctionValuePic : Procedure.SendingValueTemp.FunctionValuePic)!.Value;
+        return Of(integer ? PicInfo.IntegerFunctionValuePic : PicInfo.FunctionValuePic)!.Value;
     }
 
     /// <summary>True when the literal whose unsigned magnitude text is <paramref name="magnitude"/> (the forms

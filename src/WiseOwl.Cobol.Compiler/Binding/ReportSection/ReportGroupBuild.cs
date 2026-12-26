@@ -1,12 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Parsing;
-
 namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 
-using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportGroupRules;
-
-using Core = CobolParserCore;
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 /// <summary>
 /// The mutable state of one RD's group build — what the flat entry walk carries from entry to entry, and what
@@ -24,7 +20,7 @@ internal sealed class ReportGroupBuild
     /// clause is specified or implied at a group level, it applies only to each elementary item in the
     /// group"), so a printable item inherits the usage written on a group entry above it instead of the
     /// clause being discarded.</para>
-    public readonly List<(int Level, Core.ConditionContext? Cond, int Reps, string? Name)> Chain = [];
+    public readonly List<(int Level, ReportPresentWhen? Cond, int Reps, string? Name)> Chain = [];
     /// <summary>Stack frames whose conditions the CURRENT line already carries.</summary>
     public int LineChainDepth;
     /// <summary>The repeating entries enclosing the entry being bound, outermost first (§2023:13.18.38 Format 3).</summary>
@@ -95,13 +91,13 @@ internal sealed class ReportGroupBuild
     /// the VARYING counters that chain needs declared (<see cref="PresentCountersOf"/>), the entry whose GROUP INDICATE clause gates it
     /// (<paramref name="indicatedBy"/>) and the §2023:13.18.38.4 GR13 guards of the enclosing repeating entries (<see cref="GuardsHere"/>). <paramref name="fromDepth"/> skips the frames whose conditions the target's line already
     /// carries. No other code adds to these lists or sets the counters, so a new presence input is added here once (kb/Work PB6674).</summary>
-    public void Present(IReportPresence target, Core.ConditionContext? ownCond, IReadOnlyList<ReportVaryingUse> inScope, int fromDepth = 0,
-        Core.ReportGroupEntryContext? indicatedBy = null)
+    public void Present(IReportPresence target, ReportPresentWhen? ownCond, IReadOnlyList<ReportVaryingUse> inScope, int fromDepth = 0,
+        ReportEntry? indicatedBy = null)
     {
         for (int ci = Math.Min(fromDepth, Chain.Count); ci < Chain.Count; ci++)
-            if (Chain[ci].Cond is { } c) target.PresentWhenCtxs.Add(c);
-        if (ownCond is not null) target.PresentWhenCtxs.Add(ownCond);
-        target.PresentCounters = PresentCountersOf(target.PresentWhenCtxs, inScope);
+            if (Chain[ci].Cond is { } c) target.PresentWhenClauses.Add(c);
+        if (ownCond is not null) target.PresentWhenClauses.Add(ownCond);
+        target.PresentCounters = PresentCountersOf(target.PresentWhenClauses, inScope);
         target.IndicatedBy = indicatedBy;
         target.RepetitionGuards.AddRange(GuardsHere());
     }
@@ -109,9 +105,9 @@ internal sealed class ReportGroupBuild
     /// <summary>The uses a PRESENT WHEN chain needs declared when it is evaluated (<see cref="ReportLineModel.PresentCounters"/>):
     /// all of <paramref name="inScope"/> when some condition of <paramref name="chain"/> names one of their counters, else none —
     /// a chain that names no counter is the same at every repetition (§2023:13.18.38.4 GR11), so its probe declares nothing.</summary>
-    private static IReadOnlyList<ReportVaryingUse> PresentCountersOf(IEnumerable<Core.ConditionContext> chain,
+    private static IReadOnlyList<ReportVaryingUse> PresentCountersOf(IEnumerable<ReportPresentWhen> chain,
         IReadOnlyList<ReportVaryingUse> inScope) =>
-        inScope.Count > 0 && chain.Any(c => inScope.Any(u => HasWord(c, u.Counter.Name))) ? [.. inScope] : [];
+        inScope.Count > 0 && chain.Any(c => inScope.Any(u => c.Words.Contains(u.Counter.Name))) ? [.. inScope] : [];
 
     /// <summary>The VARYING counters in scope at entry <paramref name="ge"/> (§2023:13.18.64.3 SR2): its own and every
     /// enclosing entry's, outermost first, each with the occurrence of its declaring entry the placement lies in
@@ -134,9 +130,9 @@ internal sealed class ReportGroupBuild
 }
 
 /// <summary>One enclosing repeating entry during the replay: the entry, its OCCURS clause and the ordinal being bound.</summary>
-internal sealed class ReportRepetitionFrame(Core.ReportGroupEntryContext entry, ReportOccursSpec spec)
+internal sealed class ReportRepetitionFrame(ReportEntry entry, ReportOccursSpec spec)
 {
-    public Core.ReportGroupEntryContext Entry { get; } = entry;
+    public ReportEntry Entry { get; } = entry;
     public ReportOccursSpec Spec { get; } = spec;
     public int Ordinal { get; set; }
 }

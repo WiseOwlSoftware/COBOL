@@ -74,7 +74,9 @@ internal sealed class ReportControlOperands(DataBinder host, ReportScope scope) 
             Edition.Error(DiagnosticCatalog.IntegerOperandBeyondLimit,
                 IntegerOperandRules.BeyondLimitMessage(where,
                     $"the reference-modification of '{WrittenSource.Of(dref)}', a leftmost-position or length that", Edition.DialectLevel));
-        return new ReportControlRef(operand, subscript, sfx.Start, sfx.Length) { Written = dref };
+        var reference = new ReportControlRef(operand, subscript, sfx.Start, sfx.Length);
+        _d.ClauseSyntax.ControlOperands.Add(reference, dref);
+        return reference;
     }
 
     /// <summary>The written subscripts as the identity <see cref="ReportControlRef.Subscript"/> keeps: integer literals by value, any

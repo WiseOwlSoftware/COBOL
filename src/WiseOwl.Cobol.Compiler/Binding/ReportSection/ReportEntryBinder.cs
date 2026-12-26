@@ -115,7 +115,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             var counters = VaryingCountersOf(ge, st);
             if (ReportRepetitionOf(ge, entries, i, subtreeEnd, model, st) is { } occurs)
             {
-                var frame = new ReportRepetitionFrame(ge, occurs);
+                var frame = new ReportRepetitionFrame(_d.ClauseSyntax.EntryOf(ge), occurs);
                 st.Repetitions.Add(frame);
                 if (counters.Count > 0) st.Varying.Add((ge, counters, frame));
                 for (int rep = 0; rep < occurs.Max; rep++)
@@ -152,6 +152,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
     {
         {
             var ge = at.Entry;
+            var entry = _d.ClauseSyntax.EntryOf(ge);
             using var _ = Edition.At(ge);
             int level = ge.levelNumber().Value() ?? 0;
             string? entryName = ge.dataName().NameOrNull();
@@ -163,7 +164,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             bool opensGroup = level == 1 && ordinal == 0;
             if (opensGroup)
             {
-                st.Group = new ReportGroupModel { Name = entryName, Entry = ge };
+                st.Group = new ReportGroupModel { Name = entryName, Entry = entry };
                 model.Groups.Add(st.Group);
                 st.Line = null;
             }
@@ -221,7 +222,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             // keeping a single group silently DISCARDED the rest: `SUM WS-A UPON DET SUM WS-B UPON DET2` totalled
             // WS-B alone.
             Core.ReportSumClauseContext? sumClause = null;
-            Core.ConditionContext? ownCond = null;
+            ReportPresentWhen? ownCond = null;
 
             foreach (var clause in ge.reportGroupBody().reportGroupClause())
             {
@@ -247,7 +248,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 {
                     // Captured on the level 1 entry's group; its syntax rules (and §2023:13.15.3 SR6 for any other
                     // level) are screened once the group is complete — BindNextGroupClauses.
-                    if (opensGroup) group.NextGroupClause = ngc;
+                    if (opensGroup) _d.ClauseSyntax.NextGroupClauses[group] = ngc;
                 }
                 else if (clause.reportColumnClause() is { } cc)
                 {
@@ -303,7 +304,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 else if (clause.reportPresentWhenClause() is { } pw)
                     // condition-1 is any condition (§2023:13.18.41.2 Format 1), a function-identifier included: its
                     // activation runs at each evaluation (ReportWriterBinder.BindReportGroupClauses).
-                    ownCond = pw.condition();
+                    ownCond = pw.condition() is { } condition ? _d.ClauseSyntax.PresentWhenOf(condition) : null;
                 else if (clause.reportVaryingClause() is not null)
                 {
                     // The counters are made by the walk (VaryingCountersOf), once per entry per enclosing occurrence,
@@ -379,13 +380,13 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
 
             // §2023:13.18.28.4 GR1 with §2023:13.18.41.4 GR2b: from COBOL-2002 an entry that is not indicated is "as though the entry were omitted", its LINE
             // clause and its value as an addend included. §1985:XIII.3.13.4 GR1 ignores the SOURCE or VALUE clause alone, "and spaces supplied".
-            var omittedWhenNotIndicated = groupIndicate && DialectBehaviors.IsActive(DialectBehavior.GroupIndicateAsPresentWhen, Edition.DialectLevel) ? ge : null;
+            var omittedWhenNotIndicated = groupIndicate && DialectBehaviors.IsActive(DialectBehavior.GroupIndicateAsPresentWhen, Edition.DialectLevel) ? entry : null;
 
             if (lineOperand is { } lop)
                 opened = RepeatedLine(lop, lineOperandIndex, group.Lines.Count == 0, anchorKey, st);
             if (opened is not null)
             {
-                opened.Entry = ge;
+                opened.Entry = entry;
                 st.Line = opened;
                 group.Lines.Add(opened);
                 // The line's PRESENT WHEN chain: every ancestor condition + this entry's own (§2023:13.18.41.4 GR2b).
@@ -439,8 +440,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             // field is made, below, beside the operands that field cycles through.)
             // The item an elementary entry with a PICTURE and no COLUMN clause describes (ReportModel.ItemOf): what its data-name
             // names, and the category §2023:13.18.54.3 SR4 asks of it. Analysed once per written entry.
-            if (columns.Count == 0 && sums.Count == 0 && picText is not null && model.ItemOf(ge) is null)
-                model.Describe(ge, UnprintableItem(ge, level, entryName, picText, usageText ?? inheritedUsage, ownSign,
+            if (columns.Count == 0 && sums.Count == 0 && picText is not null && entry.Item is null)
+                entry.Describe(UnprintableItem(ge, level, entryName, picText, usageText ?? inheritedUsage, ownSign,
                     reportEditing, reportLocale, $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}'"));
             if (columns.Count == 0 && sums.Count == 0 && sourceOps.Count > 0)
             {
@@ -580,7 +581,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                     BlankWhenZero = blankWhenZero,
                 };
                 item.Uid = uid;
-                model.Describe(ge, item);   // what the entry's data-name names, unless a SUM clause made it its counter's
+                entry.Describe(item);   // what the entry's data-name names, unless a SUM clause made it its counter's
                 // The collected image fact — compose wants the printable CHARACTER image. ⛔ THE IMAGE-FORM QUESTION,
                 // so the ONE predicate that asks it (PicInfo.IsCharacterFormNumeric): §2023:13.18.60.3 SR7 admits USAGE
                 // NATIONAL for a report group item and SR12 a numeric picture with it, and a printable item is
@@ -606,7 +607,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 {
                     Columns = RepeatedPlacements(columns, anchorKey, st),
                     PrintItem = item,
-                    Entry = ge,
+                    Entry = entry,
                     Repetitions = st.RepetitionsHere(),
                     Sources = srcs,
                     RepetitionOrdinal = st.Placements.GetValueOrDefault(anchorKey),
@@ -620,7 +621,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 // The field-local chain: conditions strictly BELOW the line entry (its own chain gates the line), and its own
                 // condition only when it opened no line of its own.
                 st.Present(field, opened is null ? ownCond : null, field.Varyings, fromDepth: st.LineChainDepth,
-                    indicatedBy: groupIndicate ? ge : null);
+                    indicatedBy: groupIndicate ? entry : null);
                 line.Fields.Add(field);
                 // The entry's occurrences as a rolled total's addends (§2023:13.18.54.4 GR6 — the operand of its SOURCE or
                 // VALUE clause), one per placement, each taking the operand the field's own cycling gives it. A SUM
@@ -652,17 +653,19 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
         foreach (var spec in specs)
         {
             var byCtx = spec.BY() is not null ? spec.arithmeticExpression(spec.FROM() is not null ? 1 : 0) : null;
-            group.Add(new ReportVaryingModel
+            var fromCtx = spec.FROM() is not null ? spec.arithmeticExpression(0) : null;
+            var counter = new ReportVaryingModel
             {
                 Name = spec.cobolWord().GetText(),
-                Word = spec.cobolWord(),
-                FromCtx = spec.FROM() is not null ? spec.arithmeticExpression(0) : null,
-                ByCtx = byCtx,
+                FromWords = fromCtx is null ? null : WordsOf(fromCtx),
+                ByWords = byCtx is null ? null : WordsOf(byCtx),
                 Uid = _d.TakeUid(),
-                Entry = ge,
+                Entry = _d.ClauseSyntax.EntryOf(ge),
                 Enclosing = enclosing,
                 Recurrent = byCtx is not null && names.Any(n => HasWord(byCtx, n)),
-            });
+            };
+            _d.ClauseSyntax.VaryingCounters.Add(counter, new(spec.cobolWord(), fromCtx, byCtx));
+            group.Add(counter);
         }
         foreach (var v in group) v.Group = group;
         return group;
@@ -904,11 +907,13 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             using var _at = Edition.At(depending);
             dAt = Edition.Cursor;
         }
-        return new ReportOccursSpec(min, max, dn, step)
+        var occurs = new ReportOccursSpec(min, max, dn, step)
         {
-            Axis = axis, DependingAt = dAt, DependingWritten = dWritten,
+            Axis = axis, DependingAt = dAt,
             DependingOccurrence = dWritten is null ? ClauseOccurrence.Of(dSubscripts) : ClauseOccurrence.None,
         };
+        if (dWritten is not null) _d.ClauseSyntax.OccursDependingOperands.Add(occurs, dWritten);
+        return occurs;
     }
 
     /// <summary>The STEP phrase's "shall be specified" rule at the edition in force.</summary>

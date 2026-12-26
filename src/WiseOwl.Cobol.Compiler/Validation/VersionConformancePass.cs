@@ -349,10 +349,10 @@ internal sealed class VersionConformancePass
         var sources = report.Groups.SelectMany(g => g.Lines).SelectMany(l => l.Fields).SelectMany(f => f.Sources)
             .Concat(report.ItemOccurrences.Select(o => o.Source).OfType<ReportFieldSource>());
         foreach (var source in sources)
-            if (source is FieldReferenceSource { Ref: not CobolParserCore.DataReferenceContext, Value: { } value } rs && asked.Add(rs)
+            if (source is FieldReferenceSource { IsDataReference: false, Value: { } value } rs && asked.Add(rs)
                 && OperandClass.OperandCategory(value) is PicCategory.Numeric)
             {
-                using var _ = _sink.At(rs.Ref);
+                using var _ = _sink.At(rs.At);
                 Check(Constructs.ReportSourceExpression2002, "an arithmetic expression or function as a SOURCE operand (report group description)");
             }
     }

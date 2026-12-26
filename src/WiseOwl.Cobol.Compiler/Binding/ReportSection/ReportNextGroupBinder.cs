@@ -65,7 +65,7 @@ internal sealed class ReportNextGroupBinder(DataBinder host, ReportScope scope) 
         }
         foreach (var g in model.Groups)
         {
-            if (g.NextGroupClause is not { } ngc) continue;
+            if (!_d.ClauseSyntax.NextGroupClauses.TryGetValue(g, out var ngc)) continue;
             using var _ = Edition.At(ngc);
             var ng = ngc.PAGE() is not null
                 ? new ReportNextGroup(ReportNextGroupKind.NextPage, 0, ngc.RESET() is not null)

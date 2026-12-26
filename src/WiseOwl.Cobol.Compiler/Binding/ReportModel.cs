@@ -1,16 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Cst;
-using WiseOwl.Cobol.Frontend.Parsing;
-
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.Binding.ReportSection;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
-
-using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  REPORT SECTION binding (ISO/IEC 1989:2023 §2023:13.8 report section / §2023:13.14 report description / §2023:13.15 report
@@ -122,17 +117,17 @@ public sealed class ReportModel
     /// is followed by, whether or not it produced a line, a printable field or a counter. The screens whose rule
     /// is about what was written (§2023:13.15.3 SR16's PRESENT WHEN operands, the report-section name set) read this
     /// and never the bound products, which exist only for the entries that make one.</summary>
-    public IReadOnlyList<Core.ReportGroupEntryContext> WrittenEntries { get; init; } = [];
+    public IReadOnlyList<ReportEntry> WrittenEntries { get; init; } = [];
 
     /// <summary>⛔ THE ONE LIST OF THE DATA-NAMES THIS REPORT DECLARES: every WRITTEN entry that has a
-    /// data-name, with the names of the levels above it (<see cref="ReportNamedEntry.Qualification"/>) and whether it
+    /// data-name, with the names of the levels above it (<see cref="ReportEntry.Qualification"/>) and whether it
     /// establishes a sum counter. Read off <see cref="WrittenEntries"/> once, because the questions asked of "the report
     /// section's names" — which names no ordinary item also carries (§2023:13.18.16.3 SR2, §2023:13.15.3 SR16), which entry a
     /// procedure division or other-section reference reaches (§2023:13.8.6.2.3), whether a word is a sum counter (§2023:8.4.2.3.3
     /// SR8) — are about NAMES the programmer declared, never about the bound products (lines, fields, counters), which
     /// exist only for the entries that make one.</summary>
-    public IReadOnlyList<ReportNamedEntry> NamedEntries => _namedEntries ??= ReportNamedEntry.ReadAll(WrittenEntries);
-    private IReadOnlyList<ReportNamedEntry>? _namedEntries;
+    public IReadOnlyList<ReportEntry> NamedEntries => _namedEntries ??= [.. WrittenEntries.Where(static e => e.Name is not null)];
+    private IReadOnlyList<ReportEntry>? _namedEntries;
 
     /// <summary>The report groups in declaration order.</summary>
     public List<ReportGroupModel> Groups { get; } = [];
@@ -163,11 +158,11 @@ public sealed class ReportModel
     public List<ReportItemOccurrence> ItemOccurrences { get; } = [];
 
     /// <summary>The data-names the report's VARYING clauses define (§2023:13.18.64.3 SR2), once per WRITTEN entry — a
-    /// repeating entry's replays share one declaration — each with the word that declares it, the site of a diagnostic
+    /// repeating entry's replays share one declaration — each with where its declaring word stands, the site of a diagnostic
     /// about it. Filled by <c>ScreenReportVaryingClauses</c>, which asks SR2's
     /// "not defined elsewhere in the source element" of each name once the whole source element is described;
     /// <see cref="HasVarying"/> is what the FLAG-02 pass asks.</summary>
-    public OrderedDictionary<string, Core.CobolWordContext> VaryingNames { get; } = new(CobolNames.Comparer);
+    public OrderedDictionary<string, DiagnosticCursor> VaryingNames { get; } = new(CobolNames.Comparer);
 
     /// <summary>The report writes a VARYING clause somewhere (§2023:13.18.64) — including a group entry's, which no
     /// printable field of its own carries.</summary>
@@ -194,92 +189,19 @@ public sealed class ReportModel
     /// engine's, so it allocates no storage. LINE-COUNTER has no such register: SR3 bars it from the receiving
     /// side, and the sending side of both counters is <c>BoundReportCounterRef</c>.</summary>
     public required DataItem PageCounterRegister { get; init; }
-
-    /// <summary>⛔ THE DATA ITEM EACH WRITTEN ELEMENTARY ENTRY'S DATA-NAME NAMES (kb/Work PB5925 review round 2), keyed by the
-    /// written entry (<see cref="WrittenEntries"/>): for an entry containing a SUM clause, its sum counter's register
-    /// (<see cref="ReportSumFamily.Register"/> — ISO §2023:13.18.54.4 GR5, "the data-name is the name of the sum counter, not the
-    /// name of the associated printable item, if any"); for any other entry with a COLUMN clause, its printable item (a repeating
-    /// entry's first placement stands for it); for an elementary entry with a PICTURE and no COLUMN clause, the unprintable item
-    /// its PICTURE describes. A group entry has none. The one answer the symbol table describes an entry by and
-    /// <see cref="ReportSourceFamily.Category"/> reads, recorded where the binder makes each item.</summary>
-    public DataItem? ItemOf(Core.ReportGroupEntryContext entry) => _items.GetValueOrDefault(entry);
-
-    /// <summary>Record <paramref name="item"/> as what <paramref name="entry"/> describes (<see cref="ItemOf"/>); the first
-    /// record stands: a SUM entry's counter is recorded before its printable item, a repeating entry's first replay before the
-    /// rest.</summary>
-    internal void Describe(Core.ReportGroupEntryContext entry, DataItem item) => _items.TryAdd(entry, item);
-
-    private readonly Dictionary<Core.ReportGroupEntryContext, DataItem> _items = new(ReferenceEqualityComparer.Instance);
-}
-
-/// <summary>One report group description entry that carries a data-name (ISO §2023:13.15.3 SR7's "entry-name"):
-/// <paramref name="Name"/>, the names of the levels it is subordinate to INNERMOST FIRST ending at its 01 report group
-/// (a null for an unnamed level — FILLER — as <see cref="ReportEntryFamily.Qualification"/> keeps them), and whether the
-/// entry contains a SUM clause and so names a sum counter (§2023:13.18.54.4 GR5). Group entries, intermediate groups and
-/// the 01 itself are here as well as the printable items: all of them are "report items" in §2023:13.8.6.2.3's sense.
-/// <paramref name="Format"/> is the entry's report group description format, which decides the rule its data-name is held to.</summary>
-public sealed record ReportNamedEntry(string Name, IReadOnlyList<string?> Qualification, bool IsSumCounter, ReportEntryFormat Format)
-{
-    /// <summary>The named entries of <paramref name="written"/> (a report's entries in source order), each with the
-    /// level stack above it — the same level-number walk <c>BindReportEntry</c> keeps for its chain.</summary>
-    internal static IReadOnlyList<ReportNamedEntry> ReadAll(IReadOnlyList<Core.ReportGroupEntryContext> written)
-    {
-        var entries = new List<ReportNamedEntry>();
-        var above = new List<(int Level, string? Name)>();
-        for (int i = 0; i < written.Count; i++)
-        {
-            var ge = written[i];
-            int level = LevelOf(ge);
-            while (above.Count > 0 && above[^1].Level >= level) above.RemoveAt(above.Count - 1);
-            string? name = ge.dataName().NameOrNull();
-            if (name is not null)
-                entries.Add(new ReportNamedEntry(name, [.. Enumerable.Reverse(above).Select(a => a.Name)],
-                    ge.reportGroupBody().reportGroupClause().Any(c => c.reportSumClause() is not null),
-                    level == 1 ? ReportEntryFormat.ReportGroup
-                        : i + 1 < written.Count && LevelOf(written[i + 1]) > level ? ReportEntryFormat.Group
-                        : ReportEntryFormat.Elementary));
-            above.Add((level, name));
-        }
-        return entries;
-    }
-
-    private static int LevelOf(Core.ReportGroupEntryContext ge) =>
-        ge.levelNumber().Value() ?? 0;
-}
-
-/// <summary>The three formats of the report group description entry, numbered as ANSI X3.23-1985 numbers them (§1985:XIII.3.9.2),
-/// each with its own rule for the entry's data-name (§1985:XIII.3.9.3): format 1, the level 1 entry of a report group, whose
-/// data-name serves the uses SR5 lists; format 2, a group entry subordinate to it, whose data-name "may be used only to qualify a
-/// sum counter reference" (SR7); format 3, an elementary entry, whose data-name "may be referenced only if the entry defines a sum
-/// counter" (SR10d). The 2023 text states one rule for all three (§2023:13.15.3 SR7), so only a COBOL-85 message asks it
-///.</summary>
-public enum ReportEntryFormat
-{
-    /// <summary>Format 1: the level 1 entry that begins a report group.</summary>
-    ReportGroup = 1,
-
-    /// <summary>Format 2: a group entry below level 1.</summary>
-    Group = 2,
-
-    /// <summary>Format 3: an elementary entry.</summary>
-    Elementary = 3,
 }
 
 /// <summary>The RD CODE clause (ISO §2023:13.18.12.2 — <c>CODE IS {literal-1 | identifier-1}</c>): the characters "automatically
 /// placed in the first characters of each logical record written to the report file for this report" (GR1), which are
 /// "not included in the descriptions of the lines in the report, but are included in the logical record size" (GR2).
-/// Exactly one of <see cref="Literal"/> (an alphanumeric literal's characters) and <see cref="Operand"/> (an
-/// identifier, evaluated by the engine at each body group — GR3) is set.</summary>
+/// The operand is an alphanumeric literal's characters (<see cref="Literal"/>) or an identifier, evaluated by the engine at each body
+/// group (GR3): the BASE item a data-name names is <see cref="Item"/> (the data-phase SR2 screen's subject) and the value the engine
+/// reads is <see cref="Value"/> (procedure phase, the ONE sending-operand resolution, from <see cref="ClauseSyntax.CodeIdentifiers"/>).</summary>
 public sealed class ReportCodeModel
 {
     /// <summary>literal-1's characters, decoded (concatenation folded, hexadecimal format decoded), or those of a function-identifier
     /// the binder folded; null for every other identifier-1.</summary>
     public string? Literal { get; set; }
-
-    /// <summary>identifier-1 AS WRITTEN, in any identifier format (§2023:13.18.12.2, §2023:8.4.3.1.2); null for literal-1. The BASE item a
-    /// data-name names is <see cref="Item"/> (the data-phase SR2 screen's subject) and the value the engine reads is
-    /// <see cref="Value"/> (procedure phase, the ONE sending-operand resolution).</summary>
-    public Core.SendingIdentifierContext? Identifier { get; init; }
 
     /// <summary>The clause's operand as written, for diagnostics.</summary>
     public required string Written { get; init; }
@@ -365,10 +287,6 @@ public sealed class ReportControlModel
 public sealed record ReportControlRef(
     WrittenDataName Operand, string Subscript, int? RefModStart, int? RefModLength)
 {
-    /// <summary>The reference as written, whose subscripts the CONTROL clause's own operand resolves to the occurrence they name
-    /// (<c>ReportResolver</c>, <see cref="ReportControlModel.Occurrence"/>).</summary>
-    public Core.DataReferenceContext? Written { get; init; }
-
     /// <summary>The identity ISO §2023:13.18.57.3 SR10 requires — "the same as one of the operands of the CONTROL
     /// clause" — which §2023:13.18.54.3 SR8 asks of its own operand in its own words ("Data-name-3 or FINAL shall be
     /// an operand of the CONTROL clause of the current report description"). The record's synthesized equality
@@ -406,7 +324,7 @@ public sealed class ReportGroupModel
 
     /// <summary>The level 1 entry that opened the group — where a diagnostic about the group as a whole stands
     /// (§2023:13.18.57.3 SR13–SR15, <c>ScreenReportGroupCensus</c>).</summary>
-    public CobolParserCore.ReportGroupEntryContext? Entry { get; init; }
+    public required ReportEntry Entry { get; init; }
 
     /// <summary>The CH/CF control operand as written (§2023:13.18.57.3 SR10 — qualifiable AND reference-modifiable);
     /// null when omitted (legal only with a one-operand CONTROL clause, SR11), for FINAL, or for a non-control
@@ -423,11 +341,6 @@ public sealed class ReportGroupModel
     public int ControlLevel { get; set; } = -1;
 
     public List<ReportLineModel> Lines { get; } = [];
-
-    /// <summary>The group's NEXT GROUP clause as written on its level 1 entry (ISO §2023:13.18.37; §2023:13.15.3 SR6), null
-    /// when none — captured during the entry walk because the TYPE clause the syntax rules depend on may follow it
-    /// in the same entry, and bound by <c>BindNextGroupClauses</c> once the group is complete.</summary>
-    public CobolParserCore.ReportNextGroupClauseContext? NextGroupClause { get; set; }
 
     /// <summary>The bound NEXT GROUP clause — the runtime's own record, which the emitter writes verbatim, so the
     /// engine and the model cannot disagree about its shape (ISO §2023:13.18.37.2).</summary>
@@ -468,7 +381,7 @@ internal static class ReportKindsOfRuntime
 /// <summary>One report line: its LINE clause, its printable fields in declaration order, and its effective
 /// PRESENT WHEN chain (ISO §2023:13.18.41 Format 1) — every condition on the entry that opened the line AND on its
 /// ancestors up to the 01 (GR2b: an absent ancestor makes every subordinate absent, so the line is present iff
-/// ALL chain conditions are true). Conditions are captured as parse contexts at data bind and bound through the
+/// ALL chain conditions are true). Conditions are captured as written at data bind and bound through the
 /// ONE <c>ConditionBinder</c> when the procedure phase runs (<c>ReportWriterBinder.BindReportGroupClauses</c>).</summary>
 public sealed class ReportLineModel(ReportLineKindModel kind, int value) : IReportPresence
 {
@@ -479,7 +392,7 @@ public sealed class ReportLineModel(ReportLineKindModel kind, int value) : IRepo
     /// <summary>The WRITTEN report group description entry whose LINE clause opened this line — the same entry for
     /// every replay of a repeating entry, so the line-set rules of §2023:13.18.35.3 SR6 report once per pair of entries.
     /// Null only before <c>BindReportEntry</c> has stamped the line it made.</summary>
-    public CobolParserCore.ReportGroupEntryContext? Entry { get; set; }
+    public ReportEntry? Entry { get; set; }
 
     /// <summary>The occurrence of each repeating entry around this line, its own entry's included, outermost first
     /// (<see cref="ReportRepetition"/>).</summary>
@@ -501,9 +414,9 @@ public sealed class ReportLineModel(ReportLineKindModel kind, int value) : IRepo
     /// the group's first PRESENT line (§2023:13.18.35.4 GR4a / GR5a).</summary>
     public bool NextPage { get; init; }
 
-    /// <summary>The PRESENT WHEN condition chain (01 → line entry) as captured parse contexts (§2023:13.18.41).</summary>
-    public List<CobolParserCore.ConditionContext> PresentWhenCtxs { get; } = [];
-    /// <summary>The bound chain (AND-composed by the emitter); parallel to <see cref="PresentWhenCtxs"/>.</summary>
+    /// <summary>The PRESENT WHEN condition chain (01 → line entry) as written (§2023:13.18.41).</summary>
+    public List<ReportPresentWhen> PresentWhenClauses { get; } = [];
+    /// <summary>The bound chain (AND-composed by the emitter); parallel to <see cref="PresentWhenClauses"/>.</summary>
     public List<BoundCondition> PresentWhen { get; } = [];
 
     /// <summary>The VARYING counters a PRESENT WHEN condition of this entry's chain names, as the uses to declare when the
@@ -525,7 +438,7 @@ public sealed class ReportLineModel(ReportLineKindModel kind, int value) : IRepo
     public List<ReportRepetitionGuard> RepetitionGuards { get; } = [];
 
     /// <summary>This line's own entry when it carries a GROUP INDICATE clause that takes the line with it (<see cref="IReportPresence.IndicatedBy"/>).</summary>
-    public CobolParserCore.ReportGroupEntryContext? IndicatedBy { get; set; }
+    public ReportEntry? IndicatedBy { get; set; }
 }
 
 /// <summary>How ONE placement of a printable item fixes its leftmost column.</summary>
@@ -612,11 +525,8 @@ public sealed record ReportOccursSpec(
     /// <summary>The occurrence of data-name-1 its subscripts name, outermost table level first: COBOL-2002 admits a subscript of any form
     /// (<see cref="SubscriptedClauseOperand.OccursDependingOn"/>), read where the count is (§2002:13.16.36.3 GR13);
     /// <see cref="ClauseOccurrence.None"/> when none is written. Literals are captured with the clause, any other form bound at resolution
-    /// from <see cref="DependingWritten"/>.</summary>
+    /// from <see cref="ClauseSyntax.OccursDependingOperands"/>.</summary>
     public ClauseOccurrence DependingOccurrence { get; set; } = ClauseOccurrence.None;
-
-    /// <summary>data-name-1 as written, when a subscript on it is not an integer literal; null otherwise.</summary>
-    public Core.DataReferenceContext? DependingWritten { get; init; }
 
     /// <summary>⛔ THE AXIS DECIDES WHICH HALF OF GR10 AND GR12 APPLIES, AND A STEP DISPLACES ON THAT AXIS ONLY.
     /// §2023:13.18.38.4 GR10a/GR10b and GR12a/GR12b are the COLUMN (horizontal) arms; GR10c/GR10d and GR12c/GR12d are
@@ -645,7 +555,7 @@ public enum ReportRepetitionAxis { Horizontal, Vertical }
 /// <param name="Entry">The repeating entry as written, one for every replay of it.</param>
 /// <param name="Spec">Its OCCURS clause, or the one a multiple LINE clause stands for.</param>
 /// <param name="Ordinal">The zero-based occurrence.</param>
-public sealed record ReportRepetition(CobolParserCore.ReportGroupEntryContext Entry, ReportOccursSpec Spec, int Ordinal);
+public sealed record ReportRepetition(ReportEntry Entry, ReportOccursSpec Spec, int Ordinal);
 
 /// <summary>
 /// ONE repetition's presence test for a repeating entry with the DEPENDING phrase (ISO §2023:13.18.38.4 GR13 with
@@ -675,7 +585,7 @@ public sealed record ReportRepetitionGuard(ReportOccursSpec Spec, int Ordinal);
 /// subordinate entry's FROM and BY name it too). One instance is made per WRITTEN entry per enclosing repetition,
 /// because GR3's "first occurrence" restarts with every occurrence of an enclosing repeating entry:
 /// its occurrences are the repetitions of the declaring entry within ONE enclosing occurrence.
-/// <para>The counter name, the FROM/BY expressions as captured parse contexts (bound to <see cref="From"/>/
+/// <para>The counter name, and the FROM/BY expressions (<see cref="ClauseSyntax.VaryingCounters"/>, bound to <see cref="From"/>/
 /// <see cref="By"/> in the procedure phase through the ONE expression binder, with <see cref="Enclosing"/> and
 /// <see cref="Group"/> in scope; null = the GR3 default 1).</para></summary>
 public sealed class ReportVaryingModel : VaryingCounterModel
@@ -689,7 +599,7 @@ public sealed class ReportVaryingModel : VaryingCounterModel
     public override MethodLocal Local => new StatementLocal(StatementLocalRole.ReportVaryingCounter, Uid);
 
     /// <summary>The report group description entry whose VARYING clause declares the counter.</summary>
-    public required CobolParserCore.ReportGroupEntryContext Entry { get; init; }
+    public required ReportEntry Entry { get; init; }
 
     /// <summary>Every counter of the declaring entry, in clause order (§2023:13.18.64.2 — one clause names several).</summary>
     public IReadOnlyList<ReportVaryingModel> Group { get; set; } = [];
@@ -707,10 +617,10 @@ public sealed class ReportVaryingModel : VaryingCounterModel
     /// <summary>The FROM/BY expressions have been bound (they are shared by every field the counter reaches).</summary>
     public bool Bound { get; set; }
 
-    /// <summary>The counters <paramref name="expression"/>, this counter's FROM or BY, names: those §2023:13.18.64.3 SR3 lets it name
+    /// <summary>The counters <paramref name="expression"/>, the words of this counter's FROM or BY, names: those §2023:13.18.64.3 SR3 lets it name
     /// (<see cref="Enclosing"/> and <see cref="Group"/>; SR2 gives no two of them one name). This counter has a value only where each of them has.</summary>
-    internal IEnumerable<ReportVaryingModel> NamedBy(Antlr4.Runtime.Tree.IParseTree? expression) =>
-        expression is null ? [] : Enclosing.Concat(Group).Where(c => ReportGroupRules.HasWord(expression, c.Name));
+    internal IEnumerable<ReportVaryingModel> NamedBy(WrittenWords? expression) =>
+        expression is null ? [] : Enclosing.Concat(Group).Where(c => expression.Contains(c.Name));
 }
 
 /// <summary>A VARYING counter as one printable field sees it: the counter, and the occurrence number of its DECLARING
@@ -733,7 +643,7 @@ public sealed class ReportFieldModel : IReportPresence
     /// <summary>The WRITTEN report group description entry this field is a placement of — one entry for every
     /// replay of a repeating entry. The arrangement rules of the line (§2023:13.18.14.3 SR7, SR8) are about entries as
     /// written, so they report once per pair of entries and skip two placements of the same one.</summary>
-    public CobolParserCore.ReportGroupEntryContext? Entry { get; init; }
+    public required ReportEntry Entry { get; init; }
 
     /// <summary>The occurrence of each repeating entry around this field, its own entry's included, outermost first
     /// (<see cref="ReportRepetition"/>); the operands of a multiple COLUMN clause are <see cref="Columns"/>.</summary>
@@ -753,7 +663,7 @@ public sealed class ReportFieldModel : IReportPresence
 
     /// <summary>This item's own entry when it carries a GROUP INDICATE clause — ISO §2023:13.18.28.4 GR1: "the same effect as a PRESENT
     /// WHEN clause" whose condition is the report engine's per-detail-group state (<see cref="IReportPresence.IndicatedBy"/>).</summary>
-    public CobolParserCore.ReportGroupEntryContext? IndicatedBy { get; set; }
+    public ReportEntry? IndicatedBy { get; set; }
 
     /// <summary>The operand that supplies repetition <paramref name="rep"/> (0-based) — ISO §2023:13.18.63.4 GR23 /
     /// §2023:13.18.53.4 GR4: successive operands to successive repeating printable items, wrapping to the first when
@@ -764,7 +674,7 @@ public sealed class ReportFieldModel : IReportPresence
     public ReportFieldSource SourceAt(int rep) => Sources[rep % Sources.Count];
 
     /// <summary>PRESENT WHEN conditions strictly below the line entry, down to this entry (§2023:13.18.41.4 GR2b).</summary>
-    public List<CobolParserCore.ConditionContext> PresentWhenCtxs { get; } = [];
+    public List<ReportPresentWhen> PresentWhenClauses { get; } = [];
     public List<BoundCondition> PresentWhen { get; } = [];
 
     /// <summary>The VARYING counters a PRESENT WHEN condition of this entry's chain names, as the uses to declare when the
@@ -801,6 +711,12 @@ public sealed class ReportFieldModel : IReportPresence
 /// <summary>A printable item's value source, by clause kind.</summary>
 public closed record ReportFieldSource
 {
+    /// <summary>Where the SOURCE operand stands; unset for a literal and a sum counter.</summary>
+    public DiagnosticCursor At { get; init; }
+
+    /// <summary>The words the SOURCE operand writes, or null for a literal and a sum counter: which VARYING counters it names.</summary>
+    public WrittenWords? Words { get; init; }
+
     /// <summary>The operand-evaluation steps the SOURCE operand's value needs before each evaluation — a function
     /// activation, a §2023:15.4 subscript temporary store — or null. Bound with the operand, outside every
     /// statement, and run by the compose before the placement that reads the value and by a rolled addition before it
@@ -820,7 +736,7 @@ public sealed record FieldValueSource(string Raw) : ReportFieldSource;
 /// or PAGE-COUNTER of this or another report (§2023:8.4.2.2.3 SR9/SR10), a sum counter of the current report (§2023:13.18.53.3
 /// SR4), a VARYING counter in scope (§2023:13.18.64.3 SR2) and a constant-name (§2023:13.10.3 SR2).
 /// (The identifier arm does not capture name + qualifiers at data bind and look the name up in ordinary storage: each of those shapes would then be a separate staged refusal of legal source.)
-/// <para><see cref="Ref"/> is the identifier as written: a <c>dataReference</c>, or a function-identifier, inline method
+/// <para>The identifier as written (<see cref="ClauseSyntax.SourceIdentifiers"/>) is a <c>dataReference</c> (<see cref="IsDataReference"/>), or a function-identifier, inline method
 /// invocation, object-view or SELF / SUPER written as the whole operand (<c>SoleOperand.TemporaryIdentifier</c>). Each is an
 /// identifier (§2023:8.4.3.1.2), so each is identifier-1 and never arithmetic-expression-1: §2023:15.2 lets a function "be
 /// used anywhere a sending data item of that class and category may be specified", and §1985:IV.4.3.8.3.3 SR3 admits an
@@ -829,8 +745,12 @@ public sealed record FieldValueSource(string Raw) : ReportFieldSource;
 /// <para><see cref="Value"/> is null until that bind; a screen that already named its rule sets
 /// <see cref="Rejected"/>, so the rejected words are never bound or reported twice (the
 /// <see cref="FieldComputeSource.Rejected"/> discipline).</para></summary>
-public sealed record FieldReferenceSource(Antlr4.Runtime.ParserRuleContext Ref, string Written) : ReportFieldSource
+public sealed record FieldReferenceSource(string Written) : ReportFieldSource
 {
+    /// <summary>True for a reference to a data item; false for an identifier whose value is a temporary item: a function-identifier, an
+    /// inline method invocation, an object view, SELF or SUPER.</summary>
+    public required bool IsDataReference { get; init; }
+
     /// <summary>The bound sending operand (procedure phase).</summary>
     public BoundOperand? Value { get; set; }
 
@@ -844,14 +764,14 @@ public sealed record FieldReferenceSource(Antlr4.Runtime.ParserRuleContext Ref, 
 /// "Arithmetic-expression-1 specifies the operand of an implicit COMPUTE statement that is executed implicitly
 /// whenever the associated item is printed. If the ROUNDED phrase is specified, the implicit COMPUTE statement
 /// has the corresponding ROUNDED phrase."
-/// <para>The operand is kept as its PARSE TREE and bound in the PROCEDURE phase through the ONE expression
+/// <para>The operand is kept as WRITTEN (<see cref="ClauseSyntax.SourceExpressions"/>) and bound in the PROCEDURE phase through the ONE expression
 /// binder — the same route the SUM addend takes, and for the same reason: a subscript may
 /// be an index-name or an expression and has no value at data bind.</para></summary>
-public sealed record FieldComputeSource(Core.ReportValueOperandContext Ctx, string Written) : ReportFieldSource
+public sealed record FieldComputeSource(string Written) : ReportFieldSource
 {
-    /// <summary>The clause's ROUNDED phrase (§2023:13.18.53.2's trailing <c>[ rounded-phrase ]</c>, §2023:14.7.4), or null
-    /// — in which case GR2's implicit COMPUTE has no ROUNDED phrase and the transfer truncates (§2023:14.7.4.3 GR2).</summary>
-    public Core.RoundedPhraseContext? Rounded { get; init; }
+    /// <summary>Whether the clause has the ROUNDED phrase (§2023:13.18.53.2's trailing <c>[ rounded-phrase ]</c>, §2023:14.7.4); without
+    /// it GR2's implicit COMPUTE has no ROUNDED phrase and the transfer truncates (§2023:14.7.4.3 GR2).</summary>
+    public required bool HasRoundedPhrase { get; init; }
 
     /// <summary>The bound expression (procedure phase); null when a screen rejected the operand.</summary>
     public BoundExpr? Value { get; set; }
@@ -874,7 +794,7 @@ public sealed record FieldSumSource(int CounterId) : ReportFieldSource;
 /// identifier-1 or arithmetic-expression-1 is an addend"), kept as the WRITTEN REFERENCE rather than a resolved
 /// item. §2023:8.4.3.1.2 Format 2 makes an identifier a <i>qualified-data-name-with-subscripts</i>, so the subscript
 /// is part of the reference and can be evaluated only where the ordinary identifier machinery lives — the
-/// procedure phase. <see cref="Ctx"/> is bound there through the ONE expression binder into <see cref="Value"/>;
+/// procedure phase. The reference (<see cref="ClauseSyntax.SumAddends"/>) is bound there through the ONE expression binder into <see cref="Value"/>;
 /// <see cref="Operand"/> (the written data-name and its qualifiers) answers the DATA-phase question (which arm of SR4/SR5 this is)
 /// and <see cref="Item"/> is what that lookup found.
 /// <para>⛔ The addend is not captured by <c>KeyReference</c> — base word + qualifiers, with
@@ -883,18 +803,16 @@ public sealed record FieldSumSource(int CounterId) : ReportFieldSource;
 /// item.</para></summary>
 public sealed class ReportSumAddend
 {
-    /// <summary>The operand's parse tree — a <c>reportValueOperand</c>, i.e. an arithmetic expression whose
-    /// degenerate case is the bare identifier form. Bound through the ONE <c>ArithmeticExpressionBinder.BindExpr</c>.</summary>
-    public required CobolParserCore.ReportValueOperandContext Ctx { get; init; }
+    /// <summary>Where the operand stands: the position of a diagnostic about it.</summary>
+    public required DiagnosticCursor At { get; init; }
 
-    /// <summary>The bare <c>dataReference</c> this operand IS, when it is written as data-name-1 / identifier-1
-    /// (ISO §2023:13.18.54.3 SR1's first two addend forms); null when the operand is an arithmetic-expression-1, whose
-    /// rules are SR6's rather than SR4/SR5's.</summary>
-    public CobolParserCore.DataReferenceContext? Reference { get; init; }
+    /// <summary>The words the operand writes: which VARYING counters a subscript of it names.</summary>
+    public required WrittenWords Words { get; init; }
 
-    /// <summary>True when the addend is written as arithmetic-expression-1 (SR1's third form) — the
-    /// §2023:13.18.54.4 GR3 COMPUTE-with-ON-SIZE-ERROR accumulation rather than GR3's ADD.</summary>
-    public bool IsExpression => Reference is null;
+    /// <summary>True when the addend is written as arithmetic-expression-1 (ISO §2023:13.18.54.3 SR1's third form), whose rules are SR6's
+    /// rather than SR4/SR5's — the §2023:13.18.54.4 GR3 COMPUTE-with-ON-SIZE-ERROR accumulation rather than GR3's ADD; false when it is
+    /// the bare reference of SR1's first two forms.</summary>
+    public required bool IsExpression { get; init; }
 
     /// <summary>The addend's data-name and IN/OF qualifiers as written (empty for an arithmetic-expression-1): only the symbol table
     /// resolves it (<c>SymbolTable.IdentifyDataName</c>).</summary>
@@ -949,23 +867,21 @@ public sealed record ReportDetailRef
 {
     public ReportGroupModel? Detail { get; set; }
 
-    /// <summary>The operand as written, where a refusal of it stands.</summary>
-    public required CobolParserCore.DataReferenceContext Ctx { get; init; }
+    /// <summary>Where the operand stands: the position of a refusal of it.</summary>
+    public required DiagnosticCursor At { get; init; }
+
+    /// <summary>The operand as written — the form every diagnostic about it quotes, read through the one decomposition of a written
+    /// report-group reference (<see cref="ReportGroupResolution.Written"/>) that the lookup reads, so the quote and the candidates
+    /// cannot disagree about the head or the qualifier.</summary>
+    public required string Written { get; init; }
 
     /// <summary>The report description the resolved <see cref="Detail"/> belongs to — the RD of the SUM entry itself
     /// for an unqualified operand, ANOTHER report's when SR7's report-name qualifier says so (§2023:13.18.54.4 GR7c.2):
     /// the GENERATE that adds is then executed against that report's engine).</summary>
     public ReportModel? Owner { get; set; }
 
-    /// <summary>The operand as written — the form every diagnostic about it quotes, read through the one decomposition of a written
-    /// report-group reference (<see cref="ReportGroupResolution.Words"/>) that the lookup reads, so the quote and the candidates
-    /// cannot disagree about the head or the qualifier.</summary>
-    public override string ToString() => ReportGroupResolution.Words(Ctx) switch
-    {
-        (var head, null) => head,
-        (var head, var qualifier) => $"{head} OF {qualifier}",
-        null => Ctx.GetText(),
-    };
+    /// <inheritdoc/>
+    public override string ToString() => Written;
 }
 
 /// <summary>
@@ -991,7 +907,7 @@ public closed class ReportEntryFamily
     public required ReportModel Report { get; init; }
 
     /// <summary>The written entry (one of <see cref="ReportModel.WrittenEntries"/>) whose occurrences the family gathers.</summary>
-    public required Core.ReportGroupEntryContext Entry { get; init; }
+    public required ReportEntry Entry { get; init; }
 
     /// <summary>The report group description (the 01-level entry and everything under it) the entry is part of —
     /// §2023:13.18.54.3 SR4 b)/c) ask whether data-name-1 and the subject share one, and SR4 f) asks its TYPE.</summary>
@@ -1066,9 +982,9 @@ public closed class ReportEntryFamily
 /// <see cref="Category"/> is its PICTURE's category, which SR4's "numeric data item" asks.</summary>
 public sealed class ReportSourceFamily : ReportEntryFamily
 {
-    /// <summary>The category of the entry's PICTURE, read off the item the entry describes (<see cref="ReportModel.ItemOf"/>);
+    /// <summary>The category of the entry's PICTURE, read off the item the entry describes (<see cref="ReportEntry.Item"/>);
     /// null when it has none or none that analyzed.</summary>
-    public PicCategory? Category => Report.ItemOf(Entry)?.Pic?.Category;
+    public PicCategory? Category => Entry.Item?.Pic?.Category;
 }
 
 /// <summary>
@@ -1111,25 +1027,17 @@ public sealed class ReportItemOccurrence : IReportPresence
     /// <summary>Those of the counters the SOURCE operand names — whose value is the entry's own occurrence's
     /// (§2023:13.18.64.4 GR3: FROM for the first, BY added for each later one), a compose-local when the entry prints. The
     /// emitter gives a rolled addition of such an operand the same locals for the occurrence it adds.</summary>
-    internal IReadOnlyList<ReportVaryingModel> CountersNamed()
-    {
-        Antlr4.Runtime.Tree.IParseTree? operand = Source switch
-        {
-            FieldReferenceSource reference => reference.Ref,
-            FieldComputeSource compute => compute.Ctx,
-            _ => null,   // a counter's occurrence, a VALUE literal
-        };
-        return operand is null ? [] : [.. Varyings.Select(u => u.Counter).Where(c => ReportGroupRules.HasWord(operand, c.Name))];
-    }
+    internal IReadOnlyList<ReportVaryingModel> CountersNamed() =>
+        Source?.Words is { } operand ? [.. Varyings.Select(u => u.Counter).Where(c => operand.Contains(c.Name))] : [];
 
     // A SUM entry's chain IS its counter occurrence's (the same lists, so the engine's reset and a rolled addition
     // read one answer); a SOURCE / VALUE entry owns its own.
-    private readonly List<CobolParserCore.ConditionContext> _presentWhenCtxs = [];
+    private readonly List<ReportPresentWhen> _presentWhenClauses = [];
     private readonly List<BoundCondition> _presentWhen = [];
     private readonly List<ReportRepetitionGuard> _guards = [];
 
-    /// <summary>The PRESENT WHEN conditions 01 → entry as captured parse contexts (§2023:13.18.41.4 GR2b).</summary>
-    public List<CobolParserCore.ConditionContext> PresentWhenCtxs => Sum?.PresentWhenCtxs ?? _presentWhenCtxs;
+    /// <summary>The PRESENT WHEN conditions 01 → entry as written (§2023:13.18.41.4 GR2b).</summary>
+    public List<ReportPresentWhen> PresentWhenClauses => Sum?.PresentWhenClauses ?? _presentWhenClauses;
 
     /// <summary>The same chain bound in the procedure phase.</summary>
     public List<BoundCondition> PresentWhen => Sum?.PresentWhen ?? _presentWhen;
@@ -1139,7 +1047,7 @@ public sealed class ReportItemOccurrence : IReportPresence
 
     /// <summary>The occurrence's entry when it carries a GROUP INDICATE clause, which can declare the addend absent
     /// (<see cref="IReportPresence.IndicatedBy"/>); null for a SUM entry, which cannot carry one (§2023:13.18.28.3 SR1).</summary>
-    public CobolParserCore.ReportGroupEntryContext? IndicatedBy { get; set; }
+    public ReportEntry? IndicatedBy { get; set; }
 
     /// <summary>The value one rolled addition adds, bound in the procedure phase: the counter occurrence's content, or
     /// the SOURCE / VALUE operand as a number. Null when the operand was refused (reported where it was).</summary>
@@ -1235,7 +1143,7 @@ public sealed class ReportSumModel : IReportPresence
     /// <summary>The counters <paramref name="addend"/> names, so that the item it adds is the one of this counter's own occurrence:
     /// the addition declares the counters before it reads the addend.</summary>
     internal IReadOnlyList<ReportVaryingModel> CountersNamedBy(ReportSumAddend addend) =>
-        [.. Varyings.Select(u => u.Counter).Where(c => ReportGroupRules.HasWord(addend.Ctx, c.Name))];
+        [.. Varyings.Select(u => u.Counter).Where(c => addend.Words.Contains(c.Name))];
 
     /// <summary>The RESET ON operand as written (§2023:13.18.54.3 SR8 — data-name-3 "may be qualified and
     /// reference-modified"; it "shall be an operand of the CONTROL clause of the current report description").
@@ -1243,17 +1151,17 @@ public sealed class ReportSumModel : IReportPresence
     public ReportControlRef? ResetOperand { get; set; }
     public bool ResetFinal { get; set; }
 
-    /// <summary>The RESET phrase as written, where a diagnostic about its operand stands; null when none.</summary>
-    public CobolParserCore.ReportSumResetContext? ResetAt { get; set; }
+    /// <summary>Where the RESET phrase stands, the position of a diagnostic about its operand; unset when none.</summary>
+    public DiagnosticCursor ResetAt { get; set; }
 
-    /// <summary>The clause's ROUNDED phrase (§2023:13.18.54.2's trailing <c>[ rounded-phrase ]</c>, §2023:14.7.4), or null.
+    /// <summary>Whether the clause has the ROUNDED phrase (§2023:13.18.54.2's trailing <c>[ rounded-phrase ]</c>, §2023:14.7.4).
     /// §2023:13.18.54.4 GR4: "If the ROUNDED phrase is specified …, the content of the sum counter is computed
     /// according to the general rules for the COMPUTE statement with the ROUNDED phrase" — the phrase governs the
     /// counter's delivery to the printable item, which is why §2023:13.18.54.3 SR3 admits it only with a COLUMN
-    /// clause. Null (no phrase) ⇒ the transfer truncates (§2023:14.7.4.3 GR2).</summary>
-    public Core.RoundedPhraseContext? Rounded { get; set; }
+    /// clause. No phrase ⇒ the transfer truncates (§2023:14.7.4.3 GR2).</summary>
+    public bool HasRoundedPhrase { get; set; }
 
-    /// <summary>The rounding mode <see cref="Rounded"/> selects (§2023:14.7.4.3), resolved in the procedure phase
+    /// <summary>The rounding mode the ROUNDED phrase selects (§2023:14.7.4.3), resolved in the procedure phase
     /// through the ONE <c>ArithmeticReceiverBinder.RoundingOf</c>.</summary>
     public WiseOwl.Cobol.Runtime.CobolRounding Rounding { get; set; } = WiseOwl.Cobol.Runtime.CobolRounding.Truncation;
     /// <summary>The resolved RESET control level; −1 = no RESET phrase (reset where printed, GR2).</summary>
@@ -1269,7 +1177,7 @@ public sealed class ReportSumModel : IReportPresence
     /// <summary>The SUM entry's FULL PRESENT WHEN chain (01 → entry). When any condition is false at a group
     /// presentation the counter is neither printed nor reset for that instance (ISO §2023:13.18.41.4 GR3g /
     /// §2023:13.18.54.4 GR10) — the engine consults the AND of these per presentation.</summary>
-    public List<CobolParserCore.ConditionContext> PresentWhenCtxs { get; } = [];
+    public List<ReportPresentWhen> PresentWhenClauses { get; } = [];
     public List<BoundCondition> PresentWhen { get; } = [];
 
     /// <summary>The VARYING counters a PRESENT WHEN condition of this entry's chain names, as the uses to declare when the
@@ -1289,5 +1197,5 @@ public sealed class ReportSumModel : IReportPresence
     public List<ReportRepetitionGuard> RepetitionGuards { get; } = [];
 
     /// <summary>Always null: a SUM entry cannot carry a GROUP INDICATE clause (§2023:13.18.28.3 SR1).</summary>
-    public CobolParserCore.ReportGroupEntryContext? IndicatedBy { get; set; }
+    public ReportEntry? IndicatedBy { get; set; }
 }

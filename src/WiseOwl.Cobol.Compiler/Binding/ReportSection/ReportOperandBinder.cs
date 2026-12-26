@@ -4,11 +4,14 @@ using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Expressions;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
+
+using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportGroupRules;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
@@ -47,7 +50,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// (<see cref="DataItem.SubscriptLevels"/>) are the ordinary ones.</para>
     /// </summary>
     internal ReportSumFamily SumFamilyOf(Core.ReportGroupEntryContext ge, string? entryName, string? picText,
-        int columnCount, List<(int Level, Core.ConditionContext? Cond, int Reps, string? Name)> chain,
+        int columnCount, List<(int Level, ReportPresentWhen? Cond, int Reps, string? Name)> chain,
         ReportModel model, ReportGroupBuild st)
     {
         if (st.SumFamilies.TryGetValue(ge, out var known)) return known;
@@ -86,7 +89,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         {
             Name = entryName,
             Report = model,
-            Entry = ge,
+            Entry = _d.ClauseSyntax.EntryOf(ge),
             Group = st.Group!,
             BaseId = baseId,
             Repetitions = [.. st.Repetitions.Select(f => f.Spec)],
@@ -114,7 +117,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
             SkeletonWhere = sumWhere,
         };
         st.SumFamilies[ge] = family;
-        model.Describe(ge, family.Register);   // §2023:13.18.54.4 GR5: the entry's data-name names the counter
+        family.Entry.Describe(family.Register);   // §2023:13.18.54.4 GR5: the entry's data-name names the counter
         model.SumFamilies.Add(family);
         model.EntryFamilies.Add(family);
         // §2023:13.18.54.4 GR5 — a data-name immediately after the level number names THE COUNTER. Publish it into
@@ -132,7 +135,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// <see cref="SumFamilyOf"/>: the same repetition geometry, so a rolled total maps an addend's occurrences onto a
     /// counter's by one arithmetic (§2023:13.18.54.4 GR8).</summary>
     internal ReportSourceFamily SourceFamilyOf(Core.ReportGroupEntryContext ge, string? entryName, int columnCount,
-        List<(int Level, Core.ConditionContext? Cond, int Reps, string? Name)> chain,
+        List<(int Level, ReportPresentWhen? Cond, int Reps, string? Name)> chain,
         ReportModel model, ReportGroupBuild st)
     {
         if (st.SourceFamilies.TryGetValue(ge, out var known)) return known;
@@ -140,7 +143,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         {
             Name = entryName,
             Report = model,
-            Entry = ge,
+            Entry = _d.ClauseSyntax.EntryOf(ge),
             Group = st.Group!,
             Repetitions = [.. st.Repetitions.Select(f => f.Spec)],
             Columns = Math.Max(1, columnCount),
@@ -160,8 +163,8 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// asks of data-name-1 — the conditions of every enclosing entry and of its own, its GROUP INDICATE clause
     /// (<paramref name="indicatedBy"/>) and this replay's OCCURS … DEPENDING tests — exactly as a SUM entry's counter carries them (GR10).</summary>
     internal void RecordSourceOccurrences(ReportSourceFamily family, IReadOnlyList<ReportFieldSource> operands,
-        int placements, Core.ConditionContext? ownCond, ReportGroupBuild st, IReadOnlyList<ReportVaryingUse> varyings,
-        ReportModel model, int? firstOrdinal = null, Core.ReportGroupEntryContext? indicatedBy = null)
+        int placements, ReportPresentWhen? ownCond, ReportGroupBuild st, IReadOnlyList<ReportVaryingUse> varyings,
+        ReportModel model, int? firstOrdinal = null, ReportEntry? indicatedBy = null)
     {
         for (int j = 0; j < Math.Max(1, placements); j++)
         {
@@ -193,8 +196,20 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         // §2023:13.18.53.3 SR5 makes an identifier-1 written WITH the ROUNDED phrase an arithmetic-expression, so the
         // two forms merge here and GR2's COMPUTE governs both.
         if (SourceIdentifierOf(op) is not { } identifier || rounded is not null)
-            return new FieldComputeSource(op, WrittenSource.Of(op)) { Rounded = rounded };
-        return new FieldReferenceSource(identifier, WrittenSource.Of(op));
+        {
+            var expression = new FieldComputeSource(WrittenSource.Of(op))
+            {
+                At = ExpansionToken.CursorOf(op.Start), Words = WordsOf(op), HasRoundedPhrase = rounded is not null,
+            };
+            _d.ClauseSyntax.SourceExpressions.Add(expression, (op, rounded));
+            return expression;
+        }
+        var reference = new FieldReferenceSource(WrittenSource.Of(op))
+        {
+            At = ExpansionToken.CursorOf(identifier.Start), Words = WordsOf(identifier), IsDataReference = identifier is Core.DataReferenceContext,
+        };
+        _d.ClauseSyntax.SourceIdentifiers.Add(reference, identifier);
+        return reference;
     }
 
     /// <summary>ISO §2023:13.18.53.3 SR7 — "If the SOURCE clause has more than one operand of which at least one is an
@@ -325,12 +340,15 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
                     + "'s transfer of the sum counter to the "
                     + "printable item, and this entry defines none.");
             else
-                sum.Rounded = rnd;
+            {
+                sum.HasRoundedPhrase = true;
+                _d.ClauseSyntax.SumRoundedPhrases.Add(sum, rnd);
+            }
         }
         // §2023:13.18.54.2 — the RESET phrase sits OUTSIDE the repeated SUM … UPON group, so the clause has at most one.
         if (clause.reportSumReset() is { } reset)
         {
-            sum.ResetAt = reset;
+            sum.ResetAt = ExpansionToken.CursorOf(reset.Start);
             if (reset.FINAL() is not null) sum.ResetFinal = true;
             else if (reset.dataReference() is { } rref)
                 sum.ResetOperand = _controls.ControlOperandRef(rref, DiagnosticCatalog.ReportResetNotControlOperand,
@@ -359,12 +377,14 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     private ReportSumAddend SumAddendRef(Core.ReportValueOperandContext op, ReportModel model)
     {
         string written = WrittenSource.Of(op);
-        if (IdentifierOperandOf(op) is not { } dref)
-            return new ReportSumAddend { Ctx = op, Reference = null, Operand = new WrittenDataName(""), Written = written };
+        var dref = IdentifierOperandOf(op);
         var addend = new ReportSumAddend
         {
-            Ctx = op, Reference = dref, Operand = DataNameOperands.KeyReference(dref), Written = written,
+            At = ExpansionToken.CursorOf(op.Start), Words = WordsOf(op), IsExpression = dref is null,
+            Operand = dref is null ? new WrittenDataName("") : DataNameOperands.KeyReference(dref), Written = written,
         };
+        _d.ClauseSyntax.SumAddends.Add(addend, (op, dref));
+        if (dref is null) return addend;
         if (RefModBinder.SuffixParts(dref).RefMods.Count > 0)
         {
             Edition.Error(DiagnosticCatalog.ReportSumAddendNotNumeric, $"RD '{model.DisplayName}': SUM addend '{written}' is reference-modified. "
@@ -413,7 +433,9 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
                 + ", which is one qualifier" + Edition.Edition.Cite("", " (§2023:8.4.2.2.2 Format 1)", y2002: " (§2002:8.4.1.1.1 Format 1)", y2014: " (§2014:8.4.1.1.1 Format 1)") + ".");
             return null;
         }
-        return new ReportDetailRef { Ctx = dref };
+        var detail = new ReportDetailRef { At = ExpansionToken.CursorOf(dref.Start), Written = ReportGroupResolution.Written(dref) };
+        _d.ClauseSyntax.UponOperands.Add(detail, dref);
+        return detail;
     }
 
     /// <summary>The SUM clause's ROUNDED rule's clause: §2014:13.18.54.2 at 2014, §2023:13.18.54.3 otherwise (asked from 2014 only,
@@ -485,7 +507,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// the number of repetitions of any number of successive repeating entries at higher levels" straight off
     /// the scope stack.</summary>
     internal static List<int> RepetitionChain(List<ReportColumnSpec> columns, ReportOccursSpec? occurs,
-        List<(int Level, Core.ConditionContext? Cond, int Reps, string? Name)> chain)
+        List<(int Level, ReportPresentWhen? Cond, int Reps, string? Name)> chain)
     {
         var reps = new List<int>(chain.Count + 1) { EntryRepetitions(columns, occurs) };
         for (int i = chain.Count - 1; i >= 0; i--) reps.Add(chain[i].Reps);

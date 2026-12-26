@@ -32,6 +32,7 @@ public sealed class ReportOperandListDriftTests
         Columns = Enumerable.Range(1, columns).Select(c => new ReportColumnSpec(false, c * 5)).ToList(),
         PrintItem = new DataItem { Level = 3, ClrName = "_t", CobolName = "T" },
         Sources = sources,
+        Entry = new ReportEntry { Level = 3, At = default, Qualification = [], IsSumCounter = false, Format = ReportEntryFormat.Elementary },
     };
 
     /// <summary>ISO §2023:13.18.63.4 GR23 / §2023:13.18.53.4 GR4, sentence 1: successive operands go to successive

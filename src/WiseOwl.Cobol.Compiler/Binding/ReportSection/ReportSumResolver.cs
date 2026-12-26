@@ -74,11 +74,12 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
     /// <c>SUM WS-TXT</c> over a <c>PIC X(6)</c> holding "123456" totalled 123456 per GENERATE, silently.</item>
     /// </list>
     /// The SUBSCRIPT is deliberately absent from this method: the arm choice is about the base name, and the
-    /// subscript is evaluated by <c>ArithmeticExpressionBinder</c> in the procedure phase off <see cref="ReportSumAddend.Ctx"/>.</summary>
+    /// subscript is evaluated by <c>ArithmeticExpressionBinder</c> in the procedure phase off <see cref="ClauseSyntax.SumAddends"/>.</summary>
     internal void ResolveSumAddend(ReportSumAddend addend, ReportSumTerm term, ReportSumModel sum, ReportModel model)
     {
         if (addend.Rejected) return;
-        using var addendAt = Edition.At(addend.Ctx);   // every rule below is about this addend as written
+        var (operand, written) = _d.ClauseSyntax.SumAddends[addend];
+        using var addendAt = Edition.At(addend.At);   // every rule below is about this addend as written
         addend.Rejected = true;   // cleared only by the one success path at the end
         // ⛔ AN ARITHMETIC-EXPRESSION ADDEND TAKES SR6, NOT SR4/SR5 (ISO §2023:13.18.54.3 SR6 — "If the addend is
         // arithmetic-expression-1, any identifiers it contains may reference entries in any section of the data
@@ -87,7 +88,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         // is SR6's — does any identifier in it name a report-section item?
         if (addend.IsExpression)
         {
-            if (_names.ReportSectionNameIn(addend.Ctx, varyingOf: model) is { } rsName)
+            if (_names.ReportSectionNameIn(operand, varyingOf: model) is { } rsName)
             {
                 Edition.Error(DiagnosticCatalog.ReportExpressionOperandSection, $"RD '{model.DisplayName}': SUM addend "
                     + $"'{addend.Written}' contains '{rsName}', which names a report section item. If the addend "
@@ -104,9 +105,9 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         // §2023:8.4.3.14.3 SR1 — a bare LINAGE-COUNTER addend names no data item, so the lookup below would answer "does
         // not resolve" under SR5, a sentence about a different rule. The expression forms bind through
         // CounterResolver.LinageFileOf, which asks the same rule by binding context.
-        if (addend.Reference?.LINAGE_COUNTER() is not null)
+        if (written?.LINAGE_COUNTER() is not null)
         {
-            DataNameOperands.ReportLinageCounterOutsideProcedure(Edition, addend.Ctx, $"RD '{model.DisplayName}': SUM addend", addend.Written);
+            DataNameOperands.ReportLinageCounterOutsideProcedure(Edition, operand, $"RD '{model.DisplayName}': SUM addend", addend.Written);
             return;
         }
         // SR4's data-name-1 — a report-section item: a name ALSO declared in ordinary storage resolves THERE
@@ -127,14 +128,14 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
             // A word that names no data item may be a function written without FUNCTION, or a property of an object (COBOL-2002): the
             // procedure phase's one identifier resolution binds the addend, asks its class, and reports a word that is none of them.
             // A name the report section declares (a VARYING counter) is that declaration, which SR5 refuses.
-            if (addend.Reference is { } reference && reference.Register() == SpecialRegister.None
-                && _names.ReportSectionNameIn(addend.Ctx, varyingOf: model) is null
+            if (written is { } reference && reference.Register() == SpecialRegister.None
+                && _names.ReportSectionNameIn(operand, varyingOf: model) is null
                 && ConstructRegistry.IsAvailable(Edition.Edition, Constructs.RepositoryFunction2002))
             {
                 addend.Rejected = false;
                 return;
             }
-            if (addend.Reference?.cobolWord()?.GetText() is { } refusedName
+            if (written?.cobolWord()?.GetText() is { } refusedName
                 && Edition.NoteCauseReportedAtEntry(_d.Symbols.Reports.RefusedEntriesOf(refusedName))) return;
             Edition.Error(DiagnosticCatalog.ReportSumAddendUnresolved, $"RD '{model.DisplayName}': SUM addend '{addend.Written}' does not resolve "
                 // At 85 the rule is the SUM clause's SR1: "If identifier-1 is defined in the Report Section, identifier-1 must
@@ -190,10 +191,10 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
     private void ResolveRolledAddend(ReportSumAddend addend, ReportSumTerm term, ReportSumModel sum, ReportModel model)
     {
         var target = sum.Family;
-        if (!_rolledAddendEntries.TryGetValue(addend.Ctx, out var data))
+        if (!_rolledAddendEntries.TryGetValue(_d.ClauseSyntax.SumAddends[addend].Operand, out var data))
         {
-            using var at = Edition.At(addend.Ctx);
-            _rolledAddendEntries[addend.Ctx] = data = ScreenRolledAddend(addend, term, target, model);
+            using var at = Edition.At(addend.At);
+            _rolledAddendEntries[_d.ClauseSyntax.SumAddends[addend].Operand] = data = ScreenRolledAddend(addend, term, target, model);
         }
         if (data is null) return;   // refused, and said so once
         var targetCoordinates = target.CoordinatesOf(sum.Id - target.BaseId);
@@ -245,7 +246,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         string where = $"RD '{model.DisplayName}': SUM addend '{addend.Written}'";
         // The entry the word names — the qualifiers are consumed against each entry's own hierarchy, the REPORT-name
         // last (§2023:8.4.2.2.3 SR4, §2023:8.4.2.2.2 Format 1), exactly as a sum counter's reference is.
-        IReadOnlyList<ReportEntryFamily> candidates = addend.Reference is { } written
+        IReadOnlyList<ReportEntryFamily> candidates = _d.ClauseSyntax.SumAddends[addend].Reference is { } written
             && _d.Symbols.Identify(written, NameClasses.ReportSumOperand, report: true)?.Symbol is { } named
             ? named.Hits : [];
         // §2023:8.4.2.2.3 SR1 — the ONE verdict counts the entries and owns the disposition and the edition's rule:
@@ -300,7 +301,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         }
         // SR4 — "If it is associated with an OCCURS clause, it shall be specified without the subscripting normally
         // required": the reference names the WHOLE repeating item, and GR8 says how its occurrences are added.
-        if (addend.Reference is { } reference && RefModBinder.SuffixParts(reference).Subscripts.Count > 0)
+        if (_d.ClauseSyntax.SumAddends[addend].Reference is { } reference && RefModBinder.SuffixParts(reference).Subscripts.Count > 0)
         {
             Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"{where} is subscripted: " + Edition.Edition.Cite(
                 // A sum counter is the one report section addend of COBOL-85, and no report group entry of that edition is a table element.
@@ -434,7 +435,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
             if (at >= 0)
             {
                 var cycle = path.Skip(at).Append(f).Select(x => $"'{x.Name ?? "FILLER"}' of report '{x.Report.DisplayName}'");
-                using var cycleAt = Edition.At(firstAddend[f].Ctx);
+                using var cycleAt = Edition.At(firstAddend[f].At);
                 Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, "a chain of SUM data-name-1 references never terminates: "
                     + $"{string.Join(" → ", cycle)} — any chain of reference shall terminate at an entry that does not contain a SUM "
                     + $"clause referring to a data-name-1 defined in the report section ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.52.2 SR3e", "§2023:13.18.54.3 SR4e", y2014: "§2014:13.18.54.2 SR4e")})");
@@ -457,14 +458,14 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
     internal void ResolveUponDetail(ReportDetailRef det, ReportModel model)
     {
         string where = $"RD '{model.DisplayName}': the UPON operand '{det}'";
-        using var uponAt = Edition.At(det.Ctx);   // the operand as written
+        using var uponAt = Edition.At(det.At);   // the operand as written
         // ⛔ §1985:XIII.3.19.3 SR2 — "Data-name-1 must be the name of a detail report group described in the same report as
         // the control footing report group in which the SUM clause appears": SR2 restricts what the name may DENOTE; it does
         // not make a nonunique name unique, so the name resolves across the unit at every edition ("For each nonunique
         // user-defined name that is explicitly referenced, uniqueness must be established through a sequence of qualifiers
         // which precludes any ambiguity of reference", §1985:IV.4.3.8.1 SRL2.1) and below 2002 a detail of ANOTHER report is
         // then refused by name. COBOL-2002's SR7 lets the report-name qualifier name any report.
-        var match = ReportGroupResolution.Resolve(_d, det.Ctx, where, out var owner, out var group, NameReach.Own, preferred: model);
+        var match = ReportGroupResolution.Resolve(_d, _d.ClauseSyntax.UponOperands[det], where, out var owner, out var group, NameReach.Own, preferred: model);
         if (match == ReportGroupResolution.Match.Ambiguous) return;   // COBOL1920 is reported; binding its first candidate cascades
         if (match == ReportGroupResolution.Match.None)
         {

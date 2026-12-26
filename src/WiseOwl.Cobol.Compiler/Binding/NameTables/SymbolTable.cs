@@ -54,7 +54,7 @@ public sealed class SymbolTable
         Procedures = new ProcedureNames(Entries);
         Prototypes = new PrototypeNames(Entries);
         Files = new FileNames(Entries, data.State.Files, data.State.Inherited);
-        Reports = new ReportNames(Entries, data.State.Reports, data.State.Require, data.Edition.DialectLevel);
+        Reports = new ReportNames(Entries, data.ClauseSyntax, data.State.Reports, data.State.Require, data.Edition.DialectLevel);
         Constants = new ConstantNames(Entries, MethodTiers, () => data.Oo.CurrentMethodScope,
             d => data.Constants.BindDeclaredConstant(d, demanded: true));
         Types = new TypeNames(Entries, MethodTiers, data.State.Forest, data.ScopeOf, () => data.ActiveScope, NearerNameOfAnotherClassHides);
@@ -239,8 +239,8 @@ public sealed class SymbolTable
     {
         var names = new List<string>();
         foreach (var entry in model.NamedEntries)
-            if (!DataNames.DeclaresOwnDataName(entry.Name) && !names.Contains(entry.Name, CobolNames.Comparer))
-                names.Add(entry.Name);
+            if (entry.Name is { } name && !DataNames.DeclaresOwnDataName(name) && !names.Contains(name, CobolNames.Comparer))
+                names.Add(name);
         return names;
     }
 

@@ -1,8 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.Binding.ReportSection;
-using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -15,8 +13,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 public interface IReportPresence
 {
     /// <summary>The PRESENT WHEN conditions, outermost first, AND-composed.</summary>
-    List<CobolParserCore.ConditionContext> PresentWhenCtxs { get; }
-    /// <summary>The same chain bound in the procedure phase, parallel to <see cref="PresentWhenCtxs"/>. One written clause is one condition of every chain it is
+    List<ReportPresentWhen> PresentWhenClauses { get; }
+    /// <summary>The same chain bound in the procedure phase, parallel to <see cref="PresentWhenClauses"/>. One written clause is one condition of every chain it is
     /// composed into, bound once per occurrence of a VARYING counter it names (<c>ReportWriterBinder.BindReportGroupClauses</c>).</summary>
     List<BoundCondition> PresentWhen { get; }
     /// <summary>The VARYING uses the chain needs declared when it is evaluated (none when it names no counter).</summary>
@@ -27,7 +25,7 @@ public interface IReportPresence
     /// (§2023:13.18.28.4 GR1) whose condition is the report engine's state and not a <see cref="PresentWhen"/> condition. A printable field carries it at every
     /// edition; a line and a rolled-total occurrence carry it from COBOL-2002 (<see cref="DialectBehavior.GroupIndicateAsPresentWhen"/>), because the 1985 clause
     /// supplies spaces and leaves the entry in place (§1985:XIII.3.13.4 GR1).</summary>
-    CobolParserCore.ReportGroupEntryContext? IndicatedBy { get; set; }
+    ReportEntry? IndicatedBy { get; set; }
     /// <summary>The VARYING uses condition <paramref name="i"/> of the chain names, those of <see cref="PresentCounters"/> it reads.</summary>
-    IEnumerable<ReportVaryingUse> CountersNamedBy(int i) => PresentCounters.Where(u => ReportGroupRules.HasWord(PresentWhenCtxs[i], u.Counter.Name));
+    IEnumerable<ReportVaryingUse> CountersNamedBy(int i) => PresentCounters.Where(u => PresentWhenClauses[i].Words.Contains(u.Counter.Name));
 }
