@@ -589,8 +589,7 @@ Draft 6 re-modelled them from the code after the fifth refuter, G2):
   data phases have frozen (`UnitDataBinder.Bind`): it adds the containers' GLOBAL files to `FilesByName` by
   `TryAdd` (a local declaration shadows) and their other files to `ContainerLocalFiles`; inherits their GLOBAL reports
   (`SymbolTable.InheritReport`, listing step 6b slice 5) and GLOBAL subtrees with their depth (`InheritGlobalSubtree`: `ByName`, `Conditions`,
-  `IndexNames`, `_capacityRegisters`) and bridges; marks the formals' omitted-argument guards (`MarkFormals`);
-  and drops the inherited constants a nearer name hides (`DropShadowedConstants`), nearest container first. Its seed
+  `IndexNames`, `_capacityRegisters`) and bridges; and marks the formals' omitted-argument guards (`MarkFormals`). Its seed
   half runs before `data.Bind` (`InheritGlobalConstants`, `InheritGlobalTypeDecls`, `ReserveInheritedMemberNames`,
   `UnitDataBinder.Bind`), because the child's first phase reads it.
 *Target types.* Binder state takes the shapes the code already has. A **value slice** is a record of the facts ONE phase
@@ -700,21 +699,22 @@ the symbol table's type-name lookup (`SymbolTable.TypeDeclarationNamed`) — whi
 `InheritStep.Seed` writes the seed part at a phase before the first data phase, `GlobalsSeeded`; `InheritStep.Merge`
 writes the rest at `GlobalsInherited`, after the last data phase and before ProcedureBound: the formals'
 omitted-argument guards (`MarkFormals`, a write to the formals' items, ordered by the step as today), the GLOBAL
-bridges and the drop of an inherited constant a nearer data-name hides. A container's GLOBAL reports and GLOBAL data
-subtrees are made visible INSIDE the unit's declaration half (`ReportSectionBinder.InheritContainerReports`,
-`InheritContainerGlobalData`), because the unit's own FILE STATUS, KEY, DEPENDING ON and ASSIGN
-USING clauses name them, so the step offers them in its seed half rather than merging them after the data phases. The
+bridges. A container's GLOBAL reports and GLOBAL data
+subtrees are made visible in the seed half (`ReportSectionBinder.InheritContainerReports`,
+`InheritContainerGlobalData`), because the clauses of the unit's own data division name them: FILE STATUS, KEY, DEPENDING ON, ASSIGN
+USING, and a SAME AS or LENGTH OF read while the entries bind. The
 inherited constant-names are the symbol table's (`SymbolTable.InheritConstants`, each with its container's depth, written by
-the seed half from the container's table and read by `SymbolTable.Identify`'s constant arm after the unit's own entries, a
-declared local entry hiding them structurally; listing step 6b slice 3, kb/Work PB5932), and `InheritStep.DropShadowed` (the merge half, and
-`OoDriver` for a class half) drops those a nearer name hides and hides the inherited symbolic-characters; the inherited
-subtrees join its own name indexes with their depth. `ConstantEntryBinder` (`DataBinder.Constants`) declares the unit's
+the seed half from the container's table and read by `SymbolTable.Identify`'s constant arm after the unit's own entries; listing step 6b
+slice 3, kb/Work PB5932); the inherited
+subtrees join its own name indexes with their depth. A nearer declaration hides an inherited name of any class at the lookup, by the one
+rule `SymbolTable.NearerNameHides` (§2023:8.4.6.2.1 GR3): the step drops nothing, and the words the unit's own divisions declare
+(`DeclaredWords`, read before anything binds) answer for an entry still to bind. `ConstantEntryBinder` (`DataBinder.Constants`) declares the unit's
 constant entries, binds each in order or on demand and reports a cycle; one job per type: it constructs the
 operand evaluators `ConstantOperandEvaluator` (AS literal-1, AS arithmetic-expression-1, FROM) and `ConstantLengthOperand`
 (LENGTH OF, BYTE-LENGTH OF), and `IntegerOperandConstants` (`DataBinder.IntegerOperands`) reads an integer constant-name in an
 `integer-n` position and a PICTURE repetition. The CONSTANT RECORD subtree walk is the data item's own
 (`DataItem.IsWithinConstantRecord`, a parent-chain walk that reads no binder state) and its receiving prohibition is the
-receiving chokepoint's (`ReceivingOperandBinder.ConstantStoreProhibition`), and `DeclaredNearerThan` lives with the name classes (`DataBinder.NonDataNames.cs`).
+receiving chokepoint's (`ReceivingOperandBinder.ConstantStoreProhibition`).
 A pass declares its views on its `IBindPass` class, and `ValidateDag` checks
 the declarations against the phase order at startup: a value slice is written only in its phase and read only after
 it; a fact set is appended only in a phase that declares it, read early only by a pass that says so, and read whole
@@ -1515,7 +1515,7 @@ diagnostic; steps 3, 4 and 7 change how an answer is typed, found or reported, n
     (over `ElementEntries`, `MethodTiers` and the `ForestSlice`, with the active scope, the watermark gate and the bound methods' scopes
     as delegates). The element's table composes them as `Types`, `Indexes` and `CapacityRegisters`. *As built:* the two questions
     `IndexNames` asks that are not its own are handed to it once, at construction: the SR6 qualifier chain (`SymbolTable.IndexQualifierChainMatches`,
-    until step 12's `QualifierChains`) and the cross-class hide (`NearerNameOfAnotherClassHides`, until step 13's `NameSet`), so no
+    until step 12's `QualifierChains`) and the hide by a nearer name (`NearerNameHides`), so no
     lookup allocates a delegate. `IndexCandidates` takes the reference's `CobolName` (its `Word` is the written spelling), and the
     name set's register row reads `NearestCapacityRegisterTable` as a depth and a line, so neither string-taking member gives a binder
     symbol (rule (3)). §2023:13.18.38.3 SR30's duplicate stays the element's (`DuplicatesCapacityRegister`): its name half is
