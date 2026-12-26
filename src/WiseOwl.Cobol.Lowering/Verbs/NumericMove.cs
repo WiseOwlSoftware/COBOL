@@ -701,7 +701,7 @@ internal static class NumericMove
     /// scale, truncating on either end (§2023:14.6.8.2 GR4), and keeps the receiver's digits; an unsigned 16-byte sender's <c>UInt128</c> enters <c>CobolNum.StoreU</c>, the
     /// unsigned-wide lane's store. A <c>long</c> or <c>ulong</c> carrier takes the result through <c>Int128</c>'s explicit narrowing, exact since the stored value fits the
     /// receiver's digits; a <c>UInt128</c> carrier through <c>Int128</c>'s explicit operator to <c>UInt128</c>, the reinterpretation of the container's bits the text writes
-    /// as <c>unchecked((UInt128)(…))</c>: the compilation checks no overflow, so the cast calls that same operator (<c>HostEntryEmitter.Unsigned16</c> states it so).
+    /// as <c>unchecked((UInt128)(…))</c>: the compilation checks no overflow, so the cast calls that same operator (<c>HostNumericNodes.Unsigned16</c> states it so).
     /// A sender's <c>long</c> or <c>ulong</c> enters the <c>Int128</c> parameter through <c>Int128</c>'s implicit widening, written explicit as an argument (B2).</summary>
     internal static EmitExpr Stored(EmitBuilder b, NumValue value, EmitExpr profile, PrimitiveType carrier) => NumValue.Narrowed(b, Truncated(b, value, profile), carrier);
 

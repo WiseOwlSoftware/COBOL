@@ -1863,24 +1863,18 @@ binder) and `TerminationStatusBinder` (`TerminationStatus`, which `ControlFlowBi
 `PerformBinder` composes `PerformVaryingBinder`; no caller reaches a binder through `ControlFlowBinder`, which keeps STOP,
 CONTINUE, GO TO, EXIT and IF.
 
-**(15) `WiseOwl.Cobol.Listing.Html.HtmlListingRenderer`** (one file, a static class with two nested types).
-*Responsibilities, from the members* (`DESIGN-listing.md` section 7.2 describes the page). Five: the page frame (`Write`,
-`Identification`, `Navigation`, and the inline `Style` and `Script`); the link vocabulary, public because the tests address
-the page by it (`SectionId`, `LineId`, `RangeId`, `DiagnosticId`, `InclusionId`, `DataItemId`, `FileEntryId`, `ProgramId`,
-`MethodId`, `SymbolId`, and `NameHref`, where a name's link leads); the markup primitives (`Escape`, `Head`, `Term`, `Cell`,
-`Indented`, `Note`, `Link`, the number writers, and the class-name tables `SpanClass`, `KindClass`, `SeverityClass`); the
-sections, one method per `ListingSection` on the nested visitor `Sections`; and the source section, the nested `SourceWriter`,
-which has state no other section has (the open inclusion blocks, the link memo) and is as long as the other sections together.
-The text listing already has this shape: `TextListingRenderer` beside one type per section (`Listing/Text/`).
-*Target types,* all in `Listing/Html/` (`listing`, which reads no other layer): `HtmlAnchors` (the ids and `NameHref`);
-`HtmlMarkup` (the primitives and the class tables); `HtmlSourceSection` (the nested `SourceWriter`, with `HiddenReason`);
-`HtmlObjectCodeBlock` (`Instructions` and `StretchHeading`, which the object-code section and the source section both print);
-`HtmlListingRenderer` keeps the frame and the section visitor.
-*Seams:* `HtmlAnchors.<Record>Id(int)`, its three prefixes (internal: the section visitor and the source section write them)
-and `HtmlMarkup.<Writer>(TextWriter, …)`, static; `new HtmlSourceSection(document, page, items, methods, lines).Write()`, the
-nested writer's constructor unchanged, which takes what it reads at construction and holds no reference to the renderer.
-*Order:* the vocabulary and the primitives first (leaves: every other part calls them), then the source section and the
-object-code block. *Proof:* §4, through the Unit and Conformance listing tests, which render the page.
+**(15) `WiseOwl.Cobol.Listing.Html.HtmlListingRenderer`** (landed). `HtmlListingRenderer` is the page frame (`Write`,
+`Identification`, `Navigation`, and the inline `Style` and `Script`) and the sections, one method per `ListingSection` on the
+nested visitor `Sections` (`DESIGN-listing.md` section 7.2 describes the page). The text listing has the same shape:
+`TextListingRenderer` beside one type per section (`Listing/Text/`). Beside it in `Listing/Html/` (`listing`, which reads no other
+layer):
+- `HtmlAnchors`: the link vocabulary, public because the tests address the page by it: the id of every record the page anchors, and
+  `NameHref`, where a name's link leads. The three prefixes a writer prints itself are internal.
+- `HtmlMarkup`: the primitives, static over a `TextWriter` (`Escape`, the table, definition, cell, note and link writers, the
+  number and line-number writers), and the class-name tables (`SpanClass`, `KindClass`, `SeverityClass`).
+- `HtmlSourceSection(document, page, items, methods, lines).Write()`: the source section, which has state no other section has (the
+  open inclusion blocks, the link memo). It takes what it reads at construction and holds no reference to the renderer.
+- `HtmlObjectCodeBlock`: a stretch's heading and instructions, which the object-code section and the source section both print.
 
 **(16) `WiseOwl.Cobol.Runtime.DialectBehavior`** (`Control/DialectBehavior.cs`, with `DialectBehaviors`). **Not a god class.**
 The candidate is an `enum`: one member per behaviour change between editions, and its length is the members' documentation,
@@ -1890,26 +1884,22 @@ split would cut a table by size. Two
 things about it are work, and neither is an Extract of this section: the hand-allocated member values and
 `VERSION_CHANGE_REFERENCE.md` rows that collide between branches are a Data-ize the work register holds, and the file's second public type is a §8.2 rule-2 finding for the Move change of its folder.
 
-**(17) `WiseOwl.Cobol.Lowering.PublishedRecordEmitter`** (one file; `DESIGN-external-repository` §4.3 describes the record it
-emits). *Responsibilities, from the members.* The emitter of ONE emitted type, the record struct a host entry publishes for a
-group, and three things that are not emission: the shape facts of a published group (`Renders`, `HoldsComponents`,
-`HoldsSlots`, `ComponentsOf`, `OrdinalWithin`, `MinimumCapacity`, `DependingInRecord`, `RelativeBits`, `Occupies`, `MembersOf`,
-`Width`, `HostTreeType`), static over the description, which `HostEntryEmitter` reads as often as the emitter does; the
-emitted record's method surface (`RecordMethods`: `__Land`, `__Put`, `__PutSlots`, `__TryGet`, `__TryGetDyn`, `__PutDyn`,
-`__Var`, `__Area`, `__TryGetArea`, the accessors and the two fields), which `HostEntryEmitter` constructs to call what this
-emitter declares; and the tree shorthand of its bodies.
-*Target types,* in `Lowering/` (`lowering`): `PublishedRecordShape` (the facts); `PublishedRecordMethods` (the surface, one
-statement of it for the declarer and the caller); `PublishedRecordEmitter` keeps the declaration and its bodies.
-*Seam:* `PublishedRecordShape.Renders` / `HoldsComponents` / `HoldsSlots` / `HostTreeType(…)` and `new
-PublishedRecordMethods(ModuleType self)`, which also declares the emit-type constants the surface is built from; the two
-emitters read both types, and neither new type reads an emitter. `EmitFamilies` assigns the emitter's file to the Repository
-family, and the two new files join that row.
+**(17) `WiseOwl.Cobol.Lowering.PublishedRecordEmitter`** (landed; `DESIGN-external-repository` §4.3 describes the record it
+emits). The emitter of ONE emitted type, the record struct a host entry publishes for a group: the record's declaration and its
+bodies. Beside it in `Lowering/` (`lowering`):
+- `PublishedRecordShape`: the shape facts of a published group, static over the description (`Renders`, `HoldsComponents`,
+  `HoldsSlots`, its members, their ordinals and bit positions, the DEPENDING ON item a table counts by, `HostTreeType`).
+- `PublishedRecordMethods(ModuleType self)`: the emitted record's method surface, one statement of it for the declarer and the
+  caller, with the emit-type constants it is built from. A new emitted member is a row of it and a method of the emitter.
+- `HostNumericNodes`: a fixed-point item at the boundary, its host value landed as the record image and the image decoded, for an
+  elementary formal and a record's member alike.
+
+`HostEntryEmitter` and `PublishedRecordEmitter` both read the three, and none of the three reads an emitter: the host entry builds the
+record's emitter, never the reverse.
 *Not cut further.* The record crosses in three forms (its image, the variable-length carrier, the cell area), and the members
 that emit them (`LandMethod`, `TryGetMethod`, `PutMember`, `GetMember`; `EmitVar`, `PutDyn`, `GetDyn`; `EmitArea`, `PutSlots`)
 are methods of the one declaration over one member walk (`Member`, `Position`, `PutLeaf`, `GetLeaf`, `Loop`, `Each`): a type
-per form would hand each the other's leaf codec. A new crossing form would be the reason to revisit that. One wave.
-*In flight:* the emit-tree conversion adds members to the emitted record; a new one is a row of `PublishedRecordMethods` and a
-method of the emitter.
+per form would hand each the other's leaf codec. A new crossing form would be the reason to revisit that.
 
 **(18) `WiseOwl.Cobol.Lowering.DispatchEmitter`** (one file). *Responsibilities, from the members.* Three: the pc dispatcher of
 a program class or an OO method (`EmitDispatcher` with `Dispatcher`, `EmitDispatchMethod` with `DispatchBody`, and the helpers

@@ -1313,7 +1313,7 @@ ordinally, so a prototype `psub` beside a definition `PSUB` published two classe
 **Every outermost unit publishes its entry, and therefore its record (slice 4).** The record of a program or function is
 anchored on its host-entry class, so a unit without an entry would leave the repository silently. `HostEntryEmitter`'s
 `Published` filter (an outermost unit is skipped when some group formal or RETURNING item has no published record,
-`PublishedRecordEmitter.Renders`) is a withholding no legal source reaches (the binder refuses every variable-length shape the member law refuses, COBOL0853 / COBOL0854). Slice 4
+`PublishedRecordShape.Renders`) is a withholding no legal source reaches (the binder refuses every variable-length shape the member law refuses, COBOL0853 / COBOL0854). Slice 4
 deletes the filter: `EntryUnits` is every outermost unit except a prototype its group also defines, and a group item
 `Renders` refuses is an internal compiler error (`InvalidOperationException` naming the unit and the item), never a
 missing entry. Every outermost unit has exactly one entry class, and the pairing is folded. Should a future shape need a GR13 restriction, it
@@ -2872,7 +2872,7 @@ piece that finds this list incomplete makes the restructuring and corrects the l
    published record struct (`PublishedRecordEmitter`, §4.3) for every group whose members the record image holds: an
    OCCURS DEPENDING ON table (an array of the DEPENDING ON value's entries, `HostLanding.LandedOccurrences`/`TryOccurrences`,
    witnessed by `HostEntryTests`' OCCURS DEPENDING Fact), a strongly-typed group holding pointer or object-reference members
-   (the CALL lane's cell area, `PublishedRecordEmitter.HoldsSlots`, witnessed by the pointer Fact), a variable-length group
+   (the CALL lane's cell area, `PublishedRecordShape.HoldsSlots`, witnessed by the pointer Fact), a variable-length group
    (the CALL lane's variable-length carrier, `PublishedRecordEmitter.EmitVar`, witnessed by `HostEntryTests`'
    variable-length Fact), and a group holding both a variable-length component
    and a reference (the description's own cell area). A group with no main program is a
