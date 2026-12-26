@@ -141,7 +141,7 @@ NO LABEL
 ## Proven by
 
 <!-- generated:proven-by -->
-27 conformance-suite test(s) name a rule of this entry in their header:
+29 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1-use-85`
@@ -168,6 +168,8 @@ NO LABEL
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/r85-value-of-subscripted`
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/r85-value-of-subscripted-control`
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/suite02-value-of-flagged`
+- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/value-of-item-in-the-linkage-section-85`
+- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/value-of-item-in-the-linkage-section-85-control`
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/value-of-item-of-an-index-group-85`
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/value-of-item-of-an-index-group-85-control`
 <!-- /generated:proven-by -->

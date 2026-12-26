@@ -345,7 +345,7 @@ BODIES 6 A 4 B 4
 ## Proven by
 
 <!-- generated:proven-by -->
-115 conformance-suite test(s) name a rule of this entry in their header:
+119 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-index-noninteger-by`
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-index-noninteger-by-control`
@@ -418,6 +418,10 @@ BODIES 6 A 4 B 4
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-paragraph-of-separate-program-control`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-procedure-with-end-perform`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-procedure-with-end-perform-control`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-varying-after-by-alphanumeric-85`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-varying-after-from-alphanumeric-85`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-varying-after-item-alphanumeric-85`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-varying-after-operands-85-control`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-varying-by-alphanumeric-85`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-varying-from-a-group`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-varying-from-a-group-control`

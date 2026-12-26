@@ -346,7 +346,7 @@ TOTAL  400
 ## Proven by
 
 <!-- generated:proven-by -->
-102 conformance-suite test(s) name a rule of this entry in their header:
+104 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-column-without-content`
 - `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-column-without-content-control`
@@ -387,6 +387,8 @@ TOTAL  400
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/line-clause-two-levels-below-a-line-clause-85-control`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/pb7034_line_and_next_group_forms_85`
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/pb5790-report-sign-separate-blank-when-zero-85`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/sum-clause-in-a-report-footing-85`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/sum-clause-in-a-report-footing-85-control`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb7034_report_group_types_85`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf35_07`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-FMT-XIII_3_9_2`
