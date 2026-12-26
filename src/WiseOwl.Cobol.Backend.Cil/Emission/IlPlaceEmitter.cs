@@ -15,12 +15,12 @@ internal sealed class IlPlaceEmitter
     private readonly IlBodyBuilder _il;
     private readonly IlReferences _refs;
     private readonly IlClosureScope _closures;
-    private readonly IlBodyEmitter _expressions;
+    private readonly IlExprEmitter _expressions;
     private readonly Loads _loads;
     private readonly Addresses _addresses;
 
     /// <summary>The places of the body <paramref name="frame"/> is of, their operands pushed by <paramref name="expressions"/>.</summary>
-    public IlPlaceEmitter(IlBodyFrame frame, IlClosureScope closures, IlBodyEmitter expressions)
+    public IlPlaceEmitter(IlBodyFrame frame, IlClosureScope closures, IlExprEmitter expressions)
     {
         (_frame, _il, _refs, _closures, _expressions) = (frame, frame.Il, frame.Refs, closures, expressions);
         _loads = new Loads(this);
