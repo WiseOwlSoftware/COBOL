@@ -86,7 +86,7 @@ internal sealed partial class ReportSectionEmitter
         {
             int evaluated = ecState.ArgumentEvaluations;
             var read = new List<EmitStmt>(Steps(code.Steps));
-            read.Add(b.Return(calls.BoundaryImage(codePlace)));
+            read.Add(b.Return(images.BoundaryImage(codePlace)));
             read = WithoutValue(evaluated, read, CodeWithoutValue, b.Return(b.Call(RuntimeRefs.CobolReport.CodeInForce, Engine(r), I(code.Length))));
             return b.Commented(b.Do(b.Call(RuntimeRefs.CobolReport.SetCode, Engine(r), b.Lambda(null, [], b.Block([.. read]), ReadImage, isStatic: false))), "CODE identifier-1 (§2023:13.18.12.4 GR3)");
         }
@@ -143,7 +143,7 @@ internal sealed partial class ReportSectionEmitter
         : throw new InvalidOperationException($"report {r.Name}: group {gi} is named by a SUM registration before (or without) its construction — the report has no file, which bind refused (§2023:13.18.46)");
 
     /// <summary>One CONTROL hierarchy level (§2023:13.18.16), major→minor: get/set image delegates over the typed storage — the activation boundary's one image pair
-    /// (<c>CallEmitter.BoundaryImage</c> / <c>BoundaryStore</c>), reused verbatim.</summary>
+    /// (<c>BoundaryImages.BoundaryImage</c> / <c>BoundaryStore</c>), reused verbatim.</summary>
     private EmitStmt Control(ReportModel r, ReportControlModel ctl, ImmutableArray<EmitStmt>.Builder identification)
     {
         if (ctl.Held.Count == 0) return ControlDelegates(r, ctl);
@@ -253,8 +253,8 @@ internal sealed partial class ReportSectionEmitter
         // restore decodes through StoreDisplay for a native numeric leaf (the NumericImagePlace shape),
         // or splices the image for string-carried storage. A reference-modified operand is a slice whatever carries its item (GR3,
         // §2023:8.4.3.3.4 GR5), so its characters go back through the slice and never through the item's numeric profile.
-        Func<EmitExpr, ImmutableArray<EmitStmt>> set = CallEmitter.CallPlaceIsString(place)
-            ? v => [calls.BoundaryStore(place, v)]
+        Func<EmitExpr, ImmutableArray<EmitStmt>> set = BoundaryFacts.CallPlaceIsString(place)
+            ? v => [images.BoundaryStore(place, v)]
             : v =>
             {
                 var current = places.Read(place);
@@ -276,11 +276,11 @@ internal sealed partial class ReportSectionEmitter
         // An image-carried numeric item (zoned, packed or a REDEFINES view) can hold -0 and +0 as two different
         // images, so its break test decodes both images through the item's own profile; every other numeric
         // item's image is a function of its value, and the engine's equal-length image compare is the test.
-        EmitExpr? equal = CallEmitter.IsImageCarriedNumeric(place)
+        EmitExpr? equal = BoundaryFacts.IsImageCarriedNumeric(place)
             ? Equality(a => b.Call(RuntimeRefs.CobolReport.NumericControlEqual, null, a.Left, a.Right, places.Profile(place.Item)))
             : collation is null ? null
             : Equality(a => b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.CobolString.Compare_String_String_CobolCollation, null, a.Left, a.Right, collation), I(0)));
-        return AddControl(false, Getter([], calls.BoundaryImage(place)), Setter(set), equal);
+        return AddControl(false, Getter([], images.BoundaryImage(place)), Setter(set), equal);
     }
 
     /// <summary>The static equality delegate <c>(__a, __b) =&gt; test</c> of two saved control images.</summary>

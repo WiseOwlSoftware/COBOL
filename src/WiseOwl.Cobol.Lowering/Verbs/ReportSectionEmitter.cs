@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <see cref="ReportWriterEmitter"/>'s.
 /// </summary>
 internal sealed partial class ReportSectionEmitter(
-    EmitContext ctx, NumericRenderer num, PlaceTable places, ElementaryMoveConverter converter, ConditionRenderer cond, EcState ecState, CallEmitter calls)
+    EmitContext ctx, NumericRenderer num, PlaceTable places, ElementaryMoveConverter converter, ConditionRenderer cond, EcState ecState, BoundaryImages images)
 {
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);

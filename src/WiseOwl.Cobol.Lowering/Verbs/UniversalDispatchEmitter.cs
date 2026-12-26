@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// form in which the item crosses a method boundary (<see cref="OoSignatureNodes.CrossingType"/>), a group's its image or carrier (<see cref="UniversalGroupCarried"/>). One instance per
 /// emitted type of a class's derivation.
 /// </summary>
-internal sealed class UniversalDispatchEmitter(EmitContext ctx, DerivationFrame frame, ModuleType self, MethodBoundary boundary, MethodCallNodes calls, CallEmitter activation, OtherModules modules)
+internal sealed class UniversalDispatchEmitter(EmitContext ctx, DerivationFrame frame, ModuleType self, MethodBoundary boundary, MethodCallNodes calls, BoundaryItemNodes items, MoveSendingNodes sending, OtherModules modules)
 {
     private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
@@ -245,7 +245,7 @@ internal sealed class UniversalDispatchEmitter(EmitContext ctx, DerivationFrame 
             if (several)
                 overArgument = b.Conditional(b.Call(RuntimeRefs.CobolInvokeArg.get_IsSent, u.Arg(i)),
                     b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(crossing), null, ActivationCrossing.LeafCarried(fi) ? unbox
-                        : boundary.Landed(b, fi, b.Call(RuntimeRefs.CobolInvokeArg.Landed, u.Arg(i), activation.LandingItem(b, fi)))),
+                        : boundary.Landed(b, fi, b.Call(RuntimeRefs.CobolInvokeArg.Landed, u.Arg(i), items.LandingItem(b, fi)))),
                     overArgument);
             arm.Add(b.LocalDecl(view, b.Conditional(b.Load(b.LocalAt(omitted)), b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(crossing), null, b.Default(crossing)), overArgument)));
             callArgs.Add(b.Load(b.LocalAt(view)));
@@ -296,7 +296,7 @@ internal sealed class UniversalDispatchEmitter(EmitContext ctx, DerivationFrame 
         b.Do(b.Call(RuntimeRefs.CobolInvokeArg.Deliver, receiver, result, description,
             returning is { IsGroup: false, Pic: { Category: PicCategory.Numeric } pic }
                 ? b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.NumProfile), NumProfileTree.Of(pic, ctx.SignEncoding)) : b.Constant(NullableProfile, null),
-            activation.DeEditOfSender(returning) ?? b.Constant(new GenericInstance(RuntimeRefs.Types.Func_2, [Str, RuntimeRefs.Types.CobolDec]), null)));
+            sending.DeEditOfSender(returning) ?? b.Constant(new GenericInstance(RuntimeRefs.Types.Func_2, [Str, RuntimeRefs.Types.CobolDec]), null)));
 
     /// <summary>The class's <c>__ResolvesApart</c> override: the names, and the unqualified SUPERs of its superclasses, whose search an object of it makes itself
     /// (<see cref="OoClassSymbol.SearchedApart"/>); null when it answers as the class it is derived from does.</summary>

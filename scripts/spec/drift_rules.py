@@ -385,7 +385,7 @@ class Sources:
         # A method that wraps one read, `static string Read(params string[] parts) => File.ReadAllText(TestRepo.At(parts))`,
         # spells the path at its CALLERS (`Read("src", "WiseOwl.Cobol.Compiler", "X.cs")`): a caller reads the wrapper's path
         # (what its body spells before the parameter) and its own arguments. The body's own read, a directory the
-        # callers narrow, is replaced by theirs (else V59ImagePredicateDriftTests would read CallEmitter.cs unseen).
+        # callers narrow, is replaced by theirs (else V59ImagePredicateDriftTests would read BoundaryFacts.cs unseen).
         wrapped, out = {}, []
         for w in WRAPPER.finditer(text):
             end = _statement_end(text, w.end())

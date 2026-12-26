@@ -65,7 +65,7 @@ internal static class PlaceFacts
     /// <summary>True when a numeric place's storage is its character or byte IMAGE rather than a native carrier: an image-stored
     /// leaf (<see cref="DataItem.StoreAsImage"/>), an identity-coded window over a class's backing (a Tier-B REDEFINES view, a
     /// cell window), or a numeric item viewed as its storage bytes (<see cref="NumericImagePlace"/>). The one answer the carrier
-    /// store (<c>PlaceTree.WriteCarrier</c>, <c>ArithmeticEmitter</c>), the in-place MOVE stores and the activation boundary's image channel (<c>CallEmitter.IsImageCarriedNumeric</c>)
+    /// store (<c>PlaceTree.WriteCarrier</c>, <c>ArithmeticEmitter</c>), the in-place MOVE stores and the activation boundary's image channel (<c>BoundaryFacts.IsImageCarriedNumeric</c>)
     /// read.</summary>
     internal static bool HoldsNumericImage(Place p) =>
         p is RedefViewPlace { Coding: null } or NumericImagePlace || p.Item.StoreAsImage;

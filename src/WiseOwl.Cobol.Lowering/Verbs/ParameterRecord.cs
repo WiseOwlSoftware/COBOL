@@ -62,8 +62,8 @@ internal readonly record struct ArgumentSender(Place? Place, BoundOperand? Value
 
 /// <summary>⛔ THE RECORD OF A KNOWN FORMAL PARAMETER, FILLED BY THE ACTIVATING ELEMENT (ISO §2023:14.2.3 GR9, GR10; §2023:14.8.2.3.3): the ONE decision of which statement fills it
 /// (<see cref="FillOf"/>) and the ONE value that statement gives it, for a CALL, a function reference and an INVOKE alike. The caller keeps only how its lane carries the value: a
-/// CALL and a function wrap it in a <c>CobolArg</c> (<c>CallArgumentNodes</c>), an INVOKE in the typed cell or view the method's signature takes (<c>InvokeArgumentEmitter</c>).
-/// <para>What the activated unit registers for an argument its activating element could not land (<see cref="CallEmitter.RegisterFormal"/>) asks <see cref="FillOf"/> too, so the
+/// CALL and a function wrap it in a <c>CobolArg</c> (<c>CallArgumentRenderer</c>), an INVOKE in the typed cell or view the method's signature takes (<c>InvokeArgumentEmitter</c>).
+/// <para>What the activated unit registers for an argument its activating element could not land (<see cref="BoundaryItemNodes.RegisterFormal"/>) asks <see cref="FillOf"/> too, so the
 /// two ends of a crossing cannot disagree about a formal.</para></summary>
 internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcState ecState, MovedRecordBuilder records, PtrEmitter ptr)
 {
@@ -152,7 +152,7 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
     }
 
     /// <summary>The character positions of the record a figurative constant or ALL literal fills, or null when it has no fixed number of them. It is the formal's TEXT-crossing
-    /// window (<see cref="CallEmitter.BoundaryImageWidth"/>, the width the callee's carrier and the INVOKE argument window use), so the fill and the window cannot disagree: an
+    /// window (<see cref="BoundaryFacts.BoundaryImageWidth"/>, the width the callee's carrier and the INVOKE argument window use), so the fill and the window cannot disagree: an
     /// alphanumeric group's record image width, a bit / national group's as-if position count (§2023:14.8.2.1 NOTE: "A bit group or national group is treated as an elementary
     /// item"), a non-numeric elementary item's character positions.
     /// <para>An OCCURS DEPENDING group needs no run-time extent: GR9 allocates the record at the MAXIMUM length, which is the record image width. A VARIABLE-LENGTH group
@@ -161,9 +161,9 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
     private static int? FillWidth(DataItem? formal) =>
         formal is null || formal.IsAnyLength || formal.IsDynamicLength ? null
         : formal.IsElementary
-            ? formal.Pic is { Category: not PicCategory.Numeric } && CallEmitter.BoundaryImageWidth(formal) is > 0 and var window ? window : null
+            ? formal.Pic is { Category: not PicCategory.Numeric } && BoundaryFacts.BoundaryImageWidth(formal) is > 0 and var window ? window : null
         : VariableLengthCompatibility.IsVariableLength(formal) ? null
-        : CallEmitter.BoundaryImageWidth(formal);
+        : BoundaryFacts.BoundaryImageWidth(formal);
 
     /// <summary>The record filled from a BOOLEAN value: a BY CONTENT boolean-expression-1 or boolean literal-2.
     /// <para>⛔ An ANY LENGTH formal takes the value at its own length: §2023:13.18.2.3 SR1 admits the picture symbol '1' as well as 'N' and 'X', and §2023:13.18.2.4 GR1b makes n "the
@@ -179,7 +179,7 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
         return FillOf(formal) switch
         {
             RecordFill.Argument => new OperandCharacters(num).AsString(sender),
-            RecordFill.GroupMove => AlphanumericMove.Fit(Tree.Builder, new OperandCharacters(num).AsString(sender), CallEmitter.BoundaryImageWidth(formal), justified: false),
+            RecordFill.GroupMove => AlphanumericMove.Fit(Tree.Builder, new OperandCharacters(num).AsString(sender), BoundaryFacts.BoundaryImageWidth(formal), justified: false),
             RecordFill.Move => records.RecordValue(sender, formal),
             _ => throw new InvalidOperationException(
                 $"ParameterRecord.Boolean: a BY CONTENT boolean argument reached formal '{formal.CobolName}', which no MOVE fills (bind refuses it)"),

@@ -445,7 +445,7 @@ internal sealed partial class PlaceTree
             : RuntimeRefs.StorageCell.ReceivedBits_ReadOnlySpan_Int64_Int64_Int32, areaCell, _b.SpanInit(Long, path.ToImmutable()), offset, width)));
     }
 
-    /// <summary>⛔ A BOUNDARY COPY OF A GROUP'S WHOLE IMAGE (<c>CallArgumentNodes.BoundaryCopy</c>: the write half of a BY REFERENCE argument's view or universal box, and a
+    /// <summary>⛔ A BOUNDARY COPY OF A GROUP'S WHOLE IMAGE (<c>BoundaryImages.BoundaryCopy</c>: the write half of a BY REFERENCE argument's view or universal box, and a
     /// formal's copy-in; <paramref name="v"/> is the group's full allocation, an occurs-depending wrapper unwrapped): the activated element's image of the whole group, stored
     /// through the view's window WITHOUT recording a receiving reference (<see cref="Received"/>). The image covers every position of the group whichever ones the activated
     /// element stored into, so recording it would make a store into one occurrence a reference to all of them; the activated element's own references were recorded on its own
