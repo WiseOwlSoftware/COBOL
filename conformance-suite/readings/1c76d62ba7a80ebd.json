@@ -9,6 +9,7 @@
   {"test": "2014-SR-7_3_6_1-1", "test-digest": "8ca411d40b282bb1", "shows": ["ill-formed"], "how": "read", "reader": "opus"},
   {"test": "boolean_expression_formation", "test-digest": "aa04fc647e2a457a", "shows": ["formed"], "how": "read", "reader": "opus"},
   {"test": "cce_boolean_operands", "test-digest": "567b2bb3659128b2", "shows": ["formed"], "how": "read", "reader": "opus"},
+  {"test": "cce_boolean_operator_between_operands", "test-digest": "8737b8556fba9ddb", "shows": ["formed"], "how": "read", "reader": "opus"},
   {"test": "compile_time_boolean_parentheses", "test-digest": "b87395a6598cccca", "shows": ["boolean-operand-in-parentheses"], "how": "read", "reader": "opus"},
   {"test": "define_boolean_operands", "test-digest": "d84d5a2203d77d6e", "shows": ["formed"], "how": "read", "reader": "opus"},
   {"test": "l1c05-cce-boolean-alnum-operand", "test-digest": "e8e74f1e08bd0a37", "shows": ["operands"], "how": "read", "reader": "opus"},

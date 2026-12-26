@@ -6,4 +6,5 @@
   {"id": "explicit", "text": "even when SUM is explicitly included as an intrinsic-function-name in the REPOSITORY paragraph", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-13_18_54_2-9", "test-digest": "fc6332999ea00693", "shows": ["function", "clause", "implicit"], "how": "read", "reader": "opus"},
-  {"test": "pb924_report_sum_paren_addend", "test-digest": "e2feaff0f63aa8bc", "shows": ["clause"], "how": "read", "reader": "opus"}]}
+  {"test": "pb924_report_sum_paren_addend", "test-digest": "e2feaff0f63aa8bc", "shows": ["clause"], "how": "read", "reader": "opus"},
+  {"test": "sum_clause_with_function_sum_intrinsic", "test-digest": "0bf52ec127069272", "shows": ["function", "clause", "explicit"], "how": "read", "reader": "opus"}]}

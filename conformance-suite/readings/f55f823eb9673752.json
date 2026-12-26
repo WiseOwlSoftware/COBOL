@@ -14,7 +14,8 @@
   {"id": "subclass-in-raising", "text": "a) the RAISING phrase names only a subclass of the class of identifier-1: refused", "observable": "yes", "restricts": "yes"},
   {"id": "exit-raising-remote-superclass", "text": "a) one of the superclasses of that class is specified in the RAISING phrase: a superclass above the direct one", "observable": "yes", "restricts": "no"},
   {"id": "exit-raising-active-class-factory-both", "text": "c) identifier-1 is FACTORY OF ACTIVE-CLASS and the RAISING phrase has FACTORY OF the containing class: the presence is the same", "observable": "yes", "restricts": "no"},
-  {"id": "exit-raising-active-class-factory-alone", "text": "c) identifier-1 is FACTORY OF ACTIVE-CLASS and the RAISING phrase names the class without FACTORY: the presence is not the same", "observable": "yes", "restricts": "yes"}],
+  {"id": "exit-raising-active-class-factory-alone", "text": "c) identifier-1 is FACTORY OF ACTIVE-CLASS and the RAISING phrase names the class without FACTORY: the presence is not the same", "observable": "yes", "restricts": "yes"},
+  {"id": "class-factory-both", "text": "a) the FACTORY phrase is present in the description of identifier-1 and in the RAISING phrase: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_14_3-5", "test-digest": "fada72b6581e7466", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-function-raising-universal-reference", "test-digest": "97c89c18afad3ea2", "shows": ["universal", "function"], "how": "read", "reader": "opus"},
@@ -28,7 +29,7 @@
   {"test": "exit-raising-class-under-factory-header", "test-digest": "6bda6aa7ee49cf7b", "shows": ["class-factory"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-factory-of-active-class-under-class-header", "test-digest": "0d334f85188991bb", "shows": ["exit-raising-active-class-factory-alone"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-factory-presence-differs", "test-digest": "c875e65f8e858fdd", "shows": ["class-factory"], "how": "read", "reader": "opus"},
-  {"test": "exit-raising-factory-presence-differs-ok", "test-digest": "a4355372e7474740", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "exit-raising-factory-presence-differs-ok", "test-digest": "a4355372e7474740", "shows": ["class-factory-both"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-interface-not-conforming", "test-digest": "17c240da083d294e", "shows": ["interface"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-interface-not-conforming-ok", "test-digest": "129a018e55eb440a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-raising-not-an-object-reference", "test-digest": "6e4edc7b6d9e6223", "shows": ["object-reference"], "how": "read", "reader": "opus"},

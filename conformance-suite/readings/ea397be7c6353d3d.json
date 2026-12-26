@@ -5,10 +5,21 @@
   {"id": "method-another-name-without-override", "text": "a method of another name without OVERRIDE is accepted", "observable": "yes", "restricts": "no"},
   {"id": "class-indirect", "text": "a) no inherited method: the method of the same name is inherited from an indirect superclass", "observable": "yes", "restricts": "yes"},
   {"id": "2002-class-method-other-signature", "text": "a) no inherited method shall have the same name, whatever its parameters and returning item are", "observable": "yes", "restricts": "yes"},
-  {"id": "prototype-of-indirect-interface-redeclared", "text": "b) no inherited method prototype, one inherited through a middle interface", "observable": "yes", "restricts": "yes"}],
+  {"id": "prototype-of-indirect-interface-redeclared", "text": "b) no inherited method prototype, one inherited through a middle interface", "observable": "yes", "restricts": "yes"},
+  {"id": "interface-prototype-other-signature", "text": "b) no inherited method prototype shall have the same name, whatever its parameters and returning item are", "observable": "yes", "restricts": "yes"},
+  {"id": "override-specified", "text": "a) the condition does not hold: with the OVERRIDE phrase, a method of the name of an inherited method is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "prototype-another-name", "text": "b) a method prototype of another name than the inherited prototypes is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-11_6_2-4", "test-digest": "d017715c4b7da2fa", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-11_6_2-4-control", "test-digest": "707c1456e0f40c3b", "shows": ["override-specified"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-11_6_2-4-legal", "test-digest": "f5498ccc12867416", "shows": ["method-another-name-without-override"], "how": "read", "reader": "opus"},
   {"test": "g2mid06-interface-prototype-same-name", "test-digest": "73772d7816c737df", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "g2mid06-interface-prototype-same-name-control", "test-digest": "0a525784dde643d2", "shows": ["prototype-another-name"], "how": "read", "reader": "opus"},
+  {"test": "interface-prototype-of-another-signature-2002", "test-digest": "f5cbf3ffd90c19e5", "shows": ["interface", "interface-prototype-other-signature"], "how": "read", "reader": "opus"},
+  {"test": "interface-prototype-of-another-signature-2002-control", "test-digest": "34581208dbed8c1f", "shows": ["prototype-another-name"], "how": "read", "reader": "opus"},
   {"test": "interface-prototype-redeclares-an-indirectly-inherited", "test-digest": "6e29b68ef1d227d4", "shows": ["prototype-of-indirect-interface-redeclared"], "how": "read", "reader": "opus"},
-  {"test": "method-of-an-indirect-superclass-without-override", "test-digest": "d37047edccc57466", "shows": ["class", "class-indirect"], "how": "read", "reader": "opus"}]}
+  {"test": "interface-prototype-redeclares-an-indirectly-inherited-control", "test-digest": "6fe0037427ae5916", "shows": ["prototype-another-name"], "how": "read", "reader": "opus"},
+  {"test": "interface_prototypes_of_one_word_and_two_names", "test-digest": "4b9cb146dd69365e", "shows": ["prototype-another-name"], "how": "read", "reader": "opus"},
+  {"test": "method-of-an-indirect-superclass-without-override", "test-digest": "d37047edccc57466", "shows": ["class", "class-indirect"], "how": "read", "reader": "opus"},
+  {"test": "method-of-an-indirect-superclass-without-override-control", "test-digest": "c656f0111266b299", "shows": ["override-specified"], "how": "read", "reader": "opus"},
+  {"test": "pb7817-returning-kind-needs-override-2002", "test-digest": "33fd87f288844f72", "shows": ["class", "2002-class-method-other-signature"], "how": "read", "reader": "opus"}]}

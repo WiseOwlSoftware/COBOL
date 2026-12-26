@@ -6,10 +6,13 @@
   {"id": "property-of-class-name-factory", "text": "an invocation by reference to an object property that specifies the object using a class name: get and set methods of the factory object", "observable": "yes", "restricts": "no"},
   {"id": "inline-class-name-factory", "text": "an inline method invocation that specifies the object using a class name resolves to a factory method", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_4_2_4_3-1", "test-digest": "6c17dc448ae27752", "shows": ["class-name"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_4_2_4_3-1", "test-digest": "6c17dc448ae27752", "shows": ["class-name", "inline-class-name-factory"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_3_5-2", "test-digest": "70cc2506c7d0a844", "shows": ["class-name", "same-name"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_3_5-p4", "test-digest": "b7ac443767c7c6c4", "shows": ["class-name", "same-name"], "how": "read", "reader": "opus"},
   {"test": "GR-9_3_6-2", "test-digest": "16f83cd93e865036", "shows": ["class-name"], "how": "read", "reader": "opus"},
+  {"test": "inherited_methods_of_two_signatures_every_receiver", "test-digest": "630d2ca3831fae6d", "shows": ["class-name"], "how": "read", "reader": "opus"},
+  {"test": "l1c21_property_clause_format", "test-digest": "0bd1f79d22a4a9c0", "shows": ["class-name", "property-of-class-name-factory"], "how": "read", "reader": "opus"},
   {"test": "l1c22_returning_three_arms", "test-digest": "698547aef1c0591c", "shows": ["inline-class-name-factory"], "how": "read", "reader": "opus"},
   {"test": "pb1086_inherited_factory_data_is_distinct", "test-digest": "1a7d8be4a7cbcc1d", "shows": ["inherited-method-specified-class-factory"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_levels_and_factory", "test-digest": "a85a1110163fedd8", "shows": ["class-name"], "how": "read", "reader": "opus"},
   {"test": "property_of_a_class_and_of_an_object", "test-digest": "423d86b86c05ea5b", "shows": ["property-of-class-name-factory"], "how": "read", "reader": "opus"}]}

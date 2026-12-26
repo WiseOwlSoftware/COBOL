@@ -20,7 +20,8 @@
   {"id": "decimal-point-comma-effect-for", "text": "DECIMAL-POINT IS COMMA in effect for both source elements: accepted", "observable": "yes", "restricts": "no"},
   {"id": "parameter-comma-clause-in-neither", "text": "comma picture symbols match when the DECIMAL-POINT IS COMMA clause is in effect for neither interface", "observable": "yes", "restricts": "no"},
   {"id": "parameter-locale-name-class-alone", "text": "only the PICTURE in interface-1 (the class) has a locale-name in its LOCALE phrase; that in interface-2 has the LOCALE phrase without one", "observable": "yes", "restricts": "yes"},
-  {"id": "parameter-locale-phrase-one-side", "text": "locale specifications match only if both specify the LOCALE phrase: one PICTURE clause has the phrase and the other has not", "observable": "yes", "restricts": "yes"}],
+  {"id": "parameter-locale-phrase-one-side", "text": "locale specifications match only if both specify the LOCALE phrase: one PICTURE clause has the phrase and the other has not", "observable": "yes", "restricts": "yes"},
+  {"id": "interface-1-only", "text": "the DECIMAL-POINT IS COMMA clause is in effect for interface-1 (the implementing class) alone, not for interface-2: the comma picture symbols do not match", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-9_3_7_1_2-3", "test-digest": "5e2229f0b1087c31", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-any-length-differs", "test-digest": "68cd827d4bf42c43", "shows": ["any-length"], "how": "read", "reader": "opus"},
@@ -31,6 +32,7 @@
   {"test": "implements-parameter-currency-string-differs-control", "test-digest": "9f7e079f1cf74a61", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-decimal-point-differs", "test-digest": "ba56b8a2a2ce8063", "shows": ["comma"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-decimal-point-differs-control", "test-digest": "7bd56e2a87cfc769", "shows": ["decimal-point-comma-effect-for"], "how": "read", "reader": "opus"},
+  {"test": "implements-parameter-decimal-point-of-the-class-differs", "test-digest": "b00552de94e75707", "shows": ["interface-1-only"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-justified-added", "test-digest": "71f9f68218667a59", "shows": ["clause-added"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-justified-differs", "test-digest": "d98e0fc5d5211b41", "shows": ["justified"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-justified-differs-control", "test-digest": "4c53dce72e970d66", "shows": [], "how": "read", "reader": "opus"},

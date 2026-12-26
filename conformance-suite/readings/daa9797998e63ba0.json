@@ -1,6 +1,8 @@
 {"rule-digest": "daa9797998e63ba0",
  "parts": [
   {"id": "i-o", "text": "the file must be open in the I-O mode", "observable": "yes", "restricts": "no"},
-  {"id": "mass-storage", "text": "it must be a mass storage file, a property of the device", "observable": "no", "restricts": "no", "clause": "§1985:VIII.4.6.4", "quote": "must be a mass storage file"}],
+  {"id": "mass-storage", "text": "it must be a mass storage file, a property of the device", "observable": "no", "restricts": "no", "clause": "§1985:VIII.4.6.4", "quote": "must be a mass storage file"},
+  {"id": "closed-file", "text": "the REWRITE statement names a relative file that was open in the I-O mode and is closed: unsuccessful, I-O status 49", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf26_03-use-85", "test-digest": "f285e67b776faafc", "shows": ["i-o"], "how": "read", "reader": "sonnet"}]}
+  {"test": "delete-and-rewrite-of-closed-keyed-files-85", "test-digest": "96de86f7955600ce", "shows": ["closed-file"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf26_03-use-85", "test-digest": "f285e67b776faafc", "shows": ["i-o"], "how": "read", "reader": "opus"}]}

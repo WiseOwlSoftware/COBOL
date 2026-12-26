@@ -9,9 +9,13 @@
   {"test": "FMT-11_7_2-property-override-final", "test-digest": "ae5d8d9e4e487e41", "shows": ["set-property-runtime-class"], "how": "read", "reader": "opus"},
   {"test": "SR-11_7_3-9", "test-digest": "3b3372306d132309", "shows": ["runtime"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_42_3-4", "test-digest": "3f18f3016881201a", "shows": ["property"], "how": "read", "reader": "opus"},
+  {"test": "class_of_the_object_binds_another_signature", "test-digest": "f5030810d04bf3c9", "shows": ["runtime", "inline"], "how": "read", "reader": "opus"},
+  {"test": "dynamic_length_argument_through_every_reference", "test-digest": "469d75ff1340f994", "shows": ["runtime"], "how": "read", "reader": "opus"},
   {"test": "invocation_forms_bind_runtime_class", "test-digest": "fe8fbc3ea941ea5c", "shows": ["runtime", "inline", "property"], "how": "read", "reader": "opus"},
   {"test": "oo_inherit", "test-digest": "30f037e7840735fa", "shows": ["runtime"], "how": "read", "reader": "opus"},
   {"test": "pb1449_interface_property", "test-digest": "9c7f5056204d0854", "shows": ["property"], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_through_interface", "test-digest": "4bf5e1b1662125b3", "shows": ["runtime"], "how": "read", "reader": "opus"},
   {"test": "pb7812_interface_method_of_other_kind", "test-digest": "4e79e496c8fdd7d0", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7814_implements_by_second_superclass", "test-digest": "775ee2fada8b5409", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7814_implements_by_second_superclass", "test-digest": "775ee2fada8b5409", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "property_accessor_of_the_class_of_the_object", "test-digest": "9bfc087e330c93ab", "shows": ["runtime", "property"], "how": "read", "reader": "opus"},
+  {"test": "returning_items_alone_differ_in_two_inherited_methods", "test-digest": "b916b0fa7cd65dc9", "shows": ["runtime"], "how": "read", "reader": "opus"}]}

@@ -7,7 +7,7 @@
   {"id": "returning", "text": "the returning item is accepted", "observable": "yes", "restricts": "no"},
   {"id": "any-length-returning-method-2023", "text": "method: the subject is referenced as b) the returning item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_7_2_2-L3_5", "test-digest": "8a38bc0e63e30712", "shows": ["returning"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_7_2_2-L3_5", "test-digest": "8a38bc0e63e30712", "shows": ["returning", "any-length-returning-method-2023"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_2_2-3", "test-digest": "fe86fec95e5bd3bb", "shows": ["program-not-referenced"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_2_2-3-ok", "test-digest": "d8638d7b00c75cc7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-14_8_3_3-L3_5", "test-digest": "f1d52db3f1928f2b", "shows": ["returning"], "how": "read", "reader": "opus"},
@@ -15,6 +15,7 @@
   {"test": "any-length-method-item-not-in-the-header", "test-digest": "2e8425bc28ffa9d8", "shows": ["method-not-referenced"], "how": "read", "reader": "opus"},
   {"test": "any-length-method-item-not-in-the-header-control", "test-digest": "6d4fcd7e92a86ace", "shows": [], "how": "read", "reader": "opus"},
   {"test": "any-length-not-in-the-header-of-a-method", "test-digest": "5959e0143a4ecc76", "shows": ["method-not-referenced"], "how": "read", "reader": "opus"},
+  {"test": "any-length-not-in-the-header-of-a-method-ok", "test-digest": "d9d58eefe879f7e5", "shows": ["by-reference"], "how": "read", "reader": "opus"},
   {"test": "any_length_contained", "test-digest": "eab9a068c8327f07", "shows": ["by-reference"], "how": "read", "reader": "opus"},
   {"test": "any_length_returning_item_of_a_method", "test-digest": "1edddd09fd772da4", "shows": ["any-length-returning-method-2023"], "how": "read", "reader": "opus"},
   {"test": "oo_any_length", "test-digest": "51b8c403be71caf1", "shows": ["by-reference"], "how": "read", "reader": "opus"}]}

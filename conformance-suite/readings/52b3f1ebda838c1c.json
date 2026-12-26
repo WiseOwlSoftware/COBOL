@@ -7,7 +7,10 @@
  "pairs": [
   {"test": "2002-SR-14_7_2_1-p2", "test-digest": "c60ea2a3ece0c2ea", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_2_1-p2-2", "test-digest": "ff6a08375fac404d", "shows": ["type"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_8_2_1-p2", "test-digest": "79221183edbaccd3", "shows": ["sending"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_8_2_1-p2-2", "test-digest": "cdd465f361b726ea", "shows": ["receiving"], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_2-p2-same-type", "test-digest": "4bba116be716c2ad", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8584_typed_group_argument_of_a_program", "test-digest": "87cec9ba8c277577", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "repository-type-of-a-returning-item-of-another-name", "test-digest": "4f069ec504d77760", "shows": ["type"], "how": "read", "reader": "opus"},
+  {"test": "repository_type_of_a_returning_item", "test-digest": "8394f2947dba88c7", "shows": ["returning-items-same-strong-type"], "how": "read", "reader": "opus"},
   {"test": "strong14-returning-strong-type-legal", "test-digest": "f98be87df02b3827", "shows": ["returning-items-same-strong-type"], "how": "read", "reader": "opus"}]}

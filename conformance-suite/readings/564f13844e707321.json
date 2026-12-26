@@ -1,9 +1,15 @@
 {"rule-digest": "564f13844e707321",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
-  {"id": "level-number-in-report-group", "text": "the level-number of a report group description entry (the Report Writer module's own copy of the format)", "observable": "yes", "restricts": "no"}],
+  {"id": "level-number-in-report-group", "text": "the level-number of a report group description entry (the Report Writer module's own copy of the format)", "observable": "yes", "restricts": "no", "open-at": ["1985-FMT-VI.5.7.2"], "clause": "§1985:VI.5.7.3 SR2", "quote": "Data description entries subordinate to a CD, FD, or SD entry must have level-numbers", "reason": "The Nucleus has no report group description entry; the Report Writer module prints its own copy of the format (XIII.3.14.2)."}],
  "pairs": [
-  {"test": "2002-SR-13_14_2-18-legal", "test-digest": "72408a539af17514", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2-fmt-cd-record-data-clauses", "test-digest": "774d2bfa2e82af1f", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-13_14_2-18-legal", "test-digest": "72408a539af17514", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_14_2-20", "test-digest": "176250b23aeb41cc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_16_2-1", "test-digest": "f2a8ca962b36af4b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_16_2-1-control", "test-digest": "172318697ab3b96e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-fmt-cd-record-data-clauses", "test-digest": "774d2bfa2e82af1f", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g85_bf09_07-control", "test-digest": "b56737845eac1133", "shows": ["level-number-in-report-group"], "how": "read", "reader": "opus"},
-  {"test": "pb1246_level_hierarchy_legal", "test-digest": "e7037f455d224753", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6", "places": 2}]}
+  {"test": "level-77-in-a-report-group-ok", "test-digest": "4fed420d5457cfc2", "shows": ["level-number-in-report-group"], "how": "read", "reader": "opus"},
+  {"test": "pb1246-level-number-three-digits", "test-digest": "c56d2a69fc793b9c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1246_level_hierarchy_legal", "test-digest": "e7037f455d224753", "shows": ["rule"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "pb1246_level_number_two_digits", "test-digest": "bb248406d897bd30", "shows": ["rule"], "how": "read", "reader": "opus"}]}

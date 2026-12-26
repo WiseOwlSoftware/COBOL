@@ -1,6 +1,9 @@
 {"rule-digest": "6998bca19533c242",
  "parts": [
   {"id": "rule", "text": "the file position indicator indicates that an optional input file is not present: READ gives at end, START an invalid key", "observable": "yes", "restricts": "no"},
-  {"id": "optional-file-present-open-input", "text": "an optional file that is present: OPEN INPUT reads its records", "observable": "yes", "restricts": "no"}],
+  {"id": "optional-file-present-open-input", "text": "an optional file that is present: OPEN INPUT reads its records", "observable": "yes", "restricts": "no"},
+  {"id": "file-absent-optional-not-specified", "text": "the file is absent and OPTIONAL is not specified: the OPEN INPUT is unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_open_optional_input_absent", "test-digest": "05427a6797b05df1", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_open_optional_input_absent", "test-digest": "05427a6797b05df1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1_use_four_mode_phrases", "test-digest": "a8d1c89703ecbfad", "shows": ["file-absent-optional-not-specified"], "how": "read", "reader": "opus"},
+  {"test": "open_optional_file_that_is_present", "test-digest": "9fe81b9297a1c1bc", "shows": ["optional-file-present-open-input"], "how": "read", "reader": "opus"}]}

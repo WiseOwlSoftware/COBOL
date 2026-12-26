@@ -7,4 +7,5 @@
   {"test": "dynamic-capacity-type-declaration-as-argument", "test-digest": "cfcb41b15260fcbc", "shows": ["restrict", "dynamic-capacity"], "how": "read", "reader": "opus"},
   {"test": "dynamic_capacity_type_declaration_as_argument_control", "test-digest": "52064d994f3c37a3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "type_declaration_argument_fixed_length", "test-digest": "befac44dc7dc4c5e", "shows": ["type-declaration-not-variable-length"], "how": "read", "reader": "opus"},
-  {"test": "variable-length-type-declaration-as-argument", "test-digest": "4cb8f266d9016695", "shows": ["restrict"], "how": "read", "reader": "opus"}]}
+  {"test": "variable-length-type-declaration-as-argument", "test-digest": "4cb8f266d9016695", "shows": ["restrict"], "how": "read", "reader": "opus"},
+  {"test": "variable_length_type_declaration_as_argument_control", "test-digest": "4fae8b521697b31a", "shows": ["type-declaration-not-variable-length"], "how": "read", "reader": "opus"}]}

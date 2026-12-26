@@ -53,6 +53,9 @@
   {"test": "pb7243-validate-first-condition-when", "test-digest": "dcfdedcef1773637", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8127_default_established_in_order", "test-digest": "2fed7203efd50805", "shows": ["distribution"], "how": "read", "reader": "opus"},
   {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": ["picture", "class", "status"], "how": "read", "reader": "opus"},
+  {"test": "validate-content-of-a-group-and-its-items", "test-digest": "f68bc60840633ed2", "shows": ["distribution", "class", "valid-88"], "how": "read", "reader": "opus"},
+  {"test": "validate-content-of-an-item-before-its-group", "test-digest": "fc01220d428da799", "shows": ["class", "content-order"], "how": "read", "reader": "opus"},
   {"test": "validate_checks_sign_and_usage", "test-digest": "75f261dc54baa6e9", "shows": ["sign", "usage", "status"], "how": "read", "reader": "opus"},
   {"test": "validate_condition_of_each_invalidity", "test-digest": "baa1c9184f25c971", "shows": ["picture", "class", "relation", "conditions"], "how": "read", "reader": "opus"},
+  {"test": "validate_group_invalid_by_its_subordinate", "test-digest": "b63338c4ae6acb04", "shows": ["picture", "class", "group-format", "group-content", "status"], "how": "read", "reader": "opus"},
   {"test": "validate_status_of_groups_and_in_order", "test-digest": "138483d13efd1d1c", "shows": ["invalid-88", "relation", "group-relation", "group-own", "status", "status-order"], "how": "read", "reader": "opus"}]}

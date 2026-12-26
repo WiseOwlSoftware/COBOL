@@ -10,7 +10,8 @@
   {"id": "digits-31", "text": "digit is a string of up to 31 digits, not of 32", "observable": "yes", "restricts": "no"},
   {"id": "nat", "text": "a national literal or item, with national CR and DB", "observable": "yes", "restricts": "no"},
   {"id": "class", "text": "argument-1 that is not an alphanumeric or national literal or data item is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "one-format", "text": "the content has one of the two formats, not a sign in both places", "observable": "yes", "restricts": "no"}],
+  {"id": "one-format", "text": "the content has one of the two formats, not a sign in both places", "observable": "yes", "restricts": "no"},
+  {"id": "category", "text": "an argument-1 of class alphanumeric and of another category (numeric-edited) is refused: the rule names the category", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": [], "how": "read", "reader": "opus"},
   {"test": "numval-numeric-argument", "test-digest": "76d2e5db674d3219", "shows": ["class"], "how": "read", "reader": "opus"},
@@ -18,4 +19,6 @@
   {"test": "numval_national_and_mixed_case_signs", "test-digest": "9d8ae3387d9bbd1f", "shows": ["lead", "trail", "lower", "mixed", "point-last", "point-first", "nat"], "how": "read", "reader": "opus"},
   {"test": "numval_signs_and_letters", "test-digest": "44d9000e4135d33d", "shows": ["lead", "trail", "upper", "lower", "mixed", "point-last", "nat"], "how": "read", "reader": "opus"},
   {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "2e860c1bb6d1be4f", "shows": ["digits-31"], "how": "read", "reader": "opus"},
+  {"test": "pb658-numval-numeric-edited-argument", "test-digest": "dc59417584f5808d", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "pb658_numval_category_positions", "test-digest": "6ad9053cc481217e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7654_testnumval_lone_point_2002", "test-digest": "645775e20f3b0093", "shows": ["trail", "point-first", "one-format"], "how": "read", "reader": "opus"}]}

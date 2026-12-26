@@ -9,10 +9,13 @@
   {"id": "subordinate-items-of-inequivalent-types", "text": "subordinate items at the same relative position and of the same length, but in type declarations that are not equivalent, are not of the same type", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-8_5_3-p5", "test-digest": "07f1b00ce3b46c7c", "shows": ["declarations"], "how": "read", "reader": "opus"},
+  {"test": "move-typed-group-to-another-type", "test-digest": "82c17c7100f48abf", "shows": ["types-of-two-names-differ"], "how": "read", "reader": "opus"},
+  {"test": "pb7956_same_type_through_any_declaration", "test-digest": "8f1153a4fe72ed00", "shows": ["declarations", "subordinate", "subordinate-items-of-two-declarations"], "how": "read", "reader": "opus"},
   {"test": "same-length-at-another-position-is-another-type", "test-digest": "426854a94eae61ae", "shows": ["other-position"], "how": "read", "reader": "opus"},
   {"test": "same-length-at-another-position-is-another-type-control", "test-digest": "d25a27d21aaa5625", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "same-position-with-another-length-is-another-type", "test-digest": "ce6335ea2dc3d445", "shows": ["other-length"], "how": "read", "reader": "opus"},
   {"test": "same-position-with-another-length-is-another-type-control", "test-digest": "dfdb4d59c1f7a398", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "same_type_subordinate_items", "test-digest": "21cec7a19cddb575", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "strongly_typed_by_type_and_by_subordination", "test-digest": "e7f764ef69a2df89", "shows": ["subordinate-items-of-two-declarations"], "how": "read", "reader": "opus"},
-  {"test": "subordinate-items-of-two-type-declarations", "test-digest": "4aca2fd76aa107d2", "shows": ["subordinate-items-of-inequivalent-types"], "how": "read", "reader": "opus"}]}
+  {"test": "subordinate-items-of-two-type-declarations", "test-digest": "4aca2fd76aa107d2", "shows": ["subordinate-items-of-inequivalent-types"], "how": "read", "reader": "opus"},
+  {"test": "subordinate_items_of_one_type_declaration", "test-digest": "8bd4fb0b904f2b2d", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

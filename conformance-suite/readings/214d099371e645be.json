@@ -2,8 +2,10 @@
  "parts": [
   {"id": "io", "text": "REWRITE needs the I-O mode", "observable": "yes", "restricts": "no"},
   {"id": "mass", "text": "the file must be a mass storage file, which every indexed file is", "observable": "no", "restricts": "no", "clause": "§1985:IX.1.3.1 p1", "quote": "A file with indexed organization is a mass storage file"},
-  {"id": "rewrite-of-file-open-output", "text": "The file must be open in the I-O mode at the time of the execution of the REWRITE statement: a file open in the output or in the extend mode (both listed tests have the input or the I-O mode)", "observable": "yes", "restricts": "no"}],
+  {"id": "rewrite-of-file-open-output", "text": "The file must be open in the I-O mode at the time of the execution of the REWRITE statement: a file open in the output or in the extend mode (both listed tests have the input or the I-O mode)", "observable": "yes", "restricts": "no"},
+  {"id": "closed-file", "text": "the REWRITE statement names an indexed file that was open in the I-O mode and is closed: unsuccessful, I-O status 49", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "delete-and-rewrite-of-closed-keyed-files-85", "test-digest": "96de86f7955600ce", "shows": ["closed-file"], "how": "read", "reader": "opus"},
   {"test": "e85-idx-statement-not-permitted-in-mode", "test-digest": "4fb8e45a63ca5f5f", "shows": ["rewrite-of-file-open-output"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf26_07-use-85", "test-digest": "e8176b08cc86d9da", "shows": ["io"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf26_07-use-85", "test-digest": "e8176b08cc86d9da", "shows": ["io"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "fbed7a77090026bc", "shows": [], "how": "read", "reader": "opus"}]}

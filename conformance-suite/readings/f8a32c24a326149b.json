@@ -7,4 +7,5 @@
   {"id": "debug-after-random-read", "text": "b: after the execution of a READ statement with an INVALID KEY phrase that is not executed (a successful random READ)", "observable": "yes", "restricts": "no"},
   {"id": "debug-after-invalid-key-statement", "text": "c: after the execution of the DELETE or START statement, the imperative statement of its INVALID KEY phrase included", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XV_3_2_4-2-use-85", "test-digest": "f643a0332ab699d8", "shows": ["a", "b", "c", "not-named"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XV_3_2_4-2-use-85", "test-digest": "f643a0332ab699d8", "shows": ["a", "b", "c", "not-named"], "how": "read", "reader": "opus"},
+  {"test": "pb5295-debug-file-name-after-phrases", "test-digest": "810211ab922b9abd", "shows": ["a", "c", "debug-after-random-read", "debug-after-invalid-key-statement"], "how": "read", "reader": "opus"}]}

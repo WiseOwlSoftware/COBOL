@@ -18,6 +18,7 @@
   {"test": "pb5622-reverse-zero-length-2002", "test-digest": "2709231d4182d21f", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "pb5622-upper-lower-zero-length-2002", "test-digest": "647cd50f62b6e9de", "shows": ["length"], "how": "read", "reader": "opus", "places": 2},
   {"test": "reverse-numeric-argument", "test-digest": "a3644a2641b56305", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "reverse-numeric-literal-argument", "test-digest": "152190ac87606726", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "reverse_of_one_character", "test-digest": "6d4371bee2584821", "shows": ["alphanumeric", "length", "reverse-of-one-character"], "how": "read", "reader": "opus"},
   {"test": "suite14_case_reverse_zero_length", "test-digest": "5b77dcb9b28163a6", "shows": ["length"], "how": "read", "reader": "opus", "places": 3},
   {"test": "upper-case-numeric-argument", "test-digest": "15dcf55e4eb0dada", "shows": ["class"], "how": "read", "reader": "opus"}]}

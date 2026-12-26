@@ -5,8 +5,9 @@
   {"id": "national-edited-fill", "text": "a national-edited receiver is aligned at the leftmost position with space fill", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_8-5", "test-digest": "9be527733ce8b5a8", "shows": ["align"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_5_8-5-2", "test-digest": "429c9dbcc6c3cd5f", "shows": ["align", "just"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_8-5-2", "test-digest": "429c9dbcc6c3cd5f", "shows": ["align", "just", "national-edited-fill"], "how": "read", "reader": "opus"},
   {"test": "GR-14_6_8_5-p1", "test-digest": "8d15d04ed742c3f9", "shows": ["align"], "how": "read", "reader": "sonnet"},
   {"test": "GR-14_6_8_5-p1-national", "test-digest": "580be1fc325ff59d", "shows": ["align", "just"], "how": "read", "reader": "sonnet"},
+  {"test": "move_zero_length_literal_is_space", "test-digest": "f6f3e5139dd04baa", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb4537_numeric_to_justified_keeps_low_digits", "test-digest": "a427948210e0abc1", "shows": ["just"], "how": "read", "reader": "sonnet"},
   {"test": "pb492_national_edited_2023", "test-digest": "3f2c2b6ffd7810ee", "shows": ["national-edited-fill"], "how": "read", "reader": "opus"}]}

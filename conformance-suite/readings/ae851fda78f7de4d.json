@@ -4,7 +4,9 @@
   {"id": "between", "text": "a day between the ends: 3 is Wednesday, 5 is Friday", "observable": "yes", "restricts": "no"},
   {"id": "ends", "text": "1 is Monday and 7 is Sunday", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-15_3_1_1_2-p3", "test-digest": "4e64e48692651e89", "shows": ["bounds"], "how": "read", "reader": "opus"},
   {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["between"], "how": "read", "reader": "opus"},
   {"test": "pb23_week_date_beyond_integer_date_form", "test-digest": "62c9364852e013a9", "shows": ["between"], "how": "read", "reader": "opus"},
   {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["between"], "how": "read", "reader": "opus"},
-  {"test": "week_date_letter_and_day_bounds", "test-digest": "a29829b50d4ec618", "shows": ["bounds"], "how": "read", "reader": "opus"}]}
+  {"test": "week_date_letter_and_day_bounds", "test-digest": "a29829b50d4ec618", "shows": ["bounds"], "how": "read", "reader": "opus"},
+  {"test": "week_date_year_edges", "test-digest": "0dc8378e7bc8de0b", "shows": ["between", "ends"], "how": "read", "reader": "opus"}]}

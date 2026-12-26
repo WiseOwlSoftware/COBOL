@@ -6,7 +6,7 @@
   {"id": "not-at-end-refused", "text": "the NOT AT END phrase alone, which format 1 alone has, is refused for a file in random access mode", "observable": "yes", "restricts": "yes"},
   {"id": "dynamic-indexed-read-by-key", "text": "format 2 for a file in dynamic access mode when records are to be retrieved randomly", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f21_03", "test-digest": "8c106d2546162e74", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "g85_f21_03", "test-digest": "8c106d2546162e74", "shows": ["format-2", "dynamic-indexed-read-by-key"], "how": "read", "reader": "opus"},
   {"test": "g85_f21_05", "test-digest": "ef72dfd9f453d69e", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "fbed7a77090026bc", "shows": ["dynamic-indexed-read-by-key"], "how": "read", "reader": "opus"},
   {"test": "read-next-on-random-indexed", "test-digest": "31193961bd6fe75b", "shows": ["next-refused"], "how": "read", "reader": "opus"},
@@ -18,4 +18,5 @@
   {"test": "read-random-access-at-end-indexed", "test-digest": "ee874c26477cb53f", "shows": ["format-1-refused"], "how": "read", "reader": "opus"},
   {"test": "read-random-access-at-end-indexed-control", "test-digest": "ee0bf7fd0a8a99b9", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "read-random-indexed-not-at-end-85", "test-digest": "56150243efe0e671", "shows": ["format-1-refused", "not-at-end-refused"], "how": "read", "reader": "opus"},
-  {"test": "read-random-relative-not-at-end-85", "test-digest": "e9ff23d5fc34e823", "shows": ["format-1-refused", "not-at-end-refused"], "how": "read", "reader": "opus"}]}
+  {"test": "read-random-relative-not-at-end-85", "test-digest": "e9ff23d5fc34e823", "shows": ["format-1-refused", "not-at-end-refused"], "how": "read", "reader": "opus"},
+  {"test": "read-random-relative-not-at-end-85-control", "test-digest": "3815975aa4684df8", "shows": ["format-2"], "how": "read", "reader": "opus"}]}

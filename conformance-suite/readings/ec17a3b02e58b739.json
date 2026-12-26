@@ -6,6 +6,8 @@
   {"id": "not-compatible", "text": "groups whose variable-length items correspond but do not match (dynamic-capacity tables with elements of another length) are not compatible and do not conform", "observable": "yes", "restricts": "yes"},
   {"id": "dynamic-table-opposite-fixed-table", "text": "the groups are compatible, but a variable-length data item (a dynamic-capacity table) corresponds to one that is not variable-length (a table of a fixed number of occurrences): they do not conform", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "implements-dynamic-table-of-another-element-length", "test-digest": "54f83043bb5a6888", "shows": ["not-compatible"], "how": "read", "reader": "opus"},
+  {"test": "implements-dynamic-table-of-another-element-length-control", "test-digest": "d569011d34e14c0d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-variable-length-group-does-not-correspond", "test-digest": "9b7f25df7cc57626", "shows": ["corresponds"], "how": "read", "reader": "opus"},
   {"test": "implements-variable-length-group-does-not-correspond-control", "test-digest": "af2dfcd4eca1cf6b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-variable-length-item-for-a-fixed-one", "test-digest": "3cd6bea13e2d92ff", "shows": ["variable-length-item-in-interface-1-only"], "how": "read", "reader": "opus"},

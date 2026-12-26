@@ -7,4 +7,6 @@
   {"test": "GR-12_4_6_4_4-4", "test-digest": "8af23a2936d1ba2d", "shows": ["same-sort-area-two-sort-files"], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_6_4_3-8", "test-digest": "fdc0e7d80ee13d8e", "shows": ["one-is-enough"], "how": "read", "reader": "opus"},
   {"test": "g2002-sort-file-in-two-same-sort-areas-control", "test-digest": "9b11d97331713a14", "shows": ["one-is-enough"], "how": "read", "reader": "opus"},
-  {"test": "pb1087-same-sort-area-without-sort-file", "test-digest": "6bfec1ece1bce9b8", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f26_03", "test-digest": "0e9d61bac78f1c09", "shows": ["same-sort-area-two-sort-files"], "how": "read", "reader": "opus"},
+  {"test": "pb1087-same-sort-area-without-sort-file", "test-digest": "6bfec1ece1bce9b8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1087-same-sort-area-without-sort-file-control", "test-digest": "a9fb38db93bcc5fc", "shows": [], "how": "read", "reader": "opus"}]}
