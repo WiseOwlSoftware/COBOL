@@ -36,7 +36,6 @@ COBOL0866 _: identifier-_ (_
 COBOL0867 _
 COBOL0869 _
 COBOL0874 _/_ key _
-COBOL0901 _
 COBOL1504 _
 COBOL1511 a boolean _ receiver takes a boolean expression, not _
 COBOL1511 the receiver _
@@ -196,7 +195,6 @@ COBOL2492 _
 COBOL2633 the literal _ is immediately followed by _
 COBOL2643 _
 COBOL2648 _: formal parameter _
-COBOL2650 _
 COBOL2651 >>_ is malformed: _
 COBOL2692 _
 COBOL2700 a file _ of _
