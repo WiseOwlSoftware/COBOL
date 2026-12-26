@@ -437,7 +437,7 @@ propertyClause
 // `[ IS EXTERNAL [ AS literal-1 ] ]`, so the phrase belongs to BOTH surfaces — see
 // fileDescriptionClause, which references THIS rule (kb/Work PB511, PB2724: the AS asymmetry a fused FD rule once hid).
 // ⚠ `AS literal-1` is the SHARED externalizedNamePhrase, never a local `AS literal` of its own: PB303's
-// landing made that rule the ONE surface and VersionConformancePass ParseArm.VisitExternalizedNamePhrase the
+// landing made that rule the ONE surface and IdentificationConstructGate.CheckExternalizedNamePhrase the
 // ONE COBOL-2002 introduction gate (the construct catalogue externalized-name-as-2002), so a new AS site is gated by
 // writing `externalizedNamePhrase?` and NOTHING else. §2023:13.18.22.3 SR3 narrows the literal at bind
 // (ExternalizedName.Screen → COBOL2156) and §2023:13.18.22.4 GR5 makes it the record's externalized name.

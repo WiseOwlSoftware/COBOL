@@ -1084,7 +1084,7 @@ paragraphs make beyond the parse is 1985's: a computer-name spelled as one of th
 (a row of `ImplementorNameRegistry`, the one registry of every implementor-name the implementation specifies, assembled
 from the SPECIAL-NAMES, ALPHABET code-name, ASSIGN device class and RECORD DELIMITER tables) is COBOL7624
 below 2002 (§1985:IV.4.2.2.1.2's disjoint system-name sets), asked by
-`VersionConformancePass.GateComputerName` from both paragraph visitors. The implementation specifies no language-name.
+`EnvironmentConstructGate.CheckComputerName` from both paragraph visitors. The implementation specifies no language-name.
 
 ### 3.4 Delete dead grammars; quarantine JSON/XML (D5)
 

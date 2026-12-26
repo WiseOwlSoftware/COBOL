@@ -78,10 +78,10 @@ repositoryEntry
     : FUNCTION ALL INTRINSIC
     | FUNCTION ({!keywordContinuesHere()}? nnFunctionName1=functionName)+ INTRINSIC
     | FUNCTION defFunctionName1=functionName externalizedNamePhrase?   // §2023:12.3.8.2 user-defined-function-specifier [AS literal-5]
-    | CLASS defClassName1=className externalizedNamePhrase? nnExpandsPhrase1=expandsPhrase?   // OO (2002): CLASS class-name [AS literal-1] [EXPANDS …] — introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry (rearch 14g.5); className rule in Core/CobolOO.g4
-    | INTERFACE defInterfaceName1=interfaceName { declareInterfaceName(TokenStream.LT(-1)); } externalizedNamePhrase? nnExpandsPhrase2=expandsPhrase?   // OO (2002): the interface specifier [AS literal-2] — introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry (rearch 14g.5); position-safe (entry-leading keyword in a closed alt set)
-    | PROGRAM defProgramPrototypeName1=programPrototypeName externalizedNamePhrase?   // §2023:12.3.8.2 program-specifier (2002) — kb/Work PB237; introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry; position-safe (entry-leading keyword in a closed alt set — no configuration paragraph, section header or division header begins with the PROGRAM token)
-    | PROPERTY defPropertyName1=propertyName externalizedNamePhrase?     // OO (2002): the property specifier [AS literal-4] — introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry (rearch 14g.5); position-safe (§2023:8.4.3.9.3 SR1)
+    | CLASS defClassName1=className externalizedNamePhrase? nnExpandsPhrase1=expandsPhrase?   // OO (2002): CLASS class-name [AS literal-1] [EXPANDS …] — introduction-gated post-bind by EnvironmentConstructGate.CheckRepositoryEntry; className rule in Core/CobolOO.g4
+    | INTERFACE defInterfaceName1=interfaceName { declareInterfaceName(TokenStream.LT(-1)); } externalizedNamePhrase? nnExpandsPhrase2=expandsPhrase?   // OO (2002): the interface specifier [AS literal-2] — introduction-gated post-bind by EnvironmentConstructGate.CheckRepositoryEntry; position-safe (entry-leading keyword in a closed alt set)
+    | PROGRAM defProgramPrototypeName1=programPrototypeName externalizedNamePhrase?   // §2023:12.3.8.2 program-specifier (2002) — kb/Work PB237; introduction-gated post-bind by EnvironmentConstructGate.CheckRepositoryEntry; position-safe (entry-leading keyword in a closed alt set — no configuration paragraph, section header or division header begins with the PROGRAM token)
+    | PROPERTY defPropertyName1=propertyName externalizedNamePhrase?     // OO (2002): the property specifier [AS literal-4] — introduction-gated post-bind by EnvironmentConstructGate.CheckRepositoryEntry; position-safe (§2023:8.4.3.9.3 SR1)
     ;
 
 // §2023:12.3.8.2 class-specifier / interface-specifier `[ EXPANDS object-class-name-2 USING { object-class-name-3 |
@@ -118,7 +118,7 @@ programPrototypeName
 // second period may be omitted). ⛔ THE FORMAT IS CLOSED (kb/Work PB830; RENDERED from the printed page — PDF p314 /
 // folio 284): after the optional name there is NOTHING but the period. The empty paragraph was legal in X3.23-1985
 // too. The WITH DEBUGGING MODE clause is modelled as its own clause so its edition gate reads a NODE
-// (VersionConformancePass ParseArm.VisitDebuggingModeClause: obsolete 2002, removed 2014 — §2014:12.3.4.1 prints
+// (EnvironmentConstructGate.CheckDebuggingModeClause: obsolete 2002, removed 2014 — §2014:12.3.4.1 prints
 // `SOURCE-COMPUTER. [ computer-name-1 ] .`).
 // ⛔ THE CLAUSE STANDS WITH OR WITHOUT THE NAME (kb/Work PB5609). §1985:VI.4.3.2 hangs it off a REQUIRED name,
 // `[ computer-name [ WITH DEBUGGING MODE ] . ]`, but §2002:12.2.4.1 (rendered, PDF p212 / folio 190) prints two
@@ -160,7 +160,7 @@ debuggingModeClause
 // §2023:12.3.6.2 — the name is OPTIONAL and the two clauses may follow the period directly, in any order, each at most
 // once — the figure notes; SR4: with nothing at all the second period may be omitted). X3.23-1985 hung MEMORY SIZE /
 // PROGRAM COLLATING SEQUENCE / SEGMENT-LIMIT off a REQUIRED name — the clauses WITHOUT a name are the 2002
-// relaxation, gated on recognition (VersionConformancePass ParseArm.VisitObjectComputerParagraph,
+// relaxation, gated on recognition (EnvironmentConstructGate.CheckObjectComputerParagraph,
 // computer-name-optional-2002 — kb/Work PB78: `OBJECT-COMPUTER. PROGRAM COLLATING SEQUENCE IS REV.` was `unexpected
 // 'PROGRAM'`).
 // ⛔ THE FORMAT IS CLOSED (kb/Work PB830; RENDERED — PDF p315 / folio 285): the clause list is the two standard
@@ -244,7 +244,7 @@ localePhrase
 // PROGRAM COLLATING SEQUENCE {IS alphabet-name-1 [alphabet-name-2] | {FOR ALPHANUMERIC IS alphabet-name-1 |
 // FOR NATIONAL IS alphabet-name-2}…} (ISO §2023:12.3.6.2). The 85 surface is the single-name IS form; the second
 // name and the FOR forms arrived with the national class (2002) — introduction-gated on recognition by
-// VersionConformancePass ParseArm.VisitProgramCollatingSequenceClause (program-collating-national-2002).
+// EnvironmentConstructGate.CheckProgramCollatingSequenceClause (program-collating-national-2002).
 // collatingForPhrase is the ONE shared FOR-class subrule (CobolIO.g4 — SORT/MERGE reuse it).
 // ⛔ PROGRAM IS AN OPTIONAL WORD TOO (kb/Work PB695): folio 285 prints `PROGRAM COLLATING SEQUENCE` with the
 // rule under SEQUENCE only, so `SEQUENCE IS REV.` and `COLLATING SEQUENCE IS REV.` are conforming spellings.
