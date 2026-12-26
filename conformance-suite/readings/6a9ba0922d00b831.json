@@ -7,5 +7,11 @@
   {"id": "two-statements", "text": "the same attribute in two SET statements is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_35_2-15", "test-digest": "7fc8b9290d8a654a", "shows": ["once"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "2002-SR-14_8_35_2-16", "test-digest": "5cfd548c08a70758", "shows": ["once", "two-statements"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-set-bell-twice", "test-digest": "7c4e099af03dde61", "shows": ["two-groups", "other-attributes"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-set-highlight-twice", "test-digest": "231f547228faa2e1", "shows": ["two-groups", "other-attributes"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-set-lowlight-twice", "test-digest": "05cbdac53f90fa39", "shows": ["two-groups", "other-attributes"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-set-reverse-video-twice", "test-digest": "3a3bd2668421cae0", "shows": ["two-groups", "other-attributes"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-set-underline-twice", "test-digest": "5ad61ce8bf9357d2", "shows": ["two-groups", "other-attributes"], "how": "read", "reader": "opus-screen-b"},
   {"test": "set-attribute-named-twice", "test-digest": "dc05afe2b0947557", "shows": ["two-groups"], "how": "read", "reader": "opus-screen-5"},
   {"test": "set-attribute-named-twice-control", "test-digest": "47ba921c8c077fb6", "shows": ["once"], "how": "read", "reader": "opus-screen-5"}]}

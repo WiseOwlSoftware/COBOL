@@ -2,6 +2,6 @@
  "parts": [
   {"id": "entered", "text": "FULL is effective in an ACCEPT during which the cursor is in the item", "observable": "yes", "restricts": "no"},
   {"id": "not-entered", "text": "FULL has no effect when the cursor never enters the item", "observable": "yes", "restricts": "no"},
-  {"id": "entered-and-left", "text": "FULL stays effective for an item the cursor has entered and left before the termination key", "observable": "yes", "restricts": "no"}],
+  {"id": "entered-and-left", "text": "FULL stays effective for an item the cursor has entered and left before the termination key", "observable": "implementor", "restricts": "no", "clause": "§2023:9.2.4", "quote": "The implementor shall specify any keys that change the position of the cursor", "reason": "AUTO alone takes the cursor out of an item that does not satisfy FULL, and the rejected termination key ends the statement only after the operator has gone back to the item, with keys the implementor specifies."}],
  "pairs": [
   {"test": "2002-GR-13_16_24_2-2", "test-digest": "9557cb4fe2d3b369", "shows": ["entered", "not-entered"], "how": "read", "reader": "opus-screen-1"}]}

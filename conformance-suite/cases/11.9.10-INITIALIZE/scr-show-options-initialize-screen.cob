@@ -10,9 +10,10 @@
 *> the rules for initial state." The clause names the screen section alone, with the fill character Z, X"5A". §2023:14.9.1.4
 *> GR13: an input item with no FROM, USING or VALUE clause has, in each ACCEPT, the initial value of a MOVE of spaces
 *> to it. The operator presses the enter key alone, so WS-A receives the five spaces of the item and not the fill
-*> character; WS-B, a working-storage item the clause does not name, keeps its VALUE.
+*> character; WS-B, an item of the working-storage section, which the clause does not name, has the content of its
+*> VALUE clause.
 *> A compiler that refuses the SCREEN section in the clause does not translate the program; one that shows the fill
-*> character in the item prints ZZZZZ, and one that fills the working-storage section prints Z for A.
+*> character in the item prints ZZZZZ.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. SHWOINI.
 OPTIONS.

@@ -1,0 +1,6 @@
+{"rule-digest": "89ed992f8a55ddd4",
+ "parts": [
+  {"id": "group", "text": "an entry of the group format whose subject is a group screen item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "elementary", "text": "an entry of the group format whose subject is no group screen item is refused", "observable": "no", "restricts": "yes", "clause": "§2023:13.17.3 SR7", "quote": "For an elementary screen item, the associated screen description entry shall include at least one of the following", "reason": "Each clause of the group format is a clause of the elementary format too, so an entry with no subordinate entry is judged by that format: with a BLANK SCREEN or BELL clause it is legal, and without one it breaks this rule."}],
+ "pairs": [
+  {"test": "2002-SR-13_15_2-4", "test-digest": "137cc9e2278c3331", "shows": ["group"], "how": "read", "reader": "opus-screen-21"}]}

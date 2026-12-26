@@ -9,4 +9,5 @@
   {"id": "order", "text": "the transfer is done in the order in which the items are specified", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.11.4 GR13", "quote": "the display on the screen for the common character positions is determined by the second screen item", "reason": "the order shows only in what the terminal displays"},
   {"id": "editing", "text": "each item is displayed subject to the editing of its PICTURE", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.11.4 GR13", "quote": "each elementary screen item is displayed on the terminal display", "reason": "seen on the terminal alone; no result line of a program changes with it"}],
  "pairs": [
-  {"test": "2002-GR-14_8_10_3-12", "test-digest": "f45d9fdefa520b19", "shows": ["overlap", "no-overlap"], "how": "read", "reader": "opus-screen-2"}]}
+  {"test": "2002-GR-14_8_10_3-12", "test-digest": "f45d9fdefa520b19", "shows": ["overlap", "no-overlap"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "scr-show-display-overlap-of-each-clause", "test-digest": "dd0ee15c277eec0b", "shows": ["overlap", "overlap-name", "overlap-from-using", "to-alone-not-referenced", "no-overlap"], "how": "read", "reader": "opus-screen-a"}]}

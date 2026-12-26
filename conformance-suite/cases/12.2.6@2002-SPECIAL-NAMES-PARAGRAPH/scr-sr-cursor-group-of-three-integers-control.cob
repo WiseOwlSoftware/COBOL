@@ -5,11 +5,10 @@
 *> requires: [A.4.2]
 *> source-format: free
 *>---
-*> The control of scr-sr-cursor-group-of-three-integers: the same program without the violation;
-*> the group CUR-POS has two integers of 3 digits, in place of
-*> three integers of 2 digits.
+*> The control of scr-sr-cursor-group-of-three-integers: the same program without the violation; the group CUR-POS
+*> has two integers of 3 digits.
 IDENTIFICATION DIVISION.
-PROGRAM-ID. SRC053.
+PROGRAM-ID. RBC005.
 ENVIRONMENT DIVISION.
 CONFIGURATION SECTION.
 SPECIAL-NAMES.

@@ -1,0 +1,18 @@
+{"rule-digest": "85fa70aeb8e0869a",
+ "parts": [
+  {"id": "refused", "text": "an entry with OCCURS and a LINE clause without PLUS or MINUS, and no COLUMN clause, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "group-entry", "text": "the rule holds for a group entry too: PLUS or MINUS in the COLUMN clause of a subordinate entry does not satisfy it", "observable": "yes", "restricts": "yes"},
+  {"id": "absolute-column", "text": "an entry with OCCURS, a LINE clause and a COLUMN clause, both without PLUS or MINUS, is refused", "observable": "no", "restricts": "yes", "clause": "§2023:13.18.38.3 SR14", "quote": "the COLUMN clause shall include the PLUS or MINUS phrase, unless the screen description entry also includes a LINE clause with a PLUS or MINUS phrase", "reason": "The same entry breaks this rule on its COLUMN clause: no program separates the two."},
+  {"id": "line-plus", "text": "OCCURS with LINE PLUS is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "line-minus", "text": "OCCURS with LINE MINUS is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "column-plus", "text": "OCCURS with a LINE clause without PLUS or MINUS is accepted beside COLUMN PLUS", "observable": "yes", "restricts": "no"},
+  {"id": "column-minus", "text": "OCCURS with a LINE clause without PLUS or MINUS is accepted beside COLUMN MINUS", "observable": "yes", "restricts": "no"},
+  {"id": "no-line", "text": "OCCURS without a LINE clause is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "no-occurs", "text": "a LINE clause without PLUS or MINUS is accepted in an entry without OCCURS", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_36_2-14", "test-digest": "45f4f4a6bdf7d625", "shows": ["line-plus", "column-plus", "no-occurs"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "2002-SR-13_16_36_2-14-2", "test-digest": "a89935f3eb73c66c", "shows": ["refused"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "2002-SR-13_16_36_2-14-2-control", "test-digest": "172d3c67de69f1b4", "shows": ["line-plus", "no-occurs"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "scr-legal-occurs-with-a-line-clause", "test-digest": "2e304ded96f27961", "shows": ["line-plus", "line-minus", "column-plus", "column-minus", "no-line", "no-occurs"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "scr-sr-occurs-group-line-without-plus", "test-digest": "c30b8d1dc7b5d84f", "shows": ["group-entry"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "scr-sr-occurs-group-line-without-plus-control", "test-digest": "795a609c69ddc089", "shows": ["line-plus", "no-occurs"], "how": "read", "reader": "opus-screen-21"}]}

@@ -11,9 +11,11 @@
   {"test": "2002-SR-13_16_36_2-10", "test-digest": "63168005bbdd90f0", "shows": ["plain"], "how": "read", "reader": "opus-screen-4"},
   {"test": "scr-sr-occurs-depending-on", "test-digest": "810405658080bc17", "shows": ["format-2"], "how": "read", "reader": "opus-screen-4"},
   {"test": "scr-sr-occurs-depending-on-control", "test-digest": "157511b7a6f6571b", "shows": ["plain"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "scr-sr-occurs-dynamic", "test-digest": "c3e44804cf25d324", "shows": ["format-4"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-sr-occurs-with-a-descending-key", "test-digest": "485304b5bf7cf799", "shows": ["descending-key"], "how": "read", "reader": "opus-screen-4"},
   {"test": "scr-sr-occurs-with-a-descending-key-control", "test-digest": "32c5b73cdddbf21d", "shows": ["plain"], "how": "read", "reader": "opus-screen-4"},
   {"test": "scr-sr-occurs-with-a-key-phrase", "test-digest": "f02a38f942dce78a", "shows": ["ascending-key"], "how": "read", "reader": "opus-screen-4"},
   {"test": "scr-sr-occurs-with-a-key-phrase-control", "test-digest": "1ddb5a519abe7a26", "shows": ["plain"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "scr-sr-occurs-with-a-step-phrase", "test-digest": "729301f15424910c", "shows": ["format-3"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-sr-occurs-with-an-indexed-phrase", "test-digest": "07b9e6afe462ffd2", "shows": ["indexed"], "how": "read", "reader": "opus-screen-4"},
   {"test": "scr-sr-occurs-with-an-indexed-phrase-control", "test-digest": "19fc673f76213e5d", "shows": ["plain"], "how": "read", "reader": "opus-screen-4"}]}

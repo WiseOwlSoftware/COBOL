@@ -24,13 +24,52 @@ A group screen description entry writes a clause that only an elementary entry h
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A group screen entry has a clause that belongs to an elementary item: PICTURE, FROM, TO, USING, VALUE, BLANK LINE,
+ERASE, BLANK WHEN ZERO or JUSTIFIED. The group format of the screen description entry
+([§2023:13.17.2](../../../standard/2023/clause-13-17/#13-17-2)) does not offer them. A group passes down attributes such as HIGHLIGHT or
+FOREGROUND-COLOR, but not content.
+
+To fix it, write the clause on each elementary item that needs it. To clear from a group, the format offers BLANK SCREEN.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes ERASE EOL on a group:
+
+```cobol edition=2002 format=fixed expect=COBOL9773
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GRPERASE.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  HEADING-GROUP ERASE EOL.
+               10  LINE 1 COLUMN 1 VALUE "MENU".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program moves the clause to the elementary item:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GRPERASE.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  HEADING-GROUP.
+               10  LINE 1 COLUMN 1 VALUE "MENU" ERASE EOL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

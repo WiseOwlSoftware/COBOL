@@ -15,6 +15,7 @@
   {"test": "pb7608-report-synonym-spellings-2002", "test-digest": "5788fd89fd357695", "shows": [], "how": "read", "reader": "opus"},
   {"test": "report_upper_limits", "test-digest": "ea04c2a5e18c8519", "shows": ["on-left-out-after-integer"], "how": "read", "reader": "opus"},
   {"test": "scr-fmt-screen-description-entry", "test-digest": "983f09fa63a2d24d", "shows": ["screen"], "how": "read", "reader": "opus"},
+  {"test": "scr-show-plus-and-its-sign", "test-digest": "9b5069e4d68509ef", "shows": ["screen"], "how": "read", "reader": "opus-screen-c"},
   {"test": "suite02_line_of_each_report_group", "test-digest": "55d7eb033eff16d0", "shows": ["integer", "relative", "next-page", "next-page-alone-without-on"], "how": "read", "reader": "opus"},
   {"test": "suite02_next_group_saved_then_line_next_page", "test-digest": "55b183d86a5f1471", "shows": ["on-left-out-after-integer"], "how": "read", "reader": "opus"},
   {"test": "suite23_page_fit_test_every_form", "test-digest": "10d67414ea9d55e0", "shows": ["integer"], "how": "read", "reader": "opus"}]}

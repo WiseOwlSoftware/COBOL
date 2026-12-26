@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: scr-legal-level-numbers-1-48-and-49
 *> rules: [2002-SR-13.15.2-3, 2014-SR-13.17.2-3, SR-13.17.3-3, 2002-SR-13.16.31.2-6, 2014-SR-13.18.33.2-6,
-*>    SR-13.18.33.3-6]
+*>    SR-13.18.33.3-6, 2002-SR-13.15.2-5, 2014-SR-13.17.2-5, SR-13.17.3-5]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-legal-level-numbers-1-48-and-49.in
@@ -15,6 +15,8 @@
 *> (§2002:13.16.3.2 GR4), C goes to the item of level 48, and the enter key ends the statement; in ACCEPT S2 the key
 *> D goes to the item of level 1. A compiler that ends a range before 48 or 49 does not translate the program, and
 *> one that drops an entry with one of the level-numbers leaves its question marks.
+*> §2002:13.15.2 SR5 (§2014:13.17.2 SR5, §2023:13.17.3 SR5) gives an elementary screen item the range 1 through 49:
+*> S2 is one of level 1, and the item of S1-G one of level 49.
 *> The later texts have the same rules: §2014:13.17.2 SR3, §2023:13.17.3 SR3; §2014:13.18.33.2 SR6, §2023:13.18.33.3
 *> SR6.
 *> The standard input holds the keys of the operator; a line end is the enter key.

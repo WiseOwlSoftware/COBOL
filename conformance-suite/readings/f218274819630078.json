@@ -6,4 +6,5 @@
   {"id": "minus-integer", "text": "MINUS integer decreases the line position by the integer", "observable": "yes", "restricts": "no"},
   {"id": "minus-identifier", "text": "MINUS identifier-1 decreases the line position by its value", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_33_3-12", "test-digest": "3a2718452cafeab4", "shows": ["relative-to-end", "plus-integer", "plus-identifier", "minus-integer"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "2002-GR-13_16_33_3-12", "test-digest": "3a2718452cafeab4", "shows": ["relative-to-end", "plus-integer", "plus-identifier", "minus-integer"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "scr-show-minus-an-identifier", "test-digest": "189f4cee7c329b17", "shows": ["minus-identifier"], "how": "read", "reader": "opus-screen-a"}]}

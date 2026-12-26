@@ -1,0 +1,14 @@
+{"rule-digest": "bd0244add3f9a5e1",
+ "parts": [
+  {"id": "cursor", "text": "in a program that contains a program, the item of the CURSOR clause without GLOBAL is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "crt-status", "text": "in a program that contains a program, the item of the CRT STATUS clause without GLOBAL is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "cursor-global", "text": "in a program that contains a program, the item of the CURSOR clause with GLOBAL is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "crt-status-global", "text": "in a program that contains a program, the item of the CRT STATUS clause with GLOBAL is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "no-contained-program", "text": "in a program that contains no program, the items need no GLOBAL clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-12_2_6_2-4", "test-digest": "050ba35b5b547e07", "shows": ["cursor-global", "crt-status-global"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "2002-SR-12_2_6_2-4-2", "test-digest": "b1cca1e72354be3c", "shows": ["crt-status"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "2002-SR-12_2_6_2-4-2-control", "test-digest": "50652962ef82fd44", "shows": ["crt-status-global"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "2002-SR-12_2_6_2-4-3", "test-digest": "b241a3e428228057", "shows": ["cursor"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "2002-SR-12_2_6_2-4-3-control", "test-digest": "e7ead57ff1670296", "shows": ["cursor-global"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "scr-legal-cursor-and-crt-status-in-a-program", "test-digest": "4a0ab0d472ad8cc2", "shows": ["no-contained-program"], "how": "read", "reader": "opus-screen-21"}]}

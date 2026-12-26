@@ -9,4 +9,4 @@
   {"id": "contents-to-item", "text": "the contents of the associated data item become the contents of the screen item", "observable": "yes", "restricts": "no"},
   {"id": "keyed-to-data", "text": "the value the operator keys into the item is placed in the associated data item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_15-p1", "test-digest": "dd1e456b3444454d", "shows": ["behavior", "size", "location", "accept", "keyed-to-data"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "2002-GR-13_15-p1", "test-digest": "25ef015825397587", "shows": ["behavior", "size", "location", "accept", "display", "contents-to-item", "keyed-to-data"], "how": "read", "reader": "opus-screen-a"}]}

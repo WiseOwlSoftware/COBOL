@@ -16,7 +16,9 @@
   {"id": "no-handler-not-on", "text": "c) 2. and the NOT ON EXCEPTION phrase is ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_2_3-3", "test-digest": "33bbc9165c671e34", "shows": ["on-exception", "on-exception-end"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "scr-show-accept-when-phrase-before-declarative", "test-digest": "57c8fef97ad7e530", "shows": ["when-phrase", "when-phrase-end", "when-before-declarative", "declarative", "declarative-end"], "how": "read", "reader": "opus-screen-a"},
   {"test": "scr-show-screen-condition-declarative", "test-digest": "a07990732e303bb5", "shows": ["declarative", "declarative-end"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "scr-show-screen-condition-of-a-completed-accept", "test-digest": "9a20169769aec9cb", "shows": ["cause-ec-screen", "on-exception", "on-exception-end", "no-handler-end", "no-handler-not-on"], "how": "read", "reader": "opus-screen-a2"},
   {"test": "scr-show-screen-condition-perform-when", "test-digest": "a3a76452b497d435", "shows": ["when-phrase", "when-phrase-end"], "how": "read", "reader": "opus-screen-2"},
   {"test": "scr-show-screen-condition-phrase-before-when", "test-digest": "10023bb482555780", "shows": ["on-exception", "on-exception-end", "phrase-before-others"], "how": "read", "reader": "opus-screen-2"},
   {"test": "scr-show-screen-conditions-not-checked", "test-digest": "c6ed5fade25821d3", "shows": ["cause-unsuccessful", "on-exception", "on-exception-end"], "how": "read", "reader": "opus-screen-2"}]}

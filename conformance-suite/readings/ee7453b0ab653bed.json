@@ -4,4 +4,4 @@
   {"id": "no-effect-in-display", "text": "it has none during a DISPLAY", "observable": "yes", "restricts": "no"},
   {"id": "no-effect-in-other-accept", "text": "it has none during an ACCEPT that references other items alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_45_2-1", "test-digest": "6e09bd5d1f7ce243", "shows": ["no-effect-in-display"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "2002-GR-13_16_45_2-1", "test-digest": "2a98672d1f8d87eb", "shows": ["effect-in-accept", "no-effect-in-display", "no-effect-in-other-accept"], "how": "read", "reader": "opus-screen-a"}]}

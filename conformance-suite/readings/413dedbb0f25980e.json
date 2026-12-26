@@ -7,4 +7,5 @@
   {"id": "inconsistent-data", "text": "the item is set to 8001 when inconsistent data is entered and allowed to remain", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.1.4 GR20", "quote": "It is implementor-defined when the entered data is verified.", "reason": "an implementation may never let the data remain"},
   {"id": "implementor-condition", "text": "the item is set to 9xxx by an implementor-defined condition", "observable": "implementor", "restricts": "no", "clause": "§2023:9.2.3", "quote": "The numeric value xxx is defined by the implementor.", "reason": "the condition and the number are the implementor's"}],
  "pairs": [
-  {"test": "2002-GR-12_2_6_3-16", "test-digest": "dc8d4d1bf6bd2802", "shows": ["no-valid-position", "before-the-phrase"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "2002-GR-12_2_6_3-16", "test-digest": "dc8d4d1bf6bd2802", "shows": ["no-valid-position", "before-the-phrase"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "2002-GR-9_2_3-1", "test-digest": "ba6e4d4b35978961", "shows": ["normal-termination"], "how": "read", "reader": "opus-screen-a"}]}

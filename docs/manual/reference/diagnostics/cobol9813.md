@@ -24,13 +24,53 @@ The LINE or COLUMN phrase of a DISPLAY screen statement names an identifier that
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The LINE or COLUMN phrase of a DISPLAY screen statement names an item that is not an unsigned integer. The phrase
+gives a position on the screen, and [§2023:14.9.11.3 SR3](../../../standard/2023/clause-14-9-11/#14-9-11-3-sr3) says: "Identifier-2 and
+identifier-3 shall be unsigned integer data items."
+
+To fix it, describe the item as `PIC 9(n)`, with no sign and no decimal places.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+The column is held in an item with a decimal place:
+
+```cobol edition=2002 format=fixed expect=COBOL9813
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DSPATPOS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LEFT-COLUMN     PIC 9V9 VALUE 2.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "MENU".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR AT COLUMN LEFT-COLUMN
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program describes an integer:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DSPATPOS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LEFT-COLUMN     PIC 9 VALUE 2.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "MENU".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR AT COLUMN LEFT-COLUMN
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

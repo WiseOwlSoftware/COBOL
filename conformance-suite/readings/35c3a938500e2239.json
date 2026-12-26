@@ -10,10 +10,10 @@
   {"id": "initial-connector", "text": "that is not an initial program: a file connector of an initial program is in the initial state at each activation", "observable": "yes", "restricts": "no"},
   {"id": "initial-data", "text": "that is not an initial program: a data item of an initial program is in the initial state at each activation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_2_2-p1", "test-digest": "0007c944c23354bb", "shows": ["object"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-8_6_3-p6", "test-digest": "ca21026495083e0d", "shows": ["data", "cancel"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_2_2-p1", "test-digest": "0007c944c23354bb", "shows": ["object"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "2002-GR-8_6_3-p6", "test-digest": "ca21026495083e0d", "shows": ["data", "cancel"], "how": "read", "reader": "opus-screen-c"},
   {"test": "2014-GR-14_6_2_1_2_1-3", "test-digest": "42a445a13b4c8534", "shows": ["data", "items-persist-only-until-cancel"], "how": "read", "reader": "opus"},
-  {"test": "cd_record_initial_and_static", "test-digest": "36ff0d832b2645fb", "shows": ["communication"], "how": "read", "reader": "opus"},
+  {"test": "cd_record_initial_and_static", "test-digest": "36ff0d832b2645fb", "shows": ["communication"], "how": "read", "reader": "opus-screen-c"},
   {"test": "g85_f02_07", "test-digest": "2b4e08b0bdc32386", "shows": ["items-persist-only-until-cancel"], "how": "read", "reader": "opus"},
   {"test": "pb154_cancel_cascade", "test-digest": "4e65d268557fca71", "shows": ["initial-data"], "how": "read", "reader": "opus"},
   {"test": "scope_file_connector_persists", "test-digest": "dd4ab56394f75692", "shows": ["connector", "initial-connector"], "how": "read", "reader": "opus"}]}

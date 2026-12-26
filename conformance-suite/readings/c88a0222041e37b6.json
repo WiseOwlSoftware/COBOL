@@ -12,4 +12,4 @@
   {"id": "on-exception", "text": "the statements of ON EXCEPTION are executed when they are the appropriate ones", "observable": "yes", "restricts": "no"},
   {"id": "sequence", "text": "the events come in the order listed: initial values before the input, transfer and cursor item before the phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_1-p2", "test-digest": "87e540448614f291", "shows": ["initial-values", "cursor-default", "operator-modifies", "transfer", "cursor-item", "not-on-exception", "sequence"], "how": "read", "reader": "opus-screen-2"}]}
+  {"test": "2002-GR-14_8_1-p2", "test-digest": "ab815edc94523085", "shows": ["initial-values", "cursor-default", "cursor-specified", "operator-modifies", "transfer", "cursor-item", "not-on-exception", "on-exception", "sequence"], "how": "read", "reader": "opus-screen-a"}]}

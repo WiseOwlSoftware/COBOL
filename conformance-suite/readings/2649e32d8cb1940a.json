@@ -4,4 +4,5 @@
   {"id": "first-to", "text": "with no CURSOR clause the cursor starts in the first described item with TO, before a later one with USING", "observable": "yes", "restricts": "no"},
   {"id": "cursor-clause", "text": "with the CURSOR clause the cursor starts where that clause says", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-9_2_4-p4", "test-digest": "eae14a51e9ae9353", "shows": ["first-using"], "how": "read", "reader": "opus-screen-3"}]}
+  {"test": "2002-GR-12_2_6_3-15", "test-digest": "ab8b374fd51bb221", "shows": ["cursor-clause"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "2002-GR-9_2_4-p4", "test-digest": "5580b51f1cc35aa7", "shows": ["first-using", "first-to"], "how": "read", "reader": "opus-screen-b"}]}

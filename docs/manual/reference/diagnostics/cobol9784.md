@@ -24,13 +24,50 @@ The integer of the FOREGROUND-COLOR or BACKGROUND-COLOR clause is not a color nu
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+FOREGROUND-COLOR or BACKGROUND-COLOR has an integer outside 0 to 7. There are eight color numbers, and
+[§2023:13.18.23.3 SR2](../../../standard/2023/clause-13-18-23/#13-18-23-3-sr2) says: "Integer-1 shall have a value in the range of 0 to 7."
+A program written for a library that numbers sixteen colors can draw it.
+
+To fix it, choose a number from 0 to 7. For a brighter foreground, the HIGHLIGHT clause is the standard's way.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This entry asks for color 12:
+
+```cobol edition=2002 format=fixed expect=COBOL9784
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COLOR12.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "ALERT" FOREGROUND-COLOR 12.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program asks for color 4 with HIGHLIGHT:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COLOR12.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "ALERT"
+               FOREGROUND-COLOR 4 HIGHLIGHT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

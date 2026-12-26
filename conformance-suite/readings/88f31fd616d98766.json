@@ -13,4 +13,5 @@
   {"id": "none-numeric", "text": "a numeric item with no FROM, USING or VALUE starts as if ZEROS were moved to it", "observable": "yes", "restricts": "no"},
   {"id": "none-numeric-edited", "text": "a numeric-edited item with no FROM, USING or VALUE starts as if ZEROS were moved to it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_1_3-13", "test-digest": "7eb4a0f426388692", "shows": ["from-identifier", "using-identifier", "from-literal", "none-alphanumeric", "none-numeric"], "how": "read", "reader": "opus-screen-2"}]}
+  {"test": "2002-GR-14_8_1_3-13", "test-digest": "7eb4a0f426388692", "shows": ["from-identifier", "using-identifier", "from-literal", "none-alphanumeric", "none-numeric"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "scr-show-accept-initial-value-of-each-category", "test-digest": "b0e511677274492a", "shows": ["none-alphabetic", "none-alphanumeric-edited", "none-boolean", "none-national", "none-national-edited", "none-numeric-edited"], "how": "read", "reader": "opus-screen-a"}]}

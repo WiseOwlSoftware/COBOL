@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: one_name_for_a_data_item_and_a_property_key_or_record
-*> rules: [SR-8.3.2.2-3, 2014-SR-8.3.1.1.1-3, 2002-SR-8.3.1.1.1-3]
+*> rules: [SR-8.3.2.2-3, 2014-SR-8.3.1.1.1-3, 2002-SR-8.3.1.1.1-3, 2014-GR-8.3.1.1.1-p2]
 *> accept: {from: 2002}
 *> requires: [A.3-40]
 *> source-format: free
@@ -15,6 +15,8 @@
 *> referred to the other declaration would show the other value. The record read is the one with KB = Y and KA = 1.
 *> Item 3 of §2002:8.3.1.1.1 and of §2014:8.3.1.1.1 says the same.
 *> Fails if a second declaration of the word is refused or hides the first.
+*> §2014:8.3.1.1.1 p2 lists the types of user-defined words. RK is a record-key-name: the program declares and uses
+*> it.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23SNM.
 ENVIRONMENT DIVISION.

@@ -17,7 +17,7 @@
   {"id": "local-storage-section-type-declaration", "text": "LOCAL-STORAGE SECTION with a type declaration entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IV_4_2_2_2_3-L2_3", "test-digest": "6fa4cc11ca2f10f1", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-13_16_45_2-1", "test-digest": "6e09bd5d1f7ce243", "shows": ["screen"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_45_2-1", "test-digest": "2a98672d1f8d87eb", "shows": ["working", "screen"], "how": "read", "reader": "opus-screen-a"},
   {"test": "2014-FMT-13_6_1-type-declaration", "test-digest": "3a41116defd4f94e", "shows": ["local-storage-section-type-declaration"], "how": "read", "reader": "opus"},
   {"test": "FMT-13_4_2", "test-digest": "d3cff34854a7626b", "shows": ["file"], "how": "read", "reader": "opus"},
   {"test": "FMT-13_5_2", "test-digest": "000f1f29c880d874", "shows": ["working", "working-77"], "how": "read", "reader": "opus"},

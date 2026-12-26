@@ -13,4 +13,4 @@
   {"test": "l1_display_format1_elements", "test-digest": "b5c684707747d3ce", "shows": ["operands", "no-advancing", "end-display"], "how": "read", "reader": "opus-screen-5"},
   {"test": "scr-fmt-display-screen-short-forms", "test-digest": "a284b67152208dc5", "shows": ["screen-short"], "how": "read", "reader": "opus-screen-5"},
   {"test": "suite14_accept_and_display_without_a_mnemonic", "test-digest": "5d9865238f90a4b8", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_device_mnemonic_in_display", "test-digest": "f33385a27085f7f6", "shows": ["upon"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_device_mnemonic_in_display", "test-digest": "48f94ac8030be9a8", "shows": ["upon"], "how": "read", "reader": "opus-screen-21"}]}
