@@ -209,7 +209,7 @@ public sealed partial class OneFaultOneDiagnosticTests
         // kb/Work PB7420 — §2023:8.3.2.1 SR1 / §2023:8.3.2.2.3: a reserved word is no compilation-variable-name. The DEFINE is
         // refused where it is written, and the >>IF that names the refused variable adds nothing (it drew COBOL1619
         // "malformed compile-time expression" and the DEFINE drew nothing).
-        { "define-reserved-word", 2023, "(1,8) COBOL0901", """
+        { "define-reserved-word", 2023, "(1,17) COBOL0901", """
        >>DEFINE ADD AS 1
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DBGVAR.
@@ -220,9 +220,9 @@ public sealed partial class OneFaultOneDiagnosticTests
        >>END-IF
            STOP RUN.
 """ },
-        { "define-reserved-word", 2002, "(1,8) COBOL0901", null! },
+        { "define-reserved-word", 2002, "(1,17) COBOL0901", null! },
         // A reserved word written as the name of a defined condition is named, not a malformed expression.
-        { "defined-condition-reserved-word", 2023, "(5,8) COBOL0901", """
+        { "defined-condition-reserved-word", 2023, "(5,13) COBOL0901", """
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DBGVAR2.
        PROCEDURE DIVISION.
