@@ -1376,7 +1376,8 @@ is split once, by what each half needs:
   located build's MVID (`FindInFile(..., replacedBuild)`): the per-process facts are keyed on length and last write time, and a
   same-length replacement written inside one tick of the file system's clock keeps both, so cached facts of a build the caller has
   proved gone are read again from the file, never answered from (`RepositoryRelocateTests` checks the same-tick
-  case by setting the stamp back). A file replaced a second time meanwhile is reported unreadable (REPO-3), to be compiled again.
+  case by setting the stamp back). A file replaced a second time meanwhile is reported unreadable (REPO-3), to be compiled again; so is a re-located file that
+  no longer carries the unit, is a managed assembly with no `CobolRepository` record, or has passed 256 MiB.
   **For programs, functions and prototypes:** `RepositoryReader.Read(RepositoryIndex)` returns
   every unit's record in the index's order, or a typed `RepositoryReadFailure` (`OtherSchemaVersion` for REPO-7,
   `NoSignatures` for REPO-8, `Malformed` with the reader's words for REPO-4: an argument of another type, an index naming
@@ -2269,7 +2270,7 @@ when the provider is built (an existence probe per named place, no listing).
 |---|---|---|---|
 | REPO-1 | Error | a specifier (or an EXPANDS definition; a CLASS specifier since slice 8 step 1) that neither the group, the repository nor the CLR provider answers — "… names no {kind}: not {group alternatives}, and no information exists for it in the external repository (searched: …)" | §2023:12.3.8.3 SR6/SR9/SR14/SR16; SR10 only when none of its three alternatives nor §2023:8.4.6.7's word holds (§8.3) |
 | REPO-2 | Warning | a later different entry of the chosen `kind:name` whose record differs; another assembly of one directory that carries the chosen program or function; a same-name different-triple expansion elsewhere in the search space | §2023:8.13 ¶4; §2023:9.3.12 |
-| REPO-3 | Error | a named or scanned entry unreadable as a managed PE | §2023:8.13 |
+| REPO-3 | Error | a named or scanned entry unreadable as a managed PE, with no `CobolRepository` record or over 256 MiB, or a file replaced during the compilation by a build that does not carry the unit | §2023:8.13 |
 | REPO-4 | Error | a malformed or oversized record / index | §2023:8.13 |
 | REPO-5 | Error | a description the codec cannot rebuild | §2023:8.13 |
 | REPO-6 | Error | two needed class/interface/expansion assemblies with one assembly simple name, or whose one-segment namespaces coincide (§4.5) | §8.6 |
@@ -2300,7 +2301,7 @@ for content the validity rule refuses, and R48's run-unit-ended exception at the
 (anything else is REPO-4). The compiler loads no repository entry (r6-meta).
 
 ### 15.2 Limits
-Files > 256 MiB skipped (listed in REPO-1's tail); > 65,536 description rows, a skeleton source > 16 MiB or an index >
+Files > 256 MiB skipped by the search (listed in REPO-1's tail; REPO-3 where the compilation loads such a file as an entry it located); > 65,536 description rows, a skeleton source > 16 MiB or an index >
 65,536 units → REPO-4; no recursion, no reparse points; `Path.GetFullPath` canonicalization. The caps on what is READ
 (rows, source size, index size) land with the reader in slice 4 (`RepositoryIndex.Read`, `RepositoryReader`, as typed
 outcomes, §14); the file-size skip and the directory rules land with the locator in slice 5.
