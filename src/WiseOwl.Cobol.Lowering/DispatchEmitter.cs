@@ -119,7 +119,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 body.Add(b.If(b.Unary(UnaryOp.Not, b.Load(constructed)), b.Block([.. construct])));
             }
             // The APPLY COMMIT clause becomes active with its element (ISO §2023:12.4.6.3.4 GR5) — after the
-            // registration, because commit control sets the connector's registered posture (FileRegistry.RegisterCommitControl).
+            // registration, because commit control sets the connector's registered posture (TransactionCoordinator.RegisterCommitControl).
             // ISO/IEC 1989:2002 A.1.2.3 GR6, GR28: the communication facility's, before the first procedure division statement.
             body.AddRange(transactions.EmitActivation());
             body.AddRange(communication.EmitActivation());
