@@ -12,5 +12,5 @@
   {"test": "2002-GR-6_2_7-p3", "test-digest": "853e2760c080ea54", "shows": ["debugging-line-excluded"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-7-p7-subst", "test-digest": "4ad46b7b2f8b185e", "shows": ["substitution"], "how": "read", "reader": "opus"},
   {"test": "g2-replace-debugging-line-no-mode", "test-digest": "353481945a80c393", "shows": ["debugging"], "how": "read", "reader": "opus"},
-  {"test": "suite14_parameterized_class_after_manipulation", "test-digest": "c3bd5b6f6f923b8e", "shows": ["expansion-after-manipulation"], "how": "read", "reader": "opus"},
-  {"test": "interface_expanded_using_an_interface", "test-digest": "68ab1f24cb22f3fb", "shows": ["expansion-after-text-manipulation"], "how": "read", "reader": "opus"}]}
+  {"test": "interface_expanded_using_an_interface", "test-digest": "68ab1f24cb22f3fb", "shows": ["expansion-after-text-manipulation"], "how": "read", "reader": "opus"},
+  {"test": "suite14_parameterized_class_after_manipulation", "test-digest": "c3bd5b6f6f923b8e", "shows": ["expansion-after-manipulation"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,5 @@
 {"rule-digest": "971ad30e53acc908",
  "parts": [
-  {"id": "switch", "text": "the condition-names of the paragraph name switch statuses", "observable": "implementor", "restricts": "no", "clause": "§1985:III.2", "quote": "assigned to a status of an implementor-defined switch or device"},
   {"id": "other-clauses", "text": "the DECIMAL-POINT, CURRENCY, CLASS and SYMBOLIC CHARACTERS clauses apply to the contained program", "observable": "yes", "restricts": "no"},
   {"id": "alphabet", "text": "the ALPHABET clause applies to the contained program", "observable": "yes", "restricts": "no"},
   {"id": "not-contained", "text": "a program that is not contained: DECIMAL-POINT and CURRENCY do not apply to a separately compiled program that follows", "observable": "yes", "restricts": "no"},

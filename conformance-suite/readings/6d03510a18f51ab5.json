@@ -1,8 +1,8 @@
 {"rule-digest": "6d03510a18f51ab5",
  "parts": [
   {"id": "zero", "text": "a zero argument-2 is an incorrect value: EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"},
-  {"id": "mod-negative-argument-2", "text": "argument-2 of MOD is negative, so not zero, and is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "rem-negative-argument-2", "text": "argument-2 of REM is negative, so not zero, and is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "mod-negative-argument-2", "text": "argument-2 of MOD is negative, so not zero, and is accepted", "observable": "yes", "restricts": "no", "open-at": ["2002-AR-15.64.2-2", "2014-AR-15.72.2-2", "AR-15.77.3-2"], "clause": "§2002:15.64.2 AR2", "quote": "The value of argument-2 shall not be zero", "reason": "The row is of REM; this part is the case of MOD."},
+  {"id": "rem-negative-argument-2", "text": "argument-2 of REM is negative, so not zero, and is accepted", "observable": "yes", "restricts": "no", "open-at": ["2002-AR-15.52.2-2", "2014-AR-15.60.2-2", "AR-15.64.3-2"], "clause": "§2002:15.52.2 AR2", "quote": "The value of argument-2 shall not be zero", "reason": "The row is of MOD; this part is the case of REM."}],
  "pairs": [
   {"test": "2002-AR-15_52_2-2", "test-digest": "f3507b925b313ba3", "shows": ["zero"], "how": "read", "reader": "sonnet"},
   {"test": "2002-AR-15_64_2-2", "test-digest": "91e68fe634574404", "shows": ["zero"], "how": "read", "reader": "sonnet"},
