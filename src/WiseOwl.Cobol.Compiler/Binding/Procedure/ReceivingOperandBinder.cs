@@ -60,9 +60,8 @@ internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindCon
             if (answer.DescriptionRefused is { } undescribed && ReceivingPlaceBar(dref, undescribed) is { } itemBar) return Refuse(itemBar);
             // ⛔ THE RESOLVER'S ANSWER, NOT A GUESS: only a DEFERRED shape is reported here.
             if (answer.Outcome == RefOutcome.Deferred)
-                ctx.Edition.Error(DiagnosticCatalog.ReceivingReferenceNotImplemented,
-                    $"receiving operand '{WrittenSource.Of(dref)}' names a declared item in a reference shape WiseOwl COBOL does "
-                    + "not yet implement as a receiver (DESIGN §1.4 — rejected rather than dropped)");
+                ctx.Edition.Error(DiagnosticArms.ReceivingReferenceNotImplemented.ReceivingOperandNamesDeclaredItemReference,
+                    WrittenSource.Of(dref));
             // ⛔ A REPORTED REFUSAL IS A CLAIM THE REFUSAL LEDGER CHECKS. The sending arm builds a
             // refusal NODE through a factory that records itself, so a resolver that said "reported" and did not is
             // caught per statement (COBOL2362). This receiving arm builds no node — the caller simply drops the

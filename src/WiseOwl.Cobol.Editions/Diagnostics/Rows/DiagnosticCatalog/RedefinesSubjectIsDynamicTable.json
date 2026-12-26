@@ -12,5 +12,28 @@
   ],
   "citation": "ISO §2023:13.18.44.4 GR1; §2023:8.5.1.9.1",
   "no1985Reason": "No1985Dynamic",
-  "doc": "COBOL1525 — redefines subject is dynamic table."
+  "doc": "COBOL1525 — redefines subject is dynamic table.",
+  "arms": [
+    {
+      "name": "CapacityMayVaryDuringExecutionNo",
+      "template": [
+        "REDEFINES entry '{0}' is itself a dynamic-capacity table: its capacity \"may vary during execution\" (ISO {cite0}), so ",
+        "it has no fixed area for the storage association {cite1} requires; it shall not be the subject of a REDEFINES"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:8.5.1.6.3",
+          "later": "§2023:8.5.1.9.1",
+          "y2002": "§2014:8.5.1.6.3",
+          "y2014": "§2014:8.5.1.6.3"
+        },
+        {
+          "y1985": "§2014:13.18.44.3 GR1",
+          "later": "§2023:13.18.44.4 GR1",
+          "y2002": "§2002:13.16.42.3 GR1",
+          "y2014": "§2014:13.18.44.3 GR1"
+        }
+      ]
+    }
+  ]
 }

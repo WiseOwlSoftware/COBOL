@@ -24,10 +24,7 @@ internal sealed class SortMergeRules(EditionContext edition, SymbolTable symbols
     public bool CheckReleaseRecord(FileModel file, string refText)
     {
         if (file.IsSortMerge) return true;
-        edition.Error(DiagnosticCatalog.StatementOperandRule,
-            $"RELEASE '{refText}' — record-name-1 shall be the name of a logical record in a sort-merge (SD) "
-            + $"file description entry ({edition.Edition.CiteRuleByChain("§2023:14.9.32.3 SR1", y2002: "§2002:14.8.30.2 SR1", y2014: "§2014:14.9.30.2 SR1")}); '{refText}' is a record of '{file.DisplayName}', "
-            + "which is described by an FD");
+        edition.Error(DiagnosticArms.StatementOperandRule.ReleaseRecordName1NameLogical, refText, file.DisplayName);
         return false;
     }
 
@@ -39,9 +36,7 @@ internal sealed class SortMergeRules(EditionContext edition, SymbolTable symbols
     public bool CheckReturnFile(FileModel file)
     {
         if (file.IsSortMerge) return true;
-        edition.Error(DiagnosticCatalog.StatementOperandRule,
-            $"RETURN '{file.DisplayName}' — file-name-1 shall be described by a sort-merge (SD) file description "
-            + $"entry in the data division ({edition.Edition.CiteRuleByChain("§2023:14.9.34.3 SR1", y2002: "§2002:14.8.32.2 SR2", y2014: "§2014:14.9.32.2 SR1")}); this file is described by an FD");
+        edition.Error(DiagnosticArms.StatementOperandRule.ReturnFileName1DescribedSort, file.DisplayName);
         return false;
     }
 
@@ -115,13 +110,9 @@ internal sealed class SortMergeRules(EditionContext edition, SymbolTable symbols
             DataItem root = named.Root;
             if (symbols.Files.FileWhoseRecordIs(root) is not { IsSortMerge: true } sd) return;
             using var _ = edition.At(dref);
-            edition.Error(DiagnosticCatalog.SortMergeRecordInIoStatement,
-                $"{verb} '{WrittenSource.Of(dref)}' — "
-                + (ReferenceEquals(root, named) ? "" : $"'{named.DisplayName}' belongs to ")
-                + $"'{root.DisplayName}', a record description entry of the sort-merge file '{sd.DisplayName}', and {SortMergeRecordRuleCite}: \"A record description entry associated "
-                + "with file-name-1 shall not be specified in an input-output statement other than following the word "
-                + "FROM or the word INTO.\" Move the value to a working-storage item first, or name it in the FROM / "
-                + "INTO phrase.");
+            edition.Error(DiagnosticArms.SortMergeRecordInIoStatement.RecordDescriptionEntryAssociatedFileName, verb,
+                WrittenSource.Of(dref), ReferenceEquals(root, named) ? "" : $"'{named.DisplayName}' belongs to ", root.DisplayName,
+                sd.DisplayName, SortMergeRecordRuleCite);
         }
     }
 

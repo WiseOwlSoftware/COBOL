@@ -17,5 +17,12 @@
     "has no layout for: a record description entry holding a dynamic-length item or a dynamic-capacity table, or an OCCURS DEPENDING ON table",
     "(§2023:13.18.38) whose data item the translation cannot read, or a file description entry with no record description entry, whose formatting",
     "would be that of the READ INTO or WRITE FROM operand (§2023:13.18.24.4 GR2c)."
+  ],
+  "arms": [
+    {
+      "name": "RecordDescriptionEntryFileTranslationItem",
+      "template": "record description entry '{0}' of file '{1}' {2}, which the translation by item ({3}) needs",
+      "citations": []
+    }
   ]
 }

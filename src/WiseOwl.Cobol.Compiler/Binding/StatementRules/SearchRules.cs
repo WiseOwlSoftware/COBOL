@@ -202,13 +202,7 @@ internal sealed class SearchRules(EditionContext edition)
                                                  IEnumerable<Core.StatementBlockContext> whenArms)
     {
         if (endSearch is null || !whenArms.Any(StatementBinder.IsNextSentenceArm)) return true;
-        edition.Error(DiagnosticCatalog.SearchEndSearchNextSentence,
-            $"{verb}: the END-SEARCH phrase is specified and a WHEN phrase's body is NEXT SENTENCE — \"If the "
-            + edition.Edition.Cite("END-SEARCH phrase is specified, the NEXT SENTENCE phrase must not be specified\" (§1985:VI.6.22.3 SR5",
-                "END-SEARCH phrase is specified, the NEXT SENTENCE phrase shall not be specified\" (ISO §2023:14.9.37.3 SR4",
-                "END-SEARCH phrase is specified, the NEXT SENTENCE phrase shall not be specified\" (ISO §2002:14.8.34.2 SR2",
-                "END-SEARCH phrase is specified, the NEXT SENTENCE phrase shall not be specified\" (ISO §2014:14.9.34.2 SR2")
-            + "). Write CONTINUE in that WHEN phrase, or remove END-SEARCH and end the sentence with a period.");
+        edition.Error(DiagnosticArms.SearchEndSearchNextSentence.EndSearchPhraseSpecifiedWhenPhrase, verb);
         return false;
     }
 }

@@ -23,5 +23,41 @@
     "packed / float / non-integer / arithmetic-expression operand against an alphanumeric one compiled clean and ran",
     "as an undocumented character comparison, and an index-name against an alphanumeric operand compiled clean and",
     "aborted the run unit (\"computed expression in a string context\")."
+  ],
+  "arms": [
+    {
+      "name": "NumericOperandNotIntegerLiteralInteger",
+      "template": [
+        "a numeric operand that is not an integer literal or an integer numeric data item of usage display or national is ",
+        "compared with a character operand ({rule0}) — accepted under --permissive as the character comparison of its value's ",
+        "text"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.3.1.1.2",
+          "later": "§2023:8.8.4.2.5",
+          "y2002": "§2002:8.8.4.1.1.4",
+          "y2014": "§2014:8.8.4.1.1.4"
+        }
+      ]
+    },
+    {
+      "name": "NumericOperandComparedOperandClassAlphanumeric",
+      "template": "a numeric operand compared with an operand of class {cite0} shall be {cite1} ({0}",
+      "citations": [
+        {
+          "y1985": "alphanumeric or alphabetic",
+          "later": "alphanumeric, alphabetic or national",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "an integer literal or an integer numeric data item of usage display",
+          "later": "\"an integer literal or an integer numeric data item of usage display or national\"",
+          "y2002": "\"an integer literal or an integer numeric data item of usage display or national\"",
+          "y2014": "\"an integer literal or an integer numeric data item of usage display or national\""
+        }
+      ]
+    }
   ]
 }

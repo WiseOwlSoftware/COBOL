@@ -44,20 +44,12 @@ internal sealed class RelationConditionRules(EditionContext edition)
         if (!DialectBehaviors.IsActive(DialectBehavior.RelationOperandNotALiteral, edition.DialectLevel))
         {
             if (HasNoVariableReference(subject) && HasNoVariableReference(obj))
-                edition.Warning(DiagnosticCatalog.RelationNoVariableReference,
-                    "this relation condition references no variable — each operand is a literal, a figurative constant or an "
-                    + "arithmetic expression of literals — and §1985:VI.6.3.1.1 requires that \"The relation condition must "
-                    + "contain at least one reference to a variable\"; compare a data item; the relation is evaluated as written");
+                edition.Warning(DiagnosticArms.RelationNoVariableReference.RelationConditionReferencesNoVariableEach);
             return;
         }
         if (!IsWrittenLiteral(subject) || !IsWrittenLiteral(obj)) return;
-        edition.Warning(DiagnosticCatalog.RelationOperandsAllLiteral,
-            "both operands of this relation condition are literals (a figurative constant, a symbolic-character and a "
-            + $"constant-name are literals: {edition.Edition.CiteFrom2002("§2002:8.3.1.2.5", "§2023:8.3.3.6", y2014: "§2014:8.3.1.2.5")}, "
-            + $"{edition.Edition.CiteFrom2002("§2002:8.3.1.1.1.28", "§2023:8.3.2.2.29", y2014: "§2014:8.3.1.1.1.28")}, "
-            + $"{edition.Edition.CiteFrom2002("§2002:13.9.3 GR1", "§2023:13.10.4 GR1", y2014: "§2014:13.10.3 GR1")}), and {EditionInfo.Designated(RelationOperandRuleCite)} requires that \"A "
-            + "relation condition shall contain at least one reference to an operand that is not a literal\" — compare "
-            + "a data item; the relation is evaluated as written");
+        edition.Warning(DiagnosticArms.RelationOperandsAllLiteral.RequiresRelationConditionContainAtLeast,
+            EditionInfo.Designated(RelationOperandRuleCite));
     }
 
     /// <summary>The citation of the "at least one reference to an operand that is not a literal" sentence in the edition
@@ -81,10 +73,7 @@ internal sealed class RelationConditionRules(EditionContext edition)
     {
         using var atOperand = edition.On(expr);
         if (DialectBehaviors.IsActive(DialectBehavior.RelationOperandNotALiteral, edition.DialectLevel) || !IsLiteralOnly(expr)) return;
-        edition.Warning(DiagnosticCatalog.SignConditionNoVariableReference,
-            "the arithmetic expression of this sign condition references no variable, and §1985:VI.6.3.1.5 requires that "
-            + "\"Arithmetic-expression-1 must contain at least one reference to a variable\"; test a data item; the condition "
-            + "is evaluated as written");
+        edition.Warning(DiagnosticArms.SignConditionNoVariableReference.ArithmeticExpressionSignConditionReferencesNo);
     }
 
     /// <summary>A relation operand that references no variable (§1985:VI.6.3.1.1): a literal as the source wrote it, or
@@ -161,12 +150,9 @@ internal sealed class RelationConditionRules(EditionContext edition)
                 OperandClass.CandidateClasses(o) is var set
                 && (set.Length == 0 || Array.IndexOf(set, CobolClass.Boolean) >= 0);
             if (!(BoolCompatible(left) && BoolCompatible(right)))
-                edition.Error(DiagnosticCatalog.BooleanRelationForm, "a boolean operand may be compared only with another "
-                    + $"boolean operand or the figurative constant ZERO ({edition.Edition.CiteRuleFrom2002("§2002:8.8.4.1.1.1", "§2023:8.8.4.2.2", y2014: "§2014:8.8.4.1.1.1")}; "
-                    + $"{edition.Edition.CiteFrom2002("§2002:8.8.4.1.1.2 SR2/SR3", "§2023:8.8.4.2.3 SR2/SR3", y2014: "§2014:8.8.4.1.1.2 SR2/SR3")} exclude class boolean from the general relation)");
+                edition.Error(DiagnosticArms.BooleanRelationForm.BooleanOperandMayComparedOnlyAnother);
             else if (op is not (RelationalOperator.Equal or RelationalOperator.NotEqual))
-                edition.Error(DiagnosticCatalog.BooleanRelationForm, "boolean operands compare for equality only — an ordering "
-                    + $"relation is not defined for class boolean ({edition.Edition.CiteRuleFrom2002("§2002:8.8.4.1.1.1 Format 2", "§2023:8.8.4.2.2 Format 2", y2014: "§2014:8.8.4.1.1.1 Format 2")})");
+                edition.Error(DiagnosticArms.BooleanRelationForm.BooleanOperandsCompareEqualityOnlyOrdering);
         }
         // §2023:8.8.4.2.3 SR1 (data-model D17): if either operand is a strongly-typed group, both shall be of the same
         // type (§2023:8.5.3.3). This is the ONE relation checkpoint, so it also covers EVALUATE pairings/ranges,
@@ -180,17 +166,13 @@ internal sealed class RelationConditionRules(EditionContext edition)
         {
             if (sl is null || sr is null || !StrongTypeModel.IsStrongGroup(sl) || !StrongTypeModel.IsStrongGroup(sr)
                 || !StrongTypeModel.SameType(sl, sr, edition.Edition))
-                edition.Error(DiagnosticCatalog.StrongCompareMismatch, "a strongly-typed group may be compared only with a "
-                    + "strongly-typed group of the same type (ISO " + edition.Edition.CiteFrom2002("§2002:8.8.4.1.1.2 SR1", "§2023:8.8.4.2.3 SR1", y2014: "§2014:8.8.4.1.1.2 SR1") + " / " + edition.Edition.CiteFrom2002("§2002:8.5.3.2", "§2023:8.5.3.3", y2014: "§2014:8.5.3.2") + ")");
+                edition.Error(DiagnosticArms.StrongCompareMismatch.StronglyTypedGroupMayComparedOnly);
             // §2023:8.8.4.2.3 SR4: "Strongly-typed group items that contain elementary items of class boolean,
             // message-tag, object, or pointer, may be compared only for equality or inequality" — an ordering
             // relation on such a group is a syntax error. Every other same-type ordering is LEGAL and is compared
             // element by element (§2023:8.8.4.2.12 — RelationConditionBinder.CheckedRelational lowers it).
             else if (op is not (RelationalOperator.Equal or RelationalOperator.NotEqual) && (ContainsNonOrderableLeaf(sl) || ContainsNonOrderableLeaf(sr)))
-                edition.Error(DiagnosticCatalog.StrongCompareOrdering, "a strongly-typed group containing a "
-                    + edition.Edition.Choose("boolean, pointer, or object-reference", "boolean, message-tag, object, or pointer",
-                        y2002: "boolean, pointer, or object-reference", y2014: "boolean, pointer, or object-reference") + " element may be compared only for equality or inequality "
-                    + "(ISO " + edition.Edition.CiteFrom2002("§2002:8.8.4.1.1.2 SR4", "§2023:8.8.4.2.3 SR4", y2014: "§2014:8.8.4.1.1.2 SR4") + " — no ordering relation is defined for such a group)");
+                edition.Error(DiagnosticArms.StrongCompareOrdering.StronglyTypedGroupContainingBooleanMessage);
         }
         // ISO §2023:8.5.1.12.1: a variable-length group "may not undergo a comparison … unless the other
         // operand is a compatible group" — asked of the ONE pair classifier the relation's construction also asks,
@@ -225,26 +207,15 @@ internal sealed class RelationConditionRules(EditionContext edition)
         switch (RelationComparability.Breach(left, right))
         {
             case RelationComparabilityBreach.IndexPair:
-                edition.Error(DiagnosticCatalog.RelationIndexPair, "an index-name or index data item is compared "
-                    + "with an operand " + edition.Edition.CiteRule("§1985:VI.6.3.1.1.3", "§2023:8.8.4.2.13", "§2002:8.8.4.1.1.10", "§2014:8.8.4.1.1.10")
-                    + " does not pair it with — \"Relation tests may be made only "
-                    + "between\" two index-names, an index-name and a numeric data item or numeric literal, or an index "
-                    + "data item and an index-name or another index data item");
+                edition.Error(DiagnosticArms.RelationIndexPair.IndexNameIndexDataItemCompared);
                 break;
             case RelationComparabilityBreach.NumericAgainstCharacter when edition.Permissive:
-                edition.Warning(DiagnosticCatalog.RelationNumericNotInteger, "a numeric operand that is not an "
-                    + "integer literal or an integer numeric data item of usage display or national is compared with a "
-                    + $"character operand ({edition.Edition.CiteRule("§1985:VI.6.3.1.1.2", "§2023:8.8.4.2.5", y2002: "§2002:8.8.4.1.1.4", y2014: "§2014:8.8.4.1.1.4")}) — accepted under --permissive as the character comparison of "
-                    + "its value's text");
+                edition.Warning(DiagnosticArms.RelationNumericNotInteger.NumericOperandNotIntegerLiteralInteger);
                 break;
             case RelationComparabilityBreach.NumericAgainstCharacter:
-                edition.Error(DiagnosticCatalog.RelationNumericNotInteger, "a numeric operand compared with an operand of class "
-                    + edition.Edition.Choose("alphanumeric or alphabetic", "alphanumeric, alphabetic or national") + " shall be "
-                    // At COBOL-85 the words are the rule's own (quoted beside its citation below), never 2023's in quotation marks.
-                    + edition.Edition.Cite("an integer literal or an integer numeric data item of usage display",
-                        NumericIntegerAgainstCharacterWords, y2002: NumericIntegerAgainstCharacterWords, y2014: NumericIntegerAgainstCharacterWords)
-                    + " ("
-                    + edition.Edition.Cite(
+                // At COBOL-85 the words are the rule's own (quoted beside its citation below), never 2023's in quotation marks.
+                edition.Error(DiagnosticArms.RelationNumericNotInteger.NumericOperandComparedOperandClassAlphanumeric,
+                    edition.Edition.Cite(
                         "§1985:VI.6.3.1.1.2: \"If one of the operands is specified as numeric, it must be an integer data item or an integer literal\", "
                         + "and \"Numeric and nonnumeric operands may be compared only when their usage is the same\") — a non-integer, "
                         + $"COMPUTATIONAL{edition.Edition.Choose("", ", packed or floating-point")} operand has no defined comparison with it",

@@ -162,25 +162,8 @@ internal sealed class CheckPictureRequiredPass : IBindPass
             // zero-length literal (SR9 excludes it by name), a Format-2 table VALUE (SR9 grants only the
             // data-item format), and an entry with no VALUE clause at all.
             using var _ = binder.Edition.At(item);
-            binder.Edition.Error(DiagnosticCatalog.UsageClauseCompatibility,
-                $"data item '{item.DisplayName}': a PICTURE clause shall be specified for an elementary "
-                + "item (" + binder.Edition.Edition.CiteRule("§1985:VI.5.3.3 SR3", "§2023:13.16.3 SR8",
-                    y2002: "§2002:13.14.2 SR8",
-                    y2014: "§2014:13.16.2 SR8")
-                + ") — it may be omitted only for "
-                + binder.Edition.Edition.Cite("an index data item or the subject of the RENAMES clause",
-                    "an item whose usage is "
-                    + "binary-char, binary-short, binary-long, binary-double, float-short, float-long, "
-                    + "float-extended, index, message-tag, object reference, pointer, function-pointer or "
-                    + "program-pointer, or when a VALUE clause supplies an alphanumeric, boolean or national "
-                    + "literal (SR9)",
-                    // §2002:13.14.2 SR8 has no message-tag or function-pointer usage; §2014:13.16.2 SR8 adds function-pointer.
-                    y2002: "an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, float-long, "
-                    + "float-extended, index, object reference, pointer or program-pointer, or when a VALUE clause supplies an "
-                    + "alphanumeric, boolean or national literal (SR9)",
-                    y2014: "an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, float-long, "
-                    + "float-extended, index, object reference, pointer, function-pointer or program-pointer, or when a VALUE "
-                    + "clause supplies an alphanumeric, boolean or national literal (SR9)"));
+            // §2002:13.14.2 SR8 has no message-tag or function-pointer usage; §2014:13.16.2 SR8 adds function-pointer.
+            binder.Edition.Error(DiagnosticArms.UsageClauseCompatibility.PictureClauseSpecifiedElementaryItemMay, item.DisplayName);
         }
 
         // The recovery shape, over the COMPOSED forest so a TYPE/SAME AS clone of a defective template cannot

@@ -17,5 +17,12 @@
   "doc": [
     "COBOL2788 — an OCCURS DEPENDING ON data-name-1 lacks the GLOBAL or EXTERNAL attribute the table's",
     "record has (§2023:13.18.38.3 SR18 / SR21). Bound in <c>OdoResolvePass</c>."
+  ],
+  "arms": [
+    {
+      "name": "OccursDepending",
+      "template": "OCCURS DEPENDING ON '{0}' on '{1}': {2}{3}",
+      "citations": []
+    }
   ]
 }

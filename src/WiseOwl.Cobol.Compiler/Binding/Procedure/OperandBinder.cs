@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -129,11 +128,8 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
     {
         using var _ = ctx.Edition.On(op);
         if (op is not BoundComputedOperand { Expr: BoundIndexRef }) return false;
-        ctx.Edition.Error(DiagnosticCatalog.IndexNameContext,
-            $"{where} references the index-name '{sourceText}', which is not an identifier "
-            + $"({EditionInfo.Designated(ctx.Edition.Edition.NotAnIdentifier())}); {ctx.Edition.Edition.AdmitsIndexNameOnly()} as a subscript, in PERFORM/SEARCH "
-            + "VARYING, in SET, or in a relation condition. SET a data item to the index first "
-            + $"(SET data-item TO {sourceText}) and reference the data item");
+        ctx.Edition.Error(DiagnosticArms.IndexNameContext.ReferencesIndexNameNotIdentifierSubscript, where, sourceText,
+            ctx.Edition.Edition.AdmitsIndexNameOnly());
         return true;
     }
 
@@ -150,9 +146,11 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
     {
         using var _ = ctx.Edition.On(op);
         if (OperandClass.ClassOf(op) is not { } cls || !excluded.Contains(cls)) return false;
-        ctx.Edition.Error(DiagnosticCatalog.OperandClassExcluded,
-            $"{where} operand '{sourceText}' is {(cls is CobolClass.Index ? ctx.Edition.Edition.Choose("an index data item", "of class index") : $"of class {OperandClass.ClassNameOf(op, cls)}")}, which the "
-            + $"statement's rules exclude — {cite}");
+        if (cls is CobolClass.Index)
+            ctx.Edition.Error(DiagnosticArms.OperandClassExcluded.OperandClassIndexStatementRulesExclude, where, sourceText, cite);
+        else
+            ctx.Edition.Error(DiagnosticArms.OperandClassExcluded.OperandClassStatementRulesExclude, where, sourceText,
+                OperandClass.ClassNameOf(op, cls), cite);
         return true;
     }
 

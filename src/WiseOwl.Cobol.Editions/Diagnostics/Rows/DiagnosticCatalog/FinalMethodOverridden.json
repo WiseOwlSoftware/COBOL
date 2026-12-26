@@ -12,5 +12,22 @@
   "doc": [
     "COBOL0839 — a method overrides a superclass method defined with the FINAL clause (§2023:11.7.3 SR3,",
     "second sentence; §2023:11.7.4 GR3). A FINAL superclass is §2023:11.3.3 SR5, <see cref=\"InheritsClauseRule\"/>."
+  ],
+  "arms": [
+    {
+      "name": "MethodOverridesDeclaredFinalFinalMethod",
+      "template": [
+        "class '{0}': {1}method '{2}' overrides '{3}'.'{4}', which is declared FINAL — a FINAL method shall not be overridden ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:11.6.2 SR3 / §2002:11.6.3 GR3",
+          "later": "§2023:11.7.3 SR3 / §2023:11.7.4 GR3",
+          "y2002": "§2002:11.6.2 SR3 / §2002:11.6.3 GR3",
+          "y2014": "§2014:11.7.2 SR3 / §2014:11.7.3 GR3"
+        }
+      ]
+    }
   ]
 }

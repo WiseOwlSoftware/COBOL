@@ -67,16 +67,14 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
             string full = Path.GetFullPath(directory);
             if (!space.DirectoriesNamed || space.Inputs.DirectoryExists(full)) _locations.Add(new Location(full, IsDirectory: true));
             else
-                edition.Error(DiagnosticCatalog.RepositoryLocationUnavailable,
-                    $"--repository '{directory}': no such directory, so the external repository cannot be read there");
+                edition.Error(DiagnosticArms.RepositoryLocationUnavailable.NoSuchDirectoryExternalRepositoryCannot, directory);
         }
         foreach (var reference in space.References)
         {
             string full = Path.GetFullPath(reference);
             if (space.Inputs.FileExists(full)) _locations.Add(new Location(full, IsDirectory: false));
             else
-                edition.Error(DiagnosticCatalog.RepositoryLocationUnavailable,
-                    $"--reference '{reference}': no such file, so the external repository cannot be read there");
+                edition.Error(DiagnosticArms.RepositoryLocationUnavailable.NoSuchFileExternalRepositoryCannot, reference);
         }
     }
 
@@ -270,9 +268,8 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
             else
                 foreach (var later in entries.Skip(1))
                     if (Answer(later, report: false) is { } shadowed && FirstDifference(hit, shadowed) is { } difference)
-                        _edition.Warning(DiagnosticCatalog.RepositoryEntryShadowedDiffers,
-                            $"{hit.Origin.Describe(KindWord(family))} is used; {shadowed.Origin.Describe(KindWord(family))} "
-                            + $"comes later in the search order and differs in {difference} (ISO §2023:8.13)");
+                        _edition.Warning(DiagnosticArms.RepositoryEntryShadowedDiffers.UsedComesLaterSearchOrderDiffers,
+                            hit.Origin.Describe(KindWord(family)), shadowed.Origin.Describe(KindWord(family)), difference);
         }
         else if (typedMiss is not null)
         {
@@ -336,8 +333,8 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
             if (!loaded.Records.TryGetValue((unit.Kind, CobolNames.Fold(unit.ExternalizedName)), out var record))
             {
                 if (report)
-                    _edition.Error(DiagnosticCatalog.RepositoryEntryMalformed,
-                        $"the repository entry '{entry.Path}' lists {unit.Kind.Words()} \"{unit.ExternalizedName}\" in its index and carries no record of it (ISO §2023:8.13)");
+                    _edition.Error(DiagnosticArms.RepositoryEntryMalformed.RepositoryEntryListsIndexCarriesNo, entry.Path,
+                        unit.Kind.Words(), unit.ExternalizedName);
             }
             else
             {
@@ -375,8 +372,8 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         if (RepositoryCompatibility.Skew(entry.SchemaVersion, entry.RuntimeVersion, entry.CallAbi) is { } skew)
         {
             if (report)
-                _edition.Error(DiagnosticCatalog.RepositoryEntryVersionSkew,
-                    $"the repository entry '{entry.Path}' cannot be used: {skew}; recompile it ({InformationRule})");
+                _edition.Error(DiagnosticArms.RepositoryEntryVersionSkew.RepositoryEntryCannotUsedRecompile, entry.Path, skew,
+                    InformationRule);
         }
         else
         {
@@ -410,14 +407,12 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
                         switch (outcome.Failure)
                         {
                             case RepositoryReadFailure.NoSignatures:
-                                _edition.Error(DiagnosticCatalog.RepositoryEntryWithoutSignatures,
-                                    $"the repository entry '{entry.Path}' was compiled with --repository-update off and carries no "
-                                    + $"signature for {entry.Unit.Kind.Words()} \"{entry.Unit.ExternalizedName}\"; recompile it with "
-                                    + "--repository-update on (ISO §2023:8.13)");
+                                _edition.Error(DiagnosticArms.RepositoryEntryWithoutSignatures.RepositoryEntryCompiledRepositoryUpdateOff,
+                                    entry.Path, entry.Unit.Kind.Words(), entry.Unit.ExternalizedName);
                                 break;
                             case RepositoryReadFailure.OtherSchemaVersion:
-                                _edition.Error(DiagnosticCatalog.RepositoryEntryVersionSkew,
-                                    $"the repository entry '{entry.Path}' cannot be read: {outcome.Detail}; recompile it ({InformationRule})");
+                                _edition.Error(DiagnosticArms.RepositoryEntryVersionSkew.RepositoryEntryCannotReadRecompile, entry.Path,
+                                    outcome.Detail, InformationRule);
                                 break;
                             default:
                                 ReportFileFault(outcome.Failure, $"'{entry.Path}': {outcome.Detail}");
@@ -439,17 +434,16 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         {
             case RepositoryReadFailure.NotManagedAssembly or RepositoryReadFailure.Unreadable or RepositoryReadFailure.NoRepositoryRecord
                 or RepositoryReadFailure.TooLarge:
-                _edition.Error(DiagnosticCatalog.RepositoryEntryUnreadable, $"{reason}: it cannot be read as a repository entry (ISO §2023:8.13)");
+                _edition.Error(DiagnosticArms.RepositoryEntryUnreadable.CannotReadRepositoryEntry, reason);
                 break;
             case RepositoryReadFailure.None:   // a readable entry that does not carry the unit: another build, never a damaged file
-                _edition.Error(DiagnosticCatalog.RepositoryEntryUnreadable,
-                    $"{reason}: the file was replaced while this compilation read it; compile again (ISO §2023:8.13)");
+                _edition.Error(DiagnosticArms.RepositoryEntryUnreadable.FileReplacedWhileCompilationReadCompile, reason);
                 break;
             case RepositoryReadFailure.OtherSchemaVersion:
                 _edition.Error(DiagnosticCatalog.RepositoryEntryVersionSkew, $"{reason} ({InformationRule})");
                 break;
             default:
-                _edition.Error(DiagnosticCatalog.RepositoryEntryMalformed, $"{reason} (ISO §2023:8.13)");
+                _edition.Error(DiagnosticArms.RepositoryEntryMalformed.Message2, reason);
                 break;
         }
     }
@@ -485,8 +479,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         catch (RepositoryRecordException e)
         {
             if (report)
-                _edition.Error(DiagnosticCatalog.RepositoryDescriptionUnbuildable,
-                    $"the repository entry '{path}': {e.Message} (ISO §2023:8.13)");
+                _edition.Error(DiagnosticArms.RepositoryDescriptionUnbuildable.RepositoryEntry, path, e.Message);
             return null;
         }
     }
@@ -494,10 +487,8 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     /// <summary>REPO-11: <paramref name="what"/> names a class or interface identity that no class or interface of the
     /// compilation group is and no entry of the external repository publishes (ISO §2023:12.3.8.4 GR6).</summary>
     internal void Unanswered(string what, bool isInterface, string identity) =>
-        _edition.Error(DiagnosticCatalog.RepositoryIdentityUnanswered,
-            $"{what} the {(isInterface ? "interface" : "class")} \"{identity}\", which no {(isInterface ? "interface" : "class")} of this "
-            + "compilation group defines and no entry of the external repository publishes ("
-            + _edition.Edition.CiteRuleFrom2002("§2002:12.2.7.3 GR6", "§2023:12.3.8.4 GR6", y2014: "§2014:12.3.7.3 GR6") + ")");
+        _edition.Error(DiagnosticArms.RepositoryIdentityUnanswered.NoCompilationGroupDefinesNoEntry, what,
+        isInterface ? "interface" : "class", identity, isInterface ? "interface" : "class");
 
     /// <summary>The rule of the information the external repository holds beside a signature: 8.13's "any other information that the
     /// implementor requires" and its implementor-defined item, at the edition in force.</summary>

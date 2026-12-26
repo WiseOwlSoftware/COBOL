@@ -9,5 +9,19 @@
     "From 2002 the rule is gone and the first occurrence decides (§2023:14.9.22.4 GR23)."
   ],
   "citation": "§1985:VI.6.18.3 SR10",
-  "doc": "COBOL6859 — an INSPECT CONVERTING literal-4 that repeats a character, at --std 85."
+  "doc": "COBOL6859 — an INSPECT CONVERTING literal-4 that repeats a character, at --std 85.",
+  "arms": [
+    {
+      "name": "InspectConvertingLiteral4HoldsCharacter",
+      "template": "INSPECT CONVERTING literal-4 '{0}' holds the character '{1}' more than once ({cite0})",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.18.3 SR10",
+          "later": "§1985:VI.6.18.3 SR10",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

@@ -12,5 +12,35 @@
   "doc": [
     "COBOL0838 — a METHOD-ID specifies OVERRIDE but no superclass defines a method of its name",
     "(§2023:11.7.3 SR3, first sentence)."
+  ],
+  "arms": [
+    {
+      "name": "MethodSpecifiesOverrideNoSuperclassDefines",
+      "template": "class '{0}': {1}method '{2}' specifies OVERRIDE but no superclass defines a method with that name{3} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:11.6.2 SR3",
+          "later": "§2023:11.7.3 SR3",
+          "y2002": "§2002:11.6.2 SR3",
+          "y2014": "§2014:11.7.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "MethodSpecifiesOverrideNoSuperclassDefinesMethod",
+      "template": [
+        "class '{0}': {1}method '{2}' specifies OVERRIDE but no superclass defines a method with the same method resolution ",
+        "signature: a parameter or the returning item of '{3}'.'{4}' is described by other clauses ({rule0}). A method of ",
+        "another signature is declared without OVERRIDE, and method resolution then binds the one an invocation matches"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:11.7.2 SR3; §2014:9.3.5.2 6)",
+          "later": "§2023:11.7.3 SR3; §2023:9.3.5.3 6)",
+          "y2002": "§2014:11.7.2 SR3; §2014:9.3.5.2 6)",
+          "y2014": "§2014:11.7.2 SR3; §2014:9.3.5.2 6)"
+        }
+      ]
+    }
   ]
 }

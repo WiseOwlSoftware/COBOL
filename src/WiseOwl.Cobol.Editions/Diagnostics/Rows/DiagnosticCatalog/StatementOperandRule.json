@@ -55,5 +55,173 @@
     "the general formats and the explicit syntax rules of standard COBOL.\" These two descriptors are the",
     "separation: 1757 is where a violated syntax rule / general format now lands, and 1756 is the DEFERRAL",
     "announcing ITSELF at compile time so the carrier's one remaining job can never again be silent."
+  ],
+  "arms": [
+    {
+      "name": "CorrespondingOperandReferenceModifiedOperandsCorresponding",
+      "template": [
+        "{0} CORRESPONDING operand '{1}' is reference-modified — the operands of a CORRESPONDING statement are group items, ",
+        "and reference modification yields an elementary data item ({cite0}), so it is not one ({2}). Name the group itself, ",
+        "or MOVE the modified reference to a matching item."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.4.4 GR2: the item \"is operated upon for purposes of reference modification as if it were redefined as an alphanumeric data item\"",
+          "later": "ISO §2023:8.4.3.3.4 GR6: \"The unique data item is considered to be an elementary data item without the JUSTIFIED clause\"",
+          "y2002": "ISO §2002:8.4.2.3.3 GR6: \"The unique data item is considered to be an elementary data item without the JUSTIFIED clause\"",
+          "y2014": "ISO §2014:8.4.2.3.3 GR6: \"The unique data item is considered to be an elementary data item without the JUSTIFIED clause\""
+        }
+      ]
+    },
+    {
+      "name": "CorrespondingOperandDescriptionD1D2Must",
+      "template": [
+        "{0} CORRESPONDING operand '{1}' {2} — \"The description of D1 and D2 must not contain level-number 66, 77, or 88 or ",
+        "the USAGE IS INDEX clause\" ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.4.3 GR3",
+          "later": "§1985:VI.6.4.3 GR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "CorrespondingOperandDescribedLevelNumber66",
+      "template": [
+        "{0} CORRESPONDING operand '{1}' is described with level-number 66 — the operands \"shall not be described with ",
+        "level-number 66\" ({2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "CorrespondingOperandOperands",
+      "template": "{0} CORRESPONDING operand '{1}' is {2} — the operands shall be {3} ({4})",
+      "citations": []
+    },
+    {
+      "name": "CorrespondingOperandElementaryItemBothOperands",
+      "template": "{0} CORRESPONDING operand '{1}' is an elementary item — both operands shall be group items ({2})",
+      "citations": []
+    },
+    {
+      "name": "WriteRecordNameAloneSendPart",
+      "template": [
+        "{0} '{1}' — record-name-1 is a record-name, not an identifier, so it shall not be reference-modified: {cite0}. {2}. ",
+        "Write the record-name alone; to send part of a record, use the FROM phrase or a MOVE."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.4.2 prints the reference modifier after a data-name or a function-identifier, and a record-name \"may be qualified\" and no more",
+          "later": "ISO §2023:5.2.4 gives a \"User-defined word, including qualification and subscripting if needed\" those two decorations and no other, and §2023:8.4.3.3.3 SR5 permits reference modification only \"anywhere an identifier referencing a data item of class alphanumeric, boolean, or national is permitted\"",
+          "y2002": "ISO §2002:5.1.3 gives a \"User-defined word, including qualification and subscription if needed\" those two decorations and no other, and §2002:8.4.2.3.2 SR5 permits reference modification only \"anywhere an identifier referencing a data item of class alphanumeric, boolean, or national is permitted\"",
+          "y2014": "ISO §2014:5.2.3 gives a \"User-defined word, including qualification and subscription if needed\" those two decorations and no other, and §2014:8.4.2.3.2 SR5 permits reference modification only \"anywhere an identifier referencing a data item of class alphanumeric, boolean, or national is permitted\""
+        }
+      ]
+    },
+    {
+      "name": "LogicalRecordContainingProgramDescribesWithout",
+      "template": [
+        "{0} '{1}' — '{1}' is a logical record of '{2}', which a containing program describes without the GLOBAL clause; the ",
+        "record's own GLOBAL clause ({rule0}) makes the record-name visible here, not the file. {3}. Specify GLOBAL in the ",
+        "file description entry of '{2}', or write the {0} in the program that describes it."
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.27.3 SR1b",
+          "later": "§2023:13.18.27.3 SR1b",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "NotLogicalRecordFileDescriptionEntry",
+      "template": [
+        "{0} '{1}' — {2}; {3}, so '{1}' is not a logical record of a file description entry visible here. Rename one of the ",
+        "two declarations."
+      ],
+      "citations": []
+    },
+    {
+      "name": "CounterIntegerDataItemNotLogical",
+      "template": "{0} '{1}' — {2}; '{1}' is a counter, an integer data item, not a logical record of any file description entry",
+      "citations": []
+    },
+    {
+      "name": "NamesStatusExternalSwitchConditionName",
+      "template": [
+        "{0} — '{1}' IS a condition-name, but the SPECIAL-NAMES kind: it names the status of external switch {2} ",
+        "({cite0}\"{cite1}\" ({rule2}), so this operand is not admitted in Format 4. Set the switch through Format 3 — SET ",
+        "<mnemonic-name> TO ON or OFF (SR5)."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.4.5.4 GR2). ",
+          "later": "ISO §2023:12.3.7), and §2023:8.4.4.1 distinguishes that kind from the level-88 kind, which is the one associated with a conditional variable. ",
+          "y2002": "ISO §2002:12.2.6), and §2002:8.4.3 distinguishes that kind from the level-88 kind, which is the one associated with a conditional variable. ",
+          "y2014": "ISO §2014:12.3.6), and §2014:8.4.3 distinguishes that kind from the level-88 kind, which is the one associated with a conditional variable. "
+        },
+        {
+          "y1985": "Condition-name-1 must be associated with a conditional variable",
+          "later": "Condition-name-1 shall be associated with a conditional variable",
+          "y2002": "Condition-name-1 shall be associated with a conditional variable",
+          "y2014": "Condition-name-1 shall be associated with a conditional variable"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:14.9.39.3 SR6",
+          "y2002": "§2002:14.8.35.2 SR6",
+          "y2014": "§2014:14.9.35.2 SR6"
+        }
+      ]
+    },
+    {
+      "name": "NotConditionNameAssociatedConditionalVariable",
+      "template": [
+        "{0} — '{1}' is {2}, not a condition-name associated with a conditional variable, which {rule0} requires of the ",
+        "operand of Format 4; the name identifies a resource, but one of the wrong category.{3}"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.39.3 SR6",
+          "y2002": "§2002:14.8.35.2 SR6",
+          "y2014": "§2014:14.9.35.2 SR6"
+        }
+      ]
+    },
+    {
+      "name": "ReleaseRecordName1NameLogical",
+      "template": [
+        "RELEASE '{0}' — record-name-1 shall be the name of a logical record in a sort-merge (SD) file description entry ",
+        "({rule0}); '{0}' is a record of '{1}', which is described by an FD"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.32.3 SR1",
+          "y2002": "§2002:14.8.30.2 SR1",
+          "y2014": "§2014:14.9.30.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "ReturnFileName1DescribedSort",
+      "template": [
+        "RETURN '{0}' — file-name-1 shall be described by a sort-merge (SD) file description entry in the data division ",
+        "({rule0}); this file is described by an FD"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.34.3 SR1",
+          "y2002": "§2002:14.8.32.2 SR2",
+          "y2014": "§2014:14.9.32.2 SR1"
+        }
+      ]
+    }
   ]
 }

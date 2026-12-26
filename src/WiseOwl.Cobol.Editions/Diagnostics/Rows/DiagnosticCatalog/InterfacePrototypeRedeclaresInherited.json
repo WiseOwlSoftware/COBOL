@@ -15,5 +15,28 @@
     "have the same method resolution signature as the method prototype declared by this method definition\"; COBOL-2002 compares the",
     "names (§2002:11.6.2 SR4 b)). SR2 forbids OVERRIDE in a prototype, so there is no legal spelling of a redeclaration. A prototype of another",
     "signature is legal from COBOL-2014 on when it conforms (COBOL0829). The interface twin of the class arm's SR4 a) (COBOL0837)."
+  ],
+  "arms": [
+    {
+      "name": "MethodPrototypeSameMethodResolutionSignature",
+      "template": [
+        "interface '{0}', method '{1}': the method prototype has the same {cite0} as one inherited from interface '{2}' ",
+        "({rule1}; OVERRIDE, the only way to redeclare an inherited method, is forbidden in a prototype by SR2)"
+      ],
+      "citations": [
+        {
+          "y1985": "name",
+          "later": "method resolution signature",
+          "y2002": "name",
+          "y2014": "method resolution signature"
+        },
+        {
+          "y1985": "§2002:11.6.2 SR4b",
+          "later": "§2023:11.7.3 SR4b",
+          "y2002": "§2002:11.6.2 SR4b",
+          "y2014": "§2014:11.7.2 SR4b"
+        }
+      ]
+    }
   ]
 }

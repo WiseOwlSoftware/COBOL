@@ -27,38 +27,56 @@ public sealed class DiagnosticArm(DiagnosticDescriptor descriptor, string templa
     /// drops a value, would reach the user as if it were whole.</summary>
     public string Render(EditionInfo edition, params ReadOnlySpan<object?> values)
     {
-        var message = new StringBuilder(template.Length);
-        int taken = 0;
-        for (int at = 0; at < template.Length; at++)
+        int asked = ValuesOf(template);
+        foreach (var c in citations)
+            foreach (string? slot in (ReadOnlySpan<string?>)[c.Y1985, c.Later, c.Y2002, c.Y2014])
+                asked = Math.Max(asked, slot is null ? 0 : ValuesOf(slot));
+        return asked == values.Length ? Write(template, edition, values) : throw Defect($"{values.Length} values for {asked} holes");
+    }
+
+    private string Write(string text, EditionInfo edition, ReadOnlySpan<object?> values)
+    {
+        var message = new StringBuilder(text.Length);
+        for (int at = 0; at < text.Length; at++)
         {
-            char c = template[at];
+            char c = text[at];
             if (c is not ('{' or '}'))
             {
                 message.Append(c);
                 continue;
             }
-            if (at + 1 < template.Length && template[at + 1] == c)
+            if (at + 1 < text.Length && text[at + 1] == c)
             {
                 message.Append(c);
                 at++;
                 continue;
             }
-            int end = c == '{' ? template.IndexOf('}', at) : -1;
+            int end = c == '{' ? text.IndexOf('}', at) : -1;
             if (end < 0) throw Defect($"an unpaired brace at {at}");
-            var hole = template.AsSpan(at + 1, end - at - 1);
+            var hole = text.AsSpan(at + 1, end - at - 1);
             if (hole.StartsWith("rule"))
-                message.Append(EditionInfo.Designated(citations[Index(hole[4..], citations.Length)].At(edition)));
+                message.Append(EditionInfo.Designated(Write(citations[Index(hole[4..], citations.Length)].At(edition), edition, values)));
             else if (hole.StartsWith("cite"))
-                message.Append(citations[Index(hole[4..], citations.Length)].At(edition));
+                message.Append(Write(citations[Index(hole[4..], citations.Length)].At(edition), edition, values));
             else
-            {
-                int index = Index(hole, values.Length);
-                message.Append(Convert.ToString(values[index], CultureInfo.InvariantCulture));
-                taken = Math.Max(taken, index + 1);
-            }
+                message.Append(Convert.ToString(values[Index(hole, values.Length)], CultureInfo.InvariantCulture));
             at = end;
         }
-        return taken == values.Length ? message.ToString() : throw Defect($"{values.Length} values for {taken} holes");
+        return message.ToString();
+    }
+
+    /// <summary>The count of the values <paramref name="text"/> has a hole for: they are numbered from 0.</summary>
+    private static int ValuesOf(string text)
+    {
+        int count = 0;
+        for (int at = text.IndexOf('{'); at >= 0 && at + 1 < text.Length; at = text.IndexOf('{', at + 1))
+        {
+            if (text[at + 1] == '{') at++;
+            else if (text.IndexOf('}', at) is var end and > 0
+                && int.TryParse(text.AsSpan(at + 1, end - at - 1), NumberStyles.None, CultureInfo.InvariantCulture, out int index))
+                count = Math.Max(count, index + 1);
+        }
+        return count;
     }
 
     private int Index(ReadOnlySpan<char> digits, int count) =>
@@ -69,7 +87,9 @@ public sealed class DiagnosticArm(DiagnosticDescriptor descriptor, string templa
     private InvalidOperationException Defect(string what) => new($"{descriptor.Code} {descriptor.Id}: {what} in the message '{template}'");
 }
 
-/// <summary>A rule an arm cites, by the four editions <see cref="EditionInfo.Cite"/> chooses from.</summary>
+/// <summary>A rule an arm cites, or the words of each edition where they differ, by the four editions <see cref="EditionInfo.Cite"/>
+/// chooses from. A slot is text as the arm's template is: it may have a hole for a value of the site (<c>§2023:14.9.37.3 SR{1}</c>), and it
+/// is empty where the edition's message has nothing there.</summary>
 /// <param name="Y1985">The citation at COBOL-85; <see langword="null"/> for the one the rule lineage derives from
 /// <paramref name="Later"/>, as <see cref="EditionInfo.CiteByChain"/> reads it.</param>
 /// <param name="Later">The citation at COBOL-2023.</param>

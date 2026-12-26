@@ -23,5 +23,28 @@
   "doc": [
     "COBOL5969 — REPO-9: <c>--repository-check</c> found a unit of this group whose signature differs from the",
     "previous build of the output or from an entry of the same name (DESIGN-external-repository §9.2)."
+  ],
+  "arms": [
+    {
+      "name": "ChangedSinceMadeNotImportedCompilation",
+      "template": [
+        "the expansion \"{0}\" of {1} USING {2} in '{3}' is stale: its {4} changed since it was made, so it is not imported and ",
+        "this compilation makes the expansion. {5} ({rule0}, {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:9.3.12",
+          "later": "§2023:9.3.12",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

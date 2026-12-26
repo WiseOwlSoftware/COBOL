@@ -16,5 +16,22 @@
     "MERGE, SORT/MERGE USING and GIVING, FUNCTION EXCEPTION-FILE / EXCEPTION-FILE-N) handed the resolver the",
     "reference's GLUED text, so `OPEN OUTPUT A OF B` opened a file named AOFB and `SORT S OF X` sorted S with the",
     "qualifier dropped — both silently. FileOperandResolution.ScreenFileNameOperand is the ONE screen."
+  ],
+  "arms": [
+    {
+      "name": "WriteFileNameSelectClauseSpells",
+      "template": [
+        "{0} '{1}' — a file-name is a user-defined word naming a file connector, and is written alone: {cite0} Write the ",
+        "file-name as its SELECT clause spells it."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.1 gives a file-name no qualified format (it appears there only as the qualifier of a data-name or condition-name), and subscripting (§1985:IV.4.3.8.2.1) and reference modification (§1985:IV.4.3.8.4.1) decorate data items, not file-names.",
+          "later": "ISO §2023:8.4.2.2.2 gives a file-name no qualified format (it appears there only as the file-report-qualifier of another name), and subscripting (§2023:8.4.2.3.1) and reference modification (§2023:8.4.3.3.1) decorate identifiers, not file-names.",
+          "y2002": "ISO §2002:8.4.1.1.1 gives a file-name no qualified format (it appears there only as the qualifier of another name), and subscripting (§2002:8.4.1.2) and reference modification (§2002:8.4.2.3) decorate identifiers, not file-names.",
+          "y2014": "ISO §2014:8.4.1.1.1 gives a file-name no qualified format (it appears there only as the qualifier of another name), and subscripting (§2014:8.4.1.2) and reference modification (§2014:8.4.2.3) decorate identifiers, not file-names."
+        }
+      ]
+    }
   ]
 }

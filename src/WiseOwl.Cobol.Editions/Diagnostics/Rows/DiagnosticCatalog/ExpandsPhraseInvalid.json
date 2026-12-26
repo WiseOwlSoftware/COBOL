@@ -27,5 +27,150 @@
     "specifiers give one externalized name to expansions of different definitions or with different actual",
     "parameters (§2023:9.3.12: they \"shall not have the same externalized object-class-name\"; §2023:9.3.13 is the",
     "interface twin)."
+  ],
+  "arms": [
+    {
+      "name": "ExpansionOwnAssemblyWouldTwoClasses",
+      "template": [
+        "{0} '{1}' EXPANDS {2}: the expansion's own assembly would be '{3}', which {4}; two classes with the same externalized ",
+        "name that are not expansions of one definition with the same actuals shall not share a run unit ({rule0}, {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:9.3.12",
+          "later": "§2023:9.3.12",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:9.3.13",
+          "later": "§2023:9.3.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "TwoNecessarilyShareRunUnitBecause",
+      "template": [
+        "{0} '{1}' EXPANDS {2}: {3}; the two necessarily share a run unit, because that assembly is one this compilation ",
+        "references or the file this expansion would be written to"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SkeletonCompiledUnderAnotherCompileState",
+      "template": [
+        "{0} '{1}' EXPANDS {2}: the skeleton was compiled under another compile state than this compilation's, so its ",
+        "expansion must be compiled apart under that state, in an assembly of its own; but {3} ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:9.3.12, §2002:12.2.7.3 GR5",
+          "later": "§2023:9.3.12, §2023:12.3.8.4 GR5",
+          "y2002": "§2002:9.3.12, §2002:12.2.7.3 GR5",
+          "y2014": "§2014:9.3.12, §2014:12.3.7.3 GR5"
+        }
+      ]
+    },
+    {
+      "name": "NameParameterizedDefinitionItselfNoExpansion",
+      "template": [
+        "REPOSITORY {0} '{1}' EXPANDS: '{1}' is the name of the parameterized {2} definition itself, so no expansion can be ",
+        "created under it ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.7.3 GR1/GR5; §2002:8.3.1.1.1",
+          "later": "§2023:12.3.8.4 GR1/GR5; §2023:8.3.2.2",
+          "y2002": "§2002:12.2.7.3 GR1/GR5; §2002:8.3.1.1.1",
+          "y2014": "§2014:12.3.7.3 GR1/GR5; §2014:8.3.1.1.1"
+        }
+      ]
+    },
+    {
+      "name": "ExternalizedNameAlreadyGivenExpansionUsing",
+      "template": [
+        "REPOSITORY {0} '{1}' EXPANDS {2} USING {3}: the externalized name '{4}' is already given to the expansion of {5} ",
+        "USING {6} — expansions {7} are not the same {8} instance and shall not have the same externalized name ({9})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "NotDefinedClassSpecifierInterfaceSpecifier",
+      "template": "{0}: '{1}' is not defined by a class-specifier or interface-specifier in the same REPOSITORY paragraph ({2})",
+      "citations": []
+    },
+    {
+      "name": "NotParameterizedCompilationGroup",
+      "template": "{0}: '{1}' is not a parameterized {2} of this compilation group — {3} ({4})",
+      "citations": []
+    },
+    {
+      "name": "ActualParameterSuppliedDeclaresUsingClause",
+      "template": [
+        "{0}: {1} actual parameter(s) are supplied but '{2}' declares {3} in the USING clause of its {4} paragraph — the ",
+        "numbers shall be the same ({5})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "ActualParameterItselfParameterizedDefinitionSkeleton",
+      "template": [
+        "{0}: the actual parameter '{1}' is itself a parameterized definition, which is a skeleton and not a class or ",
+        "interface ({rule0}); expand it in the REPOSITORY and pass the expansion ({2})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:9.3.12/§2002:9.3.13",
+          "later": "§2023:9.3.12/§2023:9.3.13",
+          "y2002": "§2002:9.3.12/§2002:9.3.13",
+          "y2014": "§2014:9.3.12/§2014:9.3.13"
+        }
+      ]
+    },
+    {
+      "name": "ActualParameterNotClassInterfaceCompilation",
+      "template": "{0}: the actual parameter '{1}' is not a class or interface of this compilation group ({2})",
+      "citations": []
+    },
+    {
+      "name": "ActualParameterFormalDeclaredReplacingFormal",
+      "template": [
+        "{0}: the actual parameter '{1}' is {2} but the formal '{3}' is declared by {4} in '{5}' — replacing the formal by the ",
+        "actual ({6}) would write {7} naming {8}"
+      ],
+      "citations": []
+    },
+    {
+      "name": "ParameterizedPublishesDoesNotParseFrom",
+      "template": [
+        "REPOSITORY {0} '{1}': the parameterized {2} '{3}' that '{4}' publishes does not parse from the source it recorded, so ",
+        "it cannot be expanded: recompile that assembly ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.7.3 GR5/GR8",
+          "later": "§2023:12.3.8.4 GR5/GR8",
+          "y2002": "§2002:12.2.7.3 GR5/GR8",
+          "y2014": "§2014:12.3.7.3 GR5/GR8"
+        }
+      ]
+    },
+    {
+      "name": "ExpansionUsingDoesNotParseOnce",
+      "template": [
+        "the expansion '{0}' of {1} USING {2} does not parse once its formal parameters are replaced ({rule0}) — an actual ",
+        "parameter's spelling is not usable in every position its formal occupies"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.7.3 GR5/GR8",
+          "later": "§2023:12.3.8.4 GR5/GR8",
+          "y2002": "§2002:12.2.7.3 GR5/GR8",
+          "y2014": "§2014:12.3.7.3 GR5/GR8"
+        }
+      ]
+    }
   ]
 }

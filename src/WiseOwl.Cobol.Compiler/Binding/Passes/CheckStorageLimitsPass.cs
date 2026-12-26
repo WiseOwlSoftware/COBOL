@@ -71,9 +71,7 @@ internal sealed class CheckStorageLimitsPass : IBindPass
                     : $"it holds {Count(m.Elementary)} elementary items, past this implementation's limit of "
                       + $"{Count(RecordLayout.MaxCharacterPositions)}";
             using var _ = binder.Edition.At(item);
-            binder.Edition.Error(DiagnosticCatalog.DataItemBeyondSizeLimit,
-                $"data item '{item.DisplayName}': {what} for one data item, elementary or group (WiseOwl COBOL's conformance statement, "
-                + $"D-ITEM-SIZE). {LimitsOfAnImplementationIn(binder.Edition.Edition)}");
+            binder.Edition.Error(DiagnosticArms.DataItemBeyondSizeLimit.OneDataItemElementaryGroupWiseOwl, item.DisplayName, what);
             return true;
         }
         bool refused = false;

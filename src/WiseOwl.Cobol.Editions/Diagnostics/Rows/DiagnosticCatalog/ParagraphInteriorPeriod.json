@@ -16,5 +16,23 @@
   "doc": [
     "A separator period inside an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph ends a sentence the",
     "general format does not end — refused by name in ClosedFormatPass through ParagraphPeriods."
+  ],
+  "arms": [
+    {
+      "name": "SeparatorPeriodFollowsParagraphGoesGeneral",
+      "template": [
+        "{0}: a separator period follows '{1}' and the paragraph goes on with '{2}' — the {3} general format prints {4} ({5}); ",
+        "delete this period"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SeparatorPeriodClosesNoClauseParagraph",
+      "template": [
+        "{0}: this separator period closes no clause, and the paragraph has every period its format prints without it — the ",
+        "{1} general format prints {2} ({3}); delete this period"
+      ],
+      "citations": []
+    }
   ]
 }

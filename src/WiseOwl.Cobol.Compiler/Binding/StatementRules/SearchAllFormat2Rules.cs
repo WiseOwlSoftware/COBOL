@@ -81,12 +81,8 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         var keys = table.OccursSpec?.Keys;
         if (keys is null || keys.Count == 0)
         {
-            data.Edition.Error(DiagnosticCatalog.SearchAllTableNoKeyPhrase,
-                $"SEARCH ALL '{table.DisplayName}': "
-                + data.Edition.Edition.Cite("\"The description of identifier-1 in format 2 must also contain the KEY IS phrase in its OCCURS clause\"",
-                        KeyPhraseRequired, y2002: KeyPhraseRequired, y2014: KeyPhraseRequired)
-                + $" ({Rule("SR7")}). Declare ASCENDING/DESCENDING KEY on the OCCURS clause, or "
-                + $"use the serial SEARCH (Format 1), whose WHEN admits any conditional expression ({Rule("SR6")}).");
+            data.Edition.Error(DiagnosticArms.SearchAllTableNoKeyPhrase.OccursClauseAssociatedIdentifier1Contain, table.DisplayName,
+                Rule("SR7"), Rule("SR6"));
             return false;
         }
 
@@ -615,14 +611,13 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
 
     private bool Key(DataItem table, string message)
     {
-        data.Edition.Error(DiagnosticCatalog.SearchAllWhenKeyOperand, $"SEARCH ALL '{table.DisplayName}': {message}");
+        data.Edition.Error(DiagnosticArms.SearchAllWhenKeyOperand.SearchAll, table.DisplayName, message);
         return false;
     }
 
     private bool Sending(DataItem table, string message)
     {
-        data.Edition.Error(DiagnosticCatalog.SearchAllWhenSendingOperand,
-            $"SEARCH ALL '{table.DisplayName}': {message}");
+        data.Edition.Error(DiagnosticArms.SearchAllWhenSendingOperand.SearchAll, table.DisplayName, message);
         return false;
     }
 }

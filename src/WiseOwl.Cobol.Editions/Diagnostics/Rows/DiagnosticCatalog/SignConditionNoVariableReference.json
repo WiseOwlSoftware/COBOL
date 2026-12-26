@@ -15,5 +15,23 @@
     "§1985:VI.6.3.1.5: \"Arithmetic-expression-1 must contain at least one reference to a variable.\"",
     "The 2002 and 2023 sign-condition texts have no such sentence, so it is raised below 2002 only; a WARNING, as",
     "COBOL7609."
+  ],
+  "arms": [
+    {
+      "name": "ArithmeticExpressionSignConditionReferencesNo",
+      "template": [
+        "the arithmetic expression of this sign condition references no variable, and {cite0} requires that ",
+        "\"Arithmetic-expression-1 must contain at least one reference to a variable\"; test a data item; the condition is ",
+        "evaluated as written"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.3.1.5",
+          "later": "§1985:VI.6.3.1.5",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

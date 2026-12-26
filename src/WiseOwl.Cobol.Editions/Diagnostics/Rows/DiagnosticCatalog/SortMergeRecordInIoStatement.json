@@ -18,5 +18,16 @@
     "record in any other operand position of an input-output statement — the ADVANCING count, a START KEY, a RETRY",
     "count, a subscript — compiled clean. SortMergeRules.ScreenSortMergeRecordReferences is the ONE screen,",
     "asked of every input-output statement from StatementBinder.BindStatement."
+  ],
+  "arms": [
+    {
+      "name": "RecordDescriptionEntryAssociatedFileName",
+      "template": [
+        "{0} '{1}' — {2}'{3}', a record description entry of the sort-merge file '{4}', and {5}: \"A record description entry ",
+        "associated with file-name-1 shall not be specified in an input-output statement other than following the word FROM or ",
+        "the word INTO.\" Move the value to a working-storage item first, or name it in the FROM / INTO phrase."
+      ],
+      "citations": []
+    }
   ]
 }

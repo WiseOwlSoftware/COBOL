@@ -20,5 +20,22 @@
     "SR22/SR23 forbid, and a user reading the diagnostic was told the compiler was incomplete rather than",
     "that the program was wrong. SR20/SR21's ceiling sentences keep COBOL1586/1587 and SR22 keeps",
     "COBOL1588 — those three were written down (one dimension deep) and their codes stay byte-stable."
+  ],
+  "arms": [
+    {
+      "name": "Format2TableValueClauseSpecified",
+      "template": [
+        "{0}: a Format 2 (table) VALUE clause is specified, but the entry neither contains an OCCURS clause nor is subordinate ",
+        "to a data description entry that contains one ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.61.2 SR14",
+          "later": "§2023:13.18.63.3 SR18",
+          "y2002": "§2002:13.16.61.2 SR14",
+          "y2014": "§2014:13.18.63.2 SR15"
+        }
+      ]
+    }
   ]
 }

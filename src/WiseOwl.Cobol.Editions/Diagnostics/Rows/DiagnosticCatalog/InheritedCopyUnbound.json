@@ -17,5 +17,22 @@
     "state than the one it was compiled under (an edition, an option or a directive of the importing compilation in force there:",
     "<c>CompileState.BindsAs</c>), or a specifier of its REPOSITORY paragraph names another class or interface here. A copy that bound",
     "otherwise would not run the class its module published (docs/OO_DESIGN.md, \"A copy of an imported class\")."
+  ],
+  "arms": [
+    {
+      "name": "CopyWouldNotRunClassModule",
+      "template": [
+        "class '{0}' carries a copy of '{1}', which {2} publishes with its definition, but the definition does not bind here ",
+        "as it was compiled: {3}; the copy would not run the class its module published ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:9.3.9",
+          "later": "§2023:9.3.9",
+          "y2002": "§2002:9.3.9",
+          "y2014": "§2014:9.3.9"
+        }
+      ]
+    }
   ]
 }

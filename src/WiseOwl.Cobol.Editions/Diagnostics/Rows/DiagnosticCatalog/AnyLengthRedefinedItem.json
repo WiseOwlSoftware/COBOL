@@ -9,5 +9,22 @@
   ],
   "citation": "ISO §2023:13.18.44.3 SR16",
   "no1985Reason": "No1985Dynamic",
-  "doc": "COBOL5980 — any length redefined item."
+  "doc": "COBOL5980 — any length redefined item.",
+  "arms": [
+    {
+      "name": "RedefinedItemDescribedAnyLengthClause",
+      "template": [
+        "'{0}' REDEFINES '{1}': the redefined item is described with the ANY LENGTH clause ({rule0} — data-name-2 shall not be ",
+        "ANY LENGTH)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.44.3 SR16",
+          "later": "§2023:13.18.44.3 SR16",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

@@ -22,7 +22,8 @@ strings that are joined with nothing between them; a list element `${Name}` is a
 
 A catalog row's `arms` are the messages its sites report, each `{name, template, citations}`, generated as `DiagnosticArms.<row>.<name>`
 (a `DiagnosticArm`, whose C# comment defines the holes of a template). A citation holds the four slots of `EditionInfo.Cite`, every one
-written: `y1985` null is the rule the lineage derives from `later`, and `y2002` or `y2014` null says that the edition prints what
+written: a text of that edition, which may hold a hole for a value as the template does and is empty where the edition's message has
+nothing there. `y1985` null is the rule the lineage derives from `later`, and `y2002` or `y2014` null says that the edition prints what
 `EditionInfo.Choose` reads next. `scripts/spec/rule_chains.py` and `edition_cite_sites.py` judge the slots with the calls that cite by edition.
 
 `Rows/tables.json` holds what rows share: `families`, `suppressKeys`, `no1985Reasons` and `quotations`, each emitted as a
@@ -193,7 +194,8 @@ def _shape(where: str, entry: Row, allowed: Iterable[str], required: Iterable[st
 
 def _printed_at(citation: Row, year: int) -> str:
     """The slot `EditionInfo.Choose` prints at COBOL-2002 or COBOL-2014."""
-    return (citation["y2014"] if year == 2014 else None) or citation["y2002"] or citation["later"]
+    slots = (citation["y2014"] if year == 2014 else None, citation["y2002"], citation["later"])
+    return next(s for s in slots if s is not None)
 
 
 def _arm_findings(where: str, row: Row, resolver: Resolver) -> Iterator[str]:
@@ -210,22 +212,25 @@ def _arm_findings(where: str, row: Row, resolver: Resolver) -> Iterator[str]:
             yield f"{here}: the name is no C# identifier in PascalCase of its own"
         seen.add(arm["name"])
         citations = arm["citations"]
-        if not isinstance(citations, list) or not all(isinstance(c, dict) and set(c) == set(SLOTS) and c["later"]
-                                                      and all(v is None or isinstance(v, str) and v for v in c.values()) for c in citations):
-            yield f"{here}: a citation is the four slots {', '.join(SLOTS)}, each a citation or null, and later a citation"
+        if not isinstance(citations, list) or not all(isinstance(c, dict) and set(c) == set(SLOTS) and isinstance(c["later"], str)
+                                                      and all(v is None or isinstance(v, str) for v in c.values()) and any(c.values()) for c in citations):
+            yield f"{here}: a citation is the four slots {', '.join(SLOTS)}, each a text or null, one of them not empty, and later no null"
             continue
         for citation in citations:
             for year in (2002, 2014):
                 if any(f"§{year}:" in (v or "") for v in citation.values()) and f"§{year}:" not in _printed_at(citation, year):
                     yield f"{here}: it cites a rule of §{year} that COBOL-{year} never prints: write it as y{year}"
         try:
+            slots = "\0".join(s for c in citations for s in c.values() if s).replace("{{", "").replace("}}", "")
             text = resolver.text(arm["template"]).replace("{{", "").replace("}}", "")
         except Invalid as e:
             yield f"{here}: template: {e}"
             continue
-        if re.search(r"[{}]", HOLE.sub("", text)):
-            yield f"{here}: a brace of the template is neither a hole nor doubled"
-        holes = HOLE.findall(text)
+        if re.search(r"[{}]", HOLE.sub("", text + slots)):
+            yield f"{here}: a brace of the text is neither a hole nor doubled"
+        if any(kind for kind, _ in HOLE.findall(slots)):
+            yield f"{here}: a slot of a citation has a hole for a citation"
+        holes = HOLE.findall(text + slots)
         values, cited = ({int(n) for kind, n in holes if bool(kind) is citing} for citing in (False, True))
         if values != set(range(len(values))):
             yield f"{here}: the values' holes are not counted from 0"

@@ -259,21 +259,8 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     {
         if (!ProcedureNameShape.IsQualified(pn)) return ProcedureNameShape.Head(pn);
         using (ctx.Edition.At(pn))   // the HEADER's position — a paragraph in a section is collected under its section's At
-            ctx.Edition.Error(DiagnosticCatalog.QualifiedProcedureHeader,
-                $"{kind}-name '{ProcedureNameShape.AsWritten(pn)}' is written qualified in its "
-                + $"{kind} header — a {kind}-name that is being defined is written alone ("
-                + ctx.Edition.Edition.CiteRule("§1985:IV.6.4.1.4.2: \"section-name SECTION.\", \"paragraph-name.\"",
-                    "§2023:14.2.1: \"section-name-1 SECTION.\", \"paragraph-name-1.\"",
-                    y2002: "§2002:14.1.1: \"section-name-1 SECTION.\", \"paragraph-name-1.\"",
-                    y2014: "§2014:14.2.1: \"section-name-1 SECTION.\", \"paragraph-name-1.\"")
-                + "); qualification ("
-                + ctx.Edition.Edition.Cite("§1985:IV.4.3.8.1", "§2023:8.4.2.2.2", y2002: "§2002:8.4.1.1.1", y2014: "§2014:8.4.1.1.1") + ") belongs to a "
-                + "reference"
-                + ctx.Edition.Edition.Cite("", ", and §2023:14.4.1 gives it to the procedure-name that refers to a paragraph",
-                    y2002: ", and §2002:14.3 gives it to the procedure-name that refers to a paragraph",
-                    y2014: ", and §2014:14.4 gives it to the procedure-name that refers to a paragraph")
-                + ". Write "
-                + $"'{ProcedureNameShape.Head(pn)}' in the header and qualify the references.");
+            ctx.Edition.Error(DiagnosticArms.QualifiedProcedureHeader.NameWrittenQualifiedHeaderNameBeing, kind,
+                ProcedureNameShape.AsWritten(pn), ProcedureNameShape.Head(pn));
         return ProcedureNameShape.Head(pn);
     }
 
@@ -485,8 +472,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
             || leading[0].statement() is not { Length: 1 } first
             || first[0].useStatement() is not { } use)
         {
-            ctx.Edition.Error(DiagnosticCatalog.DeclarativeUseRule, $"declarative section '{name}': the first sentence shall consist "
-                + $"of a single USE statement ({ctx.Edition.Edition.CiteRule("§1985:VII.4.6.3 SR1", "§2023:14.9.49.3 SR1", y2002: "§2002:14.8.45.2 SR1", y2014: "§2014:14.9.45.2 SR1")})");
+            ctx.Edition.Error(DiagnosticArms.DeclarativeUseRule.FirstSentenceConsistSingleUseStatement, name);
             _nonDebuggingDeclarativeSeen = true;
         }
         else if (use.DEBUGGING() is not null)
@@ -503,9 +489,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
             // §1985:XV.3.2.3 SR1: "Debugging section(s), if specified, must appear together immediately after the
             // DECLARATIVES header." — so no other declarative section may precede one.
             if (_nonDebuggingDeclarativeSeen)
-                ctx.Edition.Error(DiagnosticCatalog.DebuggingSectionPlacement, $"declarative section '{name}' is a debugging "
-                    + "section and follows a declarative section that is not one; §1985:XV.3.2.3 SR1: \"Debugging section(s), if "
-                    + "specified, must appear together immediately after the DECLARATIVES header.\"");
+                ctx.Edition.Error(DiagnosticArms.DebuggingSectionPlacement.DebuggingSectionIfSpecifiedMustAppear, name);
             info.MarkDebugging();
             ctx.Data.Symbols.DebugRegisters.Activate();   // make DEBUG-* references resolvable while this section binds
             _pendingDebug.Add((info, use));      // info.EndPc is filled after the body is collected below

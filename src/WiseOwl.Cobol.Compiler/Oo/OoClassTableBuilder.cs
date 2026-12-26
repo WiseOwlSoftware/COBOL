@@ -75,10 +75,8 @@ internal static class OoClassTableBuilder
             if (kind is "CLASS-ID" or "INTERFACE-ID"
                 && formed?.StartsWith(OoStandardClasses.ReservedIdentityPrefix, StringComparison.OrdinalIgnoreCase) is true)
             {
-                edition.Error(DiagnosticCatalog.ExternalizedNameLiteral,
-                    $"{kind} '{declared}' AS {ExternalizedName.Written(phrase)}: an externalized name that begins with "
-                    + $"\"{OoStandardClasses.ReservedIdentityPrefix}\" names the standard class {OoStandardClasses.BaseName} or one of its "
-                    + $"interfaces ({edition.Edition.CiteRuleFrom2002("§2002:8.3.1.1.1", "§2023:8.3.2.2", y2014: "§2014:8.3.1.1.1")})");
+                edition.Error(DiagnosticArms.ExternalizedNameLiteral.ExternalizedNameBeginsNamesStandardClass, kind, declared,
+                    ExternalizedName.Written(phrase), OoStandardClasses.ReservedIdentityPrefix, OoStandardClasses.BaseName);
                 return declared;
             }
             return formed ?? declared;
@@ -96,9 +94,7 @@ internal static class OoClassTableBuilder
             if (table.Names.NamesInterface(isym.Name) || table.Names.NamesClass(isym.Name)
                 || !usedCsNames.Add(icsName))
             {
-                edition.Error(DiagnosticCatalog.OoDefinitionNameNotUnique,
-                    $"duplicate interface definition '{iname}' — interface definitions within a compilation group "
-                    + $"shall have unique interface-names ({UniqueNamesRule(edition)})");
+                edition.Error(DiagnosticArms.OoDefinitionNameNotUnique.DuplicateInterfaceDefinitionInterfaceDefinitionsWithin, iname);
                 continue;
             }
             table.Names.DeclareInterface(isym, ictx.interfaceName(0).Start);
@@ -206,13 +202,9 @@ internal static class OoClassTableBuilder
                 using var atPrototype = edition.At(m);
                 var pd = m.procedureDivision();
                 if (m.OVERRIDE() is not null)
-                    edition.Error(DiagnosticCatalog.MethodPrototypeOverrideOrFinal,
-                        $"interface '{iname}', method '{pname}': the OVERRIDE phrase shall not be specified in a "
-                        + $"method prototype ({edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR2", "§2023:11.7.3 SR2", y2014: "§2014:11.7.2 SR2")})");
+                    edition.Error(DiagnosticArms.MethodPrototypeOverrideOrFinal.OverridePhraseNotSpecifiedMethodPrototype, iname, pname);
                 if (m.FINAL() is not null)
-                    edition.Error(DiagnosticCatalog.MethodPrototypeOverrideOrFinal,
-                        $"interface '{iname}', method '{pname}': the FINAL clause shall not be specified in a "
-                        + $"method prototype ({edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR8", "§2023:11.7.3 SR8", y2014: "§2014:11.7.2 SR8")})");
+                    edition.Error(DiagnosticArms.MethodPrototypeOverrideOrFinal.FinalClauseNotSpecifiedMethodPrototype, iname, pname);
                 // §2023:10.6.2 SR4 (its restrictions a) to f)) — the ONE prototype-body screen every prototype kind shares, asking
                 // of a method prototype only what the method placement tables that also screen it do not.
                 PrototypeUnitRules.ScreenBody($"interface '{iname}', method '{pname}'", m.optionsParagraph(),
@@ -245,9 +237,7 @@ internal static class OoClassTableBuilder
                 // (ScreenInheritsNames): a repeated name that resolves to nothing is the repetition, reported once.
                 if (repeated[k])
                 {
-                    edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                        $"interface '{isym.DisplayName}': INHERITS FROM names '{inh}' more than once; a given interface-name "
-                        + $"shall not appear more than once in an INHERITS clause ({edition.Edition.CiteRule("§2023:11.6.3 SR6", "§2023:11.6.3 SR6", y2002: "§2002:11.2.2 SR8", y2014: "§2014:11.6.2 SR6")})");
+                    edition.Error(DiagnosticArms.InheritsClauseRule.InheritsFromNamesMoreThanOnce, isym.DisplayName, inh);
                     continue;
                 }
                 // §2023:11.6.3 SR2: "Interface-name-2 shall be the name of an interface specified in the REPOSITORY
@@ -269,9 +259,7 @@ internal static class OoClassTableBuilder
             // isym is on a cycle when it is an interface one of its own inherited interfaces inherits from (or names itself).
             if (!isym.Inherits.Any(b => ReferenceEquals(b, isym) || b.InheritedClosure(includeSelf: false).Contains(isym))) continue;
             using var atInterface = edition.At(sources.Of(isym).interfaceName(0));
-            edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                $"interface '{isym.DisplayName}': the INHERITS graph is cyclic; interface-name-2 shall not "
-                + $"inherit directly or indirectly from interface-name-1 ({edition.Edition.CiteRule("§2023:11.6.3 SR3", "§2023:11.6.3 SR3", y2002: "§2002:11.5.2 SR3", y2014: "§2014:11.6.2 SR3")})");
+            edition.Error(DiagnosticArms.InheritsClauseRule.InheritsGraphCyclicInterfaceName2, isym.DisplayName);
         }
 
         foreach (var ctx in classes)
@@ -288,17 +276,13 @@ internal static class OoClassTableBuilder
             // the duplicate-class arm below would also have fired on the same definition.
             if (table.Names.NamesInterface(sym.Name))
             {
-                edition.Error(DiagnosticCatalog.OoDefinitionNameNotUnique,
-                    $"'{name}' is defined as both a class and an interface — two kinds of entity cannot share one "
-                    + $"externalized name ({edition.Edition.CiteRuleFrom2002("§2002:8.3.1.1.1", "§2023:8.3.2.2", y2014: "§2014:8.3.1.1.1")})");
+                edition.Error(DiagnosticArms.OoDefinitionNameNotUnique.DefinedBothClassInterfaceTwoKinds, name);
                 continue;
             }
             if (!table.Names.TryDeclareClass(sym, id.className(0).Start) || !usedCsNames.Add(csName))
             {
-                edition.Error(DiagnosticCatalog.OoDefinitionNameNotUnique,
-                    $"duplicate class definition '{name}' — object class definitions within a compilation group shall "
-                    + $"have unique {edition.Edition.ObjectClassName}s ({UniqueNamesRule(edition)}; class names compare case-insensitively and map to "
-                    + "one emitted type)");
+                edition.Error(DiagnosticArms.OoDefinitionNameNotUnique.DuplicateClassDefinitionObjectClassDefinitions, name,
+                    edition.Edition.ObjectClassName);
                 continue;
             }
             // The factory class's name is a NamingConvention prefix family no class-name spells, so it
@@ -390,9 +374,8 @@ internal static class OoClassTableBuilder
                 sym.AddSuperclass(baseSym);
                 linkedAt.TryAdd((sym, baseSym), k + 1);
                 if (baseSym.IsFinal)
-                    edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                        $"class '{sym.DisplayName}': INHERITS FROM '{written[k].GetText()}', which is declared FINAL; {edition.Edition.ObjectClassName}-2 "
-                        + $"shall not be the name of a class defined with the FINAL clause ({edition.Edition.CiteRule("§2023:11.3.3 SR5", "§2023:11.3.3 SR5", y2002: "§2002:11.2.2 SR5", y2014: "§2014:11.3.2 SR5")} / {edition.Edition.Cite("§2023:11.3.4 GR3", "§2023:11.3.4 GR3", y2002: "§2002:11.2.3 GR3", y2014: "§2014:11.3.3 GR3")})");
+                    edition.Error(DiagnosticArms.InheritsClauseRule.InheritsFromDeclaredFinal2Not, sym.DisplayName, written[k].GetText(),
+                        edition.Edition.ObjectClassName);
             }
         }
 
@@ -468,11 +451,8 @@ internal static class OoClassTableBuilder
             var withheld = sym.Lineage().Skip(1).Where(c => c.Origin is OoSymbolOrigin.Imported && !CarriesItsDefinition(c))
                 .Select(c => $"'{c.DisplayName}' ({Path.GetFileName(c.Imported!.AssemblyFile)})");
             using var atClause = edition.At(sources.Of(sym).classIdParagraph().className(1));
-            edition.Error(DiagnosticCatalog.InheritedCopyWithoutDefinition,
-                $"class '{sym.DisplayName}' inherits {string.Join(", ", withheld)}, imported from the external repository without its "
-                + "definition, and no one class of its lineage inherits every class it cannot copy in the order this class's lineage "
-                + "inspects them, so the class would have to be copied into the subclass from its definition: recompile its module with "
-                + $"--repository-definitions on ({edition.Edition.CiteFrom2002("§2002:9.3.9", "§2023:9.3.9", y2014: "§2014:9.3.9")})");
+            edition.Error(DiagnosticArms.InheritedCopyWithoutDefinition.RecompileModuleRepositoryDefinitions, sym.DisplayName,
+                string.Join(", ", withheld));
         }
         var bindsCopy = new HashSet<OoClassSymbol>(ReferenceEqualityComparer.Instance);   // each imported class's definition binds once
         foreach (var sym in table.Classes)
@@ -527,10 +507,8 @@ internal static class OoClassTableBuilder
             }
             if (unbound is not null)
             {
-                edition.Error(DiagnosticCatalog.InheritedCopyUnbound,
-                    $"class '{subclass.DisplayName}' carries a copy of '{imported.DisplayName}', which {module} publishes with its definition, but the "
-                    + $"definition does not bind here as it was compiled: {unbound}; the copy would not run the class its module published "
-                    + $"({edition.Edition.CiteFrom2002("§2002:9.3.9", "§2023:9.3.9", y2014: "§2014:9.3.9")})");
+                edition.Error(DiagnosticArms.InheritedCopyUnbound.CopyWouldNotRunClassModule, subclass.DisplayName, imported.DisplayName,
+                    module, unbound);
                 return;
             }
             imported.CopySource = copy;
@@ -585,9 +563,8 @@ internal static class OoClassTableBuilder
                 using var atBase = edition.At(baseCtx);
                 if (ObjectClassNames.NamesOneOf(baseCtx, [id.className(0)]))
                 {
-                    edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                        $"parameterized class '{name}': INHERITS FROM '{baseName}' names the class itself; {edition.Edition.ObjectClassName}-2 "
-                        + $"shall not be the name of the class declared by this class definition ({edition.Edition.CiteRule("§2023:11.3.3 SR3", "§2023:11.3.3 SR3", y2002: "§2002:11.2.2 SR3", y2014: "§2014:11.3.2 SR3")})");
+                    edition.Error(DiagnosticArms.InheritsClauseRule.InheritsFromNamesClassItself2, name, baseName,
+                        edition.Edition.ObjectClassName);
                     continue;
                 }
                 var resolvedBase = OoNameResolution.Resolve(table.Names, edition, skeleton, baseCtx, OoNameWant.Class,
@@ -599,9 +576,8 @@ internal static class OoClassTableBuilder
                 // (the skeleton's bodies bind as themselves). A FINAL one is refused and not inherited, as below.
                 if (sym is not null && resolvedBase is { IsFinal: false }) sym.AddSuperclass(resolvedBase);
                 if (resolvedBase is { IsFinal: true })
-                    edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                        $"parameterized class '{name}': INHERITS FROM '{baseName}', which is declared FINAL; {edition.Edition.ObjectClassName}-2 "
-                        + $"shall not be the name of a class defined with the FINAL clause ({edition.Edition.CiteRule("§2023:11.3.3 SR5", "§2023:11.3.3 SR5", y2002: "§2002:11.2.2 SR5", y2014: "§2014:11.3.2 SR5")} / {edition.Edition.Cite("§2023:11.3.4 GR3", "§2023:11.3.4 GR3", y2002: "§2002:11.2.3 GR3", y2014: "§2014:11.3.3 GR3")})");
+                    edition.Error(DiagnosticArms.InheritsClauseRule.InheritsFromDeclaredFinal2NotName, name, baseName,
+                        edition.Edition.ObjectClassName);
             }
         }
 
@@ -667,9 +643,7 @@ internal static class OoClassTableBuilder
         {
             if (!repeated[k]) continue;
             using var _ = edition.At(inherits[k]);
-            edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                $"class '{name}': INHERITS FROM names '{inherits[k].GetText()}' more than once; a given class name shall not appear more "
-                + $"than once in an INHERITS clause ({edition.Edition.CiteRule("§2023:11.3.3 SR7", "§2023:11.3.3 SR7", y2002: "§2002:11.2.2 SR8", y2014: "§2014:11.3.2 SR7")})");
+            edition.Error(DiagnosticArms.InheritsClauseRule.InheritsFromNamesMoreThanOnceGiven, name, inherits[k].GetText());
         }
     }
     /// <summary>⛔ THE CLASS A CLASS OF SEVERAL SUPERCLASSES DERIVES ITS EMITTED HALVES FROM (docs/OO_DESIGN.md,

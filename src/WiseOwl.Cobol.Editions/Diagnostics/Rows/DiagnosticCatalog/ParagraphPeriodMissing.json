@@ -17,5 +17,17 @@
     "An I-O-CONTROL, SPECIAL-NAMES, REPOSITORY, SOURCE-COMPUTER or OBJECT-COMPUTER paragraph with entries",
     "ends without its separator period — refused by name in ClosedFormatPass through",
     "ParagraphPeriods."
+  ],
+  "arms": [
+    {
+      "name": "EndsAfterWithoutSeparatorPeriodGeneral",
+      "template": "{0}: it ends after '{1}' without a separator period — the {2} general format prints {3} ({4}); write the period",
+      "citations": []
+    },
+    {
+      "name": "NoSeparatorPeriodStandsBetweenGeneral",
+      "template": "{0}: no separator period stands between '{1}' and '{2}' — the {3} general format prints {4} ({5}); write the period",
+      "citations": []
+    }
   ]
 }

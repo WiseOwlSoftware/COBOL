@@ -22,5 +22,30 @@
     "implied record only for the INTO form. SR3 b), the WRITE/REWRITE half, needs no code of its own: the",
     "record-name-1 alternative cannot name a record-less file (§2023:14.9.51.3 SR5, §2023:14.9.35.3 SR1), and the",
     "<c>FILE file-name-1</c> alternative (Annex A.4.13, claimed from 2002) is the one form such a file binds."
+  ],
+  "arms": [
+    {
+      "name": "FileDescriptionEntrySpecifiesNoRecord",
+      "template": [
+        "READ {0}: the file description entry specifies no record description entries, so an INTO phrase shall be specified on ",
+        "all READ statements associated with the file ({rule0}) — its record area is the implied record of {cite1}, which has ",
+        "no name, and only READ … INTO can deliver the record. Write READ {0} INTO identifier, or describe the record under ",
+        "the FD."
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.3.4.2 SR3c",
+          "later": "§2023:13.4.5.3 SR3c",
+          "y2002": "§2002:13.3.4.2 SR3c",
+          "y2014": "§2014:13.4.4.2 SR3c"
+        },
+        {
+          "y1985": "§2002:14.8.29.3 GR5",
+          "later": "§2023:14.9.30.4 GR6",
+          "y2002": "§2002:14.8.29.3 GR5",
+          "y2014": "§2014:14.9.29.3 GR6"
+        }
+      ]
+    }
   ]
 }

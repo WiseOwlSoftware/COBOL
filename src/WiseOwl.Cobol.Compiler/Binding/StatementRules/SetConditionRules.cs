@@ -44,45 +44,21 @@ internal sealed class SetConditionRules(DataBinder data)
             ? data.Symbols.Declared.OtherThanData(name, qualifiers, data.ActiveScope) : null;
         if (name is not null && declared is { Kind: DeclarationKind.TypeDeclarationCondition
                 or DeclarationKind.TypeName or DeclarationKind.TypeDeclarationMember })
-            data.Edition.Error(DiagnosticCatalog.UndefinedReference,
-                $"{set} — '{refText}' {declared.Value.DeclaredAs(refText, nameAsWritten ?? name, data.Edition.Edition)}, so the reference "
-                + $"identifies no resource ({EditionInfo.Designated(data.Edition.Edition.Citation())}), and {SetConditionRule(data.Edition.Edition)} requires a condition-name associated with "
-                + "a conditional variable.");
+            data.Edition.Error(DiagnosticArms.UndefinedReference.ReferenceIdentifiesNoResourceRequiresCondition, set, refText,
+                declared.Value.DeclaredAs(refText, nameAsWritten ?? name, data.Edition.Edition));
         else if (switchName is not null)
-            data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
-                $"{set} — '{refText}' IS a condition-name, but the SPECIAL-NAMES kind: it "
-                + $"names the status of external switch {switchName} ("
-                + data.Edition.Edition.Cite("§1985:VI.4.5.4 GR2). ",
-                    "ISO §2023:12.3.7), and §2023:8.4.4.1 distinguishes that kind from the level-88 kind, which is the one associated "
-                    + "with a conditional variable. ",
-                    "ISO §2002:12.2.6), and §2002:8.4.3 distinguishes that kind from the level-88 kind, which is the one associated "
-                    + "with a conditional variable. ",
-                    "ISO §2014:12.3.6), and §2014:8.4.3 distinguishes that kind from the level-88 kind, which is the one associated "
-                    + "with a conditional variable. ")
-                + "\"" + data.Edition.Edition.Cite("Condition-name-1 must be associated with a conditional variable",
-                    "Condition-name-1 shall be associated with a conditional variable",
-                    y2002: "Condition-name-1 shall be associated with a conditional variable",
-                    y2014: "Condition-name-1 shall be associated with a conditional variable") + "\" (" + SetConditionRule(data.Edition.Edition) + "), "
-                + "so this operand is not admitted in Format 4. Set the switch through Format 3 — "
-                + "SET <mnemonic-name> TO ON or OFF (SR5).");
+            data.Edition.Error(DiagnosticArms.StatementOperandRule.NamesStatusExternalSwitchConditionName, set, refText, switchName);
         else if (data.Edition.NoteCauseReportedAtEntry(data.Forests.UnplacedEntryNamed(name)))
             return false;   // the entry may be the condition-name entry the statement needs: its level-number was refused
         else if (name is not null && WrongCategoryOf(name, qualifiers, declared, isProcedureName) is { } category)
             // ⛔ THE NAME IDENTIFIES A RESOURCE, AND IT IS NOT ONE THIS FORMAT TAKES. §1985:IV.4.3.8 asks that a reference
             // identify a resource (COBOL1639's rule); this one does, so "identifies no resource" would be false and would send the user to
             // the spelling. What is broken is SR6's category: the operand is the thing named here, and the format wants a condition-name.
-            data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
-                $"{set} — '{refText}' is {category}, not a condition-name associated with a conditional variable, which "
-                + $"{SetConditionRule(data.Edition.Edition)} requires of the operand of Format 4; the name identifies a resource, but one of "
-                + "the wrong category."
-                + (category.StartsWith("a mnemonic-name", StringComparison.Ordinal)
-                    ? " A mnemonic-name of an external switch is set through Format 3, SET mnemonic-name TO ON or OFF." : ""));
+            data.Edition.Error(DiagnosticArms.StatementOperandRule.NotConditionNameAssociatedConditionalVariable, set, refText, category,
+                category.StartsWith("a mnemonic-name", StringComparison.Ordinal)
+                    ? " A mnemonic-name of an external switch is set through Format 3, SET mnemonic-name TO ON or OFF." : "");
         else
-            data.Edition.Error(DiagnosticCatalog.UndefinedReference,
-                $"{set} — '{refText}' is not a condition-name: no level-88 entry and no "
-                + "SPECIAL-NAMES switch-status name in this source element declares it, so the reference "
-                + $"identifies no resource ({EditionInfo.Designated(data.Edition.Edition.Citation())}), and {SetConditionRule(data.Edition.Edition)} requires a condition-name "
-                + "associated with a conditional variable.");
+            data.Edition.Error(DiagnosticArms.UndefinedReference.NoLevel88EntryNoSpecial, set, refText);
         return false;
     }
 

@@ -20,5 +20,189 @@
     "and class-name-1 — so a word that declares neither identifies no resource."
   ],
   "citation": "ISO §2023:8.4.2.1 / §2023:8.4.2.2 / §2023:8.4.3.9 / §2023:8.4.6.2.1 / §2023:14.9.22.2",
-  "rule1985": "§1985:IV.4.2.2.1.1 / §1985:IV.4.3.8 / §1985:IV.4.3.8.1 SR3 / §1985:IV.4.3.8.1 SRL2.1 / §1985:VI.6.3.1.4 / §1985:VI.6.18.3 SR3 / §1985:VII.2.12.4 GR2 / §1985:X.1.3.8.2 GR3a / §1985:XIII.3.3.3 SR3"
+  "rule1985": "§1985:IV.4.2.2.1.1 / §1985:IV.4.3.8 / §1985:IV.4.3.8.1 SR3 / §1985:IV.4.3.8.1 SRL2.1 / §1985:VI.6.3.1.4 / §1985:VI.6.18.3 SR3 / §1985:VII.2.12.4 GR2 / §1985:X.1.3.8.2 GR3a / §1985:XIII.3.3.3 SR3",
+  "arms": [
+    {
+      "name": "ConditionNameDoesNotUniquelyIdentify",
+      "template": [
+        "SELECT WHEN {0}: the condition-name '{1}' does not uniquely identify a level-88 — {2} declarations match ({rule0} — ",
+        "qualification shall establish uniqueness). Qualify by the conditional variable or its containing groups"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.1.1 Format 2",
+          "later": "§2023:8.4.2.2 Format 2",
+          "y2002": "§2002:8.4.1.1 Format 2",
+          "y2014": "§2014:8.4.1.1 Format 2"
+        }
+      ]
+    },
+    {
+      "name": "NoParagraphSectionSourceElementCarries",
+      "template": [
+        "{0} '{1}' names no procedure: no paragraph or section in this source element carries that name, so the reference ",
+        "identifies no resource ({2}; {cite0}); '{3}' is declared as a DATA ITEM, and a procedure-name is a different class of ",
+        "user-defined word ({cite1}); resolution inside a method is METHOD-LOCAL — a method definition begins with an ",
+        "identification division ({rule2}) so it is a contained source unit ({cite3}) and therefore its own source element ",
+        "({cite4}: \"source unit excluding any contained source units\"), which is what the scope rule above is measured against ",
+        "— so the paragraphs of sibling methods and of the driver program are not visible here{4}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.1 SRL2.6 — a paragraph-name or section-name \"may not be referenced from any other program\"",
+          "later": "§2023:8.4.6.1 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\"",
+          "y2002": "§2002:8.4.5 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\"",
+          "y2014": "§2014:8.4.5 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\""
+        },
+        {
+          "y1985": "§2002:8.3.1.1.1",
+          "later": "§2023:8.3.2.2",
+          "y2002": "§2002:8.3.1.1.1",
+          "y2014": "§2014:8.3.1.1.1"
+        },
+        {
+          "y1985": "§2002:11.6",
+          "later": "§2023:11.7.1",
+          "y2002": "§2002:11.6",
+          "y2014": "§2014:11.7"
+        },
+        {
+          "y1985": "§2002:10.2",
+          "later": "§2023:3.165",
+          "y2002": "§2002:10.2",
+          "y2014": "§2014:10.3"
+        },
+        {
+          "y1985": "§2002:10.4",
+          "later": "§2023:3.164",
+          "y2002": "§2002:10.4",
+          "y2014": "§2014:10.5"
+        }
+      ]
+    },
+    {
+      "name": "NoParagraphSectionSourceElementCarriesName",
+      "template": [
+        "{0} '{1}' names no procedure: no paragraph or section in this source element carries that name, so the reference ",
+        "identifies no resource ({2}; {cite0}); '{3}' is declared as a DATA ITEM, and a procedure-name is a different class of ",
+        "user-defined word ({cite1}){4}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.1 SRL2.6 — a paragraph-name or section-name \"may not be referenced from any other program\"",
+          "later": "§2023:8.4.6.1 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\"",
+          "y2002": "§2002:8.4.5 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\"",
+          "y2014": "§2014:8.4.5 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\""
+        },
+        {
+          "y1985": "§2002:8.3.1.1.1",
+          "later": "§2023:8.3.2.2",
+          "y2002": "§2002:8.3.1.1.1",
+          "y2014": "§2014:8.3.1.1.1"
+        }
+      ]
+    },
+    {
+      "name": "NoParagraphSectionSourceElementCarriesNameReference",
+      "template": [
+        "{0} '{1}' names no procedure: no paragraph or section in this source element carries that name, so the reference ",
+        "identifies no resource ({2}; {cite0}); resolution inside a method is METHOD-LOCAL — a method definition begins with ",
+        "an identification division ({rule1}) so it is a contained source unit ({cite2}) and therefore its own source element ",
+        "({cite3}: \"source unit excluding any contained source units\"), which is what the scope rule above is measured against ",
+        "— so the paragraphs of sibling methods and of the driver program are not visible here{3}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.1 SRL2.6 — a paragraph-name or section-name \"may not be referenced from any other program\"",
+          "later": "§2023:8.4.6.1 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\"",
+          "y2002": "§2002:8.4.5 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\"",
+          "y2014": "§2014:8.4.5 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\""
+        },
+        {
+          "y1985": "§2002:11.6",
+          "later": "§2023:11.7.1",
+          "y2002": "§2002:11.6",
+          "y2014": "§2014:11.7"
+        },
+        {
+          "y1985": "§2002:10.2",
+          "later": "§2023:3.165",
+          "y2002": "§2002:10.2",
+          "y2014": "§2014:10.3"
+        },
+        {
+          "y1985": "§2002:10.4",
+          "later": "§2023:3.164",
+          "y2002": "§2002:10.4",
+          "y2014": "§2014:10.5"
+        }
+      ]
+    },
+    {
+      "name": "NoParagraphSectionSourceElementCarriesNameReferenceIdentifies",
+      "template": [
+        "{0} '{1}' names no procedure: no paragraph or section in this source element carries that name, so the reference ",
+        "identifies no resource ({2}; {cite0}){3}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.1 SRL2.6 — a paragraph-name or section-name \"may not be referenced from any other program\"",
+          "later": "§2023:8.4.6.1 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\"",
+          "y2002": "§2002:8.4.5 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\"",
+          "y2014": "§2014:8.4.5 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\""
+        }
+      ]
+    },
+    {
+      "name": "NotDefinedFileNamesFileName",
+      "template": [
+        "'{0}' is not defined as a file — {1} names file-name-1 in its general format, and {2}, so the statement's reference ",
+        "identifies no resource ({3}). {4}"
+      ],
+      "citations": []
+    },
+    {
+      "name": "ReferenceIdentifiesNoResourceRequiresCondition",
+      "template": [
+        "{0} — '{1}' {2}, so the reference identifies no resource ({rule0}), and {rule1} requires a condition-name associated ",
+        "with a conditional variable."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8",
+          "later": "§2023:8.4.2.1",
+          "y2002": "§2002:8.4.1",
+          "y2014": "§2014:8.4.1"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:14.9.39.3 SR6",
+          "y2002": "§2002:14.8.35.2 SR6",
+          "y2014": "§2014:14.9.35.2 SR6"
+        }
+      ]
+    },
+    {
+      "name": "NoLevel88EntryNoSpecial",
+      "template": [
+        "{0} — '{1}' is not a condition-name: no level-88 entry and no SPECIAL-NAMES switch-status name in this source element ",
+        "declares it, so the reference identifies no resource ({rule0}), and {rule1} requires a condition-name associated with ",
+        "a conditional variable."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8",
+          "later": "§2023:8.4.2.1",
+          "y2002": "§2002:8.4.1",
+          "y2014": "§2014:8.4.1"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:14.9.39.3 SR6",
+          "y2002": "§2002:14.8.35.2 SR6",
+          "y2014": "§2014:14.9.35.2 SR6"
+        }
+      ]
+    }
+  ]
 }

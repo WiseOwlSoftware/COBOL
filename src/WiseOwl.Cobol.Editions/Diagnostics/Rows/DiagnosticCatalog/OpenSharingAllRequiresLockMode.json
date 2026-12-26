@@ -11,5 +11,19 @@
   ],
   "citation": "ISO §2023:14.9.27.3 SR8",
   "no1985Reason": "No1985Locking",
-  "doc": "COBOL5994 — open sharing all requires lock mode."
+  "doc": "COBOL5994 — open sharing all requires lock mode.",
+  "arms": [
+    {
+      "name": "OpenFileSharingAllOtherRequires",
+      "template": "OPEN of file '{0}' with SHARING WITH ALL OTHER requires the file to have a LOCK MODE clause ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:14.8.26.2 SR6",
+          "later": "§2023:14.9.27.3 SR8",
+          "y2002": "§2002:14.8.26.2 SR6",
+          "y2014": "§2014:14.9.26.2 SR6"
+        }
+      ]
+    }
+  ]
 }

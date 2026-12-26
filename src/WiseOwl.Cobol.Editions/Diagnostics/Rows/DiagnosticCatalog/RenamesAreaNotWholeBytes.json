@@ -13,5 +13,22 @@
   "doc": [
     "COBOL2562 — a RENAMES … THROUGH area is not a whole number of bytes. Reachable",
     "only through USAGE BIT items, which §2023:8.5.1.6.3 packs into shared bytes; measured on <c>BitLayout</c>."
+  ],
+  "arms": [
+    {
+      "name": "AreaAreaDescribedDataName2",
+      "template": [
+        "'{0}' RENAMES {1} THRU {2}: the area is {3}; the area described by data-name-2 THROUGH data-name-3 shall define an ",
+        "integral number of bytes ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.43.2 SR9",
+          "later": "§2023:13.18.45.3 SR10",
+          "y2002": "§2002:13.16.43.2 SR9",
+          "y2014": "§2014:13.18.45.2 SR10"
+        }
+      ]
+    }
   ]
 }

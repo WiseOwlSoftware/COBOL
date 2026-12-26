@@ -88,9 +88,8 @@ internal static class DirectivePlacementPass
                 : InnermostContainer(prev!, next) is { } c ? $"inside {DescribeContainer(c)}"
                 : null;
             if (where is null) continue;
-            sink.Warning(DiagnosticCatalog.DirectiveBetweenClausesPlacement,
-                Describe(site, named, placement, where, sink.Edition) + " The directive is still processed. Move it to a point "
-                + "between two clauses or statements of the compilation unit.");
+            sink.Warning(DiagnosticArms.DirectiveBetweenClausesPlacement.DirectiveStillProcessedMovePointBetween,
+                Describe(site, named, placement, where, sink.Edition));
         }
     }
 

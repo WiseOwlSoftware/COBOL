@@ -10,5 +10,28 @@
     "(§2023:13.18.5.3 SR1), and an EXTERNAL item of class object or pointer is COBOL1796 (§2023:13.18.22.3 SR4)."
   ],
   "citation": "ISO §2023:13.18.5 / §2023:14.9.3",
-  "no1985Reason": "No1985Pointer"
+  "no1985Reason": "No1985Pointer",
+  "arms": [
+    {
+      "name": "BasedItemSubordinateSharedByteCell",
+      "template": [
+        "BASED item '{0}' has a subordinate the shared byte cell cannot carry ({1}) — ALLOCATE/ADDRESS bridging for it is ",
+        "recognized but not yet implemented ({rule0} / {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.5",
+          "later": "§2023:13.18.5",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:14.9.3",
+          "later": "§2023:14.9.3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

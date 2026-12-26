@@ -11,5 +11,28 @@
     "which shall define a set of that class. (A LOCALE alphabet under IN is COBOL1669 — SR16 g.)"
   ],
   "citation": "ISO §2023:12.3.7.2 / §2023:12.3.7.3 SR16 / §2023:8.3.3.6.3 SR4",
-  "rule1985": "§1985:VI.4.5.3 SR10 / §1985:VI.4.5.3 SR7 / §1985:VI.4.5.3 SR8 / §1985:VI.4.5.3 SR9"
+  "rule1985": "§1985:VI.4.5.3 SR10 / §1985:VI.4.5.3 SR7 / §1985:VI.4.5.3 SR8 / §1985:VI.4.5.3 SR9",
+  "arms": [
+    {
+      "name": "WordNamesNoConstantNameNo",
+      "template": [
+        "ALL {0}: the word names no constant-name ({cite0}) and no symbolic-character — symbolic-character-1 shall be ",
+        "specified in the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.9.2 SR2",
+          "later": "§2023:13.10.3 SR2",
+          "y2002": "§2002:13.9.2 SR2",
+          "y2014": "§2014:13.10.2 SR2"
+        },
+        {
+          "y1985": "§2023:8.3.3.6.3 SR4",
+          "later": "§2023:8.3.3.6.3 SR4",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

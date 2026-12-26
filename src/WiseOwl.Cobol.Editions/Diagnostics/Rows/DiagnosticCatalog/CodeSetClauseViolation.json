@@ -13,5 +13,60 @@
     "EBCDIC code-names, and UCS-4 and UTF-8 for a file whose records hold national items only."
   ],
   "citation": "ISO §2023:13.18.13.3; §2023:13.18.52.3 SR2/SR3; Annex A §2023:A.3 item 27",
-  "rule1985": "§1985:VII.3.4.3 SR1 / §1985:VII.3.4.3 SR2 / §1985:C.3"
+  "rule1985": "§1985:VII.3.4.3 SR1 / §1985:VII.3.4.3 SR2 / §1985:C.3",
+  "arms": [
+    {
+      "name": "IfAnyRecordDescriptionEntriesAssociated",
+      "template": [
+        "CODE-SET: if any record description entries are associated with the file and no SELECT WHEN clauses are specified, ",
+        "either alphabet-name-1 or alphabet-name-2 may be specified, but not both ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.13.3 SR3",
+          "later": "§2023:13.18.13.3 SR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "WiseOwlCobolProvidesCodedCharacterSet",
+      "template": [
+        "CODE-SET: WiseOwl COBOL provides the {0} coded character set for a file whose records hold national items only{1}; ",
+        "{2} ({rule0}: the clause \"is dependent upon a device capable of supporting the specified code\"; the conformance ",
+        "statement, DOC-A.3-27)"
+      ],
+      "citations": [
+        {
+          "y1985": "Annex B §2002:B.3 item 11",
+          "later": "Annex A §2023:A.3 item 27",
+          "y2002": "Annex B §2002:B.3 item 11",
+          "y2014": "Annex A §2014:A.3 item 21"
+        }
+      ]
+    },
+    {
+      "name": "SignedNumericRecordItemDescribedSign",
+      "template": "CODE-SET: the signed numeric record item '{0}' shall be described with the SIGN IS SEPARATE clause ({rule0}){1}",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.50.2 SR3",
+          "later": "§2023:13.18.52.3 SR3",
+          "y2002": "§2002:13.16.50.2 SR3",
+          "y2014": "§2014:13.18.52.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "NotUsage",
+      "template": "CODE-SET: the {0} '{1}' is not usage {2} — {3}",
+      "citations": []
+    },
+    {
+      "name": "SignedNumeric",
+      "template": "CODE-SET: the signed numeric {0} '{1}' {2}",
+      "citations": []
+    }
+  ]
 }

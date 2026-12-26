@@ -10,5 +10,34 @@
   ],
   "citation": "ISO §2023:13.18.57.3 SR4",
   "no1985Reason": "No1985Type",
-  "doc": "COBOL5991 — strong type redefined."
+  "doc": "COBOL5991 — strong type redefined.",
+  "arms": [
+    {
+      "name": "StronglyTypedItemNotImplicitlyExplicitly",
+      "template": [
+        "'{0}' is a strongly-typed item and shares its storage area with '{1}' — an implicit redefinition by {2}: a ",
+        "strongly-typed item shall not be implicitly or explicitly redefined in whole or in part ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.55.2 SR4",
+          "later": "§2023:13.18.57.3 SR4",
+          "y2002": "§2002:13.16.55.2 SR4",
+          "y2014": "§2014:13.18.57.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "StronglyTypedItemNotRedefinedWhole",
+      "template": "'{0}' REDEFINES strongly-typed item '{1}': a strongly-typed item shall not be redefined in whole or in part ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.55.2 SR4",
+          "later": "§2023:13.18.57.3 SR4",
+          "y2002": "§2002:13.16.55.2 SR4",
+          "y2014": "§2014:13.18.57.2 SR4"
+        }
+      ]
+    }
+  ]
 }

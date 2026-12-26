@@ -14,5 +14,28 @@
     "all conform to one another. ISO §2023:11.6.3 SR5: \"the method prototype in each inherited interface",
     "shall be such that this interface conforms to all inherited interfaces\"; §2023:9.3.10: \"The inheriting interface",
     "shall always conform to each of the inherited interfaces\". Raised on the INHERITING interface."
+  ],
+  "arms": [
+    {
+      "name": "MethodInheritedFromInterfacesWhosePrototypes",
+      "template": [
+        "interface '{0}': method '{1}' is inherited from interfaces {2} whose prototypes do not all conform to one another, so ",
+        "'{0}' cannot conform to all inherited interfaces — {3} ({rule0}; {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:11.6.3 SR5",
+          "later": "§2023:11.6.3 SR5",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:9.3.10",
+          "later": "§2023:9.3.10",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

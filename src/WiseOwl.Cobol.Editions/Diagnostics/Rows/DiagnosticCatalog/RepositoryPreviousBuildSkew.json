@@ -15,5 +15,19 @@
   "doc": [
     "COBOL5972 — REPO-12: the previous build of the output carries another schema, runtime major or call ABI, so",
     "<c>--repository-check</c> does not compare against it (DESIGN-external-repository §9.2)."
+  ],
+  "arms": [
+    {
+      "name": "ExpansionAssemblyReplaced",
+      "template": "the expansion assembly '{0}' for \"{1}\" is replaced: {2} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

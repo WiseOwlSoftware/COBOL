@@ -49,10 +49,8 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             if (binder.ForceStringCanonical(root, "BASED item") is not { } cls)
             {
                 if (RecordTree.AreaHasRefusedDescription(root.Class?.Members ?? [root])) continue;   // reported at that entry
-                binder.Edition.Error(DiagnosticCatalog.BasedRecordSubstrate,
-                    $"BASED item '{root.DisplayName}' has a subordinate the shared byte cell cannot carry "
-                    + $"({root.Class?.RejectReason ?? "unclassified"}) — ALLOCATE/ADDRESS bridging for it "
-                    + "is recognized but not yet implemented (ISO §2023:13.18.5 / §2023:14.9.3)");
+                binder.Edition.Error(DiagnosticArms.BasedRecordSubstrate.BasedItemSubordinateSharedByteCell, root.DisplayName,
+                    root.Class?.RejectReason ?? "unclassified");
                 continue;
             }
             string addr = NamingConvention.AddressCarrierName(root.ClrName);

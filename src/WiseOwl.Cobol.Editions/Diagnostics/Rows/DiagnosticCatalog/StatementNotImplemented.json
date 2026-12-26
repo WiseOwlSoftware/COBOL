@@ -23,5 +23,12 @@
     "being silent. Reported ONCE per statement from the single <c>StatementBinder.BindStatement</c> funnel,",
     "which already positions the diagnostic cursor, so no construction site can forget it and",
     "every future one inherits it."
+  ],
+  "arms": [
+    {
+      "name": "NotImplementedReachingStatementAbortsRun",
+      "template": "{0} — not implemented; reaching this statement aborts the run unit (DESIGN §1.4)",
+      "citations": []
+    }
   ]
 }

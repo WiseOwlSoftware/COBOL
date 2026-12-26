@@ -17,5 +17,30 @@
     "last of procedure-name-2, and across that boundary the intervening procedures belong to a different USE",
     "procedure or to none. Accepted, it produced a program that recursed until the CLR killed it, with no",
     "diagnostic at any <c>--std</c>. Every edition: the rule is unchanged from COBOL-85.</para>"
+  ],
+  "arms": [
+    {
+      "name": "RangeStraddlesBoundaryStandardDoesNot",
+      "template": [
+        "{0} '{1}' THRU '{2}': {3} and {4}, so the range straddles a boundary the standard does not admit — {cite0}. The range ",
+        "is a SEQUENCE of procedures ({cite1}), and the procedures between the two ends here belong to a different USE ",
+        "procedure, or to none. Perform the declarative range and the nondeclarative range separately, or name two procedures ",
+        "of the one declarative section."
+      ],
+      "citations": [
+        {
+          "y1985": "\"Where procedure-name-1 and procedure-name-2 are both specified and either is the name of a procedure in the declaratives portion of the Procedure Division, both must be procedure-names in the same declarative section\" (§1985:VI.6.21.3 SR11)",
+          "later": "\"When procedure-name-1 and procedure-name-2 are both specified and either is the name of a procedure in the declaratives portion of the procedure division, both shall be procedure-names in the same declarative section\" (ISO §2023:14.9.28.3 SR11)",
+          "y2002": "\"When procedure-name-1 and procedure-name-2 are both specified and either is the name of a procedure in the declaratives portion of the procedure division, both shall be procedure-names in the same declarative section\" (ISO §2002:14.8.27.2 SR9)",
+          "y2014": "\"When procedure-name-1 and procedure-name-2 are both specified and either is the name of a procedure in the declaratives portion of the procedure division, both shall be procedure-names in the same declarative section\" (ISO §2014:14.9.27.2 SR9)"
+        },
+        {
+          "y1985": "§1985:VI.6.21.4 GR7 — control is transferred to \"the first statement of the specified set of statements\"",
+          "later": "§2023:14.9.28.4 GR4 — \"all statements beginning with the first statement of procedure-name-1 and ending with the last statement of procedure-name-2\"",
+          "y2002": "§2002:14.8.27.3 GR2 — \"all statements beginning with the first statement of procedure-name-1 and ending with the last statement of procedure-name-2\"",
+          "y2014": "§2014:14.9.27.3 GR2 — \"all statements beginning with the first statement of procedure-name-1 and ending with the last statement of procedure-name-2\""
+        }
+      ]
+    }
   ]
 }

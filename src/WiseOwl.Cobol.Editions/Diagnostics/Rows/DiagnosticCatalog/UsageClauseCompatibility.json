@@ -11,5 +11,28 @@
     "share an entry with which usage. Covers ISO §2023:13.18.60.3 (the USAGE clause's own syntax rules, incl.",
     "SR18's restricted-pointer TYPEDEF requirement) and §2023:13.18.60.4, plus the clauses those rules exclude —",
     "PICTURE (§2023:13.18.40.3), VALUE (§2023:13.18.63), BLANK WHEN ZERO, JUSTIFIED, SIGN and SYNCHRONIZED."
+  ],
+  "arms": [
+    {
+      "name": "PictureClauseSpecifiedElementaryItemMay",
+      "template": [
+        "data item '{0}': a PICTURE clause shall be specified for an elementary item ({rule0}) — it may be omitted only for ",
+        "{cite1}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.3.3 SR3",
+          "later": "§2023:13.16.3 SR8",
+          "y2002": "§2002:13.14.2 SR8",
+          "y2014": "§2014:13.16.2 SR8"
+        },
+        {
+          "y1985": "an index data item or the subject of the RENAMES clause",
+          "later": "an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, float-long, float-extended, index, message-tag, object reference, pointer, function-pointer or program-pointer, or when a VALUE clause supplies an alphanumeric, boolean or national literal (SR9)",
+          "y2002": "an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, float-long, float-extended, index, object reference, pointer or program-pointer, or when a VALUE clause supplies an alphanumeric, boolean or national literal (SR9)",
+          "y2014": "an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, float-long, float-extended, index, object reference, pointer, function-pointer or program-pointer, or when a VALUE clause supplies an alphanumeric, boolean or national literal (SR9)"
+        }
+      ]
+    }
   ]
 }

@@ -15,5 +15,22 @@
     "group. The twin of COBOL1797 (SR1, class object); the shape is asked through",
     "<c>VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup</c>, the one screen of that pair, and",
     "never through the BASED cell's carriage gates. <c>CheckUsageDeclarationsPass</c> is the one site."
+  ],
+  "arms": [
+    {
+      "name": "DataItemDescribedBasedClauseSubject",
+      "template": [
+        "data item '{0}' is described with the BASED clause and is {1}; the subject of a BASED entry shall not be a ",
+        "dynamic-length elementary item or a variable-length group ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.5.2 SR2",
+          "later": "§2023:13.18.5.3 SR2",
+          "y2002": "§2014:13.18.5.2 SR2",
+          "y2014": "§2014:13.18.5.2 SR2"
+        }
+      ]
+    }
   ]
 }

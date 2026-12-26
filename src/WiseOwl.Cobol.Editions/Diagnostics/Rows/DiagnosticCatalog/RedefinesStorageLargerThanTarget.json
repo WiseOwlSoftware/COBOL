@@ -11,5 +11,22 @@
   ],
   "citation": "ISO §2023:13.18.44.3 SR8",
   "rule1985": "§1985:VI.5.10.3 SR6",
-  "doc": "COBOL1539 — redefines storage larger than target."
+  "doc": "COBOL1539 — redefines storage larger than target.",
+  "arms": [
+    {
+      "name": "RedefiningStorageAreaBitsLargerThan",
+      "template": [
+        "'{0}' REDEFINES '{1}': the redefining storage area ({2} bits) is larger than the redefined ({3}) — permitted only ",
+        "when the redefined item is level 1 and not EXTERNAL ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.44.3 SR8",
+          "y2002": "§2002:13.16.42.2 SR9",
+          "y2014": "§2014:13.18.44.2 SR8"
+        }
+      ]
+    }
+  ]
 }

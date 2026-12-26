@@ -19,5 +19,61 @@
     "worse, silently compute (MOVE IX TO a numeric item), against the SAME judgment the W2 review already",
     "landed for class-index DATA ITEMS (COBOL0809 rejects a MOVE of one at every edition). §2023:13.18.38.3 SR7",
     "is a closed LIST, so the diagnostic names it and the legal spelling."
+  ],
+  "arms": [
+    {
+      "name": "IndexNameUsedArithmeticOperandSubscript",
+      "template": [
+        "the index-name '{0}' is used as an arithmetic operand; {1} in a subscript, PERFORM/SEARCH VARYING, SET, or as an ",
+        "operand OF a relation condition, never inside an arithmetic expression{cite0} — accepted under --permissive, ",
+        "computing the occurrence number"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": " (§2023:8.8.4.2.13)",
+          "y2002": " (§2002:8.8.4.1.1.10)",
+          "y2014": " (§2014:8.8.4.1.1.10)"
+        }
+      ]
+    },
+    {
+      "name": "IndexNameNotArithmeticOperandSubscript",
+      "template": [
+        "the index-name '{0}' is not an arithmetic operand ({rule0}; {1} in a subscript, PERFORM/SEARCH VARYING, SET, or as an ",
+        "operand OF a relation condition, never inside an arithmetic expression{cite1}). SET a data item to the index first ",
+        "(SET data-item TO {0}) — or --permissive accepts it as the occurrence number"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.8.3 SR13",
+          "later": "§2023:8.8.1.1 names no index-names",
+          "y2002": "§2002:8.8.1 names no index-names",
+          "y2014": "§2014:8.8.1 names no index-names"
+        },
+        {
+          "y1985": "",
+          "later": ", §2023:8.8.4.2.13",
+          "y2002": ", §2002:8.8.4.1.1.10",
+          "y2014": ", §2014:8.8.4.1.1.10"
+        }
+      ]
+    },
+    {
+      "name": "ReferencesIndexNameNotIdentifierSubscript",
+      "template": [
+        "{0} references the index-name '{1}', which is not an identifier ({rule0}); {2} as a subscript, in PERFORM/SEARCH ",
+        "VARYING, in SET, or in a relation condition. SET a data item to the index first (SET data-item TO {1}) and reference ",
+        "the data item"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.8.3 SR13",
+          "later": "§2023:8.4.3.1.2",
+          "y2002": "§2002:8.4.2.1.1",
+          "y2014": "§2014:8.4.2.1.1"
+        }
+      ]
+    }
   ]
 }
