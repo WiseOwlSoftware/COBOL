@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: rw85-report-footing-on-the-page-footing
-      *> rules: [1985-GR-XIII.3.10.10-1]
-      *> flag: {kind: syntax, at: [85],
+      *> rules: [1985-GR-XIII.3.10.10-1,
+      *>    GR-13.18.57.4-7, 2014-GR-13.18.57.3-7,
+      *>    2002-GR-13.16.55.3-7]
+      *> flag: {kind: syntax, at: {from: 85},
       *>    why: "the integers of the PAGE clause, the LINE NUMBER
       *>    clauses and the NEXT GROUP clauses are in the source"}
       *> control: rw85-footings-within-the-limits-ok
@@ -12,7 +14,11 @@
       *> "the first line number on which the report footing report
       *> group can be presented is one greater than the final LINE-
       *> COUNTER setting established by the page footing report group",
-      *> here 17. The report footing is on line 16. Fails if the marked
+      *> here 17. §2023:13.18.57.4 GR7 g) (§2014:13.18.57.3 GR7,
+      *> §2002:13.16.55.3 GR7) gives the same limit: "the line following
+      *> the last line of the page footing, if specified". The line
+      *> after FOOTING is 15, so the page footing alone forbids it. The
+      *> report footing is on line 16. Fails if the marked
       *> line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SE85RE01.
