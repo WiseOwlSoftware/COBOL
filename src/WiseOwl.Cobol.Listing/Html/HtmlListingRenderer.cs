@@ -543,6 +543,7 @@ public static class HtmlListingRenderer
         .s-picture { color: var(--syn-picture); } .s-separator, .s-operator { color: var(--syn-punct); }
         .s-comment, .s-commententry { color: var(--syn-comment); font-style: italic; } .s-directive { color: var(--syn-directive); }
         .s-sequencearea, .s-identificationarea { color: var(--syn-area); } .s-indicator { color: var(--syn-indicator); font-weight: 600; }
+        .s-pseudotext { color: var(--syn-string); font-style: italic; }
         .s-embeddedtext { color: var(--syn-area); font-style: italic; }
         .s-unrecognized { color: var(--err); text-decoration: underline wavy; }
         .pb { border-top: 1px dashed var(--rule); }

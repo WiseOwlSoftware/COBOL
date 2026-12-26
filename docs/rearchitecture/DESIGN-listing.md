@@ -2394,8 +2394,11 @@ inside its span; the text listing ignores the spans; the JSON carries them. As b
   dropped everything after the first supplementary-plane character of a literal.
 - **The JSON version stays 1.0 (correction of the note's "a schema minor").** Section 7.3: no release has shipped the JSON listing,
   so `spans` (required, never null) completes 1.0 as every member since step 3 did.
-- **Not coloured: a COPY or REPLACE statement.** The text stages read and remove it; the lexer never sees its words and no stage
-  records their positions, so the listing has no reading of them but a pattern.
+- **A COPY or REPLACE statement's words come from the statement's own parse.** The text stages read the statement and take it out
+  of the text, so no token holds its words. `StatementCursor`, through which both general formats are read, records each word it
+  consumes and what it read it as (a word of the format, a name, a literal, a separator, or `PseudoText`: a character-string of an
+  operand, which the compiler compares or places) when a listing asks; `TextStageTrace.Statements` keeps them with the statement's
+  origins and inclusions, and `SyntaxSpanBuilder` places them by the rule that places the tokens.
 - **Classes.** Every token type of the parser's vocabulary (the lexer's and the rewriters')
   is a fixed class or a word proved a keyword from the vocabulary; `ListingSpanClasses.Of` is total both ways; the style colours every class in both schemes.
   `HtmlSyntaxSpanTests` (Unit) and `ListingSyntaxSpanTests` (Conformance) are the witnesses.
@@ -2682,7 +2685,6 @@ Every part of this design is built except the list below. Each item is a kb/Work
 - Section 4.1's table: the statistics' counts of names and uses.
 
 - Section 2.2's two 2002 DOC rows (`2002-DOC-B.1-90`, `-165`): documented in DOC-A.1-117 and DOC-A.1-200 but held at GAP.
-- Section 7.2's colouring of a COPY or REPLACE statement's words, which the text stages remove before the lexer reads the text.
 - Section 7's `IListingRenderer`: not built by decision (section 7; kb/Work PB5954).
 - Section 9's `All` budget: some runs of NC218A and SM201A still lie over 25 % by a share that is not the cross-reference's.
 
