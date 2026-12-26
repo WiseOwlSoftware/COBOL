@@ -101,9 +101,8 @@ internal sealed class VersionConformancePass
         }
         // ⛔ EVERY DATA FOREST THE GROUP BINDS IS GATED, not only the ones it emits code for. An
         // unexpanded parameterized class is a definition all the same (OO deep-dive D12 determination 6) — bound as
-        // itself and never emitted, so its OBJECT and FACTORY data were never asked their USAGE / PICTURE gates and
-        // `USAGE FLOAT-BINARY-64` in one compiled at --std 2002. An interface's method prototypes declare data too —
-        // their formals and returning items — and no interface forest, written or parameterized, was ever gated.
+        // itself and never emitted, and its OBJECT and FACTORY data are asked their USAGE / PICTURE gates. An interface's method prototypes declare data too —
+        // their formals and returning items, written or parameterized.
         foreach (var data in group.SkeletonClasses.SelectMany(c => new[] { group.Session.Binders.ObjectOf(c).Data, group.Session.Binders.FactoryOf(c).Data })
                      .Concat(group.InterfaceData.Values).Concat(group.SkeletonInterfaceData.Values))
             pass.GateData(data);
@@ -448,7 +447,7 @@ internal sealed class VersionConformancePass
     /// Whether this <c>cobolWord</c> occurrence sits in a grammar position that is UNAMBIGUOUSLY a
     /// user-defined-word use (ISO §2023:8.3.2.2), so a context-keyword token there is provably the program NAMING
     /// something with that word — the §2023:8.3.2.1 rule-1 violation ("reserved words shall not be used as
-    /// user-defined words"; restated §2023:8.3.2.4.1) the 0901 band enforces. CONSERVATIVE by design (P2.8 W2 —
+    /// user-defined words"; restated §2023:8.3.2.4.1) the 0901 band enforces. CONSERVATIVE by design (
     /// the RW104A adversarial review): a slot qualifies only when NO clause/statement keyword admitted by
     /// <c>cobolWord</c> can legally occupy it, proven against the grammar rule by rule below. Mis-parse-prone
     /// OPTIONAL entry-name slots stay UNCHECKED — the report-group entry-name (<c>dataName?</c> under <c>reportGroupEntry</c>

@@ -190,7 +190,7 @@ public sealed class DynamicLengthTests
     }
 
     /// <summary>The COBOL-2014 introduction gate (§2023:8.5.1.10 / §2023:13.18.19): DYNAMIC LENGTH is rejected below 2014 with
-    /// the edition-band COBOL0900 (VersionConformancePass ParseArm.VisitDynamicLengthClause).</summary>
+    /// the edition-band COBOL0900 (DataConstructGate.CheckDynamicLengthClause).</summary>
     [Theory]
     [InlineData(85)]
     [InlineData(2002)]
