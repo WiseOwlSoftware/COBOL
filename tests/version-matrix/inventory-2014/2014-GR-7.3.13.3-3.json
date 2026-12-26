@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.13.3-3",
  "rule-digest": "2a8839555144",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.Flag85.cs#FlagNativeArithmetic",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/NativeArithmeticFlagRules.cs#CheckOperation",
  "test-ref": "conformance:wiseowl/cases/7.3.13@2014-FLAG-NATIVE-ARITHMETIC-directive/2014-GR-7_3_13_3-3",
- "notes": "§2014:7.3.13.3 GR3 \"If OFF is specified, no flagging for native arithmetic\". Nothing is flagged after OFF."
+ "notes": "§2014:7.3.13.3 GR3 \"If OFF is specified, no flagging for native arithmetic\". Nothing is flagged after OFF. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.Flag85.cs#FlagNativeArithmetic (the member moved, DESIGN-architecture-review section 8.3)"
 }

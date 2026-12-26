@@ -5,7 +5,6 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;        // BoundDeclarative (a unit's or method's USE declaratives)
 using WiseOwl.Cobol.Compiler.Binding.Model;        // Usage / PicCategory / PicInfo
 using WiseOwl.Cobol.Compiler.Binding.Passes;       // GroupBindContext
-using WiseOwl.Cobol.Frontend.Common;               // CobolLiteral (the one literal decoder)
 using WiseOwl.Cobol.Editions;             // IDiagnosticSink / EditionDiagnostic / DiagnosticSeverity
 using WiseOwl.Cobol.Frontend.Cst;         // DataReferenceCst.Register / SpecialRegister
 using WiseOwl.Cobol.Frontend.Parsing;   // CobolParserCore / CobolParserCoreBaseVisitor
@@ -29,30 +28,18 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// <see cref="FlagEvent"/>s (<see cref="FlagDirectiveProcessor"/> collects on the FINAL text). It reuses the
 /// generated ANTLR base visitor (the same traversal mechanism the <see cref="VersionConformancePass"/> parse arm uses).
 /// Syntactic options decide from the parse node directly; options needing a resolved fact read what the procedure binder
-/// resolved the node to (<see cref="ResolvedOperands"/>), never a name. Design SSOT:
+/// resolved the node to (<see cref="ResolvedOperands"/>), never a name. The rules of a directive or of one clause are types of their
+/// own, which this one walk asks: <see cref="Flag85Rules"/>, <see cref="NativeArithmeticFlagRules"/>, <see cref="ValueClauseFlagRules"/>
+/// and <see cref="FileStatusFlagRules"/>. Design SSOT:
 /// <c>docs/rearchitecture/DESIGN-flag-directives.md</c>.
 /// </summary>
-internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // the cursor follows the walk
+internal sealed class FlagConformancePass : CursorFollowingVisitor   // the cursor follows the walk
 {
-    private readonly FlagState _flag;
-    private readonly IDiagnosticSink _sink;
-    private readonly EditionInfo _edition;
-    // ⛔ THE PASS RESOLVES NOTHING (it knows no name set either). Every detector that
-    // needs a model fact — the FILE a WRITE targets (m WRITE-END-OF-PAGE: LINAGE), the REPORT a TERMINATE names (FLAG-02 f:
-    // VARYING), the data item and the condition-name a FLAG-14 e/f test references (I-O-STATUS-04/07: a FILE STATUS item,
-    // a level-88 on one), the operands of d MOVE-TO-SAME-NAME and the receivers of e RANGE-EXCEPTION-FOR-INDEX — reads
-    // what the PROCEDURE BINDER resolved that operand node to, in the name scope it stands in (§2023:8.4.2.2.1,
-    // §2023:8.4.6.2.1, a method's own names first §2023:11.7.4 GR5): DataBindState.ResolvedOperands, keyed by parse node.
-    // It then reads the ROLE off the resolved object: the FileModel's Linage, the ReportModel's HasVarying, a DataItem
-    // that IS (reference identity) some visible file's FileStatusItem. The pass builds no unit, method,
-    // OPTIONS or declarative scope of its own and resolves no operand a second time; a scope rule the binder learns is
-    // this pass's the day it lands.
-    private readonly ResolvedOperands _resolved;
-    // The procedure state of the source element whose text the walk is in (the binder's record of it: its files, its
-    // configuration, the OPTIONS paragraph in effect for its body and its own USE declaratives), entered as the walk enters
-    // the element's subtree and restored on exit, so a contained program or a method reads its own. Null only outside every
-    // source element the binder bound.
-    private ProcedureElement? _procedure;
+    private readonly FlagContext _flags;
+    private readonly ValueClauseFlagRules _values;
+    private readonly FileStatusFlagRules _fileStatus;
+    private readonly Flag85Rules _flag85;
+    private readonly NativeArithmeticFlagRules _nativeArithmetic;
     // The compile-time directive states the state-coupled options read: the >>REF-MOD-ZERO-LENGTH tri-state (i) and
     // the >>TURN EC-checking model (i needs EC-BOUND-REF-MOD; e needs EC-RANGE-INDEX).
     private readonly OnOffDirectiveState _refModZl;
@@ -70,28 +57,6 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     private readonly List<SourceElement> _elements = [];
     private SourceElement? _currentElement;
     private readonly IReadOnlySet<object> _activationSites;
-    /// <summary>What each data description and report group entry described, the binders' own record of it: the completed
-    /// description, which the pass reads instead of the clauses written on the entry (a TYPE clause's description is the item's,
-    /// §2023:13.18.57.4 GR1).</summary>
-    private readonly DescribedEntries _entries;
-
-    /// <summary>The records of every binder of the group (<see cref="DescriptionDemand"/>), read as one: an entry and a VALUE operand
-    /// belong to the one binder that read them.</summary>
-    private sealed class DescribedEntries(IReadOnlyList<DescriptionDemand> demands)
-    {
-        public DataItem? ItemOf(CobolParserCore.DataDescriptionEntryContext entry) => First(demand => demand.ItemOf(entry));
-
-        public PicInfo? ReportPictureOf(CobolParserCore.ReportGroupEntryContext entry) => First(demand => demand.ReportPictureOf(entry));
-
-        public string? ValueTextOf(CobolParserCore.ValueClauseOperandContext operand) => First(demand => demand.ValueTextOf(operand));
-
-        private T? First<T>(Func<DescriptionDemand, T?> read) where T : class
-        {
-            foreach (var demand in demands)
-                if (read(demand) is { } found) return found;
-            return null;
-        }
-    }
 
     /// <summary>One source element's own line span (its contained source units' text is inside it but not part of it —
     /// the innermost element containing a line owns that line) and whether it calls or invokes.</summary>
@@ -108,18 +73,17 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         new HashSet<string>(CobolNames.Comparer)
         { "EC-ALL", "EC-PROGRAM", "EC-PROGRAM-ARG-OMITTED", "EC-PROGRAM-NOT-FOUND" };
 
-    private FlagConformancePass(FlagState flag, EditionInfo edition, IDiagnosticSink sink,
-        OnOffDirectiveState refModZl, GroupChecking checking, ResolvedOperands resolved, IReadOnlySet<object> activationSites,
-        DescribedEntries entries) : base(sink)
+    private FlagConformancePass(FlagContext flags, IDiagnosticSink sink, OnOffDirectiveState refModZl, GroupChecking checking,
+        IReadOnlySet<object> activationSites, DescribedEntries entries) : base(sink)
     {
-        _entries = entries;
-        _flag = flag;
-        _edition = edition;
-        _sink = sink;
+        _flags = flags;
+        _values = new ValueClauseFlagRules(flags, entries);
+        _fileStatus = new FileStatusFlagRules(flags);
+        _flag85 = new Flag85Rules(flags);
+        _nativeArithmetic = new NativeArithmeticFlagRules(flags);
         _refModZl = refModZl;
         _checking = checking;
         _turn = checking.Directives;
-        _resolved = resolved;
         _activationSites = activationSites;
     }
 
@@ -140,7 +104,8 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         foreach (var binder in binders) activationSites.UnionWith(binder.State.ActivationSites);
 
         var entries = new DescribedEntries([.. binders.Select(binder => binder.Demand)]);
-        var pass = new FlagConformancePass(flag, sink.Edition, sink, group.Session.RefModZeroLength, group.Session.Checking, resolved, activationSites, entries);
+        var pass = new FlagConformancePass(new FlagContext(flag, sink.Edition, sink, resolved), sink, group.Session.RefModZeroLength, group.Session.Checking,
+            activationSites, entries);
         pass.VisitPositioned(group.Tree);
         pass.FlagEcProgramDirectives();   // b EC-PROGRAM-EXCEPTIONS — cross-ref >>TURN lines with the source elements that call/invoke
     }
@@ -154,7 +119,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     {
         foreach (int line in _checking.Directives.DirectiveLinesNaming(EcProgramFamily).Distinct())
             if (SourceElementOf(line) is { CallsOrInvokes: true })
-                FlagAtLine(FlagOption.Flag02EcProgramExceptions, line,
+                _flags.FlagAtLine(FlagOption.Flag02EcProgramExceptions, line,
                     "the >>TURN for an EC-PROGRAM-family exception in a source element that calls a function or invokes a method");
     }
 
@@ -204,20 +169,20 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     {
         var element = new SourceElement(ctx.Start.Line, ctx.Stop?.Line ?? ctx.Start.Line);
         _elements.Add(element);
-        var (enclosing, enclosingProcedure) = (_currentElement, _procedure);
+        var (enclosing, enclosingProcedure) = (_currentElement, _flags.Procedure);
         _currentElement = element;
-        if (recordedAt is not null && _resolved.ElementOf(recordedAt) is { } procedure) _procedure = procedure;
+        if (recordedAt is not null && _flags.Resolved.ElementOf(recordedAt) is { } procedure) _flags.Procedure = procedure;
         try { return base.VisitChildren(ctx); }
-        finally { (_currentElement, _procedure) = (enclosing, enclosingProcedure); }
+        finally { (_currentElement, _flags.Procedure) = (enclosing, enclosingProcedure); }
     }
 
     /// <summary>GR4 d's two questions of the USE declaratives a statement of the current element can select, asked of the Format-1 ones
     /// (<see cref="BoundDeclarative.ModeIndex"/> is the <see cref="FileOpenMode"/> ordinal; null for a file-name-targeted or
     /// Format-3/4 declarative, which GR4 d does not consider): whether ANY is an open-mode declarative (USE … ON
     /// INPUT/OUTPUT/I-O/EXTEND — the INVALID-KEY rule), and whether an INPUT or I-O one is (the AT-END rule).</summary>
-    private bool HasModeDeclarative => _procedure?.Declaratives.Any(d => d.ModeIndex is not null) == true;
+    private bool HasModeDeclarative => _flags.Procedure?.Declaratives.Any(d => d.ModeIndex is not null) == true;
 
-    private bool HasReadModeDeclarative => _procedure?.Declaratives.Any(
+    private bool HasReadModeDeclarative => _flags.Procedure?.Declaratives.Any(
         d => d.ModeIndex == (int)FileOpenMode.Input || d.ModeIndex == (int)FileOpenMode.IO) == true;
 
     // ── FLAG-02 b EC-PROGRAM-EXCEPTIONS (§2023:7.3.14.4 GR4b) — record that the current source element calls a function
@@ -258,9 +223,9 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     /// that names a function or a referenced item is asked here, of what the binder resolved the node to.</summary>
     private void FlagReference(ParserRuleContext reference)
     {
-        FlagFunctionReference85(reference);       // FLAG-85 g NUMVAL, e FUNCTION-ARGUMENT
-        FlagNativeArithmeticFunction(reference);  // FLAG-NATIVE-ARITHMETIC
-        FlagZeroLengthReference(reference);       // FLAG-85 k ZERO-LENGTH
+        _flag85.CheckFunctionReference(reference);        // g NUMVAL, e FUNCTION-ARGUMENT
+        _nativeArithmetic.CheckOwnOperation(reference);
+        _flag85.CheckZeroLengthReference(reference);      // k ZERO-LENGTH
     }
 
     private void NoteActivation()
@@ -268,36 +233,19 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         if (_currentElement is not null) _currentElement.CallsOrInvokes = true;
     }
 
-    /// <summary>Emit the option's warning (the ONE <see cref="FlagOptions.Warning"/>) if it is flagging at
-    /// <paramref name="line"/>, positioned where the sink's cursor stands (the walk follows the construct).</summary>
-    private void Flag(FlagOption option, int line, string where)
-    {
-        if (_flag.IsOnAt(line, option)) _sink.Report(FlagOptions.Warning(option, where, _edition));
-    }
-
-    /// <summary><see cref="Flag"/> for a construct that is NOT a parse node of the walk — a compiler directive (the
-    /// <c>&gt;&gt;TURN</c> of FLAG-02 b), known only by its resultant-text line: the warning is positioned AT that line
-    /// (column 0, the directive's own start — the form <c>TurnState.Build</c> positions its directive diagnostics
-    /// in). Without a position the warning carries no location and two identical unlocated warnings collapse into one.</summary>
-    private void FlagAtLine(FlagOption option, int line, string where)
-    {
-        using var _ = _sink.At(line, 0);
-        Flag(option, line, where);
-    }
-
     // ── FLAG-14 h READ-PREVIOUS (§2023:7.3.15.4 GR4h) — a READ … PREVIOUS (sequential or keyed; the parse rule is
     //    common). Purely syntactic. ──
     public override object? VisitReadStatement(CobolParserCore.ReadStatementContext ctx)
     {
         if (ctx.readDirection()?.PREVIOUS() is not null)
-            Flag(FlagOption.Flag14ReadPrevious, ctx.Start.Line, "the READ PREVIOUS statement");
+            _flags.Flag(FlagOption.Flag14ReadPrevious, ctx.Start.Line, "the READ PREVIOUS statement");
 
         // d I-O-DECLARATIVE — a READ retrieving SEQUENTIALLY (a NEXT/PREVIOUS direction, or the file's access mode is
         // sequential) is AT-END-capable: flag it lacking AT END when an INPUT/I-O declarative is present. Otherwise
         // it is a random (keyed) read → INVALID-KEY-capable: flag it lacking INVALID KEY when any open-mode
         // declarative is present. A file that does not resolve stays unflagged (no organization ⇒ neither branch fires).
-        var file = _resolved.FileOf(ctx.fileName());
-        FlagReadZeroLength(file, ctx.Start.Line);   // FLAG-85 k ZERO-LENGTH
+        var file = _flags.Resolved.FileOf(ctx.fileName());
+        _flag85.CheckRead(file, ctx.Start.Line);   // FLAG-85 k ZERO-LENGTH
         bool sequential = ctx.readDirection() is not null || file?.AccessMode == FileAccessMode.Sequential;
         if (sequential)
         {
@@ -319,12 +267,10 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
             if (opt is null) continue;
             // §2023:7.3.14.4 GR4 c names "the WITH NO REWIND phrase or the UNIT phrase" — and §2023:14.9.6.3 SR2 makes
             // REEL the SAME phrase as UNIT ("The words REEL and UNIT are equivalent"), so a CLOSE written with
-            // REEL specifies the UNIT phrase and flags identically. The old predicate deliberately excluded
-            // REEL on a misreading of GR4 c — a second consumer of one parse node breaking a spelling
-            // equivalence the semantic consumer kept.
+            // REEL specifies the UNIT phrase and flags identically.
             if (opt.REEL() is not null || opt.UNIT() is not null || (opt.NO() is not null && opt.REWIND() is not null))
             {
-                Flag(FlagOption.Flag02IoStatus07, ctx.Start.Line, "the CLOSE WITH NO REWIND / UNIT statement");
+                _flags.Flag(FlagOption.Flag02IoStatus07, ctx.Start.Line, "the CLOSE WITH NO REWIND / UNIT statement");
                 break;   // GR4 c flags the CLOSE statement once, however many such phrases it carries
             }
         }
@@ -378,75 +324,99 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     private void FlagRefMod(int line)
     {
         if (_refModZl.IsUnspecifiedAt(line) && _turn.Enabled("EC-BOUND-REF-MOD", null, line))
-            Flag(FlagOption.Flag14RefModZeroLength, line,
+            _flags.Flag(FlagOption.Flag14RefModZeroLength, line,
                 "the reference modification (>>REF-MOD-ZERO-LENGTH unspecified and EC-BOUND-REF-MOD checking on)");
     }
 
-    // ── The VALUE-clause data options — anchored at the VALUE clause's source line (the flaggable syntax). The VALUE clause
-    //    is the one WRITTEN on the entry; the description it applies to is the item the data binder bound the entry to
-    //    (DescriptionDemand.ItemOf): its completed description, with a TYPE clause expanded (§2023:13.18.57.4 GR1), a group's
-    //    USAGE applied to its elementary items (§2023:13.18.60.4 GR1) and the category a BLANK WHEN ZERO clause, the unit's
-    //    CURRENCY SIGN and DECIMAL-POINT IS COMMA give the PICTURE (§2023:13.18.8.4 GR2, §2023:13.18.40). The pass derives
-    //    none of it from the clauses. An entry that described no item (a 66 or 88 entry, a malformed one) has no
-    //    description to flag. The report section's items are data items too, and its VALUE clause (format 4) takes the same
-    //    numeric-edited rules (§2023:13.18.63.3 SR6 "literals in formats 1, 2, and 4", SR34); the screen section's takes no
-    //    numeric literal and no figurative constant (SR15). k reaches every data item; g/l/j reach numeric-edited items. ──
+    // ── The rules of the FLAG-85, FLAG-NATIVE-ARITHMETIC, VALUE-clause and FILE STATUS options: this walk meets the construct and asks them.
+    //    One walk, because diagnostics are reported in the order they are found. ──
+    public override object? VisitStatement(CobolParserCore.StatementContext ctx)
+    {
+        bool enclosing = _flag85.OpenStatement();
+        try { return base.VisitChildren(ctx); }
+        finally { _flag85.CloseStatement(enclosing); }
+    }
+
     public override object? VisitDataDescriptionEntry(CobolParserCore.DataDescriptionEntryContext ctx)
     {
-        if (WrittenValue(ctx) is { } value && _entries.ItemOf(ctx) is { } item)
-            FlagValue(value, HasNoSpecifiedLength(item), item.Pic);
+        _values.CheckDataDescription(ctx);
         return base.VisitChildren(ctx);
     }
 
     public override object? VisitReportGroupEntry(CobolParserCore.ReportGroupEntryContext ctx)
     {
-        var clauses = ctx.reportGroupBody().reportGroupClause();
-        if (clauses.Select(clause => clause.valueClause()).LastOrDefault(clause => clause is not null) is { } value
-            && _entries.ReportPictureOf(ctx) is { } picture)
-            // A picture the VALUE literal implies (§2023:13.15.3 SR14) specifies no length of its own.
-            FlagValue(value, noSpecifiedLength: clauses.All(clause => clause.pictureClause() is null), picture);
+        _values.CheckReportGroup(ctx);
         return base.VisitChildren(ctx);
     }
 
-    /// <summary>Flag g, j, k and l at one VALUE clause. What an operand specifies is the literal it stands for, as the data binder read
-    /// it (<see cref="DescriptionDemand.ValueTextOf"/>): a constant-name is its literal (§2023:13.10.4 GR1) and a concatenation
-    /// expression the literal it is equivalent to (§2023:8.8.3.3 GR3).</summary>
-    private void FlagValue(CobolParserCore.ValueClauseContext value, bool noSpecifiedLength, PicInfo? picture)
+    public override object? VisitCondition(CobolParserCore.ConditionContext ctx)
     {
-        int line = value.Start.Line;
-        bool figurative = false, zero = false, unedited = false;
-        foreach (string text in ValueOperandsOf(value).Select(_entries.ValueTextOf).OfType<string>())
-        {
-            var constant = FigurativeConstants.Classify(text);
-            if (constant.Kind is null && constant.AllLiteral is null) unedited |= HasNoEditingSymbols(text);
-            else (figurative, zero) = (true, zero || constant.Kind == 'Z');
-        }
-
-        // k VALUE-FIG-CON-LENGTH (§2023:7.3.15.4 GR4 k; E.2 item 11): a figurative constant in the VALUE clause of a data
-        // item with no specified length.
-        if (figurative && noSpecifiedLength)
-            Flag(FlagOption.Flag14ValueFigConLength, line,
-                "a figurative constant in the VALUE clause of a data item with no specified length");
-        if (picture is not { Category: PicCategory.NumericEdited }) return;
-        // g NUM-ED-ZERO-FIGCONST + l VALUE-ZERO — the figurative constant ZERO (ZERO/ZEROS/ZEROES, with or without ALL). One
-        // condition, two independently-toggled options.
-        if (zero)
-        {
-            Flag(FlagOption.Flag14NumEdZeroFigconst, line, "the figurative constant ZERO in the VALUE clause of a numeric-edited item");
-            Flag(FlagOption.Flag14ValueZero, line, "the figurative constant ZERO in the VALUE clause of a numeric-edited item");
-        }
-        // j VALUE-EDITING — a LITERAL (numeric or nonnumeric, NOT a figurative constant) carrying no editing symbols.
-        // §2023:13.18.63.3 SR6/SR11 + E.2 item 29: at 2023 editing is auto-supplied for a numeric literal and compulsory for an
-        // alphanumeric/national literal (both changed 2014→2023).
-        if (unedited)
-            Flag(FlagOption.Flag14ValueEditing, line, "a numeric-edited VALUE literal that contains no editing symbols");
+        _fileStatus.CheckCondition(ctx);
+        return base.VisitChildren(ctx);
     }
 
-    /// <summary>The literal operands of a data-item, table or report-section VALUE clause (§2023:13.18.63.2 formats 1, 2 and 4): the
-    /// subscripts of a FROM or TO phrase are none.</summary>
-    private static IEnumerable<CobolParserCore.ValueClauseOperandContext> ValueOperandsOf(CobolParserCore.ValueClauseContext value)
-        => value.valueItem().SelectMany(item => item.valueClauseOperand())
-            .Concat(value.valueClauseTablePhrase().SelectMany(phrase => phrase.valueClauseOperand()));
+    public override object? VisitEvaluateStatement(CobolParserCore.EvaluateStatementContext ctx)
+    {
+        _fileStatus.CheckEvaluate(ctx);
+        return base.VisitChildren(ctx);
+    }
+
+    public override object? VisitAddStatement(CobolParserCore.AddStatementContext ctx)
+    {
+        _flag85.CheckAdd(ctx);
+        _nativeArithmetic.CheckOperation(ctx, ctx.Start.Line);
+        return base.VisitChildren(ctx);
+    }
+
+    public override object? VisitSubtractStatement(CobolParserCore.SubtractStatementContext ctx)
+    {
+        _flag85.CheckSubtract(ctx);
+        _nativeArithmetic.CheckOperation(ctx, ctx.Start.Line);
+        return base.VisitChildren(ctx);
+    }
+
+    public override object? VisitMultiplyStatement(CobolParserCore.MultiplyStatementContext ctx)
+    {
+        _nativeArithmetic.CheckOperation(ctx, ctx.Start.Line);
+        return base.VisitChildren(ctx);
+    }
+
+    public override object? VisitDivideStatement(CobolParserCore.DivideStatementContext ctx)
+    {
+        _flag85.CheckDivide(ctx);
+        _nativeArithmetic.CheckOperation(ctx, ctx.Start.Line);
+        return base.VisitChildren(ctx);
+    }
+
+    public override object? VisitComputeStatement(CobolParserCore.ComputeStatementContext ctx)
+    {
+        _nativeArithmetic.CheckOperation(ctx, ctx.Start.Line);
+        return base.VisitChildren(ctx);
+    }
+
+    public override object? VisitArithmeticExpression(CobolParserCore.ArithmeticExpressionContext ctx)
+    {
+        _nativeArithmetic.CheckOwnOperation(ctx);
+        return base.VisitChildren(ctx);
+    }
+
+    public override object? VisitReportSumClause(CobolParserCore.ReportSumClauseContext ctx)
+    {
+        _nativeArithmetic.CheckOperation(ctx, ctx.Start.Line);
+        return base.VisitChildren(ctx);
+    }
+
+    public override object? VisitSetBooleanStatement(CobolParserCore.SetBooleanStatementContext ctx)
+    {
+        _flag85.CheckSetBoolean(ctx);
+        return base.VisitChildren(ctx);
+    }
+
+    public override object? VisitAlphabetClause(CobolParserCore.AlphabetClauseContext ctx)
+    {
+        _flag85.CheckAlphabet(ctx);
+        return base.VisitChildren(ctx);
+    }
 
     // ── FLAG-14 b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b) at the CONSTANT entry — arithmetic-expression-1
     //    of `CONSTANT AS …` is a compile-time arithmetic expression (§2023:7.3.6.1; "may be specified in the DEFINE and
@@ -457,7 +427,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     {
         if (ctx.constantValue()?.arithmeticExpression() is { } expression
             && FlagOptions.IsFlaggableCompileTimeArithmetic(expression))
-            Flag(FlagOption.Flag14CompileTimeArithmeticExpressions, ctx.Start.Line,
+            _flags.Flag(FlagOption.Flag14CompileTimeArithmeticExpressions, ctx.Start.Line,
                 "the arithmetic expression of a CONSTANT entry");
         return base.VisitChildren(ctx);
     }
@@ -473,7 +443,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         var file = TargetFile(ctx.fileName(), ctx.recordName());
         if (file?.Linage is not null
             && !Specifies(ctx.conditionalPhrases(), ConditionalPhraseFamily.EndOfPage))
-            Flag(FlagOption.Flag14WriteEndOfPage, ctx.Start.Line,
+            _flags.Flag(FlagOption.Flag14WriteEndOfPage, ctx.Start.Line,
                 "the WRITE without an END-OF-PAGE phrase (the file has a LINAGE clause)");
         // d I-O-DECLARATIVE — a WRITE to a keyed file (INVALID-KEY-capable) without an INVALID KEY phrase.
         IoDeclarativeInvalidKey(InvalidKeyVerb.Write, ctx.conditionalPhrases(), file, ctx.Start.Line);
@@ -493,14 +463,14 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     public override object? VisitDeleteStatement(CobolParserCore.DeleteStatementContext ctx)
     {
         IoDeclarativeInvalidKey(InvalidKeyVerb.Delete, ctx.conditionalPhrases(),
-            _resolved.FileOf(ctx.fileName()), ctx.Start.Line);
+            _flags.Resolved.FileOf(ctx.fileName()), ctx.Start.Line);
         return base.VisitChildren(ctx);
     }
 
     public override object? VisitStartStatement(CobolParserCore.StartStatementContext ctx)
     {
         IoDeclarativeInvalidKey(InvalidKeyVerb.Start, ctx.conditionalPhrases(),
-            _resolved.FileOf(ctx.fileName()), ctx.Start.Line);
+            _flags.Resolved.FileOf(ctx.fileName()), ctx.Start.Line);
         return base.VisitChildren(ctx);
     }
 
@@ -520,7 +490,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         => ConditionalPhrases.Find(phrases, new(family, Negated: false)) is not null;
 
     private void FlagIoDeclarative(int line, string what)
-        => Flag(FlagOption.Flag14IoDeclarative, line,
+        => _flags.Flag(FlagOption.Flag14IoDeclarative, line,
             $"{what} while an INPUT/OUTPUT/I-O/EXTEND USE declarative is in effect (it now executes on the exception)");
 
     /// <summary>The <see cref="FileModel"/> a WRITE/REWRITE targets, as the binder resolved its operand: the file the explicit
@@ -529,7 +499,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     /// <c>StatementValidation.ResolveRecordName</c>), so the two forms of one WRITE find one file, in a program and in a
     /// method alike. Null when the binder resolved no file.</summary>
     private FileModel? TargetFile(CobolParserCore.FileNameContext? file, CobolParserCore.RecordNameContext? record)
-        => _resolved.FileOf(file is not null ? file : record?.dataReference());
+        => _flags.Resolved.FileOf(file is not null ? file : record?.dataReference());
 
     // ── FLAG-02 f TERMINATE-WITH-VARYING (§2023:7.3.14.4 GR4f) — a TERMINATE of a report whose description contains a
     //    VARYING clause (§2023:13.18.64). Flagged once per TERMINATE when any named report carries a VARYING; each named
@@ -537,9 +507,9 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     public override object? VisitTerminateStatement(CobolParserCore.TerminateStatementContext ctx)
     {
         foreach (var report in ctx.reportName())
-            if (_resolved.ReportOf(report) is { HasVarying: true })
+            if (_flags.Resolved.ReportOf(report) is { HasVarying: true })
             {
-                Flag(FlagOption.Flag02TerminateWithVarying, ctx.Start.Line,
+                _flags.Flag(FlagOption.Flag02TerminateWithVarying, ctx.Start.Line,
                     "the TERMINATE of a report whose description contains a VARYING clause");
                 break;
             }
@@ -554,16 +524,16 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     //    item is subordinate to it. Each operand is the data item the binder resolved it to. ──
     public override object? VisitMoveStatement(CobolParserCore.MoveStatementContext ctx)
     {
-        FlagMove85(ctx);   // FLAG-85 b CORRESPONDING, c DE-EDITING, f MOVE, k ZERO-LENGTH
+        _flag85.CheckMove(ctx);   // FLAG-85 b CORRESPONDING, c DE-EDITING, f MOVE, k ZERO-LENGTH
         // The pairs the binder moved, of either format; with the CORRESPONDING phrase its two groups as written are operands too.
         // GR4 d flags the MOVE once, however many pairs share a data description entry.
-        if (_resolved.PairsOf(ctx).Any(pair => pair.Sending is BoundFieldOperand { Place: var sending }
+        if (_flags.Resolved.PairsOf(ctx).Any(pair => pair.Sending is BoundFieldOperand { Place: var sending }
                 && ReferenceEquals(sending.Item, pair.Receiving.Item)
                 && MoveToSameNameFlaggable(sending.Item, operandsRefModified: sending is RefModPlace || pair.Receiving is RefModPlace))
             || ctx.sendingIdentifier()?.dataReference() is { } from && ctx.receivingIdentifier()?.dataReference() is { } to
-                && _resolved.ItemOf(from) is { } group && ReferenceEquals(group, _resolved.ItemOf(to))
+                && _flags.Resolved.ItemOf(from) is { } group && ReferenceEquals(group, _flags.Resolved.ItemOf(to))
                 && MoveToSameNameFlaggable(group, operandsRefModified: false))
-            Flag(FlagOption.Flag02MoveToSameName, ctx.Start.Line,
+            _flags.Flag(FlagOption.Flag02MoveToSameName, ctx.Start.Line,
                 "the MOVE whose sending and receiving operands are the same data description entry");
         return base.VisitChildren(ctx);
     }
@@ -627,67 +597,11 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         {
             // An index-name VISIBLE where the statement stands — the method's own (§2023:11.7.4 GR5) or the unit's — as the
             // binder resolved the same receiver (NameResolution.ResolveIndexName).
-            if (!_resolved.IsIndexName(recv)) continue;
+            if (!_flags.Resolved.IsIndexName(recv)) continue;
             if (_turn.Enabled("EC-RANGE-INDEX", null, line))
-                Flag(FlagOption.Flag02RangeExceptionForIndex, line,
+                _flags.Flag(FlagOption.Flag02RangeExceptionForIndex, line,
                     "the SET of an index-name while EC-RANGE-INDEX checking is enabled");
             break;   // GR4 e flags the SET once, however many receivers are index-names
         }
-    }
-
-    /// <summary>The VALUE clause written on the entry, or null: the flaggable syntax, whose line anchors the warning.</summary>
-    private static CobolParserCore.ValueClauseContext? WrittenValue(CobolParserCore.DataDescriptionEntryContext ctx)
-        => ctx.dataDescriptionBody()?.dataDescriptionClauses()?.dataDescriptionClause()
-            .Select(clause => clause.valueClause()).LastOrDefault(value => value is not null);
-
-    /// <summary>Whether the bound item has no specified length: it is not a group (a group whose VALUE clause specifies a
-    /// figurative constant, §2023:13.18.63.3 SR13, has its subordinates' length), and either no PICTURE clause and no length-fixing
-    /// USAGE describes it, or a DYNAMIC LENGTH clause does: "the length of the data item defined by the entry can vary"
-    /// (§2023:13.18.19.4 GR1), its PICTURE gives one character position and LIMIT a maximum.
-    /// A PICTURE synthesized from a picture-less USAGE, its own or its group's, specifies the length that usage fixes
-    /// (§2023:13.16.3 SR8, §2023:13.18.60.4 GR1); a PICTURE the VALUE clause implies (§2023:13.16.3 SR9) specifies none,
-    /// for it is the length of the figurative constant itself.</summary>
-    private static bool HasNoSpecifiedLength(DataItem item)
-        => !item.HasSubordinates && (item.Pic is null || item.PicIsValueImplied || item.IsDynamicLength);
-
-    /// <summary>Whether <paramref name="literal"/>, the text of a literal that is no figurative constant, contains NO editing symbols (j
-    /// VALUE-EDITING). A numeric literal never carries editing symbols; an alphanumeric (plain or hexadecimal) or national literal is
-    /// scanned for the unambiguous numeric-editing insertion characters. Only a '0'- or 'B'-only insertion (ambiguous
-    /// with a digit / a letter) escapes the scan — a rare false-negative for this advisory flag. A boolean literal is no
-    /// numeric-edited value and is not flagged. The characters scanned are
-    /// the literal's VALUE — <see cref="CobolLiteral.Decode"/>, the one literal decoder: a doubled delimiter is one
-    /// character (§2023:8.3.3.2.3 SR3, §2023:8.3.3.5.3 SR3 for a national literal; §2023:8.3.3.2.4 GR1: the delimiters are no part of
-    /// the value), and an <c>X"2E"</c> hexadecimal literal is the
-    /// <c>.</c> it denotes (§2023:8.3.3.2.4 GR4).</summary>
-    private static bool HasNoEditingSymbols(string literal) =>
-        !CobolLiteral.IsStringLiteral(literal)
-        || (CobolLiteral.ClassOf(literal) is LiteralClass.Alphanumeric or LiteralClass.National
-            && !ContainsEditingSymbol(CobolLiteral.Decode(literal)));
-
-    // The unambiguous numeric-editing INSERTION characters as they appear in an edited value literal (§2023:13.18.40.3).
-    // '0' (zero insertion) and 'B' (space insertion) are omitted — indistinguishable from a digit / a letter in the
-    // literal text without re-deriving the picture mask.
-    private static readonly char[] EditingChars = [' ', '/', ',', '.', '+', '-', '$', '*'];
-
-    private static bool ContainsEditingSymbol(string content)
-    {
-        if (content.IndexOfAny(EditingChars) >= 0) return true;
-        string trimmed = content.TrimEnd();   // the CR / DB trailing sign insertions
-        return CobolNames.EndsWith(trimmed, "CR")
-            || CobolNames.EndsWith(trimmed, "DB");
-    }
-
-    /// <summary>The first descendant of type <typeparamref name="T"/> in <paramref name="node"/>'s subtree (pre-order),
-    /// or null. A small generic walk — the flag detectors reach into a construct's operand subtree without threading
-    /// the exact (edition-varying) grammar path.</summary>
-    private static T? FirstDescendant<T>(Antlr4.Runtime.Tree.IParseTree node) where T : class
-    {
-        for (int i = 0; i < node.ChildCount; i++)
-        {
-            var child = node.GetChild(i);
-            if (child is T hit) return hit;
-            if (FirstDescendant<T>(child) is { } deeper) return deeper;
-        }
-        return null;
     }
 }

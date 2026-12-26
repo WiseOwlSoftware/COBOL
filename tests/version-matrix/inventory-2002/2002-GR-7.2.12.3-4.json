@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-7.2.12.3-4",
  "rule-digest": "8c38b9f5f888",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.Flag85.cs#FlagNativeArithmetic",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/NativeArithmeticFlagRules.cs#CheckOperation",
  "test-ref": "conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC-directive/2002-GR-7_2_12_3-4; unit:Flag85DirectiveTests.FlagNativeArithmetic_FlagsAnOperationUsingNativeArithmetic_UnderStandardArithmetic",
- "notes": "§2002:7.2.12.3 GR4: under native arithmetic no flagging: the unit test counts no COBOL7391 with ON for each operation that STANDARD flags; the case runs the flagged shape (binary operand) under NATIVE."
+ "notes": "§2002:7.2.12.3 GR4: under native arithmetic no flagging: the unit test counts no COBOL7391 with ON for each operation that STANDARD flags; the case runs the flagged shape (binary operand) under NATIVE. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.Flag85.cs#FlagNativeArithmetic (the member moved, DESIGN-architecture-review section 8.3)"
 }

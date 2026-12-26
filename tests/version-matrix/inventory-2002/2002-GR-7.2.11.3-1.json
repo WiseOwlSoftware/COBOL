@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-7.2.11.3-1",
  "rule-digest": "ccee4d12e2a5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.Flag85.cs#FlagConformancePass",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/Flag85Rules.cs#Flag85Rules",
  "test-ref": "conformance:cases/7.2.11@2002-FLAG-85/2002-GR-7_2_11_3-1-numval; unit:Flag85DirectiveTests.Flag85_EachOption_FlagsItsConstruct_AndOnlyThat",
- "notes": "§2002:7.2.11.3 GR1: the warning mechanism: COBOL7390 naming the directive and option on the incompatible construct, the program's result unchanged."
+ "notes": "§2002:7.2.11.3 GR1: the warning mechanism: COBOL7390 naming the directive and option on the incompatible construct, the program's result unchanged. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.Flag85.cs#FlagConformancePass (the member moved, DESIGN-architecture-review section 8.3)"
 }

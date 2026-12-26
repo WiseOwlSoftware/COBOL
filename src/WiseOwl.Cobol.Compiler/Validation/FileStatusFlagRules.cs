@@ -1,15 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Expressions;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding;
-using WiseOwl.Cobol.Compiler.Binding.NameTables;              // DiagnosticCursorAt.At(sink, ctx)
-using WiseOwl.Cobol.Compiler.Binding.Bound;        // BoundStringLiteral / BoundAllLiteral / BoundNumericLiteral
-using WiseOwl.Cobol.Compiler.Binding.Model;        // DataItem / Condition88
-using WiseOwl.Cobol.Frontend.Common;               // CobolLiteral / LiteralClass
-using WiseOwl.Cobol.Frontend.Parsing;   // CobolParserCore
-using WiseOwl.Cobol.Frontend.Preprocessor;// FlagOption
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Expressions;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Frontend.Preprocessor;
 
 namespace WiseOwl.Cobol.Compiler.Validation;
 
@@ -41,12 +41,12 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// (<see cref="ResolvedOperands.LiteralOf"/>): <c>"0'4"</c> is three characters, <c>X"3034"</c> is <c>04</c>, a constant-name is its
 /// literal, and the integer literal 04 is compared as its digits (§2023:8.8.4.2.5), which <c>4</c> is not.</para>
 /// </summary>
-internal sealed partial class FlagConformancePass
+internal sealed class FileStatusFlagRules(FlagContext flags)
 {
     /// <summary>Whether any file of the current element or its containers names a FILE STATUS item (the cheap guard before a
     /// condition is scanned; a level-88 can only hang on such an item).</summary>
     private bool FileStatusReferencesPossible =>
-        _procedure?.Files.FilesOfContainingChain.Any(f => f.FileStatusItem is not null) == true;
+        flags.Procedure?.Files.FilesOfContainingChain.Any(f => f.FileStatusItem is not null) == true;
 
     /// <summary>Whether <paramref name="item"/> IS the data item some file of the current element or a containing program
     /// specified in its FILE STATUS clause (the data item itself: reference identity, never its name). A container's
@@ -54,37 +54,33 @@ internal sealed partial class FlagConformancePass
     /// clause makes it visible), so every file of the chain counts (<see cref="FileNames.FilesOfContainingChain"/>);
     /// a method's are its FACTORY or OBJECT half's.</summary>
     private bool IsFileStatusItem(DataItem item) =>
-        _procedure?.Files.FilesOfContainingChain.Any(f => ReferenceEquals(f.FileStatusItem, item)) == true;
+        flags.Procedure?.Files.FilesOfContainingChain.Any(f => ReferenceEquals(f.FileStatusItem, item)) == true;
 
     /// <summary>A condition — an IF / PERFORM UNTIL / SEARCH / EVALUATE WHEN condition and each parenthesised
     /// sub-condition — is the one host of relations and condition-names; scan its tiers in source order.</summary>
-    public override object? VisitCondition(CobolParserCore.ConditionContext ctx)
+    public void CheckCondition(CobolParserCore.ConditionContext ctx)
     {
         if (FileStatusReferencesPossible)
             ScanConditionTree(ctx.logicalOrExpression());
-        return base.VisitChildren(ctx);
     }
 
     /// <summary>EVALUATE's selection subjects and objects (§2023:14.9.13): each WHEN phrase's objects are paired with the
     /// subjects by position (§2023:14.9.13.3 SR2 — one object per subject, joined by ALSO). A value object is compared
     /// with its subject; a partial expression is a condition with the subject elided, whose relations read the subject the
-    /// binder spliced in (§2023:14.9.13.3 SR8); a condition object is an ordinary condition (<see cref="VisitCondition"/>).</summary>
-    public override object? VisitEvaluateStatement(CobolParserCore.EvaluateStatementContext ctx)
+    /// binder spliced in (§2023:14.9.13.3 SR8); a condition object is an ordinary condition (<see cref="CheckCondition"/>).</summary>
+    public void CheckEvaluate(CobolParserCore.EvaluateStatementContext ctx)
     {
-        if (FileStatusReferencesPossible)
-        {
-            var subjects = ctx.evaluateSubject();
-            foreach (var subject in subjects)
-                FileStatusConditionName(subject.valueOperand(), subject);                  // EVALUATE FS-AVAIL WHEN TRUE
-            foreach (var clause in ctx.evaluateWhenClause())
-                foreach (var phrase in clause.evaluateWhenPhrase())
-                {
-                    var objects = phrase.evaluateWhenItem();
-                    for (int i = 0; i < objects.Length; i++)
-                        ScanEvaluateObject(i < subjects.Length ? subjects[i].valueOperand() : null, objects[i]);
-                }
-        }
-        return base.VisitChildren(ctx);
+        if (!FileStatusReferencesPossible) return;
+        var subjects = ctx.evaluateSubject();
+        foreach (var subject in subjects)
+            FileStatusConditionName(subject.valueOperand(), subject);                  // EVALUATE FS-AVAIL WHEN TRUE
+        foreach (var clause in ctx.evaluateWhenClause())
+            foreach (var phrase in clause.evaluateWhenPhrase())
+            {
+                var objects = phrase.evaluateWhenItem();
+                for (int i = 0; i < objects.Length; i++)
+                    ScanEvaluateObject(i < subjects.Length ? subjects[i].valueOperand() : null, objects[i]);
+            }
     }
 
     private void ScanEvaluateObject(CobolParserCore.ValueOperandContext? subject,
@@ -104,7 +100,7 @@ internal sealed partial class FlagConformancePass
     /// relation whose subject is omitted reads the subject the condition binder inserted before its object
     /// (<see cref="ResolvedOperands.InsertedSubjectOf"/>: §2023:8.8.4.12.4 GR1's abbreviation, §2023:14.9.13.3 SR8's splice),
     /// so the abbreviation is carried once, by the binder. A parenthesised condition is NOT entered: it is a
-    /// <c>ConditionContext</c> of its own and <see cref="VisitCondition"/> reaches it.</summary>
+    /// <c>ConditionContext</c> of its own and <see cref="CheckCondition"/> reaches it.</summary>
     private void ScanConditionTree(IParseTree node)
     {
         switch (node)
@@ -116,7 +112,7 @@ internal sealed partial class FlagConformancePass
                 return;
             case CobolParserCore.AbbreviatedRelationContext abbreviated:
                 var obj = abbreviated.comparisonOperand().valueOperand();
-                FileStatusRelation(_resolved.InsertedSubjectOf(obj), obj, abbreviated);
+                FileStatusRelation(flags.Resolved.InsertedSubjectOf(obj), obj, abbreviated);
                 return;
         }
         for (int i = 0; i < node.ChildCount; i++)
@@ -141,7 +137,7 @@ internal sealed partial class FlagConformancePass
             // A bare operand: the object of an abbreviated relation whose subject the binder inserted (`FS = "00" OR "04"`),
             // or a level-88 condition-name on a FILE-STATUS item whose VALUE is '04' / '07'.
             var operand = operands[0].valueOperand();
-            FileStatusRelation(_resolved.InsertedSubjectOf(operand), operand, comparison);
+            FileStatusRelation(flags.Resolved.InsertedSubjectOf(operand), operand, comparison);
             FileStatusConditionName(operand, comparison);
         }
     }
@@ -152,10 +148,10 @@ internal sealed partial class FlagConformancePass
         CobolParserCore.ValueOperandContext? value, ParserRuleContext site)
     {
         if (BareItem(subject) is not { } item || !IsFileStatusItem(item)) return;
-        switch (value is null ? null : StatusTested(_resolved.LiteralOf(value)))
+        switch (value is null ? null : StatusTested(flags.Resolved.LiteralOf(value)))
         {
-            case "04": FlagAt(site, FlagOption.Flag14IoStatus04, "a relation testing a FILE STATUS item for '04'"); break;
-            case "07": FlagAt(site, FlagOption.Flag14IoStatus07, "a relation testing a FILE STATUS item for '07'"); break;
+            case "04": flags.FlagAt(site, FlagOption.Flag14IoStatus04, "a relation testing a FILE STATUS item for '04'"); break;
+            case "07": flags.FlagAt(site, FlagOption.Flag14IoStatus07, "a relation testing a FILE STATUS item for '07'"); break;
         }
     }
 
@@ -173,17 +169,9 @@ internal sealed partial class FlagConformancePass
                     case "07": tests07 = true; break;
                 }
         if (tests04)
-            FlagAt(site, FlagOption.Flag14IoStatus04, "a reference to a FILE STATUS condition-name that tests for '04'");
+            flags.FlagAt(site, FlagOption.Flag14IoStatus04, "a reference to a FILE STATUS condition-name that tests for '04'");
         if (tests07)
-            FlagAt(site, FlagOption.Flag14IoStatus07, "a reference to a FILE STATUS condition-name that tests for '07'");
-    }
-
-    /// <summary><see cref="Flag"/> positioned at <paramref name="site"/> — a construct the walk reaches through its
-    /// enclosing condition or EVALUATE, whose own start (a later line of a multi-line condition) is the place to point.</summary>
-    private void FlagAt(ParserRuleContext site, FlagOption option, string where)
-    {
-        using var _ = Sink.At(site);
-        Flag(option, site.Start.Line, where);
+            flags.FlagAt(site, FlagOption.Flag14IoStatus07, "a reference to a FILE STATUS condition-name that tests for '07'");
     }
 
     /// <summary>The data item a SOLE data reference operand resolved to (the canonical
@@ -191,12 +179,12 @@ internal sealed partial class FlagConformancePass
     /// reference, not an expression), else null. Qualifiers are honoured (<c>FS OF G1</c>); subscripts and a
     /// reference modifier select within the described item and do not change it.</summary>
     private DataItem? BareItem(CobolParserCore.ValueOperandContext? operand)
-        => SoleReference(operand) is { } dref ? _resolved.ItemOf(dref) : null;
+        => SoleReference(operand) is { } dref ? flags.Resolved.ItemOf(dref) : null;
 
     /// <summary>The level-88 condition-name a SOLE data reference operand names, as the condition binder resolved it
     /// (<c>ConditionBinder.ConditionOf</c>), else null; an ambiguous reference, which the binder refused, names none.</summary>
     private Condition88? BareCondition(CobolParserCore.ValueOperandContext? operand)
-        => SoleReference(operand) is { } dref ? _resolved.ConditionOf(dref) : null;
+        => SoleReference(operand) is { } dref ? flags.Resolved.ConditionOf(dref) : null;
 
     private static CobolParserCore.DataReferenceContext? SoleReference(CobolParserCore.ValueOperandContext? operand)
         => operand?.arithmeticExpression() is { } arithmetic ? SoleOperand.DataRef(arithmetic) : null;
