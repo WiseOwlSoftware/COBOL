@@ -209,3 +209,15 @@ rules:
         - "src/WiseOwl.Cobol.Lowering/"
         - "src/WiseOwl.Cobol.Backend.CSharp/"
     pattern-regex: '\((?:int|long)\)\s*\(\{\s*(?:NumericRenderer\.)?Align(?:RoundedUp)?\('
+  # -- A split reference is a slice of the written one (kb/Work PB7048) -----------------------------------------
+  - id: wiseowl-cobol-no-constructed-reference-context
+    languages: [csharp]
+    severity: ERROR
+    message: >-
+      DESIGN-architecture-review 8.3 (4) - a reference the resolved symbols split (a THROUGH range's alphabet-name, the subject of an
+      object view, identifier-3 of a property reference) is a slice of its WrittenReference, never a new parse node: a built node
+      repeats the parser's internals by hand, and a report about it is keyed by a node no second ask presents.
+    paths:
+      include:
+        - "src/WiseOwl.Cobol.Compiler/**"
+    pattern-regex: '(?m)^(?:[^\n"\x27/@]|/(?!/)|@(?!")|"(?:[^"\\\n]|\\.)*"|@"(?:[^"\n]|"")*"|\x27(?:[^\x27\\\n]|\\.)*\x27)*?\bnew\s+(?:[A-Za-z_]\w*\.)*(?:DataReference|DataReferenceSuffix|Qualification|PropertyObject|FunctionCall)Context\('
