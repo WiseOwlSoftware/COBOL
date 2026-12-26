@@ -264,7 +264,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
   * **Scope note (d/e):** an OO **METHOD body**'s operands are the ones the binder resolved through the method's own name
     scope over its class half's forest, and its procedure state is the method's own over that half's files
     (a FACTORY or OBJECT declares files too; kb/Work PB5932): `OoDriver.RecordMethodElements` records it keyed by the method's
-    definition. A contained program has its own state, which `BinderDriver.BindUnitProcedure` records keyed by its
+    definition. A contained program has its own state, which `ProcedureBindPass.BindUnitProcedure` records keyed by its
     IDENTIFICATION DIVISION node, the one node a contained program shares with the synthetic `programUnit` its binder is
     built over (`BinderDriver.Reparent` adopts the children).
 * **Incr 4 — the new-analysis options.**

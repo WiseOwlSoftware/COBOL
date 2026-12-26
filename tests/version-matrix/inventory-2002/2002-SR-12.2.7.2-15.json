@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-12.2.7.2-15",
  "rule-digest": "1a20c6d5df72",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#ContainingDefinitions; src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs#ResolvePrograms",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BoundUnit.cs#SelfAndContainers; src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs#ResolvePrograms",
  "test-ref": "conformance:cases/12.3.8-REPOSITORY/l1c24_repository_self_program_specifier; conformance:cases/12.3.8-REPOSITORY/pb3121_containing_definition_scope; conformance:cases/12.3.8-REPOSITORY/pb7833_program_self_literal_ignored",
  "notes": "§2002:12.2.7.2 SR15: \"If the specified program-prototype-name-1 is the name of the program definition in which this REPOSITORY paragraph is specified or the name of a containing program definition, references to program-prototype-name-1 are to the\". Observed at --std 2002: a program naming itself is accepted. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.3.8.3-15).",
  "next": {
