@@ -218,6 +218,12 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     private static string AdmittedUsages(EditionInfo edition) => "SR1 admits usage "
         + edition.Cite("DISPLAY only", "DISPLAY or NATIONAL only", y2002: "DISPLAY or NATIONAL only", y2014: "DISPLAY or NATIONAL only");
 
+    /// <summary>Refuse the reference modification of LINAGE-COUNTER at COBOL-85, whose general format modifies data-name-1 or a function
+    /// (§1985:IV.4.3.8.4.2): the reserved word of a special register is neither.</summary>
+    internal void RefuseLinageCounter(Core.DataReferenceContext counter) =>
+        data.Edition.Error(DiagnosticArms.RefModIdentifierNotPermitted.ReferenceModificationNotPermitted, WrittenSource.Of(counter),
+            "a special register, which is no data-name,");
+
     /// <summary>Refuse the reference modification of LINE-COUNTER or PAGE-COUNTER. §2023:8.4.3.3.3 SR1 admits a numeric item of usage
     /// display or national, and the counters are unsigned binary integers (<see cref="PicInfo.ReportCounterItem"/>): the standard gives
     /// them no usage, so the message says what they are and names no USAGE clause the program could look for.</summary>

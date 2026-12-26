@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Roslyn;
@@ -19,6 +20,7 @@ internal sealed partial class PlaceTree
     {
         ReportSumCounterPlace s => ReportSum(s),
         ReportPageCounterPlace pc => _b.Call(RuntimeRefs.CobolReport.get_PageCounter, ReportEngine(pc.ReportIndex, pc.Depth)),
+        LinageCounterPlace l => new NumNodes(_b).LinageCounter(UseTierEmitter.FileKey(_b, l.File, _self)),
         CapacityRegisterPlace c => Capacity(Walk(c.Table, AccessDir.Sending)),
         DebugRegisterPlace d => DebugRead(d.Member),
         ExceptionObjectPlace => _b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null),
@@ -90,6 +92,7 @@ internal sealed partial class PlaceTree
         DebugRegisterPlace d => DebugWrite(d.Member, image),
         RenamesPlace n => WriteRenames(n, image),
         CapacityRegisterPlace => throw new InvalidOperationException("the CAPACITY register is set only by SET Format 14 (ISO §2023:13.18.38.3 SR30-32); a direct store must be rejected COBOL1523 at bind time and never reach PlaceTree.Write"),
+        LinageCounterPlace => throw new InvalidOperationException("LINAGE-COUNTER shall not be referenced as a receiving operand (ISO §2023:8.4.3.14.3 SR2); a store must be rejected at bind time and never reach PlaceTree.Write"),
         ExceptionObjectPlace => throw new InvalidOperationException("EXCEPTION-OBJECT shall not be specified as a receiving operand (ISO §2023:8.4.3.6.3 SR1); a store must be rejected at bind time and never reach PlaceTree.Write"),
         _ => throw Unbuilt($"a store into a {p.GetType().Name}"),
     };

@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -24,7 +26,8 @@ using WiseOwl.Cobol.Editions;
 /// <para>The other counters of the report writer, the LINAGE-COUNTER of the I-O control system (§2023:8.4.3.14) and a report's
 /// LINE-COUNTER and PAGE-COUNTER (§2023:8.4.3.15), are runtime-sourced registers, never a Place: the identification step stops
 /// at them (<c>SpecialRegister</c>, <see cref="DeferredShape.UnroutedSpecialRegister"/>) and the statement binder routes
-/// them to <c>BoundLinageCounterRef</c> / <c>BoundReportCounterRef</c>, so this type holds no arm for them.</para>
+/// them to <c>BoundLinageCounterRef</c> / <c>BoundReportCounterRef</c>, so this type holds no arm for them. LINAGE-COUNTER under a
+/// reference modifier is a Place: the modifier applies to the register's characters, which a <see cref="LinageCounterPlace"/> gives.</para>
 /// </summary>
 internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
 {
@@ -255,6 +258,29 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         else
             data.Edition.Error(DiagnosticArms.LinageCounterWithoutLinage.QualifyFileName, UnqualifiedLinageCounterRule(data.Edition.Edition));
         return null;
+    }
+
+    /// <summary>The place of LINAGE-COUNTER under a reference modifier, or null when the reference is refused, having reported it. Its file is
+    /// resolved as every reference to the register is (<see cref="LinageFileOf"/>). §2023:8.4.3.3.3 SR1 (§2002:8.4.2.3.2, §2014:8.4.2.3.2) admits
+    /// any identifier that references a numeric item of usage display, and the register's implicit description is one. COBOL-85
+    /// modifies a data-name (§1985:IV.4.3.8.4.2), which a special register is not.</summary>
+    internal LinageCounterPlace? ModifiedLinageCounter(Core.DataReferenceContext dref)
+    {
+        if (LinageFileOf(dref) is not { } file) return null;
+        if (!data.Edition.Edition.ReferenceModificationTakesAnyIdentifier)
+        {
+            refs.RefMods.RefuseLinageCounter(dref);
+            return null;
+        }
+        file.LinageCounterRegister ??= new DataItem
+        {
+            Level = 49,
+            CobolName = "LINAGE-COUNTER",
+            ClrName = "__linageCounter",
+            Pic = AlgebraicRanges.CounterRegisterDescription(new BoundLinageCounterRef(file)),
+            Uid = data.TakeUid(),
+        };
+        return new LinageCounterPlace(file, file.LinageCounterRegister);
     }
 
     /// <summary>What the counter qualifier <paramref name="q"/> IS declared as when it is a visible name of a kind other than

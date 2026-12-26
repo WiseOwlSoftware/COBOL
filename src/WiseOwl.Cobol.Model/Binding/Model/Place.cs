@@ -1116,6 +1116,24 @@ public sealed record ReportPageCounterPlace(int ReportIndex, DataItem RegisterIt
     public override DataItem Item => RegisterItem;
 }
 
+/// <summary>
+/// The LINAGE-COUNTER of <paramref name="File"/> (ISO/IEC 1989:2023 §2023:8.4.3.14) as the identifier a reference modifier is applied to: "a
+/// temporary unsigned integer data item" (GR1) that the input-output control system keeps, whose implicit description
+/// <paramref name="RegisterItem"/> carries. It is a sending operand only (§2023:8.4.3.14.3 SR2), so nothing stores into it. The register
+/// without a modifier is a value, <c>BoundLinageCounterRef</c>.
+/// </summary>
+public sealed record LinageCounterPlace(FileModel File, DataItem RegisterItem) : Place
+{
+    /// <inheritdoc/>
+    public override bool OwnsStorageCell => false;
+
+    /// <inheritdoc/>
+    public override PicInfo? Pic => RegisterItem.Pic;
+
+    /// <inheritdoc/>
+    public override DataItem Item => RegisterItem;
+}
+
 /// <summary>The member of the X3.23-1985 <c>DEBUG-ITEM</c> register a <see cref="DebugRegisterPlace"/> refers to
 /// (the whole group, or one elementary member). A structural selector: the backend
 /// (<c>Lowering.Roslyn.PlaceTree</c>) maps it to the C# read expression, so no C# text lives in the bound tree

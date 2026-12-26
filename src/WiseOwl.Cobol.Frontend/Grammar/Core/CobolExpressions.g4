@@ -1088,8 +1088,9 @@ dataReference
     // LINAGE-COUNTER special register (ISO §2023:8.4.3.14): a read-only unsigned integer holding the
     // current line within the page body of a LINAGE file, optionally qualified by file-name when more
     // than one LINAGE file exists. Listed first so the distinct LINAGE_COUNTER token is recognized as
-    // the register rather than a data name.
-    : LINAGE_COUNTER counterQualifier?
+    // the register rather than a data name. Its implicit description is a numeric item of usage DISPLAY, so it may be
+    // reference-modified (ISO §2023:8.4.3.3.3 SR1).
+    : LINAGE_COUNTER counterQualifier? refModPart*
     // LINE-COUNTER / PAGE-COUNTER special registers (ISO §2023:8.4.3.15/§13.x): read-only counters the Report
     // Writer Control System maintains per report, optionally qualified by report-name. Listed before the
     // generic data-name alternative so the distinct tokens are recognized as registers, not data names. The reference

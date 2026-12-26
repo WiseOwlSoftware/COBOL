@@ -919,6 +919,10 @@ public sealed class FileModel
     /// <c>FileResolver.ResolveFiles</c> (the <see cref="VaryingDependingItem"/> pattern).</summary>
     public LinageInfo? Linage { get; set; }
 
+    /// <summary>The implicit description of the file's LINAGE-COUNTER as a data item (ISO §2023:8.4.3.14.4 GR1), made by the first reference that
+    /// modifies the register (<c>CounterResolver.ModifiedLinageCounter</c>); null before it.</summary>
+    public DataItem? LinageCounterRegister { get; set; }
+
     /// <summary>The one rule of whether a file can be opened EXTEND, as the causes that say it cannot: only a file
     /// in the sequential access mode (§1985:VIII.4.4.3 SR1, §1985:IX.4.4.3 SR1), with no LINAGE clause (§1985:VII.4.3.3 SR3), that
     /// does not reside on a multiple file reel (§1985:VII.4.3.3 SR2; a report file's OPEN is the Report Writer's, which restates

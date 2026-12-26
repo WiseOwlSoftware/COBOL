@@ -223,7 +223,9 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
         // the symbol table), so without its own arm it would fall to the undefined-word arm below and compile with only COBOL1756,
         // aborting the run unit, where the numeric data item `IF W` is refused.
         if (dref is { } reg && reg.Register() != SpecialRegister.None)
-            what = $"the special register {WrittenSource.Of(reg)}, an unsigned integer data item of class and category numeric";
+            what = reg.refModPart().Length == 0
+                ? $"the special register {WrittenSource.Of(reg)}, an unsigned integer data item of class and category numeric"
+                : $"the special register {reg.Start.Text} reference-modified, an item of class and category alphanumeric";
         else if (dref is { } ad && ad.dataReferenceSuffix().Length == 0 && host.Literal.LiteralAliasOf(ad) is { } alias)
             what = $"{alias.Described}, which is none of the conditions";
         else if (BareClassWord(vo)?.GetText() is { } classWord)
