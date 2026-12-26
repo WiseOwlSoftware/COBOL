@@ -3271,7 +3271,7 @@ finding), so a change that weakens the oracle, the fault injector or a row shows
 watchdog that does not bite (`--mutations` runs that arm alone, `--mutation <name>` applies one to a hand sweep). It models the PROTOCOL, not the bytes (a record is a token,
 L a count, a checksum "the record is whole or it is not"); the bytes are the runtime's, whose **`IHostMedium` seam** (`IO/Host/IHostMedium.cs`) — `HostFile`'s
 roles that change a file or a name (`OpenConnectorStream`, `OpenConnectorWriteStream`, `OpenAuxiliary`, `OpenTransient` for the
-journal's files, `OpenRerunDevice` for a RERUN clause's device (§2.2.4), the removal of a file, `SyncDirectory`, the lock-directory listing, the holder's publication and probe, the
+journal's files, `OpenRerunDevice` for a RERUN clause's device (§2.2.4), `OpenMessageDevice` for a message device (DESIGN-communication-facility §6 "Devices"), the removal of a file, `SyncDirectory`, the lock-directory listing, the holder's publication and probe, the
 retirement of a name and of the directory, the entry mutex) made instance-scoped on the run unit (`FileRegistry.Medium`, handed
 to every sequential connector and journal through `FileJournals`; the production implementation is
 `HostMedium.Production`, which is `HostFile` and nothing else, as `RunUnitPageMedium` is the production `IPageMedium`), with a

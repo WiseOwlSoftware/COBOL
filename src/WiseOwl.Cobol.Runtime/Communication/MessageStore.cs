@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Security.Cryptography;
 using System.Text.Json;
+using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.Mcs;
 
 namespace WiseOwl.Cobol.Runtime.Communication;
@@ -39,8 +40,11 @@ internal sealed class MessageStore : IDisposable
     /// input-output CD; empty when anything else started the run unit.</summary>
     internal string[] Scheduled { get; }
 
-    private MessageStore(string? root, DefinitionFile? definitions, bool broken, string[] scheduled)
+    private readonly IHostMedium _devices;
+
+    private MessageStore(string? root, DefinitionFile? definitions, bool broken, string[] scheduled, IHostMedium devices)
     {
+        _devices = devices;
         _root = root;
         _definitions = definitions;
         _broken = broken;
@@ -53,18 +57,20 @@ internal sealed class MessageStore : IDisposable
         McsDirectory.Resolve(null).Path,
         Environment.GetEnvironmentVariable(ScheduledVariable) is { Length: > 0 } scheduled ? scheduled.Split('/') : []);
 
-    /// <summary>The store of one MCS directory. The definition file is read once: it is defined "prior to the execution".</summary>
-    internal static MessageStore OpenAt(string root, string[] scheduled)
+    /// <summary>The store of one MCS directory. The definition file is read once: it is defined "prior to the execution". <paramref name="devices"/> is the medium its device files
+    /// are written through, the host's unless a test gives another.</summary>
+    internal static MessageStore OpenAt(string root, string[] scheduled, IHostMedium? devices = null)
     {
+        devices ??= HostMedium.Production;
         try
         {
-            if (McsDefinitionsFile.Read(root) is not { } file) return new MessageStore(null, null, broken: false, scheduled);
+            if (McsDefinitionsFile.Read(root) is not { } file) return new MessageStore(null, null, broken: false, scheduled, devices);
             var parsed = MessageDefinitions.Parse(file.Root, DateTimeOffset.UnixEpoch);   // a definition that cannot be used is refused here, once
-            return new MessageStore(root, new DefinitionFile(file.Root, SHA256.HashData(file.Bytes), parsed), broken: false, scheduled);
+            return new MessageStore(root, new DefinitionFile(file.Root, SHA256.HashData(file.Bytes), parsed), broken: false, scheduled, devices);
         }
         catch (Exception e) when (IsUnusable(e))
         {
-            return new MessageStore(root, null, broken: true, scheduled);
+            return new MessageStore(root, null, broken: true, scheduled, devices);
         }
     }
 
@@ -87,7 +93,7 @@ internal sealed class MessageStore : IDisposable
         if (_root is null) return action(MessageStoreState.Undefined());
         try
         {
-            _store ??= McsStore.Open(_root);
+            _store ??= McsStore.Open(_root, _devices);
             return _store.Statement(_definitions!, action, rings);
         }
         catch (Exception e) when (IsUnusable(e))
