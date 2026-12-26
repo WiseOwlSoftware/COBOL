@@ -378,7 +378,7 @@ public static partial class ConditionalCompilationProcessor
                 string trimmed = line.TrimSpacesStart();
                 // A directive is reported at its indicator, in the file, line and column the user edits.
                 var at = origin.Locate(CompilerDirectiveLine.IndicatorIndex(line));
-                _diag.At = at;
+                _diag.StandOn(line, origin, at);
 
                 // §2023:7.3.3 SR8b for the one directive this stage never sees: logical conversion DISCARDED a
                 // >>SOURCE FORMAT line (§2023:6.5 GR1) and left this blank one, so the line is asked of the map of the text it
@@ -445,7 +445,7 @@ public static partial class ConditionalCompilationProcessor
                 // so the block's copybooks' own directives (a copybook >>DEFINE / >>IF) have already run — the
                 // following directive's condition + emitting state see them (ISO §2023:7.2.1 Step-2 encounter order).
                 Flush();
-                _diag.At = at;   // Flush may have re-anchored _diag.At inside a copybook; restore for this line
+                _diag.StandOn(line, origin, at);   // Flush may have re-anchored _diag inside a copybook; restore for this line
                 // §2023:14.9.28.4 GR14: an implicit PUSH ALL / POP ALL a previous parse placed before THIS
                 // directive acts on the state here first, exactly as a written >>PUSH ALL / >>POP ALL would.
                 ApplyImplicitOpsBefore(_encounters.Count);
@@ -1256,7 +1256,7 @@ public static partial class ConditionalCompilationProcessor
             bag?.Report(EditionCodes.ReservedWord, severity,
                 ReservedWordSet.UserWordViolationMessage(name, CobolWordsMap.Empty, edition.Year) + $": {where} writes it as a "
                 + "compilation-variable-name, which is a user-defined word ("
-                + edition.CiteRuleFrom2002("§2002:8.3.1.1.1.5", "§2023:8.3.2.2.3", y2014: "§2014:8.3.1.1.1.4") + ")", At, default);
+                + edition.CiteRuleFrom2002("§2002:8.3.1.1.1.5", "§2023:8.3.2.2.3", y2014: "§2014:8.3.1.1.1.4") + ")", OperandAt(name), default);
             return severity == DiagnosticSeverity.Error;
         }
 
@@ -1267,6 +1267,29 @@ public static partial class ConditionalCompilationProcessor
         private readonly FlagState.Scan _flagScan = flagScan;
         /// <summary>Where the directive being processed is: its file, physical line and column.</summary>
         public SourceLocation At = new SourceOrigin(sourcePath ?? "", 1).ToLocation(0);
+        private (string Text, LineOrigin Origin)? _line;
+
+        /// <summary>The directive being processed is <paramref name="line"/>, whose indicator is at <paramref name="at"/>.</summary>
+        public void StandOn(string line, LineOrigin origin, SourceLocation at)
+        {
+            At = at;
+            _line = (line, origin);
+        }
+
+        /// <summary>Where the directive being processed writes <paramref name="name"/>, one of its operands: the first word of that
+        /// spelling after the directive's own word, or the indicator when the line does not write it.</summary>
+        private SourceLocation OperandAt(string name)
+        {
+            if (_line is not var (text, origin)) return At;
+            int i = CompilerDirectiveLine.IndicatorIndex(text) + 2;
+            while (i < text.Length && text[i] == ' ') i++;
+            while (i < text.Length && IsOfWord(text[i])) i++;
+            for (; i < text.Length && (i = text.IndexOf(name, i, StringComparison.OrdinalIgnoreCase)) >= 0; i++)
+                if (!IsOfWord(text[i - 1]) && (i + name.Length == text.Length || !IsOfWord(text[i + name.Length]))) return origin.Locate(i);
+            return At;
+
+            static bool IsOfWord(char c) => char.IsLetterOrDigit(c) || c is '-' or '_';
+        }
 
         /// <summary>FLAG-14 b (§2023:7.3.15.4 GR4 b; E.2 item 6) — flag a compile-time arithmetic EXPRESSION (one with a
         /// real <c>addOp</c>/<c>mulOp</c>, not a bare literal) when COMPILE-TIME-ARITHMETIC-EXPRESSIONS is ON at the
@@ -1371,9 +1394,9 @@ public static partial class ConditionalCompilationProcessor
 
         /// <summary>COBOL2650 — a compilation-variable-name that is a §2023:8.12 compiler-directive word.</summary>
         public void DirectiveWordAsName(string name, string where, int edition, CompilerDirectiveWords.Site site) =>
-            Emit(Editions.Diagnostics.DiagnosticCatalog.DirectiveWordAsName.Code,
+            bag?.ReportError(Editions.Diagnostics.DiagnosticCatalog.DirectiveWordAsName.Code,
                 $"'{name}' is a compiler-directive word ({EditionInfo.Designated(CompilerDirectiveWords.TableCitation(edition))}) and shall not be used as a "
-                + $"compilation-variable-name in {where} ({EditionInfo.Designated(CompilerDirectiveWords.Citation(edition, site))})");
+                + $"compilation-variable-name in {where} ({EditionInfo.Designated(CompilerDirectiveWords.Citation(edition, site))})", OperandAt(name), default);
 
         /// <summary>COBOL2651 — a DEFINE directive that does not match its general format.</summary>
         public void DefineMalformed(string complaint) =>
@@ -1437,7 +1460,7 @@ public static partial class ConditionalCompilationProcessor
         public void CompilationVariableName(string name)
         {
             foreach (var (code, violation, flag) in CobolWordRule.UserDefinedWordViolations(name, "compilation-variable-name", edition))
-                bag?.Report(code, DiagnosticSeverity.Error, violation, At, default, flag);
+                bag?.Report(code, DiagnosticSeverity.Error, violation, OperandAt(name), default, flag);
         }
 
         /// <summary>The compilation-variable-names of a parsed directive fragment, each a word the lexer made: <c>1-2</c> is one, and a
