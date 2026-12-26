@@ -1329,7 +1329,7 @@ compile-time-fold | runtime-method}. §2023:15.2's six types ARE the return-type
   ISO function at any edition, PHASE-11 Step 7], SUBSTITUTE, CHAR, NATIONAL-OF, DISPLAY-OF, date strings) →
   `string`**; **boolean → `bool`** (BOOLEAN-OF-INTEGER on the D-B1 substrate).
 
-Runtime homes: `WiseOwl.Cobol.Runtime.CobolIntrinsics` + `WiseOwl.Cobol.Runtime.CobolDate`. Mine the legacy `IntrinsicFunctions`
+Runtime homes: one type per family of §15 in `Intrinsics/` (`NumericFunctions`, `StatisticalFunctions`, `FinancialFunctions`, `TrigonometricFunctions`, `SelectionFunctions`, `NumvalFunctions`, `TextFunctions`, `ConversionFunctions` and `DateTimeFunctions`). Mine the legacy `IntrinsicFunctions`
 for BEHAVIOR only (NaN/out-of-domain → EC-ARGUMENT-FUNCTION default result; ORD-MAX/ORD-MIN tie = first; NUMVAL
 parsing; date algorithms), not types. MAX/MIN are category-polymorphic (resolve by arg category at the call site);
 `table(ALL)` expansion + variadic `params` port from legacy; **FUNCTION LENGTH folds at compile time from PIC
@@ -1481,7 +1481,7 @@ The generated C# calls a small set of runtime classes (the roster is settled in 
 | `CobolStrings` | multi-operand INSPECT/STRING/UNSTRING (`InspectTally`/`InspectReplace`/`InspectConvert`/`StringInto`/`UnstringExtract`) |
 | `CobolClass` | class-condition predicates (`IsNumeric`/`IsAlphabetic`/`IsAlphabeticUpper`/`IsUserClass`) |
 | `CobolCond` | condition-name membership (`In`) |
-| `CobolIntrinsics` / `CobolDate` | the FUNCTION library + date/time |
+| `NumericFunctions` … `DateTimeFunctions` (`Intrinsics/`) | the FUNCTION library, one type per family |
 | `CobolSystem` | ACCEPT/DISPLAY system sources (injectable clock) |
 | `ManagedPointer`/`ManagedRef<T>` | the ONE managed-reference carrier (§9.1 / §14.2) |
 | `FileConnector<TRec>` / `IRecordCodec` / `CobolKey` / `RedefCodec` | files (§8) / REDEFINES Tier-C codec (§4) |
@@ -1987,7 +1987,8 @@ src/WiseOwl.Cobol.Runtime/                (role-based folders — DESIGN-runtime
                Signals/ StopRun.cs, ProgramReturn.cs, MethodReturn.cs, ResumeSignal.cs, NotImplemented.cs
   Exceptions/  ExceptionState.cs (ExceptionEngine instance + ExceptionState static shim),
                ExceptionCatalog.cs (immutable — legitimately static), EcFunctions.cs, CobolFatalException.cs
-  Intrinsics/  CobolIntrinsics.{cs,Exact,Float,Text}.cs, CobolDate.cs
+  Intrinsics/  one type per function family: {Numeric,Statistical,Financial,Trigonometric,Selection,Numval,Text,Conversion,DateTime}Functions.cs,
+               NumericArguments.cs, NumericResults.cs, FunctionValueField.cs, IntrinsicArguments.cs
 ```
 
 > The runtime subsystem folders (`Numeric/`, `Text/`, …) mirror `ARCHITECTURE.md` §3's data-model rows, so a reader maps "COBOL national string" → `Text/` and "USAGE POINTER" → `Pointers/` directly.

@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE NATIVE SDIDI LANE OVER EXACT ARGUMENTS (docs/CONFORMANCE.md DOC-A.1-123): <see cref="CobolExact"/>
-/// and the <c>CobolIntrinsics.*Exact</c> bodies. Every expected value comes from the function's returned-value rule evaluated by an
+/// and the <c>…Exact</c> bodies of the function families. Every expected value comes from the function's returned-value rule evaluated by an
 /// oracle the runtime does not use — <see cref="BigInteger"/> for integers, Python <c>fractions.Fraction</c> divided once by
 /// <c>decimal</c> at 34 digits, ROUND_HALF_UP (NEAREST-AWAY-FROM-ZERO, §2023:11.9.11.2 GR3a) for quotients — and each body is also
 /// driven past the 256-bit wide form, where it must answer exactly as the SDIDI body over the images does (DOC-A.1-123's

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-15.3.1.1.5-p1",
  "rule-digest": "6edebbefc392",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormat.cs#DateTimeFormat",
  "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.3.1.6-Week-date-formats/suite14-week-format-lowercase-w-indicator; conformance:cases/15.3.1.6-Week-date-formats/suite14-week-format-uppercase-week",
  "notes": "§2014:15.3.1.1.5 p1. WK-B=1874W425 carries the uppercase W. Lowercase w or another letter in the data rejected at its position, and wwwD / WWWD formats refused: suite14-week-format-lowercase-w-indicator, suite14-week-format-uppercase-week."
 }

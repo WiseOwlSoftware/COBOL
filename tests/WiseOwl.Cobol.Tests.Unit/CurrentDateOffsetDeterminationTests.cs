@@ -37,7 +37,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// table, not a spot check, so a future change that broke position 15–16 or 20–21 at +14:00 would fail here even
 /// though the headline value still "looked right".</para>
 ///
-/// <para>One formatter serves both functions (<c>CobolDate.Format21</c>), which is why the two rules share one
+/// <para>One formatter serves both functions (<c>DateTimeFunctions.Format21</c>), which is why the two rules share one
 /// determination; <see cref="WhenCompiled_AndCurrentDate_AgreeOnPositions17To21_UnderOneClock"/> proves the
 /// sharing rather than assuming it — the compile-time bake and the run-time read are two independent seams.</para>
 /// </summary>
@@ -130,7 +130,7 @@ public sealed class CurrentDateOffsetDeterminationTests : WiseOwlCobolTestBase
     [MemberData(nameof(Layout))]
     public void Format21_EveryPosition_PinnedToSpec(string name, DateTimeOffset at, string expected, string? determinationSpan)
     {
-        string actual = CobolDate.Format21(at);
+        string actual = DateTimeFunctions.Format21(at);
         Assert.Equal(expected, actual);
         Assert.Equal(21, actual.Length);   // §2023:15.21.1: "returns a 21-character alphanumeric value"
 
@@ -151,7 +151,7 @@ public sealed class CurrentDateOffsetDeterminationTests : WiseOwlCobolTestBase
         // 18-19. If a change made, say, position 17 emit '0' for an extreme offset, or truncated the value to 20
         // characters, this fails even though each individual case might still look plausible.
         var spans = Layout()
-            .Select(row => CobolDate.Format21((DateTimeOffset)row[1]))
+            .Select(row => DateTimeFunctions.Format21((DateTimeOffset)row[1]))
             .SelectMany(R1Violations)
             .Distinct()
             .Order()
@@ -159,8 +159,8 @@ public sealed class CurrentDateOffsetDeterminationTests : WiseOwlCobolTestBase
         Assert.Equal(["18-19"], spans);
 
         // And both signs are genuinely reachable — a determination documented for '+' only would be incomplete.
-        Assert.Equal("+1400", CobolDate.Format21(new DateTimeOffset(2026, 8, 31, 10, 20, 30, 450, TimeSpan.FromHours(14)))[16..]);
-        Assert.Equal("-1400", CobolDate.Format21(new DateTimeOffset(2026, 8, 31, 10, 20, 30, 450, TimeSpan.FromHours(-14)))[16..]);
+        Assert.Equal("+1400", DateTimeFunctions.Format21(new DateTimeOffset(2026, 8, 31, 10, 20, 30, 450, TimeSpan.FromHours(14)))[16..]);
+        Assert.Equal("-1400", DateTimeFunctions.Format21(new DateTimeOffset(2026, 8, 31, 10, 20, 30, 450, TimeSpan.FromHours(-14)))[16..]);
     }
 
     [Fact]
@@ -174,7 +174,7 @@ public sealed class CurrentDateOffsetDeterminationTests : WiseOwlCobolTestBase
         try
         {
             RunUnit.Current.Clock = new FixedClock(at);
-            Assert.Equal("2026083110203045+1400", CobolDate.CurrentDate());
+            Assert.Equal("2026083110203045+1400", DateTimeFunctions.CurrentDate());
         }
         finally { RunUnit.Current.Clock = prior; }
     }
@@ -232,7 +232,7 @@ public sealed class CurrentDateOffsetDeterminationTests : WiseOwlCobolTestBase
         try
         {
             RunUnit.Current.Clock = new FixedClock(at);
-            currentDate = CobolDate.CurrentDate();
+            currentDate = DateTimeFunctions.CurrentDate();
         }
         finally { RunUnit.Current.Clock = priorClock; }
 

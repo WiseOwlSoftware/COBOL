@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.40",
  "rule-digest": "d1582632b9d3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#IntegerOfDate; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#IntegerOfDate; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15.46.4-Returned-value-rule/l1_integer_date_form_returned; conformance:cases/_unassigned/pb58-integer-of-date-fraction; conformance:cases/15.6-Summary-of-functions/table21_40_type_accepted",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Type and argument class: table21_40_type."

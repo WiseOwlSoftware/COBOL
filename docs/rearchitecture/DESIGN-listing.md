@@ -584,7 +584,7 @@ returns the captured value on every later call of the same compilation, recordin
 `_whenCompiledStamp`, unchanged) and the listing builder both call it, so whichever runs first captures and the other
 reads the same instant. `CompilationInputs.CompileClock` stays the one clock seam (tests set it).
 
-Formats: WHEN-COMPILED keeps its §2023:15.99 21-character form (`CobolDate.Format21`). The listing heading and the
+Formats: WHEN-COMPILED keeps its §2023:15.99 21-character form (`DateTimeFunctions.Format21`). The listing heading and the
 DATE-COMPILED replacement print the same instant as ISO 8601 local time with offset, `YYYY-MM-DD hh:mm:ss -05:00`;
 `DATE-COMPILED. YYYY-MM-DD hh:mm:ss -05:00.` (the "current date" form is the implementor's). A compilation that asks for
 a listing reads the clock even when the program has no WHEN-COMPILED, so `ReadsCompilationTime` is true for it: the

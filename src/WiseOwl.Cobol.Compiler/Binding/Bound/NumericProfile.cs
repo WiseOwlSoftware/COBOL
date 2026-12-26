@@ -90,7 +90,7 @@ internal enum SdidiResult
     Sdidi,
     /// <summary>A run-time-scaled exact value, which its consumer settles or lowers to its SDIDI image: the content a selection returns, whole
     /// (§2023:15.59.4 RV1, §2023:15.63.4 RV1, §2023:15.61.1); a value that is a binary64's content when a nested selection handed one over (SUM,
-    /// VARIANCE: <c>CobolIntrinsics.TryBinary64Body</c>); a remainder below the divisor's magnitude, which may pass 34 digits. A function
+    /// VARIANCE: <c>StatisticalFunctions.TryBinary64Args</c>); a remainder below the divisor's magnitude, which may pass 34 digits. A function
     /// above one receives it as the SDIDI: ANNUITY (MEDIAN (T (ALL)) 3) computes on the SDIDI for every receiver (§2023:15.4.1: "the returned
     /// value is the same for all instances of a given function").</summary>
     Whole,

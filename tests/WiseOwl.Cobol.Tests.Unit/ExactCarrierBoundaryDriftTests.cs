@@ -68,9 +68,9 @@ public sealed class ExactCarrierBoundaryDriftTests
         "ABS" => NumericFunctions.AbsScaled(Int128.MinValue),
         // §2023:15.17.4 RV1 at seconds scale 27 is read at scale 32: the last integer date (3,067,671, §2023:15.5.2)
         // × 10^32 is 3.07e38, past the carrier's 1.7e38 — the product the exact lane formed raw.
-        "COMBINED-DATETIME" => CobolDate.CombinedDatetime(3067671, 0, 27),
+        "COMBINED-DATETIME" => DateTimeFunctions.CombinedDatetime(3067671, 0, 27),
         // Scale 34 + 5 is past the 10^38 power table; the date is at least 1, so the value is past the carrier too.
-        "COMBINED-DATETIME-SCALE" => CobolDate.CombinedDatetime(1, 5, 34),
+        "COMBINED-DATETIME-SCALE" => DateTimeFunctions.CombinedDatetime(1, 5, 34),
         _ => throw new ArgumentOutOfRangeException(nameof(which)),
     };
 
@@ -92,8 +92,8 @@ public sealed class ExactCarrierBoundaryDriftTests
         Assert.Equal(Max, NumericFunctions.AbsScaled(Max));
         // One scale digit inside COMBINED-DATETIME's boundary: 3,067,671 × 10^31 fits, and the seconds add exactly.
         Assert.Equal(3067671 * Int128.Parse("10000000000000000000000000000000") + 5,
-                     CobolDate.CombinedDatetime(3067671, 5, 26));
-        Assert.Equal(1000005, CobolDate.CombinedDatetime(1, 5, 1));                 // 1 + 0.5/100000 at scale 6
+                     DateTimeFunctions.CombinedDatetime(3067671, 5, 26));
+        Assert.Equal(1000005, DateTimeFunctions.CombinedDatetime(1, 5, 1));                 // 1 + 0.5/100000 at scale 6
     }
 
     /// <summary>The pure-SELECTION arms are the complement, and they must STAY out: §2023:15.59.4 / §2023:15.63.4 / §2023:15.71.4

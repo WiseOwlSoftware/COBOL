@@ -60,7 +60,7 @@ internal static class IntrinsicBody
     internal static readonly RuntimeBody ByteLengthNational = new(nameof(TextFunctions), nameof(TextFunctions.ByteLengthNational));
     internal static readonly RuntimeBody Char = new(nameof(TextFunctions), nameof(TextFunctions.Char));
     internal static readonly RuntimeBody CharNational = new(nameof(TextFunctions), nameof(TextFunctions.CharNational));
-    internal static readonly RuntimeBody CombinedDatetimeReal = new(nameof(CobolIntrinsics), nameof(CobolIntrinsics.CombinedDatetimeReal));
+    internal static readonly RuntimeBody CombinedDatetimeReal = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.CombinedDatetimeReal));
     internal static readonly RuntimeBody Concat = new(nameof(TextFunctions), nameof(TextFunctions.Concat));
     internal static readonly RuntimeBody Convert = new(nameof(ConversionFunctions), nameof(ConversionFunctions.Convert));
     internal static readonly RuntimeBody Cos = new(nameof(TrigonometricFunctions), nameof(TrigonometricFunctions.Cos));
@@ -208,30 +208,30 @@ internal static class IntrinsicBody
     internal static readonly RuntimeBody VarianceExact = new(nameof(StatisticalFunctions), nameof(StatisticalFunctions.VarianceExact));
 }
 
-/// <summary>The bodies of <c>CobolDate</c> (the date and time family) <c>IntrinsicRenderer</c> emits, each anchored here.</summary>
+/// <summary>The bodies of <c>DateTimeFunctions</c> <c>IntrinsicRenderer</c> emits, each anchored here.</summary>
 internal static class DateBody
 {
-    internal static readonly RuntimeBody CombinedDatetime = new(nameof(CobolDate), nameof(CobolDate.CombinedDatetime));
-    internal static readonly RuntimeBody CombinedDatetimeDec = new(nameof(CobolDate), nameof(CobolDate.CombinedDatetimeDec));
-    internal static readonly RuntimeBody CombinedDatetimeWhole = new(nameof(CobolDate), nameof(CobolDate.CombinedDatetimeWhole));
-    internal static readonly RuntimeBody CurrentDate = new(nameof(CobolDate), nameof(CobolDate.CurrentDate));
-    internal static readonly RuntimeBody DateOfInteger = new(nameof(CobolDate), nameof(CobolDate.DateOfInteger));
-    internal static readonly RuntimeBody DateToYyyymmdd = new(nameof(CobolDate), nameof(CobolDate.DateToYyyymmdd));
-    internal static readonly RuntimeBody DayOfInteger = new(nameof(CobolDate), nameof(CobolDate.DayOfInteger));
-    internal static readonly RuntimeBody DayToYyyyddd = new(nameof(CobolDate), nameof(CobolDate.DayToYyyyddd));
-    internal static readonly RuntimeBody FormattedCurrentDate = new(nameof(CobolDate), nameof(CobolDate.FormattedCurrentDate));
-    internal static readonly RuntimeBody FormattedDate = new(nameof(CobolDate), nameof(CobolDate.FormattedDate));
-    internal static readonly RuntimeBody FormattedDatetime = new(nameof(CobolDate), nameof(CobolDate.FormattedDatetime));
-    internal static readonly RuntimeBody FormattedTime = new(nameof(CobolDate), nameof(CobolDate.FormattedTime));
-    internal static readonly RuntimeBody IntegerOfDate = new(nameof(CobolDate), nameof(CobolDate.IntegerOfDate));
-    internal static readonly RuntimeBody IntegerOfDay = new(nameof(CobolDate), nameof(CobolDate.IntegerOfDay));
-    internal static readonly RuntimeBody IntegerOfFormattedDate = new(nameof(CobolDate), nameof(CobolDate.IntegerOfFormattedDate));
-    internal static readonly RuntimeBody SecondsFromFormattedTime = new(nameof(CobolDate), nameof(CobolDate.SecondsFromFormattedTime));
-    internal static readonly RuntimeBody SecondsPastMidnight = new(nameof(CobolDate), nameof(CobolDate.SecondsPastMidnight));
-    internal static readonly RuntimeBody TestDateYyyymmdd = new(nameof(CobolDate), nameof(CobolDate.TestDateYyyymmdd));
-    internal static readonly RuntimeBody TestDayYyyyddd = new(nameof(CobolDate), nameof(CobolDate.TestDayYyyyddd));
-    internal static readonly RuntimeBody TestFormattedDatetime = new(nameof(CobolDate), nameof(CobolDate.TestFormattedDatetime));
-    internal static readonly RuntimeBody YearToYyyy = new(nameof(CobolDate), nameof(CobolDate.YearToYyyy));
+    internal static readonly RuntimeBody CombinedDatetime = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.CombinedDatetime));
+    internal static readonly RuntimeBody CombinedDatetimeDec = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.CombinedDatetimeDec));
+    internal static readonly RuntimeBody CombinedDatetimeWhole = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.CombinedDatetimeWhole));
+    internal static readonly RuntimeBody CurrentDate = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.CurrentDate));
+    internal static readonly RuntimeBody DateOfInteger = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.DateOfInteger));
+    internal static readonly RuntimeBody DateToYyyymmdd = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.DateToYyyymmdd));
+    internal static readonly RuntimeBody DayOfInteger = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.DayOfInteger));
+    internal static readonly RuntimeBody DayToYyyyddd = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.DayToYyyyddd));
+    internal static readonly RuntimeBody FormattedCurrentDate = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.FormattedCurrentDate));
+    internal static readonly RuntimeBody FormattedDate = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.FormattedDate));
+    internal static readonly RuntimeBody FormattedDatetime = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.FormattedDatetime));
+    internal static readonly RuntimeBody FormattedTime = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.FormattedTime));
+    internal static readonly RuntimeBody IntegerOfDate = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.IntegerOfDate));
+    internal static readonly RuntimeBody IntegerOfDay = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.IntegerOfDay));
+    internal static readonly RuntimeBody IntegerOfFormattedDate = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.IntegerOfFormattedDate));
+    internal static readonly RuntimeBody SecondsFromFormattedTime = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.SecondsFromFormattedTime));
+    internal static readonly RuntimeBody SecondsPastMidnight = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.SecondsPastMidnight));
+    internal static readonly RuntimeBody TestDateYyyymmdd = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.TestDateYyyymmdd));
+    internal static readonly RuntimeBody TestDayYyyyddd = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.TestDayYyyyddd));
+    internal static readonly RuntimeBody TestFormattedDatetime = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.TestFormattedDatetime));
+    internal static readonly RuntimeBody YearToYyyy = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.YearToYyyy));
 }
 
 /// <summary>The names of the <c>CobolLocale</c> bodies (the LOCALE functions and the locale case maps) <c>IntrinsicRenderer</c> emits, each anchored here.</summary>

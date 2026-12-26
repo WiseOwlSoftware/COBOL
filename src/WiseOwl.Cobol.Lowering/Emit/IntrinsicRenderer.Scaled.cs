@@ -230,9 +230,8 @@ internal sealed partial class IntrinsicRenderer
     /// <summary>The windowed years (§2023:15.23, §2023:15.25, §2023:15.100): integer results.</summary>
     /// <remarks>
     /// The Y2K windowing trio (§2023:15.23/§2023:15.25/§2023:15.100) — integer results; the optional trailing
-    /// argument-2 (a SIGNED offset) / argument-3 ride the runtime's C#-optional-parameter defaults
-    /// (50 / the execution-time year via the argument-3 = 0 sentinel), so only the present arguments
-    /// render.
+    /// argument-2 (a SIGNED offset) / argument-3 are the runtime's to supply when omitted, one overload per count of
+    /// arguments (50 / the execution-time year), so only the present arguments render.
     /// </remarks>
     private NumX WindowedYear(BoundIntrinsicCall ic, RuntimeBody body) =>
         new(DateB(body, [.. Enumerable.Range(0, ic.Args.Count).Select(i => IntArg(ic, i))]), 0);
@@ -267,7 +266,7 @@ internal sealed partial class IntrinsicRenderer
     {
         if (ic.Args[0] is not BoundStringLiteral fmt)
             return new NumX(K.Loud(NumNodes.Long, "FUNCTION SECONDS-FROM-FORMATTED-TIME requires a literal time format (§2023:15.79.3 AR1)"), 0);
-        int fsc = CobolDate.FormatFractionDigits(fmt.Value);       // compile-time — the ONE format analyzer
+        int fsc = DateTimeFunctions.FormatFractionDigits(fmt.Value);       // compile-time — the ONE format analyzer
         return new NumX(DateN(DateBody.SecondsFromFormattedTime, [Str(ic.Args[0]), Str(ic.Args[1]), Int(fsc)], LeapSecondFlag), fsc);
     }
 }

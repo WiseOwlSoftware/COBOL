@@ -56,8 +56,8 @@ only through a facade or supertype, that path is marked *(transitive)*. See [[kb
 ## Intrinsics
 | Runtime class | Purpose | IR nodes that call it | ISO area |
 |---|---|---|---|
-| `CobolIntrinsics` | FUNCTION library (exact/float/text) | `BoundIntrinsicCall` | §15 |
-| `CobolDate` | date/time intrinsic family | `BoundIntrinsicCall` (date fns), `BoundAccept` (temporal kinds) | §15 date/time, §2023:14.9.1 |
+| `NumericFunctions`, `StatisticalFunctions`, `FinancialFunctions`, `TrigonometricFunctions`, `SelectionFunctions`, `NumvalFunctions`, `TextFunctions`, `ConversionFunctions` | FUNCTION library, one type per family | `BoundIntrinsicCall` | §15 |
+| `DateTimeFunctions` | date/time intrinsic family | `BoundIntrinsicCall` (date fns), `BoundAccept` (temporal kinds) | §15 date/time, §2023:14.9.1 |
 | `Clock` / `IClock` | injectable now-source | `BoundIntrinsicCall` (CURRENT-DATE etc.), `BoundAccept` (temporal) — via `RunUnit.Current.Clock` | §2023:14.9.1, §15 |
 | `AcceptSource` | ACCEPT device + temporal readings | `BoundAccept` | §2023:14.9.1 |
 
@@ -115,7 +115,7 @@ only through a facade or supertype, that path is marked *(transitive)*. See [[kb
 - `FileRegistry` and the three connectors + `RecordFraming` have **no direct emitter reference** — every I-O node emits a call on the static `CobolFile` facade (per `RuntimeApi.cs`), which delegates to `RunUnit.Current.Files` and dispatches polymorphically to the connectors. Reached transitively by the same node set as `CobolFile`.
 - `CellPointer` has zero emitter references; it is a `ManagedPointer` subclass produced inside the runtime, reached transitively from `BoundAddressOf`.
 - The runtime file is `IO/ReportWriter.cs` but the callable engine class is `CobolReport`.
-- All FUNCTION-library classes (`CobolIntrinsics`, `CobolDate`, `EcFunctions`, `CobolModule`, `NationalCollation`) share the single `BoundIntrinsicCall` node, dispatched by catalog name.
+- All FUNCTION-library classes (the function families, `EcFunctions`, `CobolModule`, `NationalCollation`) share the single `BoundIntrinsicCall` node, dispatched by catalog name.
 - `CobolRounding` has the widest fan-out (~44 emitter refs) — it is the rounding-mode argument threaded into `CobolNum` stores across MOVE/arithmetic/INSPECT/SET/I-O/sort, not a standalone verb.
 
 ## See also

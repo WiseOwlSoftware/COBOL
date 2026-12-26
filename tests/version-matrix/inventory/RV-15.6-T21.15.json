@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.15",
  "rule-digest": "2aa15b00f86f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CurrentDate",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#CurrentDate",
  "test-ref": "conformance:cases/15.38.3-Argument-rules/l1_datetime_general_formats; conformance:cases/15.6-Summary-of-functions/table21_current_date_type_refused; conformance:cases/15.6-Summary-of-functions/table21_current_date_type_control",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Refused: FUNCTION CURRENT-DATE, of type alphanumeric, as an arithmetic operand (table21_current_date_type_refused)."

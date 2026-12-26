@@ -1,6 +1,6 @@
 - **D-UTC-OFFSET — CURRENT-DATE / WHEN-COMPILED UTC-offset positions 17–21 — the TRUE offset is reported, out of the rule's
   stated range when the host is (§2023:15.21.3 RV1 / §2023:15.99.3 RV1; documented per §2023:4.2.6 / §2023:4.2.7).** One determination
-  covers both functions because one formatter serves both (`CobolDate.Format21`; the compile-time bake and the
+  covers both functions because one formatter serves both (`DateTimeFunctions.Format21`; the compile-time bake and the
   run-time read are separate seams onto it). §2023:15.21.3 RV1 fixes positions 18–19 at "00 through 13" when position 17
   is `+` and "00 through 12" when it is `–`, and §2023:15.99.3 RV1 carries that table character for character. **Real
   offsets exceed both bounds.** UTC+14:00 is a shipping zone on both platforms WiseOwl COBOL targets — IANA

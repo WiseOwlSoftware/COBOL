@@ -35,7 +35,7 @@ public static class NumericArguments
     /// <c>Int128</c>-typed expression would not do: <c>RoslynBackend</c> sets no <c>checkOverflow</c>, so that cast WRAPS
     /// MODULO 2⁶⁴ — silently, and BEFORE the function's own range guard can see the value.
     /// <para>
-    /// The guard inside <c>CobolDate.IntegerOfDay</c> (§2023:15.5.2 — 1601..9999 / 1..366) is correct but
+    /// The guard inside <c>DateTimeFunctions.IntegerOfDay</c> (§2023:15.5.2 — 1601..9999 / 1..366) is correct but
     /// would be unreachable behind a bare cast: <c>FUNCTION INTEGER-OF-DAY(P * 100 + 62)</c> with <c>P PIC 9(18) VALUE 184467440737115466</c>
     /// evaluates 18446744073711546662, which is 2⁶⁴ + 1995046, so the cast would deliver 1995046 and the function
     /// would answer 143951 — a plausible date, from an argument nineteen orders of magnitude away, with NO

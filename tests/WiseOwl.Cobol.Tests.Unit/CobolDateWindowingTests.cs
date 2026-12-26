@@ -38,8 +38,8 @@ public sealed class CobolDateWindowingTests
         // §2023:15.100.3 AR5: argument-3 omitted = FUNCTION NUMVAL(FUNCTION CURRENT-DATE(1:4)) — the year at
         // EXECUTION time, read through the injectable clock. Exec year 2026, default arg-2 = 50 (r3) →
         // maximum-year 2076, window [1977, 2076]: MOD(2076,100) = 76 ≥ 76 → 2076 (r2a); 77 > 76 → 1977 (r2b).
-        Assert.Equal(2076, UnderClock(new DateTime(2026, 6, 10), () => CobolDate.YearToYyyy(76)));
-        Assert.Equal(1977, UnderClock(new DateTime(2026, 6, 10), () => CobolDate.YearToYyyy(77)));
+        Assert.Equal(2076, UnderClock(new DateTime(2026, 6, 10), () => DateTimeFunctions.YearToYyyy(76)));
+        Assert.Equal(1977, UnderClock(new DateTime(2026, 6, 10), () => DateTimeFunctions.YearToYyyy(77)));
     }
 
     [Fact]
@@ -47,8 +47,8 @@ public sealed class CobolDateWindowingTests
     {
         // §2023:15.23.4 RV1 delegation with both optional arguments defaulted, pinned to exec year 2026:
         // YY 49 → max 2076, MOD 76 ≥ 49 → 2049 → 20491231; YY 99 → 76 < 99 → 1999 → 19990704.
-        Assert.Equal(20491231, UnderClock(new DateTime(2026, 1, 1), () => CobolDate.DateToYyyymmdd(491231)));
-        Assert.Equal(19990704, UnderClock(new DateTime(2026, 1, 1), () => CobolDate.DateToYyyymmdd(990704)));
+        Assert.Equal(20491231, UnderClock(new DateTime(2026, 1, 1), () => DateTimeFunctions.DateToYyyymmdd(491231)));
+        Assert.Equal(19990704, UnderClock(new DateTime(2026, 1, 1), () => DateTimeFunctions.DateToYyyymmdd(990704)));
     }
 
     [Fact]
@@ -63,11 +63,11 @@ public sealed class CobolDateWindowingTests
         // 85 + 100*99 = 9985); 16851003 is r2b (MOD 0 < 85, 85 + 100*16 = 1685). Out of window is
         // EC-ARGUMENT-FUNCTION, whose checking-off value is 0.
         var at = new DateTime(2026, 6, 10);
-        Assert.Equal(99851003, UnderClock(at, () => CobolDate.DateToYyyymmdd(851003, 8299, 1700)));
-        Assert.Equal(16851003, UnderClock(at, () => CobolDate.DateToYyyymmdd(851003, -400, 2100)));
-        Assert.Equal(0, UnderClock(at, () => CobolDate.DateToYyyymmdd(851003, 8300, 1700)));
-        Assert.Equal(0, UnderClock(at, () => CobolDate.DateToYyyymmdd(851003, -401, 2100)));
-        Assert.Equal(0, UnderClock(at, () => CobolDate.DateToYyyymmdd(851003, 7000, 3000)));
+        Assert.Equal(99851003, UnderClock(at, () => DateTimeFunctions.DateToYyyymmdd(851003, 8299, 1700)));
+        Assert.Equal(16851003, UnderClock(at, () => DateTimeFunctions.DateToYyyymmdd(851003, -400, 2100)));
+        Assert.Equal(0, UnderClock(at, () => DateTimeFunctions.DateToYyyymmdd(851003, 8300, 1700)));
+        Assert.Equal(0, UnderClock(at, () => DateTimeFunctions.DateToYyyymmdd(851003, -401, 2100)));
+        Assert.Equal(0, UnderClock(at, () => DateTimeFunctions.DateToYyyymmdd(851003, 7000, 3000)));
     }
 
     [Fact]
@@ -75,10 +75,10 @@ public sealed class CobolDateWindowingTests
     {
         // §2023:15.25.3 AR6 — the same bounds on the sibling arm (the DAY form is the same delegation).
         var at = new DateTime(2026, 6, 10);
-        Assert.Equal(9985365, UnderClock(at, () => CobolDate.DayToYyyyddd(85365, 8299, 1700)));
-        Assert.Equal(1685365, UnderClock(at, () => CobolDate.DayToYyyyddd(85365, -400, 2100)));
-        Assert.Equal(0, UnderClock(at, () => CobolDate.DayToYyyyddd(85365, 8300, 1700)));
-        Assert.Equal(0, UnderClock(at, () => CobolDate.DayToYyyyddd(85365, -401, 2100)));
+        Assert.Equal(9985365, UnderClock(at, () => DateTimeFunctions.DayToYyyyddd(85365, 8299, 1700)));
+        Assert.Equal(1685365, UnderClock(at, () => DateTimeFunctions.DayToYyyyddd(85365, -400, 2100)));
+        Assert.Equal(0, UnderClock(at, () => DateTimeFunctions.DayToYyyyddd(85365, 8300, 1700)));
+        Assert.Equal(0, UnderClock(at, () => DateTimeFunctions.DayToYyyyddd(85365, -401, 2100)));
     }
 
     [Fact]
@@ -88,24 +88,24 @@ public sealed class CobolDateWindowingTests
         // returns the day's TICK count = the unscaled value at scale 7 (the documented 100 ns precision):
         // 18867.8124791 s × 10^7 = 188 678 124 791 ticks.
         var at = new DateTime(2026, 6, 10, 5, 14, 27).AddTicks(8124791);
-        Assert.Equal(188_678_124_791L, UnderClock(at, CobolDate.SecondsPastMidnight));
+        Assert.Equal(188_678_124_791L, UnderClock(at, DateTimeFunctions.SecondsPastMidnight));
     }
 
     [Fact]
     public void SecondsPastMidnight_Range_StandardNumericTimeForm()
     {
         // §2023:15.5.5 under the (only) LEAP-SECOND OFF mode: [0, 86400) seconds — i.e. [0, 864_000_000_000) ticks.
-        Assert.Equal(0L, UnderClock(new DateTime(2026, 6, 10, 0, 0, 0), CobolDate.SecondsPastMidnight));
+        Assert.Equal(0L, UnderClock(new DateTime(2026, 6, 10, 0, 0, 0), DateTimeFunctions.SecondsPastMidnight));
         Assert.Equal(863_999_999_999L, UnderClock(
-            new DateTime(2026, 6, 10, 23, 59, 59).AddTicks(9_999_999), CobolDate.SecondsPastMidnight));
+            new DateTime(2026, 6, 10, 23, 59, 59).AddTicks(9_999_999), DateTimeFunctions.SecondsPastMidnight));
     }
 
     [Fact]
     public void YearToYyyy_SpecNote1_Examples()
     {
         // §2023:15.100.4 NOTE 1's own pair — the same anchors the conformance golden pins end-to-end.
-        Assert.Equal(2004, CobolDate.YearToYyyy(4, 23, 1995));
-        Assert.Equal(1898, CobolDate.YearToYyyy(98, -15, 2008));
+        Assert.Equal(2004, DateTimeFunctions.YearToYyyy(4, 23, 1995));
+        Assert.Equal(1898, DateTimeFunctions.YearToYyyy(98, -15, 2008));
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public sealed class CobolDateWindowingTests
         // factor at positions 17–21 — pinned at +02:30, an offset no test machine runs at, so a pass proves
         // the offset travelled through the seam rather than leaking in from the machine.
         var at = new DateTimeOffset(2026, 6, 10, 14, 30, 45, TimeSpan.FromMinutes(150)).AddTicks(6_700_000);
-        Assert.Equal("2026061014304567+0230", UnderClock(at, CobolDate.CurrentDate));
+        Assert.Equal("2026061014304567+0230", UnderClock(at, DateTimeFunctions.CurrentDate));
     }
 
     [Fact]
@@ -125,8 +125,8 @@ public sealed class CobolDateWindowingTests
         // unit: one pinned instant, three functions, one answer.
         var at = new DateTimeOffset(2026, 6, 10, 5, 14, 27, TimeSpan.FromMinutes(150)).AddTicks(8_124_791);
         Assert.Equal("2026-06-10T05:14:27.81+02:30",
-            UnderClock(at, () => CobolDate.FormattedCurrentDate("YYYY-MM-DDThh:mm:ss.ss+hh:mm")));
-        Assert.Equal(188_678_124_791L, UnderClock(at, CobolDate.SecondsPastMidnight));
-        Assert.Equal("05142781", UnderClock(at, CobolDate.CurrentDate).Substring(8, 8));
+            UnderClock(at, () => DateTimeFunctions.FormattedCurrentDate("YYYY-MM-DDThh:mm:ss.ss+hh:mm")));
+        Assert.Equal(188_678_124_791L, UnderClock(at, DateTimeFunctions.SecondsPastMidnight));
+        Assert.Equal("05142781", UnderClock(at, DateTimeFunctions.CurrentDate).Substring(8, 8));
     }
 }

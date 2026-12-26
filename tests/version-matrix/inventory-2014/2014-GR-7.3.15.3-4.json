@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.15.3-4",
  "rule-digest": "30148fe2ede9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#SecondsOfReal; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#SecondsOfDec; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericTimeForm.cs#TimeOfDay",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#SecondsOfReal; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#SecondsOfDec; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericTimeForm.cs#TimeOfDay",
  "test-ref": "conformance:cases/7.3.17-LEAP-SECOND/pb65_leap_second_on; conformance:cases/7.3.17-LEAP-SECOND/pb1379_time_form_floor_float_carriers_on",
  "notes": "§2014:7.3.15.3 GR4 arms under ON: 86400 accepted (pb65 T5, T7, T8); 86401 refused (pb1379 line 6 CAUGHT); a negative value refused (lines 1 to 4). The SECONDS-PAST-MIDNIGHT sentence is implementor latitude with no observable arm."
 }

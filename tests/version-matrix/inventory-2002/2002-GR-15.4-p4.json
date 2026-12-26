@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-15.4-p4",
  "rule-digest": "b00a7e0c3803",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DayOfInteger; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#IntegerOfDay",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DayOfInteger; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#IntegerOfDay",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-GR-15_4-p4",
  "notes": "§2002:15.4 p4: Julian date form YYYYDDD. The case passes at 2002: DAY-OF-INTEGER(INTEGER-OF-DATE(20000301))=2000061 (year 2000, ordinal 61 by DIVIDE BY 1000), 19991231 gives 1999365, and INTEGER-OF-DAY(2000061) equals INTEGER-OF-DATE(20000301). Code returns year*1000+ordinal day."
 }

@@ -57,7 +57,7 @@ public sealed class InspectFunctionOnceDriftTests
             01 C1 PIC 9(4) VALUE 0.
             01 C2 PIC 9(4) VALUE 0.
             """, """INSPECT FUNCTION CURRENT-DATE TALLYING C1 FOR ALL "0" C2 FOR ALL C1""");
-        Assert.Equal(1, Count(cs, @"CobolDate\.CurrentDate\("));
+        Assert.Equal(1, Count(cs, @"DateTimeFunctions\.CurrentDate\("));
         Assert.Equal(2, Count(cs, @"CobolInspect\.Tally\("));
     }
 

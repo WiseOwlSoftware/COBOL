@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.41",
  "rule-digest": "e48e9b19e736",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.RealArgs.cs#CobolIntrinsics; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#IntegerOfDay; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AnyRealArgument; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.Recipes.cs#RecipeOf",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#IntegerOfDay; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AnyRealArgument; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.Recipes.cs#RecipeOf",
  "test-ref": "conformance:cases/15.47-INTEGER-OF-DAY-function/AR-15_47_3-1; conformance:cases/15.46.4-Returned-value-rule/l1_integer_date_form_returned; conformance:cases/_unassigned/pb58-integer-of-day-fraction; conformance:cases/15.6-Summary-of-functions/table21_41_type_accepted",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Type and argument class: table21_41_type."

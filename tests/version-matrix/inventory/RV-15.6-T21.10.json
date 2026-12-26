@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.10",
  "rule-digest": "b2798c3dcf17",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#CharNational",
  "test-ref": "conformance:cases/15.16-CHAR-NATIONAL-function/RV-15_16_4-1; conformance:cases/_unassigned/pb58-charnational-fraction; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_9; conformance:cases/15.6-Summary-of-functions/table21_10_arg_refused; conformance:cases/15.6-Summary-of-functions/table21_10_arg_control",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Type and argument class: table21_10_arg."

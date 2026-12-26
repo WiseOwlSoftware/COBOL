@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// ⛔ THE §2023:15.5 DATE FORMS, OWNED BY ONE TYPE: the integer date form (§2023:15.5.2 — day 1 is
 /// 1601-01-01 and a value "shall be less than or equal to the value of FUNCTION INTEGER-OF-DATE (99991231), which is
 /// 3,067,671"), the standard date form (§2023:15.5.3) and the Julian date form (§2023:15.5.4) over the years 1601 to 9999,
-/// with the Gregorian calendar of §2023:15.5.1. Every date intrinsic (<see cref="CobolDate"/>) and every LOCALE-* body
+/// with the Gregorian calendar of §2023:15.5.1. Every date intrinsic (<see cref="DateTimeFunctions"/>) and every LOCALE-* body
 /// (<see cref="CobolLocale"/>) asks these members; the ceiling, the epoch and the day-number conversion are written
 /// nowhere else. Before it the ceiling was a bare literal at six sites beside an unused
 /// constant and the epoch arithmetic was written out at five, and the forgotten copy had already cost defects (kb/Work
@@ -46,7 +46,7 @@ internal static class IntegerDateForm
     internal static bool IsStandardDate(long year, int month, int day) =>
         year is >= FirstYear and <= LastYear && month is >= 1 and <= 12 && day >= 1 && day <= DaysInMonth(year, month);
 
-    // ── The calendar arithmetic of the four integer-date conversions (CobolDate.DateOfInteger and its three siblings,
+    // ── The calendar arithmetic of the four integer-date conversions (DateTimeFunctions.DateOfInteger and its three siblings,
     // whose family comment states the edition's year bound). System.DateTime ends at year 9999 and the 1989
     // module's form does not, so this is the calendar's own: 400 Gregorian years are 146,097 days, and 1601-01-01 starts
     // such a cycle. ──────────────────────────────────────────────────────────────────────────────────────────────────────

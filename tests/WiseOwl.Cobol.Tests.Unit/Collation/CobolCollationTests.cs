@@ -225,7 +225,7 @@ public sealed class CobolCollationTests
         }
         // Every collating parameter anywhere on the runtime's public surface is the carrier, never a raw table.
         var offenders = new List<string>();
-        foreach (var t in new[] { typeof(CobolString), typeof(CobolSort), typeof(CobolFile), typeof(FileRegistry), typeof(CobolIntrinsics) })
+        foreach (var t in new[] { typeof(CobolString), typeof(CobolSort), typeof(CobolFile), typeof(FileRegistry), typeof(TextFunctions), typeof(SelectionFunctions) })
             foreach (var m in t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
                 foreach (var p in m.GetParameters())
                     if (p.ParameterType == typeof(ushort[]) || p.ParameterType == typeof(AlphanumericCollation) || p.ParameterType == typeof(NationalCollation))
