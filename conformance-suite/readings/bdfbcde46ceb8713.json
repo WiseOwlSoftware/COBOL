@@ -3,9 +3,11 @@
   {"id": "enabled", "text": "the SIZE ERROR phrase enables size error checking for the statement", "observable": "yes", "restricts": "no"},
   {"id": "itemid", "text": "a condition raised in item identification is processed as itself and the statement ceases", "observable": "yes", "restricts": "no"},
   {"id": "handled", "text": "another EC-SIZE with a SIZE ERROR phrase goes to the phrase; no EC-SIZE declarative runs", "observable": "yes", "restricts": "no"},
-  {"id": "when", "text": "no statements of a containing PERFORM WHEN phrase run when SIZE ERROR handles it", "observable": "yes", "restricts": "no"}],
+  {"id": "when", "text": "no statements of a containing PERFORM WHEN phrase run when SIZE ERROR handles it", "observable": "yes", "restricts": "no"},
+  {"id": "size-error-in-developing", "text": "a size error in developing the result, a zero divisor, with the phrase and no checking turned on", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_6_4-p2", "test-digest": "4911827c074593bf", "shows": ["enabled"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7030_divide_operands_and_forms_85", "test-digest": "f32e17242bd5ab42", "shows": ["size-error-in-developing"], "how": "read", "reader": "opus"},
   {"test": "pb8201_corresponding_in_item_identification", "test-digest": "9931ed60cb62b4a5", "shows": ["itemid"], "how": "read", "reader": "sonnet"},
   {"test": "pb8201_exception_object_in_item_identification", "test-digest": "9ab5deece599cb83", "shows": ["itemid"], "how": "read", "reader": "sonnet"},
   {"test": "pb8201_item_identification_when_phrase", "test-digest": "2655d845aa05aabb", "shows": ["itemid", "when"], "how": "read", "reader": "sonnet"},

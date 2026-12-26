@@ -2,6 +2,8 @@
  "parts": [
   {"id": "creates", "text": "EXTEND and I-O create an absent optional file", "observable": "yes", "restricts": "no"},
   {"id": "output", "text": "OUTPUT creates a file with no records", "observable": "yes", "restricts": "no"},
-  {"id": "available", "text": "the condition false: an optional file that is available is not created anew by EXTEND or I-O, its records stay", "observable": "yes", "restricts": "no"}],
+  {"id": "available", "text": "the condition false: an optional file that is available is not created anew by EXTEND or I-O, its records stay", "observable": "yes", "restricts": "no"},
+  {"id": "absent-file-not-optional", "text": "the unavailable file is not optional: OPEN I-O and OPEN EXTEND do not create it", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "e85-open-absent-file-i-o-extend", "test-digest": "e7356cfd16a87d19", "shows": ["absent-file-not-optional"], "how": "read", "reader": "opus"},
   {"test": "g85_f19_04", "test-digest": "1c8debaac54d276d", "shows": ["creates", "output", "available"], "how": "read", "reader": "opus"}]}
