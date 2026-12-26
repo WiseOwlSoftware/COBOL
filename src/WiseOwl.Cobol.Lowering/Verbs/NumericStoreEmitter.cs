@@ -236,8 +236,8 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
         value = NumericMove.RoundedWithinIntermediate(ctx, value, pic, mode);
         if (ecState.SizeScope is { LandingFlag: not null } scope)
             return FloatLanding(scope, pic, value, Text,
-                (v, underflow, landed) => NumericMove.TryEditedFloat(B, v, target.Item, mode, underflow, landed), image => WritePlace(target, image));
-        return [WritePlace(target, NumericMove.EditedFloat(B, value, target.Item, mode))];
+                (v, underflow, landed) => NumericMove.TryEditedFloat(ctx, B, v, target.Item, mode, underflow, landed), image => WritePlace(target, image));
+        return [WritePlace(target, NumericMove.EditedFloat(ctx, B, value, target.Item, mode))];
     }
 
     /// <summary>A fixed-point numeric-edited resultant (a mask's, or a format-2 LOCALE picture's when <paramref name="locale"/> is set) stores the EDITED image of the
@@ -251,10 +251,10 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
         if (ecState.SizeScope is { LandingFlag: not null } scope)
         {
             var landed = new NumValue(NumericRenderer.EditedLandingNode(value, scale, mode, checkedLanding: true), scale);
-            return CheckedLanding(scope, NewLocal(ctx.Names.Next(NameStems.StoredValue), Text), image => NumericMove.TryEdited(B, landed, item, image), shown => WritePlace(target, shown));
+            return CheckedLanding(scope, NewLocal(ctx.Names.Next(NameStems.StoredValue), Text), image => NumericMove.TryEdited(ctx, B, landed, item, image), shown => WritePlace(target, shown));
         }
         var landedValue = new NumValue(NumericRenderer.EditedLandingNode(value, scale, mode, checkedLanding: false), scale);
-        return [WritePlace(target, mode == CobolRounding.Prohibited ? NumericMove.EditedOrProhibited(B, ctx.Names, landedValue, item) : NumericMove.Edited(B, landedValue, item))];
+        return [WritePlace(target, mode == CobolRounding.Prohibited ? NumericMove.EditedOrProhibited(ctx, B, landedValue, item) : NumericMove.Edited(ctx, B, landedValue, item))];
     }
 
     /// <summary>The receiver's working scale: a masked edited receiver's is its MASK's fraction scale (a `.`-pointed

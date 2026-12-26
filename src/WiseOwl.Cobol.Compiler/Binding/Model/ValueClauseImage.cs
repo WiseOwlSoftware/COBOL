@@ -43,23 +43,19 @@ internal static class ValueClauseImage
             Int128 sig = Int128.Zero;
             int exp10 = 0;
             if (!zeroFigurative && !TryParseFloatLiteral(raw, out sig, out exp10)) return null;
-            return FloatEdit.FormatFloatStore(new CobolDec(sig, exp10), pic.EditMask!, CobolRounding.Truncation, item.BlankWhenZero,
-                decimalPointIsComma, pic.EditingRules?.ToArray());
+            return FloatEdit.FormatFloatStore(new CobolDec(sig, exp10),
+                new FloatEdit.FloatMask(pic.EditMask!, pic.EditingRules?.ToArray(), item.BlankWhenZero, decimalPointIsComma), CobolRounding.Truncation);
         }
-        if (zeroFigurative)
-            return CobolEdit.Format(Int128.Zero, pic.Scale, pic.EditMask!, item.BlankWhenZero, '$', decimalPointIsComma,
-                pic.EditingRules?.ToArray(), pic.CurrencyString);
-        return TryParseNumeric(raw, out var uv, out int sc)
-            ? CobolEdit.Format(uv, sc, pic.EditMask!, item.BlankWhenZero, '$', decimalPointIsComma,
-                pic.EditingRules?.ToArray(), pic.CurrencyString)
-            : null;
+        var mask = new EditMask(pic.EditMask!, pic.EditingRules?.ToArray(), item.BlankWhenZero, decimalPointIsComma, pic.CurrencyString);
+        if (zeroFigurative) return CobolEdit.Format(Int128.Zero, pic.Scale, mask);
+        return TryParseNumeric(raw, out var uv, out int sc) ? CobolEdit.Format(uv, sc, mask) : null;
     }
 
     /// <summary>The image SPACES leaves when moved to an alphanumeric-edited or national-edited item (<see cref="PicInfo.IsCharacterEdited"/>):
     /// a space at each data position and the picture's insertion characters at the others (ISO §2023:13.18.40.5 GR3, simple insertion
     /// editing), by the runtime's own editor, so it is the content an INITIALIZE to the default gives the item (§2023:14.9.20.4 GR6c).</summary>
     internal static string EditedImageOfSpaces(PicInfo pic) =>
-        CobolEdit.FormatSimpleInsertion("", pic.EditMask!, pic.EditingRules?.ToArray());
+        CobolEdit.FormatSimpleInsertion("", new EditMask(pic.EditMask!, pic.EditingRules?.ToArray()));
 
     /// <summary>Parse a numeric literal — the FLOATING-POINT form too (ISO §2023:8.3.3.3.3: two fixed-point literals joined by
     /// E, e.g. <c>-1.5E+3</c>) — to a significand and a power of ten; a fixed-point literal is its unscaled

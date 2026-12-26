@@ -549,7 +549,7 @@ internal sealed partial class CallEmitter
         var b = B;
         using var family = b.Family(EmitFamily.EditedData);
         var parameter = b.Stamp(new ParameterDecl("__e", Text, Nullability.Oblivious, null));
-        return b.Lambda(null, [parameter], b.Block(b.Return(NumValue.DeEditedExact(b, b.Load(b.ParamAt(0, "__e", Text)), item))), DeEditFunction, isStatic: true);
+        return b.Lambda(null, [parameter], b.Block(b.Return(NumValue.DeEditedExact(ctx, b, b.Load(b.ParamAt(0, "__e", Text)), item))), DeEditFunction, isStatic: true);
     }
 
     /// <summary><c>new MoveSending(characters, Group, Fill, Numeric, Unscaled, Scale, Real, StorageImage, Approximate, Computed, NationalGroup, DeEdit)</c>, every argument stated, as a

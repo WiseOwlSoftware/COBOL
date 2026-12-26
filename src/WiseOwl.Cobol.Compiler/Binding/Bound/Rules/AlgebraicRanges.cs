@@ -68,7 +68,7 @@ internal static class AlgebraicRanges
         // negative extreme at all (the standard's own §2023:15.43.4 NOTE table shows `$**,**9.99` reaching 0 downward).
         if (edited && pic.IsFloatEdited)
         {
-            var fm = WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.Parse(pic.EditMask!, decimalPointIsComma);
+            var fm = new WiseOwl.Cobol.Runtime.FloatEdit.FloatMask(pic.EditMask!, commaMode: decimalPointIsComma);
             int intDigits = fm.SigDigits - fm.SigScale;
             string nines = new('9', fm.SigDigits);
             string mantissa = fm.SigScale > 0 ? nines[..intDigits] + "." + nines[intDigits..] : nines;
@@ -93,10 +93,10 @@ internal static class AlgebraicRanges
             // The EDITING rules travel with the mask: a FLOATING extended editing sign control symbol's
             // repetitions are digit positions (§2023:13.18.40.5 GR6), so the capacity is wrong without them.
             //
-            var (cap, frac) = WiseOwl.Cobol.Runtime.CobolEdit.MaskCapacity(pic.EditMask!,
-                pic.EditingRules as WiseOwl.Cobol.Runtime.CobolEdit.EditRule[], '$', decimalPointIsComma);
-            scale = frac;
-            unscaled = Pow10(cap) - 1;      // all-nines over the mask's digit positions (§2023:13.18.40.4)
+            var mask = new WiseOwl.Cobol.Runtime.EditMask(pic.EditMask!,
+                pic.EditingRules as WiseOwl.Cobol.Runtime.CobolEdit.EditRule[], commaMode: decimalPointIsComma);
+            scale = mask.Scale;
+            unscaled = Pow10(mask.Capacity) - 1;      // all-nines over the mask's digit positions (§2023:13.18.40.4)
             signable = pic.HoldsSign;
         }
         else if (pic.Truncation == WiseOwl.Cobol.Runtime.NumericTruncation.BinaryCapacity)

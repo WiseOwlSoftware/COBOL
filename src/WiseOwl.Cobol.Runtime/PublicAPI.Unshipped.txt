@@ -1306,6 +1306,10 @@ WiseOwl.Cobol.Runtime.DialectBehavior.TestNumvalCImportsNumvalCArgumentRules = 7
 WiseOwl.Cobol.Runtime.DialectBehavior.TurnDirectiveRepeatsOnlyNameFileCombination = 70 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.UnphrasedSizeErrorIsFatal = 20 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.UnstringZeroLengthSenderTerminates = 24 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.EditMask
+WiseOwl.Cobol.Runtime.EditMask.Capacity.get -> int
+WiseOwl.Cobol.Runtime.EditMask.EditMask(string! picture, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits, bool blankWhenZero = false, bool commaMode = false, string? currencyString = null) -> void
+WiseOwl.Cobol.Runtime.EditMask.Scale.get -> int
 WiseOwl.Cobol.Runtime.EditionDerivedAttribute
 WiseOwl.Cobol.Runtime.EditionDerivedAttribute.EditionDerivedAttribute() -> void
 WiseOwl.Cobol.Runtime.ElementReturn
@@ -1488,6 +1492,7 @@ WiseOwl.Cobol.Runtime.FigurativeSender.Space = 2 -> WiseOwl.Cobol.Runtime.Figura
 WiseOwl.Cobol.Runtime.FigurativeSender.Zero = 1 -> WiseOwl.Cobol.Runtime.FigurativeSender
 WiseOwl.Cobol.Runtime.FixedPointStore
 WiseOwl.Cobol.Runtime.FloatEdit
+WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.FloatMask(string! picture, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, bool blankWhenZero = false, bool commaMode = false) -> void
 WiseOwl.Cobol.Runtime.FunctionResult
 WiseOwl.Cobol.Runtime.FunctionValueField
 WiseOwl.Cobol.Runtime.FunctionValueField.Abs() -> WiseOwl.Cobol.Runtime.FunctionValueField
@@ -2763,17 +2768,12 @@ static WiseOwl.Cobol.Runtime.CobolDecWithPrecision.operator !=(WiseOwl.Cobol.Run
 static WiseOwl.Cobol.Runtime.CobolDecWithPrecision.operator ==(WiseOwl.Cobol.Runtime.CobolDecWithPrecision left, WiseOwl.Cobol.Runtime.CobolDecWithPrecision right) -> bool
 static WiseOwl.Cobol.Runtime.CobolDynStructure.PlainCode(int unit) -> int
 static WiseOwl.Cobol.Runtime.CobolDynStructure.UnitOf(int code) -> int
-static WiseOwl.Cobol.Runtime.CobolEdit.ConformsToPicture(string! image, string! picture, char currency = '$', bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, string? currencyString = null, bool blankWhenZero = false) -> bool
-static WiseOwl.Cobol.Runtime.FloatEdit.FloatConformsToPicture(string! image, string! picture, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, bool blankWhenZero = false) -> bool
-static WiseOwl.Cobol.Runtime.FloatEdit.FormatFloatStoreExact(WiseOwl.Cobol.Runtime.CobolExact value, string! picture, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero, bool commaMode, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits) -> string!
-static WiseOwl.Cobol.Runtime.FloatEdit.RoundWithinSdidi(WiseOwl.Cobol.Runtime.CobolDec value, string! picture, WiseOwl.Cobol.Runtime.CobolRounding mode, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> WiseOwl.Cobol.Runtime.CobolDec
-static WiseOwl.Cobol.Runtime.CobolEdit.SimpleInsertionConforms(string! image, string! picture, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, WiseOwl.Cobol.Runtime.Globalization.LocaleFacts? classification = null) -> bool
-static WiseOwl.Cobol.Runtime.FloatEdit.TruncateToFloatShape(WiseOwl.Cobol.Runtime.CobolDec value, string! picture, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> WiseOwl.Cobol.Runtime.CobolDec
-static WiseOwl.Cobol.Runtime.FloatEdit.TryFormatFloat(System.Int128 value, int valueScale, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits) -> bool
-static WiseOwl.Cobol.Runtime.FloatEdit.TryFormatFloat(WiseOwl.Cobol.Runtime.CobolDec value, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits) -> bool
-static WiseOwl.Cobol.Runtime.FloatEdit.TryFormatFloat(double value, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits) -> bool
-static WiseOwl.Cobol.Runtime.FloatEdit.TryFormatFloatExact(WiseOwl.Cobol.Runtime.CobolExact value, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits) -> bool
-static WiseOwl.Cobol.Runtime.FloatEdit.TryFormatFloatU(System.UInt128 value, int valueScale, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits) -> bool
+static WiseOwl.Cobol.Runtime.CobolEdit.ConformsToPicture(string! image, WiseOwl.Cobol.Runtime.EditMask! mask) -> bool
+static WiseOwl.Cobol.Runtime.CobolEdit.DeEdit(string! image, WiseOwl.Cobol.Runtime.EditMask! mask) -> System.Int128
+static WiseOwl.Cobol.Runtime.CobolEdit.Format(System.Int128 value, int valueScale, WiseOwl.Cobol.Runtime.EditMask! mask) -> string!
+static WiseOwl.Cobol.Runtime.CobolEdit.FormatSimpleInsertion(string! source, WiseOwl.Cobol.Runtime.EditMask! mask) -> string!
+static WiseOwl.Cobol.Runtime.CobolEdit.SimpleInsertionConforms(string! image, WiseOwl.Cobol.Runtime.EditMask! mask, WiseOwl.Cobol.Runtime.Globalization.LocaleFacts? classification = null) -> bool
+static WiseOwl.Cobol.Runtime.CobolEdit.TryFormat(System.Int128 value, int valueScale, WiseOwl.Cobol.Runtime.EditMask! mask, out string! image) -> bool
 static WiseOwl.Cobol.Runtime.CobolExact.Add(WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b) -> WiseOwl.Cobol.Runtime.CobolExact
 static WiseOwl.Cobol.Runtime.CobolExact.Compare(WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b) -> int
 static WiseOwl.Cobol.Runtime.CobolExact.DivToOdd(WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b, WiseOwl.Cobol.Runtime.CobolRounding intermediate, int floatSignificandDigits = 0) -> WiseOwl.Cobol.Runtime.CobolDec
@@ -2974,6 +2974,20 @@ static WiseOwl.Cobol.Runtime.CobolLocaleEdit.ConformsToPicture(string! content, 
 static WiseOwl.Cobol.Runtime.CobolModule.Name(WiseOwl.Cobol.Runtime.ModuleNameKeyword keyword) -> string!
 static WiseOwl.Cobol.Runtime.CobolNames.HasEditionSpelling(int dialectLevel) -> bool
 static WiseOwl.Cobol.Runtime.CobolNames.HasReservedSpelling(string! word) -> bool
+static WiseOwl.Cobol.Runtime.FloatEdit.DeEditFloat(string! image, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask! mask) -> WiseOwl.Cobol.Runtime.CobolDec
+static WiseOwl.Cobol.Runtime.FloatEdit.FloatConformsToPicture(string! image, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask! mask) -> bool
+static WiseOwl.Cobol.Runtime.FloatEdit.FormatFloatStore(System.Int128 value, int valueScale, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask! mask, WiseOwl.Cobol.Runtime.CobolRounding mode) -> string!
+static WiseOwl.Cobol.Runtime.FloatEdit.FormatFloatStore(WiseOwl.Cobol.Runtime.CobolDec value, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask! mask, WiseOwl.Cobol.Runtime.CobolRounding mode) -> string!
+static WiseOwl.Cobol.Runtime.FloatEdit.FormatFloatStore(double value, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask! mask, WiseOwl.Cobol.Runtime.CobolRounding mode) -> string!
+static WiseOwl.Cobol.Runtime.FloatEdit.FormatFloatStoreExact(WiseOwl.Cobol.Runtime.CobolExact value, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask! mask, WiseOwl.Cobol.Runtime.CobolRounding mode) -> string!
+static WiseOwl.Cobol.Runtime.FloatEdit.FormatFloatStoreU(System.UInt128 value, int valueScale, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask! mask, WiseOwl.Cobol.Runtime.CobolRounding mode) -> string!
+static WiseOwl.Cobol.Runtime.FloatEdit.RoundWithinSdidi(WiseOwl.Cobol.Runtime.CobolDec value, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask! mask, WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.CobolDec
+static WiseOwl.Cobol.Runtime.FloatEdit.TruncateToFloatShape(WiseOwl.Cobol.Runtime.CobolDec value, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask! mask) -> WiseOwl.Cobol.Runtime.CobolDec
+static WiseOwl.Cobol.Runtime.FloatEdit.TryFormatFloat(System.Int128 value, int valueScale, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask! mask, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError) -> bool
+static WiseOwl.Cobol.Runtime.FloatEdit.TryFormatFloat(WiseOwl.Cobol.Runtime.CobolDec value, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask! mask, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError) -> bool
+static WiseOwl.Cobol.Runtime.FloatEdit.TryFormatFloat(double value, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask! mask, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError) -> bool
+static WiseOwl.Cobol.Runtime.FloatEdit.TryFormatFloatExact(WiseOwl.Cobol.Runtime.CobolExact value, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask! mask, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError) -> bool
+static WiseOwl.Cobol.Runtime.FloatEdit.TryFormatFloatU(System.UInt128 value, int valueScale, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask! mask, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError) -> bool
 static WiseOwl.Cobol.Runtime.NumericImage.DeSignImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item, int digits) -> string!
 static WiseOwl.Cobol.Runtime.NumericImage.DeSignImageSending(string! image, in WiseOwl.Cobol.Runtime.NumProfile item, int digits) -> string!
 static WiseOwl.Cobol.Runtime.DeviceNumber.DeviceFunctionText(System.Int128 unscaled, int scale, bool commaMode) -> string!

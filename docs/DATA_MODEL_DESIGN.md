@@ -479,7 +479,7 @@ content-validation half is answered by the same conjunction: a content-validatio
   shares a CLASS with its plain one, so only the rules worded in CATEGORIES need to tell them apart, and
   `PicInfo.EditMask` is the one axis that does. **`PicInfo.IsCharacterEdited` is the ONE predicate for the rules
   that DON'T** — §2023:13.18.40.5 Table 7 gives both categories "Simple insertion" and nothing else, so one renderer
-  (`CobolEdit.FormatSimpleInsertion`, called only by `ElementaryMoveConverter.CharacterStore` with the mask and `NumericMove.EditRules`)
+  (`CobolEdit.FormatSimpleInsertion`, called only by `ElementaryMoveConverter.CharacterStore` with the mask)
   and one MOVE/ACCEPT/STRING receiver arm serve both. The rules that DO tell them apart read `Category` beside
   `EditMask`: Table 16's separate national-edited ROW (`MoveValidity.Table16Refusal`, through `Table16Operand.Heading`), `InitializeCategory.NationalEdited`
   (§2023:14.9.20.4 GR5c's category-name match, even though GR6c fills both with national SPACES), and the edition
@@ -1235,13 +1235,13 @@ fold, the runtime itself) parses `EditMask` through the ONE runtime parser `Floa
 form dispatch lives in the choke points — `NumericMove.Edited` / `NumericMove.TryEdited` / `NumericMove.EditedFloat` / `NumericMove.TryEditedFloat`
 (the emitter's edited STORE entries: MOVE, ACCEPT, DISPLAY, STRING, the arithmetic resultant, VALUE) and the edited
 READ (`NumericRenderer.FieldNum`) — never at the call sites. (6) the runtime (`FloatEdit.cs`) gains the
-parsed-mask value type `FloatEdit.FloatMask` (parsed per call from the picture literal the generated code already
-carries — no per-item static field; the parse is a few dozen characters and the image store dominates) and the
-entry points `FormatFloatStore(value, picture, mode, …)` (an Int128+scale, a `CobolDec` or a `double` sender — the
+parsed-mask type `FloatEdit.FloatMask` (parsed once: the generated module declares each distinct mask as a `static readonly`
+field of `__EditMasks`, `EditMaskTable`) and the
+entry points `FormatFloatStore(value, mask, mode)` (an Int128+scale, a `CobolDec` or a `double` sender — the
 UNCHECKED store; the caller names the landing: a MOVE passes TRUNCATION, the no-phrase arithmetic store the
 receiver's own §2023:14.7.4.3 mode), `TryFormatFloat(…, out image, mode, underflowIsSizeError, …)` (the CHECKED arithmetic store — false on
 overflow, on underflow where the edition makes it a size error (`FloatUnderflow`, the lowering's one statement of that rule), and on a PROHIBITED-inexact significand, §2023:14.7.4.3 GR7),
-`DeEditFloat(image, picture, …, blankWhenZero) → CobolDec` (an all-spaces image of a BLANK WHEN ZERO item is zero,
+`DeEditFloat(image, mask) → CobolDec` (an all-spaces image of a BLANK WHEN ZERO item is zero,
 §2023:13.18.8.4 GR3; under EC-DATA-INCOMPATIBLE checking the de-edited value is re-rendered through `FormatFloatCore` with the
 item's BLANK WHEN ZERO and must reproduce the image — the fixed-point `DeEdit`'s round trip, so an un-normalized
 significand, a zero with an exponent and any misplaced character are one mismatch). (7) store = normalize EXACTLY (integer arithmetic to the

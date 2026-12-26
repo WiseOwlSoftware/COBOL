@@ -80,7 +80,17 @@ public sealed class NumericMoveTests
     {
         var module = EmitTreeLoweringTests.Lowered(Source, dialect: 2023);
         var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
-        return (recorded, CSharpPrinter.Print(module));
+        return (recorded, PrintedWithMasks(module));
+    }
+
+    /// <summary>The module's C# with each read of a mask field (<c>__EditMasks.Mn</c>, <c>EditMaskTable</c>) written as the mask the field holds, so an expectation states the
+    /// editing configuration a statement edits with and not the field's number.</summary>
+    private static string PrintedWithMasks(WiseOwl.Cobol.Lowering.EmitModule module)
+    {
+        string printed = CSharpPrinter.Print(module);
+        foreach (System.Text.RegularExpressions.Match field in System.Text.RegularExpressions.Regex.Matches(printed, @"static readonly \S+ (M\d+) = (new (?:EditMask|FloatEdit\.FloatMask)\(.*\));"))
+            printed = System.Text.RegularExpressions.Regex.Replace(printed, $@"__EditMasks\.{field.Groups[1].Value}\b", field.Groups[2].Value.Replace("$", "$$"));
+        return printed;
     }
 
     /// <summary>The thirty-two MOVEs of the class are statement nodes of the MOVE family.</summary>
@@ -124,23 +134,23 @@ public sealed class NumericMoveTests
             "B = (long)(FixedPointStore.Store((Int128)(U), 0, _P_",
             "B = (long)(FixedPointStore.Store(NumericText.FromAlphanumericSending(X), 0, _P_",
             "F2 = F;",
-            "E = CobolEdit.Format((Int128)(A), 2, \"ZZ9.99\");",
+            "E = CobolEdit.Format((Int128)(A), 2, new EditMask(\"ZZ9.99\", null));",
             "F = (double)(CobolFloat.ScaledToDouble((Int128)(A), 2));",
             "S1 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledToSingle((Int128)(A), 2));",
             "F = (double)((double)(B));",
             "F = (double)((double)(WI));",   // an Int128 integer through Int128's explicit operator to double
             "B = (long)(FixedPointStore.Store(CobolFloat.ToScaledUnchecked((double)(F), 0, CobolRounding.Truncation), 0, _P_",
             "A = (long)(FixedPointStore.Store(CobolFloat.ToScaledUnchecked(CobolFloat.Sending((double)(BF)), 2, CobolRounding.Truncation), 2, _P_",
-            "E = CobolEdit.Format(CobolFloat.ToScaledUnchecked((double)(F), 2, CobolRounding.Truncation), 2, \"ZZ9.99\");",
+            "E = CobolEdit.Format(CobolFloat.ToScaledUnchecked((double)(F), 2, CobolRounding.Truncation), 2, new EditMask(\"ZZ9.99\", null));",
             "F = (double)((double)(S1));",
             "S1 = CobolFloat.StoreSingleChecked((double)(F));",
-            "A = (long)(FixedPointStore.Store(CobolEdit.DeEdit(ED, \"-ZZ9.99\"), 2, _P_",
-            "E = CobolEdit.Format(CobolEdit.DeEdit(ED, \"-ZZ9.99\"), 2, \"ZZ9.99\");",
-            "F = (double)(CobolFloat.ScaledToDouble(CobolEdit.DeEdit(ED, \"-ZZ9.99\"), 2));",
+            "A = (long)(FixedPointStore.Store(CobolEdit.DeEdit(ED, new EditMask(\"-ZZ9.99\", null)), 2, _P_",
+            "E = CobolEdit.Format(CobolEdit.DeEdit(ED, new EditMask(\"-ZZ9.99\", null)), 2, new EditMask(\"ZZ9.99\", null));",
+            "F = (double)(CobolFloat.ScaledToDouble(CobolEdit.DeEdit(ED, new EditMask(\"-ZZ9.99\", null)), 2));",
             "U16 = (UInt128)(FixedPointStore.Store((Int128)(A), 2, _P_",
             "B = (long)(FixedPointStore.StoreU(U16, 0, _P_",
             "W = FixedPointStore.StoreU(U16, 0, _P_",
-            "E = CobolEdit.Format(CobolNum.RescaleStoreCapU(U16, 0, 2, CobolRounding.Truncation), 2, \"ZZ9.99\");",
+            "E = CobolEdit.Format(CobolNum.RescaleStoreCapU(U16, 0, 2, CobolRounding.Truncation), 2, new EditMask(\"ZZ9.99\", null));",
             "F = (double)((double)(U16));",
             "S1 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledToSingle(CobolNum.Widen(U16), 0));",
             "B = (long)(FixedPointStore.Store((Int128)(150L), 0, _P_",   // a floating-point literal's exact value
@@ -225,16 +235,16 @@ public sealed class NumericMoveTests
     {
         var module = EmitTreeLoweringTests.Lowered(DecimalSource, dialect: 2023);
         var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
-        string printed = CSharpPrinter.Print(module);
+        string printed = PrintedWithMasks(module);
         var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(7, moves.Count);
         string[] expected =
         [
-            "A = (long)(FixedPointStore.Store(FloatEdit.DeEditFloat(FE, \"+9,99E+99\", true), _P_",
-            "E = CobolEdit.Format(FloatEdit.DeEditFloat(FZ, \"+9,99E+99\", true, null, true).ToUnscaled(2, CobolRounding.Truncation), 2, \"ZZZ9,99-\", false, '$', true);",
-            "F2 = (double)(CobolFloat.StoreChecked(FloatEdit.DeEditFloat(FE, \"+9,99E+99\", true), false));",
-            "F1 = (float)(CobolFloat.StoreChecked(FloatEdit.DeEditFloat(FE, \"+9,99E+99\", true), true));",
-            "E = CobolEdit.Format((Int128)(-25L), 2, \"ZZZ9,99-\", false, '$', true);",
+            "A = (long)(FixedPointStore.Store(FloatEdit.DeEditFloat(FE, new FloatEdit.FloatMask(\"+9,99E+99\", null, false, true)), _P_",
+            "E = CobolEdit.Format(FloatEdit.DeEditFloat(FZ, new FloatEdit.FloatMask(\"+9,99E+99\", null, true, true)).ToUnscaled(2, CobolRounding.Truncation), 2, new EditMask(\"ZZZ9,99-\", null, false, true));",
+            "F2 = (double)(CobolFloat.StoreChecked(FloatEdit.DeEditFloat(FE, new FloatEdit.FloatMask(\"+9,99E+99\", null, false, true)), false));",
+            "F1 = (float)(CobolFloat.StoreChecked(FloatEdit.DeEditFloat(FE, new FloatEdit.FloatMask(\"+9,99E+99\", null, false, true)), true));",
+            "E = CobolEdit.Format((Int128)(-25L), 2, new EditMask(\"ZZZ9,99-\", null, false, true));",
             "W = FixedPointStore.Store(Int128.Parse(\"12345678901234567890125\"), 1, _P_",
             "F1 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledToSingle((Int128)(3250L), 0));",
         ];
@@ -265,20 +275,20 @@ public sealed class NumericMoveTests
         """;
 
     /// <summary>⛔ A numeric-edited receiver edited by its fixed-point mask (§2023:14.9.25.4 GR6; §2023:14.6.8.2 GR5) is a Move statement node whose <c>CobolEdit.Format</c> call
-    /// carries the receiver's editing configuration as typed constants: its currency string (§2023:12.3.7.4 GR13), DECIMAL-POINT IS COMMA (GR14) and BLANK WHEN ZERO
-    /// (§2023:13.18.8.4 GR1); the currency symbol is the parameter's default. A floating-point edited receiver takes <c>FloatEdit.FormatFloatStore</c> with the same
+    /// takes the mask that holds the receiver's editing configuration: its currency string (§2023:12.3.7.4 GR13), DECIMAL-POINT IS COMMA (GR14) and BLANK WHEN ZERO
+    /// (§2023:13.18.8.4 GR1). A floating-point edited receiver takes <c>FloatEdit.FormatFloatStore</c> with the same
     /// configuration (§2023:14.6.8.4; kb/Work PB6886).</summary>
     [Fact]
     public void AMaskEditedReceiver_IsAMoveStatementNode_WithItsEditingConfiguration()
     {
         var module = EmitTreeLoweringTests.Lowered(EditedSource, dialect: 2023);
         var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
-        string printed = CSharpPrinter.Print(module);
+        string printed = PrintedWithMasks(module);
         var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(3, moves.Count);
-        Assert.Contains("M = CobolEdit.Format((Int128)(A), 2, \"$.$$9,99\", false, '$', true, null, \"EUR \");", printed, StringComparison.Ordinal);
-        Assert.Contains("Z = CobolEdit.Format((Int128)(0L), 0, \"ZZ9\", true);", printed, StringComparison.Ordinal);
-        Assert.Contains("FE = FloatEdit.FormatFloatStore((Int128)(A), 2, \"+9,99E+99\", CobolRounding.Truncation, false, true);", printed, StringComparison.Ordinal);
+        Assert.Contains("M = CobolEdit.Format((Int128)(A), 2, new EditMask(\"$.$$9,99\", null, false, true, \"EUR \"));", printed, StringComparison.Ordinal);
+        Assert.Contains("Z = CobolEdit.Format((Int128)(0L), 0, new EditMask(\"ZZ9\", null, true));", printed, StringComparison.Ordinal);
+        Assert.Contains("FE = FloatEdit.FormatFloatStore((Int128)(A), 2, new FloatEdit.FloatMask(\"+9,99E+99\", null, false, true), CobolRounding.Truncation);", printed, StringComparison.Ordinal);
     }
 
     private const string EditedFormsSource = """
@@ -335,31 +345,31 @@ public sealed class NumericMoveTests
     {
         var module = EmitTreeLoweringTests.Lowered(EditedFormsSource, dialect: 2023);
         var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
-        string printed = CSharpPrinter.Print(module);
+        string printed = PrintedWithMasks(module);
         var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(19, moves.Count);
         const string Pe = """new CobolEdit.EditRule[] { new CobolEdit.EditRule('L', "(", " ", false, false), new CobolEdit.EditRule('F', ")", " ", false, false) }""";
         const string Fx = """new CobolEdit.EditRule[] { new CobolEdit.EditRule('T', ":", ":", true, false) }""";
         string[] expected =
         [
-            $"""PE = CobolEdit.Format((Int128)(A), 2, "L999.99F", false, '$', false, {Pe});""",
-            $"""R = (long)(FixedPointStore.Store(CobolEdit.DeEdit(PE, "L999.99F", '$', false, {Pe}), 2, _P_""",
-            $$"""PG = CobolEdit.Format(CobolEdit.DeEdit(PE, "L999.99F", '$', false, {{Pe}}), 2, "9G9G9", false, '$', false, new CobolEdit.EditRule[] { new CobolEdit.EditRule('G', ":", ":", true, false) });""",
-            $"""FX = FloatEdit.FormatFloatStore((Int128)(A), 2, "9T99E+99", CobolRounding.Truncation, false, false, {Fx});""",
-            $"""R = (long)(FixedPointStore.Store(FloatEdit.DeEditFloat(FX, "9T99E+99", false, {Fx}), _P_""",
-            """FE = FloatEdit.FormatFloatStore((Int128)(A), 2, "+9.999E+99", CobolRounding.Truncation);""",
-            """FE = FloatEdit.FormatFloatStore((Int128)(1500L), 0, "+9.999E+99", CobolRounding.Truncation);""",
-            """FE = FloatEdit.FormatFloatStore((double)(F2), "+9.999E+99", CobolRounding.Truncation);""",
-            """FE = FloatEdit.FormatFloatStore(W, 0, "+9.999E+99", CobolRounding.Truncation);""",
-            """FE = FloatEdit.FormatFloatStoreU(UW, 0, "+9.999E+99", CobolRounding.Truncation);""",
-            """FZ = FloatEdit.FormatFloatStore((Int128)(0L), 0, "+9.999E+99", CobolRounding.Truncation, true);""",
-            """FZ = FloatEdit.FormatFloatStore(FloatEdit.DeEditFloat(FE, "+9.999E+99"), "+9.999E+99", CobolRounding.Truncation, true);""",
+            $"""PE = CobolEdit.Format((Int128)(A), 2, new EditMask("L999.99F", {Pe}));""",
+            $"""R = (long)(FixedPointStore.Store(CobolEdit.DeEdit(PE, new EditMask("L999.99F", {Pe})), 2, _P_""",
+            $$"""PG = CobolEdit.Format(CobolEdit.DeEdit(PE, new EditMask("L999.99F", {{Pe}})), 2, new EditMask("9G9G9", new CobolEdit.EditRule[] { new CobolEdit.EditRule('G', ":", ":", true, false) }));""",
+            $"""FX = FloatEdit.FormatFloatStore((Int128)(A), 2, new FloatEdit.FloatMask("9T99E+99", {Fx}), CobolRounding.Truncation);""",
+            $"""R = (long)(FixedPointStore.Store(FloatEdit.DeEditFloat(FX, new FloatEdit.FloatMask("9T99E+99", {Fx})), _P_""",
+            """FE = FloatEdit.FormatFloatStore((Int128)(A), 2, new FloatEdit.FloatMask("+9.999E+99"), CobolRounding.Truncation);""",
+            """FE = FloatEdit.FormatFloatStore((Int128)(1500L), 0, new FloatEdit.FloatMask("+9.999E+99"), CobolRounding.Truncation);""",
+            """FE = FloatEdit.FormatFloatStore((double)(F2), new FloatEdit.FloatMask("+9.999E+99"), CobolRounding.Truncation);""",
+            """FE = FloatEdit.FormatFloatStore(W, 0, new FloatEdit.FloatMask("+9.999E+99"), CobolRounding.Truncation);""",
+            """FE = FloatEdit.FormatFloatStoreU(UW, 0, new FloatEdit.FloatMask("+9.999E+99"), CobolRounding.Truncation);""",
+            """FZ = FloatEdit.FormatFloatStore((Int128)(0L), 0, new FloatEdit.FloatMask("+9.999E+99", null, true), CobolRounding.Truncation);""",
+            """FZ = FloatEdit.FormatFloatStore(FloatEdit.DeEditFloat(FE, new FloatEdit.FloatMask("+9.999E+99")), new FloatEdit.FloatMask("+9.999E+99", null, true), CobolRounding.Truncation);""",
             """L1 = CobolLocaleEdit.Format((Int128)(A), 2, "+99999.99", null, 20);""",
             """L1 = CobolLocaleEdit.Format(CobolFloat.ToScaledUnchecked((double)(F2), 2, CobolRounding.Truncation), 2, "+99999.99", null, 20);""",
             """L1 = CobolLocaleEdit.Format((Int128)(15L), 0, "+99999.99", null, 20);""",
             """L2 = CobolLocaleEdit.Format(CobolLocaleEdit.DeEdit(L1, "+99999.99", null), 2, "+99999.99", null, 20);""",
-            """ME = CobolEdit.Format(NumericText.FromAlphanumericSending(X3), 0, "ZZZ9.99-");""",
-            """FE = FloatEdit.FormatFloatStore(NumericText.FromAlphanumericSending("42"), 0, "+9.999E+99", CobolRounding.Truncation);""",
+            """ME = CobolEdit.Format(NumericText.FromAlphanumericSending(X3), 0, new EditMask("ZZZ9.99-", null));""",
+            """FE = FloatEdit.FormatFloatStore(NumericText.FromAlphanumericSending("42"), 0, new FloatEdit.FloatMask("+9.999E+99"), CobolRounding.Truncation);""",
             """L1 = CobolLocaleEdit.Format(NumericText.FromAlphanumericSending(X3), 0, "+99999.99", null, 20);""",
         ];
         foreach (string line in expected)
@@ -393,14 +403,14 @@ public sealed class NumericMoveTests
     {
         var module = EmitTreeLoweringTests.Lowered(EditedFillSource, dialect: 2014);
         var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
-        string printed = CSharpPrinter.Print(module);
+        string printed = PrintedWithMasks(module);
         var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(5, moves.Count);
         string[] expected =
         [
-            """ME = CobolEdit.Format((Int128)(555555L), 0, "ZZZ9.99-");""",
-            """BIG = CobolEdit.Format(NumericText.DigitMagnitude("777777777777777777777"), 0, "ZZZZZZZZZZZZZZZZZZZZ9");""",
-            """FE = FloatEdit.FormatFloatStore((Int128)(5555L), 0, "+9.999E+99", CobolRounding.Truncation);""",
+            """ME = CobolEdit.Format((Int128)(555555L), 0, new EditMask("ZZZ9.99-", null));""",
+            """BIG = CobolEdit.Format(NumericText.DigitMagnitude("777777777777777777777"), 0, new EditMask("ZZZZZZZZZZZZZZZZZZZZ9", null));""",
+            """FE = FloatEdit.FormatFloatStore((Int128)(5555L), 0, new FloatEdit.FloatMask("+9.999E+99"), CobolRounding.Truncation);""",
             "ME = new string('\\uffff', 8);",
             """FE = "XXXXXXXXXX";""",
         ];
@@ -443,7 +453,7 @@ public sealed class NumericMoveTests
     {
         var module = EmitTreeLoweringTests.Lowered(ImageSource, dialect: 2023);
         var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
-        string printed = CSharpPrinter.Print(module);
+        string printed = PrintedWithMasks(module);
         var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         string[] expected =
         [
@@ -488,7 +498,7 @@ public sealed class NumericMoveTests
     {
         var module = EmitTreeLoweringTests.Lowered(ImageReceiverSource, dialect: 2023);
         var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
-        string printed = CSharpPrinter.Print(module);
+        string printed = PrintedWithMasks(module);
         var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(5, moves.Count);
         string[] expected =

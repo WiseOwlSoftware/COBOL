@@ -555,7 +555,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// to the rules for the MOVE statement, such that no truncation of digits or sign is required" and SR3 admits a
     /// signed literal only for "a numeric-edited data item with a representation of a sign". A fixed-point edited
     /// picture's stored span is its DIGIT POSITIONS (9 / Z / * / the floating-insertion digit positions) at the
-    /// MASK's scale (the '.' or V, P-scaled — <c>CobolEdit.MaskScale</c>, the same scale every edited store aligns
+    /// MASK's scale (the '.' or V, P-scaled — <c>EditMask.Scale</c>, the same scale every edited store aligns
     /// to); a FLOATING-POINT numeric-edited picture (D21) holds a literal iff its significand's nonzero digit
     /// run fits the mask's significand digits and its normalized exponent lies within the exponent field's range
     /// (<c>FloatEdit.FloatMask</c>, the ONE parser of the form).</para></summary>
@@ -600,7 +600,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         // SR3 has no sign-value carve-out ("+5 == 5, no data loss" was the CA34 implementer's latitude call, not the rule).
         // (a floating-point edited mask's exponent '+' is NOT a representation of the value's sign — only the
         // significand's own sign symbol is, FloatEdit.FloatMask.SigSign.)
-        bool signBearing = pic.IsFloatEdited ? FloatEdit.FloatMask.Parse(mask, pic.DecimalPointIsComma).SigSign != '\0'
+        bool signBearing = pic.IsFloatEdited ? new FloatEdit.FloatMask(mask, commaMode: pic.DecimalPointIsComma).SigSign != '\0'
             // A format-2 (LOCALE) item has no mask: its sign representation is the picture's '+' (§2023:13.18.40.4
             // GR18 — Signed carries it). Reading the empty mask here would falsely reject a legal negative
             // VALUE on a '+'-bearing format-2 picture.
@@ -630,7 +630,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         // E = highLitExp + 1 − (integer significand digits).
         if (pic.IsFloatEdited)
         {
-            var fm = FloatEdit.FloatMask.Parse(mask, pic.DecimalPointIsComma);
+            var fm = new FloatEdit.FloatMask(mask, commaMode: pic.DecimalPointIsComma);
             int run = lastNonZero - firstNonZero + 1;
             int normExp = highLitExp + 1 - (fm.SigDigits - fm.SigScale);
             if (run > fm.SigDigits || normExp > fm.MaxExp || normExp < -fm.MaxExp)

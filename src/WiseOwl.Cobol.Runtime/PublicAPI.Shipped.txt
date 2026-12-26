@@ -229,24 +229,11 @@ WiseOwl.Cobol.Runtime.CobolEdit.EditRule.SimpleInsertion.get -> bool
 WiseOwl.Cobol.Runtime.CobolEdit.EditRule.SimpleInsertion.init -> void
 WiseOwl.Cobol.Runtime.CobolEdit.EditRule.Width.get -> int
 WiseOwl.Cobol.Runtime.FloatEdit.FloatMask
-WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.Deconstruct(out string! SigPattern, out int SigDigits, out int SigScale, out char SigSign, out int ExpDigits, out WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? Edits) -> void
-WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.Edits.get -> WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]?
-WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.Edits.init -> void
-WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.Equals(WiseOwl.Cobol.Runtime.FloatEdit.FloatMask other) -> bool
 WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.ExpDigits.get -> int
-WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.ExpDigits.init -> void
-WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.FloatMask() -> void
-WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.FloatMask(string! SigPattern, int SigDigits, int SigScale, char SigSign, int ExpDigits, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? Edits = null) -> void
-WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.Length.get -> int
 WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.MaxExp.get -> int
 WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.SigDigits.get -> int
-WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.SigDigits.init -> void
-WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.SigPattern.get -> string!
-WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.SigPattern.init -> void
 WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.SigScale.get -> int
-WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.SigScale.init -> void
 WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.SigSign.get -> char
-WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.SigSign.init -> void
 WiseOwl.Cobol.Runtime.FloatEdit.FloatStoreOutcome
 WiseOwl.Cobol.Runtime.FloatEdit.FloatStoreOutcome.Inexact = 3 -> WiseOwl.Cobol.Runtime.FloatEdit.FloatStoreOutcome
 WiseOwl.Cobol.Runtime.FloatEdit.FloatStoreOutcome.Ok = 0 -> WiseOwl.Cobol.Runtime.FloatEdit.FloatStoreOutcome
@@ -2176,7 +2163,6 @@ override WiseOwl.Cobol.Runtime.CellPointer.IsNull.get -> bool
 override WiseOwl.Cobol.Runtime.CobolArg.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.CobolDec.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.CobolEdit.EditRule.GetHashCode() -> int
-override WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.CobolVarGroup.Equals(object? obj) -> bool
 override WiseOwl.Cobol.Runtime.CobolVarGroup.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.CobolVarGroup.ToString() -> string!
@@ -2463,26 +2449,12 @@ static WiseOwl.Cobol.Runtime.CobolDynString.Store(string? value, int maxSize) ->
 static WiseOwl.Cobol.Runtime.CobolDynStructure.FrameWith(int code, string! content) -> string!
 static WiseOwl.Cobol.Runtime.CobolDynStructure.FromCode(int code) -> WiseOwl.Cobol.Runtime.CobolDynStructure?
 static WiseOwl.Cobol.Runtime.CobolDynStructure.UnframeWith(int code, string! record) -> string!
-static WiseOwl.Cobol.Runtime.CobolEdit.DeEdit(string! image, string! picture, char currency = '$', bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, string? currencyString = null, bool blankWhenZero = false) -> System.Int128
-static WiseOwl.Cobol.Runtime.FloatEdit.DeEditFloat(string! image, string! picture, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, bool blankWhenZero = false) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolEdit.EditRule.operator !=(WiseOwl.Cobol.Runtime.CobolEdit.EditRule left, WiseOwl.Cobol.Runtime.CobolEdit.EditRule right) -> bool
 static WiseOwl.Cobol.Runtime.CobolEdit.EditRule.operator ==(WiseOwl.Cobol.Runtime.CobolEdit.EditRule left, WiseOwl.Cobol.Runtime.CobolEdit.EditRule right) -> bool
-static WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.Parse(string! picture, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> WiseOwl.Cobol.Runtime.FloatEdit.FloatMask
-static WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.operator !=(WiseOwl.Cobol.Runtime.FloatEdit.FloatMask left, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask right) -> bool
-static WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.operator ==(WiseOwl.Cobol.Runtime.FloatEdit.FloatMask left, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask right) -> bool
-static WiseOwl.Cobol.Runtime.CobolEdit.Format(System.Int128 value, int valueScale, string! picture, bool blankWhenZero = false, char currency = '$', bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, string? currencyString = null) -> string!
-static WiseOwl.Cobol.Runtime.FloatEdit.FormatFloatStore(WiseOwl.Cobol.Runtime.CobolDec value, string! picture, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> string!
-static WiseOwl.Cobol.Runtime.FloatEdit.FormatFloatStore(System.Int128 value, int valueScale, string! picture, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> string!
-static WiseOwl.Cobol.Runtime.FloatEdit.FormatFloatStore(double value, string! picture, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> string!
-static WiseOwl.Cobol.Runtime.FloatEdit.FormatFloatStoreU(System.UInt128 value, int valueScale, string! picture, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> string!
-static WiseOwl.Cobol.Runtime.CobolEdit.FormatSimpleInsertion(string! source, string! picture, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> string!
 static WiseOwl.Cobol.Runtime.CobolEdit.IsBlanked(string? image) -> bool
 static WiseOwl.Cobol.Runtime.CobolEdit.IsEditedCategorySymbol(char maskChar, System.Collections.Generic.IReadOnlySet<char>? char1 = null) -> bool
 static WiseOwl.Cobol.Runtime.CobolEdit.IsSimpleInsertionSymbol(char maskChar, char grouping = ',') -> bool
-static WiseOwl.Cobol.Runtime.CobolEdit.MaskCapacity(string! picture, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits, char currency = '$', bool commaMode = false) -> (int Capacity, int FracDigits)
-static WiseOwl.Cobol.Runtime.CobolEdit.MaskScale(string! picture, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits, char currency = '$', bool commaMode = false) -> int
 static WiseOwl.Cobol.Runtime.CobolEdit.SimpleInsertionSymbols.get -> System.ReadOnlySpan<char>
-static WiseOwl.Cobol.Runtime.CobolEdit.TryFormat(System.Int128 value, int valueScale, string! picture, out string! image, bool blankWhenZero = false, char currency = '$', bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, string? currencyString = null) -> bool
 static WiseOwl.Cobol.Runtime.CobolEdit.TryFormatFloat(WiseOwl.Cobol.Runtime.CobolDec value, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> bool
 static WiseOwl.Cobol.Runtime.CobolEdit.TryFormatFloat(System.Int128 value, int valueScale, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> bool
 static WiseOwl.Cobol.Runtime.CobolEdit.TryFormatFloat(double value, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> bool
@@ -3485,8 +3457,6 @@ virtual WiseOwl.Cobol.Runtime.ManagedPointer.IsNull.get -> bool
 ~override WiseOwl.Cobol.Runtime.CobolDec.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.CobolEdit.EditRule.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.CobolEdit.EditRule.ToString() -> string
-~override WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.Equals(object obj) -> bool
-~override WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Collation.CollationElement.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.Collation.ReorderGroup.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.DialectBehaviors.Row.Equals(object obj) -> bool

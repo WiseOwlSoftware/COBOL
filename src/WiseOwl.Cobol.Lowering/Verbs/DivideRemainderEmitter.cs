@@ -20,7 +20,6 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer num, ArithmeticEmitter arith, SizeErrorScope scope, NumericStoreEmitter store)
 {
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
-    private static readonly PrimitiveType Text = new(Primitive.String);
     private static readonly PrimitiveType Wide = new(Primitive.Int128);
 
     private EmitBuilder B => ctx.NodeBuilder;
@@ -29,7 +28,6 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
     private Local NewLocal(string name, EmitType type) => B.NewLocal(name, type);
     private EmitExpr Load(Local local) => B.Load(B.LocalAt(local));
     private EmitExpr Mode(CobolRounding mode) => B.Constant(RuntimeRefs.Types.CobolRounding, (int)mode);
-    private EmitExpr Str(string? value) => B.Constant(Text, value);
     private EmitExpr Flag(bool value) => B.Constant(Bool, value);
 
     /// <summary><c>DIVIDE … GIVING q REMAINDER r</c> (ISO §2023:14.9.12.4 GR6 and GR7): the remainder is defined from the
@@ -296,7 +294,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
     private ImmutableArray<EmitStmt> FloatEditedSubsidiary(NumX truncated, PicInfo pic, out NumX subsidiary)
     {
         var sq = NewLocal(ctx.Names.Next(NameStems.RemainderQuotient), RuntimeRefs.Types.CobolDec);
-        var declaration = B.LocalDecl(sq, B.Call(RuntimeRefs.FloatEdit.TruncateToFloatShape, null, num.DecOperandNode(truncated), Str(pic.EditMask!), Flag(pic.DecimalPointIsComma), NumericMove.EditRules(B, pic)));
+        var declaration = B.LocalDecl(sq, B.Call(RuntimeRefs.FloatEdit.TruncateToFloatShape, null, num.DecOperandNode(truncated), ctx.Masks.Of(B, pic, blankWhenZero: false)));
         subsidiary = new NumX(Load(sq), 0, Dec: true);
         return [declaration];
     }

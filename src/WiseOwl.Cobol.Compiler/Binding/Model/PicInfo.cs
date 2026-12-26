@@ -612,7 +612,7 @@ public sealed record PicInfo(
     /// quotient can ask whether the receiver is coarse enough for a 34-digit round-to-odd quotient.</summary>
     public int FloatSignificandDigits() =>
         IsFloatEdited && EditMask is { } mask
-            ? WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.Parse(mask, DecimalPointIsComma).SigDigits : 0;
+            ? new WiseOwl.Cobol.Runtime.FloatEdit.FloatMask(mask, commaMode: DecimalPointIsComma).SigDigits : 0;
 
     /// <summary>PICTURE format 2 — the LOCALE phrase (ISO §2023:13.18.40.2): the item is fixed-point
     /// numeric-edited (§2023:13.18.40.4 GR16) whose length is the SIZE phrase's integer-1 (GR17 — <see cref="Length"/>
@@ -913,9 +913,9 @@ public sealed record PicInfo(
 
     /// <summary>The stored digit-position span and P-signed scale of a FIXED-POINT item — plain numeric
     /// (Digits/Scale), numeric-edited (the MASK's geometry: DigitPositions less its P positions, at
-    /// <c>CobolEdit.MaskScale</c> — the '.' or V, P-signed; SR6 "no truncation of digits or sign" spans the
+    /// <c>EditMask.Scale</c> — the '.' or V, P-signed; SR6 "no truncation of digits or sign" spans the
     /// digit positions, P excluded because P scales and stores nothing), or locale-edited format 2
-    /// (DigitPositions at the analyzer's Scale — there is no mask for MaskScale to read, and 'P' does not
+    /// (DigitPositions at the analyzer's Scale — there is no mask for a scale to be read from, and 'P' does not
     /// exist in format 2). The scale is <see cref="ReceiverScale"/>, the ONE receiver-scale rule, never a
     /// second spelling of it here. The ONE (digits, scale) shape the §2023:13.18.63.3
     /// SR2/SR6 VALUE-fit check and the §2023:14.7.7 SR2 composite of operands both align on. Callers exclude floating-point forms
@@ -929,7 +929,7 @@ public sealed record PicInfo(
     /// report-writer SUM binder, so each answers the same question; a copy that fell to
     /// <c>Scale</c> = 0 for a locale item would truncate a fractional sender): a format-2 (LOCALE) receiver's scale is the
     /// picture's digits right of '.' (<see cref="Scale"/> — the analyzer set it; there is no mask); a masked
-    /// numeric-edited receiver's is the MASK's (<c>CobolEdit.MaskScale</c> — an edited PicInfo's own
+    /// numeric-edited receiver's is the MASK's (<c>EditMask.Scale</c> — an edited PicInfo's own
     /// <see cref="Scale"/> is 0); everything else <see cref="Scale"/>. ⛔ A FLOATING-POINT edited receiver rides the
     /// mask arm too, and what it answers is a WORKING-SCALE HINT, not a decimal point location: the item has no fixed
     /// scale (its <see cref="Scale"/> is 0), its value is a significand at its own exponent, and the hint only sizes an
@@ -939,7 +939,7 @@ public sealed record PicInfo(
     public int ReceiverScale() =>
         LocaleEdit is not null ? Scale
         : this is { Category: PicCategory.NumericEdited, EditMask: { } mask }
-            ? WiseOwl.Cobol.Runtime.CobolEdit.MaskScale(mask, EditingRules as WiseOwl.Cobol.Runtime.CobolEdit.EditRule[], '$', DecimalPointIsComma)
+            ? new WiseOwl.Cobol.Runtime.EditMask(mask, EditingRules as WiseOwl.Cobol.Runtime.CobolEdit.EditRule[], commaMode: DecimalPointIsComma).Scale
         : Scale;
 
     /// <summary>⛔ THE ONE FOLD OF "WHAT A SET OF RESULTANTS CAN HOLD": the widest

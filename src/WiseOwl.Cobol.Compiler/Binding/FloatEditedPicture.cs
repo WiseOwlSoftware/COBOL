@@ -29,7 +29,7 @@ internal static class FloatEditedPicture
     {
         // SR13: under DECIMAL-POINT IS COMMA the COMMA is "the symbol period" of SR12 b (the point, once) and the
         // period is the grouping insertion symbol; the runtime renderer already swaps them
-        // (FloatEdit.FloatMask.Parse commaMode), so this is the compile-time half of the same rule.
+        // (FloatEdit.FloatMask commaMode), so this is the compile-time half of the same rule.
         // ⛔ THE GATE FIRST AND ALONE (kb/Work PB7430). Below COBOL-2002 the floating-point form is no PICTURE of the
         // edition — §1985:VI.5.9.3 SR2's symbols have no E — so none of its rules is asked: the description is refused
         // by its introduction gate (COBOL0900, pic-external-float-2002), which reads the gate this profile names.

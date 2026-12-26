@@ -830,7 +830,7 @@ Tier-B/C numeric-view accessors are exact** — the current `FormatDisplay` retu
 ### 6.5 Numeric-edited formatting
 
 PORT the proven two-pass legacy `FormatByEditPattern`/`FormatNumericEdited` verbatim into
-`CobolEdit.Format(CobolInt value, EditPattern pat, env) → string` (the field's CLR storage is `string`). Covers
+`CobolEdit.Format(Int128 value, int scale, EditMask mask) → string` (the field's CLR storage is `string`). Covers
 `Z * $ + - CR DB B 0 / . ,` fixed+floating insertion, asterisk check-protect, BLANK WHEN ZERO, full-field-blank,
 DECIMAL-POINT IS COMMA, CURRENCY SIGN. *(Rejected: rewrite from the §14.9.x grammar — high regression risk against a
 battle-tested 364-NIST oracle; .NET format strings — can't express floating insertion/check-protect/overpunch.)*
@@ -1481,7 +1481,7 @@ The generated C# calls a small set of runtime classes (the roster is settled in 
 | `ZonedImage` | the DISPLAY image: `FormatDisplay`, `ParseDisplay`, `RetainSign` |
 | `NumericText` | the text of a value no item describes: `FormatFunctionText`, `GroupDigits`, `FromAlphanumeric` |
 | `DeviceNumber` | the form a device shows: `DisplayDecimal`, `ParseDeviceDecimal`, `DeviceFunctionText` |
-| `CobolEdit` | numeric-edited formatting (`Format(CobolInt, EditPattern, env)`) |
+| `CobolEdit` | numeric-edited formatting (`Format(value, scale, EditMask)`) |
 | `CobolString` | single-string ops: `Store`, `Compare`, `RefMod`, `SpliceInto` |
 | `CobolStrings` | multi-operand INSPECT/STRING/UNSTRING (`InspectTally`/`InspectReplace`/`InspectConvert`/`StringInto`/`UnstringExtract`) |
 | `CobolClass` | class-condition predicates (`IsNumeric`/`IsAlphabetic`/`IsAlphabeticUpper`/`IsUserClass`) |
@@ -1971,7 +1971,7 @@ src/WiseOwl.Cobol.Cli/
 src/WiseOwl.Cobol.Runtime/                (role-based folders — DESIGN-runtime-library §2; namespaces stay
   WiseOwl.Cobol.Runtime.csproj             WiseOwl.Cobol.Runtime[.IO|.Exceptions] until the G8 flip)
   Values/
-    Numeric/   CobolNum.cs, FixedPointStore.cs, NumericImage.cs, ZonedImage.cs, NumericText.cs, DeviceNumber.cs, CobolDec.cs, CobolFloat.cs, CobolEdit.cs, FloatEdit.cs, CobolRounding.cs, CobolSizeError.cs,
+    Numeric/   CobolNum.cs, FixedPointStore.cs, NumericImage.cs, ZonedImage.cs, NumericText.cs, DeviceNumber.cs, CobolDec.cs, CobolFloat.cs, CobolEdit.cs, EditMask.cs, FloatEdit.cs, CobolRounding.cs, CobolSizeError.cs,
                NumProfile.cs, Pow10.cs (the ONE power-of-ten table)
     Text/      CobolString.cs, CobolBool.cs, CobolClass.cs
     Tables/    CobolTable.cs, CobolDynTable.cs
