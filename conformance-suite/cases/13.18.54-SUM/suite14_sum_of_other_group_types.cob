@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_sum_of_other_group_types
       *> rules: [SR-13.18.54.3-4, 2014-SR-13.18.54.2-4,
-      *>    2002-SR-13.16.52.2-3, GR-13.18.54.4-7]
+      *>    2002-SR-13.16.52.2-3, GR-13.18.54.4-7,
+      *>    2002-GR-13.16.52.3-7, 2002-FMT-13.16.31.1]
       *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
