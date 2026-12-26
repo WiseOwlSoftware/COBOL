@@ -5,10 +5,12 @@
   {"id": "empty-method", "text": "so does a method", "observable": "yes", "restricts": "no"},
   {"id": "empty-function", "text": "so does a function", "observable": "yes", "restricts": "no"},
   {"id": "function-whose-last-statement-exit", "text": "a function whose last statement is no EXIT or GOBACK returns to its activator", "observable": "yes", "restricts": "no"},
-  {"id": "method-whose-last-statement-exit", "text": "a method whose last statement is no EXIT or GOBACK returns to its invoker", "observable": "yes", "restricts": "no"}],
+  {"id": "method-whose-last-statement-exit", "text": "a method whose last statement is no EXIT or GOBACK returns to its invoker", "observable": "yes", "restricts": "no"},
+  {"id": "end-reached-after-leaving-perform", "text": "the last paragraph is not being executed under the control of a PERFORM whose range was left by GO TO: the implicit GOBACK is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_3-p9", "test-digest": "910abdf79808db51", "shows": ["falloff"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_5_3-p9-2", "test-digest": "c84b01d9f4c5a6c5", "shows": ["falloff", "empty-program", "empty-method"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_6_3-p9", "test-digest": "771d40618ddcc693", "shows": ["empty-function"], "how": "read", "reader": "opus"},
   {"test": "l1c22_returning_three_arms", "test-digest": "698547aef1c0591c", "shows": ["method-whose-last-statement-exit"], "how": "read", "reader": "opus"},
+  {"test": "pb3511_implicit_goback_called_program", "test-digest": "174df70e3d03b3fd", "shows": ["end-reached-after-leaving-perform"], "how": "read", "reader": "opus"},
   {"test": "strong14_function_ends_after_its_last_statement", "test-digest": "190bb47dbb2007cb", "shows": ["function-whose-last-statement-exit"], "how": "read", "reader": "opus"}]}

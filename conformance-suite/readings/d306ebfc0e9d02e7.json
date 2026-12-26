@@ -3,11 +3,15 @@
   {"id": "associated", "text": "an unsuccessful status is associated with its exception condition", "observable": "yes", "restricts": "no"},
   {"id": "enabled", "text": "the condition is raised only if checking for it is enabled", "observable": "yes", "restricts": "no"},
   {"id": "warning", "text": "a successful status other than 00 is EC-I-O-WARNING", "observable": "yes", "restricts": "no"},
-  {"id": "unsuccessful-status-checking-off-raises", "text": "an unsuccessful status with checking off raises no exception condition (only the warning status is shown with checking off)", "observable": "yes", "restricts": "no"}],
+  {"id": "unsuccessful-status-checking-off-raises", "text": "an unsuccessful status with checking off raises no exception condition (only the warning status is shown with checking off)", "observable": "yes", "restricts": "no"},
+  {"id": "status-3x-4x-condition-names", "text": "the exception-names and the first digit of their I-O status values: EC-I-O-PERMANENT-ERROR '3', EC-I-O-LOGIC-ERROR '4'", "observable": "yes", "restricts": "no"},
+  {"id": "status-2x-condition-name", "text": "the exception-names and the first digit of their I-O status values: EC-I-O-INVALID-KEY '2'", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "files_9_1_12-T1_5", "test-digest": "5a5281fd6bf32d81", "shows": ["associated"], "how": "read", "reader": "opus"},
   {"test": "l1_read_at_end_ec", "test-digest": "93db3408b8c639ae", "shows": ["associated"], "how": "read", "reader": "opus"},
+  {"test": "l1c11_invalid_key_ec_set", "test-digest": "9ef6bd769c3910fb", "shows": ["status-2x-condition-name"], "how": "read", "reader": "opus"},
   {"test": "l1c33_turn_io_warning_explicit_only", "test-digest": "c9dfbaaff285ba39", "shows": ["enabled", "warning"], "how": "read", "reader": "opus"},
   {"test": "pb142_retry_conflict_class_ec", "test-digest": "93b8775d9ee634d5", "shows": ["associated"], "how": "read", "reader": "opus"},
   {"test": "pb1515_io_warning_07_raises_ec", "test-digest": "be0f08a370406a70", "shows": ["warning"], "how": "read", "reader": "opus"},
-  {"test": "suite23_io_status_without_checking", "test-digest": "d53272f191a90dcc", "shows": ["unsuccessful-status-checking-off-raises"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_io_status_without_checking", "test-digest": "d53272f191a90dcc", "shows": ["unsuccessful-status-checking-off-raises"], "how": "read", "reader": "opus"},
+  {"test": "table13-fatal-i-o", "test-digest": "0985f01d8bdea8b8", "shows": ["status-3x-4x-condition-names"], "how": "read", "reader": "opus"}]}

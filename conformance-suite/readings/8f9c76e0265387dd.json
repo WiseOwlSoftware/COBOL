@@ -8,7 +8,8 @@
   {"id": "method", "text": "the activated element is a method", "observable": "yes", "restricts": "no"},
   {"id": "function", "text": "the activated element is a function", "observable": "yes", "restricts": "no"},
   {"id": "numeric-formal-parameter-alphanumeric-argume", "text": "a numeric formal parameter and an alphanumeric argument by content, which COMPUTE would not take: refused", "observable": "yes", "restricts": "yes"},
-  {"id": "index-formal-parameter-argument-set", "text": "an index formal parameter and an argument that SET would not take: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "index-formal-parameter-argument-set", "text": "an index formal parameter and an argument that SET would not take: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "method-by-content-converts", "text": "the activated element is \"a method\" and the formal parameter is numeric or alphanumeric: the rules are those of COMPUTE and of MOVE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_7_1_2_2-L2_2-2", "test-digest": "ff498d8fcadb1059", "shows": ["refused"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_1_2_2-L2_2-legal", "test-digest": "e7459ab52b1c1e70", "shows": ["any-length", "function"], "how": "read", "reader": "opus"},
@@ -18,5 +19,5 @@
   {"test": "pb165_repository_prototype_description_check", "test-digest": "066f71ad35596304", "shows": ["numeric", "other"], "how": "read", "reader": "opus"},
   {"test": "pb7962_function_argument_zero", "test-digest": "3d1418d63569b8d0", "shows": ["numeric", "other", "function"], "how": "read", "reader": "opus"},
   {"test": "pb8202_group_and_index_by_content", "test-digest": "bab2e5bf31da6861", "shows": ["index", "other"], "how": "read", "reader": "opus"},
-  {"test": "strong02_by_content_converts_for_a_specifier_and_a_method", "test-digest": "09548bd37226ff60", "shows": ["numeric", "other", "method"], "how": "read", "reader": "opus"},
+  {"test": "strong02_by_content_converts_for_a_specifier_and_a_method", "test-digest": "09548bd37226ff60", "shows": ["numeric", "other", "method", "method-by-content-converts"], "how": "read", "reader": "opus"},
   {"test": "suite02_index_argument_by_content", "test-digest": "45c85a947a42ae92", "shows": ["index"], "how": "read", "reader": "opus"}]}

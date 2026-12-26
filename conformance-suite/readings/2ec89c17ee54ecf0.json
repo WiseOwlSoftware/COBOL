@@ -4,8 +4,10 @@
   {"id": "character", "text": "CHARACTER", "observable": "yes", "restricts": "no"},
   {"id": "numeric", "text": "NUMERIC", "observable": "yes", "restricts": "no"},
   {"id": "order", "text": "more than one, in any order, DATA optional", "observable": "yes", "restricts": "no"},
-  {"id": "format-data-left-out", "text": "FORMAT with DATA left out", "observable": "yes", "restricts": "no"}],
+  {"id": "format-data-left-out", "text": "FORMAT with DATA left out", "observable": "yes", "restricts": "no"},
+  {"id": "format-bit-with-the-others", "text": "one or more of the alternatives: BIT written together with CHARACTER and NUMERIC, all three in one clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "format_entry_selected_for_each_file", "test-digest": "85d450dbfa5ad816", "shows": ["format-bit-with-the-others"], "how": "read", "reader": "opus"},
   {"test": "format_roundtrip_bit", "test-digest": "02bdc8681bc615d8", "shows": ["bit"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g2-format-any-order-data-omitted", "test-digest": "2964727b10b69bae", "shows": ["format-data-left-out"], "how": "read", "reader": "opus"},
   {"test": "pb8241_format_restores_signed_values", "test-digest": "c42b2c13d3b8678d", "shows": ["character", "numeric", "order"], "how": "read", "reader": "sonnet"}]}

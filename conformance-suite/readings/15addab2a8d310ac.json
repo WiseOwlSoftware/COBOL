@@ -7,7 +7,8 @@
   {"id": "first", "text": "no more than one BEFORE and one AFTER phrase for a FIRST phrase", "observable": "yes", "restricts": "yes"},
   {"id": "converting", "text": "no more than one BEFORE and one AFTER phrase for a CONVERTING phrase", "observable": "yes", "restricts": "yes"},
   {"id": "both", "text": "one BEFORE phrase and one AFTER phrase together are accepted", "observable": "yes", "restricts": "no"},
-  {"id": "format-3-a-second-before-or-after-phrase", "text": "format 3: a second BEFORE or AFTER phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-3-a-second-before-or-after-phrase", "text": "format 3: a second BEFORE or AFTER phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "each-phrase-own-before-after", "text": "\"for any one ALL, LEADING, CHARACTERS, FIRST ... phrase\": several phrases of one statement each have their own BEFORE and AFTER phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-VI_6_18_3-4-at-85", "test-digest": "82552a4618f456d8", "shows": ["both"], "how": "read", "reader": "opus"},
   {"test": "inspect-characters-with-two-after-phrases", "test-digest": "caa433847ec3c9ba", "shows": ["characters"], "how": "read", "reader": "opus"},
@@ -20,5 +21,6 @@
   {"test": "inspect-two-after-phrases-control", "test-digest": "4f08cf52b4a32f5c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "inspect-two-before-phrases", "test-digest": "147c68ef4949e018", "shows": ["all-before"], "how": "read", "reader": "opus"},
   {"test": "inspect-two-before-phrases-control", "test-digest": "7f37f11d80f1b152", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7030_inspect_tallying_replacing_85", "test-digest": "ac161e0a6d365df8", "shows": ["each-phrase-own-before-after"], "how": "read", "reader": "opus"},
   {"test": "r85-inspect-converting-after-twice", "test-digest": "50013e09e0e0f79a", "shows": ["converting"], "how": "read", "reader": "opus"},
   {"test": "r85-inspect-converting-before-twice", "test-digest": "dcde3b32f9a7edae", "shows": ["converting"], "how": "read", "reader": "opus"}]}

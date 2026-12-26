@@ -3,7 +3,9 @@
   {"id": "all", "text": "a) ALL: incremented for each occurrence matched", "observable": "yes", "restricts": "no"},
   {"id": "leading", "text": "b) LEADING: incremented for the first and each contiguous occurrence at the first cycle", "observable": "yes", "restricts": "no"},
   {"id": "characters", "text": "c) CHARACTERS: incremented for each character matched", "observable": "yes", "restricts": "no"},
-  {"id": "leading-after", "text": "b) LEADING with AFTER: anchored where the first cycle in which literal-1 is eligible begins", "observable": "yes", "restricts": "no"}],
+  {"id": "leading-after", "text": "b) LEADING with AFTER: anchored where the first cycle in which literal-1 is eligible begins", "observable": "yes", "restricts": "no"},
+  {"id": "leading-tally-first-cycle-taken", "text": "b: the first comparison cycle in which literal-1 was eligible is matched by an earlier operand, so a later occurrence of literal-1 is not leading and is not counted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_21_3-11", "test-digest": "d95e4f50603fc672", "shows": ["all", "leading", "characters"], "how": "read", "reader": "opus"},
-  {"test": "g2-inspect-comparison-cycle", "test-digest": "9dd6d390a294d343", "shows": ["all", "leading", "characters", "leading-after"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-inspect-comparison-cycle", "test-digest": "9dd6d390a294d343", "shows": ["all", "leading", "characters", "leading-after"], "how": "read", "reader": "opus"},
+  {"test": "pb1125_inspect_tallying_next_counter_extent", "test-digest": "b227f3d5ee06d746", "shows": ["leading-tally-first-cycle-taken"], "how": "read", "reader": "opus"}]}

@@ -12,7 +12,8 @@
   {"id": "none", "text": "d) the last line of the group", "observable": "yes", "restricts": "no"},
   {"id": "nonprintable", "text": "e) a nonprintable group leaves LINE-COUNTER", "observable": "yes", "restricts": "no"},
   {"id": "unpaged", "text": "f) no PAGE clause: the sum", "observable": "yes", "restricts": "no"},
-  {"id": "unpaged-lower-footing", "text": "f) a control footing below the highest break: its last line", "observable": "yes", "restricts": "no"}],
+  {"id": "unpaged-lower-footing", "text": "f) a control footing below the highest break: its last line", "observable": "yes", "restricts": "no"},
+  {"id": "relative-next-group-final-line-85", "text": "b.: the trial sum adds the NEXT GROUP integer \"to the line number on which the final print line of the body group was presented\": a body group of several lines with a relative NEXT GROUP", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_10_8-6", "test-digest": "a9e102c0e44de0d1", "shows": ["rel-less"], "how": "read", "reader": "opus"},
   {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["abs-less", "abs-otherwise", "rel-less", "rel-greater", "np", "none", "nonprintable", "unpaged"], "how": "read", "reader": "opus"},
@@ -20,6 +21,7 @@
   {"test": "next-group-of-a-lower-control-footing-85", "test-digest": "351ed4538d8f1d96", "shows": ["unpaged", "unpaged-lower-footing"], "how": "read", "reader": "opus"},
   {"test": "pb5853_unpaged_first_line_zero_85", "test-digest": "e74002221a12aae3", "shows": ["none"], "how": "read", "reader": "opus"},
   {"test": "pb6025_relative_next_group_past_page_limit_85", "test-digest": "1f16364707c60c47", "shows": ["rel-greater"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_line_and_next_group_forms_85", "test-digest": "41958fbcff1a001b", "shows": ["relative-next-group-final-line-85"], "how": "read", "reader": "opus"},
   {"test": "pb9540_saved_next_group_not_set_by_final_group_85", "test-digest": "a8d5647e1974e59a", "shows": ["abs-otherwise", "abs-lower-footing"], "how": "read", "reader": "opus"},
   {"test": "r85-lower-footing-ignores-next-group-next-page", "test-digest": "ae9a00dfb4b15416", "shows": ["np", "np-lower-footing"], "how": "read", "reader": "opus"},
   {"test": "r85-relative-next-group-reaches-the-footing", "test-digest": "ec09d471d3f4de72", "shows": ["rel-equal"], "how": "read", "reader": "opus"},

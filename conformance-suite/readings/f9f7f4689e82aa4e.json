@@ -1,5 +1,7 @@
 {"rule-digest": "f9f7f4689e82aa4e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "expansion-separate-same-actuals", "text": "completely separate from any other instance of the same parameterized class: two instances with the same actual parameters and different names", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-9_3_12-p3", "test-digest": "b0b2652bff022ee5", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-9_3_12-p3", "test-digest": "b0b2652bff022ee5", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7958_expansion_is_its_externalized_name", "test-digest": "722b779d5067421c", "shows": ["expansion-separate-same-actuals"], "how": "read", "reader": "opus"}]}

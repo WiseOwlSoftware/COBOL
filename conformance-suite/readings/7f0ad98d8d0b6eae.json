@@ -1,8 +1,10 @@
 {"rule-digest": "7f0ad98d8d0b6eae",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "merge-statement-procedures-after-declarative", "text": "a MERGE statement in the procedures after the declaratives of a program that has declaratives is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "merge-statement-procedures-after-declarative", "text": "a MERGE statement in the procedures after the declaratives of a program that has declaratives is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "merge-in-sort-procedures-85", "text": "anywhere in the Procedure Division: a MERGE statement written in an output procedure or an input procedure", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "e85-merge-using-absent-file-use", "test-digest": "f5119421e17f7be2", "shows": ["merge-statement-procedures-after-declarative"], "how": "read", "reader": "opus"},
+  {"test": "g2mrg01-merge-anywhere-but-declaratives-at-85", "test-digest": "91bda676dac2fc5c", "shows": ["merge-in-sort-procedures-85"], "how": "read", "reader": "opus"},
   {"test": "merge-in-declaratives", "test-digest": "5b646023efd031d0", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1139-merge-in-declarative", "test-digest": "49cb601c894c12a5", "shows": ["rule"], "how": "read", "reader": "opus"}]}

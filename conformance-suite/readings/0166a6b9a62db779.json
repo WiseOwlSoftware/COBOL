@@ -1,7 +1,9 @@
 {"rule-digest": "0166a6b9a62db779",
  "parts": [
   {"id": "ext", "text": "extended date, T, extended time", "observable": "yes", "restricts": "no"},
-  {"id": "ordinal-week", "text": "an extended ordinal date and an extended week date before the T", "observable": "yes", "restricts": "no"}],
+  {"id": "ordinal-week", "text": "an extended ordinal date and an extended week date before the T", "observable": "yes", "restricts": "no"},
+  {"id": "extended-combined-with-utc-offset", "text": "an extended date format, T and an extended time format that is a UTC or an offset time format (the rule's example has +hh:mm)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "l1_fdt_offset_omitted_is_zero", "test-digest": "36cbc0b23034d291", "shows": ["extended-combined-with-utc-offset"], "how": "read", "reader": "opus"},
   {"test": "l1_fdt_rules_2014", "test-digest": "97eec3cec8735393", "shows": ["ext", "ordinal-week"], "how": "read", "reader": "opus"},
   {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["ext"], "how": "read", "reader": "opus"}]}

@@ -2,12 +2,14 @@
  "parts": [
   {"id": "header", "text": "REPORT SECTION. with no entry", "observable": "yes", "restricts": "no"},
   {"id": "rd", "text": "report description entries followed by report group entries", "observable": "yes", "restricts": "no"},
-  {"id": "constant", "text": "a constant-entry in the section", "observable": "yes", "restricts": "no"}],
+  {"id": "constant", "text": "a constant-entry in the section", "observable": "yes", "restricts": "no"},
+  {"id": "report-constant-after-group", "text": "the ellipsis over the choice: a constant-entry after a report-group-description-entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_7-p1", "test-digest": "dc527e3e52225ca5", "shows": ["rd"], "how": "read", "reader": "sonnet"},
   {"test": "FMT-13_8_2", "test-digest": "59d921b6015cb661", "shows": ["rd", "constant"], "how": "read", "reader": "sonnet"},
   {"test": "SR-13_18_12_3-3", "test-digest": "d86f2f5e819d6a59", "shows": ["rd"], "how": "read", "reader": "sonnet"},
   {"test": "pb1226-rd-without-report-group", "test-digest": "62a02dcbdc80f8a5", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb1226-rd-without-report-group-ok", "test-digest": "e61f47acf62e23a4", "shows": ["rd"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1226_constant_length_report_item", "test-digest": "518fceace16f76f0", "shows": ["report-constant-after-group"], "how": "read", "reader": "opus"},
   {"test": "suite02_entries_of_the_report_section", "test-digest": "8e66e2ab358a5231", "shows": ["rd", "constant"], "how": "read", "reader": "sonnet"},
   {"test": "suite02_report_section_without_entries", "test-digest": "8ab2dd4f0e90d586", "shows": ["header"], "how": "read", "reader": "sonnet"}]}

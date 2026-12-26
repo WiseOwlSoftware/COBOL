@@ -2,7 +2,8 @@
  "parts": [
   {"id": "global", "text": "an index-name of a table in a global data item is global, with the scope of the data-name", "observable": "yes", "restricts": "no"},
   {"id": "unqualified", "text": "Index-names cannot be qualified", "observable": "yes", "restricts": "yes"},
-  {"id": "local", "text": "the index-name of a table that is not global has the scope of its data-name: a contained program cannot reference it", "observable": "yes", "restricts": "yes"}],
+  {"id": "local", "text": "the index-name of a table that is not global has the scope of its data-name: a contained program cannot reference it", "observable": "yes", "restricts": "yes"},
+  {"id": "own-index-name-beside-global-name", "text": "the scope of name rules for data-names apply to an index-name: an index-name declared in the contained program is the one referenced there although a containing program has a global name of the same spelling", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-X_1_3_8_3-p1", "test-digest": "db3b3253e931012f", "shows": ["global"], "how": "read", "reader": "opus"},
   {"test": "GR-8_4_6_2_3-p1-index", "test-digest": "e77e82fc1268b066", "shows": ["local"], "how": "read", "reader": "opus"},
@@ -11,4 +12,5 @@
   {"test": "pb5924-index-name-qualified-set-85-control", "test-digest": "027d805e80e00a24", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-index-name-qualified-subscript-85", "test-digest": "4a01a29d53a0b472", "shows": ["unqualified"], "how": "read", "reader": "opus"},
   {"test": "pb5924-index-name-qualified-subscript-85-control", "test-digest": "62027152c6faaeff", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5924-index-name-unqualified-85", "test-digest": "1fe36ffaf76efeb7", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5924-index-name-unqualified-85", "test-digest": "1fe36ffaf76efeb7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5975-qualified-global-data-beside-own-index-85", "test-digest": "c45535616ae7272c", "shows": ["own-index-name-beside-global-name"], "how": "read", "reader": "opus"}]}

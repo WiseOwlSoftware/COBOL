@@ -2,9 +2,10 @@
  "parts": [
   {"id": "factory", "text": "BaseFactoryInterface: the factory interface, with New", "observable": "yes", "restricts": "no"},
   {"id": "object", "text": "BaseInterface: the object interface, with FactoryObject", "observable": "yes", "restricts": "no"},
-  {"id": "implements", "text": "the class BASE implements them", "observable": "yes", "restricts": "no"}],
+  {"id": "implements", "text": "the class BASE implements them", "observable": "yes", "restricts": "no"},
+  {"id": "base-itself-implements-interfaces", "text": "the BASE class itself is described with an IMPLEMENTS clause that references the interface: BASE's own factory object and instance object are used through BaseFactoryInterface and BaseInterface", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-16_1-p1", "test-digest": "5b3a15d2b519bbd5", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "base_interfaces_implemented_outside_base", "test-digest": "6cd04150c6be977e", "shows": ["factory", "object", "implements"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "base_interfaces_implemented_outside_base", "test-digest": "6cd04150c6be977e", "shows": ["factory", "object", "implements", "base-itself-implements-interfaces"], "how": "read", "reader": "opus"},
   {"test": "pb7686_base_interfaces", "test-digest": "771af4828ad850c6", "shows": ["factory", "object", "implements"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7686_interfaces_beside_base", "test-digest": "d8da1a14608e8c7a", "shows": ["object"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -13,7 +13,8 @@
   {"id": "one-minus", "text": "- once and none of the set is refused", "observable": "yes", "restricts": "yes"},
   {"id": "two-minus", "text": "- twice is accepted", "observable": "yes", "restricts": "no"},
   {"id": "one-currency", "text": "the currency symbol once and none of the set is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "two-currency", "text": "the currency symbol twice is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "two-currency", "text": "the currency symbol twice is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "two-different-floating-symbols", "text": "at least two occurrences of one of the symbols: a string with one sign symbol and one currency symbol, two symbols of the set but no two of one, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_3-11", "test-digest": "88dcd45fbd00a759", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_38_2-9", "test-digest": "3c00bb2e7718478b", "shows": ["one-plus"], "how": "read", "reader": "opus"},
@@ -30,4 +31,5 @@
   {"test": "l1_picture_alphabetic_only_a", "test-digest": "40ef17d0a0e8f2db", "shows": ["has-a", "has-x"], "how": "read", "reader": "opus"},
   {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["has-x", "has-nine", "two-plus"], "how": "read", "reader": "opus"},
   {"test": "picture-one-currency-symbol-alone", "test-digest": "32d37d6bd722469f", "shows": ["one-currency"], "how": "read", "reader": "opus"},
-  {"test": "picture-one-currency-symbol-alone-control", "test-digest": "e49a6840782907c4", "shows": ["two-currency"], "how": "read", "reader": "opus"}]}
+  {"test": "picture-one-currency-symbol-alone-control", "test-digest": "e49a6840782907c4", "shows": ["two-currency"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-one-minus-and-one-currency-at-2002", "test-digest": "f59e3ba833162f76", "shows": ["two-different-floating-symbols"], "how": "read", "reader": "opus"}]}

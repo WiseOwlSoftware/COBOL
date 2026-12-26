@@ -11,9 +11,11 @@
   {"id": "before-page", "text": "g) BEFORE ADVANCING PAGE with LINAGE; and a zero in identifier-2", "observable": "yes", "restricts": "no"},
   {"id": "default-after", "text": "without ADVANCING the line is presented after the advance, as with AFTER", "observable": "yes", "restricts": "no"},
   {"id": "page-side", "text": "g) PAGE with LINAGE: BEFORE presents the record before the page is repositioned, AFTER after it", "observable": "yes", "restricts": "no"},
-  {"id": "page-no-linage", "text": "h) PAGE without LINAGE: the record is presented before or after the advance, by the phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "page-no-linage", "text": "h) PAGE without LINAGE: the record is presented before or after the advance, by the phrase", "observable": "yes", "restricts": "no"},
+  {"id": "advancing-page-top-margin-2002", "text": "g) ADVANCING PAGE repositions to the first line that may be written on the next logical page as specified in the LINAGE clause: a LINAGE clause with a top margin", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-21", "test-digest": "0a5e1bf646ec5079", "shows": ["default", "count", "zero", "page-linage"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_47_3-22", "test-digest": "cffc9315c82c83dd", "shows": ["page-linage", "page-side", "page-no-linage"], "how": "read", "reader": "opus"},
+  {"test": "linage-margins-are-read-again-for-the-next-page", "test-digest": "6657ca3b1bd1b6b2", "shows": ["advancing-page-top-margin-2002"], "how": "read", "reader": "opus"},
   {"test": "write_advancing_bytes_between_the_lines", "test-digest": "e2beb1d57d2bc8fc", "shows": ["default", "count", "order", "default-after"], "how": "read", "reader": "opus"},
   {"test": "write_before_after_line_counter", "test-digest": "f8cc8585fe1d228c", "shows": ["default", "count", "zero", "page-linage", "before-page"], "how": "read", "reader": "opus"}]}

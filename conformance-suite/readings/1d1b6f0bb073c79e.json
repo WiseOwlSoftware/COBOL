@@ -10,7 +10,8 @@
   {"id": "accepted", "text": "values that keep the rules are accepted", "observable": "yes", "restricts": "no"},
   {"id": "usage-range-accepted", "text": "a value within the range that the USAGE clause alone indicates is accepted", "observable": "yes", "restricts": "no"},
   {"id": "thru-literal", "text": "all literals: the literal after THRU", "observable": "yes", "restricts": "yes"},
-  {"id": "false-literal", "text": "all literals: the literal of WHEN SET TO FALSE", "observable": "yes", "restricts": "yes"}],
+  {"id": "false-literal", "text": "all literals: the literal of WHEN SET TO FALSE", "observable": "yes", "restricts": "yes"},
+  {"id": "float-extended-value-not-exact", "text": "usage float-extended: the value may require truncation of non-zero digits", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_61_2-2-legal", "test-digest": "a9ad3482793d301f", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_60_4-12", "test-digest": "feb969915468afce", "shows": ["accepted", "usage-range-accepted"], "how": "read", "reader": "opus"},
@@ -22,6 +23,7 @@
   {"test": "pb586-level88-literal-out-of-range-ok", "test-digest": "1142374ba5a82beb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb94-value-alphanumeric-on-numeric", "test-digest": "b172402b893f1010", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "pb94-value-alphanumeric-on-numeric-ok", "test-digest": "ecb8074d46270e17", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "standard_native_operand_as_native", "test-digest": "f9bf715ec3447a07", "shows": ["float-extended-value-not-exact"], "how": "read", "reader": "opus"},
   {"test": "value-false-literal-beyond-the-picture", "test-digest": "afdc2f74e6e226e6", "shows": ["false-literal"], "how": "read", "reader": "opus"},
   {"test": "value-later-literals-comply-ok", "test-digest": "6cfa21e6d3e9eb81", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "value-of-a-float-item-is-not-exact", "test-digest": "1c6ff8949cadaa37", "shows": ["float-exempt"], "how": "read", "reader": "opus"},

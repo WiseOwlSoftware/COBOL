@@ -5,8 +5,10 @@
   {"id": "prototype", "text": "the name of a prototype of the compilation group", "observable": "yes", "restricts": "no"},
   {"id": "definition", "text": "the name of a definition specified previously", "observable": "yes", "restricts": "no"},
   {"id": "external", "text": "a name for which the external repository has information", "observable": "yes", "restricts": "no"},
-  {"id": "later", "text": "the name of a program definition that only follows is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "later", "text": "the name of a program definition that only follows is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "program-literal-word-names-nothing", "text": "literal-3 is specified and names a program, and program-prototype-name-1 names none: legal, for the word is asked only if literal-3 is not specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-12_3_8_4-2", "test-digest": "48000eafb48f418f", "shows": ["program-literal-word-names-nothing"], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_8_3-14", "test-digest": "b51ab0dc26c556bc", "shows": ["prototype"], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-program-names-nothing", "test-digest": "140ffcfbab858fdc", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-program-names-nothing-control", "test-digest": "81560bfbfa27352c", "shows": ["definition"], "how": "read", "reader": "opus"},

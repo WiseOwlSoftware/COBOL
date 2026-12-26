@@ -1,5 +1,7 @@
 {"rule-digest": "877d6be137224116",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "record-lock-part-of-rewrite", "text": "the setting of a record lock is part of the operation of an I-O statement: a second member of the class, REWRITE beside READ", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-12_4_5_9_4-8", "test-digest": "84ff0255c695b5d1", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-12_4_5_9_4-8", "test-digest": "84ff0255c695b5d1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c25_rewrite_record_lock_release", "test-digest": "593a57cfa9eccf1a", "shows": ["record-lock-part-of-rewrite"], "how": "read", "reader": "opus"}]}

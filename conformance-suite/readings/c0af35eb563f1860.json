@@ -3,12 +3,14 @@
   {"id": "elementary", "text": "If both an argument and its corresponding formal parameters are elementary items, the rules for elementary items apply", "observable": "yes", "restricts": "no"},
   {"id": "group-formal", "text": "only the formal parameter is a group: the rules for group items apply", "observable": "yes", "restricts": "no"},
   {"id": "group-argument", "text": "only the argument is a group: the rules for group items apply", "observable": "yes", "restricts": "no"},
-  {"id": "elementary-refused", "text": "two elementary items that the rules for group items allow (an alphanumeric argument longer than its formal parameter) are refused by the rules for elementary items", "observable": "yes", "restricts": "yes"}],
+  {"id": "elementary-refused", "text": "two elementary items that the rules for group items allow (an alphanumeric argument longer than its formal parameter) are refused by the rules for elementary items", "observable": "yes", "restricts": "yes"},
+  {"id": "argument-and-formal-both-groups", "text": "otherwise (neither the argument nor the formal parameter is an elementary item), the conformance rules for group items apply", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_7_1-p2", "test-digest": "2acb62e77472964f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "argument-picture-differs", "test-digest": "e6a1350b6912ee02", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "argument_clauses_are_the_same", "test-digest": "299fe1ec17e1f213", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "elementary-argument-longer-than-its-formal", "test-digest": "d392b884b75f5b5a", "shows": ["elementary-refused"], "how": "read", "reader": "opus"},
+  {"test": "pb165_dynamic_call_description_check", "test-digest": "f8bc25708e333010", "shows": ["argument-and-formal-both-groups"], "how": "read", "reader": "opus"},
   {"test": "pb8202_group_and_index_by_content", "test-digest": "bab2e5bf31da6861", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_group_formal_shorter_than_argument", "test-digest": "54a5cee4f14cfb11", "shows": ["group-formal", "group-argument"], "how": "read", "reader": "opus"},
   {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": [], "how": "read", "reader": "opus"}]}

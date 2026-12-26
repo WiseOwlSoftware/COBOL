@@ -1,5 +1,7 @@
 {"rule-digest": "5ea9113632f13af5",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "2002-two-different-superclasses-accepted", "text": "a class name appears once each beside another: two different names in one INHERITS clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1020-inherits-repeated-class", "test-digest": "e8a258d691f8e3a2", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1020-inherits-repeated-class", "test-digest": "e8a258d691f8e3a2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5580_multiple_inheritance", "test-digest": "e78106fad21395ac", "shows": ["2002-two-different-superclasses-accepted"], "how": "read", "reader": "opus"}]}

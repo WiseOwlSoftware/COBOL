@@ -3,9 +3,11 @@
   {"id": "plus-minus", "text": "+ and - for both signs", "observable": "yes", "restricts": "no"},
   {"id": "cr-db", "text": "CR and DB for both signs", "observable": "yes", "restricts": "no"},
   {"id": "currency", "text": "the currency string", "observable": "yes", "restricts": "no"},
-  {"id": "zero", "text": "a zero value: as a positive one", "observable": "yes", "restricts": "no"}],
+  {"id": "zero", "text": "a zero value: as a positive one", "observable": "yes", "restricts": "no"},
+  {"id": "uppercase-cr-db-from-lowercase-symbols", "text": "The UPPERCASE letters CR and DB are the insertion characters for the insertion symbols 'CR' and 'DB', also when the symbols are written cr and db", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_4-5", "test-digest": "448b4fe8b74c041f", "shows": ["plus-minus", "cr-db", "currency"], "how": "read", "reader": "opus"},
   {"test": "g2002_currency_string_and_symbol", "test-digest": "6928c7c96ff154d7", "shows": ["currency"], "how": "read", "reader": "opus"},
   {"test": "g2002u-pic-cd-symbols-categories", "test-digest": "ee1c6257545dcb27", "shows": ["plus-minus", "cr-db", "currency", "zero"], "how": "read", "reader": "opus"},
-  {"test": "pb3664_edited_sign_stored_value", "test-digest": "b24cbb1b363a7741", "shows": ["zero"], "how": "read", "reader": "opus"}]}
+  {"test": "pb3664_edited_sign_stored_value", "test-digest": "b24cbb1b363a7741", "shows": ["zero"], "how": "read", "reader": "opus"},
+  {"test": "suite23_picture_letters_of_either_case", "test-digest": "9e9f1ebeb8697e2e", "shows": ["uppercase-cr-db-from-lowercase-symbols"], "how": "read", "reader": "opus"}]}

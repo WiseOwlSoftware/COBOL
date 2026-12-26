@@ -5,9 +5,13 @@
   {"id": "currency", "text": "the currency symbol", "observable": "yes", "restricts": "no"},
   {"id": "negative", "text": "character-1 with NEGATIVE: literal-2 or spaces", "observable": "yes", "restricts": "no"},
   {"id": "positive", "text": "character-1 with POSITIVE: literal-3 or spaces", "observable": "yes", "restricts": "no"},
-  {"id": "zero", "text": "a zero value: as a positive one", "observable": "yes", "restricts": "no"}],
+  {"id": "zero", "text": "a zero value: as a positive one", "observable": "yes", "restricts": "no"},
+  {"id": "trailing-currency-and-plus", "text": "the insertion characters occupy the same position as the symbol: the currency symbol and + as the rightmost symbols", "observable": "yes", "restricts": "no"},
+  {"id": "lowercase-cr-db-insert-uppercase", "text": "the uppercase letters CR and DB are the insertion characters for the symbols CR and DB, also when the symbols are written in lower case", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_4-5", "test-digest": "448b4fe8b74c041f", "shows": ["plus-minus", "cr-db", "currency"], "how": "read", "reader": "opus"},
+  {"test": "g2002u-pic-cd-sign-currency-forms-ws", "test-digest": "e5f20a99d22f8b7f", "shows": ["trailing-currency-and-plus"], "how": "read", "reader": "opus"},
   {"test": "pb3664_edited_sign_stored_value", "test-digest": "b24cbb1b363a7741", "shows": ["zero"], "how": "read", "reader": "opus"},
   {"test": "pb491_editing_variable_width", "test-digest": "509ce09e8d5026bc", "shows": ["negative"], "how": "read", "reader": "opus"},
-  {"test": "suite23_editing_phrase_for_positive", "test-digest": "b649c916f59761ad", "shows": ["negative", "positive", "zero"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_editing_phrase_for_positive", "test-digest": "b649c916f59761ad", "shows": ["negative", "positive", "zero"], "how": "read", "reader": "opus"},
+  {"test": "suite23_picture_letters_of_either_case", "test-digest": "9e9f1ebeb8697e2e", "shows": ["lowercase-cr-db-insert-uppercase"], "how": "read", "reader": "opus"}]}

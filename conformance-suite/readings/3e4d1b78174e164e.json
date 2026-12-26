@@ -1,6 +1,8 @@
 {"rule-digest": "3e4d1b78174e164e",
  "parts": [
   {"id": "key", "text": "the KEY phrase gives the key of reference of the retrieval", "observable": "yes", "restricts": "no"},
-  {"id": "later", "text": "in dynamic access format 1 READs go on with that key", "observable": "yes", "restricts": "no"}],
+  {"id": "later", "text": "in dynamic access format 1 READs go on with that key", "observable": "yes", "restricts": "no"},
+  {"id": "read-key-second-alternate", "text": "data-name-1 of the KEY phrase, the second of two alternate keys, is the key of reference for the retrieval", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf21_08", "test-digest": "8b1a4c62a981aecd", "shows": ["read-key-second-alternate"], "how": "read", "reader": "opus"},
   {"test": "g85_bf29_05", "test-digest": "359ce44f0cd5249d", "shows": ["key", "later"], "how": "read", "reader": "sonnet"}]}

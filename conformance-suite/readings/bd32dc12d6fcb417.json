@@ -8,9 +8,11 @@
   {"id": "format-4", "text": "INTO ... GIVING ... REMAINDER", "observable": "yes", "restricts": "no"},
   {"id": "format-5", "text": "BY ... GIVING ROUNDED REMAINDER", "observable": "yes", "restricts": "no"},
   {"id": "format-4-rounded", "text": "ROUNDED in format 4", "observable": "yes", "restricts": "no"},
-  {"id": "size-error", "text": "[NOT] [ON] SIZE ERROR and END-DIVIDE in each format", "observable": "yes", "restricts": "no"}],
+  {"id": "size-error", "text": "[NOT] [ON] SIZE ERROR and END-DIVIDE in each format", "observable": "yes", "restricts": "no"},
+  {"id": "divide-giving-rounded-size-error", "text": "formats 2, 3 and 4: ROUNDED and the SIZE ERROR phrases in one statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_11_2", "test-digest": "2ade7458a9bba193", "shows": ["format-1", "format-2", "format-3", "format-4", "format-5"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_11_4-6", "test-digest": "f86753eca378bb6c", "shows": ["format-4-rounded"], "how": "read", "reader": "opus"},
+  {"test": "g2div02_rounded_each_format-at-85", "test-digest": "8bde2a11f3916683", "shows": ["divide-giving-rounded-size-error"], "how": "read", "reader": "opus"},
   {"test": "g85_bf14_04", "test-digest": "a312f2159976c7fc", "shows": ["format-2", "format-2-literal", "format-3-literal", "format-4"], "how": "read", "reader": "opus"},
   {"test": "pb7030_divide_operands_and_forms_85", "test-digest": "f32e17242bd5ab42", "shows": ["format-4", "size-error"], "how": "read", "reader": "opus"}]}

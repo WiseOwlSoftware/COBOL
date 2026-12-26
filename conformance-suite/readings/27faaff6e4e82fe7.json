@@ -8,9 +8,11 @@
   {"id": "later-entry", "text": "the like for a later entry of a paragraph", "observable": "yes", "restricts": "no"},
   {"id": "first-area", "text": "a first sentence or entry that starts in area A is refused", "observable": "yes", "restricts": "yes"},
   {"id": "later-sentence-area", "text": "a later sentence that starts in area A is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "later-entry-area", "text": "a later entry of a paragraph that starts in area A is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-entry-area", "text": "a later entry of a paragraph that starts in area A is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "first-sentence-in-area-a", "text": "the first sentence in a paragraph, on the line after the paragraph-name, begins in area A and not in area B", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-IV_7_4-p3", "test-digest": "f3ab76e9483a08c1", "shows": ["first-entry-next", "later-entry"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_7_2-p5", "test-digest": "2b12194feb365d00", "shows": ["first-sentence-in-area-a"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_7_3_3-p1", "test-digest": "4e8d5eacf20657ac", "shows": ["first-sentence-same", "first-sentence-next", "first-entry-same", "first-entry-next", "later-sentence"], "how": "read", "reader": "opus"},
   {"test": "first-entry-that-starts-in-area-a-85", "test-digest": "8ed414ce4ec6261b", "shows": ["first-area"], "how": "read", "reader": "opus"},
   {"test": "first-entry-that-starts-in-area-a-85-control", "test-digest": "f98738f8753f2fe3", "shows": ["first-sentence-next", "first-entry-next", "later-sentence"], "how": "read", "reader": "opus"},

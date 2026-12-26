@@ -3,7 +3,8 @@
   {"id": "when", "text": "the value is determined when the function is referenced", "observable": "yes", "restricts": "no"},
   {"id": "intrinsic", "text": "the item has the description of the intrinsic function", "observable": "yes", "restricts": "no"},
   {"id": "prototype", "text": "the item has the description of the RETURNING item of the prototype", "observable": "yes", "restricts": "no"},
-  {"id": "pointer", "text": "through a function-pointer, that of the prototype of its TO phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "pointer", "text": "through a function-pointer, that of the prototype of its TO phrase", "observable": "yes", "restricts": "no"},
+  {"id": "function-result-decimal-description", "text": "with function-prototype-name-1 the description of the temporary data item is that of the RETURNING item: its decimal point", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "description_of_an_intrinsic_function", "test-digest": "3b83e3f4500271ed", "shows": ["intrinsic"], "how": "read", "reader": "opus"},
   {"test": "pb4115_inspect_function_evaluated_once", "test-digest": "a2dbd40adc4a8a9a", "shows": ["when"], "how": "read", "reader": "opus"},
@@ -15,4 +16,5 @@
   {"test": "pb7994_function_word_omitted_everywhere", "test-digest": "1c655ec9106ea4ed", "shows": ["prototype"], "how": "read", "reader": "opus"},
   {"test": "pb9207_function_pointer_result_content", "test-digest": "6a866c660eb0c681", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "pb9352_returned_function_pointer_argument", "test-digest": "05445f2213cb41c0", "shows": ["pointer"], "how": "read", "reader": "opus"},
-  {"test": "pb9352_returned_program_pointer_argument", "test-digest": "99d93404d87237d4", "shows": ["prototype"], "how": "read", "reader": "opus"}]}
+  {"test": "pb9352_returned_program_pointer_argument", "test-digest": "99d93404d87237d4", "shows": ["prototype"], "how": "read", "reader": "opus"},
+  {"test": "units_without_optional_divisions", "test-digest": "458ad201461f4778", "shows": ["function-result-decimal-description"], "how": "read", "reader": "opus"}]}

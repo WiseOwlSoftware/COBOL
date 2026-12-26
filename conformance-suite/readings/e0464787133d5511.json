@@ -2,7 +2,9 @@
  "parts": [
   {"id": "layout", "text": "87 positions, the eleven items at their positions", "observable": "yes", "restricts": "no"},
   {"id": "unsigned", "text": "the numeric items are integers without sign", "observable": "yes", "restricts": "no"},
-  {"id": "series", "text": "the series of data-names gives the same record", "observable": "yes", "restricts": "no"}],
+  {"id": "series", "text": "the series of data-names gives the same record", "observable": "yes", "restricts": "no"},
+  {"id": "input-cd-omitted-clauses-positions", "text": "each clause defines its data-name at fixed positions of the record (SYMBOLIC QUEUE 1-12, STATUS KEY 80-81, MESSAGE COUNT 82-87), also when other clauses of the first option are left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-A_1_2_3-2", "test-digest": "7e663ece4cd76ad7", "shows": ["layout", "unsigned"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "communication_series_of_names_lays_out_the_record", "test-digest": "9f1e745fe212c37f", "shows": ["series"], "how": "read", "reader": "sonnet"}]}
+  {"test": "communication_series_of_names_lays_out_the_record", "test-digest": "9f1e745fe212c37f", "shows": ["series"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb7196_cd_input_optional_phrases", "test-digest": "1039cd4145c119a9", "shows": ["input-cd-omitted-clauses-positions"], "how": "read", "reader": "opus"}]}

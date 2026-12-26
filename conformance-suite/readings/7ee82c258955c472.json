@@ -5,9 +5,13 @@
   {"id": "negative", "text": "or a negative one", "observable": "yes", "restricts": "no"},
   {"id": "succeed", "text": "a later permitted attempt succeeds as if no conflict had occurred", "observable": "yes", "restricts": "no"},
   {"id": "exhausted", "text": "when no attempt of a positive RETRY is permitted the statement is unsuccessful with the I-O status", "observable": "yes", "restricts": "no"},
-  {"id": "record", "text": "a record operation conflict is handled as a file sharing conflict is", "observable": "yes", "restricts": "no"}],
+  {"id": "record", "text": "a record operation conflict is handled as a file sharing conflict is", "observable": "yes", "restricts": "no"},
+  {"id": "retry-succeeds-record-conflict", "text": "one of the attempts is permitted: the results are as if the record operation conflict had never occurred", "observable": "yes", "restricts": "no"},
+  {"id": "retry-unsuccessful-for-no-conflict", "text": "the operation is unsuccessful for another reason than a file sharing or record operation conflict: the retry rules do not apply", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_6_8_2-4", "test-digest": "087540100d201972", "shows": ["zero"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_26_3-23-2", "test-digest": "d1171555971e292b", "shows": ["no-phrase", "succeed", "exhausted"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_29_3-8-2", "test-digest": "105d3b266d0657c5", "shows": ["no-phrase", "zero", "negative", "exhausted", "record"], "how": "read", "reader": "opus"},
+  {"test": "pb142_retry_open_sharing", "test-digest": "760a29674adab360", "shows": ["retry-unsuccessful-for-no-conflict"], "how": "read", "reader": "opus"},
+  {"test": "read_retry_makes_more_attempts", "test-digest": "21eef3479059a63b", "shows": ["retry-succeeds-record-conflict"], "how": "read", "reader": "opus"},
   {"test": "strong14_retry_a_negative_number_of_times", "test-digest": "50395bb369e5e87a", "shows": ["negative"], "how": "read", "reader": "opus"}]}

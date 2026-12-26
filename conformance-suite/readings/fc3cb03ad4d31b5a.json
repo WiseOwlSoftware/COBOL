@@ -1,10 +1,12 @@
 {"rule-digest": "fc3cb03ad4d31b5a",
  "parts": [
   {"id": "after", "text": "permitted anywhere after the SOURCE-COMPUTER paragraph", "observable": "yes", "restricts": "no"},
-  {"id": "before", "text": "not permitted before it", "observable": "yes", "restricts": "yes"}],
+  {"id": "before", "text": "not permitted before it", "observable": "yes", "restricts": "yes"},
+  {"id": "debugging-line-in-contained-program", "text": "anywhere in a compilation unit after the SOURCE-COMPUTER paragraph: in a contained program, which has no such paragraph of its own", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "debugging-line-after-source-computer-control", "test-digest": "1b7d939de1ae86ce", "shows": ["after"], "how": "read", "reader": "opus"},
   {"test": "g2dbg01_debugging_mode_lines", "test-digest": "3177cdb8e9dd3cc8", "shows": ["after"], "how": "read", "reader": "opus"},
+  {"test": "g2src01_debugging_mode_contained", "test-digest": "03d42819361e6743", "shows": ["debugging-line-in-contained-program"], "how": "read", "reader": "opus"},
   {"test": "pb7450-debugging-line-before-source-computer", "test-digest": "50f971da97ed9040", "shows": ["before"], "how": "read", "reader": "opus"},
   {"test": "pb7450-debugging-line-between-source-and-object-computer", "test-digest": "57ba6ff7002c8af3", "shows": ["after"], "how": "read", "reader": "opus"},
   {"test": "suite02-debugging-line-after-source-computer", "test-digest": "74739936022209b0", "shows": ["after"], "how": "read", "reader": "opus"}]}

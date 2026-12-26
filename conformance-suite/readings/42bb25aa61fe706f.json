@@ -1,6 +1,8 @@
 {"rule-digest": "42bb25aa61fe706f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic-sequential-without-random", "text": "access mode dynamic, records accessed sequentially only: READ NEXT right after OPEN, with no random access before it", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb3830_phrase_format_selectors", "test-digest": "08435537c5a26921", "shows": ["dynamic-sequential-without-random"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_access_modes_85", "test-digest": "ae5024236fdc4682", "shows": ["rule"], "how": "read", "reader": "opus"}]}

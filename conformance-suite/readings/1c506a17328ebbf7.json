@@ -2,6 +2,8 @@
  "parts": [
   {"id": "algebraic", "text": "the comparison is made with respect to the algebraic value", "observable": "yes", "restricts": "no"},
   {"id": "length", "text": "the length of the literal or arithmetic expression operands is not significant", "observable": "yes", "restricts": "no"},
-  {"id": "zero", "text": "Zero is considered a unique value regardless of the sign", "observable": "yes", "restricts": "no"}],
+  {"id": "zero", "text": "Zero is considered a unique value regardless of the sign", "observable": "yes", "restricts": "no"},
+  {"id": "two-negative-operands-in-order", "text": "a comparison with respect to the algebraic value of the operands: two negative operands of different magnitude", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d37d2bc5bc8c4249", "shows": ["algebraic", "length", "zero"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d37d2bc5bc8c4249", "shows": ["algebraic", "length", "zero"], "how": "read", "reader": "opus"},
+  {"test": "rc09_decimal_comma_literals_and_deediting", "test-digest": "743e6f57ad67a8ff", "shows": ["two-negative-operands-in-order"], "how": "read", "reader": "opus"}]}

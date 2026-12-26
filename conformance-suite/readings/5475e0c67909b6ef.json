@@ -20,7 +20,8 @@
   {"id": "ordinal-beyond", "text": "a numeric literal must not exceed the number of characters in the native character set", "observable": "yes", "restricts": "yes"},
   {"id": "medium", "text": "the alphabet-name of an implementor-name-2 in a CODE-SET clause: the medium holds that character code set, not the native one", "observable": "yes", "restricts": "no"},
   {"id": "also-second", "text": "the character of a second ALSO phrase behind one literal-1 has the position of literal-1 too", "observable": "yes", "restricts": "no"},
-  {"id": "native-over-program", "text": "NATIVE named in the COLLATING SEQUENCE phrase gives the native sequence while the program collating sequence is another one", "observable": "yes", "restricts": "no"}],
+  {"id": "native-over-program", "text": "NATIVE named in the COLLATING SEQUENCE phrase gives the native sequence while the program collating sequence is another one", "observable": "yes", "restricts": "no"},
+  {"id": "standard-1-collating-sequence", "text": "a. STANDARD-1 phrase: the collating sequence identified is that of X3.4-1977", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_4_4_4-8-merge-85", "test-digest": "a6640432bc6651d0", "shows": ["program", "merge", "order"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_4_5_4-4-standard-85", "test-digest": "463263e6e37e4eec", "shows": ["program", "symbolic", "standard"], "how": "read", "reader": "opus"},
@@ -33,5 +34,6 @@
   {"test": "suite85_code_set_converts_both_ways", "test-digest": "87445fb261a35feb", "shows": ["medium"], "how": "read", "reader": "opus"},
   {"test": "w85_ca3_figurative_display_pcs", "test-digest": "1a577a9961b4e298", "shows": ["program"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_collating_relations_sort", "test-digest": "1c6e1a39c82adb4a", "shows": ["program", "sort", "order", "through-descending", "also"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_global_local_names", "test-digest": "fb069f544aa926b1", "shows": ["standard-1-collating-sequence"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": ["symbolic", "native", "ordinal", "also-first"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_program_collating_sequence", "test-digest": "f10307ba3ca5088d", "shows": ["program", "order", "also"], "how": "read", "reader": "opus"}]}

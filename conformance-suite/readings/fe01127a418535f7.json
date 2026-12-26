@@ -1,6 +1,8 @@
 {"rule-digest": "fe01127a418535f7",
  "parts": [
   {"id": "convert", "text": "YYYYMMDD to integer date form", "observable": "yes", "restricts": "no"},
-  {"id": "type", "text": "the type is integer", "observable": "yes", "restricts": "no"}],
+  {"id": "type", "text": "the type is integer", "observable": "yes", "restricts": "no"},
+  {"id": "integer-of-date-month-and-day", "text": "the argument is standard date form YYYYMMDD: a date whose month and day differ", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-GR-A_2_16_1-p1", "test-digest": "b3891b15c47f5819", "shows": ["convert", "type"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-GR-A_2_16_1-p1", "test-digest": "b3891b15c47f5819", "shows": ["convert", "type"], "how": "read", "reader": "opus"},
+  {"test": "l1_integer_date_form_returned", "test-digest": "0fbb6012c0507178", "shows": ["integer-of-date-month-and-day"], "how": "read", "reader": "opus"}]}

@@ -3,8 +3,10 @@
   {"id": "fd-entries", "text": "file-description-entry followed by its entries of every kind", "observable": "yes", "restricts": "no"},
   {"id": "fd-alone", "text": "file-description-entry without an entry", "observable": "yes", "restricts": "no"},
   {"id": "sd-entries", "text": "sort-merge-file-description-entry followed by its entries of every kind", "observable": "yes", "restricts": "no"},
-  {"id": "none", "text": "the section without an entry", "observable": "yes", "restricts": "no"}],
+  {"id": "none", "text": "the section without an entry", "observable": "yes", "restricts": "no"},
+  {"id": "sort-merge-entry-before-file-entry", "text": "the repeated group of the file section: a sort-merge file description entry followed by a file description entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-13_4_2", "test-digest": "d3cff34854a7626b", "shows": ["fd-entries", "sd-entries"], "how": "read", "reader": "opus"},
   {"test": "pb345_record_less_fd_area_2023", "test-digest": "b6dd3679cf5ad709", "shows": ["fd-alone"], "how": "read", "reader": "opus"},
-  {"test": "sections_without_entries", "test-digest": "4968b829b5bd1058", "shows": ["none"], "how": "read", "reader": "opus"}]}
+  {"test": "sections_without_entries", "test-digest": "4968b829b5bd1058", "shows": ["none"], "how": "read", "reader": "opus"},
+  {"test": "suite14_release_shorter_record", "test-digest": "ea8a1b9ea5cff456", "shows": ["sort-merge-entry-before-file-entry"], "how": "read", "reader": "opus"}]}

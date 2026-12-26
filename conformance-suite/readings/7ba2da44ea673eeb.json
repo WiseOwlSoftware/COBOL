@@ -8,6 +8,8 @@
   {"id": "less", "text": "LESS", "observable": "yes", "restricts": "no"},
   {"id": "not-greater", "text": "NOT GREATER", "observable": "yes", "restricts": "no"},
   {"id": "less-or-equal", "text": "LESS OR EQUAL", "observable": "yes", "restricts": "no"},
-  {"id": "invalid", "text": "no record satisfies: the invalid key condition", "observable": "yes", "restricts": "no"}],
+  {"id": "invalid", "text": "no record satisfies: the invalid key condition", "observable": "yes", "restricts": "no"},
+  {"id": "greater-first-of-several", "text": "a) GREATER sets the first record that satisfies the comparison, searching sequentially, when more than one record satisfies it", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "l1_start_relative_key_item", "test-digest": "756702fcfc79b22a", "shows": ["greater-first-of-several"], "how": "read", "reader": "opus"},
   {"test": "pb370_start_relative_reverse", "test-digest": "504420132aeed4b0", "shows": ["numeric", "equal", "greater", "not-less", "greater-or-equal", "less", "not-greater", "less-or-equal", "invalid"], "how": "read", "reader": "opus"}]}

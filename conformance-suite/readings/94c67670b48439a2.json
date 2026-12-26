@@ -4,8 +4,10 @@
   {"id": "indirect", "text": "a recursive program may call itself indirectly", "observable": "yes", "restricts": "no"},
   {"id": "data", "text": "its internal data is initialized as 14.6.2 describes", "observable": "yes", "restricts": "no"},
   {"id": "contained-data", "text": "so is that of the programs it contains", "observable": "yes", "restricts": "no"},
-  {"id": "clause", "text": "the attribute is attained by the RECURSIVE clause: a program without it is not recursive", "observable": "yes", "restricts": "no"}],
+  {"id": "clause", "text": "the attribute is attained by the RECURSIVE clause: a program without it is not recursive", "observable": "yes", "restricts": "no"},
+  {"id": "recursive-call-local-storage-initial", "text": "the program's internal data is initialized: automatic data is in its initial state at each recursive activation", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb133_recursive_containee", "test-digest": "afd6c5438d954018", "shows": ["indirect", "contained-data"], "how": "read", "reader": "opus"},
+  {"test": "recursive_ws", "test-digest": "5bfdd90c5edf5dad", "shows": ["recursive-call-local-storage-initial"], "how": "read", "reader": "opus"},
   {"test": "scope_8_6_5-p4", "test-digest": "462643166ac113a6", "shows": ["direct", "data"], "how": "read", "reader": "opus"},
   {"test": "scope_containing_definition", "test-digest": "9ac4d0740df65dc0", "shows": ["direct", "clause"], "how": "read", "reader": "opus"}]}

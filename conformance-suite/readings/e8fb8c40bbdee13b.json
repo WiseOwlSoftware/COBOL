@@ -1,5 +1,7 @@
 {"rule-digest": "e8fb8c40bbdee13b",
  "parts": [
-  {"id": "rule", "text": "a LINE NEXT PAGE sequence alone follows the rules of NP R", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "a LINE NEXT PAGE sequence alone follows the rules of NP R", "observable": "yes", "restricts": "no"},
+  {"id": "np-alone-line-would-fit", "text": "'NP' alone takes the same presentation rules as 'NP R': the group goes to the next page although its line would fit on the current one", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIII_3_10_4-p1", "test-digest": "a1dbd86f6521ac28", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_3_10_4-p1", "test-digest": "a1dbd86f6521ac28", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_line_sum_forms_85", "test-digest": "d754b9c25ab9ef74", "shows": ["np-alone-line-would-fit"], "how": "read", "reader": "opus"}]}

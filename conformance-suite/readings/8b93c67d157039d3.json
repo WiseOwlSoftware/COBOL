@@ -7,15 +7,19 @@
   {"id": "a-first", "text": "NEXT PAGE with the first operand of several is accepted", "observable": "yes", "restricts": "no"},
   {"id": "b-middle", "text": "b) an absolute operand after a relative one is refused also when the clause begins with an absolute operand", "observable": "yes", "restricts": "yes"},
   {"id": "c-later", "text": "c) a third integer-1 that is less than the second is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "c-equal", "text": "c) ascending: two equal integer-1 operands are refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "c-equal", "text": "c) ascending: two equal integer-1 operands are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "multiple-line-only-relative-operands", "text": "\"All absolute operands, if present\": a multiple LINE clause with relative operands only", "observable": "yes", "restricts": "no"},
+  {"id": "one-operand-line-with-occurs", "text": "\"If more than one ... operand is specified\", the other side: a LINE clause with one operand, where d) does not apply and OCCURS may stand in the entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_33_2-10", "test-digest": "bcea2bcecaba22fe", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_35_3-10", "test-digest": "0b3cb91c0b31b244", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-line-clause-paged-2002-legal", "test-digest": "b8fd75495b3e7d57", "shows": ["a-first"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-clause-repeated-legal", "test-digest": "2ba81b082b85a8f9", "shows": ["one-operand-line-with-occurs"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-multiple-next-page-second-operand-flagged", "test-digest": "b884f140c5057ba1", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-multiple-not-ascending-flagged", "test-digest": "231f37880f0a10c2", "shows": ["c"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-multiple-relative-before-absolute-flagged", "test-digest": "1dba7a252846478f", "shows": ["b"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-multiple-with-occurs-flagged", "test-digest": "6c439c80f1349c54", "shows": ["d"], "how": "read", "reader": "opus"},
   {"test": "line-multiple-absolute-after-a-relative-in-the-middle", "test-digest": "506dd71fe668c654", "shows": ["b", "b-middle"], "how": "read", "reader": "opus"},
   {"test": "line-multiple-third-operand-not-ascending", "test-digest": "b18fb57a0f9c1c27", "shows": ["c", "c-later"], "how": "read", "reader": "opus"},
-  {"test": "line-multiple-two-equal-absolute-operands", "test-digest": "e095bdcc8ca835dd", "shows": ["c", "c-equal"], "how": "read", "reader": "opus"}]}
+  {"test": "line-multiple-two-equal-absolute-operands", "test-digest": "e095bdcc8ca835dd", "shows": ["c", "c-equal"], "how": "read", "reader": "opus"},
+  {"test": "multiple_line_clause_and_page_fit", "test-digest": "fab022e95bf7cc55", "shows": ["multiple-line-only-relative-operands"], "how": "read", "reader": "opus"}]}

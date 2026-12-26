@@ -6,7 +6,8 @@
   {"id": "outside-2", "text": "data-name-2 outside the record description entries of the file", "observable": "yes", "restricts": "yes"},
   {"id": "same-category", "text": "All occurrences of data-name-2 shall be of the same category", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric", "text": "a key of category alphanumeric is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "national", "text": "a key of category national is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "national", "text": "a key of category national is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "alternate-source-items-national", "text": "data-name-2 is defined as a data item of category national", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-12_4_5_6_3-2", "test-digest": "8133461b583e3529", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "alternate-key-source-numeric", "test-digest": "974d0c978126d95a", "shows": ["category-2"], "how": "read", "reader": "opus"},
@@ -20,4 +21,5 @@
   {"test": "pb743-alternate-key-mixed-categories", "test-digest": "b28d60ae6af719eb", "shows": ["same-category"], "how": "read", "reader": "opus"},
   {"test": "pb743-alternate-key-mixed-categories-control", "test-digest": "fdaa6f58a7d9a324", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb743-alternate-key-numeric", "test-digest": "05779019eac9771a", "shows": ["category-1"], "how": "read", "reader": "opus"},
-  {"test": "pb743-alternate-key-numeric-control", "test-digest": "c17159ab44523b0c", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}
+  {"test": "pb743-alternate-key-numeric-control", "test-digest": "c17159ab44523b0c", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "record_key_name_has_the_class_of_its_items", "test-digest": "18f9188a823e852c", "shows": ["alternate-source-items-national"], "how": "read", "reader": "opus"}]}

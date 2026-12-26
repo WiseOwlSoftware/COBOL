@@ -10,7 +10,8 @@
   {"id": "reset-name", "text": "RESET ON data-name-3", "observable": "yes", "restricts": "no"},
   {"id": "reset-final", "text": "RESET ON FINAL", "observable": "yes", "restricts": "no"},
   {"id": "on", "text": "the optional word ON of the RESET phrase left out", "observable": "yes", "restricts": "no"},
-  {"id": "rounded", "text": "ROUNDED", "observable": "yes", "restricts": "no"}],
+  {"id": "rounded", "text": "ROUNDED", "observable": "yes", "restricts": "no"},
+  {"id": "sum-repeated-each-own-upon", "text": "the repeated group { SUM OF {addend} ... [ UPON {data-name-2} ... ] } ...: an UPON phrase in each of two SUMs of one clause, and an UPON phrase after a SUM with more than one addend", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-FMT-13_18_54_1", "test-digest": "c15f10830c1b239b", "shows": ["identifier-1", "of", "on", "rounded"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_54_3-1", "test-digest": "5a3069e375108be8", "shows": ["identifier-1", "sums", "of"], "how": "read", "reader": "opus"},
@@ -18,6 +19,7 @@
   {"test": "SR-13_18_54_3-6", "test-digest": "f565663d5cedb8d0", "shows": ["expression"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_54_3-7", "test-digest": "00a9d5e5e25fa0d6", "shows": ["identifier-1", "of", "upon"], "how": "read", "reader": "opus"},
   {"test": "g2sum01_sum_cd_addends_timing-ws", "test-digest": "934158a5b4431824", "shows": ["data-name-1", "identifier-1", "expression", "addends", "sums", "of", "upon"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf09_09", "test-digest": "9aae915ea31ebd07", "shows": ["sum-repeated-each-own-upon"], "how": "read", "reader": "opus"},
   {"test": "pb4552_report_sum_upon_reset_rounded", "test-digest": "36ff605742532761", "shows": ["identifier-1", "sums", "upon", "reset-final", "rounded"], "how": "read", "reader": "opus"},
   {"test": "pb5079-next-group-without-line-legal", "test-digest": "923c45fb175663fa", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5079-reset-higher-control", "test-digest": "0dfe5def6ee3dd28", "shows": ["identifier-1", "of", "reset-final"], "how": "read", "reader": "opus"},

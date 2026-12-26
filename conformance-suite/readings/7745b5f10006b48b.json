@@ -1,9 +1,11 @@
 {"rule-digest": "7745b5f10006b48b",
  "parts": [
   {"id": "read", "text": "after the successful execution of a READ statement", "observable": "yes", "restricts": "no"},
-  {"id": "return", "text": "after the successful execution of a RETURN statement", "observable": "yes", "restricts": "no"}],
+  {"id": "return", "text": "after the successful execution of a RETURN statement", "observable": "yes", "restricts": "no"},
+  {"id": "random-read-sets-record-length", "text": "after the successful execution of a READ statement in the random form (by key), data-name-1 indicates the number of bytes in the record just read", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_f18_03-use-85", "test-digest": "39773a212dc3a241", "shows": ["read", "return"], "how": "read", "reader": "opus"},
+  {"test": "l1c25_rewrite_length_differs", "test-digest": "7bd0b1054a140be9", "shows": ["random-read-sets-record-length"], "how": "read", "reader": "opus"},
   {"test": "pb339_into_current_record_2023", "test-digest": "0f42e698756e4b23", "shows": ["read", "return"], "how": "read", "reader": "opus"},
   {"test": "pb5658_sd_depending_subscripted", "test-digest": "6d61ea2316c01592", "shows": ["return"], "how": "read", "reader": "opus"},
   {"test": "pb721_zero_length_record", "test-digest": "0330d44ed52415c2", "shows": ["read"], "how": "read", "reader": "opus"}]}

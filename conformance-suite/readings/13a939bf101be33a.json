@@ -10,8 +10,10 @@
   {"id": "by-varying", "text": "the operand of BY in the VARYING phrase is identified each time it is used", "observable": "yes", "restricts": "no"},
   {"id": "by-after", "text": "the operand of BY in the AFTER phrase is identified each time it is used", "observable": "yes", "restricts": "no"},
   {"id": "condition-1", "text": "the operands of condition-1 are identified each time it is tested", "observable": "yes", "restricts": "no"},
-  {"id": "condition-2", "text": "the operands of condition-2 are identified each time it is tested", "observable": "yes", "restricts": "no"}],
+  {"id": "condition-2", "text": "the operands of condition-2 are identified each time it is tested", "observable": "yes", "restricts": "no"},
+  {"id": "varying-item-from-index-name", "text": "the initialization value is the occurrence number corresponding to the value of the index referenced by the index-name of the FROM phrase, where the induction variable is a data item", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-14_9_28_3-5", "test-digest": "25dde36c35b639fb", "shows": ["varying-item-from-index-name"], "how": "read", "reader": "opus"},
   {"test": "g2prf21_varying_sequence", "test-digest": "48252870e3b4f32c", "shows": ["default", "initial-identifier", "initial-literal", "from", "by-varying", "by-after"], "how": "read", "reader": "opus"},
   {"test": "pb436_varying_after_from_outer", "test-digest": "378ba36b869ae46e", "shows": ["initial-identifier", "initial-index", "initial-literal"], "how": "read", "reader": "opus-24"},
   {"test": "pb437_varying_operand_windows", "test-digest": "78ad3d3f02f29d98", "shows": ["initial-identifier", "from", "by-varying"], "how": "read", "reader": "opus"},

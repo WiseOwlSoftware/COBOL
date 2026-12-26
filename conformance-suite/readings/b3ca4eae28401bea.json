@@ -1,5 +1,7 @@
 {"rule-digest": "b3ca4eae28401bea",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "comma-without-decimal-point-clause-85", "text": "the character , as comma, next to its meaning decimal point", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-III_2-T7_10", "test-digest": "0e1fa475f6e61511", "shows": ["comma-without-decimal-point-clause-85"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-III_2-T7_7", "test-digest": "ff871fb7b8ee4442", "shows": ["rule"], "how": "read", "reader": "opus"}]}

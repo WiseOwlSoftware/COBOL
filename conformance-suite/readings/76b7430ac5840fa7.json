@@ -3,13 +3,14 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "other-pair", "text": "the same file-name-2 with two exception-names is two pairs and is accepted", "observable": "yes", "restricts": "no"},
   {"id": "division", "text": "the same pair in a USE statement of each of two procedure divisions is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "same-exception-name-2-another", "text": "the same exception-name-2 with another file-name-2 is another pair and is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "same-exception-name-2-another", "text": "the same exception-name-2 with another file-name-2 is another pair and is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "use-pair-twice-one-statement-2023", "text": "the same pair twice in one USE statement, which is not more than one USE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-14_9_45_3-3", "test-digest": "05876de0438d6a17", "shows": ["other-pair"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_49_3-14", "test-digest": "25d1595b629d1655", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2_use_file_phrase_ec_i_o", "test-digest": "7c4d7285f7d16f0d", "shows": ["other-pair"], "how": "read", "reader": "opus"},
   {"test": "l1-use-sr14-pair-in-two-statements", "test-digest": "c33d941d09126c5a", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1_use_sr14_bare_name_repeated", "test-digest": "eb68745d8d44dd45", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "l1_use_sr14_pair_twice_one_statement", "test-digest": "d545d19aeaf0f7e3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_use_sr14_pair_twice_one_statement", "test-digest": "d545d19aeaf0f7e3", "shows": ["use-pair-twice-one-statement-2023"], "how": "read", "reader": "opus"},
   {"test": "use-file-and-exception-once-refusal-control", "test-digest": "88c7b2cee96b0a50", "shows": ["same-exception-name-2-another"], "how": "read", "reader": "opus"},
   {"test": "use_phrases_once_in_each_procedure_division", "test-digest": "03efada0819bf5cc", "shows": ["division"], "how": "read", "reader": "opus"}]}

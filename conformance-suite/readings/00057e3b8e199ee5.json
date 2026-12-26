@@ -2,7 +2,9 @@
  "parts": [
   {"id": "first", "text": "the first GENERATE saves the control data items", "observable": "yes", "restricts": "no"},
   {"id": "later", "text": "later GENERATE statements test them for a change, and a change is a control break", "observable": "yes", "restricts": "no"},
-  {"id": "highest", "text": "where several items change, the break is that of the highest level", "observable": "yes", "restricts": "no"}],
+  {"id": "highest", "text": "where several items change, the break is that of the highest level", "observable": "yes", "restricts": "no"},
+  {"id": "break-at-generate-report-name", "text": "\"On subsequent executions of all GENERATE statements for that report\" the controls are tested: a later GENERATE of another form or group than the first", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf35_01", "test-digest": "43ddf9bc76c450f3", "shows": ["first", "later", "highest"], "how": "read", "reader": "opus"},
-  {"test": "rw85-levels-of-four-controls", "test-digest": "d028667307646fa7", "shows": ["later"], "how": "read", "reader": "opus"}]}
+  {"test": "rw85-levels-of-four-controls", "test-digest": "d028667307646fa7", "shows": ["later"], "how": "read", "reader": "opus"},
+  {"test": "w85_l1c12_generate_detail_and_summary", "test-digest": "4a45332e3fdc7f37", "shows": ["break-at-generate-report-name"], "how": "read", "reader": "opus"}]}

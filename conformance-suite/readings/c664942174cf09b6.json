@@ -6,7 +6,8 @@
   {"id": "edited-zero", "text": "no digit position at all is refused for category numeric-edited", "observable": "yes", "restricts": "yes"},
   {"id": "limits", "text": "31 digit positions are accepted, numeric and numeric-edited", "observable": "yes", "restricts": "no"},
   {"id": "format-2", "text": "the rule in format 2", "observable": "yes", "restricts": "yes"},
-  {"id": "format-2-accepted", "text": "format 2: 31 digit positions are accepted with the LOCALE phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "format-2-accepted", "text": "format 2: 31 digit positions are accepted with the LOCALE phrase", "observable": "yes", "restricts": "no"},
+  {"id": "float-edited-over-31-digits", "text": "a data item of category numeric-edited that is floating-point, whose character-string-1 describes more than 31 digit positions, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_3-11", "test-digest": "88dcd45fbd00a759", "shows": ["numeric-zero"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_38_2-9", "test-digest": "3c00bb2e7718478b", "shows": ["edited-zero"], "how": "read", "reader": "opus"},

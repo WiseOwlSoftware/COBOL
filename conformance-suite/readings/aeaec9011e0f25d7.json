@@ -5,8 +5,10 @@
   {"id": "national", "text": "with a national literal; N(length) is implied", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "a zero-length literal does not permit the omission", "observable": "yes", "restricts": "yes"},
   {"id": "numeric-literal-refused", "text": "may be omitted for an elementary item when an alphanumeric, boolean, or national literal that is not a zero-length literal is specified [numeric literal refused]", "observable": "yes", "restricts": "yes"},
-  {"id": "table-format", "text": "may be omitted when the literal is specified in the data-item format of the VALUE clause [a literal in the table format does not permit the omission]", "observable": "yes", "restricts": "yes"}],
+  {"id": "table-format", "text": "may be omitted when the literal is specified in the data-item format of the VALUE clause [a literal in the table format does not permit the omission]", "observable": "yes", "restricts": "yes"},
+  {"id": "implied-length-hexadecimal-concatenated", "text": "length is the length of the literal as specified in 8.3.1.2 (8.3.3), Literals: a hexadecimal literal and a concatenation expression", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-13_14_2-9", "test-digest": "ef93a2e2ded2b82e", "shows": ["implied-length-hexadecimal-concatenated"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_16_2-9-3", "test-digest": "9581487c4b6987ff", "shows": ["table-format"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_16_2-9-3-control", "test-digest": "27c5ca23cf688bc1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_16_2-9-3-ok", "test-digest": "8dc23cc4b472a7a2", "shows": [], "how": "read", "reader": "opus"},

@@ -2,13 +2,14 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "every-entry-beside-a-line", "text": "Every elementary entry with a COLUMN clause but no LINE clause shall be subordinate to an entry with a LINE clause [every entry beside a line]", "observable": "yes", "restricts": "yes"},
-  {"id": "column-entry-accepted-when-line", "text": "a COLUMN entry accepted when its LINE clause is two levels up (an intermediate group without LINE)", "observable": "yes", "restricts": "no"}],
+  {"id": "column-entry-accepted-when-line", "text": "a COLUMN entry accepted when its LINE clause is two levels up (an intermediate group without LINE)", "observable": "yes", "restricts": "no"},
+  {"id": "column-with-own-line-accepted", "text": "an elementary entry with a COLUMN clause that has a LINE clause itself need not be subordinate to an entry with a LINE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_13_2-9", "test-digest": "824e12962800cec5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_15_3-9", "test-digest": "8ff8e38277dffce6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-column-without-line", "test-digest": "05bb4b34dd0126e6", "shows": ["rule", "every-entry-beside-a-line"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-column-without-line-control", "test-digest": "404a4809ea7acde2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1224-report-column-without-line", "test-digest": "ab6be8674accb22f", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1224-report-column-without-line-ok", "test-digest": "25f03a1551a2d268", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1224-report-column-without-line-ok", "test-digest": "25f03a1551a2d268", "shows": ["column-with-own-line-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb1288_report_entry_placement", "test-digest": "42ec7e33a0391f14", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5426-four-hierarchic-levels-legal", "test-digest": "87e901cb5de8d69e", "shows": ["column-entry-accepted-when-line"], "how": "read", "reader": "opus"}]}

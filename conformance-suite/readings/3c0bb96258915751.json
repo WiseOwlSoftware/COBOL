@@ -2,7 +2,8 @@
  "parts": [
   {"id": "entry", "text": "this entry shall not contain a VALUE clause", "observable": "yes", "restricts": "yes"},
   {"id": "subordinate", "text": "nor any entry subordinate to it", "observable": "yes", "restricts": "yes"},
-  {"id": "level-88", "text": "unless that VALUE clause is specified in an entry with the level-number 88", "observable": "yes", "restricts": "no"}],
+  {"id": "level-88", "text": "unless that VALUE clause is specified in an entry with the level-number 88", "observable": "yes", "restricts": "no"},
+  {"id": "value-two-levels-below-redefines", "text": "any entry subordinate to it: a VALUE clause in an entry two levels below the redefining entry, the group between them without REDEFINES", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_18_44_3-9", "test-digest": "22f81681f3ad8ac5", "shows": ["level-88"], "how": "read", "reader": "sonnet"},
   {"test": "g2-redefines-cd-record-storage", "test-digest": "dc4cf7900fa473c9", "shows": ["level-88"], "how": "read", "reader": "sonnet"},
@@ -13,4 +14,5 @@
   {"test": "pb550_redefines_value_placement", "test-digest": "efb5c4a947156596", "shows": ["level-88"], "how": "read", "reader": "opus"},
   {"test": "redefines-value-in-subordinate-entry", "test-digest": "95d78f800c5fb10e", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "redefines_group_without_subordinate_value", "test-digest": "772f10ab7d9ac531", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "redefines_without_a_value_clause", "test-digest": "ca674c5b8c048c50", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "redefines_without_a_value_clause", "test-digest": "ca674c5b8c048c50", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "value-two-levels-below-a-redefines-clause-85-at-2002", "test-digest": "293cf443cb13a756", "shows": ["value-two-levels-below-redefines"], "how": "read", "reader": "opus"}]}

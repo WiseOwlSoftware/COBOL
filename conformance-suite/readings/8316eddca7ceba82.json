@@ -4,10 +4,12 @@
   {"id": "format-1", "text": "a format 1 entry with USAGE has a printable item below it", "observable": "yes", "restricts": "yes"},
   {"id": "format-2", "text": "a format 2 entry with USAGE has a printable item below it", "observable": "yes", "restricts": "yes"},
   {"id": "at-least-one", "text": "one printable item below a format 1 or 2 entry is enough; its other entries need none", "observable": "yes", "restricts": "no"},
-  {"id": "format-3-source", "text": "a format 3 entry with USAGE and SOURCE and without COLUMN is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-3-source", "text": "a format 3 entry with USAGE and SOURCE and without COLUMN is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "usage-over-nested-printable-item", "text": "the USAGE clause appears in a format 1 entry and the subordinate entries that define the printable items stand two levels below it, under format 2 entries", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-XIII_3_9_3-8", "test-digest": "565428a9fee8fedb", "shows": ["format-3"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XIII_3_9_3-8-control", "test-digest": "867f8badacd9d36a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f10_02", "test-digest": "3d6c9bdcdb903cc0", "shows": ["usage-over-nested-printable-item"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-usage-in-group-with-no-printable-item", "test-digest": "d3f455b4ad124e3c", "shows": ["format-1"], "how": "read", "reader": "opus"},
   {"test": "r85-usage-in-group-with-no-printable-item-control", "test-digest": "d3eeb618c4c891a0", "shows": ["at-least-one"], "how": "read", "reader": "opus"},

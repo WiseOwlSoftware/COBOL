@@ -3,10 +3,14 @@
   {"id": "sections", "text": "the format with sections and declaratives", "observable": "yes", "restricts": "no"},
   {"id": "paragraphs", "text": "the format with paragraphs alone", "observable": "yes", "restricts": "no"},
   {"id": "conform", "text": "another body is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "sections-plain", "text": "the format with sections, without the DECLARATIVES portion and without segment-numbers", "observable": "yes", "restricts": "no"}],
+  {"id": "sections-plain", "text": "the format with sections, without the DECLARATIVES portion and without segment-numbers", "observable": "yes", "restricts": "no"},
+  {"id": "paragraph-without-a-sentence", "text": "[sentence] left out: a paragraph-name with no sentence", "observable": "yes", "restricts": "no"},
+  {"id": "declarative-section-without-paragraph", "text": "format 1: the paragraph after the USE statement of a declarative section left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-IV_6_4_1_2-p3", "test-digest": "87ed12e7d8259d9b", "shows": ["paragraph-without-a-sentence"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_6_4_1_4_2-p1", "test-digest": "2630443c7f1e7b29", "shows": ["sections"], "how": "read", "reader": "opus"},
   {"test": "pb440_perform_empty_range_85", "test-digest": "5459d09f8dd9212a", "shows": ["sections-plain"], "how": "read", "reader": "opus"},
   {"test": "pb5924-pd-body-leading-sentence-85", "test-digest": "c43ad87f73fa0e9b", "shows": ["conform"], "how": "read", "reader": "opus"},
   {"test": "pb5924-pd-body-leading-sentence-85-control", "test-digest": "3093436c9083cf62", "shows": ["paragraphs"], "how": "read", "reader": "opus"},
-  {"test": "pb7028_next_executable_statement_85", "test-digest": "f435f1f5ca151d87", "shows": ["paragraphs"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7028_next_executable_statement_85", "test-digest": "f435f1f5ca151d87", "shows": ["paragraphs"], "how": "read", "reader": "opus"},
+  {"test": "use-sequential-placement-refusal-control-85", "test-digest": "5861d2f25c4c0db7", "shows": ["declarative-section-without-paragraph"], "how": "read", "reader": "opus"}]}

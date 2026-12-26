@@ -1,7 +1,9 @@
 {"rule-digest": "0d0a652680e0cc83",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "report-in-same-program-local-fd", "text": "report-name-1 is not defined in a containing program: the file description entry needs no GLOBAL clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "generate-contained-report-file-not-global", "test-digest": "3cc83a077b0ef0b9", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "initiate-contained-report-local-fd", "test-digest": "783d2a4fe14d8064", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1-generate-report-name-no-control-ok", "test-digest": "e3dce73dafecd2be", "shows": ["report-in-same-program-local-fd"], "how": "read", "reader": "opus", "places": 3},
   {"test": "r02-terminate-container-report-file-not-global", "test-digest": "caa3a84a1dfb6d24", "shows": ["rule"], "how": "read", "reader": "opus"}]}

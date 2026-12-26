@@ -1,8 +1,10 @@
 {"rule-digest": "3bc24307f93c8e6d",
  "parts": [
   {"id": "data-name-1", "text": "the location of data-name-1 in one record holds for every record", "observable": "yes", "restricts": "no"},
-  {"id": "data-name-2", "text": "the locations of the data-name-2 items in one record hold for every record", "observable": "yes", "restricts": "no"}],
+  {"id": "data-name-2", "text": "the locations of the data-name-2 items in one record hold for every record", "observable": "yes", "restricts": "no"},
+  {"id": "alternate-key-in-later-record", "text": "the byte positions referenced by data-name-1 in any one record description entry, here not the first one, are keys for all other record description entries of the file", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-12_3_4_5_3-5", "test-digest": "3db8cd2505f7ee45", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-12_4_4_11_3-4", "test-digest": "085bc24796f1d477", "shows": ["alternate-key-in-later-record"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-12_4_4_5_3-5", "test-digest": "9634ec62ce641f4a", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
   {"test": "GR-12_4_5_6_4-5", "test-digest": "68798a3d269ef522", "shows": ["data-name-1"], "how": "read", "reader": "opus"}]}

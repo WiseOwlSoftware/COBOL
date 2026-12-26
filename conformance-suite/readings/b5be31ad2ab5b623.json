@@ -5,9 +5,11 @@
   {"id": "nat", "text": "a national data item", "observable": "yes", "restricts": "no"},
   {"id": "alnum-lit", "text": "an alphanumeric literal", "observable": "yes", "restricts": "no"},
   {"id": "nat-lit", "text": "a national literal", "observable": "yes", "restricts": "no"},
-  {"id": "refuse", "text": "an argument-1 of another class is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "refuse", "text": "an argument-1 of another class is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "substitute-argument-1-function-identifier", "text": "argument-1 is an identifier that is not a data item (a function-identifier)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "argument_classes_of_character_functions", "test-digest": "c56719ff5580a9f5", "shows": ["alph", "alnum", "nat", "nat-lit"], "how": "read", "reader": "opus"},
   {"test": "one_class_of_the_arguments_of_trim_and_substitute", "test-digest": "bcf0b4fd08287f86", "shows": ["alnum", "nat"], "how": "read", "reader": "opus"},
   {"test": "pb81_substitute_table_all", "test-digest": "23ebe21b61ae31b7", "shows": ["alnum-lit"], "how": "read", "reader": "opus"},
-  {"test": "substitute-numeric-argument-1", "test-digest": "aa641b5d9f17821b", "shows": ["refuse"], "how": "read", "reader": "opus"}]}
+  {"test": "substitute-numeric-argument-1", "test-digest": "aa641b5d9f17821b", "shows": ["refuse"], "how": "read", "reader": "opus"},
+  {"test": "substitute_arguments_of_zero_length", "test-digest": "f0f872e3446b5b99", "shows": ["substitute-argument-1-function-identifier"], "how": "read", "reader": "opus"}]}

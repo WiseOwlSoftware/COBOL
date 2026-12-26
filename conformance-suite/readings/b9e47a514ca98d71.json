@@ -5,10 +5,14 @@
   {"id": "lock", "text": "WITH LOCK and WITH NO LOCK", "observable": "yes", "restricts": "no"},
   {"id": "invalid", "text": "INVALID KEY and NOT INVALID KEY; RECORD written", "observable": "yes", "restricts": "no"},
   {"id": "without-with", "text": "LOCK and NO LOCK without the optional word WITH", "observable": "yes", "restricts": "no"},
-  {"id": "without-key", "text": "INVALID and NOT INVALID without the optional word KEY", "observable": "yes", "restricts": "no"}],
+  {"id": "without-key", "text": "INVALID and NOT INVALID without the optional word KEY", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite-not-phrase-first", "text": "the choice indicators: NOT INVALID KEY before INVALID KEY (§2002:5.1.5.3, the alternatives in any order)", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite-one-key-phrase-alone", "text": "INVALID KEY alone and NOT INVALID KEY alone, the other alternative left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_33_1", "test-digest": "d827af6513074d83", "shows": ["record"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_33_3-10-2", "test-digest": "844bef9f2d338a98", "shows": ["record", "retry"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_33_3-11", "test-digest": "9e5c8dfc9f4f3de8", "shows": ["lock", "without-with"], "how": "read", "reader": "opus"},
+  {"test": "l1c26_rewrite_relative_invalid_key-use-85", "test-digest": "c79814b4e95916c4", "shows": ["rewrite-one-key-phrase-alone"], "how": "read", "reader": "opus"},
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "1ed4ba2eef736688", "shows": ["rewrite-not-phrase-first"], "how": "read", "reader": "opus"},
   {"test": "pb5579_rewrite_file_2002", "test-digest": "769ac4992de29a67", "shows": ["record", "invalid"], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "7b05db32e7a44fce", "shows": ["record", "invalid", "without-key"], "how": "read", "reader": "opus"}]}

@@ -26,7 +26,8 @@
   {"id": "a-ph-above", "text": "a) a page heading, no report heading on its page, above the HEADING integer is above its limit", "observable": "yes", "restricts": "no"},
   {"id": "footing-below-lowest-of-two-headings", "text": "d) 4. the lowest-level control heading with an OR PAGE phrase at the level of the control footing or higher, where two headings qualify (each listed report with a control footing has one)", "observable": "yes", "restricts": "yes"},
   {"id": "next-higher-of-two-control-headings", "text": "d) 2. the line following the last line of the NEXT higher-level control heading, where two headings are higher (each listed report has one higher heading)", "observable": "yes", "restricts": "yes"},
-  {"id": "report-footing-on-the-page-footing", "text": "g) the upper limit of a report footing that shares its page is the line following the last line of the page footing, if one is specified (the listed refusal stands on the FOOTING line, above both limits)", "observable": "yes", "restricts": "yes"}],
+  {"id": "report-footing-on-the-page-footing", "text": "g) the upper limit of a report footing that shares its page is the line following the last line of the page footing, if one is specified (the listed refusal stands on the FOOTING line, above both limits)", "observable": "yes", "restricts": "yes"},
+  {"id": "report-footing-limit-without-page-footing", "text": "g) a report footing not on a page by itself, no page footing defined: the upper limit is FOOTING + 1, so a line at FOOTING is above it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-13_16_55_3-7", "test-digest": "6157e452d0207482", "shows": ["a-rh", "b", "c"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_57_4-7", "test-digest": "908fd0bf12b272ce", "shows": ["a-ph", "c"], "how": "read", "reader": "opus"},
@@ -35,6 +36,7 @@
   {"test": "g2-type-group-lower-limits", "test-digest": "93e7e7779e9a6621", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-type-page-groups-page-limit", "test-digest": "00f9c2e43a508afe", "shows": ["a-ph", "e"], "how": "read", "reader": "opus"},
   {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["a-rh", "a-ph", "b", "c", "g-pf"], "how": "read", "reader": "opus"},
+  {"test": "page-report-footing-on-the-footing-line", "test-digest": "e8a6fe04206eecce", "shows": ["report-footing-limit-without-page-footing"], "how": "read", "reader": "opus"},
   {"test": "page_regions_of_each_group_type", "test-digest": "ca12547bc2cbb20e", "shows": ["a-ph", "c", "e", "a-ph-value"], "how": "read", "reader": "opus"},
   {"test": "pb1270-page-footing-above-footing-plus-1", "test-digest": "b0db1a1ef0f5d843", "shows": ["e", "e-above"], "how": "read", "reader": "opus"},
   {"test": "pb1270-page-footing-above-footing-plus-1-control", "test-digest": "eb8800a3fd83f718", "shows": ["e"], "how": "read", "reader": "opus"},

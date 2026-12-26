@@ -1,7 +1,9 @@
 {"rule-digest": "4da0919c2fd82425",
  "parts": [
   {"id": "executed", "text": "without the end-of-page condition the NOT END-OF-PAGE statements are executed and control passes to the end of the WRITE", "observable": "yes", "restricts": "no"},
-  {"id": "transfer", "text": "an explicit transfer of control in the NOT END-OF-PAGE phrase is followed", "observable": "yes", "restricts": "no"}],
+  {"id": "transfer", "text": "an explicit transfer of control in the NOT END-OF-PAGE phrase is followed", "observable": "yes", "restricts": "no"},
+  {"id": "not-eop-after-unsuccessful-write", "text": "the WRITE statement with the NOT END-OF-PAGE phrase is not successful (\"during the successful execution\"): imperative-statement-2 is not executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-24", "test-digest": "1234b77a9a14b898", "shows": ["executed", "transfer"], "how": "read", "reader": "opus"},
-  {"test": "l1c37_write_eop_spelling", "test-digest": "a9c15a9a9fe3e4a9", "shows": ["executed"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c37_write_eop_spelling", "test-digest": "a9c15a9a9fe3e4a9", "shows": ["executed"], "how": "read", "reader": "opus"},
+  {"test": "write_unsuccessful_executes_no_end_of_page_phrase", "test-digest": "98e258d7f435e225", "shows": ["not-eop-after-unsuccessful-write"], "how": "read", "reader": "opus"}]}

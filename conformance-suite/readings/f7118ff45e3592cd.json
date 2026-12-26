@@ -5,9 +5,11 @@
   {"id": "page", "text": "present again after a page advance", "observable": "yes", "restricts": "no"},
   {"id": "break", "text": "present again after a control break", "observable": "yes", "restricts": "no"},
   {"id": "indicate-after-minor-and-major-break", "text": "the item is printed again after any control break, in a report with more than one control: after a break of the minor control alone and after a break of the major control (every listed test has one control)", "observable": "yes", "restricts": "no"},
-  {"id": "report-without-control-clause-item", "text": "a report without a CONTROL clause: the item is present after INITIATE and absent afterwards", "observable": "yes", "restricts": "no"}],
+  {"id": "report-without-control-clause-item", "text": "a report without a CONTROL clause: the item is present after INITIATE and absent afterwards", "observable": "yes", "restricts": "no"},
+  {"id": "own-generate-causes-page-advance", "text": "b) the first GENERATE for the detail group after a page advance, where the detail itself does not fit and brings about the page advance", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-13_18_28_3-1", "test-digest": "2403f7a6f05e3303", "shows": ["effect", "initiate", "page", "break"], "how": "read", "reader": "opus"},
+  {"test": "group_indicate_after_each_event", "test-digest": "c2846a4b53905b1a", "shows": ["own-generate-causes-page-advance"], "how": "read", "reader": "opus"},
   {"test": "group_indicate_minor_and_major_break_85", "test-digest": "258927597d2d4ffc", "shows": ["effect", "break", "indicate-after-minor-and-major-break"], "how": "read", "reader": "opus"},
   {"test": "pb5251_group_indicate_items_out_of_column_order", "test-digest": "71ab5414b2858d81", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5495_group_indicate_only_line", "test-digest": "c1e450c4453fcb82", "shows": ["effect", "report-without-control-clause-item"], "how": "read", "reader": "opus"}]}

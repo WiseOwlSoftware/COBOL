@@ -8,7 +8,8 @@
   {"id": "at-largest", "text": "a record exactly as large as the largest record of file-name-3 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "at-fixed", "text": "fixed length records: a record exactly as large as that of file-name-3 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "later-description", "text": "the size of the records of file-name-1: only a later record description of the sort file is larger than the record of file-name-3", "observable": "yes", "restricts": "yes"},
-  {"id": "later-giving", "text": "a later file of the GIVING phrase has records too short for those of the sort file, the first complies: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-giving", "text": "a later file of the GIVING phrase has records too short for those of the sort file, the first complies: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "giving-largest-not-first-description", "text": "the smallest and the largest record described for file-name-3 are not its first record description", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf33_01", "test-digest": "9408c6fa501e5dfa", "shows": ["fixed-shorter", "at-fixed"], "how": "read", "reader": "opus"},
   {"test": "pb5731_sort_sd_format3_odo_sized_at_maximum", "test-digest": "f936c3662720ded3", "shows": [], "how": "read", "reader": "opus"},
@@ -21,4 +22,5 @@
   {"test": "sort-giving-record-above-largest", "test-digest": "9be1a269786d9d86", "shows": ["largest"], "how": "read", "reader": "opus"},
   {"test": "sort-giving-record-above-largest-control", "test-digest": "8dc739fc372ce6bf", "shows": ["at-smallest", "at-largest"], "how": "read", "reader": "opus"},
   {"test": "sort-giving-record-below-smallest", "test-digest": "a8d0728e78ec8120", "shows": ["smallest"], "how": "read", "reader": "opus"},
-  {"test": "sort-giving-record-below-smallest-control", "test-digest": "f55300405fd0da62", "shows": ["at-smallest", "at-largest"], "how": "read", "reader": "opus"}]}
+  {"test": "sort-giving-record-below-smallest-control", "test-digest": "f55300405fd0da62", "shows": ["at-smallest", "at-largest"], "how": "read", "reader": "opus"},
+  {"test": "sort_giving_file_range_of_its_descriptions-at-85", "test-digest": "77293cffb8eb4b00", "shows": ["giving-largest-not-first-description"], "how": "read", "reader": "opus"}]}

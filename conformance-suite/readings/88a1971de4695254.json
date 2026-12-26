@@ -3,10 +3,12 @@
   {"id": "falloff", "text": "after the last statement of a source element not under another statement's control, an implicit GOBACK (returns to the caller)", "observable": "yes", "restricts": "no"},
   {"id": "empty-program", "text": "a program without procedure statements does an implicit GOBACK", "observable": "yes", "restricts": "no"},
   {"id": "empty-method", "text": "so does a method", "observable": "yes", "restricts": "no"},
-  {"id": "empty-function", "text": "so does a function", "observable": "yes", "restricts": "no"}],
+  {"id": "empty-function", "text": "so does a function", "observable": "yes", "restricts": "no"},
+  {"id": "last-procedure-under-control", "text": "the last statement of the source element in a procedure that IS being executed under the control of some other statement: no implicit GOBACK, control returns to that statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_3-p9-2", "test-digest": "c84b01d9f4c5a6c5", "shows": ["falloff", "empty-program", "empty-method"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_6_3-p9", "test-digest": "771d40618ddcc693", "shows": ["empty-function"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_6_3-2", "test-digest": "a1eb3ced39bc552a", "shows": ["last-procedure-under-control"], "how": "read", "reader": "opus"},
   {"test": "l1_transfer_of_control_implicit", "test-digest": "ee633291738e7ad0", "shows": ["falloff", "empty-program"], "how": "read", "reader": "opus"},
   {"test": "pb3511_implicit_goback_called_program", "test-digest": "174df70e3d03b3fd", "shows": ["falloff"], "how": "read", "reader": "opus"},
   {"test": "pb3511_implicit_goback_go_to_out_of_perform", "test-digest": "ff8ece08b0084d41", "shows": ["falloff"], "how": "read", "reader": "opus"}]}

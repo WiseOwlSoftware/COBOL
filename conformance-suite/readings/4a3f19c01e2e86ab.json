@@ -4,7 +4,9 @@
   {"id": "file-name", "text": "a file-name described with GLOBAL is global", "observable": "yes", "restricts": "no"},
   {"id": "report-name", "text": "a report-name described with GLOBAL is global", "observable": "yes", "restricts": "no"},
   {"id": "subordinate", "text": "data-names subordinate to a global name are global", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "condition-names associated with a global name are global", "observable": "yes", "restricts": "no"}],
+  {"id": "condition", "text": "condition-names associated with a global name are global", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate-names-of-global-report-85", "text": "All data-names subordinate to a global name are global names: the global name is a report-name (a report group, a sum counter)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb369_global_report_use_selection", "test-digest": "ebb4574b95002414", "shows": ["subordinate-names-of-global-report-85"], "how": "read", "reader": "opus"},
   {"test": "pb7033_global_report_scope_85", "test-digest": "42e34615b3538e8d", "shows": ["report-name"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_global_local_names", "test-digest": "fb069f544aa926b1", "shows": ["data-name", "file-name", "subordinate", "condition"], "how": "read", "reader": "opus"}]}

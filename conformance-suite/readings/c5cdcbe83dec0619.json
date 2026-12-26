@@ -2,7 +2,9 @@
  "parts": [
   {"id": "letters", "text": "each lowercase letter becomes the uppercase letter", "observable": "yes", "restricts": "no"},
   {"id": "length", "text": "the length of argument-1", "observable": "yes", "restricts": "no"},
-  {"id": "type", "text": "the type is alphanumeric", "observable": "yes", "restricts": "no"}],
+  {"id": "type", "text": "the type is alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "upper-case-alphabetic-argument-type", "text": "\"The type of this function is alphanumeric\" when argument-1 is of class alphabetic", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1989-RV-A_2_44_1-p1", "test-digest": "23ded841d4436cf9", "shows": ["letters", "type"], "how": "read", "reader": "opus"},
-  {"test": "1989-RV-A_2_44_4-2", "test-digest": "c29bc89a6a2410b3", "shows": ["letters", "length"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-RV-A_2_44_4-2", "test-digest": "c29bc89a6a2410b3", "shows": ["letters", "length"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_5-T22_77", "test-digest": "94de663fcfc1d381", "shows": ["upper-case-alphabetic-argument-type"], "how": "read", "reader": "opus"}]}

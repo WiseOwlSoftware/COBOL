@@ -3,10 +3,12 @@
   {"id": "format-2", "text": "format 2 reads a file in random access mode, and a file in dynamic access mode randomly", "observable": "yes", "restricts": "no"},
   {"id": "format-1-refused", "text": "format 1 for a file in random access mode is refused", "observable": "yes", "restricts": "yes"},
   {"id": "next-refused", "text": "the NEXT phrase, which format 1 alone has, is refused for a file in random access mode", "observable": "yes", "restricts": "yes"},
-  {"id": "not-at-end-refused", "text": "the NOT AT END phrase alone, which format 1 alone has, is refused for a file in random access mode", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-at-end-refused", "text": "the NOT AT END phrase alone, which format 1 alone has, is refused for a file in random access mode", "observable": "yes", "restricts": "yes"},
+  {"id": "dynamic-indexed-read-by-key", "text": "format 2 for a file in dynamic access mode when records are to be retrieved randomly", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_f21_03", "test-digest": "8c106d2546162e74", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "g85_f21_05", "test-digest": "ef72dfd9f453d69e", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "fbed7a77090026bc", "shows": ["dynamic-indexed-read-by-key"], "how": "read", "reader": "opus"},
   {"test": "read-next-on-random-indexed", "test-digest": "31193961bd6fe75b", "shows": ["next-refused"], "how": "read", "reader": "opus"},
   {"test": "read-next-on-random-indexed-control", "test-digest": "5e582e26e7d752c3", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "read-next-on-random-relative", "test-digest": "d76d4baca4f50a90", "shows": ["next-refused"], "how": "read", "reader": "opus"},

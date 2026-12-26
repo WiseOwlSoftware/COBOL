@@ -1,7 +1,9 @@
 {"rule-digest": "e499e5cdff189870",
  "parts": [
   {"id": "omitted", "text": "the OMITTED phrase", "observable": "yes", "restricts": "no"},
-  {"id": "trailing", "text": "a trailing argument that is not written", "observable": "yes", "restricts": "no"}],
+  {"id": "trailing", "text": "a trailing argument that is not written", "observable": "yes", "restricts": "no"},
+  {"id": "omitted-before-a-given-argument", "text": "an OMITTED phrase is specified and an argument follows it: the condition is true for that parameter only", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb133_omitted_args", "test-digest": "e26916f10e399315", "shows": ["omitted", "trailing"], "how": "read", "reader": "opus"},
-  {"test": "pb133_omitted_transitive", "test-digest": "aeb2ef2b718bf443", "shows": ["omitted"], "how": "read", "reader": "opus"}]}
+  {"test": "pb133_omitted_transitive", "test-digest": "aeb2ef2b718bf443", "shows": ["omitted"], "how": "read", "reader": "opus"},
+  {"test": "signature_from_a_prototype_and_from_a_definition", "test-digest": "ab2c1a8bc38137e1", "shows": ["omitted-before-a-given-argument"], "how": "read", "reader": "opus"}]}

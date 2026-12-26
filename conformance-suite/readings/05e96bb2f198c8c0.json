@@ -4,8 +4,10 @@
   {"id": "holds", "text": "a restricted data-pointer contains NULL or the address of a data item of the specified type", "observable": "yes", "restricts": "no"},
   {"id": "restricted", "text": "and only those", "observable": "yes", "restricts": "yes"},
   {"id": "effect", "text": "Each implementor defines the precise effect upon alignment, size, representation and range of values", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR23", "quote": "Each implementor defines the precise effect of the USAGE POINTER clause upon alignment, size, representation, and range of values"},
-  {"id": "a-pointer-restricted-to-another-type-is-refused", "text": "a pointer restricted to another type is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "a-pointer-restricted-to-another-type-is-refused", "text": "a pointer restricted to another type is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "unrestricted-pointer-holds-address", "text": "a data-pointer (USAGE POINTER without type-name-1) may contain the address of a data item", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-13_18_60_3-9", "test-digest": "27cd2e9863ffda04", "shows": ["unrestricted-pointer-holds-address"], "how": "read", "reader": "opus"},
   {"test": "file-record-pointer-keyed-round-trip", "test-digest": "c0878af61d0cd1c1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb153_restricted_pointer", "test-digest": "89dc99df5e617d35", "shows": ["address", "holds"], "how": "read", "reader": "opus"},
   {"test": "pb3817-initialize-replacing-restricted-data-pointer", "test-digest": "a74deed46d72e2ac", "shows": ["restricted"], "how": "read", "reader": "opus"},

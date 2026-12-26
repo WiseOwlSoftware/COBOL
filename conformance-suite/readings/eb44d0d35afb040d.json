@@ -4,10 +4,14 @@
   {"id": "send", "text": "SEND: a count below 1 and one above integer-1 is an error, no action", "observable": "yes", "restricts": "no"},
   {"id": "purge", "text": "PURGE: a count below 1 and one above integer-1 is an error, no action", "observable": "yes", "restricts": "no"},
   {"id": "enable-output", "text": "ENABLE OUTPUT: a count below 1 and one above integer-1 is an error, no action", "observable": "yes", "restricts": "no"},
-  {"id": "disable-output", "text": "DISABLE OUTPUT: a count below 1 and one above integer-1 is an error, no action", "observable": "yes", "restricts": "no"}],
+  {"id": "disable-output", "text": "DISABLE OUTPUT: a count below 1 and one above integer-1 is an error, no action", "observable": "yes", "restricts": "no"},
+  {"id": "destination-count-one-85", "text": "the value of data-name-1 is 1, the lower end of \"the range of 1 through integer-1\": no error of the count is indicated", "observable": "yes", "restricts": "no"},
+  {"id": "destination-count-one-2002", "text": "the value of data-name-1 is 1, the lower end of \"the range of 1 through integer-1\": no error of the count is indicated", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-A_1_2_3-17", "test-digest": "baca4a360d9e27bb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-A_1_2_3-18", "test-digest": "38f1a939923bbd6c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-A_1_2_3-20", "test-digest": "264f44459a0616b9", "shows": ["destination-count-one-2002"], "how": "read", "reader": "opus"},
   {"test": "communication_status_and_error_keys_output", "test-digest": "17e52703e6369709", "shows": ["used", "send", "purge", "enable-output", "disable-output"], "how": "read", "reader": "opus"},
+  {"test": "r85-status-key-of-unknown-names", "test-digest": "3ae9e936fb91a6e7", "shows": ["destination-count-one-85"], "how": "read", "reader": "opus"},
   {"test": "w85_destination_count_outside_the_table", "test-digest": "8ca328a05022c5de", "shows": ["used", "send", "purge", "enable-output", "disable-output"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7175_destination_count_invalid", "test-digest": "69f2cd6e990fc575", "shows": ["send"], "how": "read", "reader": "opus"}]}

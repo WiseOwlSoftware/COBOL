@@ -5,7 +5,8 @@
   {"id": "sort", "text": "of a procedure of a SORT: to the SORT", "observable": "yes", "restricts": "no"},
   {"id": "merge", "text": "of a procedure of a MERGE: to the MERGE", "observable": "yes", "restricts": "no"},
   {"id": "iterate", "text": "the first paragraph of the range is entered again for each iteration", "observable": "yes", "restricts": "no"},
-  {"id": "last-executed", "text": "of several active controlling statements with one last paragraph, control goes to the last executed one", "observable": "yes", "restricts": "no"}],
+  {"id": "last-executed", "text": "of several active controlling statements with one last paragraph, control goes to the last executed one", "observable": "yes", "restricts": "no"},
+  {"id": "use-returns-after-last-paragraph", "text": "under the control of USE, control goes back only from the paragraph that is the last in the range; from an earlier one it goes on to the next", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_3-1", "test-digest": "029c218024974dab", "shows": ["perform", "iterate"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_5_3-3", "test-digest": "8fcff058aa6de082", "shows": ["use"], "how": "read", "reader": "opus"},
@@ -14,4 +15,5 @@
   {"test": "l1c09_sort_merge_procedure_transfer", "test-digest": "65a598f469da783b", "shows": ["sort", "merge"], "how": "read", "reader": "opus"},
   {"test": "pb1148_perform_exit_paragraph_go_to_next", "test-digest": "ed32c48a69a119f4", "shows": ["perform"], "how": "read", "reader": "opus"},
   {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["perform", "sort", "merge"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_perform_through_test_forms_85", "test-digest": "463177958052d941", "shows": ["perform", "iterate"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7030_perform_through_test_forms_85", "test-digest": "463177958052d941", "shows": ["perform", "iterate"], "how": "read", "reader": "opus"},
+  {"test": "strong14_section_and_paragraph_ends", "test-digest": "84a6db3c459a8fe0", "shows": ["use-returns-after-last-paragraph"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,9 @@
 {"rule-digest": "bb5b904d901abb51",
  "parts": [
   {"id": "below", "text": "a receiving item with a subscript less than the current capacity", "observable": "yes", "restricts": "no"},
-  {"id": "equal", "text": "a receiving item with a subscript equal to the current capacity", "observable": "yes", "restricts": "no"}],
+  {"id": "equal", "text": "a receiving item with a subscript equal to the current capacity", "observable": "yes", "restricts": "no"},
+  {"id": "receiving-subscript-zero-dynamic-table", "text": "a receiving item whose subscript does not exceed the current capacity: the result is the same as for a fixed-capacity table, also for a subscript less than one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "dyn_initialized", "test-digest": "67f77fc61379b101", "shows": ["below"], "how": "read", "reader": "opus"},
-  {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["equal"], "how": "read", "reader": "opus"}]}
+  {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["equal"], "how": "read", "reader": "opus"},
+  {"test": "w70c_pb1268_dynamic_table_bound_subscript", "test-digest": "0bd01a665199861b", "shows": ["receiving-subscript-zero-dynamic-table"], "how": "read", "reader": "opus"}]}

@@ -28,9 +28,11 @@
   {"id": "sequential-previous", "text": "sequential: after READ, PREVIOUS gives the preceding record", "observable": "yes", "restricts": "no"},
   {"id": "sequential-none", "text": "sequential: without such a record the at end condition exists", "observable": "yes", "restricts": "no"},
   {"id": "sequential-start-previous", "text": "sequential: after START, PREVIOUS too gives the record selected", "observable": "yes", "restricts": "no"},
-  {"id": "after-random-read-key-phrase", "text": "after a random READ with the KEY phrase naming an alternate key, a sequential READ follows that key of reference", "observable": "yes", "restricts": "no"}],
+  {"id": "after-random-read-key-phrase", "text": "after a random READ with the KEY phrase naming an alternate key, a sequential READ follows that key of reference", "observable": "yes", "restricts": "no"},
+  {"id": "relative-read-without-relative-key", "text": "relative file d): the record is made available unless the RELATIVE KEY clause is specified ...: the clause is not specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_4_5_7_4-1", "test-digest": "39ab079aaef912fe", "shows": ["collating"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_30_4-22", "test-digest": "b28fbf47f8722b40", "shows": ["relative-read-without-relative-key"], "how": "read", "reader": "opus"},
   {"test": "g2_read_selection_fpi", "test-digest": "59edc3d92a462764", "shows": ["duplicate-next", "duplicate-previous", "duplicate-previous-out", "key-size"], "how": "read", "reader": "opus"},
   {"test": "l1_read_indexed_seq_walk", "test-digest": "0b143008f80d0dba", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1_read_key_of_reference", "test-digest": "3560823677e7a4a2", "shows": ["after-random-read-key-phrase"], "how": "read", "reader": "opus"},

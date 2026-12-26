@@ -4,8 +4,10 @@
   {"id": "unsuccessful-read", "text": "sequential access: the immediately previous statement was a READ that was not successful: '43' and unsuccessful", "observable": "yes", "restricts": "no"},
   {"id": "replaces", "text": "a successful REWRITE replaces the record that was accessed by the READ statement", "observable": "yes", "restricts": "no"},
   {"id": "other-access-mode", "text": "random or dynamic access: a REWRITE without a previous READ is successful", "observable": "yes", "restricts": "no"},
-  {"id": "dynamic-access", "text": "dynamic access: a REWRITE without a previous READ is not refused with 43", "observable": "yes", "restricts": "no"}],
+  {"id": "dynamic-access", "text": "dynamic access: a REWRITE without a previous READ is not refused with 43", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite-after-other-files-statement", "text": "the immediately previous input-output statement 'that referenced this file connector' is the READ, though a statement for another file connector was executed after it: the REWRITE is successful", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_33_3-1", "test-digest": "64c615dde818f1b3", "shows": ["rewrite-after-other-files-statement"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_12_4-2-2", "test-digest": "156f64c7a3a2a9b4", "shows": ["dynamic-access"], "how": "read", "reader": "opus"},
   {"test": "delete_rewrite_without_read_43", "test-digest": "a3d472808ce662a6", "shows": ["not-read", "unsuccessful-read", "replaces"], "how": "read", "reader": "opus"},
   {"test": "rewrite_open_mode_49", "test-digest": "58ae0846f9017408", "shows": ["other-access-mode"], "how": "read", "reader": "opus"},

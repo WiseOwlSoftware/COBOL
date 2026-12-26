@@ -2,7 +2,9 @@
  "parts": [
   {"id": "item", "text": "the item is a message-tag data item", "observable": "yes", "restricts": "no"},
   {"id": "class", "text": "The class and category of a message-tag data item are message-tag", "observable": "no", "restricts": "no", "clause": "§2023:13.18.60.4 GR9", "quote": "The class and category of a message-tag data item are message-tag"},
-  {"id": "effect", "text": "an implementor-defined value; the implementor specifies alignment, representation and the number of bytes", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR9", "quote": "Each implementor specifies the precise effect of the USAGE MESSAGE-TAG clause"}],
+  {"id": "effect", "text": "an implementor-defined value; the implementor specifies alignment, representation and the number of bytes", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR9", "quote": "Each implementor specifies the precise effect of the USAGE MESSAGE-TAG clause"},
+  {"id": "message-tag-category-is-own", "text": "The class and category of a message-tag data item are message-tag", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "initialize-message-tag", "test-digest": "bf9fece6aba10c61", "shows": ["message-tag-category-is-own"], "how": "read", "reader": "opus"},
   {"test": "message-tag-usage", "test-digest": "3e444fad672dfeef", "shows": ["item"], "how": "read", "reader": "opus"},
   {"test": "sort-using-giving-record-with-managed-slots", "test-digest": "98081500ab048012", "shows": ["item"], "how": "read", "reader": "opus"}]}

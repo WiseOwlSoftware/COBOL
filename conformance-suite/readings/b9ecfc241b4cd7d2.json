@@ -6,7 +6,9 @@
   {"id": "not-leading", "text": "c) the leftmost occurrence is not where the comparison began: nothing is replaced", "observable": "yes", "restricts": "no"},
   {"id": "first", "text": "d) FIRST: the leftmost occurrence matched is replaced", "observable": "yes", "restricts": "no"},
   {"id": "first-again", "text": "d) this applies to each successive FIRST phrase regardless of the value of literal-1", "observable": "yes", "restricts": "no"},
-  {"id": "leading-after", "text": "c) LEADING with AFTER: anchored where the first cycle in which literal-1 is eligible begins", "observable": "yes", "restricts": "no"}],
+  {"id": "leading-after", "text": "c) LEADING with AFTER: anchored where the first cycle in which literal-1 is eligible begins", "observable": "yes", "restricts": "no"},
+  {"id": "leading-replace-first-cycle-taken", "text": "c: the first comparison cycle in which literal-1 was eligible is matched by an earlier operand, so a later occurrence of literal-1 is not leading and is not replaced", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_21_3-16", "test-digest": "feb46846bfd210c7", "shows": ["characters", "all", "leading", "not-leading", "first", "first-again", "leading-after"], "how": "read", "reader": "opus"},
+  {"test": "inspect_tallying_replacing_transitive_phrases", "test-digest": "f17043cbf0b6fa3b", "shows": ["leading-replace-first-cycle-taken"], "how": "read", "reader": "opus"},
   {"test": "pb8184_inspect_signed_national_characters", "test-digest": "c2129226a7d6dc5f", "shows": [], "how": "read", "reader": "opus"}]}

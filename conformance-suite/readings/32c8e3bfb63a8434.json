@@ -5,10 +5,12 @@
   {"id": "prototype", "text": "the name of a prototype of the compilation group", "observable": "yes", "restricts": "no"},
   {"id": "definition", "text": "the name of a definition specified previously", "observable": "yes", "restricts": "no"},
   {"id": "external", "text": "a name for which the external repository has information", "observable": "yes", "restricts": "no"},
-  {"id": "later", "text": "the name of a function definition that only follows is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "later", "text": "the name of a function definition that only follows is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "function-literal-word-names-nothing", "text": "literal-5 is specified and names a function, and function-prototype-name-1 names none: legal, for the word is asked only if literal-5 is not specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-11_5_4-2", "test-digest": "46c8501465c11a09", "shows": ["prototype"], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_8_3-10", "test-digest": "58d16fb55d32e65b", "shows": ["definition"], "how": "read", "reader": "opus"},
+  {"test": "as_phrase_of_each_specifier", "test-digest": "643036b17044c01a", "shows": ["function-literal-word-names-nothing"], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-function-names-nothing", "test-digest": "11267205afce109a", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-function-names-nothing-control", "test-digest": "120044e05bfaca5f", "shows": ["definition"], "how": "read", "reader": "opus"},
   {"test": "pb7833-function-literal-names-nothing", "test-digest": "a064a48299bc7c09", "shows": ["literal"], "how": "read", "reader": "opus"},

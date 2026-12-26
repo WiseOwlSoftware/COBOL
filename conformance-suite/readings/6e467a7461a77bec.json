@@ -3,7 +3,9 @@
   {"id": "explicit", "text": "LOCK ON RECORD without MULTIPLE", "observable": "yes", "restricts": "no"},
   {"id": "implicit", "text": "LOCK ON omitted", "observable": "yes", "restricts": "no"},
   {"id": "release", "text": "the next statement releases the lock", "observable": "yes", "restricts": "no"},
-  {"id": "start", "text": "START releases nothing", "observable": "yes", "restricts": "no"}],
+  {"id": "start", "text": "START releases nothing", "observable": "yes", "restricts": "no"},
+  {"id": "explicit-single-lock-is-held", "text": "Single record locking specified explicitly by LOCK ON without MULTIPLE: the one record is locked", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-12_3_4_8_3-6", "test-digest": "7646ffab00a4c997", "shows": ["implicit", "release", "start"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_33_3-11", "test-digest": "9e5c8dfc9f4f3de8", "shows": ["explicit-single-lock-is-held"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_10_4-7", "test-digest": "5e3aef40bcbbbcd3", "shows": ["explicit", "release"], "how": "read", "reader": "opus"}]}

@@ -12,7 +12,8 @@
   {"id": "returning", "text": "the RETURNING phrase of an ALLOCATE statement", "observable": "yes", "restricts": "no"},
   {"id": "free", "text": "a FREE statement", "observable": "yes", "restricts": "no"},
   {"id": "move-data-pointer-refused", "text": "MOVE to a data-pointer refused", "observable": "yes", "restricts": "yes"},
-  {"id": "accepted-group-holds-pointer-referenced", "text": "accepted: a group that holds the pointer, referenced elsewhere", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted-group-holds-pointer-referenced", "text": "accepted: a group that holds the pointer, referenced elsewhere", "observable": "yes", "restricts": "no"},
+  {"id": "data-pointer-in-returning-phrase", "text": "a data-pointer in a procedure division header and in a CALL statement, in the RETURNING phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_3_3-1", "test-digest": "1276dfb49ebd400b", "shows": ["set", "relation", "returning", "free"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_60_3-9", "test-digest": "27cd2e9863ffda04", "shows": ["initialize", "set", "relation"], "how": "read", "reader": "opus"},
@@ -21,6 +22,7 @@
   {"test": "pb423-move-pointer-receiver", "test-digest": "07f0eaa34cc8fd79", "shows": ["move-data-pointer-refused"], "how": "read", "reader": "opus"},
   {"test": "pb423-move-pointer-receiver-control", "test-digest": "ef5d8786ea2e91c3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5604-output-cd-pointer-records", "test-digest": "5fafef2c6cd07a91", "shows": ["set", "relation", "returning"], "how": "read", "reader": "opus"},
+  {"test": "pb7917_call_returning_pointer_one_side", "test-digest": "b14a06c064be27d1", "shows": ["data-pointer-in-returning-phrase"], "how": "read", "reader": "opus"},
   {"test": "pb8154_address_of_where_a_pointer_may_be", "test-digest": "6d5ed1c83697da2e", "shows": ["set", "relation"], "how": "read", "reader": "opus"},
   {"test": "pointer_arguments_of_inline_invocation", "test-digest": "0640760bac7a3f53", "shows": ["set", "relation", "header", "inline"], "how": "read", "reader": "opus"},
   {"test": "pointer_data", "test-digest": "a0809a9fcebff9f8", "shows": ["set", "relation"], "how": "read", "reader": "opus"},

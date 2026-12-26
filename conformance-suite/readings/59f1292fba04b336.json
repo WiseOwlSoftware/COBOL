@@ -25,9 +25,11 @@
   {"id": "repeated-switch", "text": "format 3: several mnemonic-names or several TO ON, TO OFF groups", "observable": "yes", "restricts": "no"},
   {"id": "repeated-pointer", "text": "format 10: several pointers", "observable": "yes", "restricts": "no"},
   {"id": "repeated-category", "text": "format 11: several locale categories", "observable": "yes", "restricts": "no"},
-  {"id": "infinity-positive", "text": "format 15: FLOAT-INFINITY SIGN POSITIVE", "observable": "yes", "restricts": "no"}],
+  {"id": "infinity-positive", "text": "format 15: FLOAT-INFINITY SIGN POSITIVE", "observable": "yes", "restricts": "no"},
+  {"id": "pointer-arithmetic-by-an-expression", "text": "format 10, SET { identifier-9 } ... UP or DOWN BY arithmetic-expression-3: the amount is an expression (an identifier, an operator), not a literal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_39_4-10", "test-digest": "6a46b4f5da48cd11", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_39_4-20", "test-digest": "b7c48272c9f03563", "shows": ["pointer-arithmetic-by-an-expression"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_39_4-26", "test-digest": "c4506c95df1a7dbe", "shows": ["save-locale"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_39_4-27", "test-digest": "ac40a00bd02c4f89", "shows": ["save-user-default"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_39_4-28", "test-digest": "f2724419a8f17265", "shows": ["exception"], "how": "read", "reader": "opus"},

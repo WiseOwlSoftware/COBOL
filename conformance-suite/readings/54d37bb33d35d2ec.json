@@ -3,8 +3,10 @@
   {"id": "perform-nondeclarative", "text": "a PERFORM in a nondeclarative procedure may refer to a procedure-name associated with a USE BEFORE REPORTING statement", "observable": "yes", "restricts": "no"},
   {"id": "perform-declarative", "text": "a PERFORM in another declarative section may refer to it", "observable": "yes", "restricts": "no"},
   {"id": "only-nondeclarative", "text": "a statement other than PERFORM in a nondeclarative procedure may not", "observable": "yes", "restricts": "yes"},
-  {"id": "only-declarative", "text": "a statement other than PERFORM in a different declarative section may not", "observable": "yes", "restricts": "yes"}],
+  {"id": "only-declarative", "text": "a statement other than PERFORM in a different declarative section may not", "observable": "yes", "restricts": "yes"},
+  {"id": "go-to-inside-same-reporting-section", "text": "only a reference \"in a different declarative section or in a nondeclarative procedure\" needs PERFORM: a GO TO within the same USE BEFORE REPORTING section is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-XIII_4_9_4-2", "test-digest": "8f8a1f8b28adc3cd", "shows": ["go-to-inside-same-reporting-section"], "how": "read", "reader": "opus"},
   {"test": "pb1186_suppress_named_group_85", "test-digest": "48e6acd284052119", "shows": ["perform-nondeclarative", "perform-declarative"], "how": "read", "reader": "opus"},
   {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["perform-nondeclarative"], "how": "read", "reader": "opus"},
   {"test": "r85-go-to-another-reporting-declarative", "test-digest": "ff6ec2584e50a9bd", "shows": ["only-declarative"], "how": "read", "reader": "opus"},

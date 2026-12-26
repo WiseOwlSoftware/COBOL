@@ -2,9 +2,11 @@
  "parts": [
   {"id": "refused-self", "text": "the OPEN is refused when the file is open elsewhere", "observable": "yes", "restricts": "no"},
   {"id": "refused-later", "text": "a later OPEN elsewhere is refused until this one is closed", "observable": "yes", "restricts": "no"},
-  {"id": "locks", "text": "record locks are ignored", "observable": "no", "restricts": "no", "clause": "§2023:9.1.15", "quote": "specifies exclusive access to a physical file"}],
+  {"id": "locks", "text": "record locks are ignored", "observable": "no", "restricts": "no", "clause": "§2023:9.1.15", "quote": "specifies exclusive access to a physical file"},
+  {"id": "no-other-record-locks-ignored", "text": "Record locks are ignored: a statement that asks for a record lock on a file open in the sharing with no other mode sets none and is successful", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_14-1", "test-digest": "69c55c582088bc8a", "shows": ["refused-self", "refused-later"], "how": "read", "reader": "opus"},
+  {"test": "no_other_and_locks_without_end", "test-digest": "1e585a9371fe8004", "shows": ["no-other-record-locks-ignored"], "how": "read", "reader": "opus"},
   {"test": "pb683_open_sharing_no_other", "test-digest": "3db803d77dff2d79", "shows": ["refused-self", "refused-later"], "how": "read", "reader": "opus"},
   {"test": "pb740_clauseless_share_2023", "test-digest": "144b01fdb952cab2", "shows": ["refused-later"], "how": "read", "reader": "opus"},
   {"test": "pb771_keyed_file_lock_2002", "test-digest": "0e727ac0383866b6", "shows": ["refused-later"], "how": "read", "reader": "opus"},

@@ -5,10 +5,12 @@
   {"id": "c", "text": "with a variable table the current number of occurrences counts", "observable": "yes", "restricts": "no"},
   {"id": "unsuccessful", "text": "a size outside the limits makes the statement unsuccessful", "observable": "yes", "restricts": "no"},
   {"id": "status", "text": "then the status tells the cause, except for RELEASE", "observable": "yes", "restricts": "no"},
-  {"id": "rewrite", "text": "the same for the REWRITE statement", "observable": "yes", "restricts": "no"}],
+  {"id": "rewrite", "text": "the same for the REWRITE statement", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite-size-from-data-name", "text": "during a REWRITE the number of character positions is the content of data-name-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VII_3_8_2", "test-digest": "2f90142e220c8029", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "e85-rel-rewrite-size-not-allowed", "test-digest": "03eb823b974832ee", "shows": ["a", "unsuccessful", "status", "rewrite"], "how": "read", "reader": "opus"},
+  {"test": "e85-rel-rewrite-smallest-and-largest-record", "test-digest": "f5370beda82134e6", "shows": ["rewrite-size-from-data-name"], "how": "read", "reader": "opus"},
   {"test": "e85-seq-rewrite-size-not-allowed", "test-digest": "61dfacafd257de7a", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "e85-varying-size-from-table", "test-digest": "e96e273761f63762", "shows": ["c"], "how": "read", "reader": "opus"},
   {"test": "pb1190_varying_advancing_bounds-min-use-85", "test-digest": "4cadff665040eb07", "shows": ["unsuccessful", "status"], "how": "read", "reader": "opus"},

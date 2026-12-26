@@ -1,5 +1,7 @@
 {"rule-digest": "15be342349151def",
  "parts": [
-  {"id": "rule", "text": "functionality, which the item itself requires when the clause or phrase is supported: at least one of the listed phrases takes effect", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "functionality, which the item itself requires when the clause or phrase is supported: at least one of the listed phrases takes effect", "observable": "yes", "restricts": "no"},
+  {"id": "rounded-mode-prohibited-supported", "text": "the PROHIBITED phrase in the ROUNDED phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-14_7_4_2", "test-digest": "13a7614577a37728", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "FMT-14_7_4_2", "test-digest": "13a7614577a37728", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "prohibited_in_and_outside_the_rounded_phrase", "test-digest": "15b5ae31efe31cfd", "shows": ["rounded-mode-prohibited-supported"], "how": "read", "reader": "opus"}]}

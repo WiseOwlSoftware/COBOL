@@ -5,8 +5,10 @@
   {"id": "two-imperative", "text": "statement-2 is one or more imperative statements", "observable": "yes", "restricts": "no"},
   {"id": "two-conditional", "text": "statement-2 is a conditional statement, preceded by imperative statements", "observable": "yes", "restricts": "no"},
   {"id": "conditional-alone", "text": "a statement is a conditional statement with no imperative statement before it", "observable": "yes", "restricts": "no"},
-  {"id": "format-1-conditional", "text": "in format 1 (END-IF) a statement is a conditional statement preceded by imperative statements", "observable": "yes", "restricts": "no"}],
+  {"id": "format-1-conditional", "text": "in format 1 (END-IF) a statement is a conditional statement preceded by imperative statements", "observable": "yes", "restricts": "no"},
+  {"id": "else-conditional-alone", "text": "statement-2 is a conditional statement without an imperative statement before it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_19_3-1", "test-digest": "7bd6add725a6de55", "shows": ["one-imperative", "one-conditional", "two-imperative"], "how": "read", "reader": "opus"},
   {"test": "l1_if_nested_else_endif_match", "test-digest": "64dc79f5bd6ef623", "shows": ["one-imperative", "two-imperative", "conditional-alone"], "how": "read", "reader": "opus"},
+  {"test": "pb5570_external_advancing_in_class_object", "test-digest": "a4d01cb1166f31b7", "shows": ["else-conditional-alone"], "how": "read", "reader": "opus"},
   {"test": "suite14_if_statement_2_forms", "test-digest": "b7bfbfd9eaa9d607", "shows": ["one-imperative", "two-imperative", "two-conditional", "format-1-conditional"], "how": "read", "reader": "opus"}]}

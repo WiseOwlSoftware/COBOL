@@ -6,10 +6,12 @@
   {"id": "larger", "text": "a) a larger item: right justified, space fill", "observable": "yes", "restricts": "no"},
   {"id": "smaller", "text": "b) a smaller item: the leftmost characters are truncated", "observable": "yes", "restricts": "no"},
   {"id": "ec", "text": "EC-LOCALE-SIZE is set when a truncated character is neither a zero nor a space of a suppressed zero", "observable": "yes", "restricts": "no"},
-  {"id": "no-ec", "text": "and is not set when each is one", "observable": "yes", "restricts": "no"}],
+  {"id": "no-ec", "text": "and is not set when each is one", "observable": "yes", "restricts": "no"},
+  {"id": "locale-size-any-truncated-character", "text": "If ANY truncated character is neither a zero nor a space caused by a suppressed zero: a suppressed space and a nonzero digit are truncated together", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_4-14", "test-digest": "f1df28cfe2f0f83e", "shows": ["smaller", "ec", "no-ec"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_40_5-14", "test-digest": "062bc4ea295f6f60", "shows": ["larger"], "how": "read", "reader": "opus"},
+  {"test": "strong14_ec_locale_size_is_fatal", "test-digest": "d12afc999612454f", "shows": ["locale-size-any-truncated-character"], "how": "read", "reader": "opus"},
   {"test": "suite02_locale_picture_smaller_than_the_result", "test-digest": "300467c4b5197713", "shows": ["smaller"], "how": "read", "reader": "opus"},
   {"test": "suite14_locale_picture_current", "test-digest": "1a8fa8a4ea1ecdc3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite23_locale_picture_every_pair", "test-digest": "957f701a546c9f91", "shows": ["align", "zero-fill", "cut"], "how": "read", "reader": "opus"}]}

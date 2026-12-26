@@ -15,10 +15,12 @@
   {"id": "set-object", "text": "class object: SET", "observable": "yes", "restricts": "no"},
   {"id": "set-pointer", "text": "class pointer: SET", "observable": "yes", "restricts": "no"},
   {"id": "move", "text": "otherwise: MOVE", "observable": "yes", "restricts": "no"},
-  {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: an argument passed by content has a record of its own", "observable": "yes", "restricts": "no"}],
+  {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: an argument passed by content has a record of its own", "observable": "yes", "restricts": "no"},
+  {"id": "content-record-of-a-method", "text": "the argument is passed by content and the activated runtime element is a method: the record does not occupy the same storage area as the argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "content_record_of_a_variable_occurrence_formal", "test-digest": "e6b1468a7da8cde2", "shows": ["copy", "specifier", "nested", "formal-odo", "move"], "how": "read", "reader": "opus"},
   {"test": "formal_parameters_of_a_division_with_sections", "test-digest": "32fd16a9b955f57c", "shows": ["copy", "format-1"], "how": "read", "reader": "opus"},
+  {"test": "invoke_working_storage_item_by_content", "test-digest": "2223b7876008fbad", "shows": ["content-record-of-a-method"], "how": "read", "reader": "opus"},
   {"test": "pb3562_content_group_formal_usage_values", "test-digest": "7852cd194dfe0071", "shows": ["nested", "method", "move"], "how": "read", "reader": "opus"},
   {"test": "pb640_call_argument_landing_checked_2023", "test-digest": "32e778845d60efa4", "shows": ["nested", "compute"], "how": "read", "reader": "opus"},
   {"test": "pb640_call_argument_landing_legs_2023", "test-digest": "daa4c047271a6424", "shows": ["nested", "any-length", "dynamic-length", "set-index", "move"], "how": "read", "reader": "opus"},

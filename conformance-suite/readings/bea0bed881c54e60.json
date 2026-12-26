@@ -9,10 +9,12 @@
   {"id": "suppress", "text": "Z and *: a digit or the replacement character, counted", "observable": "yes", "restricts": "no"},
   {"id": "currency", "text": "the symbol of a CURRENCY SIGN clause: the currency string, then one position for each further symbol", "observable": "yes", "restricts": "no"},
   {"id": "currency-sign", "text": "the currency sign itself represents the currency string", "observable": "yes", "restricts": "no"},
-  {"id": "s-counted-size-usage-national", "text": "S counted in the size of a usage national item with SIGN SEPARATE", "observable": "yes", "restricts": "no"}],
+  {"id": "s-counted-size-usage-national", "text": "S counted in the size of a usage national item with SIGN SEPARATE", "observable": "yes", "restricts": "no"},
+  {"id": "leading-p-without-v", "text": "the symbol 'P' implies an assumed decimal point to the left of the string of 'P's if they indicate the leftmost digit positions", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_3-13", "test-digest": "ebd9291f32f724f6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-group-usage-national-sign-separate", "test-digest": "13d2cc6a8bd4934c", "shows": ["s-counted-size-usage-national"], "how": "read", "reader": "opus"},
+  {"test": "g2002-pic-cd-p-scaling-legal-forms-ws", "test-digest": "6708332931e8d710", "shows": ["leading-p-without-v"], "how": "read", "reader": "opus"},
   {"test": "g2002u-pic-cd-sign-currency-forms-ws", "test-digest": "e5f20a99d22f8b7f", "shows": ["currency-sign"], "how": "read", "reader": "opus"},
   {"test": "g2002u-pic-cd-symbols-categories", "test-digest": "ee1c6257545dcb27", "shows": ["chars", "inserted", "s-v", "suppress", "currency"], "how": "read", "reader": "opus"},
   {"test": "picture-32-digit-positions-with-p-flagged", "test-digest": "d3455059daa9e7ce", "shows": ["p-maximum"], "how": "read", "reader": "opus"},

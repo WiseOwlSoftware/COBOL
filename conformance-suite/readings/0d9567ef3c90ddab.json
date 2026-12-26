@@ -4,6 +4,8 @@
   {"id": "all", "text": "ALL: each occurrence matched", "observable": "yes", "restricts": "no"},
   {"id": "leading", "text": "LEADING: the first and successive contiguous occurrences where comparison began", "observable": "yes", "restricts": "no"},
   {"id": "first", "text": "FIRST: the leftmost occurrence, for each specification", "observable": "yes", "restricts": "no"},
-  {"id": "characters-not-matched", "text": "CHARACTERS: a character that an operand before it in the list has matched is not replaced by it", "observable": "yes", "restricts": "no"}],
+  {"id": "characters-not-matched", "text": "CHARACTERS: a character that an operand before it in the list has matched is not replaced by it", "observable": "yes", "restricts": "no"},
+  {"id": "leading-replace-first-cycle-taken", "text": "c: the first comparison cycle in which literal-1 was eligible is matched by an earlier operand, so a later occurrence of literal-1 is not leading and is not replaced", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_18_4-15", "test-digest": "e515d1384c190886", "shows": ["characters", "all", "leading", "first", "characters-not-matched"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_18_4-15", "test-digest": "e515d1384c190886", "shows": ["characters", "all", "leading", "first", "characters-not-matched"], "how": "read", "reader": "opus"},
+  {"test": "inspect_tallying_replacing_transitive_phrases", "test-digest": "f17043cbf0b6fa3b", "shows": ["leading-replace-first-cycle-taken"], "how": "read", "reader": "opus"}]}

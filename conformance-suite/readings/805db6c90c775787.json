@@ -7,9 +7,11 @@
   {"id": "zero-sender", "text": "a zero-length identifier-1 is treated as the figurative constant SPACE", "observable": "yes", "restricts": "no"},
   {"id": "depending", "text": "the lengths may be affected by the DEPENDING ON phrase", "observable": "yes", "restricts": "no"},
   {"id": "once-refmod", "text": "a reference modifier of identifier-1 is evaluated once, before the first store", "observable": "yes", "restricts": "no"},
-  {"id": "once-function", "text": "a function-identifier is evaluated once, before the first store", "observable": "yes", "restricts": "no"}],
+  {"id": "once-function", "text": "a function-identifier is evaluated once, before the first store", "observable": "yes", "restricts": "no"},
+  {"id": "odo-receiver-length-at-store", "text": "identifier-2 is a group whose length the DEPENDING ON phrase sets, and an earlier identifier-2 of the same MOVE is the DEPENDING ON item: the length is that of the moment of its own store", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_24_3-1", "test-digest": "4df2936aab29192d", "shows": ["order", "once", "once-function"], "how": "read", "reader": "opus"},
   {"test": "g85_bf05_02", "test-digest": "11e7c54e93bf14cd", "shows": ["order", "once", "once-refmod"], "how": "read", "reader": "opus"},
   {"test": "move_length_once_and_zero_length_sender", "test-digest": "c375e5fd72e951d7", "shows": ["length", "zero-sender"], "how": "read", "reader": "opus"},
+  {"test": "pb5119_odo_object_changed_by_statement", "test-digest": "17eb52f7257fb27b", "shows": ["odo-receiver-length-at-store"], "how": "read", "reader": "opus"},
   {"test": "suite14_move_to_zero_length_item", "test-digest": "bf852f136b33832d", "shows": ["zero-receiver", "depending"], "how": "read", "reader": "opus"}]}

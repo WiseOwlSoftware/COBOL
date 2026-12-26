@@ -1,6 +1,8 @@
 {"rule-digest": "152c2a051abb6119",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "locale-picture-of-nines-edited", "text": "format 2 defines the item to be fixed-point numeric-edited, also where character-string-1 has the symbol 9 alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_40_4-16", "test-digest": "3746721526692361", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-13_18_40_5-14", "test-digest": "062bc4ea295f6f60", "shows": ["locale-picture-of-nines-edited"], "how": "read", "reader": "opus"},
   {"test": "locale_picture_is_not_the_programs_separators", "test-digest": "68b6dcb8d36fba8e", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

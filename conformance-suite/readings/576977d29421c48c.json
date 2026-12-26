@@ -4,8 +4,10 @@
   {"id": "name-in-set", "text": "and may be used in the same way: in SET ... TO TRUE", "observable": "yes", "restricts": "no"},
   {"id": "valid", "text": "with VALID the values make the subject valid, in a VALIDATE statement of the record", "observable": "yes", "restricts": "no"},
   {"id": "invalid", "text": "with INVALID they make it invalid", "observable": "yes", "restricts": "no"},
-  {"id": "direct", "text": "the VALIDATE statement references the subject of the entry itself", "observable": "yes", "restricts": "no"}],
+  {"id": "direct", "text": "the VALIDATE statement references the subject of the entry itself", "observable": "yes", "restricts": "no"},
+  {"id": "format-4-condition-name-range", "text": "Format 4 with the name of a condition and a range of values associated with the condition-name: the condition-name has the same meaning as in Format 3", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_14_3-4", "test-digest": "d189e9713dc56bf3", "shows": ["name-in-condition", "name-in-set"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_61_2-20", "test-digest": "2f27c389422eae4e", "shows": ["valid", "invalid", "direct"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["name-in-condition", "valid", "invalid"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["name-in-condition", "valid", "invalid"], "how": "read", "reader": "opus"},
+  {"test": "validity_range_alphabet_name_without_in", "test-digest": "b235c61fd8b418d3", "shows": ["format-4-condition-name-range"], "how": "read", "reader": "opus"}]}

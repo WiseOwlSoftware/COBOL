@@ -7,9 +7,11 @@
   {"id": "items", "text": "it saves the data items of an active APPLY COMMIT clause", "observable": "yes", "restricts": "no"},
   {"id": "all-clauses", "text": "it saves the items of all active clauses", "observable": "yes", "restricts": "no"},
   {"id": "locks", "text": "it releases the record locks of the files", "observable": "yes", "restricts": "no"},
-  {"id": "other-locks", "text": "the record locks of a file to which the commit does not apply stay", "observable": "yes", "restricts": "no"}],
+  {"id": "other-locks", "text": "the record locks of a file to which the commit does not apply stay", "observable": "yes", "restricts": "no"},
+  {"id": "commit-releases-several-locks", "text": "the commit releases all record locks for the files to which it applies, more than one held", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_36_4-4", "test-digest": "f2d4a149e4d8ebc9", "shows": ["items", "all-clauses"], "how": "read", "reader": "opus"},
+  {"test": "GR-9_1_16-p4", "test-digest": "6301dbc06c12b5ba", "shows": ["commit-releases-several-locks"], "how": "read", "reader": "opus"},
   {"test": "abnormal_termination_rolls_back", "test-digest": "d6a322180a24d29a", "shows": ["after-abnormal-end"], "how": "read", "reader": "opus"},
   {"test": "commit_and_rollback_leave_other_files_alone", "test-digest": "787f06134b96e988", "shows": ["other-locks"], "how": "read", "reader": "opus"},
   {"test": "commit_releases_record_lock", "test-digest": "4b7c7b72e78aeb93", "shows": ["locks"], "how": "read", "reader": "opus"},

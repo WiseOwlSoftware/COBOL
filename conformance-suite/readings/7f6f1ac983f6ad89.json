@@ -3,11 +3,13 @@
   {"id": "initial", "text": "local-storage items are set to initial state at each activation", "observable": "yes", "restricts": "no"},
   {"id": "own-copy", "text": "each activated instance has its own copy, which persists while the instance is active", "observable": "yes", "restricts": "no"},
   {"id": "function-method-not-only-program", "text": "a function and a method, not only a program", "observable": "yes", "restricts": "no"},
-  {"id": "local-storage-function-method-set", "text": "local-storage of a function or a method is set to initial state at each activation", "observable": "yes", "restricts": "no"}],
+  {"id": "local-storage-function-method-set", "text": "local-storage of a function or a method is set to initial state at each activation", "observable": "yes", "restricts": "no"},
+  {"id": "local-storage-initial-when-nested", "text": "set to initial state each time the runtime element containing them is activated: an activation made while another instance is active", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_6_3-p1", "test-digest": "987e3ba13813e494", "shows": ["initial"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_6_3-p4", "test-digest": "ec1d4c9ea008c66e", "shows": ["initial"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_6_3-p4-2", "test-digest": "c7e315706d0fbc1e", "shows": ["own-copy"], "how": "read", "reader": "opus"},
   {"test": "automatic_data_initial_in_function_and_method", "test-digest": "d2961ee5765c9df6", "shows": ["function-method-not-only-program", "local-storage-function-method-set"], "how": "read", "reader": "opus"},
+  {"test": "recursive_ws", "test-digest": "5bfdd90c5edf5dad", "shows": ["local-storage-initial-when-nested"], "how": "read", "reader": "opus"},
   {"test": "scope_8_6_3-p4", "test-digest": "e7f8325218576309", "shows": ["initial"], "how": "read", "reader": "opus"},
   {"test": "scope_8_6_5-p4", "test-digest": "462643166ac113a6", "shows": ["own-copy"], "how": "read", "reader": "opus"}]}

@@ -2,9 +2,11 @@
  "parts": [
   {"id": "unsigned-integer", "text": "each counter is an unsigned integer item", "observable": "yes", "restricts": "no"},
   {"id": "page-per-report", "text": "each report has its own PAGE-COUNTER", "observable": "yes", "restricts": "no"},
-  {"id": "line-per-report", "text": "each report has its own LINE-COUNTER", "observable": "yes", "restricts": "no"}],
+  {"id": "line-per-report", "text": "each report has its own LINE-COUNTER", "observable": "yes", "restricts": "no"},
+  {"id": "line-counter-is-numeric", "text": "LINE-COUNTER references an integer data item of class and category numeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_4_3_15_4-1", "test-digest": "710dbb7e18bb86be", "shows": ["unsigned-integer"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_2_2_3-10", "test-digest": "65d424fa60f78e56", "shows": ["page-per-report"], "how": "read", "reader": "opus"},
   {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["page-per-report"], "how": "read", "reader": "opus"},
-  {"test": "pb1456_other_report_counters_85", "test-digest": "ff2139dddfcc0378", "shows": ["page-per-report", "line-per-report"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1456_other_report_counters_85", "test-digest": "ff2139dddfcc0378", "shows": ["page-per-report", "line-per-report"], "how": "read", "reader": "opus"},
+  {"test": "pb7981_call_counter_arguments", "test-digest": "2380d8d39d14d35b", "shows": ["line-counter-is-numeric"], "how": "read", "reader": "opus"}]}

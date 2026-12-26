@@ -1,5 +1,7 @@
 {"rule-digest": "1355d6252f59403e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "object-raised-among-several", "text": "EXCEPTION-OBJECT references THE exception object: the one raised, not another object of the class, and the new one at the next raise", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_45_3-14", "test-digest": "11d697997d5bf442", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_45_3-14", "test-digest": "11d697997d5bf442", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb370_exception_object_identity", "test-digest": "4c90ceac1de6e633", "shows": ["object-raised-among-several"], "how": "read", "reader": "opus"}]}

@@ -7,9 +7,11 @@
   {"id": "communication", "text": "COMMUNICATION SECTION with communication-description-entry, constant-entry and record-description-entry", "observable": "yes", "restricts": "no"},
   {"id": "report", "text": "REPORT SECTION with report-description-entry, constant-entry and report-group-description-entry", "observable": "yes", "restricts": "no"},
   {"id": "screen", "text": "SCREEN SECTION with constant-entry and screen-description-entry", "observable": "yes", "restricts": "no"},
-  {"id": "data-division-header-alone", "text": "every section of the data division stands in brackets: the header DATA DIVISION may stand with no section", "observable": "yes", "restricts": "no"}],
+  {"id": "data-division-header-alone", "text": "every section of the data division stands in brackets: the header DATA DIVISION may stand with no section", "observable": "yes", "restricts": "no"},
+  {"id": "communication-section-without-entries", "text": "COMMUNICATION SECTION. with its bracketed entries left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_1_1", "test-digest": "3bd0b295c59932e2", "shows": ["file", "communication", "report"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-10_5_2-4-control", "test-digest": "dc2d8b4b2dac042f", "shows": ["communication-section-without-entries"], "how": "read", "reader": "opus"},
   {"test": "constant_and_record_entries_of_both_descriptions", "test-digest": "deba28a3ebb97874", "shows": ["file", "sort-merge", "working"], "how": "read", "reader": "sonnet"},
   {"test": "entries_of_the_section_in_any_order", "test-digest": "3efddec0f92924d9", "shows": ["working"], "how": "read", "reader": "sonnet"},
   {"test": "entries_of_the_section_in_any_order_linkage", "test-digest": "e6c7c05dd748c49e", "shows": ["local-linkage"], "how": "read", "reader": "sonnet"},

@@ -3,7 +3,9 @@
   {"id": "first", "text": "the lines of text-1 of the WHEN phrase that evaluates to TRUE are included", "observable": "yes", "restricts": "no"},
   {"id": "others", "text": "the lines of a WHEN phrase that evaluates to FALSE are omitted", "observable": "yes", "restricts": "no"},
   {"id": "later-true", "text": "the lines of a later WHEN phrase whose condition is TRUE too are omitted", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "the lines of text-2 of WHEN OTHER are omitted", "observable": "yes", "restricts": "no"}],
+  {"id": "other", "text": "the lines of text-2 of WHEN OTHER are omitted", "observable": "yes", "restricts": "no"},
+  {"id": "true-when-several-lines", "text": "all lines of text-1 associated with the WHEN phrase that is true (format 2), text-1 of more than one line", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-7_2_10_3-8", "test-digest": "5242cec0c80f52b4", "shows": ["true-when-several-lines"], "how": "read", "reader": "opus"},
   {"test": "GR-7_3_13_4-8", "test-digest": "8ac490d8589dbccb", "shows": ["first", "others", "later-true", "other"], "how": "read", "reader": "opus"},
   {"test": "pb7902_copy_replacing_unselected_when", "test-digest": "9b9cc449ecdee4dd", "shows": ["first", "others"], "how": "read", "reader": "opus"}]}

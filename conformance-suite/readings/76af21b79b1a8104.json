@@ -2,8 +2,10 @@
  "parts": [
   {"id": "compatible", "text": "a move of a variable-length group and an item that is no compatible group is refused", "observable": "yes", "restricts": "yes"},
   {"id": "allowed", "text": "a move of compatible groups is valid", "observable": "yes", "restricts": "no"},
-  {"id": "variable-length-group-as-sender", "text": "a variable-length group as the sender alone is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "variable-length-group-as-sender", "text": "a variable-length group as the sender alone is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "move-fixed-group-to-variable", "text": "identifier-2 references a variable-length group and identifier-1 a compatible fixed-length group: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb393_move_varlen_table", "test-digest": "816773ea65b0a01b", "shows": ["move-fixed-group-to-variable"], "how": "read", "reader": "opus"},
   {"test": "pb896-variable-length-group-to-elementary", "test-digest": "8761e2babc9e5eb5", "shows": ["variable-length-group-as-sender"], "how": "read", "reader": "opus"},
   {"test": "suite14-variable-length-group-elementary", "test-digest": "b26adae5458bbff7", "shows": ["compatible"], "how": "read", "reader": "opus"},
   {"test": "suite14-variable-length-group-literal", "test-digest": "05521f9723893de2", "shows": ["compatible"], "how": "read", "reader": "opus"},

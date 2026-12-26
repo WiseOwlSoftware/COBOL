@@ -7,7 +7,8 @@
   {"id": "same-when", "text": "the phrases shall be specified all in the same library text or all in source text: a WHEN phrase between them", "observable": "yes", "restricts": "yes"},
   {"id": "text-apart", "text": "excluding text-1 and text-2, which are no phrases of the directive: text-1 may stand in library text while the phrases stand in source text", "observable": "yes", "restricts": "no"},
   {"id": "two-libraries", "text": "all in the same library text: the phrases in two library texts are refused", "observable": "yes", "restricts": "yes"},
-  {"id": "format-2", "text": "ALL FORMATS: the rule holds for the EVALUATE TRUE directive (format 2) too", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-2", "text": "ALL FORMATS: the rule holds for the EVALUATE TRUE directive (format 2) too", "observable": "yes", "restricts": "yes"},
+  {"id": "nested-evaluate-in-text-2", "text": "a nested EVALUATE directive specified in text-2 is considered a new EVALUATE directive", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-7_3_13_3-9", "test-digest": "74961f25f28c03aa", "shows": ["library", "nested", "text-apart"], "how": "read", "reader": "opus"},
   {"test": "evaluate-directive-in-two-library-texts", "test-digest": "fd89de457adb76e9", "shows": ["same", "two-libraries"], "how": "read", "reader": "opus"},
@@ -15,6 +16,7 @@
   {"test": "evaluate-opened-and-closed-in-two-library-texts", "test-digest": "a8810fc923fcc3b0", "shows": ["same", "two-libraries"], "how": "read", "reader": "opus"},
   {"test": "evaluate-true-closed-in-library-text", "test-digest": "7f60b70f03c6a858", "shows": ["closed-in-library", "format-2"], "how": "read", "reader": "opus"},
   {"test": "evaluate_directive_with_a_copy_statement_in_its_text", "test-digest": "84324f6a9498e663", "shows": ["text-apart"], "how": "read", "reader": "opus"},
+  {"test": "gl2m2_evaldir_directives_in_text", "test-digest": "05486300197e7f9f", "shows": ["nested-evaluate-in-text-2"], "how": "read", "reader": "opus"},
   {"test": "pb1363-evaluate-closed-in-library-text", "test-digest": "2d64af0010ce53b8", "shows": ["closed-in-library"], "how": "read", "reader": "opus"},
   {"test": "suite14-evaluate-opened-in-library-text", "test-digest": "069d38d39281a738", "shows": ["same"], "how": "read", "reader": "opus"},
   {"test": "suite14_evaluate_all_in_library_text", "test-digest": "84572063a9c7771e", "shows": ["library"], "how": "read", "reader": "opus"}]}

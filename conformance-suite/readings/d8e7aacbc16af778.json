@@ -11,12 +11,15 @@
   {"id": "empty-file-working-linkage", "text": "FILE, WORKING-STORAGE and LINKAGE SECTION, each without an entry", "observable": "yes", "restricts": "no"},
   {"id": "empty-local", "text": "LOCAL-STORAGE SECTION without an entry", "observable": "yes", "restricts": "no"},
   {"id": "empty-report", "text": "REPORT SECTION without an entry", "observable": "yes", "restricts": "no"},
-  {"id": "empty-screen", "text": "SCREEN SECTION without an entry", "observable": "yes", "restricts": "no"}],
+  {"id": "empty-screen", "text": "SCREEN SECTION without an entry", "observable": "yes", "restricts": "no"},
+  {"id": "sort-merge-entry-before-file-entry", "text": "the repeated group of the file section: a sort-merge file description entry followed by a file description entry", "observable": "yes", "restricts": "no"},
+  {"id": "constant-entry-after-report-group", "text": "the repeated choice after a report description entry: a constant entry that follows a report group description entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-13_2_1", "test-digest": "9591682c4f02d64b", "shows": ["working", "local"], "how": "read", "reader": "opus"},
   {"test": "FMT-13_4_2", "test-digest": "d3cff34854a7626b", "shows": ["file", "type"], "how": "read", "reader": "sonnet"},
   {"test": "FMT-13_5_2", "test-digest": "000f1f29c880d874", "shows": ["working"], "how": "read", "reader": "sonnet"},
   {"test": "FMT-13_7_2", "test-digest": "6f5fc472511ee1d5", "shows": ["linkage"], "how": "read", "reader": "sonnet"},
+  {"test": "SR-13_10_3-11", "test-digest": "3f746c65c49c1269", "shows": ["constant-entry-after-report-group"], "how": "read", "reader": "opus"},
   {"test": "pb1226-rd-without-report-group", "test-digest": "62a02dcbdc80f8a5", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb1226-rd-without-report-group-ok", "test-digest": "e61f47acf62e23a4", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb1227_constant_byte_length", "test-digest": "79c0a25b86af4be3", "shows": ["local", "type"], "how": "read", "reader": "sonnet"},
@@ -25,4 +28,5 @@
   {"test": "suite02_entries_of_the_report_section", "test-digest": "8e66e2ab358a5231", "shows": ["report"], "how": "read", "reader": "sonnet"},
   {"test": "suite02_local_storage_section_without_entries", "test-digest": "9bde11826ff1160e", "shows": ["empty-local"], "how": "read", "reader": "opus"},
   {"test": "suite02_report_section_without_entries", "test-digest": "8ab2dd4f0e90d586", "shows": ["empty-report"], "how": "read", "reader": "opus"},
-  {"test": "suite14_data_division_header_alone", "test-digest": "882ff9bc64f678ef", "shows": ["no-section"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_data_division_header_alone", "test-digest": "882ff9bc64f678ef", "shows": ["no-section"], "how": "read", "reader": "opus"},
+  {"test": "suite14_release_shorter_record", "test-digest": "ea8a1b9ea5cff456", "shows": ["sort-merge-entry-before-file-entry"], "how": "read", "reader": "opus"}]}

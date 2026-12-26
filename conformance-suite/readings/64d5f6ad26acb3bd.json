@@ -6,7 +6,8 @@
   {"id": "boolean", "text": "boolean-expression-1", "observable": "yes", "restricts": "no"},
   {"id": "condition", "text": "condition-1", "observable": "yes", "restricts": "no"},
   {"id": "true-false", "text": "TRUE and FALSE", "observable": "yes", "restricts": "no"},
-  {"id": "numeric-subject-is-an-identifier", "text": "a) a selection subject that is a numeric data item is treated as identifier-1 and not as an arithmetic expression, so it can be paired with an alphanumeric object", "observable": "yes", "restricts": "no"}],
+  {"id": "numeric-subject-is-an-identifier", "text": "a) a selection subject that is a numeric data item is treated as identifier-1 and not as an arithmetic expression, so it can be paired with an alphanumeric object", "observable": "yes", "restricts": "no"},
+  {"id": "evaluate-nonnumeric-literal-subject", "text": "b) a selection subject specified by literal-1 is assigned the value and class of the literal: a literal of a class other than numeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_12_3-3", "test-digest": "3b78b403085eda30", "shows": ["literal", "arithmetic", "condition", "true-false"], "how": "read", "reader": "opus"},
   {"test": "evaluate-noninteger-subject-alphanumeric-object-ok", "test-digest": "71cfda8c5a563da4", "shows": ["numeric-subject-is-an-identifier"], "how": "read", "reader": "opus"},
@@ -22,6 +23,7 @@
   {"test": "pb6232_evaluate_later_subject_evaluated_first", "test-digest": "c79e40a5a804264e", "shows": ["identifier"], "how": "read", "reader": "opus"},
   {"test": "pb7905_function_in_range_and_subject", "test-digest": "34a8b5b805c54d56", "shows": ["identifier"], "how": "read", "reader": "opus"},
   {"test": "pb8001_evaluate_quotient_subject_whole", "test-digest": "e9747ad6c09e5fd3", "shows": ["arithmetic"], "how": "read", "reader": "opus"},
+  {"test": "pb8102_evaluate_single_literal_operands", "test-digest": "b70dc328a7552b78", "shows": ["evaluate-nonnumeric-literal-subject"], "how": "read", "reader": "opus"},
   {"test": "pb8143_evaluate_subject_every_digit_standard_decimal", "test-digest": "d4ea68ae1a751fc4", "shows": ["arithmetic"], "how": "read", "reader": "opus"},
   {"test": "pb9160_evaluate_class_condition_content", "test-digest": "0dcfe93cd60410d9", "shows": ["identifier"], "how": "read", "reader": "opus"},
   {"test": "pb9160_evaluate_function_subject_content", "test-digest": "9ad8871e7ac54a8b", "shows": ["identifier"], "how": "read", "reader": "opus"},

@@ -6,9 +6,17 @@
   {"id": "fit", "text": "d) absent lines do not count in the page fit test", "observable": "yes", "restricts": "no"},
   {"id": "items", "text": "e) absent items do not overlap", "observable": "yes", "restricts": "no"},
   {"id": "width", "text": "f) absent trailing items do not exceed the page width", "observable": "yes", "restricts": "no"},
-  {"id": "sum", "text": "g) an absent sum is not printed and not reset", "observable": "yes", "restricts": "no"}],
+  {"id": "sum", "text": "g) an absent sum is not printed and not reset", "observable": "yes", "restricts": "no"},
+  {"id": "absent-absolute-lines-no-overlap", "text": "b) the rules forbidding overlap of absolute lines are not applied to lines associated with absent data items", "observable": "yes", "restricts": "no"},
+  {"id": "absent-lines-no-page-limit-condition", "text": "c) the rules preventing trailing relative lines from exceeding the lower limit are not applied to absent lines", "observable": "yes", "restricts": "no"},
+  {"id": "absent-absolute-items-no-overlap", "text": "e) the rules forbidding overlap of absolute printable items are not applied to items associated with absent data items", "observable": "yes", "restricts": "no"},
+  {"id": "absent-items-no-page-width-condition", "text": "f) the rules preventing trailing relative printable items from exceeding the page width are not applied to absent items", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_33_3-4-2", "test-digest": "5510428d94d59322", "shows": ["fit"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "2002-GR-13_16_39_3-3-2", "test-digest": "0df2119c3193948f", "shows": ["lines", "items"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "arrangement_under_different_present_when", "test-digest": "3a3fd57809fb0e48", "shows": ["absent-absolute-items-no-overlap"], "how": "read", "reader": "opus"},
+  {"test": "pb9610_groups_of_lines_overlap", "test-digest": "83ba94adc1d3b35a", "shows": ["absent-absolute-lines-no-overlap"], "how": "read", "reader": "opus"},
   {"test": "present_when_absent_lines_and_items_do_not_count", "test-digest": "67c60c3774d729bd", "shows": ["first", "limit", "width", "sum"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "present_when_items_lines_and_groups", "test-digest": "373436fddf2654dd", "shows": ["first", "limit", "width", "sum"], "how": "read", "reader": "claude-sonnet-5-6"}]}
+  {"test": "present_when_items_lines_and_groups", "test-digest": "373436fddf2654dd", "shows": ["first", "limit", "width", "sum"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "suite02_absent_lines_and_items_pass_no_limit", "test-digest": "8a11ad43468644a3", "shows": ["absent-lines-no-page-limit-condition"], "how": "read", "reader": "opus"},
+  {"test": "suite23_page_width_line_truncated", "test-digest": "38bb34012a02e05b", "shows": ["absent-items-no-page-width-condition"], "how": "read", "reader": "opus"}]}

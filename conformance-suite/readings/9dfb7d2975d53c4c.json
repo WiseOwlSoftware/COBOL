@@ -5,9 +5,11 @@
   {"id": "trial", "text": "c) relative: the trial sum against the lower limit", "observable": "yes", "restricts": "no"},
   {"id": "occurs", "text": "c) OCCURS and DEPENDING count for each occurrence", "observable": "yes", "restricts": "no"},
   {"id": "present", "text": "c) PRESENT WHEN counts, and decides which LINE is first", "observable": "yes", "restricts": "no"},
-  {"id": "first-body-group", "text": "the chronologically first body group has no page fit test", "observable": "yes", "restricts": "no"}],
+  {"id": "first-body-group", "text": "the chronologically first body group has no page fit test", "observable": "yes", "restricts": "no"},
+  {"id": "fit-test-of-control-group", "text": "the report group about to be printed is a body group that is no detail (a control heading or a control footing), and the page fit test is performed for it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-line-next-page-body-rf", "test-digest": "070499b346ff144e", "shows": ["next-page", "first-body-group"], "how": "read", "reader": "opus"},
+  {"test": "g2-type-group-lower-limits", "test-digest": "93e7e7779e9a6621", "shows": ["fit-test-of-control-group"], "how": "read", "reader": "opus"},
   {"test": "page_fit_at_the_limit_and_over_occurs", "test-digest": "548db6b3c787002a", "shows": ["absolute", "trial", "occurs"], "how": "read", "reader": "opus"},
   {"test": "page_fit_counts_a_step_past_an_absent_line", "test-digest": "ff930e46abb9cada", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite23_page_fit_test_every_form", "test-digest": "10d67414ea9d55e0", "shows": ["next-page", "absolute", "trial", "present"], "how": "read", "reader": "opus"}]}

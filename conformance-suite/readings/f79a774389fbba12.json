@@ -8,9 +8,11 @@
   {"id": "object-data-item", "text": "BY CONTENT for an object data item", "observable": "yes", "restricts": "no"},
   {"id": "not-receiving", "text": "BY CONTENT for another identifier that is not permitted as a receiving operand", "observable": "yes", "restricts": "no"},
   {"id": "by-value", "text": "c) BY VALUE when the formal parameter is so specified", "observable": "yes", "restricts": "no"},
-  {"id": "by-reference-specified", "text": "a) BY REFERENCE for an identifier permitted as a receiving operand, the phrase specified", "observable": "yes", "restricts": "no"}],
+  {"id": "by-reference-specified", "text": "a) BY REFERENCE for an identifier permitted as a receiving operand, the phrase specified", "observable": "yes", "restricts": "no"},
+  {"id": "non-receiving-identifier-by-content", "text": "b) BY CONTENT for any identifier that is not permitted as a receiving operand, the formal parameter BY REFERENCE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-8_4_2_2_3-5", "test-digest": "aadc806e7dbbb885", "shows": ["object-data-item"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_4_2_2_3-5-3", "test-digest": "7afac2bf4eaa6957", "shows": ["property"], "how": "read", "reader": "opus"},
+  {"test": "function_argument_that_may_not_receive_is_by_content", "test-digest": "e1d890f1757759c9", "shows": ["non-receiving-identifier-by-content"], "how": "read", "reader": "opus"},
   {"test": "g2fni02_argument_forms_and_passing_manner", "test-digest": "f29169df8beb7724", "shows": ["by-reference", "literal", "arithmetic", "boolean", "not-receiving", "by-value", "by-reference-specified"], "how": "read", "reader": "opus"},
   {"test": "pb7962_function_argument_zero", "test-digest": "3d1418d63569b8d0", "shows": ["literal"], "how": "read", "reader": "opus"}]}
