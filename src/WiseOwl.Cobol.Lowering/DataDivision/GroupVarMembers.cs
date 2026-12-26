@@ -325,7 +325,7 @@ internal sealed partial class GroupImageCodec
         return b.Call(RuntimeRefs.CobolVarGroup.Concat, null, b.Load(b.LocalAt(carriers)));
     }
 
-    /// <summary><c>odo &gt; max ? max : odo &lt; 0 ? 0 : odo</c>: a count held to the table (<c>Math.Clamp(odo, 0, max)</c>, the clamp <c>CobolTable.ConcatVarImages</c> applies).</summary>
+    /// <summary><c>odo &gt; max ? max : odo &lt; 0 ? 0 : odo</c>: a count held to the table (<c>Math.Clamp(odo, 0, max)</c>).</summary>
     private static EmitExpr Clamped(StructScope s, EmitExpr odo, EmitExpr max) =>
         s.B.Conditional(s.B.Binary(BinaryOp.Greater, odo, max), max, s.B.Conditional(s.B.Binary(BinaryOp.Less, odo, s.I(0)), s.I(0), odo));
 

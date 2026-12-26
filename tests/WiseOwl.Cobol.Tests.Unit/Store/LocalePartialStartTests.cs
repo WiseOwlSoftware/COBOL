@@ -6,7 +6,6 @@ using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Store;
 using Xunit;
-using WiseOwl.Cobol.Runtime.Collation.Locale;
 using Fault = WiseOwl.Cobol.Tests.Unit.Store.MemoryPageMedium.Fault;
 
 namespace WiseOwl.Cobol.Tests.Unit.Store;
@@ -62,7 +61,7 @@ public sealed class LocalePartialStartTests
     [Fact]
     public void A_text_walked_in_NFD_is_measured_in_its_own_positions()
     {
-        var identical = LocaleCollationResolver.ForLocale("root", CollationStrength.Identical);
+        var identical = new Collator(CollationTable.Root, CollationStrength.Identical);
         Assert.Equal(new PrefixShape(0, 0), identical.PrefixShapeOf("áb"));
         Assert.Equal(new PrefixShape(0, 0), identical.PrefixShapeOf("ab"));
         // U+0301 (class 230) then U+0316 (class 220) reorder: the two marks share one run with the base they follow.

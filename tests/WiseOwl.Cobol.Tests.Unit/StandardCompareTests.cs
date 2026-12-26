@@ -185,7 +185,7 @@ public sealed class StandardCompareTests
                 () => CobolIntrinsics.StandardCompare("a", "b", table, level));
             Assert.Equal("EC-ORDER-NOT-SUPPORTED", ex.EcName);
             Assert.Equal("EC-ORDER-NOT-SUPPORTED", ExceptionState.LastName);
-            Assert.True(ExceptionState.LastFatal);
+            Assert.True(RunUnit.Current.Exceptions.LastFatal);
             Assert.Contains("15.85.4 RV2", ex.Message);
         }));
     }

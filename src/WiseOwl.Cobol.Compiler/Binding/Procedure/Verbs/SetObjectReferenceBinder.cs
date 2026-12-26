@@ -93,7 +93,7 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
         }
 
         Place? src = null;
-        string? srcFactoryClassCs = null;
+        ClrTypeName? srcFactoryClassCs = null;
         if (senderSelf)
         {
             if (host.OoCurrentClass is not { } cur)

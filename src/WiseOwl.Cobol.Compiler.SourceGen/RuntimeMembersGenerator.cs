@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Compiler.SourceGen;
 /// so a line naming a member no reference defines is a build error, never a lowering that fails when it runs.</item>
 /// </list>
 /// It writes into the compilation that declares <c>WiseOwl.Cobol.Backend.Cil.Catalog.MemberEntry</c> (and no other). Each entry
-/// is the member's canonical signature plus its parameter names and defaults; <c>ReferenceImporter</c> reads the signature.
+/// is the member's canonical signature; <c>ReferenceImporter</c> reads the signature.
 /// </summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class RuntimeMembersGenerator : IIncrementalGenerator
@@ -66,7 +66,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
         public override int GetHashCode() => Files.Aggregate(17, (h, f) => h * 31 + f.GetHashCode());
     }
 
-    /// <summary>One catalogue member: its canonical signature and the parameters' names and defaults.</summary>
+    /// <summary>One catalogue member: the symbol its canonical signature is read from.</summary>
     internal sealed class Member(string signature, IMethodSymbol? method, IFieldSymbol? field, INamedTypeSymbol declaring)
     {
         public string Signature { get; } = signature;
@@ -313,8 +313,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
             text.Append("\n    public static class ").Append(container).Append("\n    {\n");
             foreach ((KeyValuePair<string, Member> entry, string name) in Names([.. byType], errors))
             {
-                text.Append("        public static MemberEntry ").Append(name).Append(" => new(").Append(Literal(entry.Key)).Append(", [")
-                    .Append(Parameters(entry.Value)).Append("]);\n");
+                text.Append("        public static MemberEntry ").Append(name).Append(" => new(").Append(Literal(entry.Key)).Append(");\n");
                 all.Add(container + "." + name);
             }
             text.Append("    }\n");
@@ -415,14 +414,6 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
         string id = text.ToString();
         if (id.Length == 0 || char.IsDigit(id[0])) id = "_" + id;
         return SyntaxFacts.GetKeywordKind(id) != SyntaxKind.None || SyntaxFacts.GetContextualKeywordKind(id) != SyntaxKind.None ? "@" + id : id;
-    }
-
-    private static string Parameters(Member member)
-    {
-        if (member.Method is not { } method) return "";
-        return string.Join(", ", method.Parameters.Select(p => p.HasExplicitDefaultValue
-            ? $"new({Literal(p.Name)}, true, {Value(p.ExplicitDefaultValue)})"
-            : $"new({Literal(p.Name)})"));
     }
 
     internal static string Value(object? value) => value switch

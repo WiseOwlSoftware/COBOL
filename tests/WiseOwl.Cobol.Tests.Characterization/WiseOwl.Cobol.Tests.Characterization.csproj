@@ -26,4 +26,10 @@
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Runtime\WiseOwl.Cobol.Runtime.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- It drives the runtime's file registry, which is internal to the runtime, and this project is not granted the runtime's
+         internals: a snapshot of the emitted C# needs none. -->
+    <Compile Remove="$(MSBuildThisFileDirectory)../_shared/FileHarness.Registry.cs" />
+  </ItemGroup>
+
 </Project>

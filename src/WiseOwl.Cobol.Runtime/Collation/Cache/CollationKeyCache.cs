@@ -29,8 +29,7 @@ namespace WiseOwl.Cobol.Runtime.Collation.Cache;
 /// that arrived mid-pass is never dropped. (Were it dropped, the maximum would not be a
 /// bound at all: a cache configured with 64 would hold 213 live entries.)</para>
 /// <para><b>Instances.</b> <see cref="For"/> hands out the cache of a collator (one per collator, created on demand,
-/// held weakly so a discarded collator's cache is collected); <see cref="Shared"/> is the root collator's; the static
-/// <see cref="GetOrBuild(string)"/> is the root-order convenience the design brief names. All configured by
+/// held weakly so a discarded collator's cache is collected), configured by
 /// <see cref="DefaultConfig"/> (settable before use; <see cref="CollationRuntime"/> initializes it from the
 /// environment).</para>
 /// </summary>
@@ -56,7 +55,7 @@ public sealed class CollationKeyCache
         _byChars = _map.GetAlternateLookup<ReadOnlySpan<char>>();
     }
 
-    /// <summary>The configuration new caches (and <see cref="Shared"/>) take. Set it before the first use of a cache
+    /// <summary>The configuration new caches take. Set it before the first use of a cache
     /// to change it; existing caches keep theirs.</summary>
     public static CacheConfig DefaultConfig
     {
@@ -64,19 +63,12 @@ public sealed class CollationKeyCache
         set => field = (value ?? CacheConfig.Default).Validated();
     } = CacheConfig.Default;
 
-    /// <summary>The cache of the root collator (the CLDR root order).</summary>
-    public static CollationKeyCache Shared => For(Collator.Root);
-
     /// <summary>The cache of <paramref name="collator"/> — one per collator, created on first use.</summary>
     public static CollationKeyCache For(Collator collator)
     {
         ArgumentNullException.ThrowIfNull(collator);
         return s_perCollator.GetValue(collator, static c => new CollationKeyCache(c));
     }
-
-    /// <summary>The root-order key of <paramref name="s"/> through the shared cache (the design brief's static form;
-    /// the per-collator form is <c>CollationKeyCache.For(collator).GetKey(s)</c>).</summary>
-    public static CollationKey GetOrBuild(string s) => Shared.Lookup(s ?? "", build: true)!;
 
     /// <summary>The collator whose keys this cache holds.</summary>
     public Collator Collator { get; }
@@ -96,49 +88,18 @@ public sealed class CollationKeyCache
     /// <summary>Entries removed by eviction.</summary>
     public long Evictions => Volatile.Read(ref _evictions);
 
-    /// <summary>The key of <paramref name="text"/> under this cache's collator: cached when present, else built (by
-    /// <see cref="Collator.GetKey"/>) and — when the configuration allows — stored.</summary>
-    public CollationKey GetKey(string? text) => Lookup(text ?? "", build: true)!;
-
-    /// <summary>The key of <paramref name="text"/>, as <see cref="GetKey(string?)"/>, looked up by its characters: a hit
-    /// allocates nothing; a miss makes the string the entry keeps.</summary>
-    internal CollationKey GetKey(ReadOnlySpan<char> text) => Lookup(text, owned: null, build: true)!;
-
-    /// <summary>The cached key of <paramref name="text"/>, or false without building one.</summary>
-    public bool TryGet(string? text, out CollationKey? key)
-    {
-        key = Lookup(text ?? "", build: false);
-        return key is not null;
-    }
-
-    /// <summary>Compare two texts through their cached keys — the same order as <see cref="Collator.Compare(string?,string?)"/>.</summary>
-    public int Compare(string? a, string? b) => GetKey(a).CompareTo(GetKey(b));
-
     /// <summary>A snapshot of the entries (diagnostics; not in any particular order).</summary>
     public IReadOnlyList<CacheEntry> Entries => _map.Values.ToArray();
 
-    /// <summary>Remove every entry (the hit/miss/eviction counters keep counting). A reset, meant for a quiescent
-    /// cache: it is atomic against nothing, so the count is re-read from the map rather than assumed to be zero —
-    /// writing a flat zero would DISCARD the increment of a lookup that inserted between the two statements, and the
-    /// counter would then under-report the map for the rest of the process, which is the unsafe direction (the cache
-    /// would sail past <see cref="CacheConfig.MaxEntries"/> without ever reaching the eviction trigger).</summary>
-    public void Clear()
-    {
-        _map.Clear();
-        Interlocked.Exchange(ref _count, _map.Count);
-    }
-
-    private CollationKey? Lookup(string text, bool build) => Lookup(text, text, build);
-
-    /// <summary>The one lookup: <paramref name="text"/> is found by its characters; <paramref name="owned"/>, when the
-    /// caller holds the string already, is the one a miss keys and builds from, else the miss makes it.</summary>
-    private CollationKey? Lookup(ReadOnlySpan<char> text, string? owned, bool build)
+    /// <summary>The key of <paramref name="text"/> under this cache's collator: cached when present, else built (by
+    /// <see cref="Collator.GetKey"/>) and, when the configuration allows, stored. The text is found by its characters, so a hit
+    /// allocates nothing; a miss makes the string the entry keeps.</summary>
+    public CollationKey GetKey(ReadOnlySpan<char> text)
     {
         if (!Config.Enabled || text.Length > Config.MaxTextLength)
         {
-            if (!build) return null;
             Interlocked.Increment(ref _misses);
-            return Collator.GetKey(owned ?? text.ToString());
+            return Collator.GetKey(text.ToString());
         }
         long now = System.Diagnostics.Stopwatch.GetTimestamp();
         if (_byChars.TryGetValue(text, out var entry))
@@ -147,9 +108,8 @@ public sealed class CollationKeyCache
             entry.Touch(now);
             return entry.Key;
         }
-        if (!build) return null;
         Interlocked.Increment(ref _misses);
-        string made = owned ?? text.ToString();
+        string made = text.ToString();
         var key = Collator.GetKey(made);
         var mine = new CacheEntry(made, key, now);
         var added = _map.GetOrAdd(made, mine);

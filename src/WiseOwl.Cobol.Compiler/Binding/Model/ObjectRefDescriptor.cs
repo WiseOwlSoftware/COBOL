@@ -97,23 +97,21 @@ public enum ObjectRefKind
 /// (<see cref="Equals(ObjectRefDescriptor)"/>): two descriptions of one class are one description whoever built them. The
 /// descriptor names the class by identity and never holds its symbol, because <c>Binding.Model</c> may not reference
 /// <c>Compiler.Oo</c> (the allowed edges of DESIGN-architecture-review §8.1).</param>
-/// <param name="ClrName">The emitted CLR type name of the class or interface (<c>OoClassSymbol.ClrName</c>): the word's
-/// upper-case fold (<c>CsNames.WordIdentifier</c>) for a class of the compilation group, so null stands for it, and the FULL
-/// name under <c>global::</c> for one IMPORTED from another assembly (DESIGN-external-repository §10.1). Like
+/// <param name="ClrName">The type of the class or interface (<c>OoClassSymbol.ClrName</c>): null stands for the word's
+/// upper-case fold (<c>CsNames.WordIdentifier</c>), the type of a class of the compilation group; one IMPORTED from another assembly
+/// (DESIGN-external-repository §10.1) and the standard class BASE, which the runtime declares (§2023:16.1), state theirs. Like
 /// <paramref name="Identity"/> a function of <paramref name="Name"/> over the class table, so not part of the equality.</param>
 /// <param name="Carried">The class <paramref name="Name"/> names is CARRIED (<c>OoClassSymbol.IsCarried</c>): an
 /// object of it may be of a class that carries its definitions as a copy and does not derive from its emitted type (every
 /// class that is not FINAL, since a module compiled later may copy it), so a
 /// reference that admits a subclass is typed by the class's interface (<see cref="Class"/>). A function of
 /// <paramref name="Name"/> over the class table like <paramref name="Identity"/>, so not part of the equality.</param>
-/// <param name="Standard">The class <paramref name="Name"/> names is the standard class BASE (<c>OoSymbolOrigin.Standard</c>, §2023:16.1), which the runtime declares:
-/// a function of <paramref name="Name"/> over the class table like <paramref name="Identity"/>, so not part of the equality.</param>
 /// <param name="DisplayName">The class or interface name as the program wrote it, for a message: <paramref name="Name"/> is the
 /// comparison key, which below ISO COBOL-2023 holds a private-use stand-in for a character the edition does not fold
 /// (§2002:8.1.2.1 GR4c). Null when no written spelling is known apart from the key. Like <paramref name="Identity"/> a function of
 /// <paramref name="Name"/> over the class table, so not part of the equality.</param>
 public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Name, bool Factory, bool Only,
-    bool Formal = false, string? Identity = null, string? ClrName = null, bool Carried = false, bool Standard = false,
+    bool Formal = false, string? Identity = null, ClrTypeName? ClrName = null, bool Carried = false,
     string? DisplayName = null)
 {
     /// <summary>⛔ The class or interface name written was refused where it is written (COBOL0813, or the object-view's own rule): the item is an
@@ -132,7 +130,7 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
 
     /// <summary>This description with the class or interface its name resolved to (<see cref="Identity"/>,
     /// <see cref="ClrName"/>); <paramref name="clrName"/> is null for a symbol of the compilation group.</summary>
-    public ObjectRefDescriptor Resolved(string identity, string? clrName) => this with { Identity = identity, ClrName = clrName };
+    public ObjectRefDescriptor Resolved(string identity, ClrTypeName? clrName) => this with { Identity = identity, ClrName = clrName };
 
     /// <summary>The bare <c>USAGE OBJECT REFERENCE</c> — §2023:13.18.60.4 GR22b.</summary>
     public static ObjectRefDescriptor Universal { get; } = new(ObjectRefKind.Universal, null, false, false);
@@ -171,34 +169,30 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
     /// being equally true of every other shape).</summary>
     public bool IsUniversal => Kind is ObjectRefKind.Universal;
 
-    /// <summary>⛔ The class a reference of this description is typed by, as the carrier holds it (<see cref="Carrier.ObjectReference"/>): its emitted type name, and which
-    /// runtime type of the standard class BASE it is when <see cref="Standard"/>. Universal → <c>CobolObject</c> (D-U1). Otherwise the name mapping the ClassUnit emission convention
-    /// uses (<c>CsNames.WordIdentifier</c> — two spellings of one COBOL word are one class, §2023:8.1.3.2 GR3), plus
-    /// behind <c>NamingConvention.FactoryClassName</c> when FACTORY OF was written, because a factory object's emitted
+    /// <summary>⛔ The type a reference of this description is typed by, as the carrier holds it (<see cref="Carrier.ObjectReference"/>). Universal → <see cref="UniversalClrName"/> (D-U1).
+    /// Otherwise the class's own type (<see cref="ClrName"/>, or its word's: two spellings of one COBOL word are one class, §2023:8.1.3.2 GR3), and
+    /// <see cref="NamingConvention.FactoryClassName"/> of it when FACTORY OF was written, because a factory object's emitted
     /// type is the sibling singleton class (design D11), not the instance class. ACTIVE-CLASS emits its
     /// CONTAINING class: GR22 e) admits that class or, through inheritance of the method, a subclass — both of
     /// which are assignable to it, so the containing class is the sound static bound. A <see cref="Carried"/> class's
     /// reference that admits a subclass (all but ONLY, GR22 d)2.) is its class or factory INTERFACE, which every class
     /// carrying a copy of it implements.</summary>
-    public ClassRef Class
+    public ClrTypeName Class
     {
         get
         {
-            if (Kind is ObjectRefKind.Universal || Name is null) return new(UniversalClrName);
-            string cls = ClrName ?? CsNames.WordIdentifier(Name);
-            if (IsCarriedInterface)
-                return new(Factory ? NamingConvention.FactoryInterfaceName(cls) : NamingConvention.ClassInterfaceName(cls));
-            return new(Factory ? NamingConvention.FactoryClassName(cls) : cls, !Standard ? StandardClass.None : Factory ? StandardClass.BaseFactory : StandardClass.Base);
+            if (Kind is ObjectRefKind.Universal || Name is null) return UniversalClrName;
+            ClrTypeName cls = ClrName ?? new(CsNames.WordIdentifier(Name));
+            return IsCarriedInterface ? (Factory ? NamingConvention.FactoryInterfaceName(cls) : NamingConvention.ClassInterfaceName(cls))
+                : Factory ? NamingConvention.FactoryClassName(cls) : cls;
         }
     }
 
     /// <summary>True when <see cref="Class"/> is a carried class's interface (see <see cref="Carried"/>).</summary>
     private bool IsCarriedInterface => Carried && !Only && Kind is ObjectRefKind.ObjectClass or ObjectRefKind.ActiveClass;
 
-    /// <summary>The emitted C# type of a universal object reference (D-U1) — the runtime root every emitted class derives
-    /// from. The ONE spelling <see cref="Class"/> and the method ABI's return-type projection
-    /// (<c>OoSignatureNodes.ReturnProjection</c>) both read.</summary>
-    public const string UniversalClrName = "CobolObject";
+    /// <summary>The type of a universal object reference (D-U1): the runtime root every emitted class derives from.</summary>
+    public static ClrTypeName UniversalClrName { get; } = new("CobolObject", ModuleNamespace.Runtime);
 
     /// <summary>True when the emitted C# type is an INTERFACE (<c>OoEmitter.EmitInterfaceUnit</c>) — the one description
     /// kind C# cannot convert to <see cref="UniversalClrName"/> without a cast (a class type converts up implicitly; an

@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// persisted at CLOSE; the statuses and their order (docs/CONFORMANCE.md DOC-A.1-104) are this connector's, and only the
 /// medium changed.</para>
 /// </summary>
-public sealed class RelativeConnector : KeyedConnector
+internal sealed class RelativeConnector : KeyedConnector
 {
     private readonly int _keyDigits;   // RELATIVE KEY digit capacity (0 = no RELATIVE KEY clause)
 

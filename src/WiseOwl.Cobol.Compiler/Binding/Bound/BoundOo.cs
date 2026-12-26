@@ -60,9 +60,9 @@ public enum InvokeForm
 /// <paramref name="Method"/> is the method the binder selected, when it selected one of a class: a SUPER call's code
 /// generator asks whether the emitted derivation reaches it by a base call (<c>OoClassSymbol.SuperCallReaches</c>).</summary>
 public sealed record BoundInvoke(
-    InvokeForm Form, string? ClassClrName, Place? Receiver, string? MethodClrName, Place? Returning,
+    InvokeForm Form, ClrTypeName? ClassClrName, Place? Receiver, string? MethodClrName, Place? Returning,
     IReadOnlyList<BoundInvokeArg>? Args = null, DataItem? ReturningSource = null,
-    string? OwnerClrName = null, OoMethodSymbol? Method = null)
+    ClrTypeName? OwnerClrName = null, OoMethodSymbol? Method = null)
     : BoundStatement, IProfiledStatement
 {
     /// <inheritdoc/>
@@ -306,7 +306,7 @@ public sealed record BoundUniversalArg(Place? Source, WiseOwl.Cobol.Runtime.Acti
 /// EC-OO wave; implicitly UNIVERSAL, so every receiver is a universal object reference).</summary>
 public sealed record BoundSetObjectRef(IReadOnlyList<Place> Targets, Place? Source, bool SourceIsNull, bool SourceIsSelf) : BoundStatement
 {
-    public string? SourceFactoryCs { get; init; }
+    public ClrTypeName? SourceFactoryCs { get; init; }
     public bool FromExceptionObject { get; init; }
 }
 

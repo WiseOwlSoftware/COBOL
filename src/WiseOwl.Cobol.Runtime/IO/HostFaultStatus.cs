@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>The ISO §2023:9.1.13 I-O status a host failure is reported with, by statement: what the host refused is
 /// <see cref="HostFaultClassifier"/>'s answer, and the status it takes is decided here.</summary>
-public static class HostFaultStatus
+internal static class HostFaultStatus
 {
     /// <summary>Classify a DELETE FILE IOException (ISO §2023:14.9.10.4 GR17 vs §2023:9.1.13.6 GR1): a storage medium
     /// that does not allow deletion — a write-protected volume (Windows ERROR_WRITE_PROTECT, HResult

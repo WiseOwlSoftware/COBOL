@@ -15,9 +15,8 @@ namespace WiseOwl.Cobol.Lowering;
 /// </summary>
 public abstract class TreePrinterBackend : CodeGenBackend
 {
-    /// <summary>Told, once per compile and before the module is printed, what the compile lowered (kb/Work PB6861): the module and the bound program's MOVE coverage. The architecture
-    /// oracle's CIL census sets it; the product never does, and an unset observer costs nothing (the coverage is not computed).</summary>
-    public Action<LoweredProgram>? Lowered { get; init; }
+    /// <summary>Told, once per compile and before it is printed, the module the compile lowered, for a test that reads it.</summary>
+    internal Action<EmitModule>? Lowered { get; init; }
 
     /// <summary>The weight past which a method body is divided (<see cref="Tree.BodyDivision"/>), for a test that runs a small program divided; null for the bound in force.</summary>
     internal int? BodyBound { get; init; }
@@ -35,8 +34,7 @@ public abstract class TreePrinterBackend : CodeGenBackend
         EmitModule module;
         using (PhaseTimings.Begin(CompilePhase.Lower))
             module = Lowerer.Lower(program, options.AssemblyName, options.Inputs, BodyBound);
-        Lowered?.Invoke(new LoweredProgram(module, MoveStores.Of(program), StatementReachability.AfterUnconditionalEnd(program),
-            StatementReachability.EndsBeforeUnreachable(program)));
+        Lowered?.Invoke(module);
         return Print(module, program, options);
     }
 
@@ -77,7 +75,7 @@ public abstract class TreePrinterBackend : CodeGenBackend
         foreach (string name in classNames)
         {
             if (program.Units.FirstOrDefault(u => u.ClassName == name) is { } unit) return $"the {(unit.IsFunction ? "function" : "program")} {unit.WrittenName}";
-            if (program.ClassUnits.FirstOrDefault(c => c.Symbol.ClrName == name || c.Symbol.FactoryClrName == name) is { } type) return $"the class {type.Symbol.DisplayName}";
+            if (program.ClassUnits.FirstOrDefault(c => c.Symbol.FactoryOrInstanceClrNames.Contains(new ClrTypeName(name))) is { } type) return $"the class {type.Symbol.DisplayName}";
         }
         return "the compilation group";
     }

@@ -410,7 +410,7 @@ public sealed class BodyDivisionTests
     {
         Transfers t = Named(program);
         EmitModule? printed = null;
-        void Lowered(LoweredProgram lowered) => printed = lowered.Module;
+        void Lowered(EmitModule lowered) => printed = lowered;
         CodeGenBackend back = backEnd switch
         {
             "srm" => new SrmBackend { BodyBound = bound, Lowered = Lowered },
@@ -571,7 +571,7 @@ public sealed class BodyDivisionTests
     private static EmitModule Module(string source, int bound)
     {
         EmitModule? lowered = null;
-        WithCompiled(source, 2023, InitialReferenceFormat.Free, new SrmBackend { BodyBound = bound, Lowered = program => lowered = program.Module }, _ => { });
+        WithCompiled(source, 2023, InitialReferenceFormat.Free, new SrmBackend { BodyBound = bound, Lowered = module => lowered = module }, _ => { });
         return lowered!;
     }
 

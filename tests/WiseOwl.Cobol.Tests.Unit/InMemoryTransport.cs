@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Mcs;
+using WiseOwl.Cobol.Runtime.Messaging;
 
-namespace WiseOwl.Cobol.Runtime.Messaging;
+namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE IN-PROCESS SOCKET DIRECTORY (docs/rearchitecture/DESIGN-message-control.md §7.2 "Protocol", §9 S2a): the shared medium of several

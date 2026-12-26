@@ -59,7 +59,7 @@ internal sealed partial class GroupImageCodec
     /// <c>NationalImage.Bytes</c> and its inverse. That is why this needs no <c>BitImageCodec.BitAreaOf</c> analogue: the bit face exists because §2023:8.5.1.6.3 lets same-level bit items
     /// SHARE a byte, and national positions never share one.</para>
     /// <para>The receiving side fits in POSITIONS before serializing (<c>CobolString.Store</c> then <c>NatBytes</c>): padding the BYTES with 0x20 would manufacture U+2020 characters
-    /// instead of the national spaces §2023:14.9.25.4's national move requires — the identical trap <c>NationalImage.WriteWindow</c> documents.</para></summary>
+    /// instead of the national spaces §2023:14.9.25.4's national move requires — the identical trap <c>NationalImage.StoreWindow</c> documents.</para></summary>
     private static IEnumerable<EmitMember> NatMembers(StructScope s, DataItem group)
     {
         // m — the as-if PICTURE N(m) length, THE ONE reader of it (DataItem.AsIfPic reads the same ImageWidth, which stays the CARRIER width: national leaves contribute character

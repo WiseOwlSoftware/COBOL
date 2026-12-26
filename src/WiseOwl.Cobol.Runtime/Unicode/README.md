@@ -72,12 +72,12 @@ combining mark (canonical reordering may apply, and a precomposed base must deco
 decomposable character. Otherwise it walks the text as it is, which is correct because the CLDR/UCA data is
 canonically closed: a precomposed character's collation elements are by construction those of its decomposition.
 
-So **canonical equivalence is already handled**: `CollationEngine.Compare` of the precomposed é (U+00E9) against
+So **canonical equivalence is already handled**: `Collator.Root.Compare` of the precomposed é (U+00E9) against
 "e" + U+0301 is 0 without any help from this subsystem. `CompareNormalized` exists for two other reasons: (a) a
 caller whose semantics are stated in NFC can get an NFC-normalized comparison, and (b) the normalization becomes
 an EXPLICIT, visible step —
 the text the comparison saw is a text the caller can print, log, hash or store. It normalizes both operands and
-then delegates to `CollationEngine.Compare`, and it returns the same sign as comparing the unnormalized texts for
+then delegates to `Collator.Root.Compare`, and it returns the same sign as comparing the unnormalized texts for
 every canonically equivalent pair (a test asserts this over a corpus).
 
 ## 4. The host dependence of NFC, and the invariant-mode fallback
@@ -117,7 +117,7 @@ anywhere in this runtime.
 
 `tests/WiseOwl.Cobol.Tests.Unit/Unicode/UnicodeNormalizerTests.cs`: the worked examples of §1 in both directions;
 canonical reordering; Hangul syllable ⇄ jamo; the by-reference fast path; idempotence; `IsNormalized`; null and
-ill-formed input; `CompareNormalized` agreeing in sign with `CollationEngine.Compare` over a corpus of
+ill-formed input; `CompareNormalized` agreeing in sign with `Collator.Root.Compare` over a corpus of
 canonically equivalent and inequivalent pairs, in both forms; and the **cross-check** that our NFD equals .NET's
 for every code point the table calls decomposable (0–0x10FFFF, 2,081 of them), tolerating a difference only where
 the host does not know the character decomposes at all — those are counted and reported. The NFC tests are inert,

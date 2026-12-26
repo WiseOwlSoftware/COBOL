@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// vocabulary (<see cref="FileStatusCode"/>) names values and has no edge into the host. <see cref="HostFile"/> asks the operating
 /// environment its questions and opens its streams; this type reads the host's answer when it is a failure.
 /// </summary>
-public static class HostFaultClassifier
+internal static class HostFaultClassifier
 {
     /// <summary>⛔ THE ONE HOST CLASSIFICATION OF A REFUSAL AS A SHARING CONFLICT: did the operating
     /// environment refuse this operation because another handle holds the physical file in a manner that

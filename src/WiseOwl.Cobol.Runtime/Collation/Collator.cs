@@ -104,26 +104,6 @@ public sealed class Collator
     /// <summary>How variable (space/punctuation/symbol) elements take part.</summary>
     public AlternateHandling Alternate => Options.Alternate;
 
-    /// <summary>A collator differing from this one in the given settings only.</summary>
-    public Collator With(CollationStrength? strength = null, AlternateHandling? alternate = null, CollationTable? table = null,
-        MaxVariable? maxVariable = null, CaseFirst? caseFirst = null, bool? backwardsSecondary = null, bool? caseLevel = null, bool? numericOrdering = null) =>
-        new(table ?? Table, Options with
-        {
-            Strength = strength ?? Options.Strength,
-            Alternate = alternate ?? Options.Alternate,
-            MaxVariable = maxVariable ?? Options.MaxVariable,
-            CaseFirst = caseFirst ?? Options.CaseFirst,
-            BackwardsSecondary = backwardsSecondary ?? Options.BackwardsSecondary,
-            CaseLevel = caseLevel ?? Options.CaseLevel,
-            NumericOrdering = numericOrdering ?? Options.NumericOrdering,
-        });
-
-    /// <summary>A collator over the same table with other settings.</summary>
-    public Collator With(CollationOptions options) => new(Table, options);
-
-    /// <summary>Three-way comparison; null is the empty string. Returns &lt;0, 0 or &gt;0.</summary>
-    public int Compare(string? a, string? b) => Compare(a.AsSpan(), b.AsSpan());
-
     /// <summary>Three-way comparison of two texts under this collator's table and settings.
     /// Canonically equivalent texts compare equal (the text is walked in NFD when it holds a combining mark);
     /// at <see cref="CollationStrength.Identical"/> the NFD code point sequence breaks every remaining tie.</summary>
@@ -259,7 +239,7 @@ public sealed class Collator
     }
 
     /// <summary>The materialized sort key of <paramref name="text"/> under this collator — compare keys built by the
-    /// SAME collator with <see cref="CollationKey.CompareTo"/>; the order equals <see cref="Compare(string?,string?)"/>.
+    /// SAME collator with <see cref="CollationKey.CompareTo"/>; the order equals <see cref="Compare(ReadOnlySpan{char},ReadOnlySpan{char})"/>.
     /// (Under <see cref="CollationOptions.BackwardsSecondary"/> the level-2 weights are stored reversed, so the key
     /// order stays a plain level-by-level comparison.)</summary>
     public CollationKey GetKey(string? text)

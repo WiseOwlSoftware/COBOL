@@ -68,9 +68,10 @@ public sealed record PrimitiveType(Primitive Kind) : EmitType;
 /// <summary>A runtime or BCL type, by metadata identity.</summary>
 public sealed record RuntimeType(TypeRef Type) : EmitType;
 
-/// <summary>A type this module declares, named by its qualified name (<c>Outer.Inner</c>), which <see cref="EmitTreeChecker"/> resolves against the
-/// module's <see cref="TypeDecl"/>s. A name and not the declaration, so a type that mentions itself is no cycle of the tree.</summary>
-public sealed record ModuleType(string QualifiedName) : EmitType;
+/// <summary>A generated type by its name, a name and not the declaration, so a type that mentions itself is no cycle of the tree. A type this module declares is named by its qualified name
+/// (<c>Outer.Inner</c>), which <see cref="EmitTreeChecker"/> resolves against the module's <see cref="TypeDecl"/>s. One that another module declares (<paramref name="OfAnotherModule"/>) is named by
+/// its full name in metadata (<c>Cobol.LIB.LEDGER</c>), which <see cref="EmitModule.OoTypes"/> holds the home of; how a language roots and escapes that name is its printer's (kb/Work PB6338).</summary>
+public sealed record ModuleType(string QualifiedName, bool OfAnotherModule = false) : EmitType;
 
 /// <summary>A reference type annotated as possibly null where it stands as a type argument (<c>CobolTable.Fill&lt;Account?&gt;</c>, the delegate of the lambda that returns it): metadata (<c>NullableAttribute</c>) the C# printer
 /// states and an IL emitter drops, so it is the one place a type carries <see cref="Nullability"/>, a type argument having no declaration to hold it. It stands only as a type argument of a
@@ -289,7 +290,7 @@ public static class EmitTypeText
         public string Visit(PrimitiveType n) => PrimitiveName(n.Kind);
         public string Visit(RuntimeType n) =>
             (parts.HasFlag(TypeTextParts.Assembly) ? n.Type.Assembly + ":" : "") + (n.Type.Namespace.Length == 0 ? "" : n.Type.Namespace + ".") + n.Type.Name;
-        public string Visit(ModuleType n) => "this:" + n.QualifiedName;
+        public string Visit(ModuleType n) => (n.OfAnotherModule ? "other:" : "this:") + n.QualifiedName;
         public string Visit(ArrayType n) => Text(n.Element) + "[]";
         public string Visit(ByRefType n) => $"{n.Kind.ToString().ToLowerInvariant()} {Text(n.Element)}";
         public string Visit(GenericInstance n) => $"{Text(n.Definition)}<{string.Join(", ", n.Args.Select(Text))}>";

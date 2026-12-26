@@ -41,9 +41,8 @@ internal sealed class McsNames : IEqualityComparer<string>, IComparer<string>
 }
 
 /// <summary>A queue as the user defined it (ISO/IEC 1989:2002 E.5.5.4): one level of the hierarchy, its seed messages and its sub-queues.</summary>
-internal sealed class QueueDefinition(string name, string? key, bool enabled, string[] path, IReadOnlyList<StoredMessage> messages)
+internal sealed class QueueDefinition(string? key, bool enabled, string[] path, IReadOnlyList<StoredMessage> messages)
 {
-    internal string Name => name;
     internal string? Key => key;
     internal bool Enabled => enabled;
     internal string[] Path => path;
@@ -165,7 +164,7 @@ internal sealed class MessageDefinitions
         string[] path = [.. parentPath, name];
         if (path.Length > 4) throw new FormatException($"queue '{string.Join('/', path)}' is deeper than the four levels of E.5.5.4");
         var messages = (o["messages"]?.AsArray() ?? []).Select(m => StoredMessage.Parse(MessageJson.Node(m), now)).ToArray();
-        var queue = new QueueDefinition(name, KeyOf(o), EnabledOf(o), path, messages);
+        var queue = new QueueDefinition(KeyOf(o), EnabledOf(o), path, messages);
         if (!siblings.TryAdd(name, queue)) throw new FormatException($"queue '{string.Join('/', path)}' is defined twice");
         foreach (var child in o["subQueues"]?.AsArray() ?? []) AddQueue(MessageJson.Object(child), queue.Children, path, now);
     }

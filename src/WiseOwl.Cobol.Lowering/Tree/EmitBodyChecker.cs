@@ -1178,8 +1178,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         var subject = Value(n.Operand);
         if (n.Pattern is VarPattern && n.Designation is null) Report(n, "B16: a var pattern has no designation to capture its subject");
-        // a Nullable<T> value tested by the empty property pattern is C#'s `x is { } v`: its designation is the T the value holds (kb/Work PB7251, the message length of a RECEIVE)
-        var held = n.Pattern is PropertyPattern { Subpatterns.IsEmpty: true } && NullableValue(subject) is { } inner ? inner : null;
+        // a Nullable<T> value tested by the property pattern is C#'s `x is { } v`: its designation is the T the value holds (kb/Work PB7251, the message length of a RECEIVE)
+        var held = n.Pattern is PropertyPattern && NullableValue(subject) is { } inner ? inner : null;
         if (n.Pattern is PropertyPattern && held is null && (subject is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, subject) || n.Operand is Constant { Value: null }))
             Report(n, $"a property pattern tests a value of type {T(subject)}, which is no reference");
         if (n.Pattern is not VarPattern && held is null) Pattern(n.Pattern, subject);
@@ -1205,20 +1205,6 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (_flow.Dead) return;
         if (condition is IsPattern { Designation: { } designation }) _flow.Assigned.Add(designation.Id);
         else if (condition is Logical conjunction && _assignedWhenTrue.TryGetValue(conjunction, out var all)) _flow.Assigned.UnionWith(all.Assigned);
-    }
-
-    /// <summary><c>x?.P</c> (kb/Work PB6912): the receiver is a reference and the getter an instance getter of no parameters of the receiver's type, returning a reference.</summary>
-    EmitType IEmitExprVisitor<EmitType>.Visit(NullConditionalGet n)
-    {
-        var receiver = Value(n.Receiver);
-        if (receiver is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, receiver)) Report(n, $"the receiver of ?. is a value of type {T(receiver)}, which is no reference");
-        var getter = n.Getter;
-        if (getter.IsStatic || !getter.ParameterTypes.IsEmpty || getter.Role != MethodRole.Getter) Report(n, $"'{getter.Name}' read through ?. is no instance getter of no parameters");
-        if (EmitDeclarationChecker.IsValueType(_types, getter.ReturnType) || getter.ReturnType is GenericParameter or ByRefType)
-            Report(n, $"the property '{getter.Name}' read through ?. is of a value type {T(getter.ReturnType)}, which C# lifts to Nullable");
-        ModuleMethod(n, getter);
-        Instance(n, receiver, getter.DeclaringType, $"the receiver of '{getter.Name}'");
-        return n.Type;
     }
 
     /// <summary>A throw expression stands only as an arm of a conditional or the right of <c>??</c> (C# CS8115), which <see cref="Operand"/> marks.</summary>
@@ -1286,18 +1272,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
                 if (!IsReference(t.Tested) || t.Tested is NullableType || t.Tested is ModuleType { QualifiedName: var tested } && _types.TryGetValue(tested, out var decl) && decl.Kind == TypeDeclKind.StaticClass)
                     Report(t, $"B13: a type pattern tests for the type {T(t.Tested)}, which is no reference type an object can be an instance of");
                 break;
-            case PropertyPattern p:
-                foreach (var sub in p.Subpatterns)
-                {
-                    var property = sub.Property;
-                    bool ofSubject = EmitTypeText.Same(property.DeclaringType, subject)
-                        || (subject is ArrayType && property.DeclaringType is RuntimeType { Type: { Namespace: "System", Name: "Array" } });
-                    if (!ofSubject) Report(sub, $"the property '{property.Name}' of {T(property.DeclaringType)} is no property of the subject's type {T(subject)}");
-                    if (property.Getter is not { } getter || getter.IsStatic || !getter.ParameterTypes.IsEmpty || !EmitTypeText.Same(getter.ReturnType, property.Type))
-                        Report(sub, $"the property '{property.Name}' of a property pattern has no instance getter of its type");
-                    else ModuleMethod(sub, getter);
-                    Pattern(sub.Pattern, property.Type);
-                }
+            case PropertyPattern:
                 break;
             case VarPattern v:
                 Report(v, "B16: a var pattern stands other than as the whole pattern of a designated pattern test");
@@ -1340,18 +1315,6 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         Call { Target: MethodRef { Role: MethodRole.Operator, DeclaringType: PrimitiveType { Kind: Primitive.String } }, Receiver: null } call => call.Args.All(FoldsToConstant),
         _ => false,
     };
-
-    EmitType IEmitExprVisitor<EmitType>.Visit(IsType n)
-    {
-        Value(n.Operand);
-        return n.Type;
-    }
-
-    EmitType IEmitExprVisitor<EmitType>.Visit(AsType n)
-    {
-        Value(n.Operand);
-        return n.Type;
-    }
 
     EmitType IEmitExprVisitor<EmitType>.Visit(StringConcat n)
     {

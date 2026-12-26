@@ -219,10 +219,6 @@ public sealed class IlBodyBuilder
     public void AddFinally(IlLabel tryStart, IlLabel tryEnd, IlLabel handlerStart, IlLabel handlerEnd) =>
         AddRegion(IlRegionKind.Finally, tryStart, tryEnd, handlerStart, handlerEnd, null, null);
 
-    /// <summary>Declare a fault handler.</summary>
-    public void AddFault(IlLabel tryStart, IlLabel tryEnd, IlLabel handlerStart, IlLabel handlerEnd) =>
-        AddRegion(IlRegionKind.Fault, tryStart, tryEnd, handlerStart, handlerEnd, null, null);
-
     /// <summary>Declare a filter: the filter block [<paramref name="filterStart"/>, <paramref name="handlerStart"/>)
     /// decides whether the handler runs.</summary>
     public void AddFilter(IlLabel tryStart, IlLabel tryEnd, IlLabel filterStart, IlLabel handlerStart, IlLabel handlerEnd) =>
@@ -476,7 +472,7 @@ public sealed class IlBodyBuilder
         ImmutableArray<StackSlot> arguments = IlStackTypes.Arguments(signature, null);
         StackSlot returns = signature.ReturnsValue ? IlStackTypes.Of(signature.ReturnType) : StackSlot.Unknown;
         // Pushed in reverse so the entry is walked first; a handler is entered with the exception on the stack
-        // (catch and filter) or with it empty (finally and fault).
+        // (catch and filter) or with it empty (finally).
         for (int r = regions.Count - 1; r >= 0; r--)
         {
             IlExceptionRegion region = regions[r];

@@ -12,7 +12,7 @@ public sealed class OoInterfaceSymbol
     /// <summary>An interface of origin <paramref name="origin"/>: <see cref="OoSymbolOrigin.Source"/> (an INTERFACE-ID of this group,
     /// whose definition the bind session's source map holds), <see cref="OoSymbolOrigin.Standard"/> (the two interfaces of the
     /// standard class BASE, ISO §2023:16.2; <see cref="OoStandardClasses"/>) or <see cref="OoSymbolOrigin.Imported"/>.</summary>
-    public OoInterfaceSymbol(string name, string clrName, OoSymbolOrigin origin)
+    public OoInterfaceSymbol(string name, ClrTypeName clrName, OoSymbolOrigin origin)
     {
         (Name, ExternalizedName, ClrName, Origin) = (name, name, clrName, origin);
     }
@@ -42,19 +42,19 @@ public sealed class OoInterfaceSymbol
     /// <summary>The repository record an IMPORTED interface was decoded from (null for an interface of this group).</summary>
     internal Binding.Model.RepositoryRecord? Record { get; init; }
     /// <summary>The CLR type name of the interface — the module's ABI, the same for every backend.</summary>
-    public string ClrName { get; }
+    public ClrTypeName ClrName { get; }
     /// <summary>Where this symbol came from (<see cref="OoSymbolOrigin"/>): <see cref="OoSymbolOrigin.Source"/> (its INTERFACE-ID
     /// definition and what made it an expansion are in the bind session's <c>SourceMap</c>), <see cref="OoSymbolOrigin.Standard"/>
     /// (ISO §2023:16.2) or <see cref="OoSymbolOrigin.Imported"/>.</summary>
     public OoSymbolOrigin Origin { get; }
 
     /// <summary>The assembly an <see cref="OoSymbolOrigin.Imported"/> interface was taken from (DESIGN-external-repository §10.6);
-    /// null for a source one. Its <see cref="ClrName"/> is the type's full name under <c>global::</c>.</summary>
+    /// null for a source one. Its <see cref="ClrName"/> names that module.</summary>
     public ImportedFrom? Imported { get; init; }
 
     /// <summary>The CLR type name an object-reference description of this interface carries (<see cref="ObjectRefDescriptor.ClrName"/>):
     /// null for one of the group whose type name is the one its table name gives, which an expansion's need not be.</summary>
-    internal string? DescribedClrName => Origin is OoSymbolOrigin.Source && ClrName == CsNames.WordIdentifier(Name) ? null : ClrName;
+    internal ClrTypeName? DescribedClrName => Origin is OoSymbolOrigin.Source && ClrName == new ClrTypeName(CsNames.WordIdentifier(Name)) ? null : ClrName;
 
     public List<OoInterfaceSymbol> Inherits { get; } = [];
 
@@ -80,7 +80,7 @@ public sealed class OoInterfaceSymbol
     /// intf-1, b) implements an interface that inherits intf-1, c) the class … inherits a class whose instance
     /// object implements intf-1") ride C#'s <c>is</c> rather than this census: the emitted interface carries its
     /// own INHERITS as C# bases and the emitted class carries its base's implementations.</para></summary>
-    public IReadOnlyList<string> ImplementedClrNames => [ClrName];
+    public IReadOnlyList<ClrTypeName> ImplementedClrNames => [ClrName];
 
     private readonly Dictionary<ExternalizedMethodName, OoMethodSymbol> _protos = [];
     public IReadOnlyList<OoMethodSymbol> Prototypes => _protoList;

@@ -81,7 +81,7 @@ elements on which the root and Standard collators do different work.
 
 | Benchmark | What it exercises |
 |---|---|
-| `Compare_ShortStrings` | `CollationEngine.Compare` — the CLDR root order (tertiary, non-ignorable). The number that multiplies by the record count in a `SORT`. |
+| `Compare_ShortStrings` | `Collator.Root.Compare` — the CLDR root order (tertiary, non-ignorable). The number that multiplies by the record count in a `SORT`. |
 | `Compare_ShortStrings_Standard` | `CollationEngine.OrderingAtLevel(DefaultOrderingTable.For(2023).Table, 4)` — four levels, **shifted** variables: `STANDARD-COMPARE` with no ordering-name at COBOL 2023. Strictly more work. |
 | `Compare_ShortStrings_Span` | `Collator.Compare(ReadOnlySpan<char>, ReadOnlySpan<char>)` — the overload the COBOL layer will call with slices of a record buffer, since trailing-space truncation re-slices rather than allocating a substring. |
 | `Baseline_Ordinal_ShortStrings` | **Baseline.** `string.CompareOrdinal` — no collation at all; the floor. |
@@ -109,7 +109,7 @@ entry at all — UTS #10 Table 16 implicit weights), Hangul (decomposed to conjo
 | Benchmark | What it exercises |
 |---|---|
 | `Compare_MixedLocaleStrings` | The corpus under the root order. |
-| `Compare_MixedLocaleStrings_SpanishTailored` | The same corpus through `LocaleCollationResolver.ForLocale("es-ES")`. A tailoring is a **new table**, not an indirection over the root one (`Collation/README.md` §5), so this should track the root closely. `"año"`/`"ano"` is the pair that moves: level 2 under the root order, level 1 under the tailoring. |
+| `Compare_MixedLocaleStrings_SpanishTailored` | The same corpus through `LocaleCollationResolver.ResolveLocale("es-ES").Collator`. A tailoring is a **new table**, not an indirection over the root one (`Collation/README.md` §5), so this should track the root closely. `"año"`/`"ano"` is the pair that moves: level 2 under the root order, level 1 under the tailoring. |
 | `Baseline_Ordinal_MixedStrings` | **Baseline.** UTF-16 code-unit order. |
 | `Baseline_IcuInvariant_MixedStrings` | The host's ICU — the fairest like-for-like in this file, since ICU also has real work to do here. |
 
@@ -121,7 +121,7 @@ Unlike `Compare`, this **must** allocate: every level is materialized and nothin
 
 | Benchmark | What it exercises |
 |---|---|
-| `BuildKey_ShortStrings` | `CollationKey.Build` over the 64 short operands. |
+| `BuildKey_ShortStrings` | `Collator.Root.GetKey` over the 64 short operands. |
 | `Baseline_IcuSortKey_ShortStrings` | **Baseline.** `CompareInfo.GetSortKey` — the direct ICU analogue. |
 | `BuildKey_LongStrings` | A key for the 1.5 KB operand. |
 | `Baseline_IcuSortKey_LongStrings` | **Baseline.** ICU's sort key at the same length. |

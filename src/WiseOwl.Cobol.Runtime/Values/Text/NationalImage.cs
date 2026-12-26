@@ -32,7 +32,7 @@ public static class NationalImage
 
     /// <summary>⛔ THE ONE national byte-order law, write side: the high-order byte of a national character
     /// position occupies the LOWER-addressed byte (UTF-16 <b>BE</b>, D-N1). Shared by <see cref="Bytes"/> (into
-    /// a fresh image) and <see cref="WriteWindow"/> (into a copy of an existing one), exactly as
+    /// a fresh image) and <see cref="StoreWindow"/> (into an existing one), exactly as
     /// the USAGE BIT codec's one bit-order law is shared by <see cref="CobolBits.Pack"/> and <see cref="CobolBits.WriteWindow"/>, so the two cannot
     /// disagree about which byte comes first.</summary>
     private static void Put(Span<char> buf, int at, char c)
@@ -150,22 +150,11 @@ public static class NationalImage
         return (image.Length < needed ? image.PadRight(needed) : image).Substring(startByte, byteLength);
     }
 
-    /// <summary>The receiving twin of <see cref="ReadWindow"/>: splice <paramref name="value"/>, fitted to
-    /// exactly <paramref name="positions"/> national positions, into <paramref name="image"/> as UTF-16BE byte
-    /// pairs starting at <paramref name="startByte"/>, leaving every other byte of the image untouched (ISO
-    /// §2023:13.18.44.4 GR1 — the shared area is one storage area and a write through one view must not disturb the
-    /// bytes of another). Fitting happens in POSITIONS, before serialization: padding the BYTES with 0x20 would
-    /// manufacture U+2020 national characters instead of national spaces.</summary>
-    [GeneratedCodeCallable]
-    public static string WriteWindow(string? image, int startByte, int positions, string value)
-    {
-        if (image is null || startByte < 0) return image ?? "";   // a store into no storage is lost (CobolString.Window)
-        var edit = new ImageEdit(image);   // the one copy-on-write edit
-        StoreWindow(edit.Chars, startByte, positions, value);
-        return edit.ToImage();
-    }
-
-    /// <summary>The store rule of <see cref="WriteWindow"/>, made in place in the characters <paramref name="image"/>.</summary>
+    /// <summary>The receiving twin of <see cref="ReadWindow"/>, made in place in the characters <paramref name="image"/>: splice
+    /// <paramref name="value"/>, fitted to exactly <paramref name="positions"/> national positions, as UTF-16BE byte pairs starting at
+    /// <paramref name="startByte"/>, leaving every other byte untouched (ISO §2023:13.18.44.4 GR1 — the shared area is one storage
+    /// area and a write through one view must not disturb the bytes of another). Fitting happens in POSITIONS, before
+    /// serialization: padding the BYTES with 0x20 would manufacture U+2020 national characters instead of national spaces.</summary>
     internal static void StoreWindow(Span<char> image, int startByte, int positions, string value)
     {
         if (startByte < 0) return;   // a store into no storage is lost (CobolString.Window)

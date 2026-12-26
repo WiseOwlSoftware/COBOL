@@ -34,7 +34,7 @@ internal static class OoClassTableBuilder
         var parameterizedInterfaces = expanded.ParameterizedInterfaces;
         var expansionNames = expanded.Names;
         var table = new OoClassTable(elements, expanded.Names, importer, sources, expanded.Skeletons);
-        var usedCsNames = new HashSet<string>(StringComparer.Ordinal);
+        var usedCsNames = new HashSet<ClrTypeName>();
 
         // §2023:11.3.3 SR1 / §2023:11.6.3 SR1 / §2023:11.7.3 SR1 — the AS phrase's literal, screened by the ONE screen
         // every AS site shares, which knows that §2023:11.3.3 SR1 omits the zero-length exclusion. Absent, or on a
@@ -69,7 +69,7 @@ internal static class OoClassTableBuilder
             // COBOL-2002 introduction gate: OoConstructGate.CheckInterfaceDefinition (rearch 14g.3,
             // recognition — fires per parse node, so a duplicate/colliding definition dropped below still names its edition).
             var isym = NewInterfaceSymbol(ictx);
-            string icsName = isym.ClrName;
+            ClrTypeName icsName = isym.ClrName;
             if (table.Names.NamesInterface(isym.Name) || table.Names.NamesClass(isym.Name)
                 || !usedCsNames.Add(icsName))
             {
@@ -102,10 +102,10 @@ internal static class OoClassTableBuilder
         // that give it different words name one type, in its own assembly and in either group's. A written definition's is named by its
         // word (what ObjectRefDescriptor.Class gives a description with no type name of its own), or, when an expansion of that
         // externalized name takes the word's, by the word and a space, which no externalized name ends in (ExternalizedNames.Form).
-        string TypeName(Antlr4.Runtime.ParserRuleContext definition, string word, string externalized) =>
+        ClrTypeName TypeName(Antlr4.Runtime.ParserRuleContext definition, string word, string externalized) =>
             (expansionAssembly || expanded.Origins.ContainsKey(definition)) && Runtime.ExternalizedNames.Form(externalized) is { Length: > 0 } identity
-                ? CsNames.WordIdentifier(identity)
-                : CsNames.WordIdentifier(expansionNames.ExpansionTakesTypeNameOf(word) ? word + " " : word);
+                ? new(CsNames.WordIdentifier(identity))
+                : new(CsNames.WordIdentifier(expansionNames.ExpansionTakesTypeNameOf(word) ? word + " " : word));
 
         // One interface definition's symbol (the table's and the parameterized ones); §2023:11.6.3 SR1 screens the AS literal.
         OoInterfaceSymbol NewInterfaceSymbol(Core.InterfaceDefinitionContext ictx)
@@ -249,7 +249,7 @@ internal static class OoClassTableBuilder
             // COBOL-2002 introduction gate: OoConstructGate.CheckClassDefinition (rearch 14g.3,
             // recognition — fires per parse node, so a duplicate/colliding definition dropped below still names its edition).
             var sym = NewClassSymbol(ctx);
-            string csName = sym.ClrName;
+            ClrTypeName csName = sym.ClrName;
             ScreenInheritsNames(id, name, edition);
             // A class named like an interface is ONE report, not two: the interface already holds the emitted name, so
             // the duplicate-class arm below would also have fired on the same definition.
@@ -285,7 +285,7 @@ internal static class OoClassTableBuilder
             // §2023:11.3.3 SR1 alone omits the zero-length exclusion (verified on the printed page).
             string externalized = Externalized(id.externalizedNamePhrase(), name,
                 "CLASS-ID", edition.Edition.CiteRule("§2023:11.3.3 SR1", "§2023:11.3.3 SR1", y2002: "§2002:11.2.2 SR1", y2014: "§2014:11.3.2 SR1"));
-            string csName = copyOf?.ClrName ?? TypeName(ctx, name, externalized);
+            ClrTypeName csName = copyOf?.ClrName ?? TypeName(ctx, name, externalized);
             var bases = id.className().Skip(1).Select(c => c.GetText()).ToList();
             var sym = new OoClassSymbol(GroupName(ctx, name), csName, OoSymbolOrigin.Source)
             {

@@ -102,10 +102,10 @@ public sealed class RunUnit
     public ExceptionState Exceptions { get; }   // was static ExceptionState
     public ExternalStore  External   { get; }   // was static ExternalStore
     public ModuleStack    Modules    { get; }   // was [ThreadStatic] CobolModule
-    public FileRegistry   Files      { get; }   // was static CobolFile registries
+    internal FileRegistry Files      { get; }   // was static CobolFile registries
     public IClock         Clock      { get; set; } = SystemClock.Instance;   // was AcceptSource.Now
     public RandomSequence Random     { get; }   // was static CobolIntrinsics._random (§2023:15.75.3 AR4)
-    public SortFileTable  SortFiles  { get; }   // was static CobolSort.Files (§2023:14.6.1 + §2023:14.9.40.4 GR10)
+    internal SortFileTable SortFiles { get; }   // was static CobolSort.Files (§2023:14.6.1 + §2023:14.9.40.4 GR10)
 
     /// A host's run unit for the duration of `body`; the generated Main begins its own with RunUnit.Begin().
     public static void Run(Action<RunUnit> body)
@@ -218,7 +218,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// Shared control logic for every organization (ISO §2023:9.1.13 status machine + §2023:14.9.30/§2023:14.9.35 read-position
 /// state + OPEN/CLOSE/mode + host path). Organization-specific record SELECTION is abstract.
-public abstract class FileConnector
+internal abstract class FileConnector
 {
     public string Status { get; protected set; } = FileStatusCode.Success;   // §2023:9.1.13
     protected FileOpenMode Mode;
@@ -250,13 +250,13 @@ public abstract class FileConnector
     // Keyed subclasses add: ReadByKey / Start / Delete / Rewrite; sequential adds ADVANCING / LINAGE.
 }
 
-public sealed class SequentialConnector : FileConnector { … }  // was SequentialFile (incl. line- & record-seq, LINAGE)
-public sealed class RelativeConnector   : FileConnector { … }  // was RelativeFile
-public sealed class IndexedConnector    : FileConnector { … }  // was IndexedFile (record-list-as-truth design kept)
+internal sealed class SequentialConnector : FileConnector { … }  // was SequentialFile (incl. line- & record-seq, LINAGE)
+internal sealed class RelativeConnector   : FileConnector { … }  // was RelativeFile
+internal sealed class IndexedConnector    : FileConnector { … }  // was IndexedFile (record-list-as-truth design kept)
 
 /// The per-run-unit connector registry + the GC-finalizer deferred-close queue. ONE lookup keyed by COBOL
 /// file-name; dispatch is polymorphic on FileConnector — no Sequential-first/Keyed-fallthrough split.
-public sealed class FileRegistry { … Register/Open/Close/Read/Write/Status/CloseAll … }
+internal sealed class FileRegistry { … Register/Open/Close/Read/Write/Status/CloseAll … }
 ```
 **One presence probe, three answers (`HostFile.Probe` → `FilePresence`, in `IO/Host/HostFile.cs`).** "Is the
 physical file there?" is asked in exactly ONE place in the runtime, and its answer has **three** states —
@@ -3547,7 +3547,10 @@ Repository/                     namespace WiseOwl.Cobol.Runtime.Repository
 A module joins a run unit only through its `__CobolModule.EnsureRegistered()` → `ProgramTable.RegisterModule`, the one
 writer of the run unit's registration set (DESIGN-external-repository §11.2). The runtime's public surface is recorded
 in `PublicAPI.Shipped.txt` (`Microsoft.CodeAnalysis.PublicApiAnalyzers`): a new public member is listed in
-`PublicAPI.Unshipped.txt` in the same change, and a removal or incompatible change raises the major version.
+`PublicAPI.Unshipped.txt` in the same change, and a removal or incompatible change raises the major version. A runtime type or member is internal
+unless emitted code calls it (`[GeneratedCodeCallable]`), a signature of such a member names it, the compiler reads it, or it is a host's API. The I/O
+plumbing under `CobolFile` and `CobolSort` is therefore internal: `FileRegistry`, the connectors, `FileStatusCode`, the character sets of
+the medium, Tables 14 and 19, the sharing posture and `IO/Host`. Of `CodeSetConversion` only `ChannelUnits`, which the binder reads, is public.
 The standalone executable's generated `Main` registers its own module INSIDE the run-unit boundary: it calls
 `ProgramRegistry.RunModule(__CobolModule.EnsureRegistered, mainPath)` (`ProgramTable.RunModule`), which
 runs the registration and then the main program under the §2023:14.6.12 abnormal-termination surface and the §2023:14.6.11

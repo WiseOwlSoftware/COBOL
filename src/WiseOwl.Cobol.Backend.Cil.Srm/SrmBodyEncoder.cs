@@ -56,9 +56,6 @@ internal static class SrmBodyEncoder
                 case IlRegionKind.Finally:
                     encoded.ExceptionRegions.AddFinally(tryOffset, tryLength, handlerOffset, handlerLength);
                     break;
-                case IlRegionKind.Fault:
-                    encoded.ExceptionRegions.AddFault(tryOffset, tryLength, handlerOffset, handlerLength);
-                    break;
                 default:
                     throw new UnreachableException($"IlModuleValidator admits no {region.Kind} clause");
             }

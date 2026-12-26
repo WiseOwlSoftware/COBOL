@@ -18,26 +18,26 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 internal sealed partial class OoEmitter
 {
     /// <summary>The getter of the factory singleton <c>F.__Instance</c> (§2023:9.3.14.2) of the factory class named <paramref name="factoryClr"/>: the runtime's
-    /// <c>__FACTORY_BASE.__Instance</c> for the standard class BASE's factory (§2023:16.1, a type the runtime declares, as <see cref="ClassNamed"/> names it), else the
+    /// <c>__FACTORY_BASE.__Instance</c> for the standard class BASE's factory (§2023:16.1, a type the runtime declares, as <see cref="CarrierTypes.OfClass"/> names it), else the
     /// module's factory class's.</summary>
-    private static MethodRef FactoryInstanceGetter(string factoryClr) =>
-        ClassNamed(factoryClr) is ModuleType factory ? new(factory, "get_" + NamingConvention.FactoryInstanceField, [], factory, true, 0, MethodRole.Getter, [], false)
+    private static MethodRef FactoryInstanceGetter(ClrTypeName factoryClr) =>
+        CarrierTypes.OfClass(factoryClr) is ModuleType factory ? new(factory, "get_" + NamingConvention.FactoryInstanceField, [], factory, true, 0, MethodRole.Getter, [], false)
         : factoryClr == OoStandardClasses.BaseFactoryClrName ? RuntimeRefs.__FACTORY_BASE.get___Instance
         : throw new InvalidOperationException($"OoEmitter: '{factoryClr}' names no factory class");
 
     /// <summary>The instance half's override of <c>CobolObject.__FactoryClassType</c>: the factory half's type (§2023:9.3.6 match rule 3 d) 5.).</summary>
-    private static PropertyDecl FactoryClassTypeOverride(EmitBuilder b, string factoryClr) =>
-        b.Stamp(new PropertyDecl("__FactoryClassType", RuntimeRefs.Types.Type, Nullability.Nullable, false, Visibility.Protected, b.Block(b.Return(b.TypeOf(new ModuleType(factoryClr))))))
+    private static PropertyDecl FactoryClassTypeOverride(EmitBuilder b, ClrTypeName factoryClr) =>
+        b.Stamp(new PropertyDecl("__FactoryClassType", RuntimeRefs.Types.Type, Nullability.Nullable, false, Visibility.Protected, b.Block(b.Return(b.TypeOf(CarrierTypes.OfModuleClass(factoryClr))))))
             with { Slot = MethodSlot.Override, Overridden = RuntimeRefs.CobolObject.get___FactoryClassType };
 
     /// <summary>The factory half's override of <c>CobolObject.__InstanceClassType</c>: the instance half's type (§2023:9.3.6 match rule 3 d) 4.).</summary>
-    private static PropertyDecl InstanceClassTypeOverride(EmitBuilder b, string instanceClr) =>
-        b.Stamp(new PropertyDecl("__InstanceClassType", RuntimeRefs.Types.Type, Nullability.Nullable, false, Visibility.Protected, b.Block(b.Return(b.TypeOf(new ModuleType(instanceClr))))))
+    private static PropertyDecl InstanceClassTypeOverride(EmitBuilder b, ClrTypeName instanceClr) =>
+        b.Stamp(new PropertyDecl("__InstanceClassType", RuntimeRefs.Types.Type, Nullability.Nullable, false, Visibility.Protected, b.Block(b.Return(b.TypeOf(CarrierTypes.OfModuleClass(instanceClr))))))
             with { Slot = MethodSlot.Override, Overridden = RuntimeRefs.CobolObject.get___InstanceClassType };
 
     /// <summary>The instance half's override of <c>BASE.__FactoryOfClass</c> (FactoryObject, §2023:16.2.2.2 GR1: it "determines the class of the object"): the class's factory
     /// singleton, so the most derived override is the runtime class's factory.</summary>
-    private static PropertyDecl FactoryOfClassOverride(EmitBuilder b, string factoryClr)
+    private static PropertyDecl FactoryOfClassOverride(EmitBuilder b, ClrTypeName factoryClr)
     {
         return b.Stamp(new PropertyDecl("__FactoryOfClass", RuntimeRefs.Types.__FACTORY_BASE, Nullability.Oblivious, false, Visibility.Protected,
                 b.Block(b.Return(b.Convert(b.Call(FactoryInstanceGetter(factoryClr), null), RuntimeRefs.Types.__FACTORY_BASE, ConversionKind.Reference, isImplicit: true)))))
@@ -47,9 +47,9 @@ internal sealed partial class OoEmitter
     /// <summary>The factory half's singleton accessor (§2023:9.3.14.2: the factory object is "created before it is first referenced by a run unit" and "deleted after it is last
     /// referenced by a run unit"): the CURRENT RUN UNIT's, created on first reference (<c>RunUnit.FactoryObject</c>), never a process-lifetime static. A factory with any
     /// superclass hides that superclass's accessor (a COBOL class's, or the runtime <c>__FACTORY_BASE</c>'s, which declares the same singleton).</summary>
-    private static PropertyDecl FactoryInstance(EmitBuilder b, string factoryClr, bool hides)
+    private static PropertyDecl FactoryInstance(EmitBuilder b, ClrTypeName factoryClr, bool hides)
     {
-        var factory = new ModuleType(factoryClr);
+        var factory = CarrierTypes.OfModuleClass(factoryClr);
         return b.Stamp(new PropertyDecl(NamingConvention.FactoryInstanceField, factory, Nullability.Oblivious, true, Visibility.Public,
                 b.Block(b.Return(b.Call(new MethodInstance(RuntimeRefs.RunUnit.FactoryObject, [factory]), b.Call(RuntimeRefs.RunUnit.get_Current, null))))))
             with { HidesInherited = hides };
@@ -59,9 +59,9 @@ internal sealed partial class OoEmitter
     /// through SELF in an inherited factory method, creates the RUNTIME factory's class. It overrides the <c>__Create</c> of the factory its class's emitted base renders
     /// (<paramref name="baseFactory"/>, creating <paramref name="baseInstance"/>), the runtime <c>__FACTORY_BASE</c>'s for a class that derives from BASE; the copies stacked
     /// between declare none.</summary>
-    private static MethodDecl CreateOverride(EmitBuilder b, string instanceClr, EmitType baseFactory, EmitType baseInstance)
+    private static MethodDecl CreateOverride(EmitBuilder b, ClrTypeName instanceClr, EmitType baseFactory, EmitType baseInstance)
     {
-        var instance = new ModuleType(instanceClr);
+        var instance = CarrierTypes.OfModuleClass(instanceClr);
         MethodRef overridden = baseFactory is RuntimeType ? RuntimeRefs.__FACTORY_BASE.__Create : new MethodRef(baseFactory, "__Create", [], baseInstance, false, 0);
         return b.Stamp(new MethodDecl("__Create", [], instance, Nullability.Oblivious, false, Visibility.Protected, b.Block(b.Return(b.New(new CtorRef(instance, [])))), []))
             with { Slot = MethodSlot.Override, Overridden = overridden };
@@ -70,15 +70,15 @@ internal sealed partial class OoEmitter
     /// <summary>The factory half's adoption of its class's method WORKING-STORAGE (OO deep-dive D3: static data) into the run unit that creates it, reset at its start
     /// (§2023:14.6.2.3.2 case 1) and released at its termination (§2023:14.6.11 3/4/6): the base's adoption first (<paramref name="baseAdoption"/>, the nearest factory below
     /// that declares one, so every class on the chain adopts its own), then each of <paramref name="resetOwners"/>' <c>__ResetStatics</c>.</summary>
-    private static MethodDecl AdoptRunUnitStorageOverride(EmitBuilder b, string factoryClr, MethodRef baseAdoption, IReadOnlyList<string> resetOwners)
+    private static MethodDecl AdoptRunUnitStorageOverride(EmitBuilder b, ClrTypeName factoryClr, MethodRef baseAdoption, IReadOnlyList<ClrTypeName> resetOwners)
     {
         var runUnit = b.Stamp(new ParameterDecl("runUnit", RuntimeRefs.Types.RunUnit, Nullability.Oblivious, null));
         EmitExpr RunUnitArg() => b.Load(b.ParamAt(0, runUnit.Name, runUnit.Type));
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        body.Add(b.Do(b.BaseCall(new ModuleType(factoryClr), baseAdoption, RunUnitArg())));
-        foreach (string owner in resetOwners)
+        body.Add(b.Do(b.BaseCall(CarrierTypes.OfModuleClass(factoryClr), baseAdoption, RunUnitArg())));
+        foreach (ClrTypeName owner in resetOwners)
             body.Add(b.Do(b.Call(RuntimeRefs.RunUnit.AdoptStaticStorage, RunUnitArg(),
-                b.MethodGroup(new MethodRef(new ModuleType(owner), "__ResetStatics", [], OoSignatureNodes.Void, true, 0), RuntimeRefs.Types.Action))));
+                b.MethodGroup(new MethodRef(CarrierTypes.OfModuleClass(owner), "__ResetStatics", [], OoSignatureNodes.Void, true, 0), RuntimeRefs.Types.Action))));
         return b.Stamp(new MethodDecl("__AdoptRunUnitStorage", [runUnit], OoSignatureNodes.Void, Nullability.Oblivious, false, Visibility.Protected, b.Block(body.ToImmutable()), []))
             with { Slot = MethodSlot.Override, Overridden = RuntimeRefs.CobolObject.__AdoptRunUnitStorage };
     }
@@ -131,7 +131,7 @@ internal sealed partial class OoEmitter
     {
         if (m.Standard is not StandardMethod.None) return m.IsFactory ? RuntimeRefs.Types.__FACTORY_BASE : RuntimeRefs.Types.BASE;
         var (host, position) = stack.DefinitionSite(m.Owner);
-        return ClassNamed(DerivationTypeName(host, position, m.IsFactory));
+        return CarrierTypes.OfClass(DerivationTypeName(host, position, m.IsFactory));
     }
 
     /// <summary><paramref name="m"/>'s C# method, declared by <paramref name="declaring"/> under <paramref name="name"/> (its own name, or its SUPER target's), returning the type
@@ -192,7 +192,7 @@ internal sealed partial class OoEmitter
         if (host.Origin is OoSymbolOrigin.Source && !host.SuperTargets.Contains((hostPosition, selected)))
             throw new InvalidOperationException($"OoEmitter: SUPER selects '{selected.Owner.Name}'.'{selected.Name}', which no base call "
                 + $"of '{stack.Name}' reaches and no SUPER target renders (OoClassTable.ResolveSuperCalls)");
-        var hostType = ClassNamed(DerivationTypeName(host, hostPosition, selected.IsFactory));
+        var hostType = CarrierTypes.OfClass(DerivationTypeName(host, hostPosition, selected.IsFactory));
         return Linked(b, b.Call(method with { DeclaringType = hostType, Name = NamingConvention.SuperTargetName(selected.Owner, selected.ClrName), Role = MethodRole.Ordinary },
             b.Convert(b.Load(b.ThisAt(self)), hostType, ConversionKind.Reference, isImplicit: false), args), selected.DisplayName);
     }
@@ -215,7 +215,7 @@ internal sealed partial class OoEmitter
             };
             var call = Linked(b, b.Call(MethodRefOf(DeclaringTypeOf(stack, a.Impl), a.Impl.ClrName, a.Impl), b.Load(b.ThisAt(self)), arguments), a.Impl.DisplayName);
             return (EmitMember)b.Stamp(new MethodDecl(a.Proto.ClrName, parameters, returns, nullability, false, Visibility.Private, ForwardingBody(b, call, returns, cast: true), [],
-                CarrierTypes.OfInterface(a.Iface.ClrName)));
+                CarrierTypes.OfClass(a.Iface.ClrName)));
         })];
 
     /// <summary>⛔ THE CLASS-INTERFACE ADAPTERS of the type at <paramref name="position"/> of <paramref name="stack"/>'s emitted derivation (0: the class's own type; k: its
@@ -230,10 +230,10 @@ internal sealed partial class OoEmitter
     private ImmutableArray<EmitMember> ClassInterfaceAdapters(EmitBuilder b, OoClassSymbol stack, int position, ModuleType self, bool factory)
     {
         var adapters = ImmutableArray.CreateBuilder<EmitMember>();
-        var seen = new HashSet<(string, MethodSlotKey)>();
+        var seen = new HashSet<(ClrTypeName, MethodSlotKey)>();
         foreach (var carried in ClassInterfacesListedAt(stack, position).SelectMany(c => c.Lineage().Where(a => ReferenceEquals(a, c) || a.IsCarried)))
         {
-            string iface = factory ? NamingConvention.FactoryInterfaceName(carried.ClrName) : NamingConvention.ClassInterfaceName(carried.ClrName);
+            ClrTypeName iface = factory ? NamingConvention.FactoryInterfaceName(carried.ClrName) : NamingConvention.ClassInterfaceName(carried.ClrName);
             var declared = new HashSet<MethodSlotKey>();
             foreach (var member in carried.Lineage().SelectMany(c => factory ? c.FactoryMethods : c.Methods))
             {
@@ -246,7 +246,7 @@ internal sealed partial class OoEmitter
                 var (returns, nullability) = OoSignatureNodes.Return(typed);
                 var call = Linked(b, b.Call(MethodRefOf(DeclaringTypeOf(stack, slot), slot.ClrName, slot), b.Load(b.ThisAt(self)), PassThrough(b, parameters)), slot.DisplayName);
                 adapters.Add(b.Stamp(new MethodDecl(member.ClrName, parameters, returns, nullability, false, Visibility.Private, ForwardingBody(b, call, returns, cast: true), [],
-                    new ModuleType(iface))));
+                    CarrierTypes.OfModuleClass(iface))));
             }
         }
         return adapters.ToImmutable();
@@ -286,7 +286,7 @@ internal sealed partial class OoEmitter
         if (f.Position == 0)
             foreach (var o in f.Stack.SuperEntryOverrides.Where(o => o.Factory == f.Factory))
                 entries.Add(SuperEntry(b, self, o.Containing, o.Declared, o.Answers,
-                    MethodRefOf(ClassNamed(DerivationTypeName(f.Stack.DefinitionSite(o.Containing).Stack, f.Stack.DefinitionSite(o.Containing).Position, o.Factory)),
+                    MethodRefOf(CarrierTypes.OfClass(DerivationTypeName(f.Stack.DefinitionSite(o.Containing).Stack, f.Stack.DefinitionSite(o.Containing).Position, o.Factory)),
                         NamingConvention.SuperEntryName(o.Containing, o.Declared.ClrName), o.Declared)));
         return entries.ToImmutable();
     }
@@ -366,6 +366,6 @@ internal sealed partial class OoEmitter
     /// from, by its digest; a stale copy's methods are unavailable (ISO §2023:14.9.23.4 GR7b).</summary>
     private static StaticConstructorDecl CopiedDefinitionCheck(EmitBuilder b, OoClassSymbol imported) =>
         b.Stamp(new StaticConstructorDecl(b.Block(b.Commented(
-            b.Do(b.Call(RuntimeRefs.CopiedDefinition.Verify, null, b.TypeOf(new ModuleType(imported.ClrName)), b.Constant(Str, imported.Record!.Class!.Definition!.Digest))),
+            b.Do(b.Call(RuntimeRefs.CopiedDefinition.Verify, null, b.TypeOf(CarrierTypes.OfModuleClass(imported.ClrName)), b.Constant(Str, imported.Record!.Class!.Definition!.Digest))),
             "a stale copy's methods are unavailable (ISO §2023:14.9.23.4 GR7b)"))));
 }

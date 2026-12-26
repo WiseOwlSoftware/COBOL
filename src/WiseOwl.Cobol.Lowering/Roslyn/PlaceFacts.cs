@@ -62,16 +62,6 @@ internal static class PlaceFacts
 
     private static bool MayBeOutOfRange(AccessSegment step) => step is DynTableSegment or FixedTableSegment { OneBasedIndex.Int32Literal: not 1 };
 
-    /// <summary>⛔ THE ONE SPELLING OF A ROOT MEMBER'S STORAGE, unguarded: the member's name (a containing program's member
-    /// is the contained class's own by its bridge, ISO §2023:13.18.27.4 GR2). The path renderer's root and the
-    /// statement-local hoist of a cell root (<c>ItemIdentification.Freeze</c>) both read it, so the two cannot reach
-    /// different storage.</summary>
-    internal static string RootStorage(RootFieldSegment root) => root.MemberClrName;
-
-    /// <summary>Whether <paramref name="group"/> lives in a storage cell: a Tier-B class with no record struct, whose leaf vector
-    /// <see cref="PlaceTree.GroupLeaves"/> and <see cref="PlaceTree.WriteGroupLeaves"/> compose member by member. The one test, asked by <c>PlaceTree</c> and by <c>GroupMove</c> (kb/Work PB6873).</summary>
-    internal static bool IsCellBacked(Place group) => PlaceCursor.Over(group) is ViewCursor;
-
     /// <summary>True when a numeric place's storage is its character or byte IMAGE rather than a native carrier: an image-stored
     /// leaf (<see cref="DataItem.StoreAsImage"/>), an identity-coded window over a class's backing (a Tier-B REDEFINES view, a
     /// cell window), or a numeric item viewed as its storage bytes (<see cref="NumericImagePlace"/>). The one answer the carrier

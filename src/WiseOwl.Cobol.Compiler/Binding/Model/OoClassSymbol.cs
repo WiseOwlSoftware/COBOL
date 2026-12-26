@@ -65,7 +65,7 @@ public sealed class OoClassSymbol
     /// <summary>A class of origin <paramref name="origin"/>: <see cref="OoSymbolOrigin.Source"/> (a CLASS-ID of this group, whose definition
     /// the bind session's source map holds), <see cref="OoSymbolOrigin.Standard"/> (BASE) or
     /// <see cref="OoSymbolOrigin.Imported"/>.</summary>
-    public OoClassSymbol(string name, string clrName, OoSymbolOrigin origin)
+    public OoClassSymbol(string name, ClrTypeName clrName, OoSymbolOrigin origin)
     {
         (Name, ExternalizedName, ClrName, Origin) = (name, name, clrName, origin);
     }
@@ -101,7 +101,7 @@ public sealed class OoClassSymbol
     /// <summary>The CLR type name of the class's OBJECT half — the module's ABI, the same for every backend:
     /// <see cref="CsNames.WordIdentifier"/> of the class-name, an upper-case fold, so never a C#
     /// keyword.</summary>
-    public string ClrName { get; }
+    public ClrTypeName ClrName { get; }
 
     /// <summary>Where this symbol came from (<see cref="OoSymbolOrigin"/>). A <see cref="OoSymbolOrigin.Source"/> class is built by
     /// <c>OoClassTableBuilder.Build</c>, which records its CLASS-ID definition and what made it an expansion in the bind session's
@@ -371,7 +371,7 @@ public sealed class OoClassSymbol
     /// copy of inherited factory data; SELF in a factory method is polymorphic §2023:14.9.23.3 SR4f + §2023:8.4.3.8
     /// GR2; factory resolution walks INHERITS §2023:9.3.6. A <see cref="NamingConvention.FactoryClassName"/> prefix
     /// family, which no class-name spells).</summary>
-    public string FactoryClrName => NamingConvention.FactoryClassName(ClrName);
+    public ClrTypeName FactoryClrName => NamingConvention.FactoryClassName(ClrName);
 
     /// <summary>⛔ THE root of every RUN-UNIT key this class owns — its factory and object file connectors and its
     /// SORT stores (<c>FileConnectorKeys.QualifyClass</c>) — formed by the run-time table's own former
@@ -396,30 +396,23 @@ public sealed class OoClassSymbol
     /// "If the FACTORY phrase is not specified, the object referenced by this data item shall be an instance
     /// object of the specified class or of a subclass of the specified class" (the typed OBJECT REFERENCE
     /// narrow in <c>OoEmitter.EmitSetObjectRef</c> is instance-only for exactly that reason).</summary>
-    public IReadOnlyList<string> FactoryOrInstanceClrNames => [.. FactoryOrInstanceClasses.Select(c => c.TypeName)];
-
-    /// <summary>The two halves of <see cref="FactoryOrInstanceClrNames"/> as the classes a type names them by: the standard class BASE's halves are the RUNTIME's
-    /// types (<see cref="StandardClass.Base"/>, <see cref="StandardClass.BaseFactory"/>; §2023:16.1), which no module declares, and every other class's are the
-    /// module's (a Format-4 USE naming BASE, §2023:14.9.49.3 SR16, tests for the runtime's types).</summary>
-    public IReadOnlyList<ClassRef> FactoryOrInstanceClasses => Origin is OoSymbolOrigin.Standard
-        ? [new(ClrName, StandardClass.Base), new(FactoryClrName, StandardClass.BaseFactory)]
-        : [new(ClrName), new(FactoryClrName)];
+    public IReadOnlyList<ClrTypeName> FactoryOrInstanceClrNames => [ClrName, FactoryClrName];
 
     /// <summary>The CLR type name an object-reference description of this class carries (<see cref="ObjectRefDescriptor.ClrName"/>): null
     /// for a class of the group whose type name is the one its table name gives, which an expansion's need not be.</summary>
-    internal string? DescribedClrName => Origin is OoSymbolOrigin.Imported or OoSymbolOrigin.Standard
-        || Origin is OoSymbolOrigin.Source && CopyOf is null && ClrName != CsNames.WordIdentifier(Name) ? ClrName : null;
+    internal ClrTypeName? DescribedClrName => Origin is OoSymbolOrigin.Imported or OoSymbolOrigin.Standard
+        || Origin is OoSymbolOrigin.Source && CopyOf is null && ClrName != new ClrTypeName(CsNames.WordIdentifier(Name)) ? ClrName : null;
 
     /// <summary>⛔ THE description of a reference to this class — <c>USAGE OBJECT REFERENCE [FACTORY OF] class-name [ONLY]</c>
-    /// (§2023:13.18.60.4 GR22 d)) — with the class's identity, its CLR name when it is imported, whether it is carried and
-    /// whether it is the standard class BASE (§2023:16.1), whose types are the runtime's: every reader of the description
+    /// (§2023:13.18.60.4 GR22 d)) — with the class's identity, its CLR name when it is imported or the runtime's (the
+    /// standard class BASE, §2023:16.1) and whether it is carried: every reader of the description
     /// (its emitted type, <see cref="ObjectRefDescriptor.Class"/>; the class table's lookups) sees the class it was resolved
     /// to. A declared item (<c>OoDataBinder</c>), the result of <c>INVOKE class-name "NEW"</c> and the factory object a SET
     /// sends are each described here, so none names BASE as a module type (kb/Work PB7270).</summary>
     public ObjectRefDescriptor Described(bool factory, bool only) =>
         ObjectRefDescriptor.ObjectClass(Name, factory, only)
             .Resolved(ExternalizedName, DescribedClrName)
-            with { Carried = IsCarried, Standard = Origin is OoSymbolOrigin.Standard, DisplayName = DisplayName };
+            with { Carried = IsCarried, DisplayName = DisplayName };
 
     /// <summary>⛔ THE description <c>USAGE OBJECT REFERENCE [FACTORY OF] ACTIVE-CLASS</c> has where it is written in this class (§2023:13.18.60.4 GR22 e)), which SELF
     /// has too: the class as the table keys it, its externalized name, its C# type when it is imported and whether it is carried. The copy source of an imported class
@@ -429,7 +422,7 @@ public sealed class OoClassSymbol
         var described = CopyOf ?? this;
         return ObjectRefDescriptor.ActiveClass(described.Name, factory) with
         {
-            Identity = described.ExternalizedName, ClrName = described.DescribedClrName, Carried = described.IsCarried, Standard = Origin is OoSymbolOrigin.Standard, DisplayName = DisplayName,
+            Identity = described.ExternalizedName, ClrName = described.DescribedClrName, Carried = described.IsCarried, DisplayName = DisplayName,
         };
     }
 
@@ -438,7 +431,7 @@ public sealed class OoClassSymbol
     /// (<see cref="NamingConvention.ClassInterfaceName"/>, <see cref="NamingConvention.FactoryInterfaceName"/>), which a reference that admits a
     /// subclass names. The ONE census of them, for a class of the group and an imported one alike (an imported
     /// carried class's reference is its library's interface, which the emit tree must admit as it admits the class).</summary>
-    public IReadOnlyList<string> ReferenceClrNames => IsCarried
+    public IReadOnlyList<ClrTypeName> ReferenceClrNames => IsCarried
         ? [ClrName, FactoryClrName, NamingConvention.ClassInterfaceName(ClrName), NamingConvention.FactoryInterfaceName(ClrName)]
         : FactoryOrInstanceClrNames;
 
@@ -446,10 +439,10 @@ public sealed class OoClassSymbol
     /// may be typed by (<see cref="ReferenceClrNames"/>) and both halves of the copy types of its derivation (<see cref="CopiedSuperclasses"/>,
     /// §2002:9.3.9 NOTE), which a SUPER call or an override names to reach the method a copy defines. The order is the same for every
     /// <paramref name="name"/>.</summary>
-    public IReadOnlyList<string> ClrNamesAs(string name)
+    public IReadOnlyList<ClrTypeName> ClrNamesAs(ClrTypeName name)
     {
-        string[] halves = [name, NamingConvention.FactoryClassName(name)];
-        string[] interfaces = IsCarried ? [NamingConvention.ClassInterfaceName(name), NamingConvention.FactoryInterfaceName(name)] : [];
+        ClrTypeName[] halves = [name, NamingConvention.FactoryClassName(name)];
+        ClrTypeName[] interfaces = IsCarried ? [NamingConvention.ClassInterfaceName(name), NamingConvention.FactoryInterfaceName(name)] : [];
         return [.. halves, .. interfaces, .. Enumerable.Range(1, CopiedSuperclasses().Count).Select(k => NamingConvention.CopyClassName(name, k))
             .SelectMany(copy => new[] { copy, NamingConvention.FactoryClassName(copy) })];
     }

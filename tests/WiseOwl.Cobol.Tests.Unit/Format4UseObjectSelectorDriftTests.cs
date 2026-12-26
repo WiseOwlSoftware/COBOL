@@ -135,7 +135,7 @@ public sealed class Format4UseObjectSelectorDriftTests
             .Select(m => m.Groups[1].Value)
             .ToHashSet(StringComparer.Ordinal);
 
-        Assert.Equal(cls.FactoryOrInstanceClrNames.ToHashSet(StringComparer.Ordinal), emitted);
+        Assert.Equal(cls.FactoryOrInstanceClrNames.Select(n => n.FullName).ToHashSet(StringComparer.Ordinal), emitted);
     }
 
     /// <summary>The interface twin of the census fact (GR14 b). A COBOL
@@ -153,7 +153,7 @@ public sealed class Format4UseObjectSelectorDriftTests
             .Select(m => m.Groups[1].Value)
             .ToHashSet(StringComparer.Ordinal);
 
-        Assert.Equal(ifc.ImplementedClrNames.ToHashSet(StringComparer.Ordinal), emitted);
+        Assert.Equal(ifc.ImplementedClrNames.Select(n => n.FullName).ToHashSet(StringComparer.Ordinal), emitted);
     }
 
     /// <summary>The generated §2023:14.9.49.4 GR14 selector tests each operand's WHOLE census — for a class, the
@@ -170,7 +170,7 @@ public sealed class Format4UseObjectSelectorDriftTests
         Assert.NotNull(ifc);
         string predicate = Selector(csharp);
 
-        foreach (string half in cls!.FactoryOrInstanceClrNames.Concat(ifc!.ImplementedClrNames))
+        foreach (string half in cls!.FactoryOrInstanceClrNames.Concat(ifc!.ImplementedClrNames).Select(n => n.FullName))
             Assert.Matches(@"\bis\b[^;]*\b" + Regex.Escape(half) + @"\b", predicate);
     }
 

@@ -84,7 +84,7 @@ keys whole texts.
         ▼
    ResolvedLocaleCollation (table · options · what came from where · Unsupported · Notes · IsAvailable · Collator) — cached per canonical tag (LocaleTag)
         │
-        ├──► LocaleCollationResolver.ForLocale / ResolveLocale / GetKey / TryGetOrderingTable
+        ├──► LocaleCollationResolver.ResolveLocale / TryGetOrderingTable
         ├──► LocaleManager.GetLocale / SetLocale (writes RunUnit.Current.Locale — the ONE LocaleState)
         └──► LocaleCollation.Current (the IS LOCALE phrase: resolves the run unit's LC_COLLATE locale at each use)
 ```
@@ -107,8 +107,7 @@ agreement with the CLDR derivation by a test.
 `Collation/Cache/README.md`. One `CollationKeyCache` per collator (LRU or first-in-first-out eviction, `CacheConfig`,
 `WISEOWL_COBOL_COLLATION_CACHE`, `WISEOWL_COBOL_COLLATION_CACHE_EVICTION`). Where it is wired: `CobolSort` keys every record's
 alphanumeric key window under a LOCALE sequence once and sorts by keys (`KeyColumns`); `IndexedConnector` compares
-LOCALE-keyed file keys through `KeyOf`; `LocaleCollationResolver.GetKey(text, tag)` / `CollationKeyCache.For(collator).GetKey(text)` are the API
-forms. Where it deliberately is not: `Collator.Compare` — the streaming comparison of two short operands is cheaper
+LOCALE-keyed file keys through `KeyOf`. Where it deliberately is not: `Collator.Compare` — the streaming comparison of two short operands is cheaper
 than two cache lookups (measured in `tests/WiseOwl.Cobol.Benchmarks`).
 
 ## 7. Initialization and wiring

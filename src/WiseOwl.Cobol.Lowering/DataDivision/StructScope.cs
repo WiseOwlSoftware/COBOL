@@ -24,9 +24,6 @@ internal sealed class StructScope(EmitContext ctx, EmitBuilder b, DataItem group
     /// <summary>The builder every node of the struct's members is made with.</summary>
     public EmitBuilder B => b;
 
-    /// <summary>The group the struct is of.</summary>
-    public DataItem Group => group;
-
     /// <summary>The struct's type: a private record struct named by its simple name (<see cref="ModuleTypeKeys"/>).</summary>
     public ModuleType Self { get; } = new(group.StructName);
 
@@ -57,9 +54,6 @@ internal sealed class StructScope(EmitContext ctx, EmitBuilder b, DataItem group
 
     /// <summary>The place of the field named <paramref name="name"/> of type <paramref name="type"/> (a bit filler's, always a string).</summary>
     public FieldPlace Place(string name, EmitType type) => b.FieldAt(This, new FieldRef(Self, name, Declared(type), false));
-
-    /// <summary>The place of the field a data item is stored in (its declared field type).</summary>
-    public FieldPlace Place(DataItem item) => Place(item.ClrName, item.FieldTreeType());
 
     /// <summary>A string field of this struct: a stored implicit filler.</summary>
     public FieldPlace StringPlace(string name) => Place(name, Str);

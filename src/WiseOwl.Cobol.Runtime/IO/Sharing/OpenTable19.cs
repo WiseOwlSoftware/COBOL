@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>The two outcomes Table 19 (§2023:14.9.27.4) prints in its cells. A cell is a single value, not a set —
 /// unlike Table 14's symbol sets — so this is a plain enum.</summary>
-public enum OpenSharingOutcome
+internal enum OpenSharingOutcome
 {
     /// <summary><i>"Normal open"</i> — the request is allowed against the connectors already open.</summary>
     NormalOpen,
@@ -17,7 +17,7 @@ public enum OpenSharingOutcome
 /// with a SET of open modes, exactly as the table prints them, which is why the members are named for the cell
 /// group rather than for one mode: the standard collapses EXTEND and I-O everywhere, and collapses all four
 /// modes under SHARING WITH NO OTHER.</summary>
-public enum OpenRequestRow
+internal enum OpenRequestRow
 {
     /// <summary>SHARING WITH NO OTHER × EXTEND / I-O / INPUT / OUTPUT.</summary>
     NoOtherAnyMode,
@@ -41,7 +41,7 @@ public enum OpenRequestRow
 /// EXTEND. §2023:9.1.13.9's sub-cases (c) and (d) name only <i>"I-O or extend"</i> and so under-enumerate the printed
 /// table by four combinations; §2023:9.1.15 rules 1)–3), which say <i>"other than input"</i>, agree with the table
 /// exactly. See <see cref="Table19"/>.</summary>
-public enum ExistingSharingColumn
+internal enum ExistingSharingColumn
 {
     /// <summary>sharing with no other × extend / I-O / input / output.</summary>
     NoOtherAnyMode,
@@ -85,7 +85,7 @@ public enum ExistingSharingColumn
 /// up the single most restrictive one (a request the most restrictive connector permits is permitted by every
 /// less restrictive one).</para>
 /// </remarks>
-public static class Table19
+internal static class Table19
 {
     /// <summary>The printed row an OPEN request falls in (§2023:14.9.27.4 Table 19, the <i>"Open request"</i> stub).
     /// Total by construction: both operands are enums and every pair is named.</summary>

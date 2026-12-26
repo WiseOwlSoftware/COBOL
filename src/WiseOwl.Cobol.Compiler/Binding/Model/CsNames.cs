@@ -215,19 +215,10 @@ public static class CsNames
     /// meets a type <c>V2</c> in <c>Cobol.PAY</c>, and no emitted type lives directly in <c>Cobol</c>. Two COBOL
     /// assemblies one host references therefore never collide on a program or class name or on <c>__CobolModule</c>.
     /// A namespace is not allocated in a scope, so a segment may be a C# keyword (an assembly named <c>class</c> gives
-    /// <c>Cobol.class</c>); the C# spelling of its declaration (<c>Cobol.@class</c>) is the Roslyn backend's
-    /// (<see cref="CsNames.CSharpNamespace"/>).</summary>
+    /// <c>Cobol.class</c>); the C# spelling of its declaration (<c>Cobol.@class</c>) is the C# back end's
+    /// (<c>CSharpTypeText.Namespace</c>).</summary>
     public static ModuleNamespace ModuleNamespaceOf(string assemblySimpleName) =>
         new($"Cobol.{Sanitize(assemblySimpleName)}");
-
-    /// <summary>The C# spelling of a module namespace: its CLR name with every segment that is a C# reserved
-    /// keyword written <c>@</c>-escaped (<c>Cobol.class</c> is declared <c>namespace Cobol.@class;</c>). The namespace is the one
-    /// emitted name not allocated in a scope that refuses a keyword (<see cref="ModuleNamespaceOf"/>), so its spelling is formed
-    /// here, once, for the declaration (<c>ProgramEmitter.Emit</c>) and for a reference to a type of another module
-    /// (<c>NamingConvention.ImportedTypeName</c>) — a sanitizer of a CLR name, classified as <c>Sanitize</c> is, and a function of
-    /// the namespace, not a member of <see cref="ModuleNamespace"/>, which holds the CLR name alone.</summary>
-    public static string CSharpNamespace(ModuleNamespace ns) =>
-        string.Join('.', ns.ClrName.Split('.').Select(static s => CSharpReservedKeywords.Contains(s) ? "@" + s : s));
 
     /// <summary>Allocate <paramref name="baseName"/> (a <see cref="Sanitize"/>d word, or a synthesized base
     /// such as <c>_impliedRecordF</c>) in <paramref name="scope"/>: itself when it is free, else the smallest free
@@ -242,9 +233,13 @@ public static class CsNames
 
 /// <summary>A module's namespace (<see cref="CsNames.ModuleNamespaceOf"/>).</summary>
 /// <param name="ClrName">The metadata name a reflection lookup or an attribute string names (<c>Cobol.class</c>); the
-/// Roslyn backend spells it as C# source (<c>Cobol.@class</c>) where it declares the namespace.</param>
+/// C# back end spells it as C# source (<c>Cobol.@class</c>).</param>
 public sealed record ModuleNamespace(string ClrName)
 {
+    /// <summary>The namespace of the types the runtime declares for the standard classes (§2023:16.1) and for a universal reference. No compiled module has it
+    /// (<see cref="CsNames.ModuleNamespaceOf"/>), so a class the group defines under the name BASE is another type.</summary>
+    public static ModuleNamespace Runtime { get; } = new(CsNames.RuntimeNamespace);
+
     /// <summary>The module's registrar type, as metadata names it: what <c>[assembly: CobolRepository(Registrar = …)]</c>
     /// records and <c>RegisterModule</c> keys the run unit's registration set on (design §11.2).</summary>
     public string RegistrarClrName => $"{ClrName}.{RegistrarClass}";
