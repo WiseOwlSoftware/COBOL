@@ -96,6 +96,18 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
         return RegionLockResult.Held;
     }
 
+    /// <summary>⛔ HOLD THE RECORD FOR THE LENGTH OF A CHANGE that sets no lock: its byte, through <paramref name="holder"/>'s handle, exactly
+    /// as <see cref="Acquire"/> takes it, so another run unit's lock and this hold exclude each other. It is no record lock (§2023:12.4.5.9.4
+    /// GR5): no ceiling, no entry in this table, and no presence byte, so a run unit that finds no lock on the file goes on
+    /// asking nothing about the record. <see cref="RegionLockResult.Held"/>: another run unit has the record locked;
+    /// <see cref="RegionLockResult.Ok"/>: held until <see cref="EndChange"/>.</summary>
+    public static RegionLockResult HoldForChange(string recId, FileConnector holder) =>
+        holder.RecordLocks is { } regions ? Publish(regions, HostRegionLocks.RecordLockByte(recId)) : RegionLockResult.Unavailable;
+
+    /// <summary>Give back the record <see cref="HoldForChange"/> held.</summary>
+    public static void EndChange(string recId, FileConnector holder) =>
+        holder.RecordLocks?.Release(HostRegionLocks.RecordLockByte(recId));
+
     /// <summary>Record a lock whose record byte <see cref="Publish"/> took through <paramref name="regions"/>, announcing the first
     /// one of an endpoint on the presence byte.
     /// <para>⛔ AN ENDPOINT NEVER HOLDS A PUBLISHED RECORD BYTE WITHOUT ITS PRESENCE BYTE. Every other run unit asks
