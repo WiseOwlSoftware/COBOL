@@ -1,0 +1,91 @@
+*>--- conformance-case
+*> id: read_next_retry_succeeds
+*> rules: [2002-GR-14.8.29.3-8, 2014-GR-14.9.29.3-9, GR-14.9.30.4-9]
+*> accept: {from: 2002}
+*> requires: [A.3-32, A.4.7, A.4.12]
+*> source-format: free
+*>---
+*> §2002:14.8.29.3 GR8 (§2014:14.9.29.3 GR9, §2023:14.9.30.4 GR9), a rule of all formats: "If the RETRY phrase is specified,
+*> additional attempts may be made to read the record". Here the statement is the sequential READ, NEXT RECORD through a
+*> connector in sequential access. read_retry_makes_more_attempts shows the random one.
+*> FA holds a lock on the second record: a random READ through FC is unsuccessful, 51. FB has read the first record.
+*> Its READ NEXT gives the number of attempts by a function that releases the lock, so an attempt after the evaluation
+*> of the phrase succeeds: 00, and the record is the second one. No sequential READ stands before it that fails, since
+*> that may leave FB without a file position (§2023:14.9.30.4 GR21).
+*> A compiler that serves the phrase only in a random READ gives 51 and leaves the record area with the first record.
+IDENTIFICATION DIVISION.
+FUNCTION-ID. RRNSF.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT FA ASSIGN TO "rrns.dat" ORGANIZATION IS RELATIVE ACCESS MODE IS SEQUENTIAL LOCK MODE IS MANUAL SHARING WITH ALL OTHER.
+DATA DIVISION.
+FILE SECTION.
+FD FA IS EXTERNAL.
+01 FA-R PIC X(4).
+LINKAGE SECTION.
+01 TRIES PIC 9.
+PROCEDURE DIVISION RETURNING TRIES.
+P1.
+    UNLOCK FA RECORDS
+    MOVE 3 TO TRIES
+    GOBACK.
+END FUNCTION RRNSF.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. RRNSM.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    FUNCTION RRNSF.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT SEED ASSIGN TO "rrns.dat" ORGANIZATION IS RELATIVE.
+    SELECT FA ASSIGN TO "rrns.dat" ORGANIZATION IS RELATIVE ACCESS MODE IS SEQUENTIAL LOCK MODE IS MANUAL SHARING WITH ALL OTHER.
+    SELECT FB ASSIGN TO "rrns.dat" ORGANIZATION IS RELATIVE ACCESS MODE IS SEQUENTIAL LOCK MODE IS MANUAL SHARING WITH ALL OTHER
+        FILE STATUS IS ST.
+    SELECT FC ASSIGN TO "rrns.dat" ORGANIZATION IS RELATIVE ACCESS MODE IS RANDOM RELATIVE KEY IS K LOCK MODE IS MANUAL SHARING WITH ALL OTHER
+        FILE STATUS IS SC.
+DATA DIVISION.
+FILE SECTION.
+FD SEED.
+01 SEED-R PIC X(4).
+FD FA IS EXTERNAL.
+01 FA-R PIC X(4).
+FD FB.
+01 FB-R PIC X(4).
+FD FC.
+01 FC-R PIC X(4).
+WORKING-STORAGE SECTION.
+01 K PIC 9 VALUE 2.
+01 ST PIC XX.
+01 SC PIC XX.
+PROCEDURE DIVISION.
+DECLARATIVES.
+E-1 SECTION.
+    USE AFTER STANDARD ERROR PROCEDURE ON FB FC.
+E-1-P.
+    DISPLAY "USE PROCEDURE"
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+MAIN SECTION.
+M-P.
+    OPEN OUTPUT SEED
+    WRITE SEED-R FROM "ONE "
+    WRITE SEED-R FROM "TWO "
+    CLOSE SEED
+    OPEN I-O FA
+    OPEN I-O FB
+    OPEN I-O FC
+    READ FB NEXT RECORD AT END DISPLAY "NO RECORD" END-READ
+    DISPLAY "FIRST " ST " " FB-R
+    READ FA NEXT RECORD AT END DISPLAY "NO RECORD" END-READ
+    READ FA NEXT RECORD WITH LOCK AT END DISPLAY "NO RECORD" END-READ
+    READ FC RECORD
+    DISPLAY "LOCKED " SC
+    READ FB NEXT RECORD RETRY FUNCTION RRNSF TIMES
+        AT END DISPLAY "AT END"
+    END-READ
+    DISPLAY "WITH RETRY " ST " " FB-R
+    CLOSE FA FB FC
+    STOP RUN.
+END PROGRAM RRNSM.
