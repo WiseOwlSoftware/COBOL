@@ -189,6 +189,59 @@ public sealed class SyntaxErrorReportTests
                 """, edition)));
     }
 
+    // ── The violations of a general format beside a syntax error ──
+
+    /// <summary>A clause no format prints and an arithmetic statement no format prints are named beside a syntax error elsewhere in
+    /// the source, each once.</summary>
+    [Theory, MemberData(nameof(EveryEdition))]
+    public void AFormatViolation_IsNamedBesideASyntaxError(int edition)
+    {
+        var places = Places(Compile("""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. BESIDEP.
+                   ENVIRONMENT DIVISION.
+                   INPUT-OUTPUT SECTION.
+                   FILE-CONTROL.
+                       SELECT F1 FOO ASSIGN TO "F1".
+                   DATA DIVISION.
+                   FILE SECTION.
+                   FD F1.
+                   01 R1 PIC X(10).
+                   WORKING-STORAGE SECTION.
+                   01 A PIC 9.
+                   01 B PIC 9 VALEU 5.
+                   01 C PIC 9 WIBBLE.
+                   PROCEDURE DIVISION.
+                   MAIN.
+                       MOVE A B.
+                       ADD 1 C.
+                       ADD A GIVING C.
+                       SUBTRACT 1 C.
+                       DIVIDE A BY B.
+                       DIVIDE A INTO B REMAINDER C.
+                       STOP RUN.
+
+            """, edition));
+        Assert.Equal(["COBOL1970@6", "COBOL1941@13", "COBOL1941@14", "COBOL5506@17", "COBOL1689@18", "COBOL1689@19", "COBOL1689@20",
+            "COBOL1689@21", "COBOL1689@22"], places.Where(p => p != "COBOL0307@13"));
+    }
+
+    /// <summary>A statement that a syntax error cut short is not judged: its missing phrase may be what the error hides.</summary>
+    [Theory, MemberData(nameof(EveryEdition))]
+    public void AStatementCutShortByASyntaxError_DrawsThatErrorAlone(int edition)
+        => Assert.Single(Places(Compile("""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. CUTP.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01 C PIC 9.
+                   PROCEDURE DIVISION.
+                   MAIN.
+                       ADD 1 = TO C.
+                       STOP RUN.
+
+            """, edition)));
+
     // ── A removed construct beside a declaration of its word ──
 
     /// <summary>With the removed constructs admitted, a program may declare a word the edition no longer reserves and still write the

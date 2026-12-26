@@ -87,7 +87,7 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
             referenceFormatGates.ReportSurvivingFloatingComments(commentLines, diagnosticsBeforeLexing);
             // What this pass says of the source, whichever exit takes it (the tree joins it only at the converged exit).
             var passResult = new FrontendResult(null, passLineMap, directives, passAreas, copyNames, listed)
-                { OmittedCobolWords = encounters.OmittedCobolWords };
+                { OmittedCobolWords = encounters.OmittedCobolWords, RecoveredTree = tree };
             bool mayMatter = directives.HasLineScopedEvents() || encounters.Encounters.Any(e => e.ChangesState)
                 || encounters.InclusionFormats.Values.Any(f => f.DirectiveLines.Count > 0);
             // The ops are wanted even when the parse reported errors: the state an op restores is what MISREADS the text after it
@@ -118,7 +118,7 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
                 diagnostics.AddCompileOutput(passDiagnostics.CompileOutput);
                 return passResult with
                 {
-                    Tree = tree, Directives = directives.WithStackOps(ops), OtherDebuggingReadings = otherDebuggingReadings,
+                    Tree = tree, RecoveredTree = null, Directives = directives.WithStackOps(ops), OtherDebuggingReadings = otherDebuggingReadings,
                 };
             }
             // A pass that did not parse is no answer while its tokens place GR14 brackets it did not run with: those restore state

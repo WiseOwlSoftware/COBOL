@@ -32,18 +32,13 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBindContext h
         var order = host.OperandOrder.Operands();
         var addends = operands.Select(o => order.Expr(() => host.Expr.BindArithmeticStatementOperand(o, ArithmeticStatementRule.Add))).ToList();
         var sizeErr = host.Statements.BindSizeError(add.conditionalPhrases());
+        if (ArithmeticFormatShape.OfAdd(add) is { } shape) return Refused(shape);
         var to = add.addToPhrase()?.arithmeticPhraseOperand();
         if (add.arithmeticGivingPhrase() is { } giving)
         {
             // ADD a… [TO b] GIVING c…  →  c = (b +) Σa  (ISO §2023:14.9.2.2 Format 2: the TO operand is an addend,
             // NOT a receiver — ONE `{identifier-2 | literal-2}` with no ROUNDED).
             if (to is not null) addends.Add(GivingSendingOperand(order, "ADD", ArithmeticStatementRule.Add, "TO", ctx.Edition.Edition.Cite("§1985:VI.6.6.2 Format 2", "§2023:14.9.2.2 Format 2", y2002: "§2002:14.8.2.1 Format 2", y2014: "§2014:14.9.2.1 Format 2"), to));
-            // The braces after the optional word TO make `{identifier-2 | literal-2}` required (§2023:5.2.6.3), so
-            // Format 2 prints two addends at least: `ADD A GIVING D` is no ADD format, never D = A.
-            using var atOnly = ctx.Edition.At(addends.Count < 2 ? operands[0] : null);
-            if (addends.Count < 2)
-                return BoundRejected.Report(ctx.Edition, DiagnosticArms.ArithmeticFormatOperand.Format2PrintsIdentifier1Literal,
-                    WrittenSource.Of(operands[0]));
             var givingRecv = host.Resultant.Receivers(giving.receivingArithmeticOperand(), editedOk: true, new("§1985:VI.6.6.3 SR1", "§2023:14.9.2.3 SR4", "§2002:14.8.2.2 SR4", "§2014:14.9.2.2 SR4"));
             // §2023:14.9.2.3 SR1b: the ADD Format-2 composite is "all of the operands ... excluding the data items that
             // follow the word GIVING" — the resultant identifiers are NOT superimposed into the composite (§2023:14.7.7
@@ -52,17 +47,19 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBindContext h
             ctx.Composite.CheckComposite("ADD", addends, []);
             return new BoundAddGiving([.. addends.Select(o => order.Of(o))], givingRecv, sizeErr);
         }
-        if (to is not null)
-        {
-            if (!Format1Receivers("ADD", ctx.Edition.Edition.Cite("§1985:VI.6.6.2 Format 1", "§2023:14.9.2.2 Format 1", y2002: "§2002:14.8.2.1 Format 1", y2014: "§2014:14.9.2.1 Format 1"), to))
-                return BoundRejected.Reported(ctx.Edition);
-            var recv = host.Resultant.Receivers(to, editedOk: false, new("§1985:VI.6.6.3 SR1", "§2023:14.9.2.3 SR2", "§2002:14.8.2.2 SR2", "§2014:14.9.2.2 SR2"));
-            ctx.Composite.CheckComposite("ADD", addends, recv);
-            return new BoundAddTo([.. addends.Select(o => order.Of(o))], recv, sizeErr);
-        }
-        // §2023:14.9.2.2: no ADD format prints operands with BOTH phrases absent — `ADD A B.` is
-        // illegal source, and the old BoundUnsupported staged it to a RUNTIME loud.
-        return BoundRejected.Report(ctx.Edition, DiagnosticArms.ArithmeticFormatOperand.NoAddFormatPrintsOperandsAlone);
+        // A shape some format prints and no GIVING is Format 1, whose TO phrase is written.
+        if (!Format1Receivers("ADD", ctx.Edition.Edition.Cite("§1985:VI.6.6.2 Format 1", "§2023:14.9.2.2 Format 1", y2002: "§2002:14.8.2.1 Format 1", y2014: "§2014:14.9.2.1 Format 1"), to!))
+            return BoundRejected.Reported(ctx.Edition);
+        var recv = host.Resultant.Receivers(to!, editedOk: false, new("§1985:VI.6.6.3 SR1", "§2023:14.9.2.3 SR2", "§2002:14.8.2.2 SR2", "§2014:14.9.2.2 SR2"));
+        ctx.Composite.CheckComposite("ADD", addends, recv);
+        return new BoundAddTo([.. addends.Select(o => order.Of(o))], recv, sizeErr);
+    }
+
+    /// <summary>The refusal of a statement no format of its verb prints (<see cref="ArithmeticFormatShape"/>).</summary>
+    private BoundRejected Refused(ArithmeticFormatShape.Violation shape)
+    {
+        using var at = ctx.Edition.At(shape.At);
+        return BoundRejected.Report(ctx.Edition, shape.Message);
     }
 
     public BoundStatement BindSubtract(Core.SubtractStatementContext sub)
@@ -71,9 +68,8 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBindContext h
         var order = host.OperandOrder.Operands();   // §2023:14.6.4 GR7
         var minuends = operands.Select(o => order.Expr(() => host.Expr.BindArithmeticStatementOperand(o, ArithmeticStatementRule.Subtract))).ToList();
         var sizeErr = host.Statements.BindSizeError(sub.conditionalPhrases());
-        if (sub.subtractFromPhrase()?.arithmeticPhraseOperand() is not { } from)
-            // §2023:14.9.44.2: every SUBTRACT format prints FROM.
-            return BoundRejected.Report(ctx.Edition, DiagnosticArms.ArithmeticFormatOperand.NoSubtractFormatPrintsOperandsAlone);
+        if (ArithmeticFormatShape.OfSubtract(sub) is { } shape) return Refused(shape);
+        var from = sub.subtractFromPhrase().arithmeticPhraseOperand();
         if (sub.arithmeticGivingPhrase() is { } giving)
         {
             var fromX = GivingSendingOperand(order, "SUBTRACT", ArithmeticStatementRule.Subtract, "FROM", ctx.Edition.Edition.Cite("§1985:VI.6.26.2 Format 2", "§2023:14.9.44.2 Format 2", y2002: "§2002:14.8.40.1 Format 2", y2014: "§2014:14.9.40.1 Format 2"), from);
@@ -119,17 +115,14 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBindContext h
         var order = host.OperandOrder.Operands();   // §2023:14.6.4 GR7
         var a = order.Expr(() => host.Expr.BindArithmeticStatementOperand(aCtx, ArithmeticStatementRule.Divide));   // INTO: the divisor; BY: the dividend
         var sizeErr = host.Statements.BindSizeError(div.conditionalPhrases());
+        if (ArithmeticFormatShape.OfDivide(div) is { } shape) return Refused(shape);
         var into = div.divideIntoPhrase()?.arithmeticPhraseOperand();
         var by = div.divideByPhrase()?.arithmeticPhraseOperand();
 
         // DIVIDE … GIVING q REMAINDER r (ISO §2023:14.9.12 Formats 4–5): exactly one GIVING receiver (§2023:14.9.12.2 — identifier-3 carries no ellipsis in either format).
         if (div.divideRemainderPhrase() is { } rem)
         {
-            if (div.arithmeticGivingPhrase() is not { } g)
-            {
-                // §2023:14.9.12.2 Formats 4–5 print GIVING before REMAINDER — no format has REMAINDER without it.
-                return BoundRejected.Report(ctx.Edition, DiagnosticArms.ArithmeticFormatOperand.Formats45PrintGivingIdentifier);
-            }
+            var g = div.arithmeticGivingPhrase();   // written, with one receiver: the shape is Format 4's or 5's
             // Format 4 prints ONE sending `INTO {identifier-2 | literal-2}` and Format 5 ONE `BY {identifier-1 |
             // literal-1}`, neither with ROUNDED: the same discipline as every GIVING form (a
             // phrase bound whole would let `INTO B C` or `INTO B ROUNDED` compile clean).
@@ -138,13 +131,6 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBindContext h
             else if (by is not null) (dividend, divisor) = (a, GivingSendingOperand(order, "DIVIDE", ArithmeticStatementRule.Divide, "BY", ctx.Edition.Edition.Cite("§1985:VI.6.11.2 Format 5", "§2023:14.9.12.2 Format 5", y2002: "§2002:14.8.11.1 Format 5", y2014: "§2014:14.9.11.1 Format 5"), by));
             else return DivideShape();
             var quotients = host.Resultant.Receivers(g.receivingArithmeticOperand(), editedOk: true, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR2", "§2002:14.8.11.2 SR2", "§2014:14.9.11.2 SR2"));
-            if (g.receivingArithmeticOperand().Length != 1)
-            {
-                // §2023:14.9.12.2 Formats 4–5 print exactly ONE identifier-3. It is a GENERAL FORMAT fact and
-                // there is no syntax rule to pair with it — §2023:14.9.12.3 has four.
-                return BoundRejected.Report(ctx.Edition, DiagnosticArms.ArithmeticFormatOperand.Formats45PrintExactlyOne,
-                    g.receivingArithmeticOperand().Length);
-            }
             // identifier-4 rides the ONE receiving chokepoint like every other resultant —
             // a direct Refs.Resolve bypass would skip the CONSTANT RECORD / CAPACITY-register / constant-name
             // screens, and §2023:14.9.12.3 SR2 fixes its category (numeric or numeric-edited). It is identified when the remainder
@@ -179,11 +165,6 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBindContext h
             var recv = host.Resultant.Receivers(gv.receivingArithmeticOperand(), editedOk: true, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR2", "§2002:14.8.11.2 SR2", "§2014:14.9.11.2 SR2"));
             ctx.Composite.CheckComposite("DIVIDE", [a, divisorX], recv, CompositeMembers.ReceivingItems85);
             return new BoundDivideGiving(order.Of(a), order.Of(divisorX), DivisorFirst: false, recv, sizeErr);
-        }
-        if (by is not null)
-        {
-            // §2023:14.9.12.2: every BY format (3–5) prints GIVING — `DIVIDE A BY B.` exists in no format.
-            return BoundRejected.Report(ctx.Edition, DiagnosticArms.ArithmeticFormatOperand.EveryFormatDividePrintsGivingPhrase);
         }
         return DivideShape();
     }

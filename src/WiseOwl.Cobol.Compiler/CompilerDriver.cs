@@ -392,8 +392,11 @@ public static class CompilerDriver
         // every return below carries as Result.Diagnostics (DESIGN-listing.md section 6.3).
         Diagnostic[] Reported(IEnumerable<Diagnostic>? later = null) => [.. diagnostics.Diagnostics, .. edition.Records, .. later ?? []];
         if (tree is null || diagnostics.HasErrors)
+        {
+            if ((tree ?? parsed.RecoveredTree) is { } refused) Validation.FaultedSourceScreens.Run(refused, edition, diagnostics.Diagnostics);
             return new Result(Outcome.FrontendError, "", null)
                 { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };
+        }
         // The external repository (ISO §2023:8.13; DESIGN-external-repository §9.3): the --repository directories, else the
         // output directory, then the --reference assemblies; the output itself is never resolved against.
         string outputDll = options.OutputDll();

@@ -510,7 +510,7 @@ roundingModeName
 
 // Format 1 `ADD {identifier-1 | literal-1} … TO {identifier-2 [rounded]} …`, Format 2 `… [TO] {identifier-2 |
 // literal-2} GIVING …` (only the word TO optional: without it the last sendingOperand is identifier-2) and Format 3
-// CORRESPONDING. ArithmeticBinder narrows the union per format, and refuses a Format 2 of one addend (kb/Work PB5203).
+// CORRESPONDING. ArithmeticFormatShape refuses a statement no format prints, a Format 2 of one addend included.
 addStatement
     : ADD (CORRESPONDING | CORR) sendingIdentifier TO receivingIdentifier roundedPhrase? conditionalPhrases END_ADD?
     | ADD sendingOperand+ addToPhrase? arithmeticGivingPhrase? conditionalPhrases END_ADD?
@@ -525,9 +525,9 @@ addToPhrase
 // ==========================================
 
 subtractStatement
-    // Every §2023:14.9.44.2 format prints FROM; `subtractFromPhrase?` lets the binder name the omission (COBOL1689), and
+    // Every §2023:14.9.44.2 format prints FROM; `subtractFromPhrase?` lets the compiler name the omission (COBOL1689), and
     // the grammar audit reads the next line and reports FROM as DECIDED (kb/Work PB2024):
-    // audit:required-word FROM decided-by ArithmeticBinder.BindSubtract
+    // audit:required-word FROM decided-by ArithmeticFormatShape.OfSubtract
     : SUBTRACT (CORRESPONDING | CORR) sendingIdentifier FROM receivingIdentifier roundedPhrase? conditionalPhrases END_SUBTRACT?
     | SUBTRACT sendingOperand+ subtractFromPhrase? arithmeticGivingPhrase? conditionalPhrases END_SUBTRACT?
     ;
