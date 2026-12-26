@@ -13804,6 +13804,10 @@
         {
           "code": "COBOL1702",
           "severity": "error"
+        },
+        {
+          "code": "COBOL0903",
+          "severity": "warning"
         }
       ]
     },
