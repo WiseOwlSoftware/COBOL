@@ -19,36 +19,10 @@ the form `--output=out.dll`.
 
 ## Options
 
-| Option | Effect |
-|---|---|
-| `-o`, `--output <out.dll>` | the output assembly path |
-| `--run` | runs the program after a successful compile and returns its exit status |
-| `--std <85\|2002\|2014\|2023>` | the ISO edition to compile for (default 2023, or 85 with `--nist`); see [Editions](../editions/) |
-| `--permissive` | accepts a construct the chosen edition removed, with a warning in place of the error; see [Editions](../editions/) |
-| `--flag-extensions` | warns (COBOL2894) at every use of a nonstandard extension the compiler accepts; see [Editions](../editions/) |
-| `--suppress <NAME>` | does not report a warning (repeatable): `NAME` is a diagnostic code (`COBOL2187`), a diagnostic id or a suppress key (`recognized-not-implemented`); an error is never suppressed, and a name no diagnostic has is refused |
-| `--conformance-checking <on\|off>` | whether the compilation checks the conformance rules for parameters, returning items and interfaces (ISO 4.2.2; 14.8.2, 14.8.3, 9.3.8.2.3), each violation a compile-time error (default `on`); `off` asks none of them, so the program compiles and the standard defines no result for a nonconforming activation; an INVOKE still locates its method when it runs, so an argument that does not match the method's parameter raises EC-OO-METHOD, and the compiler warns of it |
-| `--timings` | prints a per-phase timing table to standard error after the compile: wall time, JIT time and JIT-compiled method count for preprocess, lex/parse, bind, validate, lower, print C#, Roslyn compile, Roslyn emit, write and listing, then each bind pass's time, then a `back end:` line naming the back end that produced the assembly and, when `auto` chose it, why it was not the IL writer |
-| `--source-format <fixed\|free\|auto>` | the reference format the source starts in (default `fixed`); see [Source format and COPY libraries](../source-format/) |
-| `--copy <DIR>` | a directory searched for COPY library text; repeat the option for several |
-| `--sign-encoding <ibm\|ascii>` | how DISPLAY stores the sign of a signed item whose sign is not SEPARATE (default `ibm`) |
-| `--numeric-display <decimal\|digits>` | how DISPLAY shows, and ACCEPT reads, a numeric item (default `decimal`) |
-| `--backend <auto\|csharp\|srm\|cecil>` | the back end that generates the assembly (default `auto`, which is `csharp` today; the variable `WISEOWL_COBOL_BACKEND` sets the default when the option is absent): `csharp` writes C# and compiles it with Roslyn, `srm` and `cecil` write the .NET intermediate language directly, with System.Reflection.Metadata and with Mono.Cecil, and write no `.g.cs`. They refuse by name a program that uses a construct they do not compile yet (diagnostic `CIL0001`, exit status 69); see [Choosing a back end](#choosing-a-back-end) |
-| `--emit-csharp` | writes the generated C#, `<out>.g.cs`, beside the assembly. `auto` and `csharp` write it with or without the option; with `srm` and `cecil` the option is a usage error |
-| `--repository-update <on\|off>` | whether the assembly carries the signatures other compilations bind against (default `on`) |
-| `--repository <DIR>` | a directory of compiled assemblies searched for a program or function the REPOSITORY paragraph names and the compilation group does not define (repeatable; default: the output directory) — see [Separately compiled units](../../separately-compiled-units/) |
-| `--reference <FILE.dll>` | a compiled assembly searched after the `--repository` directories (repeatable) |
-| `--repository-check <on\|off>` | whether a unit whose signature differs from the repository's information is flagged with a warning (default `on`) |
-| `--repository-definitions <on\|off>` | whether each published class that is not FINAL carries its definition (its source text after COPY and REPLACE), so that a later compilation can inherit it beside another imported class (default `off`); a class with a compiler directive written inside it is published without it, with warning COBOL9437 |
-| `--listing [on\|off]` | writes the source listing `<out>.lst` (a bare `--listing` is `on`); default `on` at `--std 85`, `off` at the later editions — see [The source listing](../listing/) |
-| `--listing-output <BASE>` | writes the listing to `BASE.lst` (and `BASE.lst.json` with `--listing-format json`, `BASE.lst.html` with `--listing-format html`), or with `-` to standard output in the one format requested (implies a listing) |
-| `--listing-format text\|json\|html` | a listing format to write, repeatable: `text` (`BASE.lst`, the default), `json` (`BASE.lst.json`, the versioned JSON listing with its published schema) or `html` (`BASE.lst.html`, the hyperlinked page; implies a listing) — see [The source listing](../listing/) |
-| `--listing-sections <LIST>` | the listing's sections, a comma list of `source`, `programs`, `diagnostics`, `options`, `statistics`, `data-map`, `xref`, `object-map`, `object-code`, `standard` and `all` (default `standard`, every section but `data-map`, `xref`, `object-map` and `object-code`; implies a listing) — see [The source listing](../listing/) |
-| `--listing-page-length <N>` | listing lines per page, the heading included (default 60; `0` paginates only at page-eject lines and new programs) |
-| `--listing-page-width <N>` | listing columns per page, 100 to 255 (default 132) |
-| `--nist [NAME]` | the placeholder preprocessing the NIST CCVS test programs need; for running that suite, not for application code. `NAME` is the test's name (default: the source file's name without its extension). The option makes 85 the default edition, so a listing is written by default too |
-| `--version` | prints the compiler's version |
-| `-?`, `-h`, `--help` | prints the options |
+The [command-line reference](../../reference/command-line/) lists every option with its help text; `cobol --help` prints
+the same. The options that change what a compiled program means are `--std` and `--permissive` (see
+[Editions](../editions/)), `--source-format` and `--copy` (see [Source format and COPY libraries](../source-format/)),
+and the two representation options below.
 
 ### Choosing a back end
 
