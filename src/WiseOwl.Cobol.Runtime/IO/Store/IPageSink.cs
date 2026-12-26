@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>Where a tree's changed pages go: a statement's reservation (2.2.1.6 R2), which stamps each page with the
+/// <summary>Where a tree's changed pages go: a statement's reservation, which stamps each page with the
 /// statement's generation, and the pages the tree stops referencing (released or freed by the ledger's rule).</summary>
 internal interface IPageSink
 {

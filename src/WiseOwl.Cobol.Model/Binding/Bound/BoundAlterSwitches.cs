@@ -3,9 +3,7 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-// The ALTER / external-switch bound nodes (the binder half moved to
-// Binding/Procedure/Verbs/SetAlterBinder.cs; these types stay here, BoundAlter/BoundGoToAlterable are
-// VersionConformancePass gate anchors, and the source-generated visitor keys on this namespace).
+// The ALTER / external-switch bound nodes, made by Binding/Procedure/Verbs/SetAlterBinder.cs.
 
 /// <summary><c>SET {mnemonic-name-1}… TO {ON|OFF} …</c> (ISO §2023:14.9.39 Format 3), resolved to implementor
 /// switch-names: GR5, each switch associated with a mnemonic-name is modified so that a condition-name associated
@@ -19,8 +17,8 @@ public sealed record BoundSetSwitches(IReadOnlyList<(string Name, bool On)> Swit
 public sealed record BoundSwitchCondition(string ImplementorName, bool TestsOn) : BoundCondition;
 
 /// <summary>One <c>ALTER proc-1 TO [PROCEED TO] proc-2</c> entry, fully resolved: assign <paramref name="NewPc"/>
-/// into the target paragraph's alterable-GO-TO field (a mutable static int per
-/// altered paragraph, not the legacy slot table). <paramref name="AlteredPc"/> is that paragraph's pc and
+/// into the target paragraph's alterable-GO-TO field (a mutable int instance field of the program class, one per
+/// altered paragraph). <paramref name="AlteredPc"/> is that paragraph's pc and
 /// <paramref name="NewName"/> the procedure-name-2 as written, which an ALTER debug trigger reports as DEBUG-CONTENTS
 /// (§1985:XV.3.2.4 GR17c).</summary>
 public sealed record BoundAlterEntry(string AlterField, int NewPc, int AlteredPc, string NewName);
@@ -30,8 +28,8 @@ public sealed record BoundAlterEntry(string AlterField, int NewPc, int AlteredPc
 /// single-GO-TO paragraph. The most recent ALTER executed governs subsequent transfers.</summary>
 public sealed record BoundAlter(IReadOnlyList<BoundAlterEntry> Entries, int SourceLine = 0) : BoundStatement;
 
-/// <summary>A GO TO inside an ALTER-target paragraph (written-target or target-less): transfer to the CURRENT
-/// value of the paragraph's <paramref name="AlterField"/> (D4, <c>__pc = _alter_X; break;</c>).
+/// <summary>A GO TO inside an ALTER-target paragraph (written-target or target-less): transfer to the current
+/// value of the paragraph's <paramref name="AlterField"/> (<c>__pc = _alter_X;</c> then the dispatcher's transfer).
 /// <paramref name="DefaultPc"/> initializes the field: the written GO TO target's pc, or −1 for a target-less
 /// <c>GO TO.</c> not yet ALTERed, executing it then is undefined (ANSI-85), realized as −1 = dispatcher exit.</summary>
 public sealed record BoundGoToAlterable(string AlterField, int DefaultPc, int SourceLine = 0) : BoundStatement, IBoundTransfersControl;

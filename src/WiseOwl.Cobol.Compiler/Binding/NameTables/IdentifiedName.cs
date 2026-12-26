@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// ReportSite)"/>, a typed funnel beside it (<see cref="SymbolTable.IdentifyProcedure"/>, whose answer is the sum
 /// <see cref="ProcedureIdentification"/>), or, for an object-class-name or interface-name, the compilation group tier's
 /// <see cref="ObjectClassNames.Lookup"/>, whose answer is a <see cref="Compiler.Oo.OoNameResult"/>.
-/// It carries the ENTRY the name's declaration made (<see cref="Id"/>, section 6.7.1 "Step 6b, the entry ids"), so listing step 7b
+/// It carries the entry the name's declaration made (<see cref="Id"/>), so the listing
 /// joins the occurrence it records to its entry by id, never by the answer. An answer with no entry cannot be made: the
 /// constructor refuses one (a declaring path that entered nothing fails loudly at its first reference).</summary>
 internal sealed record IdentifiedName<T> where T : class
@@ -56,7 +56,7 @@ internal static class IdentifiedEntry
 /// <summary>Where a name is written when no parse rule holds it alone: <see cref="Token"/>, or the word of
 /// <see cref="Length"/> characters at <see cref="Start"/> inside it (a constant-name in a PICTURE character-string's repetition,
 /// §2023:13.10.3 SR2). <see cref="SymbolTable.Identify{T}(WrittenWord, NameClassOf{T}, bool, NameReach)"/> keys its <see cref="Text"/>,
-/// and listing step 7b records the occurrence at the token's position plus <see cref="Start"/>.</summary>
+/// and the listing records the occurrence at the token's position plus <see cref="Start"/>.</summary>
 internal readonly record struct WrittenWord(IToken Token, int Start, int Length)
 {
     /// <summary>A whole token.</summary>
@@ -69,9 +69,9 @@ internal readonly record struct WrittenWord(IToken Token, int Start, int Length)
 /// <summary>A qualified name written where no parse rule holds it with its qualifiers: <see cref="Head"/>, the name, and
 /// <see cref="Qualifiers"/>, the words of its <c>OF</c>/<c>IN</c> phrases innermost first (§2023:8.4.2.2.3 SR4), each a token of a
 /// subscript's token list or of a <c>dataReference</c>'s qualifications. <see cref="SymbolTable.IdentifyIndexName"/> keys their
-/// texts, and listing step 7b records the occurrence at <see cref="Head"/>. Every word is read off its token once, when the name is
-/// made (a token's text is a new string at each read), and an unqualified name allocates no list (section 9's budget: every
-/// subscript name is read so).</summary>
+/// texts, and the listing records the occurrence at <see cref="Head"/>. Every word is read off its token once, when the name is
+/// made (a token's text is a new string at each read), and an unqualified name allocates no list, since every
+/// subscript name is read so.</summary>
 internal readonly record struct WrittenQualifiedName
 {
     public WrittenQualifiedName(IToken head, IReadOnlyList<IToken> qualifiers)
@@ -80,7 +80,7 @@ internal readonly record struct WrittenQualifiedName
     }
 
     /// <summary>The name whose words the caller has read off their tokens already: the name keeps that list, so the words are read once per
-    /// reference (section 9's budget: every data reference is identified so).</summary>
+    /// reference (every data reference is identified so).</summary>
     internal WrittenQualifiedName(IToken head, string name, IReadOnlyList<IToken> qualifiers, IReadOnlyList<string> qualifierWords)
     {
         Head = head;

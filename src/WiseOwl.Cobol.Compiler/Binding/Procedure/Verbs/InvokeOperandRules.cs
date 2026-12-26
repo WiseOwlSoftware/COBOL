@@ -47,7 +47,7 @@ internal sealed class InvokeOperandRules(BinderContext ctx, StatementBindContext
     }
 
     /// <summary>§2023:14.9.23.3 SR15 (a BY VALUE identifier-5 "shall be of class message-tag, numeric, object or pointer")
-    /// asked of the operand's CLASS, the answer CALL's SR22 screen reads
+    /// asked of the operand's class, the answer CALL's SR22 screen reads
     /// (<see cref="OperandClass.ClassOf"/>), and named through <c>OperandClass.ClassNameOf</c>, so
     /// a strongly-typed group is named by its type-name. Shared by the typed lane and the
     /// NULL receiver's screen. False having reported.</summary>
@@ -105,11 +105,9 @@ internal sealed class InvokeOperandRules(BinderContext ctx, StatementBindContext
     /// references a group item, there shall not be an item subordinate to that group item that is an object reference
     /// described with the ACTIVE-CLASS phrase." Asked of every INVOKE operand the rule names, a BY REFERENCE
     /// (identifier-3) or BY CONTENT (identifier-5) argument, typed or universal, and the RETURNING item (identifier-4,
-    /// through <see cref="OoScreenReturning"/>), before any conformance question. Nothing asked it before: such a group
-    /// was refused only because the crossing has no character image for a group with an object leaf (the Tier-C
-    /// reason), which named the wrong rule and would have turned into a silent acceptance the moment the carrier learned
-    /// to cross a strongly-typed group (§2023:13.18.60.3 confines a subordinate object reference to one). False having
-    /// reported.</summary>
+    /// through <see cref="OoScreenReturning"/>), before any conformance question. It has its own screen so that the
+    /// refusal names this rule, and does not depend on whether such a group (§2023:13.18.60.3 confines a subordinate
+    /// object reference to a strongly-typed one) has a form that can cross. False having reported.</summary>
     internal bool ActiveClassSubordinateAdmitted(Place p, string subject)
     {
         // The group and its subordinates through the one readers a level-66 alias answers too
@@ -124,7 +122,7 @@ internal sealed class InvokeOperandRules(BinderContext ctx, StatementBindContext
         return false;
     }
 
-    /// <summary>The VALUE of literal-1, the method name, for the INVOKE statement (§2023:14.9.23.3 SR2: "Literal-1 shall
+    /// <summary>The value of literal-1, the method name, for the INVOKE statement (§2023:14.9.23.3 SR2: "Literal-1 shall
     /// be of class alphanumeric or national and shall not be a zero-length literal") and for every segment of the
     /// inline form, whose literal-1 §2023:8.4.3.4.3 SR3 holds to the same rule. Null when the literal is of neither class
     /// (a boolean literal or concatenation, <c>ALL</c> of a boolean literal), so the caller reports it under its own code. A
@@ -132,11 +130,10 @@ internal sealed class InvokeOperandRules(BinderContext ctx, StatementBindContext
     /// the method its characters spell (<see cref="LiteralCharacters"/>).
     /// <para>One decoder, the literal codec's: an alphanumeric, national, hexadecimal-alphanumeric or
     /// hexadecimal-national token decodes through <see cref="CobolLiteral.Decode"/>, so <c>NX"0047…"</c> has one
-    /// national character per four-digit group (§2023:8.3.3.5.4 GR4) exactly as it does in a MOVE or a DISPLAY, a private
-    /// copy here stripped the N and ran the ALPHANUMERIC hex codec, making every digit pair a character. An
+    /// national character per four-digit group (§2023:8.3.3.5.4 GR4) exactly as it does in a MOVE or a DISPLAY. An
     /// alphanumeric or national concatenation expression stands wherever a literal of that class may (§2023:8.8.3.3 GR3),
     /// in both spellings.</para>
-    /// <para>The value is written in the EDITION's spelling (<see cref="CobolNames.EditionSpelling"/>): the
+    /// <para>The value is written in the edition's spelling (<see cref="CobolNames.EditionSpelling"/>): the
     /// literal names a method as the word in its METHOD-ID does, and the lexer wrote that word in the edition's Annex C
     /// spelling, so below 2023 INVOKE O "X&lt;final sigma&gt;" finds METHOD-ID X&lt;sigma&gt; (Annex E.2 item 14 deleted
     /// the pair's mapping at 2023 only). The one producer of a method-name literal's value, so the statement form and

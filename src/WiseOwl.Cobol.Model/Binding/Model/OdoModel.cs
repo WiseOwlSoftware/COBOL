@@ -7,12 +7,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>One data-name-2 of an OCCURS KEY phrase (ISO §2023:13.18.38) together with the direction word that governs
 /// it: the key's name and its IN/OF qualifiers as written (innermost first, a <see cref="WrittenDataName"/> only the symbol table
-/// resolves: docs/rearchitecture/DESIGN-listing.md section 6.7.1), and the direction.
+/// resolves), and the direction.
 /// <para>The qualifiers are part of the KEY. §2023:13.18.38.3 SR3 confines data-name-2 to "the entry
 /// containing the OCCURS clause or an entry subordinate to" it, but it does not make the name unique there: a table
 /// element <c>E</c> holding <c>A.K</c> and <c>B.K</c> must write <c>KEY IS K OF B</c>, and §2023:8.4.2.2.3 SR1 makes that
-/// qualification the ONLY thing that says which K is the key. This record carries the qualified name: a bare name
-/// would take the FIRST K under the table, so a legal <c>SEARCH ALL … WHEN K OF B (IX) = 2</c> would be refused and
+/// qualification the only thing that says which K is the key. This record carries the qualified name: a bare name
+/// would take the first K under the table, so a legal <c>SEARCH ALL … WHEN K OF B (IX) = 2</c> would be refused and
 /// the table SORT would key on A's K.</para></summary>
 public readonly record struct OccursKey(WrittenDataName Operand, bool Descending)
 {
@@ -36,19 +36,19 @@ public sealed class OccursSpec
     /// <see cref="Max"/> for a fixed (Format 1) table.</summary>
     public required int Min { get; init; }
 
-    /// <summary>integer-2: the maximum occurrence count, the allocated physical capacity (§2023:8.5.1.8). ZERO for a
+    /// <summary>integer-2: the maximum occurrence count, the allocated physical capacity (§2023:8.5.1.8). Zero for a
     /// DYNAMIC-capacity table, which has no allocated maximum: ask <see cref="MaxCapacity"/> for "how many occurrences
     /// can it hold".</summary>
     public required int Max { get; init; }
 
-    /// <summary>The one answer to "HOW MANY OCCURRENCES CAN THIS TABLE HOLD?" for a layout that sizes a table
+    /// <summary>The one answer to "how many occurrences can this table hold?" for a layout that sizes a table
     /// component by its maximum (<c>VarGroupWindow</c>, <c>CellGroupShape</c>, a declared group's contiguous layout):
     /// <see cref="Max"/> for a fixed or OCCURS DEPENDING table (§2023:8.5.1.7, §2023:8.5.1.8), and for a DYNAMIC-capacity table
     /// the implementor's maximum (<c>CobolDynTable.MaxOccurrences</c>, docs/conformance DOC-A.1-60), because
-    /// §2023:8.5.1.9.1 GR2 says "it may have an unlimited capacity". NOT <see cref="ExpectedMax"/> (<c>TO integer-5</c>):
+    /// §2023:8.5.1.9.1 GR2 says "it may have an unlimited capacity". Not <see cref="ExpectedMax"/> (<c>TO integer-5</c>):
     /// §2023:13.18.38.4 GR17 makes that only "the expected capacity of the table", and a SET past it sets EC-BOUND-SET and
-    /// still grows the table (§2023:14.9.39.4 GR30), so it bounds nothing. Reading <see cref="Max"/> here gave every dynamic
-    /// table a maximum of zero.</summary>
+    /// still grows the table (§2023:14.9.39.4 GR30), so it bounds nothing. <see cref="Max"/> is zero for a dynamic table, so
+    /// it does not answer the question there.</summary>
     public int MaxCapacity => IsDynamic ? WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences : Max;
 
     /// <summary>The <c>DEPENDING ON data-name-1</c> operand as written, or <see langword="null"/> for a fixed (Format 1) table.
@@ -74,8 +74,8 @@ public sealed class OccursSpec
     /// <para>Only an admitted data-name-1 is recorded: an integer (§2023:13.18.38.3 SR17), so an
     /// elementary item, not subscripted (SR2) and outside the table's range (SR20); a data-name-1 any of them refuses
     /// leaves this <see langword="null"/>, as an undefined one does. A consumer that resolves data-name-1's place
-    /// therefore never meets a group, and so never wraps the group that holds this table again (the resolver's
-    /// GR8 slice did, without end, for DEPENDING ON the record holding the table). <c>OdoDependingAdmissionDriftTests</c>
+    /// therefore never meets a group, and so never wraps the group that holds this table again (DEPENDING ON the record
+    /// holding the table would otherwise recurse without end). <c>OdoDependingAdmissionDriftTests</c>
     /// pins the writers.</para></summary>
     public DataItem? Depending { get; set; }
 
@@ -84,14 +84,13 @@ public sealed class OccursSpec
     /// stores when it places the result.</summary>
     public bool CountArrivesWithResult { get; set; }
 
-    /// <summary>The KEY phrase as written: EVERY ASCENDING/DESCENDING key data-name in one list, in the order the
-    /// phrase specifies them. That order is load-bearing (ISO §2023:13.18.38.4 GR3: "If more than one data-name-2 is
+    /// <summary>The KEY phrase as written: every ASCENDING/DESCENDING key data-name in one list, in the order the
+    /// phrase specifies them. That order matters (ISO §2023:13.18.38.4 GR3: "If more than one data-name-2 is
     /// specified, they are specified in descending order of significance") and §2023:14.9.37.3 SR11 is a rule about
     /// it ("all preceding data-names in that KEY phrase or their associated condition-names shall also be
-    /// referenced"), so the ORDER is what is stored. Two per-direction lists cannot express it: a mixed phrase
+    /// referenced"), so the order is what is stored. Two per-direction lists cannot express it: a mixed phrase
     /// (<c>ASCENDING KEY IS A B DESCENDING KEY IS C</c>) loses which of A/B/C precedes which the moment it is
-    /// split in two. (The two write-only per-direction lists this replaced were READ by nothing, so nothing had
-    /// ever contradicted their shape, feedback_a_dead_lookup_is_also_unverified.)</summary>
+    /// split in two.</summary>
     public List<OccursKey> Keys { get; } = [];
 
     /// <summary>The KEY phrase resolved, one entry per <see cref="Keys"/> entry in the same order: set by the
@@ -256,9 +255,9 @@ public static class OdoModel
     /// (§2023:13.18.38.3 SR22): the units before the table, one occurrence's units, the bounds, and
     /// the unit. Asked by <see cref="WrapGroup"/> for a group operand and by the variable-length group codec
     /// (<c>GroupImageCodec</c>: the current image, the carrier's fixed run, the receiving splice and the record layout)
-    /// for a group member, so the operand and the member cannot measure one table two ways, they did: the codec took
-    /// one occurrence's <see cref="DataItemLayout.extension(DataItem).ImageWidth"/>, a national element's positions, where the image holds its
-    /// BYTES, so a variable-length group's current image carried two bytes too many per unused national occurrence.
+    /// for a group member, so the operand and the member cannot measure one table two ways. One occurrence's size is its
+    /// physical (byte) width, not its image width in character positions, which counts a national element once where
+    /// the image holds its bytes.
     /// <para>The extent is counted in the group's own position unit, bits when the subtree holds a USAGE BIT leaf (see
     /// <see cref="WrapGroup"/>); <see cref="OdoGeometry.PositionsPerCharacter"/> records it.</para></summary>
     public static OdoGeometry GeometryOf(DataItem group, DataItem table)
@@ -273,7 +272,7 @@ public static class OdoModel
         // extent computation can raise EC-BOUND-ODO below it; the runtime floor is this minimum, not 0, so
         // a below-minimum DEPENDING value sets the condition instead of clamping silently.
         int min = table.OccursSpec?.Min ?? 0;
-        // per-occurrence stride (§2023:13.18.1.4 GR2 for ALIGNED). In the SAME UNIT as the total it is subtracted
+        // per-occurrence stride (§2023:13.18.1.4 GR2 for ALIGNED). In the same unit as the total it is subtracted
         // from and the image it slices: bits for a bit-bearing subtree, otherwise the PHYSICAL (byte) basis the
         // record codec lays out, never ImageWidth's character positions, which count a national leaf once where
         // the image counts it twice (the prefix would come out as the difference, so a zero-occurrence
@@ -305,19 +304,19 @@ public static class OdoModel
     /// characters are the ceiling of its bits). Read by the variable-length group codec (<c>GroupImageCodec</c>: the
     /// member's current image, the receiving splice and the record layout) and by a cell-backed group's window
     /// (<c>VarGroupWindow</c>), so a declared group and a cell cannot measure one table two ways.
-    /// <para>A holder that continues A §2023:8.5.1.6.3 run shares the run's CHARACTERS: "an
+    /// <para>A holder that continues a §2023:8.5.1.6.3 run shares the run's characters: "an
     /// elementary bit data item immediately following an elementary bit data item or bit group item of the same level"
     /// is placed "at the next bit position in storage", so the run is one slice of the group's image (the leader's
     /// field) and the holder starts <see cref="BitLayout.BitsBeforeInRun"/> bits into it. Those bits are fixed material
     /// sharing the table's first character exactly as the holder's own leading bits are, so they join
     /// <see cref="OdoTail.Lead"/>. Measured from the holder alone, the table of <c>05 B PIC 1 USAGE BIT. 05 TB PIC 1
-    /// USAGE BIT OCCURS 1 TO 16 DEPENDING ON N.</c> was two characters wide inside a three-character run.</para>
-    /// <para>the last occurrence's trailing filler travels with it: a table whose
+    /// USAGE BIT OCCURS 1 TO 16 DEPENDING ON N.</c> would be two characters wide inside a three-character run.</para>
+    /// <para>The last occurrence's trailing filler travels with it: a table whose
     /// occurrences stride whole bytes but begins inside a character ends <see cref="OdoGeometry.TrailingUnits"/> short of
     /// its stride count, a character earlier. Without <see cref="OdoTail.Trailing"/> the tail of <c>05 ABA PIC 1(2) USAGE
     /// BIT. 05 ASUB GROUP-USAGE BIT OCCURS 0 TO 3 DEPENDING ON N. 10 ASA PIC 1 USAGE BIT. 10 ATA PIC 1(5) USAGE BIT
-    /// ALIGNED.</c> was 7 characters inside a 6-character member: the member's image at N = 0 lost its first character
-    /// and a receiving splice started one character early.</para></summary>
+    /// ALIGNED.</c> would be 7 characters inside a 6-character member: the member's image at N = 0 would lose its first
+    /// character and a receiving splice would start one character early.</para></summary>
     public static OdoTail FixedImageTail(DataItem holder, DataItem table)
     {
         var g = GeometryOf(holder, table);

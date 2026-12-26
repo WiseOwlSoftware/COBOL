@@ -14,13 +14,13 @@ namespace WiseOwl.Cobol.Runtime;
 /// stay out of range on the way in, and §2023:8.4.3.3.4 GR5 says the same of a reference modifier ("a value that
 /// references a position outside the area of identifier-1"). The saturated <c>long</c> is therefore right for every
 /// decision and wrong for the one thing a message must name: the value the program holds. The detail text of
-/// <see cref="CobolTable.At{T}(T[], Occurrence)"/> printed <c>9223372036854775807</c> for a <c>PIC 9(21)</c> subscript
-/// holding 10^20 + 1, and <see cref="CobolString.RefMod"/> printed <c>2147483647</c> for the same item as a leftmost
-/// position. The exact text rides WITH the position instead of beside it (a thread-static "last wide value" slot would
+/// <see cref="CobolTable.At{T}(T[], Occurrence)"/> would otherwise print <c>9223372036854775807</c> for a <c>PIC 9(21)</c> subscript
+/// holding 10^20 + 1, and <see cref="CobolString.RefMod"/> <c>2147483647</c> for the same item as a leftmost
+/// position. The exact text rides with the position instead of beside it (a thread-static "last wide value" slot would
 /// be hidden state that any later unrelated narrowing could leave stale), so the one reader that raises is handed the
 /// one value it must print.</para>
-/// <para><b>A wide carrier's <c>CobolPosition&lt;PositionUse.Subscript&gt;.Read</c> / <c>CobolPosition&lt;PositionUse.RefMod&gt;.Read</c> returns this; a narrow one
-/// returns the plain <c>long</c>.</b> Both convert to each other implicitly, so a consumer that only positions (an
+/// <para><b><c>CobolPosition&lt;PositionUse.Subscript&gt;.Read</c> and <c>CobolPosition&lt;PositionUse.RefMod&gt;.Read</c> return
+/// this.</b> It and <c>long</c> convert to each other implicitly, so a consumer that only positions (an
 /// OCCURS DEPENDING group extent, a record length) takes a <c>long</c> parameter unchanged, and a consumer that raises a
 /// position condition takes the <c>Occurrence</c> overload. The exact text exists only at the two saturation extremes
 /// (a value inside <c>long</c> prints as the <c>long</c> itself), so an in-range position pays one null reference and no

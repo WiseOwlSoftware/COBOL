@@ -5,9 +5,9 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The one reader of "WRITTEN ONCE" for a general-format element that carries no ellipsis (ISO §2023:5.2.6.2 /
-/// §2023:5.2.7) the <see cref="ChoiceIndicators"/> twin for a format whose elements are separate brackets rather
-/// than one choice-indicator group.
+/// The one check that a general-format element carrying no ellipsis is written only once (ISO §2023:5.2.6.2 /
+/// §2023:5.2.7). It is the counterpart of <see cref="ChoiceIndicators"/> for a format whose elements are separate
+/// brackets rather than one choice-indicator group.
 ///
 /// <para><b>What the figure says.</b> A bracket "indicate[s] that the syntax element contained within the
 /// brackets … may be explicitly specified or that portion of the general format may be omitted" (§2023:5.2.6.2), and
@@ -15,9 +15,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// elements be written in ANY ORDER (§2023:13.14.3 SR2 for the report description entry's clauses, §2023:13.18.39.3 SR4
 /// for the PAGE clause's phrases) is an order licence, not a repetition licence. A parser rule can say
 /// "any order" with one <c>*</c> and "each once" only by enumerating every ordering, so the grammar writes the
-/// <c>*</c> and the "each once" half is read here (<c>PAGE LIMIT 30 LINES
+/// <c>*</c> and the "each once" half is checked here. Without the check, <c>PAGE LIMIT 30 LINES
 /// HEADING 1 HEADING 2</c> would keep the second value silently, and two CONTROL clauses would silently concatenate into one
-/// hierarchy).</para>
+/// hierarchy.</para>
 ///
 /// <para>Callers count the occurrences of each element in written order and hand the count here, so the message
 /// and the rule are written down once for every format that reads them.</para>

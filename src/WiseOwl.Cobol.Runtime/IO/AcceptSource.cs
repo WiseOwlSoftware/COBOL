@@ -19,10 +19,9 @@ public static class AcceptSource
     public const int RecordSize = 80;
 
     /// <summary>The one clock read every temporal source makes (once per ACCEPT statement): the run unit's
-    /// injectable <see cref="IClock"/> (the former process-global mutable
-    /// <c>Func&lt; DateTime&gt; Now</c> seam is deleted). The default <see cref="SystemClock"/> consults the
+    /// injectable <see cref="IClock"/>. The default <see cref="SystemClock"/> consults the
     /// <c>WISEOWL_COBOL_CLOCK</c> environment variable so a test run can pin the clock across processes (the
-    /// deterministic-clock path) falling back to the local system clock (§2023:14.9.1.4 GR7: "the hardware clock
+    /// deterministic-clock path), falling back to the local system clock (§2023:14.9.1.4 GR7: "the hardware clock
     /// provides the current date and time"). An in-process test sets <c>RunUnit.Current.Clock</c> instead.</summary>
     private static DateTime Now() => RunUnit.Current.Clock.Now().DateTime;
 
@@ -62,7 +61,7 @@ public static class AcceptSource
     }
 
     /// <summary>TIME, the conceptual 8-digit unsigned integer HHMMSScc on the 24-hour clock: hours 00-23,
-    /// minutes, seconds, and HUNDREDTHS of a second (ISO §2023:14.9.1.4 GR11, a system unable to provide fractional
+    /// minutes, seconds, and hundredths of a second (ISO §2023:14.9.1.4 GR11, a system unable to provide fractional
     /// seconds would supply 00; this one derives them from the millisecond reading).</summary>
     [GeneratedCodeCallable]
     public static long Time()
@@ -71,13 +70,13 @@ public static class AcceptSource
         return n.Hour * 1000000L + n.Minute * 10000L + n.Second * 100L + n.Millisecond / 10;
     }
 
-    /// <summary>DAY-OF-WEEK: the conceptual 1-digit unsigned integer where 1 is monday … 7 is Sunday
+    /// <summary>DAY-OF-WEEK: the conceptual 1-digit unsigned integer where 1 is Monday … 7 is Sunday
     /// (ISO §2023:14.9.1.4 GR12); .NET's <c>DayOfWeek</c> starts at Sunday=0, hence the +6 mod 7 remap.</summary>
     [GeneratedCodeCallable]
     public static long DayOfWeek() => ((int)Now().DayOfWeek + 6) % 7 + 1;
 
     /// <summary>
-    /// The Format 1 device transfer (ISO §2023:14.9.1.4 GR1-GR5): one transfer is one LINE of standard input, its size
+    /// The Format 1 device transfer (ISO §2023:14.9.1.4 GR1-GR5): one transfer is one line of standard input, its size
     /// a whole number of 80-character card-image records (GR2, docs/conformance/7 DOC-A.1-5): a line of up to 80
     /// characters is one space-padded record, a longer line consecutive records, each padded. Transfers are read until
     /// <paramref name="width"/> characters are available, and exactly <paramref name="width"/> characters return. A
@@ -96,8 +95,8 @@ public static class AcceptSource
         {
             // GR4b's closing sentence: "If identifier-1 references a zero-length item, all the characters of
             // the transferred data are ignored": the transfer happens (one record is consumed) and every
-            // character of it is ignored. The old early-return never read, leaving the record for the next
-            // ACCEPT: a wrong answer one statement later.
+            // character of it is ignored. Returning without reading would leave the record for the next
+            // ACCEPT.
             NextLine();
             return "";
         }
@@ -153,8 +152,7 @@ public static class AcceptSource
     /// <paramref name="size"/> characters whatever its usage (GR3 / GR4b, the leftmost <paramref name="size"/>
     /// characters of a longer record are converted and the rest ignored; the size is the characters in standard data
     /// format, §1985:IV.4.3.4: the digit positions plus a SIGN SEPARATE position, a binary or packed item's included).
-    /// GR1 leaves the conversion to the implementor, never which characters are converted (the old
-    /// whole-record read of a binary or packed item let ignored characters decide the value). Returns the item's unscaled value.</summary>
+    /// GR1 leaves the conversion to the implementor, never which characters are converted. Returns the item's unscaled value.</summary>
     [GeneratedCodeCallable]
     public static Int128 DeviceNumeric(in NumProfile receiver, int size, bool commaMode) =>
         DeviceNumber.ParseDeviceDecimal(Device(size), receiver, commaMode);
@@ -171,7 +169,7 @@ public static class AcceptSource
     /// FUNCTION NUMVAL-F and TEST-NUMVAL-F pass (§2002:15.56.2 AR1 at 2002: one to three exponent digits and no embedded
     /// space; §2014:15.64.2 AR1 and AR5 from 2014: one to four, and a space inside the exponent or before the first digit
     /// ignored). A record
-    /// that does not conform (TEST-NUMVAL-F non-zero, an all-space record included) converts to ZERO and sets
+    /// that does not conform (TEST-NUMVAL-F non-zero, an all-space record included) converts to zero and sets
     /// no exception condition, the float twin of the fixed-point arm's "a non-digit contributes no digit". The
     /// value is converted once into the receiver's own format (ISO §2023:14.6.8.3 GR2): the correctly
     /// rounded binary64 <see cref="NumvalFunctions.NumvalFDouble"/> returns, or for a binary32 receiver

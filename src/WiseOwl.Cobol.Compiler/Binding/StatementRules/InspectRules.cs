@@ -39,7 +39,7 @@ internal sealed class InspectRules(EditionContext edition, ProcedureBindState pr
     /// SR7, SR8 and SR9 say "the size of literal-3 or the data item referenced by identifier-5 must be equal to the size
     /// of literal-1 or the data item referenced by identifier-3" (and CHARACTERS and CONVERTING likewise), so at --std 85
     /// a mis-sized identifier is a program the standard does not allow. From 2002 the same words are general rules
-    /// (§2023:14.9.22.4 GR14, GR15 and GR22) that SET EC-RANGE-INSPECT-SIZE at run time, so only literals are asked at
+    /// (§2023:14.9.22.4 GR14, GR15 and GR22) that set EC-RANGE-INSPECT-SIZE at run time, so only literals are asked at
     /// compile time there. The one predicate, so the three rules read the same edition boundary.</summary>
     private bool InspectSizeRulesCoverDataItems => !DialectBehaviors.IsActive(DialectBehavior.InspectSizeRulesAreGeneralRules, edition.DialectLevel);
 
@@ -151,8 +151,8 @@ internal sealed class InspectRules(EditionContext edition, ProcedureBindState pr
     /// inside a GROUP-USAGE NATIONAL group answers its implicit usage.
     /// <para>It is asked of the reference, not of its base item: a reference-modified group
     /// (<c>G (1:2)</c>) is the elementary item reference modification creates (§1985:IV.4.3.8.4.4 GR5;
-    /// <see cref="ItemCategory.IsElementaryReference"/>), of the base item's usage, and was refused COBOL0847 as the
-    /// group its base is.</para></summary>
+    /// <see cref="ItemCategory.IsElementaryReference"/>), of the base item's usage; asked of the base item it would be
+    /// refused COBOL0847 as the group its base is.</para></summary>
     internal static bool IsInspectElementaryCharacterItem(Place place) =>
         ItemCategory.IsElementaryOrBitNationalGroupReference(place) && ItemCategory.IsDisplayOrNationalUsage(place.Item);
 

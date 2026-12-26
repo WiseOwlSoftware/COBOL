@@ -7,8 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>One program unit of the compilation group: its identity, containment, PROGRAM-ID attributes
 /// (ISO §2023:11.10 / §2023:8.6.6), bound model, and the GLOBAL bridges its class must emit (§2023:13.18.27.4 GR2).
-/// <para>Relocated from the emitter's private <c>CallUnit</c> (rearch PHASE-06 Step 2, the binder owns the bound
-/// model; the emitter consumes it read-only through <see cref="BoundCompilation"/>).</para></summary>
+/// <para>The binder owns the bound model; the emitter consumes it read-only through <see cref="BoundCompilation"/>.</para></summary>
 internal sealed class BoundUnit
 {
     /// <summary>program-name-1 / user-function-name-1 in the lexer's edition spelling: the declared COBOL name. This is what a
@@ -41,8 +40,7 @@ internal sealed class BoundUnit
     /// than the referencing element's). A contained program's own context carries no start token,
     /// so this reads the first token under it.</summary>
     public required int SourcePosition;
-    /// <summary>The resultant position of the unit's first token, which the finished symbol table carries
-    /// .</summary>
+    /// <summary>The resultant position of the unit's first token, which the finished symbol table carries.</summary>
     public WiseOwl.Cobol.Editions.DiagnosticCursor DeclaredAt;
     public BoundUnit? Parent;
     public List<BoundUnit> Children = [];
@@ -53,7 +51,7 @@ internal sealed class BoundUnit
     /// <summary>True for a prototype definition, FUNCTION-ID … IS PROTOTYPE or PROGRAM-ID … IS PROTOTYPE
     /// (ISO §2023:11.10.2 Format 2), a signature-only unit (§2023:10.6.2 SR4: LINKAGE-only data + a
     /// header-only procedure division, screened by <c>PrototypeUnitRules</c>). A function prototype contributes
-    /// its signature to the user-function table (M2-UDF-3), a program prototype to the REPOSITORY program-specifier
+    /// its signature to the user-function table, a program prototype to the REPOSITORY program-specifier
     /// resolution (§2023:12.3.8.4 GR10b); neither emits a body nor registers in the run unit: the definition
     /// (in-group, else separately compiled) is the activation target. <see cref="IsFunction"/> says which kind.</summary>
     public bool IsPrototype;
@@ -137,7 +135,7 @@ internal sealed class BoundUnit
 /// pointer (<see cref="CallBridgeKind.Address"/>), so the contained program knows the GLOBAL formals in its scope
 /// (<see cref="BoundUnit.InheritedFormals"/>). <paramref name="MemberClrName"/> is the member's CLR name, which
 /// the bridge declares under the same name, and <paramref name="Anchor"/> is how the contained program reaches the
-/// container's member of that name (<see cref="BoundUnit.AnchorOf"/>): two facts the backend joins. <paramref name="Item"/> is the root the member belongs to: the item a <see cref="CallBridgeKind.Field"/> bridge's
+/// container's member of that name (<c>StorageTierSlice.AnchorOf</c>): two facts the backend joins. <paramref name="Item"/> is the root the member belongs to: the item a <see cref="CallBridgeKind.Field"/> bridge's
 /// field holds, and the Tier-B root whose class (<c>DataItem.Class</c>) says how the container declares a
 /// <see cref="CallBridgeKind.Backing"/> or <see cref="CallBridgeKind.Cell"/>; null for the other kinds.</summary>
 internal sealed record CallBridge(string MemberClrName, ContainerAnchor Anchor, CallBridgeKind Kind, DataItem? Item,

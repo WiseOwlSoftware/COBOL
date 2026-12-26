@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding.StatementRules;
 
 /// <summary>
-/// <b>The one wording and scope of "THE OPERAND SHALL NOT BE THE FILE'S RECORD AREA"</b>. X3.23-1985 and
+/// <b>The one wording and scope of "the operand shall not be the file's record area"</b>. X3.23-1985 and
 /// ISO/IEC 1989:2002 print it as a syntax rule of five statements, READ and RETURN: "The storage area associated with
 /// identifier-1 and the record area associated with file-name-1 must not be the same storage area" (§1985:IX.4.5.3 SR1,
 /// §1985:XI.4.3.3 SR1; §2002:14.8.29.2 SR2, §2002:14.8.32.2 SR1); WRITE, REWRITE and RELEASE: "Record-name-1 and identifier-1 must

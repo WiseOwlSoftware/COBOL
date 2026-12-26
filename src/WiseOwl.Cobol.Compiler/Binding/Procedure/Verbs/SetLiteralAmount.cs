@@ -12,9 +12,9 @@ using Core = CobolParserCore;
 /// re-derived. <paramref name="Max"/> null means the rule states no upper bound for this statement.</summary>
 /// <param name="Min">The least conforming value.</param>
 /// <param name="Max">The greatest conforming value, or null when the rule states none here.</param>
-/// <param name="MinWhat">What <paramref name="Min"/> IS, in the standard's words ("nonnegative", "the minimum
+/// <param name="MinWhat">What <paramref name="Min"/> is, in the standard's words ("nonnegative", "the minimum
 /// capacity defined in the corresponding OCCURS clause").</param>
-/// <param name="MaxWhat">What <paramref name="Max"/> IS, in the standard's words.</param>
+/// <param name="MaxWhat">What <paramref name="Max"/> is, in the standard's words.</param>
 /// <param name="Operand">The general format's own name for the literal: "integer-1", "integer-2".</param>
 /// <param name="Rule">The citation, e.g. <c>ISO §2023:14.9.39.3 SR30</c>.</param>
 internal readonly record struct SetAmountBound(
@@ -24,12 +24,12 @@ internal readonly record struct SetAmountBound(
 /// <para>§2023:14.9.39.2 writes each amount-taking SET format as a choice between a literal and an arithmetic
 /// expression, and puts a syntax rule on the literal alternative (§2023:14.9.39.3 SR30 for Format 14's integer-1,
 /// SR34 for Format 16's integer-2) beside a general rule on the expression alternative (§2023:14.9.39.4 GR29/GR30,
-/// GR37/GR38). Before this, only the general rules existed and the literal alternative fell through to them, so
-/// the compile-time rejection the standard requires was replaced by a run-time clamp that produces a different
-/// value: <c>SET WS-CAP TO 1</c> over <c>FROM 2 TO 10</c> ran and answered 2, and <c>SET SIZE OF D TO 99</c>
-/// over <c>LIMIT IS 8</c> ran and answered 8, each a program the standard requires the compiler to refuse.</para>
+/// GR37/GR38). Without a compile-time screen the literal alternative would fall through to the general rules, and
+/// the rejection the standard requires would become a run-time clamp that produces a different
+/// value: <c>SET WS-CAP TO 1</c> over <c>FROM 2 TO 10</c>, or <c>SET SIZE OF D TO 99</c>
+/// over <c>LIMIT IS 8</c>, is a program the standard requires the compiler to refuse.</para>
 /// <para>The screen is one function over a declared <see cref="SetAmountBound"/>, not an <c>if</c> per format:
-/// the literal alternative appears in exactly two printed formats today (Format 14's integer-1 and Format 16's
+/// the literal alternative appears in exactly two printed formats (Format 14's integer-1 and Format 16's
 /// integer-2, Format 1's, Format 2's and Format 10's amounts are arithmetic-expression-1/-2/-3 with NO literal
 /// alternative and no syntax rule), and the next amount-taking format is a <see cref="SetAmountBound"/> at its
 /// bind site rather than a third copy of the comparison.</para></summary>
@@ -47,7 +47,7 @@ internal static class SetLiteralAmount
     /// value.</para>
     /// <para>The literal test is <see cref="SoleOperand.NumericLiteral"/>, the one §2023:8.3.3.3.2 rule-2 reading
     /// shared with DEFINE, CONSTANT, EVALUATE and the relation condition: a sign adjacent to the digits is part
-    /// of the literal (so <c>TO -1</c> IS integer-1 and violates "shall be nonnegative"), while a separated
+    /// of the literal (so <c>TO -1</c> is integer-1 and violates "shall be nonnegative"), while a separated
     /// <c>TO - 1</c> is a unary operator over a literal, an arithmetic expression, which the format's general
     /// rule screens at run time. A second contiguity test here is exactly how one spelling becomes a literal on
     /// one path and an expression on another.</para>
@@ -61,7 +61,7 @@ internal static class SetLiteralAmount
         string t = text.Trim();
         bool negative = t.StartsWith('-');
         if (negative || t.StartsWith('+')) t = t[1..];
-        // §2023:8.3.3.3.2: an INTEGER literal has no decimal point (nor the DECIMAL-POINT IS COMMA spelling, nor an
+        // §2023:8.3.3.3.2: an integer literal has no decimal point (nor the DECIMAL-POINT IS COMMA spelling, nor an
         // exponent): those spell a non-integer literal, which is arithmetic-expression-4/-5 for these formats.
         if (t.Length == 0 || !System.Int128.TryParse(t, out var v)) return null;
         return negative ? -v : v;

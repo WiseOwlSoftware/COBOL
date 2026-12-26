@@ -3,7 +3,7 @@
 
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>A SET of locale categories, the operand shape of SET LOCALE format 11 (ISO §2023:14.9.39.2: the LC_ brace
+/// <summary>A set of locale categories, the operand shape of SET LOCALE format 11 (ISO §2023:14.9.39.2: the LC_ brace
 /// carries choice indicators, so "one or more of the alternatives … each at most once … in any order" per §2023:5.2.6.4; a scalar category would reject legal source).
 /// LC_ALL is every category
 /// (§2023:8.2.1's table: WiseOwl COBOL's locale exposes exactly these six).</summary>

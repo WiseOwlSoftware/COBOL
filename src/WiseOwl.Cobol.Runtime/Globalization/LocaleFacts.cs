@@ -10,8 +10,7 @@ namespace WiseOwl.Cobol.Runtime.Globalization;
 
 /// <summary>
 /// The resolved snapshot of one locale's COBOL-relevant categories (ISO/IEC 1989:2023 §2023:8.2.1, LC_COLLATE,
-/// LC_CTYPE, LC_MONETARY, LC_TIME; DESIGN-locale-facility seam S5 / §8 "The .NET mapping and its documented
-/// limits"): the one place a <see cref="CultureInfo"/> is read for a locale, cached per tag. LC_COLLATE is not read
+/// LC_CTYPE, LC_MONETARY, LC_TIME): the one place a <see cref="CultureInfo"/> is read for a locale, cached per tag. LC_COLLATE is not read
 /// from .NET, it is WiseOwl COBOL's own derived CLDR/UCA engine (<see cref="CollationEngine"/>; <see cref="Collate"/>
 /// is the tag the engine resolves); the other three categories are .NET culture data: LC_CTYPE the
 /// <see cref="TextInfo"/> (determination L9, simple 1:1 case mapping), LC_MONETARY the <see cref="NumberFormatInfo"/>
@@ -31,7 +30,7 @@ namespace WiseOwl.Cobol.Runtime.Globalization;
 /// globalization mode every culture collapses to the invariant one: detected once (<see cref="InvariantMode"/>),
 /// and every non-root locale's culture data is then incomplete for the same reason. <see cref="Require"/> is the
 /// one place both conditions are raised: every operation that needs a category (the LOCALE functions, the case
-/// functions and class tests under a CHARACTER CLASSIFICATION, PICTURE format 2) asks it at USE.</para>
+/// functions and class tests under a CHARACTER CLASSIFICATION, PICTURE format 2) asks it when it uses the locale.</para>
 /// </summary>
 public sealed class LocaleFacts
 {
@@ -85,7 +84,7 @@ public sealed class LocaleFacts
     /// EC-LOCALE-MISSING exception condition is set to exist and the operation is unsuccessful. If the locale content
     /// is invalid or incomplete during an operation using a locale, the EC-LOCALE-INVALID exception condition is set
     /// to exist and the operation is unsuccessful." Called by every operation that needs <paramref name="category"/>
-    /// of this locale, AT USE (a class test, a case function, a LOCALE function, an edit): an unavailable locale
+    /// of this locale, at the time of use (a class test, a case function, a LOCALE function, an edit): an unavailable locale
     /// raises EC-LOCALE-MISSING (checking-gated, §2023:14.6.13.1.1) and returns null, the caller's "no locale content"
     /// arm, the coded character set's behavior, stands when checking is off (the implementor's determination under
     /// §2023:14.6.13.1.3 #8); an available locale without culture data for the category raises EC-LOCALE-INVALID (gated)
@@ -126,21 +125,21 @@ public sealed class LocaleFacts
     /// <see cref="NormalizeLocaleText(string)"/>.</summary>
     internal string DateFormat => NormalizeLocaleText(DateTimeFormat.ShortDatePattern);
 
-    /// <summary>ISO 9945 <c>t_fmt</c>: the culture's long time pattern, hours, minutes AND seconds (L10),
+    /// <summary>ISO 9945 <c>t_fmt</c>: the culture's long time pattern, hours, minutes and seconds (L10),
     /// normalized by <see cref="NormalizeLocaleText(string)"/>.</summary>
     internal string TimeFormat => NormalizeLocaleText(DateTimeFormat.LongTimePattern);
 
-    /// <summary>⚖ Determination L12 (docs/conformance, generalizing L10; T6): the
-    /// one per-character equivalence of locale-sourced text. A Unicode FORMAT character (category Cf: the ar-* currency
+    /// <summary>Determination L12 (docs/conformance, generalizing L10): the
+    /// one per-character equivalence of locale-sourced text. A Unicode format character (category Cf: the ar-* currency
     /// symbols' trailing U+200F, the U+061C/U+200E marks inside sign strings) is removed (the method returns false)
     /// and U+00A0 NO-BREAK SPACE, U+202F narrow NO-BREAK SPACE and U+2009 THIN SPACE fold to the plain SPACE; every
     /// other character is itself. U+2212 MINUS SIGN is not folded: it is a genuinely different character (sv-SE's
     /// negative_sign), not a spacing artifact.
     /// <para>Grounds (L10's own): the host ICU version varies by host (Windows' bundled ICU lags the Linux runners';
-    /// ICU 72 moved en-US's day-period separator from ' ' to U+202F and fr-FR's mon_thousands_sep from U+00A0 to
-    /// U+202F), and locale text occupies character positions of a fixed-width result (a LOCALE-TIME field, a PICTURE
+    /// from ICU 72, en-US's day-period separator is U+202F rather than ' ' and fr-FR's mon_thousands_sep U+202F rather
+    /// than U+00A0), and locale text occupies character positions of a fixed-width result (a LOCALE-TIME field, a PICTURE
     /// format-2 item whose §2023:13.18.40.5 GR14b truncation arithmetic and EC-LOCALE-SIZE would otherwise move with the
-    /// host) so the bytes must not depend on where the program runs (owner decision Q4's principle); and the plain
+    /// host) so the bytes must not depend on where the program runs; and the plain
     /// forms are what ISO 9945's locale data and GnuCOBOL's C-library rendition use. Mapping only U+202F would be
     /// insufficient: the fr-FR byte would still differ between an old-ICU host (U+00A0) and a new one.</para>
     /// <para>Both sides of a locale comparison fold through this method: the snapshots
@@ -160,7 +159,7 @@ public sealed class LocaleFacts
     }
 
     /// <summary>The L12 normalization of locale-sourced text (<see cref="TryFoldLocaleChar"/> over every character):
-    /// every LC_TIME string, the patterns above AND the separators, designators, era, names and decimal point
+    /// every LC_TIME string, the patterns above and the separators, designators, era, names and decimal point
     /// (<see cref="TimeFacts"/>), and every LC_MONETARY string (<see cref="MonetaryFacts"/>). A text
     /// the fold leaves unchanged is returned as is (no copy).</summary>
     internal static string NormalizeLocaleText(string text) => Fold(text, trackOrigins: false, out _);
@@ -194,7 +193,7 @@ public sealed class LocaleFacts
     }
 
     /// <summary>LC_MONETARY: the culture's number format (currency symbol, separators, grouping, digits, signs,
-    /// patterns; the PICTURE format 2 / NUMVAL-C increment T6 reads these). Raw .NET culture data, like
+    /// patterns; PICTURE format 2 and NUMVAL-C LOCALE read these). Raw .NET culture data, like
     /// <see cref="DateTimeFormat"/>: only the snapshots that normalize it (<see cref="MonetaryFacts"/> for LC_MONETARY,
     /// <see cref="TimeFacts"/> for the decimal point of a seconds fraction) read it.</summary>
     internal NumberFormatInfo NumberFormat { get; }
@@ -202,7 +201,7 @@ public sealed class LocaleFacts
     /// <summary>LC_MONETARY <c>int_curr_symbol</c>: the region's ISO 4217 code, or null for a neutral / invariant culture.</summary>
     public RegionInfo? Region { get; }
 
-    /// <summary>LC_CTYPE: the culture's case mapping (determination L9: simple 1:1; the T5 increment reads it).</summary>
+    /// <summary>LC_CTYPE: the culture's case mapping (determination L9: simple 1:1).</summary>
     public TextInfo TextInfo { get; }
 
     /// <summary>Forget the cached facts (tests that change the process's culture data; a host that toggles modes).</summary>

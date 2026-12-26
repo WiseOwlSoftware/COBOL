@@ -8,21 +8,21 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The one SEARCH of the compilation group that a REPOSITORY specifier resolves through (ISO
+/// The one search of the compilation group that a REPOSITORY specifier resolves through (ISO
 /// §2023:12.3.8.4 GR10 for a program-prototype-name, GR11 for a function-prototype-name, one sentence written twice,
 /// which is why it is one function here, <see cref="Find"/>). It is the
 /// group's <see cref="IRepositoryProvider"/>: <see cref="RepositoryResolver"/> asks it first and applies the rules that
 /// span providers (determination D-R3) once, over every provider.
-/// <para>The rule, in full (<c>cite.py --check 12.3.8.4 "specified previously in the same compilation group"</c>):</para>
+/// <para>The rule, in full:</para>
 /// <list type="number">
-/// <item>a) the externalized name of the prototype is the externalized name of a definition "specified PREVIOUSLY in
+/// <item>a) the externalized name of the prototype is the externalized name of a definition "specified previously in
 /// the same compilation group", the details come from that definition;</item>
 /// <item>b) otherwise, it is the externalized name of a PROTOTYPE definition "specified in the same compilation
-/// group" (NOT "previously": §2023:10.6.2 SR1 puts every prototype ahead of every other unit anyway), the details come
+/// group" (not "previously": §2023:10.6.2 SR1 puts every prototype ahead of every other unit anyway), the details come
 /// from the prototype definition;</item>
 /// <item>c) otherwise the details come from the external repository, another provider's answer, never this one's.</item>
 /// </list>
-/// <para><b>"Previously" is a POSITION, not a membership.</b> A membership test would make every definition in the group visible to every
+/// <para><b>"Previously" is a position, not a membership.</b> A membership test would make every definition in the group visible to every
 /// source element, so a REPOSITORY entry naming a definition that follows the element would take a)'s details from it
 /// (an order-blind table). The search takes the position of the referencing element
 /// (<see cref="BoundUnit.SourcePosition"/>, or a class's own start) and reads only the definitions that start strictly
@@ -91,7 +91,7 @@ internal sealed class GroupRepositoryProvider : IRepositoryProvider
 
     /// <summary>The user-defined functions a source element at <paramref name="position"/> can see by word, without a
     /// REPOSITORY entry resolving them: every function unit that may supply details as of the element, in D-R3 step 2's order
-    /// (each definition specified before the element, then each prototype, in source order), so each word's FIRST answer is its
+    /// (each definition specified before the element, then each prototype, in source order), so each word's first answer is its
     /// function. The symbol table keys them by word (<see cref="RepositoryPrototypeBinder.ResolveFunctions"/>), and the entries of the
     /// element's own specifiers replace them; the rest is what lets a reference to a function the element did not declare say
     /// which function it could have meant. The group's alone: a later-compiled unit reaches a repository function only through a

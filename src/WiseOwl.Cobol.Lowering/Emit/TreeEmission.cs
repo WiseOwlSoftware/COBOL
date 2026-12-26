@@ -9,9 +9,9 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// What a unit needs to WRITE EMIT-TREE nodes: the unit's one <see cref="EmitBuilder"/> and the
+/// What a unit needs to write emit-tree nodes: the unit's one <see cref="EmitBuilder"/> and the
 /// <see cref="PlaceTree"/> over it, made once per emitted program class and per OO class half (a class's object half and its factory half, each its own type) by
-/// <c>ProgramEmitter.BeginUnit</c> and read by every converted family through <see cref="EmitContext.Tree"/>. A unit that holds no statement (an interface, a skeleton) has none:
+/// <c>ProgramEmitter.BeginUnit</c> and read by every emitter through <see cref="EmitContext.Tree"/>. A unit that holds no statement (an interface, a skeleton) has none:
 /// <see cref="PlaceTree"/> names the class its fields belong to, and those units have no such class.
 /// </summary>
 internal sealed class TreeEmission
@@ -68,7 +68,7 @@ internal sealed class TreeEmission
         return new TreeEmission(entryClass, static _ => true, owners, new HashSet<string>(), new Dictionary<string, bool>(), [], new Dictionary<string, bool>());
     }
 
-    /// <summary>The class that declares each <c>NumProfile</c> A unit's code may name: every profile of the unit's own data (<c>RecordStructEmitter.ProfiledItems</c>, the one
+    /// <summary>The class that declares each <c>NumProfile</c> a unit's code may name: every profile of the unit's own data (<c>RecordStructEmitter.ProfiledItems</c>, the one
     /// answer for the declarations) is a field of <paramref name="selfType"/>, and every profile of a GLOBAL item of a containing program (§2023:13.18.27.4 GR2: a contained
     /// program references it, the container holds it) and of an item a containing program's GLOBAL file or entry names in its own clauses (the unit's I-O and VALIDATE statements
     /// reach it through the file or the record) is a field of the container whose data declares it, named by that container's class (the second kind is a container item the

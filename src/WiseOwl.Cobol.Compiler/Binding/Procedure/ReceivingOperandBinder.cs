@@ -16,12 +16,11 @@ using Core = CobolParserCore;
 internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Resolve a receiving data reference to its <see cref="Place"/>: the one receiving-side
-    /// chokepoint (MOVE targets, arithmetic resultants, SET receivers). A report counter here is rejected at
-    /// bind time: LINE-COUNTER shall not be a receiving operand (ISO §2023:8.4.3.15.3 SR3, illegal); PAGE-COUNTER as a
-    /// receiver is legal but not yet implemented (staged loud). Without this guard the
-    /// <c>.OfType&lt;Place&gt;()</c> receiver pipelines would drop the counter silently: a silent-miscompile
-    /// hazard (§1.4).</summary>
-    /// <para>its prohibitions are a table, asked by two questions. "Is this identifier permitted as
+    /// chokepoint (MOVE targets, arithmetic resultants, SET receivers). LINE-COUNTER shall not be a receiving operand
+    /// (ISO §2023:8.4.3.15.3 SR3) and is refused at bind time; PAGE-COUNTER is a legal receiver and resolves to its
+    /// counter place. A null answer has always been reported or recorded, because the
+    /// <c>.OfType&lt;Place&gt;()</c> receiver pipelines would otherwise drop the receiver silently.
+    /// <para>Its prohibitions are a table, asked by two questions. "Is this identifier permitted as
     /// a receiving operand?" is also a question the standard asks without the operand being stored into: §2023:8.4.3.2.4
     /// GR5 a)/b) choose BY REFERENCE or BY CONTENT for a function argument by exactly that test ("any identifier
     /// that is not permitted as a receiving operand" crosses BY CONTENT). The prohibitions therefore live in
@@ -31,25 +30,24 @@ internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindCon
     /// receivable.</para></summary>
     public Place? ResolveReceiving(Core.DataReferenceContext dref)
     {
-        // Every refusal below stands at the receiver (the post-resolution half): the form
-        // and place bars and the deferred-shape error are raised here, after ResolveImpl's own scope has closed, so a
-        // receiver on a continuation line was reported at the statement's first token.
+        // Every refusal below stands at the receiver: the form and place bars and the deferred-shape error are raised
+        // here, outside the resolver's own cursor scope, so without this a receiver on a continuation line would be
+        // reported at the statement's first token.
         using var _ = ctx.Edition.At(dref);
         if (ReceivingFormBar(dref) is { } formBar) return Refuse(formBar);
-        // PAGE-COUNTER IS A RECEIVING-CAPABLE PLACE, not a per-verb permission. §2023:8.4.3.15.3
+        // PAGE-COUNTER is a receiving-capable place, not a per-verb permission. §2023:8.4.3.15.3
         // SR1 ("In the procedure division, PAGE-COUNTER and LINE-COUNTER may be referenced in any context where
-        // an integer data item may appear") names no statement, and SR3 subtracts LINE-COUNTER and ONLY
+        // an integer data item may appear") names no statement, and SR3 subtracts only
         // LINE-COUNTER from the receiving side, so every integer-receiver context admits PAGE-COUNTER. Resolving
         // it here, at the one chokepoint, is what makes MOVE, every arithmetic resultant, INITIALIZE, INSPECT
-        // TALLYING and every context added later work without an arm apiece, which is why the refusal this
-        // replaced (COBOL0899 "not yet implemented", the compiler conceding the construct was legal) could
-        // not be repaired verb by verb. The report is resolved by the same method the sending side uses.
+        // TALLYING and every context added later work without an arm apiece. The report is resolved by the same
+        // method the sending side uses.
         if (dref.PAGE_COUNTER() is not null) return host.Rw.CounterPlace(dref);
         var answer = ctx.Refs.Resolve(dref);
         var place = answer.Place;
         // The one receiving chokepoint never drops a receiver silently: `MOVE "Z" TO OK1 TB(2:1) OK2`
-        // must not move into OK1 and OK2 and skip TB without a word, the resolver's unsupported-shape null would fall
-        // through .OfType<Place>() in the MOVE binder's receiver list / Receivers. An undefined name or a rejected shape was already
+        // must not move into OK1 and OK2 and skip TB without a word, which the resolver's unsupported-shape null would do
+        // by falling through .OfType<Place>() in the MOVE binder's receiver list. An undefined name or a rejected shape was already
         // reported by the resolver (WasDiagnosed); a name that resolved but whose reference shape this compiler does
         // not implement as a receiver is reported here, recognized-not-implemented, so the compilation fails instead
         // of the statement running one receiver short.
@@ -66,8 +64,9 @@ internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindCon
             // A reported refusal is a claim the refusal ledger checks. The sending arm builds a
             // refusal node through a factory that records itself, so a resolver that said "reported" and did not is
             // caught per statement (COBOL2362). This receiving arm builds no node (the caller simply drops the
-            // receiver) so the claim was never checked, and `MOVE "A" TO X (:2)` compiled clean with the whole MOVE
-            // missing. Recording the refusal here puts the receiving arm under the same per-statement check.
+            // receiver), so without this record the claim would go unchecked and `MOVE "A" TO X (:2)` could compile
+            // clean with the whole MOVE missing. Recording the refusal here puts the receiving arm under the same
+            // per-statement check.
             else ctx.Edition.NoteRefusal(DiagnosticCatalog.UnreportedRefusal, $"receiving operand '{WrittenSource.Of(dref)}'");
             return null;
         }
@@ -194,20 +193,13 @@ internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindCon
     private DiagnosticMessage? ReceivingFormBar(Core.DataReferenceContext dref)
     {
         if (dref.LINE_COUNTER() is not null) return Bar(NonReceivableForm.LineCounter, dref);
-        // The third arm of the same dispatch. LINE-COUNTER above is rejected by rule and
-        // PAGE-COUNTER is a receiving-capable place (ResolveReceiving resolves it); LINAGE-COUNTER (the only one of the three
-        // that is flatly illegal as a receiver) had no arm at all and fell through to the generic
-        // recognized-not-implemented catch-all, so permanently illegal source was reported as a promise. The
-        // rule that forbids it appeared nowhere in the compiler (feedback_two_arm_dispatch).
+        // LINAGE-COUNTER is illegal as a receiver (§2023:8.4.3.14.3 SR2), like LINE-COUNTER above; PAGE-COUNTER is a
+        // receiving-capable place that ResolveReceiving resolves.
         if (dref.LINAGE_COUNTER() is not null) return Bar(NonReceivableForm.LinageCounter, dref);
-        // The fourth arm of the same dispatch. ISO §2023:8.4.3.6.3 SR1 ("EXCEPTION-OBJECT shall
-        // not be specified as a receiving operand") is a rule about every receiving operand in the language,
-        // not about SET, which is the one statement that had an arm for it. The name resolves now (the resolver
-        // knows §2023:8.4.3.6's predefined object reference), so without this screen a receiver would fall through to
-        // a place whose PlaceTree.Write is an internal-error backstop; before it resolved, the reference drew
-        // "'EXCEPTION-OBJECT' is not defined — Check the spelling, or declare the item" beside "'EXCEPTION-OBJECT'
-        // is a reserved word … and cannot be used as a user-defined word": two diagnostics that contradict each
-        // other, and neither of them the rule the program broke.
+        // ISO §2023:8.4.3.6.3 SR1 ("EXCEPTION-OBJECT shall not be specified as a receiving operand") is a rule about
+        // every receiving operand in the language. The resolver knows §2023:8.4.3.6's predefined object reference, so
+        // without this screen a receiver would fall through to a place whose PlaceTree.Write is an internal-error
+        // backstop.
         // The resolver's own predicate, not a second spelling test: it carries the §2023:8.9/2002 edition gate, so
         // a '85 program that legally declares `01 EXCEPTION-OBJECT PIC X(4).` keeps its ordinary receiving path.
         if (ctx.Refs.IsExceptionObjectRegister(dref)) return Bar(NonReceivableForm.ExceptionObject, dref);
@@ -244,8 +236,8 @@ internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindCon
     /// CONSTANT RECORD's content.</summary>
     private DiagnosticMessage? ReceivingPlaceBar(Core.DataReferenceContext dref, Place place)
     {
-        // The OCCURS DYNAMIC CAPACITY register (§2023:13.18.38.3 SR30-32; D9) is set only by a SET Format 14 statement
-        // (which reroutes BEFORE this chokepoint). Any other receiving use (MOVE/arithmetic resultant/ordinary SET
+        // The OCCURS DYNAMIC CAPACITY register (§2023:13.18.38.3 SR30-32) is set only by a SET Format 14 statement
+        // (which reroutes before this chokepoint). Any other receiving use (MOVE/arithmetic resultant/ordinary SET
         // receiver) is illegal; reject it here rather than reach CapacityRegisterPlace.Write (an internal throw).
         if (place is CapacityRegisterPlace cap)
             return DiagnosticArms.CapacityRegisterReceiving.CapacityRegisterNotReceivingOperandExceptSetStatement.With(cap.RegisterItem.DisplayName);
@@ -326,7 +318,7 @@ internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindCon
     /// one receiving chokepoint and <see cref="ScreenImplicitStores"/> both ask. A verb reaches this rule by resolving its receiver through
     /// <c>ResolveReceiving</c>, never by calling here. INITIALIZE would silently destroy a structured constant at run time if
     /// it resolved identifier-1 with the plain resolver:
-    /// a verb whose receiver bypasses <c>ResolveReceiving</c> bypasses this rule AND the others that live beside it, so
+    /// a verb whose receiver bypasses <c>ResolveReceiving</c> bypasses this rule and the others that live beside it, so
     /// the repair is always the routing.</para></summary>
     private DiagnosticMessage? ConstantStoreProhibition(Place place, string what)
     {

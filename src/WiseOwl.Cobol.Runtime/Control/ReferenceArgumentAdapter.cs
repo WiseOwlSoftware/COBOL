@@ -10,9 +10,8 @@ internal static class ReferenceArgumentAdapter
     /// class object-reference, whose value is a managed reference and has no byte image at all
     /// (the <c>SlotWindow.CarriedBySlot</c> population, which is where the compiler decides the same thing about
     /// storage). It is the fourth crossing form beside the native cell, the character image and the
-    /// variable-length carrier, and the one that had no arm: a pointer formal took <see cref="CharacterArgumentAdapter.Text"/> and
-    /// arrived as a <c>ManagedPointer&lt;string&gt;</c> space image, which is not merely the wrong value, the
-    /// generated C# does not compile (CS1503 on the first reference).
+    /// variable-length carrier; a pointer formal adapted by <see cref="CharacterArgumentAdapter.Text"/> would arrive
+    /// as a <c>ManagedPointer&lt;string&gt;</c> space image, and the generated C# would not compile.
     /// <para>The adaptation is pure aliasing and admits exactly the same carrier type, because §2023:14.8.2.3.2
     /// leaves no crossing to invent here: <i>"If either the argument or the formal parameter is of class
     /// pointer, the corresponding formal parameter or argument shall be of class pointer and the corresponding
@@ -22,7 +21,7 @@ internal static class ReferenceArgumentAdapter
     /// area", realized with zero indirection). A carrier of any other shape means the two sides disagreed about
     /// the crossing: it fails the activation (<see cref="ArgumentAdoption.Unreadable{T}"/>) rather than reinterpreting storage, the same way
     /// <see cref="GroupArgumentAdapter.VarGroup"/> does.</para>
-    /// <para>that is the by reference rule. A BY CONTENT argument's record is of the formal's description, filled by "a SET
+    /// <para>That is the BY REFERENCE rule. A BY CONTENT argument's record is of the formal's description, filled by "a SET
     /// statement" (§2023:14.2.3 GR9), so an object reference of another description that the SET admits is read into a cell of the
     /// formal's type (<see cref="SetReference{T}"/>).</para>
     /// <para>The one other carrier a slot admits is <see cref="PredefinedNullArgument"/>: the predefined NULL
@@ -61,7 +60,7 @@ internal static class ReferenceArgumentAdapter
         };
     }
 
-    /// <summary>The "SET statement" OF §2023:14.2.3 GR9 AND GR10 between two object references of different descriptions: a record of the
+    /// <summary>The "SET statement" of §2023:14.2.3 GR9 and GR10 between two object references of different descriptions: a record of the
     /// formal's type <typeparamref name="T"/> holding the reference <paramref name="sender"/> holds, or null when no SET is valid.
     /// §2023:14.8.2.3.3 p2 makes the pair conform "as if a SET statement were performed in the activating runtime element with the
     /// argument as the sending operand", so a reference to a subclass, or to a class or interface that implements the formal's
@@ -102,11 +101,11 @@ internal static class ReferenceArgumentAdapter
     /// ordinary character / numeric arms adopt it exactly as they adopt any other storage image.
     /// <para>Only BY CONTENT: BY REFERENCE §2023:14.8.2.3.2 requires a pointer formal for a pointer argument, and BY
     /// VALUE GR10 allocates the formal's own description filled by COMPUTE or SET, neither of which a pointer can
-    /// send to a non-pointer, both stay the loud <see cref="ArgumentAdoption.Unreadable{T}"/> they are. A GROUP formal is not
+    /// send to a non-pointer, so both fail the activation (<see cref="ArgumentAdoption.Unreadable{T}"/>). A group formal is not
     /// routed here either: §2023:14.8.2.2 SR2 makes that pairing a MOVE, which a pointer cannot send. Nor is a formal of
     /// any length but the pointer's 8 (<paramref name="formalWidth"/>; negative = ANY LENGTH, whose length rule
     /// 2c "considered to match"): rule 1's same-length requirement is the pairing's whole conformance, and its
-    /// violation is §2023:14.9.4.4 GR3d's EC-PROGRAM-ARG-MISMATCH (conformance:cases/_unassigned/pb615_unreadable_argument_carrier).
+    /// violation is §2023:14.9.4.4 GR3d's EC-PROGRAM-ARG-MISMATCH.
     /// Returns <paramref name="args"/> itself (no allocation) whenever the argument is anything else.</para></summary>
     internal static CobolArg[] WithPointerContent(CobolArg[] args, int i, int formalWidth)
     {

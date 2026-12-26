@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
 /// The lowering's entry: the bound compilation, lowered once into the <see cref="EmitModule"/> every back end
-/// prints. The emitter god class is dissolved: lowering lives on <see cref="ProgramEmitter"/> (run-unit orchestration) →
+/// prints. Lowering lives on <see cref="ProgramEmitter"/> (run-unit orchestration) →
 /// <see cref="UnitEmitters"/> (the per-unit composition root) → <see cref="DispatchEmitter"/>/<see cref="StatementEmitter"/>/<c>Verbs/*Emitter</c>,
 /// and this class keeps only the entry (<see cref="Lower"/>). It binds nothing and names no parse context: every caller binds with
 /// <c>CompilationGroupBinder.Bind</c> itself, and the bound compilation is the lowering's whole input. It lowers nothing itself.

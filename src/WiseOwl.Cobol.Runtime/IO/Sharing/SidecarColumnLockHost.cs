@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// The host of <see cref="RunUnitFileLock"/> where the kernel has no open-file-description locks: macOS above all.
 /// ISO §2023:9.1.15 GR2: <i>"The sharing with read only mode restricts concurrent access to a physical
 /// file through file connectors other than this one, to input mode"</i> binds other run units too, and on such a host
-/// the only thing a connector met was .NET's one advisory <c>flock</c> (<c>LOCK_EX</c> for
+/// the only thing .NET itself gives a connector is one advisory <c>flock</c> (<c>LOCK_EX</c> for
 /// <see cref="FileShare.None"/>, <c>LOCK_SH</c> for everything else), which says rule 1 and nothing of rules 2 and 3.
 /// <para><b>The mechanism: one lock FILE per holder</b> (<see cref="SidecarLockFiles"/>, the directory, the atomic
 /// publication, the probe, the CLOSE). An OPEN publishes <c>&lt;column&gt;-&lt;guid&gt;</c>
@@ -105,8 +105,8 @@ internal sealed class SidecarColumnLockHost : ColumnLockProtocol
     /// <see cref="RunUnitFileLock.Outcome.Held"/> when there is none (the caller keeps its lock),
     /// <see cref="RunUnitFileLock.Outcome.Refused"/> when one lives or cannot be observed. A lock directory this user
     /// may enter but not LIST hides every holder in it, so it is unobservable as a whole and refuses a request row that
-    /// refuses any column (the train 1056b review: a <c>0711</c> parent, whose mode the lock directory copies, made the
-    /// listing throw, which read as a lock this host cannot hold and granted the OPEN §2023:9.1.15 GR2 refuses).</summary>
+    /// refuses any column. Under a <c>0711</c> parent, whose mode the lock directory copies, the listing throws; reading that
+    /// as a lock this host cannot hold would grant the OPEN §2023:9.1.15 GR2 refuses.</summary>
     private static RunUnitFileLock.Outcome TestOthers(string directory, IReadOnlyList<string> ownNames,
         IReadOnlyList<ExistingSharingColumn> refused)
     {

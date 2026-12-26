@@ -23,9 +23,9 @@ namespace WiseOwl.Cobol.Editions;
 /// indicator, which outside a literal begins a comment line or an inline comment (<see cref="CommentIndicatorAt"/>,
 /// <see cref="InlineCommentAt"/>).</item>
 /// </list>
-/// <para>This is written once: several types that each called themselves the one would hold copies that
-/// differ (only one refusing a prefix letter glued to a preceding word). No text stage
-/// spells the comment indicator, the quotation-symbol pair or a doubled-quotation test outside this class.</para>
+/// <para>This is written once so that every stage reads a literal the same way, including the refusal of a prefix
+/// letter glued to a preceding word. No text stage spells the comment indicator, the quotation-symbol pair or a
+/// doubled-quotation test outside this class.</para>
 /// <para>Every member reads a span and looks no further than its end: a caller that carries a literal across a line end
 /// (the §2023:6.5 conversion's <c>LiteralState</c>) owns that state and hands each line in turn, and a caller that bounds a
 /// literal at its line's end (the text-word scanner) passes the line.</para>
@@ -35,7 +35,7 @@ public static class CobolSourceText
     /// <summary>The floating comment indicator (§2023:6.2.3.1).</summary>
     public const string CommentIndicator = "*>";
 
-    /// <summary>Whether <paramref name="c"/> is a quotation symbol: a quotation mark or an apostrophe (§2023:8.3.5 SR5),
+    /// <summary>Whether <paramref name="c"/> is a quotation symbol: a quotation mark or an apostrophe (§2023:8.3.5 SR5,
     /// §2023:8.3.3.1).</summary>
     public static bool IsQuotationSymbol(char c) => c is '"' or '\'';
 
@@ -49,7 +49,7 @@ public static class CobolSourceText
     /// a quotation symbol, or a <c>B</c>, <c>N</c> or <c>X</c> prefix (any letter case) (or <c>BX</c> / <c>NX</c>)
     /// immediately followed by one. A prefix letter that continues a COBOL word (a word character stands right before
     /// it) is that word's, as the lexer reads it: <c>ABX"41"</c> is the word <c>ABX</c> and the literal <c>"41"</c>
-    /// (whose missing separator the §2023:8.3.5 SR5) separator rule reports, "The opening delimiter shall be immediately
+    /// (whose missing separator the §2023:8.3.5 SR5 separator rule reports: "The opening delimiter shall be immediately
     /// preceded by a space, left parenthesis, or opening pseudo-text delimiter").
     /// </summary>
     public static bool TryOpeningDelimiterAt(ReadOnlySpan<char> text, int pos, out OpeningDelimiter delimiter)
@@ -130,7 +130,7 @@ public static class CobolSourceText
     }
 }
 
-/// <summary>A literal's opening delimiter (§2023:8.3.5 SR5)): its prefix letter, upper-cased (<c>B</c>, <c>N</c> or <c>X</c>;
+/// <summary>A literal's opening delimiter (§2023:8.3.5 SR5): its prefix letter, upper-cased (<c>B</c>, <c>N</c> or <c>X</c>;
 /// NUL for a bare quotation symbol), and the length of its prefix, 0, 1, or 2 for <c>BX</c> and <c>NX</c>. The
 /// quotation symbol stands at the delimiter's start plus <see cref="PrefixLength"/>.</summary>
 public readonly record struct OpeningDelimiter(char Prefix, int PrefixLength)

@@ -12,7 +12,7 @@ public closed record BoundStatement : PositionStep
 {
     /// <summary>True when this node is not a statement the programmer wrote but a step of evaluating an operand of
     /// one: every pre-op drained from <c>ProcedureBindState.PendingPreOps</c> (a user-function activation, an inline method
-    /// invocation, a D18 function-bearing subscript's §2023:15.4 temporary store, a sending-value temp) and every
+    /// invocation, the §2023:15.4 temporary store of a subscript that contains a function, a sending-value temp) and every
     /// object-property accessor lowered around a statement. Wherever the step runs
     /// (hoisted before the statement, or inside a per-evaluation window's lambda) a condition it raises or
     /// propagates belongs to the statement it was written in: ISO §2023:14.9.33.4 GR2a.1) ("the one in which the
@@ -33,7 +33,7 @@ public closed record BoundStatement : PositionStep
     /// <c>OperandEvaluationWindow.MarkArgumentSteps</c> alone, when the argument list is bound.</summary>
     public bool ArgumentEvaluation { get; init; }
 
-    /// <summary>Where the statement is written, on every statement node, stamped by the one funnel. A rule asked AFTER binding, from the bound tree (every gate of
+    /// <summary>Where the statement is written, on every statement node, stamped by the one funnel. A rule asked after binding, from the bound tree (every gate of
     /// <c>VersionConformancePass</c>'s bound-tree arm: the SORT/MERGE/COMMIT/ROLLBACK placement rules, the SET and MOVE
     /// edition gates), has no parse tree to read a position off, and a bound node carries no span, so the position is a
     /// property of the base node, set once by <c>StatementBinder.BindStatement</c> (the one place every statement the
@@ -67,7 +67,7 @@ public closed record BoundStatement : PositionStep
 }
 
 /// <summary>A deferral, and nothing else: a statement whose construct WiseOwl COBOL has not built. The backend
-/// emits a loud runtime guard (§1.4) and <see cref="StatementBinder.BindStatement"/> reports COBOL1756 at
+/// emits a loud runtime guard and <see cref="StatementBinder.BindStatement"/> reports COBOL1756 at
 /// compile time, so the gap is visible before the program is run.
 /// <para>It is not the carrier for an ILL-FORMED operand or an illegal placement. The emitter could not tell
 /// those from a gap, so a violated syntax rule would reach the programmer as
@@ -104,7 +104,7 @@ public sealed record BoundDeferredToExpansion(string Construct, BoundStatement? 
 /// general format prints, or with an operand its syntax rules exclude. It is the other half of the split with
 /// <see cref="BoundUnsupported"/>: an ungrammatical statement and an unbuilt feature must not
 /// compile to the same COBOL1756 warning and the same run-time abort.
-/// <para>The wrong USE IS UNREPRESENTABLE: the constructor is private and <see cref="Report"/> is the only way to
+/// <para>The wrong use cannot be represented: the constructor is private and <see cref="Report"/> is the only way to
 /// obtain one, and it records the error (ISO §2023:4.2.2 ¶2's compile-time indication) before it returns, so a refusal
 /// can never be silent, and since any error fails the compile before code generation, a refusal can never be
 /// compiled into a program either (<c>StatementEmitter</c> throws if one ever arrives).</para></summary>
@@ -138,7 +138,7 @@ public sealed record BoundRejected : BoundStatement
 
     /// <summary>A statement whose meaning rests on a clause already refused where it is written: a START or READ
     /// whose KEY operand is judged against a file control entry key clause (<see cref="FileModel.RelativeKeyRefused"/>,
-    /// <see cref="FileModel.RecordKeyClauseRefused"/>) that the entry's own resolution or syntax rules refused and reported, or a SORT
+    /// <see cref="FileModel.PrimeKeyClauseRefused"/>) that the entry's own resolution or syntax rules refused and reported, or a SORT
     /// or MERGE whose COLLATING SEQUENCE phrase names an alphabet whose ALPHABET clause was refused. The
     /// statement has no meaning and no rule of its own to report: a second verdict about the refused operand, at the statement,
     /// would be a cascade of the first. The refusal is reported at the clause, outside this statement, so it is not put on the
@@ -174,8 +174,8 @@ public sealed record BoundNop : BoundStatement;
 
 /// <summary>A fixed pre/main/post statement group emitted in order, the carrier for bind-time desugars
 /// that wrap one source statement in synthesized neighbors (first client: object-property references,
-/// ISO §2023:8.4.3.9.4 GR1-GR3, the pre-GET / statement / post-SET triple over a compiler temp; deep-dive
-/// D-P2). Not a control-flow construct: no pc identity of its own, both backends render the children
+/// ISO §2023:8.4.3.9.4 GR1-GR3, the pre-GET / statement / post-SET triple over a compiler temp).
+/// Not a control-flow construct: no pc identity of its own, the backends render the children
 /// consecutively; a child that transfers control (GO TO/EXIT) behaves exactly as if written in line.
 /// <para><paramref name="RepeatsPhraseOperands"/> marks a sequence whose steps are copies of the pre-ops a conditional phrase's own
 /// per-evaluation window runs again when the phrase is evaluated (a dynamic SEARCH's scan-bound prelude): the program
@@ -194,7 +194,7 @@ public sealed record BoundSequence(IReadOnlyList<BoundStatement> Steps, bool Rep
     public BoundStatement MapLayered(Func<BoundStatement, BoundStatement> map) => this with { Steps = [.. Steps.Select(map)] };
 }
 
-/// <summary>One written statement that *IS* N SEPARATE STATEMENTS, the multi-operand rule the standard states
+/// <summary>One written statement that is N separate statements, the multi-operand rule the standard states
 /// seven times, once per verb, in identical words: CLOSE (ISO §2023:14.9.6.4 GR10), FREE (§2023:14.9.15.4 GR2), INITIALIZE
 /// (§2023:14.9.20.4 GR3), INITIATE (§2023:14.9.21.4 GR5), OPEN (§2023:14.9.27.4 GR20), TERMINATE (§2023:14.9.46.4 GR4) and VALIDATE
 /// (§2023:14.9.50.4 GR3) each read "the result of executing this … statement is the same as if a separate … statement
@@ -207,15 +207,15 @@ public sealed record BoundSequence(IReadOnlyList<BoundStatement> Steps, bool Rep
 /// multi-operand verb's resumption point is a per-operand boundary, never the end of the written statement. The
 /// compiler's resume protocol addresses statement sites (a declarative's <c>-2</c> action falls out of the
 /// statement's own EC guard, the dispatch-result protocol), so the boundary exists exactly when each
-/// operand owns a site, and this node is that and nothing else. <c>EcNameSetBinder.EcWrap</c> Distributes the
+/// operand owns a site, and this node is that and nothing else. <c>EcNameSetBinder.EcWrap</c> distributes the
 /// <see cref="BoundEcChecked"/> wrapper over <paramref name="Members"/>, which is what makes each member a site
-/// the <c>-2</c> action lands AFTER rather than past the whole verb (a declarative that resumes
+/// the <c>-2</c> action lands after rather than past the whole verb (a declarative that resumes
 /// NEXT STATEMENT out of the FIRST identifier-1 of <c>INITIALIZE A B</c> must still run B).</para>
 /// <para>A one-operand statement never builds one: <see cref="Of"/> returns the lone member. Every one of the
-/// seven rules is conditioned on "more than one", and the zero-scaffolding invariant (design SSOT §18.16) holds:
-/// with EC checking OFF no wrapper is built at all, so the series emits its members consecutively and the text is
-/// byte-identical to the former flat run (with no wrapper there is no <c>-2</c> to land).</para>
-/// <para>not a <see cref="BoundSequence"/>, and the difference is the whole point: a sequence is one statement
+/// seven rules is conditioned on "more than one", and the zero-scaffolding invariant holds:
+/// with EC checking off no wrapper is built at all, so the series emits its members consecutively, as a flat run
+/// (with no wrapper there is no <c>-2</c> to land).</para>
+/// <para>It is not a <see cref="BoundSequence"/>, and the difference is the whole point: a sequence is one statement
 /// made of steps (a desugar's hoisted pre-ops belong to the statement they decorate, and a RESUME out of one
 /// abandons the whole thing) while a series is N statements. <see cref="Rewrap"/> is how a desugar wrap keeps
 /// the series outermost.</para></summary>

@@ -15,7 +15,7 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The BIND-PHASE RULES OF the RD entry's own clauses: PAGE with the §2023:13.18.39.4
+/// The bind-phase rules of the RD entry's own clauses: PAGE with the §2023:13.18.39.4
 /// GR3 defaults and the GR5 page width, the PAGE integers' screen, CODE's capture and its literal screens, the CONTROL operands' capture
 /// (through the one capture the driver shares, <see cref="ReportControlOperands"/>) and GLOBAL. The RD's post-build rules belong to the
 /// resolve phase and stay with the driver. The report section's binder asks <see cref="BindReportDescriptionClauses"/> for each RD.
@@ -30,7 +30,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
     private string CodeLiteralRule => Edition.Edition.CiteByChain("§2023:13.18.12.3 SR1", y2002: "§2002:13.16.12.2 SR1", y2014: "§2014:13.18.12.2 SR1");
 
     /// <summary>Bind one RD entry's description clauses: PAGE geometry (§2023:13.18.39) with the GR3 defaults,
-    /// CONTROL (§2023:13.18.16), GLOBAL (§2023:13.18.27 on an RD); CODE (§2023:13.18.12) stages loud.</summary>
+    /// CONTROL (§2023:13.18.16), GLOBAL (§2023:13.18.27 on an RD) and CODE (§2023:13.18.12).</summary>
     internal void BindReportDescriptionClauses(Core.ReportDescriptionEntryContext rd, ReportModel model)
     {
         bool heading = false, firstDetail = false, lastControlHeading = false, lastDetail = false, footing = false;
@@ -69,9 +69,9 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
                             // The general format, not a syntax rule: §2023:13.18.16.2 prints
                             // `FINAL [ data-name-1 ] …`, FINAL once, FIRST, the ellipsis on the data-name bracket
                             // alone (§2023:5.2.7). The grammar's `(FINAL | dataReference)+` admits FINAL anywhere and
-                            // any number of times; before this screen `CONTROLS ARE FINAL FINAL CX` built a second
-                            // FINAL level that could never break, and `CONTROL CX FINAL` made FINAL the minor
-                            // level (contradicting GR2) so TERMINATE printed CF FINAL before CF CX.
+                            // any number of times, so this screen is needed: a second FINAL level could never break
+                            // (`CONTROLS ARE FINAL FINAL CX`), and a FINAL after a data-name (`CONTROL CX FINAL`)
+                            // would be the minor level, contradicting GR2.
                             if (model.Controls.Count > clauseStart)
                                 Edition.Error(DiagnosticArms.ReportControlFinalPlacement.AdmitsFinalOnceFirstOperandFinal,
                                     model.DisplayName, model.Controls.Skip(clauseStart).Any(c => c.IsFinal)
@@ -171,8 +171,9 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
     /// integers before the §2023:13.18.39.4 GR3 defaults exist: a default is the programmer's integer copied, so asking
     /// after it would report one fault twice, and SR6 says "wherever specified".
     /// <list type="bullet">
-    /// <item>SR5 ("Integer-1 shall not exceed 9999."</item>
-    /// <item>SR6, second sentence) "Integer-3, integer-4, integer-5, integer-6, integer-7, and integer-1 shall be
+    /// <item>SR5: "Integer-1 shall not exceed 9999." At COBOL-85 the limit is also held to three significant
+    /// digits.</item>
+    /// <item>SR6, second sentence: "Integer-3, integer-4, integer-5, integer-6, integer-7, and integer-1 shall be
     /// greater than zero. Wherever specified, they shall be in ascending order, with equality allowed." The order is
     /// the HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL, FOOTING integers and then the page limit
     /// (<see cref="PagePhrase"/>'s declaration order), compared pairwise over the ones written, so an omitted phrase

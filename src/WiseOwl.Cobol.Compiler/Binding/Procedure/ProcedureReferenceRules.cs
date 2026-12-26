@@ -16,22 +16,19 @@ internal sealed class ProcedureReferenceRules(DataBinder data)
     /// <see cref="Procedure.ProcedureTableBuilder.ResolveProcedureOperand"/> (§2023:8.4.2.2's in-section →
     /// global → section-name order, one implementation) and this is where its failure becomes a diagnostic
     /// instead of a bound node.
-    /// <para>The stage was the defect. Eight sites each turned "this name resolves to nothing" into a
-    /// <c>BoundUnsupported</c>, which the emitter renders as <c>NotImplemented.Run(...)</c>: a misspelled
-    /// <c>PERFORM</c> compiled, shipped an assembly, and aborted the run unit with an unhandled .NET exception
-    /// telling the user that WiseOwl COBOL had not implemented a feature, the diagnosis sent to the wrong party,
-    /// at the wrong time, and on an unexecuted path never sent at all. ISO §2023:4.2.2 ¶2 puts violations of "the
-    /// general formats and the explicit syntax rules" in the compile-time mechanism.</para>
+    /// <para>It is a compile-time diagnostic: a misspelled <c>PERFORM</c> must not compile and fail only when the
+    /// statement runs. ISO §2023:4.2.2 ¶2 puts violations of "the general formats and the explicit syntax rules" in
+    /// the compile-time mechanism.</para>
     /// <para>The diagnostic is the existing <see cref="DiagnosticCatalog.UndefinedReference"/> (COBOL1639)
     /// and no new code: "this source element defines no such name" is one rule (ISO §2023:8.4.2.1), and the
     /// procedure-name space is reported from the same place that already reports it for data-names and
-    /// file-names. SORT uses this one message rather than a private copy.</para>
+    /// file-names. SORT uses this same message.</para>
     /// <para>The scope half is quoted because it is the half a reader disbelieves: §2023:8.4.6.1 lists paragraph-name
     /// and section-name among the words that "may be referenced only by statements in the source element in
     /// which the user-defined word is declared", which is why a contained program's paragraph, and a sibling
     /// METHOD's, are correctly not found, a method definition begins with an identification division
     /// (§2023:11.7.1), so it is a contained source unit (§2023:3.165) and thus its own source element (§2023:3.164).
-    /// NOT §2023:11.7 alone, which is where the deleted <c>OoScopeHint</c> pointed: that clause is the
+    /// §2023:11.7 alone does not say this: that clause is the
     /// METHOD-ID paragraph, and the only scoping rule it states (§2023:11.7.4 GR5) is about words defined in the
     /// method's DATA DIVISION, a real clause answering a different question.</para></summary>
     /// <param name="refText">The procedure-name as written, for the message.</param>
@@ -75,7 +72,7 @@ internal sealed class ProcedureReferenceRules(DataBinder data)
     /// "If explicitly referenced, a paragraph-name shall not be duplicated within a section", admits no
     /// qualifier by construction, so the only repair is a rename, and telling the user to qualify would be
     /// telling them to write something the standard has no format for.</para>
-    /// <para>Reported at the REFERENCE, never at the declaration: both rules are conditioned on the name being
+    /// <para>Reported at the reference, never at the declaration: both rules are conditioned on the name being
     /// "explicitly referenced", so a program that declares a duplicate and never mentions it is conforming and
     /// shall compile (§2023:4.2.2, an implementation "shall accept the syntax … for all standard language elements
     /// required by" the standard).</para></summary>
@@ -126,19 +123,18 @@ internal sealed class ProcedureReferenceRules(DataBinder data)
     /// procedure-name-2</c> range: "When procedure-name-1 and procedure-name-2 are both
     /// specified and either is the name of a procedure in the declaratives portion of the procedure division,
     /// both shall be procedure-names in the same declarative section."
-    /// <para>one predicate, both halves. The rule has two failing shapes and a smallest-diff fix sees only
-    /// the loud one: a range with one end in the declaratives (which the positional dispatcher runs off the end
-    /// of the declarative section and into whatever physically follows, including the PERFORM itself, so the
-    /// run unit dies of a stack overflow with no diagnostic), and a range whose two ends are in different
-    /// declarative sections (which runs quietly and wrongly, since the two sections carry different USE
-    /// dispatch). Both are "the two ends are not procedures of the same declarative section", so both are this
+    /// <para>One predicate, both halves. The rule has two failing shapes: a range with one end in the declaratives
+    /// (which the positional dispatcher would run off the end of the declarative section and into whatever physically
+    /// follows, including the PERFORM itself, ending in a stack overflow with no diagnostic), and a range whose two
+    /// ends are in different declarative sections (which would run quietly and wrongly, since the two sections carry
+    /// different USE dispatch). Both are "the two ends are not procedures of the same declarative section", so both are this
     /// one test, asked of the SECTION each end resolved from, never of pc arithmetic.</para>
     /// <para>The test is section identity, not name equality: <see cref="Procedure.SectionInfo"/> is the
     /// collected object, one per declarative section, so two sections that share a spelling (which
     /// §2023:8.4.2.2.1 would already have made an ambiguous reference) cannot pass by accident.</para>
-    /// <para>checked where both ends are still resolutions. After <see cref="PcRange.Through"/> composes the
-    /// range there is only a pc pair, and which section each end came from is gone, which is why the rule was
-    /// implemented nowhere and why <see cref="Procedure.ResolvedProcedure"/> carries the section.</para>
+    /// <para>Checked where both ends are still resolutions. After <see cref="PcRange.Through"/> composes the
+    /// range there is only a pc pair, and which section each end came from is gone, which is why
+    /// <see cref="Procedure.ResolvedProcedure"/> carries the section.</para>
     /// <para>Every edition: the rule is COBOL-85's PERFORM declaratives constraint carried unchanged through
     /// 2002/2014/2023, so there is no introduction gate and the diagnostic fires at every <c>--std</c>.</para></summary>
     /// <param name="first">The resolved procedure-name-1.</param>
@@ -174,9 +170,9 @@ internal sealed class ProcedureReferenceRules(DataBinder data)
     /// </list>
     /// <para>Both are asked of SECTION identity (the collected <see cref="Procedure.SectionInfo"/> the reference is
     /// written in and the one the resolution carries), never of pc arithmetic.</para>
-    /// <para>determination (docs/conformance/3, "Declaratives reference boundary"): the standard asks of a
-    /// syntax-rule violation only §2023:4.2.2's warning mechanism, so the SEVERITY is ours to choose, and the owner's
-    /// precedence (ISO, then GnuCOBOL) settles it: an SR4 violation is an ERROR, a GO TO, ALTER or SORT/MERGE
+    /// <para>Severity (docs/conformance/3/D-DECLREF.md): the standard asks of a syntax-rule violation only
+    /// §2023:4.2.2's warning mechanism, so the severity is ours to choose, following ISO and then GnuCOBOL:
+    /// an SR4 violation is an error, a GO TO, ALTER or SORT/MERGE
     /// procedure phrase that enters a USE procedure from outside has no activating USE to return to (§2023:14.9.49.4
     /// GR7), and GnuCOBOL refuses it ("invalid reference … in DECLARATIVES"), while an SR3 violation is a
     /// warning, as GnuCOBOL's is: a PERFORM of a nondeclarative paragraph from a USE procedure is executable as
@@ -194,7 +190,7 @@ internal sealed class ProcedureReferenceRules(DataBinder data)
     {
         bool fromDeclarative = referencingSection is { IsDeclarative: true };
         // §1985:XV.3.2.3 SR3: a procedure of a debugging section, referenced from outside the SET of debugging sections, by
-        // ANY statement: the rule has no PERFORM exception. Only a compiled debugging section has procedures.
+        // Any statement: the rule has no PERFORM exception. Only a compiled debugging section has procedures.
         if (target.Section is { IsDebugging: true } debugging && referencingSection is not { IsDebugging: true })
         {
             data.Edition.Error(DiagnosticArms.DebuggingProcedureReferenced.ProcedureDebuggingSectionStatementOutsideSet, verb, name,

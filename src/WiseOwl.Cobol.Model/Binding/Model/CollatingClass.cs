@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// national, are each separately determined …".
 /// <para>Every consumer picks its own rendering from this one classification (the relation-condition renderer's
 /// trailing <c>__COLLATE</c>/<c>__COLLATE_NAT</c> argument, the table sort's comparer argument, the file sort's
-/// runtime key descriptor) but none of them re-decides which class an operand IS (a SORT key
+/// runtime key descriptor) but none of them re-decides which class an operand is (a SORT key
 /// comparator without a national arm, or one that gives boolean keys the alphanumeric weights, would misorder them).</para>
 /// </summary>
 public enum CollatingClass
@@ -23,7 +23,7 @@ public enum CollatingClass
     /// <summary>Class alphabetic / alphanumeric (and the edited categories, which compare as alphanumeric), plus
     /// every ordinary GROUP operand, §2023:8.8.4.2.1 "For comparison, an alphanumeric group item shall be treated as an
     /// elementary alphanumeric data item. A class alphabetic operand shall be treated as though it were an operand
-    /// of class alphanumeric." (NOT §2023:8.8.4.2.3 SR2: SR2 is the identifier-CLASS syntax
+    /// of class alphanumeric." (The source of this is not §2023:8.8.4.2.3 SR2: SR2 is the identifier-class syntax
     /// rule and says nothing about groups.)
     /// </summary>
     Alphanumeric,

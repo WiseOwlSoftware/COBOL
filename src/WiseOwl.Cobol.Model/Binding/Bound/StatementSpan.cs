@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <remarks>Backend-neutral: a COBOL source position, never a position in generated code. Stamped once, by
 /// <c>StatementBinder.BindStatement</c> (the one funnel every statement passes through), from the statement's first and last
 /// tokens through the one resultant-to-physical mapping (<c>EditionContext.LocationOf</c>). A statement whose last token lies in
-/// another file than its first (a COPY statement ends it) ends where it begins: a sequence point spans one file.</remarks>
+/// another file than its first (a COPY statement ends it) has a span that ends at its verb: a sequence point spans one file.</remarks>
 /// <param name="File">The path of the file holding the statement's first character, as the compilation read it.</param>
 /// <param name="Line">The 1-based line of the first character.</param>
 /// <param name="Column">The 1-based column of the first character.</param>
@@ -42,7 +42,7 @@ public sealed record StatementSpan(string File, int Line, int Column, int EndLin
 
     /// <summary>The span of a statement whose first character, its verb's last character and its last character are at
     /// <paramref name="start"/>, <paramref name="verbLast"/> and <paramref name="last"/> (each 0-based, as the one resultant-to-physical
-    /// mapping returns them). A last character in another file, or before the first, ends the span at the verb; a verb's last character
+    /// mapping returns them). A last character in another file, or before the verb's end, ends the span at the verb; a verb's last character
     /// on another line ends the verb after its first character.</summary>
     public static StatementSpan Of(SourceLocation start, SourceLocation verbLast, SourceLocation last)
     {

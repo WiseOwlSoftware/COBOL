@@ -33,9 +33,9 @@ internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, Subscr
     /// result of an input-output statement", §2002:12.3.4.7.3 GR1) and RELATIVE KEY ("The relative key data item associated with the
     /// execution of an input-output statement is the data item referenced by data-name-1", §2002:12.3.4.13.3 GR2): any subscript form
     /// is admitted (data-name, index-name, arithmetic expression) and each input-output statement stores into, and reads, the element
-    /// the subscript names when it executes. False where the clause needs one occurrence fixed when the program is compiled, or where
-    /// that is not yet built (docs/conformance/3/D-CLAUSE-SUBSCRIPT.md names which), and an admitted subscript is then an integer
-    /// literal (COBOL7354).</summary>
+    /// the subscript names when it executes. False where the clause needs one occurrence fixed when the program is compiled
+    /// (docs/conformance/3/D-CLAUSE-SUBSCRIPT.md names which), and an admitted subscript is then an integer literal (COBOL7354),
+    /// and also where only the description is named (<see cref="DescribesOnly"/>).</summary>
     public bool IdentifiedAtReference { get; init; }
 
     /// <summary>Whether the operand names only a description, so its subscript is never evaluated: SAME AS copies "the data description
@@ -49,8 +49,7 @@ internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, Subscr
     public bool AdmitsAnySubscriptForm => IdentifiedAtReference || DescribesOnly;
 
     /// <summary>Why a non-literal subscript is refused on this operand (COBOL7354's reason), for a row whose item is not
-    /// <see cref="IdentifiedAtReference"/>: the rule that fixes the occurrence when the program is compiled, or the open note that
-    /// builds the run-time occurrence.</summary>
+    /// <see cref="IdentifiedAtReference"/>: the rule that fixes the occurrence when the program is compiled.</summary>
     public string LiteralReason { get; init; } = "";
 
     /// <summary>The term the clause's general format prints for the operand, as a message names it.</summary>

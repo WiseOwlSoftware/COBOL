@@ -8,8 +8,8 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// The statements the binder refused or deferred, as EMIT-TREE nodes. A construct the binder recognizes and no lowering exists for
-/// (<see cref="BoundUnsupported"/>) is the loud statement <c>NotImplemented.Run(feature)</c> (design section 1.4: it fails at run time, never silently); a statement of an unexpanded
+/// The statements the binder refused or deferred, as emit-tree nodes. A construct the binder recognizes and no lowering exists for
+/// (<see cref="BoundUnsupported"/>) is the loud statement <c>NotImplemented.Run(feature)</c> (it fails at run time, never silently); a statement of an unexpanded
 /// parameterized definition (<see cref="BoundDeferredToExpansion"/>) and a statement a refusal left (<see cref="BoundRejected"/>) can never reach code
 /// generation, and arriving here is a pipeline defect that throws.
 /// </summary>

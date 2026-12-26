@@ -7,10 +7,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 using static RecordLayout;
 
 /// <summary>
-/// The FILE-KEY matching rules: where a record key, an alternate record
+/// The file-key matching rules: where a record key, an alternate record
 /// key or a SORT/MERGE key lies in its record and how far it reaches (§2023:12.4.5.12.3 SR4, §2023:12.4.5.6.3 SR5, §2023:14.9.40.3
-/// SR6g), which key of a file an operand IS (§2023:14.9.41.3 SR6a, §2023:14.9.30.3 SR11, the implicit keys of §2023:12.4.5.12.4 GR4)
-/// or is a generic key of (§2023:14.9.41.3 SR6b), and whether an item is in a record of the file. These are rules about a FILE's
+/// SR6g), which key of a file an operand is (§2023:14.9.41.3 SR6a, §2023:14.9.30.3 SR11, the implicit keys of §2023:12.4.5.12.4 GR4)
+/// or is a generic key of (§2023:14.9.41.3 SR6b), and whether an item is in a record of the file. These are rules about a file's
 /// keys, stated over the record geometry <see cref="RecordLayout"/> computes (offsets, the fixed run, the extent law), which this
 /// type reads and never the reverse. It stays in the model layer because <see cref="FileModel"/> and
 /// <c>ResolveRecordFormatPass</c> ask <see cref="IsInRecordOfFile"/>.
@@ -21,24 +21,24 @@ internal static class FileKeyMatching
 
     /// <summary>A key's byte window in its record (<see cref="KeyWindowOf"/>): <paramref name="Offset"/>, the
     /// record offset, or for a key a variable-length member precedes (<paramref name="FollowsVariable"/>) its
-    /// FIXED-run offset; <paramref name="Bytes"/>, its byte extent; <paramref name="MaxEnd"/>, the furthest byte
+    /// fixed-run offset; <paramref name="Bytes"/>, its byte extent; <paramref name="MaxEnd"/>, the furthest byte
     /// past its end in any record of the type, the quantity the minimum-record-size rules bound.</summary>
     public readonly record struct KeyWindow(int Offset, int Bytes, bool FollowsVariable, long MaxEnd);
 
-    /// <summary>The one answer to "WHERE IS THIS KEY IN THE RECORD, AND HOW FAR CAN IT REACH?": for a SORT/MERGE
+    /// <summary>The one answer to "where is this key in the record, and how far can it reach?": for a SORT/MERGE
     /// key (§2023:14.9.40.3 SR6g / §2023:14.9.24.3 SR4g) and an indexed RECORD KEY / ALTERNATE RECORD KEY (§2023:12.4.5.12.3
     /// SR4 / §2023:12.4.5.6.3 SR5), whose rules are the same sentence: in a file of variable-length records every key
     /// "shall be contained within the first n bytes of the record, where n equals the minimum record size".
     /// <para>A variable-length record is sent and held as its contiguous image (§2023:8.5.1.11.2, "behaves in all
-    /// respects as though it were in fact contiguous with its neighbors"; determination D-FRA), so a key that a
+    /// respects as though it were in fact contiguous with its neighbors"; <c>docs/conformance/3</c> D-FRA), so a key that a
     /// dynamic-length item precedes has no one position (a dynamic-capacity table cannot be in a record,
     /// §2023:8.5.1.9.1 SR3, COBOL1526; <see cref="RecordLayout.MaxDynamicExtent"/>): it starts at its offset in the
-    /// record's FIXED run plus whatever those members hold in this record. Such a key is
-    /// <see cref="KeyWindow.FollowsVariable"/>, its <see cref="KeyWindow.Offset"/> is the FIXED-run offset the
+    /// record's fixed run plus whatever those members hold in this record. Such a key is
+    /// <see cref="KeyWindow.FollowsVariable"/>, its <see cref="KeyWindow.Offset"/> is the fixed-run offset the
     /// record type's runtime layout (<c>CobolContiguousLayout.Position</c>) starts from, and its
     /// <see cref="KeyWindow.MaxEnd"/> charges every preceding member its maximum extent (§2023:13.18.43.4 GR8b): the
     /// furthest byte the key can occupy in any record, which is what "contained within the first n bytes" has to
-    /// hold for. Every other key keeps <see cref="RecordLayout.OffsetInRecord"/>'s fixed window, unchanged.</para>
+    /// hold for. Every other key keeps <see cref="RecordLayout.OffsetInRecord"/>'s fixed window.</para>
     /// <para>Null when the key does not lie in <paramref name="root"/>'s area, or is subject to OCCURS.</para></summary>
     public static KeyWindow? KeyWindowOf(DataItem root, DataItem key, int bytes, IReadOnlyList<int> occurrence)
     {
@@ -63,7 +63,7 @@ internal static class FileKeyMatching
     }
 
     /// <summary>The walk behind <see cref="KeyWindowOf"/>: <paramref name="key"/>'s offset in
-    /// <paramref name="root"/>'s FIXED run (every variable-length member contributing ZERO, the §2023:8.5.1.12.3
+    /// <paramref name="root"/>'s fixed run (every variable-length member contributing zero, the §2023:8.5.1.12.3
     /// accounting the emitted layout's <c>FixedAt</c> uses, flattened through nested variable-length groups the
     /// same way), how many variable-length members precede it, and their summed maximum byte extents. The fixed
     /// members advance by <see cref="RecordLayout.ExactPhysicalAdvance"/>, as <see cref="RecordLayout.OffsetOf"/> does (the codec basis), so the offset is the one the
@@ -82,7 +82,7 @@ internal static class FileKeyMatching
         if (found is not null && root.HasBitDescendant) found = OffsetInRootWithEveryIndexOne(key);
         return found is { } f ? (ItemSize(f), preceding, maxBytes) : null;
 
-        // Returns the FIXED-run offset just past node.
+        // Returns the fixed-run offset just past node.
         long Walk(DataItem node, long start)
         {
             offsets[node] = start;
@@ -114,8 +114,8 @@ internal static class FileKeyMatching
     // ── Key-of-reference operand screens (ISO §2023:14.9.41.3 SR6 · §2023:14.9.30.3 SR11 · §2023:12.4.5.12.4 GR4) ─────────────
     //
     // Two rules, two entry points. One method answering both, with the SR6 b) test,
-    // "leftmost position coincides AND not longer than the key", standing in for both the "this IS a record key"
-    // question READ asks and the "this is a legal GENERIC key" question START asks, would leave
+    // "leftmost position coincides and not longer than the key", standing in for both the "this is a record key"
+    // question READ asks and the "this is a legal generic key" question START asks, would leave
     // §2023:14.9.41.3 SR6b) 2.'s class/category/usage condition unenforceable (it has no meaning for READ, so it
     // cannot live in a shared body), and would make READ's §2023:14.9.30.3 SR11, which carries no generic-key arm
     // at all, accept a short item where the rule names the key itself. The two rules have one method each, and
@@ -136,14 +136,14 @@ internal static class FileKeyMatching
             if (file.AlternateKeys[i].Key.Names(operand, occurrence)) return i;
         // §2023:12.4.5.12.4 GR4's implicit keys, the same byte window in another record description of the file
         // (a same-position item in a secondary 01, not a REDEFINES inside the key's own record). The operand shall live in a
-        // record description entry OF THIS FILE: GR4 speaks of the file's own record description entries, and
-        // without that test offset 0 in ANY 01 anywhere (WORKING-STORAGE included) collides with offset 0 in
+        // record description entry of this file: GR4 speaks of the file's own record description entries, and
+        // without that test offset 0 in any 01 anywhere (WORKING-STORAGE included) collides with offset 0 in
         // the record.
         if (!IsInRecordOfFile(file, operand) || OffsetOf(operand, occurrence) is not { } off) return null;
         // The implicit key is "specified as a record key" only if it can be one: the item shares the key's class,
         // category and usage (§1985:IX.2.7.3 SR2 makes every key alphanumeric; §2023:14.9.41.3 SR6b), so a numeric
         // item of the same width at the key's positions is no key.
-        // GR4 reaches "all OTHER record description entries" only (§1985:IX.2.7.4 GR3, §2023:12.4.5.12.4 GR4): an item
+        // GR4 reaches "all other record description entries" only (§1985:IX.2.7.4 GR3, §2023:12.4.5.12.4 GR4): an item
         // in the key's own record description entry that is not the key itself (a REDEFINES of it) is not specified as a
         // record key, so it is no implicit key. Names() above already answered the key itself.
         DataItem operandRecord = operand.Root;
@@ -156,8 +156,7 @@ internal static class FileKeyMatching
     /// key's leftmost character position, <b>b) 2.</b> which has the same class, category and usage as that
     /// record key, and <b>b) 3.</b> whose length is not greater than that key's. All three conditions are
     /// conjunctive; omitting b) 2. would let a
-    /// <c>PIC 9(4) COMP-3</c> item stand in for an <c>X(6)</c> key and be compared on an incommensurable basis;
-    /// b) 2. and b) 3. are addressed by their printed path on <c>SR-14.9.41.3-6</c>.
+    /// <c>PIC 9(4) COMP-3</c> item stand in for an <c>X(6)</c> key and be compared on an incommensurable basis.
     /// <para>b) 1. also requires the key to be <i>"defined without the SOURCE phrase"</i>: a SOURCE-form key
     /// has no data item of its own to coincide with, and <see cref="KeyIndexAtOffset"/> passes
     /// over it, the same exclusion START's §2023:14.9.41.3 SR6a and READ's §2023:14.9.30.3 SR11 get, since a SOURCE-form
@@ -182,7 +181,7 @@ internal static class FileKeyMatching
     }
 
     /// <summary>The index of the record key whose leftmost byte position is <paramref name="off"/> and which
-    /// satisfies the caller's rule (−1 = prime, i = the i-th alternate, null = none). Positions are the PHYSICAL
+    /// satisfies the caller's rule (−1 = prime, i = the i-th alternate, null = none). Positions are the physical
     /// codec layout via <see cref="RecordLayout.OffsetOf"/>: the basis §2023:12.4.5.12.4 GR4 states the correspondence on.</summary>
     private static int? KeyIndexAtOffset(FileModel file, int off, Func<DataItem, bool> admits)
     {
@@ -209,7 +208,7 @@ internal static class FileKeyMatching
     /// PICTURE's), else (for an ordinary group, which has no PICTURE at all) category alphanumeric (§2023:13.18.29.4
     /// GR3, "an alphanumeric group item"). A group key with an elementary operand at its leftmost position is
     /// exactly the generic-key shape SR6 b) is written for, so the group arm may not answer "no category".
-    /// <para>NOT <c>Place.CategoryOf</c>, which looks similar and answers a different question: that is
+    /// <para>This is not <c>Place.CategoryOf</c>, which looks similar and answers a different question: that is
     /// §2023:8.4.3.3.4 GR6's rule for the category a reference-modified view takes (numeric becomes alphanumeric, and
     /// so on). SR6 b) 2. compares the items' own categories, so folding the two would import a rule about
     /// reference modification into a rule about record keys.</para></summary>

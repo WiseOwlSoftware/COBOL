@@ -17,14 +17,14 @@ using CobolNames = WiseOwl.Cobol.Runtime.CobolNames;
 /// through SELF or SUPER starts in, and what SELF may be assigned to.</summary>
 internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindContext host)
 {
-    /// <summary>The one §2023:8.4.3.8 METHOD-SEARCH root OF SELF / [object-class-name-1 OF] SUPER, asked by
+    /// <summary>The one §2023:8.4.3.8 method-search root of SELF / [object-class-name-1 OF] SUPER, asked by
     /// both places that select a method through them: the invocation receiver (<see cref="InvokeBinder.OoBindByReceiver"/>) and the
     /// object of an object property (<see cref="PropertyObjectBinder.OoBindPropertyObject"/>, whose accessor is a method found the same way,
     /// §2023:8.4.3.9.4 GR1 "as though the associated get property method were invoked"). SELF searches the containing class
     /// (GR2, dispatched on the run-time class); SUPER starts at the class the INHERITS clause names (GR3), and
-    /// <c>object-class-name-1 OF SUPER</c> at object-class-name-1, which SR4 requires to be that class (GR4): a class
-    /// INHERITS one class here (a multiple-INHERITS class is declined, Annex A.4.10 item 1). Null after the refusal is
-    /// reported: SR1 outside a method (COBOL6002), SR4 (COBOL2777), SUPER in a class that inherits nothing,
+    /// <c>object-class-name-1 OF SUPER</c> at object-class-name-1, which SR4 requires to be one of those classes (GR4); in a
+    /// class that INHERITS several, the qualifier is required (SR5). Null after a refusal: SR1 outside a method (COBOL6002),
+    /// SR4 (COBOL2777), SR5, or SUPER in a class that inherits nothing,
     /// reported unless <paramref name="report"/> is false (a resolver probe, which never diagnoses).
     /// <paramref name="position"/> names the construct for the message ("INVOKE", "the object-property reference …").
     /// <paramref name="word"/> is the SELF or SUPER token the program wrote, where every refusal here is positioned: the
@@ -89,8 +89,8 @@ internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindCont
             if (report) ctx.Edition.NoteCauseReportedAtEntry(cur);
             return null;
         }
-        // Trap #7: SUPER in a root class is a clean compile diagnostic, never an internal error (applies identically
-        // to the FACTORY flavor).
+        // SUPER in a class that inherits from none is a compile diagnostic, never an internal error (the same in a
+        // factory method).
         if (report)
             ctx.Edition.Error(DiagnosticArms.PredefinedObjectReferencePlacement.SuperClassInheritsFromNoClass, position, cur.DisplayName);
         return null;
@@ -106,7 +106,7 @@ internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindCont
     /// <summary>SELF and SUPER are predefined object references only where §2023:8.9 reserves them. Both words are reserved from
     /// COBOL 2002 on; at COBOL-85 a SELF or SUPER token that no entry declared names nothing, and the program must not
     /// draw the 2002 rules of a facility the edition does not have (SET's §2023:14.9.39.3 SR8 / SR9, §2023:8.4.3.8.3 SR1 / SR3) instead of the §2023:8.4.2.1 undefined
-    /// reference. Every reader of the keyword asks this FIRST: the OO identifier door (<see cref="OoIdentifierBinder.OoBindSelfOperand"/>),
+    /// reference. Every reader of the keyword asks this first: the OO identifier door (<see cref="OoIdentifierBinder.OoBindSelfOperand"/>),
     /// the readers that take SELF by name (SET's sender classifier, the INVOKE argument), the receiver of an INVOKE or an
     /// object property (<see cref="OoPredefinedSearchRoot"/>), an object-view's identifier-1 and RAISE.
     /// <para>True having reported, and the caller stops: the reference is as refused as any other undeclared name
@@ -151,10 +151,9 @@ internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindCont
                 yield break;   // SR8: a universal receiver accepts any object
 
             case ObjectRefKind.Interface:
-                // `Find` is class-only, so before the SR10d landing an interface-typed receiver fell
-                // through unchecked and the emitter rendered a raw `(I)(this)` cast: a runtime
-                // InvalidCastException, or a Roslyn CS error on generated user source for a sealed
-                // class, which the G4 no-CS-on-user-source rule forbids.
+                // SR10d: without this check an interface-typed receiver would pass and the emitter would render a raw
+                // `(I)(this)` cast: a run-time InvalidCastException, or for a sealed class a Roslyn CS error on the
+                // generated source, which user source must never produce.
                 if (!relationTurnsOnFormal && host.OoClasses?.Names.InterfaceOf(rd) is { } tiface
                     && !ObjectReferenceFacts.ImplementsClosure(cur, host.OoInFactory).Contains(tiface))
                     yield return
@@ -165,7 +164,7 @@ internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindCont
 
             case ObjectRefKind.ObjectClass:
                 // c)1., an ONLY receiver admits no SELF sender at all: SELF's run-time class is the
-                // active class, which may be a subclass, and only forbids exactly that.
+                // active class, which may be a subclass, and ONLY forbids exactly that.
                 if (rd.Only)
                     yield return
                         $"the receiving item is described with the ONLY phrase, so SELF is not "
@@ -205,21 +204,19 @@ internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindCont
     /// ask this question of the TEXT. §2023:8.4.3.6.3 SR2 gives the answer's content ("EXCEPTION-OBJECT is
     /// implicitly described as class object and category object reference, as an external data item, and as a
     /// universal object reference") and because no data description entry declares it, a reader that does not
-    /// ask gets "not defined" from the ordinary resolver, which is false about a name the standard declares.
-    /// That was the shape of the false COBOL1639 on <c>SET EXCEPTION-OBJECT TO E</c>.</para>
-    /// <para>A written reference is not asked here: it is asked of
-    /// <c>ReferenceResolver.IsExceptionObjectRegister</c>, which adds the form and the EDITION to the spelling and
-    /// is what every binder calls. This overload exists for the one reader that has neither a parse context nor a
-    /// resolver: the §2023:8.9 reserved-word funnel in <c>VersionConformancePass</c>, which sees an IDENTIFIER token.
-    /// Comparing the spelling in one place is the point: a hand-written <c>== "EXCEPTION-OBJECT"</c> is exactly
-    /// how the compiler came to hold three different opinions about what this name is (feedback_one_rule_one_place).</para>
-    /// <para>the word is asked through the group's <c>&gt;&gt;COBOL-WORDS</c> map. EXCEPTION-OBJECT is
+    /// ask would get "not defined" (COBOL1639) from the ordinary resolver, which is false about a name the standard declares.</para>
+    /// <para>A binder does not call this for a written reference: it calls
+    /// <c>ReferenceResolver.IsExceptionObjectRegister</c>, which adds the form and the edition to the spelling and
+    /// asks this member for the spelling. The other caller is the reserved-word edition gate
+    /// (<c>CobolWordGate</c>), which has only an IDENTIFIER token.
+    /// Comparing the spelling in one place keeps every reader agreeing on what the name is.</para>
+    /// <para>The word is asked through the group's <c>&gt;&gt;COBOL-WORDS</c> map. EXCEPTION-OBJECT is
     /// no lexer token (it is an ordinary <c>cobolWord</c>), so the retype never reaches a synonym of it, and §2023:7.3.10.4 GR2
     /// says of that synonym (EQUATE literal-2) that it "may be used in any syntax requiring the use of the reserved word,
     /// context-sensitive word, or intrinsic
     /// function name that is the content of literal-1": after
-    /// <c>EQUATE "EXCEPTION-OBJECT" WITH "EXO"</c>, <c>EXO</c> IS the predefined register and a spelling test that
-    /// ignores the map read it as an undefined name (COBOL1639) and a reserved word used as a user-defined word
+    /// <c>EQUATE "EXCEPTION-OBJECT" WITH "EXO"</c>, <c>EXO</c> is the predefined register, and a spelling test that
+    /// ignored the map would read it as an undefined name (COBOL1639) and a reserved word used as a user-defined word
     /// (COBOL0901) at once. A word the directive de-reserved (UNDEFINE, SUBSTITUTE) is not the register (GR3, GR4).</para></summary>
     public static bool OoIsExceptionObject(string? word, Editions.CobolWordsMap words) =>
         words.Is(word, "EXCEPTION-OBJECT");

@@ -18,6 +18,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// </summary>
 internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ctx, ConditionRenderer cond)
 {
+    private static ConditionNodes K => ConditionNodes.Shared;
 
     /// <summary>A class condition (ISO §2023:8.8.4.4). A typed-numeric operand IS NUMERIC folds to <c>true</c> only
     /// when its storage is the native long/Int128 (it can only hold digits); a numeric item
@@ -28,23 +29,22 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     /// §2023:8.8.4.4.4 GR3 n)1 predicate, which §2023:14.6.13.2 GR2's checked sending read also calls, because the standard
     /// defines rule 2's test BY REFERENCE to this one ("would evaluate to false in a numeric class condition").
     /// Writing that rule twice is how the two answers drift, so it is written once.</para>
-    /// <para>the raw window is the point: the operand's character image, which for a NON-ZONED window decodes the bytes and
-    /// re-renders them as a DISPLAY image, is all digits whatever the bytes hold, so the class test reads the window itself. A packed window with a non-decimal nibble, and a binary window whose value exceeds its
-    /// PICTURE's range, were both reported NUMERIC; GR3 n)1.c asks instead for "a valid representation for the
+    /// <para>The raw window is the point: the operand's character image, which for a non-zoned window decodes the bytes and
+    /// re-renders them as a DISPLAY image, is all digits whatever the bytes hold, so the class test reads the window itself.
+    /// GR3 n)1.c asks for "a valid representation for the
     /// usage" and "the numeric value is within the range of values implied by the PICTURE clause", and only the
-    /// undecoded bytes can answer either. The zoned case is unchanged in behaviour: there the window is its text,
+    /// undecoded bytes can answer either (a packed window with a non-decimal nibble, or a binary window whose value
+    /// exceeds its PICTURE's range, is not numeric). For a zoned item the window is its text,
     /// and the predicate delegates straight back to the same two <c>CobolClass</c> helpers that spell the
     /// sign-aware answer NC174A pins.</para>
-    /// <para>which of GR3 n)'s two tests applies is decided by the operand's category, read through the one
-    /// operand-category reader (<see cref="StringCategoryOf"/>), never by the item's picture and never by a
+    /// <para>Which of GR3 n)'s two tests applies is decided by the operand's category, read through the one
+    /// operand-category reader (<see cref="ConditionRenderer.StringCategoryOf"/>), never by the item's picture and never by a
     /// place-kind exclusion. §2023:8.4.3.3.4 GR6c makes a reference-modified numeric item "class and
     /// category alphanumeric" (national when its usage is national) and <c>RefModPlace.Category</c> is where that
     /// rewrite lives, so <c>S (1:4)</c> over <c>PIC S9(4)</c> reaches n) 2.'s all-digits test and the over-punched
     /// image "123M" is not numeric. Excluding the ref-mod shape from the windowed arm only and
     /// then asking the item's picture would send the slice into the typed-field fold (<c>true</c>) or, over a
     /// StoreAsImage base, a sign-admitting n) 1. test, both answers about the item, not the operand.</para></summary>
-    private static ConditionNodes K => ConditionNodes.Shared;
-
     internal EmitExpr Node(BoundClassCondition c)
     {
         using var scope = K.B.Family(EmitFamily.Conditions);
@@ -54,9 +54,9 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
         // Asked of every operand shape, not only a data-item reference: §2023:8.5.2.12 items
         // 3-7 make the three counter registers and every numeric / integer function category-numeric data items,
         // and they bind as computed operands. Asking the category of a BoundFieldOperand only
-        // would send a register down the n) 2. string arm (a run-time NotImplemented) and FARTHEST-FROM-ZERO /
-        // NEAREST-TO-ZERO / IN-ARITHMETIC-RANGE dereferenced a null field (a compiler crash), while
-        // `FUNCTION NUMVAL("1.5") IS NUMERIC` applied n) 2.'s all-digits test to the text "1.5" and answered FALSE.
+        // would send a register down the n) 2. string arm (a run-time NotImplemented), make FARTHEST-FROM-ZERO /
+        // NEAREST-TO-ZERO / IN-ARITHMETIC-RANGE dereference a null field (a compiler crash), and apply n) 2.'s
+        // all-digits test to the text "1.5" for `FUNCTION NUMVAL("1.5") IS NUMERIC`, answering FALSE.
         bool numericCategory = ConditionRenderer.StringCategoryOf(c.Operand) is PicCategory.Numeric;
         if (numericCategory && c.Operand is BoundComputedOperand or BoundNumericLiteral { FunctionValue: true })
             return ComputedNumericClass(c.Operand, c.ClassKind, c.Negated);
@@ -98,7 +98,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
             : k.ClassIsNumeric(arg);
         // ALPHABETIC / -upper / -lower under a CHARACTER CLASSIFICATION (ISO §2023:8.8.4.4.4 GR3 b1/c1/d1, the classification
         // locale's LC_CTYPE, resolved at the module's activation into __classify); without one the
-        // coded-character-set rule (b2/c2/d2, the closed Latin set) stands, exactly as before.
+        // coded-character-set rule (b2/c2/d2, the closed Latin set) applies.
         // Which of the two classifications (§2023:12.3.6.4 GR5 a)-e) alphanumeric, f)-j) national) is asked of the
         // one selector GR7 a)'s consumer, UPPER-CASE / LOWER-CASE, also calls, never a local test.
         EmitExpr? classify = ctx.Data.Configuration.Classification is not null ? ObjectComputerEmit.Classification(K.B, ctx.RequiredTree("a class condition"), c.Operand) : null;
@@ -225,7 +225,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     /// finite value), FARTHEST-FROM-ZERO / NEAREST-TO-ZERO are binary64's extremes, and IN-ARITHMETIC-RANGE is
     /// finiteness because binary64's range lies inside every mode's intermediate (the containment
     /// <see cref="InArithmeticRange"/> states for a float item).</item>
-    /// <item>Every other value is lifted exactly into the decimal form (<c>NumericRenderer.DecOperand</c>) and asked
+    /// <item>Every other value is lifted exactly into the decimal form (<c>NumericRenderer.DecOperandNode</c>) and asked
     /// there: NUMERIC is GR3 n) 1. c., true, the content being a value its carrier holds; g) / m) compare it with
     /// the extremes of the data item the operand references (<see cref="AlgebraicRanges.OfCounterRegister"/> /
     /// <see cref="AlgebraicRanges.OfFunctionReturnedValue"/>); l) compares its magnitude with the mode's

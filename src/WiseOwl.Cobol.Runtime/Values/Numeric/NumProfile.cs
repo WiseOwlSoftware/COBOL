@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// How a numeric item's capacity (the SIZE ERROR boundary) is defined. COBOL distinguishes three
-/// overflow disciplines that <see cref="UsageKind"/> alone conflates (ISO §2023:8.5.1.2 / §2023:13.18.60).
+/// overflow disciplines that the USAGE alone conflates (ISO §2023:8.5.1.2 / §2023:13.18.60).
 /// </summary>
 [GeneratedCodeCallable]
 public enum NumericTruncation
@@ -24,7 +24,7 @@ public enum NumericTruncation
 /// <summary>
 /// The byte representation a numeric item's storage takes, the one fact that decides what the item occupies at
 /// every byte boundary: the record/group character image, a file record, a SORT key window and the REDEFINES
-/// backing. <see cref="NumericTruncation"/> cannot serve this role and never could: it
+/// backing. <see cref="NumericTruncation"/> cannot serve this role: it
 /// is the CAPACITY discipline, and DISPLAY and BINARY share <see cref="NumericTruncation.DigitCount"/> while
 /// occupying entirely different bytes.
 /// <para>
@@ -40,9 +40,9 @@ public enum NumericTruncation
 public enum NumericByteForm
 {
     /// <summary>No byte representation: the item never reaches a character image or a file record, so a codec
-    /// that is handed one must reject it loudly rather than invent bytes. No shipping numeric usage carries it
-    /// any more (USAGE INDEX was the last, until the R40 owner decision pinned its 8-byte occurrence-number
-    /// image): it remains the value every NON-profile usage reads and the guard a NEW usage
+    /// that is handed one must reject it loudly rather than invent bytes. No numeric usage that emits a profile
+    /// carries it (USAGE INDEX takes <see cref="Binary"/>, an 8-byte occurrence-number image): it is the value
+    /// of every usage without a profile, and the guard a new usage
     /// hits until somebody decides its representation. Value 0, so an unstated byte form fails loud instead of
     /// silently claiming to be DISPLAY.</summary>
     None = 0,
@@ -128,8 +128,8 @@ public enum NumericSign
 /// <para><b>Three orthogonal axes, and conflating any two is a defect:</b> <see cref="Truncation"/> is the
 /// CAPACITY discipline (where SIZE ERROR bites), <see cref="ByteForm"/> is the byte representation (what the
 /// item occupies in a record), and <see cref="SignKind"/> is the SIGN presentation. DISPLAY and BINARY share one
-/// truncation discipline and differ entirely in representation, which is precisely how the record image came to
-/// disagree with <c>FUNCTION BYTE-LENGTH</c> (V59).</para>
+/// truncation discipline and differ entirely in representation, so reading one for the other would make the record image
+/// disagree with <c>FUNCTION BYTE-LENGTH</c>.</para>
 /// </summary>
 [GeneratedCodeCallable]
 public readonly record struct NumProfile
@@ -153,15 +153,13 @@ public readonly record struct NumProfile
     [GeneratedCodeCallable]
     public NumericSign SignKind { get; init; }
 
-    /// <summary>The over-punch convention this item's compiled program uses (owner decision;
-    /// Annex A.1 items 177 and 178, ISO §2023:13.18.52.4 GR4 / GR5 b). Consulted only for an
+    /// <summary>The over-punch convention this item's compiled program uses (Annex A.1 items 177 and 178,ISO §2023:13.18.52.4 GR4 / GR5 b). Consulted only for an
     /// over-punched sign (<see cref="NumericSign.TrailingOverpunch"/> / <see cref="NumericSign.LeadingOverpunch"/>)
     /// since §2023:13.18.52.4 GR6b pins the SEPARATE signs to '+'/'-' with no latitude. Orthogonal to
     /// <see cref="SignKind"/>, which is the sign's POSITION: the four combinations are all reachable.
     /// <para><see cref="Runtime.SignEncoding.Ibm"/> (value 0) is the default and the documented one, so a profile
     /// that does not state it (including the runtime's own hand-built decoders, which are all unsigned) is the
-    /// IBM/Micro Focus convention, and the emitted profile of every default compile is byte-identical to before the
-    /// option existed.</para></summary>
+    /// IBM/Micro Focus convention.</para></summary>
     [GeneratedCodeCallable]
     public SignEncoding SignEncoding { get; init; }
 
@@ -212,7 +210,7 @@ public readonly record struct NumProfile
     /// carrier: a narrower unsigned binary image fits Int128 whole, and a signed one is ordered by its sign.</summary>
     public bool ImageExceedsInt128 => ByteForm == NumericByteForm.Binary && !Signed && StorageLength >= 16;
 
-    /// <summary>The run-time statement of "THE SAME PICTURE, SIGN AND USAGE" for two numeric items:
+    /// <summary>The run-time statement of "the same PICTURE, SIGN and USAGE" for two numeric items:
     /// §2023:14.8.3.3 requires a RETURNING receiver to have "the same … PICTURE, SIGN, and USAGE clauses" as the sender and
     /// §2023:14.8.2.3.2 rule 2 the same for a BY REFERENCE formal; it is what a dynamic Format-1 CALL can compare, since
     /// the two sides are compiled apart and the compile-time check (<c>PictureClauseIdentity</c>, over

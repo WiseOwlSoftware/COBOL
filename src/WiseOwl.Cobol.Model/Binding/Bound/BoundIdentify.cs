@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// expression), <paramref name="Cell"/> (a class's storage cell, whose root the activation machinery re-seats, §2023:14.2.3 GR8) or
 /// <paramref name="Bounds"/> is set.
 /// The places the statement carries read the local in the fragment's stead (<c>ItemIdentification.Freeze</c>).
-/// <para><paramref name="Bounds"/> IS A TEST AND NO ADDRESS: the identified place whose own bounds are tested here, a reference
+/// <para><paramref name="Bounds"/> is a test and no address: the identified place whose own bounds are tested here, a reference
 /// modification against identifier-1's positions (§2023:8.4.3.3.4 GR5c) or an occurs-depending group's data-name-1 against integer-1 and
 /// integer-2 (§2023:13.18.38.4 GR7). A statement that reads or stores its operand makes the test in doing so; an argument passed BY REFERENCE
 /// is used by the activated element alone, after the activation the condition shall prevent, so its identification makes it
@@ -29,7 +29,7 @@ public sealed record IdentifiedFragment(MethodLocal Local, Position? Value, Root
 /// the identified places, and a backend only renders the step. The binder registers it as a pre-op of the statement
 /// (<c>ProcedureBindState.PendingPreOps</c>), after every operand's own pre-ops.
 ///
-/// <para><paramref name="Again"/> Is the same step run a second time, as an assignment into locals an earlier step of the statement declared: a rule that
+/// <para><paramref name="Again"/> is the same step run a second time, as an assignment into locals an earlier step of the statement declared: a rule that
 /// identifies an item again at a point of its own (INITIALIZE's implicit statement per identifier-1, §2023:14.9.20.4 GR3: "the same as if a separate
 /// INITIALIZE statement had been written for each identifier-1 in the same order") re-evaluates each fragment into the local the statement-start step
 /// holds it in, so a reader of the identified place afterwards (a debugging section's DEBUG-SUB-n and DEBUG-CONTENTS) describes the occurrence it identified.</para></summary>

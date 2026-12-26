@@ -91,15 +91,15 @@ public enum IlOperandKind : byte
     Field,
     /// <summary>A type, method or field (<see cref="IlOp.Ldtoken"/>): <see cref="IlInstruction.Reference"/>.</summary>
     Token,
-    /// <summary>A branch: in a finished body <see cref="IlInstruction.Value"/> is the target instruction's INDEX
-    /// (the body's instruction count for a branch to its end is never legal); the displacement is the writer's to
+    /// <summary>A branch: in a finished body <see cref="IlInstruction.Value"/> is the target instruction's index
+    /// (never the body's instruction count: no branch may target the end); the displacement is the writer's to
     /// encode in the width the opcode states.</summary>
     Branch,
-    /// <summary>A jump table: <see cref="IlInstruction.Reference"/> is an <c>int[]</c> of target instruction indexes.</summary>
+    /// <summary>A jump table: <see cref="IlInstruction.Reference"/> is an <c>ImmutableArray&lt;int&gt;</c> of target instruction indexes.</summary>
     Switch,
 }
 
-/// <summary>How control leaves an instruction; the stack-depth walk and the writers' reachability read it.</summary>
+/// <summary>How control leaves an instruction; the body builder's walk of control flow reads it.</summary>
 public enum IlFlow : byte
 {
     /// <summary>To the next instruction.</summary>

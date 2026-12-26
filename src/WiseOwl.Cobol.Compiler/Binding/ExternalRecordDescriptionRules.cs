@@ -25,20 +25,20 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// run time's (<c>ExternalTable.Describe</c>), where a program in one compilation group meets its defined outcome.
 /// Separately compiled programs are always the run time's: at COBOL-85 none compares them (docs/conformance/3/
 /// D-85-EXTERNAL-FD-AGREEMENT.md).</para>
-/// <para>the records of an EXTERNAL file description. From COBOL-2002 they are external records "subject to the following
+/// <para>The records of an EXTERNAL file description. From COBOL-2002 they are external records "subject to the following
 /// rules" (§2002:13.16.20.3 GR2b, §2014:13.18.22.3 GR2b), and the name externalized for each is its own data-name (GR3), so each is
 /// compared with the other elements' record of that name in the same file, as the run time compares it at 2023
 /// (<see cref="ExternalRecordDescription.DescribedBy"/>). At COBOL-85 the file description entry's own rule governs
 /// the size of an external file's records, "all record description entries associated with this file connector must be the
 /// same length" (§1985:VII.3.8.4 GR2, asked by <see cref="ExternalFileConnectorRules"/>, COBOL6847), so they are not
 /// compared again here.</para>
-/// <para>only descriptions in different source elements are compared. The rule is written about "two or more programs"
+/// <para>Only descriptions in different source elements are compared. The rule is written about "two or more programs"
 /// (§1985:X.4.5.4 GR2) and the "source elements" of a run unit; a second description of the same externalized name in one
 /// element is that element's own error (§1985:X.4.5.3 SR2, §2023:13.18.22.3 SR2: COBOL2159), reported where it is written, and
 /// comparing it here would answer one mistake under two rules. The first description of a name in each element
 /// is the one compared. Nor is a description compared whose record (or an entry in it) was refused at its declaration
 /// (<see cref="RecordTree.HasRefusedDescription"/>): it defines no size the program declared.</para>
-/// <para>every report is positioned: this is a group-level pass, so each report is made at the record
+/// <para>Every report is positioned: this is a group-level pass, so each report is made at the record
 /// description entry that disagrees.</para>
 /// </summary>
 internal static class ExternalRecordDescriptionRules
@@ -79,7 +79,7 @@ internal static class ExternalRecordDescriptionRules
     /// VALUE clause specification (§2002:13.16.20.3 GR4). The size of a variable-length record is not its description's
     /// (<see cref="ExternalRecordDescription.DefinesItsSize"/>, a null <see cref="ExternalRecordDescriptor.ByteCount"/>), so the
     /// rule does not compare it: a description of its dynamic-capacity table that disagrees is EC-DATA-INCOMPATIBLE at run time
-    /// (§2014:14.6.12.2 item 6, the suite's pb1042_dyn_table_agreement).</summary>
+    /// (§2014:14.6.12.2 item 6).</summary>
     private static string? Difference(ExternalRecordDescriptor a, ExternalRecordDescriptor b, EditionContext edition)
     {
         var compared = edition.Edition.ExternalRecordsAgreeInValue ? ExternalRecordFacts.Size | ExternalRecordFacts.ValueClause : ExternalRecordFacts.Size;

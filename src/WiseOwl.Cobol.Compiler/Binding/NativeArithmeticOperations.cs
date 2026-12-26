@@ -3,7 +3,7 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
-using WiseOwl.Cobol.Compiler.Binding.Bound;        // BoundOperand, BoundExpr: a compared operand
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;        // PicInfo / Usage / UsageFamilies
 using WiseOwl.Cobol.Frontend.Parsing;              // CobolParserCore
 
@@ -40,7 +40,7 @@ internal interface IOperandFacts
 /// <see cref="UsesNativeArithmetic"/> of each operation as it binds, so an operation of a statement whose operations disagree
 /// is evaluated by its own arithmetic. Each passes what an operand is (<see cref="IOperandFacts"/>); neither restates the
 /// operation set.</para>
-/// <para>an operand is a data item however it is written: a data reference or object property, a user-defined function's
+/// <para>An operand is a data item however it is written: a data reference or object property, a user-defined function's
 /// function-identifier, or an inline method invocation, each of which denotes a temporary data item whose "description, class, and category"
 /// are those of the item in the RETURNING phrase (§2002:8.4.2.2.3 GR1, §2014:8.4.2.2.3 GR1) or of the property.</para>
 /// </summary>

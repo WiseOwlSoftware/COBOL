@@ -7,10 +7,10 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
-/// <summary>Where one compiler-directive line was written, in the FINAL line frame, so a rule about a
-/// directive's POSITION can be decided against the parser's token lines.</summary>
+/// <summary>Where one compiler-directive line was written, in the final line frame, so a rule about a
+/// directive's position can be decided against the parser's token lines.</summary>
 /// <param name="Line">The 1-based resultant-text line, directly comparable to a token's <c>Start.Line</c>
-/// (the <c>&gt;&gt;TURN</c> anchoring discipline, hazard H3).</param>
+/// (the <c>&gt;&gt;TURN</c> events are anchored the same way).</param>
 /// <param name="Word">The compiler-directive word, upper-cased (§2023:7.3.3 SR6 / §2023:8.12).</param>
 /// <param name="AllForm">True for a <c>&gt;&gt;PUSH ALL</c> / <c>&gt;&gt;POP ALL</c>, the form §2023:7.3.22.3 SR3 and
 /// §2023:7.3.20.3 SR3 confine to positions between clauses / statements of a compilation unit.</param>
@@ -23,23 +23,23 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 public readonly record struct DirectiveSite(int Line, string Word, bool AllForm = false, string? NamedRow = null, int Column = 0);
 
 /// <summary>
-/// The POSITION-RULED compiler directives (ISO §2023:7.3): the three whose syntax rules are about where the directive
+/// The position-ruled compiler directives (ISO §2023:7.3): the three whose syntax rules are about where the directive
 /// is written rather than what it does,
 /// <list type="bullet">
 /// <item>§2023:7.3.25.3 SR5, "A TURN directive shall not be specified within an exception processing PERFORM statement."</item>
 /// <item>§2023:7.3.22.3 SR4, "The PUSH directive shall not be specified within an exception checking PERFORM statement."</item>
 /// <item>§2023:7.3.20.3 SR4, "The POP directive shall not be specified within an exception checking PERFORM statement."</item>
 /// </list>
-/// This stage records each one's <see cref="DirectiveSite"/> on the FINAL text, which is the only frame in which
+/// This stage records each one's <see cref="DirectiveSite"/> on the final text, which is the only frame in which
 /// a directive line number and a parser token line number are the same number (COPY expansion is already done;
 /// every stage from here on is line-count preserving). The binder's one lexical-containment predicate then
-/// decides all three bans, owner decision D20: a flat ban, a suppressible conformance warning, and
-/// <b>one shared predicate for TURN/PUSH/POP</b>, never a second region-partitioned mechanism.
+/// decides all three bans, each a flat ban reported as a suppressible conformance warning:
+/// <b>one shared predicate for TURN/PUSH/POP</b>.
 ///
-/// <para>It also consumes the two lines no other stage owns. <c>&gt;&gt;PUSH</c> and <c>&gt;&gt;POP</c> were
-/// blanked by the conditional-compilation driver, which runs BEFORE COPY expansion has settled the line frame and
-/// therefore cannot say which resultant line a directive ended on; they are now left in the text by that driver
-/// (<c>TextStages.LeftDirectives</c>) and blanked here instead, at the point where their position is knowable. Before
+/// <para>It also consumes the two lines no other stage owns. The conditional-compilation driver leaves
+/// <c>&gt;&gt;PUSH</c> and <c>&gt;&gt;POP</c> in the text (<c>TextStages.LeftDirectives</c>), because it runs before
+/// COPY expansion has settled the line frame and therefore cannot say which resultant line a directive ended on; they
+/// are blanked here, at the point where their position is knowable. Before
 /// blanking a PUSH/POP it records the line as a <see cref="DirectiveStackOp"/>: the §2023:7.3.20 / §2023:7.3.22 directive
 /// state semantics are the <see cref="DirectiveStateStack"/>, which every later stage holding directive state
 /// replays over these ops, and the unsuccessful-POP warning of §2023:7.3.20.4 GR2 is issued here, for every
@@ -49,13 +49,13 @@ public readonly record struct DirectiveSite(int Line, string Word, bool AllForm 
 /// </summary>
 public static class DirectiveSiteProcessor
 {
-    /// <summary>The directive words whose syntax rules are about the directive's POSITION. One set: a fourth
-    /// such rule is one entry here, and the binder's predicate covers it with no new mechanism.</summary>
+    /// <summary>The directive words whose syntax rules are about the directive's position. One set: a fourth
+    /// such rule is one entry here plus one row in the binder's ban table, with no new mechanism.</summary>
     public static readonly IReadOnlySet<string> PositionRuled =
         new HashSet<string>(CobolKeywords.Comparer) { "TURN", "PUSH", "POP" };
 
     /// <summary>Of those, the ones no dedicated stage owns, so this stage consumes the line (blank, never
-    /// delete, line-count preserving, hazard H3).</summary>
+    /// delete, line-count preserving).</summary>
     private static readonly IReadOnlySet<string> Consumed =
         new HashSet<string>(CobolKeywords.Comparer) { "PUSH", "POP" };
 
@@ -70,7 +70,7 @@ public static class DirectiveSiteProcessor
     /// <summary>The one judge of <see cref="DirectivePlacementRule.BeforeFirstCompilationUnit"/> (§2023:7.3.10.3 SR1,
     /// COBOL2652): a directive whose row carries that rule, and a PUSH or POP that names
     /// it (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2: "shall not be specified where directive-name must not be specified"), written
-    /// on a line AFTER <paramref name="firstUnitLine"/> is a placement violation. The line is the boundary the
+    /// on a line after <paramref name="firstUnitLine"/> is a placement violation. The line is the boundary the
     /// COBOL-WORDS stage reports, because that stage is the one that reads the unit's header as the group's own
     /// <c>&gt;&gt;COBOL-WORDS</c> synonyms spell it; this stage cannot, so it never judges the rule on the raw text.</summary>
     /// <param name="sites">The sites <see cref="Process"/> recorded.</param>
@@ -118,7 +118,7 @@ public static class DirectiveSiteProcessor
             // Where a directive may stand is a rule of the editions that have it: below them the line is refused as a directive of a
             // later edition (COBOL0900), and its place is not judged.
             if (CompilerDirectiveCatalog.IsInForce(directive.Word, edition)) (sites ??= []).Add(site);
-            // §2023:7.3.10.3 SR1 (COBOL-WORDS) is a rule about the TEXT, judged against the first unit's first line (which
+            // §2023:7.3.10.3 SR1 (COBOL-WORDS) is a rule about the text, judged against the first unit's first line (which
             // only the COBOL-WORDS stage can name, because a header may be spelled with that group's own synonym) by
             // JudgeFirstUnitPlacement over the sites recorded here. The rules that need the parse tree are judged by
             // DirectivePlacementPass from the same sites.

@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>
 /// The registers the standard (or the 1985 debug module) describes implicitly, so no DATA DIVISION entry declares them:
 /// the X3.23-1985 <c>DEBUG-ITEM</c> family
-/// and the predefined object reference <c>EXCEPTION-OBJECT</c>. A value slice of <see cref="DataBindState"/>, kept OFF
+/// and the predefined object reference <c>EXCEPTION-OBJECT</c>. A value slice of <see cref="DataBindState"/>, kept off
 /// the symbol table's data-names and <see cref="ForestSlice.Roots"/> like the CAPACITY register: it is not storage this
 /// program declares or emits; the resolver builds a <see cref="DebugRegisterPlace"/> or an <see cref="ExceptionObjectPlace"/>
 /// view over the runtime's. Its writers are the procedure table builder (the debug family, activated when a procedure-subject
@@ -19,8 +19,8 @@ public sealed class ImplicitRegisters
 
     /// <summary>The X3.23-1985 <c>DEBUG-ITEM</c> special register and its members (DEBUG-LINE / DEBUG-NAME / DEBUG-SUB-1/2/3 /
     /// DEBUG-CONTENTS), each the synthesized <see cref="DataItem"/> view and the member it reads, the members in the order of the
-    /// implicit description and the group last. The register is implicitly described (no DATA DIVISION entry, §ISO absent, 1985
-    /// debug module, VCR Table 7 row 7.17). Populated by <see cref="ActivateDebugRegisters"/> when a procedure-subject debugging
+    /// implicit description and the group last. The register is implicitly described (no DATA DIVISION entry; it belongs to
+    /// the 1985 debug module and is absent from the ISO text). Populated by <see cref="ActivateDebugRegisters"/> when a procedure-subject debugging
     /// declarative is collected under WITH DEBUGGING MODE (empty otherwise, a non-debug program's resolution is unchanged). Its
     /// names are the symbol table's (<c>DebugRegisterNames.Activate</c> keys them):
     /// no table here is keyed by a name.</summary>
@@ -45,7 +45,7 @@ public sealed class ImplicitRegisters
     };
 
     /// <summary>Register the X3.23-1985 DEBUG-ITEM special-register family, called by the procedure table builder when it
-    /// collects a <c>USE FOR DEBUGGING</c> declarative under WITH DEBUGGING MODE, BEFORE statement binding resolves the
+    /// collects a <c>USE FOR DEBUGGING</c> declarative under WITH DEBUGGING MODE, before statement binding resolves the
     /// DEBUG-* references inside the debugging section, and again by <c>FinalizeDebug</c> once the targets are known, to
     /// widen DEBUG-CONTENTS to the largest of 30 and every data-name or cd-name target's image width (general rule 15:
     /// "large enough to contain the data required").

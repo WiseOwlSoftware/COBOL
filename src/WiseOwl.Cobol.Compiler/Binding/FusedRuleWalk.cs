@@ -11,33 +11,32 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// The one fused parse-tree rule walk. Every raw-tree syntax screen that is independent of the others
 /// registers its handlers with <see cref="RuleSetBuilder"/> and this class walks the tree once for all of them, instead of each
 /// screen making a walk of its own. A walk of the generated visitor costs, per rule node, a generic-virtual <c>Accept</c>, a
-/// base <c>VisitXxx</c> virtual and the diagnostic cursor's push and pop; with seven or more screens per text that was the
-/// binder's largest steady cost on a large program. Here a node is dispatched once through an array indexed by rule index to
+/// base <c>VisitXxx</c> virtual and the diagnostic cursor's push and pop, a large cost on a large program when repeated
+/// for each screen. Here a node is dispatched once through an array indexed by rule index to
 /// the handlers of the screens still active in its subtree, and the cursor is positioned once per node.
 ///
 /// <para><b>Why it lives in the binding layer</b>: the
 /// walk, its participant seam and its lanes are infrastructure of <see cref="EditionContext"/>, whose <see cref="EditionContext.DeferTo"/>
 /// and <see cref="EditionContext.Replay"/> fill and drain the lanes. Here the binder's driver and the validation screens both depend
-/// DOWN on it; in the validation layer it made the binding layer reach up for it and the lanes reach across to the diagnostics layer.
-/// Not to be confused with <see cref="ParseTreeWalk"/>, the binder's node enumerator.</para>
+/// down on it. Not to be confused with <see cref="ParseTreeWalk"/>, the binder's node enumerator.</para>
 ///
 /// <para><b>Behavior-neutral by construction.</b> (1) A handler returns <c>true</c> to descend and <c>false</c> to prune its own
-/// screen's subtree (the old <c>base.VisitChildren</c> / <c>return null</c>); other screens still descend. (2) The screens'
-/// diagnostics must come out in the order the separate walks produced them, which interleaving would break: each screen reports
+/// screen's subtree; other screens still descend. (2) The screens'
+/// diagnostics must come out screen by screen, as separate walks would produce them, which interleaving would break: each screen reports
 /// into its own <see cref="DeferredDiagnostics"/> lane (<see cref="EditionContext.DeferTo"/>), and the caller replays the lanes
 /// in the screens' original order (<see cref="EditionContext.Replay"/>), splicing any screen that is not fused between them.
 /// (3) Handlers of one node run in registration order, a specific rule's handlers before the every-rule ones.</para>
 ///
-/// <para><b>What is not fused, and why</b> (the binder deep-dive): a walk that needs an earlier walk's
+/// <para><b>What is not fused, and why</b>: a walk that needs an earlier walk's
 /// complete result, or that is not a rule walk. <c>EndMarkerPass</c> and <c>DirectivePlacementPass</c> look only at unit headers
 /// or directive sites (no whole-tree walk). The edition pass's parse arm (<c>ConformanceWalk</c>) is the group
 /// tail's and reads the bound model, <c>FlagConformancePass</c> follows it, and the two token screens (<c>LiteralScreen</c>,
-/// <c>WordCharacterScreen</c>) scan tokens, not rules. <c>BinderTreeWalkCountDriftTests</c> pins the walks that remain.</para>
+/// <c>WordCharacterScreen</c>) scan tokens, not rules.</para>
 /// </summary>
 internal static class FusedRuleWalk
 {
-    /// <summary>The number of fused rule walks the current thread has started (a compile runs on one thread): a counter for
-    /// <c>BinderTreeWalkCountDriftTests</c>, never read by the compiler.</summary>
+    /// <summary>The number of fused rule walks the current thread has started (a compile runs on one thread): a counter
+    /// the compiler never reads.</summary>
     [ThreadStatic] internal static int WalksStarted;
 
     /// <summary>Walk each root once for <paramref name="participants"/>; returns one lane per participant, in order, holding the

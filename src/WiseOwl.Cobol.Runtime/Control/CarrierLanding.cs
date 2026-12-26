@@ -46,8 +46,8 @@ public sealed class CarrierLanding<T> : CarrierLanding where T : struct, System.
 
     /// <inheritdoc/>
     /// <remarks>The formal's scale is its profile's <see cref="NumProfile.FractionScale"/>: the compiler emits the profile
-    /// from the formal's <c>PicInfo</c>, whose <c>FractionDigits</c> IS its <c>Scale</c> (the remark on the compile-time
-    /// lane's <c>CobolArgAdapt.Land</c>), so the rescale target and the capacity discipline cannot disagree. A formal that
+    /// from the formal's <c>PicInfo</c>, whose <c>FractionDigits</c> is its <c>Scale</c> (the remark on
+    /// <c>NumericLanding.Land</c>), so the rescale target and the capacity discipline cannot disagree. A formal that
     /// states no profile has no COMPUTE to perform.</remarks>
     public override CobolArg Land(in CobolArg arg, NumProfile? formal, bool checking) =>
         formal is { } f ? NumericLanding.LandForFormal<T>(arg, f, f.FractionScale, checking, underflowIsSizeError) : arg;

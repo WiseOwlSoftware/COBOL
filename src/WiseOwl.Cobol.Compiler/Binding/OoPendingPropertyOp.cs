@@ -4,14 +4,13 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>One resolved object-property reference awaiting its statement-level desugar (deep-dive
-/// D-P2; ISO §2023:8.4.3.9.4): the synthesized temp the statement bound over, the accessors' invocation
+/// <summary>One resolved object-property reference awaiting its statement-level desugar (ISO §2023:8.4.3.9.4): the synthesized temp the statement bound over, the accessors' invocation
 /// <paramref name="Form"/> and receiver (an object-reference Place for the instance form; null for the
 /// <c>prop OF Class-name</c> factory form and for SELF / SUPER, which invoke on the current object, §2023:8.4.3.8.4), the
 /// accessor symbols found on the pinned-name roster (either may be null, SR3/SR4 checked against the classified
-/// polarity, not eagerly), and the source names for diagnostics. Registered by ReferenceResolver at resolution time,
-/// drained by <c>PropertyAccessBinder.OoWrapPropertyOps</c> after the carrying statement binds. <paramref name="InterfaceClrName"/>
-/// is the emitted C# interface of an INTERFACE-typed receiver: the accessors are then the
+/// polarity, not eagerly), and the source names for diagnostics. Registered by ObjectPropertyResolver at resolution time,
+/// drained by <c>PropertyAccessBinder.OoWrapPropertyOps</c> after the carrying statement binds. <paramref name="Interface"/>
+/// is the interface of an INTERFACE-typed receiver (its ClrName is the emitted C# interface): the accessors are then the
 /// interface's prototypes, which have no owning class, and the interface carries their formals' statics exactly as
 /// it does for an INVOKE through the same reference; null for a class receiver (each accessor's own class).
 /// <para><paramref name="Prelude"/> is what evaluates identifier-3 when it is a computed identifier (

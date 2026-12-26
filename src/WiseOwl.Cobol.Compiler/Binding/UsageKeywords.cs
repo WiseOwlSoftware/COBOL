@@ -11,12 +11,9 @@ internal static class UsageKeywords
 {
     /// <summary>
     /// Map a COBOL usage keyword (e.g. <c>COMP-3</c>) to a <see cref="Usage"/>. Every grammar-accepted keyword
-    /// (the ISO §2023:13.18.60 inventory in <c>CobolData.g4 usageClause/usageKeyword</c>) is recognized explicitly:
-    /// the historical silent catch-all mapped the whole 2002 inventory (NATIONAL, BIT, POINTER, OBJECT
-    /// REFERENCE, the FLOAT-x and BINARY-x families) to <see cref="Usage.Display"/>, a wrong-answer misbind (the
-    /// W2 loud-guard sweep). An unrecognized keyword is a loud internal error, never Display. (The former
-    /// <c>out bool skeleton</c> overload is deleted, every keyword has been live since the 14g.1
-    /// introduction-gate migration and nothing ever set the flag, the parameter was constant-false dead code.)
+    /// (the ISO §2023:13.18.60 inventory in <c>CobolData.g4 usageClause/usageKeyword</c>) is recognized explicitly.
+    /// An unrecognized keyword is reported as an internal error; it is never silently taken for
+    /// <see cref="Usage.Display"/>.
     /// </summary>
     public static Usage ParseUsage(string? keyword, EditionContext edition, string where)
     {
@@ -39,7 +36,7 @@ internal static class UsageKeywords
             // FLOAT-BINARY-128 (binary128, GR16) and FLOAT-DECIMAL-16/34 (decimal64/128, GR17-18) are
             // processor-dependent language elements (Annex A.3 items 17/19): .NET has no IEEE binary128 or IEEE
             // decimal64/128 type, and GR16-18 pin the formats (a double/System.Decimal approximation would be
-            // NON-conforming, the P12 re-scout catch). Documented non-support: rejected loud (never a silent wrong
+            // non-conforming). Documented non-support: rejected with an error (never a silent wrong
             // representation). The member flows through so the 2014 introduction gate still fires below 2014.
             case Usage.FloatBinary128:
                 edition.Error(DiagnosticArms.FloatUsageUnsupported.UsageFloatBinary128Binary128Processor, where, ieee60559);
@@ -69,31 +66,28 @@ internal static class UsageKeywords
             case "COMP-1": return Usage.Float;
             case "COMP-2": return Usage.Double;
             case "INDEX": return Usage.Index;
-            // USAGE NATIONAL / BIT: live (Phase 4a track (a)): only the introduction gate remains (0900
-            // below 2002; the registry rows are silent at 2002+), the POINTER/BINARY-CHAR pattern. Picture
-            // conformance (SR5/SR12/SR13/SR20) is Analyze's job; a picture-LESS elementary entry is caught at
-            // the group-fixup pass (DescriptionInheritance.UsageInheritanceWalk, a group header legally sheds the usage to
-            // its subordinates per §2023:13.18.60.4 GR1).
+            // USAGE NATIONAL / BIT: the only gate is the introduction gate (0900 below 2002; the registry rows
+            // are silent at 2002+), as for POINTER and BINARY-CHAR. Picture conformance (SR5/SR12/SR13/SR20) is
+            // checked by PictureAnalyzer.Analyze (UsagePictureScreen). An elementary entry with no PICTURE is caught
+            // by the usage-inheritance pass (DescriptionInheritance.UsageInheritanceWalk), since a group header may
+            // legally pass the usage down to its subordinates (§2023:13.18.60.4 GR1).
             case "NATIONAL":
                 return Usage.National;
             case "BIT":
                 return Usage.Bit;
-            // USAGE POINTER: live (Phase-4b increment 1): only the introduction gate remains (0900 below
-            // 2002; the registry row is silent at 2002+), like OBJECT REFERENCE. The caller synthesizes
-            // PicInfo.PointerItem (PICTURE-less, the IndexItem pattern).
+            // USAGE POINTER: the only gate is the introduction gate (0900 below 2002; the registry row is
+            // silent at 2002+), like OBJECT REFERENCE. The caller synthesizes PicInfo.PointerItem
+            // (PICTURE-less, the IndexItem pattern).
             case "POINTER":
                 return Usage.Pointer;
-            // USAGE PROGRAM-POINTER: live: the introduction gate (0900 below 2002) fires from
+            // USAGE PROGRAM-POINTER: the introduction gate (0900 below 2002) fires from
             // DataDescriptionGates.Of; the caller synthesizes PicInfo.ProgramPointerItem (PICTURE-less, the
-            // PointerItem pattern). The restricted TO-prototype form stages loud at the BindEntry site.
+            // PointerItem pattern).
             case "PROGRAM-POINTER":
                 return Usage.ProgramPointer;
             // USAGE FUNCTION-POINTER: the introduction gate (0900 below 2014)
             // fires from DataDescriptionGates.Of; the caller synthesizes PicInfo.FunctionPointerItem with the mandatory
-            // to function-prototype-name operand (PICTURE-less, the ProgramPointerItem pattern). Refusing it here
-            // with the 0899 staged-loud band would leave the entry with no PicInfo at all, and
-            // `01 FP USAGE FUNCTION-POINTER TO FPROTO.` would draw a COBOL0881 "a PICTURE clause shall be
-            // specified" AND a COBOL0844 calling the item "of category alphanumeric" on top of the stage.
+            // TO function-prototype-name operand (PICTURE-less, the ProgramPointerItem pattern).
             case "FUNCTION-POINTER":
                 return Usage.FunctionPointer;
             // USAGE MESSAGE-TAG (§2023:13.18.60.4 GR9): the data half of the asynchronous messaging
@@ -102,12 +96,12 @@ internal static class UsageKeywords
             // caller binds PicInfo.MessageTagItem, the message-tag carrier.
             case "MESSAGE-TAG":
                 return Usage.MessageTag;
-            // Live as of the Phase-3 OO spine: only the introduction gate remains (0900 below 2002, the
-            // registry row is silent at 2002+); the caller synthesizes PicInfo.ObjectReferenceItem with the
-            // declared class name (PICTURE-less per §2023:13.18.60.4, the IndexItem pattern).
+            // OBJECT REFERENCE: the only gate is the introduction gate (0900 below 2002; the registry row is
+            // silent at 2002+); the caller synthesizes PicInfo.ObjectReferenceItem with the declared class name
+            // (PICTURE-less per §2023:13.18.60.4, the IndexItem pattern).
             case "OBJECT REFERENCE":
                 return Usage.ObjectReference;
-            // The fixed-width binary usages: live (Phase 4 M2-DATA-1): only the introduction gate remains
+            // The fixed-width binary usages: the only gate is the introduction gate
             // (0900 below 2002; the registry row is silent at 2002+, like POINTER / OBJECT REFERENCE). The
             // caller synthesizes PicInfo.BinaryItem (PICTURE-less per §2023:13.16.3 SR8; the IndexItem pattern).
             case "BINARY-CHAR":
@@ -118,14 +112,14 @@ internal static class UsageKeywords
                 return Usage.BinaryLong;
             case "BINARY-DOUBLE":
                 return Usage.BinaryDouble;
-            case "FLOAT-SHORT":   // the implementor-defined float trio (§2023:13.18.60.4 GR13): live
+            case "FLOAT-SHORT":   // the implementor-defined float trio (§2023:13.18.60.4 GR13)
                 return Usage.FloatShort;
             case "FLOAT-LONG":
                 return Usage.FloatLong;
             case "FLOAT-EXTENDED":
                 return Usage.FloatExtended;
             // The COBOL-2014 IEEE-754 interchange float family (§2023:13.18.60.4 GR14-18). binary32/64 map exactly to
-            // native float/double (the pinned ISO/IEC 60559:2020 formats are conforming): live (P12 wave 3). The
+            // native float/double (the pinned ISO/IEC 60559:2020 formats are conforming). The
             // introduction gate (0900 below 2014) fires from DataDescriptionGates.Of.
             case "FLOAT-BINARY-32":
                 return Usage.FloatBinary32;

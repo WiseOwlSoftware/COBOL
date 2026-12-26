@@ -49,7 +49,7 @@ public static class PositionUse
 /// <summary>A non-numeric position operand's value, whatever the position's use, the two carriers only a
 /// <c>--permissive</c> position operand has: an index DATA item (an <c>IndexCell</c> is a <c>long</c>) and an
 /// alphanumeric / national / boolean item whose digit characters the documented COBOL0844 leniency decodes as an
-/// unsigned integer. A NUMERIC position operand never comes here: it reads through
+/// unsigned integer. A numeric position operand never comes here: it reads through
 /// <see cref="CobolPosition{TUse}.Read(long, in NumProfile)"/>, which is where §2023:14.6.13.2 GR2 lives.</summary>
 [GeneratedCodeCallable]
 public static class CobolPosition
@@ -59,17 +59,16 @@ public static class CobolPosition
     public static long Digits(long value) => value;
 
     /// <summary>The digit decode of a non-numeric item's characters: <see cref="NumericText.DigitMagnitude"/>, the
-    /// extension COBOL0844's <c>--permissive</c> message promises. Not a rule 2 read: the operand is
+    /// extension COBOL0844's <c>--permissive</c> message promises. Not a §2023:14.6.13.2 GR2 read: the operand is
     /// not a numeric sending item, so there is no numeric class condition for its content to fail.</summary>
     [GeneratedCodeCallable]
     public static Occurrence Digits(string image) => Occurrence.Of(NumericText.DigitMagnitude(image), 0);
 }
 
 /// <summary>
-/// The one NUMERIC position READ: a numeric data item or an arithmetic expression used as an
-/// ordinal position, for every use <typeparamref name="TUse"/> names. It was written twice, as
-/// <c>CobolTable.Occ</c>/<c>OccValue*</c> and <c>CobolString.RefModPosition</c>/<c>RefModValue*</c>, eight-overload
-/// twins that differed only in the condition they raised and that a drift test held together.
+/// The one numeric position read: a numeric data item or an arithmetic expression used as an
+/// ordinal position, for every use <typeparamref name="TUse"/> names (the uses differ only in the condition they
+/// raise).
 /// <para><b>The item read</b> (<see cref="Read(long, in NumProfile)"/>) decodes the item through its own profile. One
 /// arity for every storage form: the emitted text names the field and C# overload resolution picks the carrier
 /// (native <c>long</c>, the character image the post-bind whole-group analysis may select, the <see cref="Int128"/>
@@ -80,15 +79,17 @@ public static class CobolPosition
 /// character-image arm is <see cref="NumericImage.ParseImageSending"/>, the checked fixed-point sending read; the native
 /// arms cannot hold invalid content and pay nothing. (2) The integrality of §2023:8.4.2.3.4 GR1b and §2023:8.4.3.3.4
 /// GR5: the item's scale is <see cref="NumProfile.FractionDigits"/>, so a scaled item needs no second arity, and its
-/// VALUE, never its unscaled storage, is the ordinal.</para>
+/// value, never its unscaled storage, is the ordinal.</para>
 /// <para>Narrowing saturates (<see cref="CobolNum.Position(Int128)"/>): a position past <c>long.MaxValue</c> must stay
 /// out of range, or the range condition is lost to a wrap. The result is an <see cref="Occurrence"/>: the saturated
 /// <c>long</c> every accessor positions by, with the item's exact value riding along so the diagnostic names what the
-/// program holds. The float carriers are deliberately absent: a float position routes to
-/// the D18 §2023:15.4 temp, where the integrality rule is applied once, to the result.</para>
+/// program holds. The float carriers are deliberately absent: a float position is first materialized into a
+/// temporary (§2023:15.4) and evaluated through <see cref="ValueReal"/>, so the integrality rule is applied once, to
+/// the result.</para>
 /// <para><b>The expression intake</b> (<see cref="Value(Int128, int)"/>) is the statement pre-operation's, asked on
 /// the carrier the expression evaluated on, so the test reads the exact intermediate, never a copy
-/// stored at a fixed fraction width (which made <c>T(IX + 0.0000000001)</c> an integer). Three carriers, three names
+/// stored at a fixed fraction width (such a copy can make <c>T(IX + 0.0000000001)</c> look like an integer). Three
+/// carriers, three names
 /// (an integer literal converts to both <c>Int128</c> and <c>double</c>). The result is the exact integer the
 /// 38-digit position temporary then holds (<see cref="CobolNum.PositionOfWide(Int128, int)"/>), not a <c>long</c>:
 /// the item read narrows it, and only that narrowing saturates.</para>

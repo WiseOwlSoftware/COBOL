@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>The predicates that READ the compile edition, AS ONE SET (<c>DESIGN-architecture-review.md</c> §8.4): whether a word is
+/// <summary>The predicates that read the compile edition, as one set: whether a word is
 /// reserved, free or a keyword at the edition, what a syntax diagnostic says of such a word, and whether the edition has a format. The
 /// other predicate types ask here. A predicate type of the parser (<see cref="CobolParserCoreBase.EditionWords"/>); the grammar's
 /// predicate and declaration actions call it.</summary>
@@ -42,8 +42,8 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     /// edition, so none of them can be a user-defined word and none can legally begin a DISPLAY operand; the
     /// plural/abbreviated spellings COL, COLS and COLUMNS are reserved only from 2002, so they are tested
     /// through <see cref="reservedHere"/> and stay ordinary user words at COBOL-85 (where <c>DISPLAY COLS</c> is
-    /// legal and must keep binding as a one-operand device DISPLAY). Without this, `DISPLAY SG COLUMN 5` bound
-    /// as a three-operand device DISPLAY while `DISPLAY SG COLUMN NUMBER 5` was a parse error: one construct,
+    /// legal and must keep binding as a one-operand device DISPLAY). Without this, `DISPLAY SG COLUMN 5` would bind
+    /// as a three-operand device DISPLAY and `DISPLAY SG COLUMN NUMBER 5` would be a parse error: one construct,
     /// two non-diagnoses.</para></summary>
     internal bool screenPositionAhead()
     {
@@ -60,14 +60,14 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     /// <summary>True when <paramref name="keyword"/> is a §2023:8.9 reserved word at the compile edition, the
     /// cobolWord exclusion predicate: a word the edition reserves cannot be a user-defined
     /// word, so the alternative that would absorb it into an operand list must not match.
-    /// <para><paramref name="keyword"/> Is the word of a keyword TOKEN, so the directive has already been applied to it
+    /// <para><paramref name="keyword"/> is the word of a keyword token, so the directive has already been applied to it
     /// and it is not resolved again (the once-only rule of <see cref="CobolWordsRewriter.CanonicalWordOf"/>).
     /// The lexer's retype (<see cref="CobolWordsRewriter.Plan"/>) turns a de-reserved word (§2023:7.3.10.4 GR3, GR4) into an
     /// <c>IDENTIFIER</c>, which no caller asks about as a keyword, and a synonym (EQUATE literal-2, SUBSTITUTE literal-5; GR2,
     /// GR4) into its original's token spelled as the original, so the word here is the original the synonym stands for and
-    /// is reserved exactly where that original is. Resolving it through the map again read a SUBSTITUTE'd original (literal-4,
-    /// which GR4 makes a user-defined word) as "no keyword", so its synonym was neither a reserved word nor the facility it
-    /// stands for (<c>CMT.</c> after <c>SUBSTITUTE "COMMIT" BY "CMT"</c> was a paragraph, <c>CRTX STATUS IS</c> after
+    /// is reserved exactly where that original is. Resolving it through the map again would read a SUBSTITUTE'd original (literal-4,
+    /// which GR4 makes a user-defined word) as "no keyword", so its synonym would be neither a reserved word nor the facility it
+    /// stands for (<c>CMT.</c> after <c>SUBSTITUTE "COMMIT" BY "CMT"</c> would be a paragraph, <c>CRTX STATUS IS</c> after
     /// <c>SUBSTITUTE "CRT" BY "CRTX"</c> no SPECIAL-NAMES clause).</para></summary>
     internal bool reservedHere(string keyword)
         => ReservedWords.Find(CobolKeywords.Spelling(keyword))?.IsReservedAt(parser.Edition.Year) ?? false;
@@ -86,7 +86,7 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     /// (<see cref="ReservedWords.AdmitsAsKeyword"/>: the §2023:8.9 flags, or the §2023:8.10 row's introduction edition); a word a
     /// format spells where §2023:8.9 leaves it free (<see cref="CobolLexerWordSet.IsKeywordWhereFree"/>: METHOD in COBOL-2023's END METHOD marker)
     /// is printed whatever the table says.
-    /// Through the &gt;&gt;COBOL-WORDS resolution as <see cref="reservedHere"/> is: a de-reserved word is no keyword.
+    /// The word is resolved through the &gt;&gt;COBOL-WORDS map: a de-reserved word is no keyword.
     /// Diagnosis only (<c>CobolErrorStrategy</c>); never called while parsing.</summary>
     internal bool PrintsKeyword(string keyword)
         => parser.Words.Canonical(keyword) is { } w
@@ -114,15 +114,15 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     /// <see cref="EditionSeverityPolicy"/> downgrades the COBOL0901 to a warning, and this compile must keep
     /// parsing the word as a user-defined word or the whole class becomes a parse error that no severity policy
     /// can downgrade.</para>
-    /// <para>but the exemption is not a blanket <c>Edition.Permissive ||</c>. A word §2023:8.9
-    /// reserves at this edition AND at every older edition this compiler targets (COLUMN and DESTINATION are
+    /// <para>But the exemption is not a blanket <c>Edition.Permissive ||</c>. A word §2023:8.9
+    /// reserves at this edition and at every older edition this compiler targets (COLUMN and DESTINATION are
     /// reserved at all four) was never a user-defined word anywhere, so migration mode has no pre-removal
-    /// reading to restore; its verdict is <c>NotYetIntroduced</c>, an error on both axes. Admitting it here let
+    /// reading to restore; its verdict is <c>NotYetIntroduced</c>, an error on both axes. Admitting it here would let
     /// every greedy operand list absorb it: <c>03 VALUE "DETAIL LINE " COLUMN 20 PIC X(12).</c> (NIST RW104A card
-    /// 024500, legal because §2023:13.15.3 SR2 says "All other clauses may be written in any order") parsed COLUMN and
-    /// 20 as VALUE operands, dropped the §2023:13.18.14 COLUMN clause, and printed the field in the wrong place with
+    /// 024500, legal because §2023:13.15.3 SR2 says "All other clauses may be written in any order") would parse COLUMN and
+    /// 20 as VALUE operands, drop the §2023:13.18.14 COLUMN clause, and print the field in the wrong place with
     /// no diagnostic at all.</para>
-    /// <para>A SEPARATE predicate from <see cref="reservedHere"/> rather than a permissive clause inside it:
+    /// <para>A separate predicate from <see cref="reservedHere"/> rather than a permissive clause inside it:
     /// <see cref="facilityWord"/> and the SPECIAL-NAMES CRT/CURSOR clause guards ask the OTHER question ("is this
     /// token the reserved keyword here") and must keep recognizing their clauses under <c>--permissive</c>.</para></summary>
     private bool userWordHere(string keyword)
@@ -211,9 +211,9 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     /// <c>cobolWord</c> at its left edge) and whose follow can hold a keyword-token word carry
     /// <c>{!keywordContinuesHere()}?</c> at the left edge of their body, so the list ends there and the keyword reading
     /// wins (<c>OperandListKeywordDriftTests</c> holds the set of loops: every loop the ATN says needs it, and no other).
-    /// NOT ON <c>cobolWord</c> itself: ANTLR's LL(1) analysis gives up on any decision with a
+    /// Not on <c>cobolWord</c> itself: ANTLR's LL(1) analysis gives up on any decision with a
     /// predicate at an alternative's left edge, and a predicate on the alternatives of the rule every name position
-    /// reaches made about a quarter of the parser's decisions adaptive. The predicate sits on the loop bodies instead,
+    /// reaches would make about a quarter of the parser's decisions adaptive. The predicate sits on the loop bodies instead,
     /// and asks only about the words <c>cobolWord</c> offers as names (<see cref="ParserGrammarFacts.IsKeywordNameToken"/>), so a body that
     /// begins with a keyword token of its own is not refused by it.
     /// <para>The rule. §2023:8.3.2.1 SR3: "Context-sensitive words may be used as user-defined words and system-names in
@@ -221,14 +221,14 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     /// its keyword (§2023:5.2.2/§2023:5.2.3), and a word §2023:8.9 reserves is never a user-defined word at all (§2023:8.3.2.1 SR1).
     /// So a word that takes its keyword reading here (<see cref="IsKeywordReadingHere"/>) and that the enclosing
     /// construct can read as its next keyword is not an operand of the list before it.</para>
-    /// <para>why derived, not listed. The question is not answered per word and per site, PROPERTY (two
-    /// VALUE-list predicates), DEFAULT (INITIALIZE), five phrase words (DELETE FILE), nor for every other word by
-    /// ALL(*) lookahead luck: <c>01 G VALUE N"AB" GROUP-USAGE NATIONAL.</c> would compile clean strict and draw three
+    /// <para>Why derived, not listed. The question is not answered per word and per site, such as PROPERTY (two
+    /// VALUE-list predicates), DEFAULT (INITIALIZE) or five phrase words (DELETE FILE), nor left to ALL(*) lookahead
+    /// luck for every other word: <c>01 G VALUE N"AB" GROUP-USAGE NATIONAL.</c> would compile clean strict and draw three
     /// errors under <c>--permissive</c>, because the migration mode admits GROUP-USAGE and <c>NATIONAL</c> keeps the
     /// swallowed reading viable to the period. Here the "what follows" set is computed from the ATN at the loop's
     /// exit, through the live rule-invocation stack, so every list, every construct and every future keyword is
     /// covered by construction.</para>
-    /// <para>MECHANICS. The <c>cobolWord</c> predicates sit at the left edge of every loop body that begins with a
+    /// <para>Mechanics. The <c>cobolWord</c> predicates sit at the left edge of every loop body that begins with a
     /// name, so ANTLR hoists them into the loop decision: during that prediction <see cref="Recognizer{S,A}.State"/>
     /// is the loop's decision state and <see cref="Parser.Context"/> its rule context. Anywhere else (the
     /// alternative decision inside <c>cobolWord</c> itself, a declaration slot, an optional-phrase decision) this
@@ -248,10 +248,10 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     }
 
     /// <summary>The one question behind <see cref="keywordContinuesHere"/> and <see cref="pointerOperandHere"/>: does
-    /// the lookahead word take its keyword reading here (<see cref="IsKeywordReadingHere"/>) AND can it be matched as
+    /// the lookahead word take its keyword reading here (<see cref="IsKeywordReadingHere"/>) and can it be matched as
     /// a keyword of what follows <paramref name="exit"/> in this parse, the follow walked through the live
     /// rule-invocation stack (<see cref="ParserGrammarFacts.KeywordFollows"/>), never the context-free follow of a rule, which unions
-    /// every construct that invokes it (the screen entry's clause words leaked into the data
+    /// every construct that invokes it (the screen entry's clause words would leak into the data
     /// description entry that way).</summary>
     private bool KeywordContinuesFrom(ATNState exit)
     {
@@ -261,7 +261,7 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     }
 
     /// <summary>Whether the lookahead word takes its keyword reading in an operand list.
-    /// True when §2023:8.9 reserves the word at this edition (it is never a user-defined word, §2023:8.3.2.1 SR1), it reaches
+    /// True when §2023:8.9 reserves the word at this edition (it is never a user-defined word, §2023:8.3.2.1 SR1; it reaches
     /// <c>cobolWord</c> only through the migration mode), or when it has no §2023:8.9 row at all (a §2023:8.10 context-
     /// sensitive word: a keyword inside its construct, §2023:8.3.2.1 SR3). A word §2023:8.9 leaves FREE at this edition
     /// (GOBACK or END-DISPLAY at COBOL-85, ALTER at 2002) is a user-defined word exactly when the program
@@ -287,14 +287,14 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     /// (ISO §2023:8.3.2.1 SR1: "Reserved words shall not be used as user-defined words or system-names"):
     /// <list type="bullet">
     /// <item>a reservation-gated word §2023:8.9 reserves at this edition. The gate removes it from <c>cobolWord</c>, which is
-    /// right (nothing may absorb it into an operand list) but it also means a REFERENCE to the word has no alternative
+    /// right (nothing may absorb it into an operand list) but it also means a reference to the word has no alternative
     /// left to match, and the bound-tree funnel never runs on a source that failed to parse. Without this the user's
     /// answer to <c>DISPLAY CONSTANT.</c> at <c>--std 2002</c> degrades from "'CONSTANT' is a reserved word in
     /// COBOL-2002" to "no viable alternative at input 'CONSTANT'": the cause named, then unnamed;</item>
     /// <item>a VERB, a word a statement begins with (<see cref="ParserGrammarFacts.StatementOpeners"/>), reserved at every edition or at
     /// this one. It cannot parse as an operand either, and the cascade is its own: a verb is in every statement-level
-    /// recovery set, so the recovery resumed AT it and read it as a statement of its own, refusing the token after it
-    /// (<c>MOVE CONTINUE TO W-X.</c> drew COBOL0001 and then COBOL2269 at TO, <c>MOVE EVALUATE TO W-X.</c> three).</item>
+    /// recovery set, so the recovery would resume at it and read it as a statement of its own, refusing the token after it
+    /// (<c>MOVE CONTINUE TO W-X.</c> would draw COBOL0001 and then COBOL2269 at TO, <c>MOVE EVALUATE TO W-X.</c> three).</item>
     /// </list>
     /// <para>Narrow by construction: the token type must be a gated word's or a verb's (so an ordinary syntax error
     /// on any other reserved keyword keeps its own message, <c>MOVE TO W-X.</c> misses its sender, it does not name TO),
@@ -328,7 +328,7 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
             ? w
             : null;
 
-    /// <summary>The §2023:8.9 SENTENCE FOR <paramref name="token"/>, a reserved word of the group. A synonym
+    /// <summary>The §2023:8.9 sentence for <paramref name="token"/>, a reserved word of the group. A synonym
     /// (<c>&gt;&gt;COBOL-WORDS EQUATE "DISPLAY" WITH "SHOW"</c>, then <c>MOVE TO SHOW</c>) is the keyword TOKEN of its original,
     /// whose text the retype has already overwritten (<c>CobolWordsRewriter.Plan.Apply</c>), so the word the user wrote is read
     /// from the source (<see cref="WrittenSource.Of(IToken)"/>) and named beside the original, exactly as the funnel's report
@@ -369,19 +369,19 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
             : null;
     }
 
-    /// <summary>True when the current token spells <paramref name="keyword"/> AND §2023:8.9 reserves it at the targeted
+    /// <summary>True when the current token spells <paramref name="keyword"/> and §2023:8.9 reserves it at the targeted
     /// edition: the predicate on the recognize-and-name statement arms of COMMIT / ROLLBACK (§2023:14.9.7 / §2023:14.9.36,
     /// Annex A.3 items 6-7). For these verbs the reservation begins at the statement's introduction (2023) and never
     /// lapses, so "reserved here" is exactly "the statement exists here", and where the word is a user word the arm
     /// stays out of the way: <c>COMMIT.</c> at --std 2014 is a paragraph. That is the reason these two need it: the
     /// statement is the bare verb, so below 2023 no parse can tell it from a paragraph header.
-    /// <para>Not for a VERB that takes operands. RECEIVE and SEND are reserved at COBOL-85
+    /// <para>Not for a verb that takes operands. RECEIVE and SEND are reserved at COBOL-85
     /// and 2002 for the communication facility, user words at 2014 and reserved again at 2023 for asynchronous
-    /// messaging, so this predicate recognized the 2023 formats at --std 85; and VALIDATE, whose reservation is
-    /// monotonic, turned <c>VALIDATE WS-A.</c> at --std 85 into a bare parse error where the edition gate should
+    /// messaging, so this predicate would recognize the 2023 formats at --std 85; and VALIDATE, whose reservation is
+    /// monotonic, would turn <c>VALIDATE WS-A.</c> at --std 85 into a bare parse error where the edition gate should
     /// name its 2002 introduction. Their arms are the union grammar (<see cref="WordPredicates.wordAhead"/>) and the edition pass
     /// gates their introduction (COBOL0900).</para>
-    /// <para>The arms this gates are KEYWORD-TOKEN-LED, never IDENTIFIER-led: an IDENTIFIER-led <c>statement</c>
+    /// <para>The arms this gates are keyword-token-led, never IDENTIFIER-led: an IDENTIFIER-led <c>statement</c>
     /// alternative poisons ANTLR's ALL(*) boolean-factor prediction DFA and regresses <c>COMPUTE R = B-NOT A.</c> at
     /// every edition. Reads the SAME <see cref="ReservedWords"/> table the §2023:8.9 funnel uses, so
     /// recognition and reservation cannot diverge; read-only, so safe for repeated speculative prediction.</para></summary>
@@ -399,8 +399,8 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     /// what may follow the usage in this entry without any operand: a USAGE-clause tail phrase (HIGH-ORDER-RIGHT, the
     /// SIGN phrases, the ones a following semantic check rejects by name) or the next clause of the entry.
     /// <c>cobolWord</c>'s reservation gate does not settle that on its own: it admits a keyword wherever it is not
-    /// reserved (an older edition, <c>--permissive</c>; BIT and NATIONAL are also bare USAGE keywords). Both failures
-    /// were measured: <c>USAGE POINTER BIT</c> and <c>USAGE POINTER HIGH-ORDER-RIGHT</c> each bound the word as a
+    /// reserved (an older edition, <c>--permissive</c>; BIT and NATIONAL are also bare USAGE keywords). Relying on the
+    /// gate alone, <c>USAGE POINTER BIT</c> and <c>USAGE POINTER HIGH-ORDER-RIGHT</c> would each bind the word as a
     /// type-name.
     /// <para>What follows is the live context's. The usage clause is a clause of the data description
     /// entry, the report group description entry AND the screen description entry, and each is followed by its own
@@ -410,7 +410,7 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     /// names a type AUTO, exactly as <c>USAGE POINTER TO AUTO</c> does, while in a screen entry AUTO begins the AUTO
     /// clause. The follow is therefore walked from this rule's end through the parser's live rule-invocation stack
     /// (<see cref="KeywordContinuesFrom"/>, the same question <see cref="keywordContinuesHere"/> asks at a list's
-    /// end), never the context-free follow of <c>usageKeyword</c>, which unioned the three entries' clause words.
+    /// end), never the context-free follow of <c>usageKeyword</c>, which would union the three entries' clause words.
     /// The rule's END is the operand slot's exit because the optional operand is each pointer rule's last element
     /// (CobolData.g4; PointerUsageOperandDriftTests holds that shape), and reading the rule's stop state keeps the
     /// answer the same during prediction (State = the slot's decision) and in the inline check that follows it.

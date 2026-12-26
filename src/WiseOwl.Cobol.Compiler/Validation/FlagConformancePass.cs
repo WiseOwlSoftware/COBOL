@@ -16,9 +16,9 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
 /// The migration-flagging pass (ISO §2023:7.3.14 FLAG-02 / §2023:7.3.15 FLAG-14): a sibling to
-/// <see cref="VersionConformancePass"/>, run right after it in <c>CompilationGroupBinder</c>. It emits a Warning for every
+/// <see cref="VersionConformancePass"/>, run after it by <see cref="ValidationSchedule.Run"/>. It emits a Warning for every
 /// construct that an active <c>&gt;&gt;FLAG-02</c>/<c>&gt;&gt;FLAG-14</c> option flags (GR1: the implementor shall
-/// provide the warning mechanism). It is a SEPARATE pass, not a bolt-on, because flagging is an orthogonal axis to
+/// provide the warning mechanism). It is a separate pass, not a bolt-on, because flagging is an orthogonal axis to
 /// edition gating: it fires on the user's directive state (a <c>&gt;&gt;FLAG</c> ON at the construct's line),
 /// regardless of <c>--std</c>, and is always a Warning (never fails the compile).
 ///
@@ -30,8 +30,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// Syntactic options decide from the parse node directly; options needing a resolved fact read what the procedure binder
 /// resolved the node to (<see cref="ResolvedOperands"/>), never a name. The rules of a directive or of one clause are types of their
 /// own, which this one walk asks: <see cref="Flag85Rules"/>, <see cref="NativeArithmeticFlagRules"/>, <see cref="ValueClauseFlagRules"/>
-/// and <see cref="FileStatusFlagRules"/>. Design SSOT:
-/// <c>docs/rearchitecture/DESIGN-flag-directives.md</c>.
+/// and <see cref="FileStatusFlagRules"/>.
 /// </summary>
 internal sealed class FlagConformancePass : CursorFollowingVisitor   // the cursor follows the walk
 {
@@ -113,7 +112,7 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
     /// <summary>FLAG-02 b EC-PROGRAM-EXCEPTIONS (§2023:7.3.14.4 GR4b): flag each <c>&gt;&gt;TURN</c> directive that names an
     /// EC-PROGRAM-family exception when the source element it belongs to calls a function or invokes a method. Runs
     /// after the walk: the directive lines come from <see cref="TurnState"/> (a frontend event, not a parse node), and
-    /// the elements' call facts were collected during the walk. Each warning is positioned AT its directive's line, so
+    /// the elements' call facts were collected during the walk. Each warning is positioned at its directive's line, so
     /// two qualifying directives in one element are two located warnings, never one that names neither.</summary>
     private void FlagEcProgramDirectives()
     {
@@ -126,7 +125,7 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
     /// <summary>The source element a directive written on <paramref name="line"/> belongs to: the innermost element whose
     /// span contains the line (a contained program, a method, … is its own source element, §2023:3.164 excludes it from
     /// its container, so its call/invoke does not count for a containing element's directive, and vice versa); a
-    /// directive written BEFORE an element's IDENTIFICATION DIVISION (it is in no element's span yet) belongs to the
+    /// directive written before an element's IDENTIFICATION DIVISION (it is in no element's span yet) belongs to the
     /// element that follows it, the one whose text it governs (§2023:7.3.25.4 GR6: a TURN governs the statements that follow
     /// it), the earliest-starting element after the line, the outermost when a container and its first contained
     /// element start together (they are recorded outermost first). Null after the last element.</summary>
@@ -178,7 +177,7 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
 
     /// <summary>GR4 d's two questions of the USE declaratives a statement of the current element can select, asked of the Format-1 ones
     /// (<see cref="BoundDeclarative.Mode"/>, null for a file-name-targeted or
-    /// Format-3/4 declarative, which GR4 d does not consider): whether ANY is an open-mode declarative (USE … ON
+    /// Format-3/4 declarative, which GR4 d does not consider): whether any is an open-mode declarative (USE … ON
     /// INPUT/OUTPUT/I-O/EXTEND, the invalid-key rule), and whether an INPUT or I-O one is (the at-end rule).</summary>
     private bool HasModeDeclarative => _flags.Procedure?.Declaratives.Any(d => d.Mode is not null) == true;
 
@@ -243,7 +242,7 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
         // d I-O-DECLARATIVE: a READ retrieving SEQUENTIALLY (a NEXT/PREVIOUS direction, or the file's access mode is
         // sequential) is AT-END-capable: flag it lacking AT END when an INPUT/I-O declarative is present. Otherwise
         // it is a random (keyed) read → INVALID-KEY-capable: flag it lacking INVALID KEY when any open-mode
-        // declarative is present. A file that does not resolve stays unflagged (no organization ⇒ neither branch fires).
+        // declarative is present. With a file that does not resolve, the random-read rule flags nothing (there is no organization to admit INVALID KEY).
         var file = _flags.Resolved.FileOf(ctx.fileName());
         _flag85.CheckRead(file, ctx.Start.Line);   // FLAG-85 k ZERO-LENGTH
         bool sequential = ctx.readDirection() is not null || file?.AccessMode == FileAccessMode.Sequential;
@@ -475,8 +474,8 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
     }
 
     /// <summary>Rule 1 of GR4 d, flag a statement that can be specified with an INVALID KEY phrase
-    /// (<see cref="IoPhraseAdmission.AdmitsInvalidKey"/>: §2023:7.3.15.4 GR4d) "can be specified with an INVALID KEY
-    /// phrase") but lacks it, when the unit has ANY open-mode USE declarative.</summary>
+    /// (<see cref="IoPhraseAdmission.AdmitsInvalidKey"/>: §2023:7.3.15.4 GR4d "can be specified with an INVALID KEY
+    /// phrase") but lacks it, when the unit has any open-mode USE declarative.</summary>
     private void IoDeclarativeInvalidKey(InvalidKeyVerb verb, CobolParserCore.ConditionalPhrasesContext? phrases, FileModel? file, int line)
     {
         if (!Specifies(phrases, ConditionalPhraseFamily.InvalidKey) && HasModeDeclarative && IoPhraseAdmission.AdmitsInvalidKey(verb, file))
@@ -549,7 +548,7 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
     /// GR4 d) 1. names "category alphanumeric-edited" and stops, while §2023:14.9.25.4 GR6b.1, the rule about the
     /// same overlap, names "alphanumeric-edited or national-edited". The FLAG is narrower than the undefined
     /// behaviour it flags, in the printed standard, so this reads <see cref="PicInfo.EditMask"/> beside the
-    /// ALPHANUMERIC category rather than <c>PicInfo.IsCharacterEdited</c>. Widening it would flag conforming
+    /// alphanumeric category rather than <c>PicInfo.IsCharacterEdited</c>. Widening it would flag conforming
     /// source under a directive whose own rule does not cover it.</para></summary>
     private static bool MoveToSameNameFlaggable(DataItem item, bool operandsRefModified)
         => (!operandsRefModified && item.Pic is { Category: PicCategory.Alphanumeric, EditMask: not null })
@@ -557,7 +556,7 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
 
     // ── FLAG-02 e RANGE-EXCEPTION-FOR-INDEX (§2023:7.3.14.4 GR4e), a Format-1 index-assignment (SET … TO) or Format-2
     //    index-arithmetic (SET … UP/DOWN BY) whose receiving field is an index-name, flagged when EC-RANGE-INDEX
-    //    checking is enabled. **Only an index-NAME receiver range-checks** (§2023:14.9.39.4 Format-1 GR2a / Format-2 GR4a):
+    //    checking is enabled. Only an index-name receiver range-checks (§2023:14.9.39.4 Format-1 GR2a / Format-2 GR4a):
     //    a class-index DATA item (USAGE INDEX) receiver copies its value unchanged (Format-1 GR2b) and never raises
     //    EC-RANGE-INDEX, so it is not flagged. A receiver is an index-name iff its base name is in the current unit's
     //    INDEXED BY registry (ForestSlice.IndexNames); a data-name / pointer / capacity / dynamic-length receiver of
@@ -588,7 +587,7 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
         CobolParserCore.SetToReceiverContext[] receivers) =>
         receivers.Select(r => r.dataReference()).OfType<CobolParserCore.DataReferenceContext>().ToArray();
 
-    /// <summary>Flag the SET once (GR4 e) when a receiving operand is an index-name AND EC-RANGE-INDEX checking is enabled
+    /// <summary>Flag the SET once (GR4 e) when a receiving operand is an index-name and EC-RANGE-INDEX checking is enabled
     /// at the statement line: the same <see cref="TurnState"/> read i uses for EC-BOUND-REF-MOD; the fold honours the
     /// exception hierarchy, so an enabling <c>&gt;&gt;TURN EC-RANGE</c> / <c>EC-ALL</c> also counts.</summary>
     private void FlagIndexSet(IReadOnlyList<CobolParserCore.DataReferenceContext> receivers, int line)

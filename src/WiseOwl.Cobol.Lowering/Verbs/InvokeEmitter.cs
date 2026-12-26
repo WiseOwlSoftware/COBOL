@@ -102,13 +102,13 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
     private static ImmutableArray<EmitStmt> ReceivingElements(TreeEmission tree, BoundInvoke inv) =>
         [.. tree.Places.ReferenceElements([.. (inv.Args ?? []).Where(a => a.WriteBack).Select(a => a.Source), inv.Returning], AccessDir.Receiving)];
 
-    /// <summary>The instance-call marshaling (D6; §2023:14.9.23.4 GR6/GR7a/GR8): every formal crosses as its argument's carrier, its AREA and its omitted flag
+    /// <summary>The instance-call marshaling (§2023:14.9.23.4 GR6/GR7a/GR8): every formal crosses as its argument's carrier, its area and its omitted flag
     /// (<see cref="OoSignatureNodes.Parameters"/>). A BY REFERENCE identifier argument's carrier is a view over the argument itself (ISO §2023:14.2.3 GR8, "the activated runtime
     /// element operates as if the formal parameter occupies the same storage area as the argument"): each access reads the argument in the formal's crossing form
     /// (<see cref="InvokeArgumentEmitter.ArgumentValue"/>) and each store reaches it back (<see cref="InvokeArgumentEmitter.InvokeArgumentStore"/>), so there is no copy-out, and its area is the cell it lives in (an area formal
     /// is laid over it). Subscripts evaluate once at the beginning (GR7a, the binder's <c>BoundIdentify</c> froze them). Every other argument is a detached cell: BY CONTENT
-    /// crossings CONVERT into the formal's description per §2023:14.8.2.3.3 (COMPUTE/MOVE/SET), composing the formal's value or image through the owner class's internal profiles.
-    /// The RETURNING delivery follows the call: identifier-4's store is the FINAL effect (GR8).</summary>
+    /// crossings convert into the formal's description per §2023:14.8.2.3.3 (COMPUTE/MOVE/SET), composing the formal's value or image through the owner class's internal profiles.
+    /// The RETURNING delivery follows the call: identifier-4's store is the final effect (GR8).</summary>
     private ImmutableArray<EmitStmt> EmitInstanceInvoke(BoundInvoke inv)
     {
         var b = ObjectNodes.Open(ctx, out var tree, out var family);
@@ -205,7 +205,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
         var call = modules.Linked(b, InvokeCall(b, tree, inv, presented, argList.ToImmutable()), m.DisplayName);
         if (inv.ReturningSource is { } rs && inv.Returning is { } recv)
         {
-            // GR8, capture the result AT RETURN and store into identifier-4 LAST (the final effect of the INVOKE; every BY REFERENCE argument already holds the method's
+            // GR8, capture the result at return and store into identifier-4 last (the final effect of the INVOKE; every BY REFERENCE argument already holds the method's
             // stores, its carrier was a view over it).
             var result = b.NewLocal(NameStems.InvokeResult.At(id), call.Type);
             body.Add(b.Commented(b.LocalDecl(result, call), "INVOKE (§2023:14.9.23.4; null receiver → EC-OO-NULL, GR5)"));

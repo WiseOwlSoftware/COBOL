@@ -6,8 +6,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
 /// How deep one statement may be. An expression becomes a tree one level deep for each operator, a statement inside another one level for each, and every phase walks those trees by
-/// recursion on the compilation's stack (<c>DeepStack</c>). A text past a limit is refused with COBOL9743 where it is passed, so no source ends the compiler. Each limit is under half
-/// of what the three back ends compile and run in a debug build (10,000 levels, 20,000 operators). The user reads them in docs/manual/user-guide/limits.md.
+/// recursion on the compilation's stack (<c>DeepStack</c>). A text past a limit is refused with COBOL9743 where it is passed, so no source can crash the compiler. Each limit is under half
+/// of what the three back ends compile and run in a debug build (10,000 levels, 20,000 operators). The user guide lists them.
 /// </summary>
 internal sealed class SourceLimits
 {

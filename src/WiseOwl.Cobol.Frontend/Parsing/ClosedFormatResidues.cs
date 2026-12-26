@@ -83,7 +83,7 @@ internal static class ClosedFormatResidues
         // A section or division header written where a clause list stands is a structure fault, whatever its first word:
         // "'SECTION' is not a clause ... for 'MAIN'" reads the header's two words as a name and a clause.
         // A foreign run that begins before the header's opening word is named above all the same: the header
-        // merely ended it, refuses a run whatever ended it.
+        // merely ended it, and a foreign run is refused whatever ended it.
         if (at.WritesAHeader) return null;
         // A header's opening word is no clause either, but it ends a run the same way: in `01 W-A PIC X VALEU`
         // then `LINKAGE SECTION.` the run VALEU is named above whatever ended it; a header word that ends no run is the

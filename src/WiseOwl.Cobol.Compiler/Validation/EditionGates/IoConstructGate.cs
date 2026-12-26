@@ -63,9 +63,9 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
     }
 
     /// <summary>APPLY COMMIT (I-O-CONTROL, ISO §2023:12.4.6.3): the commit-and-rollback facility, a COBOL-2023
-    /// introduction (§2023:E.3.2 item 2), gated on RECOGNITION. The arm is the union grammar, so at
-    /// --std 2014 <c>APPLY COMMIT ON F.</c> reaches here and names the edition where the {is2023()}? construct gate
-    /// made it the closed-format refusal (COBOL1970). The §2023:12.4.6.3.3 syntax rules stay in the binder
+    /// introduction (§2023:E.3.2 item 2), gated on recognition. The arm is the union grammar, so at
+    /// --std 2014 <c>APPLY COMMIT ON F.</c> reaches here and names the edition, rather than drawing the closed-format
+    /// refusal (COBOL1970). The §2023:12.4.6.3.3 syntax rules stay in the binder
     /// (<c>ApplyCommitBinder.BindApplyCommitClause</c>); this gate only names the edition.</summary>
     private void CheckApplyCommitClause(CobolParserCore.ApplyCommitClauseContext ctx)
     {
@@ -73,12 +73,12 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
     }
 
     /// <summary>PADDING CHARACTER (file control entry) (the ANSI X3.23-1985 Sequential I-O block-fill
-    /// character, deleted from the standard: the 2023 file control entry's clauses are §2023:12.4.5.4) §2023:12.4.5.15
-    /// and none is PADDING, and the word appears nowhere in the 2023 text (§2023:8.9's list runs PACKED-DECIMAL →
+    /// character, deleted from the standard: none of the 2023 file control entry's clauses (§2023:12.4.5.4 to
+    /// §2023:12.4.5.15) is PADDING, and the word appears nowhere in the 2023 text (§2023:8.9's list runs PACKED-DECIMAL →
     /// PAGE). Parsed-and-ignored at 85/2002 (a compiler with no blocking model has nothing to pad, the
     /// MULTIPLE FILE / RERUN posture, and NIST SQ216A/SQ217A both write the clause), gated here: the registry row
     /// carries obsolete 2002 (COBOL0903; §2002:12.3.4.10, "an obsolete element in this International Standard") and
-    /// removed 2014 (COBOL0902; §2014:E.2 item 19), both quoted from the edition texts (VCR row 7.20).
+    /// removed 2014 (COBOL0902; §2014:E.2 item 19).
     /// <para>The clause parses at every edition, so without this gate `--std 2023` would accept a clause the targeted
     /// standard does not contain and say nothing.</para></summary>
     private void CheckPaddingCharacterClause(CobolParserCore.PaddingCharacterClauseContext ctx)
@@ -88,10 +88,10 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
 
     /// <summary>WRITE … BEFORE AFTER ADVANCING … (ISO Annex §2023:E.3.3 item 2, <i>"Both BEFORE and AFTER are
     /// allowed together in WRITE ADVANCING"</i>), specifying both words on one WRITE is a COBOL-2023 addition.
-    /// Gate on the CO-OCCURRENCE OF THE TWO WORDS, not on ADVANCING itself: a single BEFORE or AFTER is
-    /// edition-invariant. The gate does not read <c>writeAdvancePhrase().Length == 2</c>, which gates on a second
-    /// ADVANCING phrase that §2023:14.9.51.2 Format 1 never prints: the phrase's choice indicators
-    /// enclose the two WORDS and there is exactly one <c>ADVANCING</c> operand. Recognition-based.</summary>
+    /// Gate on the co-occurrence of the two words, not on ADVANCING itself: a single BEFORE or AFTER is
+    /// edition-invariant. The gate does not look for a second ADVANCING phrase, which §2023:14.9.51.2 Format 1 never
+    /// prints: the phrase's choice indicators enclose the two words and there is exactly one <c>ADVANCING</c> operand.
+    /// Recognition-based.</summary>
     private void CheckWriteBeforeAfter(CobolParserCore.WriteBeforeAfterContext ctx)
     {
         if (ctx.BEFORE() is not null && ctx.AFTER() is not null)
@@ -154,7 +154,7 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
             Check(Constructs.OpenReversedRemoved2002, "the OPEN REVERSED phrase");
     }
 
-    /// <summary>CLOSE … WITH LOCK: removed 2014→2023 (Annex E deletion; VCR row 7).</summary>
+    /// <summary>CLOSE … WITH LOCK: removed 2014→2023 (Annex E deletion).</summary>
     private void CheckCloseOption(CobolParserCore.CloseOptionContext ctx)
     {
         if (ctx.LOCK() is not null)
@@ -189,8 +189,7 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
     /// a COBOL-2002 introduction, on both arms of <c>assignClause</c>: the <c>TO … USING data-name-1</c> tail and
     /// the bare <c>ASSIGN USING data-name-1</c>. One token test covers both, because USING is the only token the
     /// two arms share past ASSIGN and no other file-control rule spells it.
-    /// <para>The edge is quoted (the construct catalogue <c>assign-using-2002</c> and VCR row 7.27
-    /// carry the quotations): §1985:VII.2.3.4 GR3 associates the file with "a storage medium referenced by
+    /// <para>The edition edge (construct <c>assign-using-2002</c>): §1985:VII.2.3.4 GR3 associates the file with "a storage medium referenced by
     /// implementor-name-1 or literal-1" only; §2002:12.3.4.3 GR3b adds the USING phrase, and §2002:F.2 item 119
     /// states the change. Recognition-fire on the clause, so a SELECT that also fails to bind still names its edition.</para></summary>
     private void CheckAssignClause(CobolParserCore.AssignClauseContext ctx)
@@ -201,16 +200,16 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
 
     /// <summary>The LINE SEQUENTIAL phrase of the ORGANIZATION clause (ISO §2023:12.4.5.10.3 GR2: "The LINE
     /// SEQUENTIAL phrase specifies that the file organization is line sequential"), a COBOL-2023 introduction.
-    /// <para>The EDITION is derived, not inherited. The Foreword's list of the main changes
+    /// <para>The edition is derived, not inherited. The Foreword's list of the main changes
     /// this third edition makes over ISO/IEC 1989:2014 names "Line Sequential file organization" outright, so
     /// (unlike its 85↔2002 neighbours in this block) the introducing edition needs no older standard; Annex E
     /// happens to carry no item for it. §2023:9.1.7.2 is why it is a phrase and not a fourth organization: §2023:9.1.6
     /// still names exactly three organizations and §2023:9.1.7.2 splits the SEQUENTIAL one into its record- and
     /// line- delimited types, which is the {LINE|RECORD} inner choice of the §2023:12.4.5.10.2 general format.
     /// The clause parses at every edition (the grammar is the 2023 superset); this gate names the edition below
-    /// 2023. Recognition-fire on the clause's presence, so a SELECT that ALSO fails to bind still names its
+    /// 2023. Recognition-fire on the clause's presence, so a SELECT that also fails to bind still names its
     /// edition instead of dropping the 0900 with the discarded FileModel.</para>
-    /// <para>The OTHER half of that 2023 inner choice gates here too, from the same token test:
+    /// <para>The other half of that 2023 inner choice gates here too, from the same token test:
     /// the written-out `RECORD` of `RECORD SEQUENTIAL`. RECORD is an OPTIONAL word (rendered §2023:12.4.5.10.2,
     /// not underlined; §2023:5.2.3), so the grammar writes the arm `RECORD? SEQUENTIAL` and only the RECORD token's
     /// presence is the 2023 spelling; bare `SEQUENTIAL` is the same alternative and stays legal at every edition
@@ -234,7 +233,7 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
 
     /// <summary>The SOURCE phrase of the RECORD KEY and ALTERNATE RECORD KEY clauses (ISO §2023:12.4.5.12.2 /
     /// §2023:12.4.5.6.2), a COBOL-2002 introduction, quoted: §1985:IX.2.7.2 prints <c>RECORD KEY IS data-name-1</c>
-    /// only and §2002:F.2 item 110 states the change (VCR row 7.36). One arm for both
+    /// only and §2002:F.2 item 110 states the change. One check for both
     /// clauses: they share the one grammar rule, so neither can be gated without the other.</summary>
     private void CheckRecordKeySourcePhrase(CobolParserCore.RecordKeySourcePhraseContext ctx) =>
         Check(Constructs.RecordKeySource2002, "the SOURCE phrase of the RECORD KEY or ALTERNATE RECORD KEY clause");
@@ -253,13 +252,13 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
         Check(Constructs.UnlockStatement2002, "the UNLOCK statement");
 
     /// <summary>DELETE FILE (ISO 2023 §2023:14.9.10 Format 2): a COBOL-2023 introduction. Recognition-based so a
-    /// below-2023 DELETE FILE names its edition even when the file is undeclared (the binder returns a
-    /// BoundUnsupported before a BoundKeyedDeleteFile, the bound-arm dropped it).</summary>
+    /// below-2023 DELETE FILE names its edition even when the file is undeclared (the binder builds no
+    /// BoundKeyedDeleteFile for it, so a bound-arm check would miss it).</summary>
     private void CheckDeleteFileStatement(CobolParserCore.DeleteFileStatementContext ctx) =>
         Check(Constructs.DeleteFile2023, "the DELETE FILE statement");
 
     /// <summary>OPEN … SHARING (ISO §2023:14.9.27): a COBOL-2002 introduction. Fires once per OPEN even when several
-    /// openClauses carry SHARING: the gate answers "does this statement use a post-85 construct", one edition
+    /// <c>openClause</c> groups carry SHARING: the gate answers "does this statement use a post-85 construct", one edition
     /// diagnostic per statement, so the Any-over-the-groups is deliberate. It is not a claim that the phrase is
     /// statement-scoped, since each group's phrase binds to its own <c>BoundOpenFile</c>.</summary>
     private void CheckOpenStatement(CobolParserCore.OpenStatementContext ctx)
@@ -268,7 +267,7 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
             Check(Constructs.FileSharingClause2002, "the OPEN SHARING phrase");
     }
 
-    /// <summary>INSPECT BACKWARD (ISO §2023:14.9.22.2; VCR row 77): a COBOL-2023 introduction.</summary>
+    /// <summary>INSPECT BACKWARD (ISO §2023:14.9.22.2): a COBOL-2023 introduction.</summary>
     private void CheckInspectStatement(CobolParserCore.InspectStatementContext ctx)
     {
         if (ctx.BACKWARD() is not null)
@@ -297,9 +296,9 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
         CheckRetryLockPlace(ctx);
     }
 
-    /// <summary>Where A WRITE'S <c>[ retry-phrase ] [ WITH LOCK | WITH NO LOCK ]</c> pair stands: asked
-    /// here, from the written order alone, for every WRITE. The 2002 Format 1 prints the pair AFTER the END-OF-PAGE
-    /// phrases (§2002:14.8.47.1, rendered PDF page 580); the 2014 and 2023 Format 1 print it BEFORE them
+    /// <summary>Where a WRITE's <c>[ retry-phrase ] [ WITH LOCK | WITH NO LOCK ]</c> pair stands: asked
+    /// here, from the written order alone, for every WRITE. The 2002 Format 1 prints the pair after the END-OF-PAGE
+    /// phrases (§2002:14.8.47.1, rendered PDF page 580); the 2014 and 2023 Format 1 print it before them
     /// (§2014:14.9.47.1, §2023:14.9.51.2); and Format 2 prints it before INVALID KEY at every edition. The grammar
     /// parses the pair in either place as one element (<c>writeStatement</c>'s two alternatives), so this method
     /// is the one reader of which place was written:
@@ -386,7 +385,7 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
 
     /// <summary>The verb lock-RETENTION phrase (WITH LOCK / WITH NO LOCK) on READ/WRITE/REWRITE
     /// (ISO §2023:14.9.30/.51/.35): a COBOL-2002 introduction. The where-string names the verb from the parent
-    /// statement type (matching CheckRecordLockPhrase's <c>verb</c> argument). Distinct from the READ …
+    /// statement type. Distinct from the READ …
     /// ADVANCING ON LOCK occurrence (same constructId, a different where-string,
     /// <see cref="CheckReadAdvancingOnLock"/>) and from
     /// IGNORING LOCK: §2023:14.9.30.2 prints all three as separate syntax elements, all three gate on
@@ -402,7 +401,7 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
         Check(Constructs.RecordLockPhrase2002, $"a record-lock phrase on {verb}");
     }
 
-    /// <summary>READ … IGNORING LOCK (ISO §2023:14.9.30): the SAME COBOL-2002 introduction as the retention
+    /// <summary>READ … IGNORING LOCK (ISO §2023:14.9.30): the same COBOL-2002 introduction as the retention
     /// phrase above, and it needs its own check only because §2023:14.9.30.2 prints the two in different brackets, which
     /// gives them different grammar rules. Same where-string as the READ case above, so a program writing both phrases
     /// reports the introduction once per phrase.</summary>
@@ -411,11 +410,10 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
         Check(Constructs.RecordLockPhrase2002, "a record-lock phrase on READ");
     }
 
-    /// <summary>START … FIRST / … LAST (ISO §2023:14.9.41.2 general format, <c>cite.py --check 14.9.41.2 "FIRST"</c>
-    /// OK, the printed alternative stack <c>FIRST | LAST | KEY …</c>), a COBOL-2002 introduction. FIRST and
+    /// <summary>START … FIRST / … LAST (ISO §2023:14.9.41.2 general format,
+    /// the printed alternative stack <c>FIRST | LAST | KEY …</c>), a COBOL-2002 introduction. FIRST and
     /// LAST are one construct gated once, and §2023:14.9.41.3 SR2 ("If the organization of the file referenced by
-    /// file-name-1 is sequential, either the FIRST or the LAST phrase shall be specified",
-    /// <c>cite.py --check 14.9.41.3</c> OK) makes the phrase mandatory on a sequential file rather than
+    /// file-name-1 is sequential, either the FIRST or the LAST phrase shall be specified") makes the phrase mandatory on a sequential file rather than
     /// different there, so the gate cannot depend on the organization and must not be reachable only through
     /// the arm that resolves one.</summary>
     private void CheckStartStatement(CobolParserCore.StartStatementContext ctx)
@@ -425,14 +423,10 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
     }
 
     /// <summary>START … KEY … WITH LENGTH (ISO §2023:14.9.41.2, the printed <c>[ WITH LENGTH
-    /// arithmetic-expression-1 ]</c> bracket; <c>cite.py --check 14.9.41.2 "arithmetic-expression-1"</c> OK
-    /// lands on that very line, quote the operand, not <c>"WITH LENGTH"</c>, which the underline markup
-    /// splits), a COBOL-2002 introduction, one Check per phrase. Its own check rather than a branch of the START one because
+    /// arithmetic-expression-1 ]</c> bracket), a COBOL-2002 introduction, one Check per phrase. Its own check rather than a branch of the START one because
     /// <c>startWithLength</c> is its own grammar rule
     /// with exactly one use site (<c>startKeyPhrase</c>), so presence is the gate. §2023:14.9.41.3 SR8 ("If the
-    /// LENGTH phrase is specified, file-name-1 shall reference a file with indexed organization",
-    /// <c>cite.py --check 14.9.41.3 "If the LENGTH phrase is specified, file-name-1 shall reference a file
-    /// with indexed organization"</c> OK) restricts the phrase to indexed organization; that is a syntax rule
+    /// LENGTH phrase is specified, file-name-1 shall reference a file with indexed organization") restricts the phrase to indexed organization; that is a syntax rule
     /// the binder reports separately and not this gate's business, an ill-organized START must still name the
     /// edition of the phrase it wrote.</summary>
     private void CheckStartWithLength(CobolParserCore.StartWithLengthContext ctx)
@@ -442,20 +436,19 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
 
     /// <summary>START … KEY with a REVERSE-SEARCH relational operator (LESS, NOT GREATER or LESS OR EQUAL,
     /// symbols included) a COBOL-2002 introduction (start-reverse-operators-2002). ISO
-    /// §2023:14.9.41.4 splits the operator set by search direction: GR9 b) (<c>cite.py --check 14.9.41.4 "If the
+    /// §2023:14.9.41.4 splits the operator set by search direction: GR9 b) ("If the
     /// relational operator is LESS, NOT GREATER, or LESS OR EQUAL, the file position indicator is set to the
     /// relative record number of the first logical record in the file whose key satisfies the comparison
-    /// searching the file in reverse order"</c> OK) for a relative file and GR17 d) (<c>cite.py --check
-    /// 14.9.41.4 "If the relational operator is LESS, NOT GREATER, or LESS OR EQUAL, the file is searched in
-    /// reverse order"</c> OK) for an indexed one, and §2023:A.3 item 39 (<c>cite.py --check A.3 "the relational
-    /// operators LESS, NOT GREATER, or LESS OR EQUAL in the START statement are dependent on the capabilities of
-    /// the processor"</c> OK) binds that set to READ … PREVIOUS as one reverse-access capability, the
+    /// searching the file in reverse order") for a relative file and GR17 d) ("If the relational operator is LESS,
+    /// NOT GREATER, or LESS OR EQUAL, the file is searched in reverse order") for an indexed one, and §2023:A.3
+    /// item 39 ("the relational operators LESS, NOT GREATER, or LESS OR EQUAL in the START statement are dependent
+    /// on the capabilities of the processor") binds that set to READ … PREVIOUS as one reverse-access capability, the
     /// capability <see cref="CheckReadDirection"/> gates at 2002. The operator is folded by
     /// <see cref="RelationalOperators.Of"/>, the fold the binder gives the same START
     /// (<c>KeyedIoBinder</c>), so "reverse" is decided once: <see cref="RelationalOperator.Less"/> and
     /// <see cref="RelationalOperator.LessOrEqual"/> are exactly GR9 b)'s LESS / NOT GREATER / LESS OR EQUAL, and
     /// NOT LESS (<see cref="RelationalOperator.GreaterOrEqual"/>) stays in the COBOL-85 forward set. On
-    /// the parse arm, like its two START siblings, because the operator is a PARSE fact: an ill-organized or
+    /// the parse arm, like its two START siblings, because the operator is a parse fact: an ill-organized or
     /// unbindable START still names the edition of what it wrote.</summary>
     private void CheckStartKeyPhrase(CobolParserCore.StartKeyPhraseContext ctx)
     {
@@ -467,7 +460,7 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
 
     /// <summary>READ … PREVIOUS (ISO §2023:14.9.30.2 Format 1 braces): a COBOL-2002 introduction. The gate is on
     /// the PREVIOUS alternative of <c>readDirection</c> only: NEXT is the non-underlined default alternative
-    /// (§2023:14.9.30.3 SR8, <c>cite.py --check 14.9.30.3 "the PREVIOUS phrase"</c> OK: "If neither the NEXT
+    /// (§2023:14.9.30.3 SR8: "If neither the NEXT
     /// phrase nor the PREVIOUS phrase is specified and ACCESS MODE SEQUENTIAL is specified … the NEXT phrase
     /// is implied"), so an implied direction is not a written phrase and does not gate. One check serves the sequential and
     /// the keyed READ alike: <c>readDirection</c> has a single use site.</summary>
@@ -477,12 +470,12 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
             Check(Constructs.ReadPrevious2002, "READ … PREVIOUS");
     }
 
-    /// <summary>READ … ADVANCING ON LOCK (ISO §2023:14.9.30.2 bracket 1), the SAME COBOL-2002 record-lock
+    /// <summary>READ … ADVANCING ON LOCK (ISO §2023:14.9.30.2 bracket 1), the same COBOL-2002 record-lock
     /// introduction as <see cref="CheckRecordLockPhrase"/> and <see cref="CheckReadIgnoringLock"/>, the third printed lock
     /// spelling. §2023:14.9.30.3 SR6 ("None of the phrases ADVANCING,
     /// AT END, NEXT, NOT AT END, or PREVIOUS shall be specified if ACCESS MODE RANDOM is specified in the file
-    /// control entry for file-name-1", <c>cite.py --check 14.9.30.3 "ADVANCING"</c> OK) restricts where the
-    /// phrase may be written; <c>Validation.CheckReadRandomAccessPhrases</c> reports that from the binder, and
+    /// control entry for file-name-1") restricts where the
+    /// phrase may be written; <c>ReadRules.CheckReadRandomAccessPhrases</c> reports that from the binder, and
     /// the EDITION of the phrase is not conditional on the access mode the binder resolves.
     /// The where-string is not the retention phrase's: the two are distinct occurrences, and a READ writing both reports the
     /// introduction once per phrase.</summary>
@@ -491,10 +484,10 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
         Check(Constructs.RecordLockPhrase2002, "the READ … ADVANCING ON LOCK phrase");
     }
 
-    /// <summary>A STRING statement whose DELIMITED phrase is OMITTED (ISO §2023:14.9.43.3 SR9, "The DELIMITED phrase may
+    /// <summary>A STRING statement whose DELIMITED phrase is omitted (ISO §2023:14.9.43.3 SR9, "The DELIMITED phrase may
     /// be omitted only immediately preceding the INTO phrase. If it is omitted, DELIMITED BY SIZE is implied") is a
-    /// post-1985 form (string-delimited-omitted-2002; VCR row 7.31): COBOL-85's STRING closes every
-    /// sending group with its DELIMITED phrase. The omission is visible in exactly one place, the LAST sending phrase
+    /// post-1985 form (string-delimited-omitted-2002): COBOL-85's STRING closes every
+    /// sending group with its DELIMITED phrase. The omission is visible in exactly one place, the last sending phrase
     /// (an earlier phrase with no DELIMITED of its own belongs to the next one's, SR9's own reading), and is
     /// reported there.</summary>
     private void CheckStringStatement(CobolParserCore.StringStatementContext ctx)

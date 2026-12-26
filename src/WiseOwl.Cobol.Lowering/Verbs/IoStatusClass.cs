@@ -7,8 +7,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// branch reads. Every I-O verb's phrase dispatch (AT END, INVALID KEY, the NOT phrases, the
 /// END-OF-PAGE success guard, ON EXCEPTION) and both generated after-verb hooks (<c>__IoCheck</c>,
 /// <c>__IoCheckEc</c>) ask one of these three questions of a status, and they ask it here, so no site can answer
-/// it from a paraphrase. <c>IoStatusClassDriftTests</c> forbids a first-character status comparison anywhere else
-/// under <c>CodeGen</c>.
+/// it from a paraphrase. <c>IoStatusClassDriftTests</c> pins the table's classes to the standard's.
 /// <para><b>The table is §2023:9.1.13.1's own.</b> <i>"I-O status expresses one of the following conditions upon
 /// completion of the input-output operation"</i> and §2023:9.1.13.2 through §2023:9.1.13.11 then give each condition its
 /// class of values. Three of those classes drive a phrase:</para>
@@ -20,8 +19,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 ///   (§2023:14.9.30.4 GR24c).</item>
 /// <item><b>Invalid key</b>, §2023:9.1.13.5's <c>'2x'</c> values: the INVALID KEY imperative (§2023:9.1.14).</item>
 /// </list>
-/// <para><b>every other unsuccessful status takes no phrase, and that is a rule, not a default.</b> The
-/// determination of kb/Work PB810: §2023:14.9.30.4 GR21 sets '46' for a sequential READ whose previous READ or START
+/// <para><b>Every other unsuccessful status takes no phrase, and that is a rule, not a default.</b>
+/// §2023:14.9.30.4 GR21 sets '46' for a sequential READ whose previous READ or START
 /// was unsuccessful and says execution <i>"proceeds as indicated in General rule 24"</i>, but GR24's actions are
 /// conditioned on its own first words, <i>"If, during the execution of the READ statement, the at end condition
 /// exists"</i>, and '46' is not the at end condition: §2023:9.1.13.7 GR6 makes it a logic error, which §2023:9.1.13.1
@@ -58,7 +57,7 @@ internal static class IoStatusClass
     public static EmitExpr Unsuccessful(EmitBuilder b, EmitExpr status) =>
         b.Binary(BinaryOp.NotEqual, b.Call(RuntimeRefs.String.get_Chars, status, b.Constant(new PrimitiveType(Primitive.Int32), 0)), b.Constant(new PrimitiveType(Primitive.Char), SuccessfulClass));
 
-    /// <summary>Successful completion with a status that is NOT <c>'00'</c>, §2023:9.1.13.1: <i>"The exception-name for
+    /// <summary>Successful completion with a status that is not <c>'00'</c>, §2023:9.1.13.1: <i>"The exception-name for
     /// successful completion with an I-O status value that is not '00' is EC-I-O-WARNING"</i>. The one test that
     /// decides whether a successful as-if READ or WRITE of a SORT/MERGE transfer owes its EC hook.</summary>
     public static EmitExpr Warning(EmitBuilder b, Func<EmitExpr> status) =>

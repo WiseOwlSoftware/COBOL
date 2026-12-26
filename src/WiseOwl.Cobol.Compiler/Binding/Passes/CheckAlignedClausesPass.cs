@@ -7,11 +7,11 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The CheckAlignedClauses pass: row 6 of the per-unit resolve pipeline (UsageResolved to UsageResolved).
+/// The CheckAlignedClauses pass: a pass of the per-unit resolve pipeline (UsageResolved to UsageResolved).
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.18.1.3 SR1 ALIGNED subject screen. Placed here for the same reason as the pass above: SR1 asks whether the entry is "a bit group item or an elementary bit data item", and a group becomes a bit group by §2023:13.16.4 GR1 inheritance, which UsageInheritancePass settles. Nothing later than that: it reads only declared shape, and BitLayout must not lay out an item whose ALIGNED clause was never adjudicated.
+/// The §2023:13.18.1.3 SR1 ALIGNED subject screen. It runs after UsageInheritancePass because SR1 asks whether the entry is "a bit group item or an elementary bit data item", and a group becomes a bit group by §2023:13.16.4 GR1 inheritance, which UsageInheritancePass settles. Nothing later than that: it reads only declared shape, and BitLayout must not lay out an item whose ALIGNED clause was never adjudicated.
 /// </para>
 /// <para>
 /// The ALIGNED clause's one syntax rule, <b>ISO §2023:13.18.1.3 SR1</b>: "The ALIGNED clause may be specified only
@@ -22,8 +22,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// eaten by the vendor-extension catch-all that closes the clause list, so
 /// <c>05 B2 PIC 1(4) USAGE BIT ALIGNED.</c> would compile clean, laid out at the same bit offset as without the
 /// clause, and <c>FUNCTION LENGTH</c> of the containing group would answer 1 where §2023:13.18.1.4 GR1 requires 2. That
-/// is the silent-wrong-layout outcome the loud-guard discipline exists to prevent, and it is why the clause is
-/// a rule of its own, adjudicated here and honoured at exactly one layout site.</para>
+/// would be a silently wrong layout, and it is why the clause is a rule of its own, adjudicated here and honoured
+/// at exactly one layout site.</para>
 ///
 /// <para><b>Why a POST-FOREST pass and not <c>BindEntry</c>.</b> SR1's subject test asks whether the entry is "a
 /// bit group item or an elementary bit data item". A group can become a bit group by inheritance (§2023:13.16.4 GR1:
@@ -36,13 +36,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <para><b>The subject predicate is <see cref="BitLayout.IsBitItem"/>, not a second spelling of it.</b> That
 /// method already answers §2023:8.5.1.6.3's own question ("an elementary bit data item or bit group item") for the
 /// layout walk, and SR1 asks the same question in the same words. One predicate, so the rule that decides
-/// whether ALIGNED is legal and the walk that IMPLEMENTS it cannot disagree about what a bit item is.</para>
+/// whether ALIGNED is legal and the walk that implements it cannot disagree about what a bit item is.</para>
 ///
 /// <para><b>Edition axis.</b> ALIGNED is reserved from COBOL-2002 (§2023:8.9; <c>ReservedWords.Table.cs</c>), so at
 /// <c>--std 85</c> the word is a user-defined word and never reaches this pass as a clause: the reservation
 /// gate on <c>cobolWord</c>/<c>reservedGatedWord</c> routes it to the §2023:8.9 funnel instead. The 2002 introduction
 /// gate for the clause is <c>DataConstructGate.CheckAlignedClause</c>; this pass is a plain syntax
-/// rule and is edition-agnostic, per the design's binder-is-edition-agnostic invariant.</para>
+/// rule and is edition-agnostic.</para>
 /// </para>
 /// </remarks>
 internal sealed class CheckAlignedClausesPass : IBindPass
@@ -87,7 +87,7 @@ internal sealed class CheckAlignedClausesPass : IBindPass
         static bool Offends(DataItem item) => item.IsAligned && !BitLayout.IsBitItem(item);
     }
 
-    /// <summary>What the offending subject actually IS, so the diagnostic names the mismatch rather than
+    /// <summary>What the offending subject actually is, so the diagnostic names the mismatch rather than
     /// restating the rule. The words are <see cref="ItemCategory.Face(DataItem)"/>'s, the one reading of a
     /// group's kind (<see cref="ItemCategory.GroupKindsOf"/>: national, strongly-typed, variable-length,
     /// alphanumeric) and of an elementary item's Table 2 category, so this pass keeps no classification of its

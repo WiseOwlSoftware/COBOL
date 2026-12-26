@@ -40,17 +40,17 @@ internal sealed class PhysicalFileTable
         /// <summary>The record locks on this physical file (§2023:9.1.16): who holds each, and what of them other run units see.</summary>
         public RecordLockTable Locks { get; } = new(table);
 
-        /// <summary>⭐ The SEQUENTIAL release-ordinal mint for this physical file: the ordinal
+        /// <summary>The sequential release-ordinal mint for this physical file: the ordinal
         /// of the record most recently released to the operating environment through any sharing-active
         /// connector over this path, so the next release takes <c>++ReleasedOrdinal</c>.
         /// <para>It is here, on the one object that stands for the physical file, for the reason §2023:14.9.51.4
         /// GR19 gives, <i>"If two or more file connectors for a sequential file add records by sharing the
         /// physical file after opening it in extend mode, the added records follow the records present in the
         /// physical file when it was opened"</i>: the records present are the records every connector has
-        /// released, so a per-connector counter cannot name them. Two shared <c>OPEN EXTEND</c> connectors each
-        /// kept their own base plus their own count, so both called their first appended record ordinal 2,
+        /// released, so a per-connector counter cannot name them. If two shared <c>OPEN EXTEND</c> connectors each
+        /// kept their own base plus their own count, both would give their first appended record the same ordinal,
         /// and §2023:9.1.16's <i>"While locked by a given file connector, a record is not accessible to another file
-        /// connector"</i> is written over exactly that identity, so the locks landed on the wrong records.</para>
+        /// connector"</i> is written over exactly that identity, so the locks would land on the wrong records.</para>
         /// <para>Seeded by a sharing-active <c>OPEN EXTEND</c> from the records already in the physical file
         /// (§2023:14.9.51.4 GR18) and reset to 0 by a sharing-active <c>OPEN OUTPUT</c>, which truncates. The keyed
         /// organizations do not use it: their release identity is a key or an RRN minted from the shared record
@@ -61,7 +61,7 @@ internal sealed class PhysicalFileTable
         /// so does every writer Table 19 admits beside it, so this field is neither seeded nor read for them.</para></summary>
         public long ReleasedOrdinal;
 
-        /// <summary>⭐ The RELEASE generation of this physical file: a count of the logical
+        /// <summary>The release generation of this physical file: a count of the logical
         /// records that have been released to the operating environment through this path and have reached the
         /// physical file. A reader records the value its read-ahead was filled at and re-anchors when they
         /// differ, so it can never serve an image a sibling connector has since replaced.
@@ -79,9 +79,9 @@ internal sealed class PhysicalFileTable
         /// <c>SequentialConnector.ReleaseRecord</c>), so its records are not in the physical file yet and a
         /// reader told to re-anchor for them would read a half-written frame instead of a stale whole one.
         /// The generation moves exactly where the bytes do.</para>
-        /// <para>The keyed organizations do not use it, for the reason that names the fix: their record images
+        /// <para>The keyed organizations do not use it, because their record images
         /// live in the one <see cref="StoreTable"/> store for the path, so a sibling's
-        /// REWRITE is visible to every attached connector the instant it happens, measured, not assumed.
+        /// REWRITE is visible to every attached connector the instant it happens.
         /// This is the same rule for the organization whose medium is the host file itself.</para></summary>
         public long ReleaseGeneration;
 

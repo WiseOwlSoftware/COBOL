@@ -23,9 +23,9 @@ public enum GroupAtomKind
 /// <c>VariableLengthCompatibility</c> builds it from the data description and the generated code carries it across a
 /// universal dispatch (<see cref="ActivationDescription.Atoms"/>).</summary>
 /// <param name="Kind">Which of the §2023:8.5.1.12 roles the atom plays.</param>
-/// <param name="Bytes">Its contribution to the relative BYTE position under §2023:8.5.1.12.3's conventions (a dynamic-length
-/// item zero, a dynamic-capacity table one element) (the quantity §2023:8.5.1.12.2's correspondence is stated in.</param>
-/// <param name="Chars">Its contribution in CHARACTER positions) the carrier's geometry (<see cref="CobolVarGroup"/>), where
+/// <param name="Bytes">Its contribution to the relative byte position under §2023:8.5.1.12.3's conventions (a dynamic-length
+/// item zero, a dynamic-capacity table one element), the quantity §2023:8.5.1.12.2's correspondence is stated in.</param>
+/// <param name="Chars">Its contribution in character positions, the carrier's geometry (<see cref="CobolVarGroup"/>), where
 /// a national character is two bytes.</param>
 /// <param name="ElementBytes">A table's one-occurrence byte length under §2023:8.5.1.12.3's collapse conventions; zero
 /// otherwise. §2023:8.5.1.12.3 sentence 2 compares it directly only for an elementary element: a group element's length for
@@ -107,7 +107,7 @@ public enum GroupMismatchKind
 
 /// <summary>The reason two groups are not compatible.</summary>
 /// <param name="Kind">The rule that failed.</param>
-/// <param name="OnFirst">True when <paramref name="Atom"/> is one of the FIRST group's atoms.</param>
+/// <param name="OnFirst">True when <paramref name="Atom"/> is one of the first group's atoms.</param>
 /// <param name="Atom">The atom the reason is about (for a table pair, the first group's table); null for
 /// <see cref="GroupMismatchKind.ElementShapeDiffers"/>, whose tables the outer reason names.</param>
 /// <param name="OtherAtom">The other group's atom of a table pair; null otherwise.</param>
@@ -261,7 +261,7 @@ public static class GroupCompatibility
     }
 
     /// <summary>The walk itself. <paramref name="lengthA"/> / <paramref name="lengthB"/> receive the two groups'
-    /// pair-relative BYTE lengths, each group's length under §2023:8.5.1.12.3's conventions as they apply to this pair
+    /// pair-relative byte lengths, each group's length under §2023:8.5.1.12.3's conventions as they apply to this pair
     /// (sentences 3 and 4 decide a corresponding table's length from the pair, not from either table alone), and are
     /// meaningful only when the walk returns null. They are what §2023:8.5.1.12.3 sentence 2's "the byte length of their
     /// elements" means for two group elements (<see cref="Elements"/>).</summary>
@@ -362,7 +362,7 @@ public static class GroupCompatibility
                 pb = pa;
                 if (tally is not null)
                 {
-                    // The same two sentences in CHARACTER positions.
+                    // The same two sentences in character positions.
                     long chars = both ? 0 : xDyn ? FixedTable(y, y.Chars, elementChars!.Second) : FixedTable(x, x.Chars, elementChars!.First);
                     tally.First += both ? elementChars!.First : chars;
                     tally.Second += both ? elementChars!.Second : chars;
@@ -444,7 +444,7 @@ public static class GroupCompatibility
     /// earlier, exactly as in <see cref="Skip"/>, so a variable-length item there fails rule 1 or 3. Past the shorter
     /// group's last byte §2023:8.5.1.12.2's last sentence grants exactly one latitude (a dynamic-capacity table there "is
     /// treated as if it corresponds to a space-filled fixed-length table") and grants it to tables only: a trailing
-    /// dynamic-LENGTH item still needs a real counterpart (rule 3), so it fails. <paramref name="length"/> receives
+    /// dynamic-length item still needs a real counterpart (rule 3), so it fails. <paramref name="length"/> receives
     /// the longer group's byte length.</summary>
     private static GroupMismatch? Tail(Side side, long p, long shorter, GroupCharTally? tally,
         bool first, out long length)
@@ -491,9 +491,9 @@ public static class GroupCompatibility
             : null;
     }
 
-    /// <summary>The GROUP'S §2023:8.5.1.12 layout as the carrier reads it, flat <c>(kind, chars, elementChars)</c>
-    /// triples in CHARACTER positions, the kinds being <see cref="GroupLayoutKind"/>'s:
-    ///consecutive fixed material merged into one run, a fixed table its whole width, an OCCURS DEPENDING table
+    /// <summary>The group's §2023:8.5.1.12 layout as the carrier reads it, flat <c>(kind, chars, elementChars)</c>
+    /// triples in character positions, the kinds being <see cref="GroupLayoutKind"/>'s:
+    /// consecutive fixed material merged into one run, a fixed table its whole width, an OCCURS DEPENDING table
     /// its maximum, a dynamic-capacity table one element, a dynamic-length item nothing, and a fixed table of variable-length
     /// elements its occurrences' items. Derived from the atoms, so the layout and the compatibility walk read one
     /// description of the group.</summary>
@@ -547,9 +547,9 @@ public static class GroupCompatibility
     public static GroupAtom[] FixedRun(int positions) =>
         s_fixedRuns.GetOrAdd(positions, static n => [new GroupAtom(GroupAtomKind.Fixed, n, n)]);
 
-    /// <summary>One array per width (performance): the memoized pair plans and geometries
-    /// (<c>VarGroupGeometry.Correspondence</c>, <c>VarGroupGeometry.Of</c>) are keyed by the atom array's REFERENCE, so a boundary that
-    /// built a fresh <see cref="FixedRun"/> on every call missed both caches and added an entry each time. The keys here
+    /// <summary>One array per width, for performance: the memoized pair plans and geometries
+    /// (<c>VarGroupGeometry.Correspondence</c>, <c>VarGroupGeometry.Of</c>) are keyed by the atom array's reference, so a fresh
+    /// <see cref="FixedRun"/> array on every call would miss both caches and add an entry each time. The keys here
     /// are the distinct widths of the fixed groups a program describes (a group's image length is a property of its
     /// description), so the set is as small as the program text; the arrays are never mutated.</summary>
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, GroupAtom[]> s_fixedRuns = new();

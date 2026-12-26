@@ -11,17 +11,15 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// <summary>
 /// The level-number pass: ISO §2023:13.18.33 (the level-number clause) and the two §2023:13.16.3 rules that state the same
 /// obligation at the data description entry. A sibling to <see cref="ExpressionFormationPass"/> on that pass's own
-/// stated precedent ("giving non-edition syntax-rule conformance its own home is also what makes the NEXT such rule
-/// automatic instead of adding a fourth place to remember").
+/// precedent: non-edition syntax-rule conformance has a home of its own.
 ///
-/// <para><b>What it fixes.</b> Before it, a level-number was screened nowhere in the typed-native front end.
-/// <c>DataBinder</c> read the number with a bare <c>int.TryParse</c> and no test of any kind, so <c>78 K VALUE 5.</c>
-/// (a MicroFocus/GnuCOBOL extension ISO does not define) bound as a memberless GROUP nested under whatever entry
-/// preceded it (because 78 exceeds every open level) compiled clean in the strict <c>--std 2023</c> lane, and
-/// threw <c>NotImplementedCobolFeatureException</c> at RUN time on any numeric use. §2023:4.2.2 requires "a warning
+/// <para><b>Why the screen exists.</b> Without it, <c>78 K VALUE 5.</c>
+/// (a MicroFocus/GnuCOBOL extension ISO does not define) binds as a memberless group nested under whatever entry
+/// precedes it (because 78 exceeds every open level), compiles clean, and
+/// throws at run time on a numeric use. §2023:4.2.2 requires "a warning
 /// mechanism … to indicate violations of the general formats and the explicit syntax rules" at compile time; a
-/// run-time abort is not that. <c>50 BAD PIC X(3).</c> and a twelve-digit level ran clean too, and on the FORMAT
-/// axis <c>05 R RENAMES A THRU B.</c> reached the emitter and produced uncompilable C#.</para>
+/// run-time abort is not that. <c>50 BAD PIC X(3).</c> and a twelve-digit level are violations of the same kind, and on the format
+/// axis <c>05 R RENAMES A THRU B.</c> reaches the emitter and produces uncompilable C#.</para>
 ///
 /// <para><b>Two axes, one screen.</b> A level-number is constrained by the SECTION its entry lives in
 /// (§2023:13.18.33.3, four different sets, 77 is legal in working-storage and illegal in a record area) and,
@@ -36,23 +34,20 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// <c>reportGroupEntry</c> → <c>ReportSectionBinder.BindReportGroups</c>, <c>screenDescriptionEntry</c> →
 /// <c>ScreenSectionBinder</c>. A further rule that reaches no binder at all
 /// would silently lose its entries. Writing the test at each site would be one
-/// copy of one rule per site with the next site guaranteed to be forgotten (the two-arm-dispatch shape this
-/// repo reproduces most often). One traversal over the one grammar node that carries a level-number screens every
-/// arm that exists and every arm that will exist, and <c>LevelNumberArmDriftTests</c> fails the moment the grammar
-/// adds one the classifier does not know.</para>
+/// copy of one rule per site, with the next site easily forgotten. One traversal over the one grammar node that
+/// carries a level-number screens every arm that <see cref="LevelNumberRules.Classify"/> knows.</para>
 ///
-/// <para><b>Why it runs BEFORE binding.</b> The rules are pure syntax: they read a token, the section ancestry
+/// <para><b>Why it runs before binding.</b> The rules are pure syntax: they read a token, the section ancestry
 /// and the entry body, and need nothing the binder produces. Running first means the user sees the level-number
 /// error instead of the cascade a phantom nesting produces downstream, and no bind-time failure on the malformed
-/// structure can preempt it. The three post-bind sibling passes run late because they consume the bound model;
-/// this one has no such reason to wait.</para>
+/// structure can preempt it. It consumes nothing from the bound model, so it has no reason to wait for the bind.</para>
 ///
 /// <para><b>Why it is not edition-gated and not dialect-gated.</b> Every set here is the same in COBOL-85, 2002,
 /// 2014 and 2023 (neither clause carries an <c>introducedIn</c>) so this is not an edition gate (the negative
 /// goldens assert all four editions reject). And <c>--permissive</c> softens exactly one verdict,
 /// <c>ConstructAvailability.Removed</c> → Warning, the migration mode for constructs an edition removed; a level
-/// number ISO never defined is not a removed construct, so there is no permissive arm to write. Same reasoning,
-/// measured the same way, as <see cref="ExpressionFormationPass"/>.
+/// number ISO never defined is not a removed construct, so there is no permissive arm to write. The same reasoning
+/// applies to <see cref="ExpressionFormationPass"/>.
 /// What the edition changes is the citation: the format-axis messages name the rule of the edition in force
 /// (§1985:VI.5.3.2 and VI.5.3.3 SR1 at COBOL-85, §2023:13.16 and §2023:13.18.33.4 from 2002), which is why the pass is
 /// handed the <see cref="EditionInfo"/>.</para>
@@ -164,17 +159,16 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
 
             // §2023:13.16.2 Format 3, the other half of the arm above. That arm asks whether the body
             // is a value clause and nothing else; this asks whether the entry has the NAME its format requires.
-            // Rendered from the printed page (folio 364 / PDF p394, `scripts/render-spec-page.py 394`), because
+            // As printed (folio 364 / PDF p394), because
             // the whole verdict turns on a bracket:
-            //     Format 3 (condition-name):  88 condition-name-1 value-clause .      ← NOT bracketed: required
+            //     Format 3 (condition-name):  88 condition-name-1 value-clause .      ← not bracketed: required
             //     Format 4 (validation):      88 [ condition-name-2 ] value-clause .  ← bracketed: optional
             // Format 4's licence to omit the name is not free-standing: its value-clause is §2023:13.18.63.2's
-            // format 5 (content-validation-entry), whose figure ends in a REQUIRED `{ INVALID | VALID }` choice
-            // (the transcription's figure note says so in those words, and the phrase has its own grammar rule,
-            // `validateValidPhrase`). So a nameless 88 whose VALUE clause carries no VALID/INVALID phrase is
+            // format 5 (content-validation-entry), whose figure ends in a required `{ INVALID | VALID }` choice
+            // (the phrase has its own grammar rule, `validateValidPhrase`). So a nameless 88 whose VALUE clause carries no VALID/INVALID phrase is
             // neither format, and §2023:13.16.3 SR24 ("Format 3 or 4 is used for each condition-name") leaves no
             // third possibility.
-            // Left unscreened it is accepted at every edition and the entry EVAPORATES: ConditionNameEntryBinder.BindCondition's first
+            // Left unscreened it is accepted at every edition and the entry disappears: ConditionNameEntryBinder.BindCondition's first
             // statement returns on a missing data-name, so `88 VALUE 1.` parses (VALUE opens the value clause,
             // not the name slot), binds nothing, produces no diagnostic and compiles to a .dll, whatever the
             // programmer meant by it silently gone.
@@ -182,8 +176,8 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
             // One arm for every FORMAT with a NAME slot. The obligation is a property of the
             // (level, format) pair and lives in one place, LevelNumberRules.EntryNameObligation. Two
             // hand-written arms (77 and this nameless-88 case) would leave the third format whose name is
-            // printed unbracketed, renames, with NONE: `66 RENAMES A THRU B.` and `66 FILLER RENAMES A THRU B.`
-            // would compile silently and the entry would evaporate, and so would `88 FILLER VALUE "A".` (FILLER is the
+            // printed unbracketed, renames, with none: `66 RENAMES A THRU B.` and `66 FILLER RENAMES A THRU B.`
+            // would compile silently and the entry would disappear, and so would `88 FILLER VALUE "A".` (FILLER is the
             // entry-name clause's filler format, which only format 1 carries).
             case (_, 66 or 77 or 88) when LevelNumberRules.EntryNameObligation(entry, level, edition) is { } requirement:
                 Report(ctx, DiagnosticCatalog.LevelNumberEntryFormat, text, requirement);

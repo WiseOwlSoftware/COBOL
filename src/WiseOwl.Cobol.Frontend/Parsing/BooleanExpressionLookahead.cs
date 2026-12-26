@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// operator between them, and "a boolean expression enclosed in parentheses", whose content is one of the first two, or a
 /// boolean literal, which is no operand of an arithmetic expression (§2023:8.8.1.1). An identifier, a literal or a
 /// figurative constant alone is left to the operand's other alternatives: its category is a fact of the binder.</para>
-/// <para>the reading steps over whole operands, so an operator counts only where it stands beside an operand of this
+/// <para>The reading steps over whole operands, so an operator counts only where it stands beside an operand of this
 /// expression, at this expression's nesting level. An identifier is stepped over with its qualifiers, its subscripts and
 /// reference modifier, a function-identifier with its argument list, and an inline method invocation with its arguments
 /// (§2023:8.4.3.1.2): a boolean operator in an argument or a subscript belongs to that argument, and the class of

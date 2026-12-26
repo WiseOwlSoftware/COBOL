@@ -3,8 +3,7 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 
 /// <summary>
-/// The report description entries one source element can name, and what a reference to them asks (docs/rearchitecture/
-/// DESIGN-architecture-review.md §8.3 (1), step 7 of the <c>DataBinder</c> extract): the facts
+/// The report description entries one source element can name, and what a reference to them asks: the facts
 /// <c>ReportSectionBinder</c> produces, read by every later phase, the post-build resolvers, the procedure
 /// division's name resolution, the storage passes and the emitters. <c>ReportSectionBinder</c> is the only writer
 /// (through <c>SymbolTable</c>, which keys the report-names, the sum counters and the report entries: every lookup of a
@@ -40,7 +39,7 @@ public sealed class ReportScope
     /// in the nearest containing element: of <paramref name="candidates"/> keep those whose report lives at the
     /// smallest <see cref="Depth"/>. The one application of the rule to a report-scoped name, a report
     /// group (<c>ReportGroupResolution.Resolve</c>), a sum counter (<c>CounterResolver.SumCounterFor</c>) and an
-    /// unqualified LINE-/PAGE-COUNTER (<c>ReportWriterBinder.CounterReportOf</c>), so ambiguity (§2023:8.4.2.2.3 SR1)
+    /// unqualified LINE-/PAGE-COUNTER (<c>CounterResolver.ReportOf</c>), so ambiguity (§2023:8.4.2.2.3 SR1)
     /// is asked only among candidates of one source element.</summary>
     internal List<T> NearestInScope<T>(IEnumerable<T> candidates, Func<T, ReportModel> reportOf)
     {

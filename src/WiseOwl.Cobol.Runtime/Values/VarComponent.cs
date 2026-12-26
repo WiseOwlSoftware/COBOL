@@ -3,13 +3,13 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// One variable-length component of A <see cref="CobolVarGroup"/> carrier (ISO §2023:8.5.1.12): every fact
+/// One variable-length component of a <see cref="CobolVarGroup"/> carrier (ISO §2023:8.5.1.12): every fact
 /// the carrier states of one component, in one value, so the carrier is one list of them and a structural operation moves
 /// a component whole.
 /// </summary>
 /// <param name="Content">The component's current content: a dynamic-length elementary item's characters, a
 /// dynamic-capacity table's occurrences concatenated at its current capacity (§2023:8.5.1.12.2's positional correspondence
-/// puts the two sides' components in the same order, one for one). A NESTED component (one with
+/// puts the two sides' components in the same order, one for one). A nested component (one with
 /// <paramref name="Elements"/>) has no character content of its own and holds the empty string.</param>
 /// <param name="Elements">For a dynamic-capacity table of variable-length group elements, its occurrences'
 /// own carriers in occurrence order up to its current capacity; null for every other component.</param>

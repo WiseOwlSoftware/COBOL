@@ -24,12 +24,12 @@ internal static class FileStatusCode
     /// right, the READ is successful, and the file position indicator references the next unread character in the
     /// record so the following READ continues the remainder (ISO §2023:14.9.30.4 GR15 + NOTE 3; §2023:9.1.13.2 GR5).</summary>
     public const string LineRecordTooLong = "06";
-    /// <summary>09: a LINE SEQUENTIAL READ completed SUCCESSFULLY but the record area it delivered holds one or
+    /// <summary>09: a LINE SEQUENTIAL READ completed successfully but the record area it delivered holds one or
     /// more characters outside the implementor-defined line sequential character set (ISO §2023:14.9.30.4 GR16;
     /// §2023:9.1.13.2 GR7). The record is delivered: the first digit '0' makes this a successful completion, so
     /// the only exception condition it raises is the continuable EC-I-O-WARNING. The set is
     /// <see cref="LineSequentialCharacterSet"/> (Annex A.1 item 115; docs/conformance DOC-A.1-115), the same
-    /// set the '71' WRITE/REWRITE rules below use. GR16 is stated AFTER GR15 and its only condition is "the
+    /// set the '71' WRITE/REWRITE rules below use. GR16 is stated after GR15 and its only condition is "the
     /// execution of the READ statement is successful", so it also lands on a truncated ('06') read: '09' is the
     /// status a bad character produces whether or not the line was over-length.</summary>
     public const string LineRecordInvalidCharRead = "09";
@@ -39,10 +39,9 @@ internal static class FileStatusCode
     public const string OptionalFileNotFound = "05";
     /// <summary>07: ISO §2023:9.1.13.2 GR6: <i>"An OPEN or CLOSE statement is successfully executed but a CLOSE
     /// statement with the NO REWIND, REEL/UNIT, or FOR REMOVAL phrase or an OPEN statement with the NO REWIND
-    /// phrase references a physical file on a non-reel/unit medium."</i> this status is the medium
+    /// phrase references a physical file on a non-reel/unit medium."</i> This status is the medium
     /// determination made observable: it exists only for a non-reel/unit medium, so every connector that can
-    /// report it is §2023:14.9.6.4 GR2 category (a) Non-unit (<see cref="PhysicalFileCategory"/>). It is a named constant, not two bare
-    /// "07" literals in <see cref="FileRegistry"/>.</summary>
+    /// report it is §2023:14.9.6.4 GR2 category (a) Non-unit (<see cref="PhysicalFileCategory"/>).</summary>
     public const string PhraseOnNonReelMedium = "07";
     /// <summary>10: end-of-file reached on a sequential READ (the AT END condition).</summary>
     public const string AtEnd = "10";
@@ -61,9 +60,9 @@ internal static class FileStatusCode
     /// process cannot open in the requested mode (a), or a DELETE FILE of a present file whose deletion the process
     /// has no authority for or whose storage medium does not allow (§2023:14.9.10.4 GR16, GR17).</summary>
     public const string PermissionDenied = "37";
-    /// <summary>38, OPEN of a file previously CLOSEd WITH LOCK (the ≤2014 CLOSE … WITH LOCK leg; NOT part of the
-    /// 2002 5x/6x file-sharing family, that construct is COBOL0902-rejected at 2023 via the
-    /// close-with-lock-removed-2023 gate, so 38 stays only for the still-legal ≤2014 path).</summary>
+    /// <summary>38: an OPEN of a file that a CLOSE WITH LOCK statement closed. The status is not part of the
+    /// 2002 5x/6x file-sharing family. CLOSE WITH LOCK is legal through COBOL-2014 and rejected at 2023
+    /// (COBOL0902, construct close-with-lock-removed-2023), so only the earlier editions' CLOSE leads to it.</summary>
     public const string FileLocked = "38";
     /// <summary>39: the file attribute conflict condition (ISO §2023:9.1.13.6 GR7): an OPEN or DELETE FILE is
     /// unsuccessful because a conflict was detected between the physical file's fixed file attributes (§2023:9.1.6)
@@ -137,9 +136,9 @@ internal static class FileStatusCode
     /// <see cref="DialectBehavior.RelativeWriteKeyOutOfRangeIsPermanentError"/>).</summary>
     public const string PermanentBoundary = "34";
 
-    // ── The COBOL-2002 file-sharing / record-locking status family (ISO §2023:9.1.13.8/9; Phase 4d M2-FILE-1). The
+    // ── The COBOL-2002 file-sharing / record-locking status family (ISO §2023:9.1.13.8/9). The
     //    '5' first digit maps to EC-I-O-RECORD-OPERATION, '6' to EC-I-O-FILE-SHARING (§2023:9.1.13.1), both
-    //    continuable; the EC bridge (ExceptionCatalog) already routes them, so producing the code is the whole job.
+    //    continuable; ExceptionCatalog routes them to those exception conditions.
     /// <summary>51: a record READ/REWRITE/DELETE could not lock the record because another file connector holds
     /// its lock (§2023:9.1.13.8 GR1).</summary>
     public const string RecordLocked = "51";
@@ -159,8 +158,8 @@ internal static class FileStatusCode
     /// <summary>54: a READ, WRITE or REWRITE that requests a record lock was refused because this file connector holds
     /// the maximum number of locks (§2023:9.1.13.8 GR4; §2023:12.4.5.9.4 GR7).</summary>
     public const string ConnectorLockLimit = "54";
-    /// <summary>'90' - The first of the two implementor-defined I-O statuses this compiler defines (the other is
-    /// <see cref="CharacterWithoutByteImage"/>'s '91'; ISO §2023:9.1.13.11 GR1:
+    /// <summary>'90' - The first of the implementor-defined I-O statuses this compiler defines (the others follow;
+    /// ISO §2023:9.1.13.11 GR1:
     /// <i>"I-O status = 9x. An implementor-defined condition exists. This condition shall not duplicate any other
     /// condition specified by another I-O status value. The value of x is defined by the implementor."</i>), the
     /// LINAGE value-rule violation of §2023:13.18.34.4 GR6b: the page size is not greater than zero, or a specified
@@ -174,7 +173,7 @@ internal static class FileStatusCode
     /// exactly this, and '9' is a fatal first digit under this implementation's own determination
     /// (<c>ExceptionCatalog.IsFatalIoStatus</c>, §2023:9.1.13.1's <i>"any that begin with the digit 9 that the
     /// implementor defines as fatal"</i>), which is what Table 13's <b>Fatal</b> for EC-I-O-LINAGE requires.</para>
-    /// <para>it travels with an exception-name. §2023:9.1.13.1's status→EC correspondence would read a '9x' as
+    /// <para>It travels with an exception-name. §2023:9.1.13.1's status→EC correspondence would read a '9x' as
     /// EC-I-O-IMP, and §2023:13.18.34.4 GR6b 2 names EC-I-O-LINAGE, so the connector records the name beside the
     /// status (<see cref="FileConnector.IoConditionName"/>) and the generated hook reads the pair. A status
     /// alone cannot carry a condition the status table does not list.</para></summary>
@@ -183,8 +182,8 @@ internal static class FileStatusCode
     /// <summary>'91' - the second implementor-defined I-O status (§2023:9.1.13.11 GR1; Annex A.1 item 110,
     /// docs/conformance DOC-A.1-110): a WRITE or REWRITE whose record holds a character with no byte image in
     /// the file's coded character set, a character with no byte image (above U+00FF and not HIGH-VALUE, <see cref="StorageByte.HasByte"/>) written to a
-    /// record sequential, report, relative or indexed file with no CODE-SET conversion (owner decision;
-    /// Annex A.1 item 31, DOC-A.1-31), or, on a file with one, a character the
+    /// record sequential, report, relative or indexed file with no CODE-SET conversion (Annex A.1 item 31,
+    /// DOC-A.1-31), or, on a file with one, a character the
     /// CODE-SET alphabet's coded character set does not represent (§2023:13.18.13.4 GR6 b, a character above U+007F
     /// under STANDARD-1 / STANDARD-2 / ASCII, above U+00FF under EBCDIC). One condition,
     /// one status: the file's coded character set is whichever the file is in. The statement is unsuccessful, nothing reaches

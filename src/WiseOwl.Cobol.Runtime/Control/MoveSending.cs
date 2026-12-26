@@ -22,16 +22,16 @@ namespace WiseOwl.Cobol.Runtime;
 /// <param name="Real">The value of a floating-point sender, null for a fixed-point one.</param>
 /// <param name="Approximate"><see cref="Real"/> is an engine's approximation (a function's returned value, a non-integer power;
 /// <c>NumX.Approximate</c>), not a floating-point data item's content: its value is its shortest round-trip
-/// decimal (<see cref="CobolDec.FromApproximation"/>) - 0.3, not the binary expansion 0.29999999999999998 - exactly as a local
+/// decimal (<see cref="CobolDec.FromApproximation"/>), 0.3 and not the binary expansion 0.29999999999999998, exactly as a local
 /// MOVE of the same function value edits it.</param>
-/// <param name="StorageImage">the second alphabet: the sender's representation - the UTF-16BE pairs of a USAGE
-/// NATIONAL item or value, the packed bits of a USAGE BIT one - when that is not its <paramref name="Characters"/> (one
-/// character a position) - or, for a NUMERIC function's value, which states none (§2023:15.2 4)-5), its digits
+/// <param name="StorageImage">The sender's storage representation, when that is not its <paramref name="Characters"/> (one
+/// character a position): the UTF-16BE pairs of a USAGE NATIONAL item or value, the packed bits of a USAGE BIT one, or,
+/// for a numeric function's value, which states no representation (§2023:15.2 4)-5), its digits
 /// (<see cref="NumericText.GroupDigits"/>). An elementary formal reads the characters; a plain-group formal's record is filled by §2023:14.9.25.4
 /// GR4's move, "no conversion of data from one form of internal representation to another", so it reads this image
-/// (<see cref="CobolArgAdapt.Text"/>). The activating element cannot choose between them - it does not see the formal - and
+/// (<see cref="CobolArgAdapt.Text"/>). The activating element cannot choose between them, because it does not see the formal, and
 /// the activated unit can. Null when the characters are the representation.</param>
-/// <param name="Computed">the sender is a computed NUMERIC value, which has no representation of its own: a numeric
+/// <param name="Computed">The sender is a computed numeric value, which has no representation of its own: a numeric
 /// or integer function's returned value, whose "characteristics and representation" §2023:15.4.1 leaves to the implementor and whose
 /// operational sign §2023:15.2 4)-5) gives no usage. Its cell is a number at a scale, not the storage image of a data item, so
 /// there is nothing for §2023:14.2.3 GR9's first regime to move "without conversion", and a formal that read the cell's image would
@@ -63,7 +63,7 @@ public readonly record struct MoveSending([property: GeneratedCodeCallable] stri
 
     /// <summary>The sender's exact value, for a floating-point edited receiver: a floating-point sender's
     /// binary value as the round-to-odd significand <see cref="CobolDec.FromBinary64ToOdd"/> reads it by (the manner of
-    /// <c>FloatEdit.FormatFloatStore(double, ...)</c>), and a FIXED-POINT sender's own decimal digits at its own scale
+    /// <c>FloatEdit.FormatFloatStore(double, ...)</c>), and a fixed-point sender's own decimal digits at its own scale
     /// (§2023:14.6.8.4 GR1: "the algebraic value of the sending operand"). It is never routed through binary64: the fixed
     /// value 0.3 as a double is 0.299999999999999988897769753748..., and the receiver's mask would show that noise.</summary>
     [GeneratedCodeCallable]

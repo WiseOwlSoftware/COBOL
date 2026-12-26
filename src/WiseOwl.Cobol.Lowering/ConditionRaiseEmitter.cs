@@ -37,11 +37,11 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
     private string? Selector => ctx.Element.UnitHasF3Perform ? "__EcPerform" : ctx.Element.UnitHasF3 ? "__EcDispatch" : null;
 
     /// <summary>Does <see cref="EcDispatchNode"/> call a real selector for this unit (rather than the
-    /// no-declarative constant)? Asked by the two emissions that must agree with it and with each other: the
-    /// <c>INonfatalSelector.NonfatalDispatch</c> override (ProgramEmitter, the runtime raise path's entry into the
-    /// selection) and the RESUME landing the same path needs (<see cref="EcCheckingEmitter.EmitChecked"/>). If one were
+    /// no-declarative constant)? Asked by the emissions that must agree with it and with each other: the nonfatal selector the runtime raise path
+    /// enters the selection through (the <c>INonfatalSelector.NonfatalDispatch</c> override of <c>ProgramClassEmitter</c>, a method's selector in
+    /// <c>MethodEmitter</c>) and the RESUME landing the same path needs (<see cref="EcCheckingEmitter.EmitChecked"/>). If one were
     /// emitted without the other a <c>RaiseResumeSignal</c> would have no landing site, so the condition is
-    /// spelled once here rather than at both (kb/Work PB367b).</summary>
+    /// spelled once, here.</summary>
     public bool UnitHasDispatchFunnel => ctx.Element.UnitHasF3 || ctx.Element.UnitHasF3Perform;
 
     /// <summary>The call of the selector the unit's raise sites run (<see cref="Selector"/>): a member of the unit's class, or an object-oriented method's own local function
@@ -55,8 +55,8 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
     /// abnormally", and with no handler at all "If checking for the exception condition is enabled, execution of the run unit is terminated abnormally as specified in 14.6.12". Only RESUME
     /// (NOTE 2: <c>ResumeNext</c>, or an <c>IsTransfer</c> result the landing already took) lets execution continue; a nonfatal condition continues in every case (§2023:14.6.13.1.4 3)/4)).
     /// <para>This is the one place the fatal default is decided. A raise site does not spell dispatch plus landing itself, so none is separately responsible for the termination after
-    /// it: were one to forget (the SET … ADDRESS OF PROGRAM / FUNCTION sites for the fatal EC-PROGRAM-NOT-FOUND, EC-FUNCTION-NOT-FOUND), a failed SET with checking
-    /// on and no declarative would CONTINUE the run unit while the CALL arm of the same condition terminated it.</para>
+    /// it. A site that did and left the termination out (a SET … ADDRESS OF PROGRAM or FUNCTION that raises the fatal EC-PROGRAM-NOT-FOUND or EC-FUNCTION-NOT-FOUND, say) would, with
+    /// checking on and no declarative, continue the run unit where the CALL arm of the same condition terminates it.</para>
     /// <para><paramref name="ecName"/> builds the raised level-3 exception-name wherever the selection reads it; <paramref name="terminate"/> builds the statement that terminates the run unit
     /// (normally <see cref="FatalTermination"/>), or is null for a nonfatal condition (prefer <see cref="RaiseCondition"/>, which takes the fatality from Table 13);
     /// <paramref name="fatal"/> builds the test that the condition is fatal, for a site whose name, and so its fatality, is chosen at run time (the GOBACK … RAISING pickup's propagated flag);
@@ -110,10 +110,11 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
         : dispatch.InArgumentEvaluation ? B.Call(RuntimeRefs.ExceptionState.ArgumentObjectOutcomeOf, null, selected)
         : B.Call(RuntimeRefs.ExceptionState.ObjectOutcomeOf, null, selected);
 
-    /// <summary>The one rendering of automatic propagation of an unhandled fatal condition (ISO §2023:14.6.13.1.3 GR6; the §2023:7.3.21.4 GR2 effect of <c>&gt;&gt;PROPAGATE ON</c>): stage the
+    /// <summary>The raise site's rendering of automatic propagation of an unhandled fatal condition (ISO §2023:14.6.13.1.3 GR6; the §2023:7.3.21.4 GR2 effect of <c>&gt;&gt;PROPAGATE ON</c>): stage the
     /// condition as the LAST exception for the activator (<c>ExceptionState.StageAutomaticPropagation</c>, which excludes EC-FLOW-GLOBAL-EXIT and EC-FLOW-GLOBAL-GOBACK) and return as a GOBACK
-    /// does: <c>ProgramReturn</c> from a called program or function, <c>MethodReturn</c> from a method. Null when the element is not under PROPAGATE ON (GR4's default). Its callers are the
-    /// fatal defaults: <see cref="Select"/> and the generated <c>__IoCheckEc</c> (the EC-I-O arm, which §2023:14.6.13.1.3 3) sends on to the same rules).</summary>
+    /// does: <c>ProgramReturn</c> from a called program or function, <c>MethodReturn</c> from a method. Null when the element is not under PROPAGATE ON (GR4's default). Its caller is the
+    /// fatal default of <see cref="Select"/>. The generated <c>__IoCheckEc</c> (<see cref="DeclarativeDispatchEmitter.EmitIoCheckEc"/>) states the same
+    /// propagation itself for the EC-I-O arm, which §2023:14.6.13.1.3 3) sends on to the same rules.</summary>
     private EmitStmt? PropagationReturn(Func<EmitExpr> ecName)
     {
         if (ctx.Element.Propagation is not { } propagation) return null;

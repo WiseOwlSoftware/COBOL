@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// name at run time, and the rule localises the raise in the ACTIVATING runtime element, "an exception condition
 /// is raised in the activating runtime element if checking for that exception condition is enabled in the
 /// activating runtime element". So the ACTIVATING statement has to carry its own per-condition checking state
-/// into the run, and this is that carrier. (The compiler never asks the callee's TURN state at
-/// bind time instead, which is a different element's answer.)</para>
+/// into the run, and this is that carrier. (The callee's TURN state at bind time would not do: it
+/// is a different element's answer.)</para>
 ///
 /// <para><b>The encoding is the directive stream, not the answer set.</b> A profile is the ordered
 /// <c>(exception-name, on)</c> prefix of the element's TURN directives that governs the statement (exactly what
@@ -97,7 +97,7 @@ public sealed class EcCheckingProfile
     }
 
     /// <summary>Is checking for level-3 <paramref name="level3"/> enabled at the statement this profile
-    /// describes? The LAST directive covering the name wins (§2023:7.3.25.4 GR6/GR8, enabled/disabled "until" the
+    /// describes? The last directive covering the name wins (§2023:7.3.25.4 GR6/GR8, enabled/disabled "until" the
     /// next toggle); no covering directive is the GR1 default, disabled.</summary>
     public bool Enabled(string? level3)
     {
@@ -109,6 +109,6 @@ public sealed class EcCheckingProfile
     }
 
     /// <summary>True when no directive governs the site at all: the emitter's zero-scaffolding gate (an
-    /// activating statement in an element with no TURN emits the same text it always did).</summary>
+    /// activating statement in an element with no TURN gets no checking scaffolding).</summary>
     public bool IsEmpty => _events.Length == 0;
 }

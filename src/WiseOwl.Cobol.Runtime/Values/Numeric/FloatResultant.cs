@@ -11,24 +11,24 @@ namespace WiseOwl.Cobol.Runtime;
 /// either. So every mode applies here exactly as it does at a decimal scale, rule 10 "If the TRUNCATION phrase is
 /// specified or implied, and the arithmetic value cannot be represented exactly in the resultant identifier, the
 /// arithmetic value is rounded to the nearest value nearer to zero that can be represented in the resultant
-/// identifier" (cite.py-verified), rule 8's TOWARD-GREATER, rule 9's TOWARD-LESSER, rule 3's AWAY-FROM-ZERO, the three
+/// identifier", rule 8's TOWARD-GREATER, rule 9's TOWARD-LESSER, rule 3's AWAY-FROM-ZERO, the three
 /// nearest-* tie rules (4, 5, 6), and rule 7's PROHIBITED, "the EC-SIZE-TRUNCATION exception condition is set to
-/// exist, the size error condition exists, and the content of the resultant identifier is unchanged"
-/// (cite.py-verified). The store is not a bare IEEE round-to-nearest-even cast whatever the phrase says, which with
-/// implied TRUNCATION would store 0.1 into a FLOAT-SHORT as 0.10000000149 (farther from zero than the value.</para>
-/// <para>the capacity half is §2023:14.7.5 case 3) "if, after radix point alignment and any applicable rounding
+/// exist, the size error condition exists, and the content of the resultant identifier is unchanged".
+/// The store is therefore not a bare IEEE round-to-nearest-even cast, which under
+/// implied TRUNCATION would store 0.1 into a FLOAT-SHORT as 0.10000000149 (farther from zero than the value).</para>
+/// <para>The capacity half is §2023:14.7.5 case 3: "if, after radix point alignment and any applicable rounding
 /// specifications, the result of an arithmetic statement is further from zero than permitted for the associated
-/// resultant data item" (cite.py-verified). For a binary format that is ISO/IEC 60559's overflow: the value
+/// resultant data item". For a binary format that is ISO/IEC 60559's overflow: the value
 /// rounded under the mode with an unbounded exponent exceeds the format's largest finite magnitude. So a value
 /// just past <c>MaxValue</c> truncates back to <c>MaxValue</c> and fits (exactly as 9.99 truncates to 9.9 in a
 /// <c>PIC 9V9</c>), while the same value rounded AWAY-FROM-ZERO is the size error (the exponent, not the
-/// significand, is a binary format's "integer part".</para>
-/// <para>the OTHER END is case 4) a nonzero result "nearer to zero than permitted for the associated resultant data
-/// item" (cite.py-verified): ISO/IEC 60559's underflow, taken as the value that the mode rounds to ZERO, since a subnormal
+/// significand, is a binary format's "integer part").</para>
+/// <para>The other end is case 4: a nonzero result "nearer to zero than permitted for the associated resultant data
+/// item": ISO/IEC 60559's underflow, taken as the value that the mode rounds to zero, since a subnormal
 /// is a value the format holds. Which editions, resultants and statements make it a size error is the compiler's question
 /// (<c>FloatUnderflow</c>), handed to the checked forms as <c>underflowIsSizeError</c>; the unchecked landing stores the
 /// zero.</para>
-/// <para>the ARITHMETIC VALUE is the one the carrier holds: a scaled <see cref="Int128"/>/<see cref="UInt128"/> or
+/// <para>The arithmetic value is the one the carrier holds: a scaled <see cref="Int128"/>/<see cref="UInt128"/> or
 /// an SDIDI is exact, and is converted in one rounding (never through a binary64 first, a double rounding lands
 /// a value just above a binary32 midpoint on the even side); a binary64 intermediate is the value
 /// native arithmetic produced (docs/conformance DOC-A.1-123, an expression whose resultant set is all floating-point
@@ -37,7 +37,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para>A non-finite value (NaN, ±Infinity) transfers unchanged and is never the size error: it is not a result
 /// that is "further from zero" than a finite one, it is the §2023:14.6.13.2 GR3 EC-DATA-NOT-FINITE content its
 /// sending read already answers for (docs/conformance DOC-A.1-70).</para>
-/// <para>cost: a binary64 intermediate into a binary64 resultant is an identity; every other landing is the
+/// <para>Cost: a binary64 intermediate into a binary64 resultant is an identity; every other landing is the
 /// nearest binary64 (<see cref="CobolFloat.ScaledToDouble"/>, one IEEE divide, or a decimal parse past 2^53) plus
 /// at most four exact comparisons, which ride <see cref="CobolFloat.TryExactScaled"/>'s allocation-free carrier
 /// path for every PICTURE-shaped scale; the tie test is integer arithmetic.</para>
@@ -79,7 +79,7 @@ public static class FloatResultant
         return Admits(o, mode, underflowIsSizeError);
     }
 
-    /// <summary>The unchecked landing of an exact UNSIGNED-wide scaled value (a 16-byte unsigned COMP-5 operand,
+    /// <summary>The unchecked landing of an exact unsigned-wide scaled value (a 16-byte unsigned COMP-5 operand,
     /// whose container range reaches 2^128 − 1).</summary>
     [GeneratedCodeCallable]
     public static double FromUnsignedScaled(UInt128 unscaled, int scale, CobolRounding mode, bool single) =>
@@ -110,7 +110,7 @@ public static class FloatResultant
 
     /// <summary>The unchecked landing of an exact native value (<see cref="CobolExact"/>) - every digit of it, on
     /// whichever form holds it: a float item's 41-digit binary expansion lands as the item (the SDIDI's 34-digit image of it, truncated,
-    /// sat one binary64 below), and a value past the 256-bit form lands from its arbitrary-precision integer. An engine's approximation
+    /// would sit one binary64 below), and a value past the 256-bit form lands from its arbitrary-precision integer. An engine's approximation
     /// that entered the exact lane (<see cref="CobolExact.FromApproximation"/>) lands as the binary64 it is.</summary>
     [GeneratedCodeCallable]
     public static double FromExact(CobolExact v, CobolRounding mode, bool single) =>
@@ -124,10 +124,10 @@ public static class FloatResultant
         return Admits(o, mode, underflowIsSizeError);
     }
 
-    // ── The RAISING forms: the third caller shape, an expression with no SIZE ERROR phrase to offer and no
+    // ── The raising forms: the third caller shape, an expression with no SIZE ERROR phrase to offer and no
     //    arithmetic statement to hang a flag on, compiled when EC-SIZE-TRUNCATION checking is enabled at the
-    //    activating statement (§2023:14.7.5 case 3 + no-phrase rule 4; the float twin of FixedPointStore.StoreOrRaise). Its live
-    //    callers are the §2023:14.2.3 GR9/GR10 argument crossings ("a COMPUTE statement without the ROUNDED phrase" into
+    //    activating statement (§2023:14.7.5 case 3 + no-phrase rule 4; the float twin of FixedPointStore.StoreOrRaise). Callers
+    //    include the §2023:14.2.3 GR9/GR10 argument crossings ("a COMPUTE statement without the ROUNDED phrase" into
     //    a floating-point formal) on the CALL lane (CobolArgAdapt.LandForFormal) and the INVOKE lane.
     //   ──
 
@@ -141,7 +141,7 @@ public static class FloatResultant
     public static double FromScaledOrRaise(Int128 unscaled, int scale, CobolRounding mode, bool single, bool underflowIsSizeError) =>
         TryFromScaled(unscaled, scale, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single, underflowIsSizeError);
 
-    /// <summary>The raising landing of an exact UNSIGNED-wide scaled value.</summary>
+    /// <summary>The raising landing of an exact unsigned-wide scaled value.</summary>
     [GeneratedCodeCallable]
     public static double FromUnsignedScaledOrRaise(UInt128 unscaled, int scale, CobolRounding mode, bool single, bool underflowIsSizeError) =>
         TryFromUnsignedScaled(unscaled, scale, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single, underflowIsSizeError);
@@ -338,7 +338,7 @@ public static class FloatResultant
             ? CompareScaled(c, Scale, (Int128)Mag, half: false)
             : CompareScaled(c * 0.5, Scale, (Int128)(Mag >> 1), half: (Mag & 1) != 0);
 
-        /// <summary>|V| ≥ 2^1024 — compared as 2^1023 against |V|/2, both of which the arithmetic here holds.</summary>
+        /// <summary>|V| ≥ 2^1024, compared as 2^1023 against |V|/2, both of which the arithmetic here holds.</summary>
         public bool AtLeastTwoTo1024() =>
             CompareScaled(Math.ScaleB(1.0, 1023), Scale, (Int128)(Mag >> 1), half: (Mag & 1) != 0) <= 0;
 

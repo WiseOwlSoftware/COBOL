@@ -121,8 +121,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
     /// branches on the at-end condition. After an unsuccessful read the record area's content is spec-UNDEFINED
     /// (§2023:14.9.30.4 GR18 "unless otherwise specified…"); WiseOwl COBOL's documented refinement is that the area is
     /// unchanged (the store sits in the success branch only) extending the spec's own rule for every other
-    /// unsuccessful I-O verb (REWRITE GR14 / WRITE GR15 / DELETE GR8 / START GR2 all say "unaffected"). The
-    /// legacy's LOW-VALUE fill there was a byte-engine artifact (ST146A's golden is re-baselined over it).
+    /// unsuccessful I-O verb (REWRITE GR14 / WRITE GR15 / DELETE GR8 / START GR2 all say "unaffected").
     /// <para>The one exception is §2023:9.1.13.6 GR4b's '34': the READ is unsuccessful because of what
     /// the landed record's OCCURS DEPENDING ON item says, so the verdict is known only after the record has landed in
     /// the area (<see cref="OdoRecordExceedsMaximum"/>) and the area then holds that record. Its content after an
@@ -186,7 +185,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
             if (io.EmitStoreFileStatus(rd.File) is { } statusStore) arm.Add(statusStore);
             // A successful READ runs the EC hook too: a '0x' status (04, 06, 09 …) is
             // EC-I-O-WARNING (§2023:9.1.13.1) and, with it enabled (§2023:7.3.25.4 GR4), a WHEN / USE handles it and the NOT
-            // phrase below is not executed (§2023:14.6.13.1.4 2)/3). OPEN and the keyed verbs already did.
+            // phrase below is not executed (§2023:14.6.13.1.4 2)/3), as for OPEN and the keyed verbs.
             arm.AddRange(io.EmitUseHook(rd.File, "READ", out var hook, atEndHandled: rd.AtEnd is not null, successArm: true));
             // READ … INTO is READ then MOVE THE CURRENT RECORD to the target (ISO §2023:14.9.30.4 GR4b): the
             // move is bound, its sender the record sliced to the §2023:13.18.43.4 GR16 byte count
@@ -235,7 +234,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
     }
 
     /// <summary>Make the current record available in one out-of-line record (D-FRA), the
-    /// receiving inverse of <see cref="RecordAreaImage.SendImage"/>'s out-of-line arms, arm for arm: a
+    /// receiving inverse of <see cref="RecordAreaImage.SendImageExpr"/>'s out-of-line arms, arm for arm: a
     /// variable-length group decomposes the contiguous record (§2023:8.5.1.11.2) through its generated
     /// <c>FromContiguousImage</c>; a dynamic-length record takes the record as its new content (§2023:8.5.1.10.4,
     /// "the new value becomes the content of the item", truncated on the right at its maximum; a NATIONAL one
@@ -252,7 +251,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
         if (item.IsDynamicLength)
         {
             // §2023:12.3.7.4 GR18 / GR19: a record that names a DYNAMIC LENGTH STRUCTURE holds its data between its length field and its delimiter, and the structure itself
-            // says where the data ends, the exact inverse of RecordAreaImage.SendImage's elementary arm. The data is then the item's image.
+            // says where the data ends, the exact inverse of RecordAreaImage.SendImageExpr's elementary arm. The data is then the item's image.
             var structure = RecordLayout.StructureOf(item);
             var statements = ImmutableArray.CreateBuilder<EmitStmt>();
             EmitExpr data = currentRecord;
@@ -279,7 +278,11 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
         return [];
     }
 
-    /// <summary>The C# CONDITION "the record the READ just landed is made too long by its OCCURS DEPENDING ON item",
+    private static readonly PrimitiveType Str = new(Primitive.String);
+    private static readonly PrimitiveType Int = new(Primitive.Int32);
+    private static readonly PrimitiveType Flag = new(Primitive.Boolean);
+
+    /// <summary>The C# condition "the record the READ just landed is made too long by its OCCURS DEPENDING ON item",
     /// or null when the rule has nothing to ask. §2023:9.1.13.6 GR4b: <i>"A READ statement is
     /// unsuccessfully executed because the records are variable in length because of an OCCURS DEPENDING ON clause
     /// in the record in the associated record description entry and the associated DEPENDING ON item contains a
@@ -290,18 +293,15 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
     /// implied by the file description entry" is the file's maximum record size (<see cref="FileModel.VaryMax"/>
     /// for a variable-length file, else <see cref="FileModel.RecordWidth"/>, which an explicit
     /// <c>RECORD CONTAINS</c> raises above the largest description). The test is therefore a compile-time constant
-    /// LIMIT on the count, the largest <c>n</c> whose size still fits, so the emitted code is one comparison of the
+    /// limit on the count, the largest <c>n</c> whose size still fits, so the emitted code is one comparison of the
     /// DEPENDING ON item against a literal.
     /// <para>Determination (docs/conformance D-ODO2): the rule speaks of "THE record in the associated record
     /// description entry", one description. A file description with several record descriptions (implicit
     /// redefinitions of one area, §2023:13.18.33.4 GR3) has no one description the READ is associated with, and
     /// evaluating a description's count over bytes that belong to another record type would reject every legal
     /// record of the other types, so the rule is asked of a file with exactly one record description. The
-    /// DEPENDING ON item may lie in the record or outside it; it is read AFTER the record has landed, which is the
+    /// DEPENDING ON item may lie in the record or outside it; it is read after the record has landed, which is the
     /// only moment a count carried in the record has a value.</para></summary>
-    private static readonly PrimitiveType Str = new(Primitive.String);
-    private static readonly PrimitiveType Int = new(Primitive.Int32);
-    private static readonly PrimitiveType Flag = new(Primitive.Boolean);
 
     private EmitExpr? OdoRecordExceedsMaximum(FileModel file)
     {

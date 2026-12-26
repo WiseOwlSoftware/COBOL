@@ -16,7 +16,7 @@ using Core = CobolParserCore;
 /// SEQUENCE of statements is this one in, and where? ISO states three rules over that axis, §2023:14.9.14.3 SR1
 /// (a bare EXIT is a sentence by itself, the only sentence in its paragraph), §2023:14.9.17.3 SR2 (a Format 1 GO TO is
 /// the last statement of its consecutive sequence of imperative statements) and §2023:14.9.42.3 SR1 (STOP is the last
-/// statement of its block), and each was accepted silently, because the binder had no place to ask.
+/// statement of its block).
 ///
 /// <para><b>A sequence of statements and a consecutive sequence of imperative statements are different things</b>.
 /// §2023:14.5.1: "Any statement with a conditional phrase that is not terminated by its explicit scope
@@ -122,7 +122,7 @@ internal static partial class PlacementRules
 {
     /// <summary>One placement rule over the statement sequence: the descriptor it reports, the rule as the
     /// diagnostic quotes it, and the predicate, null when the position is legal, else why it is not.
-    /// <paramref name="Construct"/> names the constructs.json row of a statement that exists only in some editions;
+    /// <paramref name="Construct"/> names the construct-registry row (<see cref="Constructs"/>) of a statement that exists only in some editions;
     /// where the row is not available the edition gate (COBOL0902) is the whole answer and the rule is not asked.</summary>
     private sealed record SequenceRule(
         DiagnosticDescriptor Descriptor, string Cite, string Shall, Func<StatementPosition, string?> Violation,
@@ -156,7 +156,7 @@ internal static partial class PlacementRules
         "If a STOP statement appears in a consecutive sequence of imperative statements within a sentence, it shall "
         + "appear as the last statement in that sequence";
 
-    /// <summary>§2023:14.9.14.3 SR1: Format 1 only: a sentence by itself AND the only sentence of its paragraph.</summary>
+    /// <summary>§2023:14.9.14.3 SR1: Format 1 only: a sentence by itself and the only sentence of its paragraph.</summary>
     private static readonly SequenceRule ExitAlone = new(
         DiagnosticCatalog.ExitNotAlone, "ISO §2023:14.9.14.3 SR1",
         "The EXIT statement shall appear in a sentence by itself that shall be the only sentence in the paragraph "

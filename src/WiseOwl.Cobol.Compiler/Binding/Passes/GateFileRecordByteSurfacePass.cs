@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The GateFileRecordByteSurface pass: row 24 of the per-unit resolve pipeline (FilesResolved to FileRecordsScreened).
+/// The GateFileRecordByteSurface pass of the per-unit resolve pipeline (FilesResolved to FileRecordsScreened).
 /// </summary>
 internal sealed class GateFileRecordByteSurfacePass : IBindPass
 {
@@ -25,15 +25,15 @@ internal sealed class GateFileRecordByteSurfacePass : IBindPass
     /// <inheritdoc/>
     public PassFacility Serves => PassFacility.Files;
 
-    /// <summary>The byte-surface gate for FILE records, the third caller of <see cref="RedefinesClassLayout.ByteWindowResidueOf"/>
+    /// <summary>The byte-surface gate for FILE records, the third caller of <see cref="RedefinesClassLayout.ByteWindowResidueOf"/>.
     /// An FD/SD record area is written
     /// to and read from a physical file as a run of BYTES (ISO §2023:14.9.30.4 GR14/GR15 state the short/long-record
     /// rules over "the number of bytes in the record"), and the generated <c>AsImage()</c>/<c>FromImage()</c> pair
     /// is that byte layout, so the question "can this leaf be laid out in a byte window?" is literally the one
     /// the REDEFINES classifier and the EXTERNAL/BASED cell forcer ask, and asking it in a second hand-written
-    /// form would let the national half be screened here while bit and pointer were not.
-    /// <para>The predicate currently refuses nothing (D-SLOT), so this
-    /// gate is vacuous, and it stays, for the reason the predicate's ALLOW-list direction exists: a
+    /// form would let the two answers drift apart.
+    /// <para>The predicate refuses no leaf of a record whose entries all bound (D-SLOT), so this
+    /// gate reports nothing, and it stays, for the reason the predicate's ALLOW-list direction exists: a
     /// category added to the model with no pinned representation must be refused BY NAME on every byte surface,
     /// this one included, rather than laid out as a zero-width alias. A pointer or message-tag leaf in a FILE record is
     /// not refused here either, and it is no deferral: the file carries the
@@ -41,11 +41,11 @@ internal sealed class GateFileRecordByteSurfacePass : IBindPass
     /// <c>RecordImageCapable</c> and its struct's <c>AsImage</c>/<c>FromImage</c> pair is the codec (docs/conformance A.1
     /// items 212 and 216). An object-reference leaf cannot reach a file record: §2023:13.18.57.3 SR8 and
     /// §2023:13.18.60.3 SR15 refuse it in the file section.</para>
-    /// <para>NATIONAL now rides: a national character position occupies two bytes, high-order first
+    /// <para>A national item is carried: a national character position occupies two bytes, high-order first
     /// (§2023:13.18.60.4 GR8 leaves the size to the implementor, D-N1 pins two), which the codec composes through
-    /// <c>NationalImage.Bytes</c> and decodes through <c>NationalImage.ReadWindow</c>. What the fold refuses is what
-    /// the predicate refuses everywhere else: a pointer/object-class leaf, and a leaf with no bound
-    /// representation.</para></summary>
+    /// <c>NationalImage.Bytes</c> and decodes through <c>NationalImage.ReadWindow</c>. What this gate refuses is what
+    /// the predicate refuses everywhere else: a leaf with no bound representation, or with a category that has no
+    /// pinned byte image.</para></summary>
     public void Run(DataBinder binder)
     {
         foreach (var f in binder.State.Files.Declared)

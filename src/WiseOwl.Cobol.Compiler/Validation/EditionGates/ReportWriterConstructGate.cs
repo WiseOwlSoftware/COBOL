@@ -274,7 +274,7 @@ internal sealed class ReportWriterConstructGate(ConformanceWalk walk) : Construc
     /// <summary>The page width and the omitted page limit of the RD PAGE clause. §1985:XIII.3.8.2
     /// prints <c>PAGE [LIMIT IS | LIMITS ARE] integer-1 [LINE | LINES]</c> and its phrases: integer-1 is required and
     /// there is no width; ISO/IEC 1989:2002 13.16.37.1 adds <c>integer-2 {COLS | COLUMNS}</c>, and its SR2 lets either
-    /// integer stand alone. Only PAGE is underlined in the 1985 bracket (the PDF page rendered), so <c>PAGE IS 20</c> and
+    /// integer stand alone. Only PAGE is underlined in the 1985 bracket, so <c>PAGE IS 20</c> and
     /// <c>PAGE LIMIT 20</c> are COBOL-85 and are not asked. The phrases are
     /// <see cref="CheckReportPageSubclause"/>'s.</summary>
     private void CheckReportPageClause(CobolParserCore.ReportPageClauseContext ctx)
@@ -290,7 +290,7 @@ internal sealed class ReportWriterConstructGate(ConformanceWalk walk) : Construc
 
     /// <summary>The 2002 forms of a PAGE clause phrase: §1985:XIII.3.8.2 prints
     /// <c>[HEADING integer-2] [FIRST DETAIL integer-3] [LAST DETAIL integer-4] [FOOTING integer-5]</c>, with no LAST
-    /// CONTROL HEADING phrase, no DE or CH abbreviation and no is before the integer; ISO/IEC 1989:2002 13.16.37.1 adds
+    /// CONTROL HEADING phrase, no DE or CH abbreviation and no IS before the integer; ISO/IEC 1989:2002 13.16.37.1 adds
     /// the three, its SR1 "FIRST DE is synonymous with FIRST DETAIL, LAST CH is synonymous with LAST CONTROL HEADING".
     /// Fires at most once per written phrase, naming the first 2002 form it holds.</summary>
     private void CheckReportPageSubclause(CobolParserCore.ReportPageSubclauseContext ctx)

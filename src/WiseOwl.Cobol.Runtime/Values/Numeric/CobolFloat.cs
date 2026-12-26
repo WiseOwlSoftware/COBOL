@@ -32,19 +32,19 @@ public static class CobolFloat
     /// algebraic value <c>unscaled × 10^(−scale)</c>. Two paths, both single-rounded: when the unscaled magnitude
     /// fits 2^53 and |scale| ≤ 22, both operands are exact doubles and one IEEE divide/multiply rounds once; past
     /// either bound, one decimal parse of the value's scientific text (<c>double.Parse</c> is IEEE correctly rounded
-    /// in this runtime). It replaced <c>(double)(x) / 10^scale</c> with an emit-time repeated-multiplication
-    /// divisor: exact only through 1e22, so at scale ≥ 23 the divisor sat one ulp low and a legal
-    /// <c>ASIN(|x| ≤ 1)</c> argument (§2023:15.10.3 AR2) arrived above 1.0, evaluated NaN and drew the §2023:15.3
-    /// EC-ARGUMENT-FUNCTION where §2023:15.10.4 RV1 requires an approximation of the arcsine; <c>CobolDec.ToDouble</c>'s
-    /// <c>(double)Sig * Math.Pow(10, Exp)</c> failed independently at other scales. A NEGATIVE scale (a PICTURE-P
+    /// in this runtime). Dividing <c>(double)(x)</c> by a power of ten built by repeated multiplication is not correct:
+    /// that power is exact only through 1e22, so at scale ≥ 23 the divisor sits one ulp low and a legal
+    /// <c>ASIN(|x| ≤ 1)</c> argument (§2023:15.10.3 AR2) arrives above 1.0, evaluates NaN and draws the §2023:15.3
+    /// EC-ARGUMENT-FUNCTION where §2023:15.10.4 RV1 requires an approximation of the arcsine. <c>(double)Sig * Math.Pow(10, Exp)</c>
+    /// is likewise not correctly rounded. A negative scale (a PICTURE-P
     /// trailing-scaled operand, or an SDIDI with a positive exponent) multiplies: 10^(−scale).</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double ScaledToDouble(Int128 unscaled, int scale)
     {
         if (scale == 0) return (double)unscaled;
         // The magnitude test is on the UNSIGNED magnitude: negating the signed value leaves
-        // Int128.MinValue (-2^127, a legal signed 16-byte COMP-5 value) unchanged and NEGATIVE, so it passed
-        // "≤ 2^53" and (long)unscaled kept its low 64 bits, zero. DecUnscaled.UAbs is the MinValue-safe magnitude.
+        // Int128.MinValue (-2^127, a legal signed 16-byte COMP-5 value) unchanged and negative, so it would pass
+        // "≤ 2^53" and (long)unscaled would keep its low 64 bits, zero. DecUnscaled.UAbs is the MinValue-safe magnitude.
         if (DecUnscaled.UAbs(unscaled) <= (1UL << 53) && scale is >= -22 and <= 22)
         {
             double v = (double)(long)unscaled;                 // exact: |value| ≤ 2^53
@@ -93,8 +93,7 @@ public static class CobolFloat
 
     /// <summary>The slow-path text of the scaled→binary conversions: the algebraic value <c>mantissa × 10^(−scale)</c>
     /// as <c>&lt;mantissa&gt;E&lt;−scale&gt;</c> in the invariant culture, written into <paramref name="buffer"/> (the
-    /// caller's <see cref="ScientificTextCapacity"/> stack buffer) so the parse allocates nothing (it
-    /// replaced three intermediate strings per conversion; the witness is
+    /// caller's <see cref="ScientificTextCapacity"/> stack buffer) so the parse allocates nothing (the witness is
     /// <c>tests/WiseOwl.Cobol.Benchmarks/Numeric/ScaledFloatBenchmarks.cs</c>). Only the 128-bit carriers reach it,
     /// which is what bounds the buffer.</summary>
     private static ReadOnlySpan<char> ScientificText<T>(T mantissa, int scale, Span<char> buffer)
@@ -119,12 +118,12 @@ public static class CobolFloat
     /// <summary>The one way generated code materializes a float from its interchange bits (ISO §2023:14.9.39.4 rules
     /// 33-35, the SET Format-15 canonical values). An opaque call, deliberately: a
     /// <c>BitConverter.Int32BitsToSingle(&lt;constant&gt;)</c> written inline in the generated C# is a JIT
-    /// constant, and RyuJIT carries a floating constant as a <c>double</c>, so an optimized build folded the
-    /// binary32 signaling NaN <c>0x7F800001</c> through a binary32 → binary64 conversion and stored the quiet
-    /// <c>0x7FC00001</c> (measured: Release, x64, .NET 10; the unoptimized build kept the bits). No arithmetic and
+    /// constant, and RyuJIT carries a floating constant as a <c>double</c>, so an optimized build folds the
+    /// binary32 signaling NaN <c>0x7F800001</c> through a binary32 → binary64 conversion and stores the quiet
+    /// <c>0x7FC00001</c> (measured: Release, x64, .NET 10; the unoptimized build keeps the bits). No arithmetic and
     /// no conversion can reach the bits through a <see cref="MethodImplOptions.NoInlining"/> call whose argument
     /// is an integer, so rule 35's "canonical representation of a signaling NaN" survives by construction, not
-    /// by the JIT's current folding policy. The binary64 twin is not affected today and takes the same shape so
+    /// by the JIT's current folding policy. The binary64 twin is not affected and takes the same shape so
     /// there is one mechanism, not a width-dependent pair.</summary>
     [GeneratedCodeCallable]
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
@@ -224,25 +223,22 @@ public static class CobolFloat
 
     /// <summary>The checked store of a MOVE algebraic value that is a STANDARD-DECIMAL intermediate into a float
     /// receiver (ISO §2023:14.9.25.4 GR6d.4a).
-    /// <para>The test is on the algebraic VALUE, which means it must hold the <see cref="CobolDec"/>, after
-    /// <see cref="CobolDec.ToDouble"/> the magnitude is gone. An SDIDI reaches ±9.999…E+6144, twenty decades past
-    /// binary64 and 6100 past binary32, so <c>MOVE 1.0E+400 TO F</c> collapsed to ±Infinity at the conversion and
-    /// both float arms then failed to notice: the double arm was a bare cast on the premise that "a double receiver
-    /// cannot overflow from a finite double" (true, but the sender reaching it stopped being a finite double), and
-    /// <see cref="StoreSingleChecked(double)"/>'s finite-source guard was already false. GR6 d)4.a requires the
+    /// <para>The test is on the algebraic value, which means it must hold the <see cref="CobolDec"/>: after
+    /// <see cref="CobolDec.ToDouble"/> the magnitude is gone. An SDIDI reaches ±9.999…E+6144, far past
+    /// binary64 and binary32, so converting <c>1.0E+400</c> first would give ±Infinity, which neither a bare cast to a double receiver
+    /// nor <see cref="StoreSingleChecked(double)"/>'s finite-source guard would report. GR6 d)4.a requires the
     /// fatal EC-DATA-OVERFLOW here: "If the algebraic value of the sending operand is farther from zero than is
     /// permitted by the usage specifications of the receiving data item, the EC-DATA-OVERFLOW exception condition
-    /// is set to exist, and the content of the receiving data item is undefined" (cite.py-verified).</para>
-    /// <para>A <see cref="CobolDec"/> has no infinity, so <c>IsInfinity</c> on the CORRECTLY-ROUNDED conversion is
+    /// is set to exist, and the content of the receiving data item is undefined".</para>
+    /// <para>A finite <see cref="CobolDec"/> is not an infinity, so <c>IsInfinity</c> on the correctly rounded conversion is
     /// exactly "farther from zero than the usage permits", a value between the receiver's maximum and the next
     /// representable magnitude rounds back to that maximum and is not an overflow, which a
     /// <c>&gt; MaxValue</c> comparison would get wrong.</para>
-    /// <para>scope. GR6 d)4.a binds a receiver "described with a standard floating-point usage": FLOAT-BINARY-32
+    /// <para>Scope. GR6 d)4.a binds a receiver "described with a standard floating-point usage": FLOAT-BINARY-32
     /// and FLOAT-BINARY-64 here (§2023:13.18.60.4 GR14/GR15). For COMP-1/COMP-2/FLOAT-SHORT/FLOAT-LONG/FLOAT-EXTENDED
     /// §2023:14.6.8.3 GR1 instead says "the implementor specifies any exception conditions that might be set to
-    /// exist during data conversion" (cite.py-verified), and WiseOwl COBOL's determination is the SAME condition:
-    /// one rule for every float receiver, published in docs/conformance. The single-precision arm has raised it for
-    /// COMP-1 since D21, so this makes the family consistent rather than adding a second regime.</para></summary>
+    /// exist during data conversion", and WiseOwl COBOL's determination is the same condition:
+    /// one rule for every float receiver, published in docs/conformance.</para></summary>
     [GeneratedCodeCallable]
     public static double StoreChecked(CobolDec src, bool single)
     {
@@ -261,7 +257,7 @@ public static class CobolFloat
     public static double StoreExactChecked(CobolExact src, bool single) =>
         !src.IsNonFinite(out double content) ? StoreChecked(src.Image, single) : single ? StoreSingleChecked(content) : content;
 
-    /// <summary>The sign of a ZERO a MOVE stores into a floating-point item: "When a signed numeric item is the receiving item, the sign of
+    /// <summary>The sign of a zero a MOVE stores into a floating-point item: "When a signed numeric item is the receiving item, the sign of
     /// the numeric value shall be represented in the receiving operand" (§2023:14.9.25.4 GR6d.2.a; §1985:VI.6.19.4 GR4b.1 "the sign of the
     /// sending operand is placed in the receiving item"), and ISO/IEC 60559 represents the sign of a zero. <paramref name="stored"/> is
     /// the converted value and <paramref name="senderNegative"/> the sender's sign; a non-zero value has its own.</summary>
@@ -275,32 +271,31 @@ public static class CobolFloat
     // ── The one binary64 → scaled-integer landing ────────────────────────────────────────────
 
     /// <summary>The exact value of a finite binary64 at <paramref name="scale"/> fraction digits, rounded per
-    /// <paramref name="mode"/>, WHEN that value fits the <see cref="Int128"/> carrier: the one landing every
+    /// <paramref name="mode"/>, when that value fits the <see cref="Int128"/> carrier: the one landing every
     /// float→fixed transfer is defined by. ISO §2023:14.6.8.2 GR1 makes it a rule and not a
     /// latitude: "If the sending operand is an intermediate data item or a data item described with a standard
-    /// floating-point usage, the value is treated as if it had been converted to a fixed-point value"
-    /// (cite.py-verified), the VALUE, which for a binary64 is the exact ±man·2^exp it holds and always a
+    /// floating-point usage, the value is treated as if it had been converted to a fixed-point value":
+    /// the value, which for a binary64 is the exact ±man·2^exp it holds and always a
     /// terminating decimal, never a re-rounded surrogate for it. Rule 2 leaves a FLOAT-SHORT/-long/-extended
     /// sender's conversion to the implementor ("the implementor defines the manner in which the value is
-    /// converted to a fixed-point value", cite.py-verified) and WiseOwl COBOL's determination is that same exact
-    /// conversion: one rule for every float sender rather than two regimes.
-    /// <para>Why not <c>v * 10^scale</c> IN BINARY64, which is what this replaced. That product is itself a
-    /// rounded double once |v|·10^scale passes 2^53, so the landing answered with a value the sender never held —
-    /// and the two entry points rounded that surrogate at different scales, which is how one returned value
-    /// reached two receivers differently: <c>MOVE FUNCTION TAN(x) TO PIC S9(28)V99</c> stored 16331239353195368.96
-    /// where <c>COMPUTE</c> of the same call stored 16331239353195369.92 and the returned value is exactly
-    /// 16331239353195370. §2023:15.4.1, "the returned value is the same for all instances of a given function within a
+    /// converted to a fixed-point value") and WiseOwl COBOL's determination is that same exact
+    /// conversion: one rule for every float sender.
+    /// <para>Why not <c>v * 10^scale</c> in binary64: that product is itself a
+    /// rounded double once |v|·10^scale passes 2^53, so the landing would answer with a value the sender never held,
+    /// and two transfers that rounded that surrogate at different scales could deliver one returned value
+    /// to two receivers differently (for example 16331239353195368.96 and 16331239353195369.92 where the returned value is exactly
+    /// 16331239353195370). §2023:15.4.1, "the returned value is the same for all instances of a given function within a
     /// single execution of the runtime element so long as the value and order of the arguments, the collating
-    /// sequence, and the locale are unchanged" (cite.py-verified), cannot survive two transfers that disagree,
-    /// and its NATIVE latitude is over "the characteristics and representation of the returned value", not over
+    /// sequence, and the locale are unchanged", cannot survive two transfers that disagree,
+    /// and its native latitude is over "the characteristics and representation of the returned value", not over
     /// two different transfers of one representation into one receiver.</para>
-    /// <para>the fast path is a predicate with a proof, not a magnitude guess. A finite double is ±man·2^exp
+    /// <para>The fast path is a predicate with a proof, not a magnitude guess. A finite double is ±man·2^exp
     /// exactly with man &lt; 2^53 (<see cref="CobolBig.SplitBinary64"/>), so v·10^scale = ±man·5^scale·2^(exp+scale): one
     /// integer multiply and one shift, both exact in the carrier whenever man·5^scale fits it. man &lt; 2^53 and
     /// 5^31 &lt; 2^72 give man·5^scale &lt; 2^125 &lt; 2^127 for every scale ≤ 31, which covers every PICTURE
     /// fraction, since §2023:13.18.40.3 SR14 caps a PICTURE at 31 digit positions ("For data items of category
     /// numeric, and for fixed-point data items of category numeric-edited, the number of digit positions described
-    /// by character-string-1 shall range from 1 through 31", cite.py-verified). A wider scale, a shift
+    /// by character-string-1 shall range from 1 through 31"). A wider scale, a shift
     /// past the carrier, or a negative scale (a trailing-P receiver, whose 5^|scale| is a divisor) falls to the
     /// same expansion over arbitrary precision (<see cref="CobolBig.TryLandBinary64"/>). No binary64 multiply is left anywhere in the landing.</para>
     /// <para>ROUNDING MODE PROHIBITED is never landed cut: an inexact value raises
@@ -410,8 +405,8 @@ public static class CobolFloat
     /// value's exact decimal expansion keeps supplying the low-order digits (<see cref="CobolBig.LowOrderDigitsOfBinary64"/>), never a
     /// saturation sentinel, which has no capacity check downstream to expose it. A non-finite value (NaN, ±Infinity,
     /// EC-DATA-NOT-FINITE at the sending read under checking, §2023:14.6.13.2 GR3; with checking off the receiving
-    /// operand's disposition is the implementor's, §2023:14.6.13.1.3 GR8) lands as ZERO: not a number, no digits, the
-    /// disposition <see cref="ToScaled"/> already gave NaN. Under <see cref="CobolRounding.Prohibited"/> it IS <see cref="ToScaled"/>: no fixed-point resultant
+    /// operand's disposition is the implementor's, §2023:14.6.13.1.3 GR8) lands as zero: not a number, no digits, the
+    /// disposition <see cref="ToScaled"/> gives NaN. Under <see cref="CobolRounding.Prohibited"/> it is <see cref="ToScaled"/>: no fixed-point resultant
     /// represents an infinity or a value past the carrier exactly, so rule 7 of §2023:14.7.4.3 keeps the resultant instead.</summary>
     [GeneratedCodeCallable]
     public static Int128 ToScaledUnchecked(double v, int scale, CobolRounding mode)
@@ -440,8 +435,8 @@ public static class CobolFloat
     // float item. §2023:15.4 gives a function one returned value ("a returned value in a temporary elementary data item")
     // and §2023:15.4.1 leaves its representation to the implementor: EXP10(-6) is 9.99999999999999955E-7 as a binary
     // expansion and 0.000001 as the approximation, and the operand lift beside an operator
-    // (NumericRenderer.LiftApproximation) has always read the second, so a bare `COMPUTE R = FUNCTION EXP10(-6)`
-    // stored 0.000000 where `COMPUTE R = 0 + FUNCTION EXP10(-6)` stored 0.000001. These three are the twins of the
+    // (NumericRenderer.LiftApproximation) reads the second, so landing a bare `COMPUTE R = FUNCTION EXP10(-6)` by the
+    // expansion would store 0.000000 where `COMPUTE R = 0 + FUNCTION EXP10(-6)` stores 0.000001. These three are the twins of the
     // three above, one for one, and the decimal lane's ToUnscaled / ToUnscaledChecked / ToUnscaledIntermediate do
     // the rounding and the past-the-carrier disposition, so no second rounding rule or sentinel exists here. A
     // non-finite value has no decimal: it keeps its binary64 disposition (zero, or the raise), unchanged.
@@ -473,7 +468,7 @@ public static class CobolFloat
     // arithmetic is in effect and the implementor defines that the range of values allowed for the intermediate
     // data item is to be checked", which WiseOwl COBOL defines (DOC-A.1-179). The no-phrase rule 3 names the
     // condition: "farther from zero or nearer to zero than is allowed for the intermediate data item",
-    // EC-SIZE-OVERFLOW or EC-SIZE-UNDERFLOW (cite.py-verified). "Nearer to zero than allowed" is a nonzero exact
+    // EC-SIZE-OVERFLOW or EC-SIZE-UNDERFLOW. "Nearer to zero than allowed" is a nonzero exact
     // result that rounds to zero: a subnormal is a binary64 value (ISO/IEC 60559 gradual underflow), not an
     // underflow. A non-finite operand is not an operation leaving the range (a COMP-2 already holding ±Infinity
     // or NaN keeps its DOC-A.1-70 disposition) so only an operation over finite operands is checked.
@@ -499,7 +494,7 @@ public static class CobolFloat
         return r;
     }
 
-    /// <summary>An exact VALUE enters a SUM, a difference or a function of BINARY64 (docs/conformance DOC-A.1-179 (5)): as its nearest
+    /// <summary>An exact value enters a sum, a difference or a function of binary64 (docs/conformance DOC-A.1-179 (5)): as its nearest
     /// binary64. The conversion is no arithmetic operation, and §2023:14.7.5 case 5 asks what "an arithmetic operation" would cause, so a
     /// value nearer to zero than binary64 permits enters as zero and raises nothing: <c>H + R ** N</c> with R ** N = 1.0E-400 is H, as
     /// <c>FUNCTION SUM (H R ** N)</c> is. A value farther from zero than binary64 permits has no binary64, so neither has the operation
@@ -514,7 +509,7 @@ public static class CobolFloat
     public static double OperandChecked(CobolExact value, SizeChecks taken) =>
         value.IsNonFinite(out double content) ? content : InBinary64Range(value.AsBinary64(), nonzero: false, "an operand", taken);
 
-    /// <summary>The BINARY64 product with an exact operand. Where both operands have a binary64 it is <see cref="MulChecked"/>'s (the IEEE product
+    /// <summary>The binary64 product with an exact operand. Where both operands have a binary64 it is <see cref="MulChecked"/>'s (the IEEE product
     /// where <paramref name="taken"/> is none). An operand outside binary64's range is multiplied as the value it is, in the decimal
     /// intermediate (<see cref="CobolDec"/>), and the product is brought into binary64: a product of two nonzero values is nonzero, so its own
     /// size decides the condition and never the zero or the infinity its operand would have entered as. <c>R ** N * 1.0E+300</c> of
@@ -535,7 +530,7 @@ public static class CobolFloat
     [GeneratedCodeCallable]
     public static double Multiply(CobolExact a, double b, SizeChecks taken) => Multiply(b, a, taken);
 
-    /// <summary>The BINARY64 quotient with an exact operand, by the rule of <see cref="Multiply(CobolExact, CobolExact, SizeChecks)"/>. "if the
+    /// <summary>The binary64 quotient with an exact operand, by the rule of <see cref="Multiply(CobolExact, CobolExact, SizeChecks)"/>. "if the
     /// divisor in a divide operation or in a DIVIDE statement is zero" (§2023:14.7.5 case 2) asks the divisor's value: 1.0E-400 is not
     /// zero, so <c>H / R ** N</c> is EC-SIZE-OVERFLOW and not EC-SIZE-ZERO-DIVIDE.</summary>
     [GeneratedCodeCallable]
@@ -590,11 +585,10 @@ public static class CobolFloat
     }
 
     /// <summary>The checked native binary64 quotient (the twin of <c>CobolNum.Divide</c>): a zero divisor is
-    /// §2023:14.7.5 case 2, "if the divisor in a divide operation or in a DIVIDE statement is zero" (cite.py-verified),
+    /// §2023:14.7.5 case 2, "if the divisor in a divide operation or in a DIVIDE statement is zero",
     /// EC-SIZE-ZERO-DIVIDE by the no-phrase rule 2, whatever the dividend holds (a zero of either sign is zero);
-    /// then overflow, and the underflow of a nonzero dividend's quotient. Before it the floating arm rendered a bare
-    /// <c>/</c>: <c>COMPUTE FR = FL / FZ ON SIZE ERROR</c> took NOT ON SIZE ERROR and stored +Infinity.
-    ///</summary>
+    /// then overflow, and the underflow of a nonzero dividend's quotient. A bare <c>/</c> would take NOT ON SIZE ERROR for
+    /// <c>COMPUTE FR = FL / FZ ON SIZE ERROR</c> and store +Infinity.</summary>
     [GeneratedCodeCallable]
     public static double DivChecked(double a, double b, SizeChecks taken)
     {
@@ -606,8 +600,8 @@ public static class CobolFloat
     /// a zero divisor (either sign) is still §2023:14.7.5 case 2 and raises <see cref="CobolSizeError.ZeroDivide"/>: the
     /// condition exists whether or not checking is enabled, and docs/conformance DOC-A.1-70's disposition for it with
     /// checking off is abnormal termination, exactly as the scaled lane's <c>CobolNum.Divide</c> and the SDIDI lane's
-    /// <c>CobolDec.Div</c>. The bare <c>/</c> this replaced stored +Infinity, or NaN for 0/0, and
-    /// the run went on. Overflow and underflow of a nonzero divisor's quotient stay the IEEE results, as the
+    /// <c>CobolDec.Div</c>. A bare <c>/</c> would store +Infinity, or NaN for 0/0, and
+    /// let the run go on. Overflow and underflow of a nonzero divisor's quotient stay the IEEE results, as the
     /// unchecked sum, difference and product do.</summary>
     [GeneratedCodeCallable]
     public static double Div(double a, double b) => b == 0 ? throw CobolSizeError.ZeroDivide() : a / b;

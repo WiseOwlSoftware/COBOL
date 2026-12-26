@@ -68,11 +68,11 @@ internal sealed class ControlFlowConstructGate(ConformanceWalk walk) : Construct
             Check(Constructs.PerformUntilExit2023, "the PERFORM UNTIL EXIT phrase");
     }
 
-    /// <summary>A PERFORM varying-phrase whose BY phrase is OMITTED (ISO §2023:14.9.28.4 GR12, "For any BY phrase that is
-    /// omitted, the augment value is 1") is a post-1985 form (perform-varying-by-omitted-2002; VCR row 7.42):
+    /// <summary>A PERFORM varying-phrase whose BY phrase is omitted (ISO §2023:14.9.28.4 GR12, "For any BY phrase that is
+    /// omitted, the augment value is 1") is a post-1985 form (perform-varying-by-omitted-2002):
     /// §2002:14.8.27.3 GR9 states the same rule, and COBOL-85's VARYING and AFTER phrases each write BY
-    /// (§1985:VI.6.21.4 GR10d augments by "literal-2 or the value of the data item referenced by identifier-4"; the
-    /// edge is quoted). The VARYING phrase and each AFTER phrase
+    /// (§1985:VI.6.21.4 GR10d augments by "literal-2 or the value of the data item referenced by identifier-4").
+    /// The VARYING phrase and each AFTER phrase
     /// is its own BY site, so each is reported where it is written.</summary>
     private void CheckPerformVarying(CobolParserCore.PerformVaryingContext ctx)
     {
@@ -135,13 +135,13 @@ internal sealed class ControlFlowConstructGate(ConformanceWalk walk) : Construct
     private void CheckPerformStatement(CobolParserCore.PerformStatementContext ctx)
     {
         // The one Format-3 discriminator, shared with the binder (PerformFormat.IsFormat3), so the
-        // COBOL0900 gate here and the COBOL0899 staged-reject there cannot drift apart.
+        // COBOL0900 gate here and the binder cannot disagree on which PERFORM is Format 3.
         if (PerformFormat.IsFormat3(ctx))
             Check(Constructs.PerformExceptionChecking2023, "the Format-3 (exception-checking) PERFORM");
     }
 
-    /// <summary>EXIT METHOD / EXIT FUNCTION, introduced 2002 (0900 below), removed 2023 (Annex E; VCR rows
-    /// 5/6), the dual-obligation window rows; EXIT PROGRAM, archaic in 2023 (0903 warning; VCR 89).</summary>
+    /// <summary>EXIT METHOD / EXIT FUNCTION, introduced 2002 (0900 below) and removed 2023 (Annex E), so each construct
+    /// row carries both edges; EXIT PROGRAM, archaic in 2023 (0903 warning).</summary>
     private void CheckExitStatement(CobolParserCore.ExitStatementContext ctx)
     {
         if (ctx.methodKeyword() is not null)
@@ -195,7 +195,7 @@ internal sealed class ControlFlowConstructGate(ConformanceWalk walk) : Construct
     private const string TwoFormats = "Format 1 (delimited) ends in END-IF and takes statements only, and Format 2 (historic), "
         + "which takes NEXT SENTENCE, has no END-IF (ISO ";
 
-    /// <summary>NEXT SENTENCE: archaic from 2002 (§2002:G.1 item 3; 0903 warning; VCR 90).</summary>
+    /// <summary>NEXT SENTENCE: archaic from 2002 (§2002:G.1 item 3; 0903 warning).</summary>
     private void CheckNextSentenceStatement(CobolParserCore.NextSentenceStatementContext ctx)
     {
         Check(Constructs.NextSentenceArchaic2002, "the NEXT SENTENCE phrase");
@@ -233,11 +233,9 @@ internal sealed class ControlFlowConstructGate(ConformanceWalk walk) : Construct
         Check(Constructs.AlterRemoved2002, "the ALTER statement");
 
     /// <summary>The target-less <c>GO TO.</c> (ISO §2023:14.9.17; the ANSI-85 alterable GO TO, removed by 2002):
-    /// the grammar's third <c>goToStatement</c> alternative, asked of the one format classifier rather than
-    /// re-derived from optional children. The condition is not spelled
-    /// <c>procedureName().Length == 0 &amp;&amp; dataReference() is null</c> here AND, in its own words, at
-    /// <c>BindGoTo</c> and <c>AlterBindBareGoTo</c>: three copies of one format rule would let a
-    /// <c>GO TO DEPENDING</c> with no names slip between them. No shape can reach this visitor that
+    /// the grammar's third <c>goToStatement</c> alternative, asked of the one format classifier
+    /// (<c>GoToFormats.Of</c>) that the binder also uses, rather than re-derived from optional children, so the format
+    /// rule is written once. No shape can reach this check that
     /// is not one of the two printed formats or this gated legacy arm.</summary>
     private void CheckGoToStatement(CobolParserCore.GoToStatementContext ctx)
     {
@@ -252,10 +250,9 @@ internal sealed class ControlFlowConstructGate(ConformanceWalk walk) : Construct
         BooleanOperatorGate.Check(Edition, Sink, ctx.booleanExpression());
     }
 
-    /// <summary>Site: an EVALUATE selection OBJECT that is boolean-expression-2 (§2023:14.9.13.2). The
+    /// <summary>Site: an EVALUATE selection object that is boolean-expression-2 (§2023:14.9.13.2). The
     /// partial-expression object's gate is the binder's (<c>EvaluateBinder</c>'s partial-expression arm), because
-    /// three parses make that one form and only the bound symbol tells a bare class-name from identifier-2
-    ///.</summary>
+    /// three parses make that one form and only the bound symbol tells a bare class-name from identifier-2.</summary>
     private void CheckEvaluateWhenItem(CobolParserCore.EvaluateWhenItemContext ctx)
     {
         BooleanOperatorGate.Check(Edition, Sink, ctx.booleanExpression());

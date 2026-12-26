@@ -11,8 +11,8 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// The CALL AND CANCEL STATEMENTS AS EMIT-TREE nodes (ISO §2023:14.9.4, §2023:14.9.5; the InterProgramCommunication family), a function activation being a
-/// CALL's: the invocation through the run unit's program table, the EC-PROGRAM catch arms of §2023:14.9.4.4 GR3h and the exception phrases. Its arguments are
+/// The CALL and CANCEL statements as emit-tree nodes (ISO §2023:14.9.4, §2023:14.9.5; the InterProgramCommunication family), a function activation being built
+/// by CALL's machinery: the invocation through the run unit's program table, the EC-PROGRAM catch arms of §2023:14.9.4.4 GR3h and the exception phrases. Its arguments are
 /// <see cref="CallArgumentRenderer"/>'s and its tail <see cref="ActivationReturnEmitter"/>'s.
 /// </summary>
 internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, ConditionRaiseEmitter raises, OperandEvaluationEmitter operands, PtrEmitter ptr, CallArgumentRenderer arguments, ResultLengthNodes lengths, ActivationReturnEmitter returns,
@@ -56,12 +56,12 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
         stmts.AddRange(brackets.Identify(receivers));
         // §2023:14.9.4.3 SR5, SR9: receiving operands; the argument of a function is a sending one (docs/conformance D-DYNREF)
         stmts.AddRange(Tree.Places.ReferenceElements(receivers, c.IsFunction ? AccessDir.Sending : AccessDir.Receiving));
-        // §2023:14.9.4.4 GR3d's ACTIVATING half: this statement's TURN state.
+        // §2023:14.9.4.4 GR3d's activating half: this statement's TURN state.
         var length = lengths.AskLength(c.Returning);
         var invocation = b.Do(Invocation(c, argMismatchChecking: EnabledProgramNames().Contains("EC-PROGRAM-ARG-MISMATCH"), length?.Asked));
         ImmutableArray<EmitStmt> activated = length is null ? [invocation] : [length.Declaration, invocation, length.Received];
         var ecProg = EnabledProgramNames();
-        // ── §2023:14.9.4.4 GR3h/GR3i: the CALL statement's exception partition. ON EXCEPTION is the ONLY phrase that diverts a failed activation: GR3h item 1 names it,
+        // ── §2023:14.9.4.4 GR3h/GR3i: the CALL statement's exception partition. ON EXCEPTION is the only phrase that diverts a failed activation: GR3h item 1 names it,
         // and §2023:14.6.13.1.3 #1 admits only "a conditional phrase WITHOUT the NOT phrase", so a CALL with only NOT ON EXCEPTION behaves exactly like one with no phrase.
         bool hasOn = c.OnException is not null;
         bool hasPhrase = hasOn || c.NotOnException is not null;
@@ -86,7 +86,7 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
         if (called is not null) stmts.Add(b.LocalDecl(called, b.Constant(Bool, false)));
         var body = b.Block(called is null ? activated : [.. activated, b.Do(b.Store(b.LocalAt(called), b.Constant(Bool, true)))]);
         // The arms, in the one order that keeps each reachable (a narrower filter precedes a broader one): 1. enabled EC-PROGRAM-* / EC-EXTERNAL-* (status set, then the phrase,
-        // item 1, or the declaratives, item 2); 2. enabled non-EC-PROGRAM carriers (status set, then the declaratives always, item 2's second disjunct); 3. UNenabled
+        // item 1, or the declaratives, item 2); 2. enabled non-EC-PROGRAM carriers (status set, then the declaratives always, item 2's second disjunct); 3. not-enabled
         // EC-PROGRAM-* / EC-EXTERNAL-* (the phrase only, no status set: §2023:14.6.13.1.1 sets one only when checking is enabled). Anything else (any condition that escaped the
         // called program's execution) falls through to §2023:14.6.13.1 (GR3i: once the program "was successfully called" ON EXCEPTION is ignored).
         var catches = ImmutableArray.CreateBuilder<CatchClause>();
@@ -105,7 +105,7 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
             stmts.Add(b.If(b.Load(b.LocalAt(called)), b.Block(brackets.Settle(receivers))));
         else
             stmts.AddRange(brackets.Settle(receivers));   // nothing to close: marks an accessor-less bracket placed
-        // §2023:14.9.4.4 GR3i's two outcomes of a successful call are alternatives: the propagation is picked up FIRST (before either phrase body, which also keeps an
+        // §2023:14.9.4.4 GR3i's two outcomes of a successful call are alternatives: the propagation is picked up first (before either phrase body, which also keeps an
         // activation inside a phrase body from consuming this CALL's staging) and NOT ON EXCEPTION runs only when the pickup raised nothing.
         stmts.AddRange(returns.EmitActivationReturned(c, out var propagated, reportRaised: c.NotOnException is not null));
         if (callErr is not null)
@@ -114,7 +114,7 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
     }
 
     /// <summary>The test of the CALL statement's NOT ON EXCEPTION arm (<see cref="ConditionalPhrase"/> builds it), ISO §2023:14.9.4.4 GR3i: imperative-statement-2 runs only
-    /// when the program was successfully called (<paramref name="callErr"/> is false, or null when nothing can fail the activation catchably) AND no exception condition was
+    /// when the program was successfully called (<paramref name="callErr"/> is false, or null when nothing can fail the activation catchably) and no exception condition was
     /// propagated from it (<paramref name="propagated"/>, the pickup's raised flag, or null when the group emits no pickup). §2023:14.6.13.1.4 GR3 says the same from the other
     /// side: a nonfatal condition whose declarative completes normally leaves "the imperative-statement in that phrase … not executed".</summary>
     private NotPhraseNodes NotOnException(Local? callErr, Local? propagated)
@@ -261,7 +261,7 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
     }
 
     /// <summary>The citation for a program that cannot be located, at <paramref name="edition"/>: the activation boundary has no edition of its own, so the call site hands it
-    /// the citation its edition chooses for each failure the boundary detects (the runtime's <c>CallSiteRules</c>; kb/Work PB4950's decision), and nothing where that is the
+    /// the citation its edition chooses for each failure the boundary detects (the runtime's <c>CallSiteRules</c>), and nothing where that is the
     /// text the run time already writes (COBOL-2023's). COBOL-85's rule for a program that cannot be located and for one whose resources are not available is one rule,
     /// §1985:X.5.2.4 GR3; for a program already active §1985:X.5.2.4 GR15. COBOL-2002 and COBOL-2014 state the names in CALL GR3 b, c and e, COBOL-2023 in GR3b, GR3c and GR3f.</summary>
     private static string NotFoundRule(Editions.EditionInfo edition) =>
@@ -273,7 +273,7 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
         edition.CiteRule("§1985:X.5.2.4 GR3", "§2023:14.9.4.4 GR3b — EC-PROGRAM-PTR-NULL",
             y2002: "§2002:14.8.4.3 GR3b — EC-PROGRAM-PTR-NULL", y2014: "§2014:14.9.4.3 GR3b — EC-PROGRAM-PTR-NULL");
 
-    /// <summary>Whether this site describes its operands for §2023:14.9.4.4 GR3d)'s run-time CONFORMANCE check:
+    /// <summary>Whether this site describes its operands for §2023:14.9.4.4 GR3d)'s run-time conformance check:
     /// it checks EC-PROGRAM-ARG-MISMATCH, and the element it activates is not a definition this compilation group
     /// compiles (<see cref="BoundCallProgram.CalleeCompiledHere"/> false, a dynamic Format-1 CALL, a program-prototype whose
     /// details §2023:12.3.8.4 GR10 b) or c) took from a prototype or the external repository, a GR11 b) / c) function, a
@@ -326,14 +326,14 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
     /// ON EXCEPTION phrase both families, so they share one catch arm. The partition itself is
     /// <see cref="CobolCallException.IsProgramOrExternal"/>: written down once, next to the carrier, so this
     /// compile-time split and the emitted runtime filter cannot drift apart. Also the source of GR3d's
-    /// ACTIVATING-half argument-checking flag.</summary>
+    /// activating-half argument-checking flag.</summary>
     private List<string> EnabledProgramNames() =>
         EnabledCallNames().Where(CobolCallException.IsProgramOrExternal).ToList();
 
     /// <summary>The complement: enabled carriable names not in GR3h item 1's two families (today only
     /// EC-FUNCTION-NOT-FOUND, §2023:8.4.3.2.4 GR6b, a user-defined-function locate miss). These take ISO §2023:14.9.4.4
     /// GR3h item 2's second disjunct ("or if the exception condition is not one of the EC-PROGRAM exception
-    /// conditions, any applicable exception processing statements are executed") with NO ON EXCEPTION escape,
+    /// conditions, any applicable exception processing statements are executed") with no ON EXCEPTION escape,
     /// which is why they need an arm of their own rather than a share of the family arm.</summary>
     private List<string> EnabledOtherCallNames() =>
         EnabledCallNames().Where(n => !CobolCallException.IsProgramOrExternal(n)).ToList();

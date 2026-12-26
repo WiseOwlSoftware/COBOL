@@ -8,14 +8,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// was resolved to, never by re-resolving each member (which would lose the group's own subscripts).
 /// <see cref="Child"/> returns null for a storage form not wired here (the caller decides what that means for its
 /// statement).
-/// <para>Two statements walk a group this way: INITIALIZE (§2023:14.9.20.4 GR5, "a series of implicit MOVE or SET
+/// <para>Statements that walk a group this way include INITIALIZE (§2023:14.9.20.4 GR5, "a series of implicit MOVE or SET
 /// statements, each of which has an elementary data item as its receiving operand") and the comparison of two
 /// strongly-typed group items (§2023:8.8.4.2.12, "each elementary item of the first operand is compared with the
-/// corresponding elementary item of the second operand"). INITIALIZE and every other walker share it; a second copy of the three storage-form arms would be two readings of one layout
-/// law, and the BIT unit could go missing from a window builder. VALIDATE, the group
+/// corresponding elementary item of the second operand"). VALIDATE, the group
 /// MOVE of §2023:14.6.9.2 and a cell-backed group's leaf vector walk it too, and so does CORRESPONDING, from the group's
-/// statement-start anchor (<c>CorrespondingBinder.CorrOperand</c>: its private copy of the view re-anchor
-/// law is gone).</para></summary>
+/// statement-start anchor (<c>CorrespondingBinder.CorrOperand</c>). All of them share it: a second copy of the three
+/// storage-form arms would be two readings of one layout law, and the BIT unit could go missing from a window
+/// builder.</para></summary>
 internal closed record PlaceCursor(DataItem Item)
 {
     /// <summary>Where the group the cursor was built over is written; every place reached from it stands there (<see cref="WrittenPositions"/>).</summary>
@@ -38,8 +38,8 @@ internal closed record PlaceCursor(DataItem Item)
     /// <summary><see cref="ToPlace"/> in the cursor's own storage form.</summary>
     protected abstract Place Reached();
 
-    /// <summary>The cursor's structural access path, or null for a storage form that has none: the Tier-B
-    /// window cursor, whose members are character windows over one character area. It is what a
+    /// <summary>The cursor's structural access path, or null where it has none: the Tier-B window cursor, whose members are
+    /// character windows over one character area, has one only at a cell-backed dynamic-capacity table. The path is what a
     /// dynamic-capacity child needs: its CAPACITY register and its per-occurrence element
     /// path are both built from the table's own path, and taking it from the cursor rather than from
     /// <c>PlaceBuilder.BuildTablePath</c> is what keeps a subscripted or qualified group's indices on the
@@ -124,7 +124,7 @@ internal sealed record MemberCursor(AccessPath Path, DataItem Item) : PlaceCurso
 
 /// <summary>A cursor at one occurrence of an OCCURS DYNAMIC table: entered at the element level
 /// with the direction-specific accessor path already applied. Children append their <c>.ClrName</c>; a nested
-/// FIXED OCCURS below the element wraps the path in <c>CobolTable.At</c>. Yields a <see cref="DynTablePlace"/>, so a
+/// fixed OCCURS below the element wraps the path in <c>CobolTable.At</c>. Yields a <see cref="DynTablePlace"/>, so a
 /// store writes through <c>RefReceiving</c> and a read through <c>RefSending</c>. Entering a REDEFINES class under the element switches to a
 /// <see cref="ViewCursor"/>, whose backing path keeps the table's step, so its reads and stores take the same two accessors.</summary>
 internal sealed record DynElementCursor(AccessPath Path, DataItem Item) : PlaceCursor(Item)
@@ -190,7 +190,7 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
         ReferenceEquals(child.Class, Item.Class) ? this with { Item = child } : null;
 
     /// <summary>The cursor at one occurrence of <see cref="PlaceCursor.Item"/>, through the one per-level step
-    /// (<see cref="WindowScope.Cross"/>): a fixed level's byte, BIT and ordinal terms, carrying no subscript check because a
+    /// (<see cref="WindowScope.Cross"/>): a fixed level's byte, bit and ordinal terms, carrying no subscript check because a
     /// group walk's index is in range by construction (its loop runs over the level's occurrences); a dynamic-capacity level
     /// opens the occurrence's element cell, a scope of its own whose members' offsets start at zero.</summary>
     public override PlaceCursor Indexed(Position oneBasedIndex)

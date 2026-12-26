@@ -75,7 +75,7 @@ internal sealed class VarGroupGeometry
         return sb.ToString();
     }
 
-    /// <summary>The characters [<paramref name="from"/>, <paramref name="to"/>) of the space-filled CONTENT (<see cref="Content"/>) of atom
+    /// <summary>The characters [<paramref name="from"/>, <paramref name="to"/>) of the space-filled content (<see cref="Content"/>) of atom
     /// <paramref name="a"/>, a table's occurrences end to end. An occurrence of fewer bits than its bytes hold has the space's leading bits.</summary>
     public static string SpaceFill(GroupAtom a, int from, int to) =>
         a.ElementBits == 0 ? RunSpaces(a, from, to)
@@ -190,7 +190,7 @@ internal sealed class VarGroupGeometry
         return v with { Components = components };
     }
 
-    /// <summary>The pair plans already worked out, keyed by the two atom arrays' REFERENCES (weakly: a plan lives as long as
+    /// <summary>The pair plans already worked out, keyed by the two atom arrays' references (weakly: a plan lives as long as
     /// both arrays do). The compiler states each distinct array once, as a static field (<c>GroupAtomTable</c>), so a statement or a boundary that runs again meets the same two references and skips the §2023:8.5.1.12 walk.</summary>
     private static readonly ConditionalWeakTable<GroupAtom[], ConditionalWeakTable<GroupAtom[], GroupPair>>
         s_pairPlans = new();
@@ -217,7 +217,7 @@ internal sealed class VarGroupGeometry
         return pair;
     }
 
-    /// <summary>The one test for a NESTED component: a dynamic-capacity table whose element is
+    /// <summary>The one test for a nested component: a dynamic-capacity table whose element is
     /// itself a variable-length group, its element atoms hold a component. The emitted composer carries exactly these
     /// tables in <see cref="VarComponent.Elements"/> (<c>GroupImageCodec</c>'s nested arm, gated on the same declared shape).</summary>
     public static bool IsNested(GroupAtom t) =>
@@ -266,7 +266,7 @@ internal sealed class VarGroupGeometry
     }
 
     /// <summary>Atom <paramref name="i"/>'s content: a component's carried string (null when the carrier did not
-    /// carry it), a fixed table's characters of the fixed run, the occurrences of a <see cref="GroupAtom.Packed"/> one at whole bytes each. A NESTED component has no characters; read through a
+    /// carry it), a fixed table's characters of the fixed run, the occurrences of a <see cref="GroupAtom.Packed"/> one at whole bytes each. A nested component has no characters; read through a
     /// shape that does not say so, its empty string would compare or move as if the table were empty: loud instead.</summary>
     public string? Content(CobolVarGroup v, int i) =>
         _atoms[i].IsComponent

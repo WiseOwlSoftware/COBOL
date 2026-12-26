@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ISO §2023:14.8.3'S CONFORMANCE of a pair of RETURNING items, over two activation descriptions, the one copy
+/// ISO §2023:14.8.3's conformance of a pair of RETURNING items, over two activation descriptions, the one copy
 /// (<see cref="PairViolation"/>) every lane asks, each after its own ANY LENGTH rule: a universal INVOKE's bound method
 /// (<see cref="ReturningViolation"/>, §2023:14.9.23.4 GR7c, a violation being EC-OO-UNIVERSAL, with
 /// <see cref="ActiveClassReturningViolation"/> for an ACTIVE-CLASS returning item) and a CALL whose activated program is

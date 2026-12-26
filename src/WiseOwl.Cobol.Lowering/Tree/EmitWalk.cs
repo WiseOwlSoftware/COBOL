@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// property added to a kind is walked by existing. <see cref="Closures"/> finds what a lambda reads with it and <see cref="LocalFunctionFrames"/> what a local function captures.
 /// (<see cref="EmitAttribution"/> is the module walk that attributes each node to its family; the checker, the dump and the rewrite have walks of their own shape.)
 /// <para>It walks nodes, never values: an <see cref="EmitValue"/> (a type, a member reference, a local, a label) holds no node, so the walk does not describe one. A body holds a
-/// type under nearly every expression, and describing each made this walk, run on every body the IL emitter prints, cost more than the nodes did.</para></summary>
+/// type under nearly every expression, and describing each would make this walk, run on every body the IL emitter prints, cost more for the types than for the nodes.</para></summary>
 internal static class EmitWalk
 {
     /// <summary>Every node of kind <typeparamref name="T"/> at or under <paramref name="root"/>, in walk order.</summary>

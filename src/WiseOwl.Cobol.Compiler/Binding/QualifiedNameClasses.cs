@@ -11,10 +11,10 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// explicitly referenced, uniqueness shall be established through a sequence of qualifiers that precludes any
 /// ambiguity of reference") has a named enforcement site per name class, or a named reason there is none.
 ///
-/// <para>Why a register. The rule was enforced class by class, and one class was never done: index-names had no
-/// candidate set at all, so two tables' <c>INDEXED BY IX</c> silently shared one cell and the Format-3 spelling
-/// that disambiguates them was "not defined". A name class added by a later edition must not be able to repeat
-/// that: <c>QualifiedNameClassDriftTests</c> reads the format list out of the standard's §2023:8.4.2.2.2 text and fails
+/// <para>Why a register. The rule is enforced class by class, and a class with no candidate set fails silently: for
+/// index-names, two tables' <c>INDEXED BY IX</c> would share one cell and the Format-3 spelling
+/// that disambiguates them would be "not defined". A name class added by a later edition must not be able to have that
+/// gap: <c>QualifiedNameClassDriftTests</c> reads the format list out of the standard's §2023:8.4.2.2.2 text and fails
 /// when a format has no row here, when a row names a format the standard does not print, or when a row's
 /// resolution member does not exist.</para></summary>
 internal static class QualifiedNameClasses

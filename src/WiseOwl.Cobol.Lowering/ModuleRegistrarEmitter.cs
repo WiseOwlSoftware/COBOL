@@ -10,7 +10,7 @@ using System.Collections.Immutable;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// The module's registration surface and its run-unit entry (its ProgramEmitter row):
+/// The module's registration surface and its run-unit entry:
 /// <c>__CobolModule</c>, which registers every program unit of the module into
 /// the current run unit once, and <c>Program.Main</c>, which runs the group's main program, nothing for a library. The
 /// backend asks <see cref="BoundCompilation.MainUnit"/> for its output kind, so the entry and the output kind cannot disagree.
@@ -88,8 +88,8 @@ internal static class ModuleRegistrarEmitter
     /// <summary>One unit's <c>ProgramRegistry.Register(…)</c>.</summary>
     private static EmitStmt RegisterUnit(EmitBuilder b, BoundUnit u, BoundaryItemNodes? items)
     {
-        // §2023:14.8.2.1 / §2023:14.9.4.4 GR3d: EVERY unit registers its count facts and
-        // its ACTIVATED-half checking bit; the required count excludes the trailing OPTIONAL run
+        // §2023:14.8.2.1 / §2023:14.9.4.4 GR3d: every unit registers its count facts and
+        // its activated-half checking bit; the required count excludes the trailing OPTIONAL run
         // (§2023:14.8.2.1's omissible tail). A unit with no formals is the case of zero formals, not of no
         // facts: registering nothing would let `CALL "NOFORMALS" USING A` run silently under enabled
         // EC-PROGRAM-ARG-MISMATCH checking where §2023:14.8.2.1 says the argument count shall equal the
@@ -166,9 +166,9 @@ internal static class ModuleRegistrarEmitter
             // (§2023:14.9.42.4 GR5: RunModule alone writes Environment.ExitCode, once, when the run unit has ended; the
             // RunUnit.ExitStatus setter is plain run-unit state and a host entry's activation writes nothing, so a second
             // process entry must call RunModule), the §2023:14.6.12 abnormal-termination diagnostic + nonzero exit on a fatal EC, and
-            // the §2023:14.6.11 implicit CLOSE of ALL run-unit connectors. Runtime-side so each applies to the whole run unit
+            // the §2023:14.6.11 implicit CLOSE of all run-unit connectors. Runtime-side so each applies to the whole run unit
             // (incl. a separately-compiled CALLed module whose EC/file descriptors this compilation group never
-            // saw) not just this group (SSOT §18.16 keeps the wrapper scaffolding-free). The entry wrapper only
+            // saw) not just this group, and the wrapper stays free of scaffolding. The entry wrapper only
             // catches StopRun, the normal STOP RUN / main-program-GOBACK unwind boundary.
             var ensure = b.MethodGroup(new MethodRef(Registrar, "EnsureRegistered", [], Void, true, 0), RuntimeRefs.Types.Action);
             body.Add(b.Try(b.Block(b.Do(b.Call(RuntimeRefs.ProgramRegistry.RunModule, null, ensure, b.Constant(Str, mainUnit.RegistryKey)))),

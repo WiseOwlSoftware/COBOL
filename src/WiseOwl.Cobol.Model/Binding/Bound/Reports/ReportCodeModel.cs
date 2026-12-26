@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 /// placed in the first characters of each logical record written to the report file for this report" (GR1), which are
 /// "not included in the descriptions of the lines in the report, but are included in the logical record size" (GR2).
 /// The operand is an alphanumeric literal's characters (<see cref="Literal"/>) or an identifier, evaluated by the engine at each body
-/// group (GR3): the BASE item a data-name names is <see cref="Item"/> (the data-phase SR2 screen's subject) and the value the engine
+/// group (GR3): the base item a data-name names is <see cref="Item"/> (the data-phase SR2 screen's subject) and the value the engine
 /// reads is <see cref="Value"/> (procedure phase, the one sending-operand resolution, from <c>ClauseSyntax.CodeIdentifiers</c>).</summary>
 public sealed class ReportCodeModel
 {

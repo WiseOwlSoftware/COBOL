@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ALTER, the alterable GO to and an independent segment's state as EMIT-TREE nodes (kb/Work PB6838 package 2-7; ANSI X3.23-1985). The program class's members
+/// ALTER, the alterable GO TO and an independent segment's state as emit-tree nodes (ANSI X3.23-1985). The program class's members
 /// (<see cref="Fields"/>, <see cref="SegmentState"/>) are <see cref="FieldDecl"/>, <see cref="PropertyDecl"/> and <see cref="MethodDecl"/> nodes the dispatcher's door takes; each
 /// statement's lowering returns its nodes.
 /// </summary>
@@ -18,10 +18,10 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Void = new(Primitive.Void);
 
-    /// <summary>Declare one mutable <c>private int _alter_&lt;para&gt; = &lt;defaultPc&gt;;</c> per altered paragraph (D4, the C#-native replacement for the legacy slot table), collected from
-    /// every <see cref="BoundGoToAlterable"/> in the bound program. Called from the dispatcher emission BEFORE the paragraph bodies render, so the dispatcher cases can reference the fields.
+    /// <summary>Declare one mutable <c>private int _alter_&lt;para&gt; = &lt;defaultPc&gt;;</c> per altered paragraph, collected from
+    /// every <see cref="BoundGoToAlterable"/> in the bound program. Called from the dispatcher emission before the paragraph bodies render, so the dispatcher cases can reference the fields.
     /// Default = the written GO TO target's pc, or −1 for a never-written target-less <c>GO TO.</c> (undefined until ALTERed; −1 exits the <c>while ((uint)__pc &lt; (uint)__N)</c> dispatcher
-    /// loop, D4's run-unit-end realization). The fields are instance fields: ALTER state is per-program-instance, and ISO §2023:14.6.2.3.2 resets it via a fresh instance.</summary>
+    /// loop). The fields are instance fields: ALTER state is per-program-instance, and ISO §2023:14.6.2.3.2 resets it via a fresh instance.</summary>
     public static ImmutableArray<EmitMember> Fields(BoundProgram bound, EmitBuilder b)
     {
         using var family = b.Family(EmitFamily.AlterAndGoToDepending);
@@ -95,10 +95,10 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
 
     // ── the statements ──────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The alterable GO TO transfers to the CURRENT field value (D4: <c>__pc = _alter_X; __atExit = false; goto __xfer;</c>), the written target until an ALTER executes, then the most
+    /// <summary>The alterable GO TO transfers to the current field value (<c>__pc = _alter_X; __atExit = false; goto __xfer;</c>), the written target until an ALTER executes, then the most
     /// recent ALTER's destination; −1 (a never-ALTERed target-less GO TO, undefined per ANSI-85) exits the dispatcher loop. Like every transfer out of a paragraph it leaves through the
-    /// dispatcher's transfer label, never a bare <c>break</c> a lowered container could capture. X3.23-1985 USE FOR DEBUGGING (VCR 7.17): an altered GO TO transfer is DEBUG-CONTENTS
-    /// SPACES (Transfer), DEBUG-LINE the GO TO statement's own line.</summary>
+    /// dispatcher's transfer label, never a bare <c>break</c> a lowered container could capture. For X3.23-1985 USE FOR DEBUGGING, an altered GO TO transfer has DEBUG-CONTENTS
+    /// SPACES (the "Transfer" cause), DEBUG-LINE the GO TO statement's own line.</summary>
     public ImmutableArray<EmitStmt> EmitGoTo(BoundGoToAlterable g)
     {
         var b = dispatch.Builder;

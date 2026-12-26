@@ -17,7 +17,7 @@ using ReportPageRegions = WiseOwl.Cobol.Runtime.IO.ReportPageRegions;
 /// the vertical limits of a report group (<see cref="GroupLimits"/>, <see cref="RelativeGroupLowerLimit"/>,
 /// <see cref="RelativeFirstLineFloor"/>) and the walks they stand on (<see cref="MinimumLastLine"/>,
 /// <see cref="Cobol85FinalLineCounter"/>), and the nominal horizontal walk of a line with the PRESENT WHEN sets that tell two
-/// items apart. It reports nothing: the screens of the report section's binder that report read it, so the arithmetic is
+/// items apart. It reports nothing: the report section's screens, which report the diagnostics, read it, so the arithmetic is
 /// written once. The edition, where a rule differs by it, is the <c>year</c> a caller passes, never an edition context.
 /// </summary>
 internal static class ReportPageGeometry
@@ -33,7 +33,7 @@ internal static class ReportPageGeometry
         || g.Lines is [{ NextPage: true }, ..] ? model.Heading : model.Footing + 1;
 
     /// <summary>One placement of a printable item on a report line, in the line's NOMINAL walk: the field, which of
-    /// its COLUMN operands it is, the operand, its printable-size and the leftmost column the walk puts it in.</summary>
+    /// its COLUMN operands it is, the operand, its printable size and the leftmost column the walk puts it in.</summary>
     internal readonly record struct NominalPlacement(
         ReportFieldModel Field, int Operand, ReportColumnSpec Spec, int Size, int Left)
     {
@@ -41,7 +41,7 @@ internal static class ReportPageGeometry
         public int Right => Left + Size - 1;
     }
 
-    /// <summary>The one NOMINAL horizontal walk of a report LINE (ISO §2023:13.18.14.4 GR6-GR9), read by the line-width
+    /// <summary>The one nominal horizontal walk of a report line (ISO §2023:13.18.14.4 GR6-GR9), read by the line-width
     /// computation and by <c>ReportLayoutScreens.ScreenReportColumnArrangement</c>, so the two cannot place an item in different
     /// columns: absolute operands at the leftmost column <see cref="ReportColumnSpec.AbsoluteLeftmost"/> gives,
     /// relative (PLUS) operands against the line's horizontal counter, a step anchor's later repetitions at the
@@ -76,7 +76,7 @@ internal static class ReportPageGeometry
     }
 
     /// <summary>The PRESENT WHEN clauses a report line is subject to, or a printable item below its report line: the line's own chain
-    /// gates every item on it alike and so tells two of them apart never (§2023:13.18.41.4 GR2b). A GROUP INDICATE clause
+    /// gates every item on it alike and so never tells two of them apart (§2023:13.18.41.4 GR2b). A GROUP INDICATE clause
     /// "has the same effect as a PRESENT WHEN clause" (§2023:13.18.28.4 GR1, from §2002:13.16.26.3 GR1): its entry stands
     /// as that clause. At COBOL-85 it stands as none: the 1985 language has no PRESENT WHEN clause, and its column rule
     /// has no exception, "Within a given print line, the printable items must be defined in ascending column number
@@ -114,11 +114,11 @@ internal static class ReportPageGeometry
         return true;
     }
 
-    /// <summary>The one answer to "WHICH REPETITION TELLS THESE TWO ITEMS APART": the occurrences of the outermost repeating
+    /// <summary>The one answer to "which repetition tells these two items apart": the occurrences of the outermost repeating
     /// entry that holds both of them at different occurrences, or null when they lie in the same occurrence of every repeating
     /// entry they share (or share none). A repeating entry "define[s] integer-2 distinct report items" (ISO §2023:13.18.38.4
     /// GR10), so every layout rule compares the items of the expanded description, and this says whose rule a pair is: two
-    /// consecutive repetitions of a STEP'd entry are the STEP rule's (§2023:13.18.38.3 SR26), any other pair the LINE or COLUMN
+    /// consecutive repetitions of an entry with a STEP phrase are the STEP rule's (§2023:13.18.38.3 SR26), any other pair the LINE or COLUMN
     /// clause's own (§2023:13.18.35.3 SR6, §2023:13.18.14.3 SR7 and SR8).</summary>
     internal static (ReportRepetition First, ReportRepetition Second)? RepetitionsApart(
         IReadOnlyList<ReportRepetition> a, IReadOnlyList<ReportRepetition> b)
@@ -161,7 +161,7 @@ internal static class ReportPageGeometry
         LinePlacements(g, model, present ?? AlwaysPresent, seed) is [.., var last]
             ? (int)last.At : seed;
 
-    /// <summary>The one NOMINAL vertical walk of a report group, the twin of <see cref="NominalPlacements"/>: each line of
+    /// <summary>The one nominal vertical walk of a report group, the twin of <see cref="NominalPlacements"/>: each line of
     /// <paramref name="g"/> that <paramref name="present"/> names, with the page line it is placed on
     /// (<see cref="MinimumLastLine"/> says by which arithmetic and what <paramref name="seed"/> is). The line-set screen asks
     /// it with every line present, where only the distances between lines are read.</summary>
@@ -283,7 +283,7 @@ internal static class ReportPageGeometry
     /// screen: a line outside the widest region is outside every presentation's. A heading's last line is walked
     /// from the last line of the nearest OR PAGE heading above it (every page advance prints those first, GR6 c)),
     /// so the d) 2./3./4. limits of a group below two OR PAGE headings sit below both of them.</para>
-    /// <para>⚖ EDITION: at COBOL-85 the report footing's f)/g) upper limit is "one greater than the final
+    /// <para>Edition difference: at COBOL-85 the report footing's f)/g) upper limit is "one greater than the final
     /// LINE-COUNTER setting established by the page footing report group" (§1985:XIII.3.10.10 GR1 a.), and the page
     /// footing's NEXT GROUP clause sets that LINE-COUNTER (<see cref="Cobol85FinalLineCounter"/>); from COBOL-2002 it is
     /// the line after the page footing's last line (§2002:13.16.55.3 GR7g), the NEXT GROUP clause reaching only a report
@@ -326,7 +326,7 @@ internal static class ReportPageGeometry
             case ReportGroupKindModel.ReportHeading:
             {
                 if (g.NextGroup?.Kind == WiseOwl.Cobol.Runtime.IO.ReportNextGroupKind.NextPage) return (model.Heading, model.PageLimit);
-                // ⚖ EDITION: COBOL-85 bounds a report heading not on a page by itself by FIRST DETAIL
+                // Edition difference: COBOL-85 bounds a report heading not on a page by itself by FIRST DETAIL
                 // alone, "The last line number on which the report heading report group can be presented is the line
                 // number that is obtained by subtracting 1 from the value of integer-3 of the FIRST DETAIL phrase"
                 // (§1985:XIII.3.10.6 GR2a; §1985:XIII.3.8.3 SR8a, "to the line number specified by integer-3 minus 1").
@@ -336,7 +336,7 @@ internal static class ReportPageGeometry
                     && first.PresentWhenClauses.Count == 0;
                 return (model.Heading, absoluteFirst ? pageHeading!.Lines[0].Value - 1 : model.FirstDetail - 1);
             }
-            // ⚖ EDITION: at COBOL-85 a page heading "presented on the page on which" a report heading was presented begins "one greater than the
+            // Edition difference: at COBOL-85 a page heading "presented on the page on which" a report heading was presented begins "one greater than the
             // final LINE-COUNTER setting established by the report heading" (§1985:XIII.3.10.7 GR1), and the description fixes that report
             // heading (Cobol85FinalLineCounter: 1985 has no PRESENT WHEN), the report footing's twin below (§1985:XIII.3.10.10 GR1 a.). From
             // COBOL-2002 the report heading is conditional and the HEADING integer is the widest upper limit (§2023:13.18.57.4 GR7).

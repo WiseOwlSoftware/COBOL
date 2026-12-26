@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// A non-native ALPHANUMERIC program collating sequence (an <c>ALPHABET</c> literal phrase, ISO §2023:12.3.7.4 GR7k)
+/// A non-native alphanumeric program collating sequence (an <c>ALPHABET</c> literal phrase, ISO §2023:12.3.7.4 GR7k)
 /// over the native alphanumeric character set: the 65,536 UTF-16 code units (implementor item 188). The rule
 /// itself lives once, in <see cref="LiteralPhraseCollation"/>, which the <c>FOR NATIONAL</c> twin
 /// <see cref="NationalCollation"/> shares: §2023:12.3.7.4 GR7 k governs both classes with one set of sub-rules, and
@@ -19,7 +19,7 @@ public sealed class AlphanumericCollation : LiteralPhraseCollation
 {
     /// <param name="codes">The specified code units, sorted ascending by code.</param>
     /// <param name="positions">Parallel to <paramref name="codes"/>: each specified code's 0-based position.</param>
-    /// <param name="repByPos">Per specified position: the FIRST character defined there (§2023:15.15.4 RV2 / GR7 k6).</param>
+    /// <param name="repByPos">Per specified position: the first character defined there (§2023:15.15.4 RV2 / GR7 k6).</param>
     /// <param name="nextFree">The first position after the specified block (§2023:12.3.7.4 GR7 k3).</param>
     /// <param name="highValue">The sequence's HIGH-VALUE character (§2023:12.3.7.4 GR8, binder-computed).</param>
     /// <param name="lowValue">The sequence's LOW-VALUE character (§2023:12.3.7.4 GR9).</param>

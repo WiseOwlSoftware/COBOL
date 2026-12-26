@@ -30,7 +30,7 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
     /// INITIALIZE, §2023:14.9.20.3 SR4 asks it once per REPLACING category (a hypothetical MOVE into "an item of the
     /// specified category"), and the §2023:14.9.20.4 GR6a/GR6c senders are valid by construction, and ACCEPT format 2,
     /// whose §2023:14.9.1.3 SR3 names the refused receiver classes itself. The move is still bound
-    /// (frozen, classified and storage-marked) which is what building it in the emitter skipped.</summary>
+    /// (frozen, classified and storage-marked) which a move built in the emitter would skip.</summary>
     public bool ValidityAskedByStatement { get; init; }
 
     /// <summary>True when the owning statement identifies the receiving operand before it evaluates the sending one,

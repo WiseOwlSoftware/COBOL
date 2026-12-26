@@ -4,11 +4,11 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The ordered MILESTONE phases of the bind pipeline (rearchitecture phase 05). A pass
+/// The ordered milestone phases of the bind pipeline. A pass
 /// declares the phase it <see cref="IPassInfo.Requires"/> (the high-water mark that must already be reached) and the
 /// phase it <see cref="IPassInfo.Produces"/>; <c>BindPipeline.ValidateDag</c> asserts, at startup, that the declared
-/// order is a monotone chain, no pass reads a fact before its producing pass. This structurally kills the "implicit
-/// pass-ordering" smell (passes were ordered only by call sequence + comments).
+/// order is a monotone chain, no pass reads a fact before its producing pass. The order of the passes is thus a
+/// checked declaration, not only a call sequence.
 /// <para>The enum's ordinal order is the phase order: <c>Requires &lt;= produced-so-far</c> and
 /// <c>Produces</c> non-regressing are ordinal comparisons. Several passes may share a <c>Produces</c> phase (an
 /// intermediate pass that advances no new milestone declares <c>Produces</c> equal to the running high-water mark). A pass
@@ -26,8 +26,7 @@ public enum PassPhase
     None,
     /// <summary>TYPEDEF/<c>TYPE IS</c> clones expanded into the forest (<c>ExpandTypes</c>).</summary>
     TypesExpanded,
-    /// <summary>USAGE markers + INDEX items resolved/inherited (<c>UsageInheritancePass</c>, the merged
-    /// former <c>ResolveIndexItems</c> + <c>InheritUsageClauses</c> pair).</summary>
+    /// <summary>USAGE markers + INDEX items resolved/inherited (<c>UsageInheritancePass</c>).</summary>
     UsageResolved,
     /// <summary>Group-level SIGN clauses inherited (<c>InheritSignClauses</c>).</summary>
     SignResolved,
@@ -69,8 +68,7 @@ public enum PassPhase
     /// <summary>Every unit's PROCEDURE DIVISION is bound to a <c>BoundProgram</c> (the <c>ProcedureBinding</c> group
     /// pass: the user-function signature table, then <c>ProcedureDivisionBinder.Bind</c> per unit).</summary>
     ProcedureBound,
-    /// <summary>Whole-group operand references collected from the bound tree (<c>UsageCollectionPass</c>; PHASE-05
-    /// Step 5). A group pass.</summary>
+    /// <summary>Whole-group operand references collected from the bound tree (<c>UsageCollectionPass</c>). A group pass.</summary>
     UsageCollected,
     /// <summary>The canonical <c>StorageForm</c> computed once for every elementary item (<c>StorageFormPass.Run</c>: the
     /// promoted-leaf union from the collected image facts → classify → the negative-zero receiver promotion). <c>StoreAsImage</c> is a projection
@@ -80,9 +78,8 @@ public enum PassPhase
     /// (<c>PlaceTablePass</c>: the per-source-element <c>PlaceTable</c> and the report CONTROL operands' places).
     /// A group pass.</summary>
     PlacesBuilt,
-    /// <summary>Every version-gated construct checked against the targeted edition (the
-    /// <c>VersionConformancePass</c>, the manifest's named terminal pass and the sole
-    /// <c>ConstructRegistry.Check</c> caller; PHASE-06 Step 4 / the P3 pipeline design). The driver's
+    /// <summary>The bound group checked against the targeted edition (the
+    /// <c>VersionConformancePass</c>, the manifest's named terminal pass). The driver's
     /// <c>CheckOnly</c> verdict is settled once this phase is reached: emit never runs on an errored tree.</summary>
     EditionConformanceChecked,
 }

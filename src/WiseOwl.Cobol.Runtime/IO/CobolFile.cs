@@ -8,13 +8,12 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
 /// The static file-I/O facade the WiseOwl COBOL backend emits calls to: a pure DELEGATOR onto the one
-/// <see cref="FileRegistry"/> (polymorphic connector dispatch; the former
-/// sequential-first/<c>Keyed*</c>-fallthrough second dispatch mechanism is deleted). The compiler registers every
+/// <see cref="FileRegistry"/> (polymorphic connector dispatch). The compiler registers every
 /// SELECTed file at program start, then emits a verb call per file statement; the connector owns the ISO §2023:9.1.13
 /// status machine. Records cross this boundary as their <b>character image</b> (a <see cref="string"/>): the
 /// typed record ↔ image conversion is in the generated code, keeping the substrate typed. The facade stays
-/// because it is the emitted surface (byte-stable pre-G8); the registry instance is the RUN UNIT's
-/// (<c>RunUnit.Current.Files</c>, lazily-established ambient).
+/// because it is the emitted surface; the registry instance is the run unit's
+/// (<c>RunUnit.Current.Files</c>, established lazily as the ambient run unit).
 /// </summary>
 [GeneratedCodeCallable]
 public static class CobolFile
@@ -25,7 +24,7 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static void Init() => _reg.Reset();
 
-    /// <summary>Mint a unique per-object connector key for an instance file (M2-OO-1i; one connector per object, ISO §2023:9.3.1).</summary>
+    /// <summary>Mint a unique per-object connector key for an instance file (one connector per object, ISO §2023:9.3.1).</summary>
     [GeneratedCodeCallable]
     public static string MintInstanceKey(string baseKey) => _reg.MintInstanceKey(baseKey);
 
@@ -79,8 +78,7 @@ public static class CobolFile
     // element that executes the statement, and one file connector can be described by several of them (an
     // EXTERNAL file connector is one object per run unit, §2023:13.18.22.4 GR4 a; a RECURSIVE unit's is unit-scoped
     // across activations, §2023:8.6.4). Requiring the arguments makes an emitter path that forgets them a compile
-    // error rather than a silent wrong file / wrong page, the shape that replaced the connector-held
-    // SetAssignUsing/SetLinage closures (is why they could not simply be guarded).
+    // error rather than a silent wrong file or wrong page, so the connector holds neither.
     //   assign, data-name-1's CONTENT when assignDynamic, else literal-1 / device-name-1's value.
     //   assignDynamic, the executing element's file control entry writes the USING phrase (GR3 b).
     //   page, the executing element's LINAGE operand values, or null when its FD has no LINAGE clause.
@@ -97,12 +95,12 @@ public static class CobolFile
     public static void OpenIO(string name, string assign, bool assignDynamic, Func<LinagePage>? page)
         => _reg.Open(name, FileOpenMode.IO, assign, assignDynamic, page);
 
-    /// <summary>The one WRITTEN-FORM OPEN ENTRY for a file-name carrying a §2023:14.9.27.2 TAPE phrase: WITH NO
+    /// <summary>The one written-form OPEN entry for a file-name carrying a §2023:14.9.27.2 TAPE phrase: WITH NO
     /// REWIND (the OPEN twin of <see cref="CloseNoRewind"/>) and COBOL-85's REVERSED. It takes the mode rather
     /// than splitting into mode-specific entries because neither phrase's effect depends on which admitted mode
     /// was written, and it takes the phrase as one enum rather than a bool per phrase for the reason
-    /// <see cref="OpenTapePhrase"/> states: a per-phrase parameter is what let REVERSED stay unread for a year
-    /// after NO REWIND got one. The medium determination itself belongs to
+    /// <see cref="OpenTapePhrase"/> states: with a parameter per phrase, one phrase can be passed and another
+    /// dropped. The medium determination itself belongs to
     /// <see cref="PhysicalFileCategory"/>, not to this facade.</summary>
     [GeneratedCodeCallable]
     public static void OpenTape(string name, FileOpenMode mode, OpenTapePhrase tape, string assign,
@@ -167,13 +165,13 @@ public static class CobolFile
     /// line 1" while this is false.</summary>
     internal static bool DeviceOnOpenLine(string name) => _reg.DeviceOnOpenLine(name);
 
-    // No ungoverned READ / REWRITE / BEFORE-AND-AFTER-WRITE entry exists on this facade any more, and none may
-    // come back: the emitted code reaches those verbs only through ReadShared / RewriteShared /
+    // No ungoverned READ / REWRITE / BEFORE-AND-AFTER-WRITE entry exists on this facade, and none may
+    // be added: the emitted code reaches those verbs only through ReadShared / RewriteShared /
     // WriteShared, which decide record-lock governance where the OPEN statement's own SHARING phrase is visible
     // (§2023:9.1.15) and govern every connector, a miss on the posture map is §2023:12.4.5.9.4 GR1b 2.'s implementor
     // default, not an ungoverned path. The physical bodies live on the connectors, reached from
     // those governed entries. `Write` and `WriteAdvancing`
-    // survive as the physical layer the runtime's own report writer and the unit tests drive directly.
+    // are the physical layer the runtime's own report writer and the unit tests drive directly.
 
     /// <summary>The file's LINAGE-COUNTER register (ISO §2023:8.4.3.14 / §2023:13.18.34.4 GR7).</summary>
     [GeneratedCodeCallable]
@@ -210,7 +208,7 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static string ReadExceedsRecordMaximum(string name) => _reg.ReadExceedsRecordMaximum(name);
 
-    /// <summary>The logical RECORD A WRITE, REWRITE OR RELEASE releases, at its released length, what the
+    /// <summary>The logical record a WRITE, REWRITE or RELEASE releases, at its released length, what the
     /// "also available as a record of other files referenced in the same SAME RECORD AREA clause" rule makes
     /// available in the other records of the area (§2023:14.9.51.4 GR4, §2023:14.9.35.4 GR6, §2023:14.9.32.4 GR3):
     /// the record-area image cut to the §2023:13.18.43.4 GR13a length when a DEPENDING ON item names one
@@ -221,7 +219,7 @@ public static class CobolFile
     public static string ReleasedRecord(string image, int length) =>
         length < 0 || length >= image.Length ? image : image[..length];
 
-    /// <summary>The file's current FILE STATUS two-character code (ISO §2023:9.1.13). "00" for an unknown name.</summary>
+    /// <summary>The file's current FILE STATUS two-character code (ISO §2023:9.1.13). A name that was never registered throws.</summary>
     [GeneratedCodeCallable]
     public static string Status(string name) => _reg.Status(name);
 
@@ -240,7 +238,7 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static string? IoConditionName(string name) => _reg.IoConditionName(name);
 
-    /// <summary>The abnormal termination of a fatal I-O status nothing covers (Annex A.1 item 103, E):
+    /// <summary>The abnormal termination of a fatal I-O status nothing covers (Annex A.1 item 103):
     /// the generated hook calls this only when the file's status is fatal (§2023:9.1.13.1: first digit 3, 4, 7, or a
     /// fatal 9x), the file has no FILE STATUS clause and no USE procedure ran, so the run unit ends
     /// (§2023:14.6.12 abnormal termination) with a message naming the condition, the statement, the file and the status, and the
@@ -438,7 +436,7 @@ public static class CobolFile
     /// <summary>Register a SELECTed file's declared SHARING / LOCK MODE (§2023:12.4.5.15/§2023:12.4.5.9). A null
     /// <paramref name="sharing"/> means the file control entry writes no SHARING clause, a LOCK MODE clause is not
     /// a sharing specification (§2023:9.1.15), so each OPEN gives the connector the
-    /// <see cref="SharingPolicy.ImplementorDefaultSharing"/> of its open mode (/).</summary>
+    /// <see cref="SharingPolicy.ImplementorDefaultSharing"/> of its open mode.</summary>
     [GeneratedCodeCallable]
     public static void RegisterSharing(string name, FileSharing? sharing, FileLockMode lockMode, bool multiple)
         => _reg.Sharing.RegisterSharing(name, sharing, lockMode, multiple);
@@ -456,10 +454,10 @@ public static class CobolFile
     /// §2023:14.9.30.4 GR9-GR12). Returns the I-O status; a record was made available iff it begins '0'.
     /// <paramref name="phrase"/> is the retention bracket (WITH LOCK / WITH NO LOCK) and
     /// <paramref name="ignoringLock"/> the independent IGNORING lock phrase (§2023:14.9.30.2's other bracket, GR12).
-    /// A Format-1 read of any organization uses <see cref="ReadShared"/> instead.</summary>
+    /// A Format-1 read of any organization uses <see cref="ReadShared"/> instead.
     /// <para><paramref name="areaExtents"/> (here and on every entry below that takes a record-area image) is the
     /// record area's extent table when the record is a variable-length group (D-FRA (v)): what
-    /// frames the written record, and what locates a key the record's variable-length members precede.</para>
+    /// frames the written record, and what locates a key the record's variable-length members precede.</para></summary>
     [GeneratedCodeCallable]
     public static string ReadKeyedShared(string name, int keyIndex, string keyedRecordImage, FileRecordLock phrase,
         bool ignoringLock, FileRetryKind retryKind, long retryAmount, out string image, RecordExtents? areaExtents = null)
@@ -540,7 +538,7 @@ public static class CobolFile
     /// host's case rule (<see cref="HostFile.PhysicalFileComparer"/>), so <c>data.dat</c>, <c>./data.dat</c> and the
     /// full path must be one key. (A symbolic or hard link is still a second spelling: the identity is the path,
     /// docs/conformance DOC-A.1-71.)</para>
-    /// <para>it is total: it runs where no OPEN's I-O-status catch exists (at registration, and in
+    /// <para>The method is total: it runs where no OPEN's I-O-status catch exists (at registration, and in
     /// <see cref="FileConnector.AssociationFailure"/> before the OPEN body) and the content of a data-name-1
     /// (§2023:12.4.5.3 GR3b)) is an arbitrary string, so a spelling the host cannot make absolute (a path longer than the
     /// host allows, a NUL) must not escape as a .NET exception. Such a spelling names no physical file the host can
@@ -555,7 +553,7 @@ public static class CobolFile
         // An empty target identifies no physical file, and the empty host path is exactly how a connector says
         // "not yet associated" (FileConnector.HostPath). A bare `ASSIGN USING data-name-1` file registers with one,
         // because §2023:12.4.5.3 GR3 gives it no device-name-1/literal-1 to be associated with until an OPEN/SORT/MERGE
-        // runs FileConnector.Associate. (Without this the empty target became the literal file ".txt".)
+        // runs FileConnector.Associate. (Without this test the empty target would become the literal file ".txt".)
         if (assignTarget.Length == 0) return "";
         bool looksLikeAPath = assignTarget.Contains('.') || assignTarget.Contains('/') || assignTarget.Contains('\\');
         string spelling = looksLikeAPath ? assignTarget : assignTarget.ToLowerInvariant() + ".txt";

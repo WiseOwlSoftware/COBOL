@@ -8,10 +8,9 @@ using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
-/// <summary>The DATA DIVISION emission facade (was <c>Emit/FieldEmitter.cs</c>, split per
-/// DESIGN-codegen-backend §2.5 into <see cref="RecordStructEmitter"/> · <see cref="GroupImageCodec"/> (with its
+/// <summary>The DATA DIVISION emission facade over <see cref="RecordStructEmitter"/> · <see cref="GroupImageCodec"/> (with its
 /// <see cref="BitImageCodec"/>) · <see cref="ImageInitializer"/> · <see cref="GroupValueSlicer"/> · <see cref="ValueInitializer"/> ·
-/// <see cref="FieldInitializer"/> over the shared memoized, declaration-only <see cref="PhysicalModel"/>): constructs them in
+/// <see cref="FieldInitializer"/> over the shared memoized, declaration-only <see cref="PhysicalModel"/>: constructs them in
 /// dependency order, each dependency a constructor parameter (the layout carries no field's
 /// initializer, so nothing is wired back after construction), and forwards the public surface the per-unit emitters
 /// consume.</summary>
@@ -78,7 +77,7 @@ internal sealed class DataEmitter
     /// dynamic-capacity table at its FROM capacity, §2023:8.5.1.9.1, so a reference through it never meets a missing
     /// table). A SPACE-filled cell would be read by an omitted national or
     /// numeric formal as byte pairs and invalid data; the record image is the one composition its own codec
-    /// reads. Kb/Work PB6902: the program class's main-program entry states the adaptation as these nodes, the formal's atoms or a null <c>GroupAtom[]</c> and the factory
+    /// reads. The program class's main-program entry states the adaptation as these nodes, the formal's atoms or a null <c>GroupAtom[]</c> and the factory
     /// of its fresh cell.</summary>
     public (EmitExpr Shape, EmitExpr Fresh) AreaFormalShape(EmitBuilder b, DataItem formal) =>
         (VarGroupWindow.Applies(formal) && VariableLengthCompatibility.GroupAtoms(formal) is { } atoms
@@ -114,8 +113,8 @@ internal sealed class DataEmitter
     /// (this member's elementary arm) holds its own field string (one UTF-16 character per national position)
     /// while every RECORD-shaped storage (a group carrier, and any AREA formal's cell, an addressed, redefined or
     /// floating-point elementary one included) holds the record image (<see cref="ImageInitializer.AreaImage"/>, where a national
-    /// position is two byte characters). Choosing by <c>IsElementary</c> gave an addressed <c>PIC N(2)</c> area a
-    /// 2-character image in a 4-position cell, and its first reference died with EC-BOUND-PTR.
+    /// position is two byte characters). Choosing by <c>IsElementary</c> instead would give an addressed <c>PIC N(2)</c> area a
+    /// 2-character image in a 4-position cell, and its first reference would fail with EC-BOUND-PTR.
     /// <para>This member is the CARRIER-resident formal's <c>ManagedPointer&lt;string&gt;</c> value (the program class declares the carrier field as a node):
     /// the item's own field string with no VALUE applied for an elementary carrier (<see cref="ValueInitializer.InitializerFrom"/>), the record image for a group carrier.</para></summary>
     public EmitExpr UnboundFormalCarrierNode(DataItem formal, int width) =>

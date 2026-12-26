@@ -92,7 +92,7 @@ public sealed class RenamesInfo
     /// elementary item) or the last elementary item in data-name-3 (if data-name-3 is a group item)."</i>
     /// <para>This is the alias's membership, which is a different question from its storage (<see cref="Span"/>):
     /// the span is the record's storage bytes tiled once each by whichever leaves cover them, while GR2 names the elementary items, every one of them between the two endpoints in the order
-    /// the entries are written, a redefining entry's items included. The one reader today is §2023:14.7.6's "a data
+    /// the entries are written, a redefining entry's items included. The one reader is §2023:14.7.6's "a data
     /// item in D1" when D1 is an alias; a rule asking which items an alias includes reads this,
     /// and a rule asking which characters it occupies reads <see cref="Span"/>.</para>
     /// <para>Empty for the no-THROUGH form (GR1 gives the alias data-name-2's own attributes, it is that item,
@@ -173,8 +173,7 @@ public enum RedefinesTier
     /// <summary>B, the shared area as one <see cref="string"/> backing of class-max BYTE width under the
     /// Latin-1 char==byte convention; each view a typed (offset, StorageWidth) window whose bytes are the
     /// leaf's pinned <see cref="WiseOwl.Cobol.Runtime.NumericByteForm"/> representation (zoned, radix-2, BCD, IEEE,
-    /// the R40 index bytes, the Step D arm-1 dissolution admitted every numeric leaf kind; the former Tier C
-    /// dissolved into this). The dominant real case.</summary>
+    /// index bytes; every numeric leaf kind has one). The dominant real case.</summary>
     StringCanonical,
     /// <summary>D: spec-forbidden / unmodelable: a loud diagnostic, which is conformant since these are already
     /// illegal. The rejection set, one entry per screen, each with the rule it enforces:
@@ -182,22 +181,14 @@ public enum RedefinesTier
     ///   <item>§2023:13.18.44.3 SR12/SR14, object / pointer / strongly-typed, per written entry (COBOL1697).</item>
     ///   <item>§2023:13.18.44.3 SR17, neither side a variable-length group per §2023:8.5.1.12.1, nor a dynamic-length
     ///     elementary item (COBOL1698).</item>
-    ///   <item>§2023:13.18.44.3 SR5 SENTENCE 1, "The data description entry for data-name-2 shall not contain an
+    ///   <item>§2023:13.18.44.3 SR5 sentence 1, "The data description entry for data-name-2 shall not contain an
     ///     OCCURS clause", every format of it (COBOL1701).</item>
-    ///   <item>§2023:13.18.44.3 SR5 SENTENCE 4, "Neither the original definition nor the redefinition shall include
+    ///   <item>§2023:13.18.44.3 SR5 sentence 4, "Neither the original definition nor the redefinition shall include
     ///     an occurs-depending table" (COBOL0855).</item>
     ///   <item>The subject that is a dynamic-capacity table, the one shape in this family that no syntax rule
     ///     literally names, decided by §2023:13.18.44.4 GR1's storage association against §2023:8.5.1.9.1 (COBOL1525).</item>
     /// </list>
-    /// <para>this list has been wrong twice, in opposite directions, and both are why it is now spelled per
-    /// SENTENCE. First it read "OCCURS DEPENDING ON / variable-length SR5/17" while the dynamic-LENGTH half of
-    /// SR17 had no screen anywhere in the tree: worse than unscreened, it was silently mis-modelled
-    /// (<c>StorageFormPass</c> gave such a view its own disjoint storage). Then the repair narrowed "SR5" to
-    /// "SR5's occurs-depending table (COBOL0855)": accurate about sentence 4 and silently dropping sentence
-    /// 1, whose population (a data-name-2 carrying a fixed OCCURS) was screened nowhere and compiled clean. A
-    /// four-sentence rule cited by NUMBER hides which sentence is meant; a tier doc asserting coverage the code
-    /// lacks is how a gap survives a reading, and the negative fixtures beside each code are what make these
-    /// sentences checkable.</para></summary>
+    /// <para>SR5 has four sentences, so the list names the sentence each screen enforces.</para></summary>
     Rejected,
 }
 
@@ -215,30 +206,31 @@ public sealed class RedefinesClass
     /// <summary>The class members (canonical + every redefiner), in source order.</summary>
     public List<DataItem> Members { get; } = [];
 
-    /// <summary>The overlay tier (decides the backing kind + the view accessors). Written ONLY through
+    /// <summary>The overlay tier (decides the backing kind + the view accessors). Written only through
     /// <see cref="Classify"/>.</summary>
     public RedefinesTier Tier { get; private set; }
 
-    /// <summary>The class-max image width in BYTES (== character positions under the Latin-1 char==byte
+    /// <summary>The class-max image width in bytes (== character positions under the Latin-1 char==byte
     /// backing convention; a level-01 non-EXTERNAL original may be redefined larger, SR8).
-    /// Written ONLY through <see cref="Classify"/>.</summary>
+    /// Written only through <see cref="Classify"/>.</summary>
     public int Width { get; private set; }
 
     /// <summary>The C# name of the single stored backing field for a Tier-B (byte-window) class with no cell. A cell-backed class
     /// (<see cref="IsCellBacked"/>) declares no such member: its cell is its storage.</summary>
     public string BackingClrName => "_redef_" + Canonical.ClrName;
 
-    /// <summary>The C# name of the <c>StorageCell</c> that is the storage of the three cell-backed surfaces:
-    /// EXTERNAL (the run-unit <c>ExternalStore</c> cell), ADDRESS OF (the per-instance cell) and BASED (the
+    /// <summary>The C# name of the <c>StorageCell</c> that is the storage of a cell-backed class:
+    /// EXTERNAL (the run-unit <c>ExternalStore</c> cell), ADDRESS OF and the other claims of
+    /// <c>PtrBindBasedAndAddressablesPass</c> (the per-instance cell) and BASED (the
     /// pointer-deref bridge). Every view reads and stores through the cell, which holds the byte image and the
     /// managed slots (the pointer third) of the one storage area. It is
     /// <see cref="IsCellBacked"/> that says whether this name is emitted; a plain REDEFINES class's backing is a
     /// stored <c>CharacterArea</c> with no cell behind it.</summary>
     public string BackingCellClrName => "_scell_" + Canonical.ClrName;
 
-    /// <summary>True once one of the three cell surfaces has claimed this class, i.e.
+    /// <summary>True once a cell surface has claimed this class, i.e.
     /// <see cref="BackingCellClrName"/> is emitted and a <c>SlotWindow</c> member may address it.
-    /// Set by <c>DataBinder.ForceStringCanonical</c>'s callers, which are the only sites that create a cell.</summary>
+    /// Set by <c>DataBinder.ForceStringCanonical</c>, the only method that creates a cell.</summary>
     public bool IsCellBacked { get; set; }
 
     /// <summary>The local of the generated METHOD that holds this class's one character area
@@ -246,13 +238,13 @@ public sealed class RedefinesClass
     /// activation, its canonical a level-1 method root (<see cref="DataItem.ActivationLocal"/>) and no cell behind it, else
     /// null: the backing of a nested canonical is a member of its root's storage, and a cell-backed class's storage is its cell. A path to the backing then starts at a
     /// <see cref="LocalRootSegment"/> over it (<c>PlaceBuilder.BuildBackingPath</c>), never at the CLR name
-    /// <see cref="BackingClrName"/> (§1.3 L8). Derived, so it answers for the class's FINAL
+    /// <see cref="BackingClrName"/>. Derived, so it answers for the class's final
     /// tier and cell verdict whenever it is asked.</summary>
     public MethodLocal? BackingLocal =>
         Tier == RedefinesTier.StringCanonical && !IsCellBacked && Canonical is { Parent: null, ActivationLocal: not null }
             ? new MethodRedefinesBackingLocal(this) : null;
 
-    /// <summary>For a BASED class (Phase-4b increment 2, ISO §2023:13.18.5): the C# name of the implicit
+    /// <summary>For a BASED class (ISO §2023:13.18.5): the C# name of the implicit
     /// data-address pointer field (<c>__addr_X</c>). The class's cell is then a deref bridge property
     /// (<c>CobolPtr.Deref(__addr_X, width)</c>) and every view's window offset is displaced by the
     /// pointer's runtime offset (<c>CobolPtr.OffsetOf</c>): the one place-construction site adds it. Null
@@ -267,17 +259,16 @@ public sealed class RedefinesClass
     public DataItem? AreaFormal { get; set; }
 
     /// <summary>The loud-reject reason when <see cref="Tier"/> is <see cref="RedefinesTier.Rejected"/>, else null.
-    /// Written ONLY through <see cref="Classify"/>.</summary>
+    /// Written only through <see cref="Classify"/>.</summary>
     public string? RejectReason { get; private set; }
 
     /// <summary>The one verdict-application site (single-source the tier verdict):
     /// exactly three callers exist. <c>ClassifyRedefinesClassesPass</c> applies the §2023:13.18.44 REDEFINES
     /// verdict once per class (its <c>ComputeTier</c> reason table carries the ISO citations, the 2-byte
-    /// national overlay per D-N1/D-N2 and the dynamic-table reject per §2023:13.18.44.3 SR5; the float/COMP-5/BINARY-*/
-    /// INDEX "Tier-C island" row is gone, since every numeric usage now has a pinned §2023:13.18.60.4 byte form and a
-    /// mixed-usage class is an ordinary Tier-B byte-window class, the Step D arm-1 dissolution).
-    /// <c>DataBinder.ForceStringCanonical</c> - the one cell-backing
-    /// forcer, may RE-classify an already-classified class: EXTERNAL/BASED/ADDRESS-OF re-basing deliberately
+    /// national overlay per D-N1/D-N2 and the dynamic-table reject per §2023:13.18.44.3 SR5; every numeric usage has a
+    /// pinned §2023:13.18.60.4 byte form, so a mixed-usage class is an ordinary Tier-B byte-window class).
+    /// <c>DataBinder.ForceStringCanonical</c>, the one cell-backing
+    /// forcer, may re-classify an already-classified class: EXTERNAL/BASED/ADDRESS-OF re-basing deliberately
     /// overrides the stored-member verdict with the cell-backed Tier-B form (§2023:13.18.22.4 GR5), or rejects when a
     /// leaf has no single-byte character image. <c>PartwiseAreas.Claim</c> gives a long item that statements treat part by part
     /// a class of its own, whose one member it is. No other writer exists; a new tier decision goes through one of

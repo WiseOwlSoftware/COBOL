@@ -7,18 +7,18 @@ using WiseOwl.Cobol.Runtime.Mcs;
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
 /// <summary>
-/// A RUN unit's messaging peer: the one EXECUTOR of <see cref="MessagingProtocol"/>'S actions (
-/// §9 S2b). It owns the protocol, the <see cref="SocketTransport"/> and the deadline timers of one <see cref="RunUnit"/> and runs every statement to its
+/// A run unit's messaging peer: the one executor of <see cref="MessagingProtocol"/>'s actions.
+/// It owns the protocol, the <see cref="SocketTransport"/> and the deadline timers of one <see cref="RunUnit"/> and runs every statement to its
 /// completion on the run unit's thread: it starts the statement, then takes transport events (decoded, in the order they happened), the answers to its own
 /// actions and then the deadlines that have passed, until the protocol completes the statement. The protocol stays single-threaded; the pumps behind the
 /// transport only queue events and signal <see cref="_wake"/>.
 /// <para><b>Lazy.</b> <see cref="RunUnit.Messaging"/> is a cheap shell: the socket directory, the transport and the protocol exist from the run unit's first
-/// messaging statement, or from <see cref="StartServing"/> when the run unit serves a name (design 5.5). A directory the host refuses, a path too long for an
-/// AF_UNIX socket or a notify socket that refuses is a start failure: every statement is then EC-MCS-IMP with the reason (§0 Q8, design 5.1), never an exception.</para>
+/// messaging statement, or from <see cref="StartServing"/> when the run unit serves a name. A directory the host refuses, a path too long for an
+/// AF_UNIX socket or a notify socket that refuses is a start failure: every statement is then EC-MCS-IMP with the reason, never an exception.</para>
 /// <para><b>Answers.</b> An action's answer is queued in the order the actions were issued, and an action that fails answers with <see cref="ActionFailed"/> in
-/// place of its own answer (design 5.4); a <see cref="Write"/> to a link that ended answers nothing, because the link's own <see cref="LinkEnded"/> follows.</para>
+/// place of its own answer; a <see cref="Write"/> to a link that ended answers nothing, because the link's own <see cref="LinkEnded"/> follows.</para>
 /// <para><b>Deadlines.</b> <see cref="ArmDeadline"/> arms a timer on <see cref="MessagingSettings.Time"/>, never on the run unit's clock. The timer only queues its
-/// token, and the token is taken after every frame already held, so a reply that arrived before the deadline is delivered (design 5.4.4).</para>
+/// token, and the token is taken after every frame already held, so a reply that arrived before the deadline is delivered.</para>
 /// </summary>
 internal sealed class MessagingPeer
 {
@@ -55,7 +55,7 @@ internal sealed class MessagingPeer
     /// <summary>Why the start failed, or null.</summary>
     internal string? StartFailure => _failure;
 
-    /// <summary>Starts the peer if this run unit serves a name (design 5.5: "or when it begins if <c>MessagingSettings.ServedName</c> is set"). A run unit that serves none starts nothing.</summary>
+    /// <summary>Starts the peer if this run unit serves a name (<c>MessagingSettings.ServedName</c> is set). A run unit that serves none starts nothing.</summary>
     internal void StartServing()
     {
         if (_settings().ServedName is not null) Start();
@@ -63,22 +63,22 @@ internal sealed class MessagingPeer
 
     // ---------------------------------------------------------------- statements
 
-    /// <summary>SEND Format 1 (design 5.4.1).</summary>
+    /// <summary>SEND Format 1: sends a message to a named server.</summary>
     internal StatementResult Send(string server, MessageBody message) =>
         Run(protocol => protocol.BeginSend(server, message));
 
-    /// <summary>SEND Format 2 (design 5.4.2).</summary>
+    /// <summary>SEND Format 2: a server's response to a requestor.</summary>
     internal StatementResult SendResponse(MessageTag to, MessageBody message, string? raising) =>
         Run(protocol => protocol.BeginSendResponse(to, message, raising));
 
-    /// <summary>RECEIVE (design 5.4.2, 5.4.3): blocks until the protocol completes it.</summary>
+    /// <summary>RECEIVE, of a request or of a reply: blocks until the protocol completes it.</summary>
     internal StatementResult Receive(MessageTag from, int capacity, MessageWait wait) =>
         Run(protocol => protocol.BeginReceive(from, capacity, wait));
 
     /// <summary>The size an unbounded RECEIVE's area took (<see cref="MessagingProtocol.Received"/>): state only, on the run unit's thread, so no statement runs.</summary>
     internal void Received(MessageTag tag, int size) => _protocol?.Received(tag, size);
 
-    /// <summary>The run unit ends (design 5.6): the protocol answers each active message and closes its links; then the transport unpublishes its files. Idempotent, and a peer that
+    /// <summary>The run unit ends: the protocol answers each active message and closes its links; then the transport unpublishes its files. Idempotent, and a peer that
     /// never started has nothing to end. It never throws, by construction: it runs last in the run unit's end (<see cref="RunUnit.Terminate"/>), after
     /// everything the program delivered, so an exception here would only turn the run unit's own termination status into the CLR's abort (134 on Linux) and lose the steps
     /// after it. Each step is <see cref="Ending"/>'s: a socket's end there is the normal end of a link already gone, and any other exception is reported on standard error,
@@ -115,7 +115,7 @@ internal sealed class MessagingPeer
     /// standard error by default; a test replaces it to see the report, as it replaces <see cref="SocketTransport.Fault"/>.</summary>
     internal Action<string, Exception> Fault { get; set; } = MessagingThreads.ReportFault;
 
-    /// <summary>The kill, for a test (design 7.2): every socket is dropped as the OS drops a killed process's and the published files are left behind. The peer takes no further statement.</summary>
+    /// <summary>The kill, for a test: every socket is dropped as the OS drops a killed process's and the published files are left behind. The peer takes no further statement.</summary>
     internal void Abort()
     {
         if (_ended) return;
@@ -179,7 +179,7 @@ internal sealed class MessagingPeer
                 try { return new FrameArrived(f.Link, PeerFrameCodec.Decode(f.Kind, f.Payload)); }
                 catch (InvalidDataException)
                 {
-                    transport.Close(f.Link);                   // design 6: a reader that meets a frame it cannot read closes the link
+                    transport.Close(f.Link);                   // a reader that meets a frame it cannot read closes the link
                     return new LinkEnded(f.Link);
                 }
             case LinkLost l: return new LinkEnded(l.Link);
@@ -223,7 +223,7 @@ internal sealed class MessagingPeer
         }
     }
 
-    /// <summary>design 5.4.5: starts the server the definition names. A definition that has gone, or a failure that is not the command's own end, is an <see cref="IOException"/>,
+    /// <summary>Activation: starts the server the definition names. A definition that has gone, or a failure that is not the command's own end, is an <see cref="IOException"/>,
     /// which <see cref="Execute"/> answers as <see cref="ActionFailed"/> (EC-MCS-IMP).</summary>
     private ActivationEnded StartServer(Activate action)
     {
@@ -233,7 +233,7 @@ internal sealed class MessagingPeer
 
     private void Arm(ArmDeadline deadline)
     {
-        // The interval IS CONTINUE'S: the RECEIVE's CONTINUE AFTER value has already been taken through CobolTiming.IntervalMilliseconds, the one rule for
+        // The interval is CONTINUE's: the RECEIVE's CONTINUE AFTER value has already been taken through CobolTiming.IntervalMilliseconds, the one rule for
         // "the maximum meaningful value" the implementor specifies (§2023:14.9.9.4 GR1; one day, CobolTiming.MaxSeconds), so a wait is never longer than that - far
         // inside one timer's range (uint.MaxValue - 1 milliseconds), and one timer is the whole wait. A host that builds a MessageWait itself is held to the same rule.
         TimeSpan due = TimeSpan.FromMilliseconds(Math.Clamp(deadline.Milliseconds, 0, CobolTiming.MaxSeconds * 1000));
@@ -275,14 +275,14 @@ internal sealed class MessagingPeer
                 throw new IOException($"the socket directory '{sockets.Path}' leaves no room for a socket entry: an AF_UNIX path holds at most {McsSocketDirectory.MaxPathBytes} bytes, and the longest entry adds {McsSocketDirectory.LongestEntryBytes}");
             string runId = McsSocketDirectory.NewRunId();
             _transport = new SocketTransport(sockets, runId, SignalWake);
-            _definitions = settings.Definitions ?? ServerDefinitions.Read(directory.Path);   // an unusable mcs.json is an IOException: EC-MCS-IMP (§0 Q8)
+            _definitions = settings.Definitions ?? ServerDefinitions.Read(directory.Path);   // an unusable mcs.json throws, and the catch below makes it EC-MCS-IMP
             _activation = new ServerActivation(sockets, directory.Path, runId, _transport);
             _protocol = new MessagingProtocol(identity, runId, Environment.ProcessId, settings.ServedName, _definitions);
             RunId = runId;
             if (settings.ServedName is not null)
             {
-                Execute(_protocol.Serve());                // publish the listener, then ring the pending bells (design 5.4.1)
-                // design 5.4.5: the requestor that started this server learns its listener is published, so a Publish that failed tells it nothing (the first RECEIVE that needs a requestor says why, design 5.4)
+                Execute(_protocol.Serve());                // publish the listener, then ring the pending bells
+                // the notification tells the requestor that started this server that its listener is published, so a failed Publish sends none (the first RECEIVE that needs a requestor says why)
                 if (settings.NotifyPath is { } notify && !_answers.Any(answer => answer is ActionFailed { Action: Publish })) _transport.Notify(notify);
             }
         }

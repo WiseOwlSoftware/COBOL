@@ -22,20 +22,20 @@ namespace WiseOwl.Cobol.Cli;
 /// Usage: <c>cobol &lt;source.cob&gt; [-o out.dll] [--nist [NAME]] [--std YEAR] [--permissive]
 /// [--copy DIR] [--run] [--sign-encoding ibm|ascii] [--numeric-display decimal|digits] [--source-format fixed|free|auto] [--flag-extensions] [--repository-update on|off]
 /// [--repository DIR] [--reference FILE.dll] [--repository-check on|off] [--repository-definitions on|off] [--listing [on|off]] [--listing-output BASE]
-/// [--listing-format text|json|html]... [--listing-sections LIST] [--listing-page-length N] [--listing-page-width N]</c>. Every value option accepts both <c>--opt value</c> and <c>--opt=value</c>; no
-/// option can swallow a following flag. The generated C# is written next to the output assembly
-/// (<c>&lt;name&gt;.g.cs</c>) so the translation is directly inspectable.
+/// [--listing-format text|json|html]... [--listing-sections LIST] [--listing-page-length N] [--listing-page-width N]
+/// [--backend NAME] [--emit-csharp] [--suppress NAME]... [--conformance-checking on|off] [--timings]</c>. Every value option accepts both
+/// <c>--opt value</c> and <c>--opt=value</c>; no option can swallow a following flag. A compile that prints C# writes it next to the output assembly
+/// (<c>&lt;name&gt;.g.cs</c>) so the translation is directly inspectable. The other verbs are <c>check-batch</c>, <c>points-batch</c>, <c>serve</c> and
+/// <c>--explain</c> (<see cref="Parse"/>).
 /// </remarks>
 internal static class Program
 {
     private static int Main(string[] args)
     {
-        // Before anything is written. Diagnostics carry ISO citations (`(ISO §2023:11.10.3 SR5–6)`) and on a
-        // default Windows console (cp437) the section sign left this process as the single byte 0x15 and the
-        // en dash as '-', in every redirected capture and every CI log, because this entry point never set an
-        // encoding while WiseOwl.Cobol.Runtime's did (the two-arm dispatch with one arm fixed). One
-        // rule, one place: WiseOwl.Cobol.Runtime.IO.StandardStreams, which the other process entry, a compiled program's
-        // Main (ProgramTable.RunModule), calls too; a host entry never does.
+        // Before anything is written. Diagnostics carry ISO citations (`(ISO §2023:11.10.3 SR5–6)`), and a default
+        // Windows console encoding (cp437) does not carry the section sign or the en dash into a redirected capture
+        // or a CI log. One rule, one place: WiseOwl.Cobol.Runtime.IO.StandardStreams, which the other process entry,
+        // a compiled program's Main (ProgramTable.RunModule), calls too; a host entry never does.
         WiseOwl.Cobol.Runtime.IO.StandardStreams.EnsureUtf8();
         return RunGuarded(args, () => Parse(args).Invoke(InvocationWithoutDefaultHandler), Console.Error);
     }
@@ -64,7 +64,7 @@ internal static class Program
     /// compiler's code nor the COBOL source is at fault.</summary>
     internal const int DeploymentFaultExitCode = 72;
 
-    /// <summary>The one last line of DEFENCE of every verb: the compile, <c>--run</c>, the listing and both batch verbs
+    /// <summary>The one last line of defence of every verb: the compile, <c>--run</c>, the listing and both batch verbs
     /// all start from <see cref="Main"/>, and an exception a compiler pass throws would otherwise surface as the runtime's raw unhandled-exception
     /// text, which a user cannot tell from a refusal of the program. This names the fault (the command line, and the pass: the innermost
     /// compiler type on the stack) and prints the whole exception, stack included, so nothing is hidden or swallowed; the status is
@@ -120,11 +120,11 @@ internal static class Program
     /// <summary>The name of the parse-reading batch command, the other such verb.</summary>
     internal const string PointsBatchName = "points-batch";
 
-    /// <summary>The one route from a command line to its parse. The compile and the batch check are
-    /// two verbs, not a command and its child: <c>System.CommandLine</c> writes a parent command's arguments before
-    /// a subcommand, both in the subcommand's usage line and in its grammar, so while check-batch was a subcommand of
-    /// the compile root its help listed <c>&lt;source&gt;</c> and printed <c>cobol &lt;source&gt; check-batch
-    /// &lt;manifest&gt;</c>, and <c>cobol x.cob check-batch m.tsv</c> ran the batch and ignored <c>x.cob</c>. Each verb
+    /// <summary>The one route from a command line to its parse. The compile and the other verbs (the batch commands,
+    /// <c>serve</c>, <c>--explain</c>) are not a command and its children: <c>System.CommandLine</c> writes a parent command's arguments before
+    /// a subcommand, both in the subcommand's usage line and in its grammar, so as a subcommand of the compile root
+    /// check-batch's help would list <c>&lt;source&gt;</c> and print <c>cobol &lt;source&gt; check-batch
+    /// &lt;manifest&gt;</c>, and <c>cobol x.cob check-batch m.tsv</c> would run the batch and ignore <c>x.cob</c>. Each verb
     /// is therefore its own command tree, and the first word chooses the tree.</summary>
     internal static ParseResult Parse(IReadOnlyList<string> args) => args switch
     {
@@ -160,9 +160,9 @@ internal static class Program
             Arity = ArgumentArity.ZeroOrOne,   // the name is optional: `--nist` alone is legal
             HelpName = "NAME",
         };
-        // A STRING option whose one validator owns both the accepted spellings and the message, like every
-        // sibling value option below. It was an Option<int?>, and reading a token the parser could not convert
-        // (`--std COBOL-2002`, `--std abc`, `--std ""`) from inside the validator threw an unhandled
+        // A string option whose one validator owns both the accepted spellings and the message, like every
+        // sibling value option below. As an Option<int?>, reading a token the parser cannot convert
+        // (`--std COBOL-2002`, `--std abc`, `--std ""`) from inside the validator would throw an unhandled
         // InvalidOperationException instead of reporting a usage error.
         var stdOption = new Option<string?>("--std")
         {
@@ -253,15 +253,16 @@ internal static class Program
             HelpName = string.Join("|", BackendNames.All),
         };
 
-        // Write the generated C# beside the assembly. auto and csharp always write it (the C# printer runs on every compile), so the option names what an IL
-        // back end does once it prints the emit tree; until then the explicit srm and cecil back ends lower from the bound tree and have no C# to write.
+        // Write the generated C# beside the assembly. auto and csharp write it whenever the C# printer runs, which is every compile while no construct family
+        // is lowered to IL, so the option changes nothing there. The srm and cecil back ends print CIL from the emit tree and write no C#, so the option is
+        // refused with them.
         var emitCSharpOption = new Option<bool>("--emit-csharp")
         {
             Description = "Write the generated C# beside the assembly as BASE.g.cs. The auto and csharp back ends always do; srm and cecil cannot yet.",
         };
 
         // The emit tree the C# back end lowered, written beside the assembly as BASE.tree.txt. A debugging
-        // aid for the lowering's authors, so it is hidden from the help and the manual; it needs the back end that lowers through the tree today.
+        // aid for the lowering's authors, so it is hidden from the help and the manual; only the C# printer writes it (csharp, and auto through it).
         var emitTreeOption = new Option<bool>("--emit-tree")
         {
             Description = "Write the lowered emit tree (canonical text, under the tree checker's verdict) beside the assembly as BASE.tree.txt; the csharp back end only.",
@@ -549,9 +550,9 @@ internal static class Program
     }
 
     /// <summary>The batch-check verb's own command tree, <c>cobol check-batch &lt;manifest&gt;</c> (see <see cref="Parse"/>):
-    /// a no-emit batch check (the INV-1 continuity sweep fast path) that parses, edition-validates and bind-checks many
-    /// (source, edition) entries in one warm process, skipping the Roslyn backend and the ~2 s-per-file <c>dotnet</c>
-    /// cold start that made the sweep ~1400 cold full compiles. Its root carries no argument, so the usage line and the
+    /// a no-emit batch check (what the edition continuity sweep runs) that parses, edition-validates and bind-checks many
+    /// (source, edition) entries in one warm process, skipping the Roslyn backend and a <c>dotnet</c>
+    /// cold start per file. Its root carries no argument, so the usage line and the
     /// grammar are exactly the subcommand's.</summary>
     internal static RootCommand BuildCheckBatchParser()
     {
@@ -662,9 +663,9 @@ internal static class Program
         "Parse + edition-validate + bind-check many (source, edition) entries in one process (no Roslyn emit).";
 
     /// <summary>Parse + edition-validate + bind-check every entry of a TSV manifest in one warm process, in
-    /// parallel (CompilerDriver.Compile is proven concurrency-safe, ConcurrentCompilationTests). Each entry
-    /// uses the no-emit CheckOnly path (no Roslyn backend, no file writes), so what were ~1400 cold-`dotnet`
-    /// full compiles collapse to a single parallel in-process pass. Prints one `source&lt;TAB&gt;std&lt;TAB&gt;
+    /// parallel. Each entry
+    /// uses the no-emit CheckOnly path (no Roslyn backend, no file writes), so many compiles
+    /// run as a single parallel in-process pass. Prints one `source&lt;TAB&gt;std&lt;TAB&gt;
     /// PASS|FAIL` line per entry and always exits 0: the per-entry verdicts are the output the caller aggregates
     /// (e.g. scripts/version-continuity-sweep.sh classifies SKIP85 / OK / breaks).</summary>
     private static int RunCheckBatch(string manifestPath)
@@ -837,8 +838,8 @@ internal static class Program
     /// is legal and the compiler is not wrong, so the line says neither.</summary>
     internal const string BackendRefusalHeadline = "error: the selected back end does not compile this program:";
 
-    /// <summary>The exit status of <c>--run</c> given for a library: POSIX sysexits EX_USAGE, a usage error. The manual's
-    /// command-line page lists it and <c>UserManualDriftTests</c> reads it from here.</summary>
+    /// <summary>The exit status of <c>--run</c> given for a library: POSIX sysexits EX_USAGE, a usage error. It is one of
+    /// <see cref="ExitStatuses"/>, which the manual's exit-status table is held to.</summary>
     internal const int LibraryRunExitCode = 64;
 
     /// <summary>The process exit code of a compile outcome, POSIX sysexits: 0 success, 66 no input, 73 an output that cannot be
@@ -847,8 +848,7 @@ internal static class Program
     /// software error (the backend refused the C# this compiler generated, the compiler is wrong), 69 a service that is
     /// unavailable (EX_UNAVAILABLE: the selected back end does not compile a construct the program uses yet;
     /// the program is legal and another back end compiles it). Every outcome
-    /// is named and an unnamed one throws, never a silent 70: the binding phase's refusal of the source once fell to
-    /// that default and reported a wrong program as a compiler failure.</summary>
+    /// is named and an unnamed one throws, never a silent 70, which would report a wrong program as a compiler failure.</summary>
     internal static int ExitCode(CompilerDriver.Outcome status) => status switch
     {
         CompilerDriver.Outcome.Success => 0,

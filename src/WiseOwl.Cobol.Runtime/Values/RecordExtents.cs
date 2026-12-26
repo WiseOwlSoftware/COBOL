@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// and <c>"AAKEY" "CCC" "C"</c> are the same characters). The table is the implementor information §2023:9.1.7.2 admits
 /// "on the physical storage medium" beside the record, it travels with the record through every file
 /// organization that frames its records and through the sort store, and §2023:12.4.5.11.4 GR1 keeps it out of the
-/// record area and the record size: the RECORD is still exactly the contiguous image.</para>
-/// <para>Component <c>k</c> is described by <see cref="FixedAt"/>[k], its offset in the record's FIXED run, the
+/// record area and the record size: the record is still exactly the contiguous image.</para>
+/// <para>Component <c>k</c> is described by <see cref="FixedAt"/>[k], its offset in the record's fixed run, the
 /// §2023:8.5.1.12.3 zero-length accounting, and <see cref="Lengths"/>[k], its current length in characters.
 /// <see cref="CobolContiguousLayout.Decompose"/> honours the table only for a receiving
 /// record whose components correspond to it (§2023:8.5.1.12.2, "Two dynamic-length elementary items correspond if they
@@ -58,7 +58,7 @@ public sealed class RecordExtents
     [GeneratedCodeCallable]
     public RecordExtents Medium() => Layout is { HasStructure: true } layout ? layout.MediumExtents(this) : this;
 
-    /// <summary>Component k's offset in the record's FIXED run.</summary>
+    /// <summary>Component k's offset in the record's fixed run.</summary>
     public IReadOnlyList<int> FixedAt { get; }
 
     /// <summary>Component k's current length in characters.</summary>
@@ -67,10 +67,10 @@ public sealed class RecordExtents
     /// <summary>How many variable-length components the table describes.</summary>
     public int Count => FixedAt.Count;
 
-    /// <summary>Does this table describe <paramref name="recordLength"/> characters of a record whose FIXED run is
+    /// <summary>Does this table describe <paramref name="recordLength"/> characters of a record whose fixed run is
     /// <paramref name="fixedTotal"/> wide and whose components sit at <paramref name="fixedAt"/> in
     /// <paramref name="unit"/>-character units: the §2023:8.5.1.12.2 correspondence (same components at the same
-    /// fixed-run positions, whole units of each) AND the record actually received (its length is the fixed run plus
+    /// fixed-run positions, whole units of each) and the record actually received (its length is the fixed run plus
     /// every component). A record truncated or padded on its way, or sent through another description, fails it and
     /// is not described by this table.</summary>
     public bool Describes(int recordLength, int fixedTotal, IReadOnlyList<int> fixedAt, IReadOnlyList<int> unit)

@@ -6,11 +6,11 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// A word the STANDARD or the implementor defines, never the programmer: an intrinsic-function-name (§2023:8.11) or an
+/// A word the standard or the implementor defines, never the programmer: an intrinsic-function-name (§2023:8.11) or an
 /// implementor-name this implementation specifies. It is the key of the catalogs of such words (<see cref="IntrinsicCatalog"/>,
 /// <see cref="IntrinsicFunctionNames"/>, <see cref="ImplementorNameRegistry"/>), so those tables are keyed by a type of
 /// their own and never by a <c>string</c> that could hold a COBOL user word: the program's names are <see cref="SymbolTable"/>'s
-/// alone (docs/rearchitecture/DESIGN-listing.md sections 6.7.1 and 6.7.2's last row). Two spellings are the same
+/// alone. Two spellings are the same
 /// word on the basic letters alone (<see cref="CobolKeywords"/>, §2023:8.1.3.2 GR3a): such a word is written in basic letters,
 /// so a spelling holding an extended letter is no such word.
 /// </summary>

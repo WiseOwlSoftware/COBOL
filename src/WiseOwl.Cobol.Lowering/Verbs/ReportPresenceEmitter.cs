@@ -19,9 +19,9 @@ internal sealed class ReportPresenceEmitter(EmitContext ctx, PlaceTable places, 
     private const string EntryWithoutValue = "no function was activated, so the condition has no value: the entry is absent (§2023:14.9.16.4 GR8)";
 
     /// <summary>One presence snapshot per group presentation, the slots of one report group's
-    /// conditioned entries, in a fixed order: each conditioned LINE (its PRESENT WHEN chain AND its enclosing
+    /// conditioned entries, in a fixed order: each conditioned LINE (its PRESENT WHEN chain and its enclosing
     /// OCCURS … DEPENDING counts, <see cref="Conditioned"/>), each conditioned printable item (its field-local
-    /// chain AND its repetition guards), each conditioned SUM entry the group prints (its FULL chain). ISO
+    /// chain and its repetition guards), each conditioned SUM entry the group prints (its full chain). ISO
     /// §2023:13.18.41.4 GR2 evaluates every condition-1 of the group "before the processing of any LINE clauses for the
     /// report group" and §2023:13.18.38.4 GR13 evaluates data-name-1 "just before the processing for the first LINE
     /// clause", so the engine runs the probe once, before the page-fit test, and the placement, the compose and the

@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
-/// The POSITION PASS for the placement rules of the §2023:7.3 directives that need the parse tree.
+/// The position pass for the placement rules of the §2023:7.3 directives that need the parse tree.
 /// Each rule is DATA on the directive's <c>constructs/</c> row
 /// (<see cref="ConstructDialectStatus.Placement"/>), so this pass is written once and a directive with one of these
 /// restrictions is one row field:
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// <item><see cref="DirectivePlacementRule.BetweenClauses"/>, ISO §2023:7.3.14.3 SR1 (FLAG-02), §2023:7.3.15.3 SR1 (FLAG-14)
 /// and, for the ALL form, §2023:7.3.22.3 SR3 / §2023:7.3.20.3 SR3: "shall be specified only between clauses in divisions other
 /// than the procedure division and only between statements in the procedure division" (and, for ALL, only in a
-/// compilation unit). A warning (<c>COBOL2344</c>, §2023:4.2.2, the D20 disposition of the sibling SR4 bans): the
+/// compilation unit). A warning (<c>COBOL2344</c>, §2023:4.2.2): the
 /// directive is still processed.</item>
 /// <item><see cref="DirectivePlacementRule.OutsideCompilationUnits"/>, ISO §2023:7.3.17.3 SR1 (LEAP-SECOND) and §2023:7.3.21.3
 /// SR1 (PROPAGATE): "shall not be specified within a compilation unit". An ERROR (<c>COBOL2652</c>): the
@@ -212,7 +212,7 @@ internal static class DirectivePlacementPass
 
     /// <summary>The one boundary predicate for both walks of <see cref="InnermostContainer"/>. A statement
     /// is a container everywhere; a <c>…Clause</c> rule is a container only outside the procedure division: there the rule
-    /// admits the directive only between STATEMENTS (§2023:7.3.22.3 SR3, §2023:7.3.15.3 SR1), so neither a statement's own
+    /// admits the directive only between statements (§2023:7.3.22.3 SR3, §2023:7.3.15.3 SR1), so neither a statement's own
     /// phrase (evaluateWhenClause, searchWhenClause, searchAllWhenClause, openClause) nor a phrase of the procedure division
     /// header (usingClause, returningClause, raisingClause) is a clause boundary. Elsewhere (data, environment,
     /// identification) a clause is the unit.</summary>

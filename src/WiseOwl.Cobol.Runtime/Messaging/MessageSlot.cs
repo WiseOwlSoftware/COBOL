@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>
 /// One message tag a message carries beside its image: the tag, and the
 /// <see cref="Token"/> that stands for it in the image - the 8 positions the sending run unit's <see cref="MessageTagImage.Of"/> rendered it as (DOC-A.1-212).
-/// <para>A slot stands for positions, not for a place in a LIST. "The content of identifier-1 is the content of the message" (§2023:14.9.31.4 GR1b), so a
+/// <para>A slot stands for positions, not for a place in a list. "The content of identifier-1 is the content of the message" (§2023:14.9.31.4 GR1b), so a
 /// receiving message tag is what the message holds at its positions, decoded as a file record's tag is (<see cref="MessageTagImage.TagOf"/>), with the message's
 /// slots standing in for the sending run unit's identifiers (<see cref="AsyncMessaging.Resolve"/>). A token names a tag of the run unit that wrote it, which the
 /// receiving run unit cannot decode alone; the slot is how it learns that tag.</para>

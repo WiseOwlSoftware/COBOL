@@ -4,20 +4,20 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// Class-condition predicates over a value's character image (ISO §2023:8.8.4.4). ALPHABETIC is the closed Latin set
-/// {A-Z, a-z, space}, NOT <c>char.IsLetter</c>; NUMERIC over an alphanumeric operand is the
+/// {A-Z, a-z, space}, not <c>char.IsLetter</c>; NUMERIC over an alphanumeric operand is the
 /// digits 0-9 only (no operational sign, §2023:8.8.4.4.4 GR3n.2).
 /// </summary>
 [GeneratedCodeCallable]
 public static class CobolClass
 {
     /// <summary>
-    /// The NUMERIC class test of a NON-NUMERIC-category operand (ISO §2023:8.8.4.4.4 GR3 n)2, "If the category of the
+    /// The NUMERIC class test of a non-numeric-category operand (ISO §2023:8.8.4.4.4 GR3 n)2, "If the category of the
     /// data item referenced by identifier-1 is not numeric, the condition is true if the content of the data item
     /// referenced by identifier-1 consists entirely of the characters 0, 1, 2, 3, …, 9"): true iff the value
     /// consists entirely of those digits. An operational sign is not a valid character here: n)2 admits none. So
     /// <c>"+1234"</c> and <c>"12A"</c> are both non-numeric; an empty value is non-numeric (GR1, every class
     /// condition on a zero-length item is false).
-    /// <para>A NUMERIC-category operand takes n)1 instead, which is keyed on the item's USAGE and lives in
+    /// <para>A numeric-category operand takes n)1 instead, which is keyed on the item's USAGE and lives in
     /// <see cref="NumericImage.IsNumericImage"/>; for the common native-carrier leaf the compiler folds it to the
     /// constant <c>true</c>, since such a leaf can only hold digits. This method is reached for a numeric-category
     /// item only as n)1.a's zoned delegate.</para>
@@ -31,9 +31,9 @@ public static class CobolClass
         return true;
     }
 
-    /// <summary>The BOOLEAN class test (ISO §2023:8.8.4.4.4 GR3e): "the condition is true if the content of the data
+    /// <summary>The boolean class test (ISO §2023:8.8.4.4.4 GR3e): "the condition is true if the content of the data
     /// item referenced by identifier-1 consists entirely of the boolean values '0' and '1'". A zero-length operand
-    /// is FALSE, like every other class condition (§2023:8.8.4.4.4 GR1).
+    /// is false, like every other class condition (§2023:8.8.4.4.4 GR1).
     /// <para>The zero-length answer is why <see cref="HasNonBooleanPosition"/> exists beside this. §2023:14.6.13.2
     /// rule 1 asks a nearly identical question of a boolean sending operand, but the two differ exactly at zero
     /// length, where the class condition is false while rule 1 has no content to call invalid (the clause's closing
@@ -58,7 +58,7 @@ public static class CobolClass
     /// <summary>ALPHABETIC under a CHARACTER CLASSIFICATION locale (ISO §2023:8.8.4.4.4 GR3 b1, "consists only of characters
     /// identified as alphabetic in locale category LC_CTYPE"): a Unicode letter, or a
     /// character of the locale's <c>upper</c> or <c>lower</c> class (<see cref="IsOfCase"/>), the POSIX <c>alpha</c>
-    /// class, which holds both. As the rule reads, the locale case names letters ONLY: space is not
+    /// class, which holds both. As the rule reads, the locale case names letters only: space is not
     /// <c>alpha</c> (b2, the coded-character-set case, lists space explicitly; b1 does not), documented in
     /// docs/conformance/4 item 5. <paramref name="facts"/> null (no classification, or the coded character set's) is the
     /// closed Latin set of <see cref="IsAlphabetic(string?)"/>.</summary>
@@ -117,14 +117,14 @@ public static class CobolClass
     }
 
     /// <summary>The runtime membership test of a class condition whose class is an alphabet-name (ISO §2023:8.8.4.4.4
-    /// GR3 a, "consists entirely of characters in the coded character set identified by alphabet-name-1"). The compile-time binder maps the alphabet's phrase to the SET's membership rule (§2023:12.3.7.4 GR7
+    /// GR3 a, "consists entirely of characters in the coded character set identified by alphabet-name-1"). The compile-time binder maps the alphabet's phrase to the set's membership rule (§2023:12.3.7.4 GR7
     /// Table 6 + the CodedCharacterSet determinations).</summary>
     [GeneratedCodeCallable]
     public enum CodedSetKind
     {
         /// <summary>NATIVE, UTF-16, or a literal-phrase alphabet: the set contains every native character (GR7 k4
         /// places the whole native set in a literal alphabet's code set), so the condition is true for any content,
-        /// deliberate, not vacuous (the SET is total even where the SEQUENCE is remapped).</summary>
+        /// deliberate, not vacuous (the set is total even where the sequence is remapped).</summary>
         AllNative,
         /// <summary>STANDARD-1 / STANDARD-2: the 128 ISO/IEC 646 IRV characters (GR7 c: the identity correspondence
         /// on U+0000-U+007F).</summary>
@@ -135,7 +135,7 @@ public static class CobolClass
     }
 
     /// <summary>The GR3 a class condition: true iff <paramref name="s"/> consists entirely of characters of the
-    /// coded character set (a zero-length operand is FALSE, GR1, enforced like the other class tests).</summary>
+    /// coded character set (a zero-length operand is false, GR1, enforced like the other class tests).</summary>
     [GeneratedCodeCallable]
     public static bool IsInCodedSet(string? s, CodedSetKind kind)
     {
@@ -190,14 +190,14 @@ public static class CobolClass
         return true;
     }
 
-    /// <summary>The NUMERIC class test of a SIGNED zoned item's character image (ISO §2023:8.8.4.4.4 GR3n.1)a: "the
+    /// <summary>The NUMERIC class test of a signed zoned item's character image (ISO §2023:8.8.4.4.4 GR3n.1)a: "the
     /// presence or absence of an operational sign … is in agreement with the data description … and … the content,
     /// except for the operational sign, consists entirely of the characters 0, 1, 2, 3, …, 9"). <paramref name="signMode"/> 1 = overpunch (the
     /// sign zone shares the digit position); 2 = SEPARATE (a leading/trailing <c>+</c>/<c>-</c> character position,
     /// §2023:13.18.52.4 GR6 b, which carries no implementor latitude). Every other position must be a digit.
     /// <para>The over-punch set is <b>not written here</b>: n)1.a closes with "Valid operational
-    /// signs are defined in 13.18.52, SIGN clause", §2023:13.18.52.4 GR5b makes that set the implementor's, and the
-    /// owner made it a compile option, so the answer comes from <see cref="ZonedSign.IsSignCharacter"/> over the
+    /// signs are defined in 13.18.52, SIGN clause", §2023:13.18.52.4 GR5b makes that set the implementor's, and this compiler
+    /// makes it a compile option, so the answer comes from <see cref="ZonedSign.IsSignCharacter"/> over the
     /// program's <paramref name="encoding"/>, the same tables <c>ZonedImage</c> encodes and decodes with. A
     /// literal range pattern would be a second copy of those tables and could only ever answer for one convention.</para></summary>
     /// <param name="encoding">The compiled program's over-punch convention (Annex A.1 items 177/178). Consulted
@@ -223,7 +223,7 @@ public static class CobolClass
     /// <summary>A user-defined class test (ISO §2023:8.8.4.4 with a SPECIAL-NAMES class-name, §2023:12.3.7): true iff the
     /// value consists entirely of the class's member characters (<paramref name="members"/>, the clause's
     /// literals/THRU ranges expanded at compile time). Spaces are members only if listed; a zero-length item is
-    /// FALSE (ISO §2023:8.8.4.4.4 GR1, every class condition on a zero-length operand is false; zero-length items are
+    /// false (ISO §2023:8.8.4.4.4 GR1, every class condition on a zero-length operand is false; zero-length items are
     /// 2002+, reachable via a dynamic-length item, an ODO group with count 0, or ref-mod X(1:0)).</summary>
     [GeneratedCodeCallable]
     public static bool IsInClass(string? s, string members)

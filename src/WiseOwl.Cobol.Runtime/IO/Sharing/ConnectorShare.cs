@@ -4,12 +4,11 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>A connector's declared sharing posture (from its SELECT's SHARING / LOCK MODE clauses).
 /// <see cref="Sharing"/> is NULL when the connector carries a LOCK MODE clause but no SHARING clause: a LOCK
-/// MODE clause is not a sharing specification, so such a connector's sharing mode is the same undetermined
+/// MODE clause is not a sharing specification, so such a connector's sharing mode is the same
 /// implementor default a clause-less connector has (<see cref="SharingPolicy.ImplementorDefaultSharing"/>).
-/// <para>It holds no host path, because a copy taken at RegisterSharing time would be stale: every
-/// physical-file-table lookup would read that copy, which is right only while the host path could
-/// not change. ISO §2023:12.4.5.3 GR3 makes it change at every OPEN (dynamic file assignment, §2023:9.1.21), so the
-/// connector's own <see cref="FileConnector.HostPath"/> is the one answer.</para></summary>
+/// <para>It holds no host path, because a copy taken at RegisterSharing time would be stale: ISO §2023:12.4.5.3 GR3
+/// lets the host path change at every OPEN (dynamic file assignment, §2023:9.1.21), so the connector's own
+/// <see cref="FileConnector.HostPath"/> is the one answer.</para></summary>
 internal readonly record struct ConnectorShare(FileSharing? Sharing, FileLockMode LockMode, bool Multiple)
 {
     /// <summary>The §2023:12.4.5.9.4 GR1b.2 implementor default: the record-locking posture of a file

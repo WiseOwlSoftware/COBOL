@@ -37,7 +37,7 @@ internal static class BitImageCodec
     }
 
     /// <summary>A BIT GROUP's elementary face (§2023:13.18.29.4 GR1b, "treated as though it were an elementary data item
-    /// … PICTURE 1(m), where m is the bit length of the group"; D20): <c>AsBits()</c> is the group's m
+    /// … PICTURE 1(m), where m is the bit length of the group"): <c>AsBits()</c> is the group's m
     /// boolean positions and <c>FromBits</c> distributes m boolean positions back to the members. The packed byte
     /// form stays <c>AsImage()</c>/<c>FromImage()</c> (the record / REDEFINES / file image); the two agree because
     /// both compose the same area.
@@ -46,11 +46,10 @@ internal static class BitImageCodec
     /// <see cref="BitLayout.ExtentBits"/>, not a sum of the members' <see cref="BitLayout.RunBits"/>, which would
     /// misplace the members. A sum is only right while every member is "immediately following … an item of
     /// the SAME LEVEL" (§2023:8.5.1.6.3's one byte-sharing case); a member at a different level number starts at "the
-    /// first bit position of the first available byte" and the skipped bits are implicit filler. Measured at
-    /// b7004e6b on `01 BG GROUP-USAGE BIT. 05 B1 PIC 1(2) VALUE B"11". 03 B2 PIC 1(2) VALUE B"11".`:
-    /// <c>DISPLAY BG</c> printed four boolean positions while <c>FUNCTION LENGTH(BG)</c> (which reads the same
-    /// walk through <c>AsIfPic</c>) answered ten. The elementary face and the length disagreed about the same
-    /// group.</para></summary>
+    /// first bit position of the first available byte" and the skipped bits are implicit filler. For example, in
+    /// `01 BG GROUP-USAGE BIT. 05 B1 PIC 1(2). 03 B2 PIC 1(2).` B2 starts on the next byte, so the group is ten
+    /// boolean positions, not four, and <c>AsBits()</c> agrees with <c>FUNCTION LENGTH(BG)</c> (which reads the same
+    /// walk through <c>AsIfPic</c>).</para></summary>
     internal static IEnumerable<EmitMember> BitMembers(StructScope s, DataItem group)
     {
         var b = s.B;
@@ -104,7 +103,7 @@ internal static class BitImageCodec
         return s.Concat(parts);
     }
 
-    /// <summary>The seed face of <see cref="BitAreaOf"/> as a node: the members' initial carriers placed by the same walk, the gaps zeros (the boolean initial state §2023:13.18.63 gives a position no VALUE reaches).</summary>
+    /// <summary>The seed face of <see cref="BitArea"/> as a node: the members' initial carriers placed by the same walk, the gaps zeros (the boolean initial state §2023:13.18.63 gives a position no VALUE reaches).</summary>
     internal static EmitExpr BitAreaNode(EmitBuilder b, DataItem group, Func<DataItem, EmitExpr> carrierOf)
     {
         var parts = BitAreaParts(group, carrierOf, n => SeedNodes.Text(b, new string('0', n)), (_, _) => null);
@@ -130,10 +129,8 @@ internal static class BitImageCodec
     }
 
     /// <summary>Distribute one run member's slice of an unpacked bit carrier, the one distributor, ridden by
-    /// both the bit-group <c>FromBits</c> face and the record <c>FromImage</c> run loop (the
-    /// FromImage copy lacked the OCCURS loop its sibling here had, so a <c>PIC 1(8) USAGE BIT OCCURS 3</c>
-    /// member made the generated record fail backend compilation with CS0029, the sixth instance of the
-    /// two-arm-dispatch defect shape).</summary>
+    /// both the bit-group <c>FromBits</c> face and the record <c>FromImage</c> run loop, so both handle an
+    /// OCCURS member (<c>PIC 1(8) USAGE BIT OCCURS 3</c>) the same way.</summary>
     private static IEnumerable<EmitStmt> RunMemberFromBits(StructScope s, DataItem m, Func<EmitExpr> carrier, int at)
     {
         var b = s.B;
@@ -170,13 +167,13 @@ internal static class BitImageCodec
 
     /// <summary>A §2023:8.5.1.6.3 run member's bit carrier expression, the one carrier law: a bit
     /// leaf's '0'/'1' string field; a bit GROUP's <c>AsBits()</c>; a fixed-OCCURS member the concatenation of
-    /// every occurrence's carrier (the AsImage run packer read the raw <c>string[]</c> field before, CS1503).</summary>
+    /// every occurrence's carrier.</summary>
     private static EmitExpr BitCarrierOf(StructScope s, DataItem m)
     {
         var b = s.B;
         // A TIER-B canonical has no field of its own name, only its class's one character area (§2023:13.18.44.4 GR1, the
         // shared area is addressed through the backing; PhysicalModel.BuildPhysicals), so its carrier is its first
-        // WidthBits bits unpacked from that backing. `m.ClrName` named a field that does not exist.
+        // WidthBits bits unpacked from that backing. <c>m.ClrName</c> names no field here.
         if (BackingOf(m) is { } backing)
             return b.Call(RuntimeRefs.CharacterArea.BitWindow, b.AddressOf(s.AreaPlace(backing), EmitRefKind.In), s.I(0), s.I(BitLayout.WidthBits(m)));
         var field = s.Place(m.ClrName, m.FieldTreeType());
@@ -252,7 +249,7 @@ internal static class BitImageCodec
         foreach (var m in run)
         {
             // The one distributor: a bit GROUP member spreads to its subordinates
-            // (FromBits, D20), a fixed-OCCURS member loops its occurrences.
+            // (FromBits), a fixed-OCCURS member loops its occurrences.
             foreach (var statement in RunMemberFromBits(s, m, bits, at)) yield return statement;
             at = RecordLayout.ItemSize(RecordLayout.Plus(at, BitLayout.RunBits(m)));
         }

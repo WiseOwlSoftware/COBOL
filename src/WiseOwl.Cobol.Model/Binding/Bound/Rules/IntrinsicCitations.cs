@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 /// <summary>
 /// How a diagnostic about an intrinsic function's argument cites the rule of the edition in force (likewise for 2002 and 2014).
 /// The argument rules are written once, as
-/// §2023:15.n.3 clauses on the schema rows of <see cref="IntrinsicArgumentRules"/>; a program compiled at <c>--std 85</c> has the functions
+/// §2023:15.n.3 clauses on the schema rows of <see cref="IntrinsicCatalog"/>; a program compiled at <c>--std 85</c> has the functions
 /// only through the 1989 amendment's Intrinsic Function module (ANSI X3.23a-1989 Section A), whose paragraph for a function states the
 /// function's argument rules under <c>A.2.n.3</c> ("Arguments") and whose paragraph A.2.2 states the argument types; a program compiled at
 /// <c>--std 2002</c> or <c>--std 2014</c> has them under the function's own <c>15.n.2</c> clause of that edition. This class is the

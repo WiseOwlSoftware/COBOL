@@ -26,7 +26,7 @@ internal static class PlaceFacts
 
     /// <summary>The access path of the storage <paramref name="place"/> lies in: the item's own path, or its view's backing. Null for a special register or a report counter,
     /// which no path of a record reaches.</summary>
-    /// <remarks>one arm per Place KIND, no discard: a new kind is a compile error here.</remarks>
+    /// <remarks>One arm per Place kind, no discard: a new kind is a compile error here.</remarks>
     private static AccessPath? StoragePath(Place place) => place switch
     {
         TableAllPlace or NumericImagePlace or NationalBytesPlace or GroupImagePlace or BitImagePlace or NatImagePlace
@@ -80,7 +80,7 @@ internal static class PlaceFacts
     /// operand uses only its CURRENT-count part when it is sending (GR8a and GR8b agree) or when data-name-1 lies
     /// outside it (GR8a, either direction); only a depending-INSIDE group as a receiving operand takes the maximum
     /// length (GR8b's second sentence). Every channel reader (image, bit and national) asks this, so the two
-    /// directions cannot drift apart per channel again.</summary>
+    /// directions cannot drift apart per channel.</summary>
     internal static bool UsesCurrentExtent(OdoGroupPlace o, AccessDir dir) =>
         dir == AccessDir.Sending || !o.DependingInside;
 

@@ -97,7 +97,7 @@ internal sealed class RepositoryScope
             {
                 case Core.ClassDefinitionContext cd:
                     // className()[0] is the class's own name; the rest are the INHERITS operands (§2023:11.3.2's
-                    // `[ INHERITS FROM { object-class-name-2 } … ]`), which are REFERENCES. §2023:12.3.8.3 SR5/SR8: a specifier
+                    // `[ INHERITS FROM { object-class-name-2 } … ]`), which are references. §2023:12.3.8.3 SR5/SR8: a specifier
                     // naming the containing definition "is ignored", its own name resolves to it, whatever an inner entry wrote.
                     if (cd.classIdParagraph()?.className().FirstOrDefault() is { } cn) classes[NameKeys.Key(cn.GetText())] = default;
                     foreach (var p in cd.classIdParagraph()?.ooParameterName() ?? []) formals.TryAdd(NameKeys.Key(p.GetText()), p);

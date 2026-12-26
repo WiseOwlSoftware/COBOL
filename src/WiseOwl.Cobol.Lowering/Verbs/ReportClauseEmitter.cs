@@ -62,7 +62,7 @@ internal sealed class ReportClauseEmitter(EmitContext ctx, ConditionRenderer con
     /// statement, so the state arrives at run time (<c>ReportWriterEmitter.EmitPresenting</c> sets it) and the compose is rendered
     /// both ways: <paramref name="plain"/>, as no statement's checking, and <paramref name="render"/> again under
     /// <see cref="EcState.ComposeSizeChecking"/>, where every receiver-less numeric render takes the checked kernels
-    /// exactly as it does inside a statement with EC-SIZE checking (<c>NumericRenderer.CheckedFor</c>), so an
+    /// exactly as it does inside a statement with EC-SIZE checking (<c>NumericRenderer.RangeChecks</c>), so an
     /// intermediate past its range raises EC-SIZE-OVERFLOW (§2023:14.7.5 no-phrase rule 3) for the presenting statement's
     /// guard. Two equal renders (nothing arithmetic in them) emit once; a compilation group with no exception checking
     /// emits the plain render alone (<see cref="EcState.Active"/>).</summary>

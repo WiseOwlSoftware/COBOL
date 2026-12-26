@@ -45,7 +45,7 @@ public sealed record BoundSetUpDown(IReadOnlyList<BoundSetTarget> Targets, Bound
 public enum SetCapacityKind { To, UpBy, DownBy }
 
 /// <summary>The one spelling of a Format-14 capacity phrase (§2023:14.9.39.2 Format 14), shared by the binder's
-/// receiver diagnostics and by the emitter's GR29 exception detail: the two had a private copy each.</summary>
+/// receiver diagnostics and by the emitter's GR29 exception detail.</summary>
 public static class SetCapacityKinds
 {
     /// <inheritdoc cref="SetCapacityKinds"/>
@@ -67,7 +67,7 @@ public sealed record BoundSetCapacity(AccessPath Table, BoundExpr Amount, SetCap
 /// legs also raise the nonfatal EC-STORAGE-NOT-AVAIL: through the runtime's one raise
 /// (<c>ExceptionEngine.RaiseIfEnabled</c>), which the statement's own EC wrapper arms, so the raise
 /// runs the §2023:14.6.13.1.4 #3 declarative selection like every other ambient-gated condition. (The node carries no bind-time
-/// <c>CheckStorage</c> bool: a second enablement mechanism would keep the raise outside the selection.) A
+/// storage-check flag: a second enablement mechanism would keep the raise outside the selection.) A
 /// self-identifying node: the VersionConformancePass bound-tree arm gates it (SetDynLengthSize2023) for both the
 /// explicit SIZE OF form and the bare re-routed form.</summary>
 public sealed record BoundSetSize(Place Target, BoundExpr Amount, int MaxSize) : BoundStatement;
@@ -95,8 +95,8 @@ public sealed record SetContentStore(Place Target, BoundMove? Store, ulong? Ieee
 /// [SIGN …]</c> / <c>… TO { FLOAT-INFINITY | FLOAT-NOT-A-NUMBER | FLOAT-NOT-A-NUMBER-SIGNALING } [SIGN …]</c>
 /// (ISO §2023:14.9.39.2 Format 15, numeric-content; COBOL-2014). Every value is a compile-time property
 /// of the receiver's data description and the arithmetic mode, so the whole statement resolves at bind time to one
-/// store per receiver; a self-identifying node whose edition gate fires on RECOGNITION in the ConformanceWalk
-/// (set-numeric-content-2014), not here.</summary>
+/// store per receiver; a self-identifying node whose edition gate (set-numeric-content-2014) is checked on the parse
+/// tree in <c>ProcedureConstructGate</c>, not here.</summary>
 public sealed record BoundSetContent(IReadOnlyList<SetContentStore> Stores) : BoundStatement;
 
 /// <summary>What a <c>SET LOCALE … TO</c> operand names (ISO §2023:14.9.39.2 format 11's TO brace).</summary>

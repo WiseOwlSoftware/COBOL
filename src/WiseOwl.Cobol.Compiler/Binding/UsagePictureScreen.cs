@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 internal static class UsagePictureScreen
 {
     /// <summary>
-    /// The §2023:13.18.60.3 USAGE × PICTURE SCREEN, SR3, SR5, SR12 and SR20, asked once, of an elementary item's
+    /// The §2023:13.18.60.3 USAGE × PICTURE screen, SR3, SR5, SR12 and SR20, asked once, of an elementary item's
     /// effective usage, for both ways the standard lets an item acquire one:
     /// <list type="number">
     ///   <item>the item's own USAGE clause, <see cref="PictureAnalyzer.Analyze"/>, at entry bind; and</item>
@@ -34,7 +34,7 @@ internal static class UsagePictureScreen
     /// refused USAGE × PICTURE pair leaves the item with no category the program declared (the two clauses disagree,
     /// and nothing says which the programmer meant), so every caller binds it as <see cref="PicInfo.Recovery"/>, which no
     /// later rule reads as a description: one mistake, one diagnostic. Binding it as the picture's category with usage
-    /// display, as this screen once did, made <c>PIC X(4) USAGE COMP VALUE 5</c> draw COBOL0881 and then COBOL1657
+    /// display would instead make <c>PIC X(4) USAGE COMP VALUE 5</c> draw COBOL0881 and then COBOL1657
     /// "the item is alphanumeric", and every MOVE or arithmetic statement on it another error.</para>
     /// </summary>
     internal static Usage? ScreenUsageAgainstPicture(PicCategory category, Usage usage, bool explicitUsage,
@@ -125,17 +125,17 @@ internal static class UsagePictureScreen
             // character position") so its digits, its sign and its insertion characters are NATIONAL
             // characters; §2023:13.18.60.4 GR8 pins their storage size (two bytes, D-N1). Its VALUE is the same
             // number its DISPLAY twin holds and its character image is the same digit run, so the carrier and
-            // the numeric pipeline are shared verbatim and only the BYTE serialization differs: design D-N7.
+            // the numeric pipeline are shared verbatim and only the byte serialization differs (D-N7).
             return Usage.National;
         }
 
         // ── §2023:13.18.60.3 SR3 ── BINARY / COMPUTATIONAL / PACKED-DECIMAL "shall be specified only with a picture
         // character-string that describes a NUMERIC item". §2023:8.5.2 Table 2 puts category numeric alone in class
-        // numeric, numeric-EDITED is class alphanumeric (usage display) or national, so an edited mask is as
+        // numeric, numeric-edited is class alphanumeric (usage display) or national, so an edited mask is as
         // nonconforming here as an alphanumeric one, and silently accepting it would produce an item whose declared
         // width disagrees with its own character image (`PIC ZZ9 USAGE COMP` would measure 1 byte against a 3-character
-        // image). Without the screen a `PIC XX COMP` bound as category Alphanumeric with the
-        // numeric usage dropped. The picture-LESS BINARY-CHAR/-SHORT/-long/-double usages take no PICTURE at all,
+        // image). Without the screen a `PIC XX COMP` would bind as category Alphanumeric with the
+        // numeric usage dropped. The picture-less BINARY-CHAR/-SHORT/-LONG/-DOUBLE usages take no PICTURE at all,
         // that is §2023:13.16.3 SR8, screened in DataBinder against UsageFamilies.IsPictureless.
         if (usage is Usage.Binary or Usage.Computational or Usage.Comp5 or Usage.Packed && category is not PicCategory.Numeric)
         {

@@ -128,7 +128,7 @@ internal sealed class ReportVaryingEmitter(EmitContext ctx, NumericRenderer num,
         return statements;
     }
 
-    /// <summary>Which VARYING counters have a VALUE, for the readers of one declaration of them (<see cref="VaryingCounters"/>): an answer for each counter whose evaluation a
+    /// <summary>Which VARYING counters have a value, for the readers of one declaration of them (<see cref="VaryingCounters"/>): an answer for each counter whose evaluation a
     /// condition in an argument can leave, true until it has. A counter with no answer always has a value.</summary>
     internal sealed class CounterValues
     {

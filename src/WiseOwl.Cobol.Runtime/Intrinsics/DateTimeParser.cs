@@ -13,8 +13,8 @@ internal static class DateTimeParser
     /// and range. Returns 0 when fully valid, else the 1-based position of the first character at which an error can
     /// be determined (§2023:15.92.4, per-digit range narrowing: "20051314"/YYYYMMDD ⇒ 6, "15990316" ⇒ 2). On success
     /// fills the integer date form + seconds×10^f + fraction digit count.</summary>
-    /// <remarks><para>two determinations live on this method and both are written down at
-    /// <c>docs/conformance</c> §3 <b>D-TFD1</b> / <b>D-TFD2</b> rather than left as behaviour.</para>
+    /// <remarks><para>Two determinations apply to this method, both written down at
+    /// <c>docs/conformance</c> §3 <b>D-TFD1</b> / <b>D-TFD2</b>.</para>
     /// <list type="bullet">
     /// <item><b>argument-2 shorter than the format.</b> Each <c>pos >= data.Length</c> exit answers
     /// <c>data.Length + 1</c>, one position past the last, the position AT which the error was detected.
@@ -29,11 +29,11 @@ internal static class DateTimeParser
     /// normative about case ("four uppercase 'Y' characters") and a NOTE is not. D-TFD2 records that the NOTE's
     /// own program does not compile here and that every fixture spells the format in uppercase.</item>
     /// </list></remarks>
-    /// <param name="dateRepresentable">False when the data is VALID per the format but the date it denotes has no
+    /// <param name="dateRepresentable">False when the data is valid per the format but the date it denotes has no
     /// integer date form (§2023:15.5.2's 3,067,671 ceiling, see <see cref="IntegerDateForm.Max"/>). Distinct from the return
     /// value on purpose: only the caller that must produce an integer date form cares, so TEST-FORMATTED-DATETIME
     /// still answers 0 (§2023:15.92.4, it reports "the ordinal character position at which the first error … was
-    /// detected", and no CHARACTER of "9999W526" is in error; the identical '6' in "2009W526" is valid) and
+    /// detected", and no character of "9999W526" is in error; the identical '6' in "2009W526" is valid) and
     /// SECONDS-FROM-FORMATTED-TIME still returns its seconds.</param>
     internal static int Analyze(string format, string data, out long integerDate, out Int128 secondsScaled,
                                out int fracDigits, out bool dateRepresentable, bool leapSecond = false)
@@ -69,12 +69,11 @@ internal static class DateTimeParser
                 Fld.Week       => (1, LongIsoYear(IntegerDateForm.ClampYear(yy)) ? 53 : 52),
                 Fld.WeekDay    => (1, 7),
                 Fld.Hour       => (0, 23),                            // §2023:15.3.3.3, "a value from 00 to 23 inclusive"
-                // two clauses meet on this one arm and only one was ever cited. §2023:15.3.3.3
-                // governs the COMMON TIME format by its own words, so it answers for Fld.Minute alone; the
-                // OFFSET subfields are §2023:15.3.3.6.2's, "The offset-minutes subfield of the data associated with
+                // Two clauses meet on this one arm. §2023:15.3.3.3
+                // governs the common time format by its own words, so it answers for Fld.Minute alone; the
+                // offset subfields are §2023:15.3.3.6.2's, "The offset-minutes subfield of the data associated with
                 // a basic or extended offset time format shall contain a value from 00 to 59 inclusive". The
-                // bounds coincide, which is exactly why a shared arm could carry an unverified justification
-                // for months; both clauses are named here so the next reader checks the right one.
+                // bounds coincide.
                 Fld.Minute or Fld.OffMinute => (0, 59),               // §2023:15.3.3.3 (minute) / §2023:15.3.3.6.2 (offset-minutes)
                 Fld.Second     => (0, leapSecond ? 60 : 59),          // §2023:15.3.3.3: "less than 61 when the LEAP-SECOND directive with the ON phrase is in effect"
                 Fld.OffHour    => (0, 23),                            // §2023:15.3.3.6.2: "offset-hours … a value from 00 to 23 inclusive"
@@ -119,7 +118,7 @@ internal static class DateTimeParser
         else if (hasOrd) integerDate = IntegerDateForm.Of(new DateTime(yy, 1, 1).AddDays(doy - 1));
         // The week date is computed in integer arithmetic, not via ISOWeek.ToDateTime.
         // `ISOWeek.ToDateTime(9999, 52, Saturday)` is 10000-01-01 and throws
-        // ArgumentOutOfRangeException: a raw CLR fault escaping from three intrinsics, where §2023:15.3 AR14 permits
+        // ArgumentOutOfRangeException: it would be a raw CLR fault escaping from three intrinsics, where §2023:15.3 AR14 permits
         // only EC-ARGUMENT-FUNCTION or the implementor-defined result. The input is VALID (every §2023:15.3.1.7 subfield
         // rule is met), so the fault cannot be prevented by tightening the range table; the arithmetic must simply
         // not overflow. Week 1 is the week containing Jan 4 (§2023:15.3.1.7: "The first week of a given year is the week
@@ -136,11 +135,11 @@ internal static class DateTimeParser
         // §2023:15.5.2: a value in integer date form "shall be greater than zero and shall be less than or equal to
         // … 3,067,671". A date whose subfields are each permissible can still have no integer date form; the caller
         // that must produce one raises EC-ARGUMENT-FUNCTION (§2023:15.3 AR14, "an incorrect value for that argument
-        // OR FOR THE RETURNED VALUE"), while the callers that only validate the FORMAT are unaffected.
-        // Applied to every path, not just the week one: the calendar and ordinal paths are bounded today only
-        // because the range table correlates day-with-month and day-of-year-with-year (measured, "99990231" and
-        // "9999366" are both rejected at the right character). This keeps that a property of one check rather than
-        // of three separate range expressions that must each stay right.
+        // OR FOR THE RETURNED VALUE"), while the callers that only validate the format are unaffected.
+        // Applied to every path, not just the week one: the calendar and ordinal paths are bounded anyway
+        // because the range table correlates day-with-month and day-of-year-with-year ("99990231" and
+        // "9999366" are both rejected at the right character). This keeps representability a property of one check
+        // rather than of three separate range expressions that must each stay right.
         dateRepresentable = IntegerDateForm.Contains(integerDate) || (!hasCal && !hasOrd && !hasWeek);
 
         secondsScaled = (Int128)((long)hh * 3600 + mi * 60 + ss) * Pow10.AsWide(fracDigits) + frac;  // §2023:15.79.4 - Int128: 86 400 x 10^18 is 8.6E+22, past long

@@ -235,8 +235,8 @@ internal sealed class HtmlSourceSection(ListingDocument document, TextWriter pag
         return _links;
     }
 
-    // The link of a symbol's references and of its definition, each made once (a name is written many times, a link made per
-    // written name was the page's largest allocation of the cross-reference).
+    // The link of a symbol's references and of its definition, each made once (a name is written many times, so a link made per
+    // written name would allocate heavily).
     private readonly Dictionary<int, string?> _hrefs = [];
     private readonly Dictionary<int, string> _links = [];
 

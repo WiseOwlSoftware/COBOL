@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 /// closes. A pass that does not know the POP yet therefore reads the phrase in the format the handler left in force, and its tokens may
 /// not hold it at all. The tree of that pass cannot be asked: from the misread line on it is a tree of other text, and the parser's
 /// recovery may leave the PERFORM itself out of it.</para>
-/// <para><b>What is known.</b> Everything BEFORE the first misread line was read rightly, and the scope terminators bracket the
+/// <para><b>What is known.</b> Everything before the first misread line was read rightly, and the scope terminators bracket the
 /// statements of that text (<see cref="OpenStatements"/>). While an exception-checking PERFORM is open that saved another format than
 /// the one in force, each physical line that the two formats read differently is read in the saved one, by the areas that format gives
 /// the line and by nothing else of it (<see cref="ReadInTheOtherFormat"/>). A line that closes the PERFORM so is its phrase. A line that

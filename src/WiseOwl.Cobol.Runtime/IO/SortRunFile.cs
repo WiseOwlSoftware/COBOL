@@ -38,9 +38,9 @@ internal sealed class SortLayouts
 /// <code>
 ///   int32   character count n; its sign bit says the record carries managed slots (a ticket follows the head)
 ///   int32   extent component count k, or -1 when the record carries no extent table
-///   int32   layout index (<see cref="SortLayouts"/>), -1 for none          — only when k ≥ 0
-///   k × 8   per component: fixed-run offset(4), length in characters(4)    — only when k ≥ 0
-///   int32   the managed-slot ticket (<see cref="StoredFrame.Carried"/>)    — only when n's sign bit is set
+///   int32   layout index (<see cref="SortLayouts"/>), -1 for none          (only when k ≥ 0)
+///   k × 8   per component: fixed-run offset(4), length in characters(4)    (only when k ≥ 0)
+///   int32   the managed-slot ticket (<see cref="StoredFrame.Carried"/>)    (only when n's sign bit is set)
 ///   2n      the image's UTF-16 code units, unconverted
 /// </code>
 /// The code units are copied as they are, so an image round-trips exactly, HIGH-VALUE U+FFFF, a national item's

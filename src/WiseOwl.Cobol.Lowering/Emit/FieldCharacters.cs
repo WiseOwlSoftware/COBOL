@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// A DATA item's characters as a node: the field arm of <see cref="OperandCharacters"/>, which needs the unit's tree and nothing of the numeric
+/// A data item's characters as a node: the field arm of <see cref="OperandCharacters"/>, which needs the unit's tree and nothing of the numeric
 /// renderer, so a reader that holds only a place (a static boundary read) builds it from <see cref="TreeEmission"/> alone. A numeric item is its DISPLAY digit image (§2023:14.9.25.4
 /// GR6), de-signed where the sign is dropped (GR6a), its P positions laid as zeros (§2023:13.18.40.4 GR14); a floating-point item <c>CobolFloat.Display</c> of its value; a boolean
 /// item its checked image (§2023:14.6.13.2 GR1); an alphanumeric, edited or national item its storage; a group its value.
@@ -63,7 +63,7 @@ internal sealed class FieldCharacters(TreeEmission tree)
         };
     }
 
-    /// <summary>The characters of an item whose stored image is its value (a REDEFINES view's window, an item stored as its image): BYTES ARE NOT TEXT (V59), a window of a
+    /// <summary>The characters of an item whose stored image is its value (a REDEFINES view's window, an item stored as its image): bytes are not text (V59), so a window of a
     /// binary, packed or floating-point byte form decodes through the one windowed reader (<see cref="NumericRenderer.WindowedNode"/>, a <see cref="WindowedRead.Content"/> read)
     /// and re-renders its DISPLAY image; a signed zoned item de-signs its magnitude digits where the sign is dropped (§2023:14.9.25.4 GR6a); every other window passes on verbatim,
     /// which preserves the incompatible content a group MOVE may deposit (a decode-and-reformat round trip would turn it into zeros).</summary>
@@ -104,7 +104,7 @@ internal sealed class FieldCharacters(TreeEmission tree)
     /// <summary>The one place a fixed-point numeric item's value becomes characters for a reader, in its consumer's form: the digit image <c>ZonedImage.FormatDisplay</c> writes (MOVE's,
     /// a comparison's, every character use §2023:14.9.25.4 GR6 fixes), or with <paramref name="deviceComma"/> set DISPLAY's decimal device form (<c>DeviceNumber.DisplayDecimal</c>).
     /// <paramref name="value"/> is a native carrier read, or (device form only) the item's character image; a <c>long</c> or <c>ulong</c> carrier enters the <c>Int128</c> parameter
-    /// through <c>Int128</c>'s implicit operator, written explicit (B2).</summary>
+    /// through <c>Int128</c>'s implicit operator, written explicit.</summary>
     private EmitExpr NumericText(EmitExpr value, DataItem item, bool? deviceComma, bool unsignedWide)
     {
         var b = B;

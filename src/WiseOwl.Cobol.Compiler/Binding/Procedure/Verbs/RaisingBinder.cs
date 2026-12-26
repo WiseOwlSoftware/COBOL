@@ -25,10 +25,10 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host
 
     public BoundStatement BindRaise(Core.RaiseStatementContext r)
     {
-        // raise-statement-2002: the pass owns the edition gate.
+        // The edition gate for raise-statement-2002 is elsewhere, not in the binder.
         if (r.cobolWord() is not { } ecWord)
         {
-            // RAISE identifier-1: an exception OBJECT (§2023:14.9.29.3 SR2; §2023:14.6.13.1.5). NOT TURN-gated
+            // RAISE identifier-1: an exception object (§2023:14.9.29.3 SR2; §2023:14.6.13.1.5). Not TURN-gated
             // (§2023:7.3.25 takes exception-NAMES only) and never fatal by itself (GR2).
             var oref = r.objectReference();
             // The plain term: null for an inline invocation or an object-view, which the operand door binds.
@@ -70,7 +70,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host
     }
 
     /// <summary>Resolve and validate a written exception-name for the RAISE/RAISING contexts: the one funnel
-    /// plus this site's LEVEL-3 requirement (RAISE §2023:14.9.29.3 SR1 / GOBACK §2023:14.9.18.3 SR2 / EXIT
+    /// plus this site's level-3 requirement (RAISE §2023:14.9.29.3 SR1 / GOBACK §2023:14.9.18.3 SR2 / EXIT
     /// §2023:14.9.14.3 SR3, checked before the introduction gate so the level error keeps priority). The site carries
     /// its own clause and ordinal: this path serves three statements. Null after
     /// diagnosing.</summary>
@@ -78,17 +78,18 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host
         EcNameResolution.TryResolve(ctx.Edition, name, site.Context, out var info, level3: site)
             ? info : null;
 
-    // ── The GOBACK / EXIT PROGRAM RAISING phrase (§2023:14.9.18 / §2023:14.9.14 F2) ────────────────────────────────────
+    // ── The GOBACK / EXIT PROGRAM RAISING phrase (§2023:14.9.18 / §2023:14.9.14 Format 2) ──────────────────────────────
 
     /// <summary>Table 13's EC-RAISING-NOT-SPECIFIED (§2023:14.6.13.1.6): GR1b3a's substitute condition, and the
     /// name §2023:14.9.18.3 SR2's compile-time diagnostic names.</summary>
     private const string RaisingNotSpecified = "EC-RAISING-NOT-SPECIFIED";
 
-    /// <summary>Bind a RAISING phrase. Returns null for the identifier (exception-object) form: the caller
-    /// degrades to a loud placeholder until the OO wave.</summary>
+    /// <summary>Bind a RAISING phrase (LAST EXCEPTION, an exception-name, or the identifier-1 exception-object form).
+    /// Returns null when identifier-1 is refused, after reporting it: the caller then binds a placeholder, and the error
+    /// already fails the compile.</summary>
     public BoundRaising? EcBindRaising(Core.RaisingPhraseContext raising, int line, EcRaiseSite site)
     {
-        // statement-raising-2002: the pass owns the edition gate.
+        // The edition gate for statement-raising-2002 is elsewhere, not in the binder.
         ctx.EcState.Raising = true;
         if (raising.LAST() is not null)
         {
@@ -96,10 +97,9 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host
             // here, on the shared raising binder, because that is the single path every
             // statement with a RAISING phrase takes (GOBACK, EXIT PROGRAM, EXIT FUNCTION and the
             // method arm) so no verb can acquire the phrase without acquiring its rule.
-            // Report and keep binding, never `return null`: null is this method's EXCEPTION-OBJECT signal, and
-            // every caller turns it into a BoundUnsupported saying "RAISING identifier (exception object — the OO
-            // wave)". A placement violation would then print a second diagnostic about a form the program did not
-            // write. The Error above already fails the compile, so the node below is never emitted.
+            // Report and keep binding, never `return null`: null means identifier-1 was refused, and every caller
+            // turns it into a BoundUnsupported that names the identifier (exception-object) form, which the program did
+            // not write. The error reported here already fails the compile, so the node below is never emitted.
             PlacementRules.RefusedRaisingLastHere(ctx, site);
             // RAISING LAST EXCEPTION (§2023:14.9.18.4 GR1b.3): the name is the run-unit last exception status, so the
             // whole determination is a run-time one. What the binder owns is GR1b3a's other operand ("the
@@ -119,8 +119,8 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host
             // OBJECT to the activator. SR4d: never a universal reference. SR4a: the declared class (or a
             // superclass) shall appear in the containing source element's PD-header RAISING phrase,
             // discharged at compile time, which makes the activated-side EC-OO-EXCEPTION rule-1 check
-            // statically true in v1 (D-EO5: a typed reference only ever holds a conforming object, no
-            // universal identifier-1 exists, and factory objects cannot enter a typed reference).
+            // statically true (a typed reference only ever holds a conforming object, identifier-1 cannot
+            // be universal, and factory objects cannot enter a typed reference).
             if (raising.objectReference() is not { } oref) return null;
             // Every refusal below is about identifier-1 (or the NULL / SUPER word standing in its place), so the
             // diagnostic cursor sits ON it, not on the GOBACK / EXIT keyword.
@@ -136,10 +136,10 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host
             if (ObjectReferenceOperand(oref, site, DiagnosticCatalog.RaisingObjectOperandRule) is not { } op)
                 return null;   // reported
             var opic = op.Item.Pic!;   // the door admitted it: a USAGE OBJECT REFERENCE item
-            // SR5d (EXIT) / SR4d (GOBACK) ask one thing, is this reference UNIVERSAL. Spelling it
-            // "no class name recorded" is equally true of a factory, an interface and an
-            // ACTIVE-CLASS reference: legal operands of those kinds would have been
-            // refused by a message naming a rule the program did not break. The descriptor answers it.
+            // SR5d (EXIT) / SR4d (GOBACK) ask one thing, is this reference universal. Testing for
+            // "no class name recorded" instead would be true of a factory, an interface and an
+            // ACTIVE-CLASS reference too, and would refuse legal operands of those kinds with a message
+            // naming a rule the program did not break. The descriptor answers it.
             var od = opic.ObjectRef ?? ObjectRefDescriptor.Universal;
             if (od.IsUniversal)
             {
@@ -175,7 +175,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host
         // The location operands travel like BoundRaise's, WITH LOCATION per this name at this
         // line (§2023:7.3.25.4 GR7); the statement name is the Table 12 row (verb's first word: GOBACK, or EXIT,
         // EXIT PROGRAM / FUNCTION / METHOD are formats of the EXIT statement).
-        // NO `Enabled:` argument. This element's own §2023:7.3.25 fold answers "is checking
+        // There is no `Enabled:` argument. This element's own §2023:7.3.25 fold answers "is checking
         // enabled HERE"; §2023:14.9.18.4 GR1b asks whether it is enabled in the ACTIVATING runtime element, which
         // is a different element and not knowable here. Staging is unconditional; the activating statement's
         // EcCheckingProfile decides.

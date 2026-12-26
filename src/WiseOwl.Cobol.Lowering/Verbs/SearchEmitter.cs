@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// SEARCH AND SEARCH ALL AS EMIT-TREE nodes. The statement is a label loop built of <see cref="Label"/> and <see cref="Goto"/> nodes,
+/// SEARCH and SEARCH ALL as emit-tree nodes. The statement is a label loop built of <see cref="Label"/> and <see cref="Goto"/> nodes,
 /// the search index a <see cref="PlaceTree.IndexCellPlace"/> store and load, the table bound a <see cref="PlaceTree.OccurrenceCount"/> or a dynamic table's <c>Capacity</c>, and the
 /// OCCURS DYNAMIC bracket a <see cref="Try"/> whose <c>finally</c> is the <c>ExitSearch</c> call. What the statement nests (the WHEN and AT END statements, the exception
 /// condition's raise, the VARYING item's step) is lowered by its own emitter, which returns its nodes. An object-oriented method lowers into its class
@@ -22,7 +22,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
     private static readonly PrimitiveType Long = new(Primitive.Int64);
     private static readonly PrimitiveType Text = new(Primitive.String);
 
-    /// <summary>The search index and the table's bound, as the statement's expressions: the nodes of the unit's <see cref="PlaceTree"/>, or the unit's text where it has none.</summary>
+    /// <summary>The search index and the table's bound, as the statement's expressions: the nodes of the unit's <see cref="PlaceTree"/>.</summary>
     private readonly record struct Frame(EmitBuilder B, int Id, Func<EmitExpr> Index, Func<EmitExpr, EmitStmt> SetIndex, Func<EmitExpr> Bound);
 
     /// <summary>SEARCH (ISO §2023:14.9.37.4): one frame, two lowerings, because the standard writes the scan twice.
@@ -66,7 +66,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
         ];
     }
 
-    /// <summary>The statement's frame. The bound is the table's maximum occurrence count, or an occurs-depending table's CURRENT count, or a dynamic table's current
+    /// <summary>The statement's frame. The bound is the table's maximum occurrence count, or an occurs-depending table's current count, or a dynamic table's current
     /// <c>Capacity</c> (§2023:13.18.38.4 GR7/§2023:8.5.1.9.1), which <paramref name="capacity"/> is when the table is dynamic. The bound is read as every
     /// statement reads a table's current count, so an OCCURS DEPENDING ON value outside integer-1 through integer-2 is EC-BOUND-ODO (GR7).</summary>
     private Frame Of(EmitBuilder b, BoundSearch s, int id, Func<EmitExpr>? capacity)
@@ -79,13 +79,13 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
 
     /// <summary>The SEARCH statement's shared frame (ISO §2023:14.9.37.4): the EC-raise plumbing, the per-format scan, and the one at-end emission every unsuccessful exit
     /// funnels into (GR1 b), an all formats rule, which is why it is shared).
-    /// <para>The scan itself is not shared, and must not be RE-MERGED. The standard writes the
+    /// <para>The scan itself is not shared, and must not be merged. The standard writes the
     /// search twice (GR4 for Format 1 and GR9 for Format 2) and the two texts disagree about where the search
     /// index may be left: GR4 forms the new value first and repeats "unless the new value for the search index
     /// corresponds to a table element outside the permissible range of occurrence values", so an unsuccessful
     /// serial search ends with the index one past the table, while GR9 says of the Format-2 index "At no time is
     /// it set to a value that exceeds the value that corresponds to the last element of the table or is less than
-    /// the value that corresponds to the first element of the table". One advance-then-test loop serving both gave
+    /// the value that corresponds to the first element of the table". One advance-then-test loop serving both would give
     /// SEARCH ALL the overshoot only Format 1 is licensed for, and the AT END phrase, part of this statement's own
     /// execution (GR1 b) 1.), could then read outside the table through the search index.</para></summary>
     private ImmutableArray<EmitStmt> Scan(BoundSearch s, Frame f)
@@ -95,14 +95,14 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
         var atEnd = dispatch.LabelNamed(NameStems.SearchAtEnd.At(f.Id));
         var end = dispatch.LabelNamed(NameStems.SearchEnd.At(f.Id));
         var probe = dispatch.LabelNamed(NameStems.SearchProbe.At(f.Id));
-        // CA36 (ISO §2023:14.9.37.4 GR1b.2): when the AT END phrase is absent and EC-RANGE checking is ON, a raised
+        // ISO §2023:14.9.37.4 GR1b.2: when the AT END phrase is absent and EC-RANGE checking is on, a raised
         // EC-RANGE-SEARCH-INDEX/-NO-MATCH must transfer to an applicable exception-processing statement (a USE
         // AFTER EXCEPTION CONDITION declarative / Format-3 PERFORM WHEN) and, if control returns, to the end of the
         // SEARCH. Track which range EC was raised so the shared at-end funnel can dispatch it. Emitted ONLY in that niche.
         bool dispatchEc = s.AtEnd is null && (s.CheckSearchIndex || s.CheckSearchNoMatch);
         Local? ecVar = dispatchEc ? b.NewLocal(NameStems.SearchCondition.At(f.Id), Text) : null;
         if (ecVar is not null) list.Add(b.LocalDecl(ecVar, b.Default(Text)));
-        // One emission of "THE SEARCH OPERATION IS UNSUCCESSFUL": the test, the exception condition set under
+        // One emission of "the search operation is unsuccessful": the test, the exception condition set under
         // its own checking gate, and the transfer to the at-end funnel (GR1 b), an all formats rule) travel
         // together. Each format's rule reaches it twice, with a different condition and a different EC, and
         // writing the three steps out per site is how one of them comes to be forgotten at a fifth.
@@ -147,7 +147,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
 
     /// <summary>FORMAT 1: the serial search, ISO §2023:14.9.37.4 GR4, with the GR3 index/VARYING augmentation.
     /// <list type="number">
-    /// <item>The INITIAL setting decides admission: "If, at the start of the execution, the search index contains
+    /// <item>The initial setting decides admission: "If, at the start of the execution, the search index contains
     /// a value that corresponds to an occurrence number that is negative, zero, or greater than the highest
     /// permissible occurrence number for identifier-1, the search operation is unsuccessful, the
     /// EC-RANGE-SEARCH-INDEX exception condition is set to exist". The <c>&gt; bound</c> half is emitted at every
@@ -160,7 +160,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
     /// same time as, the search index", an integer data item "incremented by the value one at the same time".
     /// GR3 c) 1., VARYING an index OF THIS TABLE, makes that index the search index itself, so it is the
     /// <c>IndexField</c> here and no separate augment exists.</item>
-    /// <item>ADVANCE-THEN-TEST is the rule's own order and is licensed here only: "The process is then repeated
+    /// <item>Advance-then-test is the rule's own order and is licensed here only: "The process is then repeated
     /// using the new index setting unless the new value for the search index corresponds to a table element
     /// outside the permissible range of occurrence values, in which case the search operation is unsuccessful,
     /// the EC-RANGE-SEARCH-NO-MATCH exception condition is set to exist". The new value is formed before it is

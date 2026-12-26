@@ -38,8 +38,8 @@ internal sealed class CancelBinder(BinderContext ctx, StatementBindContext host,
                 var dref = identifier1.dataReference();
                 // §2023:14.9.5.2's third brace alternative: program-prototype-name-1. It has no
                 // production of its own because it is spelled exactly like identifier-1, so the discrimination is
-                // semantic and takes the same order the CALL twin takes: Probe the data reference first (Probe,
-                // not Resolve, an unresolved Probe reports nothing), and only a word that is not a data item is
+                // semantic and takes the same order the CALL twin takes: look the data reference up first (through
+                // ReferenceResolver.NamedItem, which reports nothing), and only a word that is not a data item is
                 // read as a prototype. §2023:14.9.5.4 GR1c then makes the prototype the identification of the program
                 // to be canceled, and §2023:12.3.8.4 GR10 NOTE 1 says which name that is, literal-3 if the specifier
                 // wrote AS, otherwise the prototype name. A prototype cancel is therefore a STATIC-name cancel,
@@ -73,7 +73,7 @@ internal sealed class CancelBinder(BinderContext ctx, StatementBindContext host,
                 }
                 if (computed is null) continue;   // a syntax error inside the identifier, reported by the parser
                 // §2023:14.9.5.3 SR1: "Identifier-1 shall be defined as an alphanumeric or
-                // national data item". NOT CALL's rule: §2023:14.9.4.3 SR1 also
+                // national data item". Not CALL's rule: §2023:14.9.4.3 SR1 also
                 // admits program-pointer, so CANCEL carries its own descriptor; the one category
                 // screen, OperandTargetRefusal, serves both.
                 if (program.OperandTargetRefusal(computed) is { } targetFace)

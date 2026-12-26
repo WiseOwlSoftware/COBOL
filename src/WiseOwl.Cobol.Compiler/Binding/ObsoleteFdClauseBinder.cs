@@ -13,7 +13,7 @@ using WiseOwl.Cobol.Runtime;
 
 // The operand rules of the obsolete COBOL-85 file description clauses, in one place. DATA RECORDS
 // (§1985:VII.3.5) and VALUE OF (§1985:VII.3.9) are obsolete elements of X3.23-1985, deleted from COBOL-2002 (the version
-// gates, DataConstructGate.CheckDataRecordsClause and VisitValueOfClause). Both are documentation or label processing
+// gates, DataConstructGate.CheckDataRecordsClause and CheckValueOfClause). Both are documentation or label processing
 // this implementation does not perform, so neither changes the program's I-O; their syntax rules are rules of the source
 // program and are enforced (COBOL6849). Their general formats are the grammar's (CobolData.g4 dataRecordsClause,
 // valueOfClause). The LABEL RECORDS clause has no operand rule: its format is the whole rule (STANDARD or OMITTED).
@@ -64,9 +64,9 @@ internal sealed class ObsoleteFdClauseBinder(DataBinder host, EditionContext edi
             }
     }
 
-    /// <summary>A VALUE OF literal-1 BY ITS VALUE, never its spelling: the literal is what implementor-name-1 "is made
+    /// <summary>A VALUE OF literal-1 by its value, never its spelling: the literal is what implementor-name-1 "is made
     /// equal to" (§1985:VII.3.9.4 GR1), so two entries that write <c>'A'</c> and <c>"A"</c> (or <c>X"41"</c>) give it one value and
-    /// are consistent, and <c>1</c>, <c>01</c> and <c>1.0</c> are one numeric value. The key carries the literal's CLASS beside its
+    /// are consistent, and <c>1</c>, <c>01</c> and <c>1.0</c> are one numeric value. The key carries the literal's class beside its
     /// value (an alphanumeric <c>"1"</c> is not the numeric <c>1</c>, nor the national <c>N"1"</c>), and a nonnumeric value is
     /// hexadecimal, so no character of it can collide with the separators <see cref="FileDescriptionIdentity.ValueOfValue"/> joins
     /// the entries with. A figurative constant is its kind (<c>SPACE</c> and <c>SPACES</c> are one: "The singular and plural forms of figurative constants are equivalent", §1985:IV.4.2.2.2.3); its
@@ -129,7 +129,7 @@ internal sealed class ObsoleteFdClauseBinder(DataBinder host, EditionContext edi
     /// so the name of one is refused here, by the predicate every reference's SR5 screen asks (<see cref="DataItem.IsTableElement"/>). SR1 bars "an item described with the USAGE IS INDEX clause", not an index data item: a group whose own
     /// entry writes USAGE IS INDEX is described with it too (the clause may be written at a group level and then "applies to
     /// each elementary item in the group", §1985:VI.5.14.4 GR1), so the group's own usage is asked beside an elementary item's
-    /// resolved one, which a subordinate inherits. A group that merely CONTAINS an index item is not described
+    /// resolved one, which a subordinate inherits. A group that merely contains an index item is not described
     /// with the clause and is admitted.</summary>
     internal void ResolveValueOfDataNames()
     {

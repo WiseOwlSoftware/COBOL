@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// The FORMAT-3 PERFORM decision, written once. An inline PERFORM is Format 3 (exception-checking) iff it carries
+/// The Format-3 PERFORM decision, written once. An inline PERFORM is Format 3 (exception-checking) iff it carries
 /// any WHEN phrase (ordinary / OTHER / COMMON), a FINALLY phrase, or a [WITH] LOCATION head (ISO §2023:14.9.28.2
 /// Format 3). Every reader asks this predicate, the binder's format dispatch, the COBOL0900 introduction gate
 /// (<c>ControlFlowConstructGate.CheckPerformStatement</c>) and the front end's §2023:14.9.28.4 GR14 implicit PUSH ALL /

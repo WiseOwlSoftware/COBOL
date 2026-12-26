@@ -7,11 +7,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// §2023:8.4.2.2.3 SR6 qualifies it through that table: "The qualification of an index-name may include the name of the
 /// table with which the index-name is associated, as well as any name by which that table may be qualified." So
 /// the declaration is the pair (name, table), and it owns its own cell.
-/// <para>The shape this replaced was keyed by spelling. The unit held <c>name → cell</c>, de-duplicated on
-/// insert, so two tables that each declared <c>INDEXED BY IX</c> silently shared one C# cell, a written
-/// <c>IX</c> compiled with no §2023:8.4.2.2.3 SR1 ambiguity diagnostic, and the SR6 form that disambiguates it
-/// (<c>IX OF EA</c>) was "not defined". A TYPE referenced twice cloned one index-name onto two tables and was
-/// refused outright (the former COBOL1531 stage) for the same reason.</para></summary>
+/// <para>It is not keyed by spelling: two tables that each declare <c>INDEXED BY IX</c> get two cells, a written
+/// <c>IX</c> is then ambiguous (§2023:8.4.2.2.3 SR1), and the SR6 form <c>IX OF EA</c> disambiguates it. A TYPE
+/// referenced twice clones one index-name onto two tables, and each clone has its own cell.</para></summary>
 /// <param name="Name">The index-name as declared (compared case-insensitively, §2023:8.1.3.2 GR3a).</param>
 /// <param name="Table">The OCCURS entry whose INDEXED BY phrase declares it: the first qualifier SR6 admits.</param>
 /// <param name="Cell">The C# <c>long</c> member holding the occurrence number.</param>

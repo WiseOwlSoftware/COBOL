@@ -9,19 +9,19 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <c>OoDriver.BindClassData</c> the twin for a class.</summary>
 internal static class UnitDataBinder
 {
-    /// <summary>The DATA half of unit binding (phase 1 of the two-phase bind): the unit's DATA DIVISION on a
+    /// <summary>The data half of unit binding (phase 1 of the two-phase bind): the unit's DATA DIVISION on a
     /// per-unit <see cref="DataBinder"/> with a disjoint uid band (so nested-class struct/profile names never
     /// shadow a container's), then inject the containers' GLOBAL names (ISO §2023:13.18.27.4 GR1-2, nearest container
     /// first, each at its nesting depth; which one a reference names is §2023:8.4.6.2.1 GR3's question, asked at the
     /// reference by <c>DataNames.NearestDeclaring</c>) and record the <c>ref</c>-bridges the nested class needs to reach the
-    /// container's storage. Every unit passes through here BEFORE any unit's procedure binds
-    /// (<c>ProcedureBindPass, the forward-reference enabler for user-function signatures.</summary>
+    /// container's storage. Every unit passes through here before any unit's procedure binds
+    /// (<c>ProcedureBindPass</c>), which lets a procedure reference a user function's signature ahead of its definition.</summary>
     internal static void Bind(BoundUnit unit, BindSession session)
     {
         var definition = session.Sources.Of(unit);
         // The static-WS discriminator (ISO §2023:13.5.4 GR1 + §2023:14.6.2.3.2/.3; the full derivation is on
         // DataBinder.UnitStaticWs): a RECURSIVE-and-not-INITIAL unit, including every FUNCTION-ID unit
-        // (§2023:8.6.6 :8821 / §2023:9.4 :12529, the implicit attribute set in ProgramIdParagraphBinder), owns one last-used WS copy
+        // (§2023:8.6.6 / §2023:9.4, the implicit attribute set in ProgramIdParagraphBinder), owns one last-used WS copy
         // shared across activations, so its WS roots emit static, with or without contained programs. A
         // containee's GLOBAL bridges alias the container's members (§2023:13.18.27.4 GR2): an instance member is reached
         // through the `__outer` chain, a static one through the container's class name, which C# requires
@@ -39,9 +39,9 @@ internal static class UnitDataBinder
             IsRecursive: unit.Recursive,   // §2023:12.4.6.3.3 SR5
             StaticWs: unit.Recursive && !unit.Initial));
         // §2023:8.4.6.6 / §2023:8.4.6.8: the no-specifier leg of the two prototype-name scope rules: the one set the prototype
-        // tables read (BoundUnit.SelfAndContainers), the symbol table's,
+        // tables read (BoundUnit.SelfAndContainers), held by the symbol table and
         // declared before the unit's data binds so its USAGE TO screen reads it.
-        data.Symbols.Prototypes.DeclareProgram(unit, definition.endProgramHeader()?.programName());   // the unit's own name is an entry of the table (section 6.7.1), and a containing definition
+        data.Symbols.Prototypes.DeclareProgram(unit, definition.endProgramHeader()?.programName());   // the unit's own name is an entry of the symbol table
         data.Symbols.Prototypes.DeclareContainingDefinitions(unit);
         data.CallSeedUids(session.TakeUidBand());
 
@@ -49,7 +49,7 @@ internal static class UnitDataBinder
         // configuration section): ConfigurationStep, the slice's one producer, takes the whole
         // configuration-derived state of the container, SPECIAL-NAMES (DECIMAL-POINT, CURRENCY, classes, alphabets,
         // switches, mnemonic-names), the PROGRAM COLLATING SEQUENCE, the REPOSITORY specifiers, and the
-        // OPTIONS baseline, BEFORE this unit binds so its first literal and PICTURE already see them (a contained program under
+        // OPTIONS baseline, before this unit binds so its first literal and PICTURE already see them (a contained program under
         // DECIMAL-POINT IS COMMA reads NUMVAL("123,45") under the container's setting). One level suffices: the container inherits
         // from its container before it binds (units bind container-first).
         // WITH DEBUGGING MODE is not inherited here: DebuggingLineRewriter decided it per unit, containment included, and the slice is seeded from that fact.
@@ -58,7 +58,7 @@ internal static class UnitDataBinder
             : new ConfigurationSource.Own(), data, session.DebuggingMode.IsOn(definition));
         // The inheritance merge's seed half (InheritStep.Seed; ISO §2023:13.18.27.4 GR1-GR2): every container's
         // GLOBAL constant-names, type declarations, file-names, reports and data roots, and the C# member names their
-        // GLOBAL roots occupy, nearest container first, BEFORE this unit binds, because its own data division reads them.
+        // GLOBAL roots occupy, nearest container first, before this unit binds, because its own data division reads them.
         InheritStep.Seed(unit, data, session.Binders);
         data.Bind(definition);
         session.Binders.Add(unit, data);

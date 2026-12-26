@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// is a wrong answer, so every landing here is the COMPUTE or MOVE exactly when it would store the value exactly, and an
 /// <see cref="ArgumentException"/> naming the parameter (and the member, for a group) otherwise.
 /// <para>Every landing, alias and validity decision a host entry makes is a call to this class, never an inline test in
-/// emitted code (§17.3 "The door rules are one function"). The numeric landings run the runtime's own COMPUTE store
+/// emitted code, so the rules of the host entry exist once. The numeric landings run the runtime's own COMPUTE store
 /// (<see cref="FixedPointStore.TryStore(Int128, int, in NumProfile, CobolRounding, out Int128)"/> under
 /// <see cref="CobolRounding.Prohibited"/>, which refuses an inexact transfer), so "exact" is decided by the same capacity
 /// rule every COBOL receiver of that description obeys; the text landing is the MOVE's own alignment
@@ -44,7 +44,7 @@ public static class HostLanding
     public static Int128 Land(Int128 value, in NumProfile formal, string parameter, string? member) =>
         LandUnscaled(value, 0, formal, parameter, member);
 
-    /// <summary>Land an unsigned 128-bit host value, the host type of an UNSIGNED 16-byte binary item with no fraction
+    /// <summary>Land an unsigned 128-bit host value, the host type of an unsigned 16-byte binary item with no fraction
     /// positions, whose container holds [0, 2^128) (DOC-A.1-208), into <paramref name="formal"/>.
     /// For a 16-byte container the result is the container's bits, which the emitted <c>unchecked((UInt128))</c> store
     /// reinterprets exactly (<see cref="FixedPointStore.StoreU"/>).</summary>
@@ -101,7 +101,7 @@ public static class HostLanding
 
     // ── Text landings: a host string → the formal's character content (§2023:14.2.3 GR9's MOVE, exact) ─────────────────────
 
-    /// <summary>Land a host string into an elementary formal of FIXED length <paramref name="positions"/> (alphanumeric,
+    /// <summary>Land a host string into an elementary formal of fixed length <paramref name="positions"/> (alphanumeric,
     /// alphabetic, national, boolean, alphanumeric-edited or numeric-edited) as the MOVE fills it: aligned on the left
     /// and filled on the right, or on the right under JUSTIFIED (ISO §2023:13.18.32.4 GR2), with spaces for a character item and
     /// zeros for a boolean one. An edited formal takes the string as its character content; a host that holds the number
@@ -308,7 +308,7 @@ public static class HostLanding
     [GeneratedCodeCallable]
     public static CobolDec Dec(Int128 unscaled, int scale) => CobolDec.From(unscaled, scale);
 
-    /// <summary>The host <see cref="CobolDec"/> of an UNSIGNED 16-byte binary item with a scale, the one storage no
+    /// <summary>The host <see cref="CobolDec"/> of an unsigned 16-byte binary item with a scale, the one storage no
     /// exact .NET type holds: its container reaches 2^128 units (DOC-A.1-208) and
     /// <see cref="CobolDec"/>'s significand 2^127. Content below 2^127 units decodes exactly; content at or above it is
     /// the stated ISO §2023:14.2.3 GR13 restriction for .NET: it is refused like content
@@ -334,7 +334,7 @@ public static class HostLanding
     /// valid representation of that description, the class test NUMERIC is true of it (ISO §2023:8.8.4.4.4 GR3n), as
     /// <see cref="NumericImage.IsNumericImage"/>, the runtime's one implementation of that test, answers. Content a
     /// REDEFINES alias, a reference modification or a non-conforming activator left there is refused: the method returns
-    /// false, the host variable is left unchanged, and the FIRST such refusal is kept in <paramref name="failure"/> as the
+    /// false, the host variable is left unchanged, and the first such refusal is kept in <paramref name="failure"/> as the
     /// <see cref="FormatException"/> naming <paramref name="name"/> and quoting the characters, which the entry throws
     /// after every other write-back (and never in place of an exception already propagating from the boundary).</summary>
     [GeneratedCodeCallable]

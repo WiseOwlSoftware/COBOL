@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <para>An absent clause is an operand too (with a null name) because §2023:12.4.5.1's required members and
 /// §2023:12.4.5.2 SR10 are violated by the absence itself. Modelling absence as a missing operand instead would need a
 /// second kind of rule and a second arm to dispatch on, which is the shape this file exists to avoid.</para>
-/// <para><paramref name="ClauseFace"/> is the clause's name as the standard prints it, and it is the ONLY
+/// <para><paramref name="ClauseFace"/> is the clause's name as the standard prints it, and it is the only
 /// spelling of it: every message below renders it rather than repeating a literal, so a role and its
 /// diagnostics cannot drift apart.</para>
 /// <para>A SOURCE-PHRASE clause is one operand per data-name-2. §2023:12.4.5.12.3 SR1-SR4 and
@@ -55,7 +55,7 @@ internal readonly record struct FileKeyOperand(
         ? $"'{op.Operand.Name}' is {ItemCategory.Face(first, Edition)}" : "the first data-name-2 is of another category";
 
     /// <summary>§2023:12.4.5.12.3 SR2 / §2023:12.4.5.6.3 SR2's last sentence ("All occurrences of data-name-2 shall be of the
-    /// same category") broken by this data-name-2 when its category differs from the FIRST data-name-2's (the one
+    /// same category") broken by this data-name-2 when its category differs from the first data-name-2's (the one
     /// record-key-name-1 takes its class and category from, SR5 / SR6). Only an operand both of whose items are of a
     /// category SR2 admits is compared: SR2's own category row speaks about any other.</summary>
     public bool CategoryDiffersFromFirstSource =>

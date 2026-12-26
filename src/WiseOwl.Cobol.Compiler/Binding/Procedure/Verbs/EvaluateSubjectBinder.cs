@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>EVALUATE's selection subjects:
 /// one <see cref="SubjectSlot"/> per subject for the whole statement, its bare-operand resolution, its assigned value or
-/// truth value (§2023:14.9.13.4 GR3) and its Table 15 COLUMN before §2023:14.9.13.3 SR6. The pairing with a WHEN
+/// truth value (§2023:14.9.13.4 GR3) and its Table 15 column before §2023:14.9.13.3 SR6. The pairing with a WHEN
 /// phrase's objects is <see cref="WhenPhraseBinder"/>'s, which reads a subject only through its slot.</summary>
 internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindContext host)
 {
@@ -39,7 +39,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
         // resolves the operand and (through SubjectUsage.NeedsIntermediate, which is true for every shape but
         // "one use, in the first arm, read before any other pair can end that arm") registers the evaluation as the statement's PRE-op, which is the
         // generated-code position of "the beginning of the execution".
-        // AND THE SAME FOR A TRUTH VALUE: a subject that is condition-1 by its form
+        // And the same for a truth value: a subject that is condition-1 by its form
         // (a written condition, or a bare level-88 / switch-status condition-name) is assigned its truth value here,
         // once, before any arm binds (GR3 e). SR6 b)'s one-boolean-character boolean subject is condition-1 only
         // for a TRUE/FALSE pairing (a per-WHEN reclassification), so its truth value binds on first demand.
@@ -76,7 +76,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
         pending.AddRange(operators);
     }
 
-    /// <summary>The subject's Table-15 COLUMN before SR6, or null when the shape cannot be named with
+    /// <summary>The subject's Table-15 column before SR6, or null when the shape cannot be named with
     /// certainty. The two subject-only forms are grammatical (TRUE/FALSE, and a written condition, condition-1
     /// per §2023:14.9.13.4 GR3e); everything else is the shared bare-operand classification.</summary>
     private EvaluateSubjectOperand? SubjectKind(Core.EvaluateSubjectContext subject, in BareOperandAnalysis bare)
@@ -85,7 +85,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
         if (subject.condition() is not null) return EvaluateSubjectOperand.Condition;  // EVALUATE X > 1, NOT BW, X NUMERIC
         // An address-identifier is identifier-1 (§2023:8.4.3.1.2 Format 9): Table 15's Identifier column.
         if (subject.addressIdentifier() is not null) return EvaluateSubjectOperand.Identifier;
-        // §2023:14.9.13.2's boolean-expression-1 (Table 15's Boolean-expression COLUMN) before SR6 reclassifies it by its
+        // §2023:14.9.13.2's boolean-expression-1 (Table 15's Boolean-expression column) before SR6 reclassifies it by its
         // result length.
         if (BooleanOperatorBearing(subject) is not null)
             return EvaluateOperandCombinations.AsSubjectOperand(EvaluateObjectOperand.BooleanExpression);
@@ -98,7 +98,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
     /// all excluded by construction (the reference must reduce to one data reference); the CLASS is read from the
     /// one category reader, <c>DataItem.OperandPic</c>, so a bit GROUP or a national group's §2023:13.18.29.4 GR1b/GR2b
     /// as-if PICTURE answers exactly as its elementary twin does: reading raw <c>Pic</c> would return null for
-    /// every group and silently drop them (a silent drop).</summary>
+    /// every group and silently drop them.</summary>
     private bool IsDataItemOfClassBooleanOrNumeric(Core.EvaluateSubjectContext subject, in BareOperandAnalysis bare)
     {
         if (bare.IsConditionName) return false;   // a condition-name is not a data item in this position
@@ -134,7 +134,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
     /// <para>bound once, never per when. Running inside the pair binder would re-bind (and re-emit) the
     /// condition once per WHEN arm, and a user-defined function inside it would be
     /// refused (COBOL1509) because a per-WHEN re-bind over-activates it. With the truth value in an
-    /// intermediate there is neither re-bind nor refusal. The intermediate is taken on the SAME
+    /// intermediate there is neither re-bind nor refusal. The intermediate is taken on the same
     /// <see cref="SubjectUsage.NeedsIntermediate"/> test as a value subject's: a single read that the first arm always makes is
     /// itself the one evaluation at "the beginning of the execution of the EVALUATE statement".</para>
     /// <para>A class test reads the original operand's character content here (the condition is bound over the
@@ -159,10 +159,10 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
     /// range of values, or a truth value".
     /// <para>The chained-selection lowering pairs the subject against every WHEN's object, and a RANGE object
     /// pairs against it twice (GR4 a) 5.: "selection-subject &gt;= left-part AND selection-subject &lt;=
-    /// right-part"). Binding the subject inside that loop meant the subject expression was emitted once per
-    /// relational USE, so a value-varying subject gave each use a different value, measured: an EVALUATE with
-    /// two THRU arms consumed four values of <c>FUNCTION RANDOM</c> and printed a branch no single subject value
-    /// can select. The slot binds it once and hands the same node to every pair.</para>
+    /// right-part"). Binding the subject inside that loop would emit the subject expression once per
+    /// relational use, so a value-varying subject would give each use a different value (an EVALUATE with
+    /// two THRU arms would consume four values of <c>FUNCTION RANDOM</c> and could print a branch no single subject
+    /// value selects). The slot binds it once and hands the same node to every pair.</para>
     /// <para><b>Both halves are lazy on purpose.</b> The bare-operand analysis is the resolution
     /// <c>ClassifyPair</c> would otherwise redo per pair; the VALUE is bound only if some pair actually asks for one, so
     /// a condition-name / class-test / TRUE-FALSE subject never runs a value bind (which would be a symbol
@@ -203,7 +203,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
             }
         }
 
-        /// <summary>The subject's assigned VALUE (GR3 a/b/c/d): materialized into the implementor's
+        /// <summary>The subject's assigned value (GR3 a/b/c/d): materialized into the implementor's
         /// intermediate result item when more than one pair reads it. Null when the subject has no value form
         /// (TRUE/FALSE, or a condition-name this classifier already resolved as condition-1).</summary>
         public BoundOperand? Value
@@ -220,7 +220,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
         /// Null when the subject has no value form.</summary>
         public BoundOperand? InPlaceValue { get { _ = Value; return _inPlace; } }
 
-        /// <summary>The subject's Table-15 COLUMN before §2023:14.9.13.3 SR6 (<see cref="SubjectKind"/>), from the
+        /// <summary>The subject's Table-15 column before §2023:14.9.13.3 SR6 (<see cref="SubjectKind"/>), from the
         /// statement's one bare-operand resolution.</summary>
         public EvaluateSubjectOperand? Kind => owner.SubjectKind(node, Bare);
 
@@ -265,7 +265,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
     /// ISO §2023:14.9.13.4 GR3a-GR3d. Null when the subject has no value form.
     /// <para>A written CONDITION-1 subject's operands are not materialized, and that is a rule, not an
     /// omission: GR3 e) assigns the subject <b>condition-1</b> a truth value, not its operand a data value, and a
-    /// class test reads the operand's CHARACTER CONTENT, copying a numeric-DISPLAY item through an intermediate
+    /// class test reads the operand's character content, copying a numeric-DISPLAY item through an intermediate
     /// would normalize content that <c>IS NUMERIC</c> exists to find invalid (§2023:8.8.4.4). The truth value is what
     /// is held once (<see cref="BindSubjectTruth"/>).</para>
     /// <para>A bare condition-name / switch-status subject has no value form at all (§2023:8.8.4.2.7 GR2 /
@@ -303,9 +303,9 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
             value = inPlace = EvaluateOperands.BindValueOperand(host, vo, slot.Bare);
         }
         PlacePropertyGets(slot);
-        // NeedsIntermediate, NOT `Uses > 1`. The §2023:14.9.25.4 GR1 argument this slot already
-        // carried (at one use the single render is the one evaluation, so nothing is observable and no
-        // intermediate is created) holds only when that use is the FIRST arm's. At ZERO uses (every object
+        // NeedsIntermediate, not `Uses > 1`. The §2023:14.9.25.4 GR1 argument (at one use the single render
+        // is the one evaluation, so nothing is observable and no intermediate is created) holds only when
+        // that use is the first arm's. At ZERO uses (every object
         // paired with this subject is ANY) it has no premise at all: nothing renders the subject, so without
         // the intermediate GR3's evaluation never happens. And at one use in a later arm the render sits in an
         // `else if` an earlier arm can skip, which is not "the beginning of the execution of the EVALUATE
@@ -334,19 +334,18 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
     /// <para><c>Uses</c> counts the relational uses: GR4 a) 5.'s range form pairs the subject against both
     /// bounds, so it counts twice, and <c>WHEN OTHER</c> pairs with nothing at all. <c>ANY</c> counts ZERO:
     /// GR4 a) 1. makes the result true without consulting the subject, so an ANY object emits
-    /// no render of it, counting ANY as a use would not "only over-materialize, never
-    /// under-": an EVALUATE whose every object is ANY would count one use, skip the
-    /// intermediate, and then evaluate the subject nowhere.</para>
-    /// <para><c>ReadByFirstPhrase</c> (the use is in the first phrase AND every earlier pair of it is ANY) is the other half, and it is what makes a single use safe to leave
-    /// un-hoisted: the one render then sits in the FIRST arm's condition, which the emitted if/else-if chain
+    /// no render of it. Counting ANY as a use would not merely over-materialize: an EVALUATE whose only object
+    /// is ANY would count one use, skip the intermediate, and then evaluate the subject nowhere.</para>
+    /// <para><c>ReadByFirstPhrase</c> (the use is in the first phrase and every earlier pair of it is ANY) is the other half, and it is what makes a single use safe to leave
+    /// un-hoisted: the one render then sits in the first arm's condition, which the emitted if/else-if chain
     /// always executes, so it happens "at the beginning of the execution of the EVALUATE statement". A single
     /// use in a later arm does not (an earlier arm can select and the render is skipped) so that shape takes
-    /// the intermediate too.</para></summary>
+    /// the intermediate too.</para>
     /// <para><c>Overtaken</c>: the value is assigned at the beginning, left to right (§2023:14.6.4 GR7), and the first arm would read the operand
     /// after a later subject's activation or after its own object's, which runs before the relation; or after a later subject's evaluation, which the statement makes at the
     /// beginning, where the compilation group checks a condition of an operand (<see cref="OperatorsAfterOperands"/>).</para>
     /// <para><c>AssignedItsValue</c>: some object is compared with the subject as the subject is written, or none reads it at all, so GR3a's assignment refers to its value at
-    /// the beginning. A partial expression is not such an object: with it the subject "is treated as though it were specified by the word TRUE" (§2023:14.9.13.3 SR8).</para>
+    /// the beginning. A partial expression is not such an object: with it the subject "is treated as though it were specified by the word TRUE" (§2023:14.9.13.3 SR8).</para></summary>
     private SubjectUsage SubjectUsageOf(Core.EvaluateStatementContext ev, int index)
     {
         int uses = 0;

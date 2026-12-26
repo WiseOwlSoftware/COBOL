@@ -45,7 +45,7 @@ internal sealed class MethodLinkTable
         return call.IsBaseCall ? b.Call(invoke, receiver, call.Args) : b.Call(invoke, null, receiver is null ? call.Args : [As(b, receiver, target.DeclaringType), .. call.Args]);
     }
 
-    /// <summary>The members that the links of base calls add to the type just rendered (<see cref="DeclareBase"/>).</summary>
+    /// <summary>The members that the links of base calls add to the type just rendered (<see cref="Declare"/>).</summary>
     public ImmutableArray<EmitMember> TakeMembers()
     {
         ImmutableArray<EmitMember> members = [.. _ofHalf];
@@ -97,7 +97,7 @@ internal sealed class MethodLinkTable
 
     private static ImmutableArray<EmitStmt> Result(EmitBuilder l, Call call) => EmitTypeText.Is(call.Type, Primitive.Void) ? [l.Do(call)] : [l.Return(call)];
 
-    /// <summary>The receiver as the type that declares the member: an upcast is stated, because it stands as an argument (rule B2).</summary>
+    /// <summary>The receiver as the type that declares the member: an upcast is stated, because it stands as an argument, where no typed target would apply the conversion implicitly.</summary>
     private static EmitExpr As(EmitBuilder b, EmitExpr receiver, EmitType declaring) =>
         EmitTypeText.Same(receiver.Type, declaring) ? receiver : b.Convert(receiver, declaring, ConversionKind.Reference, isImplicit: false);
 

@@ -198,7 +198,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
 
     /// <summary>The flag that records whether the statement now being emitted stored into <paramref name="receiver"/>'s item, when a fire of the item alone
     /// waits on it (<see cref="DebugFire.WhenStored"/>), else null. An arithmetic statement with an ON SIZE ERROR path clears it where the receiver's store was
-    /// skipped (<see cref="ArithmeticEmitter"/>), so §1985:XV.3.2.4 GR6's "causes the content … to be changed" is asked of the path the statement took.</summary>
+    /// skipped (<see cref="SizeErrorScope"/>), so §1985:XV.3.2.4 GR6's "causes the content … to be changed" is asked of the path the statement took.</summary>
     public StoreFlag? StoreFlagFor(Place receiver) =>
         _stored.Where(kv => ReferenceEquals(kv.Key.Target.Item, receiver.Item)).Select(kv => (StoreFlag?)kv.Value).FirstOrDefault();
 
@@ -376,7 +376,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
 
     private static readonly PrimitiveType WholeTableLong = new(Primitive.Int64);
 
-    /// <summary>The whole item <paramref name="place"/> references, without the window a statement used (a reference modifier, a slice) but WITH the
+    /// <summary>The whole item <paramref name="place"/> references, without the window a statement used (a reference modifier, a slice) but with the
     /// current-extent wrapper of a variable-length group: its content is the occurrences the OCCURS DEPENDING ON item says it has, "only that part of the
     /// table area that is specified by the value of the data item referenced by data-name-1 at the start of the operation" (§1985:VI.5.8.4 GR3), and DEBUG-CONTENTS is
     /// moved as an alphanumeric item with the rest space-filled (§1985:XV.3.2.4 GR11, GR24 c).</summary>

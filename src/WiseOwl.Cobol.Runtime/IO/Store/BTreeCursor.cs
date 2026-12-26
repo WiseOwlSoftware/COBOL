@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>A cursor over the tree (2.2.1.4: READ NEXT and READ PREVIOUS are cursor steps): the root-to-leaf path
+/// <summary>A cursor over the tree (READ NEXT and READ PREVIOUS are cursor steps): the root-to-leaf path
 /// of its current entry. A step within a leaf reads nothing; a step across leaves climbs the path to the first
 /// ancestor with a further child and descends from there, reading only the pages it descends through (the tree has
 /// no sibling pointers, <see cref="BTree"/>). A cursor whose tree changed since it was positioned (an edit, a flush,
@@ -107,14 +107,14 @@ internal sealed class BTreeCursor
         }
     }
 
-    /// <summary>The SEQUENTIAL SEARCH OF §2023:14.9.41.4 GR17 c) and d), for a prefix whose order a binary search cannot
+    /// <summary>The sequential search of §2023:14.9.41.4 GR17 c) and d), for a prefix whose order a binary search cannot
     /// narrow (<see cref="IKeyOrder.PrefixNarrows"/>: a partial key under a locale-based sequence), bounded at the
-    /// primary level (2.2.1.4, the partial-key START). The tree's high-water marks give the probe's bound B
+    /// primary level. The tree's high-water marks give the probe's bound B
     /// (<see cref="IKeyOrder.BoundOf"/>): an entry whose leading level-1 weights are below B has a truncation below
     /// the probe, one above B a truncation above it. So the search starts where GR17's would first meet an entry that
     /// can qualify (at the first entry at or above B for EQUAL and the GREATER relations, at the last at or below B
     /// for the LESS ones) and walks entry by entry in its direction, the exact GR17 comparison
-    /// (<see cref="IKeyOrder.ComparePrefix"/>) deciding, only through the RUN of entries that tie B: the first entry
+    /// (<see cref="IKeyOrder.ComparePrefix"/>) deciding, only through the run of entries that tie B: the first entry
     /// past the run is the answer of GREATER and NOT LESS (its truncation is above the probe) and of LESS and NOT
     /// GREATER (below it), and ends EQUAL with no entry (GR17 e) 2., every entry beyond it differing too). An empty
     /// bound (the marks leave no margin) makes the run the whole tree: GR17's search from the first (or the last)
@@ -126,7 +126,7 @@ internal sealed class BTreeCursor
         var root = _tree.Load(_tree.ViewRoot);
         var bound = new KeySearch.BoundProbe(_tree.Order, _tree.Order.BoundOf(probe, root.Marks));
         bool forward = relation is SeekRelation.Equal or SeekRelation.GreaterThan or SeekRelation.GreaterOrEqual;
-        // Forward: the first entry at or above B. REVERSE: the first entry above B, then one back.
+        // Forward: the first entry at or above B. Reverse: the first entry above B, then one back.
         Seat(root, bound, internalOrEqual: !forward, leafOrEqual: !forward);
         if (!forward) StepBackFromSeat();
         var exact = new KeySearch.KeyProbe(_tree.Order, probe, prefix: true);   // GR17's comparison, its probe prepared once for the walk

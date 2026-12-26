@@ -24,7 +24,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
     // ── The USE duplicate-operand screens (ISO §2023:14.9.49.3 SR7, SR8, SR9, SR14) ──────────────────────────────
     // Four instances of one sentence ("the same X shall not be specified in more than one USE statement within
     // the same procedure division") so one mechanism enforces all four (ConstructOperandRegister{TKey} holds
-    // the construct-vs-operand boundary those rules draw; the USE STATEMENT is the construct here, the Format-2
+    // the construct-vs-operand boundary those rules draw; the USE statement is the construct here, the Format-2
     // collating sequence clause is the construct for its second consumer). Per procedure division: a
     // ProcedureTableBuilder is built per bound unit, and a CLASS unit's one builder collects every method's
     // procedure division (a method definition takes Format 1, §2023:14.2.2 SR10), so
@@ -81,7 +81,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
         {
             // Format 4 (§2023:14.9.49.2, a brace group requiring exactly one of two alternatives,
             // {object-class-name-1 | interface-name-1}; SR15 EO ≡ EXCEPTION OBJECT). GR3: for an OBJECT raise,
-            // F4 selection replaces the F1/F3 tiers (the generated __EcObjDispatch, D-EO7).
+            // F4 selection replaces the F1/F3 tiers (the generated __EcObjDispatch).
             // use-after-exception-object-2002: the pass owns the edition gate.
             ctx.EcState.F3 = true;   // the one "EC declaratives present" feature bit: F4 rides the same group gate
             string cname = use.cobolWord().GetText();
@@ -212,7 +212,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
             FileModel file = pair.File!;
             // SR14: "The same pair of exception-name-2 and file-name-2 shall not be specified in more than one
             // USE statement within the same procedure division." The pair is the key (a bare exception-name-1
-            // never gets here) and the STATEMENT is the boundary: the figure's inner `{ FILE file-name-2 } …`
+            // never gets here) and the statement is the boundary: the figure's inner `{ FILE file-name-2 } …`
             // and outer `…` both let one statement write a pair twice, which is not more than one statement.
             // The pair is the exception-name (the catalog's own spelling) and the FILE the file-name identified: two
             // file-names are one when they identify one file, so the comparison of written names stays the symbol table's.
@@ -229,10 +229,8 @@ internal sealed class UseStatementBinder(BinderContext ctx)
         }
     }
 
-    // No HANDLER-END heuristic lives here. A shape-derived end for the USE dispatch would walk the section's
-    // paragraphs backwards and, whenever ANY later paragraph terminated the run unit, end the bounded USE
-    // dispatch at the last trivial EXIT/CONTINUE paragraph before it, so a user declarative written in that
-    // ordinary shape (a common exit point, then a paragraph that STOPs the run) would execute only in part, on every
+    // No handler-end heuristic lives here. A shape-derived end for the USE dispatch (ending at a trivial EXIT/CONTINUE
+    // paragraph because a later paragraph STOPs the run) would execute only part of an ordinary declarative, on every
     // invocation path (§2023:14.9.49.4 GR7/GR12/GR13 and the Format-2 BEFORE REPORTING hook alike). The standard
     // leaves no room for it: §2023:14.9.49.3 SR1 makes the use procedure the whole remainder of the section, §2023:14.4.2
     // ends the section only at the next section header or END DECLARATIVES, §2023:14.6.3 GR1 puts the implied
@@ -262,7 +260,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
         return file;
     }
 
-    /// <summary>The one refusal of a USE STATEMENT that names a SORT or MERGE FILE (both USE formats that name files), citing the rule of
+    /// <summary>The one refusal of a USE statement that names a SORT or merge file (both USE formats that name files), citing the rule of
     /// the edition in force: §2023:14.9.49.3 SR2 from 2002; COBOL-85's USE statements state no such syntax rule, and
     /// its ground is the sort-merge concept, "The sort file itself is referred to and accessed only by the SORT statement"
     /// (§1985:II.2.2.2.1.1; the merge file by the MERGE statement, §1985:II.2.2.2.1.2).</summary>

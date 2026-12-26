@@ -20,7 +20,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
     /// <summary>The DATA DIVISION emitter of this unit, built once on first use, the SET lane reaches it for
     /// exactly one thing: <see cref="DataEmitter.ValueOf"/>, the one §2023:13.18.63 VALUE recipe §2023:14.9.39.4 GR6
     /// places a level-88 literal by. Lazy and cached for the same reason the report lane's twin
-    /// is (<see cref="ReportWriterEmitter"/>): a DataEmitter builds a PhysicalModel and its four collaborators,
+    /// is (<see cref="ReportLineEmitter"/>): a DataEmitter builds a PhysicalModel and its four collaborators,
     /// and a program with no <c>SET condition-name</c> must not pay for one.</summary>
     private DataEmitter? _data;
     private DataEmitter Data => _data ??= new DataEmitter(ctx);
@@ -33,9 +33,9 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
     /// <para>The landing is the guard. GR2 a) 1. a, "If the value of arithmetic-expression-1
     /// does not result in an integer", and GR2 a) 1. b, "outside the limit specified in General rule 2 of
     /// 13.18.38", each state the same three consequents (the condition set to exist · the SET unsuccessful · the
-    /// receiving operand unchanged), and the former <c>long __set = (long)(Align(…, 0))</c> could satisfy neither:
-    /// the cast truncated the fraction the first tests for and wrapped the magnitude the second rejects. The whole
-    /// receiver loop now sits inside the landing's success leg, so "unsuccessful" leaves every receiver unchanged,
+    /// receiving operand unchanged), and a bare <c>long</c> cast could satisfy neither:
+    /// it truncates the fraction the first tests for and wraps the magnitude the second rejects. The whole
+    /// receiver loop sits inside the landing's success leg, so "unsuccessful" leaves every receiver unchanged,
     /// the rule is stated over the statement, not over the receiver that happened to be reached first.</para>
     /// <para>The guard rides every receiver kind and that is exactly right: §2023:14.9.39.3 SR3 forbids
     /// arithmetic-expression-1 with an index-data-item receiver and SR4 requires index-name-2 with a numeric
@@ -56,9 +56,9 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
 
     /// <summary><c>SET { ADDRESS OF data-name-1 | identifier-5 } … TO identifier-6</c> (ISO §2023:14.9.39 Format 7):
     /// one loop over the printed receiving list, each operand taking its own general rule.
-    /// <para>GR12 and GR13 are one loop, because the STANDARD writes them as one. GR12, "the
-    /// address identified by identifier-6 is stored in EACH data item referenced by identifier-5 IN THE ORDER
-    /// SPECIFIED", and GR13, the same sentence for the based data-name-1 spelling, differ only in what a
+    /// <para>GR12 and GR13 are one loop, because the standard writes them as one. GR12, "the
+    /// address identified by identifier-6 is stored in each data item referenced by identifier-5 in the order
+    /// specified", and GR13, the same sentence for the based data-name-1 spelling, differ only in what a
     /// receiver IS, which is why <see cref="BoundPointerReceiver"/> carries the kind per operand and the two
     /// spellings may be mixed in one statement. A separate node and a separate emitter for the GR13
     /// half at arity one could not express a mixed statement.</para></summary>
@@ -100,7 +100,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
     /// EC-BOUND-SUBSCRIPT, the SET unsuccessful, the receiving operand unchanged), then each index is adjusted by
     /// it through the guarded augment (GR4 a), a result outside the §2023:13.18.38.4 GR2 implementor range is
     /// EC-RANGE-INDEX with the index unchanged); without both guards `SET IX UP BY 1.5`
-    /// would move IX by 1 and `UP BY 9223372036854775800` twice would leave IX holding a NEGATIVE occurrence number.</summary>
+    /// would move IX by 1 and `UP BY 9223372036854775800` twice would leave IX holding a negative occurrence number.</summary>
     public ImmutableArray<EmitStmt> EmitSetUpDown(BoundSetUpDown s) => SetNodes.Indexes(ctx, num, brackets, debug, StoreSetTarget, s.Targets, s.Amount, s.Down, SetIndexTableRange);
 
     /// <summary>SET Format 14 (ISO §2023:14.9.39.4 GR29; OCCURS DYNAMIC): the amount is evaluated once,
@@ -114,7 +114,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
     /// positions (GR39), drops trailing ones on shrink, clamps above the LIMIT and floors a negative to 0
     /// (GR37/GR38); the item takes the result, and then the nonfatal EC-STORAGE-NOT-AVAIL of those legs is raised through
     /// the engine's one raise (<c>RaiseIfEnabled</c>), under the condition this statement's EC wrapper set,
-    /// so the raise also runs the §2023:14.6.13.1.4 #3 declarative selection (kb/Work PB367b).</summary>
+    /// so the raise also runs the §2023:14.6.13.1.4 #3 declarative selection.</summary>
     public ImmutableArray<EmitStmt> EmitSetSize(BoundSetSize s) => SetNodes.Size(ctx, num, s);
 
     /// <summary>SET CONTENT OF identifier-14 … TO … (ISO §2023:14.9.39.2 Format 15, numeric-content):
@@ -148,12 +148,11 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
     /// delivers.
     /// <para>Precondition, <paramref name="value"/> shall already have come through the landing (<see cref="SetNodes"/>)
     /// when the target is an index: the integrality (§2023:14.9.39.4 GR2a.1.a) and implementor-range
-    /// (GR2 a) 1. b / §2023:13.18.38.4 GR2) guards are stated over the value BEFORE it reaches the <c>long</c> carrier,
+    /// (GR2 a) 1. b / §2023:13.18.38.4 GR2) guards are stated over the value before it reaches the <c>long</c> carrier,
     /// so they cannot be applied here, by the time this renders, a fraction and a 64-bit overflow are already
     /// gone. Both of this method's callers land first (<see cref="EmitSetTo"/>, and
     /// <c>ControlFlowEmitter.InitVaryingTarget</c> for PERFORM VARYING's FROM, which §2023:13.18.38.4 GR2 names
-    /// alongside SET); <c>SetIndexStoreLandingTests</c> is the drift test that keeps that true for the next
-    /// caller. The landing hands back a range-checked <c>long</c>, so an index target stores it AS IS, no
+    /// alongside SET); a new caller has to do the same. The landing hands back a range-checked <c>long</c>, so an index target stores it AS IS, no
     /// narrowing, and never a C# cast (a cast here would wrap anything that bypassed the
     /// landing; without one, a caller that did bypass it fails to compile instead).</para></summary>
     public ImmutableArray<EmitStmt> StoreSetTarget(BoundSetTarget t, NumX value)
@@ -175,14 +174,14 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
     /// <para>The index arms are guarded. §2023:14.9.39.4 GR4a and §2023:13.18.38.4 GR2 (which names
     /// PERFORM VARYING and SEARCH beside SET as the three statements that may modify an index) make a result
     /// "outside the range of the values allowed by the implementor" the EC-RANGE-INDEX case with the receiving
-    /// operand unchanged. The former <c>{ix} += (long)(…)</c> formed the sum IN the carrier, so the boundary was a
-    /// silent wrap: measured, <c>SET IDX UP BY 9223372036854775800</c> then <c>UP BY 100</c> left IDX holding a
-    /// NEGATIVE occurrence number and the program carried on. <see cref="CobolIndex.Augment"/> forms it in
+    /// operand unchanged. A sum formed in the <c>long</c> carrier would wrap silently at that boundary
+    /// (<c>SET IDX UP BY 9223372036854775800</c> then <c>UP BY 100</c> would leave IDX holding a
+    /// negative occurrence number), so <see cref="CobolIndex.Augment"/> forms it in
     /// <c>Int128</c>, where the boundary is a value the runtime can see.</para>
     /// <para>The amount stays <c>Int128</c> into the runtime for the same reason: a PERFORM VARYING BY operand is
     /// an integer data item (§2023:14.9.28.3 SR4 a/c, so no integrality test belongs here) but may be up to 31 digits,
     /// which a <c>long</c> narrowing would wrap before the guard could see it.</para>
-    /// <para>The numeric-data-item arm is deliberately NOT guarded: §2023:14.9.28.4 GR13's induction variable is a
+    /// <para>The numeric-data-item arm is deliberately not guarded: §2023:14.9.28.4 GR13's induction variable is a
     /// PICTURE store with its own §2023:14.7 size rules, and no index exists to be out of range.</para></summary>
     /// <param name="detail">The statement this augment belongs to, for the EC-RANGE-INDEX detail, every caller
     /// names its own verb so the diagnostic reads as the user's statement, not as "SET".</param>
@@ -194,10 +193,10 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
     }
 
     /// <summary>The only difference between the two arms, asked by <see cref="SetNodes.Conditions"/>. §2023:14.9.39.4 GR6 stores
-    /// "the literal in the VALUE clause … If more than one literal is specified in the VALUE clause, the conditional variable is set to the value of the FIRST literal that
+    /// "the literal in the VALUE clause … If more than one literal is specified in the VALUE clause, the conditional variable is set to the value of the first literal that
     /// appears in the VALUE clause"; GR7 stores "the literal in the FALSE phrase of the VALUE clause" (§2023:13.18.63.4 GR20's literal-4). Everything after it is the one store
     /// both rules describe in the same words, so the FALSE arm inherits the figurative fill, the group-image splice and the category funnel without a second copy. The binder
-    /// has already refused a FALSE arm with no phrase (§2023:14.9.39.3 SR7, COBOL2049). The arm is the group's, NOT THE STATEMENT'S: §2023:14.9.39.2
+    /// has already refused a FALSE arm with no phrase (§2023:14.9.39.3 SR7, COBOL2049). The arm is the group's, not the statement's: §2023:14.9.39.2
     /// Format 4's outer <c>…</c> repeats the whole <c>{ condition-name-1 } … TO { TRUE | FALSE }</c> unit, so one statement may store TRUE into one group and FALSE into the
     /// next.</summary>
     internal static string ConditionLiteral(Condition88 cond, bool toTrue) => toTrue ? cond.Values[0].Low : cond.FalseValue!;
@@ -211,7 +210,5 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
     /// variable according to the rules for the VALUE clause", so the one §2023:13.18.63 VALUE recipe (<see cref="DataEmitter.ValueOf"/>, the method that renders the variable's own
     /// VALUE clause) is the value, stored by <see cref="SetNodes.Conditions"/>.</summary>
     public ImmutableArray<EmitStmt> EmitSet(BoundSetConditions set) => SetNodes.Conditions(ctx, Data, brackets, debug, set);
-
-    // ── File I/O (ISO §2023:14.9) ─────────────────────────────────────────────────────────────
 
 }

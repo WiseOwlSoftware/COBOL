@@ -52,7 +52,7 @@ internal sealed class ListingLineIndex
         return _listingLine.TryGetValue((inclusion, origin.Line), out int number) ? number : null;
     }
 
-    /// <summary>The place of a diagnostic's LOCATION: the listing line of the physical line
+    /// <summary>The place of a diagnostic's location: the listing line of the physical line
     /// <paramref name="at"/> names. A location located from a resultant line of this index's frame (<see cref="SourceLocation.Frame"/>,
     /// the map the listed pass's parse and bind located through) is placed in the inclusion that resultant line belongs to, so a
     /// diagnostic in the second copy of a copybook copied twice is placed in the second block; any other (a text stage's own

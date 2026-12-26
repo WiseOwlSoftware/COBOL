@@ -19,24 +19,24 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// becomes mojibake at the OS code page: a data loss no rule authorizes. The standard display device therefore
 /// writes UTF-8 to a byte stream (docs/conformance/7 item 59), and <c>ProcessObserver</c> in the test
 /// harness decodes every capture the same way. The ACCEPT device is the same boundary in the other direction (item 1:
-/// the device delivers characters of the UTF-16 repertoire), so a redirected standard input is decoded as UTF-8, as it
-/// already was on a host whose console default is UTF-8. On Windows the default was the console's OEM code page, and
-/// a piped <c>é</c> (the bytes C3 A9) would reach the program as the two characters <c>├⌐</c> under cp437
+/// the device delivers characters of the UTF-16 repertoire), so a redirected standard input is decoded as UTF-8. Without
+/// that, a Windows process would decode it with the console's OEM code page, and a piped <c>é</c> (the bytes C3 A9)
+/// would reach the program as the two characters <c>├⌐</c> under cp437.
 /// </para>
 /// <para>
 /// A console CODE page is never changed. A Windows console is shared with the parent shell, so
 /// <c>SetConsoleCP</c> and <c>SetConsoleOutputCP</c> (what <see cref="Console.InputEncoding"/> and
-/// <see cref="Console.OutputEncoding"/> call for any code page) outlive the process: <c>cmd</c> stayed on code page
-/// 65001 after a program that only DISPLAYed, measured. And an interactive console left on its own input code page loses
-/// every character outside it: typing € and 中 at <c>ACCEPT X</c> under code page 437 stored <c>?</c> for both. Both are
-/// one mechanism, and .NET offers the way out: a console handle whose encoding is UTF-16 (code page 1200) is read and
+/// <see cref="Console.OutputEncoding"/> call for any code page) outlive the process: <c>cmd</c> would stay on code page
+/// 65001 after a program that only DISPLAYed. And an interactive console left on its own input code page loses
+/// every character outside it: € and 中 typed at <c>ACCEPT X</c> under code page 437 would both be stored as <c>?</c>.
+/// Both are one mechanism, and .NET offers the way out: a console handle whose encoding is UTF-16 (code page 1200) is read and
 /// written with <c>ReadConsoleW</c> / <c>WriteConsoleW</c>, the console's wide-character interface, and the setter skips
 /// the code-page call for 1200. So a Windows console handle gets <see cref="Encoding.Unicode"/> and carries the whole
 /// repertoire with the console's code pages as the shell left them. That interface does not carry the console's
 /// end-of-input signal (Ctrl+Z at the start of a line), so the interactive input is read through
 /// <see cref="ConsoleInputReader"/>, which restores it. A Unix terminal has no such shared OS state (the
 /// setter records the encoding in the process only), so it keeps the terminal's locale on input and carries UTF-8 on
-/// output, as before.
+/// output.
 /// </para>
 /// <para>
 /// Only a process entry calls it (docs/conformance DOC-A.1-59, DOC-A.1-167). The console
@@ -53,18 +53,13 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// that rewrote a process-wide cell would coordinate with its host through it.
 /// </para>
 /// <para>
-/// Why it is a shared helper and not an <c>if</c>. The rule was written down in exactly one of
-/// the two places that needed it: the run-unit entry set the encoding for a RUN program, and the
-/// <c>cobol</c> CLI's diagnostic path set nothing at all. On a default Windows console that is cp437, so the
-/// section sign in <c>(ISO §2023:11.10.3 SR5–6)</c> left the process as the single byte <c>0x15</c> and the en dash
-/// as <c>-</c>: measured, byte-for-byte, through a redirected stream. Every ISO citation the compiler prints
-/// was corrupted in every CI log and every redirected capture, and no golden could see it because the corpus
-/// runner matches <c>.err</c> files on a pure-ASCII diagnostic CODE substring. That is
-/// <c>feedback_two_arm_dispatch</c>, the most reproducible defect shape in this repository: a dispatch with two
-/// arms, one of them fixed. There is now one arm.
+/// Why it is a shared helper and not an <c>if</c>. Two entries need the rule: the generated program's <c>Main</c>
+/// (through <see cref="ProgramTable.RunModule"/>) and the <c>cobol</c> CLI, whose diagnostics carry non-ASCII
+/// characters such as the section sign of an ISO citation. On a default Windows console (cp437) an entry that skipped
+/// the rule would corrupt them in every redirected capture.
 /// </para>
 /// <para>
-/// The rule, per handle. Each of standard input, output and error is decided by what it IS
+/// The rule, per handle. Each of standard input, output and error is decided by what it is
 /// (<see cref="Console.IsInputRedirected"/>, <see cref="Console.IsOutputRedirected"/>,
 /// <see cref="Console.IsErrorRedirected"/>; a character device that is not a console, such as <c>NUL</c>, is redirected).
 /// A <b>redirected</b> handle gets an explicit BOM-less UTF-8 reader or writer over the standard stream (writers
@@ -73,7 +68,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <see cref="Encoding.Unicode"/>, Unix UTF-8 on output. The order is load-bearing: the
 /// <see cref="Console.OutputEncoding"/> setter re-creates <see cref="Console.Out"/> and <see cref="Console.Error"/> for
 /// whichever of them is a console, and a writer created after it for a redirected handle would carry the console's
-/// encoding (UTF-16 bytes into a pipe, measured), so the console encodings are set first and the redirected handles'
+/// encoding (UTF-16 bytes into a pipe), so the console encodings are set first and the redirected handles'
 /// explicit writers after.
 /// </para>
 /// </remarks>
@@ -125,8 +120,8 @@ public static class StandardStreams
         }
 
         // The explicit readers and writers are not a second mechanism: they are the same rule applied to a byte stream.
-        // The reader is shaped like Console's own (no byte-order-mark detection), so a platform whose default is already
-        // UTF-8 reads exactly what it read before; AutoFlush matches what Console's own writers do, so nothing a program
+        // The reader is shaped like Console's own (no byte-order-mark detection), so on a platform whose default is already
+        // UTF-8 it reads exactly what Console's own reader would; AutoFlush matches what Console's own writers do, so nothing a program
         // printed can be lost at an abnormal termination. A process with no standard handle at all (a Windows service)
         // has nothing to encode, and refusing to start over it would be worse than the mojibake this prevents.
         if (inRedirected)

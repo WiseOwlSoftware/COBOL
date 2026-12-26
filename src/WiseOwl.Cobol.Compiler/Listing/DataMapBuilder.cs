@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Listing;
 namespace WiseOwl.Cobol.Compiler.Listing;
 
 /// <summary>
-/// The data map and the file map, A view of the symbol table: each data,
+/// The data map and the file map, a view of the symbol table: each data,
 /// condition, index, constant, report and cd entry of the finished table becomes a <see cref="ListingDataItem"/> and each file entry a
 /// <see cref="ListingFileEntry"/>, in the table's declaration order, each placed on its listing line through the one index. It
 /// reads only the snapshot (<see cref="SymbolTableSnapshot"/>) and the source's lines: no binder type, no second walk of the data

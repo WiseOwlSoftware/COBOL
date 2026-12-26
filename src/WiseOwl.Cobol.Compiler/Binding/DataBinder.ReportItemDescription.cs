@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The description of a report item, READ from its entry, not from the report walk. An elementary
+/// The description of a report item, read from its entry, not from the report walk. An elementary
 /// report item is described by the clauses §2023:13.15.4 GR2 makes "the same clauses" as a data description entry's (USAGE,
 /// PICTURE, BLANK WHEN ZERO and JUSTIFIED) with its SIGN clause, the VALUE literal §2023:13.15.3 SR14 implies a PICTURE
 /// from, and the USAGE written on an enclosing report group description entry (§2023:13.18.60.4 GR1: "If the USAGE clause
@@ -28,7 +28,7 @@ using Core = CobolParserCore;
 /// cycle is the constant's own (its PICTURE names it).</item>
 /// </list>
 /// Both read the entry under its own cursor and with the walk's own wording, so a fault in the description is one
-/// diagnostic however many times it is read (<c>EditionContext.AddOnce</c>).
+/// diagnostic however many times it is read (<c>EditionContext.RecordErrorOnce</c>).
 /// </summary>
 public sealed partial class DataBinder
 {
@@ -77,7 +77,7 @@ public sealed partial class DataBinder
                 editing = PictureClauses.BuildEditingSpecs(pc, $"report group entry '{entryName ?? "FILLER"}'");
                 // PICTURE format 2 in a REPORT GROUP entry (§2023:13.15.4 GR2 imports the PICTURE clause's own rules, so
                 // format 2 is legal here, an arm that ignores the phrase and analyzes the picture as
-                // format 1: a silent wrong answer). Do NOT pair it with a SIGN check: §2023:13.15.3 carries no twin of
+                // format 1: a silent wrong answer). Do not pair it with a SIGN check: §2023:13.15.3 carries no twin of
                 // §2023:13.16.3 SR19, the pair is legal here.
                 locale = PictureClauses.PictureLocaleOf(pc, where);
             }
@@ -87,9 +87,8 @@ public sealed partial class DataBinder
                 // §2023:13.18.60.3 SR7 is about the clause, not about the printable leaf: "Only the DISPLAY
                 // or NATIONAL phrase may be specified in any USAGE clause associated with a report group item." A USAGE
                 // clause on a GROUP entry is associated with the report group items under it (GR1), so it is screened
-                // here, where every entry's clause passes, before this, a group entry's `USAGE COMP` was captured and
-                // then silently discarded, and the only usage screen in the compiler was a staged-loud on the leaf's
-                // analyzed picture.
+                // here, where every entry's clause passes: a group entry's `USAGE COMP` would otherwise be
+                // silently discarded.
                 var resolved = UsageKeywords.ParseUsage(usageText, Edition, where);
                 ReportSection.Screens.ScreenReportUsage(resolved, at.ReportWritten, entryName, usageText);
                 // §2023:13.15.4 GR2 makes the report entry's USAGE clause "the same clause" as a data description entry's,

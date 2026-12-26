@@ -34,7 +34,7 @@ internal static class SeedNodes
     private static MethodRef Operator(EmitType declaring, string name, EmitType parameter) =>
         new(declaring, name, [parameter], declaring, true, 0, MethodRole.Operator, [], false);
 
-    /// <summary>The family a field's seed belongs to (the plan's section 2.4 table): by the item's category, and for a number by its storage.</summary>
+    /// <summary>The emit family a field's seed belongs to: by the item's category, and for a number by its storage.</summary>
     public static EmitFamily FamilyOf(PicInfo pic) => pic.Category switch
     {
         PicCategory.Numeric => pic.IsFloat ? EmitFamily.FloatingData : pic.Usage is Usage.Display ? EmitFamily.ZonedIntegerData : EmitFamily.BinaryPackedData,
@@ -82,7 +82,7 @@ internal static class SeedNodes
         EmitTypeText.Is(literal.Type, Primitive.Int128) ? literal : b.Convert(literal, Int128Type, ConversionKind.UserDefined, false, Int128FromLong);
 
     /// <summary>The value of the initial state <paramref name="state"/> (<see cref="PicInfo.InitialState"/>, ISO §2023:13.18.63): a null is of the class its carrier names, the value's own
-    /// type wherever it stands (a lambda's returned element, rule B4), and a zero of its carrier.</summary>
+    /// type wherever it stands (a lambda's returned element), and a zero of its carrier.</summary>
     public static EmitExpr DefaultOf(EmitBuilder b, InitialState state) => state.Kind switch
     {
         InitialStateKind.Null => state.Carrier.Kind switch
@@ -177,8 +177,8 @@ internal static class SeedNodes
         _ => b.Concat([.. parts]),
     };
 
-    /// <summary>The record struct <paramref name="structName"/> initialized member by member: <c>new Struct { A = a, B = b }</c>. A member's field type is its value's (the struct is declared as text until the group family converts,
-    /// and the declaration then states each field's own type, which the checker holds equal to the value's).</summary>
+    /// <summary>The record struct <paramref name="structName"/> initialized member by member: <c>new Struct { A = a, B = b }</c>. A member's field type is taken from its value's (the struct's
+    /// declaration states each field's own type, which the checker holds equal to the value's).</summary>
     public static EmitExpr RecordOf(EmitBuilder b, string structName, IEnumerable<(string Name, EmitExpr Init)> members)
     {
         var type = new ModuleType(structName);

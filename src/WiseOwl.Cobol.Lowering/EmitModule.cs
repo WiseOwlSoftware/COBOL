@@ -30,10 +30,8 @@ public sealed record OoType(string Name, TypeRef Home);
 /// <param name="Name">What the unit is, for a reader of a recording or a refusal: <c>interface X</c>, <c>class X</c>, <c>skeleton X</c>, <c>program X</c>,
 /// <c>host entries</c>, <c>module trailer</c>, <c>group atoms</c> (a fragment a test prints alone names its own).</param>
 /// <param name="Body">The code the unit leaves at the module's top level: the empty block of a unit that only declares its <paramref name="Types"/>, the one body the IL emitter emits (a fragment a test prints alone may hold the statements it prints).</param>
-/// <param name="SelfType">The qualified name of the type whose body the unit's code stands in, or null for a unit that stands in none (the module header and trailer): the context a
-/// converted node's C# is spelled in, where a static field of that type is its bare name. The program class's units name it until the program shell converts and the declarations
-/// state the context themselves.</param>
-/// <param name="Types">The qualified names of the module's declared types (<see cref="ModuleDecl.Types"/>, a top-level one by its name) the unit prints AFTER its body, in this order: a
-/// converted family's declarations stand in the unit that holds the text around them, so the program is written in the order it always was. Default for a unit
-/// that prints none.</param>
+/// <param name="SelfType">The qualified name of the type whose body the unit's code stands in, or null for a unit that stands in none (the module header and trailer): the context
+/// the C# printer spells <paramref name="Body"/> in, where a static field of that type is its bare name. Each of <paramref name="Types"/> is printed in its own context.</param>
+/// <param name="Types">The qualified names of the module's declared types (<see cref="ModuleDecl.Types"/>, a top-level one by its name) the unit prints after its body, in this order.
+/// Default for a unit that prints none.</param>
 public sealed record EmitUnit(string Name, EmitStmt Body, string? SelfType = null, ImmutableArray<string> Types = default);

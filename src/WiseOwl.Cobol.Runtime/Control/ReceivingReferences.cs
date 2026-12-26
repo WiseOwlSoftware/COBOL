@@ -15,12 +15,12 @@ namespace WiseOwl.Cobol.Runtime;
 /// the reference itself: every store through a view of a pointer-located class notes its window on the area's cell
 /// (<see cref="StorageCell.Received(long, int)"/>), the boundary starts the record once the area is filled
 /// (<see cref="ManagedPointer{T}.Watch"/>), and the write-back reads it here.</para>
-/// <para>the coordinates are the formal's storage, the positions of its area's cell: for a variable-length formal that
-/// is its fixed run WITH each dynamic-capacity table's one-element reservation in place (<c>CobolVarGroup</c>'s
-/// <c>Geometry.StorageAt</c>), never the fixed run alone (<c>Geometry.FixedChars</c>, which <c>StorageCell.RunOf</c> cuts
+/// <para>The coordinates are the formal's storage, the positions of its area's cell: for a variable-length formal that
+/// is its fixed run with each dynamic-capacity table's one-element reservation in place
+/// (<c>VarGroupGeometry.StorageAt</c>), never the fixed run alone (<c>VarGroupGeometry.FixedChars</c>, which <c>StorageCell.RunOf</c> cuts
 /// the reservations out of). A reader indexing this record by fixed-run offsets would read an occurrence shifted by every
 /// reservation before it.</para>
-/// <para>an occurrence of the formal's own dynamic-capacity table is a scope of its own: its element lies in an element cell whose positions and component ordinals start
+/// <para>An occurrence of the formal's own dynamic-capacity table is a scope of its own: its element lies in an element cell whose positions and component ordinals start
 /// again at zero, so a fixed table nested in it (opposite a dynamic-capacity table nested in the argument's element) is
 /// recorded in that occurrence's own record, keyed by the component ordinal and the occurrence number its store
 /// reached (<see cref="StorageCell.Received(ReadOnlySpan{long}, long, int)"/>), and read back through

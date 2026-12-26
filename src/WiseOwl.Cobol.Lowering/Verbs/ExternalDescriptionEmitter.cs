@@ -44,8 +44,8 @@ internal static class ExternalDescriptionEmitter
     /// <param name="unitPath">The describer's run-unit identity (the program's path, or the class half's
     /// <see cref="OoClassSymbol.HalfKey"/>, both rooted at the externalized name).</param>
     /// <param name="classHalf">False for the program ABI's <c>public void DescribeExternals()</c>, whose mask is the unit's own
-    /// (<see cref="CheckingSlices.ExternalCheckMask"/>); true for a class half's <c>private static void __DescribeExternals(int __self)</c>, which each method's
-    /// prologue passes to <c>ExternalStore.DescribeAtMethodActivation</c> with the METHOD's own mask as <c>__self</c>.</param>
+    /// (<see cref="UnitChecking.ExternalCheckMask"/>); true for a class half's <c>private static void __DescribeExternals(int __self)</c>, which each method's
+    /// prologue passes to <c>ExternalStore.DescribeAtMethodActivation</c> with the method's own mask as <c>__self</c>.</param>
     public static MethodDecl ExternalDescribes(EmitBuilder b, DataBindResult data, string unitPath, bool classHalf)
     {
         using var family = b.Family(EmitFamily.ExternalAndGlobalData);

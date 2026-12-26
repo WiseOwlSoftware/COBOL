@@ -4,9 +4,9 @@ using System.Runtime.InteropServices;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-// The three restoring shapes of docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1). They hold
-// no binder type, so they live in compiler.model, below both the binder (ProcedureBindState) and code generation
-// (EmitContext.Options), each of which keeps its own instance.
+// Three restoring shapes: a scoped override, a scope cursor and a drain queue. They hold no binder type, so they live
+// in the model assembly, below both the binder (ProcedureBindState) and code generation (EmitContext), each of which
+// keeps its own instances.
 
 /// <summary>A scoped override: the values pushed over a root by the scopes now open. <see cref="Push"/>
 /// returns the scope whose disposal restores the value the push replaced, so an override can only end where it began.

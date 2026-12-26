@@ -60,7 +60,7 @@ internal static class ObjectNodes
         b.Convert(box, type, EmitDeclarationChecker.IsValueType(NoDeclaredTypes, type) ? ConversionKind.Unbox : ConversionKind.Reference);
 
     /// <summary>A reference <paramref name="value"/> as the crossing type <paramref name="crossing"/>: the value itself when the two are one type, else its reference conversion,
-    /// a cast where the source states one (<paramref name="cast"/>), an upcast otherwise, stated as a conversion because it stands as an argument (rule B2).</summary>
+    /// a cast where the source states one (<paramref name="cast"/>), an upcast otherwise, stated as a conversion because it stands as an argument.</summary>
     public static EmitExpr ReferenceAs(EmitBuilder b, EmitExpr value, EmitType crossing, bool cast) =>
         !cast && EmitTypeText.Same(value.Type, crossing) ? value : b.Convert(value, crossing, ConversionKind.Reference, isImplicit: false);
 }

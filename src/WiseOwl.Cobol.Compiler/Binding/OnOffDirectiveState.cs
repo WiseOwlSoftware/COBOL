@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// between two sibling units (outside both, §2023:7.3.17.3 SR1) governs the units after it and not the one before.</item>
 /// </list>
 /// The fold is over events with <c>Line &lt; siteLine</c>, strict, because a compiler directive "applies to all of the
-/// source text and library text that follows" (§2023:7.3.4 GR5) and occupies its own line; the LAST live event wins,
+/// source text and library text that follows" (§2023:7.3.4 GR5) and occupies its own line; the last live event wins,
 /// and OFF is every one of the three directives' default.
 /// </summary>
 public sealed class OnOffDirectiveState
@@ -41,7 +41,7 @@ public sealed class OnOffDirectiveState
     public static OnOffDirectiveState Build(IReadOnlyList<OnOffDirectiveEvent>? events)
         => events is null || events.Count == 0 ? Empty : new OnOffDirectiveState(DirectiveTimeline<OnOffDirectiveEvent>.Of(events));
 
-    /// <summary>Is ON in effect at <paramref name="siteLine"/>? The most recent live toggle strictly BEFORE the site
+    /// <summary>Is ON in effect at <paramref name="siteLine"/>? The most recent live toggle strictly before the site
     /// wins; OFF when none precedes it. The fold is the timeline's one
     /// <see cref="DirectiveTimeline{T}.TryLastInEffectBefore"/>.</summary>
     public bool IsOnAt(int siteLine) => _events.TryLastInEffectBefore(siteLine, ev => ev.Line, out var last) && last.On;

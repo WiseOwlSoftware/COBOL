@@ -10,11 +10,11 @@ namespace WiseOwl.Cobol.Cli;
 /// <summary>
 /// The one place a diagnostic meets its reference page: <c>cobol --explain CODE</c>
 /// prints the page, and every diagnostic line the command prints carries the page's address.
-/// <para>The pages are embedded. Each page of the diagnostics reference (<c>docs/manual/reference/diagnostics/cobolNNNN.md</c>,
+/// <para>The pages are embedded. Each page of the diagnostics reference (one Markdown file per code, <c>cobolNNNN.md</c>,
 /// written by <c>scripts/docs/ref_diagnostics.py</c> from the descriptors and filled by writers) is a resource of this assembly,
 /// so <c>--explain</c> prints the page of the build that reported the code: no install path to probe, no network, and no second
 /// copy of the text to drift from the published one. A page set that misses a code is caught by <c>DiagnosticHelpTests</c>.</para>
-/// <para>the address is presentation. It is appended to the printed line (<see cref="Annotate"/>), never stored in the
+/// <para>The address is presentation. It is appended to the printed line (<see cref="Annotate"/>), never stored in the
 /// <see cref="Diagnostic"/> record, so the listing, the record's tests and every other reader of a diagnostic see its code and
 /// message alone.</para>
 /// </summary>

@@ -9,14 +9,17 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The CheckPictureRequired pass: row 8 of the per-unit resolve pipeline (UsageResolved to UsageResolved).
+/// The CheckPictureRequired pass of the per-unit resolve pipeline (UsageResolved to UsageResolved).
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.16.3 SR8 closing guard: every elementary item has a PICTURE or a synthesized profile. Placed immediately after UsageInheritancePass because that is the LAST pass which can legitimately fill a null Pic (a group header shedding its usage to leaves, §2023:13.18.60.4 GR1; a PICTURE-less INDEX / OBJECT REFERENCE leaf taking the inherited profile), and BEFORE everything that reads a Pic. Without it `01 M.` (plain COBOL, no exotic clause) reached MoveEmitter with a null Pic and crashed the compiler with an unhandled NullReferenceException and no diagnostic at all.
+/// The §2023:13.16.3 SR8 closing guard: every elementary item has a PICTURE or a synthesized profile. Placed immediately after UsageInheritancePass
+/// because that is the last pass which can legitimately fill a null Pic (a group header shedding its usage to leaves, §2023:13.18.60.4 GR1; a
+/// PICTURE-less INDEX / OBJECT REFERENCE leaf taking the inherited profile), and before everything that reads a Pic. Without it `01 M.` (plain
+/// COBOL, no exotic clause) would reach code generation with a null Pic and crash the compiler with no diagnostic.
 /// </para>
 /// <para><b>The rule this pass enforces.</b></para>
-/// <b>the PICTURE-PLACEMENT INVARIANT, both directions of it, in one pass over the finished forest.</b>
+/// <b>Picture placement, both directions of it, in one pass over the finished forest.</b>
 ///
 /// <para><b>ISO §2023:13.16.3 SR8</b>, its last sentence: "For any other entry describing an elementary item, a
 /// PICTURE clause shall be specified except as indicated in Syntax rule 9.", <i>elementary ⇒ has a
@@ -30,25 +33,23 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <see cref="DataItem.HasSubordinates"/>. Neither can be asked at entry bind: the subordinate entries are not parsed
 /// when <c>BindEntry</c> runs, and <c>PictureAnalyzer.Analyze</c> has no view of the tree at all.</para>
 ///
-/// <para><b>Why this exists.</b> The rule was enforced only for the two usages that had a
-/// dedicated <see cref="PicPending"/> mark, NATIONAL and BIT. Every other picture-less elementary entry escaped
-/// with <c>Pic == null</c> and crashed the compiler: an unhandled <c>System.NullReferenceException</c> in
-/// <c>ElementaryMoveConverter.Convert</c>, or a raw Roslyn <c>CS0103</c> the user cannot act on. Measured on plain
-/// COBOL with no exotic clause in it at all:
+/// <para><b>Why this exists.</b> A picture-less elementary entry of any usage must be refused: left with
+/// <c>Pic == null</c> it would crash the compiler (a <c>System.NullReferenceException</c>, or a raw Roslyn
+/// <c>CS0103</c> the user cannot act on), even in plain COBOL with no exotic clause in it:
 /// <code>
 ///   01 M.
 ///   01 N PIC X(4).
 ///   …  MOVE "ABCD" TO M
 /// </code>
 /// M is elementary (nothing is subordinate to it) and has no PICTURE, so it is SR8-nonconforming; without this guard the compiler
-/// would answer with a stack trace and no diagnostic. The same hole opens through <c>01 M MESSAGE-TAG.</c>, but it is
-/// reachable without any catch-all usage, which is why closing the §2023:13.16.2 clause list does not close it.
+/// would answer with a stack trace and no diagnostic. No unusual clause is needed to reach that state, so refusing
+/// unknown clauses (the §2023:13.16.2 clause list) does not cover it.
 ///
 /// <para><b>Where the picture-less usages are handled instead.</b> §2023:13.16.3 SR8's own first sentence exempts
 /// binary-char/short/long/double, float-short/long/extended, index, message-tag, object reference, pointer,
 /// function-pointer and program-pointer, for those <c>BindEntry</c> synthesizes a <see cref="PicInfo"/>, and
-/// SR9's VALUE-implied PICTURE arrives with one too, synthesized by <c>SynthesizeImpliedPictures</c> two passes
-/// earlier (<c>DataBinder.ImpliedPicture.cs</c>). So the test here is simply "elementary and
+/// SR9's VALUE-implied PICTURE arrives with one too, synthesized by the earlier <c>SynthesizeImpliedPictures</c>
+/// pass (<c>DataBinder.ImpliedPicture.cs</c>). So the test here is simply "elementary and
 /// still no Pic after every synthesis and inheritance pass has run", which is exactly the population SR8 governs
 /// and needs no second copy of the exemption list (and no carve-out of any kind) to maintain.</para>
 ///
@@ -79,7 +80,7 @@ internal sealed class CheckPictureRequiredPass : IBindPass
     /// "has this clause ⇒ is elementary" direction for PICTURE (§2023:13.18.40.3 SR1), JUSTIFIED and BLANK WHEN ZERO
     /// (§2023:13.16.3 SR11). §2023:8.5.1.3.1: "The most basic subdivisions of a record, that is, those not further
     /// subdivided, are called elementary items", so the test is <see cref="DataItem.HasSubordinates"/>, never
-    /// <see cref="DataItem.IsElementary"/> (which is DEFINED as <c>Pic is not null</c> and would make the PICTURE
+    /// <see cref="DataItem.IsElementary"/> (which is defined as <c>Pic is not null</c> and would make the PICTURE
     /// row circular).
     /// <para>Reported over every entry the programmer wrote: <see cref="DataForests.ConformanceForest"/>'s (a defective TYPEDEF
     /// template is named once, at the entry the programmer must change) and the subject of a TYPE clause, which a group type makes
@@ -162,8 +163,8 @@ internal sealed class CheckPictureRequiredPass : IBindPass
 
         // The recovery shape, over the composed forest so a TYPE/SAME AS clone of a defective template cannot
         // carry a null Pic into the emitter behind an already-reported diagnostic. Errors have been raised, so
-        // the compile HALTS before codegen either way: this is the belt to that braces, and it is what makes
-        // "no elementary item reaches the emitter without a Pic" an INVARIANT rather than a hope.
+        // the compile halts before codegen either way; this keeps "no elementary item reaches the emitter
+        // without a Pic" true regardless.
         foreach (var item in binder.Forests.CompositionForest())
             if (item.IsPictureLessLeaf)
                 item.Pic = PicInfo.Recovery();

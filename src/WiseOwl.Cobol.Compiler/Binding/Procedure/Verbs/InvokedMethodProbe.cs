@@ -107,7 +107,7 @@ internal sealed class InvokedMethodProbe(BinderContext ctx, StatementBindContext
             : host.OoClasses?.Names.ClassOf(described) is { } cls ? MethodRoster.Of(cls, described.Factory) : null;
     }
 
-    /// <summary>The roster an object-view selects: its LAST AS phrase's description, because each phrase views the identifier
+    /// <summary>The roster an object-view selects: its last AS phrase's description, because each phrase views the identifier
     /// on its left (§2023:8.4.3.1.4 GR1c) and the reference "is treated at compile-time as though it had the description
     /// specified by the AS phrase" (§2023:8.4.3.5.4 GR1). Null for AS UNIVERSAL and for a name no roster answers. Diagnostic-free:
     /// the invocation probe and the property-object probe (<see cref="PropertyObjectBinder.OoBindPropertyObject"/>) both read it.</summary>
@@ -116,7 +116,7 @@ internal sealed class InvokedMethodProbe(BinderContext ctx, StatementBindContext
         : target.Interface is { } iface ? MethodRoster.Of(iface, host.OoClasses!.Names.AllPrototypes(iface))
         : MethodRoster.Of(target.Class!, target.Factory);
 
-    /// <summary>The class (with its FACTORY phrase) or interface an object-view's LAST AS phrase names, read without a diagnostic
+    /// <summary>The class (with its FACTORY phrase) or interface an object-view's last AS phrase names, read without a diagnostic
     /// (<see cref="ViewRoster"/>'s receiver, which the property-object probe reads too); null for AS UNIVERSAL and for a name
     /// nothing answers.</summary>
     internal (OoClassSymbol? Class, OoInterfaceSymbol? Interface, bool Factory)? ViewTarget(Core.ObjectViewContext view)

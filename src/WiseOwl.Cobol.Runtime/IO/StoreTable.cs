@@ -5,23 +5,23 @@ using WiseOwl.Cobol.Runtime.IO.Host;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⭐ The run unit's OPEN stores, one per physical FILE (ISO §2023:14.9.10.4 GR5, "the identified record has been logically removed from THE
+/// The run unit's open stores, one per physical file (ISO §2023:14.9.10.4 GR5, "the identified record has been logically removed from THE
 /// PHYSICAL FILE and can no longer be accessed").
 /// Every connector of the run unit over one physical file attaches to the
 /// one keyed store engine handle for it (<see cref="KeyedStore"/>: the run unit's page I/O, the page cache, the ledger and
 /// the trees), keyed by resolved host path (the same key the <see cref="PhysicalFileTable"/> arbitrates sharing and locks
-/// by) so a sibling's change is visible at once: there is one cache and one set of trees. The FIRST opener opens the
-/// store through its handle, later openers attach to the live store, and the LAST detach drops the entry, so a later OPEN
+/// by) so a sibling's change is visible at once: there is one cache and one set of trees. The first opener opens the
+/// store through its handle, later openers attach to the live store, and the last detach drops the entry, so a later OPEN
 /// opens the file again. Position and key state (the file position indicator, the key of reference, the sequential-WRITE
 /// slot, GR38's high key) stays per connector. Two SELECTs to one ASSIGN target need no SHARING clause to reach this, so
 /// the table is unconditional for the keyed organizations; sequential connectors keep their streams (the file system is
-/// their shared store). Across run units the FILE is the truth, and each run unit's store follows it through page 2
-/// (2.2.1.7). Owned by the <see cref="FileRegistry"/>; cleared at run-unit Reset.
-/// <para>A path names a physical FILE only at the instant it is asked. Each entry remembers the host's
+/// their shared store). Across run units the file is the truth, and each run unit's store follows it through page 2.
+/// Owned by the <see cref="FileRegistry"/>; cleared at run-unit Reset.
+/// <para>A path names a physical file only at the instant it is asked. Each entry remembers the host's
 /// identity of the file its store was opened on (<see cref="HostFile.IdentityOf"/>, from the attaching connector's handle), and
 /// an attachment through a handle on another file at the same path (the first one removed or renamed away and another made there
 /// outside the run unit, which Linux permits under an open handle) gets a store of its own: the path's entry becomes the new
-/// file's, and the old store stays its connectors' alone (they reach it through their own reference, and their
+/// file's, and the displaced store stays its connectors' alone (they reach it through their own reference, and their
 /// <see cref="Detach"/> leaves the path's entry alone). Attaching to the live store would read the removed file's
 /// records through the new file's connector.</para>
 /// </summary>
@@ -86,7 +86,7 @@ internal sealed class StoreTable
     /// only ever done here, where the precondition that makes it safe is checked rather than remembered: Table 19
     /// refuses every OUTPUT open beside any other open connector (§2023:9.1.13.9 GR1e, <i>"An attempt is made to open a
     /// physical file in the output mode and the physical file is currently open by another file connector"</i>)
-    /// and <c>FileRegistry.OpenShared</c> runs that arbitration BEFORE the connector's OPEN body. An entry that
+    /// and <c>FileRegistry.OpenShared</c> runs that arbitration before the connector's OPEN body. An entry that
     /// still exists here therefore means the arbitration was bypassed, and the answer is a loud defect, never a
     /// silent emptying of records another connector is reading (the analogous impossible state in
     /// <see cref="Attach{T}"/> is answered the same way).</para>
@@ -102,7 +102,7 @@ internal sealed class StoreTable
         return Enter(host, identity, created);
     }
 
-    /// <summary>Detach one connector from <paramref name="store"/>, its store for <paramref name="host"/>; the LAST detach drops
+    /// <summary>Detach one connector from <paramref name="store"/>, its store for <paramref name="host"/>; the last detach drops
     /// the entry, so a later OPEN opens the file again. A store the path's entry does not hold (its file was replaced at the
     /// path, <see cref="Attach{T}"/>) is its connectors' alone, and unbalanced detaches are ignored (a failed OPEN never
     /// attached).</summary>

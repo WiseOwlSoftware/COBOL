@@ -19,12 +19,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// containing function-identifiers." It governs every function-identifier (GR1's three name forms are all
 /// "a function-identifier") so the intrinsic call and the user-defined activation share it here.</para>
 ///
-/// <para><b>The defect it removes.</b> A user-defined function activation is a statement-scoped PRE-op
+/// <para><b>Why it is needed.</b> A user-defined function activation is a statement-scoped PRE-op
 /// (<c>ProcedureBindState.PendingPreOps</c>, hoisted ahead of the statement that consumes its result), and an argument
 /// that merely reads state (an identifier, an arithmetic expression, an intrinsic result) is rendered at the
-/// consumer, after every hoisted activation. So the later argument's activation ran BEFORE the earlier argument
-/// was evaluated: <c>FUNCTION SUM(A, FUNCTION BUMP(A))</c> summed A's value after bump had changed it, although
-/// the argument to its left is evaluated first.</para>
+/// consumer, after every hoisted activation. Without this order a later argument's activation would run before the
+/// earlier argument was evaluated: <c>FUNCTION SUM(A, FUNCTION BUMP(A))</c> would sum A's value after BUMP had
+/// changed it, although the argument to its left is evaluated first.</para>
 ///
 /// <para><b>The mechanism.</b> A <see cref="Window"/> is opened around one function's argument list. Every argument
 /// operand bound inside it is recorded with the pending pre-op range it registered. When a later argument
@@ -48,7 +48,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// own description, copied from the enumeration at the argument's place, which the call then enumerates in its stead - so a nested call
 /// naming an ALL is held by holding its arguments (<see cref="Hold"/>) like every other selecting call.</para>
 ///
-/// <para><b>An object property is an argument evaluated IN ITS PLACE.</b> Its value is temp-1,
+/// <para><b>An object property is an argument evaluated in its place.</b> Its value is temp-1,
 /// "determined as though the associated get property method were invoked" (§2023:8.4.3.9.4 GR1), so the GET IS the
 /// argument's evaluation. Every property reference in a function argument is sending, an intrinsic argument always
 /// is, and a user function's identifier argument is BY REFERENCE "other than an object property" (§2023:8.4.3.2.4 GR5a),
@@ -126,7 +126,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
 
         /// <summary>Settle the window: for every operand in <paramref name="candidates"/> that a later argument's
         /// pre-ops would otherwise overtake, store its value in an intermediate result item at the position its
-        /// argument finished binding, and return the replacement operand (keyed by REFERENCE to the operand as
+        /// argument finished binding, and return the replacement operand (keyed by reference to the operand as
         /// bound). Operands that need no freeze are absent from the result. The caller passes the operands whose
         /// value is read at the activation (in argument order) and swaps the replacements in.
         /// <para><paramref name="describedValue"/> is true when the frozen operand's description is read as well as its value
@@ -219,7 +219,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
         return Math.Max(evaluated, -1);
     }
 
-    /// <summary>The sending operands of one STATEMENT, expression or relation, in the order they are written (ISO §2023:14.6.4 GR7).
+    /// <summary>The sending operands of one statement, expression or relation, in the order they are written (ISO §2023:14.6.4 GR7).
     /// <para>The binder binds each operand, in source order, through the sequence (<see cref="Operand"/>, <see cref="Expr"/>,
     /// <see cref="Boolean"/>, <see cref="Item"/>; a receiving one through <see cref="Receiving{T}"/>), asks the operand rules of the operands
     /// as written, and builds its node from <see cref="Of{T}"/>: an operand that a later operand's pre-ops (a user-defined function's
@@ -430,7 +430,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
     /// alone (<see cref="BoundHeldValue"/>) does not keep. Every other numeric function's temporary is described by
     /// its value (<see cref="FunctionDeviceForm.Value"/>), and the held value is all of it;
     /// DATE-OF-INTEGER / DAY-OF-INTEGER (<see cref="FunctionDeviceForm.FixedDigits"/>) is an item of fixed digits that no argument
-    /// decides, so it is held AS A VALUE - evaluated at its place, where its own argument-function exception belongs to GR2's
+    /// decides, so it is held as a value - evaluated at its place, where its own argument-function exception belongs to GR2's
     /// order - and what reads its text takes the digits from the call it was computed from (<c>FunctionDeviceText.HeldText</c>); a call GnuCOBOL
     /// folds to a literal (<see cref="FunctionDeviceForm.Literal"/>) is no call to hold. <see cref="ReadsArgumentDescriptions"/> names
     /// every form, so the next form says which kind it is.</summary>
@@ -496,7 +496,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
             BoundBoolOperand { Expr: var boolean } => BooleanLengths.BoolResultLength(boolean) is int positions and > 0
                 ? Item(temps.MaterializeBoolean(boolean, positions, "fnarg", index))
                 : null,
-            // A table(ALL) argument is a SEQUENCE of arguments (§2023:15.3), held as a table of its elements.
+            // A table(ALL) argument is a sequence of arguments (§2023:15.3), held as a table of its elements.
             BoundFieldOperand { Place: TableAllPlace all } => Item(temps.MaterializeTableAll(all, "fnarg", index)),
             _ => temps.Hold(operand, "fnarg", index),
         };

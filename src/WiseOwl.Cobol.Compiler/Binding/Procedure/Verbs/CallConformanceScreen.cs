@@ -25,8 +25,8 @@ internal sealed class CallConformanceScreen(BinderContext ctx, StatementBindCont
         // §2023:14.8.2.1 + §2023:14.9.4.3 SR24: with the Format-2 callee's
         // formals known at bind time, from the AS NESTED containment table or from the program prototype's
         // §2023:12.3.8.4 GR10a definition, the argument COUNT (equality, except trailing OPTIONAL formals omitted)
-        // and each written OMITTED's OPTIONAL correspondence are compile-time checks, the design doc's "or
-        // diagnostic" lane; the dynamic Format-1 count check (EC-PROGRAM-ARG-MISMATCH) happens at activation.
+        // and each written OMITTED's OPTIONAL correspondence are compile-time checks; the dynamic Format-1 count
+        // check (EC-PROGRAM-ARG-MISMATCH) happens at activation.
         if (host.Params.CountViolated(calleeFormals, args.Count, f => f.Optional))
             ctx.Edition.Error(DiagnosticArms.CallArgumentCount.SuppliesArgumentWhereProgramDeclaresFormal, target.Where, args.Count,
                 calleeFormals.Count, EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ArgumentCount));
@@ -63,8 +63,8 @@ internal sealed class CallConformanceScreen(BinderContext ctx, StatementBindCont
             // §2023:14.8.2.3.2 / §2023:14.8.2.2 (BY REFERENCE) and §2023:14.8.2.3.3 (BY CONTENT / BY VALUE), the address-
             // identifier's class-pointer paragraph and the restricted-pointer sentence: the one argument half
             // of §2023:14.8.2, shared with the function-identifier's §2023:8.4.3.2.3 SR13 lane so the two
-            // activations cannot drift. Run-time it would be EC-PROGRAM-ARG-MISMATCH; at bind it is the design's
-            // diagnostic lane.
+            // activations cannot drift. At run time a mismatch would be EC-PROGRAM-ARG-MISMATCH; at bind time it is
+            // a diagnostic.
             else
                 host.Params.CheckArgument(f.Item, arg, i + 1, conformanceSite);
         }
@@ -74,11 +74,11 @@ internal sealed class CallConformanceScreen(BinderContext ctx, StatementBindCont
     internal void CheckReturning(Core.CallStatementContext call, CallTarget target, Place? returning)
     {
         if (target.Callee is not { } calleeSig) return;
-        // §2023:14.9.4.3 SR25 → §2023:14.8.3, RETURNING items: the half that had no home at all. SR25
+        // §2023:14.9.4.3 SR25 → §2023:14.8.3, RETURNING items. SR25
         // makes §2023:14.8.3's rules apply to a Format-2 CALL, and wherever the callee's PD header is bound (the
         // AS NESTED containment table, or a program prototype's §2023:12.3.8.4 GR10a definition)
         // §2023:14.8.3.1's "if and only if" and §2023:14.8.3.2/§2023:14.8.3.3's description rules are compile-time facts
-        // rather than the run-time EC-PROGRAM-ARG-MISMATCH a dynamically-resolved callee would need. The SAME
+        // rather than the run-time EC-PROGRAM-ARG-MISMATCH a dynamically-resolved callee would need. It is the same
         // comparator the USING loop and INVOKE use, so the three can never drift.
         // §2023:14.8.3.1: "The returning item in the activated element is the sending operand, the corresponding
         // returning item in the activating element is the receiving operand", hence the callee's item is

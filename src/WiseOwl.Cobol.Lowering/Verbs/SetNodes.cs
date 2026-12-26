@@ -12,8 +12,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// The SET STATEMENT AS EMIT-TREE nodes (the plan's P1a-4). The second family conversion of the PB6838 pilot, after
-/// <see cref="AlphanumericMove"/>: each format is built from <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every runtime call, with no hole and no text of its own.
+/// The SET statement as emit-tree nodes: each format is built from <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every runtime call.
 /// <para><b>What it builds.</b> Every SET format but the pointer formats 7, 8, 9, 10 and 17 and the address-identifiers, which are <see cref="PtrEmitter"/>'s: Format 1 and 2
 /// (<c>TO value</c>, <c>UP BY</c>/<c>DOWN BY</c>) over index-name, index-data-item and fixed-point numeric receivers (GR2a to GR2c), a receiver with object-property accessors
 /// stored inside them; Format 3 (external switches); Format 4 (condition-names TO TRUE or FALSE, the VALUE recipe's node stored into the conditional variable); Format 13
@@ -131,7 +130,7 @@ internal static class SetNodes
     /// <summary>The store of an occurrence number into an INDEX (§2023:14.9.39.4 GR2a, GR2b; PERFORM VARYING's index-name initialization, §2023:14.9.28.4 GR13): an
     /// index-name's cell or an index data item takes the integer <paramref name="value"/> unchanged (an index is its occurrence number, through the one carrier store,
     /// <see cref="PlaceTree.WriteCarrier"/>, which encodes the eight bytes of an index item that holds its image). A numeric data item (GR2c) is the arithmetic store's
-    /// (<c>SetEmitter.StoreSetTarget</c>). <paramref name="value"/> Shall have come through the landing (<see cref="Land"/>): the integrality and range guards are stated over
+    /// (<c>SetEmitter.StoreSetTarget</c>). <paramref name="value"/> shall have come through the landing (<see cref="Land"/>): the integrality and range guards are stated over
     /// the value before it reaches the <c>long</c> carrier.</summary>
     public static EmitStmt Occurrence(EmitBuilder b, PlaceTree places, BoundSetTarget t, EmitExpr value) => t switch
     {
@@ -142,7 +141,7 @@ internal static class SetNodes
         _ => throw new InvalidOperationException($"SET: a receiver of kind {t.GetType().Name}"),
     };
 
-    /// <summary>The augment of A SET-STYLE INDEX BY ±<paramref name="amount"/> (§2023:14.9.39.4 GR4a; SET UP/DOWN BY, and PERFORM VARYING's and SEARCH's varied index,
+    /// <summary>The augment of a SET-style index by ±<paramref name="amount"/> (§2023:14.9.39.4 GR4a; SET UP/DOWN BY, and PERFORM VARYING's and SEARCH's varied index,
     /// §2023:14.9.37.4 GR3 b and c): <paramref name="amount"/> aligned to scale 0 and widened to the <c>Int128</c> the guard takes, so a 31-digit BY operand reaches it unwrapped.
     /// A numeric data item varied by PERFORM is its PICTURE's store, <c>SetEmitter.AugmentSetTarget</c>'s.</summary>
     public static EmitStmt Augment(EmitContext ctx, BoundSetTarget t, bool down, NumX amount, string detail)

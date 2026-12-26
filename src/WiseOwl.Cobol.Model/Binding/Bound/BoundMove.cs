@@ -4,10 +4,10 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-/// <summary><c>MOVE source TO targets</c> (single sending operand): the explicit MOVE statement, AND the
+/// <summary><c>MOVE source TO targets</c> (single sending operand): the explicit MOVE statement, and the
 /// implicit move of every <c>… FROM</c> / <c>… INTO</c> phrase, which <see cref="ImplicitOf"/> identifies.
-/// <para>Every BoundMove is built by <c>MoveBinder</c>, at bind time. An implicit one is never
-/// synthesized in the emitter, which is downstream of every bind-time MOVE screen AND of the storage facts codegen
+/// <para>The MOVE statement's move and the implicit move of a FROM or INTO phrase are built by <c>MoveBinder</c>, at bind time. A phrase's move is never
+/// synthesized in the emitter, which is downstream of every bind-time MOVE screen and of the storage facts codegen
 /// itself consumes, there <c>RELEASE R FROM WS-NUM</c> would escape the §2023:14.9.25.3 Table-16 refusal its explicit twin
 /// draws, and <c>RELEASE N FROM QUOTE</c> would abort the RUN because <c>DataBindState.ImageForcedItems</c> had never seen the
 /// receiver. The I-O and sort emitters never write
@@ -30,7 +30,7 @@ public sealed record BoundMove(BoundOperand Source, IReadOnlyList<Place> Targets
     /// <c>MOVE "" TO PIC 9(3)</c>, which the standard permits.</para></summary>
     public IReadOnlyList<MoveStore> Stores { get; } = MoveClassifier.Classify(Source, Targets);
 
-    /// <summary>The phrase this move is the implicit move OF, or null for the explicit MOVE statement. It rides
+    /// <summary>The phrase this move is the implicit move of, or null for the explicit MOVE statement. It rides
     /// the node so a later consumer (a diagnostic, an edition gate) can name the statement without asking its
     /// parent, which a generic bound-tree walk cannot see.</summary>
     public ImplicitMovePhrase? ImplicitOf { get; init; }
@@ -39,7 +39,7 @@ public sealed record BoundMove(BoundOperand Source, IReadOnlyList<Place> Targets
     /// §2023:14.6.9.2's last sentence, "Correspondingly numbered elements are moved according to the rules of the MOVE
     /// statement") one per corresponding table pair whose elementary elements are not identically
     /// described, in the receivers' order. Empty for every other move.
-    /// <para>ON THE MOVE, not on a wrapping statement: GR9 is reached by the explicit MOVE AND by every implicit
+    /// <para>The list is on the move, not on a wrapping statement: GR9 is reached by the explicit MOVE and by every implicit
     /// move <c>MoveBinder.BindMoveOf</c> binds (READ / RETURN … INTO, WRITE / REWRITE / RELEASE … FROM, GOBACK …
     /// RETURNING), so a wrapper only the MOVE verb returned would leave those arms moving element images.</para></summary>
     public IReadOnlyList<TableElementMove> ElementMoves { get; init; } = [];

@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Backend.Cil.Model;
 namespace WiseOwl.Cobol.Backend.Cil.Srm;
 
 /// <summary>
-/// The portable PDB'S debug tables (the Portable PDB v1.0 format specification): one Document row per
+/// The portable PDB's debug tables (the Portable PDB v1.0 format specification): one Document row per
 /// <see cref="IlDocument"/>, and per MethodDef row in order one MethodDebugInformation row (its sequence-points blob) and
 /// its LocalScope and LocalVariable rows. The ImportScope rows are the module's chain (<see cref="IlFinishedModule.ImportScope"/>),
 /// root first, each with its imports blob, added exactly when some body has a local scope; every LocalScope row, nested ones

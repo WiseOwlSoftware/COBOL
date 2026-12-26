@@ -5,14 +5,13 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// <b>ISO §2023:14.6.13.2's exemption table, AS A STRUCTURE.</b> The clause states five sibling conditions over one
+/// <b>ISO §2023:14.6.13.2's exemption table, as a structure.</b> The clause states five sibling conditions over one
 /// subject (the content of a sending operand that is not valid) and each carries its own list of contexts in
 /// which the reference is exempt from raising. This value names the context once at the reference site; every
 /// rule then reads its own list off it.
 ///
-/// <para><b>Why this is not a boolean.</b> It was one (<c>floatCheck</c> / <c>floatSendingExempt</c>), and a
-/// boolean can carry exactly one rule's list, so it carried rule 3's, and rule 2 could not be implemented at all
-/// without either inheriting the wrong exemptions or opening a second parallel flag that would drift from the
+/// <para><b>Why this is not a boolean.</b> A boolean can carry exactly one rule's list: a flag for rule 3 would leave
+/// rule 2 either inheriting the wrong exemptions or needing a second parallel flag that would drift from the
 /// first. The lists genuinely differ:</para>
 /// <list type="bullet">
 /// <item><b>Rule 2</b> (a fixed-point numeric sending item that would evaluate false in a numeric class condition
@@ -22,7 +21,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// <b>four</b>: those two, plus "a sending item is referenced in a sign condition" and "the sending and receiving
 /// items in a MOVE statement are defined with the same standard floating-point usage specification".</item>
 /// </list>
-/// <para>So a SIGN condition and a same-usage MOVE are exempt for a float operand and <b>NOT</b> for a
+/// <para>So a sign condition and a same-usage MOVE are exempt for a float operand and <b>not</b> for a
 /// fixed-point one, a distinction no single flag can express, and the exact distinction the standard draws
 /// deliberately: §2023:8.8.4.7.4 GR2 gives a float sign test a well-defined answer for NaN (it reads the IEEE sign
 /// bit), and §2023:14.9.25.4 GR6c makes a same-usage MOVE a verbatim transfer with no conversion. Fixed-point has
@@ -92,7 +91,7 @@ internal static class SendingRefRules
     /// <summary>§2023:14.6.13.2 <b>rule 2</b>: emit the EC-DATA-INCOMPATIBLE checked read of the FIXED-POINT numeric
     /// sending operand <paramref name="pic"/> describes? Exempt in a class condition and in VALIDATE, and in nothing else that
     /// references the content (<see cref="SendingRef.NotReferenced"/> does not).
-    /// <para>AND ONLY AN ITEM OF CLASS NUMERIC (<see cref="PicInfo.IsClassNumeric"/>, never the storage category): "the content of a numeric
+    /// <para>And only an item of class numeric (<see cref="PicInfo.IsClassNumeric"/>, never the storage category): "the content of a numeric
     /// sending item". An index data item is read through the same windowed decode where its record is held as characters, and
     /// §2023:14.9.39.4 GR2b places its content "unchanged".</para></summary>
     public static bool FixedPointChecked(this SendingRef r, PicInfo pic) =>
@@ -118,7 +117,7 @@ internal static class SendingRefRules
     /// later, so <see cref="SendingRef.MoveToNumeric"/> would have turned off the float check for
     /// <c>MOVE &lt;FLOAT-BINARY-64&gt; TO &lt;PIC 9(5)&gt;</c>, a raise the standard requires, lost to a new enum member
     /// that never mentioned floats. <c>SendingRefDriftTests</c> holds both lists to their clause text.</para>
-    /// <para>AND ONLY A STANDARD floating-point usage: the clause scopes the condition to "a
+    /// <para>And only a standard floating-point usage: the clause scopes the condition to "a
     /// sending operand … described with a standard floating-point usage" (FLOAT-BINARY-n / FLOAT-DECIMAL-n,
     /// <see cref="UsageFamilies.IsStandardFloat"/>), so an implementor float (COMP-1/COMP-2, FLOAT-SHORT / -long /
     /// -extended) holding +Inf is not a sending-operand error. <c>PicInfo.IsFloat</c> is the storage question and

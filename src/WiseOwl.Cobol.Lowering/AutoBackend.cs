@@ -15,8 +15,8 @@ namespace WiseOwl.Cobol.Lowering;
 /// <item><b>Once a family is Lowered</b> it lowers once, asks <see cref="Admission.Decide"/> with <see cref="AdmissionPolicy.Auto"/>, and hands the same module to one printer. A decline is
 /// not a diagnostic: the program compiles by C#, and the reason is reported. A tree-checker finding or a printer crash on an admitted module is not a fall-back; it fails loudly.</item>
 /// </list>
-/// The host composes it (<c>Cli/Backends.Create</c>), naming the IL writer auto prefers (<paramref name="ilWriter"/>: which writer is auto's is the plan's P3 measurement, amendment 12;
-/// until then the current IL default, Cecil, is named) and, once an IL emitter exists, how to construct it. A table with a Lowered family and no IL emitter is refused at construction.
+/// The host composes it (<c>Cli/Backends.Create</c>), naming the IL writer auto prefers (<paramref name="ilWriter"/>: the host names Cecil; which writer auto should prefer
+/// is to be settled by measurement) and, once an IL emitter exists, how to construct it. A table with a Lowered family and no IL emitter is refused at construction.
 /// </summary>
 public sealed class AutoBackend : CodeGenBackend
 {

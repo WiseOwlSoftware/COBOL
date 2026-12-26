@@ -56,23 +56,23 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
         // GR2, a ZERO-LENGTH identifier-1 (a dynamic-length item at length 0, an occurs-depending group at count
         // 0, a function returning a zero-length value, §2023:8.5.4) leaves identifier-1 AND identifier-2 unchanged and
         // "control is immediately transferred to the end of the INSPECT statement". Without the
-        // test the tallying pass still ran `counter := counter + 0`, which is not a no-op: the arithmetic store
-        // re-encodes identifier-2, so a counter holding a non-canonical image ("7 " in a PIC 99) came back "07".
+        // test the tallying pass would run `counter := counter + 0`, which is not a no-op: the arithmetic store
+        // re-encodes identifier-2, so a counter holding a non-canonical image ("7 " in a PIC 99) would come back "07".
         // The one image read above is the whole of item identification this statement then owes (GR6).
         var body = EmitBody(b, ins, id, img, readImage);
         return [declared, b.If(b.Binary(BinaryOp.NotEqual, b.Call(RuntimeRefs.String.get_Length, b.Load(b.LocalAt(img))), b.Constant(Int, 0)), b.Block(body))];
     }
 
-    /// <summary>The characters of one INSPECT operand, by the four TREATMENTS OF GR4 (§2023:14.9.22.4 GR4, §2014:14.9.21.3 GR4, §2002:14.8.21.3 GR3, §1985:VI.6.18.4 GR3), and
+    /// <summary>The characters of one INSPECT operand, by the four treatments of GR4 (§2023:14.9.22.4 GR4, §2014:14.9.21.3 GR4, §2002:14.8.21.3 GR3, §1985:VI.6.18.4 GR3), and
     /// which of them reference the content of a boolean or numeric sending item, which §2023:14.6.13.2 checks:
     /// <list type="bullet">
-    /// <item>An UNSIGNED numeric item "is inspected as though it had been redefined as alphanumeric" (or national), GR4 b) and c): what is read is the redefinition, whose
+    /// <item>An unsigned numeric item "is inspected as though it had been redefined as alphanumeric" (or national), GR4 b) and c): what is read is the redefinition, whose
     /// content no rule of §2023:14.6.13.2 checks. INSPECT N REPLACING LEADING SPACE BY "0" is the ordinary repair of an item that holds spaces.</item>
-    /// <item>A SIGNED numeric item is inspected "as though it had been moved to an unsigned numeric data item", GR4 d): the content of the item is referenced by that move, for
+    /// <item>A signed numeric item is inspected "as though it had been moved to an unsigned numeric data item", GR4 d): the content of the item is referenced by that move, for
     /// every such operand as the statement begins, whatever its phrase then matches.</item>
     /// <item>An alphabetic, alphanumeric, boolean or national item is a character-string of its own category, GR4 a): a boolean item's content is checked.</item>
     /// </list>
-    /// Identifier-1 is a sending operand of FORMAT 1 alone (§2023:14.9.22.3 SR8), and a format 3 executes a format 1 first (GR19); in a REPLACING or CONVERTING statement it is
+    /// Identifier-1 is a sending operand of format 1 alone (§2023:14.9.22.3 SR8), and a format 3 executes a format 1 first (GR19); in a REPLACING or CONVERTING statement it is
     /// a receiving operand, whose content is not referenced as a sending item's (§2023:14.6.13.2 NOTE 2), so the caller passes <see cref="SendingRef.NotReferenced"/>.</summary>
     private EmitExpr Characters(EmitBuilder b, BoundOperand operand, SendingRef sending, PicCategory? category)
     {
@@ -97,7 +97,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         EmitExpr Image() => b.Load(b.LocalAt(img));
         var back = b.Constant(Bool, ins.Backward);
-        // The character context a figurative operand is read in: identifier-1's §2023:8.5.2.1 Table 2 CLASS, never its raw
+        // The character context a figurative operand is read in: identifier-1's §2023:8.5.2.1 Table 2 class, never its raw
         // PICTURE category (a GROUP-USAGE NATIONAL identifier-1 takes the national collating
         // sequence rather than the alphanumeric one; one projection, so a numeric-edited USAGE NATIONAL one is national too).
         var cat = ItemClass.CharacterContext(OperandClass.ClassOf(ins.Target));
@@ -188,7 +188,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
             mutated = true;
         }
 
-        // The INVARIANT, asserted rather than assumed. `mutated` is true exactly for Formats 2/3/4
+        // The invariant, asserted rather than assumed. `mutated` is true exactly for Formats 2/3/4
         // (the formats in which §2023:14.9.22.4 GR7/GR20 make identifier-1 a receiving operand) and §2023:8.4.3.2.3 SR1
         // bars a function-identifier from precisely those. So a non-field target reaching here means the
         // binder's COBOL1632 screen was bypassed, not that this statement needs a fallback: fail loud rather
@@ -240,9 +240,9 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
     /// "references a temporary data item whose value is determined when the function is referenced at runtime"
     /// (§2023:8.4.3.2.4 GR1), and INSPECT references each identifier once (§2023:14.9.22.4 GR6), identifier-1 into the
     /// statement's image, any other operand into its own local (<c>EmitBody</c>'s <c>Once</c>), so no counter can
-    /// occupy that temporary item and GR13's overlap cannot arise. Re-evaluating it after a counter store (the former
-    /// answer, "may" for every function) evaluated one reference twice: <c>INSPECT FUNCTION UPPER-CASE(G) TALLYING T
-    /// ...</c> with T inside G counted the counter's new digit, and <c>INSPECT FUNCTION CURRENT-DATE</c> read the clock
+    /// occupy that temporary item and GR13's overlap cannot arise. Re-evaluating it after a counter store would
+    /// evaluate one reference twice: <c>INSPECT FUNCTION UPPER-CASE(G) TALLYING T
+    /// ...</c> with T inside G would count the counter's new digit, and <c>INSPECT FUNCTION CURRENT-DATE</c> would read the clock
     /// twice. GnuCOBOL 3.2 evaluates the function once.</summary>
     private static bool MayReadStorageOf(BoundOperand? op, Place counter) =>
         op is BoundFieldOperand f && StorageOverlap.MayShareStorage(counter, f.Place);
@@ -250,7 +250,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
     /// <summary>Store the replaced/converted image back into identifier-1 by its storage shape: a group through the
     /// one group value writer in the alphabet it was read in (a Tier-B view group splices its window); an elementary
     /// item (alphanumeric / numeric-edited / a numeric item's character image) takes the image directly, except a
-    /// SIGNED numeric item, whose replaced characters are stored beside the RETAINED original sign, a zero magnitude
+    /// signed numeric item, whose replaced characters are stored beside the retained original sign, a zero magnitude
     /// included (§2023:14.9.22.4 GR4 d, <see cref="ZonedImage.RetainSign"/>). A replacement need not be a digit: GR17 b)
     /// says each matched occurrence "is replaced by literal-3", in a signed item as in an unsigned one.</summary>
     private EmitStmt EmitStore(EmitBuilder b, Place p, EmitExpr image)
@@ -258,7 +258,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
         // A reference-modified identifier-1 is the elementary alphanumeric unique item of §2023:8.4.3.3.4 GR6: the
         // replaced image splices into it (a GROUP inner does not fall into the group arm).
         if (p is RefModPlace) return Write(p, image);
-        // A group identifier-1 (§2023:14.9.22.3 SR1, "an alphanumeric or national group item"): the one group VALUE
+        // A group identifier-1 (§2023:14.9.22.3 SR1, "an alphanumeric or national group item"): the one group value
         // writer, in the alphabet the read used (a national group's national positions, never its byte image),
         // over the sending extent, §2023:14.9.22.4 GR1 sizes identifier-1 "as a sending data item", so
         // an occurs-depending group splices back over exactly its current-count part, positions past it unmodified.
@@ -267,8 +267,8 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
         // A numeric elementary identifier-1 is character-image stored: INSPECT is its character channel
         // (UsageCollectionPass.Visit(BoundInspect)). REPLACING / CONVERTING deposit characters, and
         // GR4 d) says "if identifier-1 is a signed numeric item, the original value of the sign is retained upon
-        // completion of the INSPECT statement": a native value carrier holds no negative zero, so the replaced
-        // image went through a `long` and `S9(3) VALUE -5` `REPLACING ALL "5" BY "0"` came back +0 (`00{` for `00}`).
+        // completion of the INSPECT statement": a native value carrier holds no negative zero, so a replaced
+        // image sent through a `long` would turn `S9(3) VALUE -5` `REPLACING ALL "5" BY "0"` into +0 (`00{` for `00}`).
         // A Tier-B view and a promoted leaf are the whole shape set (the invariant below). An OCCURS DYNAMIC element
         // is a promoted leaf too: its occurrence is promoted by the same rule (StorageFormPass.Classify), so the
         // table is a CobolDynTable<string> and the element holds the negative zero.

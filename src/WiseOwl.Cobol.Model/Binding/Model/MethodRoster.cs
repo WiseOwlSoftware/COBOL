@@ -8,8 +8,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// description selects one roster (§2023:14.9.23.3 SR4): a class's FACTORY interface or its instance interface, both searched
 /// over the inheritance chain (§2023:9.3.6), or an interface's prototype closure (SR4 e)). The roster is keyed by the
 /// externalized name (§2023:14.9.23.4 GR2a → §2023:8.3.2.2; §2023:11.7.4 GR1b: "literal-1, if specified, is the name of
-/// method that is externalized"), on every arm alike, the interface arm once compared method-name-1, so
-/// <c>INVOKE I "Y"</c> of a prototype <c>METHOD-ID. X AS "Y"</c> was refused while the class arm found it.
+/// method that is externalized"), on every arm alike, so
+/// <c>INVOKE I "Y"</c> finds a prototype <c>METHOD-ID. X AS "Y"</c> as it does a class's method.
 /// <para>Every reader that selects a method by name (an invocation through a typed receiver, SELF or SUPER, a property's
 /// accessor, the diagnostic-free probe of the statement funnel and the conformance walks) asks <see cref="Find"/>, never a
 /// <c>factory ? FindFactoryMethod : FindMethod</c> of its own.</para></summary>
@@ -104,13 +104,13 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, OoInterfaceSymb
     /// exactness only ranks two methods of one class, which no class has (parametric polymorphism is not provided, COBOL0822). "All
     /// parameters passed by reference are exact matches", so for an invocation that passes every argument by reference the first
     /// method that matches is the answer: that is the search the universal dispatch makes at run time
-    /// (<c>OoEmitter.CobolInvokeMembers</c>), in this same order.</summary>
+    /// (<c>UniversalDispatchEmitter.CobolInvokeMembers</c>), in this same order.</summary>
     public static OoMethodSymbol? Resolve(IReadOnlyList<OoMethodSymbol> candidates, Func<OoMethodSymbol, MethodMatch> ask) =>
         candidates.FirstOrDefault(m => ask(m) is MethodMatch.Exact) ?? candidates.FirstOrDefault(m => ask(m) is MethodMatch.Match)
         ?? candidates.FirstOrDefault(m => ask(m) is MethodMatch.Truncating);
 }
 
-/// <summary>One CLR member OF A CLASS: the method-name, the half (§2023:11.4) and the digest of what the parameters and the returning item are
+/// <summary>One CLR member of a class: the method-name, the half (§2023:11.4) and the digest of what the parameters and the returning item are
 /// (<c>MethodSignatureKey</c>), which the member's C# name states. Methods that conform to each other have one, and a class has as many
 /// members of a name as it inherits methods that do not (§2023:11.3.3 has no rule against them; §2002:11.2.2 SR7 has).</summary>
 public readonly record struct MethodSlotKey(ExternalizedMethodName Name, bool Factory, string Digest);

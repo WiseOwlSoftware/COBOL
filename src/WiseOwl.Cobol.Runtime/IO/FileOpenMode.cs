@@ -20,7 +20,7 @@ public enum FileOpenMode
 
 /// <summary>The per-file-name TAPE phrase of one OPEN group: the alternation ISO §2023:14.9.27.2 prints beside
 /// each file-name, <c>[ WITH NO REWIND ]</c> in 2023 and <c>[ REVERSED | WITH NO REWIND ]</c> at COBOL-85
-/// (VERSION_CHANGE_REFERENCE row 7.12 records REVERSED's deletion by ISO 2002).
+/// (ISO 2002 deleted REVERSED).
 /// <para>One enum, never one bool per phrase: the grammar makes the alternatives mutually exclusive, and the
 /// run-time effect of each is then an arm of one switch in <c>OpenStatement.Execute</c> rather than an
 /// independent parameter each entry point has to remember to thread. That is not a style preference: the

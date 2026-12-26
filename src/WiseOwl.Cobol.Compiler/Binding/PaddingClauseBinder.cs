@@ -89,8 +89,8 @@ internal sealed class PaddingClauseBinder(DataBinder host, EditionContext editio
 
     /// <summary>The one report of literal-1's rule (COBOL6848), at the cursor the caller set; <paramref name="via"/> names a
     /// constant-name that stands for the literal.</summary>
-    // COBOL-2014 removed the PADDING CHARACTER clause (§2014:E.2 item 19): from 2014 each message names the 2002 rule, the last
-    // edition's that has the clause ("An edition with no such rule" (a)).
+    // COBOL-2014 removed the PADDING CHARACTER clause (§2014:E.2 item 19): from 2014 each message names the 2002 rule, that of
+    // the last edition that has the clause.
     private void ReportPaddingLiteral(string written, string via) =>
         Edition.Error(DiagnosticArms.PaddingCharacterOperand.Literal1NotOneCharacterAlphanumeric, written, via);
 

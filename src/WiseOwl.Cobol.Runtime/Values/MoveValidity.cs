@@ -94,16 +94,15 @@ public sealed record MoveCitations(string Space, string Zero, string Boolean, st
 }
 
 /// <summary>
-/// ⭐ The RULES OF ISO §2023:14.9.25.3 that a data description alone decides, in one place for both phases:
+/// The rules of ISO §2023:14.9.25.3 that a data description alone decides, in one place for both phases:
 /// SR10's Table 16 (<see cref="Table16Refusal"/>) and SR8's fixed-width binary sender (<see cref="BinaryWidthRefusal"/>).
 /// <para>The compiler asks them for every MOVE it binds (<c>MoveTable16</c>'s chain, through
-/// <c>Table16Operand.Heading</c>), and the generated universal-dispatch switch asks them at RUN TIME, where §2023:9.3.6
+/// <c>Table16Operand.Heading</c>), and the generated universal-dispatch switch asks them at run time, where §2023:9.3.6
 /// match rule 7 needs "may be a sending item in a MOVE statement" between a method's returning item and the
 /// invocation's: two descriptions compiled independently, so the question cannot be answered at either compile
-/// (<see cref="ActivationMatch.ReturningMatches"/>). Before, the run-time side asked only whether both items were
-/// MOVE-class, and a method returning <c>PIC 9V99</c> matched an invocation returning <c>PIC X(4)</c>; a second copy
-/// of the table in the runtime would have been the next drift, so the table moved here and the compiler reads it.</para>
-/// <para>Every reason names its rule; the texts are the ones the compiler's MOVE diagnostics have always carried.</para>
+/// (<see cref="ActivationMatch.ReturningMatches"/>). The table lives here, in the runtime, so that both phases read
+/// one copy of it.</para>
+/// <para>Every reason names its rule, and the compiler's MOVE diagnostics carry the same texts.</para>
 /// </summary>
 public static class MoveValidity
 {
@@ -111,7 +110,7 @@ public static class MoveValidity
     /// types of MOVE statements, specifies the validity of the move") as the reason the table refuses the
     /// <paramref name="sender"/> → <paramref name="receiver"/> pair, or null when it admits it. A
     /// <see cref="Table16Category.None"/> side is admitted (a group, §2023:14.9.25.4 GR4; a class SR1 governs).
-    /// <para>The arms are the table read as printed (specs/ISO_COBOL_2023.md, Table 16); with them every cell over the
+    /// <para>The arms are the table read as printed (§2023:14.9.25.3, Table 16); with them every cell over the
     /// nine headings is decided here (<c>Table16PrintedTableDriftTests</c> compares all 81). The classic '85 rows carry
     /// the same "No" cells, so the table is version-invariant.</para></summary>
     /// <param name="cites">The citations of the edition in force (<c>MoveTable16.CitationsOf</c> in the compiler); the run time
@@ -136,7 +135,7 @@ public static class MoveValidity
                   + $"({cites.Table16})"
                 : null;
 
-        // ── NATIONAL-EDITED row: the ONLY "Yes" is the "National, National-edited" column, decided above. It is a
+        // ── NATIONAL-EDITED row: the only "Yes" is the "National, National-edited" column, decided above. It is a
         //    separate row from National (which is "Yes" into boolean and into the numeric column) for the reason the
         //    alphanumeric-edited row differs from alphanumeric: an edit mask has no de-editable value and no boolean
         //    characters. ──
@@ -160,26 +159,26 @@ public static class MoveValidity
                   + $"({cites.Table16})"
                 : null;
 
-        // ── ALPHABETIC column: a numeric or numeric-edited sender is "No" (`MOVE 5 TO a-pic-a` stored "5   "). ──
+        // ── ALPHABETIC column: a numeric or numeric-edited sender is "No". ──
         if (receiver is Table16Category.Alphabetic && IsNumericColumn(sender))
             return "a numeric or numeric-edited sending operand does not move to an alphabetic receiver "
                  + $"({cites.NumericToAlphabetic})";
 
-        // ── ALPHABETIC row: numeric and numeric-edited receivers are "No" (a PIC A sender into PIC 9 stored zeros). ──
+        // ── ALPHABETIC row: numeric and numeric-edited receivers are "No". ──
         if (sender is Table16Category.Alphabetic && IsNumericColumn(receiver))
             return "an alphabetic sending operand does not move to a numeric or numeric-edited receiver "
                  + $"({cites.ToNumeric})";
 
         // ── ALPHANUMERIC-EDITED row: numeric and numeric-edited receivers are "No". The DE-EDITING move is the
-        //    NUMERIC-edited row's (numeric-edited → numeric is Yes): an ALPHANUMERIC edit mask has no de-editable
+        //    numeric-edited row's (numeric-edited → numeric is Yes): an alphanumeric edit mask has no de-editable
         //    value, which is exactly why the two rows differ. ──
         if (sender is Table16Category.AlphanumericEdited && IsNumericColumn(receiver))
             return "an alphanumeric-edited sending operand does not move to a numeric or numeric-edited "
                  + $"receiver ({cites.ToNumeric})";
 
-        // ── NUMERIC row, Noninteger: alphanumeric and alphanumeric-edited receivers are "No" (`MOVE 5.5 TO a-pic-x`
-        //    printed "5.5"); the alphabetic receiver is refused by the column arm above, and the INTEGER row's Yes
-        //    is the classic digit-image move. ──
+        // ── NUMERIC row, Noninteger: alphanumeric and alphanumeric-edited receivers are "No"; the alphabetic
+        //    receiver is refused by the column arm above, and the Integer row's "Yes" is the classic digit-image
+        //    move. ──
         if (sender is Table16Category.NumericNoninteger
             && receiver is Table16Category.Alphanumeric or Table16Category.AlphanumericEdited)
             return "a noninteger numeric sending operand does not move to an alphabetic, alphanumeric or "

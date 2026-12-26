@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 ///
 /// <para><b>Why one value.</b> §2023:14.9.28.4 GR14 requires an exception-checking PERFORM to
 /// take "an implicit PUSH ALL followed by TURN OFF ALL … at the end of imperative-statement-1" and an
-/// "implicit POP ALL" immediately before END-PERFORM: a WHOLESALE save/clear/restore of all of it at once.
+/// "implicit POP ALL" immediately before END-PERFORM: a wholesale save/clear/restore of all of it at once.
 /// PUSH ALL is a copy of this value and TURN OFF ALL its <c>default</c>, so every condition <see cref="CheckedCondition"/> names is
 /// covered by construction.</para>
 /// </summary>

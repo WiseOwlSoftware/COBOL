@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// What a program declares of its files, made into file connectors: one registration per SELECT, by organization, each of which
 /// enters its connector in the run unit's open-file table (<see cref="FileRegistry.Enter"/>), and the clauses that follow a
 /// registration for exactly the files that write them (ALTERNATE RECORD KEY, RESERVE, RERUN, CODE-SET, FORMAT, SELECT WHEN, a
-/// national record area). The SHARING and LOCK MODE clauses are <see cref="SharingPolicy.RegisterSharing"/>'s and the APPLY COMMIT
+/// national record area, RECORD DEPENDING).The SHARING and LOCK MODE clauses are <see cref="SharingPolicy.RegisterSharing"/>'s and the APPLY COMMIT
 /// clause <see cref="TransactionCoordinator.RegisterCommitControl"/>'s. An EXTERNAL connector is one per run unit (§2023:13.18.22.4 GR4a), so a
 /// later describer's registration keeps the one that is there.
 /// </summary>
@@ -116,10 +116,10 @@ internal sealed class FileRegistration(FileRegistry registry)
 
     /// <summary>The documented runtime opt-out from the INDEXED key check: GnuCOBOL's <c>COB_KEYCHECK=OFF</c>
     /// under this repository's own naming, and part of the Annex A.1 item 129 determination rather than an
-    /// escape from it (docs/conformance row <c>DOC-A.1-129</c>; owner decision).
+    /// escape from it (docs/conformance row <c>DOC-A.1-129</c>).
     /// With it off, the key table leaves §2023:14.9.27.4 GR10's validated set for the run and the organization,
     /// record type and record sizes stay in it.
-    /// <para><c>WISEOWL_COBOL_</c>, Never <c>COBOL_</c>: <see cref="SwitchStore.Prefix"/> is <c>COBOL_</c>, so a
+    /// <para><c>WISEOWL_COBOL_</c>, never <c>COBOL_</c>: <see cref="SwitchStore.Prefix"/> is <c>COBOL_</c>, so a
     /// <c>COBOL_KEYCHECK</c> would fall inside the §2023:12.3.7 external-switch family that
     /// <see cref="RuntimeConfig"/> registers as a pattern. It belongs with <see cref="SystemClock.PinVariable"/>
     /// in the <c>WISEOWL_COBOL_</c> family, and <see cref="RuntimeConfig"/> lists it like every other variable the

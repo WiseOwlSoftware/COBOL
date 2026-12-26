@@ -7,15 +7,15 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <summary>
 /// The records of one executing SORT/MERGE statement, in bounded memory: an external merge sort (docs/conformance
 /// §3 D-SWK).
-/// The owner's ruling on the keyed stores ("Reading the entire file into memory as a design
-/// requirement is a fatal flaw") is the rule here too: this class never holds more than <see cref="SortMemory.LimitBytes"/>
-/// of records (by <see cref="ResidentBytes"/>' estimate), or one record when a single record is larger.
+/// Holding the entire file in memory is not a design requirement: this class never holds more than
+/// <see cref="SortMemory.LimitBytes"/> of records (by <see cref="ResidentBytes"/>' estimate), or one record when a single
+/// record is larger.
 /// <list type="bullet">
 /// <item><b>Release phase.</b> <see cref="Add"/> appends to one in-memory chunk. A record that would take the chunk past
 /// the limit first SEALS it: a SORT sorts the chunk (<see cref="SortKeyColumns"/> decoded once per record; a tie keeps
 /// release order) and writes it as a RUN; a MERGE appends each USING stream's part of the chunk to that stream's run,
 /// a USING file is already ordered (§2023:14.9.24.4 GR6). F runs of one level (<see cref="SortMemory.FanIn"/>) merge into
-/// one run of the next level, always the LAST F, so only consecutive runs are ever merged and the run list stays in
+/// one run of the next level, always the last F, so only consecutive runs are ever merged and the run list stays in
 /// release order.</item>
 /// <item><b>Sequence phase</b> (<see cref="Sequence"/>). When nothing was written the chunk is sorted (SORT) or its
 /// streams merged (MERGE) IN MEMORY, so a file that fits pays no disk cost. Otherwise the last chunk is written too and
@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <item><b>Return phase.</b> <see cref="Next"/> reads a <see cref="SortMergeCursor"/> over the runs; <see cref="Rewind"/>
 /// restarts it, so each GIVING file receives the whole result (§2023:14.9.40.4 GR15, §2023:14.9.24.4 GR12).</item>
 /// </list>
-/// one ordering rule for every merge, in memory or on disk: the lowest key, and on equal keys the earliest run. The
+/// One ordering rule for every merge, in memory or on disk: the lowest key, and on equal keys the earliest run. The
 /// runs are in release order (SORT) or input-file order (MERGE) and each is stable, so equal keys come back in the
 /// order §2023:14.9.40.4 GR3 a)/b) (DUPLICATES IN ORDER) and §2023:14.9.24.4 GR4 a)/b) require, whatever the limit.
 /// </summary>
@@ -54,7 +54,7 @@ internal sealed class SortWork : IDisposable
     private readonly List<object?[]> _carried = [];
 
     /// <summary>The one owner of every temporary file this statement has created and not yet closed.
-    /// <see cref="NewRun"/> registers a file BEFORE anything is written to it and <see cref="Close"/> is
+    /// <see cref="NewRun"/> registers a file before anything is written to it and <see cref="Close"/> is
     /// the only way one is closed early, so a work-file failure at ANY point (a run being written, a cascade's output,
     /// a merge whose inputs have already left <see cref="_runs"/> or <see cref="_streams"/>) leaves every open file
     /// here for <see cref="Dispose"/> (the statement's <c>finally</c>). The run lists and the cursors only refer to
@@ -286,7 +286,7 @@ internal sealed class SortWork : IDisposable
 
     /// <summary>MERGE, §2023:14.9.24.4 GR6: is the arriving record out of KEY order against the stream's previous record?
     /// The first such record of each stream is remembered and raised by <see cref="CobolSort.Merge"/> when checking is
-    /// enabled; the scan runs only while it is, as the merge's own check did.</summary>
+    /// enabled; the scan runs only while it is.</summary>
     private void CheckOrder(in StoredFrame frame)
     {
         var stream = _streams[^1];

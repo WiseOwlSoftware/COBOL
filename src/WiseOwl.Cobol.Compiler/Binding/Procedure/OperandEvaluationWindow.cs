@@ -19,16 +19,16 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 /// step is stamped as an operand evaluation of the statement now binding (<see cref="OperandSteps"/>).
 /// <para>Four producers feed the lists (<see cref="UdfBinder"/>, the inline-invocation and property arms of
 /// <see cref="PropertyAccessBinder"/>, <see cref="OperandOrder"/>'s subscript temps) and the statement funnel plus the condition,
-/// PERFORM, EVALUATE, SEARCH and report binders consume it, so it is owned by none of them: owned by <c>UdfBinder</c> it would read as the function binder's private mechanism,
-/// and a property in <c>PERFORM UNTIL P OF S &gt; 3</c> would be fetched once for the whole loop.</para>
+/// PERFORM, EVALUATE, SEARCH and report binders consume it, so it is owned by none of them. It is not the function binder's private mechanism: a window that covered only functions would
+/// fetch a property in <c>PERFORM UNTIL P OF S &gt; 3</c> once for the whole loop.</para>
 /// </summary>
 internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>This statement's not-yet-hoisted PRE-ops (statement-scoped: BindStatement marks the count on entry
     /// and drains only its own suffix, the property-op discipline).
-    /// <para>It is the shared <see cref="ProcedureBindState.PendingPreOps"/>, not a list owned here. A D18
+    /// <para>It is the shared <see cref="ProcedureBindState.PendingPreOps"/>, not a list owned here. A
     /// function-bearing subscript registers its §2023:15.4 temp store on the same list while a function's arguments
-    /// bind and only one list in registration order sequences the store before the activation
+    /// bind, and only one list in registration order sequences the store before the activation
     /// that consumes it. Every member below is therefore written against <see cref="BoundStatement"/>, not
     /// <see cref="BoundCallProgram"/>.</para></summary>
     private DrainQueue<BoundStatement> Pending => ctx.Data.Procedure.PendingPreOps;
@@ -40,7 +40,7 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBindCo
 
     /// <summary>The pending-list mark for the host chokepoints (the suffix-drain protocol). It marks both lists:
     /// a per-evaluation window drains everything that activates while it binds (a function, an
-    /// inline invocation AND an object-property GET) so none of the three can be hoisted out of a condition that
+    /// inline invocation and an object-property GET) so none of the three can be hoisted out of a condition that
     /// is evaluated repeatedly or conditionally. Marking only the pre-op list would fetch a property
     /// reference in <c>PERFORM UNTIL P OF S &gt; 3</c> once for the whole loop.</summary>
     internal PendingMark Mark => new(Pending.Mark(), ctx.Data.Procedure.PropertyOps.Mark());
@@ -204,7 +204,7 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBindCo
     /// property-reference argument's GET is not in that wrap but on this list, at its argument's position
     /// (OperandOrder), so it precedes the activation that consumes its temp and follows the
     /// arguments to its left. The hoist is exact here: every conditionally- or repeatedly-evaluated window
-    /// already drained its own suffix into a per-evaluation <see cref="BoundUdfEvaluated"/> wrapper BEFORE the
+    /// already drained its own suffix into a per-evaluation <see cref="BoundUdfEvaluated"/> wrapper before the
     /// statement completed
     /// binding, so what remains pending is evaluated exactly once per statement execution (a plain operand,
     /// a sole IF condition, a TIMES count, §2023:14.9.28.4 GR7, a first-level VARYING FROM, GR13a init, an
@@ -228,10 +228,8 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBindCo
     /// operation" (§2023:8.4.3.2.4 GR1/GR6a). The drained suffix leaves the pending list, so the statement-level
     /// hoist never double-activates it; no pending growth returns the expression unchanged, so the UDF-free
     /// path costs nothing and the generated source is byte-identical.
-    /// <para>It is a carrier, not a refusal. These two operand positions do not reject the program (COBOL1509)
-    /// while the adjacent first-level FROM and the UNTIL condition accept the same construct: a capability limit
-    /// must not ship as a diagnostic. The carrier the condition uses serves the augment and
-    /// re-initialization sites too.</para></summary>
+    /// <para>It is a carrier, not a refusal: the augmenting and re-initialization positions accept the same
+    /// construct that the first-level FROM and the UNTIL condition accept.</para></summary>
     internal BoundExpr AttachPerEvaluation(BoundExpr e, PendingMark mark) =>
         DrainPerEvaluation(mark) is { } taken ? new BoundUdfEvaluatedExpr(taken, e) : e;
 }

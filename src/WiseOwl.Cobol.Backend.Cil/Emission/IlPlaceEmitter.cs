@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Backend.Cil.Emission;
 
-/// <summary>The operations ON A PLACE: load its value, push its address, store to it and increment it, with the typed indirect and element instructions they choose
+/// <summary>The operations on a place: load its value, push its address, store to it and increment it, with the typed indirect and element instructions they choose
 /// (ECMA-335 III.3.42, III.3.62, III.4.7, III.4.26). Each operation is an <see cref="IEmitPlaceVisitor{T}"/>, so a place kind added to the tree fails to compile here until
 /// every operation has its arm; a kind an operation does not take is refused by an arm of its own. A variable a closure environment or a frame holds is a field of the instance
 /// <see cref="IlClosureScope"/> pushes; the operands of a place (an array, an index, an instance) are expressions, which the expression emitter that owns this class pushes.</summary>
@@ -156,7 +156,7 @@ internal sealed class IlPlaceEmitter
             return default;
         }
 
-        /// <summary>A value is no variable: rule B14 lets only its address be taken.</summary>
+        /// <summary>A value is no variable: only its address may be taken.</summary>
         public Unit Visit(ValuePlace n) => throw new IlModelException($"the IL emitter reads no {nameof(ValuePlace)}");
     }
 
@@ -319,7 +319,7 @@ internal sealed class IlPlaceEmitter
             return default;
         }
 
-        /// <summary>A value is no variable: rule B14 lets only its address be taken.</summary>
+        /// <summary>A value is no variable: only its address may be taken.</summary>
         public Unit Visit(ValuePlace n) => throw new IlModelException($"the IL emitter stores to no {nameof(ValuePlace)}");
     }
 

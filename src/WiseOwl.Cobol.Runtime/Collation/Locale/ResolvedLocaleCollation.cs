@@ -8,10 +8,10 @@ namespace WiseOwl.Cobol.Runtime.Collation.Locale;
 /// <summary>
 /// Everything the engine resolved for one locale tag: the tailored table, the settings, and where each came from,
 /// the CLDR collation (<see cref="Cldr"/>: which file, which type, the <c>-u-</c> keys) that
-/// <see cref="CldrTailoringBuilder"/> applied FIRST, then the site's numeric <c>.tailor</c> layer
+/// <see cref="CldrTailoringBuilder"/> applied first, then the site's numeric <c>.tailor</c> layer
 /// (<see cref="Tailoring"/>) on top. <see cref="Unsupported"/> lists what the tag or its CLDR collation asked for
 /// that the engine does not honor (empty for the vast majority of locales). <see cref="Failure"/> is set when the
-/// locale's collation DATA could not be used at all: the resolution is then the root order (the
+/// locale's collation data could not be used at all: the resolution is then the root order (the
 /// nearest available order) and every consumer reads the failure to reach its own defined outcome.
 /// <para>It is also what the host's locale selection reports (<see cref="LocaleManager.GetLocale"/>): the one
 /// description of a locale, resolved once per canonical tag and cached by <see cref="LocaleCollationResolver"/>.</para>

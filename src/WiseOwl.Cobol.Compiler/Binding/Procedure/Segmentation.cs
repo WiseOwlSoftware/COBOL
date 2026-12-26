@@ -9,8 +9,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
-/// The one model of the COBOL-85 segmentation module (VERSION_CHANGE_REFERENCE row 7.18; CONTROL_FLOW_DESIGN
-/// D4). §1985:XVI.3.2.3 SR2: "If the segment-number is omitted from the section header, the segment-number is assumed to be
+/// The one model of the COBOL-85 segmentation module. §1985:XVI.3.2.3 SR2: "If the segment-number is omitted from the section header, the segment-number is assumed to be
 /// 0." §1985:XVI.3.2.4 GR3: "Segments with segment-number 50 through 99 are independent segments." The module exists only at
 /// COBOL-85: from 2002 the segment-number is removed (COBOL0902), and --permissive, which accepts it with a warning, keeps
 /// its run-time meaning and the rules that keep that meaning well-defined (<see cref="MeaningKept"/>: the number's range and
@@ -19,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// the section's own number (<see cref="SectionInfo.Segment"/>), the restrictions on program flow of §1985:XVI.3.3
 /// (<see cref="CheckAlter"/> and <see cref="CheckProcedures"/>, COBOL6877, asked where each statement binds, because
 /// every section's number is collected before any statement binds) and the run-time initial state of an independent
-/// segment (<c>AlterSwitchEmitter.EmitSegmentState</c>, over <see cref="ProcedureTableBuilder.SegmentsPerPc"/>); the fixed /
+/// segment (<c>AlterSwitchEmitter.SegmentState</c>, over <see cref="ProcedureTableBuilder.SegmentsPerPc"/>); the fixed /
 /// independent classification is the model's (<see cref="SegmentNumber"/>).</para>
 /// </summary>
 internal static class Segmentation
@@ -40,7 +39,7 @@ internal static class Segmentation
     /// <summary>Does a written section segment-number keep its COBOL-85 meaning at <paramref name="edition"/>? At COBOL-85 it
     /// is the module's priority number; from 2002 it is a removed construct (COBOL0902), an error, except under --permissive,
     /// the migration mode, where it is a warning and the program runs with the meaning COBOL-85 gives it (an independent
-    /// segment's initial state, <c>AlterSwitchEmitter.EmitSegmentState</c>). The rules that make that meaning well-defined
+    /// segment's initial state, <c>AlterSwitchEmitter.SegmentState</c>). The rules that make that meaning well-defined
     /// are asked wherever it is kept: the number's range (§1985:XVI.3.2.3 SR1 and SR3, COBOL6819) and
     /// the ALTER restriction (§1985:XVI.3.3.1, <see cref="CheckAlter"/>). A number outside 0 through 99 has no meaning to keep,
     /// and an ALTER the initial-state reset would silently undo is not a program COBOL-85 defines. Strict 2002 and later
@@ -74,7 +73,7 @@ internal static class Segmentation
     /// statement's range holds lie wholly in non-independent segments or wholly in a single independent segment, the
     /// statement's own when it is itself in an independent segment. §1985:XVI.3.3.3: "(1) Totally within non-independent
     /// segments, or (2) Wholly contained in a single independent segment."
-    /// <para>the range is the executed one, and what is diagnosed is a choice (docs/conformance §3.8). "The
+    /// <para>The range is the executed one, and what is diagnosed is a choice (docs/conformance §3.8). "The
     /// range includes all statements that are executed as the result of a transfer of control by CALL, EXIT, GO TO, and
     /// PERFORM statements in the range of the PERFORM statement" (§1985:VI.6.21.4 GR11), and a program that breaks the rule
     /// has an undefined result (§1985:I.1.6), so the compiler chooses which violations it diagnoses: the procedures the
@@ -84,7 +83,7 @@ internal static class Segmentation
     /// to are asked by that statement's own check, never added here (CCVS-85 SG102A and SG103A perform the fixed-portion
     /// report paragraphs from inside an independent segment's performed range), and a procedure outside the named ones that a
     /// path passes through is not asked either. A section of the span that no path of the range reaches is not in the range,
-    /// so it is not asked (s1: PERFORM A THRU C, A in segment 60 going to C in 60 over B in 10, is legal).</para>
+    /// so it is not asked (for example, PERFORM A THRU C with A in segment 60 going to C in 60 over B in 10 is legal).</para>
     /// <para>The physical span is screened here, where the statement binds; only a span that breaks the rule is recorded, and
     /// <see cref="ReportProcedures"/> walks it once every procedure of the unit is bound, because a path may run through any
     /// paragraph of the program and the walk is the one reach model over the bound procedures (<see cref="ProcedureReach"/>).

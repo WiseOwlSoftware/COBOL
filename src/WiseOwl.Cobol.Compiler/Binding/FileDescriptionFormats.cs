@@ -38,15 +38,15 @@ internal enum FileDescriptionFormat
 /// <param name="Name">The clause as the standard names it ("LINAGE clause").</param>
 /// <param name="Formats">The §2023:13.4.5.2 formats whose printed clause list contains it.</param>
 /// <param name="HomeEntry">Null for a file description clause; otherwise the entry the clause belongs to, for a
-/// clause the grammar parses in the FD position only so it can be refused BY NAME (the file control entry's
+/// clause the grammar parses in the FD position only so it can be refused by name (the file control entry's
 /// clauses: a user who writes <c>FD F ORGANIZATION IS RELATIVE</c> is told where the clause goes, not handed a
 /// token error).</param>
 /// <param name="DeletedAt2002">A COBOL-85 FD clause ISO/IEC 1989:2002 deleted (LABEL RECORDS, DATA RECORDS,
 /// VALUE OF). Its edition from 2002 is decided by its removal gate, so its <paramref name="Formats"/> name every format it stood
 /// in in 1985 and it is left out of the "admits only" sentence, which quotes the current §2023:13.4.5.2.</param>
 /// <param name="IntroducedIn">The edition that introduced the clause (85 unless stated): the "admits only" sentence of a COBOL-85
-/// diagnostic lists what the 1985 file description entries held, which has neither this clause nor, where it was deleted, lacks
-/// the <paramref name="DeletedAt2002"/> ones.</param>
+/// diagnostic lists what the 1985 file description entries held: no clause introduced later, and the
+/// <paramref name="DeletedAt2002"/> ones.</param>
 /// <param name="Formats1985">The 1985 entries that print the clause, where they differ from <paramref name="Formats"/>: ANSI
 /// X3.23-1985 states one entry per module (§1985:VII.3.2.2, VIII.3.2.2, IX.3.2.2, XIII.3.2.2, and with EXTERNAL and GLOBAL
 /// §1985:X.4.2.2's three formats), and its report-file entry prints no DATA RECORDS clause. Null: the same.</param>
@@ -62,16 +62,11 @@ internal sealed record FileDescriptionClauseRow(
     public EditionWindow Window => new(IntroducedIn, DeletedAt2002 ? 2002 : null);
 }
 
-/// <summary>The one place the file description ENTRY's format is decided and its clause admissibility is asked.
-/// <para>Before it, no code decided which §2023:13.4.5.2 format an FD was, so no rule keyed on the format existed:
-/// BindFileSection bound every clause against every organization. LINAGE on a relative file bound a LINAGE page no
-/// relative connector ever drives, CODE-SET on an indexed file compiled clean, LINAGE rode a report FD, and the
-/// five file-control-entry alternatives the grammar carries in the FD position (ORGANIZATION, ACCESS MODE, RECORD
-/// KEY, ALTERNATE RECORD KEY, FILE STATUS) had no binder arm at all, <c>FD F ORGANIZATION IS RELATIVE</c> compiled
-/// to a sequential connector and <c>FD F FILE STATUS IS FS</c> left FS unwired, silently.</para>
-/// <para>The table is keyed by the parse-tree context TYPE of each <c>fileDescriptionClause</c> alternative, so it
-/// is enumerable: <c>FileDescriptionFormatDriftTests</c> reflects over the generated parser and fails when a new
-/// alternative lands with no row here, the next clause is decided by construction, never bound by default.</para>
+/// <summary>The one place the file description entry's format is decided and its clause admissibility is asked.
+/// <para>A clause is refused where the entry's format does not contain it (LINAGE on a relative file, CODE-SET on an
+/// indexed file, LINAGE on a report FD), and the five file-control-entry alternatives the grammar carries in the FD
+/// position (ORGANIZATION, ACCESS MODE, RECORD KEY, ALTERNATE RECORD KEY, FILE STATUS) are refused by name.</para>
+/// <para>The table is keyed by the parse-tree context type of each <c>fileDescriptionClause</c> alternative.</para>
 /// </summary>
 internal static class FileDescriptionFormats
 {
@@ -148,7 +143,7 @@ internal static class FileDescriptionFormats
         _ => "sequential",
     };
 
-    /// <summary>How a diagnostic names the format's ENTRY in the edition in force: <see cref="Caption(FileDescriptionFormat)"/>
+    /// <summary>How a diagnostic names the format's entry in the edition in force: <see cref="Caption(FileDescriptionFormat)"/>
     /// from COBOL-2002 on, and at COBOL-85 the form of the entry in the module that holds the file ("the relative-file form").</summary>
     public static string Caption(EditionInfo edition, FileDescriptionFormat format, FileOrganization organization) =>
         edition.Choose($"the {Kind1985(format, organization)}-file form", Caption(format));

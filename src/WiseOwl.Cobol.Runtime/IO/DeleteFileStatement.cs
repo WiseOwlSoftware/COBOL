@@ -34,7 +34,7 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
         else if (ValidateFixedFileAttributes(c, overridden) is { } conflict)
             status = conflict;                                             // '39' GR18: see the method
         else if (c.CommitControlled)
-            status = DeleteCovered(c);   // under commit control: the capture (2.2.2.9, 2.2.2.14)
+            status = DeleteCovered(c);   // under commit control: the file is captured first
         // §2023:9.1.13.9 GR2 asks about every other file connector: this run unit's are the registry's to see, and
         // another run unit's only the host's (asked before the delete, because a Unix unlink
         // succeeds over an open file). Inside the retry loop, because another run unit can close mid-loop, and
@@ -45,21 +45,20 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
         // The entry step runs at every DELETE file: a dead run
         // unit's transaction on the file is settled first (a creation of its removed, a capture of its restored) so the file
         // this statement deletes is the one the last COMMIT left, and no later settle brings back a file this statement deleted;
-        // a live one holds the file against a DELETE FILE ('62', §2023:9.1.13.9 GR2)), this run unit's own (through a connector no APPLY
-        // COMMIT names) a holder no RETRY wait releases.
+        // a live one holds the file against a DELETE FILE ('62', §2023:9.1.13.9 GR2). This run unit's own transaction, held through a
+        // connector no APPLY COMMIT names, is a holder no RETRY wait releases.
         else if (RetryDiscipline.RetryLoop(() =>
                      OpenByAnotherConnector(c) ? RetryAttempt.InRunUnit(FileStatusCode.DeleteFileSharing)
                      : JournalHoldsAgainstDelete(c) is { } journaled ? journaled
                      : HostFile.IsHeldByAnother(c.HostPath) ? DeleteFileHeld(c)
                      : RetryAttempt.InRunUnit(FileStatusCode.Success), retryKind, retryAmount) is var sharing
                  && sharing != FileStatusCode.Success)
-            status = sharing;   // '62' GR15/§2023:9.1.13.9 GR2 (the file is not deleted
-        // GR14's '05' is only for a file that is absent, and GR16's '37' is for one that is there but refused)
+            status = sharing;   // '62' GR15/§2023:9.1.13.9 GR2 (the file is not deleted)
+        // GR14's '05' is only for a file that is absent, and GR16's '37' is for one that is there but refused,
         // so the presence question has three answers, and it is asked through the one shared probe
-        // (HostFile.Probe): File.Exists swallows every access error and answers false, classifying a
-        // PRESENT-but-unobservable file as gone. This statement's twin (the OPEN presence decision in all
-        // three connectors) asks the same shared probe;
-        // the DELETE FILE arm does too, so the rule is written down only once.
+        // (HostFile.Probe): File.Exists swallows every access error and answers false, which would classify a
+        // present but unobservable file as gone. The OPEN presence decision in all three connectors asks the
+        // same probe, so the rule is written down only once.
         else
             switch (HostFile.Probe(c.HostPath))
             {
@@ -88,14 +87,12 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
         // fixed file attributes live IN THE FILE (RecordFraming's store header for a keyed file, nothing at all
         // for a sequential one) so destroying the file destroys them, and there is no second artifact that
         // could outlive it and be compared (§2023:14.9.27.4 GR10) against a different file later created at the same
-        // path. Under the catalog sidecar this line had to delete a second file across the whole success family
-        // (GR14's '05' included, since a stale catalog beside an already-absent file is the same defect by
-        // another route); with no sidecar the question does not arise.
+        // path.
         c.SetStatus(status);
         return status;
     }
 
-    /// <summary>The entry step of a DELETE FILE through a connector no APPLY COMMIT names (2.2.2.8): dead transactions on the file
+    /// <summary>The entry step of a DELETE FILE through a connector no APPLY COMMIT names: dead transactions on the file
     /// settled, then a live one's holding answered, '37' (GR16) where the lock directory cannot be listed, '62' (GR15) for any live
     /// transaction, which no RETRY wait releases when it is this run unit's own; null when none lives.</summary>
     private RetryAttempt? JournalHoldsAgainstDelete(FileConnector c)
@@ -117,15 +114,15 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
     /// they will be restored to the state they were in at the last commit or, if none, the start of the run unit"</i>, and
     /// GR15's conflict is a file <i>"locked by another file connector"</i>, which the connector's own kept handle is not. Under
     /// the entry mutex: the entry step, then GR15's sharing conflict ('62', §2023:9.1.13.9 GR2, re-attempted under a RETRY phrase),
-    /// another live transaction on the file (it holds the file: a DELETE FILE needs no other transaction at all, 2.2.2.8),
+    /// another live transaction on the file (it holds the file: a DELETE FILE needs no other transaction at all),
     /// another connector of this run unit, or another handle than the connector's own kept one; then GR14's '05' for an
     /// absent file; then the transaction begun if none stands and the file captured in its base phase, the kept file lock
     /// suspended, the file removed and its directory synced. The mutex is held from the successful test to the removal and given
     /// back between RETRY attempts, so the transaction it waits for can roll back meanwhile. The kept handle is given back for
     /// the probe of each attempt (<see cref="FileConnector.GiveBackForRemoval"/>) and taken back by every attempt and every step
-    /// that does not remove the file, with the file lock : an unsuccessful DELETE FILE leaves the file and the
+    /// that does not remove the file, with the file lock: an unsuccessful DELETE FILE leaves the file and the
     /// run unit's transaction on it as the CLOSE left them.
-    /// <para>A RELATIVE or INDEXED file is captured the same way (2.2.2.14): its keyed transaction lives in the file's own pages,
+    /// <para>A RELATIVE or INDEXED file is captured the same way: its keyed transaction lives in the file's own pages,
     /// so the before file holds it as it stood, and a ROLLBACK restores the file and rolls it back there
     /// (<see cref="TransactionCoordinator.Rollback"/>); the kept handle goes first, the transaction's liveness byte with it, and the transaction ends
     /// with the removal (<see cref="FileConnector.GiveBackForRemoval"/> over <c>KeyedConnector.KeptGiveBack</c>).</para></summary>
@@ -194,7 +191,7 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
     /// <summary>§2023:14.9.10.4 GR18: the fixed-file-attribute match a DELETE FILE performs when the OVERRIDE phrase
     /// is not specified. Returns the attribute-conflict status ('39') or null when there is no conflict.
     /// <para>This is the one place the §2023:14.9.10.4 GR19 validated set is defined, and today that set is empty,
-    /// uniformly and by design: the owner determination recorded as the Annex A.1 item 50 row in
+    /// uniformly and by design: the determination recorded as the Annex A.1 item 50 row in
     /// docs/conformance/7. GR19 obliges the implementor to DEFINE which fixed-file attributes
     /// are validated; it nowhere requires the set to be non-empty, so an empty definition discharges it. With
     /// nothing validated there is nothing to mismatch, so '39' is unreachable from DELETE file by definition

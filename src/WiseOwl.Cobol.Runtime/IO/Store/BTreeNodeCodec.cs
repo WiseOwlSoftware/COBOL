@@ -4,12 +4,11 @@ using System.Buffers.Binary;
 
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>The page codec of a tree node (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4's internal and leaf
-/// bodies): the one place a <see cref="BTreeNode"/> becomes a page body and a page body a node, and the sizes the layout gives
+/// <summary>The page codec of a tree node (the internal and leaf page bodies): the one place a <see cref="BTreeNode"/> becomes a page body and a page body a node, and the sizes the layout gives
 /// an entry, which the edit engine's split and underflow arithmetic (<see cref="BTreeNode.Bytes"/>) and
 /// <see cref="ValueStore"/>'s inline-or-overflow choice read.
 /// <para>Internal: the leftmost child POINTER, then per key {key length (2), key, child POINTER}. Leaf: per entry
-/// {key length (2), value length (4), key, value}; a value length with bit 31 set is an OVERFLOW REFERENCE of
+/// {key length (2), value length (4), key, value}; a value length with bit 31 set is an overflow reference of
 /// <see cref="OverflowReferenceBytes"/> bytes: the chain's head POINTER and the value's total length.</para></summary>
 internal static class BTreeNodeCodec
 {
@@ -71,7 +70,7 @@ internal static class BTreeNodeCodec
     }
 
     /// <summary>The inverse of <see cref="Encode"/> over <paramref name="page"/>, a whole page that verified through
-    /// <paramref name="pointer"/> (2.2.1.6 R3), the node carrying that page; <c>null</c> for a body that is not a node of
+    /// <paramref name="pointer"/>, the node carrying that page; <c>null</c> for a body that is not a node of
     /// its kind (a page whose checksum holds over content no encoder wrote: damage).</summary>
     public static BTreeNode? Decode(ReadOnlySpan<byte> page, PagePointer pointer)
     {

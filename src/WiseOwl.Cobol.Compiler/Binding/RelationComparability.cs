@@ -34,11 +34,11 @@ internal enum RelationComparabilityBreach
 /// §2023:8.4.3.10.1) are the §2023:8.8.4.2.2 Format 3 screen's; item 12 (strongly-typed groups) is §2023:8.8.4.2.3 SR1's; item 13
 /// (variable-length groups) is §2023:8.5.1.12.1's. What is left is items 1-3 and 5-8 over the classes numeric,
 /// alphabetic, alphanumeric, national and index.</para>
-/// <para>class is asked of the one §2023:8.5.2.1 TABLE-2 lattice (<see cref="OperandClass.CandidateClasses"/>),
+/// <para>Class is asked of the one §2023:8.5.2.1 Table 2 lattice (<see cref="OperandClass.CandidateClasses"/>),
 /// never of a local category switch: the lattice already reports an index data item as class INDEX rather than
 /// its storage category, an index-name as class INDEX, a numeric-edited item as class alphanumeric, and a
-/// figurative constant as the SET of classes its context may choose (§2023:8.3.3.6.4 GR1/GR4). An empty set is "not
-/// statically decidable" (an operand whose binding already failed) and fails OPEN, as every screen
+/// figurative constant as the set of classes its context may choose (§2023:8.3.3.6.4 GR1/GR4). An empty set is "not
+/// statically decidable" (an operand whose binding already failed) and fails open, as every screen
 /// over the lattice does.</para></summary>
 internal static class RelationComparability
 {
@@ -56,7 +56,7 @@ internal static class RelationComparability
         // §2023:8.8.4.2.1 GR6: the one mixed numeric/character pair the list defines. Every other numeric pair is
         // item 1 (two class numeric) and every other character pair items 2, 3, 5 and 7; a figurative constant
         // that can be numeric (ZERO, §2023:8.3.3.6.4 GR4) takes the numeric reading opposite a numeric operand.
-        // Only an operand FIXED in class numeric is item 6's numeric operand: ZERO opposite a character operand takes
+        // Only an operand fixed in class numeric is item 6's numeric operand: ZERO opposite a character operand takes
         // its character reading (GR4), so it is item 3/5, never a breach of §2023:8.8.4.2.5.
         if (l is [Table2Class.Numeric] && IsCharacter(r) && !IsNumericIntegerOperand(left))
             return RelationComparabilityBreach.NumericAgainstCharacter;
@@ -70,17 +70,16 @@ internal static class RelationComparability
     /// (<see cref="OperandClass.IsIntegerOperand(BoundOperand)"/>, "An integer literal is a fixed-point numeric
     /// literal that contains no decimal point", §2023:8.3.3.3.2; <see cref="PicInfo.IsIntegerDescription"/> for an item);
     /// the USAGE conjunct is this rule's own. An arithmetic expression is none of the admitted forms.
-    /// <para>A numeric, INTEGER or INDEX function-identifier is no such operand (
-    /// docs/conformance D-FNUSE). It is not "an integer literal" (§2023:8.4.3.2.1: it "references the unique data item
+    /// <para>A numeric, integer or index function-identifier is no such operand (docs/conformance D-FNUSE). It is not "an integer literal" (§2023:8.4.3.2.1: it "references the unique data item
     /// that results from the evaluation of a function", a data item, the folded <c>FUNCTION LENGTH</c> literal
     /// included), and it is not an integer data item "of usage display or national", because §2023:15.2 4), 5) and 6) state
     /// no usage for the item such a function returns. That is the question STRING SR1 and INSPECT SR2 ask of the same
     /// operand, and it is asked of the one reader they ask
     /// (<see cref="OperandUsage.FunctionIsNotDisplayOrNational"/>), so a rule that refuses a COMPUTATIONAL
-    /// item refuses the function that has no better description. Before this the INTEGER functions were admitted
-    /// "as the integer numeric temporary §2023:15.4 makes it", a reading that leaned on <c>SendingValueTemp</c>'s
-    /// USAGE DISPLAY carrier, an implementor representation (§2023:15.4.1) and no §2023:15.2 description, and
-    /// <c>IF FUNCTION INTEGER(N) = "0007"</c> compared the function's literal-form text (DOC-A.1-92), answering not
+    /// item refuses the function that has no better description. Admitting the integer functions as "the integer
+    /// numeric temporary §2023:15.4 makes it" would lean on <c>SendingValueTemp</c>'s USAGE DISPLAY carrier, an
+    /// implementor representation (§2023:15.4.1) and no §2023:15.2 description:
+    /// <c>IF FUNCTION INTEGER(N) = "0007"</c> would compare the function's literal-form text (DOC-A.1-92), answering not
     /// equal for N = 7 where the same test of a USAGE DISPLAY <c>N</c> answers equal.</para></summary>
     private static bool IsNumericIntegerOperand(BoundOperand o) => o switch
     {
@@ -105,7 +104,7 @@ internal static class RelationComparability
     /// index-name is "the numeric value '0'" (§2023:8.3.3.6.4 GR4, a figurative constant stands where a literal may),
     /// so it is row 2's numeric literal; opposite an index DATA item it is not, because row 3 admits nothing
     /// but an index-name or another index data item there.
-    /// <para>A numeric or INTEGER function-identifier is row 2'S "NUMERIC DATA ITEM", folded or not.
+    /// <para>A numeric or integer function-identifier is row 2's "numeric data item", folded or not.
     /// §2023:8.4.3.2.1: "A function-identifier references the unique data item that results from the evaluation of a
     /// function", and §2023:15.2 items 4 and 5 give that item class and category numeric, the item §2023:8.5.2.12 items 6-7
     /// call category numeric. Admitting only the function the compiler happens to fold (a
@@ -119,7 +118,7 @@ internal static class RelationComparability
         index is BoundComputedOperand { Expr: BoundIndexRef }
         && other switch
         {
-            // A parenthesized function or register is an arithmetic expression, not row 2'S DATA item:
+            // A parenthesized function or register is an arithmetic expression, not row 2's data item:
             // the binder drops the grouping parentheses, so `(FUNCTION ABS(N))` and `(LINAGE-COUNTER)` carry the tree of the
             // function-identifier and the register written sole, and only `ExpressionAsWritten` tells them apart
             // (§2023:8.8.1.1, "an arithmetic expression enclosed in parentheses"; `IX = (N)` is refused the same way).

@@ -10,14 +10,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// range's node carries it (<see cref="Bound.BoundRangeMembership.Collation"/>, <see cref="Condition88.Collation"/>), so the
 /// backend looks no alphabet-name up (a name table is the
 /// symbol table's, and the backend cannot read the binder's).
-/// <para>An identity, never a POSITION. A level-88 node crosses units: a container's GLOBAL condition-name (§2023:13.18.27.4 GR1,
+/// <para>An identity, never a position. A level-88 node crosses units: a container's GLOBAL condition-name (§2023:13.18.27.4 GR1,
 /// §2023:13.18.27.4 GR2) is rendered in every contained program that references it, and a clone of a GLOBAL TYPEDEF's
 /// condition-name keeps the template's phrase. A position in the defining unit's carrier list read against the rendering unit's
-/// list names a different carrier or none (review round 1 of step 6b slice 4: a contained program answered a
-/// container's GLOBAL <c>88 OK VALUE "B" THRU "A" IN AL</c> in the wrong sequence, or the compiler failed). The backend finds the
+/// list would name a different carrier or none (a contained program referencing a
+/// container's GLOBAL <c>88 OK VALUE "B" THRU "A" IN AL</c> would use the wrong sequence). The backend finds the
 /// carrier by this object's identity in the rendering unit's own carriers and then in its containers'
 /// (<c>Lowering.Emit.RangeCollationFields</c>).</para>
-/// <para>It states the carrier as STRUCTURE (which sequence it is, and its ordinal) and the backend spells the field
+/// <para>It states the carrier as structure (which sequence it is, and its ordinal) and the backend spells the field
 /// (<c>ObjectComputerEmit.RangeCollationField</c>), so no C# name rides the model.</para>
 /// </summary>
 /// <param name="name">alphabet-name-1 as first written, for a diagnostic and the carrier's declaration comment.</param>

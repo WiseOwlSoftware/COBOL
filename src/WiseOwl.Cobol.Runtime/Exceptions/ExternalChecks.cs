@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// <summary>The EC-EXTERNAL conformance-check selector bits (ISO §2023:14.8.4 / §2023:14.9.4.4 GR3e's rule→condition
 /// table). A bit is set in an element's mask when checking for the corresponding level-3 condition is enabled
 /// there (>>TURN, §2023:7.3.25); the §2023:14.8.4.1 "both the activating and activated runtime elements" rule is realized
-/// as the bitwise AND of the CALL-site mask and the activated element's before-Environment-division mask:
+/// as the bitwise AND of the activating element's mask and the activated element's before-Environment-division mask:
 /// each condition pairs independently.</summary>
 [Flags]
 public enum ExternalChecks

@@ -63,25 +63,23 @@ public sealed record ImplementorName(string Name, SystemNameKind Kind,
 /// The one implementor system-name table: this implementation's whole answer to ISO §2023:12.3.7.3 SR8, "<i>The
 /// implementor shall specify the names that are available for switch-name-1, feature-name-1, and
 /// device-name-1.</i>", and to Annex A.1 items 189 (device-name), 190 (feature-name) and 191 (switch-name).
-/// Adding the next name is A row here and nothing else: the SPECIAL-NAMES binder refuses every entry whose name is
+/// Adding the next name is a row here and nothing else: the SPECIAL-NAMES binder refuses every entry whose name is
 /// not a row (COBOL2241) and classifies every mnemonic by its row's <see cref="SystemNameKind"/>,
-/// and the ACCEPT / DISPLAY / WRITE / SET binders read the row's capability. There is no second list: the
-/// <c>AcceptInputDevices</c> / <c>DisplayOutputDevices</c> sets of the ACCEPT/DISPLAY binder, and
-/// the "any switch-name is accepted" leniency of the switch registry, are this table.
-/// <para><b>device-names</b> (A.1 item 189, documented as DOC-A.1-2 / DOC-A.1-59 before this table existed):
-/// <c>CONSOLE</c> (input AND output, standard input / standard output), <c>SYSIN</c> (input, standard input),
+/// and the ACCEPT / DISPLAY / WRITE / SET binders read the row's capability. There is no second list of device
+/// names or switch-names.
+/// <para><b>device-names</b> (A.1 item 189, documented as DOC-A.1-2 / DOC-A.1-59):
+/// <c>CONSOLE</c> (input and output, standard input / standard output), <c>SYSIN</c> (input, standard input),
 /// <c>SYSOUT</c> (output, standard output), <c>SYSERR</c> (output, standard error). §2023:12.3.7.3 SR7's "additional
 /// restrictions": an input-only device may not be a DISPLAY target, an output-only one may not be an ACCEPT
 /// source (COBOL0817).</para>
 /// <para><b>feature-names</b> (A.1 items 190 and 222): <c>C01</c>, skip to channel 1, the top of the next page
 /// (the <c>ADVANCING PAGE</c> advance); <c>CSP</c>, suppress spacing (a zero-line advance: the record is presented
-/// on the current line). ⚖ Surveyed (<c>survey_compilers_on_latitude</c> / <c>follow_gnucobol_on_split_latitude</c>):
-/// IBM Enterprise COBOL, Micro Focus and GnuCOBOL all spell these two, with these meanings. Channels 2-12 (C02-C12)
+/// on the current line). IBM Enterprise COBOL, Micro Focus and GnuCOBOL all spell these two, with these meanings. Channels 2-12 (C02-C12)
 /// are not provided: each names a stop on a physical carriage-control tape, and a line-sequential print file has no
 /// forms-control model to position against, so a row for them would have to invent one.</para>
 /// <para><b>switch-names</b> (A.1 item 191): <c>SWITCH-0</c> … <c>SWITCH-36</c> (GnuCOBOL's set) and
 /// <c>UPSI-0</c> … <c>UPSI-7</c> (IBM's User Program Status Indicators). Every switch may be referenced by SET
-/// (§2023:12.3.7.4 GR3); the scope of every switch is the RUN UNIT and the external facility that sets its initial status
+/// (§2023:12.3.7.4 GR3); the scope of every switch is the run unit and the external facility that sets its initial status
 /// is the process environment variable <c>COBOL_&lt;SWITCH-NAME&gt;</c> (§2023:12.3.7.4 GR4, <c>SwitchStore</c>).</para>
 /// </summary>
 public static class ImplementorNames

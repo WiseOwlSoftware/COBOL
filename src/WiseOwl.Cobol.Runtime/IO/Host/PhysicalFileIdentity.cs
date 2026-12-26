@@ -10,6 +10,6 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// (the path's identity) cannot see. Asked through <see cref="HostFile.IdentityOf"/> and
 /// <see cref="HostFile.IdentityAt"/>, never directly.
 /// <para>The number of a file that is gone may be given to a new one, so two identities taken at different times name one file
-/// only while a handle keeps the first one alive, which a kept handle, or the descriptor of the column lock kept with it, does
-/// .</para></summary>
+/// only while a handle keeps the first one alive, which a kept handle, or the descriptor of the column lock kept with it, does.
+/// </para></summary>
 internal readonly record struct PhysicalFileIdentity(ulong Volume, UInt128 File);

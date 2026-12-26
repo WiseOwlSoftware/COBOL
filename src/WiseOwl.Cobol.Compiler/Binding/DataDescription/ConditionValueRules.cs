@@ -18,14 +18,14 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
     /// THROUGH phrase is specified: a) when literal-2 is of a class other than alphanumeric or national, the value
     /// of literal-2 shall be less than the value of literal-3. b) when literal-2 is of class alphanumeric or
     /// national, and the runtime collating sequence is known, the value of literal-2 shall be less than the value
-    /// of literal-3.</i>". LESS THAN, so an equal pair is refused as well as a reversed one, and
+    /// of literal-3.</i>". The rule says "less than", so an equal pair is refused as well as a reversed one, and
     /// every pair of a list is asked (<c>VALUE 1 THRU 3, 9 THRU 7</c>).
     /// <para>a) is §2023:14.7.8 GR1's algebraic order and always applies: a numeric conditional variable's pair, or
     /// a pair of numeric literals on a subject that is neither numeric nor numeric-edited (their class is numeric
     /// whatever the subject's). A numeric-edited subject takes no numeric literal in format 3 (§2023:13.18.63.3 SR6;
     /// refused by ValueLiteralScreen), so its pairs are character values and take b). b) is
     /// §2023:14.7.8 GR2's collating sequence, the <c>IN alphabet-name-1</c> alphabet, else the PROGRAM COLLATING SEQUENCE,
-    /// else the native order, read through the SAME <see cref="ConditionValueOrder"/> SR27 b) reads, and
+    /// else the native order, read through the same <see cref="ConditionValueOrder"/> SR27 b) reads, and
     /// "known" is the one determination both rules share (docs/conformance/3, D-RANGE-KNOWN): every sequence
     /// this processor fixes at compile time is known, and only a LOCALE sequence (SR26 NOTE, "<i>The runtime
     /// collating sequence is unknown when the collating sequence is defined by a locale</i>") is not, so a range
@@ -41,7 +41,7 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
         {
             if (hi is null) continue;
             int? order;
-            // A numeric literal over a NUMERIC-EDITED conditional variable is refused (§2023:13.18.63.3 SR6 admits none in
+            // A numeric literal over a numeric-edited conditional variable is refused (§2023:13.18.63.3 SR6 admits none in
             // format 3; ValueLiteralScreen) and names no value here, so it takes b)'s reader, which weighs nothing.
             if (parent.OperandPic is { Category: PicCategory.Numeric }
                 || (parent.OperandPic is not { Category: PicCategory.NumericEdited } && IsNumericLiteralOperand(lo) && IsNumericLiteralOperand(hi)))
@@ -69,9 +69,9 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
     /// b) when literal-2 is of class alphanumeric or national, and the runtime collating sequence is known, the
     /// value of literal-4 shall not be equal to the value of any literal-2 or any value in the range of any
     /// occurrence of literal-2 through literal-3, inclusive.</i>"
-    /// <para>The FIRST sentence is unconditional, it carries no class qualifier and no THROUGH precondition, so
+    /// <para>The first sentence is unconditional, it carries no class qualifier and no THROUGH precondition, so
     /// it is tested against every occurrence of literal-2, singleton or range bound, before the sub-rules are
-    /// reached. a) and b) then add RANGE membership, and differ only in which ordering decides it: a) is
+    /// reached. a) and b) then add range membership, and differ only in which ordering decides it: a) is
     /// §2023:14.7.8 GR1's algebraic order, b) is GR2's collating sequence. b)'s "<i>any literal-2</i>" clause is
     /// the first sentence restated and needs no second test.</para>
     /// <para>why b) can be enforced at all. The rule is conditioned on the runtime collating sequence being
@@ -85,7 +85,7 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
     /// <para>A figurative constant, an <c>ALL</c> literal or a symbolic-character has a value this screen can weigh:
     /// <see cref="ConditionValueOf"/> gives it the fill character of its kind under the program
     /// collating sequence, repeated to the comparison's width (§2023:8.3.3.6.4 GR2), the figurative ZERO family over a
-    /// NUMERIC subject keeping its algebraic zero (GR3). Only an operand of no value (a figurative on a numeric
+    /// numeric subject keeping its algebraic zero (GR3). Only an operand of no value (a figurative on a numeric
     /// subject other than ZERO, which SR2 refuses) stays unweighed rather than guessed at.</para></summary>
     internal void CheckFalseValueDistinct(Condition88 cond, DataItem parent, string where)
     {
@@ -101,7 +101,7 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
             // The sub-rules key on LITERAL-2's VALUE, which is what "the value of" means on this subject.
             // SR27 a) opens "when literal-2 is of a class other than alphanumeric or national" and b) "when
             // literal-2 is of class alphanumeric or national", per occurrence, so the arm is chosen from the
-            // operand in hand, never from the subject's category. On a NUMERIC-EDITED subject every legal operand
+            // operand in hand, never from the subject's category. On a numeric-edited subject every legal operand
             // is a character value (SR7's edited image, or a figurative constant's image; SR6 admits no numeric
             // literal in format 3, so ConditionValueOf weighs none and the literal's own refusal is the one report).
             switch (CompareConditionValues(ord, v4, vlo))
@@ -110,7 +110,7 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
                 case null: continue;                                      // no value the compiler can weigh
             }
             if (hi is null) continue;
-            // a) / b), RANGE membership. b) fires only where the runtime collating sequence is known (SR26's
+            // a) / b), range membership. b) fires only where the runtime collating sequence is known (SR26's
             // NOTE: a LOCALE sequence is not); a) is §2023:14.7.8 GR1's algebraic order and is always known. An
             // inverted range is empty (§2023:14.7.8 GR2's last paragraph, it raises EC-RANGE-INVALID and
             // "execution proceeds as if the range of values were empty"), so nothing can be inside it and the
@@ -128,12 +128,12 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
                 : $"within the VALUE range {lo} THRU {hi}");
     }
 
-    /// <summary>The one "<i>value of</i>" A FORMAT-3 VALUE-CLAUSE operand, over its conditional variable:
+    /// <summary>The one "<i>value of</i>" a format-3 VALUE clause operand, over its conditional variable:
     /// an algebraic value (<c>Num</c>) or a character value (<c>Str</c>), never both, and
     /// neither when the operand names no value this compiler can weigh. §2023:13.18.63.3 SR27 is written in terms
     /// of it, and so is SR26's b) arm (<see cref="CheckRangesAscending"/>), which is why it is one
     /// reader and not a decoder per screen.
-    /// <para>ON A NUMERIC-EDITED SUBJECT EVERY VALUE IS A CHARACTER VALUE. §2023:13.18.63.3 SR6 admits a numeric
+    /// <para>On a numeric-edited subject every value is a character value. §2023:13.18.63.3 SR6 admits a numeric
     /// literal only in formats 1, 2 and 4, so a format-3 numeric literal there is refused (ValueLiteralScreen, COBOL1657)
     /// and names no value here: weighing it would report the same mistake a second time. SR7 takes an
     /// alphanumeric or national literal as the edited form the programmer wrote, and the figurative ZERO's value is
@@ -183,7 +183,7 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
         return width;
     }
 
-    /// <summary>True when a VALUE-clause operand is a NUMERIC literal, not a nonnumeric literal, a figurative constant
+    /// <summary>True when a VALUE-clause operand is a numeric literal, not a nonnumeric literal, a figurative constant
     /// or an <c>ALL</c> literal (the character operands <see cref="ConditionValueOf"/> weighs by sequence).</summary>
     private static bool IsNumericLiteralOperand(string raw)
     {
@@ -192,8 +192,8 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
         return fig.Kind is null && fig.AllLiteral is null;
     }
 
-    /// <summary>Order two operand VALUES: negative / zero / positive as the first is less than, equal to or
-    /// greater than the second, and NULL when either names no value the compiler can weigh or the two are not
+    /// <summary>Order two operand values: negative / zero / positive as the first is less than, equal to or
+    /// greater than the second, and null when either names no value the compiler can weigh or the two are not
     /// comparable at all. A character pair is ordered by §2023:14.7.8 GR2's sequence
     /// (<see cref="ConditionValueOrder"/>), an algebraic pair by §2023:14.7.8 GR1's algebraic order.
     /// <para>A mixed pair reaching here means the entry already violates the category funnel (§2023:13.18.63.3
@@ -269,9 +269,8 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
     private static CobolDec? NumericLiteralValue(string raw)
     {
         string w = raw.Trim();
-        // The one §2023:8.3.3.6.2 operand classifier: the private strip here fired only before a
-        // SPACE, and the parse tree glues the words, so `VALUE ALL ZEROS` arrived as "ALLZEROS" and this reader
-        // answered "no value the compiler can weigh" for a constant whose value §2023:8.3.3.6.4 GR4 states exactly.
+        // The one §2023:8.3.3.6.2 operand classifier. It recognizes the glued spelling the parse tree produces
+        // (`VALUE ALL ZEROS` arrives as "ALLZEROS"), so that constant has the value §2023:8.3.3.6.4 GR4 states.
         if (FigurativeConstants.Classify(w).Kind is { } k) return k == 'Z' ? new CobolDec(0, 0) : null;
         return CtNumeric.TryParseLiteral(w, out CobolDec v) ? v : null;
     }

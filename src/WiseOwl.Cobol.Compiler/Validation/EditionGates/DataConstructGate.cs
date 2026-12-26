@@ -66,7 +66,7 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
         Check(Constructs.ValueOfRemoved2002, "the FD VALUE OF clause");
     }
 
-    /// <summary>DATA RECORDS (FD **and** SD, one grammar rule, so one enforcement site). Keeps its pinned
+    /// <summary>DATA RECORDS (FD and SD, one grammar rule, so one enforcement site). Keeps its pinned
     /// 0873.</summary>
     private void CheckDataRecordsClause(CobolParserCore.DataRecordsClauseContext ctx)
     {
@@ -83,12 +83,12 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
     /// one construct, the RECORD clause, so there is no earlier context for 2023 to have expanded and the
     /// first arm is the one that applies. CONTINUE AFTER … SECONDS is the precedent: SECONDS is in the same
     /// item-13 list and its phrase is gated the same way.</para>
-    /// <para>⚖ only the word is gated, on both counts. CHARACTERS is 1985-continuous and ungated, so a
-    /// program that spells the clause the old way is untouched at every edition; and BYTES stays a
+    /// <para>Only the BYTES spelling is gated. CHARACTERS is 1985-continuous and ungated, so a
+    /// program that spells the clause with CHARACTERS is untouched at every edition; and BYTES stays a
     /// <c>nameSlot</c> user word in <c>cobol-words.json</c>, so `01 BYTES PIC X.` remains legal COBOL-85
     /// source, the gate is on the clause, never on the word (§2023:8.10: a context-sensitive word used where the
     /// format does not permit it "is treated as a user-defined word").</para>
-    /// <para>one arm covers FD AND SD, because <c>recordClause</c> is one grammar rule shared by the file
+    /// <para>One check covers FD and SD, because <c>recordClause</c> is one grammar rule shared by the file
     /// description entry and the sort-merge file description entry, the DATA RECORDS precedent directly
     /// above.</para></summary>
     private void CheckRecordClause(CobolParserCore.RecordClauseContext ctx)
@@ -108,7 +108,7 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
     /// resolved Usage enum cannot key it. A below-2014 program that writes it on a standard float usage draws
     /// this gate AND the usage keyword's own (usage-float-binary32-2014 etc.): two distinct 2014 language
     /// elements were written, and Annex A.3 item 18 names the phrase separately from item 17's usages.</para>
-    /// <para>each phrase is gated on the usages that print it alone. On any other usage no edition has the construct, so
+    /// <para>Each phrase is gated only on the usages whose format prints it. On any other usage no edition has the construct, so
     /// "requires COBOL-2023" would be false of it; the binder's one screen refuses the phrase there by its own code
     /// (<see cref="UsageClauseRules.UsagePrints"/> asks that screen's table), and it is the one report.</para></summary>
     private void CheckUsageClause(CobolParserCore.UsageClauseContext ctx)
@@ -147,7 +147,7 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
     /// <summary>The ALIGNED clause (ISO §2023:13.18.1): a COBOL-2002 introduction (§2023:8.9 reserves ALIGNED from 2002;
     /// it aligns a bit group item or elementary bit data item on the first bit of the first available byte,
     /// §2023:13.18.1.4 GR1). Parse-arm (recognition) like the BASED / ANY LENGTH gates: <c>DataItem.IsAligned</c> is
-    /// cleared by <c>CheckAlignedClauses</c> on a §2023:13.18.1.3 SR1 violation, so a bound-arm home would drop the
+    /// cleared by <c>CheckAlignedClausesPass</c> on a §2023:13.18.1.3 SR1 violation, so a bound-arm home would drop the
     /// 0900 on exactly the declaration-error paths. The SR1 subject rule stays bind-time (COBOL1942) and the
     /// GR1/GR2 layout effect lives at the one bit-layout site.</summary>
     private void CheckAlignedClause(CobolParserCore.AlignedClauseContext ctx)
@@ -155,8 +155,8 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
         if (InGatedDataEntry(ctx)) Check(Constructs.AlignedClause2002, "the ALIGNED clause");
     }
 
-    /// <summary>The GROUP-USAGE clause (ISO §2023:13.18.29): a COBOL-2002 introduction (a bit group / national group,
-    /// data-model design D20). SR1-SR3 stay in the binder (COBOL1653 + the shared §2023:13.18.60.4 GR1
+    /// <summary>The GROUP-USAGE clause (ISO §2023:13.18.29): a COBOL-2002 introduction (a bit group / national
+    /// group). SR1-SR3 stay in the binder (COBOL1653 + the shared §2023:13.18.60.4 GR1
     /// leaf conformance); this gate only names the edition.</summary>
     private void CheckGroupUsageClause(CobolParserCore.GroupUsageClauseContext ctx)
     {
@@ -187,7 +187,7 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
     /// picture editing via the new reserved word EDITING; Annex E.3.3 item 19). Recognition-based on the presence
     /// of an <c>editingPhrase</c> under the picture clause: the phrase is a purely syntactic 2023 marker wherever
     /// it appears, and <c>PictureAnalyzer</c> recovers the item on the render-staged (sign-control / multi-char /
-    /// floating) forms, so a bound-arm gate would drop the 0900 on those paths. NOT <c>InGatedDataEntry</c>-guarded,
+    /// floating) forms, so a bound-arm gate would drop the 0900 on those paths. Not guarded by <c>InGatedDataEntry</c>,
     /// unlike BASED/ANY LENGTH, a PICTURE clause legally carries EDITING in the report section too. Fires once per
     /// editing-bearing PICTURE clause; the §2023:13.18.40.3 SR8-SR25 shape rules stay bind-time (PictureAnalyzer,
     /// COBOL1591-1602).</summary>
@@ -195,7 +195,7 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
     {
         if (ctx.editingPhrase().Length > 0) Check(Constructs.PictureEditing2023, "the PICTURE EDITING phrase");
         // PICTURE format 2 (the LOCALE phrase, §2023:13.18.40.2): a COBOL-2002 introduction with the locale
-        // facility (A.4.9 item 8 T6). Recognition-based here in the PARSE arm because the
+        // facility (A.4.9 item 8). Recognition-based here in the PARSE arm because the
         // binder recovers/clears on every SR32-SR37 violation, so a bound-arm gate would drop the 0900 on
         // exactly those paths. NOT also in PicInfo.ConstructId: the two arms are disjoint by the class
         // contract and a double gate doubles the diagnostic.
@@ -205,8 +205,8 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
     /// <summary>The Format 2 (table) VALUE clause (ISO §2023:13.18.40 → §2023:13.18.63.2): a COBOL-2002 introduction
     /// (literals keyed to OCCURS occurrences by a mandatory FROM (subscript) phrase). Recognition-based on the
     /// presence of a <c>valueClauseTablePhrase</c>: the binder drops the table spec on every §2023:13.18.63.3 SR
-    /// violation (no OCCURS, bad subscript, …), so a bound-arm gate would lose the 0900 on those paths, the
-    /// TYPEDEF/ANY LENGTH drop-proof lesson. Fires once per written table VALUE; the SR16-SR23 shape rules stay
+    /// violation (no OCCURS, bad subscript, …), so a bound-arm gate would lose the 0900 on those paths, the same
+    /// reason as for TYPEDEF and ANY LENGTH. Fires once per written table VALUE; the SR16-SR23 shape rules stay
     /// bind-time (DataBinder, COBOL1585-1590).</summary>
     private void CheckValueClause(CobolParserCore.ValueClauseContext ctx)
     {
@@ -238,8 +238,8 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
     /// §2023:13.18.63.4 GR20). Recognition-based on the dedicated <c>valueClauseFalsePhrase</c> node for the same
     /// drop-proof reason as the table format above: the binder abandons literal-4 on a §2023:13.18.63.3 SR2/SR4/SR5
     /// category violation and on a non-literal operand, so a bound-arm gate would lose the 0900 on exactly
-    /// the paths that already went wrong..
-    /// <para>The edge is quoted: COBOL-85's condition-name VALUE clause is Format 2 with no FALSE
+    /// the paths that already went wrong.
+    /// <para>The edition edge: COBOL-85's condition-name VALUE clause is Format 2 with no FALSE
     /// phrase (§1985:VI.5.15.5 GR2), §2002:13.16.61.3 GR17 places "the value of literal-4 from the FALSE phrase" in the
     /// conditional variable, and §2002:F.2 item 144 states the change ("The WHEN SET TO FALSE phrase allows
     /// specification of a FALSE condition value").</para></summary>
@@ -248,7 +248,7 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
         Check(Constructs.ValueFalsePhrase2002, "the VALUE clause's WHEN SET TO FALSE phrase");
     }
 
-    /// <summary>The TYPE [TO] type-name clause (ISO §2023:13.18.57 Format 1; the TYPEDEF family, §2023:13.18.58; D17): a
+    /// <summary>The TYPE [TO] type-name clause (ISO §2023:13.18.57 Format 1; the TYPEDEF family, §2023:13.18.58): a
     /// COBOL-2002 introduction. Fires once per written <c>TYPE</c> occurrence: the ExpandTypes clones are DataItem objects, not parse
     /// nodes, so a TYPEDEF referenced N times yields exactly N typeClause nodes. The §2023:13.18.57.3 placement SRs stay
     /// bind-time.</summary>
@@ -269,7 +269,7 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
     /// Recognition-based on the dedicated <c>constantEntryBody</c> alternative: the binder folds the entry
     /// into the compile-time constant table and produces NO DataItem (a bound-arm gate would have no node
     /// to key on), and a §2023:13.10 SR violation abandons the fold, so recognition is the drop-proof home
-    /// (the TYPEDEF lesson). Fires once per written entry; the §2023:13.10 SRs stay bind-time
+    /// (as for TYPEDEF). Fires once per written entry; the §2023:13.10 SRs stay bind-time
     /// (ConstantEntryBinder.cs, COBOL1547).</summary>
     private void CheckConstantEntryBody(CobolParserCore.ConstantEntryBodyContext ctx)
     {
@@ -304,7 +304,7 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
         if (InGatedDataEntry(ctx)) Check(Constructs.SameAsClause2002, "the SAME AS clause");
     }
 
-    /// <summary>The TYPEDEF [STRONG] clause (ISO §2023:13.18.58; D17): a COBOL-2002 introduction (a type declaration).
+    /// <summary>The TYPEDEF [STRONG] clause (ISO §2023:13.18.58): a COBOL-2002 introduction (a type declaration).
     /// Recognition-based, NOT bound-arm: the typedef item is dropped
     /// from ConformanceForest whenever RegisterTypeDecl rejects it (unnamed/FILLER, duplicate type-name) or it
     /// binds into method LocalRoots/LinkageRoots, so a bound-arm gate would lose the 0900 on those declaration-error paths.
@@ -321,7 +321,7 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
     /// §2023:13.16.3 SR5 drops TYPEDEF from that list and §2023:13.18.22.3 SR1 admits the type declaration. The strong
     /// form is additionally a 2023 novelty by Annex E.3.3 item 20 (E.2 item 10: "previously external items could not be
     /// strongly typed"), but the weak form is not valid in 2002 either (the sentence of §2023:13.18.58.3 SR3 is 2023's). Gate
-    /// on the CO-OCCURRENCE of the EXTERNAL clause with a TYPEDEF clause on
+    /// on the co-occurrence of the EXTERNAL clause with a TYPEDEF clause on
     /// one dataDescriptionEntry. Recognition-based, keyed on the externalClause node (a bound-arm gate would lose the 0900
     /// whenever RegisterTypeDecl rejects the typedef). Fires once per
     /// written external type declaration.</summary>
@@ -339,12 +339,12 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
         EntryHasClause(ctx, c => c.typedefClause() is not null);
 
     /// <summary>Whether the data description entry being walked is part of the description or redefinition of an
-    /// external data record (F.2 item 145's third subject). The RECORD, NOT THE ENTRY:
+    /// external data record (F.2 item 145's third subject). The question is about the record, not the entry:
     /// §1985:VI.5.15.3 SR4 reads "The VALUE clause must not be specified in any entry which is part of the
     /// description or redefinition of an external data record", and §1985:X.4.5.3 SR3 "in any data description entry
     /// that includes, or is subordinate to an entry that includes, the EXTERNAL clause". EXTERNAL is written on a
     /// record description entry, the record's level-01 entry (§1985:X.4.5.3 SR1, SR2), so asking the VALUE clause's
-    /// own entry let every subordinate entry through. The entries of a section are one flat list walked in order, so
+    /// own entry would let every subordinate entry through. The entries of a section are one flat list walked in order, so
     /// the record is the nearest level-01 or level-77 entry at or before this one: <see cref="CheckDataDescriptionEntry"/>
     /// decides it once per record and a VALUE clause reads the answer in O(1). (A backward scan of the section per
     /// VALUE clause would make the gate quadratic in the section's size at every edition.)</summary>
@@ -398,13 +398,13 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
 
     /// <summary>Whether <paramref name="ctx"/> (a data-description clause) sits inside a real
     /// <c>dataDescriptionEntry</c> whose level is neither 66 nor 88: i.e. exactly the entries the binder routes
-    /// through <c>DataEntryBinder.BindEntry</c>'s storage-clause loop. It excludes two families:
-    /// (1) a level-66 RENAMES / level-88 condition-name entry, which <c>BindEntries</c> intercepts BEFORE the
-    /// clause loop (<c>lvl is 66 or 88</c> → continue), so a clause mis-attached to one is not gated; and (2) a report-group
+    /// through <c>DataEntryBinder.BindEntry</c>. It excludes two families:
+    /// (1) a level-66 RENAMES / level-88 condition-name entry, which the data-description walk (<c>EntryRunWalk</c>) binds
+    /// apart from <c>BindEntry</c>, so a clause mis-attached to one is not gated; and (2) a report-group
     /// or screen-section entry, which reuse the
-    /// shared <c>occursClause</c> rule (CobolReportWriter.g4 / CobolScreen.g4) but are bound by neither BindEntry
-    /// nor <c>OdoBindOccursSpec</c> (report groups → COBOL0899; screen sections are unbound), so a bare tree walk would
-    /// over-fire OCCURS DYNAMIC there. A POSITIVE "inside a gated data entry" test reproduces the binder's
+    /// shared <c>occursClause</c> rule (CobolReportWriter.g4 / CobolScreen.g4) but are bound by their own section binders,
+    /// not by <c>BindEntry</c> or <c>OdoBindOccursSpec</c>, so a bare tree walk would
+    /// over-fire OCCURS DYNAMIC there. A positive "inside a gated data entry" test reproduces the binder's
     /// exact reach; the four data-only clauses (BASED/TYPE/PROPERTY/TYPEDEF, never shared with report/screen)
     /// always satisfy it.</summary>
     private static bool InGatedDataEntry(Antlr4.Runtime.RuleContext ctx)
@@ -419,21 +419,21 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
     /// COBOL-2014 introduction. Gated on the DYNAMIC alternative of the shared <c>occursClause</c> rule (matching
     /// <c>OdoBindOccursSpec</c>'s <c>occ.DYNAMIC()</c> test), once per source clause; a fixed / Format-2 OCCURS is
     /// untouched. The <see cref="InGatedDataEntry"/> guard restricts firing to a DATA-description entry, the sole reach of
-    /// <c>OdoBindOccursSpec</c> (called only from <c>BindEntry</c>): the same <c>occursClause</c>
-    /// rule ALSO appears in report-group and screen-section entries, so a bare tree walk would over-fire there.</summary>
+    /// <c>OdoBindOccursSpec</c> (called only from the data-description walk, <c>EntryRunWalk</c>): the same <c>occursClause</c>
+    /// rule also appears in report-group and screen-section entries, so a bare tree walk would over-fire there.</summary>
     private void CheckOccursClause(CobolParserCore.OccursClauseContext ctx)
     {
         if (ctx.DYNAMIC() is not null && InGatedDataEntry(ctx))
             Check(Constructs.OccursDynamic2014, "the OCCURS DYNAMIC clause");
         // The report-writer format (ISO §2023:13.18.38 format 3) is a COBOL-2002 introduction: the COBOL-85 report
-        // group description entry had NO OCCURS clause, which is why its whole repeating-entry family
+        // group description entry had no OCCURS clause, which is why its whole repeating-entry family
         // (multiple LINE/COLUMN, VARYING, PRESENT WHEN) gates at 2002 beside it. The shared `occursClause`
         // rule serves data, report-group and screen entries alike, so the check keys on the ancestor rather than on any clause token.
         if (InReportGroupEntry(ctx))
             Check(Constructs.ReportOccurs2002, "the OCCURS clause (report group description)");
     }
 
-    /// <summary>True when <paramref name="ctx"/> sits inside a REPORT GROUP description entry (ISO §2023:13.15):
+    /// <summary>True when <paramref name="ctx"/> sits inside a report group description entry (ISO §2023:13.15):
     /// the ancestor test the shared <c>occursClause</c> rule needs to tell a repeating report entry from a
     /// data-division or screen-section table.</summary>
     private static bool InReportGroupEntry(Antlr4.Runtime.RuleContext ctx)
@@ -467,7 +467,7 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
     }
 
     /// <summary>The LOCAL-STORAGE SECTION (ISO §2023:13.6, automatic data), a COBOL-2002 introduction. Fires on
-    /// RECOGNITION wherever the shared <c>dataDivision</c> rule carries it (programs, functions, AND methods
+    /// recognition wherever the shared <c>dataDivision</c> rule carries it (programs, functions, AND methods
     /// alike, a method occurrence below 2002 is already inside the gated class construct; the extra 0900 only
     /// sharpens the report, the ProcedureConstructGate.CheckUsingByValue posture). The §2023:13.6.4 GR1 activation-state semantics
     /// (automatic data, initial state on every activation, §2023:14.6.2.3.2) stay bind/emit-time
@@ -491,7 +491,7 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
             Check(Constructs.InitializeThenReplacing2002, "INITIALIZE … THEN REPLACING");
     }
 
-    /// <summary>The category-name words that POST-DATE COBOL-85 (ISO §2023:14.9.20.2 "where category-name is:").
+    /// <summary>The category-name words that post-date COBOL-85 (ISO §2023:14.9.20.2 "where category-name is:").
     /// Eight of the printed thirteen entered with the editions that made their data category
     /// possible, and §2023:8.9 reserves each word from exactly that edition: BOOLEAN, DATA-POINTER, NATIONAL,
     /// NATIONAL-EDITED, OBJECT-REFERENCE and PROGRAM-POINTER from 2002, FUNCTION-POINTER from 2014,

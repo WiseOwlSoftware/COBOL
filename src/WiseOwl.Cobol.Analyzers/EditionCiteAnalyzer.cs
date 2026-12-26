@@ -22,13 +22,13 @@ namespace WiseOwl.Cobol.Analyzers;
 /// the program. The derivation repeats until nothing changes, across the files of the compilation. <c>EditionInfo</c>'s own file is
 /// the decider: it is neither scanned nor derived from (its <c>bool</c> properties are named rule facts). The run time, which cannot
 /// reference it, has the decider of its own messages, <c>IsoCitations</c>, whose file is not scanned either.</para>
-/// <para><b>across assemblies, BY ATTRIBUTE.</b> An analyzer sees one compilation, and a referenced assembly is metadata with no bodies to
+/// <para><b>Across assemblies, by attribute.</b> An analyzer sees one compilation, and a referenced assembly is metadata with no bodies to
 /// derive from. So a derived member another assembly can read (public or protected all the way out, or internal in an assembly that
 /// grants <c>InternalsVisibleTo</c> to an assembly that is not a test, read from the compilation's own attributes) must carry <c>[EditionDerived]</c> (<see cref="UnmarkedId"/>, an error where it is
 /// declared; a seed, which every compilation knows by name, needs none), and a referenced member that carries it is derived in the compilation that reads it. The rule that requires the mark
 /// is the one that computes the need for it, so the set cannot drift. The attribute is matched by its name,
 /// <c>EditionDerivedAttribute</c>, in any namespace (<c>WiseOwl.Cobol.Runtime.EditionDerivedAttribute</c> is the products' one).</para>
-/// <para><b>the choices refused</b> (<see cref="ChoiceId"/>), outside generated code and the code generator (whose strings are emitted C#):
+/// <para><b>The choices refused</b> (<see cref="ChoiceId"/>), outside generated code and the code generator (whose strings are emitted C#):
 /// a conditional expression, a switch expression or statement, an if/else, or an if that returns with the next statement returning,
 /// that chooses between two strings (written, or of type string and not a call: Cite would run both arms) on a condition that reads an
 /// edition-derived value; and an interpolation hole whose own value a derived member computes, a string or a number spliced into a
@@ -97,7 +97,7 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
         (symbol is IMethodSymbol { ReducedFrom: { } reduced } ? reduced : symbol).OriginalDefinition;
 
     /// <summary>The members a member stands for in a read through a base: the members it overrides and the interface members it
-    /// implements, each declared in one of OUR assemblies (<paramref name="ours"/>). A read of
+    /// implements, each declared in one of our own assemblies (<paramref name="ours"/>). A read of
     /// <c>IRule.Old</c> or of an abstract <c>Old</c> runs whatever implements it, so it is derived when an implementation in the
     /// compilation is. Never a member of the framework or of a third party: one edition-derived override of
     /// <c>object.GetHashCode</c>, or one implementation of <c>IReadOnlyCollection&lt;T&gt;.Count</c>, would make every unrelated read
@@ -124,7 +124,7 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
                 yield return Normalize(contract);
     }
 
-    /// <summary>OUR assemblies, the ones a derivation may climb into: this compilation's, and every
+    /// <summary>Our own assemblies, the ones a derivation may climb into: this compilation's, and every
     /// referenced assembly that can carry the cross-assembly mark, because it declares <c>EditionDerivedAttribute</c> or references an
     /// assembly that does. Derivation crosses an assembly only by that mark, so an assembly that cannot name it (the framework, a
     /// third-party package) holds nothing to derive. It is read from the compilation's references, never from a list of names.</summary>

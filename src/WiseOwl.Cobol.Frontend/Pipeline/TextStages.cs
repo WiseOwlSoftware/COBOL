@@ -72,7 +72,7 @@ public sealed class TextStages(FrontendOptions options)
     {
         // The normalizer's line-entry stage (PhysicalLines) reads the raw text: terminators, tabs and
         // (under --nist only) the line-count-preserving archive-marker strip all happen there.
-        // The edition-aware overload carries the fixed-form continuation gates (VCR rows 2/94, W3): only the
+        // The edition-aware overload carries the fixed-form continuation gates: only the
         // column-aware pass can see the col-7 indicator, so the per-edition obligations emit here. Mapped: a fixed-form continuation joins physical lines, and the map records which line each output came from.
         var text = LogicalLineConverter.NormalizeToFreeFormMapped(raw, referenceFormatGates, sourcePath,
             options.InitialFormat.InitialFixed(), out var formats, ccvsIndicators: options.NistTestName is not null,
@@ -96,9 +96,10 @@ public sealed class TextStages(FrontendOptions options)
         CommentEntryPins pins, SavedFormatFlow savedFormats, TextStageTrace trace)
     {
         // The merged text-manipulation driver (ISO §2023:7.2.1): conditional compilation INTERLEAVED with COPY, so a
-        // >>DEFINE/>>IF/>>EVALUATE inside a copybook is processed (the CC-before-COPY split could not see them), while
-        // a main-source >>IF still gates a COPY (omitted-branch COPY is never expanded) and REPLACE (Step 3) runs over
-        // the expanded group. leave* keep the post-85 directive families flowing to their dedicated stages below.
+        // >>DEFINE/>>IF/>>EVALUATE inside a copybook is processed (conditional compilation run wholly before COPY would
+        // not see them), while a main-source >>IF still gates a COPY (omitted-branch COPY is never expanded) and REPLACE
+        // runs over the expanded group. LeftDirectives keeps the post-85 directive families flowing to their dedicated
+        // stages below.
         // COPY runs BEFORE NIST substitution so placeholders inside copied library text are substituted.
         var copy = new CopyProcessor(options.CopySearchPaths, diagnostics,
             dialectLevel: options.DialectLevel, permissive: options.Permissive, inputs: options.Inputs, ccvsIndicators: options.NistTestName is not null,
@@ -118,14 +119,14 @@ public sealed class TextStages(FrontendOptions options)
         // From here on the text is in its FINAL line frame: the directive stages below read it through one directive-line
         // pass (DirectiveLines), which parses each line once and only blanks a line a stage consumes, so
         // `mapped.Lines` stays the origin of each resultant line and the directive stages' event lines are the parser's
-        // token lines (hazard H3) by construction; the MappedText built at the end re-asserts the count.
+        // token lines by construction; the MappedText built at the end re-asserts the count.
         var directiveLines = DirectiveLines.Read(mapped.Text);
         var lineMap = new SourceLineMap(mapped.Lines);   // the directive stages' diagnostics name SOURCE lines through it
 
         // The POSITION-RULED directive sites (ISO §2023:7.3.20.3 SR4 / §2023:7.3.22.3 SR4 / §2023:7.3.25.3 SR5): recorded
         // BEFORE the TURN stage blanks its lines, so all three words are still in the text and one scan answers
-        // "where was a TURN / PUSH / POP written" for the binder's single lexical-containment predicate (owner
-        // decision D20). It also consumes the >>PUSH / >>POP lines, which the conditional-
+        // "where was a TURN / PUSH / POP written" for the binder's single lexical-containment predicate.
+        // It also consumes the >>PUSH / >>POP lines, which the conditional-
         // compilation driver now leaves for it (LeftDirectives) because that driver runs before COPY has settled
         // the line frame and cannot name the resultant line a directive ended on: recording each as a
         // DirectiveStackOp every stage below replays over the state it holds, and warning (COBOL2297) for an
@@ -143,7 +144,7 @@ public sealed class TextStages(FrontendOptions options)
 
         // >>TURN directive collection runs LAST, after COPY (so copybook TURNs are seen) and after the
         // line-count-neutral NIST substitution, on the FINAL text, so each TurnEvent.Line is directly
-        // comparable to the parser tokens' Start.Line (the TurnState anchor, deep-dive D10 / hazard H3).
+        // comparable to the parser tokens' Start.Line (the anchor TurnState uses).
         var turnEvents = TurnDirectiveProcessor.Process(directiveLines, options.DialectLevel, diagnostics, sourcePath, lineMap, stackOps);
 
         // >>PROPAGATE (ISO §2023:7.3.21): collect the ON/OFF toggles the binder folds per source element (§2023:7.3.21.4
@@ -179,12 +180,13 @@ public sealed class TextStages(FrontendOptions options)
         var lineOrigins = resolved.Text.Lines;
         // COBOL-85 has no floating comment indicator: its fixed-form conversion left `*>` in the text as an
         // ordinary text-word for COPY and REPLACE to read, so what survives to here is the 2002 introduction. It is noted here and
-        // refused once, in Parse, after the debugging comment treatment: a debugging section's and a debugging line's text is
+        // refused once, after the parse (ReferenceFormatDiagnostics.ReportSurvivingFloatingComments) and so after the
+        // debugging comment treatment: a debugging section's and a debugging line's text is
         // compiled as comment lines without WITH DEBUGGING MODE, and a comment line holds any character.
         SurvivingFloatingComments.Note(resolved.Text, referenceFormatGates);
 
         // >>LEAP-SECOND (ISO §2023:7.3.17): the ON/OFF toggles the binder folds at each compilation unit's first line, the
-        // §2023:15.3 date/time consumers' fact (it is per UNIT, §2023:7.3.4 GR5: a directive between two sibling units governs the units that follow). The comment-entry
+        // §2023:15.3 date/time consumers' fact (it is per unit, §2023:7.3.4 GR5: a directive between two sibling units governs the units that follow). The comment-entry
         // decision rewrote the carried lines, so its text is read anew (DirectiveLines).
         var finalLines = DirectiveLines.Read(resolved.Text.Text);
         var leapSecondEvents = LeapSecondDirectiveProcessor.Process(finalLines, stackOps);
@@ -208,14 +210,14 @@ public sealed class TextStages(FrontendOptions options)
     /// dedicated stages above: one list, in the order those stages run (PUSH / POP / TURN for the site scan,
     /// then TURN, PROPAGATE, REF-MOD-ZERO-LENGTH, FLAG-02 / FLAG-14 / FLAG-85 / FLAG-NATIVE-ARITHMETIC, COBOL-WORDS, LEAP-SECOND). A new directive
     /// with behavior is one entry here plus its stage.
-    /// <para>PUSH and POP are here for their POSITION and their ops: §2023:7.3.22.3 SR4 and §2023:7.3.20.3 SR4 are rules
+    /// <para>PUSH and POP are here for their position and their ops: §2023:7.3.22.3 SR4 and §2023:7.3.20.3 SR4 are rules
     /// about where they are written, and only the final line frame can say, and
     /// <see cref="Preprocessor.DirectiveSiteProcessor"/> records each as a <see cref="DirectiveStackOp"/> that the
     /// later state-holding stages replay through the one <see cref="DirectiveStateStack"/> (§2023:7.3.20 / §2023:7.3.22). The driver applies them too, in encounter order, to the state it holds (DEFINE and the
     /// running flag options) before leaving the line.</para>
     /// This set answers which stage owns the line and nothing else: every word in it is also a
-    /// <c>CompilerDirectiveCatalog</c> row, and the EDITION question was already answered by the driver before the
-    /// line reached these stages, which is why none of them takes a dialect any more.
+    /// <c>CompilerDirectiveCatalog</c> row, and the edition question for the directive word was already answered by the driver before the
+    /// line reached these stages.
     /// <c>CompilerDirectiveCatalogDriftTests</c> asserts the subset relation.</summary>
     public static readonly IReadOnlySet<string> LeftDirectives = new HashSet<string>(CobolKeywords.Comparer)
     {

@@ -35,7 +35,7 @@ public enum IoStatementForms
     Write = 1 << 15,
 }
 
-/// <summary>The one home of "WHICH STATEMENTS ARE INPUT-OUTPUT STATEMENTS" at each edition, as data: one value
+/// <summary>The one home of "which statements are input-output statements" at each edition, as data: one value
 /// per edition, each derived from that edition's own text, so a rule that names the term asks <see cref="Of"/> and never spells a
 /// list of its own. <c>InputOutputStatementSetTests</c> re-reads each sentence below from the transcriptions on every run.
 /// <list type="bullet">

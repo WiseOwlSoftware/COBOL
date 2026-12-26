@@ -22,12 +22,7 @@ internal static class CompilationGroupRules
     /// assigned to programs that are contained directly or indirectly within the same outermost program shall
     /// be unique within that outermost program."</i> A containee's name is not externalized at all, so its
     /// scope is its outermost program and two different outermost programs may each contain an <c>X</c>.</item>
-    /// </list>
-    /// <para>measured before writing, because the note claimed the contained half was already enforced:
-    /// neither half was. Two outermost <c>PROGRAM-ID. P3DND.</c> definitions compiled and ran the second; the
-    /// same pair under one <c>AS "P3DUPX"</c> ran the FIRST; two same-named contained programs ran the first;
-    /// and a program and a function sharing one name both registered and both ran. The registrar emitted
-    /// <c>ProgramRegistry.Register("P3DND", …)</c> twice under one path: order-dependent, and silent.</para></summary>
+    /// </list></summary>
     internal static void CheckDefinitionNameUniqueness(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes, BindSession session)
     {
         var (sources, edition) = (session.Sources, session.Edition);
@@ -98,7 +93,7 @@ internal static class CompilationGroupRules
     /// <summary>The per-unit screens of the group's FUNCTION-ID units, run once before any source element searches the
     /// group (<see cref="GroupRepositoryProvider"/> is the search, and
     /// <see cref="GroupRepositoryProvider.FunctionsVisibleAt"/> is its table). The §2023:14.2 procedure-division-header rule "The RETURNING phrase
-    /// shall be specified in a function definition" (:23666) is checked here, once per unit, even an uncalled
+    /// shall be specified in a function definition" is checked here, once per unit: even an uncalled
     /// function without RETURNING is ill-formed. Two functions of one name are legal: a REPOSITORY entry of the name that cannot tell
     /// them apart is refused (<see cref="RepositoryNameRule"/>, COBOL1508), and two definitions of one externalized name are
     /// <see cref="CheckDefinitionNameUniqueness"/>'s.</summary>

@@ -3,9 +3,9 @@
 namespace WiseOwl.Cobol.Frontend.Common;
 
 /// <summary>
-/// The one definition of a CHARACTER position (docs/conformance DOC-A.1-157; §2023:6.1 GR1c) "The
+/// The one definition of a character position (docs/conformance DOC-A.1-157; §2023:6.1 GR1c, "The
 /// implementor shall specify the meaning of lines and character positions"). Reference format is described in terms of
-/// character positions (§2023:6.1 GR1a), and a position is one CHARACTER (one Unicode code point) never one UTF-16 code
+/// character positions (§2023:6.1 GR1a), and a position is one character (one Unicode code point), never one UTF-16 code
 /// unit: the decoded text is a .NET string, in which a supplementary-plane letter (an Annex B extended letter such as
 /// an Adlam or Osage one, §2023:8.1.3.2 GR4) is two <see cref="char"/>s but still one position, exactly as it is one
 /// character of a word's length (§2023:8.1.3.2 GR4c, <c>CobolCharacterRepertoire.LengthInCharacters</c>). A surrogate that

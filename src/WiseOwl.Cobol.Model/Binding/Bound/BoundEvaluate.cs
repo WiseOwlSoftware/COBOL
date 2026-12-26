@@ -2,8 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-// The EVALUATE bound nodes (the binder half moved to Binding/Procedure/Verbs/EvaluateBinder.cs;
-// these records stay here, the source-generated visitor and StatementChildren key on this namespace).
+// The EVALUATE bound nodes, made by Binding/Procedure/Verbs/EvaluateBinder.cs.
 
 /// <summary><c>EVALUATE</c> (ISO §2023:14.9.13), bound at compile time to a chained selection:
 /// each WHEN phrase's match is one <see cref="BoundCondition"/>, the AND over its subject↔object pairs, and

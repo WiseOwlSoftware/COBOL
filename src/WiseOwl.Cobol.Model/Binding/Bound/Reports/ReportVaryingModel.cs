@@ -5,7 +5,8 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 
 /// <summary>One report VARYING counter (ISO §2023:13.18.64): the temporary integer data item an ENTRY containing a
-/// VARYING clause establishes (GR1). It is declared by its ENTRY, not by the printable leaf that happens to sit
+/// VARYING clause establishes (GR1).
+/// It is declared by its entry, not by the printable leaf that happens to sit
 /// under it, so a group entry's counter exists and a subordinate entry can name it (§2023:13.18.64.3 SR2: "This
 /// definition of data-name-1 may be referenced only within the current entry or a subordinate entry"; SR3 lets a
 /// subordinate entry's FROM and BY name it too). One instance is made per written entry per enclosing repetition,

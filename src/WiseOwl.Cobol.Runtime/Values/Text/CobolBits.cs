@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>
 /// The <c>USAGE BIT</c> record-image codec (ISO §2023:13.18.60.4 GR5 "bits shall be used"; §2023:8.5.1.6.3 alignment).
 ///
-/// <para><b>Two representations, one value.</b> A boolean item's VALUE carrier is a <c>'0'</c>/<c>'1'</c> string
+/// <para><b>Two representations, one value.</b> A boolean item's value carrier is a <c>'0'</c>/<c>'1'</c> string
 /// (one character per boolean position) for both usages, because every MOVE / compare / ref-mod / fill path is
 /// character-shaped and §2023:13.18.40.4 GR14 lets a boolean character be represented as an alphanumeric character. What
 /// differs is what the item occupies in a record image:</para>
@@ -13,11 +13,11 @@ namespace WiseOwl.Cobol.Runtime;
 ///   <item><b>USAGE DISPLAY</b> (implied when no USAGE clause is written, §2023:13.18.60.3 SR13(b)), the carrier is the
 ///         image, one character per position, per §2023:13.18.60.4 GR7's "alphanumeric coded character set". These
 ///         helpers are never called for it.</item>
-///   <item><b>USAGE BIT</b>: the image is the PACKED bits, <c>ceil(n / 8)</c> characters. That is what these
+///   <item><b>USAGE BIT</b>: the image is the packed bits, <c>ceil(n / 8)</c> characters. That is what these
 ///         helpers do.</item>
 /// </list>
 ///
-/// <para><b>The BIT ORDER IS HIGH-ORDER-FIRST, and it is not arbitrary.</b> §2023:8.5.1.6.3 speaks throughout of
+/// <para><b>The bit order is high-order-first, and it is not arbitrary.</b> §2023:8.5.1.6.3 speaks throughout of
 /// "the first bit position of the first available byte" and lays successive items at "the next bit position", so
 /// boolean position 1 is the most significant bit of the first byte and the run fills toward the low-order end.
 /// A trailing partial byte is zero-filled, those are §2023:8.5.1.6.3's implicit filler bits, which §2023:15.50.4 RV5
@@ -32,7 +32,7 @@ public static class CobolBits
 {
     private const int BitsPerByte = 8;
 
-    /// <summary>Pack EVERY boolean position the carrier holds: the count is <paramref name="bits"/>.Length.
+    /// <summary>Pack every boolean position the carrier holds: the count is <paramref name="bits"/>.Length.
     /// The shape a reference-modified usage-bit operand needs: ISO/IEC 1989:2023 §2023:8.4.3.3.4 GR5c gives the slice
     /// its own position count, which may be a runtime expression, so the caller never has to re-derive it (and
     /// a second evaluation of the slice expression is exactly what this overload avoids).</summary>
@@ -94,7 +94,7 @@ public static class CobolBits
 
     /// <summary>
     /// Splice <paramref name="bits"/> into <paramref name="image"/> starting at absolute bit position
-    /// <paramref name="startBit"/>, returning the new image and leaving EVERY OTHER BIT of it untouched, the
+    /// <paramref name="startBit"/>, returning the new image and leaving every other bit of it untouched, the
     /// receiving twin of <see cref="ReadWindow"/>, and the reason a sub-byte bit item can share a byte with its
     /// siblings (§2023:8.5.1.6.3: "an elementary bit data item immediately following an elementary bit data item or
     /// bit group item of the same level" is placed "at the next bit position in storage"). A write that would
@@ -126,7 +126,7 @@ public static class CobolBits
     [GeneratedCodeCallable]
     public static void WriteWindowInto(char[] buffer, int startBit, string bits) => Blit(buffer, startBit, bits, bits.Length);
 
-    /// <summary>The one WRITE-SIDE bit-order law: set/clear <paramref name="count"/> boolean positions of
+    /// <summary>The one write-side bit-order law: set/clear <paramref name="count"/> boolean positions of
     /// <paramref name="buf"/> starting at bit <paramref name="startBit"/>, high-order bit of each byte first.
     /// Shared by <see cref="Pack"/> (into a fresh all-zero image) and <see cref="WriteWindow"/> (into a copy of
     /// an existing one) so the two cannot disagree about which bit is position 1. A position past the end of the

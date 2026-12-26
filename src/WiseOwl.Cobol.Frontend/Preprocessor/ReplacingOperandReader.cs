@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// it reads is a list of <see cref="Replacement"/>, which <see cref="ReplacingMatcher"/> applies.</summary>
 internal static class ReplacingOperandReader
 {
-    /// <summary>The syntax rules on the CONTENT of REPLACING operands. They are written word for word twice, §2023:7.2.3.3
+    /// <summary>The syntax rules on the content of REPLACING operands. They are written word for word twice, §2023:7.2.3.3
     /// (COPY) and §2023:7.2.4.3 (REPLACE), numbered differently, and checked by one screen,
     /// <see cref="ScreenOperandPair"/>; a row holds one statement's syntax-rule clause in each edition and its rule
     /// numbers, which differ by edition too.</summary>
@@ -48,7 +48,7 @@ internal static class ReplacingOperandReader
         "§1985:XII.3.3 SR3");
 
     /// <summary>Where a REPLACING phrase reports: its statement's operand rules and the statement's diagnostics, at
-    /// SOURCE origins. One instance per statement, so the edition gate of the LEADING / TRAILING phrases
+    /// source origins. One instance per statement, so the edition gate of the LEADING / TRAILING phrases
     /// reports once per statement. <paramref name="edition"/> is the edition the operands are judged at: the limit of a
     /// text-word (<see cref="EditionInfo.MaxTextWordLength"/>), what a text-word is made of
     /// (<see cref="EditionInfo.TextWordsAreCobolCharacters"/>) and the identifier operand's rules.</summary>
@@ -428,7 +428,7 @@ internal static class ReplacingOperandReader
     private static Operand? ReadOperand(StatementCursor c, OperandScreen screen, Action<int>? nonPseudoText,
         Action<int>? nestedCopy, Action<int>? identifierOperand, bool placed)
     {
-        // An operand is read by its POSITION: the general format alternates operand, the keyword BY,
+        // An operand is read by its position: the general format alternates operand, the keyword BY,
         // operand, so a word BY where an operand stands is that operand, §1985:XII.2.3 SR6: word-1 or word-2 "may be any
         // single COBOL word except" COPY, and BY is a COBOL word.
         bool more = c.TryPeek(out var w);

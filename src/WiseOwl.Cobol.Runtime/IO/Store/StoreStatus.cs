@@ -13,7 +13,7 @@ internal enum StoreStatus
     /// store is damaged beyond repair (both committed slots): '30'.</summary>
     PermanentError,
 
-    /// <summary>A changing statement would take the store past its boundary (2.2.1.9): its reservation would grow the
+    /// <summary>A changing statement would take the store past its boundary: its reservation would grow the
     /// file past the format's 2^32 pages, or the host refused one of its writes because the file cannot grow further
     /// (<see cref="MediumSizeLimitException"/>). Nothing the statement did is reachable and the file is unchanged.
     /// The page layer does not know the statement; the connector answers by it: a WRITE or REWRITE as §2023:9.1.13.5 GR4's

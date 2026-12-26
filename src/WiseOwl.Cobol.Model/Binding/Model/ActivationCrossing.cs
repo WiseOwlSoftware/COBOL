@@ -5,11 +5,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>The four crossing forms of one operand's storage at an activation boundary, and
 /// the one vocabulary both sides of it speak: the ACTIVATING element builds its argument carrier in this shape
-/// (<c>CallEmitter.RefCarrier</c>) and the activated element declares and adopts its formal's carrier in
-/// the same one (<c>ProgramEmitter</c>'s formal loop). Two independent formulations of one
-/// rule (a caller chain of predicates and a callee <c>bool isNum</c>) would leave the callee no arm for a
-/// managed-reference item, so a <c>USAGE POINTER</c> formal would be declared as a space-filled
-/// <c>ManagedPointer&lt;string&gt;</c> and the generated C# would not compile.
+/// (<c>CallArgumentRenderer.RefCarrier</c>) and the activated element declares and adopts its formal's carrier in
+/// the same one (<c>ActivatedFormalEmitter</c>). The two sides share one classifier so that they cannot disagree: two
+/// separate formulations of the rule could, for example, declare a <c>USAGE POINTER</c> formal as a space-filled
+/// <c>ManagedPointer&lt;string&gt;</c>, and the generated code would not compile.
 /// <para>The four are exhaustive over what storage a COBOL item can be in this model: a native scalar field, a
 /// fixed-width character image, the §2023:8.5.1.12 variable-length component carrier, and a managed slot holding a
 /// reference that has no byte image (<c>SlotWindow.CarriedBySlot</c>). <c>LinkageCarrierDriftTests</c> derives
@@ -99,9 +98,8 @@ public static class ActivationCrossing
     /// <c>ImageCapability.CurrentExtentComposes</c>'s law) and nothing in §2023:8.5.1.12.1 bars a strong group from being
     /// variable-length, so §2023:14.8.2.2 SR2's "both shall be of the same type" makes this vector its crossing too: a
     /// dynamic-length member rides it as its current content and a dynamic-capacity table as its current occurrences, each
-    /// in its element's form, recreated in the receiver's description (§2023:14.6.9.2). Excluding the shape refused legal
-    /// source (COBOL1688 on the CALL, COBOL1513 on the prototype) and staged a group MOVE of it loud.</para>
-    /// It is tested BEFORE <see cref="StringCarried"/>, which is true of every group.</summary>
+    /// in its element's form, recreated in the receiver's description (§2023:14.6.9.2).</para>
+    /// It is tested before <see cref="StringCarried"/>, which is true of every group.</summary>
     public static bool LeafCarried(DataItem item) =>
         item.IsGroup && !item.BoundaryImageCapable && StrongTypeModel.IsStrongGroup(item);
 
@@ -130,10 +128,11 @@ public static class ActivationCrossing
     /// a numeric identifier-1 "as if it were redefined as a data item of class and category alphanumeric" (or national), so a slice of
     /// a native numeric cell crosses as characters and never as that cell's value. §2023:13.18.44.3 SR12 /
     /// SR14 bar a redefinition of a pointer or object item and §2023:8.4.3.3.3 SR1 admits reference modification only for
-    /// character-class and display/national numeric operands, so a nonconforming shape keeps the character arm's loud.
+    /// character-class and display/national numeric operands, so no conforming source puts such an item behind a view or a
+    /// slice, and the character arm is what a nonconforming shape reaches.
     /// <para>The variable-length arm is deliberately narrower than "is a variable-length group": it demands
     /// <see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>, so a shape outside that gate (an OCCURS DEPENDING member, an
-    /// in-element runtime length) takes the ordinary arms and still stages the documented Tier-C loud.</para></summary>
+    /// in-element runtime length) takes the ordinary arms.</para></summary>
     internal static CallCrossing Of(Place p) => p switch
     {
         RedefViewPlace { Coding: SlotWindow } => SlotWindow.CarriedBySlot(p.Item) ? CallCrossing.Managed : CallCrossing.Text,

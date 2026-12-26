@@ -11,10 +11,10 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
-/// The one place a closed general format's residue is refused by NAME: a post-bind parse-tree rule set run from
-/// <c>CompilationGroupBinder</c>'s fused walk, beside <see cref="ExpressionFormationPass"/>.
+/// The one place a closed general format's residue is refused by name: a post-bind parse-tree rule set run from
+/// <see cref="ValidationSchedule"/>'s fused walk, beside <see cref="ExpressionFormationPass"/>.
 ///
-/// <para>What it closes. A catch-all word run that matches ANY run of words is,
+/// <para>What it closes. A catch-all word run that matches any run of words is,
 /// wherever it sits in an alternative list, a total sink for everything the named alternatives miss. It is
 /// no vendor hook: a vendor extension is admitted only under the dialect that owns it, never by
 /// a catch-all, and this compiler declares no vendor dialect. A sink swallows: at every edition and
@@ -22,10 +22,9 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// provide a warning mechanism … to indicate violations of the general formats and the explicit syntax rules of
 /// standard COBOL") could not be met for a construct the compiler never represented.</para>
 ///
-/// <para>Why one pass and one table, not eight diagnostic sites. Closing a sink one site at a time leaves siblings open:
-/// a sweep that reads the grammar by rule NAME counts four
-/// of the five and misses the I-O-CONTROL paragraph's inline alternative, which is not a named
-/// <c>xxxClause : genericClause</c> wrapper. The grammar has one error production, in two forms
+/// <para>Why one pass and one table, not a diagnostic site per format: closing a sink one site at a time leaves siblings
+/// open, and a search of the grammar by rule name does not find an inline alternative such as the I-O-CONTROL
+/// paragraph's, which is not a named <c>xxxClause : genericClause</c> wrapper. The grammar has one error production, in two forms
 /// (<c>unrecognizedClause</c>, and <c>unrecognizedDataClause</c> where a level-number may follow the list, whose run
 /// holds no literal that begins with an unsigned integer), this pass is its one consumer, and
 /// <see cref="ClosedFormats.ByContext"/> is its one table, which the parse layer reads too, for the residue the
@@ -39,15 +38,14 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// five paragraph formats, their separator periods, read through <see cref="ParagraphPeriods"/>; see
 /// <see cref="ScreenParagraphPeriods"/>.)</para>
 ///
-/// <para>Why a parse-tree walk and not a binder hook: it is load-bearing rather than convenient. The §2023:13.16.2 refusal cannot live in <c>DataEntryBinder.BindEntry</c>,
-/// which is not reached for every written entry: the level-66 and level-88 paths return before it, so an
-/// unrecognized word on <c>88 CN WIBBLE VALUE 1.</c> would be dropped in silence, only COBOL1747 firing, by a refusal placed there.
-/// Four of the
-/// other seven formats have no binder entry point at all: an unrecognized
+/// <para>Why a parse-tree walk and not a binder hook: a binder hook cannot reach everything. The §2023:13.16.2 refusal cannot live in
+/// <c>DataEntryBinder.BindEntry</c>, which is not reached for every written entry: the level-66 and level-88 paths return before it, so
+/// a refusal placed there would drop an unrecognized word on <c>88 CN WIBBLE VALUE 1.</c> in silence. Some of the
+/// other formats have no binder entry point at all: an unrecognized
 /// CONFIGURATION SECTION or IDENTIFICATION DIVISION paragraph binds nothing by construction. A walk over the
 /// parse tree sees the written syntax whether or not anything binds it.</para>
 ///
-/// <para>SEVERITY. Error at every edition and every strictness, through <see cref="EditionContext.Error"/> and
+/// <para>Severity. Error at every edition and every strictness, through <see cref="EditionContext.Error"/> and
 /// not the declined/removed seam: this is not an optional element this implementation declines (§2023:4.2.7) nor a
 /// construct of another edition (§2023:8.9), it is source no edition of the standard admits, and there is no
 /// permissive reading of it that is not "compile something the programmer did not write".</para>
@@ -57,8 +55,8 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
     private readonly EditionContext _edition = edition;
 
     /// <summary>The screen for the fused post-bind walk of every text of the group (an expansion's text read from the repository too).
-    /// It registers one every-rule handler: <c>VisitChildren</c> (the clause-repetition and paragraph-period
-    /// screens) runs at every node whose own override does not prune, which is this handler's order of tests.</summary>
+    /// It registers one every-rule handler, which refuses the error productions and runs the clause-repetition and
+    /// paragraph-period screens on every other node it descends into.</summary>
     public static ClosedFormatPass For(EditionContext edition) => new(edition);
 
     public void Register(FusedRuleWalk.RuleSetBuilder rules) => rules.OnEveryRule(OnRule);
@@ -66,7 +64,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
     /// <summary>The every-rule handler. It does not descend into a PROCEDURE DIVISION: the error production (either form) is reachable only from the
     /// identification division, the environment division and the data division (every row of
     /// <see cref="ClosedFormats.ByContext"/> is in one of those three), so the largest part of a real compilation
-    /// unit carries none. A verification makes the skip safe rather than a silent hole: a nested program's divisions are siblings of
+    /// unit carries none. The skip cannot hide one of those divisions: a nested program's divisions are siblings of
     /// <c>procedureDivision</c> in <c>programUnit</c>, a method's <c>dataDivision?</c> is a sibling of its
     /// <c>procedureDivision?</c> inside <c>methodDefinition</c>, and the FACTORY / OBJECT paragraphs spell their
     /// method list with literal tokens rather than the <c>procedureDivision</c> rule.
@@ -180,7 +178,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
     private void ScreenClauseRepetition(ParserRuleContext container)
     {
         Dictionary<(GeneralFormat Format, Type Element), (ClauseList List, ClauseFigure Figure, List<ParserRuleContext> Written)>? seen = null;
-        (int Rank, ParserRuleContext Clause)? latest = null;   // the element the figure prints LAST among those written so far
+        (int Rank, ParserRuleContext Clause)? latest = null;   // the element the figure prints last among those written so far
         for (int i = 0; i < container.ChildCount; i++)
         {
             if (container.GetChild(i) is not ParserRuleContext clause
@@ -196,7 +194,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
             }
             // A repeatable element is ranked too: the 1985 SPECIAL-NAMES figure orders its repeatable clauses.
             if (figure.RankOf(element) is not { } rank) continue;
-            // An EQUAL rank is a repeat: the count above reports a once-only one, the figure's ellipsis licenses a
+            // An equal rank is a repeat: the count above reports a once-only one, the figure's ellipsis licenses a
             // repeatable one; only a strictly lower rank is out of order.
             if (latest is { } last && rank < last.Rank) ReportOutOfOrder(container, row.Format, clause, last.Clause);
             else latest = (rank, clause);
@@ -267,13 +265,12 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
         return false;   // nothing below an error production is diagnosed: one diagnostic per word run
     }
 
-    /// <summary>A SPECIAL-NAMES FOR phrase written AFTER its clause's definition, the second error
+    /// <summary>A SPECIAL-NAMES FOR phrase written after its clause's definition, the second error
     /// production this pass owns, and the same posture: source no edition admits, refused at every edition and
     /// every strictness. ISO §2023:12.3.7.2 prints <c>FOR {ALPHANUMERIC | NATIONAL}</c> only immediately after the name
     /// the ALPHABET / CLASS clause declares, and before the first symbolic-character-1 of SYMBOLIC CHARACTERS; the
-    /// trailing spelling is owned by no dialect (the rule for implementor-defined behavior, GnuCOBOL takes the phrase only
-    /// before IS). One visitor for all three clauses: one spelling gets one answer, not accepted for ALPHABET as a "historical
-    /// superset" and a bare parse error for CLASS.</summary>
+    /// trailing spelling belongs to no dialect (GnuCOBOL too takes the phrase only before IS). One method serves all three
+    /// clauses, so one spelling gets one answer in each.</summary>
     private bool OnMisplacedSpecialNamesForPhrase(CobolParserCore.MisplacedSpecialNamesForPhraseContext ctx)
     {
         string clause = ctx.Parent switch

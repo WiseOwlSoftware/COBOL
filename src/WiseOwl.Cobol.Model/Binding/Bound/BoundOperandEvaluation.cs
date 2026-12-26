@@ -14,14 +14,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// statement in which the inline invocation or function invocation was specified", and "the lowest level
 /// statement, not the containing statement". The activation's pickup cannot express that transfer itself (an
 /// expression-position activation runs inside a C# expression, where no <c>goto</c> can leave, and a hoisted one
-/// runs BEFORE the statement, where falling through re-enters it) so it throws
+/// runs before the statement, where falling through re-enters it) so it throws
 /// <c>RaiseResumeSignal</c> and this node catches it: RESUME AT procedure-name transfers (GR3); RESUME AT NEXT
 /// STATEMENT continues after <paramref name="Inner"/>.</para>
-/// <para>The same landing serves every OTHER operand-evaluation step (<see cref="BoundStatement.OperandEvaluation"/>): a D18 function-bearing subscript's §2023:15.4 temporary store raises EC-SIZE-ZERO-DIVIDE in the
+/// <para>The same landing serves every other operand-evaluation step (<see cref="BoundStatement.OperandEvaluation"/>): the §2023:15.4 temporary store of a subscript that contains a function raises EC-SIZE-ZERO-DIVIDE in the
 /// statement it was written in (§2023:14.9.33.4 GR2a.1), inside a short-circuited operand's lambda as readily as
 /// hoisted before the statement, and NOTE 1 places the RESUME AT NEXT STATEMENT "after the END-IF".</para>
 /// <para>Created by <c>StatementBinder.BindStatement</c> exactly when the statement drained an operand-evaluation
-/// step, so a statement without one binds byte-identically.</para></summary>
+/// step; a statement without one is not wrapped.</para></summary>
 public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement, IBoundStatementLayer
 {
     /// <inheritdoc/>
@@ -46,11 +46,11 @@ public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement,
 /// it is stored, and not at all when that store raised a size error. Two kinds of receiver carry such steps
 /// (<paramref name="Receiver"/>):
 /// <list type="bullet">
-///   <item>an OBJECT PROPERTY: Open is identifier-3's evaluation, <paramref name="Fetch"/> the §2023:8.4.3.9.4 GR1 GET (when the
+///   <item>an object property: Open is identifier-3's evaluation, <paramref name="Fetch"/> the §2023:8.4.3.9.4 GR1 GET (when the
 ///     statement also reads the property), Close is the GR2 SET (<c>PropertyAccessBinder.OoWrapPropertyOps</c>). GR3 gives the GET to the "sending
 ///     operations" of a property used both ways, so Fetch runs after Open for an operation that reads the property and not for one that only
 ///     stores it: the setting operation of a PERFORM VARYING level, whose augmenting operation reads it (§2023:14.9.28.4 GR12, GR13);</item>
-///   <item>a data item whose IDENTIFICATION evaluates something, a subscript or reference modifier lowered to a §2023:15.4
+///   <item>a data item whose identification evaluates something, a subscript or reference modifier lowered to a §2023:15.4
 ///     temporary, a function activation in one: Open is that evaluation, and there is no Close
 ///     (<c>ReceivingOperandBinder.ResolveReceivingAtStore</c>). The statements that identify a receiver as it is stored,
 /// §2023:14.9.25.4 GR1 (MOVE), §2023:14.7.7 GR4b (the arithmetic statements), §2023:14.9.39.4 GR2, GR8, GR12, GR14, GR16 and GR20 (SET), the INTO phrase of READ and RETURN
@@ -93,13 +93,13 @@ public sealed record WrittenReceiverKey(Place Reference) : ReceiverBracketKey
     public override string Face => $"the receiver '{Reference.Item.DisplayName}'";
 }
 
-/// <summary>A statement whose receiving object properties are accessed one receiver at a TIME.
+/// <summary>A statement whose receiving object properties are accessed one receiver at a time.
 /// ISO §2023:14.7.7 GR4b stores the intermediate result "in or combined with and then stored in each single resulting
 /// data item in the left-to-right order" and says "Item identification for the receiving data items is done as each
 /// data item is accessed"; §2023:14.9.25.4 GR1 identifies each MOVE receiver "immediately before the data is moved to the
 /// respective data item". A property receiver is that data item's stand-in (§2023:8.4.3.9.4 GR1-GR3), so its GET belongs
 /// just before its access and its SET just after its store, not around the whole statement, where
-/// <c>ADD 1 TO I, BAL OF AR(I)</c> fetched AR(1) and stored AR(2), and <c>ADD 1 TO BAL OF D, BAL OF D</c> fetched
+/// <c>ADD 1 TO I, BAL OF AR(I)</c> would fetch AR(1) and store AR(2), and <c>ADD 1 TO BAL OF D, BAL OF D</c> would fetch
 /// the second receiver before the first had stored.
 /// <para>The per-receiver steps ride <paramref name="Brackets"/>, not the arithmetic or MOVE node, because they are
 /// activations: <c>EcBinder</c> stamps and queries them through this node exactly as through a

@@ -19,7 +19,7 @@ internal sealed record CSharpLocal(string Name) : MethodLocal
 }
 
 /// <summary>
-/// The one spelling of a method local in the generated C# (DESIGN-backend-abstraction.md §1.3 L8). The
+/// The one spelling of a method local in the generated C#. The
 /// neutral tree names a local by its identity (<see cref="MethodLocal"/>); this is where the Roslyn backend turns that
 /// identity into a C# identifier, so the declaration and every read of one local spell it alike. Every name is in the
 /// <c>__</c> space no COBOL word can reach (§2023:8.3.2.1: a hyphen or underscore is never the first character of a

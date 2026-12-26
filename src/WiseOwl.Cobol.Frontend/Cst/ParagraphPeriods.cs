@@ -53,10 +53,9 @@ public sealed record ParagraphSentence(IReadOnlyList<ParserRuleContext> Entries,
 ///
 /// <para>Why. ISO §2023:12.4.6.2 (I-O-CONTROL), §2023:12.3.7.2 (SPECIAL-NAMES) and §2023:12.3.8.2 (REPOSITORY) each print one
 /// closing separator period after the paragraph's entries (I-O-CONTROL a second one around its APPLY COMMIT
-/// clause), and §2023:5.2.1 binds the punctuation a format prints. The three grammar rules wrote <c>(entry DOT?)*</c>
-/// and nothing read the periods, so a period after every entry, or none after the last, compiled clean at every
-/// edition: one shape in three rules. The grammar keeps the punctuation superset so the refusal can NAME the rule
-/// (the design's §3.10 posture), and <c>ClosedFormatPass</c> reads every row through <see cref="Sentences"/>.
+/// clause), and §2023:5.2.1 binds the punctuation a format prints. The grammar superset-parses the punctuation
+/// so the refusal of a period after every entry, or of none after the last, can name the rule, and
+/// <c>ClosedFormatPass</c> reads every row through <see cref="Sentences"/>.
 /// The SOURCE-COMPUTER and OBJECT-COMPUTER paragraphs (§2023:12.3.5.2, §2023:12.3.6.2) carry the superset for a parse-time
 /// reason: their second period is optional in the grammar so the optional computer-name's
 /// prediction can commit to the paragraph, and a reserved word after the name is named in the paragraph's format.

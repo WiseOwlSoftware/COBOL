@@ -16,9 +16,8 @@ internal enum OoDataSection { File, WorkingStorage, LocalStorage, Linkage, Repor
 /// <summary>
 /// The one home of the OO data-division placement rules (the DATA-division twin of
 /// <see cref="OoEnvironmentRules"/>). Which sections of a data division each kind of class-body definition may
-/// carry is one table, keyed by (definition kind × section), judged once per parsed definition, before this, only
-/// the METHOD arm existed (an ad-hoc block in <c>OoDataBinder.BindMethodData</c>) and a LINKAGE or LOCAL-STORAGE
-/// SECTION written in a FACTORY or OBJECT paragraph bound silently as persistent data:
+/// carry is one table, keyed by (definition kind × section), judged once per parsed definition, so a LINKAGE or
+/// LOCAL-STORAGE SECTION written in a FACTORY or OBJECT paragraph is refused rather than bound as persistent data:
 /// <list type="bullet">
 /// <item><b>§2023:13.4.3 SR1 / §2023:13.5.3 SR1 / §2023:13.8.3 SR1 / §2023:13.9.3 SR1</b>, within a class definition the file,
 /// working-storage, report and screen sections are admitted "only in a factory definition or an instance
@@ -30,7 +29,7 @@ internal enum OoDataSection { File, WorkingStorage, LocalStorage, Linkage, Repor
 /// method definition, program prototype definition, or function prototype definition", so not in a factory or
 /// instance definition.</item>
 /// </list>
-/// A method PROTOTYPE of an interface is a method definition (§2023:10.6.1 NOTE), so it is asked as a METHOD; its own
+/// A method prototype of an interface is a method definition (§2023:10.6.1 NOTE), so it is asked as a METHOD; its own
 /// further restriction (the data division "may contain only a linkage section", §2023:10.6.2 SR4e) is
 /// <see cref="PrototypeUnitRules"/>. The class definition and the interface definition have no data division of
 /// their own in the grammar, so they carry no row. Every (kind × section) cell has a verdict (admitted, or the
@@ -145,9 +144,8 @@ internal static class OoDefinitionRules
     /// <summary>§2023:13.18.27.3 SR4, "The GLOBAL clause shall not be specified in a factory definition, an instance
     /// definition, or a method definition." Every data-bearing kind of <see cref="DataBearingKinds"/> is one of the
     /// three, and every entry SR1 lets carry the clause lives in a data division, so this one walk over the written
-    /// data division answers SR4 for all of them, constant entries included (the former class arm
-    /// asked the bound files, reports and level-1 roots only, and the method arm only its data description entries).
-    /// A method PROTOTYPE is a method definition (§2023:10.6.1 NOTE), so an interface's prototypes are asked too.
+    /// data division answers SR4 for all of them, constant entries included.
+    /// A method prototype is a method definition (§2023:10.6.1 NOTE), so an interface's prototypes are asked too.
     /// Syntactic by design: the rule is about where the clause is written, which the parse tree answers before any
     /// binding decides what the clause would have meant.</summary>
     private static void ScreenGlobalClauses(OoDefinition kind, string what, Core.DataDivisionContext data,

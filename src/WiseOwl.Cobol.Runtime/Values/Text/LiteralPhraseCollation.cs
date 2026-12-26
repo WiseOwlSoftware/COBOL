@@ -12,10 +12,10 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para>Why it is sparse. The clause positions the characters it names; everything else follows in native
 /// relative order (GR7 k3). Tabulating only the named characters keeps the emitted carrier proportional to the
 /// SOURCE (a dense 65,536-entry array would be emitted into every generated program for a handful of remapped
-/// characters) while still admitting any character of the repertoire. A DENSE alphanumeric arm
+/// characters) while still admitting any character of the repertoire. A dense alphanumeric arm
 /// over a 256-entry Latin-1 block would mask every operand with <c>&amp; 0xFF</c>, so <c>ALPHABET A IS 305 THRU
 /// 300</c> (legal source naming U+012B..U+0130) would silently reverse <c>'+'</c>…<c>'0'</c>.</para>
-/// <para>why there is still an O(1) fast path. <see cref="Weight"/> is on the comparison hot path (every
+/// <para>Why there is still an O(1) fast path. <see cref="Weight"/> is on the comparison hot path (every
 /// relation under a PROGRAM COLLATING SEQUENCE, every SORT/MERGE key character, every indexed-key compare), so a
 /// binary search per character would be a real cost. The constructor materializes <c>_fast</c> (the weight of
 /// every code unit from 0 through the highest specified one) from the sparse arrays, and above that block every
@@ -31,7 +31,7 @@ public abstract class LiteralPhraseCollation : CobolCollation
     public const int Repertoire = 0x10000;
 
     private readonly ushort[] _codes;      // the specified code units, sorted ascending by code (the search key)
-    private readonly ushort[] _repByPos;   // per specified position: the FIRST character defined there (§2023:15.15.4 RV2 / §2023:15.16.4 RV2)
+    private readonly ushort[] _repByPos;   // per specified position: the first character defined there (§2023:15.15.4 RV2 / §2023:15.16.4 RV2)
     private readonly int _nextFree;        // the first position after the specified block (§2023:12.3.7.4 GR7 k3)
     private readonly int[] _fast;          // code → weight, for every code up to the highest specified one (the cache)
 
@@ -105,7 +105,7 @@ public abstract class LiteralPhraseCollation : CobolCollation
     public override int Weight(char c) => c < _fast.Length ? _fast[c] : _nextFree + (c - _codes.Length);
 
     /// <summary>The character at 0-based <paramref name="position"/>, the CHAR / CHAR-NATIONAL inverse
-    /// (§2023:15.15.4 RV2 / §2023:15.16.4 RV2): a specified position returns the FIRST character defined for it (source
+    /// (§2023:15.15.4 RV2 / §2023:15.16.4 RV2): a specified position returns the first character defined for it (source
     /// order, literal-1 of an ALSO group, GR7 k6); an unspecified position returns the rank-th unspecified code
     /// unit in ascending code order (GR7 k3). Returns −1 outside the sequence. Exact inverse of
     /// <see cref="Weight"/> by construction.</summary>

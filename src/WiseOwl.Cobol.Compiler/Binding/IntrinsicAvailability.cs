@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// </summary>
 internal static class IntrinsicAvailability
 {
-    /// <summary>The codes the D8 edition window of an intrinsic function reports its verdicts under: COBOL1502
+    /// <summary>The codes the edition window of an intrinsic function reports its verdicts under: COBOL1502
     /// for a function the edition has not introduced, COBOL1503 for one it removed. The verdict and its severity are the
     /// window's (<see cref="EditionWindow.VerdictAt"/>).</summary>
     private static readonly EditionGateCodes WindowCodes = new(
@@ -33,7 +33,7 @@ internal static class IntrinsicAvailability
     internal static bool Refuses(IntrinsicSig sig, EditionContext edition) =>
         sig.Window.VerdictAt(edition.Edition, WindowCodes, sig.Name, $"the {sig.Name} intrinsic function") is { Severity: DiagnosticSeverity.Error };
 
-    /// <summary>Report <paramref name="sig"/> when the edition in force lies outside its D8 window: COBOL1502 for a function a
+    /// <summary>Report <paramref name="sig"/> when the edition in force lies outside its edition window: COBOL1502 for a function a
     /// later edition introduced, COBOL1503 for one an earlier edition removed, at the window's severity. The report reads
     /// "<paramref name="subject"/> was introduced by ISO/IEC 1989:yyyy …". True when a verdict was reported.</summary>
     /// <param name="subject">The reference as the message leads with it (<c>FUNCTION TRIM</c>).</param>

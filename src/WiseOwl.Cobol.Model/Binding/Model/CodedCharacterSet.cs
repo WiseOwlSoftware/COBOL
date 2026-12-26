@@ -5,7 +5,7 @@ using CodeSetConversion = WiseOwl.Cobol.Runtime.IO.CodeSetConversion;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// The coded character SET an alphabet-name references (ISO §2023:12.3.7.4 GR7 + Table 6, the model
+/// The coded character set an alphabet-name references (ISO §2023:12.3.7.4 GR7 + Table 6, the model
 /// the four coded-set reference sites share: the class condition's alphabet-name-1, §2023:8.8.4.4.4 GR3 a; SYMBOLIC
 /// CHARACTERS … IN, GR11 b/c; CLASS … IN, GR12 a; CODE-SET, §2023:13.18.13). A set associates each of its characters
 /// with an ordinal position (GR6), and for a literal-phrase alphabet the ordinals are the collating positions + 1
@@ -36,7 +36,7 @@ public sealed record CodedCharacterSet(string Phrase, bool National, CollatingTa
 
     /// <summary>The one answer to "what does §2023:13.18.13.4 GR6 have to DO to a record described with this coded
     /// character set on the storage medium?": asked by the CODE-SET binder and by nothing else, so the A.3
-    /// item 27 refusal is a PROPERTY OF THE SET rather than a list of phrase names in the file-description
+    /// item 27 refusal is a property of the set rather than a list of phrase names in the file-description
     /// binder: spelling it as <c>Table is not null</c> would refuse every code-name set that gains a table.</summary>
     public CodeSetMedium Medium => MediumNotProvided ? CodeSetMedium.NotProvided
         : NationalMedium is not null ? CodeSetMedium.National
@@ -56,14 +56,14 @@ public sealed record CodedCharacterSet(string Phrase, bool National, CollatingTa
 
     /// <summary>§2023:13.18.13.4 GR6's correspondence, as the native character each medium code unit represents,
     /// non-null exactly when <see cref="Medium"/> is <see cref="CodeSetMedium.Translated"/>: a code-name's own
-    /// translated correspondence (EBCDIC, GR7 i), OR the identity over the set's characters when the set is the
+    /// translated correspondence (EBCDIC, GR7 i), or the identity over the set's characters when the set is the
     /// identity but smaller than the one-byte record channel, STANDARD-1 / STANDARD-2 (GR7 c, ISO/IEC 646 IRV,
-    /// this native set's first 128 positions, implementor item 188) and the <c>ASCII</c> code-name (the same
+    /// this native set's first 128 positions, <c>docs/conformance</c> DOC-A.1-188) and the <c>ASCII</c> code-name (the same
     /// set). Those carry the identity table rather than nothing because GR6 b replaces a native character
     /// only "<i>with its associated coded character as defined in the alphabet being used</i>", so a record
     /// character above U+007F has none and must be refused by the output statement, which the runtime can do
     /// only if it knows where the set ends (with no table, <c>é</c> would be written as X'E9' with
-    /// status '00'). The whole-channel identity sets, NATIVE (GR7 d) and UTF-16 (GR7 h on the D-N1 substrate),
+    /// status '00'). The whole-channel identity sets, NATIVE (GR7 d) and UTF-16 (GR7 h, the native code units),
     /// need no conversion: the file character set's own screen covers them (<c>FileCharacterSet</c>).</summary>
     public char[]? MediumCorrespondence => MediumNotProvided ? null
         : CodeName?.MediumCorrespondence
@@ -71,20 +71,18 @@ public sealed record CodedCharacterSet(string Phrase, bool National, CollatingTa
               ? Enumerable.Range(0, OrdinalCount).Select(unit => (char)unit).ToArray()
               : null);
 
-    /// <summary>The CHARACTER an ordinal names where the reference needs one character, SYMBOLIC CHARACTERS
+    /// <summary>The character an ordinal names where the reference needs one character, SYMBOLIC CHARACTERS
     /// (GR11 b/c: the figurative constant is a single character, so for an ALSO group "<i>only literal-1 is used to
-    /// represent the character in the native character set</i>", GR7 k6's last sentence). As a native STRING (a
+    /// represent the character in the native character set</i>", GR7 k6's last sentence). As a native string (a
     /// UCS-4/UTF-8 supplementary character is its UTF-16 surrogate pair, one character, two code units). Null when
-    /// the ordinal is outside the set (the caller's range diagnostic). A reference that names a SET of characters
+    /// the ordinal is outside the set (the caller's range diagnostic). A reference that names a set of characters
     /// (a CLASS numeric literal, GR12 a) asks <see cref="CharactersAt"/> instead, never this, which would apply
     /// GR7 k6's SYMBOLIC-CHARACTERS-only exception to every reference.</summary>
     public string? CharAt(int ordinal)
     {
         if (ordinal < 1 || ordinal > OrdinalCount) return null;
-        // One literal-phrase arm for both classes: a second alphanumeric-arm copy
-        // that hard-coded the Latin-1 block width (`256 + (ordinal - 1) - NextFree`) would name the wrong character for an ordinal above the
-        // block once the table stops being 256 wide. The sparse walk below is the
-        // general §2023:12.3.7.4 GR7 k3 inverse and has no block width in it at all.
+        // One literal-phrase arm for both classes. The sparse walk below is the general §2023:12.3.7.4 GR7 k3
+        // inverse and depends on no fixed block width.
         if (Table is { } t)
         {
             if (ordinal <= t.NextFree) return ((char)t.RepByPos[ordinal - 1]).ToString();
@@ -108,7 +106,7 @@ public sealed record CodedCharacterSet(string Phrase, bool National, CollatingTa
         return ((char)(ordinal - 1)).ToString();                                   // the native / STANDARD / UTF-16 identity
     }
 
-    /// <summary>EVERY CHARACTER an ordinal names, for a reference that names a SET of characters, a CLASS numeric
+    /// <summary>Every character an ordinal names, for a reference that names a set of characters, a CLASS numeric
     /// literal under IN (GR12 a: "<i>the ordinal number of a character within … the character set referenced by
     /// alphabet-name-4</i>"; the class "<i>consists of</i>" the characters the literals specify). GR7 k6 gives an
     /// ALSO group one ordinal position in the coded character set ("<i>the characters of the native character set

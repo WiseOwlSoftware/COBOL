@@ -13,8 +13,7 @@ using Core = CobolParserCore;
 /// <c>DataEntryBinder.BindEntry</c> reads instead of raw positional <c>GetText()</c>. No wrapper: the binder reads the
 /// generated contexts through <c>frontend.parse</c>, and these members sit on them,
 /// so a presence-only clause predicate (BASED / EXTERNAL / TYPEDEF / JUSTIFIED / SYNC / SIGN / USAGE / OCCURS …) and a
-/// typed read are asked of the same object (the two wrapper structs, their implicit conversions and their
-/// <c>Context</c> escape hatch are deleted).
+/// typed read are asked of the same object.
 /// </summary>
 public static class DataDescriptionCst
 {
@@ -34,8 +33,7 @@ public static class DataDescriptionCst
     /// SR18 are each a rule over the whole clause list: SR17 and SR18 literally read "the only other clauses
     /// permitted are …". None of them is spelled in the binder as an <c>||</c> chain over whichever
     /// local decode flags happen to be remembered: such a chain is incomplete the moment a new
-    /// clause is added (SR12 could not see GROUP-USAGE, PROPERTY, SELECT WHEN, DYNAMIC LENGTH or the validation
-    /// clauses; SR13 could not see DYNAMIC LENGTH or SELECT WHEN; SR17 could not see nine of them). The
+    /// clause is added. The
     /// permitted-set rules are therefore expressed as SET operations over this one classification, and
     /// <c>DataClauseKindDriftTests</c> asserts that every alternative of the <c>dataDescriptionClause</c> grammar
     /// rule has a <see cref="DataClauseKind"/>, so a clause added to the grammar cannot silently fall out of
@@ -66,7 +64,7 @@ public static class DataDescriptionCst
     /// <summary>The PICTURE string text, or <see langword="null"/> when this is not a picture clause.</summary>
     public static string? PictureText(this Core.DataDescriptionClauseContext ctx) => ctx.pictureClause()?.PIC_STRING()?.GetText();
 
-    /// <summary>The <c>TYPE [TO] type-name-1</c> referenced type-name text (§2023:13.18.57.2 Format 1; D17), or null. The
+    /// <summary>The <c>TYPE [TO] type-name-1</c> referenced type-name text (§2023:13.18.57.2 Format 1), or null. The
     /// slot is a <c>cobolWord</c>, the word set of the TYPEDEF entry's own <c>dataName</c>.</summary>
     public static string? TypeRefName(this Core.DataDescriptionClauseContext ctx) => ctx.typeClause()?.cobolWord()?.GetText();
 
@@ -75,15 +73,14 @@ public static class DataDescriptionCst
     public static Core.DataReferenceContext? SameAsTarget(this Core.DataDescriptionClauseContext ctx) => ctx.sameAsClause()?.refDataReference1;
 
     /// <summary>The REDEFINES clause's operand as written: the whole <c>dataReference</c>, or null. Never its
-    /// text: <c>GetText()</c> glues <c>A OF G</c> into the one word <c>AOFG</c>, which resolved to an unrelated item
+    /// text: <c>GetText()</c> glues <c>A OF G</c> into the one word <c>AOFG</c>, which could resolve to an unrelated item
     /// of that name. The binder screens the shape (§2023:13.18.44.3 SR5/SR6) and resolves the base
     /// data-name.</summary>
     public static Core.DataReferenceContext? RedefinesTarget(this Core.DataDescriptionClauseContext ctx) => ctx.redefinesClause()?.dataReference();
 
-    // (The canonical USAGE keyword text and the VALUE-operand normalization stay in DataBinder's shared
-    // UsageKeyword / ExtractValue helpers, reused by both BindEntry and ReportSectionBinder.cs, so the façade does
-    // not fork a second copy of that computation. This clause façade exposes only the leaf text reads BindEntry
-    // migrated in Group C; the report-writer partial migrates in P7.)
+    // (The canonical USAGE keyword text and the VALUE-operand normalization stay in the binder
+    // (UsageClauseRules.UsageKeyword and ValueClauseReader.ExtractValue), so these members do not fork a second copy
+    // of that computation: they expose only leaf text reads.)
 
     // (The OCCURS fixed bounds are not a pure text read: each `integerOperand` is an integer literal OR an
     // integer constant-name (ISO §2023:13.10.3 SR2), and resolving the latter needs the binder's compile-time
@@ -91,7 +88,7 @@ public static class DataDescriptionCst
 
     /// <summary>The OCCURS INDEXED BY index-names, in order (empty when absent): §2023:13.18.38.2's
     /// <c>{ index-name-1 } …</c>, each a single word (<c>indexNameList</c>), so the text of one is exactly the name
-    /// declared. It was a <c>dataReference</c>'s glued text, and <c>IX OF G</c> declared <c>IXOFG</c>.
+    /// declared.
     /// The caller keeps the <c>INDEXED()</c> presence guard raw.</summary>
     public static IReadOnlyList<string> IndexNames(this Core.DataDescriptionClauseContext ctx)
     {

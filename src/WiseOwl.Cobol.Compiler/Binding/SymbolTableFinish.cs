@@ -13,14 +13,14 @@ using WiseOwl.Cobol.Runtime.IO;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The FINISHING OF THE SYMBOL TABLE: once the data binding is frozen, the
+/// The finishing of the symbol table: once the data binding is frozen, the
 /// entries the bind made (<see cref="EntryStore"/>: each name entered where the binder declared it) are written into one
 /// <see cref="SymbolTableWriter"/>, element by element in the order the elements are written, and the plain-valued
 /// <see cref="SymbolTableSnapshot"/> the listing reads is made. It is binder-side and below the backend seam: no backend input names it.
 /// <para>It reads the entries the bind made, never declares a name a second time: an entry's class, name and position are the
-/// bind's, and its attributes are read off its symbol once the bind is finished (section 6.6). Every entry of a data description entry
+/// bind's, and its attributes are read off its symbol once the bind is finished. Every entry of a data description entry
 /// (its data-name or FILLER, its condition-names, index-names, CAPACITY register and a type declaration's type-name) is the bind's too,
-/// made where the binder declares it (<c>DataNames.EnterDataItem</c>, <c>EnterConditionName</c>); the
+/// made where the binder declares it (<c>DataNames.EnterDataItem</c>, <c>ConditionNames.EnterConditionName</c>); the
 /// walk of the frozen forest only places each in the order a record is written, and a drift between the bind's position and the
 /// record's fails loudly (<see cref="DeclareEntered"/>).</para>
 /// </summary>
@@ -214,8 +214,7 @@ internal static class SymbolTableFinish
     private static SymbolPosition WrittenAt(DataItem item) => PositionOf(item.ReferenceSite.DeclaredAt);
 
     /// <summary>The listed .NET type of an index-name's cell: the <c>long</c> the record struct
-    /// and a method declare every INDEXED BY cell as (<c>IndexDeclaration.Cell</c>). It was spelled through a second, test-only
-    /// derivation of the carrier type off <see cref="StorageForm"/>, deleted with it.</summary>
+    /// and a method declare every INDEXED BY cell as (<c>IndexDeclaration.Cell</c>).</summary>
     private const string IndexCellNativeType = "long";
 
     private static SymbolPosition PositionOf(WiseOwl.Cobol.Editions.DiagnosticCursor at) => new(at.Line, at.Column);

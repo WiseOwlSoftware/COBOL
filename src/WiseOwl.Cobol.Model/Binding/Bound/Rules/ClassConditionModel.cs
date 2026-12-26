@@ -10,21 +10,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 /// The ISO §2023:8.8.4.4.2 class-condition alternatives and their §2023:8.8.4.4.3 operand rules, written down once.
 /// </summary>
 /// <remarks>
-/// <para>The general format prints FOURTEEN alternatives in one brace group (the printed page was rendered:
-/// PDF page 224 / printed 194, every keyword alternative underlined, alphabet-name-1 and class-name-1 not,
-/// no choice indicator, so exactly one is selected). Which of them this compiler offers is a grammar question
+/// <para>The general format prints fourteen alternatives in one brace group (printed page 194: every keyword
+/// alternative underlined, alphabet-name-1 and class-name-1 not, no choice indicator, so exactly one is selected). Which of them this compiler offers is a grammar question
 /// (<c>classConditionName</c> in <c>Core/CobolExpressions.g4</c>); which operand each admits is this table, and adding
 /// an alternative is a row here plus a grammar alternative plus a renderer arm, never a new screen.</para>
-/// <para>it replaced three partial copies. The alternatives were enumerated in the
-/// <c>classConditionName</c> grammar rule AND in a second grammar rule <c>classCondition</c> (whose list carried
-/// ALPHANUMERIC, which §2023:8.8.4.4.2 does not offer at all, and omitted BOOLEAN, class-name-1 and
-/// alphabet-name-1), and the kind was decoded in <c>ClassConditionBinder.BindClassConditionOn</c> AND again in
-/// <c>EvaluateBinder.SubjectAsCondition</c>. The operand SCREEN was a third partial: it returned early unless
-/// the operand's category was boolean, so §2023:8.8.4.4.3 SR1 ("Identifier-1 shall not reference a data item of
-/// class index, message-tag, object, or pointer") was never asked, and <c>IF IX IS NUMERIC</c> over a USAGE
-/// INDEX item compiled clean and printed TRUE, answering a class question about a class-INDEX item as though
-/// its class were numeric (§2023:13.18.60.4 GR10: "The class and category of an index data item are index").</para>
-/// <para>ALL FOURTEEN are offered. The seven COBOL-2014 numeric-content alternatives (FARTHEST-FROM-ZERO,
+/// <para>SR1 ("Identifier-1 shall not reference a data item of class index, message-tag, object, or pointer")
+/// is asked of every alternative: a USAGE INDEX item is of class index (§2023:13.18.60.4 GR10: "The class and
+/// category of an index data item are index"), so <c>IF IX IS NUMERIC</c> over one is refused.</para>
+/// <para>All fourteen are offered. The seven COBOL-2014 numeric-content alternatives (FARTHEST-FROM-ZERO,
 /// FLOAT-INFINITY, FLOAT-NOT-A-NUMBER[-quiet|-signaling], IN-ARITHMETIC-RANGE and NEAREST-TO-ZERO) are
 /// seven rows over two rules (SR6, SR7), which is what makes them one mechanism and not seven.</para>
 /// </remarks>
@@ -106,7 +99,7 @@ internal static class ClassConditionModel
     /// <see cref="PicInfo"/> at all) and <see cref="OperandClass.ClassOf"/> is the §2023:8.5.2.1 Table-2
     /// classifier, which answers for the operand shapes that are not a plain data-item reference (an index-NAME,
     /// an intrinsic of §2023:15.2 GR6's index class, the NULL predefined address). Neither alone is total, and a
-    /// hand-written class list beside them would be the third copy this table exists to prevent.</para>
+    /// hand-written class list beside them would be another copy of the rule.</para>
     /// <para>The strongly-typed-group arm keeps its own catalog entry (the COBOL1533 strong-typing family,
     /// which is split by rule); the class and variable-length-group arms share this one. SR1 is therefore one
     /// rule reported through two codes, stated here so it is not re-argued.</para></summary>
@@ -129,15 +122,15 @@ internal static class ClassConditionModel
 
     /// <summary>Whether <paramref name="rule"/> is broken by a data-item operand whose operand category and USAGE are
     /// <paramref name="operand"/>'s.
-    /// <para>The category is the operand's, NOT ITS BASE item's (the screen has the same rule): the caller
+    /// <para>The category is the operand's, not its base item's (the screen has the same rule): the caller
     /// reads it through the one operand-category reader, so a reference-modified slice is category alphanumeric
     /// (national when its usage is national) per §2023:8.4.3.3.4 GR6c while keeping its item's usage per GR6's
     /// opening sentence ("the same class, category, and usage as that defined for identifier-1, except that…").
-    /// The screen does not read the BASE item's picture: <c>IF NUM (1:2) IS ALPHABETIC</c> would be refused under SR4
+    /// The screen does not read the base item's picture: <c>IF NUM (1:2) IS ALPHABETIC</c> would be refused under SR4
     /// as though the slice were category numeric.</para>
     /// <para>A null argument is a shape the rule cannot classify (an operand that is not a data-item reference,
-    /// an ordinary group's usage) and fails OPEN for the NEGATIVE rules, SR3/SR4/SR5/SR8 exist to reject what
-    /// they name, never what this compiler cannot classify. The two POSITIVE rules (SR6, SR7) name what the
+    /// an ordinary group's usage) and fails open for the negative rules: SR3/SR4/SR5/SR8 exist to reject what
+    /// they name, never what this compiler cannot classify. The two positive rules (SR6, SR7) name what the
     /// operand shall be, so a data item whose category is known and is not that fails them: an alphanumeric
     /// group is category alphanumeric (§2023:8.5.2.1) and has no standard floating-point usage.</para>
     /// <para><c>Function</c> marks an intrinsic function-identifier operand, for SR3's second sentence
@@ -175,10 +168,8 @@ internal static class ClassConditionModel
 
     /// <summary>The diagnostic code, the clause reference and the rule's own words for
     /// <paramref name="rule"/>: declared beside the predicate that tests it, so a message can never name a
-    /// rule the predicate does not test and a code can never outlive its rule (a citation
-    /// that passes <c>--check</c> while pointing at the wrong rule is the failure mode).
-    /// <para>Every operand rule has its own code: SR4 and SR8 once shared COBOL0844, the
-    /// arithmetic-operand rule of §2023:8.8.1.1, which the catalogue row named.</para></summary>
+    /// rule the predicate does not test and a code can never outlive its rule.
+    /// <para>Every operand rule has its own code.</para></summary>
     public static DiagnosticMessage Wording(ClassOperandRule rule, string of, EditionInfo edition) => rule switch
     {
         ClassOperandRule.NotBooleanNumericOrNumericEdited => DiagnosticArms.ClassConditionAlphabeticCategory.AlphabeticAlphabeticLowerAlphabeticUpperClass.With(of),

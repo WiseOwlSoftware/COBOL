@@ -28,19 +28,19 @@ internal sealed class StandardCompareBinder(BinderContext ctx, IntrinsicArgument
     /// <remarks>
     /// The walk is positional, and the three-argument form is the only ambiguous one. §2023:15.85.2 prints two
     /// bracketed optionals in a fixed order with no choice indicators, so §2023:5.2.6 makes them positional: with four
-    /// arguments written, position 3 IS ordering-name-1 and position 4 IS argument-4, and a position-3 operand
+    /// arguments written, position 3 is ordering-name-1 and position 4 is argument-4, and a position-3 operand
     /// that is not a declared ordering-name is a form violation (COBOL1663). With three, position 3 is either
     /// one, and only §2023:15.85.3 can decide (r5's "shall be associated with a cultural ordering table in the ORDER
     /// TABLE clause" versus r6's "positive nonzero integer") so a bare word that names a declared ordering-name
     /// is that name and anything else is argument-4.
-    /// <para>A bare word is not automatically a NAME. §2023:15.3 type 6 admits "an integer data item", so
+    /// <para>A bare word is not automatically a name. §2023:15.3 type 6 admits "an integer data item", so
     /// <c>FUNCTION STANDARD-COMPARE(A B WS-LEVEL)</c> is legal COBOL with WS-LEVEL a data-name; keying the
     /// ordering-name arm on "is a bare word" rather than on "is a DECLARED ordering-name" would reject it.</para>
-    /// <para>and a declared ordering-name may be another element's. A contained program or a
+    /// <para>A declared ordering-name may also be another element's. A contained program or a
     /// method sees the ORDER TABLE names its container declares, and "a source element's reference to such a name,
     /// even when it is a different type of user-defined word, is to the item which that source element describes"
     /// (§2023:8.4.6.1). So in the two positions that admit argument-4 (position 3 of the three-argument form, position 4
-    /// of the four-argument form), the referring element's own item of that spelling is asked FIRST, and only the
+    /// of the four-argument form), the referring element's own item of that spelling is asked first, and only the
     /// ordering-name reading records the §2023:8.3.2.2 use. In one element the two cannot coexist (COBOL2692 at the
     /// second declaration), so the probe changes no answer there.</para>
     /// </remarks>
@@ -91,9 +91,9 @@ internal sealed class StandardCompareBinder(BinderContext ctx, IntrinsicArgument
             // §2023:15.85.3 AR6: "Argument-4, if specified, shall be a positive nonzero integer." Decidable here only
             // for a literal; a data item's value is a run-time fact, and §2023:15.85.4 RV2 owns the outcome of a level
             // the ordering table does not define (EC-ORDER-NOT-SUPPORTED).
-            // Read through the one integer-literal reader: a long.TryParse refused a 20-to-31-digit
-            // POSITIVE level as "not a positive nonzero integer", a false sentence; the level beyond the table's
-            // highest is §2023:15.85.4 RV2's run-time outcome.
+            // Read through the one integer-literal reader, which handles literals too long for a long (a positive
+            // 20-to-31-digit level is still a positive nonzero integer); a level beyond the table's highest is
+            // §2023:15.85.4 RV2's run-time outcome.
             if (level is BoundNumericLiteral { Text: { } text }
                 && (!HostIntegers.TryHostValue(text, out int n) || n <= 0))
                 return Malformed($"argument-4 is {text}, which is not a positive nonzero integer "

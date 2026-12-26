@@ -28,15 +28,15 @@ internal sealed class ReferenceUniqueness(DataBinder data)
     /// (<paramref name="ambiguityReported"/> says which of the two a null is).
     /// <para>A name class supplies words, never its own verdict. The report-group funnel
     /// (<c>ReportGroupResolution.Resolve</c>) and the sum-counter resolution (<c>CounterResolver.SumCounterFamilyFor</c>) do not count
-    /// their candidates and word the ambiguity themselves, which would give an error at every option setting, a citation of their own, and a
-    /// <c>--permissive</c> reference two WORKING-STORAGE items share resolving while one a report group shared stays refused. Each
-    /// builds its candidate set and hands it here with an <paramref name="wording"/> (its descriptor, its noun, the homonyms it names
+    /// their candidates and word the ambiguity themselves: that would give an error at every option setting, a citation of their own, and a
+    /// <c>--permissive</c> reference two WORKING-STORAGE items share resolving while one a report group shares stays refused. Instead
+    /// each builds its candidate set and hands it here with a <paramref name="wording"/> (its descriptor, its noun, the homonyms it names
     /// and the qualifier that resolves them); the count, the edition's rule and the disposition are this method's alone, and
     /// <c>QualifiedNameClassDriftTests</c> holds every site the register names to calling it.</para>
-    /// <para>the verdict does not depend on whether it is reported. <paramref name="report"/> false asks the same
-    /// question silently, a probe (R30 purity), or a written reference whose report another binder
+    /// <para>The verdict does not depend on whether it is reported. <paramref name="report"/> false asks the same
+    /// question silently, for a probe that must report nothing, or for a written reference whose report another binder
     /// already made (SET classifies its operand, then binds it), and returns exactly what the reporting ask
-    /// returns. Otherwise the index-name resolver would answer a
+    /// returns. Were it otherwise, the index-name resolver would answer a
     /// second ask of an ambiguous <c>--permissive</c> reference "failed" instead of the first-declared index, so the
     /// backend would receive an inert occurrence number as an assignment target (CS0131).</para></summary>
     internal T? UniqueOrReportAmbiguous<T>(NameCandidates<T> candidates, string clauseFace, string written,
@@ -79,7 +79,7 @@ internal sealed class ReferenceUniqueness(DataBinder data)
         quals.Count == 0 ? name : name + " OF " + string.Join(" OF ", quals);
 
     /// <summary>The other half of the §2023:8.4.2.2.1 uniqueness count of a condition-name reference: does
-    /// the written reference ALSO name a switch-status condition-name (§2023:12.3.7.4 GR2) declared in the same source element
+    /// the written reference also name a switch-status condition-name (§2023:12.3.7.4 GR2) declared in the same source element
     /// as the level-88 <paramref name="matches"/> it reaches? A switch's condition-name and a level-88 are the same type
     /// of user-defined word (§2023:8.3.2.2.4), so declaring both is legal, but two items of one element sharing a spelling
     /// are non-unique: "Qualification of a user-defined name is required unless … No other name has the identical
@@ -98,7 +98,7 @@ internal sealed class ReferenceUniqueness(DataBinder data)
         && dref.cobolWord()?.GetText() is { } name
         && _d.Symbols.Configuration.SwitchConditionDepth(name) == _d.Forests.State.Forest.DeclaringDepth(matches[0].Parent);   // matches is one tier (NearestDeclaring)
 
-    /// <summary>The one refusal of a switch condition-name reference a data item RIVALS, AT COBOL-85: condition-names,
+    /// <summary>The one refusal of a switch condition-name reference that a data item rivals, at COBOL-85: condition-names,
     /// data-names and record-names are one disjoint set (§1985:IV.4.2.2.1.1) and a switch's status name takes no qualifier, so a reference
     /// <paramref name="written"/> to a spelling that <paramref name="rivals"/> data items also bear (<see cref="SymbolTable.DataItemsRivalingSwitch"/>,
     /// zero at every later edition, where the pair is refused at declaration, COBOL2692) is nonunique (§1985:IV.4.3.8.1 SRL2.1). Every

@@ -6,9 +6,8 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-// The CORRESPONDING bound nodes (the binder half moved to
-// Binding/Procedure/Verbs/CorrespondingBinder.cs; these types stay here, consumed by the emitter,
-// BoundStores, UsageCollectionPass, the EC categorizer, and the source-generated visitor).
+// The CORRESPONDING bound nodes, made by Binding/Procedure/Verbs/CorrespondingBinder.cs and consumed by the emitter,
+// BoundStores, UsageCollectionPass, the EC categorizer, and the source-generated visitor.
 
 /// <summary>The verb a CORRESPONDING statement expands into per-pair implied statements
 /// (ISO §2023:14.9.25.2 MOVE Format 2 / §2023:14.9.2.2 ADD Format 3 / §2023:14.9.44.2 SUBTRACT Format 3).</summary>
@@ -38,11 +37,11 @@ public sealed record CorrespondingPair(Place Source, Place Target)
     public bool? NativeArithmeticOperation { get; init; }
 }
 
-/// <summary>A MOVE/ADD/SUBTRACT CORRESPONDING statement, expanded at bind time into its corresponding pairs in D1
+/// <summary>A MOVE/ADD/SUBTRACT CORRESPONDING statement, expanded at bind time into its corresponding pairs in the first group's
 /// declaration order (§2023:14.7.6, "the order in which the elements in the group data item immediately following
 /// CORRESPONDING are specified"). <paramref name="Rounding"/> is the statement's one rounded-phrase mode, applied
 /// to every pair store (§2023:14.9.2.2/§2023:14.9.44.2, a single rounded-phrase after the receiving group); MOVE carries
-/// <see cref="CobolRounding.Truncation"/>. <paramref name="Rounded"/> says whether that phrase is written (<see cref="Receiver.Rounded"/>). <paramref name="SizeError"/> is STATEMENT-level (§2023:14.7.6): one latching
+/// <see cref="CobolRounding.Truncation"/>. <paramref name="Rounded"/> says whether that phrase is written (<see cref="Receiver.Rounded"/>). <paramref name="SizeError"/> is statement-level (§2023:14.7.6): one latching
 /// flag across all checked pair stores, one phrase dispatch after every pair completes, the NOT branch suppressed
 /// when any pair erred, never a per-pair phrase.</summary>
 public sealed record BoundCorresponding(

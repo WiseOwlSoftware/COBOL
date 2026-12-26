@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// The DEFAULT lexer mode is used (no list region) (§2023:7.3.6 has no argument juxtaposition, so <c>1 - 2</c>
 /// is subtraction) and the <see cref="ZeroTokenRewriter"/> is applied so a figurative <c>ZERO</c> in an arithmetic
 /// operand becomes <c>ZERO_ARITH</c> (which the evaluator then rejects under §2023:7.3.3 SR10). The operand parses at the
-/// newest edition (<see cref="EditionInfo.Latest"/>): the whole-<c>&gt;&gt;</c>-facility introduction gate below
-/// 2002 is tracked separately (ledger C15). A comma or semicolon ending the operand is a syntax error (§2023:7.3.3 SR3: only
+/// newest edition (<see cref="EditionInfo.Latest"/>): this parse does not gate the introduction of the
+/// <c>&gt;&gt;</c> facility itself (COBOL 2002). A comma or semicolon ending the operand is a syntax error (§2023:7.3.3 SR3: only
 /// space characters and an inline comment may follow a directive). Any syntax error becomes a loud <see langword="null"/>: a partial
 /// parse is never evaluated.
 /// </summary>
@@ -62,8 +62,8 @@ public static class DirectiveExpressionFragment
 
     /// <summary>A compilation-variable-name is a user-defined word of the compile edition (§2023:8.3.2.2), so a word that
     /// edition's §2023:8.9 leaves free is a name here even where the lexer has a keyword for it: DEBUGGING, reserved to
-    /// COBOL-2002 and free from 2014, is a compilation variable in <c>&gt;&gt;IF DEBUGGING = 1</c> (it was
-    /// COBOL1619 "malformed", while <c>&gt; &gt; DEFINE DEBUGGING</c> was accepted). No declaration in the text marks it, so
+    /// COBOL-2002 and free from 2014, is a compilation variable in <c>&gt;&gt;IF DEBUGGING = 1</c>, as it is in
+    /// <c>&gt;&gt;DEFINE DEBUGGING</c>. No declaration in the text marks it, so
     /// the parse frees it as the reservation gate does a word its keyword reading cannot parse
     /// (<see cref="FragmentParse.Parse{T}"/>'s <c>wordsFreeAt</c>).</summary>
     private static T? Parse<T>(string text, EditionInfo edition, System.Func<CobolParserCore, T> rule, bool operandList = false) where T : class =>

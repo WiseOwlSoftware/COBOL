@@ -101,14 +101,15 @@ internal sealed class ModuleMemberChecks(DeclaredTypes types, string? selfType, 
         if (enclosing is not { IsReadOnly: true } || isLambda || receiver is not Load { Place: ThisPlace } || method.IsStatic || DeclarationOf(method.DeclaringType) is not { } decl) return;
         if (decl.AutoProperties.Any(p => p.SetterName == method.Name)) report(at, $"D20: the readonly method '{enclosing.Name}' calls the setter {method.Name} through this");
         else if (decl.AutoProperties.Any(p => p.GetterName == method.Name)) return;
-        // a get-only property's getter is no readonly member either: the node set states none (PropertyDecl), so C# would copy for it too
+        // a get-only property's getter counts as not readonly here: PropertyDecl holds no readonly flag, although the C# printer writes a record struct's instance
+        // property as readonly, so this check is stricter than C#
         else if (decl.Methods.Concat(decl.Properties.Where(p => p.ExplicitInterface is null).Select(EmitDeclarationChecker.Getter)).Any(m => m.Name == method.Name && !m.IsStatic && !m.IsReadOnly && m.Parameters.Length == method.ParameterTypes.Length
             && m.Parameters.Zip(method.ParameterTypes).All(x => EmitTypeText.Same(x.First.SignatureType, x.Second))))
             report(at, $"D20: the readonly method '{enclosing.Name}' calls the instance method {method.Name} through this, which is not readonly");
     }
 
     /// <summary>A constructor of a module type is one it declares (<see cref="ConstructorDecl"/>, by its parameter types), or, when it declares none, the parameterless one C# gives
-    /// a sealed class or a record struct; a static class has none.</summary>
+    /// a class or a record struct; a static class has none.</summary>
     public void Ctor(EmitNode at, CtorRef ctor)
     {
         if (DeclarationOf(ctor.DeclaringType) is not { } decl) return;

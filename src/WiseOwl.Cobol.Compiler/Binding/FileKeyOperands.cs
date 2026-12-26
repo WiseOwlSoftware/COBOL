@@ -59,9 +59,9 @@ internal static class FileKeyOperands
                     file.RelativeKeyAt, edition, Refused: file.RelativeKeyRefused);
                 break;
             case FileKeyRole.Entry:
-                // Exactly one, with no name and no item: the ENTRY is the subject, and the rows on this role
+                // Exactly one, with no name and no item: the entry is the subject, and the rows on this role
                 // read the FileModel. The cursor is the entry's own, which is where a rule about the entry's
-                // FORMAT has to report, no single clause is the violation.
+                // format has to report: no single clause is the violation.
                 yield return new FileKeyOperand(role, "file control entry", null, null, file.EntryAt, edition);
                 break;
             case FileKeyRole.ClauseBeyondAssign:

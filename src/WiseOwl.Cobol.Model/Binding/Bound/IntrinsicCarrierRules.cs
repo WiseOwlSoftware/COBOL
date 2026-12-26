@@ -9,14 +9,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>
 /// <b>The intrinsic carrier rules two layers ask</b>: which carrier a numeric function's
-/// value is computed on is decided by <see cref="FunctionCarrierLaw"/>, which <c>IntrinsicRenderer.RenderNum</c> (compiler.codegen) and the
+/// value is computed on is decided by <see cref="FunctionCarrierLaw"/>, which <c>IntrinsicRenderer.RenderNum</c> (in the lowering) and the
 /// bind-time lane walk (<see cref="FunctionValueLane"/>, which describes the §2023:14.9.25.4 GR1 intermediate result item) both ask.
 /// The facts it reads are pure functions of a function's identity and of operand digit bounds, so they live in the
-/// layer both may reach (compiler.codegen reaches compiler.bound, compiler.binding
-/// reaches compiler.bound, and neither reaches the other): written once, never restated by either side.
+/// assembly both may reach (the lowering and the binder each reference this one, and neither references the other): written once,
+/// never restated by either side.
 /// <para>Which facts a function has is its <see cref="NumericProfile"/> row, one per <see cref="IntrinsicFunction"/>; the rules here take the
-/// <see cref="ValueShape"/> of that row. The runtime body a back end calls is the back end's (DESIGN-backend-abstraction.md §1.2 bullet 2): a
-/// second one asks these rules of the same function and spells its own call.</para>
+/// <see cref="ValueShape"/> of that row. The runtime body a back end calls is the back end's own choice: a second back end asks these rules
+/// of the same function and spells its own call.</para>
 /// </summary>
 internal static class IntrinsicCarrierRules
 {
@@ -112,13 +112,13 @@ internal static class IntrinsicCarrierRules
     ///   <item>a list whose binary64 arguments are of two kinds (<paramref name="anyFloatItem"/> and <paramref name="anyApproximation"/>):
     ///         a float item's content lands by its exact binary value, an engine's approximation by its shortest decimal, and
     ///         which argument is selected is a run-time fact, so the double the float lane would return cannot say which landing it is
-    ///         owed (<c>MAX (ZF FUNCTION EXP10 (-6))</c> into <c>PIC 9V9(6)</c> stored 0.000000, the exact binary expansion of the
-    ///         approximation, where its decimal is 0.000001). On the exact lane each argument enters as its own kind
+    ///         owed (for <c>MAX (ZF FUNCTION EXP10 (-6))</c> into <c>PIC 9V9(6)</c> the float lane would store 0.000000, from the exact
+    ///         binary expansion of the approximation, where its decimal is 0.000001). On the exact lane each argument enters as its own kind
     ///         (<c>CobolExact.FromBinary64</c>, <c>CobolExact.FromApproximation</c>) and the selected one lands as that kind.</item>
     /// </list>
     /// A list of one kind of binary64 stays on the float lane: its content is the double. So does an even-count MEDIAN of two kinds
     /// (<paramref name="meanOfMiddlePair"/>): the mean of the two middle values is a NEW value, evaluated as its
-    /// equivalent expression is (§2023:15.4.1) in binary64 beside a float item, where the exact lane landed it one binary64 low. A mixed
+    /// equivalent expression is (§2023:15.4.1) in binary64 beside a float item, where the exact lane would land it one binary64 low. A mixed
     /// even list keeps the exact lane because which values are the middle pair is a run-time fact: its body
     /// (<c>StatisticalFunctions.MedianExact</c>) forms the binary64 mean when a middle value is binary64 and the
     /// exact mean when both are fixed-point (a binary64 elsewhere in the list is not an operand of the mean).
@@ -127,8 +127,8 @@ internal static class IntrinsicCarrierRules
         bool meanOfMiddlePair) =>
         anyBinary64 && (!allBinary64 || (!meanOfMiddlePair && anyFloatItem && anyApproximation));
 
-    /// <summary>Is the value of the call of <paramref name="function"/> over <paramref name="arguments"/> the arithmetic MEAN of the two middle arguments and not a selected argument
-    ///? True for MEDIAN over an even count of arguments (§2023:15.61.4 RV2). A table(ALL) argument stands for as many
+    /// <summary>Is the value of the call of <paramref name="function"/> over <paramref name="arguments"/> the arithmetic mean of the two middle
+    /// arguments and not a selected argument? True for MEDIAN over an even count of arguments (§2023:15.61.4 RV2). A table(ALL) argument stands for as many
     /// arguments as its ranges hold (<see cref="TableAllPlace.StaticCount"/>, the product of a fixed OCCURS's counts), so a list of
     /// fixed tables has a bind-time count and a bind-time parity. A table(ALL) over an OCCURS DEPENDING or dynamic-capacity range has a
     /// run-time count (<see cref="CountIsRunTime"/>): the parity is not a bind-time fact, so this answers false and the list is
@@ -198,11 +198,12 @@ internal static class IntrinsicCarrierRules
         // An argument of unknown bound leaves the carrier when the alignment shifts any argument (the function arm of
         // NumericRenderer.CombineAdditive). Such an argument (FUNCTION INTEGER (D), a windowed read) is bounded by its
         // 16-byte carrier's PicInfo.CarrierDigitBound = 39 digits, past the Int128's 38 whatever the shift is, and the native arm's
-        // alignment ended the run unit (EC-SIZE-OVERFLOW) for a value its receiver holds: SUM (FUNCTION INTEGER (D) F) of
-        // 1000000000000000001 and 1.01. With NO shift the alignment is the identity and only the sum can leave the carrier, the
-        // documented size error (DOC-A.1-179 (1)); the native arm keeps that list, as it did.
-        // Such a list is not taken by the SDIDI's 34-digit image (which would round a 36-digit sum the Int128 lane held whole): the renderer evaluates it on the exact family's whole value (StatisticalFunctions.SumWhole and siblings). The rule is the
-        // exact additive's own (NumericLanes.AlignmentLeavesLane); a run-time-scaled operand is taken to shift.
+        // alignment would end the run unit (EC-SIZE-OVERFLOW) for a value its receiver holds: SUM (FUNCTION INTEGER (D) F) of
+        // 1000000000000000001 and 1.01. With no shift the alignment is the identity and only the sum can leave the carrier, the
+        // documented size error (DOC-A.1-179 (1)); the native arm keeps that list.
+        // A list that does leave the carrier is not taken by the SDIDI's 34-digit image (which would round a 36-digit sum): the renderer
+        // evaluates it on the exact family's whole value (StatisticalFunctions.SumWhole and siblings). The rule is the exact additive's own
+        // (NumericLanes.AlignmentLeavesLane); a run-time-scaled operand is taken to shift.
         if (xs.Any(x => x.Unbounded))
             return NumericLanes.AlignmentLeavesLane(xs.Any(x => x.Scale != s || x.RunTimeScaled),
                 xs.Max(x => NumericLanes.DigitBound(new ExactFacts(NumericLane.Scaled, x.Scale, x.Digits, null)) + (s - x.Scale)));
@@ -213,14 +214,14 @@ internal static class IntrinsicCarrierRules
         // unknown number of elements, so it is charged nine more digits); the function's value is bounded by the sum of
         // the magnitudes it adds: every argument for SUM, the two largest for RANGE, and those two times ten
         // for MEDIAN and MIDRANGE (added, then halved through ×10). `9(29)` beside `V9(9)` is 38 + 9 digits of two
-        // values whose sum is 1.0000000010e38, the Int128 carrier holds it, and the old "widest + digits of n"
-        // allowance sent it to the SDIDI, which keeps 34 digits.
+        // values whose sum is 1.0000000010e38, which the Int128 carrier holds; an allowance of "widest plus digits of n"
+        // would send it to the SDIDI, which keeps 34 digits.
         var bounds = xs.Select(x => Pow10Bound(x.Digits + (s - x.Scale) + (x.TableAll && !addsNothing ? 9 : 0))).ToList();
         // An argument whose aligned bound is past UInt128 may leave the carrier by itself, whatever the function adds: the
         // native arm aligns every argument (AlignedArgs), so that one alignment already escapes. It is answered here, before
         // the largest terms are chosen, because an unbounded term is not the largest to an ordering: OrderByDescending puts
-        // null LAST, so RANGE(BIG FR th) with BIG a 31-digit item and FR scale 18 would take the two bounded terms, prove a fit
-        // and keep the native arm, which raises EC-SIZE-OVERFLOW for a value its receiver holds (a witness whose legs
+        // null last, so RANGE(BIG FR th) with BIG a 31-digit item and FR scale 18 would take the two bounded terms, prove a fit
+        // and keep the native arm, which raises EC-SIZE-OVERFLOW for a value its receiver holds (a test whose cases
         // each have two such arguments would not show it).
         if (bounds.Any(t => t is null)) return true;
         var terms = bounds.Select(t => t!.Value).OrderByDescending(t => t).ToList();

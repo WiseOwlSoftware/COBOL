@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// rightmost character position of the program-text area", Annex A.1 item 158): the non-blank text a line carries past margin
 /// R, which the reference format drops because it is not program text. The compiler is right to drop it, but a statement that
 /// ran past the margin then ends early, and the parse fails at the NEXT token, or at a word the margin cut in two, with nothing
-/// pointing at the truncation; the cut is the evidence a diagnostic of that syntax error cites (<c>CobolErrorListener</c>).
+/// pointing at the truncation; the cut is the evidence a diagnostic of that syntax error cites (<c>SyntaxErrorCauseNotes</c>).
 /// <para>Only a cut that may have been program text is a cut: a line whose text past margin R is blank has none, and neither does
 /// a line whose program-text area ends in an inline comment (§2023:6.3.7.3: "All characters following the floating comment
 /// indicator up to margin R are comment-text", so what follows margin R is the rest of the comment) or a comment line. The
@@ -54,7 +54,7 @@ public readonly record struct MarginRCut(int Column, int LastProgramTextPosition
     public const int MaxDroppedShown = 24;
 
     /// <summary>What was cut, as the one sentence both diagnostics that name a cut say it (the note beside a syntax error,
-    /// <c>CobolErrorListener</c>, and the warning for a cut inside a token that still parses, <c>MarginRCutScreen</c>):
+    /// <c>SyntaxErrorCauseNotes</c>, and the warning for a cut inside a token that still parses, <c>MarginRCutScreen</c>):
     /// where the program text ended, what lies past it and that the format ignored it (ISO §2023:6.3.1).
     /// A line whose program-text area is blank has no "end" to name: all of its text lies past margin R. The
     /// rule it cites is the margin's own in <paramref name="edition"/> (§2023:6.3.1; §1985:IV.7.2 at COBOL-85: Area B "terminates

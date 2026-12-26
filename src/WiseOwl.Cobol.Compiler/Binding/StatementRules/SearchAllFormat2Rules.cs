@@ -34,7 +34,7 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// <para>it is a compile-time model and it is not put on the bound node. Nothing at run time would consume it:
 /// §2023:14.9.37.4 GR9 leaves the search technique to the implementor ("A non serial type of search operation may take
 /// place"), and this implementation's scan is serial, so a field on <c>BoundSearch</c> would be exactly the
-/// write-only lookup (feedback_a_dead_lookup_is_also_unverified).</para>
+/// write-only lookup.</para>
 /// <para>and it is screened at bind, not in the grammar. The <c>searchAllWhenClause</c> rule carries the
 /// general <c>condition</c>, which is a superset of the closed operand shape Format 2 prints: the repo's
 /// parse-wide / bind-narrow doctrine (stated in <c>CobolExpressions.g4</c> in those words). Screening here is what
@@ -43,7 +43,7 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// <see cref="StatementPhraseRules.RejectStatementOperand"/> (COBOL1757, "an operand a statement's own syntax
 /// rules or general format do not admit"), never a fourth code; a parenthesized condition is refused the same way,
 /// because the printed Format 2 has no parenthesis in its WHEN or AND phrase.</para>
-/// <para>SR8 AND SR9 are rules about the subscript as written, "shall be subscripted by the first index-name
+/// <para>SR8 and SR9 are rules about the subscript as written, "shall be subscripted by the first index-name
 /// associated with identifier-1 … The index-name subscript shall not be followed by a '+' or a '–'", which the
 /// rendered C# index expression has already erased (an index-name and an integer item of the same value render
 /// identically, and <c>IX + 1</c> folds into the arithmetic). They are therefore asked of the raw subscript token
@@ -61,7 +61,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     /// <summary>Whether the edition in force states the two subscript sentences of Format 2 (§2002:14.8.34.2 SR6 and SR7): the
     /// index-name subscript "shall not be followed by a '+' or a '–'" and a condition-name "shall be subscripted by the first
     /// index-name"; §1985:VI.6.22.3 SR4 has neither. The edition edge is the one behaviour table's
-    /// (<see cref="DialectBehavior.SearchAllKeySubscriptSentences"/>, VCR row 7.91).</summary>
+    /// (<see cref="DialectBehavior.SearchAllKeySubscriptSentences"/>).</summary>
     private bool SubscriptSentencesApply =>
         DialectBehaviors.IsActive(DialectBehavior.SearchAllKeySubscriptSentences, data.Edition.DialectLevel);
 
@@ -470,7 +470,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     /// §2002:14.8.34.2 and of §2014:14.9.34.2; its SR12 and SR13 begin in 2014 (§2014:14.9.34.2 SR10 and SR11), so at 85 and
     /// 2002 those two cite the edition where they begin. The 1985 text holds Format 2's rules in three: §1985:VI.6.22.3 SR1
     /// (the KEY IS phrase), SR3 (Format 1's any conditional expression) and SR4 (every rule on the WHEN phrase's operands,
-    /// its unnumbered last paragraph included). Each locator was checked with <c>cite.py --check</c>. The citation comes back
+    /// its unnumbered last paragraph included). The citation comes back
     /// as a message prints it, through <see cref="EditionInfo.CiteRule"/> (ISO before a 2002, 2014 or 2023 rule, the bare
     /// 1985 one), as do <see cref="Format2"/> and <see cref="KeyOrderRule"/>: no message of this file designates
     /// a citation itself, so none can print one bare or doubly designated.</summary>

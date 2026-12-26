@@ -18,11 +18,11 @@ using Core = CobolParserCore;
 /// <summary>
 /// The statements of the asynchronous messaging facility (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE):
 /// one node per statement format (<see cref="BoundSendToServer"/>, <see cref="BoundSendResponse"/>, <see cref="BoundReceiveMessage"/>),
-/// each carrying its exception phrases, built once the statement's syntax rules have been asked. The screens run in the design's order: the name shape of
+/// each carrying its exception phrases, built once the statement's syntax rules have been asked. The screens run in this order: the name shape of
 /// every data-name operand (COBOL2024), SEND SR1 (literal-1), SEND SR4 and RECEIVE SR1 (message-tag items), RECEIVE SR3 (integer numeric), SEND SR3 and
 /// RECEIVE SR2 (the message area), then RAISING's exception-name through the one funnel (<see cref="EcNameResolution"/>). A statement that draws a refusal
 /// yields a refusal node, never a half-built one.
-/// <para>A SEND's FORMAT is assigned once (<see cref="ClassifySend"/>): §2023:14.9.38.2 prints the formats apart only by their operands and
+/// <para>A SEND's format is assigned once (<see cref="ClassifySend"/>): §2023:14.9.38.2 prints the formats apart only by their operands and
 /// their tail, and the grammar keeps one rule for both because which one a <c>SEND TO name FROM x</c> is depends on the declaration of <c>name</c>, which
 /// no parse alternative reads.</para>
 /// </summary>
@@ -79,7 +79,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBindContext ho
 
     /// <summary>Bind <c>SEND [TO] { literal-1 | message-server-name-1 | data-name-2 } FROM identifier-1 [RETURNING data-name-1 | RAISING …] [ON EXCEPTION …]
     /// [NOT ON EXCEPTION …] END-SEND</c> (ISO §2023:14.9.38.2) as the format <see cref="ClassifySend"/> assigns.
-    /// <para>The to operand is READ by the statement's FORMAT. A name after TO is <i>message-server-name-1</i> in Format 1, "the name of
+    /// <para>The to operand is read by the statement's format. A name after TO is <i>message-server-name-1</i> in Format 1, "the name of
     /// a message server run unit" (§2023:14.9.38.3 SR2), a processor-defined name that is no data item, so it is not resolved and an undefined one is no error, or
     /// <i>data-name-2</i> in Format 2, a message-tag data item (SR4), a data reference like any other.</para></summary>
     internal BoundStatement BindSend(Core.MessagingSendStatementContext s)
@@ -109,7 +109,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBindContext ho
             if (s.cobolWord() is { } exceptionName)
             {
                 // Format 2's RAISING EXCEPTION exception-name-1 (§2023:14.9.38.2) is a written exception-name, so it resolves through the one funnel every written
-                // name takes. §2023:14.9.38.3 has no level-3 rule, so no level-3 site is passed (a level-1 or level-2 name binds, DESIGN-message-control.md Q6).
+                // name takes. §2023:14.9.38.3 has no level-3 rule, so no level-3 site is passed (a level-1 or level-2 name binds).
                 using var atName = ctx.Edition.At(exceptionName);
                 if (EcNameResolution.TryResolve(ctx.Edition, exceptionName.GetText(), $"SEND RAISING EXCEPTION '{exceptionName.GetText()}'", out var info))
                     raising = info;
@@ -145,7 +145,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBindContext ho
         return bound;
     }
 
-    /// <summary>SEND SR1 on the LITERAL-1 operand, written or substituted (ISO §2023:14.9.38.3 SR1: "Literal-1 shall be an alphanumeric or national literal."). The
+    /// <summary>SEND SR1 on the literal-1 operand, written or substituted (ISO §2023:14.9.38.3 SR1: "Literal-1 shall be an alphanumeric or national literal."). The
     /// literal's own category is the question (a literal is no data item, so no lattice class is asked): a plain, hexadecimal or N"" literal passes, and so
     /// does a figurative constant, §2023:8.3.3.6.3 SR1 admits one "whenever 'literal' appears in a format" unless the literal is restricted to numeric, and this
     /// rule restricts it to alphanumeric or national, which a figurative constant is in an alphanumeric context. A numeric or
@@ -169,7 +169,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBindContext ho
         return null;
     }
 
-    /// <summary>SEND's identifier-1 IS ANY IDENTIFIER (ISO §2023:14.9.38.2; §2023:8.4.3.1.2 Format 1 is the function-identifier,
+    /// <summary>SEND's identifier-1 is any identifier (ISO §2023:14.9.38.2; §2023:8.4.3.1.2 Format 1 is the function-identifier,
     /// and Format 4 the inline method invocation; both are barred only from a receiving operand, §2023:8.4.3.2.3 SR1, §2023:8.4.3.4.3 SR1), so the operand is a <see cref="BoundOperand"/>: a data item's place, or a
     /// function's or method's value, as every other sending identifier is. SR3 asks about "the data description entries of
     /// identifier-1", which an intrinsic function's value has none of; every other identifier references an item with a description, a
@@ -279,7 +279,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBindContext ho
     /// per-format rule is asked of it.</summary>
     private enum SendFormat { ToMessageServer, MessageServerResponse, Unclassified }
 
-    /// <summary>The one place a written SEND is assigned its FORMAT. §2023:14.9.38.2 prints the two formats apart only by their operands and
+    /// <summary>The one place a written SEND is assigned its format. §2023:14.9.38.2 prints the two formats apart only by their operands and
     /// their tail: Format 1 is <c>TO { literal-1 | message-server-name-1 } FROM identifier-1 RETURNING data-name-1</c>, Format 2 <c>TO data-name-2 FROM
     /// identifier-1 [RAISING …]</c>. So the evidence of Format 1 is a literal-1 operand and a RETURNING phrase, and of Format 2 a RAISING phrase and a TO name
     /// that is a message-tag data item (§2023:14.9.38.3 SR4: data-name-2 "shall be the name of a message-tag data item"). Evidence for both is COBOL5488; evidence

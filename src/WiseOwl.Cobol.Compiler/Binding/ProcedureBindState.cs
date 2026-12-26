@@ -10,15 +10,16 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// a value slice is frozen when its phase ends and a fact set only grows, and each of these changes and changes back
 /// while one phase, ProcedureBound, walks the statements in order.
 /// <list type="bullet">
-/// <item>A scoped override (<see cref="Scoped{T}"/>): <see cref="Options"/>, the unit's OPTIONS model, which a method's
-/// own OPTIONS paragraph overrides for that method's sentences (ISO §2023:11.9.4 GR1).</item>
-/// <item>An ordered drain queue (<see cref="DrainQueue{T}"/>): <see cref="PendingPreOps"/> and
-/// <see cref="PropertyOps"/>, statement-scoped, a statement marks the queue when it starts binding and takes only the
+/// <item>A scoped override (<see cref="Scoped{T}"/>): for example <see cref="Options"/>, the unit's OPTIONS model, which a method's
+/// own OPTIONS paragraph overrides for that method's sentences (ISO §2023:11.9.4 GR1); also <see cref="ShowsValues"/>,
+/// <see cref="NativeArithmeticOperation"/> and <see cref="StatementReach"/>.</item>
+/// <item>An ordered drain queue (<see cref="DrainQueue{T}"/>): <see cref="PendingPreOps"/>, <see cref="PropertyOps"/> and
+/// <see cref="ReceiverIdentifications"/>, statement-scoped. A statement marks the queue when it starts binding and takes only the
 /// entries registered after its mark, so a reference in an IF condition belongs to the IF, not to an arm that binds
 /// later.</item>
-/// <item>A scope cursor (<see cref="Cursor{T}"/>): <see cref="OperandEvaluations"/>, entered at zero per statement, and
-/// <see cref="ActiveMethodScope"/>, entered per procedure-table entry, and <see cref="ActiveClauseSubject"/>, entered per data description
-/// entry whose clause binds.</item>
+/// <item>A scope cursor (<see cref="Cursor{T}"/>): <see cref="OperandEvaluations"/>, entered at zero per statement;
+/// <see cref="ActiveMethodScope"/>, entered per procedure-table entry; <see cref="TemporaryOwner"/>; and
+/// <see cref="ActiveClauseSubject"/>, entered per data description entry whose clause binds.</item>
 /// </list>
 /// Each unit's <see cref="DataBinder"/> holds one, because the statement walk, the reference resolver and the binder's
 /// own name lookup all reach it through the unit's binder (a class's methods bind through their half's binder).
@@ -61,7 +62,7 @@ internal sealed class ProcedureBindState
     /// (<see cref="OptionsModel.InForce"/>, §2002:8.8.1.3).</summary>
     public OptionsModel InForce(OptionsModel root) => Options.Over(root).InForce(NativeArithmeticOperation.Over(false));
 
-    /// <summary>The one statement-scoped pending pre-op queue: every activation that must run BEFORE the carrying
+    /// <summary>The one statement-scoped pending pre-op queue: every activation that must run before the carrying
     /// statement, in registration order. Its clients register here:
     /// <list type="bullet">
     ///   <item>a user-defined function activation (<c>UdfBinder</c>, ISO §2023:8.4.3.2.4 GR1, the caller-side
@@ -71,7 +72,7 @@ internal sealed class ProcedureBindState
     ///   <item>a function argument's held value and its object-property GETs, placed at the argument's position by
     ///         <c>OperandOrder</c> (§2023:8.4.3.2.4 GR2).</item>
     /// </list>
-    /// <para>one queue, not two, AND THAT IS A CORRECTNESS requirement rather than tidiness: the two kinds interleave. A
+    /// <para>One queue, not two, is a correctness requirement: the two kinds interleave. A
     /// function subscript inside a user-function argument, <c>FUNCTION F(W-E(FUNCTION INTEGER(3)))</c>, registers the
     /// subscript temp while F's arguments bind and F's activation after, so only a single queue in registration order
     /// puts the store before the activation that consumes it.</para>
@@ -120,7 +121,7 @@ internal sealed class ProcedureBindState
     /// qualifiers (§2023:8.4.2.2.1 SR5; <c>SymbolTable.IdentifyDataName</c>).</summary>
     public Cursor<DataItem?> ActiveClauseSubject { get; } = new(null);
 
-    /// <summary>The one claim A RECEIVER-PLACING binder makes: each of <paramref name="receivers"/> is a
+    /// <summary>The one claim a receiver-placing binder makes: each of <paramref name="receivers"/> is a
     /// receiving operand of a statement whose emitter places each receiver's accessors itself where the statement identifies
     /// and stores it (<c>ReceiverBracketEmitter.Identify / Receive / Settle</c>). When it is an object-property reference
     /// this marks the pending op, so <c>PropertyAccessBinder.OoWrapPropertyOps</c> brackets it per receiver; any other place (and a

@@ -39,11 +39,9 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBindContex
         // IntrinsicRenderer.RenderDec), so a standard-arithmetic program gets the standard-decimal values the
         // rule requires.
 
-        // A.4.9 LOCALE module, fully implemented:
-        // the four LOCALE functions (LocaleFunctionBinder), STANDARD-COMPARE, the
+        // The A.4.9 LOCALE module: the four LOCALE functions (LocaleFunctionBinder), STANDARD-COMPARE, the
         // case functions' LOCALE phrase, and NUMVAL-C / TEST-NUMVAL-C's LOCALE keyword
-        // (NumvalCBinder's r5 arm, §2023:15.94.3 AR1 imports every §2023:15.68.3 rule). Nothing in §15 binds as
-        // documented non-support.
+        // (NumvalCBinder's r5 arm, §2023:15.94.3 AR1 imports every §2023:15.68.3 rule).
         if (BindByItsOwnFormat(sig, argCtxs) is { } own) return own is BoundIntrinsicCall phraseCall ? tail.TypedCall(phraseCall, screened: false) : own;
 
         var args = arguments.BindIntrinsicArgs(sig, argCtxs);
@@ -85,7 +83,7 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBindContex
         // FUNCTION LENGTH (§2023:15.50) and BYTE-LENGTH (§2023:15.14) fold at compile time in BindLengthFamily, which returns
         // before this point; the algebraic family folds below.
 
-        // Smallest/highest/LOWEST-ALGEBRAIC fold at compile time from the argument item's PICTURE metadata
+        // SMALLEST/HIGHEST/LOWEST-ALGEBRAIC fold at compile time from the argument item's PICTURE metadata
         // (§2023:15.83/§2023:15.43/§2023:15.58; the same Fold discipline as LENGTH).
         if (sig.Bind == IntrinsicBind.Fold
                 && sig.Id is IntrinsicFunction.SmallestAlgebraic or IntrinsicFunction.HighestAlgebraic or IntrinsicFunction.LowestAlgebraic)
@@ -114,7 +112,7 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBindContex
         // still return an ordinal (§2023:15.71.1/§2023:15.72.1 carry no result-type table, only MAX/MIN do), which is why
         // this is a fact about the comparison (BoundIntrinsicCall.ComparesStrings) and not a type one, and why the two
         // must not be folded together.
-        // A CLASS-NEUTRAL argument must not VOTE. Reading `args.All(IsStringOperand)` would
+        // A class-neutral argument must not vote. Reading `args.All(IsStringOperand)` would
         // silently count the figurative ZERO as a NON-string argument and so force the numeric body on a list
         // that is alphanumeric: `FUNCTION MAX(ZERO "A")` would return "0", a wrong answer, since §2023:15.59.4 RV1 takes
         // the greatest by §2023:8.8.4.2 relation rules and "A" (65) exceeds "0" (48), and `FUNCTION MAX(SPACE "A")`,
@@ -127,19 +125,19 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBindContex
             && args.All(a => IsStringOperand(a) || IsClassNeutralOperand(a))
             && args.Any(IsStringOperand);
 
-        // CHAR/ORD are PCS-relative (§2023:15.15.4 RV2 / §2023:15.70.4 RV1): flag the call when a NON-identity ALPHANUMERIC
+        // CHAR/ORD are PCS-relative (§2023:15.15.4 RV2 / §2023:15.70.4 RV1): flag the call when a non-identity alphanumeric
         // program collating sequence is in effect so the backend passes its weights table, and only then
-        // (hazard H5: the emitted __COLLATE field exists only under a non-identity PCS; STANDARD-1/2/NATIVE
-        // normalize to identity). A NATIONAL ORD argument reads the NATIONAL program collating sequence instead
+        // (the emitted __COLLATE field exists only under a non-identity PCS; STANDARD-1/2/NATIVE
+        // normalize to identity). A national ORD argument reads the national program collating sequence instead
         // (§2023:15.70.4 RV2), and CHAR-NATIONAL always does (§2023:15.16.4), so the alphanumeric weights table must not
-        // be passed for those (its 256-entry domain would alias national characters): they take the H5-twin
-        // CollateNat flag, set only under a NON-native national sequence (an ALPHABET … FOR NATIONAL literal
-        // phrase, NATIVE/UCS-4 are the D-N3 code-unit identity the parameterless runtime bodies realize).
+        // be passed for those (its 256-entry domain would alias national characters): they take the
+        // CollateNat flag, set only under a non-native national sequence (an ALPHABET … FOR NATIONAL literal
+        // phrase; NATIVE/UCS-4 are the code-unit identity the parameterless runtime bodies realize).
         // The CLASS decides, so the collating reader is asked: a numeric-edited item of usage national is class national (§2023:8.5.2.1 Table 2).
         bool nationalArg = args.Any(a => CollatingSelection.OperandCategory(a) is PicCategory.National);
-        // MAX/MIN/ORD-MAX/ORD-MIN over string arguments compare by the SAME PCS as CHAR/ORD (§2023:15.59.4 RV1 → §2023:8.8.4.2.7
+        // MAX/MIN/ORD-MAX/ORD-MIN over string arguments compare by the same PCS as CHAR/ORD (§2023:15.59.4 RV1 → §2023:8.8.4.2.7
         // alphanumeric / §2023:8.8.4.2.9 national): flag the STRING form (comparesStrings above) so the backend passes __COLLATE /
-        // __COLLATE_NAT, else it silently uses the native ordinal and disagrees with the program's relation conditions. (CA23.)
+        // __COLLATE_NAT, else it silently uses the native ordinal and disagrees with the program's relation conditions.
         bool collate = (sig.Id is IntrinsicFunction.Char or IntrinsicFunction.Ord || comparesStrings) && ctx.Data.State.Configuration.Collating is not null && !nationalArg;
         bool collateNat = ctx.Data.State.Configuration.NationalCollating is not null
             && (sig.Id is IntrinsicFunction.CharNational || ((sig.Id is IntrinsicFunction.Ord || comparesStrings) && nationalArg));
@@ -151,7 +149,7 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBindContex
         // DISPLAY-OF / NATIONAL-OF (§2023:15.26.3 / §2023:15.66.3): the argument class/category rules of the sanctioned
         // national↔alphanumeric repertoire pair.
         if (sig.Id is IntrinsicFunction.DisplayOf or IntrinsicFunction.NationalOf) _repertoire.CheckRepertoireArgs(sig, args);
-        // BASECONVERT (§2023:15.12.3 AR1), the bind-time screen family (AR-15.12.3-1 legs (b), (f)).
+        // BASECONVERT (§2023:15.12.3 AR1), the bind-time screens.
         if (sig.Id is IntrinsicFunction.Baseconvert) _repertoire.CheckBaseConvertArgs(args);
 
         // A FUNCTION EXCEPTION-* reference reads the runtime last-exception register (§2023:15.28-15.33): flag the
@@ -277,14 +275,13 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBindContex
     {
         BoundStringLiteral => true,
         // National/boolean operands participate through the char pipeline (MAX/MIN over national compares
-        // ordinal per D-N3); a nested intrinsic with a string-class result (alphanumeric OR national,
+        // ordinal by default); a nested intrinsic with a string-class result (alphanumeric OR national,
         // NATIONAL-OF/CONVERT-to-NAT) is a string operand likewise. The field arm reads the one classifier so the body choice and UniformArgumentType's TYPE resolution can never split on a
         // shape again: a group takes its §2023:8.5.2.1 category (an alphanumeric group alphanumeric, a national group
-        // national, a bit group boolean), and a ref-mod view takes GR6's rewrites,
-        // the pre-7b split crashed MAX(G1 G2) at run time ("no numeric render recipe").
+        // national, a bit group boolean), and a ref-mod view takes GR6's rewrites.
         BoundFieldOperand => OperandClass.OperandCategory(op) is { } category && category.IsComparedAsText(),
         // A nested intrinsic with a STRING-class result, alphanumeric, national OR boolean (§2023:15.2 types 1/2/4; the
-        // boolean image is its '0'/'1' string, D-B1), is a string operand.
+        // boolean image is its '0'/'1' string), is a string operand.
         BoundComputedOperand { Expr: BoundIntrinsicCall call } => call.ResultCategory.IsComparedAsText(),
         // A figurative whose only reading is a character value, SPACE, QUOTE, HIGH-VALUE, LOW-VALUE (§2023:8.3.3.6.4
         // GR5-GR8), is a string operand exactly as a one-character alphanumeric literal is. ZERO is excluded by
@@ -300,7 +297,7 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBindContex
     /// the binder can build today.</summary>
     /// <remarks>Derived from <see cref="OperandClass.CandidateClasses"/> rather than testing
     /// <c>Kind == 'Z'</c>, so the §2023:8.3.3.6.4 GR1/GR4-GR8 reading lives in one table and a change there cannot
-    /// leave this dispatch behind (<c>feedback_one_rule_one_place</c>).</remarks>
+    /// leave this dispatch behind.</remarks>
     private static bool IsClassNeutralOperand(BoundOperand op) =>
         OperandClass.CandidateClasses(op) is { Length: > 1 } candidates
         && candidates.Contains(Table2Class.Numeric);

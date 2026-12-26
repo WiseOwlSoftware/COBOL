@@ -143,7 +143,7 @@ public static class ActivationCategory
 /// class of the actual object referenced at runtime that is used in resolving a method invocation"), so both sides'
 /// descriptions must travel to the generated <c>__CobolInvoke</c> switch, which asks the standard's two relations of
 /// them, §2023:9.3.6's match (resolution; a failure is EC-OO-METHOD after the INHERITS walk) and §2023:14.8.2 / §2023:14.8.3's
-/// CONFORMANCE (asked of the bound method by §2023:14.9.23.4 GR7c; a failure is EC-OO-UNIVERSAL): <see cref="ActivationMatch"/>
+/// conformance (asked of the bound method by §2023:14.9.23.4 GR7c; a failure is EC-OO-UNIVERSAL): <see cref="ActivationMatch"/>
 /// and <see cref="ArgumentConformance"/> / <see cref="ReturningConformance"/>.
 /// <para>The same description crosses a CALL. A CALL whose activated program is located by name at run
 /// time has no compile-time formal to check an argument against (a dynamic Format-1 CALL, or a program-prototype whose
@@ -154,8 +154,8 @@ public static class ActivationCategory
 /// <see cref="ReturningConformance.CallReturningViolation"/> compare them. A BY CONTENT or BY VALUE argument with no
 /// storage is described as the value it is (<see cref="ActivationShape.Literal"/>, <see cref="ActivationShape.Expression"/>,
 /// <see cref="ActivationShape.PredefinedNull"/>).</para>
-/// <para>It replaced a descriptor STRING compared for equality (<c>OoConformance.ConformanceDescriptor</c>), which
-/// could answer only "the two strings are equal": that is neither relation. Match rule 3 e) is an identity of a clause
+/// <para>A description is not one string compared for equality, which could answer only "the two strings are
+/// equal": that is neither relation. Match rule 3 e) is an identity of a clause
 /// list (a group carries none of the clauses, so two groups match whatever their sizes and a group never matches a
 /// <c>PIC X(n)</c>), and conformance is not identity (§2023:14.8.2.2 SR1 admits a smaller formal group, §2023:8.5.1.12.3
 /// admits a dynamic-capacity table opposite a fixed one). Every field here is read by one of the two relations.</para>
@@ -260,12 +260,11 @@ public sealed record ActivationDescription
     /// "Additionally" d) makes an ANY LENGTH formal's length "considered to match the length of the corresponding
     /// argument", and every other clause is still compared, so §2023:9.3.6 match rule 3 e)'s ANY LENGTH item
     /// (<see cref="ActivationMatch.MatchViolation"/>) compares this with the ANY LENGTH formal's <see cref="Clauses"/>
-    /// (docs/conformance D-RM1 b)). Null in a description that does not state it, which reproduces
-    /// the literal reading that description was compiled under.</summary>
+    /// (docs/conformance D-RM1 b)).</summary>
     [GeneratedCodeCallable]
     public string? AnyLengthClauses { get; init; }
 
-    /// <summary>The item's CHARACTER positions: an alphanumeric group's image width (§2023:14.8.2.2 SR1 / §2023:14.8.3.2 compare
+    /// <summary>The item's character positions: an alphanumeric group's image width (§2023:14.8.2.2 SR1 / §2023:14.8.3.2 compare
     /// it), a bit / national group's boolean / national positions (§2023:14.8.2.3.2 "Additionally" b) / c)), an elementary item's
     /// positions and a reference-modified operand's (<see cref="Slice"/>). Zero for every other shape.</summary>
     [GeneratedCodeCallable]

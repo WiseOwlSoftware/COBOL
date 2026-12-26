@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⭐ ISO §2023:8.3.3.6.3 SR3 (<i>"If the length of literal-1 is greater than one, it is not permitted to be associated
+/// ISO §2023:8.3.3.6.3 SR3 (<i>"If the length of literal-1 is greater than one, it is not permitted to be associated
 /// with a numeric or numeric-edited item"</i>) in one place, for every association a program can write. §2023:8.3.3.6.4 GR2's NOTE 1 names the associations: "the figurative constant is moved to it, compared with it, or
 /// paired with it in a binary operation". The askers are therefore every asker of the MOVE rules, through
 /// <see cref="GateSr5"/> (the written MOVE, every implicit FROM/INTO move, INITIALIZE REPLACING's hypothetical MOVE and a
@@ -21,16 +21,16 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// this rule for a numeric-edited subject; a numeric subject takes no ALL literal of any length (§2023:13.18.63.3 SR2,
 /// COBOL1657).</para>
 ///
-/// <para>This IS NOT §2023:14.9.25.3 SR5. SR5's exception ("an ALL "literal" figurative constant (containing only
+/// <para>This is not §2023:14.9.25.3 SR5. SR5's exception ("an ALL "literal" figurative constant (containing only
 /// digits) … to an integer numeric item") carries no length qualifier, so <c>ALL "57"</c> is inside what SR5
 /// permits; what bars it is this rule, which is not a MOVE rule at all and reaches a comparison exactly as it
 /// reaches a move. The multi-character case is not carried by SR5's 2023 removal row, which would accept it at
 /// 85/2002/2014 and name the wrong rule at 2023, and would screen no comparison at any
 /// edition.</para>
 ///
-/// <para>The EDITION edge, quoted (VCR Table 7 row 7.13): the association is an obsolete element of
+/// <para>The edition edge, quoted: the association is an obsolete element of
 /// ANSI X3.23-1985 (§1985:IV.4.2.2.2.3 SRL3.2, "an obsolete feature in Standard COBOL") and §2002:F.1 item 1 deletes
-/// it with the rest of that list, the posture of every other Table-7 row (DATA RECORDS, VALUE OF, ALTER …);
+/// it with the rest of that list, as it does DATA RECORDS, VALUE OF and ALTER;
 /// §2002:8.3.1.2.5.2 SR3 and §2014:8.3.1.2.5.2 SR3 print the 2023 rule word for word, so 2002, 2014 and 2023 agree; CCVS-85 carries the
 /// '74 tests of the shape (NC105A MOVE-TEST-176..178) only as "DELETED BY FCCTS", consistent with the
 /// designation, not a proof of it. Hence the registry row
@@ -72,7 +72,7 @@ public static class FigurativeAssociation
     }
 
     /// <summary>The source spelling §2023:14.9.25.3 SR5's closed list names ("SPACE, QUOTE, HIGH-VALUE, LOW-VALUE, ALL
-    /// "literal", or ALL symbolic-character") for the members whose prohibition is an EDITION row, or null. SPACE is on
+    /// "literal", or ALL symbolic-character") for the members whose prohibition is an edition row, or null. SPACE is on
     /// SR5's list but not here: its prohibition holds at every edition and is the flat refusal
     /// <c>MoveValidity.FigurativeRefusal</c>.</summary>
     public static string? Sr5FigurativeText(BoundOperand source) => source switch
@@ -100,13 +100,13 @@ public static class FigurativeAssociation
         return new Sr5Receiver(pic.Category, pic is { Category: PicCategory.Numeric, IsFloat: false, Scale: <= 0 });
     }
 
-    /// <summary>⭐ §2023:14.9.25.3 SR5's four EDITION rows, in one place, for one (SR5-listed sender, numeric or
+    /// <summary>§2023:14.9.25.3 SR5's four edition rows, in one place, for one (SR5-listed sender, numeric or
     /// numeric-edited receiver) pair, asked by every asker of the MOVE rules: the written MOVE
     /// and every implicit FROM/INTO move (<c>VersionConformancePass.GateMove</c>), INITIALIZE REPLACING's hypothetical MOVE
     /// (<c>VersionConformancePass.GateInitialize</c>, §2023:14.9.20.3 SR4), and a figurative argument BY CONTENT into the
     /// formal parameter §2023:14.8.2.3.3 rule 2 d) gives the MOVE rules (<c>ParameterConformance.GateFigurativeEdition</c>, CALL,
     /// INVOKE and a user-defined function alike). A fourth asker calls this body; the rows are never spelled elsewhere.
-    /// <para>§2023:8.3.3.6.3 SR3 is asked first, and it is not A §2023:14.9.25.3 SR5 row: a multi-character
+    /// <para>§2023:8.3.3.6.3 SR3 is asked first, and it is not a §2023:14.9.25.3 SR5 row: a multi-character
     /// <c>ALL literal</c> associated with a numeric or numeric-edited item is SR3's, whose edition edge (removed
     /// 2002) is not §2023:14.9.25.3 SR5's (removed 2023), §2023:14.9.25.3 SR5's digit-only exception has no length qualifier, so <c>ALL "57"</c>
     /// was never SR5's to refuse. When SR3 decides the pair no SR5 row is asked of it.</para></summary>
@@ -129,12 +129,12 @@ public static class FigurativeAssociation
             ConstructRegistry.Check(edition, sink, Constructs.MoveQuoteNumericObsolete2014, where);
         else
             // Every other shape (HIGH-VALUE, LOW-VALUE, a non-digit ALL literal; SPACE never reaches here), removed by
-            // ISO 2023 (Annex E.2 item 1 bullet 1; 0902, VCR row 1).
+            // ISO 2023 (Annex E.2 item 1 bullet 1; 0902).
             ConstructRegistry.Check(edition, sink, Constructs.MoveAlphanumericFigurativeRemoved2023, where);
     }
 
     /// <summary>The one gate for §2023:8.3.3.6.3 SR1a's all half: "If the literal is restricted to a
-    /// numeric literal, the only figurative constant permitted is ZERO (ZEROS, ZEROES) WITHOUT the ALL phrase."
+    /// numeric literal, the only figurative constant permitted is ZERO (ZEROS, ZEROES) without the ALL phrase."
     /// The caller has established both facts, the position is numeric-restricted (the VALUE clause of a numeric
     /// subject, §2023:13.18.63.3 SR2; an arithmetic-expression operand, §2023:8.8.1.1) and the operand is ZERO written WITH
     /// the word ALL, and this reports it through the construct registry. The EDITION edge, quoted (VCR Table 7 row 7.28): accepted at 85, where ALL before a figurative word is redundant (§1985:IV.4.2.2.2.3 SRL3.3)

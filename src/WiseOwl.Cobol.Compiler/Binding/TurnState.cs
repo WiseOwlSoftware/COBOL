@@ -13,25 +13,25 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>
 /// The compile-time <c>&gt;&gt;TURN</c> resolution (ISO/IEC 1989:2023 §2023:7.3.25): the source-ordered
 /// directive events, folded per query to decide whether an EC guard is emitted at a statement at all, checking
-/// OFF (the §2023:7.3.25.4 GR1 default) compiles to nothing, the zero-scaffolding invariant (SSOT §18.16). A query
-/// names a LEVEL-3 exception-name; an event matches it per the hierarchy expansion rules: EC-ALL covers every
+/// OFF (the §2023:7.3.25.4 GR1 default) compiles to nothing: a statement with no checking enabled gets no guard code. A query
+/// names a level-3 exception-name; an event matches it per the hierarchy expansion rules: EC-ALL covers every
 /// name except EC-I-O-WARNING (GR2), a level-2 name covers its level-3 children except EC-I-O-WARNING (GR3),
 /// EC-I-O-WARNING toggles only explicitly (GR4); a file-scoped event applies only to that file (GR6/GR8). The
 /// fold is over events with <c>Line &lt; statementLine</c>, strict for real directives, which occupy their own
 /// line and apply to succeeding statements only (GR5), plus the synthetic Inclusive events (the GR14 implicit
-/// enable and handler floor), which also govern a statement starting on their own line; the LAST
+/// enable and handler floor), which also govern a statement starting on their own line; the last
 /// matching event wins (GR6/GR8, enabled/disabled "until" the next toggle).
 /// </summary>
 public sealed class TurnState
 {
     /// <summary>One flattened (line, name, file) toggle in source order. <paramref name="Inclusive"/> marks a
-    /// synthetic event that governs statements starting ON its own line: a real directive
+    /// synthetic event that governs statements starting on its own line: a real directive
     /// occupies its own line, so no statement can share one and the fold's strict <c>Line &lt;
-    /// statementLine</c> is right for it, but the GR14 implicit enable is placed AT the PERFORM's line and
-    /// imperative-statement-1 can legally START there (`PERFORM WITH LOCATION GO TO … WHEN …` on one line),
-    /// and the GR14 handler floor is placed AT the first WHEN's line, where a handler statement can also
-    /// start. Both synthetics must cover their own line or the same-line statement silently escapes checking,
-    /// measured: the one-line form raised nothing while the two-line form raised and caught.
+    /// statementLine</c> is right for it, but the GR14 implicit enable is placed at the PERFORM's line and
+    /// imperative-statement-1 can legally start there (`PERFORM WITH LOCATION GO TO … WHEN …` on one line),
+    /// and the GR14 handler floor is placed at the first WHEN's line, where a handler statement can also
+    /// start. Both synthetics must cover their own line, or the same-line statement silently escapes the checking state
+    /// they set.
     /// <paramref name="RevokedAt"/> is the line of the <c>&gt;&gt;POP</c> that restored the checking state saved
     /// before this directive (§2023:7.3.20.4 GR1/GR3), from that line on the event is as though it had
     /// never been written. <see cref="int.MaxValue"/> for a directive no POP undid, and for every synthetic.
@@ -51,7 +51,7 @@ public sealed class TurnState
             (File is null && Identified is null)
             || (file is not null && (Identified is not null ? ReferenceEquals(Identified, file) : FileNames.DirectiveNamesFile(File!, file)));
 
-        /// <summary>Is this event written AFTER the statement starting on <paramref name="statementLine"/>? GR5:
+        /// <summary>Is this event written after the statement starting on <paramref name="statementLine"/>? GR5:
         /// a directive governs succeeding statements only; an Inclusive synthetic also governs its own line. The
         /// events are line-ordered, so a fold stops at the first such event.</summary>
         public bool After(int statementLine) => Line >= statementLine && !(Inclusive && Line == statementLine);
@@ -103,24 +103,22 @@ public sealed class TurnState
         return s;
     }
 
-    /// <summary>Return a NEW state = the base events with a synthetic enabling event at <paramref name="imp1Line"/>
+    /// <summary>Return a new state = the base events with a synthetic enabling event at <paramref name="imp1Line"/>
     /// spliced in for each named exception that is not already enabled there, the GR14 implicit TURN of an
     /// exception-checking PERFORM over imperative-statement-1 (§2023:14.9.28.4 GR14): "if checking … is NOT enabled for
     /// imperative-statement-1 by a TURN directive, an implicit TURN directive … is assumed BEFORE the first
     /// statement in imperative-statement-1" (WITH LOCATION iff the PERFORM specified LOCATION). Correctness of the
-    /// fold demands the event list stay LINE-SORTED (Fold keeps the last match with <c>Line &lt; statementLine</c>),
-    /// so the synthetic is placed at imp-1's line: AFTER everything that already governs that line (a pre-PERFORM
+    /// fold demands the event list stay line-sorted (Fold keeps the last match among the events that govern the statement),
+    /// so the synthetic is placed at imp-1's line: after everything that already governs that line (a pre-PERFORM
     /// <c>&gt;&gt;TURN OFF</c> therefore loses to it, per GR14's "not enabled ⇒ assume on", and so does the synthetic of an enclosing
-    /// PERFORM written on the same line) and BEFORE any real
+    /// PERFORM written on the same line) and before any real
     /// <c>&gt;&gt;TURN OFF</c> inside imp-1 (which overrides it). The "not already enabled" guard means a real
-    /// enable BEFORE the PERFORM keeps its own settings (GR22, no implicit is assumed); a level-1 or level-2 name of which a
+    /// enable before the PERFORM keeps its own settings (GR22, no implicit is assumed); a level-1 or level-2 name of which a
     /// directive enables only some level-3 names is enabled for the others (<see cref="NotEnabled"/>). This overlay is discarded
-    /// after imp-1; imp-2..5 then bind under <see cref="WithAllDisabledFrom"/>, which is GR14's other half: NOT
+    /// after imp-1; imp-2..5 then bind under <see cref="WithAllDisabledFrom"/>, which is GR14's other half, and not
     /// against the base state.
     /// The synthetic is inclusive: imperative-statement-1 can start on the PERFORM's own line
-    /// and must bind under the enable, measured, the one-line form silently escaped checking.
-    /// (Known edge: WITH LOCATION precedence when a real enable precedes, a refinement for the interceptor
-    /// wave.)</summary>
+    /// and must bind under the enable.</summary>
     /// <param name="names">What the WHEN phrases name: an exception-name, one for a file, or EC-I-O for the file of a phrase that names a file alone.</param>
     /// <param name="modes">The bit mask of the open modes (<c>FileOpenMode</c> ordinals) the WHEN phrases name. Such a phrase names no exception-name and no file, so
     /// it enables EC-I-O for the files in its modes and for no other: a condition of a file in another mode is not enabled by it, and the WHEN OTHER phrase
@@ -153,7 +151,7 @@ public sealed class TurnState
         return missing.Count == covered.Count && !Enabled(ec, file, line) ? [ec] : missing;
     }
 
-    /// <summary>Return a NEW state = the base events with a synthetic <c>EC-ALL OFF</c> floor spliced in at
+    /// <summary>Return a new state = the base events with a synthetic <c>EC-ALL OFF</c> floor spliced in at
     /// <paramref name="handlerLine"/>, the GR14 implicit disable that governs an exception-checking PERFORM's
     /// handler bodies (§2023:14.9.28.4 GR14): "An implicit PUSH ALL followed by TURN OFF ALL is assumed AT THE END OF
     /// imperative-statement-1. Immediately preceding the END PERFORM phrase, there is an implicit POP ALL …".
@@ -170,7 +168,7 @@ public sealed class TurnState
     {
         var s = new TurnState(_dialectLevel);
         foreach (var e in _events) if (!e.After(handlerLine)) s._events.Add(e);   // the enable of an enclosing PERFORM on this line too
-        // Inclusive: a handler statement can START on the first WHEN's own line and must bind under the floor
+        // Inclusive: a handler statement can start on the first WHEN's own line and must bind under the floor
         // (the same same-line rule as the GR14 enable, in the disabling direction).
         s._events.Add(new Ev(handlerLine, ExceptionCatalog.EcAll, null, On: false, WithLocation: false, Inclusive: true));
         foreach (var e in _events) if (e.After(handlerLine)) s._events.Add(e);
@@ -305,11 +303,11 @@ public sealed class TurnState
         ExceptionCatalog.DirectiveCovers(evName, level3, _dialectLevel);
 
     /// <summary>The §2023:7.3.25 checking state that governs the statement starting on <paramref name="statementLine"/>,
-    /// as a RUNTIME-queryable profile: the carrier for §2023:14.9.18.4 GR1b, whose enablement question is asked in
+    /// as a run-time-queryable profile: the carrier for §2023:14.9.18.4 GR1b, whose enablement question is asked in
     /// the ACTIVATING runtime element about an exception-name a callee may not choose until run time
     /// (<c>GOBACK … RAISING LAST EXCEPTION</c>). It is the same event prefix <see cref="Fold"/> walks, so
     /// <c>profile.Enabled(n)</c> and <c>Enabled(n, null, statementLine)</c> agree for every level-3 <c>n</c>:
-    /// asserted by <c>ExceptionCheckingProfileDriftTests</c>.
+    /// asserted by <c>EcCheckingProfileDriftTests</c>.
     /// <para>The events of a file or of open modes are excluded, matching the <c>file: null</c> fold: an activating statement
     /// references no file, and §2023:7.3.25.4 GR6/GR8 scope a FILE-phrase directive to the statements that do.</para>
     /// </summary>
@@ -320,7 +318,7 @@ public sealed class TurnState
         {
             if (e.After(statementLine)) break;
             if (e.File is not null || e.Identified is not null || e.Modes != 0 || e.RevokedFor(statementLine)) continue;   // a POP-revoked event is gone
-            // Only the LAST event naming a given exception-name can ever be a query's last match, so an earlier
+            // Only the last event naming a given exception-name can ever be a query's last match, so an earlier
             // one with the same name is dead weight in the emitted literal. Dropping it preserves the fold
             // exactly (the relative order of the surviving, differently-named events is untouched) and bounds
             // the literal by the count of distinct names the element mentions rather than by directive count.

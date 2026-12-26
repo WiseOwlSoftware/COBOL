@@ -13,7 +13,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>The SET Formats 1 and 2, index-name and integer assignment and UP BY / DOWN BY (ISO §2023:14.9.39.3 SR2; §1985:VI.6.23): one binder of the SET format families <see cref="SetBinder"/> dispatches to.
-/// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
+/// Format 1 arrives already selected by <see cref="SetFormatSelection"/>; the UP BY / DOWN BY entry, <see cref="BindSetUpDown"/>, selects
+/// between Formats 2, 10 and 14 itself.</summary>
 internal sealed class SetIndexBinder(BinderContext ctx, StatementBindContext host, SetFormatSelection fmt)
 {
     /// <summary>SET Format 1, <c>SET receivers… TO { arithmetic-expression-1 | index-name-2 | identifier-2 }</c> (ISO §2023:14.9.39.2),
@@ -73,7 +74,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBindContext hos
 
     /// <summary>The value Format 1 stores, as an expression. A function-identifier or inline invocation sender is
     /// already bound (classifying it bound it, once), so it must not be bound again: an index function is
-    /// identifier-2's value as it stands, and any other identifier is arithmetic-expression-1 and takes the SAME
+    /// identifier-2's value as it stands, and any other identifier is arithmetic-expression-1 and takes the same
     /// §2023:8.8.1.1 numeric-class screen the expression spine applies to it, <see cref="ArithmeticOperandScreen.ScreenIdentifierOperand"/>,
     /// the half <c>BindIdentifierOperand</c> shares. A bare data reference may be index-name-2 or identifier-2; everything else (a
     /// literal, a compound or parenthesized expression) is arithmetic-expression-1, which admits no index (§2023:8.8.1.1).</summary>
@@ -94,10 +95,9 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBindContext hos
         Undetermined,
     }
 
-    /// <summary>Which of Format 1's three sending alternatives the sender IS, or null, after reporting, when it is
+    /// <summary>Which of Format 1's three sending alternatives the sender is, or null, after reporting, when it is
     /// none of them.
-    /// <para>Determination (SR2, settled from the rendered §2023:14.9.39.2 Format-1
-    /// figure): SR2 ("Identifier-2 shall reference a data item of class index") governs the identifier-2
+    /// <para>Reading of the §2023:14.9.39.2 Format-1 figure: SR2 ("Identifier-2 shall reference a data item of class index") governs the identifier-2
     /// alternative, not every bare identifier. A single numeric identifier is an arithmetic expression (§2023:8.8.1.1:
     /// "An arithmetic expression may be an identifier referencing a numeric data item"), so <c>SET IX TO N</c> over an
     /// integer <c>N</c> is arithmetic-expression-1 and legal against an index-name receiver. The strict reading
@@ -108,9 +108,9 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBindContext hos
     /// <para>A sender is classified by its class, not by how it is written. identifier-2 is "a data
     /// item of class index" (§2023:14.9.39.3 SR2) and §2023:8.4.3.1.3 SR1 lets it be any identifier format, so an INDEX
     /// FUNCTION (§2023:15.2 GR6: "These are of the class and category index") is identifier-2 exactly as an index data
-    /// item is. The classifier does not return <see cref="IndexAssignmentSender.ArithmeticExpression"/> for every
+    /// item is. So the classifier does not return <see cref="IndexAssignmentSender.ArithmeticExpression"/> for every
     /// sender that is not a bare data reference, which would put an index function through §2023:14.9.39.3 SR3 / the §2023:8.8.1.1
-    /// numeric screen. A function-identifier or invocation of any OTHER class stays arithmetic-expression-1, whose
+    /// numeric screen. A function-identifier or invocation of any other class stays arithmetic-expression-1, whose
     /// §2023:8.8.1.1 class screen then answers for it (<see cref="FormatOneValueOf"/>).</para></summary>
     private IndexAssignmentSender? IndexAssignmentSenderOf(IReadOnlyList<Core.DataReferenceContext> recvs, SetSender sender)
     {
@@ -139,8 +139,8 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBindContext hos
     /// admits, so every other pairing is a syntax-rule violation, never a statement the emitter should store.
     /// <list type="bullet">
     ///   <item>SR1 is the receiver's class: the <see cref="OperandPositions.SetIndexAssignmentReceiver"/> row of
-    ///         the one operand-class screen. Refused in both lanes: every refused class either threw at run time
-    ///         or stored a value (PIC 9(4)V99 received 5 as 000500) GR2 defines for no such receiver.</item>
+    ///         the one operand-class screen. Refused under strict and --permissive alike: GR2 defines no stored value
+    ///         for a receiver of a refused class.</item>
     ///   <item>SR3, a class-index receiver: arithmetic-expression-1 "shall not be specified".</item>
     ///   <item>SR4, a numeric receiver: "index-name-2 shall be specified", so neither arithmetic-expression-1
     ///         nor an index-data-item identifier-2.</item>
@@ -183,11 +183,11 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBindContext hos
 
     /// <summary><c>SET index-name… {UP|DOWN} BY amount</c> (ISO §2023:14.9.39 Format 2), with Formats 10 and 14
     /// sharing the same grammar shape: selected from the whole receiving list.
-    /// <para>FORMAT 2's receiving brace is <c>{ index-name-3 } …</c>, and that is the whole list: §2023:14.9.39.2
+    /// <para>Format 2's receiving brace is <c>{ index-name-3 } …</c>, and that is the whole list: §2023:14.9.39.2
     /// prints no <c>identifier</c> alternative for it and §2023:14.9.39.4 GR4 is written "For each occurrence of
     /// index-name-3". So the three UP/DOWN formats between them admit an index-name, a data-pointer (SR23) and a
-    /// dynamic-capacity register (SR29), and nothing else. <c>SET WS-N UP BY 4</c> over a <c>PIC 9(4)</c> used
-    /// to compile and answer 5; it now draws COBOL2112, because no printed format admits it.</para></summary>
+    /// dynamic-capacity register (SR29), and nothing else. <c>SET WS-N UP BY 4</c> over a <c>PIC 9(4)</c> draws
+    /// COBOL2112, because no printed format admits it.</para></summary>
     internal BoundStatement BindSetUpDown(Core.SetIndexStatementContext ud)
     {
         var recvs = SetFormatSelection.Receivers(ud.setReceivingIdentifier());
@@ -222,7 +222,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBindContext hos
         return new BoundSetUpDown(targets, by, down);   // arithmetic-expression-2: no index (§2023:8.8.1.1)
     }
 
-    /// <summary>The X3.23-1985 sending operands of formats 1 AND 2. §1985:VI.6.23.2 prints Format 1's
+    /// <summary>The X3.23-1985 sending operands of formats 1 and 2. §1985:VI.6.23.2 prints Format 1's
     /// sender as <c>{ index-name-2 | identifier-2 | integer-1 }</c> and Format 2's amount as <c>{ identifier-3 | integer-2 }</c>,
     /// held to §1985:VI.6.23.3 SR2 ("Identifier-1 and identifier-2 must each reference an index data item or an elementary
     /// item described as an integer"), SR3 ("Identifier-3 must reference an elementary numeric integer") and SR4

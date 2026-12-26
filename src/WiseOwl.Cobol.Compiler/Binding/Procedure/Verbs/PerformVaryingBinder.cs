@@ -19,9 +19,9 @@ using Core = CobolParserCore;
 /// <para>The operand's KIND is decided exactly once, here. Every rule about a varying-phrase operand keys on
 /// the same three-way question the printed format asks (is this slot holding a literal, an index-name or an
 /// IDENTIFIER?) so the answer is computed where the operand is bound (<see cref="VaryingOperand"/>) and carried
-/// on the bound level (<see cref="VaryingOperandKind"/>). Before this, SR4/SR5/SR6 were absent entirely and the
-/// §2023:14.9.28.4 GR3 guard re-derived the kind in the emitter from a bound-node C# type, which is one identifier
-/// shape and not the rule's question.</para>
+/// on the bound level (<see cref="VaryingOperandKind"/>), so that SR4, SR5, SR6 and the §2023:14.9.28.4 GR3 guard
+/// read one answer instead of re-deriving the kind from a bound-node C# type, which covers only one shape of
+/// identifier.</para>
 /// </summary>
 internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBindContext host)
 {
@@ -42,8 +42,8 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBindConte
         }
         if (refusal is not null) return refusal;
         // §2023:14.9.28.4 GR3: an index-name varied/AFTER from an IDENTIFIER FROM whose value is non-positive raises
-        // the fatal EC-RANGE-PERFORM-VARYING. Capture the enable flag now (F10/V3 template) so the emitter keeps
-        // the directive-free output byte-identical (no check emitted when off).
+        // the fatal EC-RANGE-PERFORM-VARYING. Capture the >>TURN enable flag here, so that no check is emitted
+        // when the condition is off.
         bool checkIndexRange = ctx.EcState.Turn.Enabled("EC-RANGE-PERFORM-VARYING", null, v.Start.Line);
         // §1985:VI.6.21.4 GR10d 1 augments the outer variable BEFORE setting the inner one; §2002 and §2023:14.9.28.4
         // GR13 e) 2 a-c set the inner one first.
@@ -77,8 +77,7 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBindConte
     /// the statement, GR13 a) (TEST BEFORE) and GR13 b) (TEST AFTER) both initialize it before any transfer of
     /// control and never again, so the statement-scoped hoist is exact for it and it alone. Every other slot
     /// (an AFTER level's FROM, re-initialized on each outer augment by GR13 e) 2 a. / GR13 c) 4; any BY, read at
-    /// every augment) must carry its activations to the site. <c>PerformVaryingOperandWindowTests</c> is the
-    /// drift test that re-derives this table from GR12's sentence.</para></summary>
+    /// every augment) must carry its activations to the site.</para></summary>
     private static bool IsPerEvaluationWindow(VaryingSlot slot) => slot is not VaryingSlot.FirstFrom;
 
     /// <summary>The brace group each slot prints, written once. §2023:14.9.28.2's varying-phrase prints
@@ -224,11 +223,11 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBindConte
     }
 
     /// <summary>The bound operand → its §2023:14.9.28.2 brace-group kind, plus a literal's value.
-    /// <para>It is a total classification of the operand, not a list of the shapes someone happened to THINK
-    /// of. Only the composite shapes are Invalid: an identifier is EVERY §2023:8.4.3.1.2 identifier format, a
+    /// <para>It is a total classification of the operand, not a list of particular shapes. Only the composite
+    /// shapes (and a refused operand) are Invalid: an identifier is every §2023:8.4.3.1.2 identifier format, a
     /// (qualified, subscripted, reference-modified) data reference, a function-identifier, a user-function
-    /// result, a special register, so a new reference node is an identifier automatically, which is precisely
-    /// what the <c>is BoundNumRef</c> test it replaced could never be. A leading sign is part of
+    /// result, a special register, so a new reference node is an identifier automatically, which a test for
+    /// <c>BoundNumRef</c> alone would not give. A leading sign is part of
     /// the numeric literal (§2023:8.3.3.3.2 SR2), so a negated literal is a literal and a negated identifier is
     /// not an identifier.</para></summary>
     private static (VaryingOperandKind Kind, CobolDec? Literal) Classify(BoundExpr e) => e switch
@@ -254,10 +253,9 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBindConte
     /// "an index-name is specified in the VARYING or AFTER phrase"; SR5's is "an index-name is specified in the
     /// FROM phrase". They are neither exclusive nor nested (both premises hold for
     /// <c>VARYING IX FROM JX BY N</c>), so both arms are asked, always, from the one place that knows both
-    /// answers. A screen that asked only the VARYING position would be this project's most reproducible defect
-    /// shape written again.</para>
+    /// answers.</para>
     ///
-    /// <para>SR6 ("The literal in the BY phrase shall not be zero") is unconditional and OVERLAPS SR4 c) where
+    /// <para>SR6 ("The literal in the BY phrase shall not be zero") is unconditional and overlaps SR4 c) where
     /// the varied item is an index-name; the stronger, unconditional rule is reported so a programmer is not
     /// told about a premise that is beside the point.</para></summary>
     private void CheckVaryingOperandRules(

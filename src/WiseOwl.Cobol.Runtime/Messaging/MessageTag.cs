@@ -2,7 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>The party a <see cref="MessageTag"/> names (ISO §2023:3.120 message requestor and message server; §2023:8.8.4.2.14).</summary>
+/// <summary>The party a <see cref="MessageTag"/> names (ISO §2023:3.120, message-tag: it specifies the requestor or sender of a message;
+/// §2023:8.8.4.2.14).</summary>
 public enum MessageParty
 {
     /// <summary>No party: the NULL content (ISO §2023:8.4.3.10.4 GR4, "guaranteed not to represent a message server or message requestor").</summary>
@@ -18,7 +19,7 @@ public enum MessageParty
 
 /// <summary>
 /// The message-tag carrier (ISO §2023:13.18.60.4 GR9, "The class and category of a message-tag data item are message-tag";
-/// §2023:8.5.2.9, <c>docs/rearchitecture/DESIGN-message-control.md</c> §4.2). The standard leaves the
+/// §2023:8.5.2.9). The standard leaves the
 /// alignment, representation and size of a message-tag data item to the implementor (Annex A.1 item 212, the
 /// documented determination <c>DOC-A.1-212</c>): the item occupies 8 character positions, which hold its token
 /// (<see cref="MessageTagImage"/>), and its value rides a managed slot of them, the slot rule of DOC-A.1-210 (<see cref="FunctionPointer"/>).

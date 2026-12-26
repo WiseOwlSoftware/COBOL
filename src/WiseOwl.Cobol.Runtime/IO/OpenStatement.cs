@@ -39,7 +39,7 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
     /// The phrase registers no lock-less posture on the spot, which would make the connector a participant (and so
     /// pay the whole-file record count of a sequential <c>OPEN EXTEND</c>) for the life of the run unit.</para>
     /// <para><paramref name="tape"/> carries the statement's WITH NO REWIND phrase, applied by
-    /// <see cref="NoRewindPhraseEffect"/> AFTER the arbitrated open. It rides here rather than at either entry
+    /// <see cref="NoRewindPhraseEffect"/> after the arbitrated open. It rides here rather than at either entry
     /// point because SHARING/RETRY and NO REWIND are independent phrases of one general format (§2023:14.9.27.2), so
     /// an OPEN may write both and the '07' overlay has to reach the arbitrated path as well as the plain one.
     /// The overlay is self-guarding: §2023:14.9.27.4 GR25a owns an unsuccessful open's status, so
@@ -56,13 +56,13 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
     {
         if (RefusedAsAlreadyOpen()) return;   // §2023:14.9.27.4 GR2: before anything below touches the connector
         registry.ReleaseWaitingRecords();   // the file this OPEN reads or adds to may be one another connector is writing
-        // §2023:14.9.27.4 GR26 → §2023:12.4.5.3 GR3, and BEFORE the Table-19 arbitration: a sharing conflict is defined
+        // §2023:14.9.27.4 GR26 → §2023:12.4.5.3 GR3, and before the Table-19 arbitration: a sharing conflict is defined
         // over "another file connector" holding the PHYSICAL FILE this OPEN names (§2023:9.1.13.9), so the association
         // this statement establishes has to stand before the physical-file table is consulted. Outside the RETRY
         // loop: data-name-1's content is read once per OPEN statement (GR3 b), not once per retry attempt.
         // One call site for every entry point: the plain Open and OpenShared both execute here.
         if (!Associate(assign, assignDynamic)) return;
-        // The REVERSED phrase reaches the connector BEFORE its OPEN body runs, because the position it asks for
+        // The REVERSED phrase reaches the connector before its OPEN body runs, because the position it asks for
         // needs a record count, and nothing after a successful open may read the physical file (the rule
         // below, in Attempt). Set on every open, so it describes this statement only.
         if (registry.Require(name) is SequentialConnector sequential)
@@ -78,8 +78,8 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
         // nothing left to override afterwards, no `if (status == Deadlock) SetStatus(…)` line is needed
         // to re-assert a '52', which RetryLoop never manufactures.
         _ = RetryDiscipline.RetryLoop(Attempt, retryKind, retryAmount);
-        // The one TAPE-PHRASE effect site, one arm per §2023:14.9.27.2 alternative and never a second copy.
-        // Both arms run AFTER the arbitrated open
+        // The one tape-phrase effect site, one arm per §2023:14.9.27.2 alternative and never a second copy.
+        // Both arms run after the arbitrated open
         // because both describe what the OPEN leaves behind (a status overlay and a file position) and both
         // are self-guarding on an unsuccessful open, whose status and whose "file is not affected" §2023:14.9.27.4
         // GR25 a) owns.
@@ -97,7 +97,7 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
     /// would otherwise establish, no Table 19 arbitration (which would answer '61' over GR2's '41' when a sibling
     /// connector's mode refused the new request; GR2 precedes the sharing rules, docs/conformance DOC-A.1-104),
     /// no record-locking posture from an OPEN phrase, no REVERSED or LINAGE request, no physical-file association and
-    /// no sharing mode: none of those is written onto the STILL-OPEN connector before
+    /// no sharing mode: none of those is written onto the still-open connector before
     /// <see cref="FileConnector.Open"/> refuses it, or the unsuccessful OPEN would change how the open file shares, locks
     /// and releases its records. The answer itself is the connector's own already-open arm (its §2023:9.1.13.1 permanent
     /// error replay first, else '41').</summary>
@@ -124,7 +124,7 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
     /// <para>The specification is the STATEMENT'S argument, rendered by the emitter from the file control entry of
     /// the runtime element executing this OPEN, never connector state. GR3 a) and b) both name that element, and one
     /// file connector can be described by several of them (§2023:13.18.22.4 GR4 a: an EXTERNAL file connector is one object
-    /// per run unit); a connector-held source answered with whichever element installed it last.</para>
+    /// per run unit); a connector-held source would answer with whichever element installed it last.</para>
     /// </summary>
     private bool Associate(string assign, bool assignDynamic)
     {
@@ -135,7 +135,7 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
             return false;
         }
         // What the CLOSE kept belongs to the physical file it was kept on (§2023:9.1.15, §2023:14.9.7.4 GR4): the
-        // association has just moved to another one, so the OPEN about to run is an ordinary OPEN of that file - it adopts neither
+        // association has just moved to another one, so the OPEN about to run is an ordinary OPEN of that file: it adopts neither
         // the old file's handle nor its store - while the old file's transaction, record locks and file lock stay the COMMIT's and
         // the ROLLBACK's, as a replaced connector's do (TransactionCoordinator.Retire).
         if (c is KeyedConnector { KeptIsOfAnotherPath: true }) registry.Transactions.Retire(name, c);
@@ -195,7 +195,7 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
         // cross-run-unit region lock (RunUnitFileLock), so the two halves of the file lock cannot
         // disagree about which mode this OPEN is under.
         c.HostSharing = sharing;
-        // AT --std 85 A LINAGE value-rule violation refuses the OPEN (DialectBehavior.LinageViolatingOpenLeavesFileOpen):
+        // At --std 85 a LINAGE value-rule violation refuses the OPEN (DialectBehavior.LinageViolatingOpenLeavesFileOpen):
         // the '90' it answers is an unsuccessful statement of §1985:VII.1.3.5 GR5, so no open mode results (§1985:VII.4.3.4 GR1) and the
         // connector is never opened. RefusedAsAlreadyOpen answered '41' above, so the connector is not open here. From 2002 the
         // OPEN succeeds and the page model below reports the violation with the connector open.
@@ -219,7 +219,7 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
             // has just opened for WRITE: the operating environment can refuse the measurement, and because
             // this line is outside FileConnector.Open's try the refusal would escape the run unit as an unhandled
             // IOException instead of as §2023:9.1.13.6 GR1's '30'. It lives in SequentialConnector.OpenCore,
-            // before that connector's own writer exists; the ONLY work left after a successful open is
+            // before that connector's own writer exists; the only work left after a successful open is
             // arbitration bookkeeping and the LINAGE page model, neither of which reads a byte off the host.
             // ISO §2023:13.18.34.4 GR6b 1: the LINAGE operand values are read "at the completion of an OPEN statement
             // with the OUTPUT phrase", so the page model is established here, with the page the executing element's
@@ -282,7 +282,7 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
     /// medium the phrase does not apply to is exactly category (a) <see cref="PhysicalFileCategory.NonUnit"/>,
     /// the only category any supported connector reports for a sequential file.</para>
     ///
-    /// <para>GR12 governs the OTHER medium: <i>"If the storage medium for the file permits rewinding …"</i>,
+    /// <para>GR12 governs the other medium: <i>"If the storage medium for the file permits rewinding …"</i>,
     /// i.e. the unit-structured categories (b)/(c). No supported medium is in either (the same closure
     /// <c>CloseCell</c>'s <c>UnitStructuredOnly</c> guard rests on) so reaching GR12 b) here would mean a
     /// new medium had been added without implementing its suppress-the-repositioning arm, and that is loud
@@ -311,10 +311,8 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
 
     /// <summary>The one site for the OPEN statement's COBOL-85 REVERSED phrase: <i>the file is positioned at
     /// its END, and every subsequent READ makes the preceding record available, the at end condition arising at
-    /// the file's first record</i>. The phrase was deleted by ISO 2002 (VERSION_CHANGE_REFERENCE row 7.12,
-    /// gate <c>open-reversed-removed-2002</c>/COBOL0902), so this runs only under <c>--std 85</c>; the
-    /// repository holds no 1985 text, so the semantics are the VCR row's plus the surveyed implementations
-    /// (GnuCOBOL implements REVERSED for sequential files), per the standing latitude decision.
+    /// the file's first record</i>. The phrase was deleted by ISO 2002 (gate
+    /// <c>open-reversed-removed-2002</c>/COBOL0902), so this runs only under <c>--std 85</c>.
     ///
     /// <para>It is a positioning, not a second READ path. §2023:14.9.30.4 GR21c already defines retrieval in the
     /// decreasing direction (<i>"the first existing record in the physical file whose relative key number is

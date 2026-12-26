@@ -47,7 +47,7 @@ public static class DataClauseKinds
             [typeof(Core.UnrecognizedDataClauseContext)] = DataClauseKind.Unrecognized,
         }.ToFrozenDictionary();
 
-    /// <summary>The clause words as the STANDARD spells them, for a diagnostic that must NAME the offending
+    /// <summary>The clause words as the standard spells them, for a diagnostic that must name the offending
     /// clause rather than say "some other clause". Keyed by the single bit; <see cref="Name"/> is the accessor.</summary>
     private static readonly (DataClauseKind Bit, string Word)[] Words =
     [
@@ -98,7 +98,7 @@ public static class DataClauseKinds
 
     /// <summary>§2023:13.16.3 SR12: "The SAME AS clause shall not be specified in the same data description entry
     /// with any clauses except CONSTANT RECORD, entry-name, EXTERNAL, GLOBAL, level-number, and OCCURS."
-    /// CO-permitted: the SAME AS bit itself is the subject and is OR-ed in at the check site.</summary>
+    /// Co-permitted clauses only: the SAME AS bit itself is the subject and is OR-ed in at the check site.</summary>
     public const DataClauseKind SameAsCoPermitted =
         DataClauseKind.ConstantRecord | DataClauseKind.External
         | DataClauseKind.Global | DataClauseKind.Occurs;
@@ -109,20 +109,19 @@ public static class DataClauseKinds
     /// <para>CLASS, DEFAULT, DESTINATION, INVALID, PRESENT WHEN, VALIDATE-STATUS and VARYING are exactly the
     /// seven clauses §2023:13.16.2's <c>validation-clauses</c> meta-term names, so they arrive here as the single
     /// <see cref="DataClauseKind.Validation"/> bit, the same way SR13 ¶1 reads them.</para>
-    /// <para>CO-permitted: the TYPE bit itself is the subject and is OR-ed in at the check site. This is
-    /// SR12's twin, and the pair is the WARRANT for <c>DescriptionCopier</c>'s receiver-wins
-    /// copy (<c>to.Pic ??= from.Pic</c>): the subject of either clause can own none of the clauses that copy
-    /// carries. SR12 was enforced and SR14 was not, so a TYPE subject's own illegal PICTURE / USAGE /
-    /// REDEFINES silently discarded the type's declared description: a wrong answer, not mere acceptance
-    ///.</para></summary>
+    /// <para>Co-permitted clauses only: the TYPE bit itself is the subject and is OR-ed in at the check site. This is
+    /// SR12's twin, and the pair is the warrant for <c>DescriptionCopier</c>'s receiver-wins
+    /// copy (the source's description is given only where the receiver has none): the subject of either clause can
+    /// own none of the clauses that copy carries. Without SR14 a TYPE subject's own illegal PICTURE / USAGE /
+    /// REDEFINES would silently discard the type's declared description: a wrong answer, not mere acceptance.</para></summary>
     public const DataClauseKind TypeCoPermitted =
         DataClauseKind.Based | DataClauseKind.ConstantRecord | DataClauseKind.External
         | DataClauseKind.Global | DataClauseKind.Occurs | DataClauseKind.Property
         | DataClauseKind.Typedef | DataClauseKind.Validation | DataClauseKind.Value;
 
-    /// <summary>The clauses that give an ENTRY its role rather than its description: TYPEDEF makes it a type
+    /// <summary>The clauses that give an entry its role rather than its description: TYPEDEF makes it a type
     /// declaration (§2023:13.18.58), BASED a storage template (§2023:13.18.5), PROPERTY an object property (§2023:13.18.42). They are
-    /// the clauses a REFERENCE to the entry depends on (<c>TYPE x</c> needs the TYPEDEF, <c>ALLOCATE x</c> and
+    /// the clauses a reference to the entry depends on (<c>TYPE x</c> needs the TYPEDEF, <c>ALLOCATE x</c> and
     /// <c>SET ADDRESS OF x</c> the BASED), so the recovery from a §2023:13.16.3 SR12 / SR14 refusal keeps them even where the
     /// rule names them as refused: dropping one would cascade a new false diagnostic onto every reference to the entry.
     /// The recovery drops the description clauses, which are what the referenced description replaces.</summary>
@@ -139,9 +138,8 @@ public static class DataClauseKinds
 
     /// <summary>§2023:13.16.3 SR17: "If the ANY LENGTH clause is specified, the only other clauses permitted are
     /// level-number, entry-name, PICTURE, USAGE, and VALUE." SR18 says the same of DYNAMIC LENGTH, so one
-    /// constant serves both rules, they are the same set, and writing it twice is how the two drifted apart
-    /// before.
-    /// <para>CO-permitted, so neither length clause is in it: the subject's own bit is OR-ed in at the check
+    /// constant serves both rules: they are the same set, and writing it twice would let the two drift apart.
+    /// <para>Co-permitted clauses only, so neither length clause is in it: the subject's own bit is OR-ed in at the check
     /// site, which is exactly what makes <c>ANY LENGTH DYNAMIC LENGTH</c> on one entry a violation of both rules
     /// rather than of neither.</para>
     /// <para>COBOL-2002's ANY LENGTH list has no VALUE (§2002:13.14.2 SR16): the binder removes it there

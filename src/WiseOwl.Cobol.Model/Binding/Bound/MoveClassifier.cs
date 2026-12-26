@@ -6,18 +6,17 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>The per-TARGET dispatch class of one MOVE store (ISO §2023:14.9.25.4 GR4 decides
-/// elementary-vs-group FIRST, sender side included). Computed once by <see cref="MoveClassifier"/> when the
-/// <see cref="BoundMove"/> is constructed: the emitter renders by kind and re-derives nothing. Deviation from
-/// the phase doc's sketch (recorded in the ledger, audit-mandated): the kind is per target, not scalar (one MOVE
-/// can have a ref-mod slice, a group, and an elementary receiver simultaneously), and the storage form does not
-/// travel on the node, <c>DataItem.Storage</c> is null while the binder runs (StorageFormPass is a group-tail
-/// pass, and the MOVE's own bind records the facts that decide it); the emitter reads the by-then-settled
-/// <c>item.Storage</c> projection instead.</summary>
-/// <para><b>no KIND names a receiver's PLACE shape</b>. A kind is the conversion one (sender,
+/// elementary-vs-group first, sender side included). Computed once by <see cref="MoveClassifier"/> when the
+/// <see cref="BoundMove"/> is constructed: the emitter renders by kind and re-derives nothing. The kind is per target,
+/// not one per statement (one MOVE can have a ref-mod slice, a group, and an elementary receiver simultaneously).
+/// The storage form does not travel on the node: <c>DataItem.Storage</c> is null while the binder runs (StorageFormPass is a
+/// group-tail pass, and the MOVE's own bind records the facts that decide it), so the emitter reads the by-then-settled
+/// <c>item.Storage</c> projection instead.
+/// <para><b>No kind names a receiver's place shape</b>. A kind is the conversion one (sender,
 /// receiver) pair takes; where its result is written (a whole item, a reference-modified slice) is the emitter's
-/// receiving half. A <c>RefModSlice</c> kind is not answered FIRST, before the sender's category is asked: that would give
+/// receiving half. A "reference-modified slice" kind answered before the sender's category is asked would give
 /// every slice one arm, and a signed numeric sender would move its operational sign into it
-/// (<c>MOVE</c> of a PIC S9(4) 2468 into <c>X5(1:5)</c> stored "246H").</para>
+/// (<c>MOVE</c> of a PIC S9(4) 2468 into <c>X5(1:5)</c> would store "246H").</para></summary>
 public enum MoveKind
 {
     /// <summary>A GROUP receiver: the §2023:14.9.25.4 GR4 group move (no conversion; filled without consideration
@@ -46,13 +45,13 @@ public enum MoveKind
 /// because its own exclusion is), paired with the dispatch <see cref="MoveKind"/> classified over that
 /// substituted sender. The pair travels together on <see cref="BoundMove.Stores"/> so a per-(sender, receiver)
 /// rule is written once, at construction, and every consumer (the emitter's renderer, the binder's storage
-/// marking) reads the same answer instead of re-deriving it (feedback_one_rule_one_place).</summary>
+/// marking) reads the same answer instead of re-deriving it.</summary>
 public readonly record struct MoveStore(BoundOperand Sender, MoveKind Kind, MoveSenderOrigin Origin)
 {
     /// <summary>What the store does when the sender and receiver statically overlap (<see cref="MoveOverlap"/>, ISO
     /// §2023:14.6.10 GR1 / Annex A.2 item 36, undefined, so documented): either it prepares the
     /// receiver before the ordinary store reads the sender (<see cref="OverlapStoreKind.LeadingSpaces"/>) or it is the
-    /// whole store, the runtime's in-place conversion (<see cref="OverlapStore.IsInPlace"/>).
+    /// whole store, the runtime's in-place conversion (the other kinds of <see cref="OverlapStoreKind"/>).
     /// <see cref="OverlapStore.None"/> for every MOVE whose operands cannot be proven to overlap. An init-only
     /// property, not a positional member, so the three-element deconstruction the emitter
     /// uses is unchanged.</summary>
@@ -80,10 +79,9 @@ public enum MoveSenderOrigin
 }
 
 /// <summary>The MOVE-dispatch classifier: one pure function over bind-time facts, the single
-/// authority for <see cref="MoveKind"/> AND for the §2023:14.9.25.4 GR2/GR3 sending-operand substitution, called by
-/// <c>BindMove</c> AND by the emitter's synthetic implicit-MOVE constructions (READ INTO / WRITE FROM /
-/// RETURN INTO / INITIALIZE / CORRESPONDING / function RETURNING, the same classification, never a second
-/// table; feedback_one_mechanism_per_job).</summary>
+/// authority for <see cref="MoveKind"/> and for the §2023:14.9.25.4 GR2/GR3 sending-operand substitution. The
+/// <see cref="BoundMove"/> constructor runs it, so every MOVE built as a <see cref="BoundMove"/>, written by the programmer
+/// or implicit (built by the binder or the emitter), gets the same classification and there is never a second table.</summary>
 public static class MoveClassifier
 {
     /// <summary>
@@ -91,8 +89,8 @@ public static class MoveClassifier
     /// GR2: "If literal-1 is an alphanumeric or national zero-length literal and the receiving
     /// operand is other than a dynamic-length elementary item, literal-1 is treated as if it were the figurative
     /// constant SPACE." GR3: the same sentence for "a boolean zero-length literal" and the figurative constant
-    /// ZERO. The exclusion half (the emitter's dynamic-length store) is not enough: the substitution itself
-    /// must be implemented too. It coincides with a plain empty sender for most receivers and differs exactly where the
+    /// ZERO. The dynamic-length exclusion (handled by the emitter's dynamic-length store) is only half of the rule: the
+    /// substitution itself is made here. It coincides with a plain empty sender for most receivers and differs exactly where the
     /// substituted figurative's own value is not a space: <c>MOVE "" TO PIC 9(3)</c> stores the space fill, not 000, and
     /// <c>MOVE B"" TO PIC X(3)</c> stores "000", not spaces (§2023:8.3.3.6.4 GR4,
     /// "one or more of the character '0' in the computer's runtime coded character set").
@@ -103,7 +101,7 @@ public static class MoveClassifier
     /// operand is then the unique elementary alphanumeric data item of §2023:8.4.3.3.4 GR6, so the substitution
     /// applies to it whatever the underlying item is.</para>
     ///
-    /// <para><b>It is applied AFTER the syntax screens, never to them.</b> §2023:14.9.25.3 SR5 (the figurative →
+    /// <para><b>It is applied after the syntax screens, never to them.</b> §2023:14.9.25.3 SR5 (the figurative →
     /// numeric prohibition ISO 2023 introduced), SR6 and SR7 are syntax rules over a closed list of figurative
     /// constants written in the source ("SPACE, QUOTE, HIGH-VALUE, LOW-VALUE, ALL "literal", or ALL
     /// symbolic-character") and a zero-length literal is not one of them. GR2/GR3 are general rules about the
@@ -127,20 +125,19 @@ public static class MoveClassifier
     /// not a description, so this cannot be decided at bind time; it returns the sending PLACE whose current
     /// length the emitted store must test, or <see langword="null"/> when no test is needed.
     ///
-    /// <para><b>The receiver filter is the rule's own SET, not a list of categories</b>. GR2/GR3
-    /// substitute "if … the receiving operand is other than a dynamic-length elementary item": a SET the code can
+    /// <para><b>The receiver filter is the rule's own set, not a list of categories</b>. GR2/GR3
+    /// substitute "if … the receiving operand is other than a dynamic-length elementary item": a set the code can
     /// ask directly (<see cref="SubstitutesForZeroLength"/>, the same predicate <see cref="Sender"/> asks for a
-    /// written literal). A filter of NUMERIC and NUMERIC-EDITED receivers only would rest on a doc
-    /// comment asserting that for every other category "the two readings are the same store". That argument
-    /// held only for an elementary ALPHANUMERIC or NATIONAL sender into an unedited receiver, and three measured
-    /// counter-examples refute it: a zero-length GROUP sender is a GR4 group move (no editing, alphanumeric
-    /// fill), so <c>MOVE ZG TO PIC XX/XX</c> stored five spaces where GR1's SPACE edits to <c>"  /  "</c>; a
-    /// zero-length BIT GROUP sender substitutes GR3's ZERO, so <c>MOVE BG TO PIC X(3)</c> stored three spaces
+    /// written literal). Filtering to numeric and numeric-edited receivers only would be wrong: the two readings
+    /// (empty sender, substituted figurative) are the same store only for an elementary alphanumeric or national sender into
+    /// an unedited receiver. A zero-length group sender is a GR4 group move (no editing, alphanumeric fill), so
+    /// <c>MOVE ZG TO PIC XX/XX</c> would store five spaces where GR1's SPACE edits to <c>"  /  "</c>; a
+    /// zero-length bit group sender substitutes GR3's ZERO, so <c>MOVE BG TO PIC X(3)</c> would store three spaces
     /// where ZERO stores <c>"000"</c>; and into a boolean receiver a group move deposits alphanumeric spaces
     /// where SPACE is D-B2's boolean zero. Asking the rule makes the next receiver kind automatic: the zero arm is
     /// the statement's own dispatch over the substituted figurative (<c>MoveEmitter.Store</c>), so whatever
     /// SPACE / ZERO means for that receiver is what it stores.</para>
-    /// <para><b>determination, a GR9 move keeps GR9.</b> When both operands are group items and one is a
+    /// <para><b>Our determination: a GR9 move keeps GR9.</b> When both operands are group items and one is a
     /// VARIABLE-LENGTH group, §2023:14.9.25.3 SR9 admits the statement only because both are compatible groups, and
     /// §2023:14.9.25.4 GR9 then defines the move component by component, including a sender whose components are
     /// all empty (its step 1 sets a receiving dynamic-length item's length to zero). Rewriting that sender into
@@ -155,15 +152,14 @@ public static class MoveClassifier
     /// "evaluated only once" sentence requires anyway, and which is what makes reading the length here a
     /// second time safe.</para>
     ///
-    /// <para><b>AND the GROUP-SHAPED items too, because GR1 changes the MOVE'S KIND</b>.
-    /// §2023:8.5.4's items 1, 2, 5 and 7 make a GROUP a zero-length item, and this arm does not exclude them on the
-    /// grounds that they "send through §2023:14.9.25.4 GR4's group move", because that ground does not hold:
-    /// GR1's substitution replaces identifier-1 with a zero-length literal, and GR4's first sentence ("Any move
+    /// <para><b>The group-shaped items are included too, because GR1 changes the move's kind</b>.
+    /// §2023:8.5.4's items 1, 2, 5 and 7 make a group a zero-length item, and they cannot be left to §2023:14.9.25.4
+    /// GR4's group move: GR1's substitution replaces identifier-1 with a zero-length literal, and GR4's first sentence ("Any move
     /// in which the sending operand is either a literal or an elementary item and the receiving item is an
-    /// elementary item is an elementary move") then makes the statement an elementary move. The KIND changes,
-    /// so the group path cannot carry the rule. Measured: <c>MOVE ZG TO R-NUM</c> with a zero-occurrence
-    /// occurs-depending group stored <c>000</c> where the identical <c>MOVE "" TO R-NUM</c> stores spaces, and
-    /// GR1 makes those two statements the same statement. The predicate is <see cref="DataItemLayout.extension(DataItem).MinimumLengthIsZero"/>
+    /// elementary item is an elementary move") then makes the statement an elementary move. The kind changes,
+    /// so the group path cannot carry the rule: <c>MOVE ZG TO R-NUM</c> with a zero-occurrence occurs-depending group
+    /// is the same statement as <c>MOVE "" TO R-NUM</c>, which stores spaces, where a group move would store
+    /// <c>000</c>. The predicate is <see cref="DataItemLayout.extension(DataItem).MinimumLengthIsZero"/>
     /// (§2023:8.5.4's stem read as one structure) never a copy of its four group bullets.</para>
     /// <para>Which of the four is reachable here is §2023:14.9.25.3 SR9's business, not this rule's: a
     /// VARIABLE-LENGTH group (items 5 and 7, and any group holding a dynamic-length member) may move only to or
@@ -322,7 +318,7 @@ public static class MoveClassifier
     /// receiver's place shape before the sender is asked.</para></summary>
     public static MoveKind Kind(BoundOperand source, Place target)
     {
-        // The receiving half of GR4'S one test, through the one predicate. A bit / national
+        // The receiving half of GR4's one test, through the one predicate. A bit / national
         // group receiver is an elementary boolean / national receiver (§2023:13.18.29.4 GR1b/GR2b): the
         // Convert path over its as-if picture, stored through PlaceTree.Write's as-if arm. A level-66
         // THROUGH alias receiver is a group item (§2023:13.18.45.4 GR2) exactly as it is a group sender: this line
@@ -341,7 +337,7 @@ public static class MoveClassifier
         return MoveKind.Convert;
     }
 
-    /// <summary>The one "A FILL SENDS A NUMBER" predicate: a digit-only <c>ALL "literal"</c> into a numeric
+    /// <summary>The one "a fill sends a number" predicate: a digit-only <c>ALL "literal"</c> into a numeric
     /// or numeric-edited receiver at every edition, and a figurative constant whose character is a digit
     /// (<see cref="FillDigit"/>) into the same receivers. Asked by <see cref="Kind"/>
     /// (<see cref="MoveKind.FillNumber"/>) and by the code generator's rendering of the number, so the bound tree and the
@@ -445,12 +441,11 @@ public static class MoveClassifier
         _ => false,
     };
 
-    /// <summary><b>IS THIS PLACE A GROUP item for §2023:14.9.25.4 GR4's elementary-vs-group test?</b> Written once
+    /// <summary><b>Is this place a group item for §2023:14.9.25.4 GR4's elementary-vs-group test?</b> Written once
     /// and asked of both operands (the sending one through <see cref="IsGroupSender"/> and the receiving one
     /// through <see cref="Kind"/>) because GR4 states one rule over both: "Any move in which the sending operand
     /// is either a literal or an elementary item AND the receiving item is an elementary item is an elementary
-    /// move." Asking it twice, in two spellings, is how the RENAMES answer below came to be right on one side and
-    /// wrong on the other (feedback_two_arm_dispatch).
+    /// move." Two separate spellings of the test could answer the RENAMES case below differently on the two sides.
     ///
     /// <para><b>The test is not purely structural</b>, and two rules say so in opposite directions.
     /// §2023:13.18.45.4 GR2, "When the THROUGH phrase is specified, data-name-1 defines an alphanumeric group item

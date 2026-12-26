@@ -14,13 +14,13 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// delimiter scan and the physical byte anchors a REWRITE and a START use stay byte-exact and encoding-blind: the
 /// delimiter LF (0x0A) and CR (0x0D) never occur inside a UTF-8 multi-byte sequence.</para>
 /// <para><b>A national record area</b> reaches the channel as its UTF-16BE pair image (one char per byte, D-N1); its
-/// CHARACTERS are what the text line holds, so it is decoded to characters before encoding and re-paired after
+/// characters are what the text line holds, so it is decoded to characters before encoding and re-paired after
 /// decoding. A national space is U+0020, one UTF-8 byte.</para>
 /// <para><b>Bytes that are not UTF-8</b> (a legacy 8-bit file, a torn sequence) decode, byte for byte, to the lone
 /// surrogates U+DC80-U+DCFF (the "surrogate escape" of Python's PEP 383). A lone surrogate is not a character, so it
 /// is outside the line sequential character set (<see cref="LineSequentialCharacterSet"/>): the READ is successful
 /// with I-O status '09' (§2023:14.9.30.4 GR16, the one predicate, no second test here), the record area keeps every
-/// byte's identity, and a WRITE or REWRITE of such a record area is refused '71' (§2023:14.9.51.4 GR23). ⚖ The status is
+/// byte's identity, and a WRITE or REWRITE of such a record area is refused '71' (§2023:14.9.51.4 GR23). The status is
 /// the standard's; what the record area holds for a non-character is the implementor's, and preserving the byte is
 /// the GnuCOBOL behavior (a line sequential READ there transfers bytes unchanged).</para>
 /// <para><b>Byte-order mark.</b> A UTF-8 BOM (EF BB BF) at the start of the file is accepted and is not record
@@ -51,10 +51,10 @@ internal static class LineSequentialEncoding
         return sb.ToString();
     }
 
-    /// <summary>The number of medium bytes a record image occupies, <see cref="ToChannel"/>'s length, but TOTAL:
+    /// <summary>The number of medium bytes a record image occupies, <see cref="ToChannel"/>'s length, but total:
     /// it answers for a record holding a lone surrogate, which has no UTF-8 form and so no byte image (the
     /// character §2023:14.9.35.4 GR17d refuses). That is what lets REWRITE test GR17 b)'s size rule BEFORE d)'s character
-    /// set, in the rules' own order: a character with no image is counted at the fewest bytes ANY
+    /// set, in the rules' own order: a character with no image is counted at the fewest bytes any
     /// image could give it, the one byte its escape stands for (<see cref="FromChannel"/>), so b) is judged only on
     /// what holds whatever image the character might be given, and a record that exceeds the replaced line even
     /// then is '44' whatever else is wrong with it.</summary>
@@ -70,7 +70,7 @@ internal static class LineSequentialEncoding
         return bytes;
     }
 
-    /// <summary>The CHARACTERS of a native record image: a national area's UTF-16BE pairs decoded (D-N1), an
+    /// <summary>The characters of a native record image: a national area's UTF-16BE pairs decoded (D-N1), an
     /// alphanumeric area as it is.</summary>
     private static string Characters(string native, bool nationalArea) =>
         nationalArea ? NationalImage.ReadWindow(native, 0, native.Length / NationalImage.BytesPerNational) : native;

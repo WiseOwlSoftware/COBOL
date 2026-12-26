@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// bytes they cover, which is harmless here because every byte this class names lies at 2^62 or beyond, far past the
 /// end of the largest file the keyed store's format can describe, 2^44 bytes (<see cref="Store.PagedFile.FormatPages"/> pages of 4 096 bytes).
 /// </item>
-/// <item><b>Everywhere else</b> (macOS above all), a lock FILE per holder beside the physical file
+/// <item><b>Everywhere else</b> (macOS above all), a lock file per holder beside the physical file
 /// (<see cref="SidecarRegionLocks"/>): a byte offset cannot be locked there without a native call
 /// whose ABI differs on Apple's arm64, but a held file can be named for the byte, the mode and the holder. The record
 /// locks and the store mutex bind across run units on every host this runtime runs on.</item>
@@ -33,7 +33,7 @@ internal static class HostRegionLocks
     /// (<see cref="RunUnitFileLock.WireNumber"/>) occupy [<see cref="RegionBase"/>, <see cref="RegionBase"/> + 5).</summary>
     internal const long RegionBase = 1L << 62;
 
-    /// <summary>⭐ The keyed store's cross-run-unit mutex: held exclusively by a connector for the length of one
+    /// <summary>The keyed store's cross-run-unit mutex: held exclusively by a connector for the length of one
     /// statement on a store another run unit may write, and for every load and persist of the store, so no run
     /// unit reads a store another is half-way through rewriting and a statement's lock check, operation and lock
     /// action are one step to every other run unit.</summary>
@@ -50,7 +50,7 @@ internal static class HostRegionLocks
     internal static RegionLockResult HoldStoreMutex(RegionLocks endpoint) =>
         endpoint.Hold(StoreMutexByte, exclusive: endpoint.Writable, wait: true);
 
-    /// <summary>The one STORE-MUTEX hold around a body that is not a record statement (an OPEN's adoption or creation, a
+    /// <summary>The one store-mutex hold around a body that is not a record statement (an OPEN's adoption or creation, a
     /// CLOSE's promotion, a COMMIT or a ROLLBACK, a kept handle given back) through <paramref name="endpoint"/>
     /// (<see cref="HoldStoreMutex"/>), released whatever the body does; a null endpoint (a NO OTHER connector, which has
     /// nobody to exclude, or a kept handle given back early) runs the body without it. A live connector and the state a
@@ -62,14 +62,14 @@ internal static class HostRegionLocks
         finally { holder?.Release(StoreMutexByte); }
     }
 
-    /// <summary>⭐ "Some connector of this run unit holds a record lock on this file": held shared by every endpoint
+    /// <summary>"Some connector of this run unit holds a record lock on this file": held shared by every endpoint
     /// that has published at least one record lock, for as long as it holds one. A run unit that wants to know
     /// whether any other run unit may hold a record lock asks this one byte (<see cref="RegionLocks.HeldByAnother"/>)
     /// before it pays for a record identity and a record byte, so the common case, a shared file nobody has locked
     /// anything in, costs one host question per statement.</summary>
     internal const long LockPresenceByte = RegionBase + 0x101;
 
-    /// <summary>⭐ A SEQUENTIAL file's entry mutex: held
+    /// <summary>A sequential file's entry mutex: held
     /// exclusively for a writable OPEN's entry step and the host open, creation or capture that follows it, a DELETE FILE, a
     /// transaction's first change, a capture and a rollback (never for an ordinary WRITE, READ or REWRITE) so that no other
     /// transaction begins on the file between a lock test and the header it decides, and a dead transaction is settled by one
@@ -78,16 +78,15 @@ internal static class HostRegionLocks
     /// one case a byte held through a handle on the file cannot serve.</summary>
     internal const long EntryMutexByte = RegionBase + 0x102;
 
-    /// <summary>⭐ "A run unit has this message store open": held shared by every open
-    /// message control system session of the run unit's host for the session's life, and tested exclusively by
-    /// <c>cobol mcs reset</c> (<see cref="RegionLocks.HeldByAnother"/>), which refuses to reset a store a run unit holds. Held
+    /// <summary>"A run unit has this message store open": held shared by every open
+    /// message control system session of the run unit's host for the session's life. Held
     /// through the endpoint on <c>mcs.store</c> like <see cref="StoreMutexByte"/>; no keyed store takes it.</summary>
     internal const long McsPresenceByte = RegionBase + 0x103;
 
-    /// <summary>⭐ "A requestor is activating this server name": held exclusively, waiting, by the requestor of the 2023
+    /// <summary>"A requestor is activating this server name": held exclusively, waiting, by the requestor of the 2023
     /// facility that starts a server, through <see cref="Open"/> on the regular file <c>start/&lt;N&gt;.lock</c> of the socket directory, from before its
-    /// second enumeration until its server has connected to the notify socket, so two requestors racing to activate one name launch it once. Never
-    /// relies on a <c>FileShare.None</c> open, which on Unix is a <c>flock</c> .NET drops when the file system refuses it (design 5.4.5).</summary>
+    /// second enumeration until its server has connected to the notify socket, so two requestors racing to activate one name launch it once. It never
+    /// relies on a <c>FileShare.None</c> open, which on Unix is a <c>flock</c> .NET drops when the file system refuses it.</summary>
     internal const long McsStartByte = RegionBase + 0x104;
 
     /// <summary>The endpoint the <see cref="EntryMutexByte"/> of the physical file at <paramref name="hostPath"/> is held through:
@@ -95,8 +94,8 @@ internal static class HostRegionLocks
     /// (<see cref="SidecarRegionLocks.ForPath"/>).</summary>
     internal static RegionLocks EntryMutex(string hostPath) => SidecarRegionLocks.ForPath(hostPath);
 
-    /// <summary>The entry mutex for a holder who takes it once per statement for the life of a connector (design-
-    /// runtime-library.md 2.2.2.3): the same byte through the same lock-file mechanism, but the endpoint PARKS the byte each statement
+    /// <summary>The entry mutex for a holder who takes it once per statement for the life of a connector:
+    /// the same byte through the same lock-file mechanism, but the endpoint parks the byte each statement
     /// gives back (<see cref="SidecarRegionLocks.ParkingForPath"/>), so the next statement's hold is one rename and one listing and not a
     /// publication, a listing and two retirements. The endpoint is disposed by its owner at the connector's CLOSE, which retires the
     /// parked file and the lock directory with it.</summary>
@@ -115,7 +114,7 @@ internal static class HostRegionLocks
     /// also be the same in every process, which <see cref="string.GetHashCode()"/> is not. SHA-256 of the
     /// identity's UTF-16 code units, truncated to 60 bits: two distinct records of one file share a byte with
     /// probability 2^-60 per pair, and the only consequence would be an over-cautious '51' across run units
-    /// (never a missed one). Within a run unit the identity is compared exactly (<see cref="PhysicalFileTable"/>).
+    /// (never a missed one). Within a run unit the identity is compared exactly (<see cref="RecordLockTable"/>).
     /// The determination is docs/conformance <c>DOC-A.1-109</c>.</para></summary>
     internal static long RecordLockByte(string recordId)
     {
@@ -128,11 +127,11 @@ internal static class HostRegionLocks
     /// the one statement of the region's bounds outside its own constants, for a host that treats record bytes apart.</summary>
     internal static bool IsRecordLockByte(long offset) => offset >= RecordRegionBase && offset <= RecordRegionBase + RecordRegionMask;
 
-    /// <summary>The first byte of the TRANSACTION-LIVENESS region:
+    /// <summary>The first byte of the transaction-liveness region:
     /// 2^62 + 2^61, past the record region's end.</summary>
     private const long LivenessRegionBase = RegionBase + (1L << 61);
 
-    /// <summary>The byte that says a transaction's owner is alive (2.2.1.8, 2.2.1.10): one byte per
+    /// <summary>The byte that says a transaction's owner is alive: one byte per
     /// transaction id, <c>2^62 + 2^61 + (id mod 2^60)</c>, held exclusively through the owner's writable handle for the
     /// life of the transaction. The owner's endpoint unlocks it explicitly when it gives the handle back
     /// (<see cref="RegionLocks.Dispose"/>, never left to the handle's close), and the operating environment
@@ -149,7 +148,7 @@ internal static class HostRegionLocks
     /// the same region, because the two kinds of file never share a physical file).</summary>
     internal static long McsRunUnitLivenessByte(ulong runUnit) => TransactionLivenessByte(runUnit);
 
-    /// <summary>The first byte of the windows Table 19 COLUMN region (<see cref="HandleColumnLockHost"/>):
+    /// <summary>The first byte of the Windows Table 19 column region (<see cref="HandleColumnLockHost"/>):
     /// 2^62 + 2^61 + 2^60, past the transaction-liveness region's end. Linux publishes a column as the one byte at
     /// <see cref="RegionBase"/> + its wire number (<see cref="OfdColumnLockHost"/>); a Windows column is a RANGE, because
     /// <c>LockFileEx</c> locks are per handle and a holder must be able to ask "does any holder OTHER than me hold this
@@ -163,10 +162,10 @@ internal static class HostRegionLocks
 
     /// <summary>The first byte of the owed-writes range (<see cref="HandleColumnLockHost"/>): the range beside
     /// the last column's, of the same width. A holder whose connector is open in the INPUT mode with a handle open for
-    /// writing (an INPUT re-OPEN under an active APPLY COMMIT clause while its transaction stands, 2.2.1.10) holds exclusively
+    /// writing (an INPUT re-OPEN under an active APPLY COMMIT clause while its transaction stands) holds exclusively
     /// one byte of it, chosen as a column's byte is, for as long as that handle stands; "does any holder OTHER than me hold
     /// one" is then the exact question a host share mode needs answered to yield to a writer
-    /// (<see cref="FileLockPosture.WhenOwedWritesAreAdmitted"/>). A WIRE VALUE between Windows run units, like the columns'
+    /// (<see cref="FileLockPosture.WhenOwedWritesAreAdmitted"/>). A wire value between Windows run units, like the columns'
     /// ranges (five of them, <see cref="RunUnitFileLock.WireNumber"/>):
     /// <c>HandleColumnLockHostDriftTests.TheOwedWritesRangeLiesPastEveryColumnsRange</c> holds it past every column's range.</summary>
     internal const long OwedWritesRangeStart = ColumnRegionBase + 5 * ColumnRangeWidth;

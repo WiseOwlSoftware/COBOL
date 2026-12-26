@@ -22,7 +22,7 @@ internal enum ConstructOperand
 /// <summary>
 /// One duplicate-operand screen for every rule whose boundary is a CONSTRUCT (a statement, a clause) and whose
 /// subject is an operand written inside it: "the same X shall not be specified in more than one Y".
-/// <para>The recurring defect this type exists to make impossible is a <c>HashSet</c> screen declared outside the
+/// <para>The defect this type exists to prevent is a <c>HashSet</c> screen declared outside the
 /// loop over the constructs while <c>Add</c> runs inside the per-operand loop: that screens per operand across
 /// all constructs at once, so one construct naming the same operand twice is rejected by a diagnostic whose own
 /// text ("in more than one …") the program falsifies. The standard's general formats put the repeat inside one
@@ -37,14 +37,12 @@ internal enum ConstructOperand
 /// Remembering the LAST rather than the FIRST construct is what keeps one violation to one diagnostic: under a
 /// first-seen ordinal both writes of <c>USE … ON F F</c> in a second USE statement (and both of
 /// <c>COLLATING SEQUENCE OF K K</c> in a second clause) compare against the ordinal of the construct that FIRST
-/// specified the key, so the rule is reported twice for one violation. That is a measurement, not a reading:
-/// flipping <see cref="Register"/> back to first-seen turns all seven
-/// <c>conformance:*_DiagnosedOnce</c> rows red at once
-/// (<c>ExceptionConditionConformanceTests.UseF1_SameFileRepeatedInTheSecondStatement_DiagnosedOnce</c> ×4 editions,
-/// <c>FileCollatingSequenceSpecTests.KeyLevel_SameKeyRepeatedInTheSecondClause_DiagnosedOnce</c> ×3).</para>
+/// specified the key, so the rule would be reported twice for one violation. Held by
+/// <c>ExceptionConditionConformanceTests.UseF1_SameFileRepeatedInTheSecondStatement_DiagnosedOnce</c> and
+/// <c>FileCollatingSequenceSpecTests.KeyLevel_SameKeyRepeatedInTheSecondClause_DiagnosedOnce</c>.</para>
 /// <para>Consumers (add the next one here, this list is the reason the type is shared, not private):</para>
 /// <list type="bullet">
-///   <item><description><c>ProcedureTableBuilder</c>, ISO §2023:14.9.49.3 SR7 (open modes: "may each be specified
+///   <item><description><c>UseStatementBinder</c>, ISO §2023:14.9.49.3 SR7 (open modes: "may each be specified
 ///     only once in the declaratives portion of a given procedure division"), SR8 ("The same file-name shall not
 ///     appear in more than one USE AFTER EXCEPTION statement within the same procedure division"), SR9 (report
 ///     group) and SR14 (the exception-name/file-name pair); the construct is the USE STATEMENT.</description></item>

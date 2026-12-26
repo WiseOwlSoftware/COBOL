@@ -7,23 +7,21 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// The elementary character receiving store: the one place the MOVE rules' store of a character string into an
-/// elementary alphanumeric or national receiving operand is decided, for every verb that transfers "according to
-/// the rules for the MOVE statement".
-/// <para>Two arms, and the second is why this class exists. A fixed-length receiver takes the string
+/// The storage-side rules of a store into an elementary receiving operand, shared by the verbs that transfer "according to
+/// the rules for the MOVE statement": the dynamic-length character store (<see cref="DynamicCharacters"/>), the stores of a
+/// storage image into a receiving area (<see cref="StorageArea(EmitBuilder, PlaceTree, Place, EmitExpr, bool)"/> and its
+/// siblings) and the size of a receiver (<see cref="CharacterPositions(EmitBuilder, PlaceTree, Place)"/>).
+/// <para>Two length forms matter. A fixed-length receiver takes a string
 /// left-justified, space-filled or truncated on the right to its width (a JUSTIFIED one right-justified,
 /// §2023:14.9.25.4 GR6c). A dynamic-length receiver takes it whole: §2023:14.9.25.4 GR8 routes every MOVE into one through
 /// §2023:8.5.1.10.4, "If a dynamic-length elementary item is a receiving operand and is not reference-modified, the
 /// new value becomes the content of the item. The new length of the dynamic-length elementary item is determined
 /// by the length of new content" and "If the maximum length is reached, the value is truncated on the right as
-/// necessary." A dynamic-length item's PICTURE is one symbol (§2023:13.18.19.3 SR1), so a store that fits the string to
-/// the PICTURE's width writes exactly one character, which is what UNSTRING and ACCEPT did, because each carried
-/// its own private copy of the fixed-length arm and only <see cref="MoveEmitter"/> knew the dynamic one.</para>
+/// necessary." A dynamic-length item's PICTURE is one symbol (§2023:13.18.19.3 SR1), so a store that fitted the string to
+/// the PICTURE's width would write exactly one character.</para>
 /// <para>A reference-modified dynamic-length item is §2023:8.5.1.10.4's other case, "treated as a fixed-length data
-/// item whose length is the dynamic-length elementary item's current length", and never reaches here: every
-/// caller routes a <c>RefModPlace</c> through <c>PlaceTree.Write</c>'s splice first.</para>
-/// <para>No emitter under <c>WiseOwl.Cobol.Lowering/Verbs</c> builds either store
-/// itself, so the next MOVE-rules verb inherits the dynamic arm instead of re-deriving the fixed one.</para>
+/// item whose length is the dynamic-length elementary item's current length": its callers splice a
+/// <c>RefModPlace</c> through <c>PlaceTree.Write</c> (<see cref="SliceStorageArea"/>), not through the dynamic-length store.</para>
 /// </summary>
 internal static class ReceivingStore
 {
@@ -35,7 +33,7 @@ internal static class ReceivingStore
     private static bool AreaHoldsCharacters(DataItem item) =>
         item.OperandPic is not { Usage: Usage.National or Usage.Bit };
 
-    /// <summary>⚖ Determination D-DL2 (docs/conformance/3): the SIZE of a dynamic-length
+    /// <summary>Determination D-DL2 (docs/conformance/3): the size of a dynamic-length
     /// receiving operand, wherever a statement's rules bound what it examines or stores by "the number of character positions in"
     /// the receiver (STRING §2023:14.9.43.4 GR6/GR8, UNSTRING §2023:14.9.48.4 GR11b), is its maximum size (§2023:8.5.1.10.1).
     /// §2023:8.5.1.10.4 fixes a dynamic-length item's size only as a sending operand or a reference-modified one (its current length); as a
@@ -154,7 +152,7 @@ internal static class ReceivingStore
     /// <para>Every storage reader in this class asks the item's operand picture (<see cref="DataItem.OperandPic"/>),
     /// never its raw <c>Pic</c>: ISO §2023:14.9.25.4 GR4, "Bit group items and national group
     /// items are treated as elementary items in the MOVE statement", and a GROUP-USAGE NATIONAL / BIT group's usage
-    /// lives only on its as-if picture (§2023:13.18.29.4 GR1b/GR2b, D20). Raw <c>Pic</c> is null for one, so a group
+    /// lives only on its as-if picture (§2023:13.18.29.4 GR1b/GR2b). Raw <c>Pic</c> is null for one, so a group
     /// moved into a national group (whole or reference-modified) would take the sending bytes as its characters.</para></summary>
     private static EmitExpr StorageBytes(EmitBuilder b, DataItem item, EmitExpr positions) => item.OperandPic switch
     {
@@ -212,7 +210,7 @@ internal static class ReceivingStore
 
     private static readonly PrimitiveType NodeInt = new(Primitive.Int32);
 
-    /// <summary>The STORAGE-AREA store into a reference-modified receiver: the storage-area store for §2023:8.4.3.3.4
+    /// <summary>The storage-area store into a reference-modified receiver: the storage-area store for §2023:8.4.3.3.4
     /// GR6's unique data item, whose length is a run-time value. A group MOVE into it is still GR4's:
     /// "there is no conversion of data from one form of internal representation to another", so the slice's
     /// storage takes the sending bytes and its characters are decoded from them exactly as a whole receiver of the

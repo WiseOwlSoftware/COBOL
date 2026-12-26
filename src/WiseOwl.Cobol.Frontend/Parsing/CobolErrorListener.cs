@@ -51,7 +51,7 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
         if (_errorCount >= MaxErrors || MissingPeriodStream.IsVirtual(offending))
             return;
 
-        // Dropped BEFORE the error is counted, so a suppressed duplicate does not eat a slot of the MaxErrors budget.
+        // Dropped before the error is counted, so a suppressed duplicate does not eat a slot of the MaxErrors budget.
         if (error.Code == WiseOwl.Cobol.Editions.EditionCodes.ReservedWord && !_reservedWordReported.Add(offending.StartIndex))
             return;
 

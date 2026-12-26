@@ -2,11 +2,11 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>The argument adapter of a VARIABLE-LENGTH GROUP formal, and the shapes in which a variable-length group and a fixed-length
+/// <summary>The argument adapter of a variable-length group formal, and the shapes in which a variable-length group and a fixed-length
 /// one meet (ISO §2023:8.5.1.12).</summary>
 internal static class GroupArgumentAdapter
 {
-    /// <summary>Adapt argument <paramref name="i"/> to a VARIABLE-LENGTH GROUP formal (ISO §2023:14.8.2.2's
+    /// <summary>Adapt argument <paramref name="i"/> to a variable-length group formal (ISO §2023:14.8.2.2's
     /// compatibility sentence via §2023:14.9.4.3 SR25). A variable-length argument of the formal's shape
     /// is the <see cref="CobolVarGroup"/> the caller built, aliased whole.
     /// <para>One of another shape is seen in the formal's. §2023:14.8.2.2 SR2 requires the pair to be
@@ -15,11 +15,11 @@ internal static class GroupArgumentAdapter
     /// argument's carrier rebuilt in its own shape (<see cref="VarGroupConversion.Reshape"/>, a fixed table opposite a
     /// dynamic-capacity one as §2023:8.5.1.12.3 sentence 3 says) and, BY REFERENCE, each store overlays the argument's storage
     /// (<see cref="VarGroupConversion.Overlay"/>; §2023:14.2.3 GR8), so the argument material the formal does not describe
-    /// survives. Aliasing the carrier whole, as this arm did, cut the argument's tail at the formal's length on the
+    /// survives. Aliasing the carrier whole would cut the argument's tail at the formal's length on the
     /// write-back and read a dynamic-capacity table from the wrong positions. The two shapes are the argument's
     /// <see cref="CobolArg.Atoms"/> and <paramref name="formalAtoms"/>, and the INVOKE lanes convert by the same pair
     /// (<see cref="UniversalGroupCarrier.VariableCarrier"/>).</para>
-    /// <para>A fixed-length GROUP argument is a legal sender too. §2023:14.8.2.2 requires only that
+    /// <para>A fixed-length group argument is a legal sender too. §2023:14.8.2.2 requires only that
     /// "the formal parameter and the argument shall be compatible, as described in 8.5.1.12", and §2023:8.5.1.12.1
     /// admits the pair ("only one of the operands may be a variable-length group"). Such an argument arrives on
     /// the fixed group's own character carrier, carrying its atoms (<see cref="CobolArg.Atoms"/>, or none for a group
@@ -101,8 +101,8 @@ internal static class GroupArgumentAdapter
     private static GroupAtom[]? OtherShape(in CobolArg a, GroupAtom[] formalAtoms) =>
         a.Atoms is { } argAtoms && !GroupCompatibility.SameShape(argAtoms, formalAtoms) ? argAtoms : null;
 
-    /// <summary>The pair's two shapes when a VARIABLE-length group argument <paramref name="a"/> meets a fixed-length
-    /// GROUP formal of <paramref name="width"/> characters whose atoms are <paramref name="groupAtoms"/> (the empty array
+    /// <summary>The pair's two shapes when a variable-length group argument <paramref name="a"/> meets a fixed-length
+    /// group formal of <paramref name="width"/> characters whose atoms are <paramref name="groupAtoms"/> (the empty array
     /// = a table-less group, <see cref="GroupCompatibility.FixedRun"/>) and the two are compatible
     /// (<see cref="GroupCompatibility.Walk"/>); null for a non-group formal, an argument that carries no atoms, or an
     /// incompatible pair.</summary>

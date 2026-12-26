@@ -25,7 +25,7 @@ internal static class HostNumericNodes
             var t => throw new InvalidOperationException($"HostNumericNodes.Land: no landing of a {EmitTypeText.Format(t)} host value"),   // partial function: the host value types the landing rows cover
         }, null, value, profile, parameter, member);
 
-    /// <summary>An UNSIGNED 16-byte binary item's landed value is its container's bits (<c>HostLanding.Land</c>), read as the unsigned value it is
+    /// <summary>An unsigned 16-byte binary item's landed value is its container's bits (<c>HostLanding.Land</c>), read as the unsigned value it is
     /// (<see cref="NumericImage.FormatImage(UInt128, in NumProfile)"/>): the landed <c>Int128</c> converted to <c>UInt128</c>.</summary>
     internal static EmitExpr Unsigned16(EmitBuilder b, PicInfo pic, EmitExpr landed) =>
         IsUnsigned16(pic) ? b.Convert(landed, new PrimitiveType(Primitive.UInt128), ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_UInt128) : landed;

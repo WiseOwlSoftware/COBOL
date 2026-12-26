@@ -21,7 +21,7 @@ public enum ConstructAvailability
 }
 
 /// <summary>
-/// One construct's per-edition dialect status (VERSION_TEST_MATRIX_DESIGN "Phase-2 implementation plan" P2.5):
+/// One construct's per-edition dialect status:
 /// the in-code rendering of a <c>tests/version-matrix/constructs/</c> row, the canonical catalogue; the
 /// drift test (<c>ConstructRegistryDriftTests</c>) asserts registry↔json equality both directions, so a gate
 /// cannot land without its matrix row nor a row without its registry entry.
@@ -32,12 +32,11 @@ public enum ConstructAvailability
 /// <param name="RemovedIn">First edition that removed it (null = never).</param>
 /// <param name="ObsoleteIn">First edition whose obsolete list names it (null = never; drives 0903). An element an edition lists
 /// as archaic is <see cref="ArchaicIn"/>'s, and one that moves from the archaic list to the obsolete one carries both.</param>
-/// <param name="DiagnosticCode">The code its gate emits (the target code where surfacing is still a raw
-/// parse error today, the W1.5 upgrade wires it).</param>
+/// <param name="DiagnosticCode">The code its gate emits (where a refusal still surfaces as a raw parse error, the code the
+/// gate is meant to carry).</param>
 /// <param name="Citation">The ISO rule the row rests on, said for the user, and nothing else: the text is copied into the
 /// user-visible edition-gate diagnostic, so it names no code member, grammar rule, wave, implementation status, diagnostic
-/// code, VCR row or register remark (the row's <c>vcr</c> and <c>description</c> fields keep those). <c>scripts/spec/audit_code_citations.py</c> (CONSTRUCT-CODE) refuses one that does
-///.</param>
+/// code, VCR row or register remark (the row's <c>vcr</c> and <c>description</c> fields keep those). <c>scripts/spec/audit_code_citations.py</c> (CONSTRUCT-CODE) refuses one that does.</param>
 public sealed record ConstructDialectStatus(
     string Id, string Display, int IntroducedIn, int? RemovedIn, int? ObsoleteIn,
     string DiagnosticCode, string Citation)
@@ -94,9 +93,8 @@ public sealed record ConstructDialectStatus(
     /// The operand syntax of the §2023:7.3 directive this row gates: the column beside <see cref="DirectiveWords"/>
     /// that says which words may follow the directive word, rendered from the row's
     /// <c>directiveOperand</c> object. Null on every non-directive row, and on no directive row:
-    /// <c>CompilerDirectiveOperandDriftTests</c> asserts the partition is total, because the state this note
-    /// closed was exactly the absence of a third option, a directive whose operand nobody checked and nothing
-    /// recorded as unchecked.
+    /// <c>CompilerDirectiveCatalogDriftTests</c> asserts that every directive row has one, so no directive's operand is
+    /// left unchecked without the row saying so.
     /// </summary>
     public DirectiveOperandSyntax? DirectiveOperand { get; init; }
 

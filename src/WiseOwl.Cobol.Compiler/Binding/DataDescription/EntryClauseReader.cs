@@ -37,7 +37,7 @@ internal sealed class EntryClauseReader(DataBinder host) : DataDescriptionPart(h
             Where = entryWhere,
             ClrName = csName,
             Written = written,
-            // The REFERENCE-COMPOSITION SCREEN (§2023:13.16.3 SR12 / SR14) runs BEFORE any clause is read, because its recovery is to
+            // The reference-composition screen (§2023:13.16.3 SR12 / SR14) runs before any clause is read, because its recovery is to
             // drop the refused clauses and keep the reference.
             CompositionRefused = _d.EntryPlacement.ScreenReferenceComposition(written, entryWhere),
         };
@@ -55,8 +55,8 @@ internal sealed class EntryClauseReader(DataBinder host) : DataDescriptionPart(h
     /// <para>The closed §2023:13.16.2 FORMAT-1 clause list has no arm for its residue. <c>unrecognizedDataClause</c> is an error production,
     /// not a clause, and it is refused, by name, COBOL1941, from <c>Validation/ClosedFormatPass.cs</c>, the one place every closed general
     /// format's residue is reported: this reader is not reached for every written entry (a level-66 or level-88 entry has none), so an
-    /// unrecognized word on <c>88 CN WIBBLE VALUE 1.</c> would be dropped in silence here. The <c>DataClauseKind.Unrecognized</c> BIT is still in
-    /// <see cref="EntryClauses.Written"/>: an entry whose only defect is an unrecognized word draws COBOL1941 alone, and one that ALSO violates
+    /// unrecognized word on <c>88 CN WIBBLE VALUE 1.</c> would be dropped in silence here. The <c>DataClauseKind.Unrecognized</c> bit is still in
+    /// <see cref="EntryClauses.Written"/>: an entry whose only defect is an unrecognized word draws COBOL1941 alone, and one that also violates
     /// a §2023:13.16.3 permitted-set rule draws both.</para>
     /// <para>GLOBAL (§2023:13.18.27) has no arm either: it binds post-build in <c>CallBindExternalAndGlobal</c>, and the §2023:13.16.3 co-clause
     /// rules read it off <see cref="EntryClauses.Written"/>.</para></summary>
@@ -108,7 +108,7 @@ internal sealed class EntryClauseReader(DataBinder host) : DataDescriptionPart(h
         {
             // Every usage clause of the entry is kept, not just the last one. The
             // §2023:13.16.2 Format 1 general format prints `[ usage-clause ]` once, so a repeated USAGE
-            // clause is non-conforming, and the rule that says so BY NAME for one of them is
+            // clause is non-conforming, and the rule that says so by name for one of them is
             // §2023:13.18.60.3 SR21 (UsageClauseRules.CheckMessageTagExclusivity). Which clause the entry binds is
             // BoundUsageClause's, once all of them are read.
             if (clauses.FirstUsage is null) clauses.FirstUsage = usage;

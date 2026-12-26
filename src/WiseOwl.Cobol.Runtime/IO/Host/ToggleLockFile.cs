@@ -9,9 +9,9 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// A lock file that is held and given back in place, for a holder that takes and gives back one byte once per statement
 /// (<see cref="SidecarRegionLocks.ParkingForPath"/>) on a host whose share modes are mandatory (Windows,
 /// <see cref="HostFile.ShareModesAreMandatory"/>). A parked plain holder costs two renames of its file per statement, and a rename
-/// is a journaled metadata operation under the volume's lock and every filter on the path: SQ214A's 4,000 WRITEs made about
-/// 8,000 of them, and in a gate that saturates the volume each took long enough that the program was killed after 120 s
-/// (five captured stacks of the killed programs, every one inside the rename). This holder renames nothing after its publication.
+/// is a journaled metadata operation under the volume's lock and every filter on the path: a program of 4,000 WRITEs makes about
+/// 8,000 of them, and on a saturated volume each can take long enough for the whole program to run for minutes. This holder
+/// renames nothing after its publication.
 /// <para><b>Two bytes, both locked exclusively through the holder's own handle, which is opened with every share mode.</b> Byte 0
 /// is the holder's life: locked from before publication until the handle closes, so the kernel drops it with a killed process
 /// and a prober reads a file whose byte 0 is free as <see cref="HostFile.LockFileState.Dead"/>, to be swept. Byte 1 is the hold:
@@ -53,7 +53,7 @@ internal static class ToggleLockFile
     internal static bool Hold(SafeFileHandle handle) =>
         WindowsByteRangeLocks.Lock(handle, HoldByte, 1, exclusive: true, wait: false) == RegionLockResult.Ok;
 
-    /// <summary>What an opened lock file says (class remarks): <paramref name="stream"/> is opened UNBUFFERED, so each read asks the host for
+    /// <summary>What an opened lock file says (class remarks): <paramref name="stream"/> is opened unbuffered, so each read asks the host for
     /// exactly one byte and a lock on the other byte cannot refuse it. Throws the host's other failures.</summary>
     internal static HostFile.LockFileState Read(FileStream stream)
     {

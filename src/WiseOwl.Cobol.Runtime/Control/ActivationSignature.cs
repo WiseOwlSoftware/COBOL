@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// The pair-mode identity of two activation descriptions, ISO §2023:9.3.8.2.3, the prototype signature identity:
 /// <see cref="SignatureDifference"/>. Unlike the activation relations
 /// (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/>), whose two sides
-/// are an argument and a formal, it is SYMMETRIC. The description identities it shares with them (the object-reference
+/// are an argument and a formal, it is symmetric. The description identities it shares with them (the object-reference
 /// identity, the elementary clause identity, the §2023:8.5.1.12 walk) are <see cref="ActivationClauses"/>'s, one copy each.
 /// </summary>
 public static class ActivationSignature
@@ -20,12 +20,12 @@ public static class ActivationSignature
     /// BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses", exceptions a) / b) and the LOCALE
     /// sentence carried by <see cref="ActivationDescription.Clauses"/> and <see cref="ActivationDescription.LocaleExternal"/>;
     /// rule 7: "If either of the corresponding formal parameters or returning items in interface-1 or interface-2 is a
-    /// strongly-typed group item, both are of the same type". The askers import it: §2023:11.7.3 SR9 (an override, through
+    /// strongly-typed group item, both are of the same type". Its askers are:§2023:11.7.3 SR9 (an override, through
     /// §2023:9.3.8.2.3), §2023:9.3.11 (IMPLEMENTS), interface-to-interface conformance, §2023:8.4.3.9.3 SR7 ("The data description of the
     /// item specified in the RETURNING phrase of the get property method shall be the same as the data description of the
     /// item specified as the USING parameter of the set property method") and the identity conversion of a
     /// variable-length MOVE's corresponding elementary tables. Unlike the activation relations, whose two sides are an
-    /// argument and a formal, it is SYMMETRIC; <paramref name="firstRole"/> and <paramref name="secondRole"/> only name the
+    /// argument and a formal, it is symmetric;<paramref name="firstRole"/> and <paramref name="secondRole"/> only name the
     /// sides in its reason. Null when the two are the same description.
     /// <list type="bullet">
     /// <item>A bit / national group is "treated as though it were an elementary data item … described with PICTURE 1(m)"

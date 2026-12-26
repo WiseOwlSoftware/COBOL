@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// (<see cref="RuntimeRefs.All"/>), an argument converts to its parameter by the implicit conversions C# applies (a <c>long</c> or an <c>int</c> to an <c>Int128</c> through
 /// <c>Int128</c>'s operator, an <c>int</c> to a <c>long</c> or a <c>double</c>, a value to its <c>Nullable</c>), an argument the call omits takes the parameter's own default, a named
 /// argument its parameter's place, and trailing arguments of a <c>params</c> body are its elements. A call that binds no overload, or two equally, is a defect of the renderer and throws.
-/// <para>A call whose arguments are all constants is folded to its value by the one compile-time fold (<see cref="ConstantFold.Fold"/>), as the text channel's call was.</para>
+/// <para>A call whose arguments are all constants is folded to its value by the one compile-time fold (<see cref="ConstantFold.Fold"/>).</para>
 /// The caller holds the <see cref="EmitBuilder.Family"/> scope the nodes are stamped with.
 /// </summary>
 internal readonly struct IntrinsicNodes(EmitBuilder b)

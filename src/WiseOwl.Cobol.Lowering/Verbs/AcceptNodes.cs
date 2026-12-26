@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// The ACCEPT STATEMENT AS EMIT-TREE nodes. Format 1 (§2023:14.9.1.4 GR1 to GR5) is one store of the device's characters,
+/// The ACCEPT statement as emit-tree nodes. Format 1 (§2023:14.9.1.4 GR1 to GR5) is one store of the device's characters,
 /// <c>AcceptSource.Device(size)</c> (<c>DeviceBoolean</c> for a boolean receiver), "the same size as the receiving data item" (GR3, GR4:
 /// <see cref="ReceivingStore.CharacterPositions(EmitBuilder, PlaceTree, Place)"/>), aligned left and not by the MOVE rules; a fixed-point numeric receiver takes GR1's
 /// implementor-defined conversion in the form the compilation selected (<c>--numeric-display</c>: <c>AcceptSource.DeviceNumeric</c> under <c>decimal</c>, <c>ZonedImage.ParseDisplay</c>
@@ -37,7 +37,8 @@ internal static class AcceptNodes
         return Device(b, tree.Places, target, form, comma, NumvalFArgumentRules.Of(ctx.Data.DialectLevel));
     }
 
-    /// <summary>The clock reading of <paramref name="a"/> stored into its conceptual item (§2023:14.9.1.4 GR7 to GR12), or false when the item is one the tree cannot state.</summary>
+    /// <summary>The clock reading of <paramref name="a"/> stored into its conceptual item (§2023:14.9.1.4 GR7 to GR12). Throws when the item has no
+    /// numeric store carrier or profile.</summary>
     public static EmitStmt BuildClock(EmitContext ctx, BoundAccept a)
     {
         var tree = ctx.RequiredTree("ACCEPT FROM DATE, DAY, DAY-OF-WEEK or TIME");

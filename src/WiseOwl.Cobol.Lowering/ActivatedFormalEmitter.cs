@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Lowering;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// <summary>
-/// The activated half of the §2023:14.2.3 argument boundary (its ProgramEmitter row): how a
+/// The activated half of the §2023:14.2.3 argument boundary: how a
 /// program's formals are carried, adopted from the arguments and copied back, and how its RETURNING item is delivered: the
 /// program class's opaque <c>Call</c> body as nodes, and the per-crossing adoption and carrier dispatches it and the class's formal
 /// fields share. Its activating twin is <see cref="CallArgumentRenderer"/>; both classify a crossing
@@ -118,11 +118,11 @@ internal sealed class ActivatedFormalEmitter
     internal static char AnyLengthFillChar(PicInfo pic) => pic.Category is PicCategory.Boolean ? '0' : ' ';
 
     /// <summary>The <c>T</c> of the formal's <c>ManagedPointer&lt;T&gt;</c> field, one per crossing form, for the program class's carrier and presence members and the
-    /// <c>Call</c> body. Native AND Managed carry the formal's own cell type (<see cref="StorageEmitTypes.ElementTreeType"/>): a wide or unsigned numeric
+    /// <c>Call</c> body. Native and Managed carry the formal's own cell type (<see cref="StorageTypes.ElementTreeType"/>): a wide or unsigned numeric
     /// formal gets its own carrier-typed cell, never a <c>ManagedPointer&lt;long&gt;</c> its carrier-typed reads could not compile against, and a pointer/object-reference
     /// formal gets its own cell, never a <c>ManagedPointer&lt;string&gt;</c> space image. A VARIABLE-LENGTH group formal takes the §2023:8.5.1.12 component carrier: its
     /// storage has no fixed record window. Every other crossing is the character image.
-    /// <para>The INVARIANT <c>LinkageCarrierDriftTests</c> pins: a formal crosses as a character image only when its own storage is a C# string. Any class the data model gives
+    /// <para>The invariant <c>LinkageCarrierDriftTests</c> pins: a formal crosses as a character image only when its own storage is a C# string. Any class the data model gives
     /// a non-string carrier and this dispatch does not name is therefore a red test, not a silently space-filled cell.</para></summary>
     internal static EmitType FormalCarrierTreeType(LinkageFormal f, CallCrossing crossing) => crossing switch
     {
@@ -259,9 +259,9 @@ internal sealed class ActivatedFormalEmitter
 
     /// <summary>The adoption of one formal at activation entry.
     /// <para>A carrier-resident formal aliases the caller's storage per access (§2023:14.2.3 GR8): every reference to it reads and writes through its carrier
-    /// (DataItem.ResidentCarrier). An ANY LENGTH formal (ISO §2023:13.18.2.4 GR1, its length is the caller's argument length) takes the FULL-STRING view (the width −1
+    /// (DataItem.ResidentCarrier). An ANY LENGTH formal (ISO §2023:13.18.2.4 GR1, its length is the caller's argument length) takes the full-string view (the width −1
     /// sentinel). A BY VALUE formal adopts the detached value-copy cell instead (§2023:14.2.3 GR10, the activated element's stores reach only the copy).</para>
-    /// <para>an AREA formal is laid over its argument's storage (§2023:14.2.3 GR8, "the activated runtime element operates as if the formal parameter occupies the same
+    /// <para>An area formal is laid over its argument's storage (§2023:14.2.3 GR8, "the activated runtime element operates as if the formal parameter occupies the same
     /// storage area as the argument"): its carrier is its class's data-address pointer, set to the argument's own cell area, so nothing is copied and every store either element
     /// makes is the other's. Only an argument with no cell area, BY CONTENT (GR9's record allocated by the activating element), a BY VALUE formal (GR10's), or storage that is
     /// not a cell, gets a fresh area filled from the argument's carrier; a BY REFERENCE one is stored back at return, and its fresh area records the receiving references made
@@ -307,7 +307,7 @@ internal sealed class ActivatedFormalEmitter
         filled.Add(place is null ? LoudStmt(b, $"LINKAGE formal '{f.Item.CobolName}' is not resolvable to storage")
             : crossing is CallCrossing.VarGroup ? tree.Places.WriteVarGroupImage(place, value, "LINKAGE formal copy-in of", formalStorage: true)
             : crossing is CallCrossing.Text ? images.BoundaryCopy(place, value)
-            // Native AND Managed write the storage's own value, for a managed slot that is the reference itself, never an image of it.
+            // Native and Managed write the storage's own value, for a managed slot that is the reference itself, never an image of it.
             : tree.Places.Write(place, value));
         if (area is not null && !f.ByValue && place is not null)
             filled.Add(b.Do(b.Call(RuntimeRefs.ManagedPointer_1.Watch.On(carrierType), copyCarrier, b.Load(area))));
@@ -316,7 +316,7 @@ internal sealed class ActivatedFormalEmitter
 
     /// <summary>The one classifier of a PROGRAM formal's crossing (<see cref="CallCrossing"/>), which types its carrier (<see cref="FormalCarrierTreeType"/>): a carrier-resident
     /// formal has no place (its storage is the carrier's Value), so it is classified from its own item; a non-resident one from its place (<paramref name="place"/>), and one whose
-    /// item resolves to no place keeps the character arm, whose copy-in stages the existing loud, an unresolvable formal must not acquire a silently-typed cell.</summary>
+    /// item resolves to no place keeps the character arm, whose copy-in lowers to a loud run-time failure: an unresolvable formal must not acquire a silently-typed cell.</summary>
     internal static CallCrossing CrossingOf(LinkageFormal f, PlaceTable places, out Place? place)
     {
         place = f.CarrierResident ? null : places.Of(f.Item);

@@ -13,31 +13,30 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
-/// The single post-bind edition-conformance pass
-/// (<c>docs/rearchitecture/DESIGN-version-conformance-pipeline.md</c> §2.4). It runs over the bound run unit AFTER
-/// bind and BEFORE emit and is the sole owner of edition gating, routing every version-gated construct through the
-/// one <see cref="ConstructRegistry.Check"/> funnel so the binder is edition-AGNOSTIC.
+/// The single post-bind edition-conformance pass. It runs over the bound run unit after
+/// bind and before emit and owns edition gating, routing version-gated constructs through the
+/// one <see cref="ConstructRegistry.Check"/> funnel so the binder is edition-agnostic.
 /// </summary>
 /// <remarks>
-/// Two-arm by design (§1/§2.4 of the pipeline design):
+/// Two-arm by design:
 /// <list type="bullet">
 /// <item><b>Parse-tree arm</b> (<see cref="ConformanceWalk"/> and its <see cref="ConstructGate"/>s), walks the raw tree and fires
-/// every syntactic introduction/removal/phrase gate + the §2023:8.9 reserved-word funnel on the construct's RECOGNITION.</item>
+/// every syntactic introduction/removal/phrase gate + the §2023:8.9 reserved-word funnel on the construct's recognition.</item>
 /// <item><b>Bound-tree arm</b> (this class: <see cref="GateStatement"/>/<see cref="GateMove"/>/<see cref="GateData"/>), the home of
-/// only the genuinely-SEMANTIC gates whose identity is a resolved bound fact, never mere
+/// only the genuinely semantic gates whose identity is a resolved bound fact, never mere
 /// presence: MOVE figurative-category (source × each receiver's picture), the SET forms one grammar rule cannot
 /// tell apart (object-reference vs pointer arithmetic vs dynamic-length SIZE, all spelled <c>SET x TO y</c>), and
 /// the PicInfo USAGE/PICTURE-category gates over <c>DataForests.ConformanceForest()</c>. A parse-arm
 /// home would over- or under-fire exactly these. No bound node carries a raw parse context: the
 /// bound tree's invariant (the header of <c>BoundProgram.cs</c>) stands.
-/// <para>The test for this arm is "WHICH RESOLVED FACT?": <c>EditionGateArmDriftTests</c> requires every bound-arm
+/// <para>The test for this arm is "which resolved fact?": <c>EditionGateArmDriftTests</c> requires every bound-arm
 /// id to carry an adjudicated reason naming that fact. A gate keyed on a bound member assigned from a parse fact alone is silent on
 /// every bail-out path that returns <c>BoundUnsupported</c>/<c>BoundNop</c> before the node exists.</para></item>
 /// </list>
 /// The two arms are disjoint: a <c>Check</c> for any one construct fires from exactly one arm. The one principled exception is the
 /// UDF-invocation gate (an intrinsic FUNCTION and a user-function call are
 /// syntactically identical, only the repository-resolved name set separates them), which is bind-time
-/// (<c>StatementBinder.Udf.cs</c>), where it fires on recognition before operand binding.
+/// (<c>UdfBinder</c>), where it fires on recognition before operand binding.
 /// </remarks>
 internal sealed class VersionConformancePass
 {
@@ -65,7 +64,7 @@ internal sealed class VersionConformancePass
     public static void Run(GroupBindContext group, EditionInfo edition, IDiagnosticSink sink)
     {
         var pass = new VersionConformancePass(edition, sink);
-        // The per-compilation-group effective reserved-word set (ISO §2023:7.3.10 D9 seam): the generated §2023:8.9 table
+        // The per-compilation-group effective reserved-word set (ISO §2023:7.3.10): the generated §2023:8.9 table
         // composed with the >>COBOL-WORDS overlay (RESERVE adds, UNDEFINE/SUBSTITUTE remove). Empty map ⇒ Default.
         var reservedWords = ReservedWordSet.Compose(group.Session.CobolWords);
         // >>COBOL-WORDS SR3/SR4 (§2023:7.3.10.3) are judged by CobolWordsCategoryPass beside the parse (CompilerDriver.Compile),
@@ -77,10 +76,10 @@ internal sealed class VersionConformancePass
                 (text as CobolParserCore.CompilationUnitContext)?.DebuggingModeUnits ?? DebuggingModeUnits.None).VisitPositioned(text);
         // A COPY STATEMENT's text-name and library-name reach no tree (the preprocessor consumes the statement), so the walk above never
         // asks the reserved-word rule of them: the preprocessor's own record of them is asked here, once.
-        // The EDITION's own table, never the group's composed one: "A COBOL-WORDS directive does not affect any Compiler directing
+        // The edition's own table, never the group's composed one: "A COBOL-WORDS directive does not affect any Compiler directing
         // statements or Compiler directives" (§2023:7.3.10.4 GR6), and a COPY statement is one.
         CobolWordGate.CheckCopyNames(group.Session.Edition, ReservedWordSet.Default);
-        // ── BOUND-tree arm: the genuinely-SEMANTIC gates (MOVE figurative-category; the file-org / USAGE /
+        // ── BOUND-tree arm: the genuinely semantic gates (MOVE figurative-category; the file-org / USAGE /
         //    pointer-category conditioned STATEMENT gates) + the DATA-attribute gates (every
         //    source-declared DataItem's resolved USAGE / PICTURE category), which need a resolved bound fact. ──
         pass._procedureRanges = new ProcedureRangeRules(edition, sink, group.Units,
@@ -133,13 +132,13 @@ internal sealed class VersionConformancePass
             _procedureRanges.GateReleaseOfMergeFile(prog);
     }
 
-    /// <summary>Every bound-arm gate reports at its STATEMENT: the walk positions the sink's cursor at
+    /// <summary>Every bound-arm gate reports at its statement: the walk positions the sink's cursor at
     /// the statement's own <see cref="BoundStatement.At"/> (stamped by <c>StatementBinder.BindStatement</c>) so the
     /// edition gates of <see cref="GateStatement"/> (SET, MOVE, INITIALIZE) print <c>file(line,col)</c> like the
-    /// parse-arm gates do, and a NEW gate over a bound statement cannot forget it. A nested statement positions itself and
+    /// parse-arm gates do, and a new gate over a bound statement cannot forget it. A nested statement positions itself and
     /// restores this one on exit; a node the binder synthesised inside a statement (an unset <c>At</c>: a wrapper, a member of an
     /// implicit series) reports at the statement enclosing it.
-    /// <para>A step the program did not WRITE is not gated as a STATEMENT: the evaluation of an operand
+    /// <para>A step the program did not write is not gated as a statement: the evaluation of an operand
     /// (<see cref="BoundStatement.OperandEvaluation"/>) and the body of an implicit property accessor, which stands in no statement at all.
     /// Each may be lowered to a SET or a CALL, and its gate would report a statement the source does not have; the construct that made it
     /// (the address-identifier, the PROPERTY clause) has its own gate.</para></summary>
@@ -211,15 +210,15 @@ internal sealed class VersionConformancePass
     // Genuinely semantic: which of the three edition rows applies depends on the source figurative × each
     // receiver's resolved picture. The binder keeps only the SR1 class-index error (0809, version-invariant) and the
     // StoreAsImage marking.
-    // SPACE IS NOT AN EDITION row. The move of SPACE to a numeric or numeric-edited item was
+    // SPACE is not an edition row. The move of SPACE to a numeric or numeric-edited item was
     // prohibited before 2023 as well ("The figurative constant SPACE shall not be moved to a numeric or numeric-edited
-    // item", §2002:14.8.24.2 SR5 and §2014:14.9.24.2 SR5; §1985:VI.6.19.4 GR3a refuses it too, VCR row 7.41),
+    // item", §2002:14.8.24.2 SR5 and §2014:14.9.24.2 SR5; §1985:VI.6.19.4 GR3a refuses it too),
     // so it is a flat refusal at every edition, MoveValidity.FigurativeRefusal's SR5 arm, asked by the
     // binder's MOVE chain (MoveTable16.Validity → COBOL0819). Sr5FigurativeText therefore does not list it.
     // It reads m.Source (the written sending operand) never m.Stores[i].Sender. SR5 is a syntax rule over a
-    // closed list of figurative constants spelled IN THE SOURCE ("SPACE, QUOTE, HIGH-VALUE, LOW-VALUE, ALL
+    // closed list of figurative constants spelled in the source ("SPACE, QUOTE, HIGH-VALUE, LOW-VALUE, ALL
     // "literal", or ALL symbolic-character"); §2023:14.9.25.4 GR2/GR3 substitute the figurative SPACE / ZERO for a
-    // zero-length literal as a VALUE, and a zero-length literal is not on SR5's list. Gating the substituted
+    // zero-length literal as a value, and a zero-length literal is not on SR5's list. Gating the substituted
     // sender would make `MOVE "" TO PIC 9(3)` (permitted at every edition) a COBOL0902 rejection, i.e. a
     // wrong answer traded for a false one.
     private void GateMove(BoundMove m)
@@ -254,7 +253,7 @@ internal sealed class VersionConformancePass
     /// specified category", so the pair is valid or invalid before any receiver is walked (the INITIALIZE binder
     /// asks the edition-blind rules the same way). The implicit moves themselves are marked
     /// <see cref="ImplicitMovePhrase.ValidityAskedByStatement"/> and are not re-gated.</para>
-    /// <para>determination, the digit-only-ALL exception ("an ALL "literal" figurative constant (containing only
+    /// <para>A determination: the digit-only-ALL exception ("an ALL "literal" figurative constant (containing only
     /// digits) … to an integer numeric item") is applied to the NUMERIC category as if its item were an integer:
     /// the category names integer and non-integer items alike, and the reading that never rejects a program
     /// whose actual receivers are all integers is chosen over one that would. NUMERIC-EDITED is never an integer
@@ -296,9 +295,9 @@ internal sealed class VersionConformancePass
     }
 
     // ── The complete nested-statement traversal ────────────────────────────────────────────
-    // Descends EVERY container via the generated BoundStatementTree.StatementChildren (the one drift-proof source
+    // Descends every container via the generated BoundStatementTree.StatementChildren (the one drift-proof source
     // of the statement-tree shape) so a gate nested inside IF/EVALUATE/PERFORM/SEARCH/an ON-phrase escapes nothing,
-    // and a NEW container node is covered automatically. Leaves yield no children.
+    // and a new container node is covered automatically. Leaves yield no children.
     private void Recurse(BoundStatement s)
     {
         foreach (var child in s.StatementChildren())
@@ -323,7 +322,7 @@ internal sealed class VersionConformancePass
                         GateDataItem(field.PrintItem,
                             $"RD '{report.DisplayName}' printable item '{field.PrintItem.DisplayName}'");
             // SUM counters (§2023:13.18.54) analyze their PICTURE for the counter scale (GR1) in a distinct Analyze call off
-            // both the forest AND the printable-item walk (ReportSectionBinder.cs:BindSumClause), so an external-float /
+            // both the forest and the printable-item walk (ReportOperandBinder.BindSumClause), so an external-float /
             // national-edited SUM-counter picture carries its 0900 here on ReportSumModel.SkeletonGate. Fires once per SUM ENTRY (ReportSumFamily,
             // the PICTURE is the entry's, whatever its occurrences), so a NON-printable SUM gets its
             // one 0900, and a printable SUM (also a print item, gated above) gets both.
@@ -361,7 +360,7 @@ internal sealed class VersionConformancePass
 
     /// <summary>Gate one resolved DataItem's USAGE / PICTURE-category edition attribute. At most one gate
     /// fires, and where both answer the PICTURE shape wins because it is the finer identity: a national-edited
-    /// picture is construct <c>national-edited-2002</c> (§2023:8.5.2.11, its own registry row), and its item is ALSO
+    /// picture is construct <c>national-edited-2002</c> (§2023:8.5.2.11, its own registry row), and its item is also
     /// class and category national (§2023:8.5.2.1 Table 2), so the usage arm would otherwise report a second,
     /// redundant COBOL0900 naming <c>national-data-2002</c> on the same entry.</summary>
     private void GateDataItem(DataItem item, string where)

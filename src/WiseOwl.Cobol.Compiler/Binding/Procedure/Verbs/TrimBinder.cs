@@ -36,8 +36,8 @@ internal sealed class TrimBinder(BinderContext ctx, IntrinsicArgumentBinder argu
             using var _ = ctx.Edition.At(a);
             switch (arguments.KeywordWordOf(a))
             {
-                // A positional walk over the §2023:15.96.2 FORMAT (AR-15.3-7/FMT-15.96.2): the
-                // [LEADING|TRAILING] group sits AFTER argument-1 and BEFORE every argument-2, at most once;
+                // A positional walk over the §2023:15.96.2 format: the
+                // [LEADING|TRAILING] group sits after argument-1 and before every argument-2, at most once;
                 // an order-free switch would take the keyword anywhere and repeatedly.
                 case ("LEADING" or "TRAILING") and var kw:
                     if (operands.Count == 0) return Malformed($"{kw} precedes argument-1");
@@ -64,10 +64,9 @@ internal sealed class TrimBinder(BinderContext ctx, IntrinsicArgumentBinder argu
                 IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.96.3"));
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION TRIM");
         }
-        // The argument-2 form (delete characters OTHER than space) is a 2023 enhancement: TRIM removed only
-        // spaces through 2014 (Annex E.3.3 item 31; VERSION_CHANGE_REFERENCE row 74). Its introduction is gated
-        // by name+edition, like the whole-function 1502 gate above. A table(ALL) argument is the SAME form
-        // whatever its element count (ALL enumerates a
+        // The argument-2 form (delete characters other than space) is a 2023 enhancement: TRIM removed only
+        // spaces through 2014 (Annex E.3.3 item 31). Its introduction is gated by the edition here.
+        // A table(ALL) argument is the same form whatever its element count (ALL enumerates a
         // variable argument list, which only the 2023 format has; a `> 1` gate would count the enumeration
         // as one operand and let `TRIM(ALL T)` through at 2014).
         using var characters = ctx.Edition.On(operands[Math.Min(1, operands.Count - 1)]);

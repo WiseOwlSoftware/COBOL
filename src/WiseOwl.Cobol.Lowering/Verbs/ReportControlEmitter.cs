@@ -70,14 +70,11 @@ internal sealed class ReportControlEmitter(EmitContext ctx, NumericRenderer num,
         if (ctl.IsFinal)
             return b.Commented(AddControl(true, clauses.Getter([], b.Constant(Str, ""), isStatic: true), Setter(_ => [], isStatic: true), null),
                 "FINAL (§2023:13.18.16.4 GR2 — never breaks)");
-        // NOT "ISO §2023:13.18.16.3 SR3" (SR3 is
-        // "Data-name-1 shall not be subject to any OCCURS clauses") a real clause answering a
-        // different question. The §2023:13.18.16.3 shape rules (SR3/SR5/SR7) and the §2023:13.18.60.3 SR10 INDEX
-        // rule are rejected at bind time by ReportGroupRules.ControlOperandShapeViolation (an INDEX operand except at COBOL-85, below)
-        // never reaches this loop otherwise. What survives here is one implementation limit, labelled as one: an
-        // unresolved operand, the shapes ReferenceResolver returns null for, which today are the
-        // dynamic-capacity table entry and a leaf beneath one (both ALSO rejected at bind, by the IsTable
-        // arm), so this limb is a backstop for a resolver shape not yet enumerated.
+        // The §2023:13.18.16.3 shape rules (SR3/SR5/SR7) and the §2023:13.18.60.3 SR10 INDEX
+        // rule are rejected at bind time by ReportGroupRules.ControlOperandShapeViolation (except an INDEX operand at COBOL-85, below).
+        // The null-place arm is one implementation limit: an operand ReferenceResolver returns null for, which is a
+        // dynamic-capacity table entry or a leaf beneath one (both also rejected at bind, by the IsTable
+        // arm), so the arm is a backstop for a resolver shape not yet enumerated.
         // A reference-modified operand is saved and compared as its slice, not as the whole item.
         // §2023:13.18.16.3 SR4 expressly permits the ref-mod and §2023:13.18.16.4 GR3 then defines
         // the prior control as having "the same data description as the corresponding data item", which
@@ -99,7 +96,7 @@ internal sealed class ReportControlEmitter(EmitContext ctx, NumericRenderer num,
             var index = num.FieldNum(place).Node;
             if (index.Type is not PrimitiveType { Kind: Primitive.Int64 })
                 throw new InvalidOperationException($"report {r.Name}: the index data item CONTROL '{ctl.Display}' reads as a {EmitTypeText.Format(index.Type)}, not the long an occurrence number is");
-            // the invariant culture as the IFormatProvider it implements (an argument's interface conversion, written explicit, B2)
+            // the invariant culture as the IFormatProvider it implements (an argument's interface conversion, written explicit)
             EmitExpr Invariant() => b.Convert(b.Call(RuntimeRefs.CultureInfo.get_InvariantCulture, null), RuntimeRefs.Types.IFormatProvider, ConversionKind.Reference, isImplicit: false);
             return b.Commented(AddControl(false, clauses.Getter([], b.Call(RuntimeRefs.Int64.ToString_, index, Invariant())),
                 Setter(v => [Tree.Places.WriteCarrier(place, b.Call(RuntimeRefs.Int64.Parse, null, v, Invariant()))]), null),
@@ -109,7 +106,7 @@ internal sealed class ReportControlEmitter(EmitContext ctx, NumericRenderer num,
         // rule of §2023:13.18.16.3 excludes a floating-point data-name-1, and GR3's prior control has "the same
         // data description as the corresponding data item", so GR4 a)'s store and restore are same-usage
         // copies. The character-image channel below has no float restore (a string→double assignment),
-        // and a DISPLAY image is a ROUNDED rendering besides, so the item was a run-time loud at program
+        // and a DISPLAY image is a rounded rendering besides, so that channel would fail loud at program
         // activation. The float arm reads the item on its own carrier (the same-usage MOVE read), keys it
         // by its bits (CobolReport.FloatControlKey), writes it back through the item's own encoding, and
         // breaks on a VALUE change (CobolReport.FloatControlEqual). A reference-modified operand denotes a

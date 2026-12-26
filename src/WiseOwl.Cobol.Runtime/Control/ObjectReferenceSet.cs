@@ -49,7 +49,7 @@ public readonly record struct ObjectReferenceOperand(ObjectReferenceKind Kind, s
 }
 
 /// <summary>
-/// The one SENDER-INTO-RECEIVER TABLE FOR OBJECT REFERENCES: ISO §2023:14.9.39.3 SR8 / SR10 / SR12 / SR14 (SET Format 5),
+/// The one sender-into-receiver table for object references: ISO §2023:14.9.39.3 SR8 / SR10 / SR12 / SR14 (SET Format 5),
 /// in one place for both phases (the twin of <see cref="MoveValidity"/> for §2023:14.9.25.3). The receiver's
 /// description selects the rule; the sender's description answers it.
 /// <list type="bullet">
@@ -167,8 +167,8 @@ public static class ObjectReferenceSet
                 {
                     // a) an object-class-name sender.
                     case ObjectReferenceKind.ObjectClass:
-                        // a)3.: the FACTORY axis is INVARIANT, checked first because it is independent of the class
-                        // relation and its violation is the one the name comparison would hide.
+                        // a)3.: the FACTORY phrase must be present in both or neither, checked first because it is independent of
+                        // the class relation and its violation is the one the name comparison would hide.
                         if (send.Factory != recv.Factory)
                             return $"the FACTORY phrase is {FactoryPresence(recv.Factory)} in the receiver's "
                                    + $"description but {FactoryPresence(send.Factory)} in the sender's "
@@ -238,11 +238,10 @@ public static class ObjectReferenceSet
     /// <summary>The refusal for an ACTIVE-CLASS sender with no containing class: the owner-less description of an
     /// interface method prototype's formal. The SET rules that relate a sender's class to the receiver's
     /// (SR10 c), SR12 b)) have no class to relate; the pair rules never ask them of such a sender
-    /// (<c>activeClassSenderAdmitted: false</c> refuses it first), so this is the loud floor under a future caller.</summary>
+    /// (<c>activeClassSenderAdmitted: false</c> refuses it first), so this is the explicit refusal should a caller ever ask.</summary>
     private const string OwnerlessActiveClassSender =
         "an ACTIVE-CLASS sender written in an interface method prototype has no containing class to relate to the receiver's";
 
-    /// <summary>How a FACTORY-axis refusal names one side's phrase (§2023:9.3.8.2.3 GR5c.3), probe
-    /// O5B: the three FACTORY arms once spliced "not " before "specified" for the receiver only).</summary>
+    /// <summary>How a FACTORY-axis refusal names one side's phrase (§2023:9.3.8.2.3 GR5c.3).</summary>
     private static string FactoryPresence(bool factory) => factory ? "specified" : "not specified";
 }

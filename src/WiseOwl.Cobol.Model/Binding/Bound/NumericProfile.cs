@@ -130,7 +130,7 @@ internal enum StandardArgument
 
 /// <summary>What the implementor determines for a NUMERIC function, one row per function: the shape of its value and the carriers it has a body
 /// on. <see cref="FunctionCarrierLaw"/> decides from the row which of the columns a call takes, and the lowering has a body for each of them (the
-/// recipe table of <c>IntrinsicRenderer</c>, which is refused when its bodies are not the declared columns).</summary>
+/// recipe table <c>FunctionRecipes</c>, which is refused when its bodies are not the declared columns).</summary>
 /// <param name="Shape">What the value is of the arguments.</param>
 /// <param name="Columns">The carriers the function has a body on.</param>
 /// <param name="Family">The family of the native value.</param>
@@ -270,10 +270,10 @@ internal static class ValueShapes
     /// <remarks>
     /// <para>Under a standard mode §2023:15.4.1 r1 makes a function that cross-aligns equal its equivalent arithmetic expression (§2023:15.61.4
     /// MEDIAN, §2023:15.62.4 MIDRANGE, §2023:15.64.4 MOD, §2023:15.76.4 RANGE, §2023:15.77.4 REM, §2023:15.88.4 SUM), and each argument converts to
-    /// the SDIDI INDIVIDUALLY (§2023:8.8.1.5.2 GR1), so no common scale is ever formed. The native Int128 body aligns first, and alignment
+    /// the SDIDI individually (§2023:8.8.1.5.2 GR1), so no common scale is ever formed. The native Int128 body aligns first, and alignment
     /// multiplies: a 31-digit integer beside a scale-18 item needs 49 digits, where the SDIDI holds the answer exactly.</para>
     /// <para>MAX, MIN, ORD-MAX and ORD-MIN do not: they compare each argument at its own scale, because §2023:15.59.4, §2023:15.63.4,
-    /// §2023:15.71.4 and §2023:15.72.4 return the CONTENT or the ordinal of an argument.</para>
+    /// §2023:15.71.4 and §2023:15.72.4 return the content or the ordinal of an argument.</para>
     /// </remarks>
     internal static bool StandardValueIsTheSdidiBodys(this ValueShape shape) => shape switch
     {

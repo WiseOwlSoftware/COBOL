@@ -18,14 +18,13 @@ using WiseOwl.Cobol.Frontend.Cst;
 
 /// <summary>
 /// The Report Writer half of the statement binder (ISO/IEC 1989:2023 §2023:14.9.21 INITIATE / §2023:14.9.16 GENERATE /
-/// §2023:14.9.46 TERMINATE; REPORT_WRITER_DESIGN §5): the three verb binders over the bound
+/// §2023:14.9.46 TERMINATE): the binders of those verbs and of SUPPRESS over the bound
 /// <see cref="ReportModel"/>s, the LINE-COUNTER / PAGE-COUNTER reference interception (§2023:8.4.3.15, the
-/// registers are RWCS state, never storage; the <c>BoundLinageCounterRef</c> precedent), and the report-section
-/// PRESENT WHEN / VARYING expression binding (§2023:13.18.41/§2023:13.18.64, written operands captured at data bind,
-/// bound here through the host's one condition/expression binders). P7 Step 10f collaborator; the host is
-/// consumed only by <see cref="BindReportGroupClauses"/> (the standard (ctx, host) collaborator shape). The
-/// receiving-side counter guard (<c>ResolveReceiving</c>) did not ride along: it is the shared receiving
-/// spine (5 host pipelines consume it) and hoisted to the core, final home <c>OperandBinder</c> at 10q.
+/// registers are report writer state, never storage, as LINAGE-COUNTER is in <c>BoundLinageCounterRef</c>), the
+/// report-section clause binding (PRESENT WHEN, VARYING, SOURCE, SUM and CODE, §2023:13.18; written operands captured
+/// at data bind, bound here through the host's condition and expression binders), and the control-data rules of USE
+/// BEFORE REPORTING procedures. The receiving side (<c>ResolveReceiving</c>) is in
+/// <c>ReceivingOperandBinder</c>, which asks <see cref="CounterPlace"/> for PAGE-COUNTER.
 /// </summary>
 internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext host)
 {
@@ -36,13 +35,12 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     /// expression (§2023:13.18.64) captured on this unit's report models: once per unit bind, through the one
     /// <c>ConditionBinder</c> / expression binder. Each distinct condition context binds exactly once (an
     /// entry's condition appears in every subordinate chain, the memo keeps diagnostics single-shot).
-    /// <para>Every clause operand is a per-evaluation window. These clauses bind BEFORE the first
+    /// <para>Every clause operand is a per-evaluation window. These clauses bind before the first
     /// statement and outside every statement, yet a function-identifier, a function-bearing subscript or an inline
     /// invocation in them registers an operand-evaluation step (a user-function activation, a §2023:15.4 subscript temporary
-    /// store) on the statement-scoped pending list. Undrained, the FIRST procedure statement hoisted those steps, so the
-    /// function ran once, at that statement, and every presentation read its stale result: <c>SOURCE WS-T (FUNCTION MOD
-    /// (WS-N, 2) + 1)</c> and <c>SOURCE FUNCTION user-fn (WS-N)</c> printed one value for every line, and a FUNCTION in
-    /// PRESENT WHEN was refused outright (COBOL0899) to keep it from doing the same. The clauses are evaluated when a
+    /// store) on the statement-scoped pending list. Undrained, the first procedure statement would hoist those steps, the
+    /// function would run once, at that statement, and every presentation would read its stale result (<c>SOURCE WS-T
+    /// (FUNCTION MOD (WS-N, 2) + 1)</c> would print one value for every line). The clauses are evaluated when a
     /// GENERATE or TERMINATE presents the group, condition-1 "before the processing of any LINE clauses for the report
     /// group" (§2023:13.18.41.4 GR2), the SOURCE COMPUTE "whenever the associated item is printed" (§2023:13.18.53.4 GR2), and a
     /// function's value "is determined when the function is referenced at runtime" (§2023:8.4.3.2.4 GR1), so each operand
@@ -185,7 +183,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
             using var arithmetic = s.NativeArithmetic is { } native ? ctx.InOperationArithmetic(native) : (Scoped<bool>.RestoreScope?)null;
             foreach (var t in s.Terms)
                 foreach (var a in t.Addends)
-                    if (!a.Rejected && !a.Rolled)   // a rolled total's value is its entry's (RolledValues), not an expression of its own
+                    if (!a.Rejected && !a.Rolled)   // a rolled total's value is its entry's (BindRolledValues), not an expression of its own
                     {
                         using var at = ctx.Edition.At(a.At);
                         a.Value = PerEvaluation(() => host.Expr.BindExpr(_syntax.SumAddends[a].Operand));
@@ -316,7 +314,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         _ => host.OoIdentifier.OoIdentifierOperand(identifier),
     };
 
-    /// <summary>Bind one report-clause CONDITION as its own per-evaluation window (see <see cref="BindReportGroupClauses"/>):
+    /// <summary>Bind one report-clause condition as its own per-evaluation window (see <see cref="BindReportGroupClauses"/>):
     /// the steps it registers ride the condition as a <see cref="BoundUdfEvaluated"/>, so they run each time the group's
     /// presence probe evaluates it, and a condition that registered none is returned unchanged.</summary>
     private BoundCondition PerEvaluation(Func<BoundCondition> bind)
@@ -347,9 +345,9 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     /// <summary>The SOURCE clause's identifier-1 rules that need its bound item, reported under
     /// COBOL2770 and returned as "refused" so the operand is neither bound nor reported twice.
     /// <list type="bullet">
-    /// <item>ISO §2023:13.18.53.3 SR8 ("Identifier-1 shall not reference a variable-length group", asked of every
+    /// <item>ISO §2023:13.18.53.3 SR8 ("Identifier-1 shall not reference a variable-length group"), asked of every
     /// identifier-1, printable entry or not.</item>
-    /// <item>ISO §2023:13.18.53.3 SR2) "If identifier-1 is specified without the ROUNDED phrase, identifier-1 shall be
+    /// <item>ISO §2023:13.18.53.3 SR2, "If identifier-1 is specified without the ROUNDED phrase, identifier-1 shall be
     /// described such that a MOVE statement is valid with identifier-1 as the sending operand and the printable item
     /// as the receiving operand" (the ROUNDED spelling is a <see cref="FieldComputeSource"/>, SR5). It is §2023:13.18.53.4
     /// GR1's implicit MOVE, so it is the one §2023:14.9.25.3 validity chain every other MOVE asker uses
@@ -433,7 +431,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     };
 
     /// <summary>The number a VALUE clause operand's raw text writes (a numeric literal as written, or the figurative
-    /// ZERO) else null (a numeric item's VALUE is numeric, §2023:13.18.63.3 SR4/SR5, so null means a refused operand).</summary>
+    /// ZERO), else null (a numeric item's VALUE is numeric, §2023:13.18.63.3 SR4/SR5, so null means a refused operand).</summary>
     private static BoundExpr? RawNumber(string raw)
     {
         string text = raw.Trim();
@@ -459,13 +457,13 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
             ? new BoundVaryingCounterRef(counter.Local) : null;
 
     /// <summary><c>INITIATE report-name…</c> (ISO §2023:14.9.21): each name shall be an RD entry (SR1); a multi-name
-    /// statement IS a separate INITIATE statement per report-name in written order (§2023:14.9.21.4 GR5), one
+    /// statement is a separate INITIATE statement per report-name in written order (§2023:14.9.21.4 GR5), one
     /// <see cref="BoundInitiate"/> per name inside a <see cref="BoundImplicitSeries"/>, so GR5's second sentence
     /// ("processing resumes at the next implicit INITIATE statement, if any") has a boundary to land on.</summary>
     public BoundStatement BindInitiate(Core.InitiateStatementContext stmt) =>
         BindReportNameSeries(ReportNameVerb.Initiate, stmt.reportName(), static (_, r) => new BoundInitiate([r]));
 
-    /// <summary>The one binding of A <c>report-name-1 …</c> STATEMENT (INITIATE §2023:14.9.21, TERMINATE §2023:14.9.46):
+    /// <summary>The one binding of a <c>report-name-1 …</c> statement (INITIATE §2023:14.9.21, TERMINATE §2023:14.9.46):
     /// the USE BEFORE REPORTING placement guard (<see cref="RejectInBeforeReporting"/>), then per written
     /// report-name in order its SR1 ("shall be defined by a report description entry"), the contained program's file rule
     /// (<see cref="RejectContainedReportFile"/>) and <paramref name="bindOne"/>'s statement, all members of one
@@ -540,14 +538,14 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         {
             if (group!.Kind != ReportGroupKindModel.Detail)
                 ctx.Edition.Error(DiagnosticArms.ReportGenerateNotDetail.NamedReportGroupNotDetailGroup, where);
-            // SR3's REPORT half ("the report description entry in which data-name-1 is specified ... shall contain a
+            // SR3's report half ("the report description entry in which data-name-1 is specified ... shall contain a
             // GLOBAL clause") holds by construction: a container's non-GLOBAL report is not visible here at all,
-            // so its groups resolve to nothing (§2023:13.18.27.4 GR2). The FILE half is asked here.
+            // so its groups resolve to nothing (§2023:13.18.27.4 GR2). The file half is asked here.
             if (RejectContainedReportFile(report!, where, ContainedReportRule.GenerateGroup) is { } notGlobal) return notGlobal;
             return Presenting(new BoundGenerate(report!, group, null), report!);
         }
         if (ctx.Edition.NoteCauseReportedAtEntry(ctx.Symbols.Reports.RefusedEntriesOf(name))) return BoundRejected.Reported(ctx.Edition);
-        // Match.None is UNDIAGNOSED by contract ("leaves the 'this is not a report group' diagnostic to the
+        // Match.None is undiagnosed by contract ("leaves the 'this is not a report group' diagnostic to the
         // caller"), so this is the report, never a deferral.
         return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementOperandRule.NamesNeitherDetailReportGroupNor, where, name,
             qualifier is null ? HidingOfReportName(name) : "");
@@ -573,7 +571,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     /// something the report engine runs inside it. Two things can produce one, and either makes the statement a
     /// <see cref="BoundActivationSite"/>, whose emitted catch is the landing (<c>EcCheckingEmitter.EmitActivationSite</c>):
     /// <list type="bullet">
-    /// <item>A report clause's operand-evaluation steps (see <see cref="BindReportGroupClauses"/>), counted when ANY report the
+    /// <item>A report clause's operand-evaluation steps (see <see cref="BindReportGroupClauses"/>), counted when any report the
     /// statement can reach carries them (a GENERATE of one report runs the SUM UPON additions and the rolled totals of another,
     /// §2023:13.18.54.4 GR6/GR7): ISO §2023:14.9.33.4 GR2 a) 1./2. makes the statement an activation or a §2023:15.4 subscript store
     /// was evaluated in the one a RESUME AT NEXT STATEMENT lands after.</item>
@@ -620,7 +618,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     /// shall contain a GLOBAL clause", §2023:14.9.21.3 SR2 (INITIATE), §2023:14.9.46.3 SR2 (TERMINATE), §2023:14.9.16.3 SR4
     /// (GENERATE report-name) and the file half of §2023:14.9.16.3 SR3 (GENERATE data-name). The report itself is
     /// visible only because it is GLOBAL (<see cref="ReportScope.Visible"/>); the statement drives output to
-    /// its FILE, which a contained program may reference only when the FD is GLOBAL too (§2023:13.18.27.3 SR3). Null
+    /// its file, which a contained program may reference only when the FD is GLOBAL too (§2023:13.18.27.3 SR3). Null
     /// when the statement may proceed: the report is this unit's own, or its file is GLOBAL.
     /// <para>The rule begins at 2002: §2002:14.8.20.2 SR2 (INITIATE), §2002:14.8.42.2 SR2 (TERMINATE),
     /// §2002:14.8.15.2 SR3/SR4 (GENERATE) carry it word for word. The 1985 statements have only "Report-name-1 must be
@@ -637,7 +635,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
 
     /// <summary>The rule a report-driving verb restates for a containing program's report, in each edition that has it
     /// (<see cref="RejectContainedReportFile"/>). The 1985 statements have none, so a 1985 compilation
-    /// never asks for one; every citation was checked with <c>cite.py --check</c> against its edition's text.</summary>
+    /// never asks for one.</summary>
     private sealed record ContainedReportRule(string Y2002, string Y2014, string Y2023)
     {
         public static readonly ContainedReportRule Initiate = new("§2002:14.8.20.2 SR2", "§2014:14.9.20.2 SR2", "§2023:14.9.21.3 SR2");

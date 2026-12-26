@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-// ── Report Writer verbs (ISO §2023:14.9.21 / §2023:14.9.16 / §2023:14.9.46; REPORT_WRITER_DESIGN §5) ────────────────
+// ── Report Writer verbs (ISO §2023:14.9.21 / §2023:14.9.16 / §2023:14.9.46) ────────────────
 
 /// <summary><c>INITIATE report-name…</c> (ISO §2023:14.9.21): each report's counters/sum counters reset and the
 /// report becomes active (GR1/GR4); a multi-name statement unrolls in written order (GR5).</summary>
@@ -23,8 +23,8 @@ public sealed record BoundInitiate(IReadOnlyList<ReportModel> Reports) : BoundSt
 /// named detail.</summary>
 public sealed record BoundGenerate(ReportModel Report, ReportGroupModel? Detail, ReportGroupModel? SummaryDetail) : BoundStatement;
 
-/// <summary><c>SUPPRESS PRINTING</c> (ISO §2023:14.9.45): inhibit the PRINTING of the current instance of the report
-/// group named by the lexically-enclosing USE BEFORE REPORTING procedure (GR1/SR1). <paramref name="Group"/> IS
+/// <summary><c>SUPPRESS PRINTING</c> (ISO §2023:14.9.45): inhibit the printing of the current instance of the report
+/// group named by the lexically-enclosing USE BEFORE REPORTING procedure (GR1/SR1). <paramref name="Group"/> is
 /// that group and <paramref name="Report"/> its owning report, both resolved at bind time (the target group is a
 /// static, lexical property, GR1: "only for the report group named in the USE procedure within which the
 /// SUPPRESS statement appears"). The per-instance suppression itself is a runtime effect (GR2): the emitted call

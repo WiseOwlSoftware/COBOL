@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The SYNCHRONIZED clause on a GROUP item, <b>ISO §2023:13.18.55.4 GR1</b>: "When this clause is specified for a group
+/// The SYNCHRONIZED clause on a group item, <b>ISO §2023:13.18.55.4 GR1</b>: "When this clause is specified for a group
 /// item, it is treated as though it had instead been separately specified for each of the subordinate elementary items
 /// for which this clause is permitted.", and the COBOL-2023 edition gate that comes with it (§2023:E.3.2 item 6).
 ///
@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// whether an elementary item is "described with" the clause: the §2023:8.5.3.1 type-equivalence comparison
 /// (<see cref="StrongTypeModel"/>) compares each pair of corresponding elementary items' SYNCHRONIZED clauses, and with
 /// the flag left on the group entry <c>01 TC TYPEDEF STRONG SYNC. 05 X1 PIC X. …</c> and the same declaration written
-/// with SYNC on each leaf were two different types, so a legal CALL was refused COBOL1688. So each elementary item
+/// with SYNC on each leaf would be two different types, and a legal CALL would be refused COBOL1688. So each elementary item
 /// takes the form of the clause the nearest enclosing group wrote, unless its own entry wrote one (an entry's own
 /// clause is the nearest, as for the SIGN clause, §2023:13.18.52.4 GR3).</para>
 ///
@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// An entry that writes the clause below either is still refused by that rule; only the as-if copy stops.</para>
 ///
 /// <para><b>Where it runs, and why there.</b> A TYPE declaration takes it when it is completed as a declaration
-/// (<see cref="TypeExpansion.ExpandTemplate"/>), BEFORE any TYPE subject copies it: §2023:13.18.57.4 GR1 copies the declaration
+/// (<see cref="TypeExpansion.ExpandTemplate"/>), before any TYPE subject copies it: §2023:13.18.57.4 GR1 copies the declaration
 /// "excluding the level-number, name, alignment …", so a declaration's group-level clause never reaches the TYPE
 /// subject's own entry, but under GR1 above that clause was "instead" specified on the subordinate elementary items,
 /// whose descriptions the subject does copy. The storage forest takes it once every TYPE and SAME AS reference is
@@ -91,8 +91,7 @@ public sealed partial class DataBinder
     /// be specified for a group level data item"; §2023:13.18.55.3 SR1 is the 2023 text). It routes through the canonical
     /// funnel like every other introduction, so it is a hard error on both axes: §2023:4.2.2's warning mechanism reports
     /// violations of the standard, and --permissive is the migration mode for constructs an edition removed, it has no
-    /// meaning for one the targeted edition has not yet acquired, which no pre-existing program can legally contain
-    /// (CA14, owner-approved option (a)).
+    /// meaning for one the targeted edition has not yet acquired, which no pre-existing program can legally contain.
     /// <para>Asked of the entry that wrote the clause (<see cref="DataItem.FaultIsOfCopySource"/>), wherever it is written: a
     /// TYPEDEF's group as well as a storage group (a gate in the storage forest's usage walk would let
     /// <c>01 TG TYPEDEF SYNC.</c> compile clean at COBOL-2002 and COBOL-2014), and never at a member a TYPE

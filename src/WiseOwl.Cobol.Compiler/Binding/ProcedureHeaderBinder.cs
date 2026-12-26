@@ -54,8 +54,8 @@ internal sealed record ProcedureHeader(IReadOnlyList<HeaderFormal> Formals, Data
 /// <item>the ANY LENGTH placement sweep (§2023:13.18.2.3 SR2-SR4, COBOL1542 and its subject rule from one site each), whose
 /// only per-arm input is the <see cref="ProcedureHeaderOwner"/>.</item>
 /// </list>
-/// No arm writes all of this itself: were it so, the area formal, OPTIONAL and BY VALUE would each
-/// land once per arm.
+/// No arm writes all of this itself: were it so, a change such as the area formal, OPTIONAL or BY VALUE would have to be
+/// made once per arm.
 /// </summary>
 internal static class ProcedureHeaderBinder
 {
@@ -96,15 +96,15 @@ internal static class ProcedureHeaderBinder
                 edition.Error(DiagnosticArms.ProcedureHeaderItemNotLinkageRoot.ProcedureDivisionUsingParameterNotLevel, prefix,
                     WrittenSource.Of(dref), owner);
             // SR1: uniqueness, and no REDEFINES / BASED clause. A repeated formal is not admitted a second time (`USING A A`
-            // reached the backend as a duplicate carrier member).
+            // would reach the backend as a duplicate carrier member).
             else if (header.AdmitFormal(pname, item))
             {
                 if (optional && byValue) header.OptionalNeedsByReference(pname);   // §2023:14.2.1: OPTIONAL is a BY REFERENCE word
                 // A formal described by a TYPE or SAME AS clause has no class, no ANY LENGTH clause and no subordinates until its
                 // subject is composed, and both questions below ask for them: a BY VALUE formal is of class numeric, message-tag,
                 // object or pointer (§2023:14.2.2 SR2, the carried legs of the §2023:14.2.3 GR10 value copy), and an elementary formal
-                // is reached through its carrier. Asked of the uncomposed entry, every such formal was an area formal, whose window is
-                // the description's own length, so one the clause made ANY LENGTH was one character long.
+                // is reached through its carrier. Asked of the uncomposed entry, every such formal would be an area formal, whose window is
+                // the description's own length, so one the clause makes ANY LENGTH would be one character long.
                 if (byValue || item.TypeRefName is not null || item.SameAs is not null) data.Demand.CompleteDescriptionAhead(item);
                 if (byValue) header.ByValueClass(pname, item);
                 formals.Add(new HeaderFormal(item, pos, byValue, optional,

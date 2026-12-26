@@ -4,10 +4,10 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 
 /// <summary>
-/// One occurrence of A VALUE-CARRYING REPORT ENTRY: what one rolled addition adds. It is the
+/// One occurrence of a value-carrying report entry: what one rolled addition adds. It is the
 /// entry's counter occurrence (<see cref="Sum"/>), or the operand of its SOURCE or VALUE clause for this occurrence
 /// (<see cref="Source"/>, §2023:13.18.63.4 GR23 / §2023:13.18.53.4 GR4: successive operands to successive repeating items, so
-/// occurrence n takes operand n mod count), and it carries the FULL presence chain §2023:13.18.54.4 GR11 asks ("declared
+/// occurrence n takes operand n mod count), and it carries the full presence chain §2023:13.18.54.4 GR11 asks ("declared
 /// to be absent as a result of a PRESENT WHEN clause or an OCCURS clause with the DEPENDING phrase"): every condition
 /// from the 01 entry down to the entry, and this replay's DEPENDING tests.
 /// </summary>

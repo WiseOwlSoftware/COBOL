@@ -22,9 +22,9 @@ internal sealed class FlagContext(FlagState state, EditionInfo edition, IDiagnos
     /// what the procedure binder resolved that operand node to, in the name scope it stands in (§2023:8.4.2.2.1,
     /// §2023:8.4.6.2.1, a method's own names first §2023:11.7.4 GR5): DataBindState.ResolvedOperands, keyed by parse node.
     /// A detector then reads the role off the resolved object: the FileModel's Linage, the ReportModel's HasVarying, a DataItem
-    /// that IS (reference identity) some visible file's FileStatusItem. They build no unit, method,
-    /// OPTIONS or declarative scope of their own and resolve no operand a second time; a scope rule the binder learns is
-    /// theirs the day it lands.</summary>
+    /// that is (reference identity) some visible file's FileStatusItem. They build no unit, method,
+    /// OPTIONS or declarative scope of their own and resolve no operand a second time, so they follow the binder's
+    /// scope rules.</summary>
     public ResolvedOperands Resolved { get; } = resolved;
 
     /// <summary>The procedure state of the source element whose text the walk is in (the binder's record of it: its files, its
@@ -44,7 +44,7 @@ internal sealed class FlagContext(FlagState state, EditionInfo edition, IDiagnos
     }
 
     /// <summary><see cref="Flag"/> for a construct that is not a parse node of the walk, a compiler directive (the
-    /// <c>&gt;&gt;TURN</c> of FLAG-02 b), known only by its resultant-text line: the warning is positioned AT that line
+    /// <c>&gt;&gt;TURN</c> of FLAG-02 b), known only by its resultant-text line: the warning is positioned at that line
     /// (column 0, the directive's own start, the form <c>TurnState.Build</c> positions its directive diagnostics
     /// in). Without a position the warning carries no location and two identical unlocated warnings collapse into one.</summary>
     public void FlagAtLine(FlagOption option, int line, string where)

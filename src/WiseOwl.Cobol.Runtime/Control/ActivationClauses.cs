@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The description identities and statement VALIDITIES the four activation relations share, one copy each:
+/// The description identities and statement validities the four activation relations share, one copy each:
 /// the ISO §2023:9.3.6 match (<see cref="ActivationMatch"/>), the §2023:9.3.8.2.3 pair-mode identity
 /// (<see cref="ActivationSignature"/>), the §2023:14.8.2 argument conformance (<see cref="ArgumentConformance"/>) and the
 /// §2023:14.8.3 returning conformance (<see cref="ReturningConformance"/>) each compose these over a pair of
@@ -22,7 +22,7 @@ internal static class ActivationClauses
     /// "Additionally" d)), the PICTURE and ANY LENGTH phrases are named only when no other clause differs, so the
     /// refusal names the clause that differs (JUSTIFIED, USAGE, …) and not the one length the rule relaxes, unless
     /// the argument has no ANY LENGTH form (<see cref="ActivationDescription.AnyLengthClauses"/> null: a PICTURE that
-    /// repeats no one symbol, or no PICTURE clause at all), where the PICTURE clause IS what differs. Two data-
+    /// repeats no one symbol, or no PICTURE clause at all), where the PICTURE clause is what differs. Two data-
     /// pointers spelled alike are restricted to two type declarations of one type-name that are not equivalent
     /// (§2023:8.5.3.1). The empty string when the phrases name no difference. <paramref name="argumentRole"/> /
     /// <paramref name="formalRole"/> name the two sides (a returning pair's receiving item stands where the argument
@@ -90,7 +90,7 @@ internal static class ActivationClauses
         && SameAligned(argument, formal, clauses)
         && SameLocaleIdentification(argument, formal);
 
-    /// <summary>Whether a reference-modified operand is described as <paramref name="item"/> IS, the one statement of it (docs/conformance
+    /// <summary>Whether a reference-modified operand is described as <paramref name="item"/> is, the one statement of it (docs/conformance
     /// D-RM1): the unique data item is elementary, of identifier-1's class, category and usage and without the JUSTIFIED clause (§2023:8.4.3.3.4
     /// GR6), so it is compared as an item whose PICTURE repeats the symbol of its category once a position, with no other clause. Opposite an ANY
     /// LENGTH item every length is the item's (§2023:13.18.2.4 GR1b)); opposite any other the length has to be known and the same. A group has no
@@ -121,7 +121,7 @@ internal static class ActivationClauses
               && LocaleIdentification.SameExternalIdentification(a.LocaleExternal, a.LocaleFromLiteral,
                   b.LocaleExternal, b.LocaleFromLiteral);
 
-    /// <summary>§2023:14.8.2.3.2's object-reference rules 1-3 (and §2023:9.3.6 match rule 3 d) 1., 3., their twin): "If either …
+    /// <summary>§2023:14.8.2.3.2's object-reference rules 1-3 (and §2023:9.3.6 match rule 3 d) 1. to 3., their twin): "If either …
     /// is a universal object reference, the corresponding … shall be a universal object reference"; "… described with an
     /// interface-name, … the same interface-name"; "… described with an object-class-name, … the same object-class-name,
     /// and the FACTORY and ONLY phrases shall be the same". Two ACTIVE-CLASS descriptions are the same description when
@@ -218,7 +218,7 @@ internal static class ActivationClauses
         };
     }
 
-    /// <summary>The SET RELATION'S "SAME RESTRICTION" for two CLASS pointers, §2023:14.9.39.3 SR19 ("restricted to the same
+    /// <summary>The SET relation's "same restriction" for two class pointers,§2023:14.9.39.3 SR19 ("restricted to the same
     /// type"), SR20 and SR22 ("the same signature"), over their <see cref="ActivationDescription.ContentRestriction"/>s, and
     /// so the rules that send to SET: §2023:14.8.2.3.3 ("the same as if a SET statement were performed") and §2023:9.3.6 match rules
     /// 4 c), 5 c) and 6: the restrictions are equal. Every prototype a restricted pointer names has a compile-time

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The PtrBindBasedAndAddressables pass: row 27 of the per-unit resolve pipeline (ExternalAndGlobalBound to StorageCellsClaimed).
+/// The PtrBindBasedAndAddressables pass of the per-unit resolve pipeline (ExternalAndGlobalBound to StorageCellsClaimed).
 /// </summary>
 internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext program) : IBindPass
 {
@@ -30,22 +30,20 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
     /// <inheritdoc/>
     public PassFacility Serves => PassFacility.Always;
 
-    /// <summary>The post-build data-pointer pass (runs beside <see cref="LinkageBinder.CallBindExternalAndGlobal"/>, the
-    /// proven post-classification tier-overwrite seam): (1) every BASED root becomes a pointer-routed
+    /// <summary>The post-build data-pointer pass (runs after <see cref="LinkageBinder.CallBindExternalAndGlobal"/>, where a
+    /// class's storage can still be re-based after classification): (1) every BASED root becomes a pointer-routed
     /// StringCanonical template; (2) every plain record named by a data-address-identifier (<c>ADDRESS OF x</c>, a SET sender or a CALL argument) is
     /// forced onto a per-instance cell so its address is takeable. The pre-scan is a parse-tree walk: the
-    /// data pass must decide storage BEFORE any statement binds (emission shape is per-class).</summary>
+    /// data pass must decide storage before any statement binds (emission shape is per-class).</summary>
     public void Run(DataBinder binder)
     {
         foreach (var root in binder.State.Forest.Roots.Where(r => r.IsBased))
         {
-            // A rejected class keeps its RejectReason, and the rejection is a bind-time diagnostic now:
-            // the bare continue left BasedPointerField null and every ALLOCATE/ADDRESS
-            // reference crashed at RUN time on a program that compiled clean, while the EXTERNAL twin
-            // (CallMakeExternal) always diagnosed the identical failure at bind, the two-arm shape. What the
-            // shared byte cell still cannot carry is a national or pointer-class leaf; every numeric byte form
-            // rides it and so does every boolean position, USAGE BIT packing included
-            // (the interpolated RejectReason names the actual leaf).
+            // A rejected class keeps its RejectReason, and the rejection is a bind-time diagnostic (as the
+            // EXTERNAL twin, CallMakeExternal, gives): skipping it silently would leave BasedPointerField null and
+            // every ALLOCATE/ADDRESS reference would fail at run time on a program that compiled clean. What the
+            // shared byte cell cannot carry is a leaf RedefinesClassLayout.ByteWindowResidueOf refuses (the
+            // interpolated RejectReason names the actual leaf).
             if (binder.ForceStringCanonical(root, "BASED item") is not { } cls)
             {
                 if (RecordTree.AreaHasRefusedDescription(root.Class?.Members ?? [root])) continue;   // reported at that entry
@@ -97,7 +95,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
                 .Select(t => (t.Written, Method: (OoMethodSymbol?)null, Contained: true)));
         foreach (var (written, method, contained) in targets)
         {
-            // An unqualified head keeps the historical first-candidate pick (a duplicate-name mis-force is
+            // An unqualified head takes the first candidate (a duplicate-name mis-force is
             // loud-caught at the SET bind's cell check); a qualified head resolves through the one §2023:8.4.2.2
             // qualification machinery so the RIGHT record is forced. Inside a METHOD both lookups run in the
             // method's own scope (§2023:11.7.4 GR5, a method-local name shadows object data and was never in the
@@ -207,9 +205,9 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
     /// <para>A contained program's head is resolved among this unit's GLOBAL names alone. §2023:13.18.27.4 GR2 lets it
     /// "reference that name without describing it again", and §2023:8.4.6.2.1 admits a local name only in the source element
     /// that declares it, so a container's local record that shares a name with a GLOBAL one is not a candidate: asking
-    /// the whole container scope took the local one (candidate 0, or one of two) and dropped it as not global, so the
-    /// global record was never put on a cell and the contained <c>SET P TO ADDRESS OF X</c> was refused with a reason
-    /// that was false. A qualified head resolves through the one §2023:8.4.2.2 qualification machinery, which the written
+    /// the whole container scope would take the local one (candidate 0, or one of two) and drop it as not global, so the
+    /// global record would never be put on a cell and the contained <c>SET P TO ADDRESS OF X</c> would be refused with a
+    /// false reason. A qualified head resolves through the one §2023:8.4.2.2 qualification machinery, which the written
     /// qualifiers already narrow to the record they name.</para>
     /// <para>A head that names a container's GLOBAL item is not this unit's to claim. The containers' GLOBAL names are
     /// visible here before this pass runs (<see cref="DataBinder.InheritContainerGlobalData"/>, at the end of the declaration half),

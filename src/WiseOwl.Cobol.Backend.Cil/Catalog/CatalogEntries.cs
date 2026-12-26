@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Backend.Cil.Catalog;
 
 /// <summary>
-/// A TYPE of the generated catalogue <see cref="RuntimeMembers"/>: the canonical signature text of the type's
+/// A type of the generated catalogue <see cref="RuntimeMembers"/>: the canonical signature text of the type's
 /// definition (<c>~[System.Runtime]System.Int128</c>; a generic definition has no arguments:
 /// <c>[System.Runtime]System.Func`2</c>), which <see cref="ReferenceImporter"/> turns into the seam's reference. The grammar is
 /// <c>CatalogSignature</c>'s (the generator's text writer) and <see cref="SignatureReader"/>'s.
@@ -28,7 +28,7 @@ internal readonly record struct TypeEntry(string Signature)
 }
 
 /// <summary>
-/// A METHOD, constructor or field of the generated catalogue <see cref="RuntimeMembers"/>: its canonical
+/// A method, constructor or field of the generated catalogue <see cref="RuntimeMembers"/>: its canonical
 /// signature text (the member's declaring type, name, parameter and return types, custom modifiers). A lowering names a member only through one of these; it is never a reflection object.
 /// </summary>
 internal sealed record MemberEntry(string Signature)

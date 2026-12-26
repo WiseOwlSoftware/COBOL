@@ -3,15 +3,15 @@
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// The one on/OFF fold of the migration-flagging directives (ISO §2023:7.3.14 FLAG-02, §2023:7.3.15 FLAG-14, §2002:7.2.11
+/// The one on/off fold of the migration-flagging directives (ISO §2023:7.3.14 FLAG-02, §2023:7.3.15 FLAG-14, §2002:7.2.11
 /// FLAG-85, §2002:7.2.12 FLAG-NATIVE-ARITHMETIC): whether an option is flagging at a site. The most recent
-/// toggle AFFECTING the option (<see cref="FlagEvent.Affects"/>: its own directive, naming it or selecting <c>ALL</c>, an
+/// toggle affecting the option (<see cref="FlagEvent.Affects"/>: its own directive, naming it or selecting <c>ALL</c>, an
 /// <c>ALL … OFF</c> is the GR2 "turns off all flagging options" reset) that precedes the site and is still in effect there
 /// wins; with none, the option is OFF, every option's default (§2023:7.3.14.4 GR5 / §2023:7.3.15.4 GR5). A POP-revoked toggle
 /// is not in effect (§2023:7.3.20.4 GR1/GR3).
 /// <para>Two readers ask it, through the one fold (<see cref="IsOn(DirectiveTimeline{FlagEvent}, int, FlagOption)"/>): the
 /// compiler's <c>FlagConformancePass</c> at a construct's line of the final preprocessed text (<see cref="Build"/>,
-/// <see cref="IsOnAt"/>: the toggles are strictly BEFORE the site, because a directive occupies its own line and applies to the
+/// <see cref="IsOnAt"/>: the toggles are strictly before the site, because a directive occupies its own line and applies to the
 /// text that follows it, the <c>&gt;&gt;TURN</c> GR2 discipline), and the conditional-compilation stage at the directive line
 /// it is reading (<see cref="Scan"/>), for the frontend-inline FLAG-14 options b and c whose constructs never reach the parse
 /// tree.</para>
@@ -36,7 +36,7 @@ public sealed class FlagState
     /// preprocessed text.</summary>
     public bool IsOnAt(int siteLine, FlagOption option) => IsOn(_events, siteLine, option);
 
-    /// <summary>Whether ANY option is (or could be) flagging anywhere, lets the pass skip the whole parse-tree
+    /// <summary>Whether any option is (or could be) flagging anywhere, lets the pass skip the whole parse-tree
     /// walk when no flag directive is present (the zero-overhead invariant: a source with no flag directive is
     /// never walked).</summary>
     public bool Any => _events.Count > 0;
@@ -58,7 +58,7 @@ public sealed class FlagState
         private readonly List<FlagEvent> _live = [];
         private int _ordinal;
 
-        /// <summary>Record one parsed <c>&gt;&gt;FLAG-02</c>/<c>&gt;&gt;FLAG-14</c> toggle (<see cref="FlagDirectiveLine.TryParse"/>'s
+        /// <summary>Record one parsed flag-directive toggle (<see cref="FlagDirectiveLine.TryParse"/>'s
         /// result).</summary>
         public void Apply(FlagDirective which, IReadOnlyList<FlagOption> options, bool on) =>
             _live.Add(new FlagEvent(++_ordinal, which, on, options));

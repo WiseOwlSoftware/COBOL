@@ -5,9 +5,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>
 /// The keyword argument of FUNCTION MODULE-NAME (ISO §2023:15.65.2), the one type both ends name: the binder binds
 /// the written keyword to it once (<c>ModuleNameBinder.BindModuleName</c>), the bound node carries it, the emitted call names the
-/// member, and <see cref="ModuleStack.Name"/> switches on it. Before this type the keyword crossed as a bare int 0..4 that the binder
-/// encoded and the runtime decoded with a single-space default arm, so a reordered switch on one side compiled and answered another
-/// keyword's value.
+/// member, and <see cref="ModuleStack.Name"/> switches on it. A named member, not a bare integer, so that the two ends cannot
+/// disagree about which keyword a value stands for.
 /// </summary>
 [GeneratedCodeCallable]
 public enum ModuleNameKeyword
@@ -19,7 +18,7 @@ public enum ModuleNameKeyword
     /// <summary>NESTED: the most recently activated nested program still running (§2023:15.65.4 RV8); written only within a
     /// nested program (§2023:15.65.3 AR1).</summary>
     Nested,
-    /// <summary>STACK: the list r9 composes from CURRENT, the ACTIVATING chain and TOP-LEVEL (§2023:15.65.4 RV9).</summary>
+    /// <summary>STACK: the list composed from CURRENT, the ACTIVATING chain and TOP-LEVEL (§2023:15.65.4 RV9).</summary>
     Stack,
     /// <summary>TOP-LEVEL: the runtime element the operating environment activated to begin the run unit (§2023:15.65.4 RV10).</summary>
     TopLevel,

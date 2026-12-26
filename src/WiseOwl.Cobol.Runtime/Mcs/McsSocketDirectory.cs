@@ -29,7 +29,7 @@ internal sealed class McsSocketDirectoryRefusedException(string message, Excepti
 /// </summary>
 internal sealed class McsSocketDirectory
 {
-    /// <summary>The 2023 facility's longest entry under <c>&lt;S&gt;</c>: <c>p/</c> (2), <c>&lt;N&gt;/</c> (at most 15) and <c>&lt;r&gt;</c> (16) (§2023:5.1).</summary>
+    /// <summary>The 2023 facility's longest entry under <c>&lt;S&gt;</c>: <c>p/</c> (2), <c>&lt;N&gt;/</c> (at most 15) and <c>&lt;r&gt;</c> (16).</summary>
     internal const int LongestEntryBytes = 33;
 
     /// <summary>The freedesktop variable that names a Unix user's runtime directory, the preferred base of <c>&lt;S&gt;</c>.</summary>
@@ -40,7 +40,7 @@ internal sealed class McsSocketDirectory
     private McsSocketDirectory(string path) => Path = path;
 
     /// <summary>The longest AF_UNIX path <c>Bind</c> accepts, without its NUL: Linux's <c>sun_path</c> "is 108 bytes in size" (unix(7)) and macOS's is
-    /// <c>char sun_path[104]</c> (xnu <c>bsd/sys/un.h</c>), each counting the NUL; Windows' 107 is what <c>PlatformAssumptionTests</c> (slice S0)
+    /// <c>char sun_path[104]</c> (xnu <c>bsd/sys/un.h</c>), each counting the NUL; Windows' 107 is what <c>PlatformAssumptionTests</c>
     /// measures, and that class asserts this constant against its measurement on every host that runs it.</summary>
     internal static int MaxPathBytes { get; } = OperatingSystem.IsMacOS() ? 103 : 107;
 
@@ -83,12 +83,12 @@ internal sealed class McsSocketDirectory
         return "/tmp/" + tail;
     }
 
-    /// <summary>The windows socket directory, the twin of <see cref="UnixDirectory"/>: under
+    /// <summary>The Windows socket directory, the twin of <see cref="UnixDirectory"/>: under
     /// <paramref name="tempPath"/> (<see cref="System.IO.Path.GetTempPath"/>, which ends in its separator, a directory the user's own profile already restricts) when the
     /// longest entry of either facility still fits under it, else under <paramref name="commonData"/> (<c>%ProgramData%</c>, short and the same for every user) in
     /// <c>wiseowl-mcs-&lt;u&gt;</c>, <c>&lt;u&gt;</c> the user's key (<see cref="WindowsUserKey"/>). The second result is that user level, which the caller restricts to the
-    /// user (<see cref="SecureWindowsUserLevel"/>), as the Unix user level is mode 0700; null under the temp directory. A user name longer than 16 characters makes the
-    /// default temp path too long (91 bytes plus the name against 107), and that user's messaging was EC-MCS-IMP.</summary>
+    /// user (<see cref="SecureWindowsUserLevel"/>), as the Unix user level is mode 0700; null under the temp directory, which is also the answer when <paramref name="commonData"/>
+    /// is empty. The fallback is needed because a user name longer than 16 characters makes the default temp path too long (91 bytes plus the name against 107).</summary>
     internal static (string Path, string? UserLevel) WindowsDirectory(string tempPath, string commonData, string userKey, string identity)
     {
         string underTemp = tempPath + WindowsFolder + "\\" + identity + "\\";
@@ -103,7 +103,7 @@ internal sealed class McsSocketDirectory
     internal static string WindowsUserKey() =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(WindowsIdentity.GetCurrent().User!.Value)))[..16];
 
-    /// <summary>The windows user level is the user's alone, as the Unix one is mode 0700: <c>%ProgramData%</c> lets every user create a directory, so
+    /// <summary>The Windows user level is the user's alone, as the Unix one is mode 0700: <c>%ProgramData%</c> lets every user create a directory, so
     /// the level is created owned by the user with a protected access list that grants the user alone full control (nothing inherited from <c>%ProgramData%</c>), and
     /// one that already exists is refused (<see cref="McsSocketDirectoryRefusedException"/>) unless the user owns it, its list is protected, and it allows no one else
     /// anything. Another user can therefore deny a user the fallback by making the directory first, but never read or plant a socket in it: the Unix posture under

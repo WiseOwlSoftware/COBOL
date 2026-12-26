@@ -10,14 +10,14 @@ namespace WiseOwl.Cobol.Runtime;
 /// external-locale-name-1 or the value of literal-4. The implementor specifies the allowable external-locale-names
 /// and the allowable content of literal-4"; §2023:8.3.2.3.7, "An external-locale-name identifies a locale that
 /// specifies a set of cultural elements. This locale is provided in the operating environment").
-/// <para><b>⚖ Determination L1:</b> the identification is a locale tag, a BCP-47 tag
+/// <para><b>Determination L1:</b> the identification is a locale tag, a BCP-47 tag
 /// (<c>fr-FR</c>, <c>de-CH</c>, <c>ja-JP</c>, <c>zh-Hant</c>), which is every CLDR locale, or the
 /// invariant/root locale spelled <c>INVARIANT</c> / <c>ROOT</c> / <c>C</c> / <c>POSIX</c>. A POSIX spelling is
 /// normalized before lookup: <c>ll_CC[.codeset][@modifier]</c> → <c>ll-CC</c>; the <c>.codeset</c> suffix is
 /// ignored (the repertoire is UTF-16, D-N1, so a codeset cannot change it); an <c>@modifier</c> that is a CLDR
 /// collation type (<c>@phonebook</c>, <c>@pinyin</c>, <c>@stroke</c>, <c>@trad</c> …) becomes the BCP-47 extension
 /// <c>-u-co-&lt;type&gt;</c>, any other modifier makes the locale unavailable (EC-LOCALE-MISSING at use).
-/// <c>fr_FR</c>, <c>fr_FR.UTF-8</c> and <c>fr-FR</c> therefore SELECT the same locale, which matters because
+/// <c>fr_FR</c>, <c>fr_FR.UTF-8</c> and <c>fr-FR</c> therefore select the same locale, which matters because
 /// <c>fr_FR</c> is a legal COBOL word (§2023:8.3.2.1 admits the underscore) and appears in the external-locale-name
 /// branch while <c>"fr_FR.UTF-8"</c> appears in the literal branch. Selecting the same locale is not having
 /// "the same external identification": §2023:8.5.3.1 and the §2023:9.3.8.2.3 / §2023:14.8.2.3.2 / §2023:14.8.3.3 PICTURE-clause

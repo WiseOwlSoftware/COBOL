@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// The static facade over the run unit's <see cref="ModuleStack"/> (the emitted surface for FUNCTION
-/// MODULE-NAME; kept name-stable pre-G8). Every member forwards to <c>RunUnit.Current.Modules</c>.
+/// MODULE-NAME). Every member forwards to <c>RunUnit.Current.Modules</c>.
 /// </summary>
 [GeneratedCodeCallable]
 public static class CobolModule

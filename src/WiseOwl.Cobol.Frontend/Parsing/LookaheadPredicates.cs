@@ -36,7 +36,7 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
     /// clause, whose optional words leave it able to open on PROGRAM, COLLATING or SEQUENCE, the CHARACTER
     /// CLASSIFICATION clause via <see cref="LocalePredicates.classificationAhead"/> (both ISO §2023:12.3.6.2), or one of the two
     /// X3.23-1985 clauses ISO 2002 deleted, MEMORY SIZE and SEGMENT-LIMIT.
-    /// <para>The one place that answers "IS THIS A CLAUSE OR A COMPUTER-NAME?". It steers
+    /// <para>The one place that answers "is this a clause or a computer-name?". It steers
     /// whether to enter the optional <c>computer-name-1</c> slot: a clause may open on the bare word
     /// classification, MEMORY or SEGMENT-LIMIT, none of which has a token type a `~(…)` set could exclude. The
     /// '85 clauses belong here too so that a name-less <c>OBJECT-COMPUTER. MEMORY SIZE 8 WORDS.</c> parses as the
@@ -113,8 +113,8 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
     /// a LEFT-EDGE predicate (LT(1) is the SET token itself): true when the word ATTRIBUTE stands somewhere in
     /// the receiver position, i.e. after a bounded walk over screen-name-1 and any qualifiers.
     /// <para>ATTRIBUTE is a §2023:8.10 context-sensitive word ("SET statement"), never reserved, so it is not a lexer
-    /// token, the same reason ORDER and LOCALE are read as text here.</para>
-    /// <para>not edition-gated, the ORDER TABLE precedent. `SET x ATTRIBUTE …` has no other reading at any
+    /// token, the same reason LOCALE is read as text.</para>
+    /// <para>Not edition-gated. `SET x ATTRIBUTE …` has no other reading at any
     /// edition: Format 1 requires TO, Format 2 requires UP/DOWN BY, and a bare `SET x y` is not a SET at all, so
     /// there is no COBOL-85 reading to protect, and recognizing the shape everywhere is what lets the gate of the
     /// format (set-screen-attribute-2002, COBOL0900) replace a raw parse error below 2002.</para></summary>
@@ -124,12 +124,12 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
         {
             var t = TokenStream.LT(i);
             if (t is null || t.Type == TokenConstants.EOF || t.Type == CobolLexer.DOT) return false;
-            if (parser.Words.Word(t, "ATTRIBUTE")) return i > 2;   // i == 2 would mean SET *with no receiver*
+            if (parser.Words.Word(t, "ATTRIBUTE")) return i > 2;   // i == 2 would mean a SET with no receiver
         }
         return false;
     }
 
-    /// <summary><c>INVALID WHEN</c> After a VALUE clause is the content-validation phrase only on a LEVEL-88 ENTRY: the predicate on
+    /// <summary><c>INVALID WHEN</c> after a VALUE clause is the content-validation phrase only on a level-88 entry: the predicate on
     /// <c>valueClause</c>'s format-5 tail. ISO §2023:13.18.63.3 SR33: "Formats 3 and 5 may be specified only when the level-number of the
     /// subject of the entry is 88", and §2023:13.18.31.2 prints the INVALID clause as <c>INVALID WHEN condition-1</c>, a clause of the
     /// validation-clauses group any other entry may write after its VALUE clause. So on an entry that is not level 88 the words are the
@@ -146,8 +146,8 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
 
     /// <summary>A gated word is a data-name only where it writes no header: the predicate on
     /// <c>dataName</c>'s <c>reservedGatedWord</c> alternative, the one way a keyword token reaches the name. <c>01</c> with its
-    /// period forgotten and then <c>LOCAL-STORAGE SECTION.</c> holds a word the name slot admits, and read as the name it left
-    /// the parse at SECTION, past the header, reporting a clause of an entry "for 'LOCAL-STORAGE'". No format follows a
+    /// period forgotten and then <c>LOCAL-STORAGE SECTION.</c> holds a word the name slot admits, and reading it as the name would
+    /// leave the parse at SECTION, past the header, reporting a clause of an entry "for 'LOCAL-STORAGE'". No format follows a
     /// data-name with SECTION or DIVISION (<see cref="ParserGrammarFacts.ClosesAHeader"/>; <c>ReadingParsesFollowDriftTests</c> pins it on the
     /// follow set), so no conforming source loses a reading: the parse stops at the word, where the missing period (ISO
     /// §2023:13.16.2 ends the entry with a separator period) is the report and the recovery. Read-only, so safe in prediction.</summary>
@@ -157,7 +157,7 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
     /// Predicate for the bare (adjective-less) INSPECT TALLYING count phrase. An ALL or
     /// LEADING adjective is transitive across the operands that follow it (ISO 1989:1985
     /// 14.9.22 GR 10), so "FOR LEADING ""S"" ""S"" ""T""" lists three operands under one
-    /// counter. But an identifier followed by FOR is the NEXT tallying counter (§2023:14.9.22.2 writes
+    /// counter. But an identifier followed by FOR is the next tallying counter (§2023:14.9.22.2 writes
     /// <c>identifier-2 FOR</c>), not a transitive operand. Returning false there stops the count-phrase
     /// repetition so the identifier begins a new inspectTallyingItem instead of being swallowed as a pattern.
     /// <para>The whole reference, not its first token. The test is not <c>LA(2) != FOR</c>, which
@@ -170,7 +170,7 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
     /// and asks whether FOR follows. A literal or figurative operand has no such extent, so it is still bare.</para></summary>
     internal bool IsBareInspectOperand()
     {
-        // A phrase adjective begins the NEXT phrase: `ALL "B"` after `ALL "A"` is a new ALL phrase, never the
+        // A phrase adjective begins the next phrase: `ALL "B"` after `ALL "A"` is a new ALL phrase, never the
         // figurative constant ALL "B" as one more operand (which SR3 bars from literal-1 anyway).
         if (BeginsInspectPhrase(TokenStream.LA(1))) return false;
         int t = 2;   // LA(1) is the candidate operand's first token
@@ -204,9 +204,9 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
     private static bool BeginsInspectPhrase(int token) =>
         token is CobolLexer.ALL or CobolLexer.LEADING or CobolLexer.CHARACTERS or CobolLexer.FIRST or CobolLexer.TRAILING;
 
-    /// <summary>Predicate for a bare (adjective-less) INSPECT REPLACING pair: the operands AFTER the first under one
+    /// <summary>Predicate for a bare (adjective-less) INSPECT REPLACING pair: the operands after the first under one
     /// ALL / LEADING / FIRST adjective (§2023:14.9.22.4 GR16, transitive). A pair begins with an operand, and an
-    /// adjective (or CHARACTERS) begins the NEXT item, so the pair loop ends there. Without this an
+    /// adjective (or CHARACTERS) begins the next item, so the pair loop ends there. Without this an
     /// <c>ALL "A" BY "Z" ALL "B" BY "Y"</c> would read the second ALL as the figurative constant <c>ALL "B"</c>
     /// starting one more pair.</summary>
     internal bool IsBareInspectReplacingPair() => !BeginsInspectPhrase(TokenStream.LA(1));
@@ -236,14 +236,14 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
     /// <summary>Are the next <paramref name="count"/> tokens one character-string: each starting at the character
     /// after the previous one's last (no space, no hidden-channel token between them)? The comma-decimal literals
     /// <c>123,45</c> and <c>,45</c> are assembled from tokens (§2023:8.3.3.3.2), and a space before the comma begins a
-    /// NEW character-string (§2023:8.3.5). A left-edge predicate, so it steers prediction.</summary>
+    /// new character-string (§2023:8.3.5). A left-edge predicate, so it steers prediction.</summary>
     internal bool tokensAreContiguous(int count) => TokensAreContiguousFrom(1, count);
 
-    /// <summary>Is the next character-string a SIGNED integer literal, a '+' or '-' with the integer's digits directly after
+    /// <summary>Is the next character-string a signed integer literal, a '+' or '-' with the integer's digits directly after
     /// it (§2023:8.3.3.3.2 SR2: a sign "shall appear as the leftmost character of the literal")? The <c>integerLiteral</c>
     /// rule parses such a sign only so that the one integer-n screen refuses it by its rule. The predicate
     /// asks for the digits too, so a position that expects an integer-n and meets anything else (<c>RESERVE AREAS</c>) admits
-    /// no sign there, and its refusal still names what it expects as before: an integer literal.</summary>
+    /// no sign there, and its refusal names what it expects: an integer literal.</summary>
     internal bool signedIntegerAhead() =>
         TokenStream.LA(1) is CobolLexer.PLUS or CobolLexer.MINUS && TokenStream.LA(2) == CobolLexer.INTEGERLIT
         && TokensAreContiguousFrom(1, 2);
@@ -303,8 +303,8 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
     /// (<c>n TIMES</c> | <c>FOR? n SECONDS</c>): an integer can never be a file name, so RETRY must be the phrase
     /// keyword, AND at least one further file-name token remains before the sentence terminator (<c>openFileSpec+</c>
     /// stays satisfiable). <c>RETRY FOREVER</c> (FOREVER is a §2023:8.10 user-legal word) and a bare <c>RETRY name</c> are
-    /// genuinely ambiguous below 2002, so they return false and DEFER to <see cref="EditionWordPredicates.editionHasRetryPhrase"/>, below 2002 they parse as
-    /// file names (INV-1 continuity), never a wrong edition claim (fail-safe: a missed gate degrades to a neutral
+    /// genuinely ambiguous below 2002, so they return false and defer to <see cref="EditionWordPredicates.editionHasRetryPhrase"/>: below 2002 they parse as
+    /// file names, as an earlier-edition program means them, never a wrong edition claim (fail-safe: a missed gate degrades to a neutral
     /// parse error). The other five RETRY sites name their file BEFORE the phrase, so they carry no ambiguity and
     /// are bind-gated directly (no forward detect needed). Read-only over the token stream: safe for ANTLR's
     /// repeated prediction calls.
@@ -346,15 +346,14 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
     /// <summary>
     /// The Format-3 PERFORM WHEN operand-list continuation stop-set: the context-sensitive
     /// verbs that are <c>cobolWord</c>s (so they would otherwise be annexed as a spurious exception-name /
-    /// file-name) yet ALSO lead a dispatcher statement (imperative-statement-2). Only PARSE is left, carried
-    /// anticipatorily (a future statement verb). RESUME/RAISE/VALIDATE/UNLOCK/SEND/RECEIVE/COMMIT/ROLLBACK/ENTER/GET
-    /// are left out: each is reservation-gated, so it is never a <c>cobolWord</c> alternative at all, it
+    /// file-name) yet also lead a dispatcher statement (imperative-statement-2). The set holds only PARSE, carried
+    /// in anticipation (a future statement verb). RESUME/RAISE/VALIDATE/UNLOCK/SEND/RECEIVE/COMMIT/ROLLBACK/ENTER/GET
+    /// are not in it: each is reservation-gated, so it is never a <c>cobolWord</c> alternative at all, it
     /// reaches a name slot only as the IDENTIFIER the token-level gate retypes a declared free word to, and then it
     /// is a name and annexing it is right.
-    /// Pure reserved verbs (MOVE, ADD, DISPLAY, IF, PERFORM…) are NOT cobolWords, so the <c>cobolWord</c> grammar
+    /// Pure reserved verbs (MOVE, ADD, DISPLAY, IF, PERFORM…) are not cobolWords, so the <c>cobolWord</c> grammar
     /// element itself stops the loop at them, no entry needed. The Format-3 phrase keywords FINALLY / OTHER /
-    /// COMMON are likewise not cobolWords (FINALLY is a pure reserved keyword; OTHER/COMMON always were), so they
-    /// stop the loop naturally too, no entry here. Completeness is enforced by <c>WhenOperandAheadDriftTests</c>.
+    /// COMMON are likewise not cobolWords, so they stop the loop too, with no entry here. Completeness is enforced by <c>WhenOperandAheadDriftTests</c>.
     /// Single source of truth: the predicate iterates this array.
     /// </summary>
     internal static readonly int[] WhenOperandStopTokens =

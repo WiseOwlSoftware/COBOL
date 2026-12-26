@@ -9,10 +9,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  The WiseOwl COBOL bound semantic tree. The binder resolves every reference to a Place, every
-//  literal to typed text, and every condition/expression to a bound node once, so the backend (and future
-//  desugar passes + the G4 pc dispatcher) walk this tree without re-touching the ANTLR parse tree. No bound node
-//  holds a raw parse context. Control-flow *emission* (sequential paragraph calls now, the dispatcher at G4) is the
-//  backend's concern; this tree faithfully represents the program's paragraph/statement structure.
+//  literal to typed text, and every condition/expression to a bound node once, so the backend walks this tree without
+//  re-touching the ANTLR parse tree. No bound node holds a raw parse context. Control-flow emission (the
+//  program-counter dispatcher) is the backend's concern; this tree faithfully represents the program's
+//  paragraph/statement structure.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
 /// <summary>A bound program unit: its paragraphs in source order, declarative sections FIRST (sharing the one
@@ -33,9 +33,9 @@ public sealed record BoundProgram(
     // The DEBUG-SUB-n members (general rule 10: PICTURE S9999 SIGN IS LEADING SEPARATE): the emitter declares each profile.
     IReadOnlyList<DataItem>? DebugSubRegisters = null,
     // The exception-checking (Format-3) PERFORM handler pc-ranges (imp-2/3/4) appended above the main pc space
-    // (ISO §2023:14.9.28.4 GR17). F3HandlerBasePc is the first such pc (null when the unit has none, the byte-identity
-    // gate: a non-F3 unit adds zero synthetic pcs and needs no fall-through wall); F3HandlerOwners[pc - base] is the
-    // owning PERFORM's PerformId (the EXIT-PERFORM / handler-region context). Set by the pc-range synthesis wave.
+    // (ISO §2023:14.9.28.4 GR17). F3HandlerBasePc is the first such pc (null when the unit has none: a non-F3 unit
+    // adds zero synthetic pcs and needs no fall-through wall); F3HandlerOwners[pc - base] is the
+    // owning PERFORM's PerformId (the EXIT-PERFORM / handler-region context).
     int? F3HandlerBasePc = null,
     IReadOnlyList<int>? F3HandlerOwners = null,
     // The unit's PROCEDURE DIVISION header RAISING phrase (§2023:14.2.1), every element in written order. Its object-class and
@@ -54,8 +54,7 @@ public sealed record BoundProgram(
 /// <summary>One bound METHOD of a class body (ISO §2023:11.7; the emit-into-a-type spine): its
 /// contiguous pc range in the class's one dispatch space. The emitted public method runs
 /// <c>__Dispatch(EntryPc, EndPc)</c>: the exit bound is the method's LAST paragraph, so falling off the end
-/// is the implicit method return, never a run into a sibling method's paragraphs (the legacy trap-#4 guard,
-/// ported from CilEmitter's exit-bounded ranges). <paramref name="EntryPc"/> &gt; <paramref name="EndPc"/> ⇔
+/// is the implicit method return, never a run into a sibling method's paragraphs. <paramref name="EntryPc"/> &gt; <paramref name="EndPc"/> ⇔
 /// an empty method body (emitted as an empty C# method, no dispatch call at all). <paramref name="ClrName"/> is the
 /// method's allocated CLR name (<c>OoMethodSymbol.ClrName</c>), the same for every backend.
 /// <paramref name="Declaratives"/> are the method's own USE declaratives in source order (ISO §2023:14.2.2 SR10 admits
@@ -70,14 +69,14 @@ public sealed record BoundMethod(string CobolName, string ClrName, int EntryPc, 
 /// <paramref name="Files"/> non-empty) or open-mode-scoped (GR3b/GR6b-e, <paramref name="Mode"/>, null
 /// for every other scope). Format 2 (BEFORE REPORTING): <paramref name="ReportGroup"/> names the
 /// report group the procedure runs just before (GR8, wired into the report engine's per-group hook at emission).
-/// <paramref name="Global"/> is parsed and recorded; cross-program dispatch (GR4) is the post-CALL wave.
-/// <para><b>The RANGE IS THE SECTION, there is no second, shape-derived "handler end"</b>.
+/// <paramref name="Global"/> is the GLOBAL phrase: it makes the declarative eligible for a contained program's statements (GR4).
+/// <para><b>The range is the section; there is no second, shape-derived "handler end"</b>.
 /// §2023:14.9.49.3 SR1 makes the use procedure "the remainder of the section", §2023:14.4.2 ends that section only at the
 /// next section header or END DECLARATIVES, and §2023:14.9.14.4 GR7's NOTE places the USE return mechanism after the
 /// section's LAST paragraph ("an unnamed empty paragraph immediately following the last paragraph of the current
 /// section, preceding any return mechanisms for that section", the NOTE names USE as one of them). A handler end
-/// chosen from paragraph shape (a trivial EXIT/CONTINUE paragraph followed by a STOP RUN tail) executed the
-/// selected declarative only in part on every invocation path, so it is gone: this is the section's own
+/// chosen from paragraph shape (a trivial EXIT/CONTINUE paragraph followed by a STOP RUN tail) would execute the
+/// selected declarative only in part, so this is the section's own
 /// <see cref="PcRange"/>, produced once by <c>SectionInfo.CloseAt</c>.</para></summary>
 public sealed record BoundDeclarative(
     string SectionName,
@@ -103,14 +102,14 @@ public sealed record BoundDeclarative(
 // so the F1 __IoCheck switches naturally exclude it.
 // Eo: Format 4's one operand (USE AFTER {EXCEPTION OBJECT | EO} {object-class-name-1 | interface-name-1},
 // §2023:14.9.49.2). See BoundEoOperand: the two alternatives are one discriminated value, never
-// two nullable fields, because §2023:14.9.49.4 GR14 tests them in two SEPARATE passes and a shape that lets one arm
-// be forgotten is the shape that lost SR17 for a year. Each alternative carries its resolved COBOL SYMBOL, never
+// two nullable fields, because §2023:14.9.49.4 GR14 tests them in two separate passes and a shape that lets one arm
+// be forgotten must not be representable. Each alternative carries its resolved COBOL symbol, never
 // a rendered C# type name: choosing the C# spelling (and how many spellings one COBOL name selects) is the
 // emitter's job.
 
 /// <summary>The single operand of a Format-4 USE statement (ISO §2023:14.9.49.2): which alternative of the format's
 /// brace group was written, carrying that alternative's resolved symbol. §2023:14.9.49.4 GR14 gives the two
-/// alternatives two different tests in two SEPARATE passes, a) every object-class-name-1 in source order, and
+/// alternatives two different tests in two separate passes, a) every object-class-name-1 in source order, and
 /// only "otherwise, all of the USE statements in the source element are analyzed again" for b) every
 /// interface-name-1, so the discriminator is load-bearing at emit, not decoration.
 /// <para>Both alternatives render as a C# type test over the alternative's own census of emitted types (see the
@@ -140,7 +139,7 @@ public sealed record BoundEoInterface(OoInterfaceSymbol Symbol) : BoundEoOperand
 /// <summary>A bound paragraph: its COBOL name and its sentences (each a statement list, the separator-period
 /// boundaries are semantic: NEXT SENTENCE transfers to the point after the current sentence, ISO §2023:14.9.19.4 GR4
 /// (the THEN phrase) and GR6 (the ELSE phrase), the same transfer, stated once per arm).
-/// Its pc index is its position in <see cref="BoundProgram.Paragraphs"/>: the G4 pc dispatcher transfers control
+/// Its pc index is its position in <see cref="BoundProgram.Paragraphs"/>: the pc dispatcher transfers control
 /// by that index. <paramref name="EndsSection"/>: the unnamed empty paragraph at the end of a section, where an EXIT SECTION
 /// transfers control (§2023:14.9.14.4 GR7).</summary>
 public sealed record BoundParagraph(string CobolName, IReadOnlyList<IReadOnlyList<BoundStatement>> Sentences,
@@ -148,8 +147,7 @@ public sealed record BoundParagraph(string CobolName, IReadOnlyList<IReadOnlyLis
 {
     // SourceLine: the paragraph's LAST executable statement's source line, the X3.23-1985 DEBUG-LINE value when a
     // debug subject is reached by sequential fall through (the causing statement is the one that completed and fell
-    // through; DB101A "FALL-THROUGH-TEST" pins it to the preceding "MOVE 0 TO RESULT-FLAG.", :403-407). 0 when the
-    // debug facility is inactive / the paragraph is empty (never read then). VCR Table 7 row 7.17.
+    // through). 0 when the debug facility is inactive / the paragraph is empty (never read then).
     /// <summary>All statements in order (sentence boundaries flattened), for consumers that don't care.</summary>
     public IEnumerable<BoundStatement> Statements => Sentences.SelectMany(s => s);
 }

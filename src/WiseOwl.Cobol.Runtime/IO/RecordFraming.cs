@@ -54,9 +54,10 @@ internal interface IFrameMedium
     /// frame.</summary>
     bool AtEnd { get; }
 
-    /// <summary>Can <paramref name="bytes"/> more bytes still follow the current position? Asked BEFORE storage sized
+    /// <summary>Can <paramref name="bytes"/> more bytes still follow the current position? Asked before storage sized
     /// by a count read from the medium is allocated, so a corrupt length word or table count ends the data instead of
-    /// allocating what no file holds. A medium that cannot say answers true and relies on the short read.</summary>
+    /// allocating what no file holds. A medium that cannot say answers true and relies on the short read.
+    /// </summary>
     bool Holds(long bytes);
 }
 
@@ -69,8 +70,8 @@ internal sealed class TornRecordException()
 
 /// <summary>
 /// The one record frame shared by every organization: a 4-byte little-endian length word
-/// followed by that many Latin-1 payload bytes. Explicit length framing carries a record soundly (the legacy's
-/// fixed-format all-0x00/0xFF heuristic could vanish a legitimate all-zero binary record) and the physical format is
+/// followed by that many Latin-1 payload bytes. Explicit length framing carries a record soundly (a fixed-format
+/// heuristic that treats an all-0x00 or all-0xFF block as no record would lose a legitimate all-zero binary record) and the physical format is
 /// implementor-defined by the spec, so only self-consistency matters: producer and consumer both run on this framing.
 /// <para>The licence is §2023:9.1.7.2, NOT §2023:9.1.13.6. §2023:9.1.13.6's "externally-defined boundaries" answers a
 /// different question: it is the I-O status 34 rule for writing past a physical FILE's boundary, not a statement
@@ -89,15 +90,14 @@ internal sealed class TornRecordException()
 /// frame is the value a RELATIVE record-number tree or an INDEXED prime tree holds under the record's key,
 /// with an indexed record's release ordinals in its head. The
 /// store's own fixed file attributes, roots and coherence stamp live in its meta pages (<c>Store.MetaPage</c>), never in a
-/// header of frames: the whole-store image that once preceded the frames with a header, and was composed and loaded whole
-/// at OPEN and CLOSE, is gone, and no reader of it is kept.</item>
+/// header of frames.</item>
 /// <item><b>A stream-level file</b> (<see cref="ReadStreamFrame"/>/<see cref="CountFrames"/>/<see cref="StreamFramingParses"/>),
 /// the incremental prefix-per-record shape the sequential connector streams through its Latin-1 reader/writer
 /// (chars 0-255 map 1:1 to bytes under Latin-1, so the head it writes and reads is the value's head bytes, converted once
 /// at the channel). It has no header, deliberately: a header would stop a record sequential file being plain bytes and
 /// a line sequential file being plain text, which is the interchange property those shapes exist for.</item>
 /// </list>
-/// <para>one encoder and one decoder of a frame head, for both media: <see cref="EncodeFrameHead"/>
+/// <para>One encoder and one decoder of a frame head, for both media: <see cref="EncodeFrameHead"/>
 /// writes it and <see cref="ReadFrame"/> reads it, through an <see cref="IFrameMedium"/>. The decoder alone says where the
 /// data ends and that a frame is torn, so the record count, the backward-READ index, the forward READ and the OPEN's framing check
 /// cannot disagree about which records a file holds (<c>FrameDecoderDriftTests</c>).</para>
@@ -117,7 +117,7 @@ internal sealed class TornRecordException()
 /// (§2023:12.4.5.11.4 GR1): it reaches the program only as <c>RecordArea.CurrentRecordExtents</c>, which the
 /// generated decomposition of a CORRESPONDING variable-length group reads (<c>CobolContiguousLayout.Decompose</c>).
 /// A line sequential line and a fixed-length block have no frame and therefore carry no table.</para>
-/// <para>an INDEXED value carries its RECORD's RELEASE ordinals: key count × 8 bytes, the prime
+/// <para>An INDEXED value carries its RECORD's RELEASE ordinals: key count × 8 bytes, the prime
 /// key's slot first, after the length word and the extent table and before the payload. §2023:14.9.30.4 GR26 orders an
 /// alternate key's duplicates by release, and §2023:14.9.35.4 GR24b moves a rewritten record last under each key it
 /// changed, independently per key, so the order is one number per record per key, which no single physical order of
@@ -143,7 +143,7 @@ internal static class RecordFraming
     /// channel character set, the value a keyed store engine's leaf entry holds.
     /// The payload is converted by the
     /// file's §2023:13.18.13 CODE-SET (<paramref name="codeSet"/>, null for the native character set); the head is the §2023:9.1.7.2
-    /// information this processor adds and is never converted (2.2.1.5).
+    /// information this processor adds and is never converted.
     /// <para>The file coded character set's strict encoding: the keyed WRITE/REWRITE refused any record
     /// holding a character with no byte image ('91'), so an exception here is a missed refusal (loud, raised before the
     /// file is touched) never a silent '?'.</para></summary>
@@ -239,12 +239,12 @@ internal static class RecordFraming
     /// physical storage medium (such as record length headers)". A first frame that the one decoder cannot read
     /// (<see cref="ReadStreamFrame"/>: a head naming more bytes than the file holds, a table this writer cannot have
     /// produced) is not a framed file at all, so a connector declaring the variable record type contradicts the medium
-    /// and the OPEN is unsuccessful with '39' (§2023:9.1.13.6 GR7). The bound IS THE FILE, NOT THE RECORD clause: a
+    /// and the OPEN is unsuccessful with '39' (§2023:9.1.13.6 GR7). The bound is the file, not the RECORD clause: a
     /// prefix that parses but falls outside the connector's VaryMin/VaryMax is exactly §2023:9.1.13.2 GR3's '04' ("A READ
     /// statement is successfully executed but the physical record from the file is shorter than or longer than the
     /// minimum or maximum length of records allowed for the fixed file attributes for that file") a successful
     /// completion that a '39' at the OPEN would make unreachable.</para>
-    /// <para>Only the FIRST frame is tested of a file that is read: a torn frame further on is the permanent error of the READ
+    /// <para>Only the first frame is tested of a file that is read: a torn frame further on is the permanent error of the READ
     /// that meets it ('30', <see cref="TornRecordException"/>), and a full walk would cost every OPEN a pass over the file. It is
     /// also what the surveyed implementation does. A file shorter than one length word states nothing and is not a conflict.
     /// What an OPEN EXTEND asks besides is <see cref="EndsInsideAFrame"/>. An I/O failure likewise answers "no conflict": the authority
@@ -392,7 +392,7 @@ internal static class RecordFraming
     /// payload) and answers true for a record's frame. It alone decides what a damaged file means, so no reader can
     /// answer it differently: a frame the data ends inside, or whose head this writer cannot have
     /// produced (a table component of negative length), is no frame, false. A
-    /// count or a length is checked against what the medium still holds (<see cref="IFrameMedium.Holds"/>) BEFORE
+    /// count or a length is checked against what the medium still holds (<see cref="IFrameMedium.Holds"/>) before
     /// anything is sized by it. The framed data is judged here, for every reader of every medium: the record count, the
     /// backward-READ index, the forward READ and the OPEN's framing check all meet the same torn frame.
     /// The framing is the §2023:9.1.7.2 information "the implementor may add to the record on the physical storage medium";
@@ -457,7 +457,7 @@ internal static class RecordFraming
         return new RecordExtents(fixedAt, lengths);
     }
 
-    /// <summary>The one FRAME-HEAD encoder, for both media: into the first <see cref="FrameHeadBytes"/> bytes of
+    /// <summary>The one frame-head encoder, for both media: into the first <see cref="FrameHeadBytes"/> bytes of
     /// <paramref name="into"/>, the length word (<paramref name="payloadLength"/>, with bit 31 when
     /// <paramref name="extents"/> is given), the extent table and the release ordinals. The payload follows it.
     /// The sequential connector writes these bytes through its Latin-1 channel, one character per byte.</summary>

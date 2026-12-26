@@ -5,8 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>Which uniqueness rule a procedure-name reference broke. The two are separated because their
-/// REPAIRS differ, and a diagnostic that cannot tell them apart tells the user to do something impossible
-///.</summary>
+/// repairs differ, and a diagnostic that cannot tell them apart tells the user to do something impossible.</summary>
 internal enum ProcedureAmbiguityRule
 {
     /// <summary>ISO §2023:8.4.2.2.1 SR1 is false and no rule 2-6 excuse applies, so §2023:8.4.2.2.3 SR1 requires
@@ -25,13 +24,13 @@ internal enum ProcedureAmbiguityRule
     QualifiedParagraph,
 }
 
-/// <summary>What KIND of statement writes a procedure-name reference: the one fact ISO §2023:14.9.49.3 SR3 and SR4
+/// <summary>What kind of statement writes a procedure-name reference: the one fact ISO §2023:14.9.49.3 SR3 and SR4
 /// turn on. The declaratives boundary may be crossed by a reference only in two directions and only by one verb
 /// each: SR3 ("Within a declarative procedure, there shall be no reference to any nondeclarative procedures except
 /// in a RESUME statement") lets a RESUME reach out of a declarative, and SR4 ("Procedure-names within a
 /// declarative section may be referenced in a different declarative section or in a nondeclarative procedure only
 /// with a PERFORM statement") lets a PERFORM reach IN.
-/// <para><see cref="Other"/> IS THE DEFAULT, and that is the rule: every statement except those
+/// <para><see cref="Other"/> is the default, and that is the rule: every statement except those
 /// two is restricted, so a verb added later that takes a procedure-name inherits both restrictions without being
 /// taught them. Only the two exempt verbs have to say who they are.</para></summary>
 internal enum ProcedureReferenceKind
@@ -72,9 +71,8 @@ internal readonly record struct ProcedureAmbiguity(
 /// section the name came from, and several rules are written about exactly that: ISO §2023:14.9.28.3 SR11 ("When
 /// procedure-name-1 and procedure-name-2 are both specified and either is the name of a procedure in the
 /// declaratives portion of the procedure division, both shall be procedure-names in the same declarative
-/// section") and the analogous constraints on GO TO, ALTER and the SORT/MERGE procedure phrases. A check bolted
-/// on after the fact must re-derive the section from the numbers, and every later rule re-derives it
-/// again.</para></summary>
+/// section") and the analogous constraints on GO TO, ALTER and the SORT/MERGE procedure phrases. Without it,
+/// every such check would have to re-derive the section from the pc numbers.</para></summary>
 internal readonly record struct ResolvedProcedure(PcRange Range, SectionInfo? Section, bool IsSection = false)
 {
     /// <summary>Is the denoted procedure in the DECLARATIVES portion (ISO §2023:14.3)? A paragraph outside every

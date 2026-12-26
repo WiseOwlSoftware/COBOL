@@ -28,8 +28,8 @@ public enum OoNameUnresolved
 }
 
 /// <summary>What a written object-class-name or interface-name resolved to (<c>OoNameResolution.Resolve</c>). Only
-/// <c>SymbolTable</c> makes one, so a class or interface reached from
-/// a written word came through the group tier's recording point, <c>ObjectClassNames.Lookup</c>.
+/// the symbol table's compilation-group tier (<c>ObjectClassNames</c>) makes one, so a class or interface reached from
+/// a written word came through that tier's recording point, <c>ObjectClassNames.Lookup</c>.
 /// <see cref="Class"/> and <see cref="Interface"/> are mutually exclusive: classes and interfaces share one name namespace (a
 /// collision is COBOL0820, ISO §2023:8.3.2.2), so at most one is set.
 /// <para><see cref="IsFormal"/> is the third outcome, and sets neither: the name is a parameter-name of the parameterized

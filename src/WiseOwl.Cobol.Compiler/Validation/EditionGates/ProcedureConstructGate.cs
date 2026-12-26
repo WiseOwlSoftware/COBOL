@@ -48,7 +48,7 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
         map.On<CobolParserCore.ProcedureNameContext>(CheckProcedureName);
     }
 
-    // The ISO/IEC 1989:2002 Annex F.2 relaxations of COBOL-85 restrictions (VCR row 7.47): each F.2 "formerly" statement is the
+    // The ISO/IEC 1989:2002 Annex F.2 relaxations of COBOL-85 restrictions (docs/conformance D-F2-85): each F.2 "formerly" statement is the
     // rule for the 85 edge. Those whose identity is a resolved fact (a CALL operand's level, a class condition's alphabet-name, a
     // qualified index-name) are asked in the binder; the rest are syntax, recognised here and in the gates of their fragments.
 
@@ -61,7 +61,7 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
 
     /// <summary>F.2 item 90's one test, asked of the procedure division and of each section
     /// (<see cref="CheckSectionDefinition"/>) and of each declarative section (<see cref="CheckDeclarativeSection"/>),
-    /// which asks it of the sentences AFTER its USE statement: the USE statement itself is the section's first
+    /// which asks it of the sentences after its USE statement: the USE statement itself is the section's first
     /// sentence at every edition (ISO §2023:14.2.1 Format 1, "use-statement.").</summary>
     private void CheckLeadingSentences(CobolParserCore.SentenceContext[] sentences, string where)
     {
@@ -91,7 +91,7 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
     /// 2002. At 85, and under --permissive where the number keeps that meaning (<see cref="Segmentation.MeaningKept"/>), its
     /// range is checked here (<see cref="ScreenSegmentNumber"/>); the binder reads the number into the
     /// section (<see cref="Segmentation.ValueOf"/>) for the module's flow restrictions and the initial state of an
-    /// independent segment (VCR row 7.18).</summary>
+    /// independent segment.</summary>
     private void CheckSectionDefinition(CobolParserCore.SectionDefinitionContext ctx)
     {
         if (ctx.integerLiteral() is not null)
@@ -104,10 +104,10 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
     }
 
     /// <summary>The declarative-section twin of <see cref="CheckSectionDefinition"/> (one registry row, the site named per header).
-    /// ALSO the '85 comment-treatment seam (row 7.17): without WITH DEBUGGING MODE, X3.23-1985 compiles a USE FOR DEBUGGING
+    /// It also applies the '85 comment treatment: without WITH DEBUGGING MODE, X3.23-1985 compiles a USE FOR DEBUGGING
     /// section as if it were comment lines, so the walk visits only the USE statement (its ≥2002 0902 gate must still fire) and
-    /// never the section body, keeping the §2023:8.9 funnel off the DEBUG-* register references inside (DB103M is the corpus
-    /// witness).</summary>
+    /// never the section body, keeping the §2023:8.9 funnel off the DEBUG-* register references inside (NIST DB103M is a
+    /// program that does this).</summary>
     private Descent CheckDeclarativeSection(CobolParserCore.DeclarativeSectionContext ctx)
     {
         if (ctx.integerLiteral() is not null)
@@ -133,7 +133,7 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
     }
 
     /// <summary>Whether the source unit <paramref name="ctx"/> stands in is in WITH DEBUGGING MODE (the X3.23-1985 compile-time
-    /// debug switch; VCR Table 7 row 7.17). The nearest unit's answer is the one <c>DebuggingLineRewriter</c> decided for it,
+    /// debug switch). The nearest unit's answer is the one <c>DebuggingLineRewriter</c> decided for it,
     /// containment included (§2023:12.3.5.4 GR1).</summary>
     private bool InDebuggingMode(Antlr4.Runtime.RuleContext ctx)
     {
@@ -154,8 +154,8 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
         // The token is on the phrase, and a statement may carry several: §2023:14.9.39.2
         // Format 4's outer `…` repeats the whole `{ condition-name-1 } … TO { TRUE | FALSE }` unit, so
         // `SET A TO TRUE B TO FALSE` writes one FALSE arm inside the second group. Asking the statement
-        // node for FALSE_ after the phrase rule landed would have found none and let the COBOL-2002
-        // introduction through unmeasured at --std 85.
+        // node for FALSE_ would find none and let the COBOL-2002
+        // introduction through ungated at --std 85.
         var phrases = ctx.setConditionPhrase();
         if (phrases.Any(p => p.FALSE_() is not null))
             Check(Constructs.SetConditionFalse2002, "SET condition-name TO FALSE");
@@ -167,7 +167,7 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
     }
 
     /// <summary>SET LOCALE … (ISO §2023:14.9.39 Format 11) / SET … TO LOCALE … (Format 12): the locale facility's statements
-    /// (Annex A.4.9 item 9 T1), 2002 introductions gated on recognition. The two formats share one parse
+    /// (Annex A.4.9 item 9), 2002 introductions gated on recognition. The two formats share one parse
     /// rule; the words' POSITION tells them apart (format 12's LOCALE follows the identifier and TO).</summary>
     private void CheckSetLocaleStatement(CobolParserCore.SetLocaleStatementContext ctx)
     {
@@ -194,10 +194,10 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
             Check(Constructs.ProcedureRaising2002, "the PROCEDURE DIVISION RAISING phrase");
     }
 
-    /// <summary>PROCEDURE DIVISION USING … BY VALUE (ISO §2023:14.2.2 using-phrase :23641), a COBOL-2002
+    /// <summary>PROCEDURE DIVISION USING … BY VALUE (ISO §2023:14.2.2 using-phrase), a COBOL-2002
     /// introduction, the header-side twin of <see cref="Constructs.CallByValue2002"/> (one-construct-one-gate:
-    /// §2023:14.2 header vs §2023:14.9.4 statement). Fires on RECOGNITION, once per BY VALUE parameter phrase, in
-    /// programs, functions, AND methods alike (a method-header occurrence below 2002 is already inside the
+    /// §2023:14.2 header vs §2023:14.9.4 statement). Fires on recognition, once per BY VALUE parameter phrase, in
+    /// programs, functions, and methods alike (a method-header occurrence below 2002 is already inside the
     /// gated class construct, the extra where-string only sharpens the report). The §2023:14.2.2 SR2 class
     /// restriction and the §2023:14.2.3 GR10 value-copy semantics stay bind-time (LinkageBinder.CallBindLinkage).</summary>
     private void CheckUsingByValue(CobolParserCore.UsingByValueContext ctx)
@@ -209,16 +209,16 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
     private void CheckFreeStatement(CobolParserCore.FreeStatementContext ctx) =>
         Check(Constructs.Free2002, "the FREE statement");
 
-    /// <summary>ENTER (§1985:VI.6.12.2): obsolete '85, removed by 2002 (VCR Table 7 row 7.16), gated on recognition like ALTER.
+    /// <summary>ENTER (§1985:VI.6.12.2): obsolete '85, removed by 2002, gated on recognition like ALTER.
     /// The statement is provided at no edition: <c>StatementBinder.BindEnter</c> reads
     /// this gate's verdict and refuses the statement with COBOL7240 where the verdict is no error (at 85, and under <c>--permissive</c>).</summary>
     private void CheckEnterStatement(CobolParserCore.EnterStatementContext ctx) =>
         Check(Constructs.EnterRemoved2002, "the ENTER statement");
 
-    /// <summary>SET ADDRESS OF (ISO §2023:14.9.39 Format 7): a COBOL-2002 introduction, gated on RECOGNITION of its
+    /// <summary>SET ADDRESS OF (ISO §2023:14.9.39 Format 7): a COBOL-2002 introduction, gated on recognition of its
     /// spelling. The one <c>setToStatement</c> rule carries every <c>SET … TO</c> shape, and a
     /// statement that spells the ADDRESS phrase (an <c>ADDRESS OF data-name-1</c> receiver anywhere in the receiving
-    /// LIST, or a §2023:8.4.3.11 data-address-identifier sender) is Format 7 by that spelling
+    /// list, or a §2023:8.4.3.11 data-address-identifier sender) is Format 7 by that spelling
     /// (<see cref="SetToStatementCst.SpellsAddressPhrase"/>, the same question SetBinder routes on), so there is one Check
     /// per statement however the operands are spelled. The plain
     /// <c>SET p TO q</c> / <c>SET p TO NULL</c> spelling is no recognition: only the resolved receivers make it
@@ -234,11 +234,11 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
         Check(Constructs.Allocate2002, "the ALLOCATE statement");
 
     /// <summary>GOBACK … RETURNING/GIVING (ISO §2023:14.9.18): a COBOL-2002 introduction. The RETURNING operand is
-    /// the ONLY direct <c>dataReference</c> child of <c>gobackStatement</c> (the RAISING tail nests its own), so
-    /// its presence ≡ the phrase. Exclude a method context: inside a METHOD, GOBACK is a method-return
-    /// (<c>BoundMethodReturn</c>, ungated), CallBindGoback short-circuits to OoBindMethodGoback when InMethod. A UDF GOBACK is not
-    /// excluded (it binds through CallBindGoback like a program). Recognition-based so an undeclared RETURNING
-    /// operand (a BoundUnsupported before BoundGoback) still names its edition.</summary>
+    /// the only direct <c>dataReference</c> child of <c>gobackStatement</c> (the RAISING tail nests its own), so
+    /// its presence ≡ the phrase. A method context is excluded: inside a method, GOBACK is a method return
+    /// (<c>BoundMethodReturn</c>, ungated), and <c>GobackBinder.BindGoback</c> routes it to <c>OoBindMethodGoback</c>. A UDF GOBACK is not
+    /// excluded (it binds like a program's). Recognition-based so an undeclared RETURNING
+    /// operand (refused before any BoundGoback exists) still names its edition.</summary>
     private void CheckGobackStatement(CobolParserCore.GobackStatementContext ctx)
     {
         if (ctx.dataReference() is not null && !InMethodDefinition(ctx))
@@ -252,16 +252,16 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
         // GOBACK … WITH NORMAL/ERROR STATUS (§2023:14.9.18.2), a COBOL-2023 introduction (annex item 32: GOBACK
         // "now allows the same status phrase as the STOP statement"). Distinct edition from the STOP-status
         // gate (StopRunStatus2002 = 2002); the shared statusPhrase rule is 2002-gated on STOP, 2023 on GOBACK.
-        // NO InMethodDefinition exclusion, unlike the two gates above, and the asymmetry is the rule's.
+        // No InMethodDefinition exclusion, unlike the two gates above, and the asymmetry is the rule's.
         // Those two exclude a method because §2023:14.9.18.4 GR4 makes a method's GOBACK a
         // different statement meaning (a method return, not an activation return) so the phrase they gate
         // is not the phrase that was written. This gate asks a different question: was this syntax available
         // in the targeted edition? §2023:14.9.18.2 is the one general format a method's GOBACK is written in, the
         // status phrase was added to it at 2023, and §2023:14.9.18.3 SR6/SR7/SR8 carry no context qualifier at
         // all.
-        // `.Length > 0`, NOT `is not null`: §2023:14.9.18.2's tail is a choice-indicator group, so
+        // `.Length > 0`, not `is not null`: §2023:14.9.18.2's tail is a choice-indicator group, so
         // gobackStatement carries `(raisingPhrase | statusPhrase)*` and ANTLR's accessor returns an array,
-        // which is never null, so a null test would fire this gate on EVERY GOBACK. STOP's own check is a null test
+        // which is never null, so a null test would fire this gate on every GOBACK. STOP's own check is a null test
         // because `stopStatement` writes `(statusPhrase)?`.
         if (ctx.statusPhrase().Length > 0)
             Check(Constructs.GobackStatus2023, "the GOBACK … WITH NORMAL/ERROR STATUS phrase");
@@ -281,15 +281,13 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
         if (ctx.callReturningPhrase() is not null)
             Check(Constructs.CallReturning2002, "CALL … RETURNING");
         // CALL … AS {NESTED | program-prototype-name-1} (§2023:14.9.4.2 Format 2): a 2002 introduction with the
-        // program prototypes (§2023:8.9 reserves NESTED from 2002). The FMT-14.9.4.2 row carried this as residue
-        // and re-measured it: an 85 compile accepted `CALL "X" AS NESTED` silently.
+        // program prototypes (§2023:8.9 reserves NESTED from 2002).
         if (ctx.callAsPhrase() is not null)
             Check(Constructs.CallAsPhrase2002, $"the CALL … AS phrase ({Edition.CiteRuleFrom2002("§2002:14.8.4.1 Format 3", "§2023:14.9.4.2 Format 2", y2014: "§2014:14.9.4.1 Format 3")})");
     }
 
-    /// <summary>END-DISPLAY (§2023:14.9.11.2, a COBOL-2002 addition like every explicit scope terminator of the
-    /// 2002 wave): the registered end-accept twin had a gate and this had NONE, so `DISPLAY X END-DISPLAY`
-    /// was silently accepted at 85.</summary>
+    /// <summary>END-DISPLAY (§2023:14.9.11.2, a COBOL-2002 addition like every explicit scope terminator added in
+    /// 2002), and the 1985 restriction on a numeric literal operand.</summary>
     private void CheckDisplayStatement(CobolParserCore.DisplayStatementContext ctx)
     {
         for (int i = 0; i < ctx.ChildCount; i++)
@@ -340,7 +338,7 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
         Check(Constructs.SetLastException2002, "SET LAST EXCEPTION TO OFF");
 
     /// <summary>SET CONTENT OF … TO … (ISO §2023:14.9.39.2 Format 15, numeric-content): a COBOL-2014 introduction.
-    /// A RECOGNITION gate, not a semantic one: the statement is self-identifying from its own grammar rule, so a
+    /// A recognition gate, not a semantic one: the statement is self-identifying from its own grammar rule, so a
     /// below-edition occurrence names its edition even when the statement would also fail SR31/SR32.</summary>
     private void CheckSetContentStatement(CobolParserCore.SetContentStatementContext ctx) =>
         Check(Constructs.SetNumericContent2014, "the SET CONTENT OF … TO … statement (numeric-content, Format 15)");
@@ -370,7 +368,7 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
     }
 
     /// <summary>The asynchronous messaging statements, RECEIVE (ISO §2023:14.9.31) and SEND (§2023:14.9.38): a COBOL-2023
-    /// introduction (§2023:E.3.2 item 1), gated on RECOGNITION. Both arms are the union grammar:
+    /// introduction (§2023:E.3.2 item 1), gated on recognition. Both arms are the union grammar:
     /// they parse at every edition, because §2023:8.9 reserves the two verbs at COBOL-85 for the '85 communication
     /// module and at 2023 for this facility with a user-word gap between, so a reservation predicate on them
     /// would recognize the 2023 formats at --std 85 and compile them under a warning naming the 2023 facility.
@@ -382,10 +380,10 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
     private void CheckMessagingSendStatement(CobolParserCore.MessagingSendStatementContext ctx) =>
         Check(Constructs.AsyncMessaging2023, "the SEND statement (asynchronous messaging)");
 
-    /// <summary>The VALIDATE statement (ISO §2023:14.9.50): a COBOL-2002 introduction, gated on RECOGNITION.
+    /// <summary>The VALIDATE statement (ISO §2023:14.9.50): a COBOL-2002 introduction, gated on recognition.
     /// The arm is the union grammar like RECEIVE and SEND, so <c>VALIDATE WS-A.</c> at --std 85 reaches here
     /// and names the edition instead of failing as a bare parse error at its operand. From 2002 the statement is
-    /// accepted inert by the binder (COBOL1580, Annex A.4.14).</summary>
+    /// bound by <c>ValidateBinder</c>.</summary>
     private void CheckValidateFacilityStatement(CobolParserCore.ValidateFacilityStatementContext ctx) =>
         Check(Constructs.ValidateStatement2002, "the VALIDATE statement");
 

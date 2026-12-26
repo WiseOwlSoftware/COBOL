@@ -16,8 +16,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// the native order. <see cref="Compare"/> compares two slots most significant key first; DESCENDING inverts the
 /// per-key result (GR8b); 0 ⇔ all keys equal (GR8c, the caller's stability or run order then decides, GR3/GR4).
 /// <para>The sequence is per KEY, not per statement (ISO §2023:14.9.40.4 GR5 / §2023:14.9.24.4 GR5): one SORT resolves an
-/// alphanumeric AND a national sequence and each key takes the one its CLASS names. A single per-statement sequence
-/// applied the alphanumeric weights to a national key's UTF-16BE bytes: right by accident in the native order (byte
+/// alphanumeric and a national sequence, and each key takes the one its class names. A single per-statement sequence
+/// would apply the alphanumeric weights to a national key's UTF-16BE bytes: right by accident in the native order (byte
 /// order is code point order) and silently wrong under any declared alphabet.</para>
 /// </summary>
 internal sealed class SortKeyColumns
@@ -74,13 +74,13 @@ internal sealed class SortKeyColumns
     /// <summary>The one lane selection: shared by the columns and by the resident estimate
     /// (<see cref="ResidentBytesPerRecord"/>), so the two cannot disagree about what a record's keys cost.</summary>
     private static Lane LaneOf(in CobolSort.Key key, CobolCollation? seq) =>
-        // A float key (an Ieee-form profile wave 2) decodes through the IEEE lane and compares as its
+        // A float key (a floating-point profile) decodes through the IEEE lane and compares as its
         // algebraic double value (§2023:14.9.40.4 GR8 → §2023:8.8.4.2.4, a numeric key compares by value regardless of usage;
         // its raw big-endian IEEE bytes would order every negative after every positive). double.CompareTo is a total
         // order, so an exotic NaN payload cannot throw.
         key.Class is CobolSort.KeyClass.Numeric && key.IsFloat ? Lane.Float
         // An UNSIGNED 16-byte binary key: its [0, 2^128) range does not fit the Int128 column, the
-        // signed decode returns a value at or above 2^127 as a NEGATIVE Int128, so ALL-ONES would sort before 7.
+        // signed decode returns a value at or above 2^127 as a negative Int128, so all-ones would sort before 7.
         // §2023:14.9.40.4 GR8 / §2023:14.9.24.4 GR3 compare keys "according to the rules for comparison of operands in a
         // relation condition", which for numeric operands is §2023:8.8.4.2.4's algebraic value, so the key decodes through
         // the unsigned lane and orders as a UInt128.
@@ -160,7 +160,7 @@ internal sealed class SortKeyColumns
         _ => null,
     };
 
-    /// <summary>The KEY's comparison operand out of a record image, FOR EVERY CLASS OF KEY: the window's bytes, or, for a
+    /// <summary>The KEY's comparison operand out of a record image, for every class of key: the window's bytes, or, for a
     /// key of usage national (<see cref="CobolSort.Key.Unit"/>), the character positions its UTF-16BE byte pairs hold
     /// (<see cref="NationalImage.Characters"/>). What the column does with the characters is the class's: a national key
     /// compares by national character positions (§2023:8.8.4.2.9), and a numeric one decodes through the KEY item's own

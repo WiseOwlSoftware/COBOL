@@ -26,13 +26,13 @@ public enum FloatClassTest
 
 /// <summary>
 /// The one place a floating-point class condition is decided (ISO §2023:8.8.4.4.4 GR3 g)-m) and n) 1. b.),
-///and it decides every question on the carrier's raw ISO/IEC 60559:2020 bits, never on a
-/// <c>double</c> the value was converted to. That is not a style choice: a binary32 → binary64 widening QUIETS a
+/// and it decides every question on the carrier's raw ISO/IEC 60559:2020 bits, never on a
+/// <c>double</c> the value was converted to. That is not a style choice: a binary32 → binary64 widening quiets a
 /// signaling NaN, so GR3 j)/k) cannot be answered after one; and the extremes of g)/m) are exact bit patterns of
 /// the carrier's own format, which a comparison against a decimal literal widened to binary64 would miss for
 /// binary32 (3.4028235E+38 is not <c>(double)float.MaxValue</c>). The encodings are the ones
-/// <c>WiseOwl.Cobol.Compiler.Binding.IeeeSpecials</c> writes (SET Format 15), read back: exponent all ones with a zero
-/// significand is an infinity, with a nonzero one a NaN, and the LEADING significand bit tells quiet (set) from
+/// <c>WiseOwl.Cobol.Compiler.Binding.Model.IeeeSpecials</c> writes (SET Format 15), read back: exponent all ones with a zero
+/// significand is an infinity, with a nonzero one a NaN, and the leading significand bit tells quiet (set) from
 /// signaling (clear), ISO/IEC 60559:2020 §2023:6.2.1.
 /// </summary>
 [GeneratedCodeCallable]

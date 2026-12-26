@@ -19,8 +19,7 @@ internal enum EmittedElementKind
 }
 
 /// <summary>
-/// The facts of the source element being emitted, built once per element (
-/// the ClassUnitEmitter and EcCheckingEmitter rows). A program, a class half and a method are each a source element with its own declaratives
+/// The facts of the source element being emitted, built once per element. A program, a class half and a method are each a source element with its own declaratives
 /// (§2023:14.9.49.4 GR3 selects over "the USE statements in the source element"), its own exception-checking facts (§2023:7.3.21.4
 /// GR1, §2023:14.6.13.1.5) and its own activation (§2023:14.2.3), so what the emitters ask of "the element" is one immutable value
 /// made by one factory with three entries (<see cref="OfProgram"/>, <see cref="OfClassHalf"/>, <see cref="OfMethod"/>). A unit's
@@ -44,14 +43,13 @@ internal enum EmittedElementKind
 /// <param name="F3HandlerBasePc">The first appended Format-3 handler pc, null for an element with no exception-checking
 /// PERFORM.</param>
 /// <param name="UnitHasResume">The element contains a RESUME statement, so a PERFORM that enters a declarative needs its
-/// §2023:14.9.33.4 GR2b landing; an element without RESUME emits byte-identical PERFORMs.</param>
+/// §2023:14.9.33.4 GR2b landing; an element without RESUME emits plain PERFORMs.</param>
 /// <param name="GlobalDeclIds">The <c>__useActive</c> ids of the element's <c>USE … GLOBAL</c> declaratives, a method's
 /// own included (§2023:14.2.2 SR10 admits declaratives in a method definition).</param>
 /// <param name="DispatchName">The dispatch-method name the statement emitters call for a bounded range: <c>__Dispatch</c> for a
-/// program's instance method, <c>__MDispatch</c> in a method body, whose dispatcher is a local function of the method (OO
-/// deep-dive D3/D6).</param>
+/// program's instance method, <c>__MDispatch</c> in a method body, whose dispatcher is a local function of the method.</param>
 /// <param name="DebugActive">The element has an active X3.23-1985 USE FOR DEBUGGING facility (VCR Table 7 row 7.17); gates all
-/// debug scaffolding, so a non-debug element is byte-identical.</param>
+/// debug scaffolding, so a non-debug element carries none.</param>
 /// <param name="DebugByPc">The debug trigger subjects grouped by their pc (a section subject and its first paragraph sharing one).</param>
 /// <param name="DebugUseProcedure">A debug subject is a USE procedure (§1985:XV.3.2.4 GR21), so each statement records its line.</param>
 /// <param name="DebugSectionRanges">The pc ranges of the element's debugging sections, whose own statements cause no debugging
@@ -61,7 +59,7 @@ internal enum EmittedElementKind
 /// <c>__EcPerform</c> and the pc-range handler machinery is installed even with no Format-3 declarative.</param>
 /// <param name="UnitHasF4">The element has Format-4 (EXCEPTION OBJECT) declaratives, so <c>__EcObjDispatch</c> exists.</param>
 /// <param name="Propagation">The element runs under automatic propagation (§2023:7.3.21.4 GR1), else null.</param>
-/// <param name="PdRaisingObjectCsTypes">the one census of "an applicable class or interface … specified in the RAISING phrase of
+/// <param name="PdRaisingObjectCsTypes">The one census of "an applicable class or interface … specified in the RAISING phrase of
 /// the procedure division header" (§2023:14.6.13.1.5 EXIT/GOBACK items 1 and 3): the types an exception
 /// object must be an instance of for this element, built by <see cref="EcState.RaisingObjectCsTypes"/>.</param>
 /// <param name="SelfPath">The element's qualified program path, the CALL/CANCEL calling-path argument (§2023:8.4.6.3);
@@ -189,7 +187,7 @@ internal sealed record ElementEmissionScope(
     /// <summary>The type of a class's emitted derivation the element is rendered in: a class half's own, and each of its methods'; null outside a class.</summary>
     public DerivationFrame? Derivation { get; init; }
 
-    /// <summary>The facts the members a class half declares for all its methods are emitted under (design SSOT §9.10.1-C1): the
+    /// <summary>The facts the members a class half declares for all its methods are emitted under: the
     /// class-member <c>__IoCheckEc</c>, which serves every method's I-O statements, and the <c>__EcPerform</c> raise-site funnel.
     /// They carry the Format-3 frame-first branch when ANY method of <paramref name="bound"/> has an exception-checking PERFORM,
     /// and the fatal default takes the methods' automatic propagation: §2023:7.3.21.3 SR1 keeps the directive
@@ -201,7 +199,7 @@ internal sealed record ElementEmissionScope(
         Propagation = AutomaticPropagation.Of(roster.Any(m => m.Checking.AutomaticPropagation), inMethod: true),
     };
 
-    /// <summary>The method is its own source element (design SSOT §9.10): the facts of method
+    /// <summary>The method is its own source element: the facts of method
     /// <paramref name="m"/>'s body over its class half's <paramref name="half"/>. §2023:14.9.49.4 GR3 selects over "the USE
     /// statements in the source element" and GR4 a) makes that the element containing the raising statement, this method: its
     /// USE declaratives (§2023:14.2.2 SR10 admits them in a method definition) and its Format-3 PERFORM handlers, whose
@@ -254,7 +252,7 @@ internal sealed record ElementEmissionScope(
         return null;
     }
 
-    /// <summary>The one "IS THIS ARGUMENT A WHOLE FORMAL PARAMETER?" RECOGNITION, over both activation ABIs
+    /// <summary>The one "is this argument a whole formal parameter?" recognition, over both activation ABIs
     /// (§2023:8.8.4.8.4 GR1c; a program arm and a method arm): the presence fact to carry on, or null
     /// when the place is not a whole formal. A reference-modified view is never the formal itself (GR1c speaks
     /// of an argument that "is itself a formal parameter"); identity against the level-01/77 item is the

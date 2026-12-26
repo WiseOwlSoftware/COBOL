@@ -4,8 +4,7 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// <b>The places of one source element's data, built when binding is done</b> (
-/// DESIGN-backend-abstraction §1.3 L6). A statement operand reaches the code generator as a
+/// <b>The places of one source element's data, built when binding is done</b>. A statement operand reaches the code generator as a
 /// <see cref="Place"/> in the bound tree; the other places it needs are the ones named by an item and no written
 /// subscript: a file's record area and its RELATIVE KEY, FILE STATUS and ASSIGN USING items, a linkage formal and the
 /// RETURNING item, an OCCURS DEPENDING item, the subject of an object property. The emitters do not build them at emit
@@ -50,7 +49,7 @@ internal sealed class PlaceTable
                 $"no Place was built for data item '{item.DisplayName}' when binding finished — the pass that "
                 + "fills the PlaceTable did not see it (kb/Work PB2375)");
 
-    /// <summary>The PLACE OF A DATA-NAME-n clause operand as written: <paramref name="item"/> with the
+    /// <summary>The place of a data-name-n clause operand as written: <paramref name="item"/> with the
     /// integer-literal <paramref name="subscripts"/> the clause wrote on it, outermost first, a COBOL-2002 clause operand
     /// <c>K(2)</c> is one occurrence, fixed when the program is compiled. No subscript is the item's own place
     /// (<see cref="Of"/>). Null when the item has none (a table element, a view the builder does not place), or the count is
@@ -90,7 +89,7 @@ internal sealed class PlaceTable
     /// the same frozen facts.</summary>
     public Place? Window(DataItem item, IReadOnlyList<Position> occurrence) => _builder.ResolveItemAt(item, occurrence);
 
-    /// <summary>The CURRENT occurrence count of <paramref name="table"/> under the given outer occurrence positions (ISO
+    /// <summary>The current occurrence count of <paramref name="table"/> under the given outer occurrence positions (ISO
     /// §2023:14.6.9.1 via <see cref="OccurrenceCounts"/>) - the other windowed answer the shared-storage table SORT asks at its
     /// comparator's element numbers.</summary>
     public AllCount? CurrentOccurrenceCount(DataItem table, IReadOnlyList<Position> outer) =>

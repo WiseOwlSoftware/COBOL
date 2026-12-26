@@ -5,7 +5,7 @@ using Antlr4.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⭐ The one reader of the token stream's default channel and of a sentence's extent. The parser reads
+/// The one reader of the token stream's default channel and of a sentence's extent. The parser reads
 /// only the default channel, so a token's neighbour, as the grammar sees it, is the next default-channel token; and a
 /// sentence, as the grammar reads it, is the default-channel tokens from its first token through its separator period, the
 /// <c>DOT</c> token the <c>sentence</c> rule ends at (<see cref="EndsSentence"/>). Every speculative re-read of a sentence
@@ -84,7 +84,7 @@ internal static class TokenSpan
         return buffered.GetTokens().Where(t => t.Channel == TokenConstants.DefaultChannel).ToList();
     }
 
-    /// <summary>How many tokens the UNSIGNED numeric literal at <c>LT(<paramref name="i"/>)</c> of
+    /// <summary>How many tokens the unsigned numeric literal at <c>LT(<paramref name="i"/>)</c> of
     /// <paramref name="stream"/> spans, or 0 when none starts there: one for a one-token literal and the unsigned
     /// integer, three for the contiguous comma decimal <c>1,5</c> and two for <c>,5</c> (numericLiteralCore's
     /// alternatives; a comma that no space follows is no separator, ISO §2023:8.3.5 SR2, so each is one character-string).

@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The OccursKeyResolve pass: row 20 of the per-unit resolve pipeline (OccursResolved to OccursResolved).
+/// The OccursKeyResolve pass of the per-unit resolve pipeline (OccursResolved to OccursResolved).
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
@@ -34,13 +34,13 @@ internal sealed class OccursKeyResolvePass : IBindPass
 
     /// <summary>Post-build OCCURS KEY pass: resolve every data-name-2 of every table's KEY phrase
     /// once, into <see cref="OccursSpec.ResolvedKeys"/>, which SEARCH ALL and the table SORT then read.
-    /// <para>The candidates are the table's own subtree from 2002 (<see cref="SymbolTable.IdentifyRegionOperand"/>;
-    /// below 2002 the whole scope's, narrowed by the written qualifiers alone, and the survivor is asked to lie in the
-    /// table) (ISO §2023:13.18.38.3 SR3, "The first specification of
+    /// <para>From 2002 the candidates are the table's own subtree (<see cref="SymbolTable.IdentifyRegionOperand"/>);
+    /// below 2002 they are the whole scope's, and the survivor is then required to lie in the table (ISO
+    /// §2023:13.18.38.3 SR3, "The first specification of
     /// data-name-2 shall be the name of either the entry containing the OCCURS clause or an entry subordinate to
     /// the entry containing the OCCURS clause. Subsequent specification of data-name-2 shall be subordinate to the
-    /// entry containing the OCCURS clause"), narrowed by the written qualifiers through the one §2023:8.4.2.2 matcher and
-    /// counted by the one ambiguity verdict (§2023:8.4.2.2.3 SR1). A key that identifies nothing there is SR3's error,
+    /// entry containing the OCCURS clause"). They are narrowed by the written qualifiers through the one §2023:8.4.2.2
+    /// matcher and counted by the one ambiguity verdict (§2023:8.4.2.2.3 SR1). A key that identifies nothing there is SR3's error,
     /// COBOL2353, without it an unknown key would compile clean and the table SORT would
     /// quietly do nothing. The subtree walk, not the name index, because a TYPEDEF clone's members are off the
     /// index and each clone must bind its own key (§2023:13.18.58.4 GR1), exactly as its DEPENDING ON does.</para></summary>

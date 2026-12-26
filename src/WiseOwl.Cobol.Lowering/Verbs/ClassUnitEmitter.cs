@@ -30,23 +30,23 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
     private EmitContext Ctx => U.Ctx;
 
     /// <summary>
-    /// Emit one COBOL class as a real C# class: instance fields from OBJECT data
-    /// (VALUE clauses become field initializers, the generated public parameterless ctor is the predefined
-    /// NEW factory, D4: C# runs base-then-derived initialization exactly like COBOL's inherited-then-own
+    /// Emit one COBOL class as real C# classes: instance fields from OBJECT data
+    /// (VALUE clauses become field initializers, and the public parameterless constructor is the initialization New runs:
+    /// C# runs base-then-derived initialization exactly like COBOL's inherited-then-own
     /// order), one <c>public virtual</c> method per METHOD-ID whose body runs its exit-bounded pc range, and
     /// one <c>__Dispatch</c> over the class's whole method-paragraph space (the same dispatcher body a program
     /// class gets, the emit-into-a-type reuse). Runs on the same per-unit emitter-state switch as
-    /// <c>ProgramClassEmitter.EmitProgramClass</c>. Returns the class unit's text, in order: each type half's and each class
-    /// interface's run of the module's top-level text, which the module's builder places as the unit's body.
+    /// <c>ProgramClassEmitter.EmitProgramClass</c>. Returns the class unit's types in three lists: the object and factory
+    /// halves, the class interfaces, and the copies of superclass definitions.
     /// </summary>
     public (ImmutableArray<TypeDecl> Halves, ImmutableArray<TypeDecl> Interfaces, ImmutableArray<TypeDecl> Copies) EmitClassUnit(OoClassUnit cls, IReadOnlyList<OoClassUnit> group)
     {
-        // The instance class (D1/D2 + slice 3a: `: BASE` when the class INHERITS, else the CobolObject runtime root; Roslyn
-        // needs no declaration ordering). A class with several superclasses derives from its FIRST, through the copies it
+        // The instance class (`: BASE` when the class INHERITS, else the CobolObject runtime root; Roslyn
+        // needs no declaration ordering). A class with several superclasses derives from its first, through the copies it
         // carries of the others' definitions, stacked above it nearest first (CopyBaseOf). The direct
         // implements list joins the base list (§2023:11.8, the closure arrives transitively at the C# level), and a carried
-        // class's interface with it; covariant-return conformances render as explicit interface implementations (D-I1's
-        // adapter cure: C# forbids covariant interface implementations that §2023:9.3.8.2.3 5a/5c2 permit).
+        // class's interface with it; covariant-return conformances render as explicit interface implementations, adapters
+        // that are needed because C# forbids covariant interface implementations that §2023:9.3.8.2.3 5a/5c2 permit.
         // A copy whose lineage holds a copy stacked above it implements its interfaces here (OoClassSymbol.CopiesImplementedAt).
         var copies = cls.Symbol.CopiedSuperclasses();
         var implementedHere = cls.Symbol.CopiesImplementedAt(0).ToList();
@@ -91,7 +91,7 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
             typeAttributes: instAttributes,
             methodRecords: methodRecords?.Take(cls.Symbol.Methods.Count).ToList()));
 
-        // The FACTORY class (a real sibling singleton, never statics: §2023:8.6.4 per-class copies of
+        // The factory class (a real sibling singleton, never statics: §2023:8.6.4 per-class copies of
         // inherited factory data; SELF-in-factory polymorphism SR4f + GR2; §2023:9.3.6 chain resolution). Every
         // CLASS-ID emits one: a class with no FACTORY paragraph still needs its own factory object and a
         // chain node for inherited factory methods.
@@ -222,7 +222,7 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
         return halves.MoveToImmutable();
     }
 
-    /// <summary>The emit-into-a-type parameterization, realized (deep-dive Summary): one routine renders
+    /// <summary>One routine renders
     /// fields + methods + dispatch into a named type, called for the instance class and the factory class
     /// of every CLASS-ID (identical machinery; only the type identity, base, data forest, roster, and header
     /// extras differ). <paramref name="typeAttributes"/> are the type's repository attributes and
@@ -247,7 +247,7 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
             if (typeInitializer is not null) classMembers.Add(typeInitializer);
             foreach (var member in headerMembers) classMembers.Add(member);
             var fields = new DataEmitter(Ctx);
-            classMembers.AddRange(fields.Emit());   // WS → instance fields (D3/D11); method WS → statics; VALUE inits = field initializers
+            classMembers.AddRange(fields.Emit());   // WORKING-STORAGE → instance fields; method WORKING-STORAGE → statics; VALUE inits = field initializers
             // The class's OBJECT-COMPUTER members (ISO §2023:12.3.6, §2023:11.3: a CLASS-ID's ENVIRONMENT DIVISION applies to its
             // methods): __COLLATE / __COLLATE_NAT as per-type constants, from the one helper the program emitter uses
             // (a method that compares or cases reads them, so a class that did not declare them would fail with CS0103). The
@@ -256,28 +256,28 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
             foreach (var member in ObjectComputerEmit.Members(new EmitBuilder(), data, classificationField: false)) classMembers.Add(member);
             var self = CarrierTypes.OfModuleClass(csName);
             var members = new EmitBuilder();
-            foreach (var member in ObjectCellEmitter.ExternalBackings(Ctx, members, data, self)) classMembers.Add(member);   // M2-OO-1i inc 5: a class EXTERNAL FD record → the shared run-unit cell
+            foreach (var member in ObjectCellEmitter.ExternalBackings(Ctx, members, data, self)) classMembers.Add(member);   // a class EXTERNAL FD record → the shared run-unit cell
             // §2023:14.9.23.4 GR7d: each METHOD activation checks the external items its statements can
             // reference (this factory's or object's) so the half renders their registrations once, and every method
             // prologue passes them to the activation boundary with its own §2023:14.8.4.1 mask (EmitMethod).
             if (ExternalDescriptionEmitter.WantsExternalDescribes(data) && roster.Count > 0)
                 classMembers.Add(ExternalDescriptionEmitter.ExternalDescribes(members, data, describerPath, classHalf: true));
             foreach (var member in ObjectCellEmitter.PointerBackings(Ctx, members, data, self)) classMembers.Add(member);   // BASED bridges + ADDRESS-OF cells of object/factory AND method data
-            foreach (var member in U.ReportSection.EmitReportMembers()) classMembers.Add(member);   // M2-OO-1i review: a class REPORT SECTION's engine fields + compose methods (Report Writer is complete)
+            foreach (var member in U.ReportSection.EmitReportMembers()) classMembers.Add(member);   // a class REPORT SECTION's engine fields and compose methods
             foreach (var member in U.ScreenSection.EmitScreenMembers()) classMembers.Add(member);   // a class SCREEN SECTION's engine fields and the methods they call back
-            foreach (var member in FileMembers(csName, baseType, data)) classMembers.Add(member);   // M2-OO-1i: object/factory file connectors + report construction register in an emitted ctor
+            foreach (var member in FileMembers(csName, baseType, data)) classMembers.Add(member);   // object/factory file connectors + report construction register in an emitted ctor
             // A method file verb under >>TURN EC-I-O … CHECKING emits an __IoCheckEc call (§2023:9.1.13.1 fatal-status
-            // default); the class type must declare it. A class has no USE declaratives (Declaratives == null), so
-            // EcEmitIoCheckEc reduces to the status→EC bridge, no __RunUse/__EcDispatch needed (M2-OO-1i review).
-            // C1 (design SSOT §9.10.1): when ANY method has an F3 PERFORM (bound.Ec.HasF3Perform is class-level true),
+            // default); the class type must declare it. The class-member __IoCheckEc is given no USE declaratives, so
+            // U.Declaratives.EmitIoCheckEc reduces to the status→EC bridge, with no __RunUse/__EcDispatch needed.
+            // When any method has a format 3 PERFORM (bound.Ec.HasF3Perform is true for the class),
             // the class-member __IoCheckEc must carry its frame-first branch (GR17, a WHEN preempts the USE) and the
             // class needs the __EcPerform raise-site funnel. Both read Ctx.Element.UnitHasF3Perform at emit time, which is false
             // for the class half (set true only per METHOD), so these two class members are emitted under the class members'
-            // own facts (ElementEmissionScope.OfClassMembers). Byte-identical when no method has F3 (HasF3Perform false ⇒ flag false).
+            // own facts (ElementEmissionScope.OfClassMembers). When no method has one, HasF3Perform and the flag are false.
             using (Ctx.EnterElement(Ctx.Element.OfClassMembers(bound, roster)))
             {
                 if (bound.Ec is { HasIoChecked: true }) classMembers.Add(U.Declaratives.EmitIoCheckEc([], inMethod: false));
-                if (bound.Ec is { HasF3Perform: true }) classMembers.Add(U.Declaratives.EmitEcPerformMember());   // the raise-site funnel, once per class (§9.10.1-C1)
+                if (bound.Ec is { HasF3Perform: true }) classMembers.Add(U.Declaratives.EmitEcPerformMember());   // the raise-site funnel, once per class
             }
             if (bound.Paragraphs.Count > 0)
             {
@@ -325,13 +325,13 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
             [.. interfaces.Select(CarrierTypes.OfClass)], classMembers.ToImmutable(), [.. typeAttributes.Select(a => RepositoryAttributeNodes.Node(typeBuilder, a))]) { BaseType = baseType });
     }
 
-    /// <summary>The file connectors of an OBJECT or FACTORY (M2-OO-1i; ISO §2023:9.3.1, one connector per object; §2023:9.1.4, closed when the object is deleted): a minted-key
+    /// <summary>The file connectors of an OBJECT or FACTORY (ISO §2023:9.3.1, one connector per object; §2023:9.1.4, closed when the object is deleted): a minted-key
     /// field for each instance file, initialized once per object (a field initializer runs before the constructor's base call and body, so the registration sees it live), and
     /// the constructor that runs its base class's parameterless one, then registers each host file under its key (<see cref="UseTierEmitter.FileKey"/>), then constructs the report engines AFTER their FDs register
-    /// (REPORT_WRITER_DESIGN §4), then tracks each instance file for the implicit CLOSE. An EXTERNAL file has a static literal key and no field; an SD is the runtime's sort work,
-    /// never a host connector. The registration is FileRegistrationEmitter's nodes; the report construction is ReportSectionEmitter's.</summary>
-    /// <para>Nothing else installs here. Dynamic file assignment (ISO §2023:12.4.5.3 GR3 b / §2023:9.1.21) and the LINAGE operand values (§2023:13.18.34.4 GR6b) travel with
-    /// the OPEN/WRITE statements that read them, so this constructor and DispatchEmitter's <c>__Activate</c> cannot drift apart on them.</para>
+    /// (an engine reads its file's registration), then tracks each instance file for the implicit CLOSE. An EXTERNAL file has a static literal key and no field; an SD is the runtime's sort work,
+    /// never a host connector. The registration is FileRegistrationEmitter's nodes; the report construction is ReportSectionEmitter's.
+    /// <para>Nothing else about a file installs here. Dynamic file assignment (ISO §2023:12.4.5.3 GR3 b / §2023:9.1.21) and the LINAGE operand values (§2023:13.18.34.4 GR6b) travel with
+    /// the OPEN/WRITE statements that read them, so this constructor and DispatchEmitter's <c>__Activate</c> cannot drift apart on them.</para></summary>
     private ImmutableArray<EmitMember> FileMembers(ClrTypeName csName, EmitType baseType, DataBindResult data)
     {
         var hostFiles = data.Files.Declared.Where(f => !f.IsSortMerge).ToList();

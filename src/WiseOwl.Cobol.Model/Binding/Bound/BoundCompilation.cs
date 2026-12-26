@@ -6,11 +6,9 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>
-/// The immutable result of the Binder phase (rearch PHASE-06 Step 2, replaces the emitter-owned
-/// <c>BoundRunUnit</c>): everything the <c>VersionConformancePass</c> gates and the emit half renders, produced by
-/// <c>CompilationGroupBinder.Bind</c>. The emitter consumes it read-only, no CodeGen write into the Binding data
-/// model remains (exit criterion #2; the storage-form decision and the file-connector registry-key qualification
-/// both run inside Bind).
+/// The immutable result of the Binder phase, produced by <c>CompilationGroupBinder.Bind</c>: everything the back end
+/// renders. The back end consumes it read-only and writes nothing into the Binding data model (the storage-form decision
+/// and the file-connector registry-key qualification both run inside Bind).
 /// <para>It carries no parse context: the conformance pass's parse-tree
 /// arm walks the group's parse root on the binder's own <c>GroupBindContext</c>, and the definition each unit was bound from
 /// is on the bind session's <c>SourceMap</c>, so a backend that consumes this record cannot reach the parser.</para>
@@ -26,11 +24,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <c>OoConformance.ValidateImplements</c>; the interface emitter renders one explicit implementation per pair).</param>
 /// <param name="Imported">The classes and interfaces the group imported from the external repository:
 /// the assemblies the backend references and the types it names in another assembly.</param>
-/// <param name="EcActive">ANY EC-model feature in use (gates every machinery emission; SSOT §18.16).</param>
+/// <param name="EcActive">Any feature of the exception-condition model is in use (gates the emission of all its machinery).</param>
 /// <param name="Edition">The ISO edition (<c>EditionContext.DialectLevel</c>: 85, 2002, 2014 or 2023) the group was bound under;
 /// the module's repository record names it.</param>
-/// <param name="AnyFiles">Any unit/class declares files or declaratives (drives the IO using + the run-unit-start
-/// FileInit; the §2023:14.6.11 termination CloseAll is runtime-side in ProgramTable.RunMain, run-unit-scoped).</param>
+/// <param name="AnyFiles">Any unit/class declares files or declaratives (drives the IO using directive and the
+/// <c>CobolFile.Init</c> call at the start of <c>Main</c>; the §2023:14.6.11 termination CloseAll is runtime-side, at the end of the
+/// run unit that <c>ProgramTable.RunMain</c> runs).</param>
 /// <param name="SignEncoding">The compilation's over-punch convention (<c>EditionContext.SignEncoding</c>):
 /// one per compilation, so a group with no program class (prototypes alone) states it too.</param>
 /// <param name="Expansions">What the group publishes for its parameterized definitions and where each expansion lives
@@ -69,7 +68,6 @@ internal sealed record BoundCompilation(
     /// <c>EnsureRegistered()</c> from the sibling probe. A prototype precedes every other unit (§2023:10.6.2 SR1), so the first
     /// unit may be a prototype; a PROGRAM prototype (§2023:11.10.2 Format 2) is not a program definition and has
     /// no body (§2023:10.6.2 SR4f), so it is never the main, the same exclusion the registration applies. One answer, read by
-    /// every back end for its entry point and its output kind, so the two cannot disagree and two back ends cannot either
-    /// .</summary>
+    /// every back end for its entry point and its output kind, so those two cannot disagree and neither can two back ends.</summary>
     public BoundUnit? MainUnit => Units.FirstOrDefault(static u => u is { Parent: null, IsFunction: false, IsPrototype: false });
 }

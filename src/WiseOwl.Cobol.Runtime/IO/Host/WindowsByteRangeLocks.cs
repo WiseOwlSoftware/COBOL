@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime.Interop;
 namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
-/// The one expression of a byte-range lock on windows: <c>LockFileEx</c> / <c>UnlockFileEx</c> on a RANGE of a file
+/// The one expression of a byte-range lock on Windows: <c>LockFileEx</c> / <c>UnlockFileEx</c> on a range of a file
 /// handle, read here once for both of its users, <see cref="HandleRegionLocks"/> (one byte of a connector's own handle:
 /// a record lock, the store mutex, a transaction's liveness byte) and <see cref="HandleColumnLockHost"/> (the width of a
 /// Table 19 column's range). The locks are owned by the handle, conflict across handles of one process

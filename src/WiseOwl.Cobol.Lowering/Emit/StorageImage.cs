@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
-/// <summary>The STORAGE-REPRESENTATION codec of an operand:
+/// <summary>The storage-representation codec of an operand:
 /// the bytes an item occupies (<see cref="PlaceTree.StorageImage"/>, CONVERT's ANY source and every record-area image), the sending operand of a
 /// non-elementary MOVE asked in both directions (§2023:14.9.25.4 GR4, <see cref="GroupMoveSender"/>), and the one test of whether a
 /// sender's operand text is its representation, which the CALL and INVOKE crossings ask. The operand's character TEXT is
@@ -26,27 +26,27 @@ internal static class StorageImage
         ? num.CounterStorageImage(report)
         : new OperandCharacters(num).AsString(op);
 
-    /// <summary><b>The sending operand of A NON-ELEMENTARY MOVE: ISO §2023:14.9.25.4 GR4, asked in both
+    /// <summary><b>The sending operand of a non-elementary MOVE: ISO §2023:14.9.25.4 GR4, asked in both
     /// directions</b>. GR4: "Any move that is not an elementary move, and does not reference a
     /// variable-length group, is treated exactly as if it were an alphanumeric to alphanumeric elementary move,
-    /// EXCEPT THAT THERE IS NO CONVERSION OF DATA FROM ONE FORM OF INTERNAL REPRESENTATION TO ANOTHER." The
+    /// except that there is no conversion of data from one form of internal representation to another." The
     /// operand TEXT (<see cref="OperandCharacters.AsString"/>) is the wrong reader for that clause on an elementary sender: it
     /// renders a COMP-3 / COMP / COMP-5 / floating-point item as its zoned DISPLAY digits, which is precisely a
     /// conversion of internal representation, and makes the item occupy the wrong number of character positions
     /// in the receiving area.
-    /// <para>The compiler already owned the right answer, in the OTHER direction: the group-sender arm deposits
+    /// <para>The other direction has the same answer: the group-sender arm deposits
     /// the pinned representation bytes of exactly these items, through <see cref="PlaceTree.StorageImage"/>'s per-shape
-    /// recipes. This is that one codec, so the two arms of the group move cannot answer the same question
-    /// differently (feedback_two_arm_dispatch). An alphanumeric or boolean literal, an alphanumeric function value and a
+    /// recipes. Both arms of the group move use that one codec, so they cannot answer the same question
+    /// differently. An alphanumeric or boolean literal, an alphanumeric function value and a
     /// figurative sender keep the operand text: the text is their representation - GR4's own first sentence names "a literal
-    /// OR an elementary item" as the sending side, and §2023:8.3.3.6.4 GR2 sizes a figurative from the receiver. A NUMERIC literal
+    /// or an elementary item" as the sending side, and §2023:8.3.3.6.4 GR2 sizes a figurative from the receiver. A NUMERIC literal
     /// or function value has no representation to preserve and sends its digits only, through <see cref="NumericText.GroupDigits"/>
     /// (docs/conformance D-B4). A value of usage NATIONAL (a national
     /// literal or function) or usage BIT (a boolean function) has a representation of its own, UTF-16BE pairs or packed
     /// bits, that the text is not: see the last arm.</para>
     /// <para>A <c>BoundCurrentRecord</c> also keeps <see cref="OperandCharacters.AsString"/>, which routes it to
     /// <see cref="OperandCharacters.CurrentRecord"/>, the record-area storage image sliced to §2023:13.18.43.4 GR16's byte count,
-    /// i.e. this same channel plus the rule only that operand has.</para></summary>
+    /// i.e. this same channel plus the rule only that operand has.</para>
     /// <para>The sender is built as nodes of <paramref name="tree"/>, its characters by <paramref name="chars"/>.</para></summary>
     public static EmitExpr GroupMoveSender(TreeEmission tree, OperandCharacters chars, BoundOperand op, string context) => op switch
     {
@@ -56,8 +56,8 @@ internal static class StorageImage
         BoundFieldOperand f => tree.Places.StorageImage(f.Place, transfer: true, context),
         // A NUMERIC literal sends its digits only (docs/conformance D-B4).
         // §2023:14.9.25.4 GR4 preserves a sender's internal representation, and a numeric literal has none: the standard does not
-        // say what a literal sent to a group stores. Rule 1's precedence for implementor latitude (ISO, then GnuCOBOL) picks
-        // GnuCOBOL's, whose literal data is the digits without the sign or the decimal point - the same characters an
+        // say what a literal sent to a group stores. Within that latitude this compiler follows
+        // GnuCOBOL, whose literal data is the digits without the sign or the decimal point - the same characters an
         // elementary alphanumeric receiver takes by GR6 a) ("the operational sign is not moved"): MOVE -456 TO G stores 456,
         // as MOVE -456 TO PIC X(3) does. A NUMERIC function value is the same sender: a function value folded
         // to a literal (FunctionValue) takes this arm, and its unfolded twin the next, so the answer never depends on whether the

@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Compiler.Listing;
 
 /// <summary>
-/// One pass decides what is printed and where a PAGE starts: renderers never re-decide it.
+/// One pass decides what is printed and where a page starts: renderers never re-decide it.
 /// <list type="bullet">
 /// <item>The LISTING state starts ON (§2023:7.3.18.3 GR2) and follows <see cref="DirectiveEffects.States"/>, the driver's own
 /// state at each change (a LISTING directive, GR4 and GR5; a POP; the end of a library text, §2023:7.2.3.4 GR5). A line is

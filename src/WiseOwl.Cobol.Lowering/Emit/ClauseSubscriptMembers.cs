@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Lowering.Verbs;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// The members that EVALUATE a clause operand's subscript. A <see cref="PositionEvaluated"/> is a position whose steps (the §2023:15.4
+/// The members that evaluate a clause operand's subscript. A <see cref="PositionEvaluated"/> is a position whose steps (the §2023:15.4
 /// temporary's store and any activation it needs) run each time its clause reads it (<c>ClauseOccurrenceBinder.BindClauseOccurrences</c>):
 /// at an input-output statement for FILE STATUS and RELATIVE KEY (§2002:14.5.4), at each page for a LINAGE operand, at each control break for a
 /// CONTROL, at each reference to the table for an OCCURS DEPENDING ON object. Those sites are expressions anywhere in the unit (a place's

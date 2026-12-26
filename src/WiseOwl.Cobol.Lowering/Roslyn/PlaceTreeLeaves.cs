@@ -66,7 +66,7 @@ internal sealed partial class PlaceTree
             string k = $"__lk{depth}";
             if (c.IsDynamicTable)
             {
-                // a dynamic-capacity table: its CURRENT occurrences, each in its element's form
+                // a dynamic-capacity table: its current occurrences, each in its element's form
                 var element = at.DynamicElement(CSharpLocal.Position(k)) ?? throw new InvalidOperationException($"no element cursor reaches '{c.CobolName}' (kb/Work PB3139)");
                 var table = CellTable(at);
                 var count = _b.Convert(_b.Call(Instance(DynTableCapacity, (GenericInstance)table.Type), table), Int, ConversionKind.NumericNarrowUnchecked);
@@ -168,7 +168,7 @@ internal sealed partial class PlaceTree
         var table = CellTable(at);
         var tableType = (GenericInstance)table.Type;
         var cellType = tableType.Args[0];
-        // the part is an object? of the delegate; its parameter states the object (a nullable annotation is the parameter's, never its type's, D10)
+        // the part is an object? of the delegate; its parameter states the object (a nullable annotation is the parameter's, never its type's)
         var cell = _b.NewLocal($"__le{depth}", cellType);
         var part = _b.NewLocal($"__lp{depth}", new PrimitiveType(Primitive.Object));
         var partValue = _b.Load(_b.LocalAt(part));
@@ -207,7 +207,7 @@ internal sealed partial class PlaceTree
                 _b.Constant(new PrimitiveType(Primitive.Char), ' '))
             : leaf;
 
-    /// <summary><paramref name="value"/> as <paramref name="type"/>, the cast the text writes before boxing a leaf: itself when it is of that type, an implicit reference conversion
+    /// <summary><paramref name="value"/> as <paramref name="type"/>, the cast the printed C# shows before boxing a leaf: itself when it is of that type, an implicit reference conversion
     /// to the nullable form of a reference type; any other pair is a defect of the leaf's read.</summary>
     private EmitExpr As(EmitExpr value, EmitType type) => value.Type == type ? value
         : type is NullableType { Inner: var inner } && inner == value.Type ? _b.Convert(value, type, ConversionKind.Reference, isImplicit: true)

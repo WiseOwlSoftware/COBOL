@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 /// <summary>An INTEGER constant-name where a format specifies an INTEGER (ISO §2023:13.10.3 SR2, one job of the
 /// constant-entry binder): every <c>integer-n</c> position the <c>integerOperand</c> grammar rule prints, the bare data reference
-/// a "data-name-1 or integer-1" operand parsed a constant-name as (LINAGE), and the repetition count of a PICTURE
+/// a "data-name-1 or integer-1" operand parsed a constant-name as (LINAGE), the identifier a PERFORM TIMES count parsed it as, and the repetition count of a PICTURE
 /// character-string (SR2's second sentence). Each reads the constant through the symbol table and holds the substituted
 /// value to the limits the written literal meets.</summary>
 internal sealed partial class IntegerOperandConstants(EditionContext edition, SymbolTable symbols)
@@ -35,8 +35,8 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
     /// substituted value meets what the written literal meets: §2023:5.5 SR1's "unsigned and nonzero unless otherwise
     /// specified in the associated rules" (the clause's own exception, <see cref="IntegerOperandRules.Classify"/>)
     /// and the host limit (COBOL2427, which <c>IntegerOperandPass</c> raises for a literal pre-bind and which a
-    /// constant can only meet here, where its value is known). Null (reported) for a non-integer, a negative or zero-
-    /// where-nonzero, an over-limit or an unknown constant-name, and for a written literal <c>IntegerOperandPass</c> refused, which
+    /// constant can only meet here, where its value is known). Null (reported) for a non-integer, a signed, zero-
+    /// where-nonzero, over-limit or unknown constant-name, and for a written literal <c>IntegerOperandPass</c> refused, which
     /// recovers as such a constant does.</summary>
     /// <param name="operand">The operand node of the clause that prints the <c>integer-n</c>.</param>
     /// <param name="where">The construct as the calling site names it, for a diagnostic.</param>
@@ -62,8 +62,9 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
             ? IntegerOperandRules.HostValue(text) : null;
 
     /// <summary>A constant-name that stands for an <c>integer-n</c> (ISO §2023:13.10.3 SR2), asked once per operand node:
-    /// the <c>integerOperand</c> grammar rule's cobolWord arm, and the bare <c>dataReference</c> a clause that prints
-    /// "data-name-1 or integer-1" (LINAGE) parsed the word as. <paramref name="operand"/> is the node the diagnostic
+    /// the <c>integerOperand</c> grammar rule's cobolWord arm, the bare <c>dataReference</c> a clause that prints
+    /// "data-name-1 or integer-1" (LINAGE) parsed the word as, and the identifier of a PERFORM TIMES count.
+    /// <paramref name="operand"/> is the node the diagnostic
     /// anchors and the owning clause is read from; <paramref name="word"/> is the constant-name as written.</summary>
     internal string? ConstantIntegerText(Antlr4.Runtime.ParserRuleContext operand, Core.CobolWordContext word, string where)
     {
@@ -85,14 +86,14 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
         if (symbols.Identify(written, NameClasses.Constant, report: true)?.Symbol is { } k)
         {
             // The one integer-literal reader: an integer constant beyond the host range is still an
-            // INTEGER constant-name, a TryParse here refused it as "not an INTEGER constant-name". Substituted for
+            // INTEGER constant-name (a plain int.TryParse would refuse it as "not an INTEGER constant-name"). Substituted for
             // integer-n (§2023:13.10.4 GR1), it meets the limit the written literal meets: IntegerOperandPass screens a
-            // literal pre-bind (COBOL2427), and a constant is known only here, so the same verdict is raised here,
-            // never a saturated bound handed to the layout, which then tried to allocate it.
+            // literal pre-bind (COBOL2427), and a constant is known only here, so the same verdict is raised here
+            // instead of handing a saturated bound to the layout, which would try to allocate it.
             if (k is { Category: PicCategory.Numeric, IntegerText: { } it }
                 && HostIntegers.TryHostValue(it, out int kv, out bool beyondLimit))
             {
-                // A FULL-WIDTH slot (DYNAMIC LENGTH LIMIT, PERFORM … TIMES) has no host limit to pass: the same
+                // A full-width slot (DYNAMIC LENGTH LIMIT, PERFORM … TIMES, WRITE ADVANCING) has no host limit to pass: the same
                 // exemption IntegerOperandRules.BeyondHostLimit gives the written literal.
                 if (beyondLimit && !IntegerOperandRules.IsFullValueSlot(operand))
                 {
@@ -134,12 +135,12 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
     /// §2023:13.10.3 SR2 second sentence, "if constant-name-1 is an integer, it may also be used to specify
     /// repetition in a picture character-string, as specified in 13.18.40"): each parenthesized word (a
     /// repetition position is otherwise an unsigned nonzero integer, §2023:13.18.40.3 SR6) is replaced by its constant's
-    /// value. Called only when the unit defines constants, so a constant-free program's PICTURE pipeline is
-    /// byte-identical to before.</summary>
+    /// value. Called only when the unit defines constants, so a constant-free program's PICTURE strings are
+    /// not touched.</summary>
     /// <param name="picture">The PICTURE character-string's token: each repetition word is identified where it is written in it.</param>
     /// <param name="where">The entry named in a diagnostic.</param>
-    /// <param name="diagnose">False for a MEASURING caller that reads the expanded string only for its width and
-    /// leaves the diagnosis to the binder of the same entry, so one bad repetition word is reported once.</param>
+    /// <param name="diagnose">Whether a bad repetition word is reported. A caller that reads the expanded string only for
+    /// its width passes false and leaves the diagnosis to the binder of the same entry, so the word is reported once.</param>
     internal string ExpandPicConstants(Antlr4.Runtime.IToken picture, string where, bool diagnose = true)
     {
         return ParenthesizedRun().Replace(picture.Text,

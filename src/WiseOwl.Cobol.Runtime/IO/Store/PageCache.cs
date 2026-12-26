@@ -6,8 +6,8 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// most recently used pages of the physical file, each as the bytes a stamped read verified or a statement of this store
 /// wrote, evicted least recently used first. It is the run unit's one cache for the file (every connector of the run
 /// unit reads through the one <see cref="PagedFile"/>) and it is dropped whenever the store adopts page 2 from another
-/// run unit (2.2.1.7), so it never serves a page another run unit's statement may have superseded.
-/// <para>A cached page is still read through its stamped pointer (2.2.1.6 R3): a hit counts only when the cached page's
+/// run unit, so it never serves a page another run unit's statement may have superseded.
+/// <para>A cached page is still read through its stamped pointer: a hit counts only when the cached page's
 /// <c>self</c> and <c>generation</c> are the pointer's, so a page reused since it was cached is read from the medium
 /// again. The checksum is not recomputed on a hit: the bytes were verified when they entered.</para>
 /// <para>A cached tree page keeps its decoded node. A tree walk asks for the node, not the bytes
@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// working set (the tree's depth plus three) for every tree the format can hold.</para></summary>
 internal sealed class PageCache
 {
-    /// <summary>The run unit's default capacity, in pages: 256 pages of 4 096 bytes, 1 MiB (2.2.1.13).</summary>
+    /// <summary>The run unit's default capacity, in pages: 256 pages of 4 096 bytes, 1 MiB.</summary>
     public const int DefaultPages = 256;
 
     private readonly Dictionary<uint, LinkedListNode<CachedPage>> _byPage = [];

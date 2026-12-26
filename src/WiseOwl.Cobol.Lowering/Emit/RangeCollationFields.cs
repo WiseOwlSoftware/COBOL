@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// (§2023:13.18.27.4 GR1, §2023:13.18.27.4 GR2), and a clone of a GLOBAL TYPEDEF's condition-name keeps the template's phrase. So
 /// the lookup is by the node's identity, in this unit's own carriers first and then in each container's, outward; a container's
 /// field is reached through the container's type, which encloses this one (a contained program is a nested class, and a
-/// carrier is a static field). A position read against the rendering unit's list named a different carrier or none (review round 1 of step 6b slice 4).
+/// carrier is a static field). A position in the rendering unit's own list would name a different carrier or none, which is why the lookup is by identity.
 /// </para>
 /// <para>An identity no unit of the chain made is a compiler defect and fails loudly: the backend never guesses a sequence.</para>
 /// </summary>

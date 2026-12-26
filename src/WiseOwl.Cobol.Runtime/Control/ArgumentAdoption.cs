@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// argument was supplied, the carrier of one that was not, and the failure of an activation whose argument the formal cannot read.
 /// <para>Two different failures, two different answers. A missing / OMITTED argument yields the
 /// omitted carrier (<see cref="Omitted{T}"/>): §2023:14.9.4.4 GR11 makes the omitted-argument condition true, and a
-/// reference reads the type's benign empty value, the GR12 raise is the REFERENCE's, through
+/// reference reads the type's benign empty value, the GR12 raise is the reference's, through
 /// <see cref="OmittedFormal"/>, never the carrier's. A supplied argument whose carrier the formal's adapter cannot read is not omitted, it is a
 /// violation of the §2023:14.8.2 conformance rules, and §2023:14.9.4.4 GR3d answers it with "the program call is not successful"
 /// (EC-PROGRAM-ARG-MISMATCH): <see cref="Unreadable{T}"/> fails the activation loud, never a silent zero
@@ -27,7 +27,7 @@ internal static class ArgumentAdoption
         return copy;
     }
 
-    /// <summary>A supplied argument the formal cannot READ, never the omitted carrier. Every
+    /// <summary>A supplied argument the formal cannot read, never the omitted carrier. Every
     /// adapter's type switch ends here once its readable arms are exhausted: the argument's carrier is outside the
     /// shapes the formal's crossing form can take, which only a pairing that violates §2023:14.8.2's conformance rules
     /// (or a compiler defect) produces. §2023:14.9.4.4 GR3d: "If a violation of these rules is detected, the
@@ -61,16 +61,16 @@ internal static class ArgumentAdoption
     /// answers true, what makes the §2023:8.8.4.8 omitted-argument condition and GR1c's transitive omission work
     /// through the ordinary Present test. Reads answer the type's benign empty value and stores are ignored.
     /// <para>The carrier raises nothing. The *-ARG-OMITTED condition is a fact about the
-    /// REFERENCE and about the kind of element that owns the formal (§2023:14.9.4.4 GR12 program, §2023:8.4.3.2.4 GR8
+    /// reference and about the kind of element that owns the formal (§2023:14.9.4.4 GR12 program, §2023:8.4.3.2.4 GR8
     /// function, §2023:14.9.23.4 GR10 method), so it is raised at the rendered reference by
-    /// <see cref="OmittedFormal"/>. A raise of EC-PROGRAM-ARG-OMITTED on read would cite the PROGRAM name
+    /// <see cref="OmittedFormal"/>. A raise of EC-PROGRAM-ARG-OMITTED on read would cite the program name
     /// in a function, and never fire for a group formal (whose reference reads the callee's boundary copy, not this
     /// carrier). Checking off, GR12 leaves the content undefined: the benign value is the documented
     /// implementor choice.</para></summary>
     internal static ManagedPointer<T> Omitted<T>() => ManagedPointer<T>.OmittedArgument(
         () =>
         {
-            // The benign empty value per carrier shape: a REFERENCE carrier must not hand back null and
+            // The benign empty value per carrier shape: a reference-type carrier must not hand back null and
             // turn a documented GR12 leniency into an NRE.
             if (typeof(T) == typeof(string)) return (T)(object)"";
             if (typeof(T) == typeof(CobolVarGroup)) return (T)(object)CobolVarGroup.Empty;

@@ -7,15 +7,15 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>
-/// ⭐ The relational-operator introduction gate: one rule, asked by both lanes. The symbol <c>&lt;&gt;</c> is "an
+/// The relational-operator introduction gate: one rule, asked by both lanes. The symbol <c>&lt;&gt;</c> is "an
 /// abbreviation for NOT EQUAL" (ISO §2023:8.7.5.2 SR11) and a COBOL-2014 introduction: the 2002 text's clause 8.7.5.2 ends its
 /// abbreviation rules at <c>&lt;=</c> (§2002:8.7.5.2 SR8), and §2014:E.3 item 23 adds "The symbol
 /// &lt;&gt; … as an extended relational operator" (row <c>not-equal-operator-2014</c>). Checked through the one
 /// <see cref="ConstructRegistry"/> funnel so the code and the §2023:4.2 severity are the registry's.
 /// <para><b>One node to recognize.</b> Every relation, a condition's, an EVALUATE <c>WHEN</c> partial expression's, a
 /// constant-conditional-expression's, spells its operator through the one <c>comparisonOperator</c> grammar rule, the only
-/// rule that holds the <c>NOTEQUAL</c> token, so the gate asks for that node and never for a tier (the
-/// <see cref="LogicalOperatorGate"/> precedent).</para>
+/// rule that holds the <c>NOTEQUAL</c> token, so the gate asks for that node and never for a tier (as
+/// <see cref="LogicalOperatorGate"/> does).</para>
 /// <para><b>Both lanes.</b> <c>VersionConformancePass</c> calls it per <c>comparisonOperator</c> node of the compilation
 /// unit; the conditional-compilation stage calls it per constant-conditional-expression fragment, which the
 /// compilation-unit walk never reaches, a <c>&gt;&gt;IF</c> operand is "formed according to the rules in 8.8.4.2" (§2023:7.3.8.2

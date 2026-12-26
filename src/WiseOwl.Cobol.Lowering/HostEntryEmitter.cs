@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Lowering;
 /// activating or the activated runtime element is other than a COBOL runtime element, the implementor shall specify the
 /// restrictions and mechanisms for all supported language products"; this is that mechanism for .NET, and its one
 /// restriction (the landing loses nothing) is <see cref="HostLanding"/>'s.
-/// <para><b>It is a caller, not a second boundary.</b> The body is exactly the parts DESIGN-external-repository §4.3 lists, which the §17.3 drift
-/// test asserts on the emitted corpus: <c>__CobolModule.EnsureRegistered()</c> (a definition's entry only); one
+/// <para><b>It is a caller, not a second boundary.</b> The body of <c>Call</c> is exactly these parts:
+/// <c>__CobolModule.EnsureRegistered()</c> (a definition's entry only); one
 /// <see cref="HostLanding"/> landing per formal into a detached storage of the formal's own description, with the alias
 /// grouping (one storage for one variable given to two formals of one description, <see cref="HostLanding.RequireDistinct"/>
 /// for two descriptions); one <c>CobolArg</c> per formal over that storage, stating the
@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// each published unit's record (<see cref="BoundUnit.Record"/>), and
 /// <see cref="RepositoryAttributeNodes"/> transcribes it onto the class, the <c>Call</c> parameters and its return value; a unit
 /// without one carries its identity alone.</para>
-/// <para><b>the detached storage is image-stored for a fixed-point formal.</b> ISO §2023:14.2.3 GR9 allocates "a data item with
+/// <para><b>The detached storage is image-stored for a fixed-point formal.</b> ISO §2023:14.2.3 GR9 allocates "a data item with
 /// the same description and the same number of bytes as the formal parameter"; the entry holds a fixed-point one as its
 /// record image (the CALL lane's TEXT crossing of an image-stored numeric item, with the item's <c>NumProfile</c>), so the
 /// write-back sees the CONTENT the activated program left (the content a REDEFINES alias or a reference modification can
@@ -221,7 +221,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         t.Kind is HostTypeKind.Group or HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec or HostTypeKind.Float or HostTypeKind.Index or HostTypeKind.MessageTag
         || t is { Kind: HostTypeKind.Pointer, Carrier.Kind: CarrierKind.ProgramPointer or CarrierKind.FunctionPointer };
 
-    /// <summary><c>Call</c>, As nodes: exactly the parts DESIGN-external-repository §4.3 lists, in its order (the class comment above).</summary>
+    /// <summary><c>Call</c> as nodes: exactly the parts the class comment above lists, in that order.</summary>
     private sealed class CallBuilder(GroupAtomTable atoms, int editionYear, EmitBuilder b, BoundUnit unit, ModuleType classType, List<Item> formals, Item? returning)
     {
         private readonly Local _bad = b.NewLocal("__hbad", RuntimeRefs.Types.FormatException);
@@ -252,9 +252,9 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                 ? b.New(RuntimeRefs.Nullable_1.New.On(inner), value)
                 : throw new InvalidOperationException($"internal: a host entry's {EmitTypeText.Format(value.Type)} value has no conversion to its target {EmitTypeText.Format(target)}");
 
-        /// <summary>Whether an OPTIONAL formal's argument was omitted: its variable is null (of a value type, <c>!HasValue</c> on the parameter's own storage; rule B9).
-        /// The text's <c>x is null</c> made Roslyn copy the <c>ref</c> parameter's <c>Nullable&lt;T&gt;</c> to a temporary before reading <c>HasValue</c>; the call reads it
-        /// in place, which is the IL a CIL back end emits too (the one IL change of the conversion, proven the only one by the oracle).</summary>
+        /// <summary>Whether an OPTIONAL formal's argument was omitted: its variable is null (of a value type, <c>!HasValue</c> on the parameter's own storage).
+        /// A C# <c>x is null</c> test would make Roslyn copy the <c>ref</c> parameter's <c>Nullable&lt;T&gt;</c> to a temporary before reading <c>HasValue</c>; the call reads it
+        /// in place, which is the IL the CIL back end emits too.</summary>
         private EmitExpr Omitted(Item f) => f.Optional && IsValueType(f.Type)
             ? b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.Nullable_1.get_HasValue.On(f.Host), b.AddressOf(Param(f))))
             : b.IsNull(b.Load(Param(f)));
@@ -271,7 +271,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             //    parameters of one CLR type can refer to one variable. One description: one storage, so the earlier
             //    formal's cell is the later one's when the variable is one (the landing's AreSame arm). Two descriptions:
             //    one storage cannot be both, so the variable is refused by its own statement, and every such statement
-            //    precedes the FIRST landing, so the shape rule is decided before any value is: a value one formal would
+            //    precedes the first landing, so the shape rule is decided before any value is: a value one formal would
             //    refuse never hides that the call is malformed. The two storages' cells are of different types whenever
             //    the descriptions land differently (an index and a PIC 99 item are both `ref long`; NIST IC207A), so the
             //    refusal is never an arm of the landing.

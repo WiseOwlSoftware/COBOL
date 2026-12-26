@@ -19,7 +19,7 @@ internal sealed class FunctionArgumentLists(EmitContext ctx)
     /// <c>IntrinsicArguments.AllArgs</c> over the place's ranges, each a lambda over the index vector, so a nested
     /// dynamic-capacity table's capacity reads the outer occurrence's, with the element rendered by
     /// <paramref name="element"/> from the element operand (its subscripts are the index variable's slots).</summary>
-    /// <param name="lead">When given, renders the FIRST enumerated element instead (<c>IntrinsicArguments.AllArgs</c>'s
+    /// <param name="lead">When given, renders the first enumerated element instead (<c>IntrinsicArguments.AllArgs</c>'s
     /// lead lambda), the table(ALL) is the leading argument and its first element is argument-1.</param>
     internal EmitExpr AllArgsExpr(TableAllPlace all, EmitType csType, Func<BoundOperand, EmitExpr> element,
         Func<BoundOperand, EmitExpr>? lead = null)
@@ -30,10 +30,10 @@ internal sealed class FunctionArgumentLists(EmitContext ctx)
     }
 
     /// <summary>The argument list from position <paramref name="from"/> on as one <c>T[]</c> expression when a
-    /// table(ALL) argument is among them (else null, the caller keeps its comma-list form, byte-identical to
-    /// before): runs of written operands become array literals, each ALL an <see cref="AllArgsExpr"/>, joined
+    /// table(ALL) argument is among them (else null, and the caller keeps its comma-list form):
+    /// runs of written operands become array literals, each ALL an <see cref="AllArgsExpr"/>, joined
     /// in source order by <c>IntrinsicArguments.ArgConcat</c>, the one array a <c>params ReadOnlySpan&lt;T&gt;</c> body takes.</summary>
-    /// <param name="lead">When given, renders the list's FIRST argument (the operand at <paramref name="from"/>, or
+    /// <param name="lead">When given, renders the list's first argument (the operand at <paramref name="from"/>, or
     /// the first element that operand's table(ALL) enumerates), a leading argument with its own intake.</param>
     internal EmitExpr? ArgArray(BoundIntrinsicCall ic, int from, EmitType csType, Func<BoundOperand, EmitExpr> render,
         Func<BoundOperand, EmitExpr>? lead = null)
@@ -55,16 +55,16 @@ internal sealed class FunctionArgumentLists(EmitContext ctx)
             : B.Call(new MethodInstance(RuntimeRefs.IntrinsicArguments.ArgConcat, [csType]), null, B.ArrayInit(arrayType, [.. parts]));
     }
 
-    /// <summary>A body with a LEADING positional argument and a <c>params</c> tail (PRESENT-VALUE's rate, then the
-    /// amounts): the tail may enumerate; a table(ALL) in the LEADING position itself is legal too (§2023:15.3 puts no
+    /// <summary>A body with a leading positional argument and a <c>params</c> tail (PRESENT-VALUE's rate, then the
+    /// amounts): the tail may enumerate; a table(ALL) in the leading position itself is legal too (§2023:15.3 puts no
     /// position on the ALL, "as if each table element … were specified"), so then the flat list is bound once
     /// and split at run time.</summary>
-    /// <param name="lead">The LEADING argument's own intake (PRESENT-VALUE's screened discount base), in place of
+    /// <param name="lead">The leading argument's own intake (PRESENT-VALUE's screened discount base), in place of
     /// <paramref name="render"/>. Also when that argument is itself a table(ALL): the lead then
     /// renders the enumeration's FIRST element, argument-1 (ISO §2023:15.3 AR14's left-to-right order), from the
     /// element operand, inside the walk (<c>IntrinsicArguments.AllArgs</c>'s lead lambda), before it joins the list.
-    /// Screening the list's <c>[0]</c> instead read a binary64 image: a legal rate −0.99999999999999999999 had
-    /// already become −1.0 there and was refused under §2023:15.74.3 r2.</param>
+    /// Screening the list's <c>[0]</c> instead would read a binary64 image: a legal rate −0.99999999999999999999 is
+    /// already −1.0 there and would be refused under §2023:15.74.3 r2.</param>
     internal EmitExpr LeadThenTail(BoundIntrinsicCall ic, RuntimeBody method, EmitExpr[] prefix, EmitType csType, Func<BoundOperand, EmitExpr> render, EmitExpr[]? mid = null, Func<BoundOperand, EmitExpr>? lead = null)
     {
         if (ic.Args[0] is BoundFieldOperand { Place: TableAllPlace })

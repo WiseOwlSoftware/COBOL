@@ -6,8 +6,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// The over-punch convention a compiled program uses for the operational sign of a USAGE DISPLAY item whose sign
 /// is not written <c>SEPARATE CHARACTER</c>, the compile option <c>--sign-encoding</c>, and this implementation's
 /// answer to Annex A.1 items <b>177</b> (representation when the picture contains 'S' and no SIGN clause applies)
-/// and <b>178</b> (what constitutes a valid sign when SEPARATE CHARACTER is absent). kb/Work PB803, owner decision:
-/// <i>"Keep both behind an option with the default being IBM and Micro Focus compatibility."</i>
+/// and <b>178</b> (what constitutes a valid sign when SEPARATE CHARACTER is absent). Both conventions are kept
+/// behind the option, and the default is IBM and Micro Focus compatibility.
 /// <para>ISO/IEC 1989:2023 §2023:13.18.52.4 GR4, "Neither the representation nor the position of that operational sign
 /// is specified by the symbol 'S'. The implementor shall specify the position and representation of the operational
 /// sign.", and GR5 b), "The implementor defines what constitutes valid signs for data items." SEPARATE CHARACTER
@@ -44,9 +44,7 @@ public readonly record struct SignPunchTable(string Positive, string Negative);
 /// <summary>
 /// The one place either over-punch table is written. The encode (<see cref="Punch"/>), the decode
 /// (<see cref="TryUnpunch"/>) and the NUMERIC class condition's valid-sign set (<see cref="IsSignCharacter"/>) are all
-/// derived from <see cref="Table"/>, so they cannot disagree, which the previous shape could not promise: the tables
-/// lived in <c>CobolNum</c> while the class test's valid set was a separate hand-written character-range pattern in
-/// <c>CobolClass</c>, a second copy of the same rule.
+/// derived from <see cref="Table"/>, so they cannot disagree.
 /// <para><b>Adding a third convention is a row plus an enum member.</b> Nothing below names a convention; every
 /// operation indexes <see cref="Tables"/> by the enum, and <c>ZonedSignTableDriftTests</c> iterates
 /// <see cref="System.Enum.GetValues{TEnum}"/> so a new member is checked for completeness, distinctness and
@@ -54,7 +52,7 @@ public readonly record struct SignPunchTable(string Positive, string Negative);
 /// </summary>
 public static class ZonedSign
 {
-    /// <summary>The tables, INDEXED BY <see cref="SignEncoding"/>. Order is the enum's, and the drift test pins
+    /// <summary>The tables, indexed by <see cref="SignEncoding"/>. Order is the enum's, and the drift test pins
     /// the length against the enum so a member added without a row fails the build rather than throwing at run
     /// time on the one program that selects it.</summary>
     private static readonly SignPunchTable[] Tables =
@@ -85,8 +83,8 @@ public static class ZonedSign
     /// <summary>The inverse of <see cref="Punch"/>: recover the digit and the sign a punched character carries.
     /// Returns false for a character that is not in either table of <paramref name="encoding"/>, including a plain
     /// digit under a convention whose positive table is not the digits (the <see cref="SignEncoding.Ibm"/> case),
-    /// which the caller treats as an unpunched positive digit exactly as it always did.
-    /// <para>The POSITIVE table is searched first, so under a convention whose positive table is the digits
+    /// which the caller treats as an unpunched positive digit.
+    /// <para>The positive table is searched first, so under a convention whose positive table is the digits
     /// (<see cref="SignEncoding.Ascii"/>) a plain digit decodes as positive by the table rather than by a fallback:
     /// one path, not two.</para></summary>
     public static bool TryUnpunch(SignEncoding encoding, char c, out int digit, out bool negative)
@@ -103,9 +101,9 @@ public static class ZonedSign
 
     /// <summary>§2023:13.18.52.4 GR5b, "The implementor defines what constitutes valid signs for data items", the set
     /// §2023:8.8.4.4.4 GR3n.1)a's closing sentence delegates here ("Valid operational signs are defined in 13.18.52,
-    /// SIGN clause"): true when <paramref name="c"/> may stand at the SIGN POSITION of an unseparated signed DISPLAY
+    /// SIGN clause"): true when <paramref name="c"/> may stand at the sign position of an unseparated signed DISPLAY
     /// item under <paramref name="encoding"/>, a plain digit (an item whose sign was never punched, e.g. one filled
-    /// by a group MOVE), or any character of either table. Every OTHER character position must be a plain digit,
+    /// by a group MOVE), or any character of either table. Every other character position must be a plain digit,
     /// which is the caller's half of n)1.a.</summary>
     public static bool IsSignCharacter(SignEncoding encoding, char c) =>
         c is >= '0' and <= '9' || TryUnpunch(encoding, c, out _, out _);
@@ -126,7 +124,7 @@ public static class ZonedSign
         return spellings;
     }
 
-    /// <summary>The one mapping between an option's TEXT and a convention: used by the CLI's
+    /// <summary>The one mapping between an option's text and a convention: used by the CLI's
     /// <c>--sign-encoding</c> validator, by its resolver, and by the conformance corpus's per-golden
     /// <c>*&gt; options:</c> header, so those three can never disagree about what <c>ascii</c> means.
     /// Case-insensitive; a numeric spelling is refused (<c>Enum.TryParse</c> alone would accept <c>"1"</c>, which

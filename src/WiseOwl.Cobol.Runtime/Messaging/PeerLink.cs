@@ -6,15 +6,15 @@ using WiseOwl.Cobol.Runtime.Mcs;
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
 /// <summary>
-/// One connected AF_UNIX stream and its READ pump. The pump is a loop on a thread of its own
+/// One connected AF_UNIX stream and its read pump. The pump is a loop on a thread of its own
 /// (<see cref="MessagingThreads"/>: it never waits on the thread pool); it posts each whole <see cref="McsFrame"/> as a <see cref="FrameReceived"/> and, when the stream ends, exactly one
 /// <see cref="LinkLost"/>: end-of-stream (<c>Socket.Receive</c> "returns zero ... because the peer socket performed a graceful shutdown"), any
 /// <see cref="SocketException"/> or <see cref="IOException"/> (a killed process's sockets are reset, which PlatformAssumptionTests witnesses on each OS), or a
-/// frame that does not decode (<see cref="InvalidDataException"/>; the link is closed, as design 6 has a reader that meets a frame it cannot read). Nothing is
+/// frame that does not decode (<see cref="InvalidDataException"/>; a reader that meets a frame it cannot read closes the link). Nothing is
 /// posted for an end this side asked for (<see cref="Close"/>, <see cref="Abort"/>).
 /// The pump touches no protocol state: it only posts to the transport's event queue.
 /// <para><b>No read is ever left pending.</b> An end the OS knows is not always an end a pending receive reports: a Windows AF_UNIX
-/// receive was seen left <c>STATUS_PENDING</c> for good while the socket polled readable with nothing available, its peer gone. So the pump issues no receive
+/// receive can be left <c>STATUS_PENDING</c> for good while the socket polled readable with nothing available, its peer gone. So the pump issues no receive
 /// that can wait: it polls the socket in slices of <see cref="PollSliceMicroseconds"/> (<see cref="ReadWhenReadable"/>), and once the poll reports it readable it
 /// reads at most the bytes the socket holds (<see cref="Socket.Available"/>), which completes at once; readable with nothing held is the stream's end. Each poll
 /// asks the OS afresh, so a link's end is seen within one slice, on the pump's own thread, whatever the thread pool is doing.</para>
@@ -71,11 +71,11 @@ internal sealed class PeerLink
         }
         if (Interlocked.Exchange(ref _ended, 1) == 0)
         {
-            // The pump's thread has no caller: a stream that throws as it is dropped must still post the end, and nothing here may leave the thread.
+            // The pump's thread has no caller: a socket that throws as it is dropped must still post the end, and nothing here may leave the thread.
             try { Dispose(); }
             catch (Exception e)
             {
-                // The link is over either way; the LinkLost below is the protocol's one report of it. A stream that throws a socket's end as it is dropped is that
+                // The link is over either way; the LinkLost below is the protocol's one report of it. A socket that throws a socket's end as it is dropped is that
                 // end and stays quiet, anything else is reported (MessagingThreads' fault rule).
                 MessagingThreads.Sort(e, PumpName, _fault);
             }
@@ -110,7 +110,7 @@ internal sealed class PeerLink
         }
     }
 
-    /// <summary>Closes the stream gracefully (the other end reads end-of-stream) and posts nothing; an already ended link is skipped.</summary>
+    /// <summary>Closes the connection gracefully (the other end reads end-of-stream) and posts nothing; an already ended link is skipped.</summary>
     internal void Close()
     {
         if (Interlocked.Exchange(ref _ended, 1) != 0) return;

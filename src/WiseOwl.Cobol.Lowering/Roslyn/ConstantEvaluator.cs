@@ -171,8 +171,9 @@ internal static class ConstantEvaluator
         .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
         .Where(m => IsCallable(m) && m.ReturnType == typeof(double));
 
-    /// <summary>Can reflection pass this member's arguments? A generic, by-reference or ref-struct parameter cannot be boxed; a body that names a
-    /// locale takes the host's collation and culture data, which are the machine that runs the program's, never the machine that compiled it.</summary>
+    /// <summary>Can this member be called here? A generic method is not, nor one with a by-reference, pointer or ref-struct parameter other than
+    /// <c>ReadOnlySpan&lt;T&gt;</c>, or a ref-struct result. A method whose name says locale takes the host's collation and culture data, which are those of the
+    /// machine that runs the program, never the machine that compiled it.</summary>
     private static bool IsCallable(MethodBase m) =>
         !m.IsGenericMethodDefinition
         && !m.Name.Contains("Locale", StringComparison.Ordinal)
@@ -363,7 +364,7 @@ internal static class ConstantEvaluator
     }
 
     /// <summary>Does <paramref name="from"/> convert implicitly to <paramref name="target"/> (the C# language specification, implicit conversions), and at what rank: 0 identical, 1 a
-    /// reference or widening numeric conversion, 2 a user-defined implicit operator, 3 a collection expression into an array?</summary>
+    /// reference or widening numeric conversion, 2 a user-defined implicit operator or an array-to-span conversion, 3 (plus its items' ranks) a collection expression into an array or span?</summary>
     private static bool TryCoerce(Typed from, Type target, out object? converted, out int cost)
     {
         converted = null;
@@ -445,7 +446,7 @@ internal static class ConstantEvaluator
         _ => throw new FoldDeclined("unsupported negation"),
     };
 
-    /// <summary>An explicit conversion between integral types, in range only: a value that would wrap or truncate is not modelled (the run-time call
+    /// <summary>An explicit conversion of an integral value to an integral type or decimal, in range only: a value that would wrap or truncate is not modelled (the run-time call
     /// stays).</summary>
     private static Typed CastTo(Type target, Typed v)
     {

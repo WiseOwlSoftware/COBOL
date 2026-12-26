@@ -9,10 +9,10 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
-/// <summary>The frontend diagnostic gateway: the shared evaluator's code-preserving reports (any
-/// <see cref="CtDiagCode"/>) and a fragment syntax error both route to COBOL1619 (the directive-expression
-/// violation); the §2023:7.3.11.3 SR2 redefinition is COBOL1618. <see cref="At"/> is set before each directive
-/// (the SOURCE origin of the directive line, the copybook's own file and line when the directive
+/// <summary>The frontend diagnostic gateway: the shared evaluator's reports and a fragment syntax error route to
+/// COBOL1619 (the directive-expression violation), except <see cref="CtDiagCode.DirectiveWordAsName"/>, which
+/// keeps its own code; the §2023:7.3.11.3 SR2 redefinition is COBOL1618. <see cref="At"/> is set before each directive
+/// (the source origin of the directive line, the copybook's own file and line when the directive
 /// is inside copied text, never an index into the text being rendered).</summary>
 internal sealed class DirectiveDiagnostics(DiagnosticBag? bag, string? sourcePath, EditionInfo edition) : ICtDiagnostics
 {
@@ -124,8 +124,7 @@ internal sealed class DirectiveDiagnostics(DiagnosticBag? bag, string? sourcePat
         $">>DEFINE: compilation variable '{name}' is redefined to a different value without the OVERRIDE "
         + "phrase (ISO §2023:7.3.11.3 SR2)");
 
-    /// <summary>COBOL2649: a conditional-compilation directive breaks the structure of its general format
-    ///.</summary>
+    /// <summary>COBOL2649: a conditional-compilation directive breaks the structure of its general format.</summary>
     public void Structure(string message) =>
         Emit(DiagnosticCatalog.DirectiveStructureViolation.Code, message);
 

@@ -10,8 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The compilation GROUP's per-source-element working state, for every source element, programs included (docs/rearchitecture/
-/// DESIGN-architecture-review.md §8.3 (13)): the group's symbol-table entries (<see cref="Entries"/>), the memoized
+/// The compilation group's per-source-element working state, for every source element, programs included: the group's symbol-table entries (<see cref="Entries"/>), the memoized
 /// §2023:8.4.6.4 REPOSITORY scope of each element (<see cref="RepositoryScopeFor"/>), the §2023:8.3.2.2 user-word census of each
 /// element (<see cref="CensusOf(Antlr4.Runtime.RuleContext)"/>, <see cref="CensusOf(OoMethodSymbol)"/>) and the reference-use
 /// recorder (<see cref="RecordReferenceUse"/>). The bind session makes one per compilation, before the class table
@@ -47,7 +46,7 @@ internal sealed class SourceElementScopes
 
     /// <summary>The §2023:8.4.6.4 name scope visible at <paramref name="site"/>: memoized per source element so the
     /// ancestor walk runs once per program / class / interface / method definition rather than once per
-    /// reference. This scope is the GROUP's set and is deliberately not the answer to "may this source
+    /// reference. This scope is the group's set and is deliberately not the answer to "may this source
     /// element reference that name": go through <c>OoNameResolution.Resolve</c>, which composes the two.</summary>
     internal RepositoryScope RepositoryScopeFor(Antlr4.Runtime.RuleContext? site)
     {

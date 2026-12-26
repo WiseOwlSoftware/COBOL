@@ -7,9 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 /// <summary>
 /// The context every instance part of the report section's binder derives from:
 /// the data binder that owns the section's binding (<see cref="_d"/>, its shared helpers), the report scope the parts
-/// write (<see cref="_scope"/>), the edition in force and the edition words every concern shares. A member moved into a part keeps
-/// its text, because the part has the same names the binder had (the decomposition's rule: a member moves with its text
-/// unchanged or is edited where it stands, never both in one step).
+/// write (<see cref="_scope"/>), the edition in force and the edition words every concern shares.
 /// </summary>
 internal abstract class ReportSectionPart(DataBinder host, ReportScope scope)
 {

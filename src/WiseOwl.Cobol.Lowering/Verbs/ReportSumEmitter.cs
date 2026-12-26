@@ -28,7 +28,7 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
     /// §2023:13.18.40.3 SR14) is the engine's capacity. An alignment or a term
     /// total past Int128 is past every counter's capacity: the checked Align raises CobolSizeError and the
     /// checked term sum OverflowException, and the engine takes either as GR3's size error.
-    /// The arithmetic MODE (§2023:11.9.5.2 GR1 NATIVE / GR3 STANDARD-DECIMAL, both name the SUM clause) selects
+    /// The arithmetic mode (§2023:11.9.5.2 GR1 NATIVE / GR3 STANDARD-DECIMAL, both name the SUM clause) selects
     /// how each addend is evaluated: an arithmetic-expression addend renders through the unit's own lane
     /// (a CobolDec SDIDI under STANDARD-DECIMAL, landed by NumericRenderer.AlignNode's Dec arm), exactly as the
     /// same expression in a COMPUTE would. The accumulation itself is one aligned addition of two
@@ -49,14 +49,14 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
             // the GR3 size error that sets the entry's indicator.
             yield return b.Do(b.Call(RuntimeRefs.CobolReport.AddSum, Engine(r), I(sum.Id), I(sum.ResetLevel), groups.Of(r, printedGi),
                 slot >= 0 ? I(slot) : b.Omitted(RuntimeRefs.CobolReport.AddSum, 3)));
-            // One term per `SUM … [UPON …]` GROUP (§2023:13.18.54.3 SR1 + §2023:13.18.54.4 GR1/GR7c2):
+            // One term per `SUM … [UPON …]` group (§2023:13.18.54.3 SR1 + §2023:13.18.54.4 GR1/GR7c2):
             // the counter belongs to the ENTRY, the UPON filter belongs to its own group, and GR9
             // sums a group's addends together. Each addend is the bound identifier's value (subscripts and
             // all) rendered through the one numeric renderer, so a table addend is an ordinary indexed read
             // rather than a run-time loud.
             foreach (var term in sum.Terms)
             {
-                // A rolled total is not this term's GENERATE-DRIVEN addition: GR9 sums a clause's
+                // A rolled total is not this term's GENERATE-driven addition: GR9 sums a clause's
                 // addends "separately according to the above rules", and a data-name-1 addend's rule is GR7 a)/b),
                 // added when its group is processed, so it registers with that group (RegisterRolled) and
                 // this term keeps only the addends a GENERATE adds. A term of rolled addends alone adds nothing here.
@@ -161,7 +161,7 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
     }
 
     /// <summary>The additions a counter receives from something that is not its own report's GENERATE loop, registered
-    /// once every report's engine and groups exist, a registration names the OTHER engine's object, so
+    /// once every report's engine and groups exist, a registration names the other engine's object, so
     /// it cannot be written while that engine is still unconstructed:
     /// <list type="bullet">
     /// <item><b>UPON on a detail of another report</b> (§2023:13.18.54.4 GR7c.2, SR7's report-name qualifier): the event is
@@ -240,7 +240,7 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
         return ordered;
     }
 
-    /// <summary>The 1985 order of a GROUP's rolled additions. §1985:XIII.3.20.4 GR10 processes a
+    /// <summary>The 1985 order of a group's rolled additions. §1985:XIII.3.20.4 GR10 processes a
     /// control footing by a) crossfooting, then b) rolling forward. §1985:XIII.3.19.4 GR9a orders the crossfooting:
     /// "Crossfooting is performed according to the sequence in which sum counters are defined within the control footing
     /// report group. That is, all crossfooting into the first sum counter defined in the control footing report group is

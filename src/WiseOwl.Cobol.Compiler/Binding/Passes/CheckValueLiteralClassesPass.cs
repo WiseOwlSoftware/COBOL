@@ -6,11 +6,14 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The CheckValueLiteralClasses pass: row 22 of the per-unit resolve pipeline (OccursResolved to OccursResolved).
+/// The CheckValueLiteralClasses pass of the per-unit resolve pipeline (OccursResolved to OccursResolved).
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.18.63.3 SR7 VALUE-literal CLASS screen. Placed here for two reasons, and it needs both. SR7 reads §2023:8.5.2.1 Table 2's CLASS of a numeric-edited item, which is its usage ("Numeric-edited (if usage is display)" / "(if usage is national)"), so UsageInheritancePass must have settled §2023:13.18.60.4 GR1: an inherited usage has to give the same verdict as a written one, in both directions. And the rule reaches formats 2 and 5 as well, whose per-occurrence literals only exist once ResolveTableValues has built the plan. Nothing later is needed: it reads declared shape only.
+/// The §2023:13.18.63.3 SR7 VALUE-literal class screen. SR7 reads §2023:8.5.2.1 Table 2's class of a numeric-edited item, which is its usage
+/// ("Numeric-edited (if usage is display)" / "(if usage is national)"), so UsageInheritancePass must have settled §2023:13.18.60.4 GR1: an
+/// inherited usage has to give the same verdict as a written one, in both directions. The rule reaches format 2 as well, and the pass runs after
+/// ResolveTableValues, which drops a table VALUE clause that has no OCCURS to fill. Nothing later is needed: it reads declared shape only.
 /// </para>
 /// </remarks>
 internal sealed class CheckValueLiteralClassesPass : IBindPass
@@ -37,7 +40,7 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
     /// and, at COBOL-85, §1985:VI.5.15.3 SR2 "A signed numeric literal must have associated with it a signed numeric
     /// PICTURE character-string", which a group has none of. <c>BindCondition</c> screens a literal only through
     /// the conditional variable's operand PICTURE, and an ordinary group has none, so <c>88 G-N VALUE -1.</c> under
-    /// <c>01 G.</c> compiled and stored the characters "-1" while the same literal in the group's own VALUE clause is
+    /// <c>01 G.</c> would otherwise compile and store the characters "-1" while the same literal in the group's own VALUE clause is
     /// COBOL1657. It is a pass-level check because a group is known to be one only once its subordinates are
     /// attached, after the 88 was read. It asks the same funnel the item VALUE does (<c>ValidateValueCategory</c>) with
     /// the same descriptor the group VALUE builds its picture from (<see cref="CheckGroupValueDeclarationsPass.GroupSubjectPic"/>);
@@ -60,9 +63,9 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
     /// conditional variable (the same reading <c>ValidateValueCategory</c>'s condition-name call site already uses).
     /// Format 4's stand in no data description entry: the report section's literals ask the same screen from the funnel they
     /// pass (<see cref="ValueLiteralScreen.ScreenValueLiteral"/>).
-    /// <para>It is a PASS and not an entry-bind check because the rule reads §2023:8.5.2.1 Table 2's CLASS, which
+    /// <para>It is a pass and not an entry-bind check because the rule reads §2023:8.5.2.1 Table 2's class, which
     /// for a numeric-edited item is its usage, and §2023:13.18.60.4 GR1 lets a group's USAGE clause supply that
-    /// usage after the entry has bound. Asking at entry bind gave the GR1 spelling the opposite verdict from its
+    /// usage after the entry has bound. Asking at entry bind would give the GR1 spelling the opposite verdict from its
     /// written-clause twin in both directions, which is exactly what the inheritance pass's invariant forbids
     /// ("same syntax-rule verdicts, same diagnostics").</para>
     /// <para>one verdict per written literal, at the entry that wrote it. It walks

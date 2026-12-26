@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// whose item half reads the binder's MOVE, Table 16 and prototype-signature rules), the §2023:9.3.8.2.3 pair-mode relation
 /// (<see cref="OoConformance.SignatureDifference"/>), the class table's RAISING resolution and an external file connector's
 /// §2023:12.4.5.3 GR1 identity (<see cref="FileEntryIdentity"/>) are binder questions. A backend renders their answers and never
-/// asks them, so a second backend (direct CIL) needs neither the class table nor the binder's rule families: each answer is a
+/// asks them, so no backend needs the class table or the binder's rule families: each answer is a
 /// value on the node the backend already reads.
 /// <para>It runs at the end of <c>CompilationGroupBinder.Bind</c>, after the group tail, beside the repository records
 /// (<c>RepositoryPublication</c>), so every class fact a description carries (§2023:9.3.6 match rule 6's class lineage) and every

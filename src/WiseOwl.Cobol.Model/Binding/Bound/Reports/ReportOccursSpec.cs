@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 /// <para>The entry is a repeating entry: §2023:13.18.38.4 GR10 makes it "define integer-2 distinct report items",
 /// GR11 gives every repetition the same PICTURE/VALUE/JUSTIFIED/BLANK WHEN ZERO/GROUP INDICATE effect, and GR12
 /// makes the STEP phrase the interval between successive occurrences. The binder replays the entry's subtree
-/// once per repetition (REPORT_WRITER_DESIGN §3.4), which is what §2023:13.18.63.4 GR21's import of GR9
+/// once per repetition, which is what §2023:13.18.63.4 GR21's import of GR9
 /// ("causes every occurrence of the associated data item to be assigned the specified value") asks for.</para>
 /// </summary>
 /// <param name="Min">integer-1 (the DEPENDING minimum); 0 when the TO phrase is absent.</param>
@@ -34,11 +34,11 @@ public sealed record ReportOccursSpec(
     /// <summary>The axis decides which half of GR10 and GR12 applies, and a STEP displaces on that axis only.
     /// §2023:13.18.38.4 GR10a/GR10b and GR12a/GR12b are the COLUMN (horizontal) arms; GR10c/GR10d and GR12c/GR12d are
     /// the LINE (vertical) arms. An entry that contains, or has subordinate to it, a LINE clause repeats
-    /// VERTICALLY; every other repeating entry repeats horizontally. Writing it down once is what keeps a
+    /// vertically; every other repeating entry repeats horizontally. Writing it down once is what keeps a
     /// vertical entry's integer-3 out of the horizontal displacement and vice versa.</summary>
     public ReportRepetitionAxis Axis { get; init; } = ReportRepetitionAxis.Horizontal;
 
-    /// <summary>True for the repetitions a MULTIPLE LINE clause stands for (§2023:13.18.35.4 GR9: "functionally equivalent to" a
+    /// <summary>True for the repetitions a multiple LINE clause stands for (§2023:13.18.35.4 GR9: "functionally equivalent to" a
     /// simple OCCURS clause), false for those an OCCURS clause writes. A rule about "an OCCURS clause" (§2023:13.18.38.3
     /// SR10; §2002:13.16.36.2 SR9) reads only the written ones, because a repeating entry is "either" an OCCURS clause "or" a
     /// LINE or COLUMN clause with more than one operand (§2002:13.13.3 GR3).</summary>

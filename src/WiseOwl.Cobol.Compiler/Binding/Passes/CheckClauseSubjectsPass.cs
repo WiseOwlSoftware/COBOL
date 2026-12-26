@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The CheckClauseSubjects pass: row 9 of the per-unit resolve pipeline (UsageResolved to UsageResolved).
+/// The CheckClauseSubjects pass: a pass of the per-unit resolve pipeline (UsageResolved to UsageResolved).
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
@@ -71,8 +71,8 @@ internal sealed class CheckClauseSubjectsPass : IBindPass
 
         // A PICTURE refused by its own rule leaves a recovery profile whose category is a storage placeholder, so the
         // clause's subject question has no answer there and its error would name a category the item does not have
-        // (`PIC S999 BLANK WHEN ZERO` at 2002+ drew COBOL1934 and then "this item is of category
-        // alphanumeric"). The composition pass below still clears the clause.
+        // (`PIC S999 BLANK WHEN ZERO` at 2002+ draws COBOL1934, and asking would add "this item is of category
+        // alphanumeric"). The composition loop below still clears the clause.
         string? BlankWhenZero(DataItem item) => !item.HasSubordinates && item is { DescriptionRefused: false, BlankWhenZero: true, Pic: { IsRecovery: false } pic }
             ? ClauseSubjectRules.BlankWhenZeroViolation(pic, binder.Edition.Edition) : null;
         // The same holds for JUSTIFIED, and for a description its edition gate refused.

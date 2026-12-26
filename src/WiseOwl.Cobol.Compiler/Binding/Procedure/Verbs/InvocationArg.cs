@@ -13,7 +13,7 @@ using Core = CobolParserCore;
 /// form's arguments "the operands specified within parentheses" of the equivalent
 /// <c>INVOKE … USING arguments</c>, so both must reach the same §2023:14.8 conformance rule with the same
 /// effective passing mode. This record is what lets <c>InvocationArgumentBinder</c> be one body with two thin
-/// front-ends instead of two copies of §2023:14.8.2.3.2/§2023:14.8.2.3.3 (feedback_one_rule_one_place).
+/// front-ends instead of two copies of §2023:14.8.2.3.2/§2023:14.8.2.3.3.
 /// </summary>
 /// <param name="ByValueWritten">The BY VALUE phrase was written (INVOKE only, §2023:14.9.23.2).</param>
 /// <param name="ByReferenceWritten">The BY REFERENCE phrase was written (INVOKE only).</param>
@@ -51,7 +51,7 @@ internal readonly record struct InvocationArg(
     /// has no BY phrase to say it is BY CONTENT, so (like the inline form's bare argument)
     /// it is marked <c>Expression</c>: §2023:14.9.23.3 SR9 cannot make it BY REFERENCE and §2023:14.9.23.4 GR6a 2 implies
     /// BY CONTENT. Written with a phrase, the phrase says so and <c>Expression</c> stays false.
-    /// <para>Each argument is READ alone: an INVOKE by phrase is not transitive (adjudicated not a defect).
+    /// <para>Each argument is read alone: an INVOKE by phrase is not transitive.
     /// The printed §2023:14.9.23.2 figure puts the ellipsis outside the BY REFERENCE / BY CONTENT / BY VALUE brace with no
     /// inner one, so each repetition is <c>[BY phrase] operand</c>, and an argument written without a phrase takes its
     /// mode from its formal (§2023:14.9.23.3 SR14, §2023:14.9.23.4 GR6): in <c>USING BY CONTENT G N</c>, N goes BY

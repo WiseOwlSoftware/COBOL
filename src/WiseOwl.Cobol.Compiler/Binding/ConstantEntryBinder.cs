@@ -21,7 +21,7 @@ using WiseOwl.Cobol.Runtime;
 /// the entry into the unit's symbol table (<c>ConstantNames.cs</c>), and the reference
 /// chokepoints substitute the literal:
 /// <list type="bullet">
-/// <item><c>OperandBinder.FieldOperand</c> / <c>RefExpr</c>, the one dataReference→operand/expression
+/// <item><c>OperandBinder.FieldOperand</c> / <c>ArithmeticExpressionBinder.RefExpr</c>, the dataReference→operand/expression
 /// mappings every verb consumes (MOVE/DISPLAY sources, relations, PERFORM TIMES, arithmetic);</item>
 /// <item><c>PositionBinder.ResolveSubscriptName</c>, subscript positions (§2023:13.10.3 SR2: an integer
 /// constant-name stands where the format specifies an integer);</item>
@@ -61,7 +61,7 @@ using WiseOwl.Cobol.Runtime;
 /// a re-entry is the reported cycle, and a length phrase may measure an item described later
 /// (<see cref="ConstantLengthOperand.LengthOperandItem"/>; the record-order half is <c>DataBinder.EntryOrder.cs</c>). A reference that precedes its
 /// entry is therefore not undefined.</para>
-/// <para>one job per type: this binder declares the entries, binds each in order or on demand and reports a
+/// <para>One job per type: this binder declares the entries, binds each in order or on demand and reports a
 /// cycle; the operand of an entry is evaluated by <see cref="ConstantOperandEvaluator"/> (AS literal-1, AS
 /// arithmetic-expression-1, FROM) and <see cref="ConstantLengthOperand"/> (LENGTH OF, BYTE-LENGTH OF), which it constructs; an
 /// integer constant-name in an <c>integer-n</c> position or a PICTURE repetition is read by <see cref="IntegerOperandConstants"/>
@@ -95,7 +95,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// <summary>The constant entries being evaluated, outermost first: the demand chain a circular reference closes.</summary>
     private readonly List<DeclaredConstant> _constantsInProgress = [];
 
-    /// <summary>Collect every constant entry under <paramref name="scope"/> (a DATA DIVISION, or a method's) BEFORE any
+    /// <summary>Collect every constant entry under <paramref name="scope"/> (a DATA DIVISION, or a method's) before any
     /// of it binds, and every data description entry's place in its section (<see cref="DataBinder.DeclareDataEntryRuns"/>), so a
     /// reference can name an entry that follows it. A method's entries join the method's own table, beside every other
     /// word its data division defines (<c>ConstantNames.DeclareMethodWord</c>; §2023:11.7.4 GR5).</summary>
@@ -231,7 +231,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         // so differ). Determination: "the same" is text-word equality under the one matcher the standard itself
         // defines for comparing written text (§2023:7.2.3.4 GR9c), COPY REPLACING, separators collapse to a space, COBOL
         // words compare without regard to case), so `AS 5` / `AS 05` / `AS +5` are three specifications. The two
-        // entries are compared whichever binds first (an entry may now be bound on demand, out of source order).
+        // entries are compared whichever binds first (an entry may be bound on demand, out of source order).
         // Determination: SR9's "duplicates another constant-name" is read within one source element,
         // a contained program's own declaration shadows a container's GLOBAL constant of the same name
         // (DeclareConstant drops the inherited one), never a cross-element obligation to repeat its specification.
@@ -287,9 +287,9 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// LINKAGE) or of a <c>constantEntry</c> standing in the REPORT SECTION (§2023:13.8.2). Both spell
     /// the same body, so the caller passes the host entry (the diagnostic anchor), the entry's level-number, its
     /// optional name and the body. The entry binds here unless a reference bound it already, or it waits for an
-    /// operand described later (<see cref="BindDeclaredConstant"/>). Produces NO <see cref="DataItem"/> (§2023:13.10.4 GR1/GR3, a constant is a substitution, not storage). The
-    /// COBOL-2002 introduction gate is the VersionConformancePass parse arm (<c>VisitConstantEntryBody</c> →
-    /// constant-entry-2002 → COBOL0900 below 2002), NOT here (the binder stays edition-agnostic, Step E).</summary>
+    /// operand described later (<see cref="BindDeclaredConstant"/>). Produces no <see cref="DataItem"/> (§2023:13.10.4 GR1/GR3, a constant is a substitution, not storage). The
+    /// COBOL-2002 introduction gate is the version conformance pass's <c>DataConstructGate.CheckConstantEntryBody</c>
+    /// (constant-entry-2002, COBOL0900 below 2002), not this method.</summary>
     internal void BindConstantEntry(
         Antlr4.Runtime.ParserRuleContext entry, Core.LevelNumberContext level, Core.DataNameContext? nameCtx,
         Core.ConstantEntryBodyContext body)

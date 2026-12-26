@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 
 /// <summary>A <see cref="BTree"/> read page by page: a walk reads the
 /// nodes it needs, and the tree keeps none past a flush, the prime and alternate trees of an INDEXED file, the record-number
-/// tree of a RELATIVE file, the FREE tree (2.2.1.6 R2), and the TRANSACTIONS, UNDO and HOLDINGS trees of 2.2.1.10.</summary>
+/// tree of a RELATIVE file, the FREE tree, and the TRANSACTIONS, UNDO and HOLDINGS trees of commit control.</summary>
 internal sealed class PagedTree : BTree
 {
     /// <summary>A tree whose root is <paramref name="root"/> (<see cref="PagePointer.None"/>: empty), read page by page.</summary>
@@ -15,7 +15,7 @@ internal sealed class PagedTree : BTree
     /// <summary>The page alone: the node is read again from it when a walk needs it.</summary>
     private protected override BTreeChild Retained(BTreeChild flushed) => new(flushed.Pointer, null);
 
-    /// <summary>Take <paramref name="root"/>, the root the store adopted at a coherent entry (2.2.1.7: another run unit's
+    /// <summary>Take <paramref name="root"/>, the root the store adopted at a coherent entry (another run unit's
     /// statement moved page 2), as this tree's. A cursor positioned under the old root re-seeks from its key at its
     /// next step, so it never walks the superseded path, whose pages that run unit may already have reused.</summary>
     public void Adopt(PagePointer root)

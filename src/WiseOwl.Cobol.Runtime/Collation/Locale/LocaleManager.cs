@@ -81,7 +81,7 @@ public static class LocaleManager
     /// <c>Collation/CLDR/</c> beside the application); the root's own file is not listed. Canonical tags, sorted, distinct.</summary>
     public static IReadOnlyList<string> CldrLocales => Canonical(CldrLocaleLoader.AvailableLocales());
 
-    /// <summary>The locales <see cref="SetLocale"/> accepts BY NAME: the root (""), every CLDR locale, every tailored
+    /// <summary>The locales <see cref="SetLocale"/> accepts by name: the root (""), every CLDR locale, every tailored
     /// locale. Every culture .NET recognizes is selectable too; that set is large, so it is not listed here
     /// (<see cref="LocaleCollationResolver.IsKnownLocale"/> is the rule).</summary>
     public static IReadOnlyList<string> SupportedLocales => [.. new[] { "" }.Concat(CldrLocales).Concat(TailoredLocales).Distinct(StringComparer.Ordinal)];

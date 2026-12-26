@@ -14,7 +14,7 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
 {
     private readonly HashSet<string> _probedNames = new(ExternalizedNames.Comparer);
     /// <summary>Why the probe could not supply a name (a load failure, a module with no registrar, a refused module),
-    /// keyed by <see cref="ProbeKey"/>, the externalized name AND the kind of unit the lookup asked for: a program lookup and a function lookup of one name are two probes with two reasons ("does not carry the
+    /// keyed by <see cref="ProbeKey"/>, the externalized name and the kind of unit the lookup asked for: a program lookup and a function lookup of one name are two probes with two reasons ("does not carry the
     /// program X" is not "does not carry the function X"), and CALL and SET … TO ENTRY, which look up a program the
     /// same way, share one. Appended to the EC-PROGRAM-NOT-FOUND / EC-FUNCTION-NOT-FOUND message by every path that
     /// reports a miss (<see cref="NotLocatedReason"/>), so a module that is present but unusable is diagnosable
@@ -23,7 +23,7 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
 
     /// <summary>Ask the <see cref="Repository.RepositoryLocator"/> for the unit in <see cref="AppContext.BaseDirectory"/> (the
     /// file named after it first, then the directory's index, so a program whose assembly is not named after it is found too),
-    /// read its record BEFORE anything is loaded, refuse a collision or a version skew with its reason, and only then load the
+    /// read its record before anything is loaded, refuse a collision or a version skew with its reason, and only then load the
     /// assembly into the default <see cref="System.Runtime.Loader.AssemblyLoadContext"/> and invoke the <c>EnsureRegistered()</c>
     /// of the registrar the record names, the module's one way in (<see cref="ProgramCatalog.RegisterModule"/>).
     /// <para>Returns true when the module registered <paramref name="name"/> (the caller re-resolves). Every other
@@ -92,7 +92,7 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
     };
 
     /// <summary>The one key of the probe's two per-lookup tables (<see cref="_probedNames"/>, <see cref="_probeFailure"/>):
-    /// the externalized name and the KIND of unit asked for. §2023:8.4.6.3's first paragraph makes a
+    /// the externalized name and the kind of unit asked for. §2023:8.4.6.3's first paragraph makes a
     /// program-name and a function-name different kinds of name, so a probe for one is not a probe for the other.</summary>
     private static string ProbeKey(string name, bool wantFunction) => $"{(wantFunction ? 'F' : 'P')}:{name}";
 

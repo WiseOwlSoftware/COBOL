@@ -26,8 +26,7 @@ public enum EmitFamilyStatus
 public sealed record EmitFamilyRow(EmitFamily Family, string Title, EmitFamilyStatus Status, ImmutableArray<Type> Nodes);
 
 /// <summary>
-/// The construct families, AS DATA: one row per <see cref="EmitFamily"/>, the CIL back ends'
-/// former coverage table moved here and split. A row names the family (its title, which a refusal and the census print), the bound-statement kinds whose lowering opens
+/// The construct families, as data: one row per <see cref="EmitFamily"/>. A row names the family (its title, which a refusal and the census print), the bound-statement kinds whose lowering opens
 /// its scope, and whether <c>auto</c> prints it as IL (<see cref="EmitFamilyStatus"/>). <see cref="Admission"/> reads the statuses, and a program's back-end composition
 /// keys <see cref="EmitFamilyStatuses.Fingerprint"/>. A promotion to <see cref="EmitFamilyStatus.Lowered"/> is one row's status changed; demotion is the change back. The
 /// CIL witnesses (<c>CilWitnesses</c>, <c>CilRefusalWitnesses</c>) prove each family's programs run under both writers as they run under the C# back end. Which code

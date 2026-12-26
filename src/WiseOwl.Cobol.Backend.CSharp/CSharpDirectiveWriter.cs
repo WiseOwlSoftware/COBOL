@@ -9,8 +9,8 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Backend.CSharp;
 
 /// <summary>
-/// The C# printer's directive half: an indentation-aware writer of readable C# source text that adds the line directives
-/// of DESIGN-listing.md section 6.9. <see cref="CSharpPrinter"/> prints the emit tree into this writer, which alone knows what a line is (it reads each with Roslyn's parser) and
+/// The C# printer's directive half: an indentation-aware writer of readable C# source text that adds the <c>#line</c> directives
+/// mapping the text back to the COBOL statements. <see cref="CSharpPrinter"/> prints the emit tree into this writer, which alone knows what a line is (it reads each with Roslyn's parser) and
 /// where a statement's sequence point lies. The generated <c>.cs</c> is directly inspectable: a deliberate design choice (the output is
 /// meant to read like hand-written .NET).
 /// </summary>
@@ -55,9 +55,9 @@ internal sealed class CSharpDirectiveWriter
         _atLineStart = true;
     }
 
-    /// <summary>The roslyn backend's sequence points (behind the backend seam): from here on, every line
+    /// <summary>Turn on the roslyn backend's statement sequence points: from here on, every line
     /// written outside a statement is hidden from a debugger (<c>#line hidden</c>), so the only sequence points of the program are the
-    /// statements' own. The program emitter records it once, after the file's header. Each directive names its file relative to
+    /// statements' own. <see cref="CSharpPrinter"/> calls it once, in the file's header, before the assembly attributes and the namespace. Each directive names its file relative to
     /// <paramref name="documentRoot"/> (<see cref="BackendOptions.DocumentRoot"/>), or by its full path when it is null.</summary>
     public void HideUnmappedLines(string? documentRoot)
     {

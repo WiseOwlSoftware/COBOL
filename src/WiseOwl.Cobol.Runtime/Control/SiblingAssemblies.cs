@@ -7,10 +7,11 @@ using System.Runtime.Loader;
 
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>One meaning of "DEPLOYED" for a module that a CALL names and one whose classes the code names: it is in the application, or in
-/// <see cref="AppContext.BaseDirectory"/>, where <see cref="SiblingModuleProbe"/> looks. The CLR has a narrower one: an application with a <c>.deps.json</c>, or in a single file, has the
-/// assemblies named there and no others, though a COBOL module is beside it. The load context of each module that is registered therefore asks here for what the CLR does not find
-/// (<see cref="AssemblyLoadContext.Resolving"/>), before the CLR answers that there is no such assembly.</summary>
+/// <summary>Gives "deployed" one meaning, both for a module that a CALL names and for a module whose classes the code names: the module is part of
+/// the application, or it is in <see cref="AppContext.BaseDirectory"/>, where <see cref="SiblingModuleProbe"/> looks. The CLR's own meaning is
+/// narrower: an application with a <c>.deps.json</c>, or one published as a single file, has the assemblies named there and no others, even when a
+/// COBOL module is beside it. So the load context of each registered module asks this class for an assembly the CLR does not find
+/// (<see cref="AssemblyLoadContext.Resolving"/>), before the CLR reports that there is no such assembly.</summary>
 internal static class SiblingAssemblies
 {
     private static readonly ConditionalWeakTable<AssemblyLoadContext, object> Served = [];

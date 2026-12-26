@@ -14,11 +14,11 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <see cref="FlagDirectiveProcessor"/>, <see cref="CobolWordsDirectiveProcessor"/>,
 /// <see cref="LeapSecondDirectiveProcessor"/>) is a handler that takes the directives of its own word from here, owning
 /// only that word's syntax, gating and events, and <see cref="Consume"/>s each line it owns.
-/// <para>A consumed line is blanked, never deleted (hazard H3: every stage's event lines are the parser's token lines, so
+/// <para>A consumed line is blanked, never deleted (every stage's event lines are the parser's token lines, so
 /// the line count of the text is fixed from the end of COPY onward). That is this type's invariant, held by construction
 /// (no stage holds the text, so no stage can change its line count) rather than a guard after each stage. A consumed line
 /// is no directive to a later handler, as the blank line it is.</para>
-/// <para>The handlers' ORDER is the pipeline's (<c>TextStages.Preprocess</c>): the sites and the PUSH/POP program first, the
+/// <para>The handlers' order is the pipeline's (<c>TextStages.Preprocess</c>): the sites and the PUSH/POP program first, the
 /// TURN, PROPAGATE, REF-MOD-ZERO-LENGTH and flag toggles over them, COBOL-WORDS after the DEFINE timeline, and LEAP-SECOND
 /// after the comment-entry decision, which rewrites carried lines and so is read anew (<see cref="Read"/> of its result).</para>
 /// </summary>
@@ -102,7 +102,7 @@ public sealed class DirectiveLines
         int k = Array.BinarySearch(_directives, directive, IndexOrder.Instance);
         if (k < 0 || _consumed[k]) throw new InvalidOperationException($"DirectiveLines: line {directive.Line} is not an unconsumed directive line");
         _consumed[k] = true;
-        Lines[directive.Index] = "";   // blank, never delete: line-count preserving (hazard H3)
+        Lines[directive.Index] = "";   // blank, never delete: line-count preserving
         _current = null;
     }
 

@@ -18,23 +18,24 @@ namespace WiseOwl.Cobol.Cli;
 /// lockstep (the worker reads the next request only after it has written the answer to the last):
 /// request <c>{"args": [...], "cwd": "...", "env": {...}}</c> and answer <c>{"exit": N, "stdout": "&lt;base64&gt;", "stderr": "&lt;base64&gt;"}</c>.
 /// The two output streams travel as bytes, so what the harness reads is exactly what a cold <c>cobol</c> process writes to its redirected
-/// pipes. A line that is not a request is answered with exit status <see cref="UsageExitCode"/> and a message on standard error; the worker
-/// ends at the end of its standard input.</para>
-/// <para><b>what one request is.</b> <c>args</c> are the arguments a cold <c>cobol</c> process would get, after its program name, and are parsed
+/// pipes. A request may also carry <c>"limit"</c>, the most bytes each output stream may hold, and an answer <c>"refused"</c> (why the request
+/// was not served) or <c>"overflowed"</c> (an output passed the limit). A line that is not a request is answered with exit status
+/// <see cref="UsageExitCode"/> and a message on standard error; the worker ends at the end of its standard input.</para>
+/// <para><b>What one request is.</b> <c>args</c> are the arguments a cold <c>cobol</c> process would get, after its program name, and are parsed
 /// by <see cref="Program.Parse"/>, the one route of every verb: the exit status and both streams are those of <c>cobol &lt;args&gt;</c> started in
 /// <c>cwd</c> with exactly <c>env</c> as its environment (absent: the environment this worker was started with). The two process-global inputs
 /// the compiler reads, the working directory and the environment, are set for the request and restored after it
-/// (<see cref="Isolation"/>); the compiler reads them through <c>CompilationInputs</c> and nowhere else. Requests run serially, so one request's
+/// (<see cref="Isolation"/>); the front end and binder read them through <c>CompilationInputs</c>. Requests run serially, so one request's
 /// state is never visible to another; parallelism is more workers, never more threads in one.</para>
-/// <para><b>what a request cannot change.</b> The .NET runtime reads some variables once, when the process starts, and caches what it read:
+/// <para><b>What a request cannot change.</b> The .NET runtime reads some variables once, when the process starts, and caches what it read:
 /// <c>TZ</c> (<c>TimeZoneInfo.Local</c> on Linux), <c>LANG</c> and the other locale variables (the initial culture), and the <c>DOTNET_*</c>
 /// settings (<c>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT</c>). A request's <c>env</c> sets them for its compile's own reads but cannot change what the
 /// runtime cached, so a request whose values of these differ from the worker's start environment is not the cold command's. run.py starts its
 /// workers in, and sends every request, one base environment (its own, plus the adapter's <c>WISEOWL_COBOL_*</c> and per-file names), so the
 /// two agree there.</para>
-/// <para><b>what is not served.</b> <c>--run</c> (the compiled program would inherit the worker's protocol pipes: the harness runs a compiled program
+/// <para><b>What is not served.</b> <c>--run</c> (the compiled program would inherit the worker's protocol pipes: the harness runs a compiled program
 /// as its own process) and a nested <c>serve</c>; each is answered with <see cref="UsageExitCode"/>, never run.</para>
-/// <para><b>crash and hang.</b> A request that kills this process or never answers ends only itself: the harness sees the pipe close or its own
+/// <para><b>Crash and hang.</b> A request that kills this process or never answers ends only itself: the harness sees the pipe close or its own
 /// hang guard fire, replaces the worker and reports that one compile as having crashed or hung (run.py: no verdict, exactly the verdict a cold
 /// crash or hang gets). A fault the compiler can report (an exception of a compiler pass) is caught by <see cref="Program.RunGuarded"/> as in
 /// every verb and answered with exit status <see cref="Program.InternalErrorExitCode"/>.</para>
@@ -106,7 +107,7 @@ internal static class CompileWorker
     }
 
     /// <summary>The one place the worker sets the process's console writers: <c>cobol serve</c>
-    /// IS its process, entered only through <see cref="Program.Parse"/> from the CLI's <c>Main</c>, so the console is its own to route.</summary>
+    /// is its process, entered only through <see cref="Program.Parse"/> from the CLI's <c>Main</c>, so the console is its own to route.</summary>
     private static void RouteConsole(TextWriter output, TextWriter error)
     {
         Console.SetOut(output);
@@ -181,7 +182,7 @@ internal static class CompileWorker
             base.Write(buffer, offset, count);
         }
 
-        // MemoryStream's span overload forwards a derived type's writes to the array overload; this one only has to reach it.
+        // The span overload is routed to the array overload, so no write gets past the limit.
         public override void Write(ReadOnlySpan<byte> buffer) => Write(buffer.ToArray(), 0, buffer.Length);
 
         public override void WriteByte(byte value) => Write([value], 0, 1);

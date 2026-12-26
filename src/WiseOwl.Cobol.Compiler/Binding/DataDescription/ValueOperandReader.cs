@@ -20,7 +20,7 @@ internal sealed class ValueOperandReader(DataBinder host) : DataDescriptionPart(
     /// constant-name substitutes its literal's raw text (§2023:13.10.3 SR2 / §2023:13.10.4 GR1, a VALUE operand is a
     /// literal position); any other operand keeps its source text, numeric literals normalized to dot-decimal
     /// (ISO §2023:12.3.7.4 GR14a).
-    /// <para>NULL when the operand is not a literal position at all (<see cref="IsLiteralValueOperand"/> said
+    /// <para>Null when the operand is not a literal position at all (<see cref="IsLiteralValueOperand"/> said
     /// so and <see cref="ReportNonLiteralValueOperand"/> has reported it): the caller stores no value, so the
     /// unreadable operand never reaches the emitter. A last arm of an
     /// unconditional <c>op.GetText()</c> would promote an undefined word to an alphanumeric literal of its
@@ -35,7 +35,7 @@ internal sealed class ValueOperandReader(DataBinder host) : DataDescriptionPart(
         LiteralPosition? position = null, WrittenReference? word = null)
     {
         word ??= BareValueOperandWord(op);
-        // The literal-position screen (§2023:13.18.63.2, every format writes literal-n), asked BEFORE any folding so
+        // The literal-position screen (§2023:13.18.63.2, every format writes literal-n), asked before any folding so
         // a rejected operand draws exactly one diagnostic and the ConcatFolder is never entered for it.
         if (!IsLiteralValueOperand(op, word)) { ReportNonLiteralValueOperand(op, word, where, position); return null; }
         string text = op.nonNumericLiteral()?.concatenationExpression() is { } ce
@@ -52,8 +52,8 @@ internal sealed class ValueOperandReader(DataBinder host) : DataDescriptionPart(
             ? rawAll
             // A constant-name substitutes its literal as written and that literal then takes the path the written
             // literal takes (§2023:13.10.4 GR1 "as if literal-1 … were written"): `VALUE K` where
-            // `K CONSTANT AS 1,5` under DECIMAL-POINT IS COMMA normalizes exactly as `VALUE 1,5` does. Asked BEFORE
-            // the symbolic-character, as every other literal-position reader asks it (ConcatFolder.FoldTerm,
+            // `K CONSTANT AS 1,5` under DECIMAL-POINT IS COMMA normalizes exactly as `VALUE 1,5` does. Asked before
+            // the symbolic-character, as every other literal-position reader asks it (ConcatFolder.Classify,
             // LiteralOperandBinder.LiteralAliasOf): a symbolic-character a containing element declares yields to the
             // element's own constant-name of the spelling (§2023:8.4.6.1), and its resolution records
             // a §2023:8.3.2.2 use. In one element the two cannot coexist (COBOL2692), so the order decides nothing there.
@@ -86,29 +86,29 @@ internal sealed class ValueOperandReader(DataBinder host) : DataDescriptionPart(
             // requires to be declared in SYMBOLIC CHARACTERS, or Format 6 over a constant-name literal-1 (§2023:13.10.3
             // SR2). Every other alternative (a quotedLiteral, a concatenation
             // expression, ALL literal-1, and the keyword figuratives ZERO / SPACE / HIGH-VALUE / LOW-VALUE / QUOTE)
-            // is a literal by shape. The predefined NULL is NOT: it is an identifier (§2023:8.4.3.1.2 Format 8), and
+            // is a literal by shape. The predefined NULL is not: it is an identifier (§2023:8.4.3.1.2 Format 8), and
             // §2023:8.4.3.10.3 SR1 names no VALUE clause among the places it may be written: counting it a literal here would store LOW-VALUE for `PIC X VALUE NULL`.
             return nn.predefinedNull() is null
                 && (nn.figurativeConstant()?.cobolWord()?.GetText() is not { } symWord
                 || _d.SpecialNames.NamesSymbolic(symWord) || Symbols.Identify(nn.figurativeConstant().cobolWord(), NameClasses.Constant, report: false) is not null);
         // §2023:8.3.3.3.2 SR2 makes a written sign part of the numeric literal (one sign, as its leftmost
-        // character) so `VALUE -9999` is literal-1, while `--5`, `+-5` and `- 5` are no literal at all (stripping ANY number of signs would let `VALUE --5` reach the C# backend as a
+        // character) so `VALUE -9999` is literal-1, while `--5`, `+-5` and `- 5` are no literal at all (stripping any number of signs would let `VALUE --5` reach the C# backend as a
         // decrement operator, CS1059). The one §2023:8.3.3.3.2 reading, SoleOperand.NumericLiteral, decides it. The
-        // figurative ZERO is a literal only UNSIGNED: a sign belongs to a numeric literal, never to a figurative.
+        // figurative ZERO is a literal only unsigned: a sign belongs to a numeric literal, never to a figurative.
         var u = op.unaryExpression();
         if (WiseOwl.Cobol.Frontend.Expressions.SoleOperand.NumericLiteral(u) is not null
             || u?.addOp() is null && u?.primaryExpression()?.ZERO_ARITH() is not null) return true;
         // A word: the only names a literal position admits are a constant-name (§2023:13.10.3 SR2) and a
         // symbolic-character (§2023:8.3.3.6.2 Format 7). The lookup takes the operand through
         // BareValueOperandWord (the same accessor the two substituting readers use) so the predicate and the
-        // readers cannot diverge. That is load-bearing for the SIGNED shape: rule 2's sign belongs to a numeric
-        // literal, so `VALUE -K` (K a constant-name) is a sign applied to a NAME and is no literal at all; a
-        // sign-stripping lookup here would have called it a literal while ConstantValueRawText, which does not
-        // strip, still falls through, re-opening the very sink the screen closes, on `-K` instead of `K`.
+        // readers cannot diverge. That is load-bearing for the signed shape: rule 2's sign belongs to a numeric
+        // literal, so `VALUE -K` (K a constant-name) is a sign applied to a name and is no literal at all; a
+        // sign-stripping lookup here would call it a literal while ConstantValueRawText, which does not
+        // strip, falls through, re-opening the very sink the screen closes, on `-K` instead of `K`.
         return word is { } written && (_d.Constants.ConstantOf(written) is not null || _d.SpecialNames.NamesSymbolic(written));
     }
 
-    /// <summary>The bare (unqualified, unsubscripted, UNSIGNED) word reference a VALUE operand reduces to, or
+    /// <summary>The bare (unqualified, unsubscripted, unsigned) word reference a VALUE operand reduces to, or
     /// null: the one accessor for "which word does this operand name", shared by
     /// <see cref="IsLiteralValueOperand"/>, <see cref="ReportNonLiteralValueOperand"/>,
     /// <see cref="SymbolicValueRawText"/> and <c>ConstantValueRawText</c> (one sole-child walk, not one per reader). Any operator or suffix on the way down makes the operand a
@@ -130,19 +130,19 @@ internal sealed class ValueOperandReader(DataBinder host) : DataDescriptionPart(
 
     /// <summary>The <c>[ IN alphabet-name-1 ]</c> phrase of a condition-name VALUE clause (ISO §2023:13.18.63.2 formats
     /// 3 and 5), as (the alphabet-name written, the operand node that spelled it), or (null, null) when the clause
-    /// has none. The operand is non-null only for the IN-OMITTED spelling, which the caller must then skip as a
+    /// has none. The operand is non-null only for the IN-omitted spelling, which the caller must then skip as a
     /// literal.
-    /// <para><c>IN</c> Is an optional word. Neither format underlines it (PDF p546 / folio 516), so §2023:5.2.3
+    /// <para><c>IN</c> is an optional word. Neither format underlines it (PDF p546 / folio 516), so §2023:5.2.3
     /// makes <c>88 MID VALUE "A" THRU "Z" AL</c> conforming. The grammar cannot see that spelling: §2023:13.10.3 SR2
-    /// lets a constant-name stand wherever a format writes a literal, so a bare trailing word is by POSITION one
-    /// more literal-2, and the operand loop takes it. The SYMBOL decides it: ISO §2023:8.3.2.2 ("a given
+    /// lets a constant-name stand wherever a format writes a literal, so a bare trailing word is by position one
+    /// more literal-2, and the operand loop takes it. The symbol decides it: ISO §2023:8.3.2.2 ("a given
     /// user-defined word may be used as only one type of user-defined word"; its exceptions pair constant-names
-    /// with data-names, never with alphabet-names), so a LAST operand that is a bare word naming a declared
+    /// with data-names, never with alphabet-names), so a last operand that is a bare word naming a declared
     /// alphabet is the phrase, and any other word keeps its literal-position reading (and its COBOL1639 when
     /// it names nothing). The EVALUATE range-expression prints the same phrase, and there the grammar can decide
     /// it by position (<c>valueRange</c>); <c>TrailingInPhraseDriftTests</c> pins the two together.</para>
     /// <para>A lone operand is never peeled: the clause needs a literal-2 before the phrase.</para>
-    /// <para>and the in spelling has the same ambiguity the EVALUATE arm has: over a
+    /// <para>The IN spelling has the same ambiguity the EVALUATE arm has: over a
     /// constant-name operand (<c>VALUE "M" THRU K IN AL</c>) the greedy qualification loop takes <c>IN AL</c> as
     /// a qualifier of K, and the clause's own <c>IN</c> is never parsed. A trailing <c>IN word</c> suffix naming a
     /// declared alphabet is the phrase by the same §2023:8.3.2.2 argument; <c>LastWord</c> is then the last operand's word
@@ -169,9 +169,9 @@ internal sealed class ValueOperandReader(DataBinder host) : DataDescriptionPart(
     }
 
     /// <summary>The report for a VALUE operand that occupies a literal position and is not a literal:
-    /// the data-division arm of the R30 "a word that names nothing" chokepoint, which
-    /// <c>ReferenceResolver.Resolve</c> closes for the PROCEDURE DIVISION and which the VALUE clause never
-    /// entered because it resolves its own operands.
+    /// the data-division arm of the "a word that names nothing" chokepoint, which
+    /// <c>ReferenceResolver.Resolve</c> closes for the PROCEDURE DIVISION; the VALUE clause resolves its own operands
+    /// and so reports here.
     /// <list type="bullet">
     /// <item>A bare word (including the <c>ALL symbolic-character-1</c> figurative) draws
     /// <c>COBOL1639</c>: the position admits a constant-name or a symbolic-character, and the word is
@@ -214,16 +214,16 @@ internal sealed class ValueOperandReader(DataBinder host) : DataDescriptionPart(
                 position.Format(Edition.Edition));
             return;
         }
-        // The BARE-word arm only (the same accessor the predicate used): a SIGNED or suffixed operand is not a
+        // The bare-word arm only (the same accessor the predicate used): a signed or suffixed operand is not a
         // word in a literal position at all (§2023:8.3.3.3.2 SR2's sign belongs to a numeric literal) so it
         // falls to the general-format verdict below, which quotes the operand as written.
         if (written is { IsBareWord: true, Head: { } bare } && bare.GetText() is var word)
         {
             // A constant entry refused where it is written declares no constant: the operand is that refusal's cascade.
             if (Symbols.Constants.IsRefusedConstantName(word) && Edition.NoteCauseReportedAtEntry(Symbols.Constants.DeclaredEntriesOf(word))) return;
-            // A POSITIVE hint only: ByName carries the data items bound so far, so its silence is not evidence
-            // that the name is undeclared (a later sibling is not registered yet), the verdict above never
-            // depends on it (feedback_verdict_evidence_invariant).
+            // A positive hint only: the name table carries the data items bound so far, so its silence is not evidence
+            // that the name is undeclared (a later sibling is not registered yet), and the verdict never
+            // depends on it.
             string hint = Symbols.DataNames.HasBoundDataName(word)
                 ? $" ('{word}' is declared as a data item; a data item is not a literal.)" : "";
             Edition.Error(DiagnosticArms.UndefinedReference.NotLiteralOnlyWordsLiteralPosition, where, position.Operand, word,
@@ -245,8 +245,8 @@ internal sealed class ValueOperandReader(DataBinder host) : DataDescriptionPart(
     /// <summary>The raw literal text a VALUE-clause constant-name operand substitutes (§2023:13.10.3 SR2, a VALUE
     /// operand is a literal position; §2023:13.10.4 GR1, "as if [the] literal were written"), or null when the
     /// operand is not a bare constant-name reference. The raw-text form feeds the existing VALUE data path
-    /// (ValidateValueCategory → FieldEmitter → ValueInitializer), which stores raw literal text and decodes at
-    /// emit time: the ConcatFolder RawText precedent.</summary>
+    /// (ValidateValueCategory → ValueInitializer), which stores raw literal text and decodes at
+    /// emit time, as <c>ConcatFolder</c>'s RawText does.</summary>
     private string? ConstantValueRawText(WrittenReference? word) =>
         // A word operand parses through the unaryExpression spine to a bare dataReference:
         // BareValueOperandWord is the one walk (any operator or suffix makes the operand a

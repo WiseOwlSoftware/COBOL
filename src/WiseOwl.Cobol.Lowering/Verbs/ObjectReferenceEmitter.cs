@@ -26,8 +26,8 @@ internal sealed class ObjectReferenceEmitter(EmitContext ctx, OtherModules modul
                 "INVOKE NULL → EC-OO-NULL (§2023:14.9.23.4 GR5)")];
     }
 
-    /// <summary>SET Format 5 (D-U7; §2023:14.9.39.4 GR9/GR10): copy the one sender reference into each target in
-    /// order. The cast renders total: conformance was bind-checked (0867), and C# reference conversions
+    /// <summary>SET Format 5 (§2023:14.9.39.4 GR9/GR10): copy the one sender reference into each target in
+    /// order. The cast renders total: conformance was bind-checked (COBOL0867), and C# reference conversions
     /// cover the widening directions (typed→universal, subclass→base, null, this).</summary>
     public ImmutableArray<EmitStmt> EmitSetObjectRef(BoundSetObjectRef s)
     {

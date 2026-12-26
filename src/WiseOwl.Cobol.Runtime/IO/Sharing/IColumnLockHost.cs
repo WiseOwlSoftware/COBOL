@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// OUTPUT probe the truncation; the columns carry the rest: what a share mode cannot say, that an INPUT opener owes writes
 /// (<see cref="FileLockPosture.WhenOwedWritesAreAdmitted"/>).</item>
 /// </list>
-/// <para>the contract every host keeps, written once: the column is published BEFORE the others are tested,
+/// <para>the contract every host keeps, written once: the column is published before the others are tested,
 /// and a holder never reports itself as another, so two OPENs at the same instant cannot both pass, whichever completes its
 /// publication second finds the first. A refusal or an unavailable lock leaves nothing published. Every host derives from
 /// <see cref="ColumnLockProtocol"/>, the one implementation of <see cref="Establish"/>, and supplies only its primitives (a

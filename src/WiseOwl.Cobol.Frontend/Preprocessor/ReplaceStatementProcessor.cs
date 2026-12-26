@@ -23,7 +23,7 @@ internal static class ReplaceStatementProcessor
     /// (format 1 <c>REPLACE [ALSO] operands… .</c>, format 2 <c>REPLACE [LAST] OFF .</c>), and fed to the
     /// <see cref="ReplaceStates"/> machine of §2023:7.2.4.4 GR4-GR7. The text between two REPLACE statements
     /// is replaced by the operands of the statement active there (GR8 "begins with the text immediately following the
-    /// REPLACE statement"). Mapped: a REPLACE statement's own text vanishes from the resultant text, the
+    /// REPLACE statement"). In the returned mapped text a REPLACE statement's own text vanishes, the
     /// kept text keeps its origins, and a replacement's lines take the origin of the line its match started on.
     /// <para>A non-pseudo-text operand draws COBOL1641: REPLACE's operands were never literals in any
     /// ISO edition (§2023:7.2.4.2; §2023:7.2.4.3 SR7). <paramref name="edition"/> gates the ALSO and LAST phrases at their introducing edition (constructs row

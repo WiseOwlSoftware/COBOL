@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <param name="Clause">The clause number, exactly as <c>scripts/spec/cite.py --check</c> takes it.</param>
 /// <param name="Citation">The citation as it appears in the shipped diagnostic: clause plus printed ordinal.</param>
 /// <param name="RuleText">A verbatim span of the printed rule, long enough to identify it. The drift test asserts
-/// this span is inside <paramref name="Clause"/>'s own region of <c>specs/ISO_COBOL_2023.md</c>, so an inherited or
+/// this span is inside <paramref name="Clause"/>'s own region of the 2023 standard's text, so an inherited or
 /// drifted clause number turns a test red instead of shipping.</param>
 /// <param name="ScreenedOn">The SET of file kinds this rule is in force over. For a rule stated inside a format
 /// it is exactly that format's own kind (a RECORD KEY rule screens indexed files); for §2023:12.4.5.2 SR8/SR9 it is

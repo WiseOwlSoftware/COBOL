@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// <summary>
 /// Walks a (canonically ordered) UTF-16 text and yields its collation elements one at a time: the UTS #10 S2
 /// "produce array" step, streamed. Which mapping each step of the text takes (S2.1: code point decoding, the
-/// LONGEST-MATCH contraction lookup including the discontiguous match over unblocked following non-starters,
+/// longest-match contraction lookup including the discontiguous match over unblocked following non-starters,
 /// S2.1.1-S2.1.3) is the one <see cref="ContractionWalker"/>'s; this type fetches what that mapping is (S2.2):
 /// explicit mappings and expansions, Hangul syllable decomposition into conjoining jamo, and the computed implicit
 /// weights of everything the table does not list. Allocation-free except in the discontiguous-match case, where the

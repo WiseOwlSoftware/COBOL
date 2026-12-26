@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// One METHOD definition as A C# METHOD (ISO §2023:11.7): its signature by the one method ABI (<see cref="OoSignatureNodes"/>), its activation (the match, the
+/// One METHOD definition as a C# method (ISO §2023:11.7): its signature by the one method ABI (<see cref="OoSignatureNodes"/>), its activation (the match, the
 /// stack, the external items, the module frame, the LINKAGE and LOCAL-STORAGE roots as locals), its statements in a dispatcher of its own, and what it hands back. One instance per
 /// class half, over the half's collaborators.
 /// </summary>
@@ -28,13 +28,14 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
     /// argument's carrier, area and presence flag (<see cref="OoSignatureNodes"/>) and occupies the argument's storage
     /// (§2023:14.2.3 GR8), a resident formal through its carrier, an area formal laid over the argument's
     /// cell; the other LINKAGE/LOCAL-STORAGE roots are locals (LOCAL-STORAGE re-initializes each activation, §2023:8.6.4), the
-    /// method's paragraph slice is a LOCAL-FUNCTION dispatcher (<c>__MDispatch</c>, it captures the locals by
-    /// reference, so PERFORM recursion and the implicitly-RECURSIVE method rule, §12032/:12032, are structural), and
-    /// the RETURNING local is the C# return value (§2023:14.9.23.4 GR8). D7: <c>virtual</c> by default. The exit-bounded
-    /// slice is the trap-#4 guard.
-    /// </summary>
-    /// <para>With <paramref name="superTarget"/> the body renders under that NON-virtual name instead, a SUPER target
+    /// method's paragraph slice is a local-function dispatcher (<c>__MDispatch</c>, it captures the locals by
+    /// reference, so PERFORM recursion and the implicitly recursive method rule, §2023:8.6.6, are structural), and
+    /// the RETURNING local is the C# return value (§2023:14.9.23.4 GR8). The method is <c>virtual</c> by default
+    /// (<see cref="MethodSlotEmitter.SlotOf"/>). The dispatcher covers only the method's own slice of the class's pc space, so execution cannot
+    /// run into another method's paragraphs.
+    /// <para>With <paramref name="superTarget"/> the body renders under that non-virtual name instead, a SUPER target
     /// (<see cref="OoClassSymbol.SuperTargets"/>), and the method's slot is <see cref="MethodSlotEmitter.SuperTargetSlot"/>.</para>
+    /// </summary>
     public MethodDecl EmitMethod(BoundProgram bound, OoMethodSymbol m, BoundMethod boundMethod, DataEmitter fields, MethodRecord? record,
         string? superTarget = null)
     {
@@ -68,7 +69,7 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
         // A variable-length group's carrier has the length the invoking element gave it, which this method's may differ from (§2023:9.3.8.2.3).
         EmitStmt StoreCarrier(OoFormal f, EmitExpr value) => OoSignatureNodes.VarGroupCarried(f.Item) ? b.Do(b.Call(RuntimeRefs.VarGroupConversion.StoreBack, null, Carrier(f), value)) : b.Do(b.Call(RuntimeRefs.ManagedPointer_1.set_Value.On(OoSignatureNodes.FormalCrossingType(f.Item)), Carrier(f), value));
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        // The METHOD is its own source element: its declaratives, handlers,
+        // The method is its own source element: its declaratives, handlers,
         // automatic propagation, header RAISING census and formals are in force for its whole body, over the class half's,
         // and the end of this block restores the half's by construction (ElementEmissionScope.OfMethod).
         using var methodElement = ctx.EnterElement(ElementEmissionScope.OfMethod(ctx.Element, m, boundMethod, bound));
@@ -84,26 +85,26 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
         // precedes d). Here, in the body, for the reason the frame push below is: a method is reached by a typed direct
         // call, by __CobolInvoke and by an inline invocation, and this is the one place all three pass through.
         body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ActivationStack.RequireForMethod, null, methodName, className)), "§2023:14.9.23.4 GR7 b) — the activation's stack"));
-        // §2023:14.9.23.4 GR7d BEFORE e): the external items are checked as part of the activation attempt, so a
+        // §2023:14.9.23.4 GR7d before e): the external items are checked as part of the activation attempt, so a
         // violation leaves before control is transferred, no module-stack frame, no storage seeded, no statement
         // run ("the method invocation is not successful").
         if (ExternalDescriptionEmitter.MethodExternalCheck(ctx, b, m) is { } extCheck)
             body.Add(b.Commented(b.Do(extCheck), "§2023:14.9.23.4 GR7 d) — the method activation's §2023:14.8.4 external-item check"));
-        // The METHOD is a runtime element and must appear on the MODULE-NAME STACK.
+        // The method is a runtime element and must appear on the MODULE-NAME STACK.
         // §2023:15.65.4 RV5 names the four activation mechanisms outright ("This may be by a CALL statement, an
         // INVOKE statement, a function reference, or an inline invocation") so inside a method ACTIVATING returns the
         // invoker, CURRENT the class and STACK the full chain.
         // The push is here, not at the INVOKE site, because a method is reached by a typed direct call, by the
         // universal __CobolInvoke switch, and by an inline invocation: one mechanism, not three arms.
         // Frame = (method name, declaring class as the compilation unit's outermost element, not nested), so
-        // r7 CURRENT yields the class, r5 ACTIVATING the invoker, and r9 STACK the full chain.
+        // CURRENT yields the class, ACTIVATING the invoker, and STACK the full chain (§2023:15.65.4).
         var stack = b.NewLocal("__ms", RuntimeRefs.Types.ModuleStack);
         EmitExpr Stack() => b.Load(b.LocalAt(stack));
         body.Add(b.LocalDecl(stack, b.Call(RuntimeRefs.CobolModule.get_Stack, null)));
         body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ModuleStack.PushMethod, Stack(), methodName, className,
                 b.Constant(new PrimitiveType(Primitive.Int32), ctx.Data.DialectLevel))),
             "§2023:15.65.4 RV5 — INVOKE is an activation; §2023:8.6.6: a method is always recursive"));
-        // The METHOD's own OPTIONS and LOCAL-STORAGE roots govern its LOCAL-STORAGE initial state:
+        // The method's own OPTIONS and LOCAL-STORAGE roots govern its LOCAL-STORAGE initial state:
         // §2023:13.6.4 GR2 sends LOCAL-STORAGE to §2023:11.9.10, whose GR2 applies the OPTIONS INITIALIZE clause of the source
         // element, this method's own OPTIONS paragraph, else the class's (§2023:11.9.4 GR1), to "the storage allocated
         // for" the sections it names. The class half's data model carries the class-level clause only and no method
@@ -112,13 +113,13 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
         var methodOptions = m.MethodOptions is { } own ? ctx.Options.Push(own) : (Scoped<OptionsModel>.RestoreScope?)null;
         var savedActivationRoots = ctx.ActivationLocalRoots;
         ctx.ActivationLocalRoots = m.Binding!.LocalRoots;
-        // The per-ACTIVATION data-pointer members: save the activator's, start this activation
+        // The per-activation data-pointer members: save the activator's, start this activation
         // fresh, and restore in the activation's finally, so a recursive INVOKE on the same object neither
         // inherits nor clobbers its caller's based address or LOCAL-STORAGE cell (§2023:8.6.4; §2023:8.6.5).
         var ptrSeeds = ObjectCellEmitter.ActivationPointerSeeds(ctx, b, tree.Self, ctx.Data, [.. m.Binding!.LocalRoots, .. m.Binding!.LinkageRoots, .. m.Binding!.Temporaries]).ToList();
         var (ptrEntry, ptrExit) = ActivationPointerSeed.Around(b, ptrSeeds);
         body.AddRange(ptrEntry);
-        // An AREA formal's carrier is its class's data-address pointer, one of the seeds above (FormalCarrier.AreaPointerName).
+        // An area formal's carrier is its class's data-address pointer, one of the seeds above (FormalCarrier.AreaPointerName).
         EmitPlace AreaPointer(OoFormal f) => (ptrSeeds.FirstOrDefault(s => s.Member.Name == f.AreaPointerClrName)
             ?? throw new InvalidOperationException($"OO method: the area formal '{f.Item.CobolName}' has no per-activation data-address pointer '{f.AreaPointerClrName}'")).At(b);
         EmitExpr Fresh(OoFormal f) => b.Unary(UnaryOp.Not, new ConditionNodes(b).ReferenceEquals(b.Load(AreaPointer(f)), Area(f)));
@@ -143,14 +144,13 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
         // initial state instead, and §2023:14.9.23.4 GR10 makes any content a reference observes undefined.
         foreach (var root in m.Binding!.LinkageRoots)
         {
-            // A Tier-A (alias) view root forwards to its canonical's field, no local (symmetry with
-            // BuildPhysicals; M2-OO-1h review C).
+            // A Tier-A (alias) view root forwards to its canonical's field, so it has no local.
             if (root.IsAliasView) continue;
             var formal = m.Binding!.Formals.FirstOrDefault(f => ReferenceEquals(f.Item, root));
             // A formal occupies its argument's storage (ISO §2023:14.2.3 GR8: "If the argument is passed by reference, the
             // activated runtime element operates as if the formal parameter occupies the same storage area as the
             // argument", the method arm). A resident formal reads and writes through the argument's
-            // carrier on every access (its local is the carrier, OoFormal.Carrier); an AREA formal's description is laid
+            // carrier on every access (its local is the carrier, OoFormal.Carrier); an area formal's description is laid
             // over the argument's own cell, so a second formal passed the same argument, the activating element's own
             // references and a callback all see every store at once. Only an argument with no cell area (BY CONTENT,
             // a BY VALUE formal, storage that is not a cell) gives an area formal a fresh cell, filled here from the
@@ -216,8 +216,8 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
         }
         foreach (var root in m.Binding!.LocalRoots)
         {
-            if (root.IsAliasView) continue;   // Tier-A view → no local (review C)
-            if (MethodBackingDecl(fields, root) is { } backing)   // Tier-B canonical → the character area local (M2-OO-1h step 3)
+            if (root.IsAliasView) continue;   // Tier-A view → no local
+            if (MethodBackingDecl(fields, root) is { } backing)   // Tier-B canonical → the character area local
             {
                 activation.Add(RootLocal(b, LocalRootSegment.ForArea(backing.Local, null), SeedNodes.Area(b, backing.Init),
                     $"LOCAL-STORAGE Tier-B REDEFINES backing for {root.CobolName} (§2023:8.6.4)"));
@@ -228,7 +228,7 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
                 $"LOCAL-STORAGE {root.CobolName} — re-initialized each activation (§2023:8.6.4)"));
         }
         ctx.ActivationLocalRoots = savedActivationRoots;
-        // A method local/LINKAGE table's INDEXED BY cell is a per-activation local (§2023:8.6.4; M2-OO-1h step 4):
+        // A method local/LINKAGE table's INDEXED BY cell is a per-activation local (§2023:8.6.4):
         // the method's own cell (§2023:11.7.4 GR5), reset to 1 each activation, never the shared class index field.
         foreach (var root in m.Binding!.LocalRoots.Concat(m.Binding!.LinkageRoots))
             foreach (var idx in IndexDeclaration.Under(root))
@@ -237,18 +237,18 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
                 tree.Places.Declare(new IndexCellLocal(idx.Cell), cell);
                 activation.Add(b.Commented(b.LocalDecl(cell, b.Constant(Long, 1L)), $"INDEX-NAME {idx.Name} (LOCAL/LINKAGE table cell, §2023:8.6.4)"));
             }
-        // The METHOD is its own selection scope (design SSOT §9.10). §2023:14.9.49.4 GR3 selects
+        // The method is its own selection scope. §2023:14.9.49.4 GR3 selects
         // over "the USE statements in the source element" and GR4 a) makes that the element containing the
         // raising statement: this method. So the per-unit selection state is set to this method's for the
         // duration of its body and restored after: its USE declaratives (§2023:14.2.2 SR10 admits them in a method
         // definition) and/or its Format-3 PERFORM handlers (whose pc-ranges were appended to the class pc space;
-        // F3HandlerBasePc is the CLASS handler base, HandlerUseId = DeclCount + (pc − base)). A method with
+        // F3HandlerBasePc is the class's handler base, HandlerUseId = DeclCount + (pc − base)). A method with
         // neither keeps no selection machinery.
         var mDecls = boundMethod.Declaratives;
         bool methodF3 = m.Binding!.HandlerCount > 0;
         bool methodSelects = methodF3 || mDecls.Count > 0;
         // BY REFERENCE copy-out (§2023:14.2.3 GR8). A Tier-B REDEFINES canonical's storage is its character area (a
-        // width-correct image), not the suppressed root struct: MethodBoundaryValue reads that.
+        // width-correct image), not the suppressed root struct: MethodRootPlace names that storage.
         var copyOut = new List<EmitStmt>();
         foreach (var f in m.Binding!.Formals)
         {
@@ -256,7 +256,7 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
             // no copy-out, the activator's slot is a temporary it discards. A resident formal has
             // nothing to copy: every store already went through the argument's carrier.
             if (f.ByValue || f.CarrierResident) continue;
-            // An AREA formal laid over its argument's own cell has no copy; one that took a fresh cell stores it back.
+            // An area formal laid over its argument's own cell has no copy; one that took a fresh cell stores it back.
             // No copy-out for an omitted formal: there is no argument, and the caller's slot is a placeholder.
             copyOut.Add(f.IsArea
                 ? b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Present(f), Fresh(f)), b.Block(StoreCarrier(f, boundary.Value(f.Item, MethodRootPlace(f.Item), "OO method BY REFERENCE copy-out")))),
@@ -285,7 +285,7 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
             if (methodSelects)
                 // The one selection-machinery emitter, as local functions of this method (they call the local
                 // __MDispatch and capture the method's data). __useActive is sized to the declaratives plus the
-                // CLASS total handler count (the one HandlerUseId formula). Emitted before __MDispatch, as a
+                // class's total handler count (the one HandlerUseId formula). Emitted before __MDispatch, as a
                 // program's machinery is emitted before its __Dispatch: the guard array is a local here, and C#
                 // refuses a local function body that names a local declared after it (CS0841), a format 1 SORT
                 // in the method's body registers it for §2023:14.9.40.4 GR17 (SortEmitter.HasEcModelDeclaratives).
@@ -396,8 +396,8 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
             with { Slot = slot, Overridden = overridden, Comments = [b.Stamp(new Comment($"METHOD-ID {m.Name} (ISO §2023:11.7)", CommentPlacement.OwnLine))] }, record);
     }
 
-    /// <summary>A PROPERTY-clause-synthesized accessor (D-P1) of <paramref name="subject"/>: a direct field body, because identical descriptions make the spec's implicit MOVE a straight
-    /// copy (§2023:13.18.42.4 GR1/GR2). THROUGH THE SUBJECT'S PLACE, never its C# name: a subject whose record is cell-backed (an ADDRESS OF target) or a Tier-B REDEFINES window has
+    /// <summary>A PROPERTY-clause-synthesized accessor of <paramref name="subject"/>: a direct field body, because identical descriptions make the spec's implicit MOVE a straight
+    /// copy (§2023:13.18.42.4 GR1/GR2). It goes through the subject's place, never its C# name: a subject whose record is cell-backed (an ADDRESS OF target) or a Tier-B REDEFINES window has
     /// no field of its own, its storage being a window over the class backing. <paramref name="matches"/> is whether the member is the method's slot, whose invocation is asked whether
     /// it matches.</summary>
     private MethodDecl Accessor(DataItem subject, OoMethodSymbol m, MethodSlot slot, MethodRef? overridden, string name, MethodRecord? record, bool matches)
@@ -429,14 +429,14 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
         return Declared(checks, m, slot, overridden, name, record, parameters, checks.Block(accessor.ToImmutable()));
     }
 
-    /// <summary>The one PLACE of a METHOD boundary root, whichever storage the activation gives it, so the boundary's read and store
+    /// <summary>The one place of a method boundary root, whichever storage the activation gives it, so the boundary's read and store
     /// (<see cref="MethodBoundary.Value"/>, <see cref="MethodBoundary.Store"/>) ask the place, never the storage behind it.
     /// <para>A root of a REDEFINES class's backing or of a cell is a window over that storage at the root's own extent and coding: the
     /// place the statements of the method read and store it through. The backing itself is not the item: it holds the bytes of the whole class
     /// (§2023:13.18.44.3 SR8 lets a level-01 redefinition be wider), two a national position and eight boolean positions a byte.</para>
     /// <para>Any other root is a C# local of its own (§2023:8.6.4: a new one each activation), an <see cref="AccessPath"/> of one
     /// <see cref="LocalRootSegment"/> over the root's identity (<see cref="DataItem.ActivationLocal"/>). It is never an
-    /// <c>OdoGroupPlace</c>: a method boundary carries the FULL allocation (§2023:14.2.3 GR8), as <c>BoundaryImages.BoundaryImage</c>
+    /// <c>OdoGroupPlace</c>: a method boundary carries the full allocation (§2023:14.2.3 GR8), as <c>BoundaryImages.BoundaryImage</c>
     /// derives for CALL.</para></summary>
     private Place MethodRootPlace(DataItem root) =>
         root.Class is { Tier: RedefinesTier.StringCanonical }
@@ -448,13 +448,13 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
     private EmitStmt RootLocal(EmitBuilder b, LocalRootSegment root, EmitExpr init, string comment) =>
         b.Commented(b.LocalDecl(ctx.Tree!.Places.DeclareRoot(root), init), comment);
 
-    /// <summary>The local that holds a METHOD root's own storage, the identity <c>OoDataBinder.BindMethodData</c> gave it
+    /// <summary>The local that holds a method root's own storage, the identity <c>OoDataBinder.BindMethodData</c> gave it
     /// (ISO §2023:8.6.4). Its declaration and every read go through <see cref="PlaceTree.DeclareRoot"/>, so they cannot name two locals.</summary>
     private static MethodLocal ActivationLocalOf(DataItem root) =>
         root.ActivationLocal ?? throw new InvalidOperationException(
             $"OO method: the data root '{root.CobolName}' carries no activation local (OoDataBinder.BindMethodData sets one on every method root)");
 
-    /// <summary>The declaration of a METHOD Tier-B REDEFINES canonical's character area local, or null when <paramref name="root"/> is no such canonical
+    /// <summary>The declaration of a method's Tier-B REDEFINES canonical's character area local, or null when <paramref name="root"/> is no such canonical
     /// (<see cref="DataEmitter.MethodRedefinesBackingDeclNode"/>): the class's local identity (<see cref="RedefinesClass.BackingLocal"/>), the identity every access path to the
     /// backing starts at, and its initial image.</summary>
     private static (MethodLocal Local, EmitExpr Init)? MethodBackingDecl(DataEmitter fields, DataItem root) =>

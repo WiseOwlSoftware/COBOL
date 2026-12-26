@@ -15,15 +15,15 @@ public readonly record struct ScreenCell(char Character, ScreenAttributes Attrib
 /// </summary>
 /// <remarks>
 /// <para>Every operation that writes cells keeps to the screen: the part of a run of characters or of a clearing that lies outside
-/// the grid is left out. A statement's placement stands when the terminal's size changes during the statement (row U10), so a field
-/// placed on the old size can lie outside the new one.</para>
+/// the grid is left out. A statement's placement stands when the terminal's size changes during the statement (docs/conformance,
+/// D-SCREEN-RESIZE), so a field placed on the old size can lie outside the new one.</para>
 /// <para>The screen records what happened to it since <see cref="MarkPresented"/>, so that a device writes only the difference:
 /// how many lines it scrolled (<see cref="ScrolledLines"/>), and one range of changed columns for each line
 /// (<see cref="TryGetChanged"/>). The ranges describe the difference from what the device shows after it has scrolled by that
 /// many lines. A new screen, a resized one and one after <see cref="Invalidate"/> have every cell changed and no scroll.</para>
 /// <para>The screen also records where a run begins (<see cref="BeginsRun"/>): what one <see cref="Put"/> or one clearing wrote is a
-/// run, and a device that shows a character in two cells or in none lays out each run in the cells of its own columns (section
-/// 5.6), so a field starts at its column whatever the field before it holds. Where the runs begin is no part of the record of
+/// run, and a device that shows a character in two cells or in none lays out each run in the cells of its own columns,
+/// so a field starts at its column whatever the field before it holds. Where the runs begin is no part of the record of
 /// changes: a device that lays out a line by its runs reads them when it presents the line.</para>
 /// </remarks>
 public sealed class VirtualScreen
@@ -116,7 +116,7 @@ public sealed class VirtualScreen
     }
 
     /// <summary>Put characters from a position to the right, one character for each column, cut at the end of the line. A color of
-    /// -1, the color of an item that specifies none or one out of range, is the screen's default color (row I5). The characters
+    /// -1, the color of an item that specifies none or one out of range, is the screen's default color. The characters
     /// are one run (<see cref="BeginsRun"/>).</summary>
     public void Put(int line, int column, ReadOnlySpan<char> text, ScreenAttributes attributes, int foreground, int background)
     {

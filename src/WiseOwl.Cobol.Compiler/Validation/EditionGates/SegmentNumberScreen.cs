@@ -33,7 +33,7 @@ internal static class SegmentNumberScreen
         if (!asked) return;
         string text = number.Digits();
         // The spelling is part of the rule: §1985:III.2 "A segment-number may be expressed either as a one or
-        // two digit number", so 010, 001 and 000000000000000010 are no segment-number though their VALUE is in range; the
+        // two digit number", so 010, 001 and 000000000000000010 are no segment-number though their value is in range; the
         // level-number's form rule (LevelNumberPass.OnLevelNumber, COBOL1746) is the model. One place for the SEGMENT-LIMIT
         // clause and both section-header forms.
         if (text.Length > MaxSegmentNumberDigits)

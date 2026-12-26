@@ -19,7 +19,7 @@ internal sealed class PictureClauseReader(DataBinder host) : DataDescriptionPart
     /// description entry and a report group entry (§2023:13.15.4 GR2 makes the report entry's PICTURE clause the same clause):
     /// the locale (SR37 through the one undeclared-locale-name path, COBOL1664; absent ⇒ the current locale at each edit,
     /// §2023:13.18.40.5 GR11) and SIZE integer-1 (§2023:13.18.40.4 GR17, the item's length). integer-1 is an integer-n, so a
-    /// constant-name may stand for it (§2023:13.10.3 SR2) and the one reader asks the value the §2023:5.5 SR1 questions: a ZERO or
+    /// constant-name may stand for it (§2023:13.10.3 SR2) and the one reader asks the value the §2023:5.5 SR1 questions: a zero or
     /// over-limit literal is reported pre-bind by the one integer-n screen (Validation/IntegerOperandPass, COBOL2386), a
     /// constant is judged here. The analysis is AnalyzeLocaleEdited's (SR33-SR36 + Table 11 →
     /// COBOL1673). Null when the clause carries no LOCALE phrase. <paramref name="where"/> names the entry.</summary>
@@ -106,8 +106,8 @@ internal sealed class PictureClauseReader(DataBinder host) : DataDescriptionPart
     /// whose class is the subject's (GR1), so it travels in both representations and the analyzer picks one. A
     /// numeric or boolean literal (or NULL, which has no character value) is carried as
     /// <see cref="EditLiteralClass.NotAlphanumericOrNational"/> for SR9 to refuse. The narrow
-    /// <c>literal</c> rule would refuse a constant-name at PARSE time, and the figuratives and concatenations it did
-    /// admit would reach the edited item as their SOURCE TEXT (<c>EDITING T IS SPACE</c> would insert "SPACE").</para></summary>
+    /// <c>literal</c> rule would refuse a constant-name at parse time, and the figuratives and concatenations it
+    /// admits would reach the edited item as their source text (<c>EDITING T IS SPACE</c> would insert "SPACE").</para></summary>
     private EditLiteral? DecodeEditLiteral(Core.EditingLiteralContext? lit, string where)
     {
         if (lit?.valueClauseOperand() is not { } op) return null;

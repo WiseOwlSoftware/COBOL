@@ -54,7 +54,7 @@ public readonly struct Subscripts : IEquatable<Subscripts>
 
     public override string ToString() => Count == 0 ? "()" : "(" + string.Join(" ", _v) + ")";
 
-    /// <summary>Odometer (= lexicographic) ORDER, the order §2023:13.18.63.4 GR12 initializes table elements in: the
+    /// <summary>Odometer (= lexicographic) order, the order §2023:13.18.63.4 GR12 initializes table elements in: the
     /// least inclusive (rightmost) subscript advances first and carries into the next most inclusive one, so a
     /// tuple's position in the fill sequence is exactly its lexicographic rank. §2023:13.18.63.3 SR21's "the table
     /// element associated with subscript-2 is the same occurrence or a successive occurrence of the table element
@@ -73,7 +73,7 @@ public readonly struct Subscripts : IEquatable<Subscripts>
 /// SR20), and the maximum occurrence number the odometer counts to.
 /// <para><paramref name="Max"/> is §2023:13.18.63.4 GR12's "the maximum number of occurrences, or, in the case of a
 /// dynamic-capacity table, the expected number of occurrences, specified by its corresponding OCCURS clause":
-/// NULL only for a DYNAMIC table declared without an OCCURS TO (expected) capacity, where the standard gives the
+/// null only for a DYNAMIC table declared without an OCCURS TO (expected) capacity, where the standard gives the
 /// dimension no ceiling. SR22 forbids a no-TO VALUE over such a dimension and SR23 forbids the odometer from
 /// carrying past it, so a null <paramref name="Max"/> is never a modulus the fill needs.</para></summary>
 /// <param name="Dynamic">True when <paramref name="Owner"/> is a Format-4 DYNAMIC-capacity table (§2023:13.18.38).</param>
@@ -100,7 +100,7 @@ public sealed record TableValueDim(DataItem Owner, int? Max, bool Dynamic)
 /// literal list (GR13's cyclic reuse).</summary>
 public sealed record TableValuePhrase(Subscripts From, Subscripts To, long Count, IReadOnlyList<string> Literals);
 
-/// <summary>A maximal RUN of occurrences <paramref name="First"/>..<paramref name="Last"/> at one OCCURS level whose
+/// <summary>A maximal run of occurrences <paramref name="First"/>..<paramref name="Last"/> at one OCCURS level whose
 /// element initializers repeat with <paramref name="Period"/>: occurrence <c>o</c> composes exactly as occurrence
 /// <c>First + (o - First) % Period</c> does (<see cref="TableValueRuns"/>). A period of 1 is a uniform run.</summary>
 public readonly record struct OccurrenceRun(int First, int Last, int Period)
@@ -117,8 +117,7 @@ public readonly record struct OccurrenceRun(int First, int Last, int Period)
 /// PIC X OCCURS 10000 VALUE "A" FROM (1 1)` under `03 G OCCURS 10000` is one hundred million elements, so the
 /// plan is O(phrases) and every question is answered from the phrases: <see cref="LiteralAt"/> for one element,
 /// <see cref="TableValueRuns"/> for the runs of occurrences an emitter composes once, and <see cref="RankForm"/>
-/// for the run-time test the INITIALIZE lane emits. Its predecessor materialized a subscript-tuple dictionary
-/// entry per element and every consumer walked it element by element.</para>
+/// for the run-time test the INITIALIZE lane emits.</para>
 ///
 /// <para><b>Why the binder and not the emitter.</b> The plan is a pure function of the declared clause and the
 /// entry's OCCURS chain (no emit context enters it) and the lanes that consume it
@@ -131,13 +130,13 @@ public sealed class TableValuePlan
     /// an entry with no dimension violates SR18 and never gets a plan.</summary>
     public required IReadOnlyList<TableValueDim> Dims { get; init; }
 
-    /// <summary>The well-formed phrases in SOURCE order (§2023:13.18.63.4 GR15: "the value defined by the last
+    /// <summary>The well-formed phrases in source order (§2023:13.18.63.4 GR15: "the value defined by the last
     /// specified FROM phrase in the VALUE clause is assigned to the table element"). A phrase the binder diagnosed
     /// (SR20/SR21/SR23) or one with no literal is absent: it must not seed any element.</summary>
     public required IReadOnlyList<TableValuePhrase> Phrases { get; init; }
 
     /// <summary>The literal this clause gives the table element at <paramref name="subs"/>, or null when the
-    /// element is outside every FROM..TO range (or the tuple is not this plan's shape): the LAST phrase whose run
+    /// element is outside every FROM..TO range (or the tuple is not this plan's shape): the last phrase whose run
     /// holds the element (GR15), at the element's position in that run modulo the literal list (GR13).
     /// Odometer order is lexicographic order (<see cref="Subscripts.Compare"/>), so "holds" is two comparisons.</summary>
     public string? LiteralAt(Subscripts subs)
@@ -178,7 +177,7 @@ public sealed class TableValuePlan
 
     /// <summary>How many occurrences at level <c>prefix.Count</c> it takes this plan's literals to repeat across
     /// the subtrees of a run that starts at <paramref name="first"/>, given that every phrase reaching the run covers
-    /// whole subtrees (<see cref="AddBreaks"/>). The governing phrase is the LAST one reaching the occurrence (GR15);
+    /// whole subtrees (<see cref="AddBreaks"/>). The governing phrase is the last one reaching the occurrence (GR15);
     /// each occurrence advances its run by S elements (the product of every less inclusive dimension's maximum),
     /// so the literal an occurrence starts at returns after k / gcd(k, S mod k) occurrences for a list of k
     /// literals (GR13). 1 when no phrase reaches the run.</summary>
@@ -203,7 +202,7 @@ public sealed class TableValuePlan
     }
 
     /// <summary>The phrase's run as a rank range, the form a run-time occurrence test needs (the INITIALIZE lane):
-    /// the dimensions before <c>Split</c> are EQUAL across FROM and TO, so an element is in the run only where it
+    /// the dimensions before <c>Split</c> are equal across FROM and TO, so an element is in the run only where it
     /// matches them; from <c>Split</c> on, an element's rank is the mixed-radix sum of (subscript − 1) ×
     /// <c>Weights[i − Split]</c>, the run is ranks <c>Lo</c>..<c>Hi</c>, and an element's literal is the one at
     /// (rank − Lo) modulo the literal list (GR13). Every dimension less inclusive than <c>Split</c> has a maximum,
@@ -390,7 +389,7 @@ public static class TableValueOdometer
     }
 
     /// <summary>Resolve the phrases into the plan's §2023:13.18.63.4 GR12-GR15 runs, in source order; GR15 is applied
-    /// by the readers (the LAST phrase holding an element gives it its literal). Each phrase runs from its
+    /// by the readers (the last phrase holding an element gives it its literal). Each phrase runs from its
     /// subscript-1 tuple through its subscript-2 tuple (GR14 supplies a missing one) and names exactly the
     /// <see cref="ElementCount"/> elements counted before anything is read. A phrase that names no well-formed run
     /// contributes nothing: the caller has already diagnosed it (SR20/SR21/SR23), and a mis-shaped phrase must not
@@ -470,7 +469,7 @@ public static class TableValueOdometer
         }
     }
 
-    /// <summary>§2023:13.18.63.3 SR23's antecedent at one level: the index of the first dimension LESS inclusive than
+    /// <summary>§2023:13.18.63.3 SR23's antecedent at one level: the index of the first dimension less inclusive than
     /// <paramref name="level"/> whose OCCURS clause has "a DYNAMIC phrase but no TO phrase", or null when there is
     /// none. When it is not null, <paramref name="level"/> is one of "all levels higher than that of the OCCURS
     /// clause", where "the values of subscript-1 and subscript-2 … shall be equal". The rule's shape is written
@@ -484,10 +483,8 @@ public static class TableValueOdometer
 
     /// <summary>How many table elements one phrase names: the length of the §2023:13.18.63.4 GR12 fill from the
     /// <paramref name="from"/> tuple through the <paramref name="to"/> tuple in odometer order, known BEFORE any
-    /// element is filled, so the fill is bounded by the phrase and never by a cap (a 64,000,000-
-    /// element defensive cap was the only bound, and a phrase violating SR23 ran all the way to it, about 30 s
-    /// to reject a 26-line program).
-    /// <para>The count is the MIXED-RADIX distance between the tuples: one occurrence at dimension k spans the
+    /// element is filled, so the fill is bounded by the phrase and never by a cap.
+    /// <para>The count is the mixed-radix distance between the tuples: one occurrence at dimension k spans the
     /// product of every less inclusive dimension's maximum. That product does not exist above a dimension with no
     /// ceiling, which is exactly why §2023:13.18.63.3 SR23 requires "the values of subscript-1 and subscript-2
     /// corresponding to all levels higher than that of the OCCURS clause" to be equal.</para>
@@ -536,7 +533,7 @@ public static class TableValueOdometer
 
     private static long SaturatingAdd(long a, long b) => TableValuePlan.SaturatingAdd(a, b);
 
-    /// <summary>§2023:13.18.63.4 GR16: the INITIAL CAPACITY a Format-2 VALUE gives the dynamic-capacity table at
+    /// <summary>§2023:13.18.63.4 GR16: the initial capacity a Format-2 VALUE gives the dynamic-capacity table at
     /// dimension <paramref name="dim"/>: (a) with a TO phrase, "the initial capacity is increased, if necessary,
     /// to the value of the corresponding subscript-2, provided that this value does not lie outside the range
     /// defined by the minimum and expected capacity specified in the OCCURS clause. If the value of subscript-2

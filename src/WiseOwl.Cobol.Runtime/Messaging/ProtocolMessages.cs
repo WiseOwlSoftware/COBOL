@@ -2,17 +2,17 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
-/// <summary>What <c>mcs.json</c> defines for one server name (§0 Q3): its <c>maxLength</c>, and its <c>start</c> command as the program and its arguments, or null when it has none.</summary>
+/// <summary>What <c>mcs.json</c> defines for one server name: its <c>maxLength</c>, and its <c>start</c> command as the program and its arguments, or null when it has none.</summary>
 internal sealed record ServerDefinition(int? MaxLength, IReadOnlyList<string>? Start)
 {
-    /// <summary>True when a request that finds no live server can start one (design 5.4.5).</summary>
+    /// <summary>True when a request that finds no live server can start one.</summary>
     internal bool HasStart => Start is not null;
 }
 
 /// <summary>
-/// How one SEND or RECEIVE ended (docs/rearchitecture/DESIGN-message-control.md design 5.7's <c>MessageOutcome</c> in the protocol's terms).
+/// How one SEND or RECEIVE ended (<see cref="MessageOutcome"/> in the protocol's terms, before any exception condition is set).
 /// <paramref name="ExceptionName"/> is null exactly when the statement is successful; an unsuccessful RECEIVE of a reply that raised, or of a message
-/// longer than identifier-1, still carries its <paramref name="Image"/> (§0 Q6, Q7). <paramref name="Length"/> is what data-name-2 receives, or null
+/// longer than identifier-1, still carries its <paramref name="Image"/>. <paramref name="Length"/> is what data-name-2 receives, or null
 /// when it stays unchanged. A RECEIVE that timed out or polled with nothing waiting is successful with the empty image, zero length and a null
 /// <paramref name="Tag"/> (§2023:14.9.31.4 GR2: identifier-1 becomes spaces); <paramref name="Detail"/> explains an EC-MCS-IMP.
 /// </summary>
@@ -55,14 +55,14 @@ internal sealed record Connect(PeerEndpoint Endpoint) : ProtocolAction;
 /// <summary><see cref="IPeerTransport.RingBells"/>: a server that has published its listener wakes the requestors waiting for its name.</summary>
 internal sealed record RingBells(string Spelling) : ProtocolAction;
 
-/// <summary>Arm a one-shot deadline of <paramref name="Seconds"/>; when it passes the peer posts <see cref="DeadlinePassed"/> with the same <paramref name="Token"/>,
-/// after the frames it already holds (a reply that arrived is delivered, design 5.4.4). The statement's completion cancels it.</summary>
+/// <summary>Arm a one-shot deadline of <paramref name="Milliseconds"/> milliseconds; when it passes the peer posts <see cref="DeadlinePassed"/> with the same <paramref name="Token"/>,
+/// after the frames it already holds (a reply that arrived is delivered). The statement's completion cancels it.</summary>
 internal sealed record ArmDeadline(int Token, long Milliseconds) : ProtocolAction;
 
-/// <summary>Start the server named <paramref name="Name"/> (design 5.4.5), answered by <see cref="ActivationEnded"/>.</summary>
+/// <summary>Start the server named <paramref name="Name"/>, answered by <see cref="ActivationEnded"/>.</summary>
 internal sealed record Activate(string Name) : ProtocolAction;
 
-/// <summary>Write <paramref name="Ack"/>, then complete the current RECEIVE with <paramref name="Result"/>: "a server writes ACK before its RECEIVE returns",
+/// <summary>Write <paramref name="Ack"/>, then complete the current RECEIVE with <paramref name="Result"/>: a server writes ACK before its RECEIVE returns,
 /// so a RECEIVE whose ACK cannot be written does not complete. The peer performs the write, and
 /// when it fails it answers <see cref="ActionFailed"/> with this action and the statement stays current.</summary>
 internal sealed record Deliver(Write Ack, StatementResult Result) : ProtocolAction;
@@ -97,8 +97,8 @@ internal sealed record Connected(PeerEndpoint Endpoint, ConnectResult Result) : 
 /// <summary>The answer to <see cref="Activate"/>: the server was started and has published its listener, or it was not.</summary>
 internal sealed record ActivationEnded(bool Succeeded, string? Detail) : ProtocolEvent;
 
-/// <summary><paramref name="Action"/> failed for a reason that is not a partner's end (a socket error, a directory the host refuses), and EC-MCS-IMP
-/// for the statement it served (§0 Q8). A <see cref="Enumerate"/>, <see cref="Connect"/> or <see cref="Activate"/> answers with this in place of its own
+/// <summary><paramref name="Action"/> failed for a reason that is not a partner's end (a socket error, a directory the host refuses), which makes the
+/// statement it served EC-MCS-IMP. A <see cref="Enumerate"/>, <see cref="Connect"/> or <see cref="Activate"/> answers with this in place of its own
 /// answer; the protocol needs the action to know which answer is owed (a failed <see cref="Connect"/> frees its server for the next SEND), and a
 /// <see cref="Publish"/> or <see cref="RingBells"/> that fails has no answer to replace.</summary>
 internal sealed record ActionFailed(ProtocolAction Action, string Detail) : ProtocolEvent;

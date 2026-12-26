@@ -5,14 +5,14 @@ using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
-/// <summary>The one classifier of a relation's operand pair (<see cref="RelationPairShape"/>). Asked by the relation
-/// checkpoint's screens (<c>RelationConditionRules.CheckRelationalOperands</c>) and by the relation's construction
+/// <summary>The one classifier of a relation's operand pair (<see cref="RelationPairShape"/>). Asked by the checks on a
+/// relation's operands (<c>RelationConditionRules.CheckRelationalOperands</c>) and by the relation's construction
 /// (<c>RelationConditionBinder.CheckedRelational</c>), so what is screened and what is emitted cannot disagree about which
 /// comparison the pair is.</summary>
 internal static class RelationPair
 {
     /// <summary>The shape of the pair (<paramref name="left"/>, <paramref name="right"/>).
-    /// <para>A strong pair is classified FIRST: a strongly-typed group may itself be variable-length (a DYNAMIC
+    /// <para>A strong pair is classified first: a strongly-typed group may itself be variable-length (a DYNAMIC
     /// LENGTH leaf, §2023:13.18.58.3 places no restriction on what a strong type holds), and §2023:8.8.4.2.12 is the rule
     /// written for exactly that pair, its elementary items compare one by one, a dynamic-length leaf at its
     /// current length (§2023:8.5.1.10.4), so the element order carries it without a §2023:8.8.4.2.17 walk.</para></summary>

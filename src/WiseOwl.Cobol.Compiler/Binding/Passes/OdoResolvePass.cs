@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The OdoResolve pass: row 19 of the per-unit resolve pipeline (CapacityRegistersMinted to OccursResolved).
+/// The OdoResolve pass of the per-unit resolve pipeline (CapacityRegistersMinted to OccursResolved).
 /// </summary>
 internal sealed class OdoResolvePass : IBindPass
 {
@@ -31,9 +31,9 @@ internal sealed class OdoResolvePass : IBindPass
     /// each Format-2 table's data-name-1 and enforce the structural syntax rules the GR8 character-prefix model
     /// relies on, each with its ISO citation, SR16 bounds, SR17 integer data-name-1, SR2 unsubscripted
     /// data-name-1, SR1(b)/SR10 no "complex ODO" (an occurs-depending table never nests under another OCCURS, at
-    /// every edition, the legacy comment claiming 2002+ legality was wrong), §2023:13.18.44 SR no ODO inside an
+    /// every edition), §2023:13.18.44 SR no ODO inside an
     /// explicit REDEFINES, SR22 trailing table, SR20 data-name-1 placement. Violations are bind-time rejections
-    /// (<c>Edition.Error</c> fails the compile), never a silently mis-sized table (SSOT §1.4).
+    /// (<c>Edition.Error</c> fails the compile), never a silently mis-sized table.
     /// </summary>
     public void Run(DataBinder binder)
     {
@@ -48,7 +48,7 @@ internal sealed class OdoResolvePass : IBindPass
         // the written definition: a copy of a copy whose eighth dimension arises one level up is reported there.
         foreach (var table in binder.Forests.CompositionForest())
         {
-            // The one arity walk (DataItem.SubscriptArity, SubscriptAdmissionDriftTests pins that it is written nowhere else).
+            // The one arity walk (DataItem.SubscriptArity).
             if (!table.IsTable || !SubscriptLimit.FirstBeyond(table.SubscriptArity)) continue;
             if (table.ClonedFrom is { } source && SubscriptLimit.FirstBeyond(source.SubscriptArity)) continue;
             using var _ = binder.Edition.At(table.ReferenceSite);
@@ -85,21 +85,21 @@ internal sealed class OdoResolvePass : IBindPass
             // GR1, the type is "coded in place"). (The own-record preference does not rest on
             // "§2023:13.18.38.3 SR20, data-name-1 lies within the same record": SR20 forbids data-name-1 a byte position
             // between the OCCURS entry and the end of its record and places no counter anywhere.)
-            // Otherwise the scope-aware set (M2-OO-1h): a method table's data-name-1 resolves in the owning
+            // Otherwise the scope-aware set: a method table's data-name-1 resolves in the owning
             // method's scope first (§2023:11.7.4 GR5), then a visible object/program item.
             // A data-name-1 the capture refused (§2023:13.18.38.3 SR2, subscripted, or not a data-name at all) was
             // reported there; one fault, one verdict.
             if (binder.State.Clauses.RefusedClauseOperands.Contains(depName)) continue;
             // The set is counted: one survivor, or §2023:8.4.2.2.3 SR1's ambiguity through the one
-            // verdict; never the first declared (`cands[0]`): with
+            // verdict; never the first declared: with
             // CNT declared under two groups, taking the first would let `OCCURS 1 TO 9 DEPENDING ON CNT` compile clean and run on it.
             string writtenDep = dependingOperand.Written;
             string depFace = $"OCCURS DEPENDING ON data-name-1 of '{subject}'";
             var tier = binder.Symbols.IdentifyDependingOperand(item, dependingOperand, binder.ScopeOf(item.Root));
             // A declaration's counter is judged here only when the declaration defines it: an item of the same name
             // elsewhere in the program is not where a use site will find it (§2023:8.4.2.2.1 SR5 qualifies from the
-            // placement), so neither its ambiguity nor its SR17 category is a fact of the declaration (train 1055
-            // review: an unused template beside two unrelated CNTs drew COBOL1639).
+            // placement), so neither its ambiguity nor its SR17 category is a fact of the declaration (an unused
+            // template beside two unrelated CNTs must not draw COBOL1639).
             if (declaration) tier = tier.Where(c => ReferenceEquals(c.Root, item.Root));
 
             // Every rule from here down is a fact of the placement: the counter is found from where the
@@ -204,7 +204,7 @@ internal sealed class OdoResolvePass : IBindPass
             // SR18 / SR21: data-name-1 must share the table record's scope and residence attributes,
             // or the table's current extent would depend on a counter that a program sharing the record cannot see
             // (GLOBAL) or that is not shared with it (EXTERNAL, two run-unit programs would disagree about the
-            // record's length), AND be described in the SAME DATA DIVISION. That second half does not hold by
+            // record's length), and be described in the same data division. That second half does not hold by
             // construction: a contained program's binder inherits its containers' GLOBAL names before this pass runs
             // (DataBinder.InheritContainerGlobalData), so data-name-1 may resolve to a container's item,
             // DependingAttributeFault asks whether it did.
@@ -215,7 +215,7 @@ internal sealed class OdoResolvePass : IBindPass
             // SR2: data-name-1 shall not be subscripted (it cannot lie within any table, nor be one: a table's own
             // entry is referenced with a subscript too). A TABLE is any OCCURS (a Format-4 DYNAMIC one
             // leaves Occurs null) and "is or lies within a table" is the one arity answer,
-            // DataItem.SubscriptArity (a walk written nowhere else: SubscriptAdmissionDriftTests); the fault involves
+            // DataItem.SubscriptArity (a walk written nowhere else); the fault involves
             // data-name-1 and the innermost table that makes it subscripted.
             // Not reached at 2002, which admits the subscript (§2002:13.16.36.2 SR2 says only "may be qualified";
             // SubscriptedClauseOperand.OccursDependingOn).

@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// phrase is skipped. Distinct from <see cref="Normal"/> so "handled" and "no condition at all" can be told apart.</item>
 /// <item><see cref="NotNormal"/>, the declarative fell off its end but §2023:14.6.13.1.2 GR1 says it did not complete
 /// normally (a RESUME of its program was executed during it, one §2023:14.9.33.4 GR1 made a CONTINUE or one that ended
-/// another declarative, or, at COBOL-2023, "a fatal exception occurs within the scope of the declarative"): <c>__RunUse</c> answers it from the declarative's activation record (Task B).
+/// another declarative, or, at COBOL-2023, "a fatal exception occurs within the scope of the declarative"): <c>__RunUse</c> answers it from the declarative's activation record.
 /// Only a rule that keys on normal completion distinguishes it, the SORT (§2023:14.9.40.4 GR17) and MERGE (§2023:14.9.24.4 GR7,
 /// GR12) implicit transfers, <see cref="TerminatesSortMerge"/>; every other consumer treats it as <see cref="Normal"/>
 /// (<see cref="FinishesStatement"/>, <see cref="ForHandledWarning"/>), because §2023:14.9.49.4 GR13 and GR7 b)/c), GR12 b)/c)
@@ -78,7 +78,7 @@ public static class DispatchResult
     [GeneratedCodeCallable]
     public static bool TerminatesSortMerge(int result) => result == ResumeNext || result == NotNormal;
 
-    /// <summary>Did the declarative whose action <c>__RunUse</c> returns NOT complete normally (§2023:14.6.13.1.2 GR1): a
+    /// <summary>Did the declarative whose action <c>__RunUse</c> returns not complete normally (§2023:14.6.13.1.2 GR1): a
     /// RESUME of either form (<see cref="ResumeNext"/>, or a RESUME AT procedure-name pc) or a <see cref="NotNormal"/>
     /// fall-off? The question §2023:14.9.40.4 GR17 asks of a USE procedure invoked while a format 1 SORT is active
     /// (<c>CobolSort.AfterUseProcedure</c>). Unlike <see cref="TerminatesSortMerge"/> it counts the

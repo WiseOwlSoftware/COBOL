@@ -6,10 +6,10 @@ using System.Text;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// The one spelling of a quoted C# character or STRING literal in generated code: a
+/// The one spelling of a quoted C# character or string literal in generated code: a
 /// text that is escaped so that no control character, no unassigned or line-separating code point and no unpaired surrogate reaches the
-/// generated source raw (a raw NUL in emitted C# is the DEVLOG 788/790 hazard), and so that the generated C# is byte-for-byte the text the
-/// emitters have always produced. The lowering assembly references no Roslyn package, so the rule that
+/// generated source raw (a raw NUL in emitted C# is a hazard), byte-for-byte as Roslyn's literal formatter would write it.
+/// The lowering assembly references no Roslyn package, so the rule that
 /// <c>Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(value, quote: true)</c> implements is stated here, and
 /// <c>CSharpLiteralDriftTests</c> holds the two equal over every UTF-16 code unit, every surrogate pair shape and the oracle population's
 /// literals.

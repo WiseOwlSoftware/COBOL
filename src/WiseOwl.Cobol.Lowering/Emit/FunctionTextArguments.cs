@@ -17,30 +17,27 @@ internal sealed class FunctionTextArguments(EmitContext ctx, NumericRenderer num
     /// <summary>A string-kind argument (the §2023:15.3 alphanumeric-argument shapes): literals, field display
     /// images, and nested alphanumeric intrinsics. A numeric-category operand in a string-argument position
     /// stays loud: §15's string functions take alphanumeric/national/boolean arguments (the named channel).
-    /// The DEFAULT IS NON-ADMITTING and must stay so: NUMVAL/NUMVAL-F carry open rows (AR-15.67.3-1 /
-    /// AR-15.69.3-1) DEMANDING a compile-time rejection of a numeric literal, widening this default would
-    /// turn their wrong-stage defect into a silently-wrong one.</summary>
+    /// The default is non-admitting and must stay so: NUMVAL and NUMVAL-F require an alphanumeric or national argument-1
+    /// (§2023:15.67.3 AR1, §2023:15.69.3 AR1), so a numeric literal must be rejected at compile time, not converted to text.</summary>
     internal EmitExpr Str(BoundOperand op) => op.Accept(_strArg ??= new StrArgVisitor(num, admitNumeric: false));
 
     private StrArgVisitor? _strArg;
 
-    /// <summary>The NUMERIC-ADMITTING string-argument entry (RV-15.12.4-1, RV-15.18.4-1, RV-15.19.4-1),
+    /// <summary>The numeric-admitting string-argument entry,
     /// for exactly the functions whose §15.x.3 argument rules admit a numeric literal: BASECONVERT argument-1
     /// (§2023:15.12.3 AR1, "a usage display or national data item or literal, and, if the base … is less than 11,
     /// … an unsigned integer data item or literal"), CONCAT (§2023:15.18.3 AR1, class numeric is in its list) and CONVERT's
     /// character source formats (§2023:15.19.3 names no class, and §2023:15.3 Table 21 lists Num1 for CONVERT).
     /// The literal renders through the one <c>OperandCharacters.AsString</c> image (raw source text, correct for
-    /// §2023:15.18.4 RV1; r3's value conditions are not the renderer's to enforce and stay recorded on the
-    /// ArgumentRule.Unscreened rows). Never a blanket route: the drift test pins the caller set.</summary>
+    /// §2023:15.18.4 RV1; r3's value conditions are not the renderer's to enforce). Never a blanket route.</summary>
     internal EmitExpr StrNum(BoundOperand op) => op.Accept(_strArgNum ??= new StrArgVisitor(num, admitNumeric: true));
 
     private StrArgVisitor? _strArgNum;
 
     /// <summary>The string-argument dispatch: an exhaustive generated-visitor implementation (a new
-    /// <see cref="BoundOperand"/> leaf is a compile error), INSTANCE-bound so the nested-intrinsic arm
-    /// re-enters the instance <see cref="RenderString"/>. One class, two cached flagged instances: <paramref name="admitNumeric"/>'s only difference is the
-    /// <see cref="BoundNumericLiteral"/> arm, a second visitor CLASS would silently join the drift test's
-    /// end-of-file body slice.</summary>
+    /// <see cref="BoundOperand"/> leaf is a compile error), instance-bound so the nested-intrinsic arm
+    /// re-enters <see cref="IntrinsicRenderer.RenderStringNode"/>. One class, two cached flagged instances: <paramref name="admitNumeric"/>
+    /// differs only in the <see cref="BoundNumericLiteral"/> arm and the numeric-function arm of a computed operand.</summary>
     private sealed class StrArgVisitor(NumericRenderer num, bool admitNumeric) : IBoundOperandVisitor<EmitExpr>
     {
         private static EmitExpr Loud(BoundOperand n) => K.Loud(NumNodes.Str, $"intrinsic string argument '{n.GetType().Name}'");
@@ -69,7 +66,7 @@ internal sealed class FunctionTextArguments(EmitContext ctx, NumericRenderer num
             // lists class numeric and BASECONVERT §2023:15.12.3 AR1 a numeric argument-1 below base 11, and §2023:8.4.3.2.3 SR12
             // exempts "the integer form of the ABS function" from the bar on integer functions at an unsigned-integer
             // position, so `FUNCTION CONCAT(FUNCTION ABS(3) "A")` is legal and must not compile clean and abort at run
-            // time on this arm (the wrong-stage family). Its text is the one numeric-function image,
+            // time on the loud arm. Its text is the one numeric-function image,
             // OperandCharacters.AsString's (DOC-A.1-92: the significant digits, no padding), exactly what a numeric literal
             // argument renders beside it. The binder bars every other numeric/integer function here (SR11/SR12), so a
             // non-admitting position still reaches Loud only through a --permissive coercion.
@@ -78,8 +75,7 @@ internal sealed class FunctionTextArguments(EmitContext ctx, NumericRenderer num
             // A counter register as a character argument. LINAGE-COUNTER, LINE-COUNTER and PAGE-COUNTER each a
             // "temporary unsigned integer data item" of class and category numeric (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1), a data item
             // like the numeric field the field arm above images without asking which position it is at, so CONCAT (§2023:15.18.3 AR1) and
-            // BASECONVERT argument-1 (§2023:15.12.3 AR1) admit it bare and it compiled clean and died on the loud arm below (the
-            // wrong-stage family). Its image is the unsigned integer item's, the one form OperandCharacters.AsString gives a register in a
+            // BASECONVERT argument-1 (§2023:15.12.3 AR1) admit it bare, so it must not reach the loud arm below. Its image is the unsigned integer item's, the one form OperandCharacters.AsString gives a register in a
             // string context (its digits zero-filled to the register's implicit digit count, AlgebraicRanges.CounterRegisterDigits).
             // The usage screens see the register through OperandUsage.StaticUsageOf (its description's usage), so CONCAT
             // r2/r3 and BASECONVERT r1 refuse LINE-/PAGE-COUNTER (binary) as they refuse a declared BINARY item, and only
@@ -91,7 +87,7 @@ internal sealed class FunctionTextArguments(EmitContext ctx, NumericRenderer num
             // COBOL1627), and --permissive demotes the refusal to a warning and coerces. An expression holds no characters, so its
             // image is its VALUE's text, the one form a numeric function's returned value has at a character position
             // (OperandCharacters.AsString, DOC-A.1-92): TRIM (I2 + 1) of I2 = 2 is "3". Reaching the loud arm below would die at run
-            // time with NotImplementedCobolFeatureException on legal-shaped, warned source (the wrong-stage family). A parenthesized
+            // time with NotImplementedCobolFeatureException on legal-shaped, warned source. A parenthesized
             // item or literal is the enclosed operand's own image (above); the positions that read characters keep the error
             // (IntrinsicArgumentRules.IsCoercible), so this arm never serves them.
             : n.Expr is BoundBinary or BoundNegate or BoundPower or BoundHeldValue
@@ -105,13 +101,13 @@ internal sealed class FunctionTextArguments(EmitContext ctx, NumericRenderer num
         // UPPER-CASE (ADDRESS OF X) is refused). Reaching this is a binder hole, so it is loud, never a guessed value.
         public EmitExpr Visit(BoundAddressOperand n) => K.Loud(NumNodes.Str, "address-identifier as a character argument");
         // Admitted per-function: the raw source-text image via the one OperandCharacters channel where the
-        // function's §15.x.3 rule admits a numeric literal (see StrNum); Loud everywhere else, see Str's .
+        // function's §15.x.3 rule admits a numeric literal (see StrNum); Loud everywhere else, see Str.
         public EmitExpr Visit(BoundNumericLiteral n) => admitNumeric ? new OperandCharacters(num).AsString(n) : Loud(n);
         // A figurative constant is a legal intrinsic argument, and its image is already written down once.
         // §2023:8.3.3.6.3 SR1 admits a figurative constant "whenever 'literal' appears in a format",
         // and §2023:8.4.3.2.3 SR8 makes a literal a valid argument-1, so `FUNCTION LOWER-CASE(SPACE)` is legal source.
-        // Rendering EmitText.LoudValue here would compile clean and abort at RUN TIME with
-        // "intrinsic string argument 'BoundFigurative'": the wrong-stage family, on legal input.
+        // Rendering the loud value here would compile clean and abort at run time with
+        // "intrinsic string argument 'BoundFigurative'", on legal input.
         // The image is §2023:8.3.3.6.4 GR3's, for the case where "the length of the string is NOT specified in the
         // rules for the context", which is exactly a bare function argument: (b) a figurative other than
         // ALL literal-1 is one character, (c) otherwise the length of literal-1. OperandCharacters.AsString
@@ -127,8 +123,8 @@ internal sealed class FunctionTextArguments(EmitContext ctx, NumericRenderer num
         public EmitExpr Visit(BoundBoolOperand n) => BooleanRenderer.Node(n.Expr, num);
     }
 
-    /// <summary>The variadic string-argument list. <paramref name="admitNumeric"/> defaults FALSE and is passed
-    /// true by exactly one caller (CONCAT, §2023:15.18.3 AR1 lists class numeric): four arms with three different
+    /// <summary>The variadic string-argument list. <paramref name="admitNumeric"/> defaults false and is passed
+    /// true by exactly one caller (CONCAT, §2023:15.18.3 AR1 lists class numeric): several arms with different
     /// §15.x.3 argument rules share this helper, so the admission is a parameter, never a global flip
     /// (§2023:15.26.3 AR1 / §2023:15.66.3 AR1 exclude class numeric outright).</summary>
     internal EmitExpr[] StrArgList(BoundIntrinsicCall ic, bool admitNumeric = false) =>

@@ -4,9 +4,8 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-// The INITIALIZE bound nodes (the binder half moved to
-// Binding/Procedure/Verbs/InitializeBinder.cs; these records/enum stay here, the source-generated
-// visitor, the emitter, BoundStores, and UsageCollectionPass key on this namespace).
+// The INITIALIZE bound nodes, made by Binding/Procedure/Verbs/InitializeBinder.cs and consumed by the emitter,
+// BoundStores, UsageCollectionPass and the source-generated visitor.
 
 /// <summary><c>INITIALIZE</c> (ISO §2023:14.9.20), expanded at bind time into the spec's series of implicit elementary
 /// MOVEs (§2023:14.9.20.4 GR4), there is no runtime INITIALIZE: each action is one per-elementary store (the full MOVE
@@ -45,7 +44,7 @@ public sealed record BoundInitialize(IReadOnlyList<InitializeAction> Actions) : 
     /// literal-1, for the rule that is asked of the phrase rather than of any receiver: §2023:14.9.20.3 SR4, "a MOVE
     /// statement with identifier-2 or literal-1 as the sending item and an item of the specified category as the
     /// receiving operand shall be valid". Its edition-gated half, §2023:14.9.25.3 SR5's figurative→numeric rows, is
-    /// the post-bind <c>VersionConformancePass</c>'s, which is why the phrase rides the node.
+    /// the <c>VersionConformancePass</c>'s, which is why the phrase rides the node.
     /// Every implicit INITIALIZE statement of §2023:14.9.20.4 GR3 carries the one phrase it was written with. Empty
     /// when no REPLACING phrase is specified.</summary>
     public IReadOnlyList<InitializeReplacingItem> Replacing { get; init; } = [];
@@ -121,7 +120,7 @@ public sealed record InitializeStoreValue(Place Target, string Raw) : Initialize
 /// by the rules of the OCCURS clause for a receiving data item", and §2023:13.18.38.4 GR8 then splits on where
 /// data-name-1 lives, GR8a (outside the group) uses "the value of the data item referenced by data-name-1 at the
 /// start of the operation", GR8b (inside, receiving) "the maximum length of the group". A dynamic-capacity table's
-/// count is its CURRENT CAPACITY (GR10). Three counts, one model, one renderer
+/// count is its current capacity (GR10). Three counts, one model, one renderer
 /// (<c>PlaceTree.OccurrenceCount</c>) (an ODO table initializes its current count, not the declared maximum, and a dynamic arm does not abort the run unit).</para></summary>
 /// <param name="Var">The loop counter, by its identity (<see cref="MethodLocal"/>): the backend names it.</param>
 public sealed record InitializeLoop(MethodLocal Var, AllCount Count, IReadOnlyList<InitializeAction> Body) : InitializeAction
@@ -178,7 +177,7 @@ public sealed record OccurrenceSpan(
     long Constant, long Lo, long Hi, int Modulus, int Residue);
 
 /// <summary>An implicit <c>SET</c> … <c>TO NULL</c> (ISO §2023:14.9.20.4 GR4/GR6c): a data-pointer, program-pointer, or
-/// object-reference receiver is initialized to its predefined NULL value. This is a SET, NOT a MOVE: it does not
+/// object-reference receiver is initialized to its predefined NULL value. This is a SET, not a MOVE: it does not
 /// route through the <see cref="InitializeStore"/> conversion/editing path; the lowering stores the item's
 /// <see cref="PicInfo.InitialState"/> (the null of its class) directly into the place.</summary>
 public sealed record InitializeSetNull(Place Target) : InitializeAction
@@ -192,13 +191,13 @@ public sealed record InitializeSetNull(Place Target) : InitializeAction
 /// object-reference, or program-pointer, the implicit statement is SET receiving-operand TO sending-operand",
 /// with GR6b supplying identifier-2 as that sending-operand: "the sending-operand is the literal-1 or identifier-2
 /// associated with the category specified in the REPLACING phrase").
-/// <para>This is the arm that stays loud. GR6a1/GR6a2 and every pointer row of GR6c's fill table give the
-/// predefined NULL, which <see cref="InitializeSetNull"/> renders; GR6b does NOT, and writing NULL there would be
-/// a wrong answer rather than a missing one. It is reachable because <c>initializeCategory</c> carries
+/// <para>GR6a1/GR6a2 and every pointer row of GR6c's fill table give the
+/// predefined NULL, which <see cref="InitializeSetNull"/> renders; GR6b does not, and writing NULL there would be
+/// a wrong answer. This arm is reachable because <c>initializeCategory</c> carries
 /// the standard's thirteen category-names, DATA-POINTER / FUNCTION-POINTER / OBJECT-REFERENCE / PROGRAM-POINTER
-/// among them, and it is reachable now.</para>
+/// among them.</para>
 /// <para>The emitter renders exactly what the explicit SET statement renders for the same operand pair,
-/// <c>SetEmitter.EmitSetPointer</c>'s straight handle copy for the pointer family, <c>OoEmitter</c>'s Format-5
+/// <c>SetEmitter.EmitSetPointer</c>'s straight handle copy for the pointer family, <c>ObjectReferenceEmitter</c>'s Format-5
 /// cast-and-copy (§2023:14.9.39.4 GR9, "reference copy") for an object-reference receiver, because §2023:14.9.20.4 GR4 does
 /// not describe a similar statement, it names the SET statement.</para></summary>
 public sealed record InitializeSetFrom(Place Target, Place Source) : InitializeAction
@@ -224,7 +223,7 @@ public sealed record InitializeErrorAction(string Feature) : InitializeAction
 /// `REPLACING NATIONAL DATA BY …` reach a national-edited item the rule does not name.</para>
 /// <para><see cref="MessageTag"/> is spellable as a category-name (§2023:8.9 reserves MESSAGE-TAG from 2023) and classifies a
 /// USAGE MESSAGE-TAG receiver (<see cref="PicCategory.MessageTag"/>).</para>
-/// <para>ordinals are load-bearing: <see cref="InitializeCategorySet"/> is a bitmask over them, so the member
+/// <para>The ordinals are load-bearing: <see cref="InitializeCategorySet"/> is a bitmask over them, so the member
 /// count must stay under 32, and every member must be reachable
 /// from a grammar category-name.</para></summary>
 public enum InitializeCategory
@@ -240,7 +239,7 @@ public enum InitializeCategory
 /// category-name of two categories, and every rule that consumes a category-name (§2023:14.9.20.4 GR5c.1's "one of the
 /// categories specified or implied in the VALUE phrase", GR5c2's "one of the categories specified in the
 /// REPLACING phrase", GR6b's "associated with the category specified in the REPLACING phrase") is a membership
-/// test. Modelling it as a scalar rejected every multi-category spelling at every edition.
+/// test, so a scalar could not hold a multi-category spelling.
 /// <para>A bitmask rather than a set object: the whole thing is one <c>int</c> on the bind path, membership is one
 /// AND, and the union that §2023:14.9.20.3 SR6 ("the same category shall not be repeated in a REPLACING phrase") and
 /// §2023:5.2.6.4's "only once" both test is one OR, so the fourteenth category-name is a new enum member and nothing
@@ -261,14 +260,14 @@ public readonly record struct InitializeCategorySet(int Mask)
 }
 
 /// <summary>Facts about <see cref="InitializeCategory"/> that the binder and the pure syntax checks both read:
-/// kept beside the enum so there is exactly one copy of each (CLAUDE.md rule 5's "one rule, one place").</summary>
+/// kept beside the enum so there is exactly one copy of each.</summary>
 public static class InitializeCategories
 {
     /// <summary>Every member, once. Cached because <c>Enum.GetValues</c> allocates on every call and these scans
     /// run per REPLACING item.</summary>
     public static readonly InitializeCategory[] All = Enum.GetValues<InitializeCategory>();
 
-    /// <summary>The five categories whose implicit statement is A <c>SET</c>, NOT A MOVE, ISO §2023:14.9.20.4 GR4,
+    /// <summary>The five categories whose implicit statement is a <c>SET</c>, not a MOVE, ISO §2023:14.9.20.4 GR4,
     /// "if the category of a receiving-operand is data-pointer, function-pointer, message-tag, object-reference,
     /// or program-pointer, the implicit statement is SET receiving-operand TO sending-operand", which is also
     /// exactly the list §2023:14.9.20.3 SR3 (identifier-2 shall be specified) and SR4 (the SET shall be valid) name.

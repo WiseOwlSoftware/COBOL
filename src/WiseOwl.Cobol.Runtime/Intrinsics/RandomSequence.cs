@@ -6,9 +6,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// The run unit's one current FUNCTION RANDOM pseudo-random sequence (ISO §2023:15.75). An instance lives
 /// on <see cref="RunUnit"/> beside the other run-unit-lifetime stores, because §2023:15.75.3 AR4 scopes the implementor
 /// seed to "the first reference to this function in the run unit", so run unit #2 in one process begins the
-/// implementor's sequence rather than continuing run unit #1's (the defect when this state was a process-global
-/// <c>static</c> on <see cref="NumericFunctions"/>). r3 (a seeded reference starts a new sequence) and r5 (an
-/// argument-less reference returns the next number of the current one) both act inside that run unit.
+/// implementor's sequence rather than continuing run unit #1's, which a process-global <c>static</c> would do.
+/// r3 (a seeded reference starts a new sequence) and r5 (an argument-less reference returns the next number of the
+/// current one) both act inside that run unit.
 /// </summary>
 /// <remarks>The implementor seed of r4 is <c>docs/conformance#DOC-A.1-144</c>: OS entropy, the parameterless
 /// <see cref="System.Random"/> is .NET's xoshiro256** seeded from OS entropy, so there is no fixed seed and a
@@ -21,7 +21,7 @@ public sealed class RandomSequence
     /// <summary>§2023:15.75.3 AR5 (r4 at the run unit's first reference): the next number of the current sequence.</summary>
     public double Next() => (_current ??= new Random()).NextDouble();
 
-    /// <summary>§2023:15.75.3 AR3: a seeded reference starts a NEW sequence and returns its first number. The seed is the
+    /// <summary>§2023:15.75.3 AR3: a seeded reference starts a new sequence and returns its first number. The seed is the
     /// already-reduced generator state (<c>NumericFunctions.Random(Int128)</c> owns the DOC-A.1-145 reduction).</summary>
     public double Restart(int seed)
     {

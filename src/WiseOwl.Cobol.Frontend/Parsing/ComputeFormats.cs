@@ -20,8 +20,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <para>Two readers ask this, and must agree: the binder's Format 2 → Format 1 re-route
 /// (<c>ArithmeticBinder.BindComputeBoolean</c>) and §2023:14.5.3.3's phrase association
 /// (<see cref="ConditionalPhraseAssociation"/>'s COMPUTE selector), which lets the SIZE ERROR pair associate with a
-/// COMPUTE whose right side may be Format 1. When they disagreed, the parse refused <c>COMPUTE X = ZERO ON SIZE ERROR
-/// …</c> (COBOL2269) and moved a nested COMPUTE's NOT ON SIZE ERROR to the enclosing statement.</para>
+/// COMPUTE whose right side may be Format 1. If they disagreed, the parse would refuse <c>COMPUTE X = ZERO ON SIZE ERROR
+/// …</c> (COBOL2269) and move a nested COMPUTE's NOT ON SIZE ERROR to the enclosing statement.</para>
 /// </summary>
 public static class ComputeFormats
 {
@@ -36,8 +36,8 @@ public static class ComputeFormats
     }
 
     /// <summary>Whether the edition prints COMPUTE Format 2 (boolean-compute): COBOL-2002 introduced boolean data and
-    /// expressions (§2002:14.8.7 p1: the COMPUTE statement assigns the value of "an arithmetic or boolean expression"; §2002:14.8.7.1 Format 2), so below it a boolean-expression alternative is never Format 2
-    ///.</summary>
+    /// expressions (§2002:14.8.7 p1: the COMPUTE statement assigns the value of "an arithmetic or boolean expression";
+    /// §2002:14.8.7.1 Format 2), so below it a boolean-expression alternative is never Format 2.</summary>
     [EditionDerived]
     public static bool PrintsBooleanFormat(EditionInfo edition) => ConstructRegistry.IsAvailable(edition, Constructs.BooleanData2002);
 

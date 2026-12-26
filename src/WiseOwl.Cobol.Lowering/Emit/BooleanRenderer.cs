@@ -11,10 +11,9 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// expression over the runtime <c>CobolBool</c>: a '0'/'1' bit-string value (D-B1).
 /// The binder leaves at most one <see cref="BoundBoolAll"/> operand in a binary op (<c>BooleanExpressionBinder.MakeBoolBinary</c>), so the
 /// <c>…All</c> runtime forms take the concrete side once (never double-built) and the positionless pattern
-/// as a literal. This is the boolean-operator half of Phase-4 track (a) increment 2. A boolean shift (§2023:8.8.2
+/// as a literal. A boolean shift (§2023:8.8.2
 /// rule 8, 2023) carries an integer count, so the build is parameterized by a <see cref="NumericRenderer"/>
-/// (the count is a numeric operand, not a boolean one). The text callers that still compose C# take it through
-/// <c>BooleanRenderer.Text.cs</c>.
+/// (the count is a numeric operand, not a boolean one).
 /// </summary>
 internal static partial class BooleanRenderer
 {
@@ -35,7 +34,7 @@ internal static partial class BooleanRenderer
     }
 
     // Dispatch through the generated exhaustive IBoundBoolExprVisitor: a new BoundBoolExpr leaf
-    // is a compile error here (the loud `_ =>` is gone). The visitor carries the NumericRenderer for shift counts.
+    // is a compile error here. The visitor carries the NumericRenderer for shift counts.
     private sealed class BuildVisitor(NumericRenderer num, SendingRef sending) : IBoundBoolExprVisitor<EmitExpr>
     {
         private static EmitBuilder B => NumNodes.Shared.B;
@@ -47,11 +46,11 @@ internal static partial class BooleanRenderer
         // NumericRenderer.ReadOf and the float one beside it. A category-boolean item is a
         // '0'/'1' string (D-B1, USAGE BIT takes the same character storage, §2023:13.18.40.4 GR14's representation
         // license), and a REDEFINES window over it can therefore deposit a character that is not a boolean value:
-        // `MOVE "1Q01" TO <X(4) window>` then `COMPUTE R = B` propagated the Q straight into the boolean result.
-        // Rule 1 makes that EC-DATA-INCOMPATIBLE under checking; with checking off CobolBool's operators keep
-        // treating a foreign position as boolean zero, which is what "the result of the reference is undefined"
-        // licenses. Both arms are wrapped: the bit-GROUP arm derives its string from bits and so can only ever
-        // pass the test, but arm-specific cleverness here is exactly the shape that left rule 2 unwired.
+        // `MOVE "1Q01" TO <X(4) window>` then `COMPUTE R = B` would otherwise carry the Q straight into the boolean
+        // result. Rule 1 makes that EC-DATA-INCOMPATIBLE under checking; with checking off CobolBool's operators
+        // treat a foreign position as boolean zero, which is what "the result of the reference is undefined"
+        // licenses. Every read is wrapped, a bit group's included: it derives its string from bits and so can only
+        // ever pass the test, but one rule for every read cannot leave a path unchecked.
         public EmitExpr Visit(BoundBoolRef n)
         {
             return num.ItemOperand(() =>

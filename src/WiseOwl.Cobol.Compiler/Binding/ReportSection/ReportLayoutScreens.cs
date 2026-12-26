@@ -14,16 +14,16 @@ using WiseOwl.Cobol.Runtime;
 /// <summary>
 /// The screens over the bound report groups that the resolve loop asks: the §2023:13.18.57.3
 /// SR13 to SR15 census, the group-lines screen, and the §2023:13.18.14.3 SR7 and SR8 column arrangement over the nominal placements, each read
-/// through <see cref="ReportPageGeometry"/>. The report section's binder holds it as <c>_layout</c> until the resolver takes it (step 13).
+/// through <see cref="ReportPageGeometry"/>. <see cref="ReportResolver"/> holds it as <c>_layout</c>.
 /// </summary>
 internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : ReportSectionPart(host, scope)
 {
     /// <summary>The census of a report's groups (ISO §2023:13.18.57.3 SR13-SR15), asked once every CH/CF
     /// has its control level (<see cref="ControlLevelOf"/>, SR10/SR11):
     /// <list type="bullet">
-    /// <item>SR13 ("REPORT HEADING, PAGE HEADING, REPORT FOOTING, and PAGE FOOTING may each appear no more than once
+    /// <item>SR13: "REPORT HEADING, PAGE HEADING, REPORT FOOTING, and PAGE FOOTING may each appear no more than once
     /// in any given report description."</item>
-    /// <item>SR14) "At most one CONTROL HEADING and at most one CONTROL FOOTING may be defined for each control data
+    /// <item>SR14: "At most one CONTROL HEADING and at most one CONTROL FOOTING may be defined for each control data
     /// item or FINAL of the CONTROL clause for any given report." Counted per resolved level, so an omitted operand
     /// (SR11) and a written one naming the same control collide. A CH or CF whose operand SR10/SR11 refused has no
     /// level and is not counted twice.</item>
@@ -31,8 +31,8 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     /// CONTROL FOOTING (SR15's own definition). SR16 only relaxes it to a CONTROL group alone (a summary report,
     /// GENERATE report-name), so any one body group meets it.</item>
     /// </list>
-    /// The run-time <c>CobolReport.AddGroup</c> keeps one slot per type (per control level), so an unscreened second
-    /// group silently replaced the first and its lines were never printed.</summary>
+    /// At run time <c>CobolReport.AddGroup</c> keeps one slot per heading or footing type (per control level), so an
+    /// unscreened second group would replace the first and the first group's lines would never be printed.</summary>
     internal void ScreenReportGroupCensus(ReportModel model)
     {
         var first = new Dictionary<(ReportGroupKindModel Kind, int Level), ReportGroupModel>();
@@ -58,7 +58,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
         }
     }
 
-    /// <summary>The LINE SET of each report group (ISO §2023:13.18.35.3 SR6 a)-e)), asked once
+    /// <summary>The set of lines of each report group (ISO §2023:13.18.35.3 SR6 a)-e)), asked once
     /// the group is complete and the page regions are known:
     /// <list type="bullet">
     /// <item>a) "If any two or more absolute lines are defined using line numbers that are not in increasing numerical
@@ -189,10 +189,10 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
             // fixes that preceding group, so the walk starts from it (Cobol85FinalLineCounter); from
             // COBOL-2002 PRESENT WHEN makes it conditional and the walk starts from the region. So each of the two
             // questions is answered on every page the group is printed on:
-            //   - its LAST line against the lower limit, GR2 d) "any report heading (when not on a page by itself) or
+            //   - its last line against the lower limit, GR2 d) "any report heading (when not on a page by itself) or
             //     page heading shall be defined so that it terminates before" FIRST DETAIL; GR2 a) "No report line will
             //     appear below" the page limit, which is the lower limit of a page or report footing (GR8 g);
-            //   - its FIRST line against the upper limit (RelativeFirstLine), GR2 c) "No report line will appear
+            //   - its first line against the upper limit (RelativeFirstLineFloor), GR2 c) "No report line will appear
             //     higher than" the HEADING integer; GR2 g) "Any page footing or report footing (when not on a page by
             //     itself) shall be defined so that it begins after" the FOOTING integer.
             // A body group is confined by the page-fit test it takes at run time (GR4), so it is not asked here.
@@ -300,7 +300,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     private static string ColumnPresentWhenRule(string rule) =>
         $"are not each subject to a different PRESENT WHEN clause ({EditionInfo.Designated(rule)})";
 
-    /// <summary>The printable items of one report LINE, AS A SET (ISO §2023:13.18.14.3 SR7, SR8), asked
+    /// <summary>The printable items of one report line, taken as a set (ISO §2023:13.18.14.3 SR7, SR8), asked
     /// of each line after the whole source element is described, because the printable-size is a picture's. The
     /// walk is the NOMINAL one (<see cref="NominalPlacements"/>), so a rule is judged on what the entries as
     /// written place, never on one presentation's presence pattern:
@@ -311,7 +311,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     /// PRESENT WHEN clause." The operands of one multiple COLUMN clause that overlap are refused here, having one clause
     /// between them; those that are out of order are the SR10 b) screen's.</item>
     /// <item>§2023:13.18.38.3 SR26, integer-3 "shall be sufficient to prevent the overlapping of any … column … of any two
-    /// consecutive repetitions": two items of consecutive repetitions of a STEP'd entry
+    /// consecutive repetitions": two items of consecutive repetitions of an entry with a STEP phrase
     /// (<see cref="ReportPageGeometry.RepetitionsApart"/>) that share a column. An item occupies its own columns and no others,
     /// so repetitions whose items interleave without sharing one do not overlap; absolute items that interleave are out of order
     /// all the same (SR7: the items of every repetition are items of the line, §2023:13.18.38.4 GR10).</item>

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Listing;
 /// <summary>
 /// The joins of the symbol table's sections onto the source lines: made once
 /// here and stored on each line, so no renderer joins two sections and the text and any other format cannot disagree about a
-/// line. Step 6 builds the margin of each definition line (<see cref="ListingLine.Margin"/>); step 7b's joins of the cross-reference
+/// line. This class builds the margin of each definition line (<see cref="ListingLine.Margin"/>); the joins of the cross-reference
 /// (each line's names and a statement line's margin) are <see cref="CrossReferenceBuilder.MarkLines"/>, made after these, so a
 /// definition line keeps the data map's margin.
 /// </summary>

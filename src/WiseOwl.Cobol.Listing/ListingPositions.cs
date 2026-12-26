@@ -3,8 +3,8 @@
 namespace WiseOwl.Cobol.Listing;
 
 /// <summary>
-/// The listing's one definition of a CHARACTER position, the front end's <c>CharacterPositions</c> on the
-/// listing's side of the assembly boundary: a position is one CHARACTER, a valid surrogate pair one position and a surrogate that
+/// The listing's one definition of a character position, the front end's <c>CharacterPositions</c> on the
+/// listing's side of the assembly boundary: a position is one character, a valid surrogate pair one position and a surrogate that
 /// is not half of one a character of its own (docs/conformance DOC-A.1-157). Every column of a listing record
 /// (<see cref="ListingSpan.Column"/>, <see cref="ListingNameUse.Column"/>, <see cref="ListingDiagnostic.Column"/>) counts
 /// positions so, and every site that turns such a column back into an index of a line's text, or counts the positions of a text,

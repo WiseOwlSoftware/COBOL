@@ -13,11 +13,11 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The one screen of COBOL-85'S AREAS a and B. ANSI X3.23-1985 split the program-text area of a
+/// The one screen of COBOL-85's areas A and B. ANSI X3.23-1985 split the program-text area of a
 /// fixed-form line at margin B into area A (character positions 8-11) and area B (position 12 to margin R) and placed
-/// an AREA-A item by where it starts and all other text by where it begins its line:
+/// an area-A item by where it starts and all other text by where it begins its line:
 /// <list type="bullet">
-/// <item>an AREA-A item, a division header, a section header, a paragraph header, a level indicator (FD, SD, RD),
+/// <item>an area-A item, a division header, a section header, a paragraph header, a level indicator (FD, SD, RD),
 /// level-number 01 or 77, DECLARATIVES, END DECLARATIVES, an end marker, starts in area A, positions 8-11, whether or
 /// not it begins the line (a section header "must start in area A", §1985:IV.7.3.2; a paragraph header "starts in area
 /// A of any line following the first line of a division or a section", §1985:IV.7.3.3), so <c>X. Y.</c> with Y in
@@ -38,8 +38,8 @@ using Core = CobolParserCore;
 /// sees the indicator, reports it (<c>ReferenceFormatDiagnostics.OnContinuationTextInAreaA</c>) as a front-end error
 /// at every edition this pass screens (the row is not yet introduced there, an error on both axes), so a compilation
 /// that holds such a line ends before the bind and this pass never sees its token: the line is reported once.</para>
-/// <para>why one pass over the tokens. The rule has two arms, and each needs the other's knowledge: which tokens head
-/// an area-A item is the grammar's (the parse tree), the area a token begins in is the REFERENCE FORMAT's
+/// <para>Why one pass over the tokens: the rule has two arms, and each needs the other's knowledge. Which tokens head
+/// an area-A item is the grammar's (the parse tree), the area a token begins in is the reference format's
 /// (<see cref="FixedFormAreas"/>, the record the §2023:6.5 logical conversion keeps of each fixed-form line's areas, read
 /// through the source map at the place the token was laid out at, so a token from library text or REPLACE text is placed
 /// where the user wrote it), and whether it begins its line is a fact of the resultant program, which is judged only after
@@ -56,7 +56,7 @@ internal sealed class AreaPlacementPass(EditionContext edition, FixedFormAreas a
 
     /// <summary>The screen of every token of the group's raw parse tree against COBOL-85's areas, for the fused pre-bind walk,
     /// or null when the edition has no areas or admits both placements. The heads of the area-A items are collected by the same
-    /// walk BEFORE the token that each head concerns is reached (a head is registered when its node, or the node whose children
+    /// walk before the token that each head concerns is reached (a head is registered when its node, or the node whose children
     /// hold it, is entered, which precedes every token of that node), so the token screen needs no walk of its own.</summary>
     internal static AreaPlacementPass? For(EditionContext edition)
     {
@@ -122,7 +122,7 @@ internal sealed class AreaPlacementPass(EditionContext edition, FixedFormAreas a
             : $"begins in area {which}";
         if (items.Heads.TryGetValue(token.TokenIndex, out string? item))
         {
-            // An area-A item is placed by where it starts, not by whether it begins the line (§1985:IV.7.3.2 "must start in
+            // An area-A item is placed by where it starts, whether or not it begins the line (§1985:IV.7.3.2 "must start in
             // area A"; §1985:IV.7.3.3 "starts in area A of any line").
             // §1985:IV.7.5: DECLARATIVES and END DECLARATIVES "must each appear on a line by itself", so they must begin it.
             bool startsInAreaA = placement == AreaPlacement.BeginsLineInAreaA
@@ -138,7 +138,7 @@ internal sealed class AreaPlacementPass(EditionContext edition, FixedFormAreas a
     }
 
     /// <summary>
-    /// The tokens that head an AREA-A item, each with the words that name it in a diagnostic, and the level-numbers
+    /// The tokens that head an area-A item, each with the words that name it in a diagnostic, and the level-numbers
     /// that may begin in either area. A head is a context's first token where the grammar gives the item a rule of
     /// its own (the section headers, the paragraphs, the level indicators, DECLARATIVES, the level-number); the
     /// headers some rules write inline, the IDENTIFICATION / ENVIRONMENT / DATA / PROCEDURE DIVISION header, the

@@ -69,7 +69,7 @@ public sealed partial class SpecialNamesBinder
     /// constant" nor a zero-length literal (the grammar admits any literal, so both are checked here); a locale-name
     /// declared twice is COBOL4250, asked by the declaration funnel (§2023:8.4.2.1). §2023:12.3.7.4
     /// GR5, the implementor specifies the allowable content: determination L1, a locale tag, POSIX spellings normalized
-    /// (<see cref="LocaleSymbol.Tag"/>); availability is not checked here (§2023:8.1.5, run time; L1 item 4).</summary>
+    /// (<see cref="LocaleSymbol.Tag"/>); availability is not checked here but at run time (§2023:8.1.5).</summary>
     private void LocaleBind(Core.LocaleClauseContext loc)
     {
         var words = loc.cobolWord();                  // [0] = locale-name-1, [1] = external-locale-name-1 (word branch); LOCALE is the formatWord
@@ -77,7 +77,7 @@ public sealed partial class SpecialNamesBinder
         _host.Words.DeclareUserWord(words[0], UserWordKind.LocaleName);   // §2023:8.3.2.2: the one declaration funnel
         string external;
         // literal-4 is written as a literal, or as a constant-name standing for one (§2023:13.10.3 SR2). The
-        // word branch is ALSO external-locale-name-1, a system-name: determination, a word this unit declares as a
+        // word branch is also external-locale-name-1, a system-name: determination, a word this unit declares as a
         // constant-name takes the constant reading (the program's own declaration of the word), any other word is
         // external-locale-name-1.
         Antlr4.Runtime.Tree.IParseTree? written4 = loc.literal() is { } lit4 ? lit4
@@ -97,8 +97,9 @@ public sealed partial class SpecialNamesBinder
     }
 
     /// <summary>Resolve a locale-name reference (ISO §2023:12.3.7.3 SR24 for the ALPHABET clause; §2023:14.9.39.3 SR26 for SET
-    /// LOCALE; the later increments' sites) to its symbol, or null after COBOL1664: the one undeclared-locale-name
-    /// diagnostic, with the citing site named (DESIGN-locale-facility §7 rule a).</summary>
+    /// LOCALE; and the other sites that name a locale, such as the PICTURE LOCALE phrase, the CHARACTER CLASSIFICATION clause
+    /// and the intrinsic functions' LOCALE phrases) to its symbol, or null after COBOL1664: the one undeclared-locale-name
+    /// diagnostic, with the citing site named.</summary>
     /// <param name="written">The reference as written, identified through <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>, whose source element's §2023:8.3.2.2 census records the use.</param>
     /// <param name="name">The name as the diagnostic prints it.</param>
     internal LocaleSymbol? ResolveLocaleName(Antlr4.Runtime.ParserRuleContext written, string name, string site, string rule)

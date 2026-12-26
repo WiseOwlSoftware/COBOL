@@ -38,9 +38,10 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
 
     // Which cobolWord token types are checked position-blind: IDENTIFIER occurrences are always genuine words (the lexer
     // didn't tokenize them), and they carry the whole newly-reserved payload (the Annex-E 2023 additions lex as IDENTIFIER).
-    // The six EC-band tokens are ALSO checked everywhere: §2023:8.9-reserved since 2002 (except the context-sensitive
-    // STATEMENT, inert in the table), and their keyword uses parse through dedicated statement rules, never a name slot. The
-    // remaining allowlisted tokens (the screen/report/OPTIONS bands: COL, COLUMN, AUTO, …) are checked POSITION-AWARE: the
+    // The six exception-condition tokens (RAISE, RAISING, RESUME, CONDITION, EC, STATEMENT) are also checked everywhere:
+    // they are §2023:8.9-reserved since 2002 (except the context-sensitive STATEMENT, inert in the table), and their keyword
+    // uses parse through dedicated statement rules, never a name slot. The
+    // remaining allowlisted tokens (the screen, report and OPTIONS words: COL, COLUMN, AUTO, …) are checked position-aware: the
     // permissive grammar can bind their keyword occurrences into optional entry-name slots (RW104A binds the report COLUMN
     // clause's keyword into the report-group entry-name slot), so a position-blind check would refuse conforming CCVS-85
     // programs. They reject only in a position provably a user-word use (IsProvableUserWordPosition).
@@ -49,20 +50,20 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
         CobolLexer.IDENTIFIER,
         CobolLexer.RAISE, CobolLexer.RAISING, CobolLexer.RESUME,
         CobolLexer.CONDITION, CobolLexer.EC, CobolLexer.STATEMENT,
-        // The 2023 logical-operator words (the W3 XOR regating, VCR rows 32/41): admitted to cobolWord as
+        // The 2023 logical-operator words: admitted to cobolWord as
         // user words below 2023; their keyword occurrences parse through the operator alternative, never a
-        // name slot, so, like the EC band, they are position-safe to check everywhere.
+        // name slot, so, like the exception-condition words, they are position-safe to check everywhere.
         CobolLexer.XOR, CobolLexer.EXCLUSIVE_OR,
-        // The 2002 boolean operators (ISO §2023:8.7.2): user words at 85, funnel-0901'd at ≥2002. Their keyword
+        // The 2002 boolean operators (ISO §2023:8.7.2): user words at 85, reported with COBOL0901 from 2002. Their keyword
         // occurrences parse only through the booleanExpression tiers, never a name slot: position-safe.
         CobolLexer.B_AND, CobolLexer.B_OR, CobolLexer.B_XOR, CobolLexer.B_NOT,
-        // The 2002 GROUP-USAGE clause word (ISO §2023:13.18.29): a user word at 85, funnel-0901'd at ≥2002.
+        // The 2002 GROUP-USAGE clause word (ISO §2023:13.18.29): a user word at 85, reported with COBOL0901 from 2002.
         // Its keyword occurrence parses only through groupUsageClause, never a name slot: position-safe.
         CobolLexer.GROUP_USAGE,
-        // The 2002 file-sharing §2023:8.9-reserved words (SHARING/RETRY/UNLOCK): user words at 85, 0901'd ≥2002.
+        // The 2002 file-sharing §2023:8.9-reserved words (SHARING/RETRY/UNLOCK): user words at 85, COBOL0901 from 2002.
         // Keyword occurrences parse only through the gated sharing/lock rules, never a name slot.
         CobolLexer.SHARING, CobolLexer.RETRY, CobolLexer.UNLOCK,
-        // The X3.23-1985 notInGrammar 85-acceptance words (VCR Table 7 rows 7.15-7.18): '85-reserved, user
+        // The words X3.23-1985 reserves for elements the compiler accepts at 85 outside the general grammar: '85-reserved, user
         // words at later editions per the §2023:8.9 table (RERUN/ENTER free ≥2002, DEBUGGING ≥2014, the rest
         // ≥2023). Their keyword occurrences parse through dedicated rules, never a name slot.
         CobolLexer.FACTORY,   // §2023:11.4 (2002+): keyword slots are factoryParagraph/END FACTORY/FACTORY OF only, position-blind safe
@@ -100,11 +101,11 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
     /// <summary>
     /// The §2023:8.9 reserved-word funnel: every user-defined word reaches the tree through the <c>cobolWord</c> rule (IDENTIFIER
     /// plus the allowlisted context-keyword tokens) so one text-based check here covers 2023-new words that lex as IDENTIFIER
-    /// (COMMIT, FINALLY, …) AND the EC-band tokens the 2023 edition reserves (RAISE/RAISING/RESUME/CONDITION/EC). The grammar stays
+    /// (COMMIT, FINALLY, …) and the exception-condition words the 2023 edition reserves (RAISE/RAISING/RESUME/CONDITION/EC). The grammar stays
     /// a permissive superset ("legal user word at every edition"); this gate enforces per edition: position-blind for
-    /// <see cref="CheckedTokenTypes"/>, position-AWARE for every other allowlisted context keyword
+    /// <see cref="CheckedTokenTypes"/>, position-aware for every other allowlisted context keyword
     /// (<see cref="IsProvableUserWordPosition"/>). Only high-confidence rows reject (<see cref="ReservedWordSet.RejectsAt"/>);
-    /// severity routes through <see cref="EditionSeverityPolicy"/> (error strict / warning permissive, the 0901 band row).
+    /// severity routes through <see cref="EditionSeverityPolicy"/>.
     /// </summary>
     private void CheckCobolWord(CobolParserCore.CobolWordContext ctx)
     {
@@ -117,9 +118,9 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
         // client wrote it: this walk of the expansion's text must not report it again at the EXPANDS entry.
         if (clientWritten.Contains(ctx.Start)) return;
         CheckWordLength(ctx.Start);
-        // §2023:8.3.2.1's OTHER half, the word CHARACTER SET (the underscore's 2002 gate, the extended
+        // §2023:8.3.2.1's other half, the word character set (the underscore's 2002 gate, the extended
         // letters' 2002 gate and Annex B.3), is asked of every word the lexer produced, in
-        // WordCharacterScreen (Frontend), not here: this funnel walks the parse tree and so never ran on a source
+        // WordCharacterScreen (Frontend), not here: this funnel walks the parse tree and so does not run on a source
         // that does not parse.
         if (!CheckedTokenTypes.Contains(ctx.Start.Type) && !IsProvableUserWordPosition(ctx))
             return;
@@ -132,45 +133,43 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
         // funneled, and a genuine data-item collision is still caught at its declaration slot.
         if (IsBareFunctionArgumentWord(ctx))
             return;
-        // No keyword slot is EXEMPTED here, and the absence is the design. This method
-        // carries no LADDER of `ctx.Parent is …Context` arms (ENTRY-CONVENTION, CALL AS NESTED, the SPECIAL-NAMES
+        // No keyword slot is exempted here, and the absence is the design. This method
+        // carries no list of `ctx.Parent is …Context` arms (ENTRY-CONVENTION, CALL AS NESTED, the SPECIAL-NAMES
         // LOCALE clause, ALPHABET IS LOCALE, PICTURE LOCALE, CHARACTER CLASSIFICATION) or ancestor walk over
-        // SET LOCALE: each would say "this cobolWord is the general format's own keyword, not a name". A keyword
-        // standing where its format prints it is a use OF the word (ISO §2023:5.2.2 / §2023:5.2.3), outside §2023:8.3.2.1 SR1
-        // entirely; but a list of the places that happens is exactly what forgets `SORT … WITH DUPLICATES IN ORDER`.
+        // SET LOCALE, each saying "this cobolWord is the general format's own keyword, not a name". A keyword
+        // standing where its format prints it is a use of the word (ISO §2023:5.2.2 / §2023:5.2.3), outside §2023:8.3.2.1 SR1
+        // entirely; but a list of the places that happens would be easy to leave incomplete (`SORT … WITH DUPLICATES IN ORDER`).
         // Those keywords parse as `formatWord` (IDENTIFIER, never cobolWord)
         // so this funnel does not meet them by construction, and the next general format that spells a keyword by
         // text needs no C# here (`FormatWordDriftTests` fails if it borrows cobolWord instead).
-        // A ladder would also be wrong in two slots: it would exempt ENTRY-CONVENTION's entry-convention-name-1 and the
-        // LOCALE clause's external-locale-name-1, which are SYSTEM-NAMES (§2023:8.3.2.3.1), and §2023:8.3.2.1 SR1 forbids
+        // Such a list would also be wrong in two slots: it would exempt ENTRY-CONVENTION's entry-convention-name-1 and the
+        // LOCALE clause's external-locale-name-1, which are system-names (§2023:8.3.2.3.1), and §2023:8.3.2.1 SR1 forbids
         // a reserved word as a system-name exactly as it does as a user-defined word. They reach the funnel.
         // What remains below is not position-keyed.
-        // EXCEPTION-OBJECT anywhere inside a STATEMENT is a reference to the predefined object REFERENCE
+        // EXCEPTION-OBJECT anywhere inside a statement is a reference to the predefined object reference
         // (§2023:8.4.3.6), never a user-defined word: §2023:8.4.3.6.3 SR2 declares the name ("implicitly described as
         // class object and category object reference, as an external data item, and as a universal object
         // reference") and the §2023:8.9 reservation is exactly what makes the reference unambiguous, a program
         // cannot have defined a word with this spelling, so there is no user-defined word to complain about.
-        // This is not a position walk (an `objectReference` / SET-statement ancestor), which would be a
-        // third opinion about what the name is, narrowed to the one statement that could bind it, so
-        // `MOVE U TO EXCEPTION-OBJECT` and `IF EXCEPTION-OBJECT = NULL` would each draw "'EXCEPTION-OBJECT' is a
-        // reserved word and cannot be used as a user-defined word" beside "'EXCEPTION-OBJECT' is not
-        // defined", a pair of contradictory falsehoods. The resolver knows the register
-        // (ReferenceResolver → ExceptionObjectPlace) and the receiving chokepoint screens §2023:8.4.3.6.3 SR1, so
-        // every statement position is bound by rule and the funnel has nothing to add.
+        // The test is any enclosing statement rather than particular positions (an `objectReference` or SET-statement
+        // ancestor): a narrower test would let `MOVE U TO EXCEPTION-OBJECT` or `IF EXCEPTION-OBJECT = NULL` report
+        // that a reserved word is used as a user-defined word, which is false. The resolver knows the register
+        // (ReferenceResolver → ExceptionObjectPlace) and the check on receiving operands screens §2023:8.4.3.6.3 SR1, so
+        // every statement position is bound by rule and this funnel has nothing to add.
         // A declaration still keeps the funnel: the walk stops at the enclosing statement, and a data
         // description entry has none, which is what must reject `01 EXCEPTION-OBJECT PIC X.`
         if (PredefinedObjectRules.OoIsExceptionObject(ctx.Start.Text, _cobolWords))
             for (Antlr4.Runtime.RuleContext? a = ctx.Parent; a is not null; a = a.Parent)
                 if (a is CobolParserCore.StatementContext)
                     return;
-        // A DEBUG-* occurrence inside A STATEMENT is a reference to the X3.23-1985 DEBUG-ITEM register family, never a
+        // A DEBUG-* occurrence inside a statement is a reference to the X3.23-1985 DEBUG-ITEM register family, never a
         // user-defined word (§1985:XV.1.3.2: "The names of the subordinate data items in DEBUG-ITEM are also reserved
-        // words"; VCR Table 7 row 7.17). The binder rules on every such reference: inside a debugging section under WITH
+        // words"). The binder rules on every such reference: inside a debugging section under WITH
         // DEBUGGING MODE it resolves to a DebugRegisterPlace; anywhere else it is §1985:XV.3.2.3 SR11's violation, reported
         // once as COBOL6442 (NameResolution, StatementBinder). Without the mode a debugging section's body is a comment
-        // and never gets here. Flagging it here as well told the user a reserved word was misused as a user-defined word,
+        // and never gets here. Flagging it here as well would tell the user a reserved word is misused as a user-defined word,
         // beside the binder's report.
-        // ONLY AS A REFERENCE: a declaration (`02 DEBUG-NAME PIC X.`) has no enclosing statement and keeps the
+        // Only as a reference: a declaration (`02 DEBUG-NAME PIC X.`) has no enclosing statement and keeps the
         // funnel, because DEBUG-NAME and its family are reserved at COBOL-85: the register
         // exempts the reference, never a user-defined word of the same spelling.
         if (word.StartsWith("DEBUG-", StringComparison.Ordinal))
@@ -187,29 +186,28 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
     /// single definition.
     /// <para>The severity routes through the one policy and the verdict is computed from the word's own
     /// reservation interval, never asserted here. Hard-coding <c>Removed</c> would make <c>--permissive</c> accept a
-    /// RE-RESERVED word (RECEIVE, END-RECEIVE) as a user-defined word at COBOL-85, where the '85
+    /// re-reserved word (RECEIVE, END-RECEIVE) as a user-defined word at COBOL-85, where the '85
     /// communication module reserves it and no conforming '85 program could contain one: a not-yet-introduced construct gets
-    /// no migration leniency.</para></summary>
+    /// no migration leniency.</para>
     /// <para><paramref name="word"/> is the Annex C fold the reservation is looked up by and the once-per-word key;
     /// <paramref name="token"/> is the word's token. Its spelling (<c>CobolKeywords.Spelling</c> of the SOURCE's extent,
     /// <c>WrittenSource.Of</c>: the letters the source writes, the basic ones upper-cased; a synonym the lexer retyped to its
     /// original's keyword token carries the original's text) is read only once the word is rejected, so a
-    /// word the funnel accepts allocates nothing; the message names it (a word
-    /// a <c>&gt;&gt;COBOL-WORDS RESERVE</c> made reserved, written <c>CAFÉ</c>, was named by its fold, <c>'CAFé'</c>).</para>
-    /// <para>A keyword token is asked of <see cref="ReservedWordSet.KeywordToken"/>, NOT OF THE SET'S DE-RESERVATIONS.
+    /// word the funnel accepts allocates nothing; the message names the word by that spelling, not by its fold.</para>
+    /// <para>A keyword token is asked of <see cref="ReservedWordSet.KeywordToken"/>, which ignores the set's de-reservations.
     /// The lexer's retype has already applied the directive to it: a de-reserved word is an
     /// <c>IDENTIFIER</c>, and a synonym (EQUATE literal-2, SUBSTITUTE literal-5) is its original's keyword token carrying the
     /// original's text, the original the synonym stands for and so is reserved with (ISO §2023:7.3.10.4 GR2,
     /// GR4; §2023:8.3.2.1 SR1). The suppression of a SUBSTITUTE'd original (literal-4, a user-defined word now, GR4) is the
     /// right answer for the word the source writes as an <c>IDENTIFIER</c> and the wrong one for the synonym that replaced
-    /// it: asking it of the original's text read <c>01 RCV</c> after <c>SUBSTITUTE "RECEIVE" BY "RCV"</c> as a user word.
+    /// it: applied to the original's text, it would take <c>01 RCV</c> after <c>SUBSTITUTE "RECEIVE" BY "RCV"</c> for a user word.
     /// The view keeps the RESERVE layer (GR5), which names words the lexer may well have a token for (REMARKS, PACKED).
     /// The parser's gate reads the generated table through the same once-only rule
     /// (<c>EditionWordPredicates.userWordHere</c>).</para>
     /// <para>A synonym the gate admitted (<c>--permissive</c> restoring the pre-removal reading of a word §2023:8.9 took away) is
     /// an <c>IDENTIFIER</c> whose text is still the original's, and is the same synonym: when the suppression alone is what
     /// stops the original rejecting, the source's own spelling says whether the token is the freed original or its synonym
-    /// (<see cref="CobolWordsMap.SynonymOf"/>). The common case allocates nothing.</para>
+    /// (<see cref="CobolWordsMap.SynonymOf"/>). The common case allocates nothing.</para></summary>
     private void FlagReservedUserWord(string word, Antlr4.Runtime.IToken token)
     {
         var reserved = token.Type == CobolLexer.IDENTIFIER && !IsSynonymOfAFreedWord(word, token)
@@ -230,7 +228,7 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
     /// word parseable in a user-defined-word slot (a declaration, or a procedure-name reference) at the editions where
     /// §2023:8.9 reserves it, precisely so this funnel can NAME the word: it bypasses cobolWord entirely, so the §2023:8.9
     /// check must meet it here.
-    /// <para>SLOT-LIST-FREE and WORD-LIST-FREE by construction. The check hangs on the shared rule, not on
+    /// <para>There is no list of slots or of words to maintain. The check hangs on the shared rule, not on
     /// the slots that use it: every use of <c>reservedGatedWord</c> is a user-defined-word slot by construction (the
     /// rule exists only to re-admit a word §2023:8.9 forbids as a user-defined word, so its presence in the tree is
     /// the §2023:8.3.2.1 rule-1 violation), which is why <c>dataName</c>, <c>programName</c> and <c>procedureName</c> all
@@ -276,28 +274,28 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
     /// Whether this <c>cobolWord</c> occurrence sits in a grammar position that is unambiguously a
     /// user-defined-word use (ISO §2023:8.3.2.2), so a context-keyword token there is provably the program naming
     /// something with that word: the §2023:8.3.2.1 rule-1 violation ("reserved words shall not be used as
-    /// user-defined words"; restated §2023:8.3.2.4.1) the 0901 band enforces. Conservative by design: a slot qualifies only
-    /// when NO clause/statement keyword admitted by
+    /// user-defined words"; restated §2023:8.3.2.4.1) that COBOL0901 reports. Conservative by design: a slot qualifies only
+    /// when no clause/statement keyword admitted by
     /// <c>cobolWord</c> can legally occupy it, proven against the grammar rule by rule below. Mis-parse-prone
     /// OPTIONAL entry-name slots stay unchecked, the report-group entry-name (<c>dataName?</c> under <c>reportGroupEntry</c>
     /// swallows the keyword of RW102A/103A/104A's report COLUMN clause, §2023:13.18.14) and the screen entry-name
     /// (<c>dataName?</c> under <c>screenDescriptionEntry</c> would swallow a screen attribute keyword), as does every REFERENCE position
     /// (dataReference, qualification, procedure-name refs, DISPLAY UPON, SPECIAL-NAMES operands, …), keeping
-    /// the funnel's no-false-reject guarantee (VCR scope-limit rule). <c>ReservedWordPositionTests</c>
+    /// the funnel's no-false-reject guarantee. <c>ReservedWordPositionTests</c>
     /// asks it too.
     /// </summary>
     internal static bool IsProvableUserWordPosition(CobolParserCore.CobolWordContext ctx) => ctx.Parent switch
     {
         // The data-description entry-name slot (§2023:13.16 level-number data-name-1): the
         // slot is optional, and a cobolWord token that lands in it is always the entry's NAME.
-        // The ground is not "NO
+        // The ground is not "no
         // dataDescriptionClause alternative begins with a cobolWord-admitted token", which the A.4.14
-        // validationClause arm (Grammar/Core/CobolValidation.g4) makes FALSE: DEFAULT, DESTINATION, PRESENT,
-        // VAL-STATUS and VALIDATE-STATUS all lead an alternative AND all ride cobolWord (they must, so
-        // `01 DESTINATION PIC X.` keeps drawing the named 0901 rather than a parse error). The CONCLUSION
-        // survives on a stronger footing: ANTLR's prediction here is full-context, so the token lands in a
+        // validationClause arm (Grammar/Core/CobolValidation.g4) makes false: DEFAULT, DESTINATION, PRESENT,
+        // VAL-STATUS and VALIDATE-STATUS all lead an alternative and all ride cobolWord (they must, so
+        // `01 DESTINATION PIC X.` keeps drawing the named COBOL0901 rather than a parse error). The conclusion
+        // holds for another reason: ANTLR's prediction here is full-context, so the token lands in a
         // DataNameContext only when the whole entry parses with it as the name, and a program whose entry
-        // parses that way is naming something with the word, which is the §2023:8.3.2.1 violation the 0901 band
+        // parses that way is naming something with the word, which is the §2023:8.3.2.1 violation COBOL0901
         // reports. The mis-parse worry that keeps the report-group and screen entry-name slots unchecked (a
         // greedy `dataName?` under `reportGroupEntry` swallowing a COLUMN keyword) does not arise: each validation-clause
         // alternative diverges from the name reading within one or two tokens. The witness that it stays true
@@ -336,7 +334,7 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
     /// function argument: the shape a §15 phrase word occupies. The walk ascends the sole-child
     /// expression spine (primary → unary → power → multiplicative → additive → arithmeticExpression);
     /// any operator, suffix, or extra operand makes the word a provable operand.
-    /// <para>Shared with <c>FormatWordDriftTests</c>: it is one of the two NON-positional reasons
+    /// <para>Shared with <c>FormatWordDriftTests</c>: it is one of the two non-positional reasons
     /// the §2023:8.9 funnel lets a reserved-word <c>cobolWord</c> pass, so the drift test asks the same question.</para></summary>
     internal static bool IsBareFunctionArgumentWord(CobolParserCore.CobolWordContext ctx)
     {

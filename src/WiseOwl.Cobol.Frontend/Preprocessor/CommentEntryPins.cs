@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
-/// <summary>One comment-entry candidate a run of the text stages proved to be program text: the PHYSICAL line that opens the
+/// <summary>One comment-entry candidate a run of the text stages proved to be program text: the physical line that opens the
 /// candidate paragraph, in one inclusion of its text (<see cref="CommentEntryPins"/>).</summary>
 /// <param name="File">The file the line is in.</param>
 /// <param name="Inclusion">Which text of the run the line was read in: <see cref="CommentEntryPins.SourceText"/> for the
@@ -19,12 +19,12 @@ public readonly record struct CommentEntryPin(string File, int Inclusion, int Li
 /// not have read. A candidate that proves to be PROGRAM TEXT (a paragraph of the procedure division named REMARKS)
 /// is exactly what they should have: its COPY statements, its REPLACE statements and the replacing in force over its
 /// words, its compiler directives. The stages cannot be run on text whose reading they decide, so the compilation
-/// iterates: <c>Frontend</c> runs the text stages, the resolver names the earliest candidate of the finished text that is
+/// iterates: <c>TextStages.Run</c> runs the text stages, the resolver names the earliest candidate of the finished text that is
 /// program text, and the stages run again with that candidate's lines converted as the ordinary program text they are,
 /// to a fixed point, which is reached at once when no candidate is program text (the usual case, and every program with
 /// no candidate) and otherwise after one more run per candidate that is.
 /// <para><b>Why one pin per run, the earliest.</b> Reading a pinned candidate as program text changes the
-/// text AFTER it (its COPY statements bring library text in, its REPLACE statements and directives act on what follows)
+/// text after it (its COPY statements bring library text in, its REPLACE statements and directives act on what follows)
 /// and never the text before it, so the earliest candidate a run proves to be program text was decided on text that no pin
 /// still to come can change, and every candidate before it is a comment-entry for the same reason. A later candidate was
 /// decided on a text in which that earliest one was still hidden: a <c>COPY</c> in its paragraph may bring in the

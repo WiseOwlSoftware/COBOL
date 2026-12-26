@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 internal closed record ProcedureIdentification
 {
     /// <summary>The entry the occurrence of the reference joins: the procedure's, or none for candidates (several, or none,
-    /// identify nothing and record no occurrence: DESIGN-listing.md section 6.7.1).</summary>
+    /// identify nothing and record no occurrence).</summary>
     internal abstract SymbolId Entry { get; }
 }
 

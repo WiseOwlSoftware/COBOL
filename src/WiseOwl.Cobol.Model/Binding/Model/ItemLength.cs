@@ -6,18 +6,17 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// The one ISO §2023:15.50.4 RV1/r2/r3 length of a FIXED item: the value <c>FUNCTION LENGTH</c> folds to and the value
 /// §2023:13.10.4 GR6 gives a <c>CONSTANT AS LENGTH OF data-name-2</c> ("determined as specified in the LENGTH intrinsic
 /// function with the exception that when data-name-2 is an occurs-depending group item, the maximum size of the data
-/// item is used"). It lived inside <c>IntrinsicBinder</c> while the CONSTANT entry read <see cref="DataItemLayout.extension(DataItem).ImageWidth"/>:
-/// a second, drifted copy that answered 4 for an alphanumeric group of X(2) + N(2), where the function answered 6,
-/// and a bit item's byte OCCUPANCY where r1 counts its boolean positions. A data-model fact, so the
-/// data-division and procedure-division binders both read it here.
+/// item is used"). It is a data-model fact, so the data-division and procedure-division binders both read it here.
+/// It is not the byte width (<c>ImageWidth</c>): an alphanumeric group of X(2) + N(2) has length 6, and a bit item
+/// is counted in its boolean positions (r1), not the bytes it occupies.
 /// </summary>
 internal static class ItemLength
 {
-    /// <summary>§2023:15.50.4 RV1/r2/r3 for a FIXED item: an elementary boolean item's BOOLEAN positions
-    /// (r1), an elementary usage-national item's NATIONAL positions (r2), and for everything else (an
+    /// <summary>§2023:15.50.4 RV1/r2/r3 for a FIXED item: an elementary boolean item's boolean positions
+    /// (r1), an elementary usage-national item's national positions (r2), and for everything else (an
     /// alphanumeric group, a DISPLAY leaf, a COMP/PACKED leaf, an INDEX/POINTER/PROGRAM-POINTER/COMP-1/COMP-2
     /// carrier) the length "in alphanumeric character positions" (r3), which is the byte width under WiseOwl COBOL's
-    /// 1-byte-per-alphanumeric-position model (D-N1: national = 2 bytes = 2 positions inside an alphanumeric group).
+    /// 1-byte-per-alphanumeric-position model (a national position is 2 bytes, so 2 positions inside an alphanumeric group).
     /// A group's byte width is its maximum allocation, so an occurs-depending group answers its maximum: GR6's
     /// exception for the CONSTANT entry; the FUNCTION LENGTH fold never reaches an ODO group (r4 is a runtime
     /// length). A dynamic-length item (r6) is never folded here: FUNCTION LENGTH reads it at run time and §2023:13.10.3
@@ -28,19 +27,19 @@ internal static class ItemLength
     /// the size limit has screened the item it measures.</summary>
     internal static long ExactPositions(DataItem item)
     {
-        // The one category reader: an elementary item's own picture, a bit / national GROUP's as-if picture,
-        // a bit group's boolean positions are its exact bit extent (no trailing filler), a national group's national
-        // positions its character image width. Only an alphanumeric group falls to r3.
+        // The one category reader: an elementary item's own picture, or a bit / national group's as-if picture
+        // (a bit group's boolean positions are its exact bit extent, with no trailing filler; a national group's
+        // national positions are its character image width). Only an alphanumeric group falls to r3.
         if (item.OperandPic is { } pic)
         {
-            if (pic.Category is PicCategory.Boolean) return pic.Length;                     // r1 (boolean positions
-            // r2) NATIONAL character positions, counted by the one national-position authority
-            // (Place.NationalWindow.PositionsOf, the same count the storage geometry and the byte-window gate
-            // read), never re-derived as pic.Length. The two differ for exactly the shape §2023:13.18.60.3 SR12's
-            // national-form numeric made reachable: a SIGN IS SEPARATE position is a character
-            // position and not a digit position (§2023:13.18.52.4 GR6a), so `PIC S9(3) USAGE NATIONAL SIGN IS LEADING
-            // SEPARATE` is four national positions while pic.Length is its three digits, and r3's DISPLAY arm
-            // below already counted the separate sign, so the two arms of one rule disagreed.
+            if (pic.Category is PicCategory.Boolean) return pic.Length;                     // r1 (boolean positions)
+            // r2: national character positions, counted by the one national-position authority
+            // (NationalWindow.PositionsOf, the same count the storage geometry and the byte-window gate
+            // read), never re-derived as pic.Length. The two differ for §2023:13.18.60.3 SR12's national-form
+            // numeric: a SIGN IS SEPARATE position is a character position and not a digit position
+            // (§2023:13.18.52.4 GR6a), so `PIC S9(3) USAGE NATIONAL SIGN IS LEADING SEPARATE` is four national
+            // positions while pic.Length is its three digits, and r3's DISPLAY arm below counts the separate
+            // sign too.
             // A national GROUP is not elementary: PositionsOf answers null and §2023:13.18.29.4 GR2b's as-if
             // PICTURE N(m) length is the count (the `?? pic.Length` arm).
             // r2 is worded over the USAGE ("an elementary data item of usage national"), and a category-national item

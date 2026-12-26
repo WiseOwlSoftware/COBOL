@@ -12,7 +12,7 @@ internal static class ValueClauseImage
     /// <summary>The compile-time edited image of a numeric-edited item's numeric VALUE, a numeric literal converted
     /// "according to the rules for the MOVE statement" (ISO §2023:13.18.63.3 SR6; formats 1, 2 and 4, so the item VALUE
     /// and a level-88 condition-name value alike), or the figurative ZERO / ZEROES (with or without ALL) at
-    /// >= 2023, where SR6 treats it identically to the literal zero (VCR 35, Annex E.2 item 28: pre-2023 it was
+    /// >= 2023, where SR6 treats it identically to the literal zero (Annex E.2 item 28: pre-2023 it is
     /// a left-justified zero-fill, which the caller keeps). Null when <paramref name="raw"/> is anything else (an
     /// alphanumeric literal is SR7's edited form as written; SPACE / HIGH-VALUE … are the figurative fill). The
     /// dispatch on the item's form lives here and nowhere else: a floating-point numeric-edited item
@@ -21,15 +21,15 @@ internal static class ValueClauseImage
     /// image is what MOVE literal TO item would store (BLANK WHEN ZERO included, NOTE 2).</summary>
     /// <param name="dialectLevel">The compilation's edition (<c>EditionContext.DialectLevel</c>).</param>
     /// <param name="decimalPointIsComma">ISO §2023:12.3.7.4 GR14a's DECIMAL-POINT IS COMMA.</param>
-    /// <remarks>the parameters are the two facts the rule needs, NOT an <c>EmitContext</c>, and that is
+    /// <remarks>The parameters are the two facts the rule needs, not an <c>EmitContext</c>, and that is
     /// deliberate. §2023:13.18.63.3 SR6 is not only a code-generation rule: SR26 and SR27 compare
     /// "<i>the value of</i>" two VALUE-clause operands, and on a numeric-edited subject that value is this
     /// edited image, so <c>DataBinder</c> has to ask the same question during binding, where no
-    /// <c>EmitContext</c> exists. An emit-context parameter would have forced a second copy of SR6 into the
-    /// binder, which is the defect this method was extracted to end.</remarks>
+    /// <c>EmitContext</c> exists. An emit-context parameter would force a second copy of SR6 into the
+    /// binder.</remarks>
     internal static string? EditedImageOfNumericValue(int dialectLevel, DataItem item, PicInfo pic, string raw)
     {
-        bool decimalPointIsComma = pic.DecimalPointIsComma;   // the describing unit's mode (§2023:12.3.7.4 GR14b
+        bool decimalPointIsComma = pic.DecimalPointIsComma;   // the describing unit's mode (§2023:12.3.7.4 GR14b)
         // A format-2 (LOCALE) item has no compile-time image (the locale is runtime data), the callers carry
         // their own runtime arm (<c>CobolLocaleEdit</c>, composed at run time); returning null here keeps the EditMask derefs
         // below unreachable for it.

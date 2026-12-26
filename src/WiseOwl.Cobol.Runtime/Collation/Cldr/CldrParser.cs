@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Runtime.Collation.Cldr;
 /// Tailorings" / the ICU rule syntax, resets, the five relation operators, starred relations with ranges, prefix
 /// contexts, extensions, quoting and escapes, comments, the <c>[setting …]</c> options, logical reset positions,
 /// <c>[import …]</c>, and the UnicodeSet arguments of <c>[suppressContractions]</c> / <c>[optimize]</c>).
-/// <para>Parsing is TOTAL over CLDR release-48-2's 135 files (a drift test parses every embedded file); an unknown
+/// <para>Parsing is total over CLDR release-48-2's 135 files (a drift test parses every embedded file); an unknown
 /// setting is recorded, never silently dropped.</para>
 /// </summary>
 public static class CldrParser
@@ -160,7 +160,7 @@ public static class CldrParser
         || IsRuleWhiteSpace(c);
 
     /// <summary>Unicode <c>Pattern_White_Space</c>: what the rule syntax skips between tokens: tab..CR, SPACE, NEL,
-    /// left-to-right mark, RIGHT-TO-LEFT mark (Arabic files put them between rules), line separator, paragraph separator.</summary>
+    /// left-to-right mark, right-to-left mark (Arabic files put them between rules), line separator, paragraph separator.</summary>
     private static bool IsRuleWhiteSpace(char c) => c is (>= '\t' and <= '\r') or ' ' or '\u0085' or '\u200E' or '\u200F' or '\u2028' or '\u2029';
 
     /// <summary>The characters ICU requires to be quoted when they occur in a rule string, and that
@@ -544,7 +544,7 @@ public static class CldrParser
                     if (close < 0) throw Error("unterminated quote");
                     string inner = _t[(_i + 1)..close];
                     _i = close + 1;
-                    // Escapes ARE interpreted inside quotes in ICU rules (' ').
+                    // Backslash escapes are interpreted inside quotes too, as ICU rules do.
                     int k = 0;
                     while (k < inner.Length)
                     {

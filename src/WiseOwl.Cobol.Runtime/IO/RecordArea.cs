@@ -3,14 +3,13 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// The RECORD AREA of one file connector (the
-/// <c>FileConnector</c> row): the record description's measures (the area's width, the RECORD IS VARYING bounds of ISO
+/// The record area of one file connector: the record description's measures (the area's width, the RECORD IS VARYING bounds of ISO
 /// §2023:13.18.43.4 GR9/GR10, the maximum size the descriptions specify), its category (§2023:14.9.30.4 GR15's national
 /// area) and its DEPENDING phrase, the CURRENT RECORD a READ made available, and the one shaping of a record image to the
 /// area: the fit and the all-spaces area a READ hands back, the trim a line-oriented WRITE sheds, and the stored image a
 /// WRITE or REWRITE keeps. Every organization's connector owns one (<see cref="FileConnector.Area"/>).
 /// <para>It holds no medium and sets no I-O status: a record the area refuses (<see cref="Stored"/> null, a length
-/// <see cref="LengthConflicts"/> names) is the connector's to report, and the connector
+/// <see cref="RecordLengthConflicts"/> names) is the connector's to report, and the connector
 /// holds no record-area field of its own.</para>
 /// </summary>
 internal sealed class RecordArea
@@ -63,7 +62,7 @@ internal sealed class RecordArea
     /// area with this property never trims (<see cref="TrimRecordEnd"/>).</summary>
     public bool LengthFromDepending { get; internal set; }
 
-    /// <summary>The one test of a READ's RECORD length conflict, FOR EVERY ORGANIZATION: true when the
+    /// <summary>The one test of a READ's RECORD length conflict, for every organization: true when the
     /// <paramref name="length"/> of the record just read lies outside the minimum and maximum record size of this connector's
     /// description, the RECORD IS VARYING bounds (<see cref="VaryMin"/>, <see cref="VaryMax"/>), else the record area's width
     /// and the largest the description's records reach (<see cref="MaxRecordSize"/>). §1985:VIII.4.5.4 GR16 and §1985:IX.4.5.4 GR18:
@@ -83,11 +82,11 @@ internal sealed class RecordArea
     /// RECORD VARYING DEPENDING item receives it after a READ): the physical record's length, except that a record longer
     /// than the RECORD IS VARYING maximum is delivered truncated to that maximum (§1985:VIII.4.5.4 GR16), so
     /// after such a READ it is <see cref="VaryMax"/>. A rule about the
-    /// RECORD THAT IS READ, the size of the record a REWRITE replaces (§2023:14.9.35.4 GR16), the size SORT and MERGE test,
+    /// record that is read, the size of the record a REWRITE replaces (§2023:14.9.35.4 GR16), the size SORT and MERGE test,
     /// asks <see cref="RecordReadLength"/>, never this.</summary>
     public int LastReadLength => CurrentRecord.Length;
 
-    /// <summary>"THE NUMBER OF BYTES IN THE RECORD THAT IS READ" (§2023:14.9.30.4 GR14, GR15; §2014:14.9.29.3 GR14, §2002:14.8.29.3 GR13), before
+    /// <summary>"the number of bytes in the record that is read" (§2023:14.9.30.4 GR14, GR15; §2014:14.9.29.3 GR14, §2002:14.8.29.3 GR13), before
     /// the READ truncates it: greater than <see cref="LastReadLength"/> only when the record is longer than the maximum size. It is
     /// "the size of the record read" that an implicit release tests against the sort-merge file's largest and smallest record
     /// (§2023:14.9.40.4 GR12 b), §2023:14.9.24.4 GR7 b)). Written only through <see cref="NoteRecordRead"/>.</summary>
@@ -132,13 +131,13 @@ internal sealed class RecordArea
     /// <summary>Pad/truncate to the record width: the record-AREA image a READ makes available (a shorter
     /// varying record space-fills the area; the length it was delivered at is <see cref="LastReadLength"/>, the length
     /// of the record that was read is <see cref="RecordReadLength"/>).
-    /// <para>A NATIONAL RECORD AREA PADS WITH THE NATIONAL SPACE (ISO §2023:14.9.30.4 GR15, "If the record-area
+    /// <para>A national record area pads with the national space (ISO §2023:14.9.30.4 GR15, "If the record-area
     /// associated with file-name-1 is specified implicitly or explicitly as national, a trailing space is defined
     /// to be the national space character"). This channel carries one CHARACTER per BYTE, and a
     /// national space is the two bytes 0x00 0x20 (§2023:13.18.60.4 GR8 leaves the size to the implementor, D-N1 pins
     /// two, UTF-16BE), so the pad is written as the pair, aligned to the AREA's own even byte boundary: the
     /// national positions of the area start at even offsets, and an odd short read leaves a half position whose
-    /// content §2023:14.9.30.4 GR14/GR15 do not define. Padding the bytes with 0x20 instead would have manufactured
+    /// content §2023:14.9.30.4 GR14/GR15 do not define. Padding the bytes with 0x20 instead would manufacture
     /// U+2020 characters: the identical trap <c>NationalImage.StoreWindow</c> documents on the write side.</para></summary>
     public string Fit(string s) => FitRecord(s, Width, National);
 
@@ -156,7 +155,7 @@ internal sealed class RecordArea
 
     /// <summary>The RECORD AREA in its all-spaces state, what an unsuccessful READ hands back in place of a
     /// record (§2023:14.9.30.4 GR18: its content is then undefined, and the connector offers spaces). It is
-    /// <see cref="FitRecord"/> of the empty image, so a NATIONAL record area holds national spaces and never
+    /// <see cref="FitRecord"/> of the empty image, so a national record area holds national spaces and never
     /// U+2020 positions a byte-level <c>new string(' ', n)</c> manufactures (the sibling of the key
     /// pad in <see cref="IndexedConnector"/>): one pad, one trim, keyed on the area's category.
     /// <para>Built once per category and kept: a string is immutable and the width is fixed for the

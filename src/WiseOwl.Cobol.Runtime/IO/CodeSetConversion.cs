@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// medium is replaced with its associated native coded character as defined in the alphabet being used</i>"
 /// (GR6 a) and "<i>On output, each native coded character in the record is replaced for the storage medium with
 /// its associated coded character as defined in the alphabet being used</i>" (GR6 b). One instance per file
-/// connector, or NULL: §2023:13.18.13.4 GR7, "<i>If the CODE-SET clause is not specified, the native character set
+/// connector, or null: §2023:13.18.13.4 GR7, "<i>If the CODE-SET clause is not specified, the native character set
 /// is assumed for data on the external media</i>", which is the identity and costs nothing.
 /// <para><b>The correspondence is the compiler's</b>, not the runtime's: the ALPHABET clause's coded character
 /// set decides it (§2023:12.3.7.4 GR7 c for STANDARD-1 / STANDARD-2, GR7 i for a code-name,
@@ -20,12 +20,12 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// replace only a character that has one, so a record holding a character that does not is refused by the output
 /// STATEMENT, before anything reaches the medium: the one screen every organization's WRITE and REWRITE asks
 /// (<c>FileConnector.RecordHasCharacterWithoutByteImage</c>, I-O status '91'). (2) <see cref="ToNative"/> /
-/// <see cref="ToMedium"/>: the encoding of a record image across the one-byte record channel, a BIJECTION over
+/// <see cref="ToMedium"/>: the encoding of a record image across the one-byte record channel, a bijection over
 /// that channel: a medium code unit the set does not define is carried as the native character of the same value
 /// on input and back to the same code unit on output, so a relative or indexed store that re-persists every record
 /// at CLOSE rewrites a record it never changed byte-exactly. Membership is the statement's question; the encoding
 /// is the boundary's, and after the screen it is total.</para>
-/// <para><b>What is converted, and what is not.</b> GR6 speaks of the characters of the RECORD; §2023:13.18.13.4 GR3
+/// <para><b>What is converted, and what is not.</b> GR6 speaks of the characters of the record; §2023:13.18.13.4 GR3
 /// applies "<i>the specified alphabet … for code-set conversion of all data items in each record</i>". The
 /// framing this processor adds around a record (the §2023:9.1.7.2 record-length header of a VARYING or keyed file,
 /// and a line sequential file's line delimiter) is not data of the record and stays in the native encoding;
@@ -108,8 +108,8 @@ public sealed class CodeSetConversion
         native == NativeCollatingSequence.HighValue || (native < ChannelUnits && _toMedium[native] < _toNative.Length);
 
     /// <summary>The medium's HIGH-VALUE: the highest code unit of the coded character set, 0xFF for a complete
-    /// single-byte code (EBCDIC), 0x7F for ISO/IEC 646. Owner decision kb/Work R51 item 4: HIGH-VALUE "crosses a byte
-    /// medium as that medium's extreme byte"; the native HIGH-VALUE is U+FFFF, which no alphabet's
+    /// single-byte code (EBCDIC), 0x7F for ISO/IEC 646. HIGH-VALUE crosses a byte
+    /// medium as that medium's extreme byte; the native HIGH-VALUE is U+FFFF, which no alphabet's
     /// correspondence names, so GR6 b's replacement of it is this unit and GR6 a reads this unit back as it. The
     /// cost is the one the native medium pays for U+00FF (DOC-A.1-31): the native character the alphabet itself
     /// assigns to this unit (U+009F under CCSID 37, DEL under ISO/IEC 646) reads back as HIGH-VALUE.</summary>

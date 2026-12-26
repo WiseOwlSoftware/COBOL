@@ -16,22 +16,22 @@ public sealed record CldrBuildResult(CollationTable Table, CollationOptions Opti
 /// <summary>
 /// The CLDR tailoring builder: turns a CLDR collation's rules (<see cref="CldrCollation"/>, imports expanded through the
 /// <see cref="CldrLocaleLoader"/>) into a tailored <see cref="CollationTable"/> over the root table, plus the
-/// <see cref="CollationOptions"/> the rules' settings ask for. This is the derivation the shipped
-/// <c>.tailor</c> files were made by hand for (Spanish ñ), done mechanically for every CLDR locale.
+/// <see cref="CollationOptions"/> the rules' settings ask for. It does mechanically, for every CLDR locale, the
+/// derivation that the shipped <c>.tailor</c> files write out by hand (Spanish ñ, for example).
 /// <para><b>How a relation becomes weights.</b> Each weight level of the root table is an ordered line of distinct
 /// weights. A reset (<c>&amp;X</c>) reads X's collation elements as the current position: the NFD of X walked by
 /// UTS #10 S2.1 over the mappings these rules have built so far, else the root's (<see cref="BuiltSoFar"/>, the
 /// same read an extension and a prefix take, as ICU's CollationBuilder does); a relation of strength N (<c>&lt;</c>=1, <c>&lt;&lt;</c>=2, <c>&lt;&lt;&lt;</c>=3) takes the
-/// last element of the position and gives the tailored string a copy of it whose level-N weight is a NEW slot inserted
+/// last element of the position and gives the tailored string a copy of it whose level-N weight is a new slot inserted
 /// immediately after the anchor's on that level's line and whose lower levels are the common weights; <c>=</c> copies
-/// the position unchanged, and <c>&lt;&lt;&lt;&lt;</c> copies it with a NEW slot after the anchor's on the fourth line
+/// the position unchanged, and <c>&lt;&lt;&lt;&lt;</c> copies it with a new slot after the anchor's on the fourth line
 /// (<see cref="CollationElement.Quaternary"/>: 0 on every root element); <c>[before N]</c> resets to the slot just before X's;
 /// <c>/extension</c> appends the extension's elements to the tailored string (never to the position the next
 /// relation of the chain is placed after); <c>prefix|string</c> becomes the contraction prefix+string
 /// (with the prefix's own elements first, the same order for every text). When all rules are in, each line is
 /// numbered: a slot inserted between two adjacent root weights takes one of the free values between them (the root's
 /// primaries are spaced 16 apart for exactly this), and where more slots were inserted than the gap holds, every
-/// higher root weight is shifted up, the RENUMBERING the table records in its <see cref="WeightMap"/>s. A
+/// higher root weight is shifted up, the renumbering the table records in its <see cref="WeightMap"/>s. A
 /// <c>[reorder …]</c> then permutes the reordering groups' tiles of the primary line. The result is a
 /// <see cref="TailoringPlan"/> and <see cref="CollationTable.Rebuild"/>.</para>
 /// <para><b>Fidelity.</b> Everything CLDR release-48-2's files use is applied: the five operators, starred relations
@@ -285,8 +285,8 @@ public static partial class CldrTailoringBuilder
             if (rel.Prefix is { } prefix)
             {
                 // `p|x` is x AFTER p: the contraction p+x, whose elements are p's followed by x's. p's are read when the
-                // table is planned (PrefixedElements), not now, a later rule may still re-place p itself (ja.xml puts
-                // ァ after the rule `ァ|ー`), and ICU matches the prefix against p's FINAL mapping. The mappings-so-far
+                // table is planned (PrefixedElements), not at this rule: a later rule may still re-place p itself (ja.xml puts
+                // ァ after the rule `ァ|ー`), and ICU matches the prefix against p's final mapping. The mappings-so-far
                 // take the elements as they stand now, which is all a reset or an extension in between can read.
                 _prefixContexts++;
                 key = prefix + rel.Text;
@@ -301,7 +301,7 @@ public static partial class CldrTailoringBuilder
             _built.Map(key, ces);
         }
 
-        /// <summary>The elements of a `p|x` relation's contraction p+x once every rule is in: p's FINAL elements, then x's;
+        /// <summary>The elements of a `p|x` relation's contraction p+x once every rule is in: p's final elements, then x's;
         /// null when <paramref name="key"/> is not a prefix context.</summary>
         private List<BuildElement>? PrefixedElements(string key)
         {
@@ -311,7 +311,7 @@ public static partial class CldrTailoringBuilder
             return ces;
         }
 
-        /// <summary>The index of the element a level-N relation modifies: the LAST element, unless it is ignorable at
+        /// <summary>The index of the element a level-N relation modifies: the last element, unless it is ignorable at
         /// level N and an earlier element is not (then that one, the trailing ignorables are dropped); when every
         /// element is ignorable at N (a reset on a combining mark with <c>&lt;</c>, or a tertiary-ignorable position
         /// with <c>&lt;&lt;&lt;</c>) the last element, whose zero weight anchors the insertion at the line's start.</summary>

@@ -11,7 +11,7 @@ using Core = CobolParserCore;
 
 /// <summary>The PERFORM statement (ISO §2023:14.9.28): its three formats, out-of-line (Format 1), inline (Format 2) and,
 /// through <see cref="ExceptionPerformBinder"/>, exception-checking (Format 3), the one control-phrase resolver covering every
-/// grammar shape (the NC106A/NC176A lesson), the TIMES count, the inline head's cardinality and the §2023:14.9.28.3 SR8
+/// grammar shape, the TIMES count, the inline head's cardinality and the §2023:14.9.28.3 SR8
 /// UNTIL EXIT placement. It composes <see cref="PerformVaryingBinder"/>, the VARYING phrase. <see cref="StatementBindContext"/> composes
 /// it and its PERFORM arm calls <see cref="BindPerform"/>.</summary>
 internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host)
@@ -21,7 +21,7 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
     private PerformVaryingBinder Varying => _varying ??= new PerformVaryingBinder(ctx, host);
 
     /// <summary>PERFORM's own procedure-name rule, quoted, for the operand diagnostic: one sentence with the
-    /// operand and rule number substituted, because §2023:14.9.28.3 SR12 and SR13 ARE one sentence written twice.</summary>
+    /// operand and rule number substituted, because §2023:14.9.28.3 SR12 and SR13 are one sentence written twice.</summary>
     private string PerformNameRule(string operand, int rule)
     {
         // §2002:14.8.27.2 and §2014:14.9.27.2 state the two rules as SR11 and SR12, one below 2023's SR12 and SR13.
@@ -39,10 +39,8 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
         if (names.Length == 0)
         {
             // One cardinality screen for both inline formats, above the FORMAT-2/FORMAT-3 split.
-            // It is asked here (not inside either arm) because the question the two formats ask is the same
-            // question with a different bound (Format 2: at most one; Format 3: none), and the Format-3 arm
-            // (ExceptionPerformBinder.EcBindExceptionPerform) never asked it at all: that is this project's most reproducible defect
-            // shape, a dispatch with two arms and only one ever fixed.
+            // It is asked here (not inside either arm) because the two formats ask the same
+            // question with a different bound (Format 2: at most one; Format 3: none).
             CheckInlineHeadCardinality(p);
             // Format 3 (exception-checking, §2023:14.9.28.2 Format 3): any WHEN phrase, or a [WITH] LOCATION head,
             // marks the inline PERFORM as exception-checking. Everything else is a Format-2 inline PERFORM.
@@ -70,10 +68,8 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
         // composition (GR4/GR5b, procedure-name-1's start through procedure-name-2's end).
         // SR12 and SR13 are two rules with one shape, and they go through the one resolution.
         // "Procedure-name-1 [-2] shall be the name of either a paragraph or a section in the same source element
-        // as that in which the PERFORM statement is specified" (ISO §2023:14.9.28.3 SR12, SR13): decided here since
-        // the first binder, but delivered as a BoundUnsupported, i.e. compiled into the program as a run-time
-        // abort blaming WiseOwl COBOL for a gap. Each arm names its own rule number; fixing one and not the other is
-        // the two-arm defect this project keeps finding.
+        // as that in which the PERFORM statement is specified" (ISO §2023:14.9.28.3 SR12, SR13): a name that
+        // does not resolve is diagnosed at compile time. Each arm names its own rule number.
         CheckUntilExitPlacement(p);   // §2023:14.9.28.3 SR8: a phrase rule, decided whether or not the names resolve
         if (ctx.Table.ResolveProcedureOperand(names[0], "PERFORM", PerformNameRule("Procedure-name-1", 12),
                 ProcedureReferenceKind.Perform) is not { } first)
@@ -84,7 +80,7 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
             if (ctx.Table.ResolveProcedureOperand(names[1], "PERFORM THRU", PerformNameRule("Procedure-name-2", 13),
                     ProcedureReferenceKind.Perform) is not { } thru)
                 return BoundRejected.Reported(ctx.Edition);
-            // SR11: the declaratives constraint on the composed RANGE. It is checked here,
+            // SR11: the declaratives constraint on the composed range. It is checked here,
             // where both ends are resolved and both still carry their owning sections, because the composition
             // below throws the sections away and leaves a pc pair no later pass can ask the question of.
             using var atThru = ctx.Edition.At(names[1]);
@@ -97,14 +93,12 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
             range = range.Through(thru.Range);
         }
 
-        // One path, empty set included. The specified set may be empty, procedure-name-1
-        // (or the whole THRU composition) may name a section with ZERO paragraphs, which §2023:14.4.2 permits, and
+        // One path, empty set included. The specified set may be empty: procedure-name-1
+        // (or the whole THRU composition) may name a section with zero paragraphs, which §2023:14.4.2 permits, and
         // GR4 defines that set, so an empty set is a set. The control phrase is the PERFORM's own semantics
-        // (GR8/GR9/GR10; GR13 a) sets every induction variable BEFORE any transfer of control), and the range only
-        // says what the body does; returning a BoundNop here deleted the phrase along with the body, so no
-        // condition was ever evaluated and no induction variable was ever set, while the byte-identical inline
-        // form of the same phrase gave exactly the GR13 e) answer. Emptiness now rides the RANGE
-        // (PcRange.IsEmpty) into the emitter, which emits the loop scaffold around an empty body.
+        // (GR8/GR9/GR10; GR13 a) sets every induction variable before any transfer of control), and the range only
+        // says what the body does, so the phrase is bound and evaluated even when the body is empty. Emptiness
+        // rides the range (PcRange.IsEmpty) into the emitter, which emits the loop scaffold around an empty body.
         // §2023:14.9.33.4 GR2b's PERFORM: written in the nondeclarative portion, referencing a declarative procedure
         // (SR11 has already put both THRU ends in the one declarative section). A PERFORM written inside a
         // declarative is not it: a RESUME under that one belongs to whatever ran the enclosing declarative.
@@ -141,19 +135,17 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
             ctx.UntilExit.AddSite(ctx.BindCursor, ctx.Edition.Cursor);
     }
 
-    /// <summary>§2023:14.9.28.2 Formats 2 and 3, rendered from the printed page 683 / PDF 712: Format 2 is
+    /// <summary>§2023:14.9.28.2 Formats 2 and 3, as printed: Format 2 is
     /// <c>PERFORM [ times-phrase | until-phrase | varying-phrase ] imperative-statement-1 END-PERFORM</c> (one
     /// pair of square brackets over three stacked alternatives, so at most one loop-control phrase) and Format 3
     /// prints <b>no</b> loop-control phrase at all (its head is <c>[ WITH LOCATION ]</c>).
-    /// <para>The grammar keeps the head a LIST on the project's superset posture, so both violations arrive here
-    /// as something the binder can NAME. Before this screen, a second phrase was silently deleted by
-    /// <c>BindPerformControl</c>'s <c>FirstOrDefault()</c> and a Format-3 head's phrases by the Format-3 binder
-    /// never asking for one: <c>PERFORM 3 TIMES UNTIL X &gt; 100</c> ran three times, <c>PERFORM UNTIL X &gt; 4
-    /// 3 TIMES</c> ran five (the FIRST phrase always won), and <c>PERFORM 3 TIMES … WHEN EC-ALL …</c> ran its
-    /// body once, every one of them with no diagnostic at any <c>--std</c>.</para>
-    /// <para>why an error and not the §2023:4.2.2 warning, the COBOL1970 reading, which this follows: §2023:4.2.2's
+    /// <para>The grammar parses a superset and keeps the head a list, so both violations arrive here as something
+    /// the binder can name. Without this screen <c>BindPerformControl</c>'s <c>FirstOrDefault()</c> would silently
+    /// drop a second phrase (<c>PERFORM 3 TIMES UNTIL X &gt; 100</c>) and the Format-3 binder, which asks for no
+    /// phrase, would silently drop a Format-3 head's (<c>PERFORM 3 TIMES … WHEN EC-ALL …</c>).</para>
+    /// <para>Why an error and not the §2023:4.2.2 warning, the COBOL1970 reading, which this follows: §2023:4.2.2's
     /// second paragraph obliges an implementation to be able to "indicate violations of the general formats",
-    /// which is the floor; its FIRST paragraph fixes what may be accepted, "An implementation shall accept the
+    /// which is the floor; its first paragraph fixes what may be accepted, "An implementation shall accept the
     /// syntax and provide the functionality for all standard language elements required by this Working Draft
     /// International Standard and the optional or processor-dependent language elements for which support is
     /// claimed", and a second loop-control phrase is neither. Refused at every edition and every strictness:
@@ -182,24 +174,22 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
         : o.performUntil() is not null ? "until-phrase"
         : "varying-phrase";
 
-    /// <summary>Bind the OPTIONAL control phrase (TIMES / UNTIL / VARYING) of a PERFORM. Per ISO §2023:14.9.28 the phrase
+    /// <summary>Bind the optional control phrase (TIMES / UNTIL / VARYING) of a PERFORM. Per ISO §2023:14.9.28 the phrase
     /// is independent of the THRU range (general format: <c>PERFORM proc-1 [THRU proc-2] [times|until|varying]</c>),
     /// but the grammar exposes it in two shapes: a direct child (<c>PERFORM proc TIMES</c>, alternatives without
     /// THRU) or wrapped in <c>performOptions</c> (the <c>PERFORM proc THRU proc [performOptions]</c> alternative and
-    /// the inline <c>performOptions+</c> form). Resolving only the direct child dropped the count/condition on a THRU
-    /// range, silently running the range once instead of N times (§2023:14.9.28.4 GR9): the NC106A/NC176A defect.
-    /// This one resolver handles every shape for both inline and out-of-line PERFORM.</summary>
+    /// the inline <c>performOptions+</c> form). Resolving only the direct child would drop the count or condition on a THRU
+    /// range and run the range once instead of N times (§2023:14.9.28.4 GR9), so this one resolver handles every shape
+    /// for both inline and out-of-line PERFORM.</summary>
     private BoundPerformControl BindPerformControl(Core.PerformStatementContext p)
     {
         // The optional control phrase appears in three tree shapes: a direct child (the out-of-line
         // `PERFORM proc TIMES` alternatives), the THRU form's `performOptions?`, or the inline head's
-        // `performInlineHead performOptions…` (the Formats-2/3 merge moved the inline options under the head).
+        // `performInlineHead performOptions…` (the inline options sit under the head).
         // The `FirstOrDefault()` is recovery after a reported violation, not a choice. The
         // §2023:14.9.28.2 Format-2 bracket admits one phrase, so a well-formed head has exactly one here; a head with
         // more has already been refused by CheckInlineHeadCardinality (COBOL2117) before this runs, and
-        // binding the first phrase merely keeps the rest of the bind from cascading. It is not the ONLY
-        // treatment: silently deleting every phrase after the first from the bound tree would hide it from every later pass,
-        // and `PERFORM 3 TIMES UNTIL X > 100` would run three times with no diagnostic at any --std.
+        // binding the first phrase merely keeps the rest of the bind from cascading.
         var opt = p.performOptions() ?? p.performInlineHead()?.performOptions().FirstOrDefault();
         if ((p.performTimes() ?? opt?.performTimes()) is { } t) return new PerformTimes(CountOperand(t));
         if ((p.performUntil() ?? opt?.performUntil()) is { } u)

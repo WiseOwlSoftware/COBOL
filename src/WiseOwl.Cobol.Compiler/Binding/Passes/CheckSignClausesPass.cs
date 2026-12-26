@@ -8,11 +8,13 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The CheckSignClauses pass: row 10 of the per-unit resolve pipeline (UsageResolved to UsageResolved).
+/// The CheckSignClauses pass of the per-unit resolve pipeline (UsageResolved to UsageResolved).
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.18.52.3 SR1/SR2 SIGN clause subject screen. Placed here for the ALIGNED screen's reason, SR1's group bullet asks the group KIND (a bit group can be one by §2023:13.16.4 GR1 inheritance) and SR2 asks the elementary item's usage (§2023:13.18.60.4 GR1 can supply it), and BEFORE InheritSignClauses, because a refused clause is cleared and must not go on to shed onto subordinates.
+/// The §2023:13.18.52.3 SR1/SR2 SIGN clause subject screen. It runs after UsageInheritancePass for the ALIGNED screen's reason: SR1's group bullet
+/// asks the group kind (a bit group can be one by §2023:13.16.4 GR1 inheritance) and SR2 asks the elementary item's usage (§2023:13.18.60.4 GR1 can
+/// supply it). It runs before InheritSignClauses, because a refused clause is cleared and must not go on to shed onto subordinates.
 /// </para>
 /// </remarks>
 internal sealed class CheckSignClausesPass : IBindPass
@@ -68,7 +70,7 @@ internal sealed class CheckSignClausesPass : IBindPass
     /// and §2023:13.18.52.3 keep neither: SR1 admits "an alphanumeric group item, national group item, or strongly-typed
     /// group item" and SR2 restricts only "an elementary item for which the SIGN clause is specified" (§2002:F.2 states
     /// the first change, its item 124). Each relaxation is a construct row introduced at 2002 (the edge quoted from both
-    /// editions' texts, VCR row 7.40), so the 85
+    /// editions' texts), so the 85
     /// compiler refuses what the 85 text refuses through the canonical funnel, and later editions take the 2023 rules.
     /// A subordinate that writes its own SIGN clause is the subject of that clause (§2023:13.18.52.4 GR2/GR3), so the group's
     /// clause applies neither to it nor below it.</summary>

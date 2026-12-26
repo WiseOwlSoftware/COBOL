@@ -17,7 +17,7 @@ using Core = CobolParserCore;
 /// object-view, a function-identifier, NULL. The word chains (a qualified or subscripted data name, a chained property)
 /// never reach here: the resolver reads them itself.
 /// <para>SELF and SUPER select the accessor exactly as an INVOKE through them selects a method, the one
-/// <see cref="OoPredefinedSearchRoot"/>, so SR1 (a method only), SR4 (the qualifier names the INHERITS class) and GR3 / GR4
+/// <see cref="PredefinedObjectRules.OoPredefinedSearchRoot"/>, so SR1 (a method only), SR4 (the qualifier names the INHERITS class) and GR3 / GR4
 /// (where the search starts) are asked once for both, and the accessor is invoked on the current object
 /// (<see cref="InvokeForm.Self"/>, <see cref="InvokeForm.Super"/> or <see cref="InvokeForm.SuperOf"/>), the object "used to invoke
 /// the method" (§2023:8.4.3.8.4 GR1). A view or a function is bound by its own binder to the temporary it references, which
@@ -63,7 +63,7 @@ internal sealed class PropertyObjectBinder(BinderContext ctx, StatementBindConte
         BoundExpr bound = po.objectView() is { } ov ? host.ObjectView.OoBindObjectView(ov) : host.Intrinsic.BindIntrinsic(po.functionCall(), resultModified: ObjectPropertyResolver.ResultRefModsOf(po).Length == 0);
         return ComputedPropertyObject(bound, po, WrittenSource.Of(po));
 
-        // A probe's reading of a view: the roster its LAST phrase describes, looked up without a diagnostic (the one reading
+        // A probe's reading of a view: the roster its last phrase describes, looked up without a diagnostic (the one reading
         // the invocation probe asks too).
         PropertyReceiver? DescribedByView(Core.ObjectViewContext view) =>
             host.InvokedMethods.ViewTarget(view) is { } target ? new(InvokeForm.Instance, null, target.Class, target.Interface, target.Factory) : null;

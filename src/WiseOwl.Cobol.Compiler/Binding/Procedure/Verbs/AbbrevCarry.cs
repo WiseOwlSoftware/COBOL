@@ -11,9 +11,9 @@ using Core = CobolParserCore;
 
 /// <summary>The carried subject + relational operator for abbreviated combined relation conditions (ISO §2023:8.8.4.12).
 /// In a paren-free sequence of relations joined by AND/OR/XOR, a succeeding relation may omit the subject (operator
-/// stated, e.g. the <c>&lt; C</c> in <c>A &gt; B OR &lt; C</c>) or the subject AND operator (a bare operand, e.g.
+/// stated, e.g. the <c>&lt; C</c> in <c>A &gt; B OR &lt; C</c>) or the subject and operator (a bare operand, e.g.
 /// <c>A = B AND C</c> ≡ <c>A = C</c>). GR1 inserts the last stated subject and the last stated operator.
-/// <see cref="Subject"/> is set only by a fully-stated relation; <see cref="Op"/> by a full OR an abbreviated
+/// <see cref="Subject"/> is set only by a fully-stated relation; <see cref="Op"/> by a full or an abbreviated
 /// relation. A complete non-relational simple condition (class / sign / condition-name / parenthesized) terminates
 /// the insertion. Threaded left-to-right (source order) as a mutable holder.</summary>
 internal sealed class AbbrevCarry
@@ -36,8 +36,8 @@ internal sealed class AbbrevCarry
     /// partial-expression is spliced from ("condition-2 is the conditional expression that results from
     /// preceding partial-expression-1 by the selection subject"). Null in every ordinary condition context,
     /// and consumed (set back to null) by the one leading <c>partialComparison</c> that reads it, because
-    /// SR5 elides the LEFTMOST portion only: everything after it is an ordinary §2023:8.8.4.12 tail already
-    /// served by <see cref="Subject"/>. Deliberately NOT cleared by <see cref="Reset"/>, which models the
+    /// SR5 elides the leftmost portion only: everything after it is an ordinary §2023:8.8.4.12 tail already
+    /// served by <see cref="Subject"/>. Deliberately not cleared by <see cref="Reset"/>, which models the
     /// abbreviation terminating mid-sequence: a thing that cannot have happened before the leading
     /// portion is bound.</summary>
     public AbbreviatedConditionBinder.PartialSubjectOperand? PartialSubject;

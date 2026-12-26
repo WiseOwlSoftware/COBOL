@@ -5,10 +5,10 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
-/// The one place a <see cref="Carrier"/> becomes the tree's <see cref="EmitType"/> (PB6849 finding F7). The binder decides which storage type an
-/// item's value is held in; this is its meaning in the tree, and every converted family reads a carrier's type from here, never from a printer's spelling. The C# printer spells
-/// the result (<c>CSharpTypeText</c>), and <c>PlaceTreeTests</c> holds its spelling of every carrier kind to <see cref="Carrier.KeyText"/>, so a kind added to one
-/// and not the other is red.
+/// The one place a <see cref="Carrier"/> becomes the tree's <see cref="EmitType"/>. The binder decides which storage type an
+/// item's value is held in; this is its meaning in the tree, and tree-building code reads a carrier's type from here, never from a printer's spelling. The C# printer spells
+/// the result (<c>CSharpTypeText</c>), and <c>PlaceTreeTests</c> holds its spelling of every carrier kind to <see cref="Carrier.KeyText"/> (an object
+/// reference's to its class), so a kind added to one and not the other fails that test.
 /// </summary>
 internal static class CarrierTypes
 {
@@ -36,7 +36,7 @@ internal static class CarrierTypes
     };
 
     /// <summary>The tree type of the class or interface type <paramref name="name"/>: what a reference to it, a type test for it, a base list and a call on it all name. A type
-    /// the runtime declares (<see cref="ModuleNamespace.Runtime"/>: the root every class derives from, D-U1, and the standard classes' types, §2023:16.1, §2023:16.2) is the runtime's;
+    /// the runtime declares (<see cref="ModuleNamespace.Runtime"/>: the root every class derives from, and the standard classes' types, §2023:16.1, §2023:16.2) is the runtime's;
     /// one of another module is named in full; any other is a type of this module, a group's own class BASE among them.</summary>
     public static EmitType OfClass(ClrTypeName name) => name.Module switch
     {
@@ -58,12 +58,12 @@ internal static class CarrierTypes
         : throw new InvalidOperationException($"the runtime declares no class or interface '{name}' a COBOL name references");
 }
 
-/// <summary>The tree type of A <see cref="StorageType"/>: a scalar by its carrier (<see cref="CarrierTypes"/>), a record struct by the name the data division declares it
+/// <summary>The tree type of a <see cref="StorageType"/>:a scalar by its carrier (<see cref="CarrierTypes"/>), a record struct by the name the data division declares it
 /// under, a table by its element, a cell and a carrier pointer by the runtime's own types.</summary>
 internal static class StorageTypes
 {
-    /// <summary>The tree type of one element of <paramref name="item"/> (a table's element, or the item itself): a group is the record struct it declares, an elementary item its carrier's type. The node twin of
-    /// its carrier's type.</summary>
+    /// <summary>The tree type of one element of <paramref name="item"/> (a table's element, or the item itself): a group is the record struct it declares, an elementary item its
+    /// carrier's type (an object reference's as nullable).</summary>
     public static EmitType ElementTreeType(this DataItem item) =>
         item.IsGroup ? new ModuleType(item.StructName)
         : item.Carrier.Kind is CarrierKind.ObjectReference ? new NullableType(CarrierTypes.Of(item.Carrier))   // an object reference is held as possibly null (§2023:13.18.63: its initial state is NULL), as a type argument too

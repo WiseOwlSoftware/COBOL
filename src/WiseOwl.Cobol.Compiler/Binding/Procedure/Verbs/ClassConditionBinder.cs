@@ -25,10 +25,10 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
     /// <summary>The one ISO §2023:8.8.4.4.3 operand screen for a class condition: SR1, which names every
     /// alternative, and then the rules that name this alternative, read off
     /// <see cref="ClassConditionModel"/>'s table in its own order (category rules before usage rules, so an
-    /// operand breaking both is reported against the rule that speaks about its category). The FIRST broken
+    /// operand breaking both is reported against the rule that speaks about its category). The first broken
     /// rule is reported and the screen stops: one condition, one diagnostic.
-    /// <para>It is not the BOOLEAN-CATEGORY screen only. A test of just
-    /// <c>pic is not { Category: PicCategory.Boolean }</c> would never ask SR1's class list of ANY operand, and
+    /// <para>It is not only the boolean-category screen. A test of just
+    /// <c>pic is not { Category: PicCategory.Boolean }</c> would never ask SR1's class list of any operand, and
     /// <c>IF IX IS NUMERIC</c> over a USAGE INDEX item would compile clean and print TRUE. An index data item's storage profile carries category NUMERIC (the occurrence number is a number),
     /// which is exactly why the class question may not be answered from the storage category:
     /// §2023:13.18.60.4 GR10, "The class and category of an index data item are index".</para></summary>
@@ -72,7 +72,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
         // bit (§2023:13.18.29.4 GR1a/b, a raw Pic would let `IF BIT-GROUP IS NUMERIC/ALPHABETIC` compile while the elementary
         // twin is rejected), and a reference-modified slice has its item's usage but the
         // category §2023:8.4.3.3.4 GR6 gives it, a numeric item's slice alphanumeric (national when the usage is national), so
-        // `IF NUM (1:2) IS ALPHABETIC` is not an SR4 violation and `IF NUM (1:2) IS NEAREST-TO-ZERO` IS an SR6
+        // `IF NUM (1:2) IS ALPHABETIC` is not an SR4 violation and `IF NUM (1:2) IS NEAREST-TO-ZERO` is an SR6
         // one (the renderer half reads the same reader).
         // Every operand shape is classified, not only a data-item reference. §2023:8.5.2.12 items
         // 3-7 make LINAGE-COUNTER, LINE-COUNTER, PAGE-COUNTER and every numeric / integer function a category-numeric
@@ -107,8 +107,8 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
         // reference-modified alphabetic item alphabetic: the slice has "the same class and category as that defined for the
         // data item referenced by data-name-1" (§1985:IV.4.3.8.4.4 GR5; only numeric, numeric edited and alphanumeric
         // edited become alphanumeric), so `AB (1:2) NUMERIC` is refused as `AB NUMERIC` is. Read off the base item's
-        // description (MoveTable16.OperandItem, null for a slice) it escaped COBOL6917.
-        // A slice is never a GROUP (§1985:IV.4.3.8.4.4 GR5: "an elementary data item"), so the signed-group fact reads the one
+        // description (MoveTable16.OperandItem, null for a slice) it would escape COBOL6917.
+        // A slice is never a group (§1985:IV.4.3.8.4.4 GR5: "an elementary data item"), so the signed-group fact reads the one
         // operand-item reader, null for a slice. A description is an attributes question, never the identity half: a
         // no-THROUGH level-66 alias of a signed group has that group's attributes (§1985:VI.5.11.4 GR2) and a THROUGH alias is
         // a group item of its own (GR1), and asked of Place.DenotedItem both escape COBOL6917.
@@ -133,19 +133,6 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
     private static string OperandName(BoundOperand op) =>
         op is BoundFieldOperand f ? f.Place.Item.WrittenName ?? f.Place.Item.CobolName ?? "identifier-1" : "identifier-1";
 
-    /// <summary>The one class-condition body (ISO §2023:8.8.4.4), over an operand the caller names. Two callers
-    /// ask the same question about different spellings of the same condition: <see cref="BindComparison"/> for
-    /// the written form <c>identifier-1 IS [NOT] class</c>, <see cref="BindPartialComparison"/> for
-    /// §2023:14.9.13.3 SR5's "class condition without the identifier" (the EVALUATE selection subject's own class test
-    /// reaches it through the latter). Extracted rather than copied because five rules live in
-    /// it (the §2023:8.8.4.4.3 operand screen, the SR2 LOCALE-alphabet refusal, the §2023:12.3.7 user-class membership
-    /// and the §2023:8.8.4.4.4 GR3a coded-set class) and a second copy is five chances for the spellings to
-    /// diverge. It was copied: <c>EvaluateBinder.SubjectAsCondition</c> carried its own kind decode over its
-    /// own grammar rule, so the EVALUATE subject had no BOOLEAN, no class-name and no alphabet-name arm and
-    /// offered an ALPHANUMERIC one the general format does not print.
-    /// <para><paramref name="operand"/> is a thunk so the operand is bound only on the arms that reach it: the
-    /// LOCALE refusal reports a rule about the class-name and must not also drag the operand's own diagnostics
-    /// into the same statement.</para></summary>
     /// <summary>COBOL3318, the one wording: a class condition's subject is not identifier-1 (§2023:8.8.4.4.2).</summary>
     private void ReportSubjectNotIdentifier() =>
         ctx.Edition.Error(DiagnosticArms.ClassConditionSubjectNotIdentifier.ClassConditionSubjectIdentifier1Not);
@@ -164,12 +151,22 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
         return BoundFailure.Refused<BoundOperandError>(ctx.Edition, "class condition subject");
     }
 
+    /// <summary>The one class-condition body (ISO §2023:8.8.4.4), over an operand the caller names. Two callers
+    /// ask the same question about different spellings of the same condition: the relation binder for
+    /// the written form <c>identifier-1 IS [NOT] class</c>, and the partial-comparison binder for
+    /// §2023:14.9.13.3 SR5's "class condition without the identifier" (the EVALUATE selection subject's own class test
+    /// reaches it through the latter). One body holds the rules (the §2023:8.8.4.4.3 operand screen, the SR2
+    /// LOCALE-alphabet refusal, the §2023:12.3.7 user-class membership and the §2023:8.8.4.4.4 GR3a coded-set class),
+    /// so the two spellings cannot diverge.
+    /// <para><paramref name="operand"/> is a thunk so the operand is bound only on the arms that reach it: the
+    /// LOCALE refusal reports a rule about the class-name and must not also drag the operand's own diagnostics
+    /// into the same statement.</para></summary>
     internal BoundCondition BindClassConditionOn(Core.ClassConditionNameContext cls, bool not,
         System.Func<BoundOperand> operand, AbbrevCarry carry)
     {
-        carry.Reset();   // a class condition is a complete simple condition (terminates the abbreviation
-        // The §2023:8.8.4.4.2 alternatives this compiler offers, tagged by ClassConditionModel's own kind constants)
-        // the table that also carries each alternative's §2023:8.8.4.4.3 operand rules, so a new alternative cannot
+        carry.Reset();   // a class condition is a complete simple condition (it terminates the abbreviation)
+        // The §2023:8.8.4.4.2 alternatives this compiler offers, tagged by ClassConditionModel's own kind constants
+        // (the table that also carries each alternative's §2023:8.8.4.4.3 operand rules), so a new alternative cannot
         // arrive here without arriving there.
         char? kind = cls.NUMERIC() is not null ? ClassConditionModel.Numeric
             : cls.ALPHABETIC() is not null ? ClassConditionModel.Alphabetic
@@ -280,8 +277,8 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
         // spelling, so it identifies no resource: ISO §2023:8.4.2.1, "In order to use a resource, a statement shall
         // contain a reference that uniquely identifies that resource". That is COBOL1639's own rule, and
         // this is one more site of it rather than a new code.
-        // It does not fall to BoundConditionError, which is the SILENT-COMPILE / LOUD-RUNTIME staging:
-        // `IF X IS NOSUCHCLASS` would compile with zero diagnostics and abort with
+        // The error is reported before the condition is refused. A BoundConditionError with no diagnostic would let
+        // `IF X IS NOSUCHCLASS` compile with zero diagnostics and abort at run time with
         // NotImplementedCobolFeatureException "class condition 'NOSUCHCLASS'", at 2023 and (for the COBOL-85 spelling of
         // BOOLEAN, which is an ordinary user word below 2002) at 85.
         ctx.Edition.Error(DiagnosticArms.UndefinedReference.WordNamesNeitherAlphabetNameNor, wordWritten, ctx.Edition.Edition.QuotedDash());

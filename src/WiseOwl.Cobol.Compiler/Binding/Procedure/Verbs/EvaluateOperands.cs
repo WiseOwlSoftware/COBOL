@@ -10,12 +10,11 @@ using WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>The selection-operand facts EVALUATE's two sides share: the one bare-operand
 /// classification on Table 15's axes (§2023:14.9.13.3 SR10), which <see cref="EvaluateSubjectBinder"/> maps to a
-/// COLUMN and <see cref="WhenPhraseBinder"/> reads as a row, and the one binding of a <c>valueOperand</c> subject or
-/// object operand. One home, so the subject and the object cannot classify or bind the same shape two ways
-///.</summary>
+/// column and <see cref="WhenPhraseBinder"/> reads as a row, and the one binding of a <c>valueOperand</c> subject or
+/// object operand. One home, so the subject and the object cannot classify or bind the same shape two ways.</summary>
 internal static class EvaluateOperands
 {
-    /// <summary>The one bare-operand classification, named on Table 15's row axis and mapped to the COLUMN
+    /// <summary>The one bare-operand classification, named on Table 15's row axis and mapped to the column
     /// axis for a selection subject. A bare word that resolves to a level-88 (§2023:8.8.4.2.7 GR2) or a switch-status
     /// (§2023:8.8.4.6) condition-name is a condition, not an identifier; a single literal is a literal whatever its class (GR1);
     /// any other boolean operand (§2023:8.8.2) is a boolean expression; everything else is <see cref="OperandKindOf"/>'s
@@ -55,7 +54,7 @@ internal static class EvaluateOperands
     private static EvaluateObjectOperand? OperandKindOf(Core.ValueOperandContext vo)
     {
         // NULL is the grammar's `predefinedNull` arm of nonNumericLiteral only as a parse carrier; it is an
-        // IDENTIFIER (ISO §2023:8.4.3.1.2 identifier Format 8, predefined-address), so Table 15 reads it in the Identifier
+        // identifier (ISO §2023:8.4.3.1.2 identifier Format 8, predefined-address), so Table 15 reads it in the Identifier
         // row/column, never as a literal.
         if (vo.nonNumericLiteral() is { } nn)
             return nn.predefinedNull() is not null ? EvaluateObjectOperand.Identifier : EvaluateObjectOperand.Literal;     // GR1

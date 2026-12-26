@@ -20,12 +20,11 @@ using Core = CobolParserCore;
 /// and the inline method invocation (§2023:8.4.3.1.2 Format 4). The binder narrows it back per format.
 /// </para>
 /// <para>
-/// Why the receiver is defined POSITIVELY. Per-verb screens that enumerate the NON-receivers by hand
-/// (<c>literal() || functionCall()</c>) miss <c>inlineMethodInvocation</c> when it joins the rules: an inline
+/// Why the receiver is defined positively. A screen that listed the non-receivers by hand
+/// (<c>literal() || functionCall()</c>) would miss <c>inlineMethodInvocation</c>: an inline
 /// invocation written as a Format-1 receiver would be silently dropped
 /// by ADD / SUBTRACT / MULTIPLY (the statement bound with no receiver for it) and would crash DIVIDE's emitter on an
-/// empty receiver list. That is the two-arm shape exactly: the function-identifier arm is screened, its Format-4
-/// twin would not be. Here a receiver is what the grammar's receiving rules produce and nothing else, so every sending
+/// empty receiver list. Here a receiver is what the grammar's receiving rules produce and nothing else, so every sending
 /// alternative a mixed rule ever gains is a non-receiver without an edit: §2023:8.4.3.2.3 SR1 ("A function-identifier
 /// shall not be specified as a receiving operand") and §2023:8.4.3.4.3 SR1 ("Inline method invocation shall not be
 /// specified as a receiving operand") hold by construction. <c>ArithmeticOperandRoleDriftTests</c> pins
@@ -69,7 +68,7 @@ internal static class ArithmeticOperandRole
         return null;
     }
 
-    /// <summary>What a non-receiving operand IS, naming the rule that bars it from the receiving role: the
+    /// <summary>What a non-receiving operand is, naming the rule that bars it from the receiving role: the
     /// description half only; <see cref="IsReceiver"/> has already decided.</summary>
     internal static string Describe(EditionInfo edition, ParserRuleContext operand) => operand switch
     {

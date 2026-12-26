@@ -5,13 +5,13 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>One <c>USE FOR DEBUGGING ON procedure-name / ALL PROCEDURES</c> subject procedure (X3.23-1985 debug
-/// module; deleted 2002, absent ISO 2023, modeled only at <c>--std 85</c>, VCR Table 7 row 7.17). The emitter
+/// module; deleted 2002, absent ISO 2023, modeled only at <c>--std 85</c>). The emitter
 /// injects, at <paramref name="SubjectPc"/>'s dispatcher entry, a call that space-fills DEBUG-ITEM, sets
 /// DEBUG-LINE (<paramref name="SourceLine"/>) / DEBUG-NAME (<paramref name="SubjectName"/>) / DEBUG-CONTENTS (the
 /// transfer cause), then runs the debugging declarative body over the bounded pc range
 /// [<paramref name="SectionStartPc"/>..<paramref name="SectionEndPc"/>]. A subject is never in a debugging section: a
-/// debugging declarative is never debugged, matching ALL PROCEDURES's exclusion of the debugging sections themselves
-/// (DB101A "USE PROCEDURE NOT EXECUTED"); a USE procedure of another declarative section is a subject
+/// debugging declarative is never debugged, matching ALL PROCEDURES's exclusion of the debugging sections themselves; a
+/// USE procedure of another declarative section is a subject
 /// (§1985:XV.3.2.4 GR21). A SECTION subject (<paramref name="IsSection"/>) triggers at the section's first pc, named by the
 /// section; a paragraph subject at its own pc: one procedure-name is one trigger point, so several subjects share a pc
 /// (a section and its first paragraph). A section subject runs only when control reaches the section from outside it (<paramref name="SubjectEndPc"/>
@@ -124,7 +124,7 @@ public enum DebugContents
 /// ALL REFERENCES OF or cd-name target is referenced by the statement itself, a statement nested in it is a statement of its own
 /// (rule 7: "each individual occurrence of an imperative verb identifies a separate statement for the purpose of debugging") and
 /// carries its own node. The planner (<c>DebugTriggerPlanner</c>) decides every <see cref="DebugFire"/>; the emitter only places them.
-/// A program without such a target binds byte-identically (no node).
+/// A program without such a target carries no node.
 ///
 /// <para>The references a fire describes are identified once, when the statement begins (§1985:IV.4.3.8: a subscript is "evaluated only once as the first operation of the
 /// execution of that statement"; §1985:XV.3.2.4 GR14 and GR24): <see cref="Identify"/> is the identification point (<see cref="BoundIdentify"/>) that evaluates each
@@ -145,7 +145,7 @@ public sealed record BoundDebugTriggered(BoundStatement Inner, IReadOnlyList<Deb
     public IReadOnlyList<DebugIdentification> Identifications { get; init; } = [];
 }
 
-/// <summary>One reference of A DEBUG-TRIGGERING statement identified again (§1985:IV.4.3.8, "unless otherwise specified by the rules for a statement"): <paramref name="Written"/> is the
+/// <summary>One reference of a debug-triggering statement identified again (§1985:IV.4.3.8, "unless otherwise specified by the rules for a statement"): <paramref name="Written"/> is the
 /// place the statement holds (by reference identity), <paramref name="AtStore"/> that place with each run-time fragment assigned into the local its statement-start
 /// identification evaluated it into (<see cref="IdentifyingLocal"/>), the place a verb whose rules identify a receiver "immediately before the data is moved to the respective
 /// data item" (§1985:VI.6.19.4 GR2; §1985:VI.6.4.6 GR2; §1985:VI.6.11.4 GR4; §1985:VI.6.23.4 GR3d) stores through, so the store and the section share one identification, and

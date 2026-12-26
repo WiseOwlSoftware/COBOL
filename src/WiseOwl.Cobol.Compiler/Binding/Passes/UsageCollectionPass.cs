@@ -8,33 +8,33 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The single owner of the "which groups are referenced as a WHOLE
-/// character-image operand" fact: the input to the numeric-DISPLAY-leaf image promotion (§2023:14.9.25.4 MOVE GR4). It is
-/// collected here, AFTER binding, by an explicit walk of the bound tree, replacing <see cref="ReferenceResolver"/>'s
-/// mid-resolve mutation of <see cref="DataBindState.WholeGroupReferenced"/>.
+/// The pass that collects the "which groups are referenced as a whole
+/// character-image operand" fact (<see cref="DataBindState.WholeGroupReferenced"/>): the input to the numeric-DISPLAY-leaf
+/// image promotion (§2023:14.9.25.4 MOVE GR4). It is collected here, after binding, by an explicit walk of the bound tree.
+/// File record areas are added earlier, by <c>MarkFileRecordImageLeavesPass</c>.
 /// <para><b>Correctness:</b> the bound tree is the correct oracle, a group has
 /// a <see cref="Place"/> in the tree exactly where it is used as a whole operand (MOVE/DISPLAY/compare/ACCEPT/record
-/// I-O/whole-group CORRESPONDING pair/boundary formal). Collecting ANY resolved
+/// I-O/whole-group CORRESPONDING pair/boundary formal). Collecting every resolved
 /// group would include CORRESPONDING operands and SEARCH tables that are decomposed to member/element access and are
-/// never whole-image operands. So this pass deliberately produces the smaller, correct set, validated by OUTPUT
-/// (DifferentialGolden + conformance byte-exact runtime).</para>
+/// never whole-image operands. So this pass deliberately produces the smaller, correct set, validated by output
+/// (differential goldens and byte-exact conformance runtime tests).</para>
 /// <para><b>Traversal:</b> the per-statement whole-operand extraction is the generated exhaustive
 /// <see cref="IBoundStatementVisitor{T}"/>, a new statement leaf is a compile error here, never a silent
 /// <c>default: break</c>, and the nested-statement recursion rides the generated
-/// <see cref="BoundStatementTree.StatementChildren"/> (the one drift-proof container source), so no hand-listed
-/// recursion needs a prose cross-check against VersionConformancePass.</para>
+/// <see cref="BoundStatementTree.StatementChildren"/> (the one drift-proof container source), so this walk keeps no
+/// hand-listed recursion of its own.</para>
 /// <para>A group can only surface as a whole operand in a <see cref="Place"/> field, a <see cref="BoundFieldOperand"/>,
 /// a relational/88/class <see cref="BoundCondition"/>, a whole-group <see cref="CorrespondingPair"/>, a
 /// <see cref="SetPlaceTarget"/>, or an INITIALIZE store, never in a numeric <see cref="BoundExpr"/> or a
 /// <see cref="BoundBoolExpr"/> (those carry only numeric/boolean leaves). FILE record areas and boundary-copied
-/// formals are whole-image-filled by I-O / a CALL crossing without surfacing as a procedure Place, so they are added
+/// formals are whole-image-filled by I-O or a CALL crossing without surfacing as a procedure Place, so they are added
 /// structurally.</para>
 /// </summary>
 internal static class UsageCollectionPass
 {
     /// <summary>The GROUP pass body (<c>BindPipeline.GroupTail</c>, Requires <c>ProcedureBound</c>,
     /// Produces <c>UsageCollected</c>): collect the whole-group set for every class forest (OBJECT + FACTORY halves,
-    /// with the method USING/RETURNING formals) and every program unit, in the fused pipeline's order.</summary>
+    /// with the method USING/RETURNING formals), every interface's prototype formals, and every program unit.</summary>
     public static void Run(GroupBindContext ctx)
     {
         foreach (var cls in ctx.Classes)
@@ -71,7 +71,7 @@ internal static class UsageCollectionPass
     /// the subject of a PROPERTY clause. A sign holder can be handed a negative zero (§2023:14.9.25.4 GR6d.2.a) by the other side of
     /// the boundary, a caller of the implicit "MOVE LS-data-name TO data-name" (§2023:13.18.42.4 GR2) or an implementation of an
     /// interface's method, which another compilation may hold, so its form is a function of its description alone. Any other returning
-    /// item or property subject (a direct field body, OoEmitter.EmitMethod's PropertySubject arm) keeps its own form. The importing side
+    /// item or property subject (a direct field body, MethodEmitter.EmitMethod's PropertySubject arm) keeps its own form. The importing side
     /// asks the same of the decoded description (<c>StorageFormPass.ClassifyImportedMethod</c>).</summary>
     internal static IEnumerable<DataItem> MethodFormalChannels(IEnumerable<OoMethodSymbol> methods) =>
         methods.Where(m => m.Binding is not null).SelectMany(m => m.Binding!.Formals.Select(f => f.Item).Where(i => m.PropertySubject is null || SendersSignStore.IsSignHolder(i))
@@ -193,10 +193,10 @@ internal static class UsageCollectionPass
         {
             P(n.Area);
             if (n.Into is { } into) P(into);
-            // The MCS'S CHARACTERS are stored into an elementary receiver as they are: RECEIVE transfers the
+            // The MCS's characters are stored into an elementary receiver as they are: RECEIVE transfers the
             // message "to the receiving character positions" (§1985:XIV.3.5.4 GR3) and the CD's area takes the image the MCS
             // returns, none of it a numeric value, so `RECEIVE … INTO K-NUM` (or its reference-modified slice) over `PIC 9(4)
-            // VALUE 1234` with the message AB holds AB34, which no native numeric carrier does (it kept the digits: 0034).
+            // VALUE 1234` with the message AB holds AB34, which no native numeric carrier does (it would keep the digits: 0034).
             // The item stores its character image, a character channel exactly as STRING's identifier-3 is.
             Channel(n.Area);
             Channel(n.Into);
@@ -212,9 +212,9 @@ internal static class UsageCollectionPass
             // whole-GROUP references for the image mechanism, and a function's returned value is a temporary,
             // never a declared group.
             Op(n.Target);
-            // REPLACING / CONVERTING WRITE CHARACTERS INTO identifier-1 (§2023:14.9.22.4 GR7/GR20, the replaced image is
-            // what the item then holds) AND GR4 d) retains the original sign of a signed numeric one "upon completion
-            // of the INSPECT statement", over a zero magnitude too, which is a NEGATIVE ZERO (`00}`), a sign no native
+            // REPLACING / CONVERTING write characters into identifier-1 (§2023:14.9.22.4 GR7/GR20, the replaced image is
+            // what the item then holds), and GR4 d) retains the original sign of a signed numeric one "upon completion
+            // of the INSPECT statement", over a zero magnitude too, which is a negative zero (`00}`), a sign no native
             // value carrier holds. INSPECT is therefore a character channel of the elementary identifier-1:
             // a numeric DISPLAY / NATIONAL one stores its character image, the one representation that
             // holds the sign and any non-digit the replacement deposits. TALLYING only reads it and promotes nothing.
@@ -239,7 +239,7 @@ internal static class UsageCollectionPass
         }
         public bool Visit(BoundUnstringStmt n)
         {
-            Op(n.Source); P(n.Pointer); P(n.Tallying);   // DA4: Source is an operand
+            Op(n.Source); P(n.Pointer); P(n.Tallying);   // Source is an operand
             foreach (var r in n.Receivers) { P(r.Target); P(r.DelimiterIn); P(r.CountIn); }
             return false;
         }
@@ -253,7 +253,7 @@ internal static class UsageCollectionPass
         public bool Visit(BoundKeyedStart n) { P(n.Operand); return false; }
         public bool Visit(BoundKeyedDeleteFile n) => false;
         public bool Visit(BoundReturn n) { P(n.RecordArea); return false; }
-        public bool Visit(BoundRelease n) { P(n.Record); return false; }   // RELEASE record FROM x ≡ MOVE x TO record (§2023:14.9.32.4 GR4): the MOVE is a child node now, so Visit(BoundMove) collects both sides
+        public bool Visit(BoundRelease n) { P(n.Record); return false; }   // RELEASE record FROM x ≡ MOVE x TO record (§2023:14.9.32.4 GR4): the MOVE is a child node, so Visit(BoundMove) collects both sides
         public bool Visit(BoundInitialize n) { foreach (var a in n.Actions) a.Accept(this); return false; }
         public bool Visit(BoundValidate n)
         {
@@ -320,7 +320,7 @@ internal static class UsageCollectionPass
             return false;
         }
         public bool Visit(BoundCancel n) { foreach (var (_, dn, _) in n.Targets) Op(dn); return false; }
-        // The INVOKE TWINS OF BoundCallProgram's channels: a
+        // The INVOKE twins of BoundCallProgram's channels: a
         // method is an activated runtime element like a program, so §2023:14.2.3 GR8's shared storage makes a BY REFERENCE
         // argument's characters the formal's, and §2023:14.9.23.4 GR8 places the RETURNING content into identifier-4.
         public bool Visit(BoundInvoke n)
@@ -362,7 +362,7 @@ internal static class UsageCollectionPass
         }
 
         // ── leaves with no whole-group operand and no non-statement group-bearing part (nested statements, if any,
-        //    are recursed by StatementChildren). Explicit so a NEW leaf is a compile error, never a silent miss. ──
+        //    are recursed by StatementChildren). Explicit so a new leaf is a compile error, never a silent miss. ──
         public bool Visit(BoundSequence n) => false;
         public bool Visit(BoundImplicitSeries n) => false;   // members walked via StatementChildren
         public bool Visit(BoundEcChecked n) => false;
@@ -403,7 +403,7 @@ internal static class UsageCollectionPass
         public bool Visit(BoundReceiveMessage n)
         {
             P(n.Into);
-            // The message is stored into an elementary identifier-1 AS ITS CHARACTERS: "The content of
+            // The message is stored into an elementary identifier-1 as its characters: "The content of
             // identifier-1 is the content of the message" (§2023:14.9.31.4 GR1b), the sender's storage positions verbatim, none of it a numeric value, so
             // `RECEIVE … GIVING K-NUM` over `PIC 9(4) VALUE 1234` with the message AB34 holds AB34, which no native numeric carrier does (it would keep the
             // digits: 0034). The item stores its character image, a character channel exactly as STRING's identifier-3 is.
@@ -534,11 +534,11 @@ internal static class UsageCollectionPass
         /// (<see cref="MoveClassifier"/> already answers so for a MOVE), and §2023:14.9.25.4 GR4 makes a group move "an
         /// alphanumeric to alphanumeric elementary move, except that there is no conversion of data from one form of
         /// internal representation to another". The alias is not structurally a group (<see cref="DataItem.IsGroup"/>
-        /// is false for a 66, which has no children) so <see cref="P"/> dropped it and the numeric leaves it spans kept
-        /// a native value carrier, which converted the characters stored through the alias (<c>MOVE "XXXXXXX" TO
-        /// R-AC</c> over <c>X(2) 9(3) X(2)</c> left <c>XX000XX</c>). The alias composes its span from
-        /// <see cref="RenamesPlace.Leaves"/>, each the place of one spanned elementary item, so the leaves are exactly
-        /// what a group's recursion would have reached: they join the elementary character-channel set that
+        /// is false for a 66, which has no children), so without this step <see cref="P"/> would skip it and the numeric
+        /// leaves it spans would keep a native value carrier, which converts the characters stored through the alias
+        /// (<c>MOVE "XXXXXXX" TO R-AC</c> over <c>X(2) 9(3) X(2)</c> would leave <c>XX000XX</c>). The alias composes its
+        /// span from <see cref="RenamesPlace.Leaves"/>, each the place of one spanned elementary item, so the leaves are
+        /// exactly what a group's recursion reaches: they join the elementary character-channel set that
         /// <c>StorageFormPass</c> promotes through the one eligibility test, and the bind-time
         /// <c>NumericImagePlace</c> wraps around them render as the identity over an image carrier.</summary>
         private void AliasImage(RenamesPlace alias)

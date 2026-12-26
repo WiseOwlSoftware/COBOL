@@ -3,11 +3,12 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The one STORAGE-IMAGE codec for a message-tag item (docs/conformance/7 DOC-A.1-212). A message tag's
-/// VALUE is a <see cref="MessageTag"/> and its storage is the 8 character positions every managed slot reserves; the standard
-/// leaves a message-tag item's representation to the implementor (§2023:13.18.60.4 GR9), and the owner decided that
+/// The one storage-image codec for a message-tag item (docs/conformance/7 DOC-A.1-212). A message tag's
+/// value is a <see cref="MessageTag"/> and its storage is the 8 character positions every managed slot reserves; the standard
+/// leaves a message-tag item's representation to the implementor (§2023:13.18.60.4 GR9), and here
 /// a file carries those 8 positions as a token the run unit reads back as the same tag. The token is the tag's identifier in
-/// the run unit's <see cref="SlotImageTable"/> (the process epoch in the high four positions, a process-wide block number and the low 12 bits of the message serial number in the low four), big-endian like every binary item (DOC-A.1-205/207), and NULL is
+/// the run unit's <see cref="SlotImageTable"/> (the process epoch in the high four positions; in the low four a process-wide block number
+/// above the low 8 bits of the message serial number), big-endian like every binary item (DOC-A.1-205/207), and NULL is
 /// eight X"00" positions, the same NULL image every pointer category has (<see cref="PointerImage.NullImage"/>).
 /// <para>A token the run unit never assigned (one a file brought in from another run unit, or short-record padding) is NOT
 /// NULL: it decodes to a tag of party <see cref="MessageParty.Unresolved"/> that keeps its positions and images back unchanged, and
@@ -16,7 +17,7 @@ namespace WiseOwl.Cobol.Runtime;
 [GeneratedCodeCallable]
 public static class MessageTagImage
 {
-    /// <summary>The storage image of a message-tag VALUE (<see cref="MessageTag.Null"/> → <see cref="PointerImage.NullImage"/>).</summary>
+    /// <summary>The storage image of a message-tag value (<see cref="MessageTag.Null"/> → <see cref="PointerImage.NullImage"/>).</summary>
     [GeneratedCodeCallable]
     public static string Of(MessageTag tag)
     {
@@ -29,7 +30,7 @@ public static class MessageTagImage
         });
     }
 
-    /// <summary>The message-tag VALUE an image stands for: the inverse of <see cref="Of"/>.</summary>
+    /// <summary>The message-tag value an image stands for: the inverse of <see cref="Of"/>.</summary>
     [GeneratedCodeCallable]
     public static MessageTag TagOf(string image)
     {

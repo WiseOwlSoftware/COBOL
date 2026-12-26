@@ -36,7 +36,7 @@ internal readonly record struct ProgramNameOperand(BoundOperand? Operand, string
         ProgramNameLiteral.Form(Operand, editionYear);
 }
 
-/// <summary>The one reader of a literal that names a PROGRAM. Four positions write one:
+/// <summary>The one reader of a literal that names a program. Four positions write one:
 /// CALL's literal-1 (§2023:14.9.4.3 SR2), the CALL … AS NESTED literal-1 (SR15), CANCEL's literal-1 (§2023:14.9.5.3 SR2) and
 /// the program-address-identifier's literal-1 (§2023:8.4.3.13.3 SR2), plus the vendor <c>SET … TO ENTRY</c> spelling of
 /// the last. Each rule admits an alphanumeric or national literal whose length is not zero, and each names the

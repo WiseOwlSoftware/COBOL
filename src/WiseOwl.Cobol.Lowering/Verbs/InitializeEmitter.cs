@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// The INITIALIZE VERB AS EMIT-TREE nodes: the bind-time expansion's steps become stores (<see cref="PlaceTree"/>'s, through
+/// The INITIALIZE verb as emit-tree nodes: the bind-time expansion's steps become stores (<see cref="PlaceTree"/>'s, through
 /// a shape it builds nothing for refused by <see cref="UnbuiltPlaceException"/>), a <see cref="For"/> per OCCURS dimension and an if / else-if chain per per-occurrence select. The implicit MOVE
 /// is the MOVE family's (<see cref="MoveEmitter.Emit"/>).
 /// </summary>
@@ -32,7 +32,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
     private PlaceTree Places => ctx.RequiredTree("an INITIALIZE statement").Places;
 
     /// <summary>INITIALIZE (ISO §2023:14.9.20), render the bind-time expansion: each <see cref="InitializeStore"/> IS
-    /// the spec's implicit elementary MOVE (GR4), emitted through the one MOVE store path (<c>EmitMove</c> →
+    /// the spec's implicit elementary MOVE (GR4), emitted through the one MOVE store path (<see cref="MoveEmitter.Emit"/> →
     /// <c>ElementaryMoveConverter.Convert</c>, so REPLACING/VALUE/default senders get identical conversion, editing, padding and
     /// truncation to an explicit MOVE; e.g. a numeric sender into a numeric-edited receiver edits, and the GR6c
     /// ZEROES default produces the edited zero, never spaces); each <see cref="InitializeLoop"/> is one OCCURS
@@ -60,14 +60,12 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
         // §2023:14.9.20.4 GR4, an implicit MOVE, one code path, receiver category by receiver category:
         // "Otherwise, the implicit statement is: MOVE sending-operand TO receiving-operand." The rule
         // exempts only the five pointer-ish categories (SET, the arms below); a COMP-1/COMP-2/float-*
-        // receiver is category NUMERIC (§2023:8.5.2), so it takes exactly the path its explicit MOVE takes,
+        // receiver is category numeric (§2023:8.5.2), so it takes exactly the path its explicit MOVE takes,
         // ElementaryMoveConverter's float-receiver arm in Convert, which owns the GR6 d)4.a EC-DATA-OVERFLOW
-        // check, the single/double store cast, AND the windowed (image-stored, Tier-B) re-encode
-        // `target.StoreAsImage ? NumFormatImageFloat(v) : v`. There is deliberately no float arm here:
-        // the float MOVE path is implemented backend-wide, and a float arm that declines it would make one float leaf
-        // throw at run time for the whole statement.
-        // <c>StaleDeferralDriftTests</c> keeps it that way.
-        // The move was bound: built here it missed every storage fact the bind collects.
+        // check, the single/double store cast, and the windowed (image-stored, Tier-B) re-encode of an item stored
+        // as its image. There is deliberately no float arm here: the float MOVE path is implemented backend-wide,
+        // and a float arm that declines it would make one float leaf throw at run time for the whole statement.
+        // The move comes from the binder, so it carries the storage facts the bind collects.
         return move.Emit(s.Move);
     }
 
@@ -86,7 +84,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
         var b = B;
         using var family = b.Family(EmitFamily.InitializeAndValidate);
         // §2023:14.9.20.4 GR4/GR6c: an implicit SET Target TO the predefined NULL (data-pointer → ManagedPointer.Null,
-        // program-pointer → ProgramPointer.Null, object-reference → null). A SET, NOT a MOVE: the
+        // program-pointer → ProgramPointer.Null, object-reference → null). It is a SET, not a MOVE: the
         // item's initial state, matching SetEmitter.EmitSetPointer / ObjectReferenceEmitter.EmitSetObjectRef.
         return [Places.Write(s.Target, SeedNodes.DefaultOf(b, s.Target.Item.Pic!.InitialState))];
     }
@@ -95,7 +93,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
     {
         var b = B;
         using var family = b.Family(EmitFamily.InitializeAndValidate);
-        // §2023:14.9.20.4 GR4 + GR6b: an implicit `SET Target TO identifier-2`, rendered as the SET STATEMENT
+        // §2023:14.9.20.4 GR4 + GR6b: an implicit `SET Target TO identifier-2`, rendered as the SET statement
         // renders it for the same operand pair, SetEmitter.EmitSetPointer's straight handle copy for the
         // pointer family (§2023:14.9.39 Format 7), ObjectReferenceEmitter's Format-5 cast-and-copy for an object-reference
         // receiver (§2023:14.9.39.4 GR9, "reference copy"). §2023:14.9.20.3 SR3 has already refused literal-1 and SR4
@@ -116,7 +114,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
         var b = B;
         using var family = b.Family(EmitFamily.InitializeAndValidate);
         // One loop over the one occurrence-count model: a fixed OCCURS count, an
-        // occurs-depending table's CURRENT count under §2023:13.18.38.4 GR8a, or a dynamic-capacity table's
+        // occurs-depending table's current count under §2023:13.18.38.4 GR8a, or a dynamic-capacity table's
         // current capacity under §2023:14.9.20.4 GR10 ("all the elements of the table up to current capacity
         // … are initialized … and the current capacity of the table is left unchanged", the capacity is
         // untouched because the stores go through RefReceiving within the bound, which never grows).

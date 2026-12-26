@@ -21,13 +21,13 @@ namespace WiseOwl.Cobol.Runtime.Collation.Cache;
 /// (<see cref="CacheEvictionStrategy.FirstInFirstOut"/>, by insertion stamp), gathered by a lock-free enumeration, down to
 /// (1 − <see cref="CacheConfig.EvictionFraction"/>) of the maximum, so the eviction pass is amortized over many
 /// inserts and lookups never block. Texts longer than <see cref="CacheConfig.MaxTextLength"/> are built but not stored.</para>
-/// <para><b>What <see cref="CacheConfig.MaxEntries"/> guarantees.</b> It is a QUIESCENCE bound, and it is a real one:
+/// <para><b>What <see cref="CacheConfig.MaxEntries"/> guarantees.</b> It is a quiescence bound, and it is a real one:
 /// while callers are inserting concurrently the count rides above the maximum (an insert has to push it over before
 /// anything notices, and a batch's removals are counted once at the end), but <b>once the last caller has returned
 /// from <see cref="GetKey"/> the cache holds at most <see cref="CacheConfig.MaxEntries"/> keys</b>, the thread that
 /// evicts keeps going until that is true and re-checks after it releases the flag, so an overflow raised by a caller
 /// that arrived mid-pass is never dropped. (Were it dropped, the maximum would not be a
-/// bound at all: a cache configured with 64 would hold 213 live entries.)</para>
+/// bound at all: the cache could stay well over it.)</para>
 /// <para><b>Instances.</b> <see cref="For"/> hands out the cache of a collator (one per collator, created on demand,
 /// held weakly so a discarded collator's cache is collected), configured by
 /// <see cref="DefaultConfig"/> (settable before use; <see cref="CollationRuntime"/> initializes it from the
@@ -113,9 +113,9 @@ public sealed class CollationKeyCache
         var key = Collator.GetKey(made);
         var mine = new CacheEntry(made, key, now);
         var added = _map.GetOrAdd(made, mine);
-        // Count the insert only if OUR entry is the one in the map: asking whether our ENTRY won, not whether the
-        // returned KEY is ours, is what keeps the counter right no matter what Collator.GetKey does (it builds a
-        // fresh key per call today; if it ever memoized, a key-identity test would let both racers count one entry).
+        // Count the insert only if our entry is the one in the map: asking whether our entry won, not whether the
+        // returned key is ours, is what keeps the counter right no matter what Collator.GetKey does (it builds a
+        // fresh key per call; were it to memoize, a key-identity test would let both racers count one entry).
         if (!ReferenceEquals(added, mine)) return added.Key;      // another thread won the race: one key per text
         if (Interlocked.Increment(ref _count) > Config.MaxEntries) Evict();
         return key;
@@ -128,9 +128,8 @@ public sealed class CollationKeyCache
     /// including the overflows raised while it held it. Those callers found the flag taken and went on
     /// (<c>CompareExchange</c> failed), leaving no trace of themselves anywhere else, so if this loop did not pick
     /// them up they would be dropped and the cache would stay over its maximum until some later insert happened to
-    /// find the flag clear, which, when the workload ends inside an eviction pass, never comes. That is exactly
-    /// the case of a <c>Parallel.For</c> whose eight workers all finish within one pass: 73 keys in a cache
-    /// configured with 64, and under heavier oversubscription 213.</para>
+    /// find the flag clear, which, when the workload ends inside an eviction pass, never comes (for example, a
+    /// <c>Parallel.For</c> whose workers all finish within one pass).</para>
     /// <para>The release must be a full barrier (<see cref="Interlocked.Exchange(ref int,int)"/>, not
     /// <c>Volatile.Write</c>): a racer's <c>Interlocked.Increment</c> of <see cref="_count"/> happens-before its
     /// failed <c>CompareExchange</c> on <see cref="_evicting"/>; that failed RMW and this release are RMW/atomic
@@ -158,7 +157,7 @@ public sealed class CollationKeyCache
 
     /// <summary>One eviction batch: the entries are gathered by enumerating the dictionary (lock-free, never
     /// <c>ToArray</c>/<c>Count</c>, which take every bucket lock), sorted by their stamp (last access for LRU,
-    /// creation for size-based) and the oldest removed, down to (1 − <see cref="CacheConfig.EvictionFraction"/>) of
+    /// creation for first-in-first-out) and the oldest removed,down to (1 − <see cref="CacheConfig.EvictionFraction"/>) of
     /// the maximum. O(n log n) per batch, amortized over a quarter of the capacity's worth of inserts (~150 ns per
     /// miss at 1,024 entries). Returns how many entries it removed.</summary>
     private long EvictOneBatch()

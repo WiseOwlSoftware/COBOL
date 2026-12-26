@@ -36,7 +36,7 @@ internal static class ReturningDelivery
     /// <summary>Deliver a RETURNING value to the caller's RETURNING item (ISO §2023:14.6.5, "the result is placed in
     /// the data item referenced by that RETURNING phrase of that activating statement"). Null-tolerant: a CALL
     /// without RETURNING discards the value (§2023:14.9.4.4 GR4 has no receiver). <paramref name="ret"/> is the
-    /// receiver's carrier AND description (<see cref="CobolArg"/>), built by the activating
+    /// receiver's carrier and description (<see cref="CobolArg"/>), built by the activating
     /// element exactly as it builds a BY REFERENCE argument.
     /// <para>These description-free numeric legs serve a returning item with no numeric profile (USAGE INDEX);
     /// every other numeric returning item but a native floating-point one delivers through <see cref="StoreReturn(CobolArg?, Int128, NumProfile)"/>
@@ -50,7 +50,7 @@ internal static class ReturningDelivery
     internal static void StoreReturn(CobolArg? ret, Int128 value) => StoreReturnNum(ret, value, null);
 
     /// <inheritdoc cref="StoreReturn(CobolArg?, long)"/>
-    /// <remarks>The string leg renders the UNSIGNED value's own text BEFORE the bits reinterpretation: the
+    /// <remarks>The string leg renders the unsigned value's own text before the bits reinterpretation: the
     /// Int128 lane carries a top-half UInt128 as negative bits, which is exactly right for a typed cell and
     /// exactly wrong for a character image.</remarks>
     internal static void StoreReturn(CobolArg? ret, UInt128 value)
@@ -59,13 +59,13 @@ internal static class ReturningDelivery
         StoreReturnNum(ret, unchecked((Int128)value), null);
     }
 
-    /// <summary>A fixed-point RETURNING item held as a NATIVE cell. <paramref name="sent"/> is
+    /// <summary>A fixed-point RETURNING item held as a native cell. <paramref name="sent"/> is
     /// the returning item's own description. §2023:14.6.5 places "the content of the data item referenced by that
     /// RETURNING phrase" into the receiver, and §2023:14.8.3.3 makes a conforming receiver's PICTURE and USAGE the
     /// same as the sender's, so the delivery is a CONTENT transfer under that one description: the value into a
     /// native cell, and into an image-carried receiver the value's character representation under the
-    /// description, never the value's C# text (<c>Int128.ToString</c> dropped the sign's representation and the
-    /// digit count, a <c>-12.5</c> in <c>PIC S9(3)V9</c> arrived in an image-carried receiver as <c>+12.5</c>).
+    /// description, never the value's C# text (<c>Int128.ToString</c> would drop the sign's representation and the
+    /// digit count).
     /// An image-carried receiver's string carrier speaks the item's storage image (its write half stores it as
     /// it stands), which is <see cref="NumericImage.FormatImage(Int128, in NumProfile)"/>.</summary>
     internal static void StoreReturn(CobolArg? ret, Int128 value, NumProfile sent)
@@ -125,19 +125,19 @@ internal static class ReturningDelivery
         Undeliverable(c, $"the numeric result {value}");
     }
 
-    /// <summary>A NUMERIC RETURNING item held as a CHARACTER image (a redefined or otherwise image-carried
+    /// <summary>A numeric RETURNING item held as a character image (a redefined or otherwise image-carried
     /// item). <paramref name="text"/> is the item's storage image and <paramref name="sent"/> its
-    /// description. This is a CONTENT transfer, not a value conversion: §2023:14.6.5 places "the content of the data
+    /// description. This is a content transfer, not a value conversion: §2023:14.6.5 places "the content of the data
     /// item" into the receiver, and §2023:14.8.3.3 gives a conforming receiver the same PICTURE and USAGE. So an
     /// image-carried receiver takes the text as it stands, and a native cell takes it decoded under the one
     /// description both items share: the record-image codec (<see cref="NumericImage.ParseImage"/>, whose zoned arm
-    /// is <see cref="ZonedImage.ParseDisplay"/> and answers for ANY content). This pair does not ride the
+    /// is <see cref="ZonedImage.ParseDisplay"/> and answers for any content). This pair does not ride the
     /// description-free leg below, which would re-parse the text as a C# number and abort the run unit with
     /// EC-PROGRAM-ARG-MISMATCH whenever the content is not a digit run (spaces after a zero-length MOVE):
     /// citing §2023:14.8.3.3 against a pair §2023:14.8.3.3 admits.
     /// <para>A usage-DISPLAY receiver never reaches the native arm below: a CALL RETURNING receiver is a character
     /// channel, so the compiler stores it as its image (<c>StorageFormPass</c>). For the other
-    /// usages a NATIVE cell holds a VALUE, not characters, so content that is not a valid numeric
+    /// usages a native cell holds a value, not characters, so content that is not a valid numeric
     /// representation arrives as the value <c>ParseImage</c> reads from it: the same residue every character
     /// view of a native numeric cell has (a BY REFERENCE character formal's store, a group MOVE into it).</para></summary>
     internal static void StoreReturn(CobolArg? ret, string text, NumProfile sent)
@@ -165,12 +165,12 @@ internal static class ReturningDelivery
     /// <para>A numeric receiver of a character-class sender is a pair §2023:14.8.3.3 declares non-conforming (it
     /// requires the same PICTURE and USAGE clauses), which §2023:14.9.4.4 GR3d makes EC-PROGRAM-ARG-MISMATCH. The
     /// delivery reads the result's digit image (the characters the receiver would have seen had the pair
-    /// conformed by length) and a result with no such reading is loud rather than lost. A NUMERIC sender never
+    /// conformed by length) and a result with no such reading is reported rather than lost. A numeric sender never
     /// reaches this leg: it carries its description (<see cref="StoreReturn(CobolArg?, string, NumProfile)"/>).</para></summary>
     internal static void StoreReturn(CobolArg? ret, string value)
     {
         if (ret is not { Carrier: var c } r) return;               // a CALL without RETURNING discards (GR4 has no receiver)
-        // A CHARACTER receiver takes the text. A NUMERIC receiver on a character carrier (an image-stored item,
+        // A character receiver takes the text. A numeric receiver on a character carrier (an image-stored item,
         // every usage-DISPLAY CALL RETURNING receiver is one) is the non-conforming pair below,
         // and reads the same digit image a native cell does, written back in its own record representation.
         if (c is ManagedPointer<string> sp && r.Num is null) { sp.Value = FitToReceiver(value, r); return; }
@@ -241,7 +241,7 @@ internal static class ReturningDelivery
     }
 
     /// <summary>The RETURNING delivery of a group whose values ride managed slots: ISO §2023:14.6.5 (the
-    /// result "is the content of the data item referenced by that RETURNING phrase") placed into the receiver's AREA
+    /// result "is the content of the data item referenced by that RETURNING phrase") placed into the receiver's area
     /// (<see cref="CobolArg.Area"/>, the activating element's storage: §2023:14.2.3 GR6 NOTE 1) as the characters and the
     /// references of the <paramref name="width"/> positions of the returning item's own area <paramref name="source"/>. The
     /// two are of the same type (§2023:14.8.3.2), so the positions correspond one to one. No receiver, no delivery; a
@@ -295,7 +295,7 @@ internal static class ReturningDelivery
     /// <summary>Message-tag RETURNING delivery (§2023:14.2.2 SR5 admits a level-01 or -77 linkage item of
     /// any usage as the RETURNING item, §2023:14.2.3 GR7 delivers it). A <see cref="MessageTag"/> is a readonly identity struct that
     /// crosses by value like the program-pointer twin above; without this overload the generated <c>StoreReturn(__ret, L_RES)</c>
-    /// bound only to the object-reference generic and drew CS0315.</summary>
+    /// would bind only to the object-reference generic and draw CS0315.</summary>
     internal static void StoreReturn(CobolArg? ret, MessageTag value)
     {
         if (ret is not { Carrier: var c }) return;
@@ -305,8 +305,8 @@ internal static class ReturningDelivery
 
     /// <summary>Object-reference RETURNING delivery. The CobolObject constraint keeps
     /// this overload away from every numeric/string carrier (a value type or string never derives it), so the
-    /// specific lanes above stay untouched. An IDENTICALLY-described returning pair (the §2023:14.8.3 conforming
-    /// case a prototype-less CALL can realize today) matches the typed carrier exactly. A DIFFERENTLY-described
+    /// specific lanes above stay untouched. An identically described returning pair (the §2023:14.8.3 conforming
+    /// case a prototype-less CALL can realize today) matches the typed carrier exactly. A differently described
     /// pair that conforms (§2023:14.8.3.3 rule 1: "as if a SET statement were performed" with the activated returning
     /// item as the sender, so a subclass-typed sender into a superclass-typed or universal receiver) stores through
     /// the carrier's own type (<see cref="ManagedPointer.TryAssign"/>); the bind-time conformance
@@ -350,7 +350,7 @@ internal static class ReturningDelivery
     /// "placed into identifier-3" cannot be honoured, and §2023:14.8.3's conformance rules are what such a pair
     /// violates (§2023:14.9.4.4 GR3d ⇒ EC-PROGRAM-ARG-MISMATCH). Raised through the same
     /// <see cref="CobolCallException"/> the activation-time GR3d count check uses, so a run unit sees one
-    /// EC-PROGRAM-ARG-MISMATCH mechanism, never a silent discard, which is what this replaced.</summary>
+    /// EC-PROGRAM-ARG-MISMATCH mechanism and no result is silently discarded.</summary>
     private static void Undeliverable(ManagedPointer ret, string what) =>
         throw new CobolCallException(
             $"RETURNING delivery: {what} has no conforming store into the activating element's RETURNING item "

@@ -73,7 +73,7 @@ public sealed record ConditionalCompilationResult(MappedText Text, IReadOnlyList
     /// at the next directive). Only the brackets that matter are kept: a PUSH ALL / POP ALL pair enclosing no encounter that
     /// changed the driver's state restores exactly the state it saved, so it is dropped; the result is therefore
     /// empty for every source whose handlers write no DEFINE, FLAG-02 / FLAG-14 or PUSH / POP, which is what lets
-    /// the front end skip re-running the driver. Equal programs mean equal driver behaviour: the front end's
+    /// the front end skip re-running the driver. Equal programs mean equal driver behaviour: <c>ImplicitOpFixedPoint</c>'s
     /// fixed-point test.
     /// </summary>
     public IReadOnlyList<KeyedDirectiveOp> KeyImplicitOps(IReadOnlyList<DirectiveStackOp> ops)

@@ -95,7 +95,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBindCo
             BoundOperand right = order.Operand(() => ComparisonOperand(operands[1]));
             // §2023:8.8.4.12.3 SR1 is decided here, on the relation's operand class, where the carry is seeded.
             carry.BooleanRelation = BooleanExpressionBinder.IsBooleanClassOperand(subject) || BooleanExpressionBinder.IsBooleanClassOperand(right);
-            // The OBJECT-REFERENCE (§2023:8.8.4.2.2 Format 3 / §2023:8.8.4.2.3 SR5) AND DATA-POINTER (§2023:8.8.4.2.16) bands are not
+            // The object-reference (§2023:8.8.4.2.2 Format 3 / §2023:8.8.4.2.3 SR5) and data-pointer (§2023:8.8.4.2.16) bands are not
             // written here, in the relation arm, above the checkpoint. They are in
             // RelationConditionRules.CheckRelationalOperands, beside the class-boolean and strongly-typed-group
             // rules of the same §2023:8.8.4.2 band, because a rule about what may be compared belongs to the one
@@ -192,13 +192,13 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBindCo
         return held;
     }
 
-    /// <summary>The OTHER comparison node's construction, through the same checkpoint. An EVALUATE
+    /// <summary>The other comparison node's construction, through the same checkpoint. An EVALUATE
     /// THROUGH range lowers to <see cref="BoundRangeMembership"/> instead of the inclusive
     /// <see cref="CheckedRelational"/> pair when it carries an IN alphabet-name or EC-RANGE-INVALID checking, but it
     /// is still §2023:14.9.13.4 GR4a 5.'s "selection-subject &gt;= left-part AND selection-subject &lt;= right-part", so
-    /// every §2023:8.8.4.2 operand rule is owed to both of those relations. Built anywhere else, the node skipped the
+    /// every §2023:8.8.4.2 operand rule is owed to both of those relations. Built anywhere else, the node would skip the
     /// checkpoint: `EVALUATE NB WHEN "0001" THRU "0020" IN AL` (NB COMP) and `EVALUATE I1 WHEN "1" THRU "5" IN AL`
-    /// (I1 an index-name) compiled clean while the identical ranges without the phrase were refused.</summary>
+    /// (I1 an index-name) would compile clean while the identical ranges without the phrase are refused.</summary>
     public BoundCondition CheckedRangeMembership(BoundOperand subject, BoundOperand lo, BoundOperand hi, bool checkInvalid,
         RangeCollationId? collation, IReadOnlyList<BoundStatement>? highSteps = null)
     {
@@ -225,7 +225,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBindCo
     private readonly StrongGroupComparison _strongGroups = new(ctx);
 
     /// <summary>Bind a comparison operand: a non-numeric literal, a sole data reference, or a numeric expression.</summary>
-    /// <para>an address-identifier is a relation operand: §2023:8.8.4.2.2 Format 3 prints
+    /// <para>An address-identifier is a relation operand: §2023:8.8.4.2.2 Format 3 prints
     /// identifier-3 / identifier-4, §2023:8.4.3.1.2 identifier FORMAT 9 is an identifier, and §2023:8.4.3.11.4 GR1 /
     /// §2023:8.4.3.13.4 GR1 make it "a unique data item of class pointer", so it binds through the one
     /// address-identifier binder into a <see cref="BoundAddressOperand"/>, and the §2023:8.8.4.2.3 SR5 band
@@ -256,12 +256,10 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBindCo
     private BoundOperand BindComparisonOperand(Core.ValueOperandContext? vo, string role)
     {
         // §2023:8.8.3.3 GR3: a concatenation expression folds to (and compares as) the equivalent single literal.
-        // Through the one literal mapping, which has the hexadecimal arm: `IF A = X"6162"`, conforming source, since §2023:8.8.4.2.1 bars only a relation whose operands are both
-        // literals (the rule is the
-        // clause's UNNUMBERED closing sentence, so the citation is bare, never "r13", which is "Two compatible
-        // variable-length groups" and which cite.py's rule_path nonetheless prints) and
-        // §2023:8.3.3.2 Format 2 makes X"…" an alphanumeric literal, would fall past every arm here and stage loud as
-        // "comparison operand" at run time, while the SAME literal works in a MOVE (DA3).
+        // It goes through the one literal mapping, which has the hexadecimal arm: `IF A = X"6162"` is conforming source
+        // (§2023:8.3.3.2 Format 2 makes X"…" an alphanumeric literal, and §2023:8.8.4.2.1, in its unnumbered closing
+        // sentence, bars only a relation whose operands are both literals), and the same literal works in a MOVE.
+        // Without that arm it would fall past every arm here and be refused as a "comparison operand".
         // §2023:8.4.3.10.3 SR1: a relation condition is a context NULL may occupy, the checkpoint's §2023:8.8.4.2.3 SR5
         // band then decides it against the other operand (pointer / object / message-tag only, COBOL0869).
         if (host.Literal.NullAdmittingOperand(vo?.nonNumericLiteral()) is { } litOp) return litOp;
@@ -270,12 +268,11 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBindCo
             return SoleOperand.FormOf(expr) switch
             {
                 SoleOperandForm.DataReference d => host.Operand.FieldOperand(d.Reference),
-                // The SOLE-FUNCTION short-circuit, the fourth member of the family above and
-                // the one whose absence made the §2023:8.8.1.1 intrinsic screen unwidenable. §2023:15.2 gives a function
+                // The sole-function short-circuit. §2023:15.2 gives a function
                 // "the class and category" of its result and says it "may be used anywhere a sending data item
                 // of that class and category may be specified", so a sole alphanumeric function is a legal
-                // §2023:8.8.4.2.1 relation operand: `IF FUNCTION LOWER-CASE(X) = Y`, six NIST IF-suite programs.
-                // Reaching it through the expression spine instead would hand it to ConditionBinder.BindPrimary's arithmetic screen.
+                // §2023:8.8.4.2.1 relation operand: `IF FUNCTION LOWER-CASE(X) = Y`.
+                // Reaching it through the expression spine instead would hand it to the §2023:8.8.1.1 arithmetic screen.
                 // A parenthesized form is deliberately NOT
                 // short-circuited: `(FUNCTION LOWER-CASE(X))` is "an arithmetic expression enclosed in
                 // parentheses" (§2023:8.8.1.1) and the single-child descent gives that for free.
@@ -304,9 +301,9 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBindCo
     /// parentheses, so it is an arithmetic expression (§2023:8.8.1.1, "an arithmetic expression enclosed in
     /// parentheses"), and §2023:8.8.1.2 GR1 makes a parenthesized value "a single operand", not the data item. The bound
     /// expression drops the grouping parentheses, so <c>(C)</c> binds to the same <see cref="BoundNumRef"/> as
-    /// <c>C</c> and <c>(3)</c> to the same <see cref="BoundNumLiteral"/> as <c>3</c>; the former mapping here
-    /// (<see cref="IntrinsicBinder.OperandOf"/>) then handed back a field or literal operand, and the §2023:8.8.4.2.5
-    /// screen admitted <c>A = (C)</c>, <c>A = B OR (C)</c> and <c>A = (3)</c> over an alphanumeric A as if the bare
+    /// <c>C</c> and <c>(3)</c> to the same <see cref="BoundNumLiteral"/> as <c>3</c>. Mapping it through
+    /// <see cref="IntrinsicBinder.OperandOf"/> would therefore hand back a field or literal operand, and the §2023:8.8.4.2.5
+    /// screen would admit <c>A = (C)</c>, <c>A = B OR (C)</c> and <c>A = (3)</c> over an alphanumeric A as if the bare
     /// item or literal had been written ("The numeric integer operand shall be an integer literal or an integer
     /// numeric data item of usage display or national"), while it refused <c>A = (C + 0)</c>. Wrapping every shape
     /// as the computed operand it is makes the screen see an arithmetic expression for all of them; against a

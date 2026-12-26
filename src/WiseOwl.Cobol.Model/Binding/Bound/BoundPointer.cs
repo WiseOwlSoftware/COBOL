@@ -26,14 +26,14 @@ public sealed record BoundPointerReceiver(Place? Pointer, DataItem? Based)
 /// <c>ManagedPointer.Null</c>); <paramref name="Address"/> ⇔ the sender is a §2023:8.4.3.11 data-address-identifier
 /// <c>ADDRESS OF identifier</c>; otherwise <paramref name="Source"/> is the data-pointer sender. The sender is
 /// one operand outside the printed repetition and is therefore evaluated once.</para>
-/// <para>one node for one printed FORMAT. A separate <c>BoundSetAddressOfBased</c> for the
-/// data-name-1 half with arity one could not express a Format-7 statement that mixes the two spellings.</para></summary>
+/// <para>One node serves the one printed format: a separate node of arity one for the data-name-1 half could not
+/// express a Format-7 statement that mixes the two spellings.</para></summary>
 public sealed record BoundSetPointer(
     IReadOnlyList<BoundPointerReceiver> Receivers, Place? Source, bool ToNull,
     BoundAddressOf? Address = null) : BoundStatement;
 
-/// <summary><c>ADDRESS OF identifier</c> as a pointer VALUE (ISO §2023:8.4.3.11.4 GR1; Phase-4b increment 2): for a
-/// BASED item the value is its implicit data-address pointer (§2023:8.6.5 :8791); for a cell-backed record the
+/// <summary><c>ADDRESS OF identifier</c> as a pointer VALUE (ISO §2023:8.4.3.11.4 GR1): for a
+/// BASED item the value is its implicit data-address pointer (§2023:8.6.5); for a cell-backed record the
 /// emitter renders <c>ManagedPointer.At(cell, classOffset)</c> over the item's forced/EXTERNAL storage cell.
 /// <paramref name="OccursDisplacement"/> carries a subscripted operand's occurrence displacement, the typed
 /// <c>(idx − 1) × width</c> terms (<see cref="OffsetTerm"/>) added to the item's class offset, in bytes and for a bit item in bits,
@@ -56,7 +56,7 @@ public sealed record BoundAddressOf(DataItem Item, IReadOnlyList<OffsetTerm>? Oc
 /// the same reference does (§2023:8.4.3.3.4 GR5 b/c; EC-BOUND-REF-MOD). <paramref name="Spec"/> is the screened modifier;
 /// <paramref name="Positions"/> the positions identifier-1 has (<see cref="RefModPlace.PositionCount"/>), or null
 /// when its size is a run-time fact (an ANY LENGTH item) and only the lower bound is checked;
-/// <paramref name="CurrentExtent"/> the occurs-depending group place whose CURRENT extent is the size when identifier-1
+/// <paramref name="CurrentExtent"/> the occurs-depending group place whose current extent is the size when identifier-1
 /// holds an OCCURS DEPENDING ON table (§2023:13.18.38.4 GR8), it replaces <paramref name="Positions"/>, the
 /// maximum, which a read of the same reference never measures against;
 /// <paramref name="UnitBits"/> the storage width of one position (<see cref="RefModPlace.PositionBits"/>: 8 for a
@@ -140,7 +140,7 @@ public sealed record BoundSetFunctionPointer(IReadOnlyList<Place> Targets, Place
 
 /// <summary><c>SET message-tag TO {NULL | message-tag}</c> (ISO §2023:14.9.39.2 Format 17; SR35, "Data-name-4 and
 /// data-name-5 shall be message-tag data items"): a straight carrier copy, the Format-9 twin over the
-/// <c>MessageTag</c> struct. <paramref name="Target"/> is data-name-4, the receiver in both rules (the owner-approved
+/// <c>MessageTag</c> struct. <paramref name="Target"/> is data-name-4, the receiver in both rules (the chosen
 /// reading of GR40's "moved to data-name-5" and GR41's "the content of data-name-5", docs/conformance D-SET17);
 /// <paramref name="Source"/> is data-name-5, null with <paramref name="ToNull"/> (the null content).</summary>
 public sealed record BoundSetMessageTag(Place Target, Place? Source, bool ToNull) : BoundStatement;

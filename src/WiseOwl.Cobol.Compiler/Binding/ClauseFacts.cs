@@ -119,7 +119,7 @@ internal sealed record ContentValidationEntry(Condition88 Values, bool Valid, Co
 /// What the declaration walk recorded about the clauses an entry's own source wrote, for the passes that screen them after the
 /// forest is built: a value slice of
 /// <see cref="DataBindState"/> whose one writer is the data binder's entry walk (<c>BindEntries</c>, the clause-operand
-/// capture), and which the screening passes only read (the §2023:8.4.2.2.1 SR4 lapsed type-declaration members it once held
+/// capture), and which the screening passes only read (the §2023:8.4.2.2.1 SR4 lapsed type-declaration members
 /// are the symbol table's, <c>TypeNames.IndexLapsedTypeMembers</c>). Each fact is a question the post-forest passes cannot re-derive from the tree they hold: the
 /// source order of a level-88, which operand a capture already refused. Which clauses an entry wrote is the item's own
 /// <see cref="DataItem.Written"/>.

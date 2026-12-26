@@ -83,9 +83,8 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
     /// </summary>
     /// <remarks>
     /// <para>
-    /// Rejects under strict conformance and warns under <c>--permissive</c>, matching DA6/<c>COBOL0844</c>,
-    /// which settled the same question for §2023:8.8.1.1 arithmetic operands: the leniency is
-    /// dialect-gated, never silent.
+    /// Rejects under strict conformance and warns under <c>--permissive</c>, as <c>COBOL0844</c> does
+    /// for §2023:8.8.1.1 arithmetic operands: the leniency is dialect-gated, never silent.
     /// </para>
     /// <para>
     /// Binding continues after a violation rather than returning a <c>BoundExprError</c>. The argument is
@@ -131,7 +130,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
         // definitions permit one, §2023:15.50.4 RV7/r8 (LENGTH) and §2023:15.14.4 RV6/r7 (BYTE-LENGTH) define the
         // variable-length-group value, so every other function rejects one, tested by the
         // §2023:8.5.1.12.1 definition (IsVariableLengthGroup, an ODO group is FIXED-length and stays legal).
-        // Placed BEFORE the no-schema early-return: a
+        // Placed before the no-schema early-return: a
         // deliberately-unscreened function is unscreened for CLASS, not for this shape rule.
         // An operand is named by the number the general format gives it (ArgSchema.NumberOf), which its place in the list is not
         // where an optional name stands before it.
@@ -150,7 +149,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
                         IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.14.4 RV6")));
             }
 
-        // Driven by the SPEC-VERIFIED table, the function's one argument schema (an unaudited per-function hint would declare
+        // Driven by the spec-verified table, the function's one argument schema (an unaudited per-function hint would declare
         // BYTE-LENGTH "s" where §2023:15.14.3 admits any class, and default an empty row to numeric, rejecting legal programs). A function with no schema is not
         // screened, so this can only ever ADD rejections that a cited §15 rule demands. `schema.At(i)` counts operands: a
         // name position its binder consumed (an ordering-name, a locale-name) is no operand.
@@ -167,8 +166,8 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
             // "Argument-N shall not be a zero-length literal" - a LENGTH rule, not a class one,
             // so it is tested beside the class rule rather than through it. Six §15 clauses state it (NATIONAL-OF's, MAX, MIN, ORD-MAX,
             // ORD-MIN and STANDARD-COMPARE) from COBOL-2014 on. The earlier editions have no zero-length literal, which COBOL0900 says of the literal itself.
-            // The test is on the literal, not on the LENGTH. A zero-length item is legal in every one of these
-            // positions (the clauses each say "zero-length LITERAL") so screening on width would reject legal
+            // The test is on the literal, not on the length. A zero-length item is legal in every one of these
+            // positions (the clauses each say "zero-length literal") so screening on width would reject legal
             // source, which would turn conforming programs away.
             if (ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014) && rule.NoZeroLengthClause is { } zlClause && operand is BoundStringLiteral { IsZeroLength: true })
                 Report(DiagnosticArms.IntrinsicArgumentClass.FunctionArgumentZeroLengthLiteralDoes.With(sig.Name, schema.NumberOf(i),
@@ -240,7 +239,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
     /// <summary>§2023:15.18.3 AR2/r3 for CONCAT, see the call site in <see cref="CheckArgumentClasses"/>.
     /// r2: one usage family for the whole list (national, else display), a COMP/PACKED/BINARY argument is neither,
     /// and a display+national mixture is the disagreement. r3: a NUMERIC argument (class numeric, a numeric item
-    /// or numeric literal) shall be usage display or national AND an unsigned integer: a signed or scaled numeric
+    /// or numeric literal) shall be usage display or national and an unsigned integer: a signed or scaled numeric
     /// item, and a signed or fractional numeric literal, are rejected. Each violation is reported with its operand, so
     /// the --permissive coercion is offered only for an operand that has characters (<see cref="OperandClass.HasCharacters"/>: a pointer, object or
     /// index argument stays an error whose text does not advertise --permissive).</summary>
@@ -319,12 +318,8 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
 
     /// <summary>An argument the §15 rules make INADMISSIBLE, reported where it is decidable, at bind. Returns a <see cref="BoundExprError"/> so the caller's expression shape is unchanged.</summary>
     /// <remarks>
-    /// the distinction this draws is the point, because the LENGTH/BYTE-LENGTH folds return
-    /// <c>BoundExprError</c> for two different reasons and only one of them is a defect. A ref-modified, ODO,
-    /// ANY LENGTH or DYNAMIC LENGTH argument has a runtime length these compile-time folds genuinely cannot
-    /// produce, a staged gap, correctly loud where it is discovered. **An inadmissible literal is not that**:
-    /// §2023:15.14.3 AR1 and §2023:15.50.3 AR1 decide it from the source text alone, so reporting it at run time is the
-    /// wrong-STAGE family, not a missing capability.
+    /// This is a rule violation, not an unbuilt fold: §2023:15.14.3 AR1 and §2023:15.50.3 AR1 decide an
+    /// inadmissible literal from the source text alone, so it is reported at compile time.
     /// <para>
     /// It is a hard error and does not take the <c>--permissive</c> DOWNGRADE the class screen's
     /// <c>Report</c> helper applies. That helper's warning says "accepted … with the existing coercion", and

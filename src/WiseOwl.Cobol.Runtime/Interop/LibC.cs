@@ -8,12 +8,12 @@ namespace WiseOwl.Cobol.Runtime.Interop;
 /// The runtime's one binding of the C library on unix: every <c>libc</c> function the runtime
 /// calls is declared here once, source-generated (<see cref="LibraryImportAttribute"/>, so the marshalling is compiled, not
 /// built at run time, and the trimmer and the AOT compiler see it), with its string marshalling (UTF-8) and its library
-/// search stated in the declaration. These are the host's WORDS only; what an answer means (a lock that is Unavailable, a
+/// search stated in the declaration. These are the host's words only; what an answer means (a lock that is Unavailable, a
 /// sync that was refused, an identity the host cannot tell) is decided by the class that asks: <c>HostFile</c>,
 /// <c>HostFileIdentity</c>, <c>OfdRegionLocks</c>, <c>McsSocketDirectory</c>.
 /// <para><b>Search path.</b> <see cref="DllImportSearchPath.SafeDirectories"/> leaves the application's own directory out of
 /// the probe (on Unix the only flag the loader reads is <see cref="DllImportSearchPath.AssemblyDirectory"/>), so a
-/// <c>libc</c> planted beside the application is never the one loaded; the system's is found as before.</para>
+/// <c>libc</c> planted beside the application is never the one loaded; the system's is found by the usual search.</para>
 /// <para>A function whose declaration is specific to one process shape says so; its caller asks <see cref="HostAbi"/>
 /// first. A host with no <c>libc</c> under this name answers <see cref="DllNotFoundException"/> at the call, which each
 /// caller reads as "this host cannot".</para>
@@ -31,7 +31,7 @@ internal static partial class LibC
     /// (the kernel writes <c>l_pid</c> on <c>F_OFD_GETLK</c>), so a smaller managed struct would let it write past the
     /// argument into the caller's frame. <c>l_pid</c> is never read here (an open-file-description lock has no owning
     /// process to report, and the kernel writes -1), so it has no field and the size carries it;
-    /// <c>OfdFlockLayoutDriftTests</c> pins the size and the offsets.</summary>
+    /// <c>NativeBindingHomeDriftTests</c> pins the size and the offsets.</summary>
     [StructLayout(LayoutKind.Sequential, Size = 32)]
     internal struct Flock
     {
@@ -58,7 +58,7 @@ internal static partial class LibC
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial int Fsync(int fd);
 
-    /// <summary><c>fcntl(2)</c> with a <see cref="Flock"/> argument: the record-lock commands. Linux 64-BIT ONLY
+    /// <summary><c>fcntl(2)</c> with a <see cref="Flock"/> argument: the record-lock commands. Linux 64-bit only
     /// (<see cref="HostAbi.IsLinux64"/>): <c>fcntl</c> is variadic, which this fixed signature calls correctly on Linux
     /// x86-64 and arm64 and not on Apple's arm64, and <see cref="Flock"/> is that host's layout.</summary>
     [LibraryImport(Library, EntryPoint = "fcntl", SetLastError = true)]

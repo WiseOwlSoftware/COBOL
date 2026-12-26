@@ -5,8 +5,8 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// One shared, aliasable character-storage cell (the Tier-B string-canonical backing lifted onto the heap,
-/// never a byte substrate): EXTERNAL records, ADDRESS-OF-taken items, and ALLOCATEd areas all live in one of
+/// One shared, aliasable character-storage cell: a heap object whose storage is held as characters,
+/// never as a byte array. EXTERNAL records, ADDRESS-OF-taken items, and ALLOCATEd areas all live in one of
 /// these.
 /// <para>Its characters are a <see cref="CharacterArea"/>, which a store writes in place.</para>
 /// </summary>
@@ -124,7 +124,7 @@ public sealed class StorageCell
     /// pointer (<see cref="CellPointer"/>) records the generation it was taken in, and ISO §2023:13.18.5.4 GR4 makes a
     /// reference through one whose generation differs from the cell's current one a reference to "an address [that is]
     /// not a valid address of storage": EC-BOUND-PTR. A counter rather than a flag because a static cell is
-    /// re-seeded IN PLACE at CANCEL (<see cref="Reinitialize"/>): a flag would come back to 'live' and resurrect every
+    /// re-seeded in place at CANCEL (<see cref="Reinitialize"/>): a flag would come back to 'live' and resurrect every
     /// pointer taken before the CANCEL, while the counter keeps those dead and lets a pointer taken afterwards
     /// live.</summary>
     public int Generation { get; private set; }
@@ -149,8 +149,7 @@ public sealed class StorageCell
         }
     }
 
-    /// <summary>The managed slots of the same storage area, keyed by the slot's BYTE OFFSET within it
-    /// (the pointer third). A data item of class pointer or class object holds a managed
+    /// <summary>The managed slots of the same storage area, keyed by the slot's byte offset within it. A data item of class pointer or class object holds a managed
     /// REFERENCE, which is not a byte sequence and therefore has no VALUE in <see cref="Ref"/>; its bytes
     /// there are reserved positions (a pointer's hold its storage image, which <c>CobolPtr.SlotWrite</c> keeps equal
     /// to the slot's value; an object's are placeholders) so that §2023:14.9.3.4 GR3's "the amount of storage to be
@@ -160,7 +159,7 @@ public sealed class StorageCell
     /// EXTERNAL sharing, ADDRESS OF aliasing and <c>SET ADDRESS OF</c> re-pointing all mean "two descriptions
     /// of ONE storage area", so a pointer member re-pointed through one description must be visible through
     /// every other. A per-instance field could not do that.</para>
-    /// <para>the positions decide where the value has an image (a pointer, a message tag): a slot answers only while its positions
+    /// <para>The positions decide where the value has an image (a pointer, a message tag): a slot answers only while its positions
     /// hold the image it was stored with, and other positions are decoded (<c>CobolPtr.SlotRead</c>). An object reference has no
     /// image, so its slot alone holds it, and an unwritten one reads null (§2023:14.9.3.4 GR9). The table is allocated lazily, so
     /// a cell with no managed member costs one null field.</para></summary>
@@ -216,8 +215,8 @@ public sealed class StorageCell
     public object? SlotAt(int byteOffset) =>
         _slots is { } m && m.TryGetValue(byteOffset, out var slot) ? slot.Value : null;
 
-    /// <summary>Store a managed value at <paramref name="byteOffset"/>: the receiving twin of
-    /// <see cref="SlotAt"/> - that has no storage image.</summary>
+    /// <summary>Store a managed value that has no storage image at <paramref name="byteOffset"/>: the receiving twin of
+    /// <see cref="SlotAt"/>.</summary>
     public void SetSlotAt(int byteOffset, object? value) => SetSlotAt(byteOffset, value, null);
 
     /// <summary>Store a managed value whose positions the caller gives <paramref name="image"/>, null when the value has none.</summary>
@@ -331,7 +330,7 @@ public sealed class StorageCell
     // element, or a dynamic-length item inside one, is the same mechanism one level down. The two key families are
     // disjoint from each other and from the pointer slots (byte offsets ≥ 0), so a description that asks a slot of
     // the other kind reads its empty state instead of mis-casting.
-    // In the fixed run a dynamic-length item occupies ZERO positions (its ByteWidth) and a table reserves its
+    // In the fixed run a dynamic-length item occupies zero positions (its ByteWidth) and a table reserves its
     // one-element extent (its ByteWidth) as placeholder positions, the D-SLOT reason a pointer reserves its bytes:
     // every following member's offset stays what the byte-addressed walk says. The group composers below cut the
     // reservations out, which is §2023:8.5.1.12.3's accounting ("all dynamic-length elementary items are considered to be
@@ -546,7 +545,7 @@ public sealed class StorageCell
     /// <para>A group that holds an OCCURS DEPENDING table (<paramref name="tail"/>) uses only
     /// <paramref name="count"/> of its occurrences (ISO §2023:13.18.38.4 GR8 a: "only that part of the table area that is
     /// specified by the value of the data item referenced by data-name-1 at the start of the operation will be
-    /// used"): the table's remaining occurrences keep their fixed run AND their components. The maximum count - GR8 b)
+    /// used"): the table's remaining occurrences keep their fixed run and their components. The maximum count - GR8 b)
     /// for a depending item inside the group, a record read back, the activation boundary - stores them all.</para>
     /// <para><paramref name="elems"/> is each table component's element shape when its elements are variable-length
     /// groups (the component is then nested, <see cref="VarComponent.Elements"/>), and
@@ -648,7 +647,7 @@ public sealed class StorageCell
         return layout.StatesCount(image, extents, fixedForm);
     }
 
-    /// <summary>Each component's position in the group's FIXED RUN: its position in the window less the
+    /// <summary>Each component's position in the group's fixed run:its position in the window less the
     /// reservations of the tables before it.</summary>
     private static int[] RunPositions(ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynTable)
     {
@@ -662,12 +661,12 @@ public sealed class StorageCell
         return pos;
     }
 
-    /// <summary>The group's FIXED RUN: its <paramref name="width"/>-position window with each table's reservation
+    /// <summary>The group's fixed run: its <paramref name="width"/>-position window with each table's reservation
     /// cut out (<see cref="VarGroupRunCodec.RunOf"/>, the one fixed-run rule).</summary>
     private string RunOf(int fixedAt, int width, ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynTable) =>
         VarGroupRunCodec.RunOf(FixedRun(fixedAt, width), dynFixedAt, dynTable);
 
-    /// <summary>Store <paramref name="run"/> as the group's FIXED RUN, the receiving twin of <see cref="RunOf"/>
+    /// <summary>Store <paramref name="run"/> as the group's fixed run, the receiving twin of <see cref="RunOf"/>
     /// (<see cref="VarGroupRunCodec.WindowOf"/>): padded or truncated to the run's width and laid around the tables'
     /// reservations, which keep their placeholder positions.</summary>
     private void StoreRun(int fixedAt, int width, ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynTable, string run) =>
@@ -681,12 +680,12 @@ public sealed class StorageCell
     /// storage area and are released together, so a released cell cannot keep a dangling pointer alive.</summary>
     internal void ClearSlots() => _slots = null;
 
-    /// <summary>Return a static cell to its initial state IN PLACE (ISO §2023:14.6.2.3.2 action 2):
+    /// <summary>Return a static cell to its initial state in place (ISO §2023:14.6.2.3.2 action 2):
     /// the byte image becomes <paramref name="image"/> (the declaration's own VALUE-honoring seed) and every
     /// managed slot reads null again, which is §2023:13.18.63's initial state for a pointer or object member with no
-    /// VALUE. IN PLACE, never a fresh cell, because the cell is the storage a <c>ManagedPointer.At</c> window
+    /// VALUE. In place, never a fresh cell, because the cell is the storage a <c>ManagedPointer.At</c> window
     /// aliases: a RECURSIVE unit's WORKING-STORAGE is one static copy (§2023:13.5.4 GR1) and the window keeps naming it,
-    /// but the window's generation (<see cref="Generation"/>) does not match, so a pointer taken BEFORE the CANCEL
+    /// but the window's generation (<see cref="Generation"/>) does not match, so a pointer taken before the CANCEL
     /// is an invalid address (§2023:8.6.5, §2023:13.18.5.4 GR4) and one taken after is live.</summary>
     [GeneratedCodeCallable]
     public StorageCell Reinitialize(string image)

@@ -40,7 +40,7 @@ internal sealed class ReportNextGroupBinder(DataBinder host, ReportScope scope) 
     /// <item>SR5, "The NEXT PAGE phrase shall not be specified in a page footing."</item>
     /// <item>SR6 a/b/c and SR7 a/b, the absolute and relative integers against the report heading, body group and
     /// page footing regions. "The minimum last line number of the report group" is the last line the group
-    /// prints when every line that can be absent IS absent (a PRESENT WHEN chain or an OCCURS DEPENDING guard):
+    /// prints when every line that can be absent is absent (a PRESENT WHEN chain or an OCCURS DEPENDING guard):
     /// an absent line can only leave the last line where an earlier line put it, so the unconditional lines
     /// alone bound it from below. A group with no unconditional line has no such bound and the comparison with
     /// it is not made.</item>

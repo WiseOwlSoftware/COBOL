@@ -37,9 +37,9 @@ internal interface IRepositoryProvider
 internal closed record RepositoryOrigin
 {
     /// <summary>True when the element the answer names is a definition this compilation group compiles, so the program
-    /// or function a CALL through it activates is the one whose formals the bind checked (§2023:14.9.4.4 GR3d) can find no
-    /// difference at run time; §2023:4.2's <c>CalleeCompiledHere</c>). False for a prototype definition (its program is
-    /// compiled elsewhere, GR10 b) / GR11 b)) and for a repository entry (c)).</summary>
+    /// or function a CALL through it activates is the one whose formals the bind checked, and the run-time check of
+    /// §2023:14.9.4.4 GR3d can find no difference (a CALL's <c>CalleeCompiledHere</c>). False for a prototype definition (its
+    /// program is compiled elsewhere, GR10 b) / GR11 b)) and for a repository entry (c)).</summary>
     public abstract bool IsDefinitionCompiledHere { get; }
 
     /// <summary>How a diagnostic names the answer's unit: <c>the function F AS "G"</c>, <c>a function prototype …</c>.</summary>
@@ -86,7 +86,7 @@ internal sealed record RepositoryResolution<T>(SpecifiedUnit Unit, T? Answer) wh
 /// function-specifier of the compilation group resolves here, over the providers in their search order, the group
 /// first, then the external repository (§2023:12.3.8.4 GR10 / GR11 a) and b) before c)), by the one rule of
 /// <see cref="RepositoryNameRule"/> (determination D-R3).
-/// <para>A specifier no provider answers is REPO-1 (§2023:8.2 step 4, §2023:8.3), and one whose word several units declare COBOL1508, reported once per specifier by
+/// <para>A specifier no provider answers is REPO-1, and one whose word several units declare COBOL1508, reported once per specifier by
 /// <see cref="ReportUnanswered"/>, unless the external repository's own finding already refused it
 /// (<see cref="RepositoryIndexCache.Refused"/>).</para>
 /// </summary>
@@ -122,7 +122,7 @@ internal sealed class RepositoryResolver(GroupRepositoryProvider group, Reposito
     public bool Refused(RepositoryFamily family, string externalizedName, SpecifiedUnit unit) =>
         External.Refused(family, externalizedName) || unit.ExternalizedName is { } selected && External.Refused(family, selected);
 
-    /// <summary>What a REPOSITORY entry <c>PROGRAM <paramref name="word"/> [AS literal-3]</c> names,
+    /// <summary>What a REPOSITORY entry <c>PROGRAM <paramref name="word"/> [AS literal-3]</c> names, where
     /// <paramref name="externalizedName"/> is literal-3 (<paramref name="byLiteral"/>), or the word itself when no AS is written (GR10
     /// NOTE 1), as seen by a source element at <paramref name="position"/>.</summary>
     public RepositoryResolution<ProgramAnswer> ResolveProgram(string word, string externalizedName, bool byLiteral, int position) =>

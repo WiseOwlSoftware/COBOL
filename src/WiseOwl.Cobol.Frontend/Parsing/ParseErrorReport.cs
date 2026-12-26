@@ -32,7 +32,7 @@ internal static class ParseErrorReport
         if (hints.Count == 0)
             return new ParseError(Diagnostics.DiagnosticDescriptors.COBOL0001.Code, baseMsg);
 
-        // Deduplicate by code prefix (first 8 chars), sort by rank, cap at 2
+        // Sort by rank, keep the first hint of each code prefix (first 8 chars), cap at 2.
         var seen = new HashSet<string>();
         var filtered = new List<DiagnosticHint>();
         foreach (var h in hints.OrderBy(h => h.Rank))

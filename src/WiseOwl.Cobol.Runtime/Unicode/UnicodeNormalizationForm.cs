@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime.Unicode;
 
 /// <summary>
 /// Which of the two canonical normalization forms a text is put into. Both forms name the same equivalence class
-/// (two texts that mean the same sequence of characters have the SAME NFC and the SAME NFD) they differ only in
+/// (two texts that mean the same sequence of characters have the same NFC and the same NFD); they differ only in
 /// whether a base letter and its marks are written as one code point or as several, and every text has exactly one
 /// of each form. (The compatibility forms NFKC/NFKD are deliberately absent: they change the text's meaning,
 /// "ﬁ" becomes "fi", a superscript becomes its digit, which no collating or key-building caller here may do.)

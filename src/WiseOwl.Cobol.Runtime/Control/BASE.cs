@@ -82,7 +82,7 @@ public class BASE : CobolObject, IBaseInterface
     [GeneratedCodeCallable]
     public CobolObject? __SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___FactoryObject() => __FactoryOfClass;
 
-    /// <summary>The universal-receiver dispatch (D10; §2023:14.9.23.3 SR6/SR7) for BaseInterface: an emitted class's
+    /// <summary>The universal-receiver dispatch (§2023:14.9.23.3 SR6/SR7) for BaseInterface: an emitted class's
     /// switch falls through <c>default:</c> to here for a method no COBOL class of the hierarchy declares.</summary>
     [GeneratedCodeCallable]
     public override void __CobolInvoke(string name, string written, CobolInvokeArg[] args, CobolInvokeArg? returning)

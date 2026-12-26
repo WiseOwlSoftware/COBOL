@@ -19,7 +19,7 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
 {
     private EmitContext Ctx => program.Current.Ctx;
 
-    /// <summary>Emit one INTERFACE-ID as an interface declaration (§2023:11.6; D-I1): members are the prototypes' signatures
+    /// <summary>Emit one INTERFACE-ID as an interface declaration (§2023:11.6): members are the prototypes' signatures
     /// (the same builder class methods use, <see cref="OoSignatureNodes"/>); the prototypes' numeric profiles and group struct types are interface statics (C# 8+) so
     /// cross-unit CONTENT conversions can qualify them. Its repository record (ISO §2023:8.13) is its attributes: its <c>[CobolUnit]</c> always,
     /// and with <c>--repository-update on</c> its facts, tables and properties here and each prototype's on its method.</summary>
@@ -27,7 +27,7 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
     {
         var data = ifaceData[iface];
         // Interface units emit no statements, so the per-unit resolver is never consulted, and none can
-        // exist: interfaces emit FIRST, before any program/class unit begins.
+        // exist: interfaces emit first, before any program/class unit begins.
         program.BeginUnit(data, null!, container: null, ElementEmissionScope.None, selfType: iface.ClrName.Name);
         var b = Ctx.Tree!.Builder;
         using var family = b.Family(EmitFamily.ObjectOrientedUnits);
@@ -67,7 +67,7 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
     /// (its IMPLEMENTS, and those of every class of its lineage that is not carried: §2023:11.8.4 GR2, the conformance closure), so a
     /// reference to the class converts to each as the class itself does, hiding a method they declare.
     /// The methods of the standard class BASE are among them (New and FactoryObject, §2023:16.2), typed as the runtime declares
-    /// them (<see cref="OoSignatureNodes.ReturnProjection"/>). Returns the two interfaces as one run of the module's top-level text.</summary>
+    /// them (<see cref="OoSignatureNodes.ReturnProjection"/>). Returns the two interfaces' type declarations.</summary>
     public static ImmutableArray<TypeDecl> EmitClassInterfaces(OoClassSymbol sym)
     {
         var b = new EmitBuilder();

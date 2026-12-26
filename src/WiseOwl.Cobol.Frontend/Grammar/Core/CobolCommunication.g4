@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
 // The communication facility (ISO/IEC 1989:2002 Annex A; COBOL-85's communication module; deleted at 2014): the
-// communication section, its communication description entries and the statements over them. The design is
-// docs/rearchitecture/DESIGN-communication-facility.md. Each general format below was measured on the
+// communication section, its communication description entries and the statements over them.
+// Each general format below follows the
 // printed page of the 2002 text (folios 666-667, 677-679, 680, 681, 683): SYMBOLIC, IS, FOR, the MESSAGE of MESSAGE COUNT,
 // TIMES, BY, WITH, ADVANCING and the LINE of REPLACING LINE carry no underline, so each is an optional word (§2023:5.2.3).
 // Every rule parses at every edition (the union grammar); VersionConformancePass gates the facility on recognition.
@@ -28,9 +28,10 @@ communicationDescriptionEntry
     : CD defCdName1=cdName FOR? cdMode (cdClause+ | defCdSeriesName1=cdSeriesName+)? DOT dataDescriptionEntry*
     ;
 
-// cd-name-1 is a user-defined word (ISO/IEC 1989:2002 8.3.1.1.1, A.1.2.1), so it does not ride dataName, whose FILLER is a reserved
-// word: the fileControlClauseGroup shape, whose reservedGatedWord and the funnel's position for cobolWord
-// (IsProvableUserWordPosition) make a word §2023:8.9 reserves draw COBOL0901. The actions record the name for keywordContinuesHere, and for
+// cd-name-1 is a user-defined word (ISO/IEC 1989:2002 8.3.1.1.1, A.1.2.1), so it does not use the dataName rule, which also
+// admits the reserved word FILLER. It has the same shape as fileControlClauseGroup: a word §2023:8.9 reserves draws
+// COBOL0901, through the reservedGatedWord alternative or, for a cobolWord, the funnel's test of its position
+// (IsProvableUserWordPosition). The actions record the name for keywordContinuesHere, and for
 // communicationNameFollows: a SEND of the COBOL-85 format 1 and of the 2023 format are the same tokens.
 cdName
     : (nameCobolWord1=cobolWord | nameReservedGatedWord1=reservedGatedWord) { Declared.declareName(TokenStream.LT(-1)); Declared.declareCommunicationName(TokenStream.LT(-1)); }
@@ -118,7 +119,7 @@ communicationSendStatement
     | SEND refCobolWord2=cobolWord (FROM sendingIdentifier)? sendIndicator sendAdvancingPhrase? sendReplacingPhrase?
     ;
 
-// IDENTIFIER-1, IDENTIFIER-2 AND IDENTIFIER-3 are identifiers (§2002:8.4.2.1.1), so each is the one sendingIdentifier. The class
+// identifier-1, identifier-2 and identifier-3 are identifiers (§2002:8.4.2.1.1), so each is the one sendingIdentifier. The class
 // and integer rules (A.2.6.2 SR2, SR3, SR4, SR7) are CommunicationBinder's, asked of the bound operand; COBOL-85's placement
 // rule on a numeric function is the one function door's (IntrinsicBinder).
 sendIndicator

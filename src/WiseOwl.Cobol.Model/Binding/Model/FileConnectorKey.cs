@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// file connector per run unit, shared by every describer (§2023:13.18.22.4 GR4a; GR5 makes the FD name its externalized name).</item>
 /// <item>A program's file is qualified by the program's registry key: a file connector is internal to its program (§2023:8.6.3),
 /// so two programs that declare one file-name get two connectors.</item>
-/// <item>A class's host file has a class-qualified BASE key under <see cref="FileRegistryKey.InstanceFileBand"/> or
+/// <item>A class's host file has a class-qualified base key under <see cref="FileRegistryKey.InstanceFileBand"/> or
 /// <see cref="FileRegistryKey.FactoryFileBand"/> and is keyed per object (<see cref="IsPerObject"/>): a subclass's
 /// object, and its factory object, has its own copy of the inherited file definitions (§2023:9.3.9).</item>
 /// <item>A class's sort-merge file has no host connector (§2023:13.4.6), so it keeps a static class-qualified key and none per object,

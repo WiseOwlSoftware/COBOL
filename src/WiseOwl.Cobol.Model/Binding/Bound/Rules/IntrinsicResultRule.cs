@@ -5,49 +5,39 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
 /// <summary>
-/// How a function's §2023:15.2 TYPE IS decided: the shape of the rule, as a catalog COLUMN.
+/// How a function's §2023:15.2 type is decided: the shape of the rule, as a catalog column.
 /// </summary>
 /// <remarks>
 /// <para>
-/// ISO §2023:15.2 classifies every intrinsic function by TYPE (alphanumeric · boolean · national · numeric · integer ·
+/// ISO §2023:15.2 classifies every intrinsic function by type (alphanumeric · boolean · national · numeric · integer ·
 /// index), and <see cref="IntrinsicSig.Type"/> is that column. For most functions the type is a constant. For
-/// TWENTY of them it is NOT: their §15.x.1 "General" clause carries a table whose left column is an argument
+/// twenty of them it is not: their §15.x.1 "General" clause carries a table whose left column is an argument
 /// property and whose right column is the function type, "The type of this function depends on the type of
 /// argument-1 as follows". A national argument makes the function national; an all-integer argument list makes it
 /// integer. That table is a rule, and a rule needs a place to live.
 /// </para>
 /// <para>
-/// <b>Why this enum exists: the catalog stopped being the single source of RESULT-CATEGORY truth.</b>
-/// <c>INTRINSICS_DESIGN.md</c> D2 promises "one declarative IntrinsicCatalog table … is the single source
-/// of result-category truth". It was not. Three mechanisms decided a result category:
-/// <list type="number">
-///   <item>the scalar <see cref="IntrinsicSig.Type"/> column;</item>
-///   <item>a literal <c>RuntimeMethod is "UpperCase" or "LowerCase" or "Reverse"</c> chain in
-///         <c>IntrinsicBinder</c> (added by CA25 for three functions);</item>
-///   <item>a <c>sig.Name is "MAX" or "MIN"</c> arm inside the <c>ArgKinds == "p"</c> branch (added by V54).</item>
-/// </list>
-/// Each new function whose result follows its arguments would need a fourth hand-edit that nothing reminds the
-/// author to make, and ten functions would miss it, all as silent under-rejections: a national result
-/// mislabelled alphanumeric passes straight through the §2023:14.9.25.3 Table-16 MOVE guard, and
-/// <c>MOVE FUNCTION TRIM(national-item) TO alphanumeric-item</c> compiled clean where the standard requires a
-/// diagnostic. The hazard is in no one of the three mechanisms; it is in there being three
-/// (<c>feedback_one_mechanism_per_job</c>). This column restores D2's promise: the rule is data on the row, and
-/// <see cref="IntrinsicResultType.Resolve"/> is the one reader, asked once per call when its node is built
-/// (<see cref="Bound.BoundIntrinsicCall.ResultType"/>).
+/// <b>Why this enum exists.</b> The rule is data on the catalog row, and
+/// <see cref="IntrinsicResultType.Resolve"/> is its one reader, asked once per call when its node is built
+/// (<see cref="Bound.BoundIntrinsicCall.ResultType"/>). Deciding a result's category in several places would
+/// leave a new argument-following function mislabelled unless every place were edited, and a national result
+/// mislabelled alphanumeric passes straight through the §2023:14.9.25.3 Table-16 MOVE guard, so
+/// <c>MOVE FUNCTION TRIM(national-item) TO alphanumeric-item</c> would compile clean where the standard requires a
+/// diagnostic.
 /// </para>
 /// <para>
-/// ⭐ <b>The members are spec shapes, not function names.</b> Twenty functions carry a result-type table and they
-/// use seven distinct shapes: ten of them share <see cref="FollowsArgument1"/> alone. A member is added only when
+/// <b>The members are spec shapes, not function names.</b> Twenty functions carry a result-type table and they
+/// use six distinct shapes (every member but <see cref="Fixed"/>): ten of them share <see cref="FollowsArgument1"/> alone. A member is added only when
 /// the standard genuinely states a new shape, and <c>IntrinsicResultTypeDriftTests</c> re-derives the population
-/// from <c>specs/ISO_COBOL_2023.md</c> itself, so a function whose §15.x.1 grows a table and whose row still says
-/// <see cref="Fixed"/> fails the build. That is the half of CLAUDE.md rule 5 that makes a restructuring stick.
+/// from the 2023 standard's text, so a function whose §15.x.1 grows a table and whose row still says
+/// <see cref="Fixed"/> fails that test.
 /// </para>
 /// </remarks>
 public enum IntrinsicResultRule
 {
     /// <summary>
     /// The type is a CONSTANT: <see cref="IntrinsicSig.Type"/> is the whole answer. Either §15.x.1 states it
-    /// outright ("The function type is boolean", the seven prose-typed clauses: §2023:15.13, §2023:15.45, §2023:15.51, §2023:15.54,
+    /// outright ("The function type is boolean", the prose-typed clauses such as §2023:15.13, §2023:15.45, §2023:15.51, §2023:15.54,
     /// §2023:15.85) or §15.x.1 says nothing and the type comes from the §2023:15.6 summary table. The default.
     /// </summary>
     Fixed,
@@ -94,7 +84,7 @@ public enum IntrinsicResultRule
     IntegerFollowsAllArguments,
 
     /// <summary>
-    /// The full UNIFORM-ARGUMENT-LIST table of §2023:15.59.1 (MAX) and §2023:15.63.1 (MIN), six rows, the only shape that
+    /// The full uniform-argument-list table of §2023:15.59.1 (MAX) and §2023:15.63.1 (MIN), six rows, the only shape that
     /// reaches every §2023:15.2 type: <c>Alphabetic → Alphanumeric · Alphanumeric → Alphanumeric · Index → Index ·
     /// All arguments integer → Integer · National → National · Numeric (some arguments may be integer) → Numeric</c>.
     /// The argument list is uniform by §2023:15.59.3 / §2023:15.63.3, so the rule reads all arguments and not just the first.
@@ -102,7 +92,7 @@ public enum IntrinsicResultRule
     FollowsUniformArguments,
 
     /// <summary>
-    /// §2023:15.18.1 CONCAT: keyed on CLASS <i>and</i> USAGE, because a numeric or boolean argument of usage national
+    /// §2023:15.18.1 CONCAT: keyed on class <i>and</i> usage, because a numeric or boolean argument of usage national
     /// makes the function national while the same class of usage display makes it alphanumeric:
     /// <c>All alphabetic → Alphabetic · Alphanumeric → Alphanumeric · Boolean usage Display → Alphanumeric ·
     /// Numeric usage Display → Alphanumeric · Boolean usage National → National · Numeric usage National →

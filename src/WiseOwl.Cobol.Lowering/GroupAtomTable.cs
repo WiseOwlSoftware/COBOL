@@ -6,11 +6,11 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// The one place a §2023:8.5.1.12 atom array is written into emitted C#. Every shape a statement or an
+/// The one place a §2023:8.5.1.12 atom array is written into the emitted program. Every shape a statement or an
 /// activation boundary hands the runtime (<c>VarGroupConversion.Reshape</c> / <c>Overlay</c> / <c>Compare</c>, the
 /// fixed ⇄ variable-length conversions, <c>CobolArg.Atoms</c>, a formal's adapter) is a <see cref="GroupAtom"/> array
 /// that the compiler knows in full, so the module states each distinct array once as a <c>static readonly</c> field of
-/// <c>__GroupAtoms</c> and every use names the field. Written inline, a literal allocated its array and one record per
+/// <c>__GroupAtoms</c> and every use names the field. Written inline, a literal would allocate its array and one record per
 /// atom on every execution of a variable-length MOVE, comparison or CALL; and the runtime's per-pair caches (the
 /// correspondence walk and the carrier geometry, <c>CobolVarGroup</c>) key on the array's reference, which an inline
 /// literal never repeats.

@@ -39,13 +39,12 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     /// <c>counter [ OF group-entry ]… [ OF report-name ]</c>: every named level above the entry, inner → outer
     /// with gaps allowed, the report-name last as §2023:8.4.2.2.2 Format 1's file-report-qualifier. The walk is the one
     /// <c>QualifierChains.QualifierWalk</c> a data item's own ancestors go through, over
-    /// <see cref="ReportSumModel.Qualification"/>. (The model it replaced, "a level-01-free item whose only
-    /// available qualifier is its report", was false, so `TOT OF CF1` was refused and two same-named counters
-    /// of one report could not be told apart.) A reference-modified counter is a counter reference like any other
+    /// <see cref="ReportSumModel.Qualification"/>, so `TOT OF CF1` is accepted and two same-named counters
+    /// of one report can be told apart. A reference-modified counter is a counter reference like any other
     /// and takes the ordinary reference-modification tail after its subscripts.</para>
     /// <para>A repeating entry's counter is a TABLE. Its occurrences are a
     /// <see cref="ReportSumFamily"/> whose register carries one OCCURS level per repetition vehicle, so the written
-    /// subscripts go through the one <see cref="ReadSubscripts"/>, §2023:8.4.2.3.3 SR3's count, SR5's "Each table
+    /// subscripts go through the one <c>SubscriptBinder.ReadSubscripts</c>, §2023:8.4.2.3.3 SR3's count, SR5's "Each table
     /// element reference shall be subscripted" (an unsubscripted reference to a multiple COLUMN counter would
     /// alter all of its occurrences at once) and SR4's index-name association, and the place carries the rendered
     /// subscripts the engine turns into the occurrence's counter id at run time.</para>
@@ -66,9 +65,9 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // subscripts like every item: §2023:8.4.3.3.3 SR1 admits "a numeric data item of usage display or national", and the
         // counter's register is one (PicInfo.SumCounterItem, GR1 states no usage, so DISPLAY is the implementor's
         // determination, docs/conformance A.4.11). The same admission (ReadScreenedRefMod) and the same view
-        // (RefModView: the counter's DISPLAY character image, GR1's digits) as every other numeric item. This used
-        // to return null here, which sent the reference to ordinary resolution, where a sum counter is not in
-        // ByName: COBOL1639 "'CF-T(1:2)' is not defined", naming a rule the program had not broken.
+        // (RefModView: the counter's DISPLAY character image, GR1's digits) as every other numeric item. Returning
+        // null here would send the reference to ordinary resolution, where a sum counter is not in any name table,
+        // and report the counter as not defined.
         if (refs.RefMods.ReadScreenedRefMod(reference, counter.Item, out var refModRefusal) is not { } spec) return refModRefusal;
         return refs.RefMods.RefModView(counter.Item, counter, spec) is { } view
             ? RefResolution.Resolved(view, "")
@@ -82,10 +81,10 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     internal ReportSumCounterPlace SumCounterPlace(ReportModel report, ReportSumFamily family, IReadOnlyList<Position> indexExprs) =>
         new(report.CsIndex, family.BaseId, family.Register, data.State.Reports.Depth(report), indexExprs);
 
-    /// <summary>The CURRENT range of level <paramref name="level"/> (outermost first) of a repeating sum counter, for
+    /// <summary>The current range of level <paramref name="level"/> (outermost first) of a repeating sum counter, for
     /// a table(ALL) argument (ISO §2023:15.3): an enclosing repetition with the DEPENDING phrase ranges over
     /// §2023:13.18.38.4 GR13's count ("the range of values is determined by the object of the OCCURS DEPENDING ON
-    /// clause"); every other level over its extent. The twin of <see cref="CurrentOccurrenceCount"/>, whose data
+    /// clause"); every other level over its extent. The twin of <c>PlaceBuilder.CurrentOccurrenceCount</c>, whose data
     /// division OCCURS DEPENDING has GR7's clamp and EC-BOUND-ODO instead. Null when data-name-1
     /// cannot be addressed.</summary>
     internal AllCount? SumCounterOccurrenceCount(ReportSumFamily family, int level) =>
@@ -145,8 +144,8 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // reference") counts them together. The ordinary items asked about are the ones the same written qualifiers
         // reach in the same source element as the counters (§2023:8.4.6.2.1 GR3): the one candidate set
         // the table's SymbolTable.IdentifyDataName, which the ordinary lookup reads too.
-        // Asking only the counters, as this method did, let the counter win every collision with a WORKING-STORAGE item
-        // that had no qualifier to tell them apart: a MOVE to the name altered the report total, silently.
+        // Asking only the counters would let the counter win every collision with a WORKING-STORAGE item
+        // that has no qualifier to tell them apart: a MOVE to the name would silently alter the report total.
         var ordinary = data.Symbols.IdentifyDataName(written, report: false)
             .Where(item => data.State.Forest.DeclaringDepth(item) == counterDepth);
         // The count and its disposition are the one verdict's (ReferenceUniqueness.UniqueOrReportAmbiguous): this method
@@ -192,8 +191,8 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // §2023:8.4.3.14.3 SR1: "LINAGE-COUNTER may be referenced only in procedure division statements". The report
         // section's clause expressions (SOURCE, PRESENT WHEN, SUM, VARYING) bind through this binder with the report in
         // scope, and this is the one producer of the LINAGE-COUNTER operand, so one test here refuses every such position
-        // (present and future) by binding context; before it, `SOURCE LINAGE-COUNTER + 1` and `PRESENT WHEN
-        // LINAGE-COUNTER > 1` bound and read the live counter.
+        // (present and future) by binding context, `SOURCE LINAGE-COUNTER + 1` and `PRESENT WHEN
+        // LINAGE-COUNTER > 1` included.
         if (refs.ReportSite.Report is { } report)
         {
             DataNameOperands.ReportLinageCounterOutsideProcedure(data.Edition, dref, $"RD '{report.DisplayName}': clause operand", WrittenSource.Of(dref));

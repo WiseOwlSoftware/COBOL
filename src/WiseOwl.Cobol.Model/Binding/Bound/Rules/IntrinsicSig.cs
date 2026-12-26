@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 /// and <paramref name="DomainRule1989"/> the NUMBER of the 1989 amendment's rule (the <c>n</c> of §1989:A.2.x.3 ARn; the paragraph x is
 /// <see cref="IntrinsicCatalog.Paragraph1989"/>'s, never written here), the run-time screen's message citing the
 /// compilation's edition's through <c>IntrinsicCitations.DomainRule</c>; <c>IntrinsicArgumentDomainDriftTests</c>
-/// reads both from their texts. The D8 edition window is no column of the row: it is <see cref="IntrinsicFunctionNames"/>'s, the list of
+/// reads both from their texts. The edition window is no column of the row: it is <see cref="IntrinsicFunctionNames"/>'s, the list of
 /// the function names by edition that the front end reads too, and <see cref="Window"/> carries it (enforced by the binder
 /// against <c>--std</c> with a per-edition diagnostic). <paramref name="ValueSource"/> says what fixes the returned value
 /// (<see cref="IntrinsicValueSource"/>).
@@ -50,7 +50,7 @@ public readonly record struct IntrinsicSig(
     public bool IsIntegerPosition(int position) =>
         Schema?.At(position) is { Class: ArgClass.Integer };
 
-    /// <summary>Is written argument <paramref name="written"/> (0-based, as the parse tree numbers it) OF the <paramref name="count"/>
+    /// <summary>Is written argument <paramref name="written"/> (0-based, as the parse tree numbers it) of the <paramref name="count"/>
     /// arguments of a call of the function an operand of arithmetic: the question the FLAG-85 e and FLAG-NATIVE-ARITHMETIC
     /// detectors ask of an intrinsic argument (§2002:7.2.11.3 GR4e "an intrinsic function that allows multiple arithmetic expressions
     /// as arguments"; §2002:8.8.1.3 "an operand in an arithmetic expression, an arithmetic statement, the SUM clause, or certain
@@ -81,12 +81,12 @@ public readonly record struct IntrinsicSig(
         MaxArgs > 0 && (ArgumentsIntroducedBy is null || ConstructRegistry.IsAvailable(edition, ArgumentsIntroducedBy));
 
     /// <summary>Is the function an intrinsic-function-name of the edition <paramref name="dialectLevel"/>: inside
-    /// its D8 window (<see cref="Window"/>)? The REPOSITORY's <c>FUNCTION ALL
-    /// INTRINSIC</c> list is the §2023:8.11 names OF THAT EDITION: Annex E.2 item 13 names seven functions whose names
+    /// its edition window (<see cref="Window"/>)? The REPOSITORY's <c>FUNCTION ALL
+    /// INTRINSIC</c> list is the §2023:8.11 names of that edition: Annex E.2 item 13 names seven functions whose names
     /// it prohibits as user-defined words only from 2023 on.</summary>
     public bool IsDefinedAt(int dialectLevel) => Window.IsInForceAt(dialectLevel);
 
-    /// <summary>The function's D8 edition window (<see cref="IntrinsicFunctionNames.WindowOf"/>, set where the catalog takes the row): the
+    /// <summary>The function's edition window (<see cref="IntrinsicFunctionNames.WindowOf"/>, set where the catalog takes the row): the
     /// availability and the verdict the binder's edition gate reports (COBOL1502 / COBOL1503, at the severity every windowed catalog
     /// shares) are the window's, never a comparison written here.</summary>
     public EditionWindow Window { get; init; }

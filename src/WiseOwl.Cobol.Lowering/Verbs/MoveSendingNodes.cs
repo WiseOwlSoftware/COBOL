@@ -30,7 +30,7 @@ internal sealed class MoveSendingNodes(EmitContext ctx, NumericRenderer num, Par
 
     /// <summary>The activating element's half of §2023:14.2.3 GR9's MOVE at a site that cannot see the formal: the BY CONTENT argument's <c>CobolArg</c> with its
     /// <c>Sending</c> stated, what a MOVE's sender decides, for the activated unit's <c>MoveLanding</c> to apply the receiver's half to (<c>ActivationConformance.LandArguments</c>).
-    /// A GROUP sends its storage image (§2023:14.9.25.4 GR4); an elementary item or literal its characters (GR6 a) drops the operational sign) and, numeric, its value; a figurative
+    /// A group sends its storage image (§2023:14.9.25.4 GR4); an elementary item or literal its characters (GR6 a) drops the operational sign) and, numeric, its value; a figurative
     /// one occurrence flagged for repetition (§2023:8.3.3.6.4 GR2); an expression, a function value or a boolean expression is read back from the cell it was evaluated into
     /// once (§2023:14.9.4.4 GR3a; <c>CobolArgAdapt.WithValueSending</c>), a numeric one marked computed (§2023:15.4.1: it has no representation of its own). Nothing for an
     /// argument with no MOVE to send, or whose formal the site knows (then it performed the MOVE itself).</summary>
@@ -55,7 +55,7 @@ internal sealed class MoveSendingNodes(EmitContext ctx, NumericRenderer num, Par
         return sending is null ? built : b.CloneWith(built, b.PropertyInit(RuntimeRefs.CobolArg.Sending, sending));
     }
 
-    /// <summary>The sending operand of an argument PLACE (<see cref="WithMoveSending"/>), read under the forwarded formal's presence guard exactly as its carrier is
+    /// <summary>The sending operand of an argument place (<see cref="WithMoveSending"/>), read under the forwarded formal's presence guard exactly as its carrier is
     /// (§2023:8.8.4.8.4 GR1c, §2023:14.9.4.4 GR12), or null for storage a MOVE cannot send: a pointer or object reference, an index item, a group with no boundary image.</summary>
     private EmitExpr? PlaceSending(Place p)
     {
@@ -123,7 +123,7 @@ internal sealed class MoveSendingNodes(EmitContext ctx, NumericRenderer num, Par
         return b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.MoveSending), sending);
     }
 
-    /// <summary>A group move's sending image of <paramref name="sender"/> (<see cref="StorageImage.GroupMoveSender"/>, the Move family's text).</summary>
+    /// <summary>A group move's sending image of <paramref name="sender"/> (<see cref="StorageImage.GroupMoveSender"/>, the one group-move sender).</summary>
     private EmitExpr GroupMoveSender(BoundOperand sender) => StorageImage.GroupMoveSender(Tree, new OperandCharacters(num), sender, "CALL argument");
 
     /// <summary>A fixed-point value as the <c>Int128</c> the argument's cell holds: <c>(Int128)(value)</c>, through <c>Int128</c>'s implicit operator from a narrower

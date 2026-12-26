@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ISO §2023:14.8.2'S CONFORMANCE of an argument to its formal parameter, over a pair of activation descriptions, the
+/// ISO §2023:14.8.2's conformance of an argument to its formal parameter, over a pair of activation descriptions, the
 /// one copy every lane asks:
 /// <list type="bullet">
 /// <item>a method §2023:9.3.6 has bound (<see cref="ActivationMatch"/>), asked at run time of a universal INVOKE by
@@ -30,16 +30,16 @@ public static class ArgumentConformance
     /// what remains is the group rules of §2023:14.8.2.2 and the class-pointer paragraph's "of the same type", which 3 e)'s
     /// clause identity does not prove: two pointers restricted alike under two type-names have the same USAGE clause
     /// (<see cref="RestrictedPointerTypeViolation"/>). GR7 c)'s own ANY LENGTH ban is not a relation of a pair:
-    /// it bans the bound METHOD's description whatever its arguments (an OMITTED one included, which §2023:9.3.6 3 b) exempts
+    /// it bans the bound method's description whatever its arguments (an OMITTED one included, which §2023:9.3.6 3 b) exempts
     /// from further checking), and only for a universal receiver, so the universal switch raises it unconditionally for
-    /// such a method (<c>OoEmitter.CobolInvokeCase</c>) and the typed lane, which it does not govern, never meets it.</summary>
+    /// such a method (<c>UniversalInvocation.Binds</c>) and the typed lane, which it does not govern, never meets it.</summary>
     [GeneratedCodeCallable]
     public static string? ParameterViolation(ActivationDescription argument, ActivationDescription formal,
         ConformanceClauses? clauses = null)
     {
         if (argument.Shape is ActivationShape.Omitted) return null;
         var c = clauses ?? ConformanceClauses.InForce;
-        // The match already required the same type-NAME of a strongly-typed group (§2023:8.5.2.1: it is the class and
+        // The match already required the same type-name of a strongly-typed group (§2023:8.5.2.1: it is the class and
         // category) and the same class of every other pair, so what §2023:14.8.2.2 still asks is the type's §2023:8.5.3.1
         // equivalence, the §2023:8.5.1.12 compatibility and rule 1's sizes, the one group arm the CALL lane asks too.
         if (ReferenceGroupViolation(argument, formal, c) is { } groupWhy) return groupWhy;
@@ -115,7 +115,7 @@ public static class ArgumentConformance
     /// <para><paramref name="specifiedProgram"/> selects the elementary rule both §2023:14.8.2.3.2 and §2023:14.8.2.3.3 split on: rule
     /// 1 governs "a program for which there is no program-specifier in the REPOSITORY paragraph of the activating element
     /// and there is no NESTED phrase", and there "the formal parameter shall be of the same length as the corresponding
-    /// argument", a LENGTH, which this relation does not hold (<see cref="BoundaryItem.Length"/> does, and
+    /// argument", a length, which this relation does not hold (<see cref="BoundaryItem.Length"/> does, and
     /// <see cref="BoundaryItem.ArgumentViolation"/> asks it when this answers null); rule 2 governs a program "for which
     /// there is a program-specifier", where BY REFERENCE "the definition of the formal parameter and the definition of the
     /// argument shall have the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses"
@@ -131,7 +131,7 @@ public static class ArgumentConformance
             : ByContentViolation(argument, formal, specifiedProgram, c);
     }
 
-    /// <summary>The CONFORMANCE of one UNIVERSAL or typed argument to a METHOD bound by name alone: COBOL-2002
+    /// <summary>The conformance of one universal or typed argument to a method bound by name alone: COBOL-2002
     /// resolves a method by its name ("if a method with the method-name specified in the invocation is defined in the class of
     /// the object, that method is bound", §2002:9.3.5), so there is no match to ask first, and the bound method's formal
     /// parameter must satisfy §2002:14.7.1 ("Parameters") whole, "the rules for conformance specified in 14.7 ... apply. If a
@@ -177,7 +177,7 @@ public static class ArgumentConformance
             ? ByReferenceViolation(argument, formal, specifiedProgram: true, clauses ?? ConformanceClauses.InForce)
             : noMatch;
 
-    /// <summary>Whether §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1's LENGTH sentence governs a pair: two items treated as
+    /// <summary>Whether §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1's length sentence governs a pair: two items treated as
     /// elementary (§2023:14.8.2.1: a bit or national group is one) neither of which is of class object or pointer, and no
     /// value without storage, whose length rule 1 cannot measure.</summary>
     public static bool IsLengthRulePair(ActivationDescription argument, ActivationDescription formal) =>
@@ -222,7 +222,7 @@ public static class ArgumentConformance
                   + "\"Additionally\" b) / c))"
                   + (formal.AnyLength ? "" : ActivationClauses.LengthDifference(argument, formal, "argument", "formal parameter"));
         // "Additionally" d): an ANY LENGTH formal's "length is considered to match the length of the corresponding
-        // argument", the LENGTH and nothing else, so the argument is compared as if it were described with ANY LENGTH
+        // argument", the length and nothing else, so the argument is compared as if it were described with ANY LENGTH
         // and every other clause of rule 2 (JUSTIFIED, SIGN, BLANK WHEN ZERO, USAGE, …) is still compared: the reading
         // match rule 3 e) gives the same pair (SameClausesAtFormalLength). An ANY LENGTH formal is
         // reached by a function and by a contained program the NESTED phrase activates (§2023:13.18.2.3 SR2).
@@ -275,7 +275,7 @@ public static class ArgumentConformance
             return argument.Category is ActivationCategory.Numeric or ActivationCategory.FigurativeZero ? null
                 : $"the argument ({argument}) is not a numeric sending operand of the COMPUTE into the numeric formal "
                   + $"parameter ({formal}) (ISO {c.ByContent} rule 2 a); {c.ArithmeticExpressions})";
-        // Rule 2 c): an ANY LENGTH formal's "length is considered to match", LENGTH only, so rule 2 d)'s MOVE asks the
+        // Rule 2 c): an ANY LENGTH formal's "length is considered to match", length only, so rule 2 d)'s MOVE asks the
         // category pair. Rule 2 d): "Otherwise, the conformance rules are the same as for a MOVE statement".
         return ContentMoveViolation(argument, formal, c);
     }
@@ -354,7 +354,7 @@ public static class ArgumentConformance
     }
 
     /// <summary>ISO §2023:14.8.2.3.2 rule 4: the conformance of an ACTIVE-CLASS formal parameter, which depends on how the
-    /// METHOD was invoked, for a method invoked through a UNIVERSAL object reference (the formal half of
+    /// method was invoked, for a method invoked through a universal object reference (the formal half of
     /// <see cref="ReturningConformance.ActiveClassReturningViolation"/>, one invocation read twice). "If the formal parameter
     /// is described with the ACTIVE-CLASS phrase, one of the following conditions shall be true": a) "the method to be
     /// activated shall be invoked with the predefined object references SELF or SUPER, or with an object reference described
@@ -364,7 +364,7 @@ public static class ArgumentConformance
     /// whatever class the object has (every argument of a universal INVOKE is BY REFERENCE, §2023:14.9.23.3 SR6, so §2023:14.8.2.3.3's
     /// BY CONTENT paragraph is never reached; its two alternatives name the same two invocations). The compile-time lane
     /// asks the same rule of a typed invocation (<c>OoConformance.ActiveClassFormalMismatch</c>).
-    /// <para>Asked ONLY for an ACTIVE-CLASS formal of an object-reference argument that was supplied: an OMITTED argument
+    /// <para>Asked only for an ACTIVE-CLASS formal of an object-reference argument that was supplied: an OMITTED argument
     /// has no description to conform (§2023:9.3.6 3 b)), and an argument of another shape never matched
     /// (<see cref="ActivationMatch.Matches"/>). A separate relation, like
     /// <see cref="ReturningConformance.ActiveClassReturningViolation"/>, because the invocation proceeds when no

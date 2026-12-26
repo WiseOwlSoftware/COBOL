@@ -35,12 +35,12 @@ public enum RepositoryReadFailure
     /// <summary>The module was built with <c>--repository-update off</c>: it carries no signature attributes, so no
     /// compilation can bind against it (REPO-8).</summary>
     NoSignatures = 5,
-    /// <summary>The record follows another schema version than the one the reader implements (REPO-7, §6.6).</summary>
+    /// <summary>The record follows another schema version than the one the reader implements (REPO-7).</summary>
     OtherSchemaVersion = 6,
     /// <summary>The file could not be read: it is missing or the file system refused it (REPO-3, or REPO-10 for a named
     /// <c>--reference</c> file that does not exist).</summary>
     Unreadable = 7,
-    /// <summary>The file is larger than <see cref="RepositoryLocator.MaxFileBytes"/> and was skipped (§2023:15.2; REPO-1 lists it).</summary>
+    /// <summary>The file is larger than <see cref="RepositoryLocator.MaxFileBytes"/> and was skipped (REPO-1 lists it).</summary>
     TooLarge = 8,
 }
 
@@ -55,9 +55,9 @@ public readonly record struct RepositoryIndexOutcome(RepositoryIndex? Index, Rep
 /// The one reader of a compiled module's repository header and unit index,
 ///without loading the assembly: one prefetched <see cref="PEReader"/> and <see cref="MetadataReader"/> read of the
 /// assembly-level <see cref="CobolRepositoryAttribute"/> (its schema, runtime version, call ABI, registrar, compiler version,
-/// edition and <see cref="Units"/> rows) and of the <c>AssemblyRef</c> table's names (the stale-expansion scan of §2023:10.5).
-/// The file is read into memory and closed, so no handle lingers (a repository entry can be replaced by the next build while
-/// a compilation holds its index, §7.5).
+/// edition and <see cref="Units"/> rows) and of the <c>AssemblyRef</c> table's names (used by the stale-expansion scan).
+/// The metadata is read into memory and the file closed, so no handle lingers (a repository entry can be replaced by the next build while
+/// a compilation holds its index).
 /// <para>It is public because the runtime grants no <c>InternalsVisibleTo</c> to the compiler, whose
 /// <c>RepositoryReader</c> opens the same reader here (the header is never decoded twice) and decodes the unit and
 /// description attributes through <see cref="Metadata"/>; and the run-time probe reads the same header. It is the
@@ -88,7 +88,7 @@ public sealed class RepositoryIndex : IDisposable
     public MetadataReader Metadata { get; }
 
     /// <summary>The module version id of the assembly (its <c>Mvid</c>): two files with one are the same build, two with
-    /// different ones are two assemblies (§7.4's collision test).</summary>
+    /// different ones are two assemblies (the locator's collision test).</summary>
     public Guid Mvid { get; private init; }
 
     /// <summary>The repository schema the record follows (<see cref="CobolRepositoryAttribute.SchemaVersion"/>).</summary>
@@ -129,7 +129,7 @@ public sealed class RepositoryIndex : IDisposable
     /// null when the file is not a managed assembly. It needs no repository record: the compiler asks it whether the runtime it
     /// deployed beside a program is this compiler's own build (<c>AssemblyPackager.DeployRuntime</c>), so the
     /// one question "which build is this file" has one reader whatever the file holds.</summary>
-    /// <param name="path">The assembly file, opened shared for read, write and delete (§7.5) and closed before the call returns.</param>
+    /// <param name="path">The assembly file, opened shared for read, write and delete and closed before the call returns.</param>
     /// <exception cref="IOException">The file cannot be opened.</exception>
     /// <exception cref="UnauthorizedAccessException">The file cannot be opened.</exception>
     public static Guid? BuildOf(string path)
@@ -148,11 +148,11 @@ public sealed class RepositoryIndex : IDisposable
         }
     }
 
-    /// <summary>Open the repository entry at <paramref name="path"/>: the file is read into memory and closed.</summary>
+    /// <summary>Open the repository entry at <paramref name="path"/>: its metadata is read into memory and the file closed.</summary>
     /// <param name="path">The assembly file.</param>
     public static RepositoryIndexOutcome Open(string path)
     {
-        // Shared for read AND write/delete: a build that replaces the entry while another compilation reads it must not fail (§7.5).
+        // Shared for read and write/delete: a build that replaces the entry while another compilation reads it must not fail.
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         return Open(stream);
     }
@@ -286,8 +286,7 @@ public sealed class RepositoryIndex : IDisposable
 
     /// <summary>The simple type name of <paramref name="attribute"/> when it is an attribute of the repository schema (a type
     /// of this namespace, <c>WiseOwl.Cobol.Runtime.Repository</c>), else null: how the compiler's <c>RepositoryReader</c> and
-    /// this index tell the schema's attributes from every other attribute of an entry, by name and without loading anything
-    /// .</summary>
+    /// this index tell the schema's attributes from every other attribute of an entry, by name and without loading anything.</summary>
     /// <param name="md">The entry's metadata.</param>
     /// <param name="attribute">An attribute row of the entry.</param>
     public static string? SchemaAttributeName(MetadataReader md, CustomAttribute attribute)
@@ -320,7 +319,7 @@ public sealed class RepositoryIndex : IDisposable
     /// <summary>The decoding provider: primitives, strings, enums (always <c>int</c>-backed)
     /// and one-dimensional arrays of those. A type is named, never loaded, and every enum is taken as <c>int</c>
     /// (the reader cannot learn an underlying type otherwise); the schema's attribute properties are read by their exact types,
-    /// so an argument of any other type fails the read of the property that names it (§2023:15.1).</summary>
+    /// so an argument of any other type fails the read of the property that names it.</summary>
     private sealed class DecodeTypes : ICustomAttributeTypeProvider<string>
     {
         public static readonly DecodeTypes Instance = new();

@@ -28,9 +28,9 @@ internal static class ObjectReferenceFacts
         return result;
     }
 
-    /// <summary>The CLASS facts of one object-reference description, as ISO §2023:14.9.39.3 SR10 / SR12 relate them
+    /// <summary>The class facts of one object-reference description, as ISO §2023:14.9.39.3 SR10 / SR12 relate them
     /// (<see cref="ObjectReferenceOperand"/>): the one derivation both the compile-time SET table
-    /// (<see cref="OoConformance.ObjectRefAssignmentMismatch(OoClassTable, ObjectRefDescriptor, ObjectRefDescriptor, bool)"/>)
+    /// (<see cref="OoConformance.ObjectRefAssignmentMismatch(OoClassTable, ObjectRefDescriptor, ObjectRefDescriptor, string, bool)"/>)
     /// and the run-time descriptions (<see cref="ActivationDescriptions"/>, <c>ActivationDescription.ObjectClasses</c> /
     /// <c>ObjectInterfaces</c>) read. An object-class-name description, and an ACTIVE-CLASS one, whose class is "the
     /// class containing the data item" (SR10 c), SR12 b) 2.), has its class and every class it inherits from, and the
@@ -46,7 +46,7 @@ internal static class ObjectReferenceFacts
     /// identity instead (<see cref="DescribedOperand"/>).</para></summary>
     public static ObjectReferenceOperand SetOperand(OoClassTable table, ObjectRefDescriptor d) => Facts(table, d, identities: false);
 
-    /// <summary>The CLASS facts of one object-reference description as a run-time description carries them
+    /// <summary>The class facts of one object-reference description as a run-time description carries them
     /// (<see cref="ActivationDescriptions"/>): <see cref="SetOperand"/>'s derivation, with
     /// the class or interface the description names and every class and interface of its facts spelled by its
     /// externalized name (ISO §2023:11.3.4 GR1, §2023:11.6.4 GR1: "the name … that is externalized to the operating environment"),

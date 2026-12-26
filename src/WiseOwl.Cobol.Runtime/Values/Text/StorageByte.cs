@@ -7,21 +7,21 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>The storage-byte law: the one mapping between a BYTE and the character that stands for it, applied
 /// wherever a byte becomes a character or a character becomes a byte: a byte-form leaf's image (binary, IEEE, pointer,
 /// bit, national pair) in a record or REDEFINES image, and the one-byte record medium of a fixed-record file
-/// (<see cref="IO.FileCharacterSet"/>). Design <c>FILES_DESIGN.md</c> D29.
+/// (<see cref="IO.FileCharacterSet"/>).
 /// <para><b>The law.</b> Byte <c>0xFF</c> is the character U+FFFF, the native HIGH-VALUE
 /// (<see cref="NativeCollatingSequence.HighValue"/>), and every other byte <c>b</c> is U+00bb. A character with a byte
 /// image has that byte (U+00FF and U+FFFF share <c>0xFF</c>); any other code unit has none and reads as <c>?</c> with
 /// EC-DATA-CONVERSION (<see cref="StorageByte.ImageByte"/>).</para>
-/// <para><b>Why one law and not a per-leaf medium codec.</b> The collision R52 creates is between two CHARACTERS
-/// (U+00FF, U+FFFF) and one BYTE (0xFF), not between text and binary. If a byte-form leaf imaged 0xFF as U+00FF,
+/// <para><b>Why one law and not a per-leaf medium codec.</b> The collision a U+FFFF HIGH-VALUE creates is between two
+/// characters (U+00FF, U+FFFF) and one byte (0xFF), not between text and binary. If a byte-form leaf imaged 0xFF as U+00FF,
 /// <c>MOVE HIGH-VALUES TO REC</c> followed by <c>IF REC = HIGH-VALUES</c> would turn FALSE for any record with a
-/// binary field: storing the group through the leaf would change its content (measured),
+/// binary field: storing the group through the leaf would change its content,
 /// where §2023:14.9.25.4 GR4 moves a group "without conversion of data from one form of internal representation to
 /// another" and nothing alters the characters afterwards. With one law the image of every byte
 /// is the character a byte medium reads back, so the medium needs no knowledge of the record layout, a record
 /// struct, a Tier-B REDEFINES backing, a multi-01 FD area and an elementary record cross it identically, and a
 /// numeric view decodes 0xFF from U+FFFF through <see cref="ToByte"/>.</para>
-/// <para><b>Accepted cost</b> (owner R52, docs/conformance DOC-A.1-31): a real <c>ÿ</c> (U+00FF) that passes
+/// <para><b>Accepted cost</b> (docs/conformance DOC-A.1-31): a real <c>ÿ</c> (U+00FF) that passes
 /// through a byte, the record medium or a byte-form storage position, returns as HIGH-VALUE. In an alphanumeric
 /// leaf in memory it stays U+00FF (the literal <c>"ÿ"</c>, <c>FUNCTION CHAR(256)</c>).</para>
 /// <para><b>A hexadecimal literal is a byte too</b>. <c>X"hh"</c> is the character whose bit
@@ -47,9 +47,9 @@ public static class StorageByte
     /// decided for CONVERT's byte serialization (RV-15.19.4-2) and DOC-A.1-31 applies to every in-memory byte channel.</summary>
     private const byte SubstituteByte = (byte)'?';
 
-    /// <summary>The runtime STORAGE-IMAGE reader: <see cref="ToByte"/> at a byte channel whose image is read AT RUN
-    /// TIME (the REDEFINES / group storage image seen through a bit, national, binary, packed or floating-point view,
-    /// and CONVERT's BYTE/HEX/ANY legs). A character with no byte image reads as <see cref="SubstituteByte"/> AND sets
+    /// <summary>The runtime storage-image reader: <see cref="ToByte"/> at a byte channel whose image is read at run
+    /// time (the REDEFINES / group storage image seen through a bit, national, binary, packed or floating-point view,
+    /// and CONVERT's BYTE/HEX/ANY legs). A character with no byte image reads as <see cref="SubstituteByte"/> and sets
     /// EC-DATA-CONVERSION (visible under checking, never silent): the one decided disposition (DOC-A.1-33), the same
     /// at every in-memory byte channel (DOC-A.1-46), and the file channel's own refusal is the I-O status '91'
     /// (<see cref="IO.FileCharacterSet"/>). The common case (a byte-image character) costs

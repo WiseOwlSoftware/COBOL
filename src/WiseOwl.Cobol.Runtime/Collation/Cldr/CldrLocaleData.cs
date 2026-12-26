@@ -144,7 +144,7 @@ public sealed class CldrCollation
     /// <summary>The BCP 47 <c>-u-co-</c> value of a type ("phonebk", "trad", "dict", "gb2312", "searchjl", …) → the
     /// LDML type name ("phonebook", "traditional", "dictionary", "gb2312han", …), from CLDR's
     /// <c>bcp47/collation.xml</c> aliases (pinned under <c>data/unicode/cldr/bcp47/</c>; the alias list is small and
-    /// stable, so it is spelled here and pinned by a drift test against that file). Any other value is its own type.</summary>
+    /// stable, so it is spelled here). Any other value is its own type.</summary>
     public static string CanonicalType(string type) => type.ToLowerInvariant() switch
     {
         "phonebk" => "phonebook",

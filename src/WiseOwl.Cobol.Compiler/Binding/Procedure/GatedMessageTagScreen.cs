@@ -15,8 +15,7 @@ using Core = CobolParserCore;
 internal sealed class GatedMessageTagScreen(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Whether the introduction gate has already refused this statement's compile: below 2023 (<c>usage-message-tag-2023</c>, §2023:8.9) a
-    /// message-tag entry draws COBOL0900, and DESIGN-message-control.md §7.1 says each refusal also runs at 2014, "where COBOL0900 is the expected
-    /// diagnosis and no second one may appear". So a statement whose own operands (a nested statement is
+    /// message-tag entry draws COBOL0900, and below 2023 that is the only diagnosis wanted: no second one may follow it. So a statement whose own operands (a nested statement is
     /// asked on its own) name a message-tag item whose entry this compilation walks (<see cref="IsGatedMessageTag"/>) binds to a no-op, and the
     /// class refusals of its verb speak only where the usage exists. An operand names such a tag when it is a data reference to one, or when it
     /// activates a function or method whose signature has one, its RETURNING item, which the operand's temporary takes the description of
@@ -25,7 +24,7 @@ internal sealed class GatedMessageTagScreen(BinderContext ctx, StatementBindCont
     /// to), a Format-2 CALL (<see cref="CallTargetResolver.CalleeSignatureOf"/>), an inline method invocation through any receiver (<see cref="InvokedMethodProbe.InvokedMethodsOf"/>: a typed data item, a class-name, SELF,
     /// SUPER, an object view, a function-identifier, a previous segment) and an INVOKE statement, RETURNING phrase or not
     /// (<see cref="InvokedMethodProbe.InvokedMethodOf"/>). Each is the diagnostic-free answer the binding reads again when it binds.
-    /// The no-op is EARNED by a gated operand, NOT BY THE EDITION: an operand that is
+    /// The no-op comes from a gated operand, not from the edition alone: an operand that is
     /// imported has no entry here and no gate fires on it, so the statement is bound and checked at every edition and SR35 refuses it as at 2023,
     /// rather than the statement vanishing unrefused. Pure: the probes report nothing.</summary>
     internal bool NamesGatedMessageTag(Core.StatementContext s)

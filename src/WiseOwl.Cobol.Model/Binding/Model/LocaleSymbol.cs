@@ -6,10 +6,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// One SPECIAL-NAMES <c>LOCALE locale-name-1 IS {external-locale-name-1 | literal-4}</c> clause (ISO/IEC 1989:2023
-/// §2023:12.3.7.2; DESIGN-locale-facility seam S1, increment T1): the locale-name (a user-defined word, §2023:8.3.2.2) and the
+/// §2023:12.3.7.2): the locale-name (a user-defined word, §2023:8.3.2.2) and the
 /// EXTERNAL IDENTIFICATION it references, and nothing more. §2023:8.1.5: "When a locale is specified, the associated
 /// ordering is determined at runtime", and §2023:12.3.7.4 GR5 leaves the allowable external-locale-names and literal
-/// content to the implementor (determination L1: a locale tag, POSIX spellings normalized by
+/// content to the implementor (here a locale tag, POSIX spellings normalized by
 /// <see cref="LocaleIdentification.Normalize"/>), so the compiler never resolves the locale: the symbol carries the
 /// normalized <see cref="Tag"/> the generated code hands the runtime, and availability (EC-LOCALE-MISSING) is decided
 /// at the point of use. Scope is the declaring source unit and every directly or indirectly contained one
@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <param name="FromLiteral">True when the identification came from literal-4 (the <c>"fr_FR.UTF-8"</c> branch), false for an external-locale-name word.</param>
 public sealed record LocaleSymbol(string Name, string External, bool FromLiteral)
 {
-    /// <summary>The L1-normalized locale tag (<c>fr_FR.UTF-8</c> → <c>fr-FR</c>; <c>de@phonebook</c> → <c>de-u-co-phonebook</c>;
+    /// <summary>The normalized locale tag (<c>fr_FR.UTF-8</c> → <c>fr-FR</c>; <c>de@phonebook</c> → <c>de-u-co-phonebook</c>;
     /// <c>INVARIANT</c> → ""): what the generated code carries and the runtime resolves at use.</summary>
     public string Tag { get; } = LocaleIdentification.Normalize(External);
 
@@ -41,7 +41,7 @@ public sealed record LocaleSymbol(string Name, string External, bool FromLiteral
 /// symbol (§2023:12.3.6.3 SR3); the other kinds resolve at the module's activation (GR8; §2023:14.6.6 GR2).</summary>
 public sealed record LocalePhrase(WiseOwl.Cobol.Runtime.Globalization.LocalePhraseKind Kind, LocaleSymbol? Symbol)
 {
-    /// <summary>The named locale's L1 tag, or null.</summary>
+    /// <summary>The named locale's normalized tag, or null.</summary>
     public string? Tag => Symbol?.Tag;
 
     public override string ToString() => Kind switch
@@ -64,9 +64,9 @@ public sealed record ClassificationSpec(LocalePhrase? Alphanumeric, LocalePhrase
 }
 
 /// <summary>
-/// The one "which locale" operand of every locale consumer (DESIGN-locale-facility seam S2 / §2023:4.2): a named locale
+/// The one "which locale" operand of every locale consumer (§2023:4.2): a named locale
 /// (a <see cref="LocaleSymbol"/>, the <c>IS LOCALE locale-name-2</c> alphabet, the LOCALE phrase of an intrinsic or
-/// PICTURE) or the locale CURRENT at use (<see cref="Current"/>, the phrase without a name: §2023:12.3.7.4 GR7e "otherwise
+/// PICTURE) or the locale current at use (<see cref="Current"/>, the phrase without a name: §2023:12.3.7.4 GR7e "otherwise
 /// by the locale that is current at the time the collating sequence is used at runtime", and §2023:14.6.6 GR4-r8's
 /// "if a locale-name is specified … otherwise the current locale", stated once).
 /// </summary>
@@ -94,7 +94,7 @@ public readonly record struct LocaleRef(LocaleSymbol? Named)
 /// phrase's named-else-current locale (§2023:13.18.40.5 GR11, resolved at each edit/de-edit, never at bind), the SIZE
 /// phrase's integer-1 (§2023:13.18.40.4 GR17, the item's only size input), and the canonical expanded
 /// character-string-1 (uppercased, repeats unrolled, the currency symbol canonicalized to <c>$</c>, the shape
-/// <c>CobolLocaleEdit</c> parses: symbols <c>+ $ Z 9 .</c> only). Type equivalence for two such items is the SAME
+/// <c>CobolLocaleEdit</c> parses: symbols <c>+ $ Z 9 .</c> only). Type equivalence for two such items is the same
 /// SIZE phrase, the same character-string and the same locale identity, both current, or the same external
 /// identification as written (§2023:8.5.3.1 "Additionally"; <see cref="LocaleRef.SameIdentificationAs"/>). The record's
 /// equality is that rule (it is what the §2023:8.5.3.1 profile compare reads through <see cref="PicInfo"/>'s own

@@ -32,13 +32,12 @@ public sealed record FieldValueSource(string Raw) : ReportFieldSource;
 /// only place that knows every shape an identifier-1 can have: a subscript, a reference-modification, a LINE-COUNTER
 /// or PAGE-COUNTER of this or another report (§2023:8.4.2.2.3 SR9/SR10), a sum counter of the current report (§2023:13.18.53.3
 /// SR4), a VARYING counter in scope (§2023:13.18.64.3 SR2) and a constant-name (§2023:13.10.3 SR2).
-/// (The identifier arm does not capture name + qualifiers at data bind and look the name up in ordinary storage: each of those shapes would then be a separate staged refusal of legal source.)
+/// (Capturing name and qualifiers at data bind and looking the name up in ordinary storage would make each of those shapes a separate refusal of legal source.)
 /// <para>The identifier as written (<c>ClauseSyntax.SourceIdentifiers</c>) is a <c>dataReference</c> (<see cref="IsDataReference"/>), or a function-identifier, inline method
 /// invocation, object-view or SELF / SUPER written as the whole operand (<c>SoleOperand.TemporaryIdentifier</c>). Each is an
 /// identifier (§2023:8.4.3.1.2), so each is identifier-1 and never arithmetic-expression-1: §2023:15.2 lets a function "be
 /// used anywhere a sending data item of that class and category may be specified", and §1985:IV.4.3.8.3.3 SR3 admits an
-/// alphanumeric function wherever an identifier is (`SOURCE FUNCTION UPPER-CASE(T)` was refused as an
-/// arithmetic expression at every edition).</para>
+/// alphanumeric function wherever an identifier is, so <c>SOURCE FUNCTION UPPER-CASE(T)</c> is identifier-1.</para>
 /// <para><see cref="Value"/> is null until that bind; a screen that already named its rule sets
 /// <see cref="Rejected"/>, so the rejected words are never bound or reported twice (the
 /// <see cref="FieldComputeSource.Rejected"/> discipline).</para></summary>

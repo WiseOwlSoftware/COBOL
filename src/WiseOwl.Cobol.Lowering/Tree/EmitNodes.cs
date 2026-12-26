@@ -43,12 +43,12 @@ public sealed record ModuleDecl(string Name, ImmutableArray<TypeDecl> Types, Imm
 /// <paramref name="Alias"/>, the one type <paramref name="Type"/> of it named by the alias (an expansion that lives in another assembly).</summary>
 public sealed record ImportDecl(string Namespace, string? Alias = null, string? Type = null) : EmitDecl;
 
-/// <summary>Which kind of type a <see cref="TypeDecl"/> declares: the three the pilot's families declare (the narrowing decision).
+/// <summary>Which kind of type a <see cref="TypeDecl"/> declares.
 /// A kind is one value, not a kind plus modifier flags, so an abstract struct, a sealed static class or a record interface cannot be stated. A family that needs
-/// another kind (an open class, an interface, a delegate, a base type) adds it here together with its rules.</summary>
+/// another kind (a delegate, say) adds it here together with its rules.</summary>
 public enum TypeDeclKind
 {
-    /// <summary>A sealed class with no base but <c>object</c> (ECMA-335 II.10.1.4 <c>sealed</c>): the program class.</summary>
+    /// <summary>A sealed class (ECMA-335 II.10.1.4 <c>sealed</c>), which no class derives from: the program class.</summary>
     SealedClass,
     /// <summary>A C# static class (metadata: <c>abstract sealed</c>): every member static, no instance, no interface.</summary>
     StaticClass,
@@ -66,19 +66,19 @@ public enum TypeDeclKind
 }
 
 /// <summary>How a method occupies its type's slots (C# <c>virtual</c>, <c>abstract</c>, <c>override</c>; ECMA-335 II.15.4.2 <c>virtual</c>, <c>newslot</c>, <c>final</c>, <c>abstract</c>).
-/// <see cref="Direct"/> is the one every method the node set declared before the class hierarchy has: not virtual, called by its exact declaration. An
+/// <see cref="Direct"/> is the slot of every method outside a class hierarchy or an interface's contract: not virtual, called by its exact declaration. An
 /// <see cref="Abstract"/> method is an interface's: its body is empty, or one <c>throw</c>.</summary>
 public enum MethodSlot
 {
     /// <summary>A method that is no virtual slot: a static method, or an instance method called by its exact declaration.</summary>
     Direct,
     /// <summary>A slot of an interface's contract, which every class that lists the interface implements: abstract (CLI: <c>public hidebysig newslot abstract virtual</c>), or, with a body that
-    /// throws, virtual, so that the CLR also loads a class of which a superclass in another module has the method no longer.</summary>
+    /// throws, virtual, so that the CLR also loads a class that relies on a superclass in another module for the method when that superclass does not have it.</summary>
     Abstract,
     /// <summary>A new virtual slot of a class (C# <c>virtual</c>; CLI <c>hidebysig newslot virtual</c>; the OO emitter's METHOD-ID, §2023:9.3.6 runtime-class
     /// dispatch): an instance method of an open class, which a subclass may override.</summary>
     Virtual,
-    /// <summary>An OVERRIDE of the virtual slot <see cref="MethodDecl.Overridden"/> names (C# <c>override</c>; CLI <c>hidebysig virtual</c>, reusing the base's slot, or a new slot with
+    /// <summary>An override of the virtual slot <see cref="MethodDecl.Overridden"/> names (C# <c>override</c>; CLI <c>hidebysig virtual</c>, reusing the base's slot, or a new slot with
     /// a <c>.override</c> MethodImpl and <c>PreserveBaseOverridesAttribute</c> where its return type is a covariant one, ECMA-335 II.10.3.4).</summary>
     Override,
     /// <summary>An override no subclass may override again (C# <c>sealed override</c>; CLI <c>hidebysig virtual final</c>).</summary>
@@ -110,7 +110,7 @@ public abstract record EmitMember : EmitDecl
     /// prints them, the IL emitter ignores them, and they never change the member's meaning.</summary>
     public ImmutableArray<Comment> Comments { get; init; } = [];
 
-    /// <summary>Trivia: the blank lines the C# printer writes before the member, where the text it replaced wrote them. No metadata
+    /// <summary>Trivia: the blank lines the C# printer writes before the member. No metadata
     /// or IL states it.</summary>
     public int BlankLinesBefore { get; init; }
 }
@@ -124,7 +124,7 @@ public sealed record TypeDecl(
     string Name, TypeDeclKind Kind, Visibility Visibility, ImmutableArray<EmitType> Interfaces, ImmutableArray<EmitMember> Members,
     ImmutableArray<AttributeUse> Attributes) : EmitMember
 {
-    /// <summary>The BASE CLASS (ECMA-335 II.10.1.1 <c>extends</c>): the runtime class or open module class this class derives from, or null for the
+    /// <summary>The base class (ECMA-335 II.10.1.1 <c>extends</c>): the runtime class or open module class this class derives from, or null for the
     /// root every class has (<c>object</c>; a value type's <c>ValueType</c>). Only a <see cref="TypeDeclKind.Class"/> or <see cref="TypeDeclKind.SealedClass"/> states one.</summary>
     public EmitType? BaseType { get; init; }
 
@@ -193,9 +193,9 @@ public sealed record MethodDecl(
     public ImmutableArray<AttributeUse> ReturnAttributes { get; init; } = [];
 }
 
-/// <summary>An instance constructor of a sealed class (C# <c>public C(Outer o) { … }</c>; ECMA-335 II.10.5.1 an <c>.ctor</c>, <c>specialname rtspecialname</c>): its
+/// <summary>An instance constructor of a class or record struct (C# <c>public C(Outer o) { … }</c>; ECMA-335 II.10.5.1 an <c>.ctor</c>, <c>specialname rtspecialname</c>): its
 /// parameters are by value and its body is an instance method's of no return, the one place a readonly instance field of its type is stored to (through <c>this</c>, rule
-/// B1). It calls no base constructor the tree states: the type's base is <c>object</c>, whose constructor each printer calls first. Declaring one removes the parameterless
+/// B1). The base constructor it calls first is <see cref="Base"/>, or <c>object</c>'s where the class states no base type. Declaring one removes the parameterless
 /// constructor C# would give the class, so a <c>new</c> of the type names one of its declared constructors (rule B1). A static class declares none. A record struct declares at
 /// most one, public and of no parameters (C# 10's explicit parameterless struct constructor, CS8958; the published record's <c>new R()</c> gives each
 /// member its initial value), which <c>new R()</c> runs and <c>default(R)</c> does not; a field its body leaves unassigned holds its type's default, so an IL emitter zeroes the
@@ -216,8 +216,8 @@ public sealed record ConstructorDecl(ImmutableArray<ParameterDecl> Parameters, V
 /// (the debugging reference trigger <c>__RunDebugRef</c> takes its subscripts so).</summary>
 /// <param name="Type">The type of the variable the parameter names: for a by-reference parameter the type it refers to (<c>long</c> for <c>ref long</c>), never a
 /// <see cref="ByRefType"/>, so a <see cref="ParamPlace"/> of it is that variable, read and written through the reference.</param>
-/// <param name="RefKind">BY VALUE OR BY REFERENCE: <see cref="EmitRefKind.Ref"/> is a method's <c>ref</c> parameter (ECMA-335 II.23.2.10 a BYREF
-/// <c>Param</c>), the variable the caller passes by its address (<see cref="AddressOf"/>); its signature type is <see cref="SignatureType"/>. The node set declares no <c>in</c> or
+/// <param name="RefKind">By value or by reference: <see cref="EmitRefKind.Ref"/> is a method's <c>ref</c> parameter (ECMA-335 II.23.2.10 a BYREF
+/// <c>Param</c>), the variable the caller passes by its address (<see cref="AddressOf"/>); its signature type is <see cref="SignatureType"/>. The node set declares no
 /// <c>in</c> parameter and no by-reference parameter of a lambda: the host entry's <c>Call</c> takes each BY REFERENCE formal's variable by <c>ref</c>.
 /// <see cref="EmitRefKind.Out"/> is a method's <c>out</c> parameter (the same BYREF <c>Param</c> with the <c>Out</c> flag, ECMA-335 II.23.1.13): its variable is unassigned at
 /// entry, is read only after the body stores it, and is definitely assigned at every return (C# CS0269, CS0177; the published record's
@@ -280,7 +280,7 @@ public sealed record NamedArg(string Name, bool IsField, EmitExpr Value) : EmitD
 // ── closures ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /// <summary>
-/// A closure environment (closures): the lowering performed capture analysis once and states, on the block that owns the
+/// A closure environment: the lowering performed capture analysis once and states, on the block that owns the
 /// captured variables, which are captured (<paramref name="Fields"/>) and whether the lambdas capture <c>this</c>. A statement: it creates the
 /// environment at scope entry and runs <paramref name="Scope"/> in it. A captured variable is reached only through <see cref="CapturedPlace"/>.
 /// A parameter of the enclosing body is captured as one of <see cref="Parameters"/> (rule B21), filled from the parameter when the environment is created.

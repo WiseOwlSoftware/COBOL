@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// The identity of a METHOD local, never its name (§1.3 L8). A
+/// The identity of a method local, never its name. A
 /// statement-local value the generated method holds (a loop counter, a hoisted identification, an index vector) is
 /// referenced from the model and the bound tree by who declares it, and each backend names it where it declares it:
 /// the Roslyn backend spells a C# identifier (<c>Lowering.Roslyn.LocalNames</c>), a CIL backend allocates a slot. A local's
@@ -64,7 +64,7 @@ public enum StatementLocalRole
     /// counter's compilation-unique <c>ValidateVaryingModel.Uid</c>. A VALIDATE statement declares it once per table loop of each stage.</summary>
     ValidateVaryingCounter,
 
-    /// <summary>A METHOD's carrier-resident formal's carrier (ISO §2023:14.2.3 GR8: "the activated runtime element operates as
+    /// <summary>A method's carrier-resident formal's carrier (ISO §2023:14.2.3 GR8: "the activated runtime element operates as
     /// if the formal parameter occupies the same storage area as the argument"; <see cref="FormalCarrier.Local"/>):
     /// the method-local <c>ManagedPointer&lt;T&gt;</c> every reference to the formal reads and writes
     /// through. The ordinal is the formal's <see cref="DataItem.Uid"/>.</summary>
@@ -82,7 +82,7 @@ public enum StatementLocalRole
 /// declaration and every read name the one local.</summary>
 public sealed record StatementLocal(StatementLocalRole Role, int Ordinal) : MethodLocal;
 
-/// <summary>The storage OF A METHOD'S LEVEL-1 data root, a local of the generated method (§1.3 L8): a LOCAL-STORAGE root, whose items "are automatic items. Their storage is
+/// <summary>The storage of a method's level-1 data root, a local of the generated method: a LOCAL-STORAGE root, whose items "are automatic items. Their storage is
 /// allocated and set to initial state each time the runtime element containing them is activated" (ISO §2023:8.6.4), and a
 /// LINKAGE root that holds its own copy for the activation (a formal copied in, the RETURNING item, an unattached record), and a compiler temporary of a method's
 /// statements or of a clause operand's evaluation (<c>CompilerTemps.Create</c>).
@@ -92,7 +92,7 @@ public sealed record StatementLocal(StatementLocalRole Role, int Ordinal) : Meth
 /// <see cref="LocalRootSegment"/> over it (<c>PlaceBuilder.AddRoot</c>).</summary>
 public sealed record MethodDataLocal(DataItem Root) : MethodLocal;
 
-/// <summary>The one character area of a METHOD's Tier-B REDEFINES class whose canonical is a level-1 method root
+/// <summary>The one character area of a method's Tier-B REDEFINES class whose canonical is a level-1 method root
 /// (<see cref="RedefinesClass.BackingLocal"/>): the class's storage area, held by the activation as a local
 /// of the generated method exactly as the root's own storage would be (<see cref="MethodDataLocal"/>), every member a
 /// window over it.</summary>

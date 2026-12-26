@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The UNSCALED-DECIMAL arithmetic over a raw significand and exponent that <see cref="CobolDec"/>'s operations and the
+/// The unscaled-decimal arithmetic over a raw significand and exponent that <see cref="CobolDec"/>'s operations and the
 /// exact kernels are written with, beside <see cref="Pow10"/>, whose table it reads: the magnitude and the digit count of a
 /// significand, the digit drops and trailing-zero strips, the division by a power of ten with its rounding, the scaled
 /// quotient, the exact integer square root and the transfer of a 256-bit value into the <see cref="Int128"/> carrier.
@@ -37,13 +37,13 @@ internal static class DecUnscaled
     /// <summary>10^34: a significand of the standard-decimal intermediate data item is below it (ISO §2023:8.8.1.5.2).</summary>
     public static readonly Int128 Limit34 = Pow10.AsWide(34);
 
-    /// <summary>⭐ The magnitude of an Int128 carrier value, the one spelling of "the absolute value" (ISO
+    /// <summary>The magnitude of an Int128 carrier value, the one spelling of "the absolute value" (ISO
     /// §2023:14.9.25.4 GR6 b: "When an unsigned numeric item is the receiving item, the absolute value of the sending
     /// value is used") and of every digit-capacity test over a carrier value (§2023:14.7.5 case 3), total over
-    /// <see cref="Int128"/>: <c>-Int128.MinValue</c> wraps to itself and its bit pattern IS 2^127 as a
+    /// <see cref="Int128"/>: <c>-Int128.MinValue</c> wraps to itself and its bit pattern is 2^127 as a
     /// <see cref="UInt128"/>, where <c>Int128.Abs</c> throws and a negated ternary stays negative.
     /// Do not write a second one: <c>CobolNum</c>, <c>FixedPointStore</c>, <c>CobolEdit</c>, <c>CobolLocaleEdit</c>,
-    /// <c>FloatResultant</c> and the divide kernels all read this (train 1042b collapsed two copies into it).</summary>
+    /// <c>FloatResultant</c> and the divide kernels all read this.</summary>
     public static UInt128 UAbs(Int128 v) => v < 0 ? (UInt128)(-v) : (UInt128)v;
 
     /// <summary>Drop the digits of <paramref name="hi"/>:<paramref name="lo"/> beyond 34 (<see cref="DropDigits"/>), raising
@@ -62,8 +62,8 @@ internal static class DecUnscaled
         return (hi, lo);
     }
 
-    /// <summary>The one decimal-digit drop of A 256-BIT magnitude: <paramref name="hi"/>:<paramref name="lo"/>
-    /// divided by 10^<paramref name="count"/>, the LAST (highest) dropped digit left in <paramref name="roundDigit"/> and every
+    /// <summary>The one decimal-digit drop of a 256-bit magnitude: <paramref name="hi"/>:<paramref name="lo"/>
+    /// divided by 10^<paramref name="count"/>, the last (highest) dropped digit left in <paramref name="roundDigit"/> and every
     /// earlier nonzero digit, with the round digit the caller brought in, folded into <paramref name="sticky"/>, the facts
     /// <see cref="RoundingRule.BumpsOnDigit"/> reads. It drops up to 19 digits per division (<see cref="CobolWide.DivRemSmall"/>),
     /// the round digit and the sticky tail read off the remainder, not one digit per six divisions; a magnitude
@@ -84,7 +84,7 @@ internal static class DecUnscaled
         return (hi, lo);
     }
 
-    /// <summary>The one final transfer of an exact 256-BIT VALUE INTO the <c>Int128</c> carrier:
+    /// <summary>The one final transfer of an exact 256-bit value into the <c>Int128</c> carrier:
     /// the magnitude <paramref name="hi"/>:<paramref name="lo"/> (sign <paramref name="negative"/>) moves
     /// <paramref name="shift"/> decimal places down to the receiver's scale (a positive shift drops digits, a negative one
     /// appends zeros), rounded once with the receiver's mode and landed with the two statement dispositions
@@ -145,7 +145,7 @@ internal static class DecUnscaled
         return r != 0;
     }
 
-    /// <summary>The one EXACT-RESULT reduction: the exact magnitude <paramref name="mag"/> ×
+    /// <summary>The one exact-result reduction: the exact magnitude <paramref name="mag"/> ×
     /// 10^<paramref name="exp"/> moves toward ISO/IEC 60559:2020 5.4.1's <paramref name="preferred"/> exponent by dropping
     /// trailing zero digits (exact, so the value is unchanged) and stops at the preferred exponent or at its last
     /// nonzero digit. An exact result whose exponent is already at or past the preferred one comes back untouched (the
@@ -172,10 +172,10 @@ internal static class DecUnscaled
         // The scale is applied in two exact steps: first inside the numerator's own Int128 headroom
         // (k = 38 − digits(num), exact), then the remainder through the 256-bit product, which is at most 10^36
         // (up − k ≤ digits(den) − 3 ≤ 36 for a ≤39-digit divisor), so the second factor always fits.
-        // A 39-DIGIT numerator has no headroom (found when Pow10.AsWide stopped answering 1 for -1):
-        // an Int128 significand reaches 1.7E+38, so 38 - digits(num) is -1 there, and `AsWide(-1)` multiplied by 1
-        // while the second factor below still counted that -1 as an extra step, scaling the quotient 10 times too
-        // far. The first step is clamped to zero; the second then carries the whole pre-scale.
+        // A 39-digit numerator has no headroom: an Int128 significand reaches 1.7E+38, so 38 - digits(num) is -1
+        // there, and a negative first step would be counted again as an extra step by the second factor below,
+        // scaling the quotient 10 times too far. The first step is clamped to zero; the second then carries the
+        // whole pre-scale.
         int k = Math.Max(0, Math.Min(up, 38 - DigitCount(num)));
         num *= (UInt128)Pow10.AsWide(k);                                    // exact: digits(num) + k ≤ 38 (k = 0 above it)
         var (hi, lo) = CobolWide.Mul128(num, (UInt128)Pow10.AsWide(up - k));         // up − k ≤ 36
@@ -220,11 +220,11 @@ internal static class DecUnscaled
     /// <summary>Divide by 10^<paramref name="n"/> keeping the true remainder for the rounding decision. Past the
     /// Int128 carrier (<paramref name="n"/> &gt; 38) the quotient is 0 and the value is a nonzero remainder that is
     /// strictly below half a unit: the marker is <c>(0, ±1, 4)</c>, i.e. rem/den = ¼ carrying the value's sign.
-    /// It was <c>(0, 1, 2)</c>, exactly half, so <see cref="RoundFromRemainder"/>'s nearest arms treated a
-    /// value 10⁻⁴⁴ units below the target scale as a tie and lifted it to one unit: under STANDARD-DECIMAL
-    /// <c>COMPUTE R9 ROUNDED = 10 ** -20</c> stored 0.000000001 into <c>V9(9)</c> (§2023:14.7.4.3 GR4, "the nearest value
-    /// that can be represented"; a tie is "two such values equally near", which this is not), and the unsigned
-    /// marker turned AWAY-FROM-ZERO / TOWARD-GREATER of a NEGATIVE value toward +∞. The 34-digit significand
+    /// A marker of <c>(0, 1, 2)</c>, exactly half, would make <see cref="RoundFromRemainder"/>'s nearest arms treat a
+    /// value 10⁻⁴⁴ units below the target scale as a tie and lift it to one unit: under STANDARD-DECIMAL
+    /// <c>COMPUTE R9 ROUNDED = 10 ** -20</c> would store 0.000000001 into <c>V9(9)</c> (§2023:14.7.4.3 GR4, "the nearest value
+    /// that can be represented"; a tie is "two such values equally near", which this is not), and an unsigned
+    /// marker would turn AWAY-FROM-ZERO / TOWARD-GREATER of a negative value toward +∞. The 34-digit significand
     /// makes the shape common (1/10²⁰ is 10³³×10⁻⁵³, 44 places below scale 9).</summary>
     public static (Int128 Q, Int128 Rem, Int128 Den) DivRemPow10(Int128 v, int n)
     {

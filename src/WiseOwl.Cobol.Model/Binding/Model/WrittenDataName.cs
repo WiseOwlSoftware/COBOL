@@ -9,12 +9,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// §2023:8.4.2.2.3 SR4). It is the model's form of the parser's <c>WrittenQualifiedName</c>: a clause operand is resolved after
 /// the whole data division is declared, and the model holds no parse tree (a published entry read back from a repository has
 /// none), so the operand keeps its written words, and only <c>SymbolTable</c> resolves them.
-/// It replaces the
-/// <c>(name, qualifiers)</c> pair every such clause kept, so no text pair reaches a lookup.
+/// No bare text pair reaches a lookup.
 /// <para>Made by the one capture of a data-name-n operand (<c>DataNameOperands.ClauseDataName</c>, <c>ClauseDataNameSubscripted</c>)
 /// and by a published entry's decoding. An operand that capture refused keeps its whole written text as <see cref="Name"/> with
-/// no qualifier: a text no data-name can spell (it holds a space or a parenthesis), registered so its resolution stays silent
-///.</para>
+/// no qualifier: a text no data-name can spell (it holds a space or a parenthesis), registered so its resolution stays silent.</para>
 /// </summary>
 public readonly record struct WrittenDataName(string Name, IReadOnlyList<string> Qualifiers)
 {
@@ -43,7 +41,7 @@ public readonly record struct WrittenDataName(string Name, IReadOnlyList<string>
     }
 
     /// <summary>Where the operand is written: the resultant line (1-based) of its first token, 0 for an operand no source wrote (a
-    /// published entry read back from a repository, a refused operand's text, a key a SOURCE phrase names). Listing step 7b records the
+    /// published entry read back from a repository, a refused operand's text, a key a SOURCE phrase names). The listing records the
     /// operand's occurrence there.</summary>
     public int Line { get; init; }
 

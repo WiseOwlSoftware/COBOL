@@ -97,7 +97,7 @@ internal sealed class ValueClauseFlagRules(FlagContext flags, DescribedEntries e
     /// scanned for the unambiguous numeric-editing insertion characters. Only a '0'- or 'B'-only insertion (ambiguous
     /// with a digit / a letter) escapes the scan: a rare false-negative for this advisory flag. A boolean literal is no
     /// numeric-edited value and is not flagged. The characters scanned are
-    /// the literal's VALUE, <see cref="CobolLiteral.Decode"/>, the one literal decoder: a doubled delimiter is one
+    /// the literal's value, <see cref="CobolLiteral.Decode"/>, the one literal decoder: a doubled delimiter is one
     /// character (§2023:8.3.3.2.3 SR3, §2023:8.3.3.5.3 SR3 for a national literal; §2023:8.3.3.2.4 GR1: the delimiters are no part of
     /// the value), and an <c>X"2E"</c> hexadecimal literal is the
     /// <c>.</c> it denotes (§2023:8.3.3.2.4 GR4).</summary>

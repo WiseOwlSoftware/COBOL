@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
-/// <summary>What carries a numeric VALUE: the C# type a <see cref="NumX"/>'s node has, with the facts that carrier states and no others. The cases are closed, so a value
+/// <summary>What carries a numeric value: the C# type a <see cref="NumX"/>'s node has, with the facts that carrier states and no others. The cases are closed, so a value
 /// is on exactly one of them, and a dispatch over them is a total switch: a new case is a compile error at every dispatch that leaves it out. A question asked of a value built
 /// elsewhere (a table(ALL) argument's element, read only inside the enumeration that binds its index vector) is asked of its carrier alone.</summary>
 internal closed record NumCarrier
@@ -25,11 +25,11 @@ internal closed record NumCarrier
     public int Digits { get; }
 
     /// <summary>The fraction digits the value's operands carry where they are stated apart from <see cref="Scale"/> (a nested quotient's guard digits are not among them),
-    /// or <c>null</c>: on a carrier with a scale they are then the scale; on the SDIDI and the run-time-scaled exact form only the RUN TIME knows them. Read through
+    /// or <c>null</c>: on a carrier with a scale they are then the scale; on the SDIDI and the run-time-scaled exact form only the run time knows them. Read through
     /// <see cref="FractionPrecision"/>.</summary>
     public int? Precision { get; }
 
-    /// <summary>The fraction digits the VALUE's operands carry, which is not always its <see cref="Scale"/>.
+    /// <summary>The fraction digits the value's operands carry, which is not always its <see cref="Scale"/>.
     /// A nested quotient on the scaled lane is carried at its operands' precision plus the guard
     /// digits of <c>NumericRenderer.Divide</c>, and those guard digits are a property of the carrier, not of the value: the
     /// next quotient derives its own working scale from this, never from <see cref="Scale"/>, or the guard digits
@@ -71,14 +71,14 @@ internal closed record NumCarrier
 internal sealed record ScaledCarrier(int Scale, int Digits = 0, int? Precision = null) : NumCarrier(Scale, Digits, Precision);
 
 /// <summary>A <c>UInt128</c>, the unsigned-wide value: a 16-byte unsigned COMP-5 item's field read, or a folded literal beyond <see cref="Int128.MaxValue"/>
-/// (the HIGHEST-ALGEBRAIC container bound, §2023:15.43.4 RV2). The VALUE paths (store, display, relation) keep the
-/// full [0, 2^128) range via the runtime's <c>UInt128</c> overloads; the ARITHMETIC paths funnel through
+/// (the HIGHEST-ALGEBRAIC container bound, §2023:15.43.4 RV2). The value paths (store, display, relation) keep the
+/// full [0, 2^128) range via the runtime's <c>UInt128</c> overloads; the arithmetic paths funnel through
 /// <c>CobolNum.Widen</c> (loud beyond the documented Int128 intermediate: docs/conformance DOC-A.1-123), never a silent wrap.</summary>
 /// <param name="Scale"><see cref="NumCarrier.Scale"/>.</param>
 /// <param name="Digits"><see cref="NumCarrier.Digits"/>.</param>
 internal sealed record UnsignedWideCarrier(int Scale, int Digits = 0) : NumCarrier(Scale, Digits, null);
 
-/// <summary>A <c>CobolWide</c>, the exact 256-bit intermediate of the NATIVE lane: the unscaled value at the compile-time <paramref name="Scale"/>. It never leaves
+/// <summary>A <c>CobolWide</c>, the exact 256-bit intermediate of the native lane: the unscaled value at the compile-time <paramref name="Scale"/>. It never leaves
 /// <c>NumericRenderer</c>: the renderer's public entries settle it, into the receiver's scale and mode at a final transfer, into the SDIDI
 /// otherwise (or the consumer opts in with <c>keepWide</c> and settles it itself), so a consumer's dispatch refuses it (<see cref="NumCarrier.Unsettled"/>).</summary>
 /// <param name="Scale"><see cref="NumCarrier.Scale"/>.</param>
@@ -86,7 +86,7 @@ internal sealed record UnsignedWideCarrier(int Scale, int Digits = 0) : NumCarri
 /// <param name="Precision"><see cref="NumCarrier.Precision"/>.</param>
 internal sealed record WideCarrier(int Scale, int Digits = 0, int? Precision = null) : NumCarrier(Scale, Digits, Precision);
 
-/// <summary>A <c>CobolExact</c>, an exact value of the NATIVE lane whose scale only
+/// <summary>A <c>CobolExact</c>, an exact value of the native lane whose scale only
 /// the run time knows: the sum, difference or product of an exact wide intermediate and an SDIDI-carried operand
 /// (a function's SDIDI value, an approximation), a floating-point literal whose exponent places it past the <c>Int128</c> lane
 /// (<c>NumericLanes.LiteralLeavesScaledLane</c>), the nested quotient of such a pair, and every sum, difference,
@@ -108,7 +108,7 @@ internal sealed record SdidiCarrier(int? Precision = null) : NumCarrier(0, 0, Pr
 /// the returned value are defined by the implementor"), a non-integer native power (§2023:8.8.1.3: under native arithmetic the method of evaluation is the implementor's), and not the content
 /// of a floating-point data item or a floating-point carrier literal. The distinction is the lane's whole
 /// question: an operand "described with usage float-long" brings its expression into IEEE binary64
-/// (§2023:14.9.2.4 GR4's exemption for ADD, §2023:14.9.44.4 GR4's for SUBTRACT, numeric design D16 for the rest), but a returned value is described with no usage at all, so
+/// (§2023:14.9.2.4 GR4's exemption for ADD, §2023:14.9.44.4 GR4's for SUBTRACT, D16 for the rest), but a returned value is described with no usage at all, so
 /// beside fixed-point operands nothing licenses binary64 (for ADD / SUBTRACT: "enough places shall be carried so as
 /// not to lose significant digits") and <c>NumericRenderer.CombineCore</c> lifts it to the SDIDI through the
 /// shortest-round-trip conversion (<c>CobolDec.FromApproximation</c>: an engine-produced approximation is not a float

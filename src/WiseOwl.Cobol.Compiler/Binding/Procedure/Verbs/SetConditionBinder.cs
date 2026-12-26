@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>The SET Format 4, condition-names TO TRUE or FALSE (ISO §2023:14.9.39.2): one binder of the SET format families <see cref="SetBinder"/> dispatches to.
-/// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
+/// The grammar chose the format (<c>setBooleanStatement</c>) before this binder runs.</summary>
 internal sealed class SetConditionBinder(BinderContext ctx, StatementBindContext host)
 {
     private readonly SetConditionRules _rules = new(ctx.Data);
@@ -23,16 +23,15 @@ internal sealed class SetConditionBinder(BinderContext ctx, StatementBindContext
     /// literal in the VALUE clause</i>" against "<i>the literal in the FALSE phrase of the VALUE clause</i>",
     /// both "<i>placed in the conditional variable according to the rules for the VALUE clause</i>", both with
     /// the same group-length and zero-length provisos, so the binder resolves the operands once and carries
-    /// which literal as a flag; the emitter has one store path. The FALSE arm does not return
-    /// <c>BoundUnsupported</c> because <c>Condition88</c> has a literal-4 to store, so
-    /// the only thing left to check is §2023:14.9.39.3 SR7: the phrase has to be there.</para></summary>
+    /// which literal as a flag; the emitter has one store path. <c>Condition88</c> carries the FALSE literal, so
+    /// the only thing left to check for the FALSE arm is §2023:14.9.39.3 SR7: the phrase has to be there.</para></summary>
     internal BoundStatement BindSetCondition(Core.SetBooleanStatementContext b)
     {
         var sets = new List<(Place, Condition88, bool)>();
         // One loop over the printed groups. §2023:14.9.39.2 Format 4 wraps the whole
         // `{ condition-name-1 } … TO { TRUE | FALSE }` unit in an outer brace with a trailing `…`, so a
         // statement may write several groups and they need not agree on TRUE/FALSE; the grammar's
-        // `setConditionPhrase` IS that unit, so the grouping is READ rather than re-derived from token
+        // `setConditionPhrase` is that unit, so the grouping is read rather than re-derived from token
         // positions. §2023:14.9.39.4 GR8 makes the flattening exact: "If multiple condition-names are specified,
         // the results are the same as if a separate SET statement had been written for each condition-name-1."
         foreach (var phrase in b.setConditionPhrase())
@@ -43,9 +42,8 @@ internal sealed class SetConditionBinder(BinderContext ctx, StatementBindContext
                 using var atName = ctx.Edition.At(dref);
                 // SR6 is decided here, so it is reported here. "Condition-name-1 shall be
                 // associated with a conditional variable" (ISO §2023:14.9.39.3 SR6): and the operand that
-                // DISCRIMINATES the rule is a SPECIAL-NAMES switch-status condition-name (§2023:8.4.4.1's second
-                // kind), which the old message denied was a condition-name at all while staging the verdict to
-                // a run-time abort.
+                // discriminates the rule is a SPECIAL-NAMES switch-status condition-name (§2023:8.4.4.1's second
+                // kind), which is a condition-name but has no conditional variable.
                 if (host.Cond.ConditionOf(dref) is not { } cond)
                 {
                     // A declared level-88 the qualifiers do not reach is misqualified, not "not a condition-name"

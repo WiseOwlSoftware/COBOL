@@ -4,14 +4,14 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// Which OCCURS DEPENDING on objects does identifying A <see cref="Place"/> READ?: the one answer, for every place kind
-/// Identifying a data item evaluates "length evaluation for an occurs-depending group item"
+/// Which OCCURS DEPENDING ON objects does identifying a <see cref="Place"/> read? This class gives the one answer, for every
+/// place kind. Identifying a data item performs "length evaluation for an occurs-depending group item"
 /// as its step 6, before reference modification (ISO §2023:14.6.4), and "the identifiers within a statement are evaluated
 /// in left to right order as the first operation of the execution of that statement"; the part of the table area an
 /// occurs-depending group operand uses is fixed "by the value of the data item referenced by data-name-1 at the start of
 /// the operation" (§2023:13.18.38.4 GR8 a and b), and a reference to the subject of the entry or to an item subordinate
 /// to it tests data-name-1's bounds at the time it is referenced (§2023:13.18.38.4 GR7). A statement whose operand is
-/// read, or stored, AFTER the statement itself has stored into data-name-1 (a format 3 INSPECT whose TALLYING counter is
+/// read, or stored, after the statement itself has stored into data-name-1 (a format 3 INSPECT whose TALLYING counter is
 /// the object; a reference modifier whose function changes it) must therefore read the value the object had when the
 /// operand was identified, whatever the operand's form: the plain occurs-depending group, a reference-modified one with
 /// or without a length, the record above it, an element of the table whose reference carries the bound test.
@@ -46,8 +46,7 @@ internal static class OdoDependence
 
     /// <summary>The roster: every concrete <see cref="Place"/> kind, with the role its identification plays; the
     /// comment on each row is why. Adding a kind is an adjudication: name how its identification reads an occurs-depending
-    /// object, or the rule that says it reads none. (Only the role is data: a reason is documentation, and the backend
-    /// input carries no text the contract has not classified, <c>BackendContractDriftTests</c>.)</summary>
+    /// object, or the rule that says it reads none. (Only the role is data: a reason is documentation.)</summary>
     internal static readonly IReadOnlyDictionary<Type, Role> Roles = new Dictionary<Type, Role>
     {
         // An occurs-depending group operand: §2023:13.18.38.4 GR8 sizes it from data-name-1 at the start of the operation.

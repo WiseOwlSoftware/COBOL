@@ -41,18 +41,14 @@ internal sealed record WhenOtherRuleSets(IReadOnlySet<int> Phrases, IReadOnlySet
 /// statement it holds. Each answer is read from the ATN, never from a list somebody remembered, so a rule the grammar
 /// gains tomorrow is answered the day it is added.
 ///
-/// <para>Why one TYPE. The answers do not sit in fourteen statics of the strategy and four of
-/// <see cref="AdmittedKinds"/>, memoized in four idioms (a <c>ConcurrentDictionary</c>, a <c>Lazy</c>, a nullable static
-/// filled by <c>??=</c> under a "benign race", an <c>sbyte[]</c>), some built from a recognizer argument although the ATN
-/// is one static of the generated parser, and walked by ten hand-written closures with different edge rules. Here
-/// the ATN is <see cref="CobolParserCore._ATN"/> alone, every fact over the whole grammar is a <see cref="Lazy{T}"/> and
-/// every fact per rule or per state a <see cref="PerIndex{T}"/>, the states of a rule are listed one way
+/// <para>Why one type. The ATN is <see cref="CobolParserCore._ATN"/> alone, every fact over the whole grammar is a
+/// <see cref="Lazy{T}"/> and every fact per rule or per state a <see cref="PerIndex{T}"/>, the states of a rule are listed one way
 /// (<see cref="StatesOf"/>), and every epsilon closure is the one walker <see cref="Closure"/>, whose edge rules are its
 /// argument: a change in how a predicate edge, a call or a rule's end is treated is made once.</para>
 ///
 /// <para>Every fact is immutable and a pure function of the grammar, so the facts are process-wide and shared by every
 /// parse, as the ATN is. The observation members (<see cref="PeriodTerminatedUnits"/>, <see cref="ScopeTerminatorWords"/>)
-/// enumerate a fact for the drift tests that sweep it (DESIGN-architecture-review §8.7 rule (a)).</para>
+/// enumerate a fact for the drift tests that sweep it.</para>
 /// </summary>
 internal static class ParserGrammarFacts
 {
@@ -172,8 +168,8 @@ internal static class ParserGrammarFacts
     }
 
     /// <summary>Is the edge a NAME slot, the words a user-defined word may be? The deserializer INLINES a rule
-    /// that is one set of tokens (<c>ATNDeserializer.InlineSetRules</c>): <c>cobolWord</c>, once it carried no predicate, became a
-    /// 68-token <see cref="SetTransition"/> at each of its call sites, holding <c>IDENTIFIER</c> and the context-sensitive words
+    /// that is one set of tokens (ANTLR's <c>ATNDeserializer</c>): <c>cobolWord</c>, which carries no predicate, becomes a
+    /// <see cref="SetTransition"/> at each of its call sites, holding <c>IDENTIFIER</c> and the context-sensitive words
     /// (END-METHOD among them). A fact that asks which tokens a rule spells (the terminator words a statement rule writes, the
     /// keywords a rule's format prints) reads a keyword's own edges, not the words its name slots admit as names: a set that
     /// holds <c>IDENTIFIER</c> is a name slot, and no keyword is spelled there.</summary>
@@ -230,7 +226,7 @@ internal static class ParserGrammarFacts
     private static bool IsStatementOrDispatcher(int rule)
         => IsStatementRule(rule) || rule is CobolParserCore.RULE_statement or CobolParserCore.RULE_statementBlock;
 
-    /// <summary>The TOKEN types A <c>statement</c> can begin with, the verbs: FIRST(<c>statement</c>)
+    /// <summary>The token types a <c>statement</c> can begin with, the verbs: FIRST(<c>statement</c>)
     /// without EPSILON, so a statement the grammar gains tomorrow is in it.</summary>
     internal static IntervalSet StatementOpeners => StatementOpenerSet.Value;
 
@@ -461,7 +457,7 @@ internal static class ParserGrammarFacts
 
     /// <summary>Per ATN state: does its closure (epsilon edges, every rule call entered, and a call to a rule that can
     /// match empty stepped over) reach a call of the error production (either form) without leaving the state's rule?
-    /// It does not pop out of the rule, so it is a pre-filter, not the answer: the strategy's <c>ClosedFormatResidue</c>
+    /// It does not pop out of the rule, so it is a pre-filter, not the answer: <c>ClosedFormatResidues.ClosedFormatResidue</c>
     /// decides with the real context. Asked at every Sync of the parse, so memoized per state in an array.</summary>
     internal static bool ReachesErrorProduction(ATNState start) => ReachesErrorProductionByState[start.stateNumber];
 
@@ -471,7 +467,7 @@ internal static class ParserGrammarFacts
 
     // ── Headers ──
 
-    /// <summary>The words that OPEN a division, section or paragraph header: the first token of a rule whose next
+    /// <summary>The words that open a division, section or paragraph header: the first token of a rule whose next
     /// token, within that rule, is a separator period or the word SECTION or DIVISION (<c>FILE-CONTROL .</c>,
     /// <c>WORKING-STORAGE SECTION</c>, <c>PROCEDURE DIVISION</c>). Such a word where a clause list stands is a header
     /// written out of order (an I-O-CONTROL paragraph before FILE-CONTROL) or after a missing period, a STRUCTURE error,

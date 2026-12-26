@@ -36,9 +36,9 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     public Scoped<ReferenceResolver>.RestoreScope InVaryingScope(IReadOnlyList<VaryingCounterModel>? counters) =>
         Resolving(Refs.At(Refs.ReportSite with { Varyings = counters }));
 
-    /// <summary>The one diagnostic sink AND edition surface (Error/Removed/Warning · DialectLevel ·
-    /// CheckDigitCapacity): every verbatim-moved gate, lifted check, and diagnostic flows through this
-    /// single instance, preserving emission order.</summary>
+    /// <summary>The one diagnostic sink and edition surface (Error/Removed/Warning · DialectLevel ·
+    /// CheckDigitCapacity): every gate, check and diagnostic flows through this
+    /// single instance, which preserves emission order.</summary>
     public EditionContext Edition => data.Edition;
 
     /// <summary>The user's source line of a parse context's first token: the line in the file that
@@ -132,12 +132,12 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     /// <summary>The rules of the READ statement, which both access families bind.</summary>
     public ReadRules Read => field ??= new(Edition, Phrases);
 
-    /// <summary>The per-unit SPECIAL-NAMES mnemonic registry (10h, ACCEPT-FROM and the WRITE SR13 /
-    /// ADVANCING zero-advance legs share the one lazily built map).</summary>
+    /// <summary>The per-unit SPECIAL-NAMES mnemonic registry (ACCEPT FROM and the WRITE SR13 /
+    /// ADVANCING zero-advance paths share the one lazily built map).</summary>
     public MnemonicRegistry Mnemonics { get; } = new(data);
 
-    /// <summary>The EC bind state (10r, the TurnState + PD-RAISING sets + USE-F3 cross-USE pairs + the seven
-    /// EcFeatures accumulator bits), shared by <c>EcBinder</c> and the Declaratives half.</summary>
+    /// <summary>The EC bind state (the TurnState, the PROCEDURE DIVISION RAISING sets, the directive sites and the
+    /// <see cref="EcFeatures"/> accumulator bits), shared by the EC binders and the declaratives binding.</summary>
     public EcBindState EcState { get; } = new(data.Edition.DialectLevel);
 
     /// <summary>The out-of-line half of ISO §2023:14.9.28.3 SR8: the UNTIL EXIT statements and the
@@ -159,22 +159,21 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
         Segmentation.ReportProcedures(this, paragraphs);
     }
 
-    /// <summary>The pc whose sentences are being bound (RESUME SR1/SR2 declarative context + the §2023:15.30.3 RV2
-    /// location anchoring; 10r, the host's <c>_currentBindPc</c> relocated). −1 outside the bind loop.</summary>
+    /// <summary>The pc whose sentences are being bound (used for the declarative context of RESUME SR1/SR2 and for the
+    /// §2023:15.30.3 RV2 location anchoring). −1 outside the bind loop.</summary>
     public int BindCursor { get; set; } = -1;
 
     /// <summary>The section whose paragraph is being bound (ISO §2023:8.4.2.2, unqualified procedure names
-    /// resolve in-section first; 10s, the host's <c>_currentSection</c> relocated). Set through
-    /// <see cref="EnterMethodScope"/> during the bind loops; the SetAlter prepass saves/restores it.</summary>
+    /// resolve in-section first). Set through <see cref="EnterMethodScope"/> during the bind loops; the ALTER target
+    /// prescan in <c>SetAlterBinder</c> sets it directly and restores it.</summary>
     public SectionInfo? CurrentSection { get; set; }
 
     /// <summary>The owning method's paragraph/data scope while its statements bind (ISO §2023:11.7, method-local
-    /// procedure names; 10s, the host's <c>_currentMethodScope</c> relocated). Also the collection cursor
-    /// while a method's paragraphs register. Null outside a method.</summary>
+    /// procedure names). Also the collection cursor while a method's paragraphs register. Null outside a method.</summary>
     public OoMethodScope? CurrentMethodScope { get; set; }
 
     /// <summary>The per-unit procedure table (paragraphs ∥ sections ∥ method scopes ∥ declaratives, one
-    /// pc space) and its §2023:8.4.2.2 resolver (10t, table ownership relocated per the AS-BUILT plan).</summary>
+    /// pc space) and its §2023:8.4.2.2 resolver.</summary>
     private ProcedureTableBuilder? _table;
     public ProcedureTableBuilder Table => _table ??= new(this);
 
@@ -212,9 +211,8 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     public EnclosingContext Enclosing => new(SourceElement, _constructs, DeclarativeAtCursor(),
         _table is not null && BindCursor >= 0 && _table.InDebuggingSection(BindCursor));
 
-    /// <summary>The declarative section containing <see cref="BindCursor"/>, or null: one lookup, so a second
-    /// placement rule cannot acquire a second, differently-guarded copy of it (it had exactly one asker, RESUME,
-    /// and three rules that needed it and did not ask). Each declarative section is a contiguous pc run
+    /// <summary>The declarative section containing <see cref="BindCursor"/>, or null: one lookup, so that every
+    /// placement rule asks it the same way. Each declarative section is a contiguous pc run
     /// (<see cref="BoundDeclarative.Contains"/>), so the scan needs no "below EntryPc" bound, which a CLASS unit
     /// could not supply, since each METHOD's declaratives sit below that method's own entry.</summary>
     private BoundDeclarative? DeclarativeAtCursor()
@@ -242,9 +240,9 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
         public void Dispose() => ctx._constructs.RemoveAt(ctx._constructs.Count - 1);
     }
 
-    /// <summary>Enter a per-pc bind position as one scoped operation (10s, replaces the ambient ordered
-    /// quadruple mutation): section → method scope → the §2023:11.7.4 GR5 data shadowing
-    /// (<c>Data.Procedure.ActiveMethodScope</c>) → cursor, set coherently and restored together on dispose.</summary>
+    /// <summary>Enter a per-pc bind position as one scoped operation: section, method scope, the §2023:11.7.4 GR5 data
+    /// shadowing (<c>Data.Procedure.ActiveMethodScope</c>), the temporaries' owner and the cursor, set together and
+    /// restored together on dispose.</summary>
     public BindPositionScope EnterMethodScope(SectionInfo? section, OoMethodScope? scope, int pc)
     {
         var token = new BindPositionScope(this, CurrentSection, CurrentMethodScope,
@@ -256,7 +254,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     }
 
     /// <summary>The restore token of <see cref="EnterMethodScope"/>: disposing re-establishes the prior
-    /// quadruple (so sequential per-iteration scopes leave the pre-loop state at loop exit).</summary>
+    /// position (so sequential per-iteration scopes leave the pre-loop state at loop exit).</summary>
     public readonly struct BindPositionScope(
         BinderContext ctx, SectionInfo? section, OoMethodScope? scope, Cursor<OoMethodDataScope?>.RestoreScope dataScope,
         Cursor<List<DataItem>?>.RestoreScope temporaries, int pc)

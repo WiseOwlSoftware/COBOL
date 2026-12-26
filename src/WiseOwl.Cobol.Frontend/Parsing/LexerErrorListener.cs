@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <summary>
 /// The lexer reports into the compilation's diagnostics, never on the console. A lexer left with
 /// ANTLR's default listener (<c>ConsoleErrorListener</c>) prints a recognition error to standard error, drops the text
-/// it could not match and goes on, so the compile it belongs to succeeds: <c>01 X PIC.</c> matched no PICMODE rule and
-/// compiled with the next line's <c>X(3)</c> as its picture. Every mode of <c>CobolLexer.g4</c> is total, so an error here
+/// it could not match and goes on, so the compile it belongs to succeeds: <c>01 X PIC.</c>, matching no PICMODE rule,
+/// would compile with the next line's <c>X(3)</c> as its picture. Every mode of <c>CobolLexer.g4</c> is total, so an error here
 /// is a compiler defect (COBOL5704, <see cref="DiagnosticCatalog.LexerTextUnrecognized"/>), and it fails the compile.
 /// <para>The errors are collected, not reported as they occur, because the main lex runs more than once: a fixed-form
 /// debugging line that is source inside an open picture or subscript region is blanked and the text lexed again

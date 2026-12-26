@@ -34,8 +34,8 @@ using Core = CobolParserCore;
 /// applied to each (accumulated, next) pair: a figurative takes the other operand's class (GR1a), two figuratives
 /// make class alphanumeric (GR1b), two literals keep their common class (GR1c), and from the first pair on the
 /// accumulated operand is a concatenation expression, never a figurative constant, so <c>SPACE &amp; SPACE &amp;
-/// N"AB"</c> is an alphanumeric expression concatenated with a national literal, which SR1 forbids. Classing the
-/// whole chain by its first non-figurative operand accepted exactly that shape.</para>
+/// N"AB"</c> is an alphanumeric expression concatenated with a national literal, which SR1 forbids (classing the
+/// whole chain by its first non-figurative operand would accept it).</para>
 /// Rules enforced here, one diagnostic code per rule (DiagnosticCatalog):
 /// <list type="bullet">
 /// <item>§2023:8.8.3.2 SR1 first sentence, both operands of each pair the same class → <c>COBOL1540</c> (a numeric
@@ -153,7 +153,7 @@ internal static class ConcatFolder
     /// With <paramref name="report"/> it reports SR2 (a numeric literal or constant-name → <c>COBOL2491</c>; a zero-length
     /// literal-1 → <c>COBOL1648</c>) and, for a concatenation, every §2023:8.8.3.2 rule <see cref="Fold"/> reports; every
     /// binder site that accepts a Format 6 figurative reports through here, and the per-position diagnostic dedup
-    /// (<c>EditionContext.AddOnce</c>) keeps a figurative read at two sites to one report. Without it the fold is
+    /// (<c>EditionContext.RecordErrorOnce</c>) keeps a figurative read at two sites to one report. Without it the fold is
     /// diagnostic-free, for routing predicates. The value is always best-effort, so the caller's plumbing continues
     /// after a reported error (the driver halts before emit). The text-plumbed DATA-division paths re-quote it through
     /// <see cref="Folded.RawText"/>.</summary>
@@ -202,8 +202,8 @@ internal static class ConcatFolder
         report?.Error(DiagnosticArms.AllLiteralClass.Literal1AllFigurativeNeitherFigurative, what);
 
     /// <summary>The one spelling of a figurative constant in a diagnostic: <c>ALL "AB"</c>, <c>ALL "A" &amp; K</c>,
-    /// <c>ALL K</c>. ANTLR's <c>GetText()</c> joins a rule's tokens with no separator, so a message built from it read
-    /// <c>ALL"AB"</c>; the separator the source carries is restored here, once, for every message naming the
+    /// <c>ALL K</c>. ANTLR's <c>GetText()</c> joins a rule's tokens with no separator (a message built from it would read
+    /// <c>ALL"AB"</c>), so the separator the source carries is restored here, once, for every message naming the
     /// figurative.</summary>
     public static string Spelling(Core.FigurativeConstantContext fig)
     {
@@ -218,7 +218,7 @@ internal static class ConcatFolder
 
     /// <summary>The same spelling for a whole literal operand in a diagnostic: a figurative constant by
     /// <see cref="Spelling(Core.FigurativeConstantContext)"/>, a concatenation expression with its <c>&amp;</c> separated,
-    /// anything else as written. A message that printed <c>lit.GetText()</c> said <c>ALLZERO</c> and <c>"$"&amp;SYM-A</c>.</summary>
+    /// anything else as written. Printing <c>lit.GetText()</c> would give <c>ALLZERO</c> and <c>"$"&amp;SYM-A</c>.</summary>
     public static string Spelling(Core.LiteralContext lit) =>
         lit.nonNumericLiteral() is { } nn ? Spelling(nn) : lit.GetText();
 
@@ -246,8 +246,7 @@ internal static class ConcatFolder
     /// <summary>Fold <paramref name="ctx"/> as <see cref="Fold"/> does, reporting nothing: the folded literal, or null when the operand
     /// has a fault, which is its owner's to report where it is written (the pre-bind constant reader,
     /// <c>PreBindConstants.Identify</c>: a constant entry's faults are the data bind's to report, once, at the entry). The fold
-    /// runs into a sink of its own, so a name table hands no <see cref="EditionContext"/> to a callee
-    /// .</summary>
+    /// runs into a sink of its own, so a name table hands no <see cref="EditionContext"/> to a callee.</summary>
     public static Folded? FoldOrNull(Core.ConcatenationExpressionContext ctx, LiteralEnvironment env)
     {
         var sink = new EditionContext(2023);

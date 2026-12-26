@@ -17,7 +17,7 @@ internal sealed class ResidentTree : BTree
 
     /// <summary>Read the whole tree at <paramref name="root"/> into memory, every page verified through its stamp:
     /// <see cref="PageCheck.Whole"/>, or what the first page that did not verify found, <see cref="PageCheck.Unreadable"/>
-    /// when the medium refused the read, so a caller can tell a refusal from damage (2.2.1.6 R6 step 3).</summary>
+    /// when the medium refused the read, so a caller (the OPEN's adoption rule) can tell a refusal from damage.</summary>
     public static PageCheck Load(PagedFile file, IKeyOrder order, PagePointer root, out ResidentTree? tree)
     {
         try

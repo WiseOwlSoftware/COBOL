@@ -13,10 +13,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The CALL statement (ISO §2023:14.9.4; INTERPROGRAM_DESIGN). All semantic resolution happens here once: the program called
+/// The CALL statement (ISO §2023:14.9.4). All semantic resolution happens here once: the program called
 /// (<see cref="CallTargetResolver"/>), the arguments (<see cref="CallArgumentBinder"/>), the RETURNING item, their conformance with the
 /// callee's signature (<see cref="CallConformanceScreen"/>) and the exception phrases. Where an edition lacks a construct the
-/// diagnostic names it (INTERPROGRAM_DESIGN, "Edition gating"). The bound types are in <c>Binding/Bound/BoundCall.cs</c>.</summary>
+/// diagnostic names it. The bound types are in <c>WiseOwl.Cobol.Model/Binding/Bound/BoundCall.cs</c>.</summary>
 internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, CallTargetResolver program)
 {
     private readonly CallOperandScreens _screens = new(ctx, host, program);
@@ -80,10 +80,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
         }
         _conformance.CheckReturning(call, target, returning);
 
-        // ── Exception phrases, edition-gated spellings (VERSION_CHANGE_REFERENCE
-        //    row 3): [NOT] ON EXCEPTION is ANSI X3.23-1985 surface (CALL Format 2; CCVS-85 IC222A tests both
-        //    phrases, "'ON OVERFLOW' CAN BE USED IN PLACE OF 'ON EXCEPTION'"); ON OVERFLOW is the 74-carried
-        //    synonym, accepted 85-2014 and removed at 2023 (Annex E.2 item 1c). ──
+        // ── Exception phrases, edition-gated spellings: [NOT] ON EXCEPTION is ANSI X3.23-1985 surface (CALL
+        //    Format 2; CCVS-85 IC222A tests both phrases, "'ON OVERFLOW' CAN BE USED IN PLACE OF 'ON EXCEPTION'");
+        //    ON OVERFLOW is the 74-carried synonym, accepted 85-2014 and removed at 2023 (Annex E.2 item 1c). ──
         // The phrases are the one conditionalPhrases rule, so either order parses, ISO 5.2.6.4 choice
         // indicators, and each phrase keeps its own role whatever the order of writing. §2023:14.5.3.3's association
         // (ConditionalPhraseAssociation) admits the 85-2014 format's ON OVERFLOW only alone, as that format prints it:
@@ -95,7 +94,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
         onExc ??= onOverflow;
 
         // ON OVERFLOW is the COBOL-74-carried synonym for ON EXCEPTION, removed at ISO 2023; the edition gate
-        // (CallOnOverflowRemoved2023) moved to the post-bind VersionConformancePass (Step 14d), reading the flag.
+        // (CallOnOverflowRemoved2023) is the version-conformance pass's (ProcedureConstructGate.CheckCallStatement), not this binder's.
         // A CALL whose activated program this group does not compile (a dynamic Format-1 CALL; a §2023:12.3.8.4 GR10 b) / c)
         // prototype; a pointer target) has §2023:14.8.2 / §2023:14.8.3 asked at run time against the program actually activated
         // (§2023:14.9.4.4 GR3d): each operand's description rides its CobolArg when the site checks
@@ -105,7 +104,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
             for (int i = 0; i < args.Count; i++)
                 args[i] = Described(host, ctx.Symbols, args[i], ctx.Edition.Edition);
         // The CALL's receivers -- each BY REFERENCE argument and the RETURNING item -- are identified at its start
-        // (§2023:14.9.4.4 GR3a) and stored at the return, before either EXCEPTION phrase runs: CallEmitter places an
+        // (§2023:14.9.4.4 GR3a) and stored at the return, before either EXCEPTION phrase runs: CallSiteEmitter places an
         // object-property receiver's accessors there.
         order.Settle();
         ctx.Data.Procedure.ClaimInterleavedReceiver(BoundCallProgram.Receivers(args, returning));

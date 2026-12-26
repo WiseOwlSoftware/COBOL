@@ -16,9 +16,9 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// operation of the execution of that statement") and a verb whose own general rules add no other timing (INSPECT
 /// §2023:14.9.22.4 GR6: "Item identification for any identifier is done only once as the first operation in the
 /// execution of the INSPECT statement"; GR19 extends it across a format 3's two passes) owes exactly that. A
-/// <see cref="Place"/> carries its subscripts as RENDER-TIME text, so an emitter that simply renders it at each point
-/// of use re-evaluates the subscript there: <c>INSPECT YE(J) TALLYING J FOR ALL "A" REPLACING ALL "A" BY "Z"</c>
-/// counted J up before the write-back, so the replaced image landed in <c>YE(4)</c>, not the <c>YE(1)</c> the
+/// <see cref="Place"/> carries its subscripts as expressions, so an emitter that simply builds it at each point
+/// of use re-evaluates the subscript there: in <c>INSPECT YE(J) TALLYING J FOR ALL "A" REPLACING ALL "A" BY "Z"</c>,
+/// which counts J up before the write-back, the replaced image would land in another occurrence than the one the
 /// statement identified.</para>
 /// <para>The binder decides what a statement identifies (<see cref="ItemIdentification.Freeze"/>, <c>OperandIdentification</c>) and records it as a <see cref="BoundIdentify"/>; this
 /// renders the step (<see cref="Declarations"/>, <see cref="Declare"/>) and orders a store's sender before its receiver (<see cref="SenderFirst"/>).</para>
@@ -45,12 +45,12 @@ internal static class PlaceIdentification
     /// <para><b>Why a store needs this at all.</b> A store renders as <c>&lt;receiver&gt; = &lt;value&gt;</c>, and C#
     /// evaluates the left operand's address first: <c>CobolTable.At(TB.T, CobolPosition&lt;PositionUse.Subscript&gt;.Read(I, …)) =
     /// CobolString.Store(CobolString.RefMod(X, …), 4)</c> range-tests the receiving subscript (EC-BOUND-SUBSCRIPT)
-    /// before the sending reference modifier (EC-BOUND-REF-MOD), so <c>MOVE X(1:L) TO T(I)</c> ran the wrong USE
+    /// before the sending reference modifier (EC-BOUND-REF-MOD), so <c>MOVE X(1:L) TO T(I)</c> would run the wrong USE
     /// declarative. A reference-modified receiver splices (<c>X = SpliceInto(X, start, length, value)</c>), whose
-    /// start and length are converted before the value argument, so the same inversion reached it by argument order.
+    /// start and length are converted before the value argument, so argument order inverts it the same way.
     /// When both sides identify at run time the value is evaluated into a block-scoped local first; otherwise the
-    /// order is unobservable and the store is rendered as it always was.</para>
-    /// <para>A caller whose verb identifies the receiver FIRST (§2023:14.6.4 GR7)'s left-to-right default with the receiver
+    /// order is unobservable and the store is rendered directly.</para>
+    /// <para>A caller whose verb identifies the receiver first (§2023:14.6.4 GR7's left-to-right default with the receiver
     /// written first, as INITIALIZE's identifier-1) does not call this.</para>
     /// <para>The local, <see cref="SendingValueLocal"/> of <paramref name="type"/>, is made only when <paramref name="keepsOrder"/> (the store keeps its statement's own order of
     /// identification) and <see cref="SenderFirstApplies"/>; otherwise the store is of <paramref name="value"/> itself. Null when the store has no tree.</para></summary>

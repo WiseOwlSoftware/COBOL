@@ -35,7 +35,7 @@ public static class AssemblyPackager
     /// Consumed by both halves of a back end: it references this file when it compiles or writes the program and
     /// <see cref="Package"/> deploys it at packaging time, so a program is compiled against the very file it runs
     /// with.
-    /// <para>It is this platform's READYTORUN image: the build
+    /// <para>It is this platform's ReadyToRun image: the build
     /// precompiles the runtime for each platform in <c>CobolRuntimeReadyToRunIdentifiers</c> and lays each beside
     /// the compiler at <c>ReadyToRun/&lt;rid&gt;/</c>, because a COBOL program is its own process and would otherwise
     /// JIT-compile the runtime's methods at every start. On a platform the build precompiled nothing for, it is the
@@ -61,7 +61,7 @@ public static class AssemblyPackager
     /// <c>reference-assemblies/</c> (WiseOwl.Cobol.Compiler.csproj). An emitted assembly therefore references
     /// <c>System.Runtime</c> and the other reference identities, as an assembly an ordinary MSBuild project builds
     /// does, so a .NET host project can reference it (DOC-A.1-141's host mechanism); compiled against the compiler's
-    /// own implementation assemblies it referenced <c>System.Private.CoreLib</c>, which no host's reference set
+    /// own implementation assemblies it would reference <c>System.Private.CoreLib</c>, which no host's reference set
     /// holds. Sorted by file name, so the reference set, and the deterministic assembly built from it, do not depend
     /// on the directory's enumeration order. Each is a whole assembly (<see cref="WholeAssembly"/>).</summary>
     /// <exception cref="CompilerDeploymentException">The deployment lacks the directory, the directory holds no
@@ -88,7 +88,7 @@ public static class AssemblyPackager
         return files;
     }
 
-    /// <summary>A file of the compiler's own deployment is READ only when it is a whole assembly: <paramref name="path"/>
+    /// <summary>A file of the compiler's own deployment is read only when it is a whole assembly: <paramref name="path"/>
     /// when it is (<see cref="WhyNotWhole"/>), else a <see cref="CompilerDeploymentException"/> naming the file, what is wrong
     /// with it, how a file comes to be so and what replaces it. A build stopped while it wrote a file leaves it empty or cut
     /// short, with a write time newer than its inputs; a runtime reference read so would compile
@@ -146,9 +146,7 @@ public static class AssemblyPackager
             : Path.Combine(AppContext.BaseDirectory, RuntimeFileName);
     }
 
-    /// <summary>Package the emitted assembly at <paramref name="outputDllPath"/>: runtimeconfig + runtime deploy.
-    /// (The design sketch passed the Roslyn <c>EmitResult</c> + options; the output path is the one input the
-    /// packaging actually consumes, reduced accordingly.)</summary>
+    /// <summary>Package the emitted assembly at <paramref name="outputDllPath"/>: runtimeconfig + runtime deploy.</summary>
     /// <param name="library">The assembly is a library (a group with no main program):
     /// it is loaded into a host's process, never launched, so it has no runtimeconfig.json.</param>
     /// <returns>Every file packaging wrote, as full paths (the backend's output set).</returns>
@@ -177,7 +175,7 @@ public static class AssemblyPackager
             return null;
         if (IsDeployed(dest))
             return dest;
-        // §7.5: replaced by rename, never written in place, a program of the directory may be running on the old copy.
+        // Replaced by rename, never written in place: a program of the directory may be running on the old copy.
         OutputFileProtocol.Replace(dest, temporary =>
         {
             File.Copy(RuntimePath, temporary, overwrite: true);
@@ -227,7 +225,7 @@ public static class AssemblyPackager
         }
         """;
         string path = Path.GetFullPath(Path.ChangeExtension(outputDllPath, ".runtimeconfig.json"));
-        OutputFileProtocol.Replace(path, temporary =>   // §7.5, as the assembly it configures is written
+        OutputFileProtocol.Replace(path, temporary =>   // replaced by rename, as the assembly it configures is written
         {
             File.WriteAllText(temporary, json);
             return true;

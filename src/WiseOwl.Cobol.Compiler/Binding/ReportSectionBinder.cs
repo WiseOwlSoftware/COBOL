@@ -41,10 +41,10 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
 
     /// <summary>The one point a container's GLOBAL reports become visible to this unit (ISO §2023:13.18.27.4 GR1/GR2):
     /// the end of <see cref="DataBinder.BindDeclarations"/>, after this unit's own report-name and data-names are declared, so
-    /// a name it declares hides the container's (§2023:8.4.6.2), and BEFORE <see cref="DataBinder.BindResolve"/>, so every clause of
+    /// a name it declares hides the container's (§2023:8.4.6.2), and before <see cref="DataBinder.BindResolve"/>, so every clause of
     /// this unit's own data division that names a report item (FILE STATUS, RELATIVE KEY, OCCURS … DEPENDING ON,
     /// ASSIGN … USING) finds the inherited report when it asks <see cref="ReportItemReferences.ReportEntryReferenceRefused"/> (§2023:13.8.6.2.3).
-    /// Inheriting after the whole <c>Bind</c> left those clauses telling a programmer that a name the container's
+    /// Inheriting after the whole <c>Bind</c> would leave those clauses saying that a name the container's
     /// report declares is "not defined".</summary>
     internal void InheritContainerReports()
     {
@@ -54,7 +54,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
 
     /// <summary>Bind the REPORT SECTION's RD entries into <see cref="ReportScope.Declared"/> (ISO §2023:13.14/§2023:13.15). Runs after
     /// <c>BindFileControl</c>/<c>BindFileSection</c> (the FD REPORT clauses are captured there); SOURCE/CONTROL
-    /// data references resolve post-build in <see cref="ResolveReports"/> (the FILE STATUS pattern, one
+    /// data references resolve post-build in <see cref="ReportResolver.ResolveReports"/> (the FILE STATUS pattern, one
     /// canonical resolution point).</summary>
     internal void BindReportSection(Core.ProgramUnitContext program)
     {
@@ -78,7 +78,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 PageWidth = DialectBehaviors.IsActive(DialectBehavior.ReportPageWidth, Edition.DialectLevel)
                     ? ReportModel.DefaultPageWidth : null,
                 // §2023:8.4.3.15.4 GR1: the counter exists per REPORT, so its register is built here, once, with the
-                // RD. The SUM counter's Register is built the same way a few hundred lines below.
+                // RD. The SUM counter's Register is built the same way, in ReportOperandBinder.SumFamilyOf.
                 PageCounterRegister = new DataItem
                 {
                     Level = 49,
@@ -128,14 +128,13 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     }
 
     /// <summary>Build one RD's report groups from its (flat, level-numbered) group entries. The line-building
-    /// rule (ISO §2023:13.15 / REPORT_WRITER_DESIGN §3.3): walking the entries in declaration order, a
+    /// rule (ISO §2023:13.15): walking the entries in declaration order, a
     /// 01-level entry opens a new GROUP; an entry whose clauses include a LINE clause opens a new report line
     /// (LINE is legal at ANY level, RW101A puts <c>LINE PLUS 1</c> on an 03); an entry with a COLUMN clause
-    /// appends a printable field to the CURRENT line. PRESENT WHEN conditions (§2023:13.18.41 Format 1) accumulate
+    /// appends a printable field to the current line. PRESENT WHEN conditions (§2023:13.18.41 Format 1) accumulate
     /// down a level-number stack, a line carries the chain 01→line-entry, a field the chain strictly below the
     /// line entry, a SUM entry the full chain (GR2b: an absent ancestor absents every subordinate,
-    /// "irrespective of any PRESENT WHEN clauses they may also contain", the AND of independent conditions).
-    /// Legal-but-unimplemented clauses stage loud (§1.4).</summary>
+    /// "irrespective of any PRESENT WHEN clauses they may also contain", the logical AND of independent conditions).</summary>
     private void BindReportGroups(Core.ReportDescriptionEntryContext rd, ReportModel model)
     {
         var entries = rd.ReportGroupEntries();

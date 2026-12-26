@@ -7,8 +7,8 @@ namespace WiseOwl.Cobol.Editions;
 /// The construct registry + the one gating entry point: every edition gate (validator override or
 /// binder-side) routes through <see cref="Check"/>, which evaluates availability at the targeted
 /// <see cref="EditionInfo"/> and reports the verdict to an <see cref="IDiagnosticSink"/> at the severity the
-/// one <see cref="EditionSeverityPolicy"/> dictates (one policy, several emit sites; feedback_one_mechanism_per_job).
-/// As of rearch phase 02 the registry lives below the frontend, so both Frontend and Compiler consume it.
+/// one <see cref="EditionSeverityPolicy"/> dictates (one policy, several emit sites).
+/// The registry lives below the frontend, so both Frontend and Compiler consume it.
 /// </summary>
 public static partial class ConstructRegistry
 {
@@ -64,8 +64,7 @@ public static partial class ConstructRegistry
     /// NotYetIntroduced ⇒ error on both axes (0900 band unless a single-edge pinned code); Removed ⇒ error
     /// strict / warning permissive; Obsolete ⇒ 0903 warning. <paramref name="where"/> localizes the diagnostic
     /// ("FD OUT-FILE", "paragraph P1", …). Layer-neutral: the frontend and the compiler (through the
-    /// <c>EditionContext</c> adapter, which is the sink) call this identical funnel. The text/codes are
-    /// byte-identical to the pre-PHASE-02 direct <c>edition.Error/Removed/Warning</c> emission.
+    /// <c>EditionContext</c> adapter, which is the sink) call this identical funnel.
     /// </summary>
     public static void Check(EditionInfo edition, IDiagnosticSink sink, string id, string where)
     {
@@ -73,7 +72,7 @@ public static partial class ConstructRegistry
         var c = Find(id)!;
         // A relaxation row cites the rule of the edition in force that the program breaks (ConstructDialectStatus.Rule1985, Rule2002, Rule2014). Otherwise
         // a construct not yet introduced has no rule in the edition in force, so the citation is the one of the edition that introduces it, which
-        // the message names ("An edition with no such rule" (a)).
+        // the message names.
         string introduction = c.CitationAt(EditionInfo.Of(c.IntroducedIn));
         string citation = verdict.Availability == ConstructAvailability.NotYetIntroduced
             ? edition.Cite(c.Rule1985 ?? introduction, introduction, y2002: c.Rule2002 ?? introduction, y2014: c.Rule2014 ?? introduction)

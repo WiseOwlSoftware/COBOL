@@ -53,7 +53,7 @@ internal closed record ConfigurationSource
 /// container's whole configuration-derived state and OPTIONS baseline, the OPTIONS paragraph an OO definition carries on its
 /// skeleton, the class definition's configuration for a half. What the unit's own configuration section and OPTIONS
 /// paragraph add is bound over the seeded slice by <c>DataBinder.BindDeclarations</c>.
-/// <para>The REPOSITORY class- and interface-specifiers (<see cref="Compiler.Oo.OoRepositoryScope"/>) are not in the slice:
+/// <para>The REPOSITORY class- and interface-specifiers (<c>RepositoryScope</c>) are not in the slice:
 /// the class table resolves them in pass 1, before any binder exists (<c>SourceElementScopes.RepositoryScopeFor</c>), so that scope
 /// stays the pre-bind product of the source elements' parse trees.</para>
 /// </summary>
@@ -99,7 +99,7 @@ internal static class ConfigurationStep
     /// the whole ancestry. One method, the whole configuration-derived state:
     /// inheriting only the REPOSITORY sets would leave, inside a contained program of a DECIMAL-POINT IS COMMA
     /// unit, NUMVAL("123,45") valuing 0 while NUMVAL("123.45") values 123.45, the exact inversion of §2023:15.67.3 AR5, with no
-    /// diagnostic (AR-15.67.3-5). The SYMBOLIC CHARACTERS figurative constants (§2023:12.3.7.4 GR11 a; §2023:8.4.6.1 lists
+    /// diagnostic. The SYMBOLIC CHARACTERS figurative constants (§2023:12.3.7.4 GR11 a; §2023:8.4.6.1 lists
     /// symbolic-character among the names a configuration section declares for "any source element contained within that
     /// source element") carry their containment distance (<see cref="ConfigurationNames.InheritedSymbolicDepths"/>), so a nearer
     /// declaration of the spelling hides them (<c>InheritStep.DropShadowed</c>). The names a

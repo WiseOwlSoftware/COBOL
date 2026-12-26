@@ -18,7 +18,7 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The operands OF AN ENTRY'S SOURCE, SUM and VALUE clauses as the walk binds them: the SUM
+/// The operands of an entry's SOURCE, SUM and VALUE clauses as the walk binds them: the SUM
 /// counter family with its reserved id block, the SOURCE family whose occurrences a rolled total adds (§2023:13.18.54.4 GR6, "the value added is
 /// that of the corresponding sum counter"), the occurrence recorder, which takes its presence from <see cref="ReportGroupBuild.Present"/>, and the
 /// one operand-count screen both clauses feed. It shares the driver's <see cref="ReportControlOperands"/> and <see cref="ReportEntryScreens"/>;
@@ -63,11 +63,11 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
                 decimalPointIsComma: _d.State.Configuration.DecimalPointIsComma)
             : null;
         Screens.ScreenReportEntryPicture(ge, pic, picText, sumWhere, summed: true);   // §2023:13.18.40.3 SR14, §2023:13.18.54.3 SR2
-        // the counter's scale is the ENTRY PICTURE's receiver scale, NOT `pic.Scale`. §2023:13.18.54.4 GR1
-        // derives the counter's digits (integral AND fractional) from the entry's PICTURE excluding insertion editing
-        // characters, and a NUMERIC-EDITED PicInfo carries Scale 0 (its fraction lives in the mask), so `PIC 99.99 SUM
-        // WS-F` registered a scale-0 counter and truncated every addend to an integer (2.75 twice printed 04.00 for the
-        // 05.50 owed). The one rule every store already asks (PicInfo.ReceiverScale) answers it.
+        // The counter's scale is the entry PICTURE's receiver scale, not `pic.Scale`. §2023:13.18.54.4 GR1 derives the
+        // counter's digits (integral and fractional) from the entry's PICTURE excluding insertion editing characters,
+        // and a numeric-edited PicInfo carries Scale 0 (its fraction lives in the mask), so `pic.Scale` would give
+        // `PIC 99.99 SUM WS-F` a scale-0 counter that truncates every addend to an integer. PicInfo.ReceiverScale is
+        // the rule every store asks.
         int sumScale = pic?.ReceiverScale() ?? 0;
         int baseId = model.SumFamilies.Count == 0 ? 0 : model.SumFamilies[^1].BaseId + model.SumFamilies[^1].Count;
         // The synthetic OCCURS chain: one ancestor per enclosing repetition (outermost first), each an implicit
@@ -112,8 +112,9 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
                 Parent = parent,
                 Uid = _d.TakeUid(),
             },
-            // Preserve a floating-point-edited / national-edited PICTURE gate for the post-bind GateData report-Sums
-            // walk (this PicInfo is otherwise discarded, only Scale is used, so the 0900 would drop).
+            // Keeps a floating-point-edited / national-edited PICTURE's edition gate for VersionConformancePass's walk
+            // over the report SUM counters: the entry's PicInfo itself is not kept (only its digits and scale are), so
+            // the edition diagnostic would otherwise be lost.
             SkeletonGate = pic?.ConstructId(),
             SkeletonWhere = sumWhere,
         };
@@ -224,9 +225,9 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     {
         if (ops.Length <= 1) return;
         if (!rounded && !ops.Any(o => SourceIdentifierOf(o) is null)) return;   // every operand is identifier-1: SR7 is silent
-        // "enclosed in parentheses": the operand's sole primary is `LPAREN arithmeticExpression RPAREN` (GROUPING-PAREN-ONLY:
-        // a FUNCTION argument list's FNARG_LPAREN, §2023:8.4.3.2.3 SR6, belongs to `functionCall` and encloses no operand, so
-        // `SOURCES ARE FUNCTION MAX(A B) (C)` leaves the first operand unparenthesized, which is what SR7 refuses).
+        // "enclosed in parentheses": the operand's sole primary is `LPAREN arithmeticExpression RPAREN`. Only a grouping
+        // parenthesis counts (a FUNCTION argument list's FNARG_LPAREN, §2023:8.4.3.2.3 SR6, belongs to `functionCall` and encloses no operand, so
+        // so `SOURCES ARE FUNCTION MAX(A B) (C)` leaves the first operand unparenthesized, which is what SR7 refuses).
         foreach (var o in ops.Where(o => SoleOperand.Primary(o.arithmeticExpression())?.LPAREN() is null))
             Edition.Error(rounded
                 ? DiagnosticArms.ReportSourceOperandParens.SourceClauseOperandsAtLeastOne
@@ -234,7 +235,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
                 WrittenSource.Of(o));
     }
 
-    /// <summary>The one form classifier of a REPORT VALUE-CLAUSE operand: the bare
+    /// <summary>The one form classifier of a report value operand (the grammar's <c>reportValueOperand</c>, which SOURCE and SUM write): the bare
     /// <c>dataReference</c> an operand is when it is written as identifier-1 / data-name-1, else null, meaning
     /// arithmetic-expression-1. <see cref="SoleOperand.DataRef"/> is the syntactic walk (the one sole-operand
     /// descent, so SOURCE and SUM class a form exactly as every other sole-operand rule does); this adds the one semantic fact
@@ -266,16 +267,14 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// <list type="bullet">
     /// <item>numeric, the '9' positions (<see cref="PicInfo.Digits"/>, the digits the item stores);</item>
     /// <item>numeric-edited, every digit position (<see cref="PicInfo.DigitPositions"/>: '9', 'Z', '*' and the
-    /// floating-insertion positions), not <see cref="PicInfo.Digits"/>, which counts only the '9's, PIC ZZ9 is a
-    /// three-digit counter, and reading it as a one-digit one made every total past 9 print as spaces;</item>
+    /// floating-insertion positions), not <see cref="PicInfo.Digits"/>, which counts only the '9's: PIC ZZ9 is a
+    /// three-digit counter, and reading it as a one-digit one would print every total past 9 as spaces;</item>
     /// <item>alphanumeric / national, edited or not, each character position except an insertion editing
     /// character ('B', '0', '/', the simple insertion of §2023:13.18.40.5 GR1): the MOVE of an unsigned integer into such an
-    /// item places one digit per position, so X(4) holds a four-digit counter. The clamp this replaced read the
-    /// category's zero '9' count as one digit, printing "4" for a total of 24 (or spaces once the size error
-    /// indicator existed). At COBOL-85 that count is capped: §1985:XIII.3.19.4 GR1 c. gives the alphanumeric and
+    /// item places one digit per position, so X(4) holds a four-digit counter. At COBOL-85 that count is capped: §1985:XIII.3.19.4 GR1 c. gives the alphanumeric and
     /// alphanumeric edited counter "the size of that data item, excluding any editing characters, or 18 characters,
     /// whichever is smaller", so an X(20) entry has an 18-digit counter that the GR4 MOVE left-justifies in its 20
-    /// positions. The 2002 text dropped the cap (§2002:13.16.52.3 GR1 reads every category's digits the 2023 way).</item>
+    /// positions. From 2002 there is no cap (§2002:13.16.52.3 GR1 reads every category's digits the 2023 way).</item>
     /// </list></summary>
     internal static int SumCounterDigits(PicInfo pic, int year) => pic.Category switch
     {
@@ -326,7 +325,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
                 if (UponDetailRef(up, model) is { } det) term.Upon.Add(det);
             sum.Terms.Add(term);
         }
-        // §2023:13.18.54.2: the rounded-phrase sits outside the repeated SUM … UPON group (PDF p487 rendered), so the
+        // §2023:13.18.54.2: the rounded-phrase sits outside the repeated SUM … UPON group, so the
         // clause has at most one. It governs §2023:13.18.54.4 GR4's delivery of the counter to the printable item, which
         // is why SR3 requires the COLUMN clause that defines that item.
         if (clause.roundedPhrase() is { } rnd)
@@ -360,10 +359,10 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// <para>A reference-modified addend is rejected. §2023:13.18.54.3 SR5 requires identifier-1 to "specify a numeric
     /// data item", and §2023:8.4.3.3.4 GR6c makes the unique data item reference modification creates "class and
     /// category alphanumeric" unless the usage is national (never numeric) so no reference-modified spelling
-    /// can satisfy SR5. It was being dropped silently: <c>SUM WS-TXT(1:2)</c> summed the whole item.</para>
+    /// can satisfy SR5: <c>SUM WS-TXT(1:2)</c> is refused.</para>
     /// <para>The subscript is not screened, it is the legal spelling this helper exists to carry (§2023:8.4.2.3
     /// subscripting an identifier), and it reaches the emitter as a bound expression.</para>
-    /// <para>the third addend form. §2023:13.18.54.3 SR1, "Each data-name-1, identifier-1 or
+    /// <para>An arithmetic expression is the third addend form. §2023:13.18.54.3 SR1, "Each data-name-1, identifier-1 or
     /// arithmetic-expression-1 is an addend", and an expression addend is not a reference at all: its rule is
     /// SR6 ("any identifiers it contains may reference entries in any section of the data division other than
     /// the report section"), never SR4/SR5's, and §2023:13.18.54.4 GR3 gives it the COMPUTE-with-ON-SIZE-ERROR
@@ -395,9 +394,9 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// group is described. Here only the shape is screened: a data-name-n position admits no reference
     /// modification (§2023:8.4.3.3.3 SR5 NOTE) and no subscript (§2023:8.4.2.3.3 SR2 permits one only for an item that has
     /// an OCCURS clause, which a report group never does), and SR7 allows at most one qualifier.
-    /// <para>Before this, the operand was reduced to <c>up.cobolWord()?.GetText()</c> (the first word) so the
-    /// report-name qualifier was dropped and nothing checked that the name was a detail at all: <c>UPON CFT</c>
-    /// (a control footing) and <c>UPON NOSUCH</c> both compiled clean and silently totalled nothing.</para>
+    /// <para>The whole written reference is kept, so the report-name qualifier is honoured and resolution can check
+    /// that the name is a detail (<c>UPON CFT</c> naming a control footing, or <c>UPON NOSUCH</c>, is refused
+    /// there).</para>
     /// Returns null when the operand is rejected, so it contributes no run-time filter entry.</summary>
     private ReportDetailRef? UponDetailRef(Core.DataReferenceContext dref, ReportModel model)
     {
@@ -471,7 +470,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// entry, and the number of repetitions is defined to be integer-2 of the OCCURS clause or the number of
     /// operands of the LINE or COLUMN clause, whichever is applicable. The number of repetitions of an entry that
     /// is not a repeating entry is defined to be 1."
-    /// <para>all three of GR3's vehicles are live: the multiple COLUMN clause as an operand
+    /// <para>All three of GR3's vehicles are supported: the multiple COLUMN clause as an operand
     /// list on one printable item, and the report-writer OCCURS clause (§2023:13.18.38 Format 3) and the multiple
     /// LINE clause (§2023:13.18.35.4 GR9's "simple OCCURS clause") as the subtree replay, on either axis. An entry
     /// whose vehicle a syntax rule refused never reaches the operand-count screen. An entry carrying both an

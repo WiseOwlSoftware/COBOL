@@ -19,9 +19,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// (<see cref="MarkFormals"/>), so every access path rooted at it renders through the runtime guard
 /// <see cref="OmittedFormal"/>, the raise site.</item>
 /// <item>the checking scope: every statement of the element queries >>TURN for the kind's name
-/// (the per-element-kind rows of <see cref="StatementRaiseDeclarations.AmbientRaises"/>), so the statement's §2023:7.3.25.4 scope sets the flag the raise tests. The name is queried for every statement, not only for a CALL / CANCEL
-/// (as if the activator raised it): otherwise the callee's referencing
-/// statement would never enable it and the condition could not be raised at all, in any of the three kinds.</item>
+/// (the per-element-kind rows of <see cref="StatementRaiseDeclarations.AmbientRaises"/>), so the statement's §2023:7.3.25.4 scope sets the
+/// flag the raise tests. The name is queried for every statement, not only for a CALL or CANCEL (which would treat the activator as
+/// raising it): the callee's referencing statement would otherwise never enable it, and the condition could not be raised at all, in any of
+/// the three kinds.</item>
 /// </list>
 /// </summary>
 internal static class OmittedArgumentBinder
@@ -40,7 +41,7 @@ internal static class OmittedArgumentBinder
     /// <summary>Mark a PROGRAM or FUNCTION unit's formals (called once the unit's data is bound, before any
     /// contained program bridges its GLOBAL roots, the bridge carries the presence member too). A no-op when the
     /// compilation group enables the kind's condition nowhere: the reference then renders unguarded, because the
-    /// raise could never fire (the zero-scaffolding invariant). The condition is the one the EDITION names for the element
+    /// raise could never fire (a program that does not enable it carries no code for it). The condition is the one the edition names for the element
     /// (<see cref="ExceptionNameRule.OmittedArgumentConditionName"/>: EC-PROGRAM-ARG-OMITTED for a function at 2002), and
     /// the guard carries the kind whose raise that is (<see cref="ExceptionNameRule.OmittedArgumentRaisedKind"/>).</summary>
     internal static void MarkFormals(IReadOnlyList<LinkageFormal> formals, SourceElementKind element, GroupChecking checking, int editionYear)

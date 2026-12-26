@@ -30,7 +30,7 @@ internal sealed class DeclaredNames(CobolParserCoreBase parser)
 
     /// <summary>The left edge of the object-view's ONLY. The format prints only after object-class-name-1 and not after
     /// interface-name-1 (§2023:8.4.3.5.2), and the grammar reads both as one word, so after a declared interface-name a program's own
-    /// data item only is the next argument (§2023:8.10). Where the program declares no such item the word stays with the view, and the
+    /// data item named ONLY is the next argument (§2023:8.10). Where the program declares no such item the word stays with the view, and the
     /// binder refuses it by name.</summary>
     internal bool objectViewOnlyHere()
         => !(_declaredNames?.Contains("ONLY") ?? false) || TokenStream.LT(-1)?.Text is not { } viewed
@@ -48,14 +48,14 @@ internal sealed class DeclaredNames(CobolParserCoreBase parser)
 
     /// <summary>Whether the word after the current token (SEND or RECEIVE) is a declared cd-name, the one reading of <c>SEND x FROM y</c>
     /// no parse alternative can make: it is ISO/IEC 1989:2002 A.2.6.1 Format 1 when x is a cd-name and the 2023 format
-    /// (§2023:14.9.38.2) otherwise. A literal LEFT-EDGE predicate over LT(2), so ANTLR may evaluate it from an enclosing rule.</summary>
+    /// (§2023:14.9.38.2) otherwise. A literal left-edge predicate over LT(2), so ANTLR may evaluate it from an enclosing rule.</summary>
     internal bool communicationNameFollows() =>
         _communicationNames.Count > 0 && TokenStream.LT(2)?.Text is { } word && _communicationNames.Contains(CobolNames.UpperFold(word));
 
     private HashSet<string>? _declaredNames;
 
     /// <summary>Is the lookahead the next operand of a SPECIAL-NAMES class clause's value list? The
-    /// LEFT-EDGE predicate of the list's loop body. An operand may be a constant-name (§2023:13.10.3 SR2, "constant-name-1
+    /// left-edge predicate of the list's loop body. An operand may be a constant-name (§2023:13.10.3 SR2, "constant-name-1
     /// may be used anywhere that a format specifies a literal of the class and category of constant-name-1"), so the
     /// list admits a word; but a switch or device entry written after the clause with no separator period begins with
     /// words too, and an unrecognized word run is the paragraph's last alternative, so a word continues the list only

@@ -134,7 +134,7 @@ public sealed class OoClassTable
     /// <summary>Append an interface the name tier imported to <see cref="ImportedInterfaces"/>.</summary>
     internal void AddImported(OoInterfaceSymbol symbol) => _importedInterfaceList.Add(symbol);
 
-    /// <summary>This compilation group's symbol for the standard class BASE (ISO §16; <see cref="OoStandardClasses"/>).
+    /// <summary>This compilation group's symbol for the standard class BASE (ISO §2023:16; <see cref="OoStandardClasses"/>).
     /// Never in <see cref="Classes"/>: it has no source, binds nothing and emits nothing.</summary>
     public OoClassSymbol StandardBase { get; } = OoStandardClasses.BuildBase();
 

@@ -15,11 +15,10 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// carries the <c>predefinedNull</c> arm), so every consumer of that rule meets it. The PROCEDURE DIVISION operands
 /// meet it through <c>LiteralOperandBinder.NonNumericLiteralOperand</c>; the positions that read a literal directly (a
 /// constant entry's AS operand, a VALUE clause operand, a concatenation operand, an externalized name) each ask
-/// this, so the refusal names one rule with one text wherever the slot is (a
-/// constant entry's decoder that assumed the last arm was a boolean literal would throw on NULL, and a VALUE clause
-/// operand that counted NULL as "a literal by shape" would store LOW-VALUE). Nothing else
-/// reports the code, and every literal decoder that reads the figurative arm also decides
-/// this one.</para>
+/// this, so the refusal names one rule with one text wherever the slot is. A decoder that does not check for NULL
+/// would mishandle it: one that assumed the last arm was a boolean literal would throw, and one that counted NULL as
+/// a literal by its shape would store LOW-VALUE. Nothing else reports the code, and every literal decoder that reads
+/// the figurative arm also decides this one.</para>
 /// </summary>
 internal static class PredefinedNullRule
 {

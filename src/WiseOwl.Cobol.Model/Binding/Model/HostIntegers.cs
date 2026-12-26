@@ -15,9 +15,9 @@ internal static class HostIntegers
 
     /// <summary>The one reader of the TEXT of a COBOL integer literal, an optional sign and decimal digits
     /// (§2023:8.3.3.3.2: "An integer literal is a fixed-point numeric literal that contains no decimal point"; the
-    /// SIGNED forms a few operands admit), reached from a token, a constant's integer text or an expression's
+    /// signed forms a few operands admit), reached from a token, a constant's integer text or an expression's
     /// source text rather than an <c>integerLiteral</c> node. It separates the two questions a
-    /// bare <c>int.TryParse</c> conflated: "is this an integer literal?" (the return value) and "what is its value
+    /// bare <c>int.TryParse</c> would conflate: "is this an integer literal?" (the return value) and "what is its value
     /// in the host model?" (<paramref name="value"/>, saturated at <see cref="HostLimit"/>, at int.MinValue for a
     /// negative literal, the Format 2 VALUE subscript floor, like
     /// <c>IntegerOperandRules.HostValue</c>, so a range rule downstream still finds it out of range;
@@ -25,7 +25,7 @@ internal static class HostIntegers
     /// integer" for an 11-digit literal, and each site would then take another branch: an integer constant-name would be
     /// refused as "not an INTEGER constant-name", a reference-modification literal as "not an integer literal", a
     /// 31-digit CURRENCY SIGN literal as not numeric. A site whose integer sizes or positions something the compiler
-    /// lays out asks for <c>saturated</c> and raises COBOL2427 (<c>IntegerOperandRules.BeyondLimitMessage</c>): handing the
+    /// lays out asks for <c>saturated</c> and raises COBOL2427 (<c>IntegerOperandRules.BeyondLimit</c>): handing the
     /// saturated bound on would have the layout allocate it.</summary>
     internal static bool TryHostValue(string text, out int value) => TryHostValue(text, out value, out _);
 

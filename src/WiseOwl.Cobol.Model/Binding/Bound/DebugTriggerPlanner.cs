@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>
-/// The one place the X3.23-1985 use for debugging trigger rules are applied to a STATEMENT (general rules 5, 6, 7 and 8).
+/// The one place the X3.23-1985 use for debugging trigger rules are applied to a statement (general rules 2 and 5 to 8).
 /// <c>StatementBinder</c>'s one funnel hands it each bound statement and the program's
 /// data-name, ALL REFERENCES OF, cd-name and file-name targets; it answers every <see cref="DebugFire"/> the statement causes, and the emitter
 /// only places them. The rules, each cited to the 1985 text (USE FOR DEBUGGING general rules; quoted briefly):
@@ -199,7 +199,8 @@ internal static class DebugTriggerPlanner
                 }
                 break;
         }
-        // The statement's other operands (an out-of-line PERFORM names none; an inline one's body is nested statements).
+        // Only the control phrase's operands are examined here: an out-of-line PERFORM names no other operand, and an inline one's body is
+        // nested statements. Each phase fires at most once, for the first of its parts that references the target.
         void Phase(int level, DebugWhen when, params object[] parts)
         {
             foreach (var part in parts)

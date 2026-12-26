@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The MarkFileRecordImageLeaves pass: row 29 of the per-unit resolve pipeline (FilesResolved to FileRecordImageLeavesMarked).
+/// The MarkFileRecordImageLeaves pass of the per-unit resolve pipeline (FilesResolved to FileRecordImageLeavesMarked).
 /// </summary>
 internal sealed class MarkFileRecordImageLeavesPass : IBindPass
 {
@@ -24,10 +24,10 @@ internal sealed class MarkFileRecordImageLeavesPass : IBindPass
     /// <inheritdoc/>
     public PassFacility Serves => PassFacility.Files;
 
-    /// <summary>The LAST resolve pass (<see cref="BindPipeline"/>): every FILE record area is filled without conversion
+    /// <summary>The last resolve pass (<see cref="BindPipeline"/>): every FILE record area is filled without conversion
     /// by READ/RETURN (ISO §2023:9.1.2, the record area is one character image), so its numeric-DISPLAY leaves store their
     /// images exactly like a whole-referenced group's, even when the PROCEDURE DIVISION never names the record as a
-    /// whole (ST103A reads then tests only a child). <c>StorageFormPass</c> consumes <see cref="WholeGroupReferenced"/>
+    /// whole (ST103A reads then tests only a child). <c>StorageFormPass</c> consumes <see cref="DataBindState.WholeGroupReferenced"/>
     /// after binding. An elementary record is that image too, and is marked by the same rule: a READ of a variable-length
     /// record shorter than <c>01 R PIC 9(5)</c> makes the record's bytes available as they are (§2002:14.8.29.3 GR12c) and
     /// READ ... INTO moves the current record by an alphanumeric group move (§2002:14.8.29.3 GR4b), so a native carrier, which
@@ -57,9 +57,9 @@ internal sealed class MarkFileRecordImageLeavesPass : IBindPass
                 // Promotion replaces the leaf's native carrier with a string of its
                 // ImageWidth CHARACTER positions; for usage DISPLAY that string is the leaf's storage, so every
                 // width the model holds stays one number. A national-form numeric's carrier positions and its
-                // storage are two numbers (D-N1, two bytes per position), and promoting one was measured to
+                // storage are two numbers (D-N1, two bytes per position), and promoting one would
                 // corrupt a plain group-to-group MOVE between two such leaves. Its group-image contribution is
-                // the D-N7 composition instead (GroupImageCodec.CarrierImageOf + the national byte transform),
+                // the D-N7 composition instead (the carrier's character image plus the national byte transform),
                 // which needs no promotion; the price is that a group move depositing characters incompatible
                 // with the leaf's description leaves it holding §2023:14.6.13.2's value rather than those
                 // characters, which is the same posture every other non-DISPLAY numeric usage already takes.

@@ -7,12 +7,12 @@ namespace WiseOwl.Cobol.Runtime;
 internal static class NumericArgumentAdapter
 {
     /// <summary>Adapt argument <paramref name="i"/> to a NUMERIC formal described by <paramref name="formal"/>
-    /// (the callee's profile) at <paramref name="formalScale"/>. GENERIC over the formal's carrier
+    /// (the callee's profile) at <paramref name="formalScale"/>. Generic over the formal's carrier
     /// (<c>long</c> / <c>ulong</c> / <c>Int128</c> / <c>UInt128</c>, <c>PicInfo.Carrier</c>'s integer set). A same-carrier
     /// same-scale argument aliases directly; a different scale or different carrier gets a converting view over
     /// the same storage (§2023:14.2.3 GR8); a character carrier gets the zoned decode/encode view through the
-    /// callee's profile: the D5 boundary. Conversions ride the Int128 lane with the R10 bits contract at the
-    /// UInt128 ends, so a full-container value crosses losslessly between same-carrier cells.</summary>
+    /// callee's profile. Conversions go through Int128, which carries the container bits of a 16-byte unsigned value,
+    /// so a full-container value crosses losslessly between same-carrier cells.</summary>
     internal static ManagedPointer<T> Num<T>(CobolArg[] args, int i, NumProfile formal, int formalScale)
         where T : struct, System.Numerics.INumberBase<T>
     {
@@ -32,19 +32,19 @@ internal static class NumericArgumentAdapter
                     () => T.CreateTruncating(NumericImage.ParseImageFloat(sp.Value, formal)),
                     v => sp.Value = NumericImage.FormatImageFloat(double.CreateTruncating(v), formal));
             case ManagedPointer<string> sp:
-                // The D5 boundary: the caller's CHARACTER storage viewed as the callee's numeric, decode and
+                // The caller's character storage viewed as the callee's numeric: decode and
                 // re-encode through the callee's profile on each access (same storage area, §2023:14.2.3 GR8). The
                 // carrier is storage (an image-carried numeric argument crosses as its record image,
                 // a character one as its characters), so the codec is the record-image codec under the formal's
                 // description: the bytes the formal "occupies" read as the formal reads them. For a zoned formal
-                // it is the DISPLAY decode it always was (ParseImage's zoned arm IS ParseDisplay).
+                // it is the DISPLAY decode (ParseImage's zoned arm is ParseDisplay).
                 return ManagedPointer<T>.OverField(
                     // Through the shared Land, like every other arm: the decode is already at the formal's
                     // scale so the rescale is the identity, but the capacity conformance must not be the one
                     // arm that skips it (§2023:14.2.3 GR11, every reference resolves through the same description).
                     // …except a formal with no digit positions, a USAGE INDEX item, whose profile states none
-                    // (Digits = 0; the Text arm's index case below): a digit-count landing would truncate every index
-                    // value to zero. Reached once an index data item passed BY REFERENCE lives in a cell
+                    // (Digits = 0; the index case of CharacterArgumentAdapter.Text): a digit-count landing would truncate
+                    // every index value to zero. Reached when an index data item passed BY REFERENCE lives in a cell
                     // (NIST IC207A/IC106A's SET IN1 TO INDEX-1 would read 0).
                     () => T.CreateTruncating(formal.Digits == 0
                         ? NumericImage.ParseImage(sp.Value, formal)
@@ -81,13 +81,13 @@ internal static class NumericArgumentAdapter
                 // A native numeric cell of a different carrier or scale: a converting view over the caller's
                 // storage, landed through the formal's description on every read (§2023:14.2.3 GR11, the shared
                 // Land; never an unchecked Rescale straight into T.CreateTruncating,
-                // so both the scale alignment and the carrier narrowing would be binary wraps).
+                // which would make both the scale alignment and the carrier narrowing binary wraps).
                 // Same-scale cross-carrier reads/writes are bit-faithful through the Int128 lane.
                 int callerScale = args[i].Scale;
                 return ManagedPointer<T>.OverField(
                     () => T.CreateTruncating(NumericLanding.Land(NumericCell.ReadUnscaled(np)!.Value, callerScale, formalScale, formal)),
                     // The write-back's receiving side is the caller's item, whose capacity discipline is its own
-                    // carrier's (WriteNumericCell); only the scale alignment is this ABI's, and it takes the same
+                    // carrier's (NumericCell.WriteUnscaled); only the scale alignment is this ABI's, and it takes the same
                     // store-semantics widening rather than the wrapping one.
                     v => NumericCell.WriteUnscaled(np, CobolNum.RescaleStoreCap(Int128.CreateTruncating(v), formalScale, callerScale, CobolRounding.Truncation)));
             }
@@ -103,10 +103,10 @@ internal static class NumericArgumentAdapter
     /// cell: the argument's value is rescaled to the formal's scale (truncation, the un-ROUNDED COMPUTE) and
     /// conformed to the formal's digit capacity via <see cref="FixedPointStore.Store"/>; the callee's stores reach only
     /// the cell, never the caller's storage (contrast <see cref="Num"/>, the §2023:14.2.3 GR8 aliasing view).</summary>
-    /// <remarks>the residual landing, not the only one. When the activating element could
+    /// <remarks>The residual landing, not the only one. When the activating element could
     /// know the formal's description it has already performed this COMPUTE, <see cref="NumericLanding.LandForFormal"/>, which
     /// is where GR9/GR10 put it, and the argument arrives on the formal's own carrier at the formal's own
-    /// scale, within its capacity, so the three arms below are the identity, and when it could not, the activation
+    /// scale, within its capacity, so the landing here is the identity, and when it could not, the activation
     /// boundary has (<see cref="BoundaryItem.Land"/>). This side stays because a non-COBOL activator
     /// supplies whatever it supplies; it shares <see cref="NumericLanding.LandScalar"/> with both so no lane can answer
     /// differently.</remarks>
@@ -115,7 +115,7 @@ internal static class NumericArgumentAdapter
         // Land's 16-byte-unsigned result is container bits; CreateTruncating reinterprets them exactly.
         !ArgumentAdoption.Present(args, i) ? ArgumentAdoption.Omitted<T>()
         // A floating-point formal lands on the float lane: the fixed-point landing's Int128 store
-        // through a float description's zero digits was the value 0.
+        // through a float description's zero digits would give the value 0.
         : NumericLanding.IsFloatFormal(formal) ? NumericLanding.LandFloat(args[i], formal, checking: false) is { } fv
             ? ManagedPointer<T>.Cell(T.CreateTruncating(fv))
             : ArgumentAdoption.Unreadable<T>(args, i, "a BY VALUE numeric formal")

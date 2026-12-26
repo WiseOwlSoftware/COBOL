@@ -10,8 +10,8 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-/// <summary>The compose method of a report LINE (ISO §2023:13.18.14 COLUMN, §2023:13.18.53 SOURCE, §2023:13.18.63 VALUE; REPORT_WRITER_DESIGN §4): each printable item placed at its column with
-/// its value. A SOURCE goes through the one MOVE conversion (<c>ElementaryMoveConverter.Convert</c>), which IS §2023:13.18.53.4 GR1's "SOURCE specifies the sending operand of an implicit
+/// <summary>The compose method of a report LINE (ISO §2023:13.18.14 COLUMN, §2023:13.18.53 SOURCE, §2023:13.18.63 VALUE): each printable item placed at its column with
+/// its value. A SOURCE goes through the one MOVE conversion (<c>ElementaryMoveConverter.Convert</c>), which is §2023:13.18.53.4 GR1's "SOURCE specifies the sending operand of an implicit
 /// MOVE statement to the printable item", and a VALUE through the one VALUE recipe (§2023:13.18.63).</summary>
 internal sealed class ReportLineEmitter(EmitContext ctx, ElementaryMoveConverter converter, EcState ecState, ReportClauseEmitter clauses, ReportVaryingEmitter varying, ReportPresenceEmitter presence)
     : ReportEmitter(ctx)
@@ -245,8 +245,8 @@ internal sealed class ReportLineEmitter(EmitContext ctx, ElementaryMoveConverter
     /// JUSTIFIED clause and no editing takes place") and GR8, and §2023:13.18.63.3 SR34 imports SR11 (an
     /// alphanumeric-edited or national-edited picture's editing characters "do not cause editing of the initial
     /// value"), so it goes through the one VALUE recipe the working-storage lane uses
-    /// (<see cref="ValueInitializer.InitializerFrom"/>). Routing a VALUE through the MOVE applied all three
-    /// excluded transforms and printed three different wrong answers.</para>
+    /// (<see cref="ValueInitializer.InitializerFrom"/>). Routing a VALUE through the MOVE would apply all three
+    /// excluded transforms and print wrong answers.</para>
     /// <para>The synthetic print item is StoreAsImage for numerics, so both paths yield the printable CHARACTER
     /// image for every category (the display format / edit-mask / string-store renders).</para></summary>
     /// <param name="rep">The placement index within this field (one per COLUMN operand). The entry-wide
@@ -282,7 +282,7 @@ internal sealed class ReportLineEmitter(EmitContext ctx, ElementaryMoveConverter
     /// <c>CobolSizeError.ProhibitedInexact</c> before it stores, so while the presenting statement does not enable
     /// EC-SIZE-TRUNCATION the image is formed inside the one rule-7 keep
     /// (<see cref="SizeErrorScope.ProhibitedInexactKeep"/>) and the presentation continues (docs/conformance
-    /// DOC-A.1-70): uncaught, the raise ended the run unit.
+    /// DOC-A.1-70): uncaught, the raise would end the run unit.
     /// The printable item's unchanged content is SPACES: a printable item is not storage, it is a horizontal division of
     /// a report line whose value "is determined solely by a SOURCE, SUM, or VALUE clause" (§2023:13.8.6.2.3), and each
     /// presentation composes the line afresh from a space-filled buffer (<c>CobolReport.NewLine</c>), so before the

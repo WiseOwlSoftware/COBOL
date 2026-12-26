@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.Communication;
 /// lives here and none of it in <see cref="MessageStore"/>, and that is the second item of §2002:14.5.10 by construction: "remaining portions of
 /// any partially-received messages are eliminated from the queue. Any portions of messages transferred from the run unit by a SEND statement, and
 /// not terminated by an EMI or EGI, are purged from the system."
-/// <para>every statement goes through <see cref="Statement"/>, and that is what makes a 9x status mean no action (Table A.1, docs/conformance):
+/// <para>Every statement goes through <see cref="Statement"/>, and that is what makes a 9x status mean no action (Table A.1, docs/conformance):
 /// the statement acts on a copy of the CD's area and a copy of the dialogue, and only a store that committed publishes them.</para>
 /// </summary>
 /// <param name="store">The store; null opens the one the run unit's environment names, at the first statement.</param>
@@ -402,7 +402,7 @@ internal sealed class MessageControlSession(MessageStore? store = null, Action? 
         }
 
         /// <summary>A.1.2.3 GR30 and GR31: after the first statement referencing an input-output CD, or from the start when the MCS scheduled
-        /// the run unit, a changed SYMBOLIC TERMINAL makes "the execution of any statement referencing cd-name-1 ... unsuccessful". "Changed" is of the CONTENT of the
+        /// the run unit, a changed SYMBOLIC TERMINAL makes "the execution of any statement referencing cd-name-1 ... unsuccessful". "Changed" is of the content of the
         /// data item, so the comparison is exact: lowercase and uppercase letters are equivalent in the words of the source text, not in an item's content.
         /// The lock is the activation's (<paramref name="cd"/>), fixed by the first statement that references the CD, whatever its status.</summary>
         internal bool LockedTerminalChanged(CdActivation cd, CommunicationArea area, CommunicationFormat format)

@@ -25,7 +25,7 @@ internal sealed record SourceUnitForest(List<BoundUnit> Units, List<OoClassUnit>
 {
     /// <summary>Flatten the compilation group into the ordered unit lists: top-level program units in source
     /// order, each followed by its contained programs (containers precede containees; load-bearing for GLOBAL
-    /// inheritance), plus the group's CLASS-ID units (the Phase-3 OO spine). The pass-1 class symbol table
+    /// inheritance), plus the group's CLASS-ID units. The pass-1 class symbol table
     /// is built here (before ANY unit binds) so a driver's typed object references and INVOKEs
     /// resolve classes defined later in the file. A contained <c>nestedProgram</c> parse context is re-shaped
     /// into a synthetic <c>programUnit</c> context (identical child shape) so the per-unit binders consume one
@@ -44,7 +44,7 @@ internal sealed record SourceUnitForest(List<BoundUnit> Units, List<OoClassUnit>
         {
             PrototypeUnitRules.ScreenOrder(group, edition);   // §2023:10.6.2 SR1
             classDefs.AddRange(group.classDefinition());
-            ifaceDefs.AddRange(group.interfaceDefinition());   // §2023:11.6: collected, never silently dropped (the W2 rule)
+            ifaceDefs.AddRange(group.interfaceDefinition());   // §2023:11.6: collected, never silently dropped
             foreach (var pu in group.programUnit())
                 CollectProgram(pu, null);
         }
@@ -79,7 +79,7 @@ internal sealed record SourceUnitForest(List<BoundUnit> Units, List<OoClassUnit>
     /// <summary>Re-shape a <c>nestedProgram</c> context into a synthetic <c>programUnit</c> context by adopting
     /// its children (the two rules have the identical child sequence, the generated <c>dataDivision()</c> /
     /// <c>procedureDivision()</c> accessors scan direct children only, so each unit binds exactly its own
-    /// subtree, never a containee's, the IC235A nested-scoping lesson).</summary>
+    /// subtree, never a containee's).</summary>
     private static Core.ProgramUnitContext Reparent(Core.NestedProgramContext nested)
     {
         var unit = new Core.ProgramUnitContext(null!, -1);

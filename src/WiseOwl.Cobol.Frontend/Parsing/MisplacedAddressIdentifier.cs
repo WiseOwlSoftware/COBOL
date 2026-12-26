@@ -16,7 +16,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// </summary>
 internal static class MisplacedAddressIdentifier
 {
-    /// <summary>The verbs whose own operand positions reach this class (an operand of an expression inside one is asked first).</summary>
+    /// <summary>The verbs whose own operand positions reach this class. In one of them the message cites the rule of where the pointer's
+    /// category may be referenced; an operand of an arithmetic expression is checked first and gets the arithmetic rule instead.</summary>
     private static readonly int[] VerbsWithNoPointer = [Core.COMPUTE, Core.GO, Core.PERFORM, Core.RAISE, Core.SEND];
 
     /// <summary>The refusal of the address-identifier that begins at <paramref name="address"/>, met while the grammar rules

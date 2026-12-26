@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>
-/// ⭐ The boolean-operator introduction gate: one rule, asked once per site that hosts a top-level boolean expression,
+/// The boolean-operator introduction gate: one rule, asked once per site that hosts a top-level boolean expression,
 /// in both lanes. B-AND / B-OR / B-XOR / B-NOT are a COBOL-2002 introduction (ISO §2023:8.7.2) and the four boolean shift
 /// operators a COBOL-2023 one (§2023:8.8.2 GR8; Annex E.2 item 3), each checked through the one
 /// <see cref="ConstructRegistry"/> funnel so the code and the §2023:4.2 severity are the registry's.
@@ -15,9 +15,7 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 /// fragment parse the compilation-unit walk never reaches. The gate is no private body of
 /// <c>VersionConformancePass</c>, which would let <c>&gt;&gt;DEFINE G AS B"1100" B-SHIFT-L 1</c> compile clean at 2002 and 2014
 /// while the runtime twin <c>COMPUTE B1 = B1 B-SHIFT-L 1</c> is COBOL0900. Both lanes call
-/// this body: the pass per grammar site, the directive stage per evaluated fragment.
-/// <c>BooleanExpressionGateSiteDriftTests</c> enumerates the grammar sites and pins that each is gated and that the
-/// body is written once.</para>
+/// this body: the pass per grammar site, the directive stage per evaluated fragment.</para>
 /// <para><b>Per site, not per node</b>: the tiers nest through parentheses and the relation form, so a gate hanging off
 /// the tier rule would fire once per nesting level; one call per site with that site's operand(s) fires once. An argument
 /// inside a site's operand is a site of its own (<see cref="BooleanOperatorTokens.Contains"/>), so its operator is not the

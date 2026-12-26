@@ -17,20 +17,19 @@ using Core = CobolParserCore;
 /// </summary>
 internal sealed class ReportControlOperands(DataBinder host, ReportScope scope) : ReportSectionPart(host, scope)
 {
-    /// <summary>The one capture of A CONTROL-CLAUSE operand reference, shared by the three clauses that write
+    /// <summary>The one capture of a control-clause operand reference, shared by the three clauses that write
     /// one: the CONTROL clause itself (§2023:13.18.16.3), a TYPE CH/CF operand (§2023:13.18.57.3 SR10) and a
     /// SUM … RESET ON operand (§2023:13.18.54.3 SR8). It keeps the whole written reference (base word, IN/OF
-    /// qualifiers AND reference modification) because all three clauses expressly permit the ref-mod and all
-    /// three identify a control level BY the written form. Before this, all three kept only part of it
-    /// (<c>KeyReference</c> drops <c>refModPart</c>; TYPE and RESET kept the bare <c>cobolWord</c>) and compared
-    /// by NAME, so <c>CX(1:3)</c> and <c>CX(4:3)</c> were one operand.
-    /// <para>The rule the three clauses SHARE is screened here, once, "If [data-name-1] is reference-modified,
+    /// qualifiers and reference modification) because all three clauses expressly permit the ref-mod and all
+    /// three identify a control level by the written form: comparing by name alone would make <c>CX(1:3)</c> and
+    /// <c>CX(4:3)</c> one operand.
+    /// <para>The rule the three clauses share is screened here, once, "If [data-name-1] is reference-modified,
     /// leftmost-position and length shall be integer literals" (§2023:13.18.16.3 SR4, and word-for-word in §2023:13.18.54.3 SR8
     /// and §2023:13.18.57.3 SR10), with the calling clause's own <paramref name="code"/> and <paramref name="rule"/> in the message,
     /// so each site keeps its own citation. Two ref-mods are §2023:8.4.3.3.3 SR3 (the existing COBOL1630). A
-    /// subscript is rejected outright: §2023:13.18.16.3 SR3 bars an operand subject to an OCCURS clause and
-    /// §2023:8.4.2.3.3 SR2 bars a subscript on an item that has none, so no legal subscripted spelling exists, and it
-    /// was being dropped on the floor exactly as the ref-mod was.</para></summary>
+    /// subscript is rejected where the edition does not admit one: §2023:13.18.16.3 SR3 bars an operand subject to an OCCURS clause and
+    /// §2023:8.4.2.3.3 SR2 bars a subscript on an item that has none, so no legal subscripted spelling exists at
+    /// COBOL-2023; an edition that admits one is handled below.</para></summary>
     internal ReportControlRef ControlOperandRef(
         Core.DataReferenceContext dref, DiagnosticDescriptor code, string where, EditionRule rule)
     {

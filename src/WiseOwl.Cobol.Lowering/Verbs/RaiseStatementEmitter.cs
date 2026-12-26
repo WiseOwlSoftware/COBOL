@@ -20,7 +20,7 @@ internal sealed class RaiseStatementEmitter(EmitContext ctx, DispatchState dispa
 
     /// <summary>RAISE exception-name (ISO §2023:14.9.29.4 GR1): the condition set to exist and EXCEPTION-OBJECT nulled, as one event, then the selection (a nonfatal condition continues after the
     /// RAISE whether handled or not, §2023:14.6.13.1.4 #3/#4). A condition whose checking is not enabled is not raised (§2023:14.6.13.1.1): nonfatal, the statement continues
-    /// as if the exception did not occur (§2023:14.6.13.1.4); fatal, the §2023:14.6.13.1.3 GR8 implementor choice is this implementation's loud termination (the §1.4 doctrine), the
+    /// as if the exception did not occur (§2023:14.6.13.1.4); fatal, the §2023:14.6.13.1.3 GR8 implementor choice is this implementation's loud termination, the
     /// runtime's one unchecked abort, which names no condition an enclosing or activating statement guard could select.</summary>
     public Lowered EmitRaise(BoundRaise r)
     {
@@ -40,7 +40,8 @@ internal sealed class RaiseStatementEmitter(EmitContext ctx, DispatchState dispa
         return Lowered.Through([set, .. selection]);
     }
 
-    /// <summary>RESUME (ISO §2023:14.9.33.4). True when the statement unconditionally unwinds (the caller then treats it as a transfer out of the paragraph case), false when GR1 can make it a CONTINUE.
+    /// <summary>RESUME (ISO §2023:14.9.33.4). The result is a transfer when the statement unconditionally unwinds (the caller then treats it as a transfer out of the paragraph case), and falls
+    /// through when GR1 can make it a CONTINUE.
     /// <para>GR1 is a run-time question, asked here and answered by the same array GOBACK uses: "If the RESUME statement is executed within the scope of execution of a global declarative, it is
     /// the equivalent of the execution of a CONTINUE statement." A declarative may PERFORM a local declarative or any other procedure (§2023:14.9.49.3 SR4), so a RESUME that SR2 let through statically can still be executed while a
     /// GLOBAL declarative is active, and it must then fall through. The "scope of execution of a global declarative" is exactly §2023:14.9.18.4 GR6's

@@ -44,7 +44,7 @@ public readonly record struct HostType(HostTypeKind Kind, Carrier? Carrier);
 /// The host type of a description, decided once.
 /// A generated host entry presents every formal, RETURNING item and published record member to a .NET
 /// host as the type this function names, and lands and decodes it through <c>HostLanding</c> by the same row, so the
-/// emitter, the published record struct and (from slice 4) the repository record's decoder cannot disagree about it.
+/// emitter, the published record struct and the repository record's decoder cannot disagree about it.
 /// ISO §2023:14.2.3 GR13: "When either the activating or the activated runtime element is other than a COBOL runtime element,
 /// the implementor shall specify the restrictions and mechanisms for all supported language products"; this table is
 /// that specification's type mapping for .NET.
@@ -53,19 +53,18 @@ public readonly record struct HostType(HostTypeKind Kind, Carrier? Carrier);
 /// admits, a DISPLAY, PACKED or plain COMPUTATIONAL item its PICTURE's digits, a binary item whose truncation is by
 /// capacity (COMP-5, BINARY-CHAR … BINARY-DOUBLE) its whole container (§2023:13.18.60.4 GR12 / DOC-A.1-208),
 /// <see cref="PicInfo.UnscaledDigitBound"/>, the one statement of that bound. The one storage no exact .NET type holds,
-/// an UNSIGNED 16-byte container with a scale (a 19- or more-digit COMP-5 PICTURE with V or P positions), takes
+/// an unsigned 16-byte container with a scale (a 19- or more-digit COMP-5 PICTURE with V or P positions), takes
 /// <see cref="CobolDec"/> under a stated GR13 restriction: content of 2^127 units or more is refused by the validity
 /// decode (<c>HostLanding.TryDecode</c>), never narrowed.</para>
-/// <para><b>keyed on the bound description.</b> The design's §6.3 decodes a repository record into a codec-owned,
-/// throw-away forest of bound <see cref="DataItem"/>s so every derived member answers as on a bound item, so the bound
-/// description is the one input both the emitter and the record decoder hold; there is no second
-/// model to re-key this function onto (settled).</para>
+/// <para><b>Keyed on the bound description.</b> A repository record is decoded into a codec-owned, throw-away forest of
+/// bound <see cref="DataItem"/>s, so every derived member answers as on a bound item, and the bound description is the
+/// one input both the emitter and the record decoder hold; there is no second model to key this function on.</para>
 /// <para>The type describes one occurrence: an OCCURS member's host property is an array of this type, which the
 /// published record struct writes.</para>
 /// </summary>
 public static class HostSurface
 {
-    /// <summary>The host type of <paramref name="description"/> (§2023:4.3's table).</summary>
+    /// <summary>The host type of <paramref name="description"/>, by the rows of <see cref="HostTypeKind"/>.</summary>
     public static HostType TypeOf(DataItem description)
     {
         if (description.IsGroup) return new HostType(HostTypeKind.Group, null);

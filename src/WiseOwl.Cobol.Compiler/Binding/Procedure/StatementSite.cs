@@ -14,12 +14,10 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 /// resolution; the DATA-division resolvers are constructed with no site. Two of the answers are its own, the §2023:15.4 temporary of a
 /// position the resolver cannot read and the pin of an occurs-depending extent; the object, intrinsic and EC binders give the others.
 ///
-/// <para>D18: a function-identifier in a subscript or reference-modifier position.</para>
+/// <para>A function-identifier in a subscript or reference-modifier position.</para>
 ///
-/// <para><b>The problem.</b> <c>MOVE W-E(FUNCTION INTEGER(3)) TO W-R</c> and
-/// <c>MOVE W-A(FUNCTION INTEGER(3):2) TO W-R</c> are legal source that compiled clean and threw
-/// <c>NotImplementedCobolFeatureException</c> at run time: the PB7/DA7 wrong-stage family. The chain, every
-/// link mechanically checked: <b>§2023:8.4.3.1.2</b> Format 1 makes a function-identifier an identifier →
+/// <para><b>Why it is legal.</b> <c>MOVE W-E(FUNCTION INTEGER(3)) TO W-R</c> and
+/// <c>MOVE W-A(FUNCTION INTEGER(3):2) TO W-R</c> are legal source. The chain: <b>§2023:8.4.3.1.2</b> Format 1 makes a function-identifier an identifier →
 /// <b>§2023:15.4</b> "the evaluation of a function produces a returned value in a temporary elementary data item" →
 /// <b>§2023:15.2</b> items 5-6 put integer and numeric functions "of the class and category numeric" →
 /// <b>§2023:8.8.1.1</b> "an arithmetic expression may be an identifier referencing a numeric data item" →
@@ -43,18 +41,17 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 /// the shared <c>ProcedureBindState.PendingPreOps</c>, drained at the <c>BindStatement</c> chokepoint by the mark-on-entry /
 /// drain-own-suffix protocol that already served the UDF and object-property clients.</para>
 ///
-/// <para><b>One parse, one tree (D10's second half).</b> The route does not recover the
-/// segment's verbatim TEXT and re-parse it through a second, isolated grammar entry, which would parse one position
+/// <para><b>One parse, one tree.</b> The route does not recover the
+/// segment's verbatim text and re-parse it through a second, isolated grammar entry, which would parse one position
 /// twice and name its temporary for the fragment's line 1. The node is bound where it was parsed, and the resolver reads the temporary back as a typed <c>PositionItemRead</c>:
-/// the route is the general arm of the typed position carrier, not a
-/// transitional one.</para>
+/// the route is the general arm of the typed position carrier.</para>
 /// </summary>
 internal sealed class StatementSite(DataBinder data, StatementBindContext host) : IStatementSite
 {
     /// <summary>Read at each question: the context is built over the resolver this site is handed to.</summary>
     private BinderContext Ctx => host.Ctx;
 
-    /// <summary>D18: <see cref="BindPositionTemporary"/>.</summary>
+    /// <summary><see cref="BindPositionTemporary"/>.</summary>
     SegmentValue IStatementSite.MaterializeSegment(Core.ArithmeticExpressionContext expression, SegmentPosition position,
         int line) => BindPositionTemporary(expression, position, line);
 
@@ -114,7 +111,7 @@ internal sealed class StatementSite(DataBinder data, StatementBindContext host) 
         new(PicCategory.Numeric, Usage.Display, Length: 38, Digits: 38, Scale: 0, Signed: true);
 
     /// <summary>Materialize one position the resolver's direct walk cannot read: a function-bearing subscript or
-    /// ref-mod bound, a division, an exponentiation, a decimal literal (the D18 route; the
+    /// ref-mod bound, a division, an exponentiation, a decimal literal (the
     /// statement site's <see cref="IStatementSite.MaterializeSegment"/>), given the position's own <c>arithmeticExpression</c> parse
     /// node (the node is bound where the grammar parsed it). Returns the §2023:15.4 temporary the value
     /// lands in, or none to leave the caller's loud posture untouched (marked <see cref="SegmentValue.Unbuilt"/> when an
@@ -123,13 +120,13 @@ internal sealed class StatementSite(DataBinder data, StatementBindContext host) 
     ///
     /// <para><b>Ordering is why this binds here and not at the drain.</b> A nested segment
     /// (<c>W-E(FUNCTION INTEGER(W-F(FUNCTION INTEGER(2))))</c>) resolves its inner reference while this bind
-    /// descends, so the inner temp's store registers on <c>PendingPreOps</c> BEFORE this one: exactly the
+    /// descends, so the inner temp's store registers on <c>PendingPreOps</c> before this one: exactly the
     /// property UdfBinder relies on ("a nested call registers while its consumer's arguments bind, so it precedes
     /// the consumer in the sequence"). Deferring the bind to the drain would append them in the wrong order.</para>
     ///
     /// <para><b>The store is a <see cref="BoundPositionValue"/></b>: the expression renders through the one
     /// numeric renderer and the one arithmetic store path, but the integrality question is asked of the value on
-    /// its own carrier BEFORE the store, which a <c>BoundCompute</c> into a fixed-scale temp could not do. The temp is the saturated integer position, so a size error at the store is unreachable.</para></summary>
+    /// its own carrier before the store, which a <c>BoundCompute</c> into a fixed-scale temp could not do. The temp is the saturated integer position, so a size error at the store is unreachable.</para></summary>
     private SegmentValue BindPositionTemporary(Core.ArithmeticExpressionContext expr,
         SegmentPosition position, int line)
     {
@@ -137,17 +134,17 @@ internal sealed class StatementSite(DataBinder data, StatementBindContext host) 
         // which an index-name may be referenced ("as a subscript; in the VARYING phrase of a PERFORM statement;
         // in the VARYING phrase of a SEARCH statement; in the SET statement; as an operand in a relation
         // condition") and a reference-modification position is not among them. A subscript is an
-        // r7 window; a ref-mod bound is not, so `W(IX:2)` is refused. §2023:8.4.3.3.3
+        // SR7 window; a ref-mod bound is not, so `W(IX:2)` is refused. §2023:8.4.3.3.3
         // SR4 makes both ref-mod bounds plain arithmetic expressions, so they bind under Arithmetic, where the
-        // r7 screen fires.
+        // SR7 screen fires.
         int properties = data.Procedure.PropertyOps.Mark();
         var value = position == SegmentPosition.Subscript
-            ? host.Expr.BindIndexNameWindowExpr(expr)   // a subscript: r7 yes, SR10 no
-            : host.Expr.BindExpr(expr);             // a ref-mod bound is NOT (§2023:8.4.3.3.3 SR4)
+            ? host.Expr.BindIndexNameWindowExpr(expr)   // a subscript: SR7 yes, SR10 no
+            : host.Expr.BindExpr(expr);             // a ref-mod bound is not (§2023:8.4.3.3.3 SR4)
         if (value is BoundExprError err)
         {
             // Refused: the expression binder reported it. Unbuilt: an operand of the segment is a deferred shape, so
-            // the REFERENCE is deferred too, not refused, the answer tells the resolver so.
+            // the reference is deferred too, not refused, the answer tells the resolver so.
             return new SegmentValue(null, Unbuilt: err.IsUnbuilt);
         }
 
@@ -188,7 +185,7 @@ internal sealed class StatementSite(DataBinder data, StatementBindContext host) 
         });
     }
 
-    /// <summary>The same pin for a STATEMENT whose item identification fixes the operand for the whole statement (a format
+    /// <summary>The same pin for a statement whose item identification fixes the operand for the whole statement (a format
     /// 3 INSPECT's identifier-1, §2023:14.9.22.4 GR19 with §2023:14.6.4 step 6): the copies are pre-ops
     /// placed now, after the pre-ops identifier-1's own subscripts registered and before those of every later
     /// operand.</summary>

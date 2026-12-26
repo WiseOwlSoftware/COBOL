@@ -16,9 +16,9 @@ using Core = CobolParserCore;
 /// <summary>
 /// The statements of the communication facility (ISO/IEC 1989:2002 Annex A.2): one
 /// <see cref="BoundCommunicationStatement"/> per statement, carrying the CD's implicit description as its area. Each method asks the statement's syntax rules:
-/// A.2.1.2, A.2.2.2, A.2.3.2, A.2.4.2, A.2.5.2 and A.2.6.2, and X3.23-1985's §1985:XIV.3 where its rules differ. The facility's edges are the edition pass's; the one
-/// edition fact read here is <see cref="ItemHasAClassRule"/>, which text the program's edition prints: the class rules ISO 2002 added on the RECEIVE and SEND identifier-1,
-/// and the numbering and wording every diagnostic quotes (<see cref="SyntaxRule"/>).
+/// A.2.1.2, A.2.2.2, A.2.3.2, A.2.4.2, A.2.5.2 and A.2.6.2, and X3.23-1985's §1985:XIV.3 where its rules differ. The facility's edges are the edition pass's; the
+/// edition facts read here are <see cref="ItemHasAClassRule"/>, which text the program's edition prints (the class rules ISO 2002 added on the RECEIVE and SEND identifier-1,
+/// and the numbering and wording every diagnostic quotes, <see cref="SyntaxRule"/>), and whether an alphabetic operand counts as class alphanumeric on SEND.
 /// </summary>
 internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContext host)
 {

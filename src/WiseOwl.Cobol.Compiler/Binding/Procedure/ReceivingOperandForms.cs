@@ -12,7 +12,7 @@ using Core = CobolParserCore;
 /// <summary>An identifier form that ISO §2023:8.4.3 forbids as a receiving operand, each by a syntax rule written into the
 /// format itself rather than into any statement. The receiving chokepoint
 /// (<see cref="ReceivingOperandBinder.ResolveReceiving(Core.DataReferenceContext)"/> and its <c>receivingIdentifier</c>
-/// overloads) classifies a receiver into one of these BEFORE it is resolved, and <see cref="ReceivingOperandForms"/>
+/// overloads) classifies a receiver into one of these before it is resolved, and <see cref="ReceivingOperandForms"/>
 /// holds the one row per form that names its rule, so a form cannot be added without deciding its receiving rule
 /// (<c>ReceivingOperandFormDriftTests</c>).
 /// <para>The two computed formats are not members: a function-identifier (§2023:8.4.3.2.3 SR1) and an inline method
@@ -44,12 +44,8 @@ internal enum NonReceivableForm
     LineCounter,
 }
 
-/// <summary>The one table of receiving-operand prohibitions by identifier form. Before it, the
-/// rules lived in three places that disagreed: the receiving chokepoint named EXCEPTION-OBJECT, LINAGE-COUNTER and
-/// LINE-COUNTER; SET Format 5 and INVOKE RETURNING named the object-view (each with its own message); and NULL, SELF,
-/// SUPER and the address-identifiers reached no rule at all, a receiving slot that took only a data reference refused
-/// them as a parse error re-coded to §2023:8.9 (COBOL0901 "'SELF' is a reserved word … cannot be used as a user-defined
-/// word"), a rule the program had not broken. Every row is asked by <see cref="ReceivingOperandBinder"/>'s receiving
+/// <summary>The one table of receiving-operand prohibitions by identifier form, so that each form is refused by the
+/// rule it breaks. Every row is asked by <see cref="ReceivingOperandBinder"/>'s receiving
 /// chokepoint and by nothing else.</summary>
 internal static class ReceivingOperandForms
 {

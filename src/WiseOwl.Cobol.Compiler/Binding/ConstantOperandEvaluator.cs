@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
-/// <summary>The as and from operands of a constant entry, evaluated (ISO §2023:13.10.4 GR1/GR2/GR4, one job of the
+/// <summary>The AS and FROM operands of a constant entry, evaluated (ISO §2023:13.10.4 GR1/GR2/GR4, one job of the
 /// constant-entry binder): AS literal-1 (a string literal, or one constant-name standing for its literal), AS
 /// arithmetic-expression-1 through the shared compile-time evaluator, and FROM compilation-variable-name-1 read in the
 /// &gt;&gt;DEFINE table where the entry stands (<see cref="CompilationVariableScope"/>). The entry's declaration, its order and its cycles are
@@ -24,7 +24,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
     /// is literal-1, "constant-name-1 may be used anywhere that a format specifies a literal of the class and category of
     /// constant-name-1" (ISO §2023:13.10.3 SR2), and §2023:13.10.2 specifies literal-1 here, so the entry is "as if literal-1 …
     /// were written" (§2023:13.10.4 GR1) and takes that literal's class, category and text (GR2), whatever its class: an
-    /// alphanumeric, national or boolean constant-name is no operand of arithmetic-expression-1, which refused it,
+    /// alphanumeric, national or boolean constant-name is no operand of arithmetic-expression-1, which refuses it,
     /// and a numeric one is a single numeric literal, "treated as a literal, not as an
     /// arithmetic-expression" (§2023:13.10.3 SR1), so <c>AS K</c> keeps K's 0.25 where the expression form truncates
     /// (§2023:13.10.4 GR4). A word that closes a circular dependence is left to the arithmetic path, which reports it
@@ -47,7 +47,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
     /// </list>
     /// The value is the one step 2b of text manipulation substitutes (§2002:7.1 GR2b "substitution of compilation-variable
     /// values into constant entries", §2014:7.2, §2023:7.2.1): step 2 runs in encounter order, so the definition in force where
-    /// the entry stands is the one it meets, and it runs BEFORE the REPLACE statements of step 3, so the text stage keeps
+    /// the entry stands is the one it meets, and it runs before the REPLACE statements of step 3, so the text stage keeps
     /// every REPLACE operand off the name read here (<c>ConstantEntryFromPhrase.SubstitutedOperands</c>) and the word is the
     /// one the source wrote.
     /// The name lives in the compilation-variable namespace, never the data division's: §2023:8.3.2.2 1) lets it be spelled
@@ -197,7 +197,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
 
     /// <summary>Routes the shared compile-time evaluator's diagnostics to the CONSTANT-entry binder's own codes: an
     /// arithmetic rule → the <c>ConstantEntryRule</c> descriptor; a §2023:12.3.7.4 GR14a separator violation →
-    /// COBOL0895, unchanged from the pre-shared-evaluator binder.</summary>
+    /// COBOL0895.</summary>
     private sealed class ConstantEvaluatorDiagnostics(DataBinder owner) : WiseOwl.Cobol.Frontend.Expressions.ICtDiagnostics
     {
         public void Report(WiseOwl.Cobol.Frontend.Expressions.CtDiagCode code, string message, string about = "")

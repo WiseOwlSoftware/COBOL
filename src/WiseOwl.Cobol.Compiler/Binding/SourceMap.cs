@@ -39,10 +39,10 @@ internal sealed class SourceMap
         ? definition
         : throw new InvalidOperationException($"the unit '{unit.Name}' is not in the bind session's source map (SourceUnitForest.Collect adds every unit it makes)");
 
-    /// <summary>The unit's own program-name token, for the diagnostic position. A contained unit's context is the
-    /// synthetic programUnit context Reparent builds (<c>new ProgramUnitContext(null!, -1)</c>), whose Start is null, so
-    /// positioning on it silently produced a diagnostic with no source location at all, while the outermost arm of the same
-    /// message carried one. One accessor, every arm.</summary>
+    /// <summary>The unit's own program-name, for the diagnostic position (the whole definition when it has none). A contained unit's
+    /// context is the synthetic programUnit context Reparent builds (<c>new ProgramUnitContext(null!, -1)</c>), whose Start is null, so
+    /// positioning on that context would give a diagnostic no source location. Every diagnostic about a unit is positioned through
+    /// this one accessor.</summary>
     public ParserRuleContext NameOf(BoundUnit unit)
     {
         var definition = Of(unit);
@@ -78,14 +78,14 @@ internal sealed class SourceMap
     }
 
     /// <summary>The CLASS-ID definition <paramref name="symbol"/> was built from. Every class of the compilation group has one; the
-    /// STANDARD class and an imported one do not, and no consumer of a group class's source should reach either, because neither is
+    /// standard class and an imported one do not, and no consumer of a group class's source should reach either, because neither is
     /// in <see cref="OoClassTable.Classes"/>.</summary>
     public Core.ClassDefinitionContext Of(OoClassSymbol symbol) => _classes.TryGetValue(symbol, out var definition)
         ? definition
         : throw NoDefinition(symbol.Origin, "class", symbol.Name);
 
-    /// <summary>The INTERFACE-ID definition <paramref name="symbol"/> was built from; an imported interface has none (ISO §16 defines
-    /// no standard interface).</summary>
+    /// <summary>The INTERFACE-ID definition <paramref name="symbol"/> was built from; a standard interface (ISO §2023:16.2) and an imported
+    /// one have none.</summary>
     public Core.InterfaceDefinitionContext Of(OoInterfaceSymbol symbol) => _interfaces.TryGetValue(symbol, out var definition)
         ? definition
         : throw NoDefinition(symbol.Origin, "interface", symbol.Name);

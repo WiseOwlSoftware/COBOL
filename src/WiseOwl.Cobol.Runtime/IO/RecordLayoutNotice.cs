@@ -4,20 +4,20 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
 /// The runtime notice channel for a file whose bytes are provably inconsistent with the record description that
-/// is about to read them: the support half of the V59 representation change.
+/// is about to read them.
 /// <para>
-/// Why this exists: a fixed-length record-sequential file carries no self-description IN ITS BYTES. If the record
-/// description says 5 bytes and the file holds 8-byte records (the shape a data file written by a build before
-/// V59 has, when a BINARY or PACKED field was stored as its zoned digits) every read after the first is
+/// Why this exists: a fixed-length record-sequential file carries no self-description in its bytes. If the record
+/// description says 5 bytes and the file holds 8-byte records (for example a data file whose BINARY or PACKED
+/// fields are stored as their zoned digits) every read after the first is
 /// misaligned and the program computes on rubbish. The standard's own detection (§2023:14.9.30.4 GR14/GR15 for the record area, §2023:9.1.13.2 GR3 for the status: a record whose
 /// byte count is outside the description's min/max is a successful read with I-O status '04') fires only on the
 /// trailing partial record, only if the total length is not a multiple, and only if the program inspects FILE
-/// STATUS. That is too late and too quiet for a layout migration, so the arithmetic fact (a file length that is
+/// STATUS. That is too late and too quiet for a layout mismatch, so the arithmetic fact (a file length that is
 /// not a whole multiple of the fixed record length) is reported at OPEN, before a single record is misread.
 /// </para>
 /// <para>
-/// This is the only mechanism for a SEQUENTIAL record-size disagreement, and it is not in competition with
-/// the OPEN statement's attribute check. A sequential file records NO §2023:9.1.6 fixed file attribute on the medium
+/// This is the only mechanism for a sequential record-size disagreement, and it is not in competition with
+/// the OPEN statement's attribute check. A sequential file records no §2023:9.1.6 fixed file attribute on the medium
 /// (it is plain bytes, or plain text) so the §2023:14.9.27.4 GR10 validated set for that organization is empty by
 /// derivation rather than by exclusion (<c>SequentialConnector.FixedAttributeConflict</c>): §2023:9.1.7.2 makes those
 /// lengths a property of the data and of the reading program, and §2023:9.1.13.2 GR3 answers a disagreement with a
@@ -28,14 +28,14 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// mechanism, on either side of that line.
 /// </para>
 /// <para>
-/// It is also what remains under owner decision ("no sidecar of any type") for the case the
+/// This processor keeps no sidecar catalog of file attributes, so it is also what covers the case such a
 /// catalog would answer: a RELATIVE or INDEXED store reopened through a SEQUENTIAL description opens '00'
 /// (the sequential format states nothing for the store to contradict) and this notice is what tells the user
 /// on stderr that the byte count and the record description disagree.
 /// </para>
 /// <para>
 /// It is a notice, not a status change: an OPEN INPUT or I-O still succeeds and the I-O status is untouched, because the
-/// READ of the partial last record is the standard's '04'. It goes to STANDARD ERROR so a
+/// READ of the partial last record is the standard's '04'. It goes to standard error so a
 /// program's own output (which goldens compare) is never disturbed.
 /// </para>
 /// </summary>
@@ -63,8 +63,7 @@ internal static class RecordLayoutNotice
 
     /// <summary>Test seam: forget which paths have been reported (the set is process-wide). Internal, as the
     /// whole type is: the runtime's own <c>SequentialConnector</c> is its one product caller and the unit tests
-    /// reach the seam through <c>InternalsVisibleTo</c>, so no host sees it (DESIGN-architecture-review §8.7 test-only
-    /// rule (b)).</summary>
+    /// reach the seam through <c>InternalsVisibleTo</c>, so no host sees it.</summary>
     internal static void ResetForTests()
     {
         lock (Reported) Reported.Clear();

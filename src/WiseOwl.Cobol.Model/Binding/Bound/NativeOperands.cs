@@ -16,7 +16,7 @@ internal static class NativeOperands
     /// <summary>Whether an operand of this description makes its operation use native arithmetic (§2002:8.8.1.3).</summary>
     internal static bool IsNativeOperand(PicInfo? pic) => pic is { } p && IsNativeUsage(p.Usage);
 
-    /// <summary>Whether a compared operand is one "FOR WHICH NATIVE ARITHMETIC APPLIES": "one or both of the operands is an
+    /// <summary>Whether a compared operand is one "for which native arithmetic applies": "one or both of the operands is an
     /// operand for which native arithmetic applies, the comparison proceeds by the rules of native arithmetic regardless of the mode
     /// of arithmetic in effect" (§2002:8.8.4.1.1.3, §2014:8.8.4.1.1.3). It is an item of a native usage
     /// (<see cref="IsNativeOperand(PicInfo?)"/>), or an expression or function evaluated by native arithmetic

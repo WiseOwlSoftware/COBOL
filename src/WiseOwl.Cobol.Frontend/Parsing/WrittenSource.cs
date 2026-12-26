@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>The one "a parse node AS THE PROGRAMMER WROTE IT" reader, for both assemblies. <c>GetText()</c>
+/// <summary>The one "a parse node as the programmer wrote it" reader, for both assemblies. <c>GetText()</c>
 /// concatenates tokens with no separators (<c>LINAGE-COUNTEROFLPF</c>, <c>FUNCTIONSQRT(4)</c>), which is unreadable
 /// in a diagnostic about the spelling itself. It lives in the frontend because a frontend rule
 /// (<c>ArithmeticFormationRules</c>, run by the compile-time directive evaluator before any compiler pass exists)
@@ -13,8 +13,8 @@ public static partial class WrittenSource
     [System.Text.RegularExpressions.GeneratedRegex(@"\s*[\r\n]\s*")]
     private static partial System.Text.RegularExpressions.Regex LineBreakRun();
 
-    /// <summary>The source extent of <paramref name="ctx"/> as written. A node continued across source lines keeps
-    /// one space per separator run, and a node with no complete source extent (an error-recovered one) falls back
+    /// <summary>The source extent of <paramref name="ctx"/> as written. In a node continued across source lines,
+    /// each run of white space holding a line break becomes one space, and a node with no complete source extent (an error-recovered one) falls back
     /// to its token text rather than throwing inside a diagnostic.
     /// <para>A comment-entry paragraph (<see cref="CommentEntryParagraph.Is"/>) is quoted by its header alone, <c>AUTHOR.</c>:
     /// the logical text holds the header and an implied terminating period the reference-format conversion writes for the

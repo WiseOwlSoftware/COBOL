@@ -26,7 +26,7 @@ internal enum PageKind : byte
     Free = (byte)'F',
 }
 
-/// <summary>What a read through a stamped <see cref="PagePointer"/> found (2.2.1.6 R3): the page is whole only when its
+/// <summary>What a read through a stamped <see cref="PagePointer"/> found: the page is whole only when its
 /// checksum holds, its <see cref="PageHeader.Self"/> is the page number read and its generation equals the pointer's
 /// stamp. Every other answer is a torn read, torn, read from the wrong offset, or an older version of the page (a lost
 /// write over a reused page), and is answered by the statement as §2023:9.1.13.6 GR1's '30', never swallowed.</summary>
@@ -35,7 +35,7 @@ internal enum PageCheck
     /// <summary>The page is the one the pointer names.</summary>
     Whole,
 
-    /// <summary>The CRC-32C over bytes 0..3 and 8..4095 (every byte but the checksum's own, 2.2.1.4) does not match: a
+    /// <summary>The CRC-32C over bytes 0..3 and 8..4095 (every byte but the checksum's own) does not match: a
     /// torn or damaged page.</summary>
     ChecksumFails,
 
@@ -49,22 +49,21 @@ internal enum PageCheck
     Unreadable,
 }
 
-/// <summary>The 32-byte header every page of a keyed store carries (2.2.1.4): kind, flags, entries, the CRC-32C checksum
+/// <summary>The 32-byte header every page of a keyed store carries: kind, flags, entries, the CRC-32C checksum
 /// of every other byte of the page, bytes 0..3 and 8..4095 (the one torn-page detector), the generation that last wrote
-/// the page, the page's own number and the next page of its chain. (The first draft of 2.2.1.4 checksummed bytes 8..4095
-/// only, which left the kind, flags and entry count unprotected: a flipped bit in a leaf's entry count passed the check and
-/// mis-sized the page. The layout golden flips every bit of every page kind.) One encoder (<see cref="Encode"/> + <see cref="Seal"/>) and one decoder (<see cref="Decode"/>
+/// the page, the page's own number and the next page of its chain. The checksum covers the kind, flags and entry count:
+/// without that a flipped bit in a leaf's entry count would pass the check and mis-size the page. The layout golden test
+/// flips every bit of every page kind. One encoder (<see cref="Encode"/> + <see cref="Seal"/>) and one decoder (<see cref="Decode"/>
 /// + <see cref="Check"/>). A tree page's <see cref="Marks"/> (bytes 24..27) are its tree's high-water marks on the tree's
 /// root and zeros on every other page; bytes 28..31 are reserved, 0.</summary>
 internal readonly record struct PageHeader(PageKind Kind, byte Flags, ushort Entries, ulong Generation, uint Self, uint Next,
     TreeMarks Marks = default)
 {
-    /// <summary>The PAGE SIZE, A WIRE VALUE (2.2.1.3 decision 2): every page offset, every checksum and
-    /// every body of every keyed store file ever written is laid out at it, so changing it makes each existing store
-    /// fail its checksums ('30') or read as foreign ('39'). It is the host's I/O block and the size the costs of 2.2.1.2
-    /// were measured at, and it is written here as the literal it is on disk. It is not the §2023:12.4.5.14.3 GR1 input-output
-    /// area (<c>IoAreaSizing.InputOutputAreaBytes</c>, docs/conformance DOC-A.1-164), an implementor tunable it once
-    /// aliased: retuning the area must never move a page.</summary>
+    /// <summary>The page size, a wire value: every page offset, every checksum and every body of every keyed store file
+    /// ever written is laid out at it, so changing it makes each existing store fail its checksums ('30') or read as
+    /// foreign ('39'). It is the host's I/O block size, and it is written here as the literal it is on disk. It is not the
+    /// §2023:12.4.5.14.3 GR1 input-output area (<c>IoAreaSizing.InputOutputAreaBytes</c>, docs/conformance DOC-A.1-164),
+    /// an implementor tunable: retuning the area must never move a page.</summary>
     public const int PageSize = 4096;
 
     /// <summary>The header's size; the body starts here.</summary>
@@ -118,7 +117,7 @@ internal readonly record struct PageHeader(PageKind Kind, byte Flags, ushort Ent
         BinaryPrimitives.ReadUInt32LittleEndian(page[NextOffset..]),
         new TreeMarks(BinaryPrimitives.ReadUInt16LittleEndian(page[DeficitOffset..]), BinaryPrimitives.ReadUInt16LittleEndian(page[OverhangOffset..])));
 
-    /// <summary>2.2.1.6 R3's verification of <paramref name="page"/>, read from page number <paramref name="self"/>
+    /// <summary>The stamped-read verification of <paramref name="page"/>, read from page number <paramref name="self"/>
     /// through a pointer stamped <paramref name="stamp"/>.</summary>
     public static PageCheck Check(ReadOnlySpan<byte> page, uint self, ulong stamp)
     {

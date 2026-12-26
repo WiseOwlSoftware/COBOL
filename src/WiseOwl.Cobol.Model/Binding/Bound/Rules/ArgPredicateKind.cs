@@ -4,8 +4,8 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
 /// <summary>The kinds of per-position predicate a §15.x.3 argument rule states beyond the operand's class
-/// (five predicate kinds are more than the class column can carry; four are
-/// per-position and live here, the fifth is <see cref="CrossArgRule"/>).</summary>
+/// (more than the class column can carry). The per-position predicates are the members here;
+/// the rules about the argument list as a whole are <see cref="CrossArgRule"/>.</summary>
 public enum ArgPredicateKind
 {
     /// <summary>"shall be at least N character positions in length" (§2023:15.57.3 AR1 / §2023:15.97.3 AR1 / §2023:15.78.3 AR1's
@@ -39,13 +39,13 @@ public enum ArgPredicateKind
     /// §2023:15.72.3 AR1): a group whose TYPE is STRONG (<c>StrongTypeModel.IsStrongGroup</c>); §2023:15.3 AR2 treats
     /// every OTHER strongly-typed group as an alphanumeric argument, which is why this cannot be a class.</summary>
     NotStrongGroup,
-    /// <summary>"shall be of CATEGORY alphanumeric or national" (§2023:15.68.3 AR1 and, through §2023:15.94.3 AR1,
+    /// <summary>"shall be of category alphanumeric or national" (§2023:15.68.3 AR1 and, through §2023:15.94.3 AR1,
     /// TEST-NUMVAL-C; §2023:15.67.3 AR1 / §2023:15.69.3 AR1 say "an alphanumeric or national … data item", which §2023:8.5.2.1's
     /// closing sentence and §2023:8.5.2.3 GR4 / §2023:8.5.2.10 GR4, "Such an item is referred to as an alphanumeric [a
     /// national] data item", each item listed being of that category, read as the category), the
     /// finer axis under the position's class kind. Table 2 puts the edited categories
     /// (numeric-edited, alphanumeric-edited, national-edited) in class alphanumeric or national, so the class kind
-    /// admits them; a CATEGORY-worded rule does not. Declared per POSITION beside the class kind, never as a
+    /// admits them; a category-worded rule does not. Declared per position beside the class kind, never as a
     /// second kind: the class set is the same for the category-worded and the class-worded rows (TEST-NUMVAL's
     /// "a data item of class alphanumeric or national", §2023:15.93.3 AR1), and only this predicate tells them apart.</summary>
     CharacterCategory,

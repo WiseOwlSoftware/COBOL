@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// lock directory, its holders and its entry mutex, the removal of a file and the sync of a directory) made instance-scoped
 /// on the run unit (<see cref="FileRegistry.Medium"/>), exactly as <c>Store.RunUnitPageMedium</c> is the production
 /// <c>Store.IPageMedium</c> of the keyed store.
-/// <para>Why a seam. The journal's five write-ahead rules (2.2.2.5) are promises about what a process death, a refused write
+/// <para>Why a seam. The journal's five write-ahead rules are promises about what a process death, a refused write
 /// or sync, and a power loss leave on the medium, at every operation. The executable model
 /// (<c>scripts/models/sequential_journal_model.py</c>) holds the protocol; this seam lets the same rows run over real bytes,
 /// framings and checksums: the test medium logs every operation, refuses the n-th, dies at it, or loses every write not

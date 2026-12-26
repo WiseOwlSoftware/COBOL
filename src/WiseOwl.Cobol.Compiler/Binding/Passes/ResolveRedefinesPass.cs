@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The ResolveRedefines pass: row 13 of the per-unit resolve pipeline (SignResolved to SignResolved).
+/// The ResolveRedefines pass of the per-unit resolve pipeline (SignResolved to SignResolved).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -16,9 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// overlay out: SR1 (position in the entry, <c>ScreenLeadingClausePosition</c>, EntryClausePlacement, beside
 /// its §2023:13.16.3 SR4 TYPEDEF twin), SR2 (identical level-numbers), SR3 (not a level-1 file-section entry),
 /// SR8 (the size screen, in bits, with its level-1-without-EXTERNAL exception), SR10 (no entry that defines new
-/// storage between data-name-2 and the subject), SR13 (data-name-2 is no CONSTANT RECORD) and SR15 (alignment). The clause-placement table had named <c>ResolveRedefines</c> as the home of the
-/// "level and position rules" and nothing was there: data-name-2 was found by name alone, so a 77 and an 01 were
-/// interchangeable and the SR8 comment assumed SR3.
+/// storage between data-name-2 and the subject), SR13 (data-name-2 is no CONSTANT RECORD) and SR15 (alignment).
 /// </para>
 /// </remarks>
 internal sealed class ResolveRedefinesPass : IBindPass
@@ -53,9 +51,9 @@ internal sealed class ResolveRedefinesPass : IBindPass
     public void Run(DataBinder binder)
     {
         // The composed forest, but only written entries are asked. A TYPEDEF template is off Roots, so
-        // the roots-only walk never reached a redefiner inside a type declaration: `01 T TYPEDEF. 05 A PIC X.
-        // 05 B REDEFINES A PIC X(2).` compiled clean unless some entry said TYPE T, and then the screens ran on the
-        // clone. Every clone is resolved (its target feeds the layout), but the rules are about what the programmer
+        // a roots-only walk would never reach a redefiner inside a type declaration: `01 T TYPEDEF. 05 A PIC X.
+        // 05 B REDEFINES A PIC X(2).` would compile clean unless some entry said TYPE T, and then the screens would run
+        // on the clone. Every clone is resolved (its target feeds the layout), but the rules are about what the programmer
         // wrote, so only an entry that is no clone (ClonedFrom null) is screened: a type is diagnosed once, at its
         // declaration, used or not. A template's own level-01 entry stays out (it has no siblings to redefine).
         foreach (var item in binder.Forests.CompositionForest())
@@ -67,7 +65,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
                 // subject's siblings, a method redefiner's own section, or the unit's roots. SR10's screen asks it again below.
                 // The link is made before any item is measured (LinkRedefinitionsPass): data-name-2
                 // is the original definition among the same-named entries that precede the subject (§2023:13.18.44.3
-                // SR7, SR10 and NOTE 1's "required placement"): `05 A. 05 A REDEFINES A. 05 C REDEFINES A.` names the FIRST A. The
+                // SR7, SR10 and NOTE 1's "required placement"): `05 A. 05 A REDEFINES A. 05 C REDEFINES A.` names the first A. The
                 // link also reports and clears every clause whose data-name-2 it finds nowhere, so
                 // this pass screens a linked pair only.
                 var scope = LinkRedefinitionsPass.RedefinitionScopeOf(binder, item);
@@ -87,7 +85,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
                     binder.Edition.Error(DiagnosticArms.AnyLengthRedefinedItem.RedefinedItemDescribedAnyLengthClause, item.DisplayName,
                         tname);
                 // §2023:13.18.44.3 SR1-SR3, SR8, SR10, SR13, SR15: the entry-level rules over the resolved pair
-                // (Passes/ResolveRedefinesPass.cs). SR8 is one of them,
+                // (ScreenRedefinesEntry below). SR8 is one of them,
                 // and SR10 (no entry defining new storage between the pair) is asked over the same scope.
                 if (written && item.RedefinesTarget is { } entryTarget) ScreenRedefinesEntry(binder, item, entryTarget, scope);
             }
@@ -275,7 +273,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // defines none of its own) or breaks the rule: `05 A PIC X(2). 05 C PIC X. 05 B REDEFINES A` reaches past C. The
         // overlay layout (ClassifyRedefinesClasses) tolerates the gap, which is why nothing else could see it. A
         // compiler temporary is no entry of the program, and at top level only the roots of the subject's own section
-        // lie between the pair (ResolveRedefines picked data-name-2 among exactly those).
+        // lie between the pair (LinkRedefinitionsPass picked data-name-2 among exactly those).
         if (FirstInterveningStorage(item, target, scope) is { } between)
             binder.Edition.Error(DiagnosticArms.RedefinesEntryRule.EntryBetweenThemDefinesNewStorage, name, tname, between.DisplayName);
 

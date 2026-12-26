@@ -65,7 +65,7 @@ internal static class ReplacingMatcher
     /// specified on a debugging line", §1985:XII.2.4 GR9), and otherwise it is what pseudo-text-2 wrote: a debugging line of
     /// pseudo-text-2 stays a debugging line, for COPY and REPLACE alike and at every edition ("only those text words that are
     /// specified on debugging lines where the debugging line is within pseudo-text-2 appear on debugging lines in the resultant
-    /// program", §1985:XII.2.4 GR9; §2002:7.1.2.3 GR13). ⚖ For COBOL-85's REPLACE the text is OPEN: its GR11,
+    /// program", §1985:XII.2.4 GR9; §2002:7.1.2.3 GR13). For COBOL-85's REPLACE the text is open: its GR11,
     /// "the indicator area of the introduced lines contains the same character as the line on which the text being replaced
     /// begins" (§1985:XII.3.4 GR11), can be read to give such a line the replaced line's indicator
     /// or, as the same sentence must be read in COPY beside GR9 (§1985:XII.2.4 GR11), to speak only of the additional lines a
@@ -114,8 +114,8 @@ internal static class ReplacingMatcher
     /// its own line's indicator. <paramref name="edition"/> decides whether the resultant text is laid out in fixed-form
     /// lines (<see cref="EditionInfo.ReplacedTextIsLaidOutInFixedForm"/>), which is when the COBOL-85 rules of introduced
     /// lines and continued literals apply.</para>
-    /// <para><paramref name="substituted"/>, when given, names the offsets of the words step 2b of text manipulation
-    /// substituted before REPLACE runs, the FROM operands of constant entries (<see cref="ConstantEntryFromPhrase"/>):
+    /// <para><paramref name="substituted"/>, when given, names the offsets of the words that step 2 b) of text manipulation
+    /// (§2023:7.2.1) substituted before REPLACE runs, the FROM operands of constant entries (<see cref="ConstantEntryFromPhrase"/>):
     /// no operand matches one, whole or partial. COPY's replacing actions run in step 2 itself and pass none.</para>
     /// <para><paramref name="onMatch"/>, when given, is told the offset in <paramref name="mapped"/> at which each match begins
     /// (the source listing's record of a changed line); a compilation without a listing passes
@@ -312,8 +312,7 @@ internal static class ReplacingMatcher
 
     /// <summary>The offset into the program-text area (position 8 is offset 0) of the character written at <paramref name="at"/>,
     /// every tab expanded: what area A and the room before margin R are measured in. The file's physical column counts a tab
-    /// as one position, so it is never the offset (which shares its root with
-    /// <see cref="ReferenceFormatMap.PlacementAt"/>'s caller). A text <paramref name="formats"/> does not hold is read
+    /// as one position, so it is never the offset. A text <paramref name="formats"/> does not hold is read
     /// as written.</summary>
     internal static int ProgramTextOffsetAt(IReadOnlyDictionary<string, ReferenceFormatMap>? formats, SourceLocation at)
         => formats is not null && formats.TryGetValue(at.FileName, out var map)

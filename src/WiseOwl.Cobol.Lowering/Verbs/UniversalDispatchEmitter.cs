@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// The activated half of the universal INVOKE (D10/D-U2/D-U4; the object-oriented units family): a class half's <c>__CobolInvoke</c> override and the method descriptions it asks
+/// The activated half of the universal INVOKE (the object-oriented units family): a class half's <c>__CobolInvoke</c> override and the method descriptions it asks
 /// the run-time relations of, as nodes. Its activating twin is <see cref="UniversalObjectEmitter"/>, which boxes each argument in its own canonical form; this half unboxes each box
 /// into the formal's crossing form and re-boxes what the method stores, by the same descriptor-decided box forms: every box holds the
 /// form in which the item crosses a method boundary (<see cref="OoSignatureNodes.CrossingType"/>), a group's its image or carrier (<see cref="UniversalGroupCarried"/>). One instance per
@@ -26,14 +26,14 @@ internal sealed class UniversalDispatchEmitter(EmitContext ctx, DerivationFrame 
     private static readonly EmitType Capacities = new ArrayType(RuntimeRefs.Types.LiteralCapacity);
     private static readonly EmitType NullableProfile = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.NumProfile]);
 
-    /// <summary>The class's <c>__CobolInvoke</c> override and the descriptions it reads (D10/D-U2/D-U4): a switch over the names this type answers
+    /// <summary>The class's <c>__CobolInvoke</c> override and the descriptions it reads: a switch over the names this type answers
     /// (<see cref="UniversalCasesOf"/>), keyed by each
     /// method's externalized name (<see cref="OoMethodSymbol.DispatchKey"/>), each section asking the methods of the name in the order §2023:9.3.6 inspects their classes. A name
     /// that is absent, or whose methods do not match, falls out of the switch into
     /// <c>base.__CobolInvoke</c>, the inherited class's search, and the CobolObject root raises EC-OO-METHOD (§2023:9.3.6 6); GR7 b)). Every argument of a universal INVOKE is passed
     /// by reference (§2023:14.9.23.3 SR6) and so is an exact match, so the first method that matches is the one resolution binds (<see cref="MethodRoster.Resolve"/>). Each case asks the run-time
     /// relations (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/>) of the caller's <see cref="ActivationDescription"/>s and the
-    /// method's, which are <c>static readonly</c> fields of the type (<see cref="CobolInvokeCase"/>). Box forms are canonical by description (D-U6a, never by either side's
+    /// method's, which are <c>static readonly</c> fields of the type (<see cref="CobolInvokeCase"/>). Box forms are canonical by description (never by either side's
     /// StoreAsImage): a string-carried item → string; a zoned numeric → its display image string (bridged by the FormatDisplay/StoreDisplay overload pair); another numeric → the
     /// native value; an object reference → the reference; a variable-length group → its carrier; a strong group with no image → its leaf vector. A type that answers no name
     /// declares no override.</summary>
@@ -93,7 +93,7 @@ internal sealed class UniversalDispatchEmitter(EmitContext ctx, DerivationFrame 
                     section.Add(b.Return(null));
                 }
             }
-            // The case label is the METHOD's dispatch key: §2023:8.3.2.2 1) maps a universal INVOKE's method-name "to the externalized name of the method to be invoked", which is
+            // The case label is the method's dispatch key: §2023:8.3.2.2 1) maps a universal INVOKE's method-name "to the externalized name of the method to be invoked", which is
             // the roster key the typed path resolves by, never the declared METHOD-ID word, which an AS phrase replaces.
             sections.Add(b.Stamp(new StringSwitchSection([b.Stamp(new ConstantCase(b.Constant(Str, search.Key)))], b.Block(section.ToImmutable()))));
         }
@@ -155,12 +155,12 @@ internal sealed class UniversalDispatchEmitter(EmitContext ctx, DerivationFrame 
     /// the arm leaves the switch for the inherited class's search, and when no class matches, §2023:9.3.6 6) sets EC-OO-METHOD.</para>
     /// <para><b>GR7 c), the bound method's conformance.</b> "neither a formal parameter nor the returning item in the invoked method shall be described with the ANY LENGTH clause,
     /// and the rules for conformance specified in 14.8.2 … and 14.8.3 … apply", <see cref="ArgumentConformance.ParameterViolation"/> and
-    /// <see cref="ReturningConformance.ReturningViolation"/>, raised as EC-OO-UNIVERSAL; the ANY LENGTH ban, a ban on the METHOD's description
-    /// rather than a relation of a pair, is an unconditional stop for such a method (the typed lane asks the same two relations at compile time, and the ban does not
-    /// govern it). The runtime's <see cref="UniversalInvocation.Binds"/> asks both, by the edition of the element that contains the INVOKE.</para>
-    /// <para>A GROUP formal whose argument has another shape the relations admitted, a smaller formal (§2023:14.8.2.2 rule 1's prefix) or a fixed / variable-length pair
+    /// <see cref="ReturningConformance.ReturningViolation"/>, raised as EC-OO-UNIVERSAL; the ANY LENGTH ban, a ban on the method's description
+    /// rather than a relation of a pair, is an unconditional stop for such a method (the typed INVOKE path asks the same two relations at compile time, and the ban does not
+    /// govern it). The runtime's <see cref="WiseOwl.Cobol.Runtime.UniversalInvocation.Binds"/> asks both, by the edition of the element that contains the INVOKE.</para>
+    /// <para>A group formal whose argument has another shape the relations admitted, a smaller formal (§2023:14.8.2.2 rule 1's prefix) or a fixed / variable-length pair
     /// (§2023:8.5.1.12), is carried by <see cref="UniversalGroupCarrier"/>, which the RETURNING delivery uses too.</para>
-    /// <para>an arm of a SEARCH of several CLR members serves typed invocations too (<see cref="UniversalObjectEmitter.EmitInvokeByName"/>; <see cref="WiseOwl.Cobol.Runtime.UniversalInvocation.BindsOneOfSeveral"/>), which can pass an
+    /// <para>An arm of a search over several CLR members serves typed invocations too (<see cref="UniversalObjectEmitter.EmitInvokeByName"/>; <see cref="WiseOwl.Cobol.Runtime.UniversalInvocation.BindsOneOfSeveral"/>), which can pass an
     /// argument by content or by value, meet an ANY LENGTH item, and receive the result by a MOVE.</para></summary>
     private ImmutableArray<EmitStmt> CobolInvokeCase(UniversalInvocation u, string cobolName, OoMethodSymbol m, int c, MethodSearchByName search)
     {
@@ -218,7 +218,7 @@ internal sealed class UniversalDispatchEmitter(EmitContext ctx, DerivationFrame 
             arm.Add(b.Commented(b.LocalDecl(omitted, i < minArgs ? argOmitted : b.Logical(LogicalOp.OrElse, b.Binary(BinaryOp.LessOrEqual, u.Count, u.Constant(i)), argOmitted)),
                 "§2023:14.9.23.4 GR9"));
             var crossing = OoSignatureNodes.FormalCrossingType(fi);
-            // BY NAME, an alphanumeric elementary formal can be handed a GROUP (§2002:14.7.1.1: "that argument or the formal parameter ... shall be an alphanumeric group item or
+            // An invocation by name can hand an alphanumeric elementary formal a group (§2002:14.7.1.1: "that argument or the formal parameter ... shall be an alphanumeric group item or
             // an elementary item of category alphanumeric, and the formal parameter shall be described with the same number or a smaller number of bytes as the corresponding
             // argument"): it sees the argument's leading positions and stores back over only those (§2023:14.2.3 GR8's shared storage area), the fixed-image carrier a smaller
             // group formal takes. A §2023:9.3.6 match hands it an argument of its own length, which the same carrier sees whole.
@@ -227,7 +227,7 @@ internal sealed class UniversalDispatchEmitter(EmitContext ctx, DerivationFrame 
             EmitExpr unbox, rebox;
             if (carried is { } variable)
             {
-                // A GROUP formal's write-back is a view over storage (ManagedPointer.OverStorage): the method's fresh area hands it the receiving references made through the formal
+                // A group formal's write-back is a view over storage (ManagedPointer.OverStorage): the method's fresh area hands it the receiving references made through the formal
                 // (__r), so a store past the capacity of the argument's dynamic-capacity table creates the occurrence whatever image it stored (§2023:8.5.1.9.3).
                 unbox = b.Call(variable ? RuntimeRefs.UniversalGroupCarrier.VariableCarrier : RuntimeRefs.UniversalGroupCarrier.FixedImage, null, u.ArgValue(i), u.ArgDescription(i), u.Case(c, i));
                 rebox = b.Call(variable ? RuntimeRefs.UniversalGroupCarrier.WriteBackVariable : RuntimeRefs.UniversalGroupCarrier.WriteBackFixed, null, u.ArgValue(i), u.ArgDescription(i),
@@ -313,7 +313,7 @@ internal sealed class UniversalDispatchEmitter(EmitContext ctx, DerivationFrame 
             Visibility.Public, b.Block(Closures.Body([name], body)), [])) with { Slot = MethodSlot.Override, Overridden = overridden };
     }
 
-    /// <summary>Whether an elementary formal opposite which §2002:14.7.1.1 admits an alphanumeric group argument: an item of
+    /// <summary>Whether <paramref name="item"/> is an elementary formal opposite which §2002:14.7.1.1 admits an alphanumeric group argument: an item of
     /// category alphanumeric (§2002:14.7.1.1: "an elementary item of category alphanumeric"), the JUSTIFIED clause included
     /// (it governs only what a MOVE stores into the formal, never which of the argument's positions the formal shares) with
     /// no editing (alphanumeric-edited is another category) and no ANY LENGTH and no DYNAMIC LENGTH (that formal's length is the argument's, so it

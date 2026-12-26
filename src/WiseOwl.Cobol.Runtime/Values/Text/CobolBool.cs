@@ -8,20 +8,19 @@ namespace WiseOwl.Cobol.Runtime;
 /// COBOL boolean-expression value semantics over the D-B1 '0'/'1' character representation (ISO/IEC 1989:2023
 /// §2023:8.8.2 boolean expressions; §2023:8.7.2 the operators B-AND / B-OR / B-XOR / B-NOT). A boolean value is a string of
 /// '0'/'1' positions (the same substrate <see cref="CobolString"/> stores category-boolean items on, D-B1), so
-/// these operators combine two such strings positionwise. This is the runtime half of Phase-4 track (a)
-/// increment 2 (the boolean operators leg); category-boolean DATA (MOVE / compare / VALUE) rides
-/// <see cref="CobolString"/> with the boolean-zero pad.
+/// these operators combine two such strings positionwise. This is the runtime half of the boolean operators;
+/// category-boolean data (MOVE / compare / VALUE) rides <see cref="CobolString"/> with the boolean-zero pad.
 /// </summary>
 /// <remarks>
 /// <para><b>Length rules (§2023:8.8.2 GR9 / rule 10).</b> A binary operation combines its operands positionwise
 /// left-to-right, "without regard to usage"; when the operands differ in length the shorter is treated as
-/// extended on the RIGHT with boolean zeros, no error, no exception condition (rule 9). The result length is
+/// extended on the right with boolean zeros, no error, no exception condition (rule 9). The result length is
 /// the length of the larger operand referenced in that operation (rule 10; <see cref="Not"/> preserves its
 /// operand's length). Two zero-length operands combine to a zero-length result (NOTE 2).</para>
 /// <para><b>Content.</b> The operators combine per-position with the natural bit logic; a position outside
 /// {'0','1'} is undefined-result territory (§2023:14.6.13.2 GR1) and is treated as boolean zero here, which is
-/// what "the result of the reference is undefined" licenses while checking is OFF. Under checking the condition
-/// is raised at the sending READ instead, by <see cref="Sending"/>.</para>
+/// what "the result of the reference is undefined" licenses while checking is off. Under checking the condition
+/// is raised at the sending read instead, by <see cref="Sending"/>.</para>
 /// </remarks>
 [GeneratedCodeCallable]
 public static class CobolBool
@@ -42,7 +41,7 @@ public static class CobolBool
     /// <c>SendingRef</c>. The fixed-point twin is <see cref="NumericImage.ParseImageSending"/> and the float sibling
     /// (rule 3, EC-DATA-NOT-FINITE) is <see cref="CobolFloat.Sending(double)"/>; all three are always-emitted at
     /// their chokepoint, so a directive-free run pays one bool read and is byte-behaviour-identical.
-    /// <para>A ZERO-LENGTH operand is not incompatible even though its class condition is false (§2023:8.8.4.4.4 GR1):
+    /// <para>A zero-length operand is not incompatible even though its class condition is false (§2023:8.8.4.4.4 GR1):
     /// it has no content for the rule to call invalid, and §2023:14.6.13.2's closing paragraph says unreferenced
     /// content is not detected. Zero-length boolean operands are ordinary here (§2023:8.8.2 NOTE 2 combines two of
     /// them into a zero-length result) so raising on one would reject working programs.
@@ -92,7 +91,7 @@ public static class CobolBool
     /// times. Result length = the operand's length (rule 9). Example (Annex A Table A.2): <c>1100 B-SHIFT-L 3 = 0000</c>.</summary>
     [GeneratedCodeCallable]
     public static string ShiftLeft(string? v, long k) => Shift(v, k, circular: false, left: true);
-    /// <summary>Boolean shift RIGHT (ISO §2023:8.8.2 GR8, B-SHIFT-R): each position takes its immediate successor to
+    /// <summary>Boolean shift right (ISO §2023:8.8.2 GR8, B-SHIFT-R): each position takes its immediate successor to
     /// the left; the leftmost becomes boolean 0 and the original rightmost is discarded. <c>1100 B-SHIFT-R 3 = 0001</c>.</summary>
     [GeneratedCodeCallable]
     public static string ShiftRight(string? v, long k) => Shift(v, k, circular: false, left: false);
@@ -100,7 +99,7 @@ public static class CobolBool
     /// wraps into the rightmost position. <c>1100 B-SHIFT-LC 3 = 0110</c>.</summary>
     [GeneratedCodeCallable]
     public static string ShiftLeftCircular(string? v, long k) => Shift(v, k, circular: true, left: true);
-    /// <summary>Boolean circular shift RIGHT (ISO §2023:8.8.2 GR8, B-SHIFT-RC): a right rotation, the rightmost digit
+    /// <summary>Boolean circular shift right (ISO §2023:8.8.2 GR8, B-SHIFT-RC): a right rotation, the rightmost digit
     /// wraps into the leftmost position. <c>1100 B-SHIFT-RC 3 = 1001</c>.</summary>
     [GeneratedCodeCallable]
     public static string ShiftRightCircular(string? v, long k) => Shift(v, k, circular: true, left: false);
@@ -136,10 +135,10 @@ public static class CobolBool
         return edit.ToImage();
     }
 
-    /// <summary>⚖ Determination D-B5 (docs/conformance/3): the characters a boolean data item
+    /// <summary>Determination D-B5 (docs/conformance/3): the characters a boolean data item
     /// receives from a character sender. ISO §2023:14.6.8.6 transfers the data "after any necessary conversion, into the
     /// corresponding boolean positions of the receiving data item", §2023:3.21 makes a boolean character "the value zero
-    /// or one", and no rule converts any other character: the standard leaves it to the implementor (§2023:14.6.13.2 GR1)
+    /// or one", and no rule converts any other character: the standard leaves it to the implementor (§2023:14.6.13.2 GR1
     /// calls a later reference to such content undefined). This implementation converts each transferred character:
     /// <c>'1'</c> to boolean one and every other character (a <c>'0'</c>, a letter, a space) to boolean zero. It is
     /// the rule the boolean operators already apply to a position outside <c>{'0','1'}</c> (<see cref="Bit"/>) and

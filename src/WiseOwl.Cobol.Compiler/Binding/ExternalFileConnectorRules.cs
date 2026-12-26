@@ -36,7 +36,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 /// under strict, a warning under --permissive), the contract the continuity witnesses need: an 85 NIST program that
 /// violates the new rule (IC227A, two differently-named non-external FILE STATUS items) still compiles under permissive.</item>
 /// </list>
-/// <para>where two describers disagree and the run time can RAISE the condition, the run time answers. From COBOL-2023 a disagreement of two
+/// <para>Where two describers disagree and the run time can raise the condition, the run time answers. From COBOL-2023 a disagreement of two
 /// runtime elements is a fatal exception condition: which one, the one table of the run time says
 /// (<see cref="ExternalFileDescriptor.ConditionsOf"/>). "If checking is not enabled for a fatal exception condition and
 /// the exception condition is detected by the compiler, the implementor is not required to produce executable code"
@@ -46,7 +46,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 /// The compile-time reach is the group's source elements, its programs and its classes' OBJECT and FACTORY files (<see cref="ExternalDescribers"/>);
 /// cross-compilation sameness is the run time's
 /// (<c>ExternalTable</c>, EC-EXTERNAL-DATA-MISMATCH and EC-EXTERNAL-FILE-MISMATCH).
-/// <para>Every REPORT here is positioned: this is a group-level pass, so no walker has set the
+/// <para>Every report here is positioned: this is a group-level pass, so no walker has set the
 /// diagnostic cursor, and each report is made at the clause or entry it is about.</para>
 /// </summary>
 internal static class ExternalFileConnectorRules
@@ -115,7 +115,7 @@ internal static class ExternalFileConnectorRules
                 continue;
             }
 
-            // FILE STATUS (VCR 18, new in 2023): if ANY corresponding SELECT specifies FILE STATUS, ALL shall, each naming
+            // FILE STATUS (new in 2023): if any corresponding SELECT specifies FILE STATUS, all shall, each naming
             // the same corresponding external data item (§2023:12.4.5.3 GR1i).
             if (itemsShallBeExternal && conns.Any(f => f.FileStatusOperand is not null))
                 SameItem(edition, checks, ExternalFileItem.FileStatus, [.. conns.Where(f => !f.FileStatusRefused)], FileEntryIdentity.FileStatusRef, f => f.ClauseOrEntryAt(f.FileStatusAt),

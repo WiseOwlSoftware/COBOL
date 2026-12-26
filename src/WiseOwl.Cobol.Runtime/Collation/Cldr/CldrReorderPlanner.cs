@@ -13,8 +13,8 @@ internal readonly record struct CldrReorderPlan(Func<int, int> Permutation, Reor
 }
 
 /// <summary>
-/// The <c>[reorder …]</c> setting of a CLDR collation as a permutation of the reordering groups' TILES of the numbered
-/// primary scale (UTS #35 Part 5 "Collation Reordering"). A pure function of the base table's groups, the
+/// The <c>[reorder …]</c> setting of a CLDR collation as a permutation of the reordering groups' tiles (the block of
+/// consecutive values each group occupies) of the numbered primary scale (UTS #35 Part 5 "Collation Reordering"). A pure function of the base table's groups, the
 /// codes and the numbering's primary map; what it cannot honor it appends to the build's unsupported list.
 /// </summary>
 internal static class CldrReorderPlanner

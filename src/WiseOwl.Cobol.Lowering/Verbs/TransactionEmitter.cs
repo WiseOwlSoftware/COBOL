@@ -87,8 +87,8 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
 
     /// <summary>The clause's activation, in <c>__Activate</c> after the connectors are registered (§2023:12.4.6.3.4 GR5:
     /// "active when the runtime element in which it is contained has been activated"), at every activation: a later one of the same instance binds its local-storage
-    /// and its linkage items anew. GR3/GR4's EC-FLOW-APPLY-COMMIT is the ACTIVATING element's: the runtime raises it under the checking the activation boundary
-    /// latched from the CALL (<c>ExceptionEngine.ActivatorFlowApplyCommit</c>). The run unit keeps the element's two callbacks, each bound to this instance.
+    /// and its linkage items anew. GR3/GR4's EC-FLOW-APPLY-COMMIT is the activating element's: the runtime raises it under the checking the activation boundary
+    /// recorded from the CALL (<c>ExceptionEngine.ActivatorFlowApplyCommit</c>). The run unit keeps the element's two callbacks, each bound to this instance.
     /// An element with no clause has no statement.</summary>
     public IEnumerable<EmitStmt> EmitActivation()
     {
@@ -122,21 +122,22 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
 
     private static Comment Note(EmitBuilder b, string text, CommentPlacement placement = CommentPlacement.EndOfLine) => b.Stamp(new Comment(text, placement));
 
-    /// <summary>The COMMIT AND ROLLBACK STATEMENTS (§2023:14.9.7, §2023:14.9.36). The run unit commits or rolls back every active
-    /// clause (§2023:14.9.7.1). A file whose COMMIT or ROLLBACK the medium refuses, or which a ROLLBACK cannot open again, is told as an
-    /// input-output statement's unsuccessful status would be (docs/conformance/5, A.4.3): '30',
-    /// or the I-O status of that OPEN, in its I-O status and FILE STATUS item, and the status's EC-I-O condition through the file's exception processing, this element's USE
-    /// procedures for a file of its own clause (<see cref="BoundCommitRollback.Files"/>, which carry the statement's
-    /// (EC-I-O, file) checking), and for another element's file the condition under the checking a directive naming no
-    /// file (or, for a container's GLOBAL file this element can name, a directive naming it) enabled, else DOC-A.1-103's
-    /// termination when no declarative ran and no element gives it a FILE STATUS item,
-    /// with §2023:14.6.13.1.3 GR8's unconditional ROLLBACK where checking for the condition is not enabled, after the
-    /// declarative and before any transfer (the one rule, <c>SequentialIoEmitter.Item8Applies</c>). The executing
-    /// element's format 1 USE procedures apply to another element's refused file as they do to any input-output
+    /// <summary>The COMMIT and ROLLBACK statements (§2023:14.9.7, §2023:14.9.36). The run unit commits or rolls back every active
+    /// clause (§2023:14.9.7.1).
+    /// <para>A file whose COMMIT or ROLLBACK the medium refuses, or which a ROLLBACK cannot open again, is reported the way an
+    /// input-output statement's unsuccessful status is (docs/conformance/5, A.4.3): '30', or the I-O status of that OPEN, goes to
+    /// its I-O status and FILE STATUS item, and the status's EC-I-O condition goes through the file's exception processing.</para>
+    /// <para>For a file of this element's own clause, that is this element's USE procedures (<see cref="BoundCommitRollback.Files"/>,
+    /// which carry the statement's (EC-I-O, file) checking). For another element's file, the condition is raised under the checking
+    /// that a directive naming no file enabled (or, for a container's GLOBAL file this element can name, a directive naming it).
+    /// DOC-A.1-103's termination follows when no declarative ran and no element gives the file a FILE STATUS item.</para>
+    /// <para>Where checking for the condition is not enabled, §2023:14.6.13.1.3 GR8's unconditional ROLLBACK is performed after the
+    /// declarative and before any transfer (the one rule, <c>SequentialIoEmitter.Item8Applies</c>).</para>
+    /// <para>The executing element's format 1 USE procedures apply to another element's refused file as they do to any input-output
     /// statement's file, with or without checking (§2023:14.9.49.4 GR4, GR6 a)-e)): the file-name tier when the element names
     /// the file (a containing element's GLOBAL file) and the open-mode tier by the file's open mode
-    /// (<c>SequentialIoEmitter.EmitForeignFileIoCheck</c>), which it keeps until the statement ends when the ROLLBACK closed it (the
-    /// OPEN and CLOSE statements' scope, <c>OpenModeMachine</c>).</summary>
+    /// (<c>SequentialIoEmitter.EmitForeignFileIoCheck</c>). When the ROLLBACK closed the file, that open mode is kept until the
+    /// statement ends (the OPEN and CLOSE statements' scope, <c>OpenModeMachine</c>).</para></summary>
     public ImmutableArray<EmitStmt> EmitStatement(BoundCommitRollback n)
     {
         var tree = ctx.Tree!;

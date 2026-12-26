@@ -5,7 +5,6 @@ namespace WiseOwl.Cobol.Listing;
 
 /// <summary>The data map and the file map: a view of the compiler's symbol table, every name the
 /// data division declared with what the compiler decided for it.</summary>
-/// <remarks>Step 6 of the design's section 11.</remarks>
 /// <param name="Items">Every data description entry, condition-name, index-name, constant-name, report-name and cd-name of every
 /// program, class, method and interface, in the order written: FILLER entries, INDEXED BY index-names, named CAPACITY registers,
 /// constants, type declarations, level-66 and level-88 entries, the report group description entries of each report and the

@@ -95,8 +95,8 @@ internal sealed class ReleaseReturnEmitter(EmitContext ctx, SequentialIoEmitter 
 
     /// <summary>Does this SD record GROUP hold a managed-slot leaf (<see cref="SlotWindow.MembersOf"/>): the question that
     /// sends a record through the store as its transfer image beside its leaf vector? Asked of the slot
-    /// leaves and never of <see cref="ImageCapability.extension(DataItem).IsImageCapable"/>, so a group whose image later reads back (the message-tag
-    /// image of DESIGN-message-control §4.4) still carries its slots rather than lose them through a FromImage that skips
+    /// leaves and never of <see cref="ImageCapability.extension(DataItem).IsImageCapable"/>, so a group whose image reads back (such as through a message-tag
+    /// image) still carries its slots rather than lose them through a FromImage that skips
     /// their positions. An elementary pointer-class record is out of line and has no image at all (D-FRA), so it is no case.</summary>
     public static bool HoldsSlots(DataItem record) => record.IsGroup && SlotWindow.MembersOf(record).Any();
 

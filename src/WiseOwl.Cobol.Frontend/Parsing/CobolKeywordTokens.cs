@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// EQUATE/SUBSTITUTE, keyword→IDENTIFIER for UNDEFINE/SUBSTITUTE) and for the compiler's SR3/SR4 category
 /// validation. Intrinsic function names are not here: they are IDENTIFIERs (see <c>IntrinsicCatalog</c>), a
 /// separate category.
-/// <para><b>Not every reserved word is a literal lexer token, AND ASSUMING so loses words silently.</b> A map built
+/// <para><b>Not every reserved word is a literal lexer token, and assuming so loses words silently.</b> A map built
 /// from <see cref="Antlr4.Runtime.IVocabulary.GetLiteralName"/> alone misses words: measured against ISO §2023:8.9 ∪ §2023:8.10 (552
 /// words), that walk reaches 447: <b>17 words are lexed as a keyword token yet have no literal NAME</b>, because
 /// ANTLR publishes a literal name only for a token defined by exactly one literal, a multi-spelling rule
@@ -83,7 +83,7 @@ public static class CobolKeywordTokens
     /// Ask the lexer what it makes of <paramref name="word"/> standing alone: the type of the single token it
     /// produces, or 0 when the word is not a keyword token. This is what reaches a keyword whose lexer rule
     /// carries several spellings (<c>PIC : 'PICTURE' | 'PIC'</c>) and therefore publishes no literal
-    /// name for the vocabulary walk to find: the alternative was a hand-maintained list of such rules, which is
+    /// name for the vocabulary walk to find: the alternative, a hand-maintained list of such rules, is
     /// exactly the shape that rots.
     /// <para>Conditions for an answer to count, all checked: the lexer consumed the whole word as one
     /// default-channel token, reported no error, and produced something other than <c>IDENTIFIER</c>. Anything

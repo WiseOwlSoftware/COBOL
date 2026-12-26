@@ -22,10 +22,10 @@ internal sealed class ActivationReturnEmitter(EmitContext ctx, EcState ecState, 
     private EmitBuilder B => Tree.Builder;
 
     /// <summary>The activating statement's tail, once for every activation: what the activator does when the activation has returned and its RETURNING item is delivered, in
-    /// the one order the standard gives it, the propagation pickup (<see cref="PropagationPickup"/>), THEN §2023:14.9.40.4 GR17's question. A <c>GOBACK … RAISING</c> condition
+    /// the one order the standard gives it, the propagation pickup (<see cref="PropagationPickup"/>), then §2023:14.9.40.4 GR17's question. A <c>GOBACK … RAISING</c> condition
     /// is raised in the activating element "after the result, if any, of the activated element is returned" (§2023:14.9.18.4 GR1b); a USE procedure of the activated element that
     /// ended in EXIT PROGRAM / GOBACK while a format 1 SORT whose range activated it is active terminates that SORT (§2023:14.9.40.4 GR17), and the termination unwinds the rest
-    /// of the range, so it comes last. The CALL lane and the INVOKE lane (every <c>InvokeEmitter</c> form) both end here. The request is taken before the pickup and acted on after
+    /// of the range, so it comes last. CALL and INVOKE (every <c>InvokeEmitter</c> form) both end here. The request is taken before the pickup and acted on after
     /// it: the pickup can run the activator's own USE procedure, which may activate again, and that nested activation's tail would otherwise consume this activation's request.
     /// The GR17 question is unconditional: the activated element can be another compilation group's.</summary>
     /// <returns>The tail's statements; <paramref name="raised"/> is <see cref="PropagationPickup"/>'s raised flag.</returns>
@@ -53,7 +53,7 @@ internal sealed class ActivationReturnEmitter(EmitContext ctx, EcState ecState, 
     /// set as the current exception object here and dispatched to USE AFTER EXCEPTION OBJECT (GR14); one no declarative took is re-propagated under <c>&gt;&gt;PROPAGATE ON</c>
     /// (item 3), else becomes the named EC-OO-EXCEPTION (item 4), which the named arm raises only if its checking is enabled here. A named condition is raised iff the activator's
     /// checking state (<paramref name="site"/>'s <see cref="WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile"/>) enables it, then the Format-3 selection runs over the
-    /// DYNAMIC name, honoring RESUME, with the propagated fatal flag gating the default. Emitted only in a group that uses the EC machinery (<c>EcState.Active</c>).</summary>
+    /// run-time name, honoring RESUME, with the propagated fatal flag gating the default. Emitted only in a group that uses the EC machinery (<c>EcState.Active</c>).</summary>
     /// <returns>The pickup's statements. <paramref name="raised"/>: with <paramref name="reportRaised"/>, the <c>bool</c> local that is true once a propagated condition was
     /// raised here, the §2023:14.9.4.4 GR3i "propagated" test the CALL's NOT ON EXCEPTION phrase keys on. Null when no pickup is emitted or no caller asked.</returns>
     private ImmutableArray<EmitStmt> PropagationPickup(IProfiledStatement site, bool reportRaised, out Local? raised)

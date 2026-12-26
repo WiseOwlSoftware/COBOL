@@ -16,9 +16,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 /// </list>
 /// Annex D.32 states the equivalence in normative-adjacent words ("<c>SET CONTENT OF numeric-item TO
 /// FARTHEST-FROM-ZERO</c> … That result is the same as that which might be obtained with the statement <c>MOVE
-/// HIGHEST-ALGEBRAIC (numeric-item) TO numeric-item</c>") so a second copy of this arithmetic is a rule written
-/// down twice, and the two copies would disagree the first time a usage's capacity discipline changed
-/// (feedback_one_rule_one_place).
+/// HIGHEST-ALGEBRAIC (numeric-item) TO numeric-item</c>") so a second copy of this arithmetic would be a rule written
+/// down twice, and the two copies would disagree as soon as a usage's capacity discipline changed.
 /// <para>What this does not do. The two surfaces have different screens and each keeps its own: §2023:15.43.3 /
 /// §2023:15.58.3 / §2023:15.83.3 AR1's data-item/category rules and r2/r3's arithmetic-mode usage bars, plus the §15.x.4 r1
 /// well-formedness test, belong to the intrinsics; §2023:14.9.39.3 SR31/SR32 belong to the statement. This is the
@@ -143,13 +142,12 @@ internal static class AlgebraicRanges
     /// largest page size that item can hold, its all-nines. The data-name is read from its resolved item
     /// (<see cref="LinageOperand.Item"/>, qualified per §2023:8.4.2.2), never re-looked-up by its bare
     /// name.</item>
-    /// <item>LINE-COUNTER / PAGE-COUNTER, the standard gives no size and no usage, so the owner's latitude order
-    /// takes GnuCOBOL's: an unsigned 32-bit binary integer (<c>CB_USAGE_UNSIGNED_INT</c>,
-    /// cobc/tree.c <c>build_report</c>), capacity 4,294,967,295 (docs/conformance/3, "the counter
-    /// registers' declared description"). It is <see cref="PicInfo.ReportCounterItem"/>, read here and nowhere
-    /// else.</item>
+    /// <item>LINE-COUNTER / PAGE-COUNTER, the standard gives no size and no usage, so WiseOwl COBOL takes
+    /// GnuCOBOL's: an unsigned 32-bit binary integer (<c>CB_USAGE_UNSIGNED_INT</c>,
+    /// cobc/tree.c <c>build_report</c>), capacity 4,294,967,295 (docs/conformance, D-COUNTER-REGISTERS).
+    /// It is <see cref="PicInfo.ReportCounterItem"/>, read here and nowhere else.</item>
     /// </list>
-    /// the one statement of the registers' description: the §2023:15.43/§2023:15.58/§2023:15.83 algebraic folds, the §2023:8.8.4.4.4
+    /// This is the one statement of the registers' description: the §2023:15.43/§2023:15.58/§2023:15.83 algebraic folds, the §2023:8.8.4.4.4
     /// GR3 g)/l)/m) class conditions, the character image, the LENGTH / BYTE-LENGTH folds and the usage screens
     /// (STRING / UNSTRING / the §2023:8.8.4.2.5 relation) all ask <see cref="DescribeCounter"/>, so a HIGHEST-ALGEBRAIC of
     /// the register, an <c>IS FARTHEST-FROM-ZERO</c> test of it and its DISPLAY image cannot describe three
@@ -242,13 +240,13 @@ internal static class AlgebraicRanges
     /// fraction is carried because a scale-0 temp would truncate, turning a legal non-integer result into a
     /// different value. 9 is also the working scale an intrinsic renders at when no receiver widens it
     /// (<c>ReceiverContext</c>).</para>
-    /// <para>it is the NOMINAL returned-value item (DOC-A.1-92: the extremes IN-ARITHMETIC-RANGE tests) and neither the
+    /// <para>It is the nominal returned-value item (DOC-A.1-92: the extremes IN-ARITHMETIC-RANGE tests) and neither the
     /// temporary <c>FUNCTION LENGTH</c> measures nor the intermediate that carries a VALUE to its receivers. The temporary
     /// whose size LENGTH answers is the one DISPLAY shows, <c>FunctionValueField</c>, whose description follows the function
     /// and its value, so no one item's extremes exist and the class condition reads this nominal one. The
     /// value carried to receivers has no item at all (<c>SendingValueTemp.Hold</c>), because a receiver of more than 9 fraction digits is owed the digits a
     /// single-receiver MOVE stores.</para>
-    /// <para>its usage DISPLAY is the implementor's representation, never A §2023:15.2 description
+    /// <para>Its usage DISPLAY is the implementor's representation, never a §2023:15.2 description
     /// (docs/conformance D-FNUSE). §2023:15.4.1 leaves "the characteristics and representation of the returned value" to
     /// the implementor and §2023:15.2 4), 5) and 6) state no usage for a numeric, integer or index function's item; the
     /// representation here only gives that nominal item its digit capacity (DOC-A.1-92). The question
@@ -302,7 +300,7 @@ internal static class AlgebraicRanges
     /// <see cref="AlgebraicRange.Farthest"/> when <paramref name="negative"/> is false, no greater than the magnitude
     /// of <see cref="AlgebraicRange.FarthestNegative"/> when it is true; a negative literal against a range with no
     /// negative extreme is not admitted. The VALUE clause's USAGE-range test (§2023:13.18.63.3 SR2) asks
-    /// this of the very range the highest/LOWEST-ALGEBRAIC fold reads, so the VALUE check never restates a band.</summary>
+    /// this of the very range the HIGHEST-ALGEBRAIC / LOWEST-ALGEBRAIC fold reads, so the VALUE check never restates a band.</summary>
     internal static bool Admits(AlgebraicRange range, string magnitude, bool negative)
     {
         string? limit = negative ? range.FarthestNegative : range.Farthest;
@@ -316,12 +314,11 @@ internal static class AlgebraicRanges
     /// DECIMAL-POINT IS COMMA does not apply). A negative scale (trailing P) appends |scale| zeros; a positive
     /// scale inserts the point.
     /// <para>Delegates to <see cref="WiseOwl.Cobol.Runtime.NumericText.FormatFunctionText"/>: the same rule the
-    /// runtime uses to render a computed intrinsic's value as text (DA2). These are the two halves of one job:
+    /// runtime uses to render a computed intrinsic's value as text. These are the two halves of one job:
     /// this one folds a constant-argument intrinsic (or a Format-15 SET) to a literal at compile time, that one
-    /// renders a runtime-computed result, and a COBOL programmer cannot tell which fired. A hand-written second
-    /// copy is the two-mechanisms anti-pattern, and the copies had already drifted: this method early-returned
-    /// <c>"0"</c> for a zero magnitude and so dropped the scale, making <c>LOWEST-ALGEBRAIC</c> of an unsigned
-    /// scaled item fold to <c>"0"</c> where the runtime rule gives <c>"0.00"</c>.</para>
+    /// renders a runtime-computed result, and a COBOL programmer cannot tell which fired. A zero magnitude keeps
+    /// its scale, so <c>LOWEST-ALGEBRAIC</c> of an unsigned scaled item folds to <c>"0.00"</c>, as the runtime
+    /// rule gives it.</para>
     /// <para>The BigInteger arm is live, not defensive: the positive extreme of a 16-byte UNSIGNED container is
     /// 2^128−1 (39 digits, beyond <see cref="Int128"/>), and this arm renders it; <c>EmitText.IntLiteralCore</c>
     /// carries such a magnitude on the unsigned-wide lane.</para></summary>

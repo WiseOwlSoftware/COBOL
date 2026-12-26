@@ -27,8 +27,8 @@ using Core = CobolParserCore;
 /// figurative constant"</i>, the zero-length exclusion the other five carry is absent. It is honoured exactly,
 /// through <see cref="AdmitsZeroLength"/>; nothing here may "tidy" the standard into symmetry.</para>
 ///
-/// <para>A hexadecimal literal IS §2023:8.3.3.2 Format 2 of an alphanumeric one (the determination on the CALL
-/// twin), and a §2023:8.8.3 concatenation expression folds FIRST because §2023:8.8.3.3 GR3 makes it "equivalent to a
+/// <para>A hexadecimal literal is §2023:8.3.3.2 Format 2 of an alphanumeric one (read the same way for a CALL
+/// literal), and a §2023:8.8.3 concatenation expression folds first because §2023:8.8.3.3 GR3 makes it "equivalent to a
 /// literal of the same class and value". The fold is not collating-independent: the rule excludes a figurative
 /// constant AS literal-1, but a concatenation operand may be one (§2023:8.8.3.2 SR1), and a HIGH-/LOW-VALUE operand
 /// takes the collating sequence of the context, so every caller names its <see cref="LiteralEnvironment"/>
@@ -149,7 +149,7 @@ internal static class ExternalizedName
             return null;
         }
         // The predefined NULL is an identifier, not a literal: the one §2023:8.4.3.10.3 SR1 refusal, not
-        // the boolean-literal verdict the last arm below would have given it.
+        // the boolean-literal verdict the last arm below would give it.
         if (nn.predefinedNull() is not null)
         {
             PredefinedNullRule.Report(edition, $"{where}: {tag}, which shall be an alphanumeric or national literal "

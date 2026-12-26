@@ -12,7 +12,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// The CONTROL-FLOW STATEMENTS AS EMIT-TREE nodes (kb/Work PB6838 plan r2 package 2-7): GO TO, GO TO … DEPENDING, EXIT PARAGRAPH, EXIT SECTION, EXIT PERFORM
+/// The control-flow statements as emit-tree nodes: GO TO, GO TO … DEPENDING, EXIT PARAGRAPH, EXIT SECTION, EXIT PERFORM
 /// [CYCLE], NEXT SENTENCE, IF, and the inline and out-of-line PERFORM in every control form (once, TIMES, UNTIL with TEST BEFORE or AFTER, VARYING … AFTER, UNTIL EXIT). A statement's
 /// lowering returns its list of nodes; a transfer out of a paragraph is a store to the dispatch method's <c>__pc</c> and a <see cref="Goto"/> of its
 /// transfer label (<see cref="DispatchState.TransferOutNodes"/>), a PERFORM's EXIT PERFORM and CYCLE targets are labels the loop plants (<see cref="DispatchState.LabelNamed"/>), and a
@@ -29,7 +29,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
 
     private EmitBuilder B => dispatch.Builder;
 
-    /// <summary>The program class the unit stands in, or null where it stands in none (an OO method).</summary>
+    /// <summary>The class the unit's code stands in, or null where the unit has no tree.</summary>
     private ModuleType? Self => ctx.Tree?.Self;
 
     /// <summary>The debugging causes a transfer records for the next USE FOR DEBUGGING trigger (X3.23-1985 VCR 7.17; none when the facility is not active).</summary>
@@ -85,8 +85,8 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// <summary>EXIT PERFORM [CYCLE] (§2023:14.9.14.4 GR4/GR5; §2023:14.9.28.4 GR16). Inside a Format-3 PERFORM: imp-1 jumps to the implicit CONTINUE before FINALLY; a handler pc-range
     /// throws <c>HandlerExitSignal</c> (it crosses the nested dispatcher a goto cannot leave); FINALLY jumps to the end label. Inside an ordinary inline PERFORM: EXIT PERFORM jumps past the
     /// loop, leaving every nested VARYING level (§2023:14.9.14.4 GR5a); EXIT PERFORM CYCLE jumps to the loop-control boundary so the VARYING augment and re-test still run (GR5b,
-    /// §2023:14.9.28.4 GR13). A bare break or continue exits only the innermost C# loop, wrong for a multi-level VARYING (CA31/CA32).
-    /// <para>The invariant is established at bind time, so "NOT INSIDE ANY PERFORM" throws. ISO §2023:14.9.14.3 SR8 forbids EXIT PERFORM there and ControlFlowBinder.BindExit refuses that
+    /// §2023:14.9.28.4 GR13). A bare break or continue exits only the innermost C# loop, wrong for a multi-level VARYING.
+    /// <para>The invariant is established at bind time, so an EXIT PERFORM outside any PERFORM throws. ISO §2023:14.9.14.3 SR8 forbids EXIT PERFORM there and ControlFlowBinder.BindExit refuses that
     /// program, so a <see cref="BoundExitPerform"/> can only reach it from a compiler defect, and a silent fallback would hide it.</para></summary>
     public ImmutableArray<EmitStmt> EmitExitPerform(BoundExitPerform n)
     {
@@ -108,7 +108,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
 
     /// <summary>NEXT SENTENCE. §2023:14.9.19.4 GR4 (the THEN phrase) and GR6 (the ELSE phrase) state the same transfer ("control is transferred to an implicit CONTINUE statement
     /// immediately preceding the next separator period") and the binder does not record which arm the node came from, so one lowering serves both. Within a paragraph that is the label
-    /// planted at the sentence boundary; in the LAST sentence there is no following sentence, so the implicit CONTINUE before the separator period is the paragraph fall-through (pc+1, where
+    /// planted at the sentence boundary; in the last sentence there is no following sentence, so the implicit CONTINUE before the separator period is the paragraph fall-through (pc+1, where
     /// the dispatcher's at-exit check handles a PERFORM return), reached through the dispatcher transfer. (A bare break would be wrong: inside an inline PERFORM it binds to the loop, so
     /// control would resume after END-PERFORM, inside the very sentence GR4/GR6 say to leave.)</summary>
     public ImmutableArray<EmitStmt> EmitNextSentence(BoundNextSentence n)
@@ -121,7 +121,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
 
     /// <summary>Emit <c>GO TO … DEPENDING ON sel</c> (ISO §2023:14.9.17 Format 2; GR2): a 1-based selector picks a pc; an out-of-range value transfers nowhere and falls through to the
     /// next statement. The selector "shall reference a numeric elementary data item that is an integer" (§2023:14.9.17.3 SR1) and is read through the one integer landing, so a P-scaled or
-    /// unsigned-wide item selects by VALUE, and narrowed through the saturating <c>CobolNum.Position32</c>, so a value past <c>int</c> stays outside 1..n and falls through (a plain cast
+    /// unsigned-wide item selects by value, and narrowed through the saturating <c>CobolNum.Position32</c>, so a value past <c>int</c> stays outside 1..n and falls through (a plain cast
     /// would wrap 4294967297 to 1 and go to procedure-name-1). Content that is not numeric transfers nowhere either when checking for EC-DATA-INCOMPATIBLE is off, whatever digits it holds
     /// (<see cref="SendingRef.GoToSelector"/>; D-INCOMPATIBLE-FIXED for 1985). X3.23-1985 USE FOR DEBUGGING (VCR 7.17): an in-range transfer is DEBUG-CONTENTS SPACES, DEBUG-LINE the statement's own line.
     /// <para>The in-range arm is the transfer, and its jump is the dispatcher-transfer idiom, not a <c>break</c>: the statement's own selector switch is a breakable, so a break would leave
@@ -173,7 +173,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
 
     // ── PERFORM ───────────────────────────────────────────────────────────────────────────────────────────
 
-    // EmitPerform(inline:true) brackets the body with a fresh F3Region.Inline(pid) + the __pcont/__pexit labels, so an EXIT PERFORM here targets this loop and a nested inline PERFORM
+    // Perform(inline: true) brackets the body with a fresh F3Region.Inline(pid) + the __pcont/__pexit labels, so an EXIT PERFORM here targets this loop and a nested inline PERFORM
     // (setting its own Inline id) targets the inner loop: §2023:14.9.14.4 GR5a "the most closely preceding, and as yet unterminated, inline PERFORM".
     public ImmutableArray<EmitStmt> EmitInlinePerform(BoundInlinePerform p)
     {
@@ -224,8 +224,8 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     ///         the range's own end, so the landing simply completes this execution of the range and the PERFORM's control phrase goes on;</item>
     ///   <item>RESUME AT procedure-name, GR3, "as if a GO TO procedure-name-1 were executed": the transfer every other resume landing takes (<see cref="DispatchState.ResumeTransferNode"/>).</item>
     /// </list>
-    /// the same signal has two entries and each needs its landing. A declarative is entered by an exception (§2023:14.9.49, <c>__RunUse</c> catches the <c>ResumeSignal</c> and returns the
-    /// action to the raise site) or by this PERFORM (SR4); only the first had a landing, so a performed declarative's RESUME escaped every frame and killed the run unit with an unhandled
+    /// The same signal has two entries and each needs its landing. A declarative is entered by an exception (§2023:14.9.49, <c>__RunUse</c> catches the <c>ResumeSignal</c> and returns the
+    /// action to the raise site) or by this PERFORM (SR4); without a landing here, a performed declarative's RESUME would escape every frame and end the run unit with an unhandled
     /// .NET exception.</summary>
     private ImmutableArray<EmitStmt> PerformedRange(BoundOutOfLinePerform p, Local? lastUsed)
     {
@@ -244,7 +244,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// <summary>A PERFORM's loop scaffold. For an inline PERFORM this wrapper brackets the body with the per-PERFORM EXIT-PERFORM machinery: a fresh <see cref="F3Region.Inline"/> region, a
     /// <c>__pcont{id}</c> label at the loop-control boundary (target of EXIT PERFORM CYCLE, falls through to the VARYING augment + re-test), and a <c>__pexit{id}</c> label just past the
     /// loop (target of EXIT PERFORM, leaves every nested VARYING level). §2023:14.9.14.4 GR5/GR6 require leaving/continuing the whole inline PERFORM, which a bare C# break/continue cannot do
-    /// across the nested loops a multi-level VARYING emits (CA31/CA32). An out-of-line PERFORM never contains its own EXIT PERFORM (SR8), so it takes the bare loop with no region/labels.
+    /// across the nested loops a multi-level VARYING emits. An out-of-line PERFORM never contains its own EXIT PERFORM (SR8), so it takes the bare loop with no region/labels.
     /// <paramref name="body"/> is called once, where the loop writes it.</summary>
     private ImmutableArray<EmitStmt> Perform(BoundPerformControl control, Func<ImmutableArray<EmitStmt>> body, bool inline)
     {
@@ -347,20 +347,20 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     }
 
     /// <summary>PERFORM VARYING … [AFTER …] (ISO §2023:14.9.28.4 GR13), leftmost level outermost.
-    /// <para>TEST BEFORE (GR13 a/d/e): the nested <c>while(!cond)</c> nest IS GR13 e)'s current-condition machine, one level per condition: e) 1 and e) 2's "evaluate the current condition" are
-    /// the <c>while</c> tests; e) 2's FALSE arm a. ("another AFTER phrase to the right … becomes the current condition") is entering the next inner <c>while</c>; its FALSE arm b. (body, then
-    /// augment the current condition's variable) is the innermost level's loop body; and e) 2's TRUE arm is the code that runs when an inner <c>while</c> exits, <b>a. the variable of the
-    /// condition that went true is set to its initialization VALUE, and only THEN b./c. the condition to its LEFT becomes current and that variable is augmented.</b> That order is the whole
+    /// <para>TEST BEFORE (GR13 a/d/e): the <c>while(!cond)</c> nest is GR13 e)'s current-condition machine, one level per condition: e) 1 and e) 2's "evaluate the current condition" are
+    /// the <c>while</c> tests; e) 2's false arm a. ("another AFTER phrase to the right … becomes the current condition") is entering the next inner <c>while</c>; its false arm b. (body, then
+    /// augment the current condition's variable) is the innermost level's loop body; and e) 2's true arm is the code that runs when an inner <c>while</c> exits, <b>a. the variable of the
+    /// condition that went true is set to its initialization value, and only then b./c. the condition to its left becomes current and that variable is augmented.</b> That order is the whole
     /// rule: because GR12 does item identification for the FROM operand "each time … is used in a setting … operation" and GR13's closing paragraph gives every change "immediate effect",
     /// <c>AFTER B FROM A</c> resets B from the <b>pre-augment</b> A. GR13 a) is the one-shot left-to-right initialization before the outermost test.</para>
     /// <para>TEST AFTER (GR13 b/c): body-first loops, the innermost tests after the body (false → augment, repeat); when true the next level out tests (false → augment it, REINITIALIZE the
-    /// inner variable, run again). GR13 c) 4 is the one sub-step of GR13 that states the increment BEFORE the reset ("the induction variable associated with that condition is incremented …,
-    /// all induction variables to the right of the false condition are set to their initialization values"), and this arm implements exactly it: the two arms are deliberately NOT
+    /// inner variable, run again). GR13 c) 4 is the one sub-step of GR13 that states the increment before the reset ("the induction variable associated with that condition is incremented …,
+    /// all induction variables to the right of the false condition are set to their initialization values"), and this arm implements exactly it: the two arms are deliberately not
     /// symmetric, and each is written to its own sub-step.</para>
     /// <para>FROM/BY render inline so each set/augment re-reads their current contents (GR12).</para>
-    /// <para>the order is per edition (<see cref="PerformVarying.AugmentOuterFirst"/>). From 2002, GR13 e) 2 gives 8 executions for the TEST BEFORE <c>AFTER B FROM A</c> nest; the 1985 text
-    /// (§1985:VI.6.21.4 GR10d.1 augments the outer variable first and gives 6, which NIST NC201A PFM-TEST-F4-23 asserts and which now passes at <c>--std 85</c>. Determination:
-    /// <c>docs/conformance</c> §3.</para></summary>
+    /// <para>The order is per edition (<see cref="PerformVarying.AugmentOuterFirst"/>). From 2002, GR13 e) 2 gives 8 executions for the TEST BEFORE <c>AFTER B FROM A</c> nest; the 1985 text
+    /// (§1985:VI.6.21.4 GR10d.1) augments the outer variable first and gives 6, which NIST NC201A PFM-TEST-F4-23 asserts at <c>--std 85</c>. Determination:
+    /// docs/conformance D-VARYING-AFTER-ORDER.</para></summary>
     private ImmutableArray<EmitStmt> Varying(PerformVarying v, Func<ImmutableArray<EmitStmt>> body)
     {
         var b = B;
@@ -374,13 +374,13 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
             {
                 if (k == levels.Count - 1) return [.. body(), .. AugmentLevel(levels[k])];
                 var inner = Before(k + 1);
-                // The inner while exited ⇒ the condition at k+1 is the current condition and it is TRUE, so ISO §2023:14.9.28.4 GR13e 2's true-branch runs, IN ITS ORDER:
-                //   a. "the induction variable associated with the current condition is set to its initialization value"   - level k+1 RESETS FIRST, reading its FROM operand NOW, and
+                // The inner while exited ⇒ the condition at k+1 is the current condition and it is true, so ISO §2023:14.9.28.4 GR13e 2's true-branch runs, in its order:
+                //   a. "the induction variable associated with the current condition is set to its initialization value"   - level k+1 resets first, reading its FROM operand at that moment, and
                 //   b. "the condition to the left of the current condition becomes the current condition"
-                //   c. "the induction variable associated with the new current condition is incremented by its associated augment value"   - level k augments SECOND.
-                // So `AFTER B FROM A` resets B from the PRE-augment A (GR12 re-identifies the FROM operand on every setting operation; GR13's closing paragraph gives the change immediate effect).
-                // The two orders are editions, not a choice: reset-then-augment from 2002 (this text), augment-then-reset at 1985 (below), see the method doc-comment, the
-                // docs/conformance/3 determination. §1985:VI.6.21.4 GR10d 1 (v.AugmentOuterFirst) states the OTHER order: "the content of the data item referenced by identifier-2 is
+                //   c. "the induction variable associated with the new current condition is incremented by its associated augment value"   - level k augments second.
+                // So `AFTER B FROM A` resets B from the pre-augment A (GR12 re-identifies the FROM operand on every setting operation; GR13's closing paragraph gives the change immediate effect).
+                // The two orders are editions, not a choice: reset-then-augment from 2002 (this text), augment-then-reset at 1985 (below), see the method doc-comment and
+                // docs/conformance D-VARYING-AFTER-ORDER. §1985:VI.6.21.4 GR10d 1 (v.AugmentOuterFirst) states the other order: "the content of the data item referenced by identifier-2 is
                 // augmented …" and only then "the content of the data item referenced by identifier-5 is set to literal-3 or the current value of … identifier-6".
                 return v.AugmentOuterFirst
                     ? [.. inner, .. AugmentLevel(levels[k]), .. InitVaryingLevel(v, levels[k + 1])]
@@ -399,7 +399,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
                 else
                 {
                     // GR13 c) 4: on re-entry from the augment below, "all induction variables to the RIGHT of the false condition are set to their initialization values", so the augment of
-                    // level k (bottom of this block) happens BEFORE this reset of level k+1, the opposite order to the TEST BEFORE arm's GR13 e) 2 a-c. Deliberate: each arm is written to its
+                    // level k (bottom of this block) happens before this reset of level k+1, the opposite order to the TEST BEFORE arm's GR13 e) 2 a-c. Deliberate: each arm is written to its
                     // own sub-step.
                     var init = InitVaryingLevel(v, levels[k + 1]);
                     inner = [.. init, .. After(k + 1)];
@@ -432,8 +432,8 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
 
     /// <summary>Initialize a PERFORM VARYING (or AFTER) level's target from its FROM operand (GR13).
     /// <para>An index-name target takes the FROM value through the one SET-family amount landing (<see cref="SetNodes.Landed"/>): §2023:13.18.38.4 GR2 names PERFORM VARYING beside SET and
-    /// SEARCH as a statement that "creates a value for the index", and makes a value outside the implementor's index range the EC-RANGE-INDEX case. The former bare <c>(long)(Align(…, 0))</c>
-    /// narrowing wrapped such a value silently, and §2023:14.9.28.3 SR4a admits an integer data item of up to 31 digits as the FROM operand, so the wrap is reachable from conforming source.
+    /// SEARCH as a statement that "creates a value for the index", and makes a value outside the implementor's index range the EC-RANGE-INDEX case. A bare <c>long</c> cast
+    /// would wrap such a value silently, and §2023:14.9.28.3 SR4a admits an integer data item of up to 31 digits as the FROM operand, so the wrap is reachable from conforming source.
     /// Inside that success leg, when EC-RANGE-PERFORM-VARYING checking is enabled (§2023:14.9.28.4 GR3) and the FROM operand is a data item, the fatal EC is raised for a non-positive value
     /// (<see cref="RangeCheckedFrom"/>). GR3 governs FROM initialization only, so the BY/augment sites are unaffected; a literal FROM and an index-name FROM are out of GR3 scope.</para>
     /// <para>A NUMERIC induction variable (§2023:14.9.28.3 SR2, the only other legal VARYING identifier) is a PICTURE store with its own §2023:14.7 size rules and has no index range, so it
@@ -471,11 +471,11 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         return [.. output];
     }
 
-    /// <summary>Render a varying-phrase operand AT the setting or augmenting operation that reads it, placing any function activations it carries as STATEMENTS immediately before that
+    /// <summary>Render a varying-phrase operand at the setting or augmenting operation that reads it, placing any function activations it carries as STATEMENTS immediately before that
     /// operation (into <paramref name="before"/>), ISO §2023:14.9.28.4 GR12: "Item identification for identifier-3, identifier-4, identifier-6, identifier-7, index-name-2, and index-name-4
     /// is done each time the content of the data item referenced by the identifier or the index referenced by the index-name is used in a setting or augmenting operation", and
     /// §2023:8.4.3.2.4 GR1/GR6a makes a function-identifier's value "determined when the function is referenced at runtime".
-    /// <para>STATEMENTS, NOT an IIFE. The condition twin (<c>ConditionRenderer.Visit(BoundUdfEvaluated)</c>) must render an immediately-invoked <c>Func&lt;bool&gt;</c> because a condition sits
+    /// <para>The activations are statements, not an immediately-invoked lambda. The condition twin (<c>ConditionRenderer.Visit(BoundUdfEvaluated)</c>) must render an immediately-invoked <c>Func&lt;bool&gt;</c> because a condition sits
     /// in a C# loop header where no statement can precede it per iteration; every site that calls this method is a statement position, so the activations are emitted directly. Both go
     /// through the one statement emitter, and in both a condition an activation propagates leaves through the PERFORM's <c>BoundActivationSite</c>. Each of the three call sites emits the
     /// activations exactly once per operation, because each renders the operand exactly once.</para></summary>

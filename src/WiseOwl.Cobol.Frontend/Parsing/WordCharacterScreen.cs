@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⭐ The CHARACTER HALF OF ISO §2023:8.3.2.1, asked of every word the lexer produced, before, and whether or not, the parse
+/// The character half of ISO §2023:8.3.2.1, asked of every word the lexer produced, whether or not the parse
 /// succeeds. §2023:8.3.2.1: "Each character of a COBOL word … shall be selected from the set of basic
 /// letters, basic digits, extended letters, and the basic special characters hyphen and underscore"; §2023:8.1.3.2 GR4 makes
 /// the extended letters Annex B less the basic characters, and Annex B.3 places each one (anywhere, not first, medial).
@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <item>below COBOL-2002 any extended letter is the construct <see cref="Constructs.UserWordExtendedLetter2002"/>
 /// (COBOL0900), but a character that no edition's Annex B holds (U+00A0, the euro sign) is no extended letter, so it is
 /// COBOL2773 at every target (<see cref="CobolWordRule.CharacterViolation"/>);</item>
-/// <item>at every edition a hyphen or underscore as the FIRST or LAST character of a word is COBOL2773
+/// <item>at every edition a hyphen or underscore as the first or last character of a word is COBOL2773
 /// (<see cref="CobolCharacterRepertoire.SeparatorPositionViolation"/>): the lexer takes <c>_A</c> and <c>A_</c> whole as
 /// ill-formed words, and the screen joins a hyphen that touches a word into the word it belongs to
 /// (<see cref="WordScanner"/>); at COBOL-85 the underscore itself is also the construct above;</item>
@@ -29,11 +29,11 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// (Annex E.2 item 4), the removed construct <see cref="Constructs.UserWordCharacterRemoved2023"/> (COBOL0902; a
 /// warning under <c>--permissive</c>).</item>
 /// </list>
-/// <para>why a token walk and not the tree funnel. The test does not live in <c>CobolWordGate.CheckCobolWord</c>,
-/// which walks the parse tree and so never runs on a source that does not parse. The U+00A0-only line of golden
-/// <c>pb1660-nbsp-only-line-is-not-blank</c> is a word the lexer reads (<c>NAME_BODY</c> admits every non-basic
-/// character, so the diagnostic can NAME the character instead of ending the word with "unexpected"): the word is
-/// not where the grammar can use it, the parse fails at the NEXT token, and the user would be told "cannot parse near
+/// <para>Why a token walk and not the tree funnel. The test does not live in <c>CobolWordGate.CheckCobolWord</c>,
+/// which walks the parse tree and so never runs on a source that does not parse. A line holding only U+00A0 is not a
+/// blank line but a word the lexer reads (<c>NAME_BODY</c> admits every non-basic
+/// character, so the diagnostic can name the character instead of ending the word with "unexpected"): the word is
+/// not where the grammar can use it, the parse fails at the next token, and the user would be told "cannot parse near
 /// 'STOP'" without the cause. The lexer's word class is the single <see cref="CobolLexer.IDENTIFIER"/> token (only
 /// <c>IDENTIFIER</c> is built from <c>NAME_BODY</c>; a reserved word has only basic characters), so one walk of the
 /// words asks the rule of every word in every position (a name slot, a phrase word, a word the parser
@@ -41,7 +41,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// tree names (<see cref="CobolParserCore.CommentEntryContext"/>). The directive stages ask the same rule of the
 /// words they scan themselves (<see cref="CobolWordRule.DirectiveWordViolations"/>): a directive is removed from the
 /// text before the lexer runs.</para>
-/// <para>A hyphen at a word's edge is the one CHARACTER the lexer cannot give its word. §2023:8.3.1: "A
+/// <para>A hyphen at a word's edge is the one character the lexer cannot give its word. §2023:8.3.1: "A
 /// character-string is delimited by separators", and the hyphen is no separator (§2023:8.3.5), so <c>A-</c> and <c>-A</c> are
 /// each one character-string, a COBOL word whose first or last character is a hyphen. But <c>-</c> is also the special
 /// character word of the arithmetic minus, and the lexer cannot tell <c>A -B</c>, a subtraction written without its second
@@ -53,7 +53,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <see cref="SeparatorRule.ArithmeticOperatorViolations"/> reports it, one report per boundary. One run is no word: a hyphen followed by
 /// digits alone, a numeric literal's sign (§2023:8.3.3.3.2 SR2), which the lexer cut from its digits outside a list region and the
 /// literal rules own. A word token inside a joined run is judged as part of that run, never again alone.</para>
-/// <para>two word sources, one rule, chosen by whether the binder will run. When the frontend reported ANY error (a
+/// <para>Two word sources, one rule, chosen by whether the binder will run. When the frontend reported ANY error (a
 /// parse that failed, or one that parsed beside a separator, PICTURE or preprocessor error: the compiler driver stops
 /// before the binder on any) the frontend asks it of the lexer's token stream (<see cref="RunOnTokens"/>; the tree may be
 /// partial, so it only names the comment-entries and the arithmetic operators) and reports as frontend errors beside that
@@ -121,7 +121,7 @@ public static class WordCharacterScreen
     /// expansion's text included (<see cref="ExpansionToken.CursorOf"/>).</summary>
     private readonly record struct ScreenedWord(string Text, DiagnosticCursor At);
 
-    /// <summary>⭐ The words of a token sequence in source order (see the class remarks). Tokens are grouped into chains of
+    /// <summary>The words of a token sequence in source order (see the class remarks). Tokens are grouped into chains of
     /// adjacent tokens (each one starting where the previous one stopped, so no separator stands between them) and a chain
     /// is read once it closes: a chain without a MINUS contributes its <see cref="IsCandidate"/> word tokens; a chain with
     /// one is split into its runs of word-character tokens, an arithmetic operator (§2023:8.7.1) ending a run as a parenthesis
@@ -205,7 +205,7 @@ public static class WordCharacterScreen
             if (IsCandidate(token, out string? text)) (_words ??= []).Add(new(text, ExpansionToken.CursorOf(token)));
         }
 
-        /// <summary>A hyphen followed by digits alone: a numeric literal's sign and its digits (§2023:8.3.3.3.2 2).</summary>
+        /// <summary>A hyphen followed by digits alone: a numeric literal's sign and its digits (§2023:8.3.3.3.2 SR2).</summary>
         private static bool IsSignedInteger(string word)
         {
             if (word.Length < 2 || word[0] != '-') return false;
@@ -277,7 +277,7 @@ public static class WordCharacterScreen
         }
     }
 
-    /// <summary>The §2023:8.3.2.1 CHARACTER rule of one COBOL word, every edition's arm, reported at the sink's position: the
+    /// <summary>The §2023:8.3.2.1 character rule of one COBOL word, every edition's arm, reported at the sink's position: the
     /// token walk asks it of every word the lexer reads, and the COPY statement of each text-name and library-name it
     /// reads itself (a system-name, §2023:8.3.2.3.1, so a COBOL word; the lexer never sees the statement).
     /// One rule, every caller, so a reader of words outside the token stream cannot grow a second copy of it.</summary>

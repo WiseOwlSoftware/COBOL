@@ -30,7 +30,7 @@ internal enum ConnectOutcome
     /// <summary>Connected: the result carries the link.</summary>
     Connected,
 
-    /// <summary>Refused: the owner of the entry has ended, and the transport has applied the refusal rule (deleted the file, or found it already gone).</summary>
+    /// <summary>Refused: the owner of the entry has ended, and the transport has deleted the entry's file, or found it already gone.</summary>
     Refused,
 }
 
@@ -54,8 +54,8 @@ internal sealed record LinkAccepted(PeerLinkId Link) : TransportEvent;
 internal sealed record BellRung(string Spelling) : TransportEvent;
 
 /// <summary>
-/// The seam between the protocol and its medium (§9 S2a): what <see cref="MessagingProtocol"/>'s
-/// actions are executed on. <c>SocketTransport</c> (slice S2b) answers it with AF_UNIX sockets and the socket directory, the unit tests
+/// The seam between the protocol and its medium: what <see cref="MessagingProtocol"/>'s
+/// actions are executed on. <c>SocketTransport</c> answers it with AF_UNIX sockets and the socket directory, the unit tests
 /// with a shared in-process network they script; the protocol runs identically over both because it sees only frames, links and
 /// endpoints. One run unit owns one transport and drives it from one thread: every member is called from that thread, and the events arrive
 /// through <see cref="TryTake"/> in the order they happened per link.
@@ -63,7 +63,7 @@ internal sealed record BellRung(string Spelling) : TransportEvent;
 internal interface IPeerTransport : IDisposable
 {
     /// <summary>Makes <paramref name="endpoint"/> reachable: it is bound and listening before it is visible under its final name, so no connect ever
-    /// finds a file that is not listening (design 5.4.1 "Publishing a listener"). Publishing an endpoint again replaces nothing and throws <see cref="IOException"/>.</summary>
+    /// finds a file that is not listening. Publishing an endpoint again replaces nothing and throws <see cref="IOException"/>.</summary>
     void Publish(PeerEndpoint endpoint);
 
     /// <summary>Closes the listener of <paramref name="endpoint"/> and deletes its file; an endpoint not published, or already gone, is skipped.</summary>
@@ -72,7 +72,8 @@ internal interface IPeerTransport : IDisposable
     /// <summary>The run ids of the servers' listeners under <c>s/&lt;spelling&gt;/</c>, in a stable order.</summary>
     IReadOnlyList<string> EnumerateServers(string spelling);
 
-    /// <summary>Connects to <paramref name="endpoint"/>, applying the refusal rule of design 5.4.1.</summary>
+    /// <summary>Connects to <paramref name="endpoint"/>. A refused connect means the endpoint's owner has ended, so its file is deleted
+    /// (<see cref="ConnectOutcome.Refused"/>).</summary>
     ConnectResult Connect(PeerEndpoint endpoint);
 
     /// <summary>Writes one frame; false when the link has ended (its <see cref="LinkLost"/> follows or has been delivered).</summary>
@@ -81,7 +82,7 @@ internal interface IPeerTransport : IDisposable
     /// <summary>Closes <paramref name="link"/> gracefully; its other end reads end-of-stream. A link already ended is skipped.</summary>
     void Close(PeerLinkId link);
 
-    /// <summary>Rings every pending bell under <c>p/&lt;spelling&gt;/</c> (connect, write one <see cref="McsFrameKind.Ring"/>, close), applying the refusal rule to each.</summary>
+    /// <summary>Rings every pending bell under <c>p/&lt;spelling&gt;/</c> (connect, write one <see cref="McsFrameKind.Ring"/>, close); a bell that refuses the connection has its file deleted.</summary>
     void RingBells(string spelling);
 
     /// <summary>The next event in arrival order, or false when none is queued.</summary>

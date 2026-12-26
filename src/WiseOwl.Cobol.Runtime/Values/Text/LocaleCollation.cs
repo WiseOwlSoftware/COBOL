@@ -19,16 +19,16 @@ namespace WiseOwl.Cobol.Runtime;
 /// then "*comparison proceeds by the algorithm associated with the collating sequence defined by category
 /// LC_COLLATE from the current locale. This may be a culturally-sensitive comparison, and is not necessarily
 /// performed character-by-character*"; two zero-length operands are equal (they both trim to "").</para>
-/// <para><b>⚖ determination L6 (re-derived over the derived table):</b> the table orders every well-formed UTF-16
+/// <para><b>Determination L6:</b> the table orders every well-formed UTF-16
 /// text (assigned, unassigned and noncharacter code points alike take explicit or implicit weights), so the one
 /// case in which "*the locale does not define a collating sequence for all characters of the operands*" is an
 /// operand that is not well-formed, an unpaired surrogate. That sets EC-LOCALE-INCOMPATIBLE (fatal, §2023:14.6.13.1.6);
 /// the comparison still returns a deterministic order. The published statement of L6, L7 and L11 is docs/conformance/4/LOCALE.md.</para>
-/// <para><b>⚖ determination L11:</b> the algorithm "associated with LC_COLLATE" is the CLDR default for the locale,
+/// <para><b>Determination L11:</b> the algorithm "associated with LC_COLLATE" is the CLDR default for the locale,
 /// the locale's tailoring over the root table at tertiary strength with NON-IGNORABLE variables (case and accents
 /// distinguish; punctuation weighs at level 1), the order ICU/CLDR give <c>strcoll</c>-style comparison. The four-level
 /// ISO/IEC 14651 default ordering is what STANDARD-COMPARE provides.</para>
-/// <para><b>⚖ determination L7 (ORD/CHAR, HIGH-VALUE/LOW-VALUE):</b> a locale sequence is an algorithm, not a
+/// <para><b>Determination L7 (ORD/CHAR, HIGH-VALUE/LOW-VALUE):</b> a locale sequence is an algorithm, not a
 /// position table, so its positions are materialized once per resolved collator: the 65,536 native code units
 /// sorted by the collator (ties by code unit); ORD is the rank + 1, CHAR the lowest-coded member of a rank,
 /// PositionCount the number of distinct ranks (characters the locale collates equally share a position, the case
@@ -70,8 +70,8 @@ public sealed class LocaleCollation : CobolCollation
     [GeneratedCodeCallable]
     public static LocaleCollation Current { get; } = new(null);
 
-    /// <summary>A sequence bound to one locale (a SPECIAL-NAMES locale-name's L1-normalized tag, "" IS the root,
-    /// a locale like any other, e.g. <c>LOCALE INV IS "INVARIANT"</c>; any spelling L1 accepts selects it); NULL = the
+    /// <summary>A sequence bound to one locale (a SPECIAL-NAMES locale-name's L1-normalized tag, "" is the root,
+    /// a locale like any other, e.g. <c>LOCALE INV IS "INVARIANT"</c>; any spelling L1 accepts selects it); null = the
     /// current locale at each use. "" and null differ: a sequence bound to the root stays the root after a SET
     /// LOCALE; the current-locale form follows it.</summary>
     public LocaleCollation(string? localeTag) : this(localeTag, null, null, pins: false) { }
@@ -115,7 +115,7 @@ public sealed class LocaleCollation : CobolCollation
 
     /// <summary>The collator this sequence uses right now (re-resolved per use for the current-locale form). A named
     /// locale that is not available in this operating environment is EC-LOCALE-MISSING at the point of use (§2023:8.2.1;
-    /// DESIGN-locale-facility L1 item 4, availability is a run-time property, the compiler never resolved it);
+    /// determination L1: availability is a run-time property, which the compiler never resolves);
     /// with checking off the sequence answers the locale's nearest available order (the CLDR parent chain / root).
     /// <para>A <see cref="Snapshot"/> resolves at its first use and answers that collator from then on, so every key it
     /// builds comes from one collator: the engine's caches can be dropped between two uses (<c>LocaleCollationResolver.ClearLocaleCache</c>,

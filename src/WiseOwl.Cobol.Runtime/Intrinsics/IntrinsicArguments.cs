@@ -26,7 +26,7 @@ public static class IntrinsicArguments
     /// reference to the function-identifier is undefined." WiseOwl COBOL defines the undefined case as
     /// EC-ARGUMENT-FUNCTION (set when checking is on) and terminates the reference with that name either way, a
     /// zero-argument list is never handed to a body whose result over nothing is itself undefined.</para>
-    /// <para><paramref name="lead"/>, when given, renders the FIRST element enumerated in place of
+    /// <para><paramref name="lead"/>, when given, renders the first element enumerated in place of
     /// <paramref name="element"/>: the table(ALL) is then the function's leading argument, and its first implicit
     /// element is argument-1 (the enumeration order above), which a body such as PRESENT-VALUE screens against its
     /// argument-1 value domain on the element's exact carrier before it joins the binary64 list.

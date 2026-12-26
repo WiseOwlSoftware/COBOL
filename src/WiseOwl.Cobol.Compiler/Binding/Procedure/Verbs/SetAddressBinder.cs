@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>The SET Formats 8 and 9 with an address sender: ENTRY, ADDRESS OF FUNCTION and ADDRESS OF PROGRAM (ISO §2023:8.4.3.12, §2023:8.4.3.13): one binder of the SET format families <see cref="SetBinder"/> dispatches to.
-/// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
+/// The grammar alternative that <see cref="SetBinder.BindSet"/> dispatched on chose the format before this binder runs.</summary>
 internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary><c>SET function-pointer… TO ADDRESS OF FUNCTION {function-prototype-name-1 | identifier-1}</c> -
@@ -21,11 +21,11 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
     /// <para>The operand is bound by <see cref="AddressIdentifierBinder.BindFunctionAddress"/>, which tells the two braced
     /// arms apart. The prototype arm resolves at compile time, so §2023:8.4.3.12.4 GR3 ("the function-address-identifier has the
     /// characteristics of a function-pointer restricted to function-prototype-name-1") puts it straight into
-    /// SR20's same-signature compare here; the identifier arm names the function at RUN time (GR1 a), which is
+    /// SR20's same-signature compare here; the identifier arm names the function at run time (GR1 a), which is
     /// exactly the case §2023:14.9.39.4 GR14's EC-FUNCTION-PTR-INVALID screen exists for.</para></summary>
     internal BoundStatement BindSetFunctionAddress(Core.SetFunctionAddressStatementContext sfa)
     {
-        // `drefs` IS the receiving-operand list and nothing else: the function-address-identifier is its own
+        // `drefs` is the receiving-operand list and nothing else: the function-address-identifier is its own
         // grammar rule (§2023:8.4.3.12.2 is an identifier format), so its operand lives under `fai`, exactly as the
         // program-address-identifier's does under BindSetProgramAddress.
         // Below COBOL 2014 the sender's format is refused, and no SET rule of a later edition is asked.
@@ -98,19 +98,19 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
     /// needs no signature.</summary>
     private static int ExpectedFormalsOf(CalleeSignature? signature) => signature is { } s ? s.Formals.Count : -1;
 
-    /// <summary><c>SET program-pointer… TO ENTRY {literal | identifier}</c> - The micro focus / IBM vendor
-    /// spelling, not an ISO FORMAT. It is not the "ISO §2023:14.9.39 Format 9 with the §2023:8.4.3.13
-    /// program-address-identifier sender" form: the words <c>TO ENTRY</c> occur
-    /// nowhere in ISO/IEC 1989:2023. The ISO surface is <see cref="BindSetProgramAddress"/>
-    /// (<c>SET pp … TO ADDRESS OF PROGRAM …</c>). What IS shared is the semantics, and they are the
+    /// <summary><c>SET program-pointer… TO ENTRY {literal | identifier}</c> - the Micro Focus / IBM vendor
+    /// spelling, not an ISO format: the words <c>TO ENTRY</c> occur nowhere in ISO/IEC 1989:2023. The ISO form is
+    /// §2023:14.9.39 Format 9 with the §2023:8.4.3.13 program-address-identifier sender, bound by
+    /// <see cref="BindSetProgramAddress"/>
+    /// (<c>SET pp … TO ADDRESS OF PROGRAM …</c>). What is shared is the semantics, and they are the
     /// standard's: every target shall be category program-pointer (§2023:14.9.39.3 SR21), and the operand names the
     /// program (§2023:8.4.3.13.4 GR1, a literal, or an identifier whose VALUE names it per §2023:8.3.2.2). So the body
     /// is factored into <see cref="BindProgramAddressTargets"/> + <see cref="BoundSetEntry"/> and both
     /// surfaces reach it, rather than each carrying its own copy of SR21.</summary>
     internal BoundStatement BindSetEntry(Core.SetEntryStatementContext se)
     {
-        // `drefs` IS the receiving-operand list and nothing else: the grammar is `SET setReceivingIdentifier+ TO ENTRY
-        // (nonNumericLiteral | dataReference)`, so the ENTRY operand is the context's own dataReference, never a receiver.
+        // `drefs` is the receiving-operand list and nothing else: the grammar is `SET setReceivingIdentifier+ TO ENTRY
+        // (literal | dataReference)`, so the ENTRY operand is the context's own dataReference, never a receiver.
         var drefs = SetFormatSelection.Receivers(se.setReceivingIdentifier());
         // The words `TO ENTRY` occur nowhere in ISO/IEC 1989 (the grammar's own note): a Micro Focus /
         // IBM spelling this compiler accepts for its program-pointer semantics, so the §2023:4.2.10 warning names it.
@@ -193,16 +193,14 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
 
     /// <summary><c>SET { identifier-7 } … TO ADDRESS OF PROGRAM { identifier-1 | literal-1 |
     /// program-prototype-name-1 }</c> - ISO §2023:14.9.39.2 Format 9 with the §2023:8.4.3.13 program-address-identifier
-    /// as its sender, the ONLY standard syntax that puts a program's address into a program-pointer. It had no
-    /// grammar at any edition, so the conforming spelling was a bare parse error and the vendor
-    /// <c>TO ENTRY</c> extension was the only route in.
+    /// as its sender, the only standard syntax that puts a program's address into a program-pointer.
     /// <para>Three braced operand arms, three syntax rules, all on
     /// <see cref="DiagnosticCatalog.ProgramAddressOperand"/>: §2023:8.4.3.13.3 SR1 "Identifier-1 shall be of
     /// category alphanumeric or national", SR2 "Literal-1 shall be an alphanumeric or national literal whose
     /// length is not zero", SR3 "Program-prototype-name-1 shall be a program prototype specified in the
     /// REPOSITORY paragraph". The receiving operand's own category is §2023:14.9.39.3 SR21's and reports through
     /// <see cref="DiagnosticCatalog.PointerOperandShape"/>, as the vendor spelling's does.</para>
-    /// <para>§2023:8.4.3.13.4 GR2 fixes what the address IS ("For a COBOL program, the address is that of the
+    /// <para>§2023:8.4.3.13.4 GR2 fixes what the address is ("For a COBOL program, the address is that of the
     /// outermost program identified by the EXTERNALIZED program-name in its PROGRAM-ID paragraph") so the
     /// prototype arm resolves through the §2023:12.3.8.2 program-specifier's externalized name (its
     /// <c>AS literal-3</c> when one is written), never the source word; that is the same drift the CALL and ENTRY paths avoid
@@ -213,7 +211,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
     {
         var drefs = SetFormatSelection.Receivers(spa.setReceivingIdentifier());
         var pai = spa.programAddressIdentifier();
-        // `drefs` IS the receiving-operand list and nothing else. The program-address-identifier is its own
+        // `drefs` is the receiving-operand list and nothing else. The program-address-identifier is its own
         // grammar rule (§2023:8.4.3.13.2 is an identifier format, not a statement phrase), so its operand lives
         // under `pai`, not flattened into this context's dataReference list, as the FUNCTION twin's sender is under its
         // own functionAddressIdentifier rule (setFunctionAddressStatement). Dropping a "last element" here would be
@@ -288,7 +286,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
     /// <param name="why">The rule sentence that follows the receiver's restriction in the message, citations included.</param>
     private bool RestrictedReceiverNeedsPrototype(IReadOnlyList<Place> receivers, string statement, string why)
     {
-        // The FIRST restricted receiver is named; one is enough to refuse, and which one is named is the only thing
+        // The first restricted receiver is named; one is enough to refuse, and which one is named is the only thing
         // the order of the list decides.
         // The receiver is asked against an unrestricted sender through the one program-pointer store predicate.
         if (receivers.FirstOrDefault(r => r.Item.Pic?.RestrictedPrototypeName is { } n

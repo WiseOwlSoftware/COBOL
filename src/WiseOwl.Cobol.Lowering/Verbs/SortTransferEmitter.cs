@@ -33,7 +33,7 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
 
     /// <summary>The implicit USING transfer for one input file (SORT GR12 / MERGE GR7): OPEN INPUT, READ-loop
     /// releasing each record, through the ordinary runtime file verbs so status and declaratives
-    /// behave exactly as for explicit I/O; the closing CLOSE is <see cref="EmitInputClose"/>. The loop ends on AT END or ANY unsuccessful read (a missing
+    /// behave exactly as for explicit I/O; the closing CLOSE is <see cref="EmitInputClose"/>. The loop ends on AT END or any unsuccessful read (a missing
     /// file's failed OPEN makes the first READ unsuccessful, never a spin). Each of the three as-if statements
     /// stores its own status and offers it to its own USE hook; the file's FILE STATUS item then
     /// holds the final (CLOSE) status, the only value visible after the statement.</summary>
@@ -83,7 +83,7 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
             // available into the RELATIVE KEY data item, and the as-if READ NEXT does the same (after the
             // statement the item is undefined, §2023:14.9.40.4 GR12c, so the per-record store is within the rule).
             record.AddRange(seqIo.Read.EmitRelativeKeyStore(input));
-            // A successful as-if READ IS A READ too. §2023:9.1.13.1 sets the I-O status "during the
+            // A successful as-if READ is a READ too. §2023:9.1.13.1 sets the I-O status "during the
             // execution of a CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK or WRITE statement", §2023:12.4.5.8.4 GR1
             // carries it into the FILE STATUS item, and "Any I-O status associated with an unsuccessful completion or
             // a nonzero successful completion is associated with an exception condition", so a '04' / '06' retrieval
@@ -102,7 +102,7 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
             // each record releases at the size it was READ (GR12b; Read pads the area). The varying arm releases
             // the CURRENT RECORD itself (RecordArea.CurrentRecord, the record as the as-if READ obtained it, truncated to
             // the USING file's maximum, and whole when a variable-length record reaches past
-            // the character area, determination D-FRA), WITH the extent table it was read with
+            // the character area, determination D-FRA), with the extent table it was read with
             // (D-FRA (v)), so a variable-length record crosses the sort exactly as it crossed the file.
             var (min, max) = ReleaseReturnEmitter.RecordRange(varying, sdWidth);
             var release = RuntimeRefs.CobolSort.Release;
@@ -129,15 +129,15 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
         if (leftEarly) transfer.Add(b.Label(loopEnd));
         // Two as-if statements, two statuses, two hooks. The loop above exits only on an
         // unsuccessful retrieval, so the connector's status here is that retrieval's (the as-if READ of
-        // §2023:14.9.40.4 GR12b / §2023:14.9.24.4 GR7b) and it is offered to the USE procedure BEFORE GR12 c) / GR7 c)'s
+        // §2023:14.9.40.4 GR12b / §2023:14.9.24.4 GR7b) and it is offered to the USE procedure before GR12 c) / GR7 c)'s
         // CLOSE overwrites it: "These implicit functions are performed such that any applicable USE procedures are
         // executed" (GR12's closing paragraph), and §2023:14.9.49.4 GR6 runs the procedures "upon the unsuccessful
         // execution of an input-output operation unless an AT END or INVALID KEY phrase takes precedence". The
         // as-if READ carries the AT END phrase, so the at end condition ('10') is the one status its hook passes
         // over (atEndHandled): a '30', or the '47' GR2 of §2023:14.9.30.4 gives a READ on a connector whose implicit
-        // OPEN failed, reaches the declarative exactly as it would from an explicit READ. The one hook that used
-        // to sit after the CLOSE read the CLOSE's status for both, so a failed retrieval followed by a successful
-        // CLOSE ('00') ran no declarative at all.
+        // OPEN failed, reaches the declarative exactly as it would from an explicit READ. A single hook
+        // after the CLOSE would read the CLOSE's status for both, and a failed retrieval followed by a successful
+        // CLOSE ('00') would run no declarative at all.
         if (seqIo.EmitStoreFileStatus(input) is { } statusStore) transfer.Add(statusStore);
         transfer.AddRange(EmitTransferHook(input, Status(input), TransferIo.UsingRead, tx, atEndHandled: true));
         return transfer.ToImmutable();
@@ -153,7 +153,7 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
         return b.Call(fill, null, image, b.Constant(Int, width), national, extents ?? b.Omitted(fill, 3));
     }
 
-    /// <summary>Whether the short-record fill of a SORT/MERGE transfer INTO <paramref name="file"/> is national (§2023:14.9.40.4 GR7, GR16; §2023:14.9.24.4 GR2, GR13): a constant
+    /// <summary>Whether the short-record fill of a SORT/MERGE transfer into <paramref name="file"/> is national (§2023:14.9.40.4 GR7, GR16; §2023:14.9.24.4 GR2, GR13): a constant
     /// where the file's one record description decides it (arm a; <c>FileModel.ShortRecordFillNational</c>), and the run-time answer where its several entries (arm b) carry
     /// SELECT WHEN clauses and "the rules of the SELECT WHEN clause are applied to the record to select its description" (<c>CobolFile.SelectedRecordIsNational</c>).</summary>
     private EmitExpr ShortRecordFillNational(FileModel file, EmitExpr image) =>
@@ -192,7 +192,7 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
         tx.Bypassed = false;
         transfer.AddRange(EmitImplicitOpen(sdFile, output, FileOpenMode.Output, FileSharing.NoOther,
             "implicit OPEN OUTPUT (ISO §2023:14.9.40.4 GR15a / §2023:14.9.24.4 GR12a)", TransferIo.GivingOpen, tx));
-        // A RELATIVE GIVING FILE'S KEY SEQUENCE IS 1..n (§2023:14.9.40.4 GR15b / §2023:14.9.24.4 GR12b): "the relative key data
+        // A relative GIVING file's key sequence is 1..n (§2023:14.9.40.4 GR15b / §2023:14.9.24.4 GR12b): "the relative key data
         // item for the first record returned has the value 1; for the second record returned, the value 2; etc." Under
         // sequential access the connector numbers the records itself (§2023:14.9.51.4 GR29a); under DYNAMIC access the
         // as-if WRITE names its slot through the RELATIVE KEY item (GR29 b)), so the running count is stored there and
@@ -245,7 +245,7 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
             // associated USE AFTER EXCEPTION/ERROR procedures are executed", and the write has no phrase that could
             // take precedence (§2023:14.9.49.4 GR6). §2023:9.1.13.1 sets the I-O status during the WRITE and §2023:12.4.5.8.4 GR1
             // carries it into the FILE STATUS item whether or not the write succeeded, as the explicit WRITE's store
-            // does (a file with no FILE STATUS clause emits nothing). A single hook after the CLOSE read the CLOSE's
+            // does (a file with no FILE STATUS clause emits nothing). A single hook after the CLOSE would read the CLOSE's
             // status for every failed write; a successful write with a status that is not '00' is EC-I-O-WARNING.
             if (seqIo.EmitStoreFileStatus(output) is { } statusStore) record.Add(statusStore);
             EmitExpr Written() => b.Load(b.LocalAt(ws));
@@ -263,7 +263,7 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
                 // AFTER EXCEPTION procedure … is executed; if that USE procedure completes normally or if no such
                 // USE procedure is specified, the processing of the file is terminated as in General rule 15c"
                 // (MERGE GR12's paragraph: "as in General rule 12c"), the CLOSE below. The boundary is the one
-                // write failure whose rule is specific, so it is tested BEFORE the general disposition (a '34' is
+                // write failure whose rule is specific, so it is tested before the general disposition (a '34' is
                 // fatal by §2023:9.1.13.1's class, and would otherwise terminate the whole statement, or, with nothing
                 // covering it, the run unit: this is the one rule that continues past a status nothing covers).
                 arm.Add(b.Commented(b.If(IoStatusClass.WriteBoundary(b, Written), b.Block(b.Goto(loopEnd))), "GR15 / MERGE GR12 — terminated as in GR15c"));
@@ -285,7 +285,7 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
     }
 
     /// <summary>The one implicit OPEN of SORT and MERGE: every <i>"as if an OPEN statement …"</i> initiation
-    /// the standard writes, rendered WITH the SHARING phrase that rule names.
+    /// the standard writes, rendered with the SHARING phrase that rule names.
     /// <para>There are exactly four such rules and all four reach this method: §2023:14.9.40.4 GR12a and
     /// §2023:14.9.24.4 GR7a for the USING transfer, §2023:14.9.40.4 GR15a and §2023:14.9.24.4 GR12a for the GIVING
     /// transfer. (SORT and MERGE share <see cref="EmitInputFile"/> / <see cref="EmitGivingFile"/>, so the verb

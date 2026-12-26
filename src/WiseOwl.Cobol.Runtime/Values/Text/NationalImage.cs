@@ -178,7 +178,7 @@ public static class NationalImage
     /// determined by the length of new content"). The image's UTF-16BE pairs decode as <see cref="ReadWindow"/>
     /// decodes them; an odd byte count cannot be whole national content, so its last position is completed with the
     /// alphanumeric space, the fill §2023:14.9.25.4 GR4's elementary-move rules supply and the fixed national receiver
-    /// already takes (design D-N8): the three bytes "ABC" become two positions, U+4142 and U+4320.</summary>
+    /// already takes (determination D-N8): the three bytes "ABC" become two positions, U+4142 and U+4320.</summary>
     [GeneratedCodeCallable]
     public static string FromStorage(string image)
     {

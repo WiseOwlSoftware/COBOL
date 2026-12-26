@@ -15,15 +15,14 @@ using static WiseOwl.Cobol.Compiler.Binding.NativeArithmeticOperations;
 namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
-/// The <c>&gt;&gt;FLAG-85</c> rules (§2002:7.2.11), asked by <see cref="FlagConformancePass"/> as its walk meets the constructs
-/// (<c>docs/rearchitecture/DESIGN-flag-directives.md</c>).
-/// One detector per GR4 sub-rule, each a PARSE-NODE test (or, where §2002:7.2.11.3 names a property of a data item, a test
+/// The <c>&gt;&gt;FLAG-85</c> rules (§2002:7.2.11), asked by <see cref="FlagConformancePass"/> as its walk meets the constructs.
+/// One detector per GR4 sub-rule, each a parse-node test (or, where §2002:7.2.11.3 names a property of a data item, a test
 /// of the item the binder resolved the operand to, never a spelling match), each guarded by the
 /// option's fold at the construct's line so that a source with no FLAG-85 directive pays nothing.
 /// </summary>
 internal sealed class Flag85Rules(FlagContext flags)
 {
-    // A statement's references to a data item that could be zero-length flag the STATEMENT once (§2002:7.2.11.3 GR4 k:
+    // A statement's references to a data item that could be zero-length flag the statement once (§2002:7.2.11.3 GR4 k:
     // "any statement that references a data item that could be a zero-length item shall be flagged"), however many such
     // references it holds; the walk's nested statements each get their own latch.
     private bool _zeroLengthFlaggedInStatement;
@@ -39,7 +38,7 @@ internal sealed class Flag85Rules(FlagContext flags)
     /// <summary>Close the statement <see cref="OpenStatement"/> opened.</summary>
     public void CloseStatement(bool enclosing) => _zeroLengthFlaggedInStatement = enclosing;
 
-    // ── FLAG-85 g NUMVAL and e FUNCTION-ARGUMENT (§2002:7.2.11.3 GR4 g, e): the INTRINSIC function of that name, so a user-defined
+    // ── FLAG-85 g NUMVAL and e FUNCTION-ARGUMENT (§2002:7.2.11.3 GR4 g, e): the intrinsic function of that name, so a user-defined
     //    function the REPOSITORY gives it is not flagged, and a >>COBOL-WORDS synonym of it is. ──
     public void CheckFunctionReference(ParserRuleContext ctx)
     {

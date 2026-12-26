@@ -11,11 +11,11 @@ namespace WiseOwl.Cobol.Runtime;
 public static class CobolTable
 {
     /// <summary>The concatenated images of the first <paramref name="count"/> occurrences of an OCCURS DEPENDING
-    /// <paramref name="table"/> whose elements are VARIABLE-LENGTH groups (ISO §2023:14.9.11.4 GR7's
+    /// <paramref name="table"/> whose elements are variable-length groups (ISO §2023:14.9.11.4 GR7's
     /// documented format): each occurrence contributes its own current extent
     /// (<paramref name="image"/> = its <c>CurrentImage()</c>), in occurrence order, and the count is the table's
     /// current one (§2023:13.18.38.4 GR8, only the part the DEPENDING item names is used). A count outside the table is
-    /// clamped; the caller has already applied the EC-BOUND-ODO clamp (<c>TableOdoExtent</c>).</summary>
+    /// clamped; the caller has already applied the EC-BOUND-ODO clamp (<see cref="OdoExtent"/>).</summary>
     [GeneratedCodeCallable]
     public static string ConcatImages<T>(T[] table, int count, Func<T, string> image)
     {
@@ -30,29 +30,27 @@ public static class CobolTable
     /// diagnostic with its exact value; a native <c>long</c> or <c>int</c> converts implicitly, and a conversion to
     /// <c>long</c> exists too, so the table accessors have exactly one overload per job (a <c>long</c> overload beside
     /// this one would make every <c>int</c> argument ambiguous).
-    /// <para><b>Out-of-range</b> (ISO §2023:8.4.2.3.4 GR2): with EC-BOUND-SUBSCRIPT checking ON the condition is raised
-    /// (<see cref="OutOfRange{T}"/>); with it OFF (the COBOL-85 semantics, since COBOL-85 has no exception
+    /// <para><b>Out-of-range</b> (ISO §2023:8.4.2.3.4 GR2): with EC-BOUND-SUBSCRIPT checking on the condition is raised
+    /// (<see cref="SubscriptOutOfRange"/>); with it off (the COBOL-85 semantics, since COBOL-85 has no exception
     /// conditions) the reference continues benignly per the implementor-defined rule the NIST-85 golden requires:
-    /// reads see a fresh default-valued element (spaces-equivalent for alphanumeric), writes are absorbed. The element
-    /// is a per-type scratch slot, re-defaulted on every out-of-range access. Caveat: a GROUP element's scratch is a
-    /// zeroed struct, its string members are null, so group-level use of an out-of-range element may still fail
-    /// loudly. An occurrence that saturated sits at <c>long</c>'s extreme, which no table contains, so it falls
-    /// into the out-of-range outcome with no test of its own.</para>
+    /// reads see a fresh empty element, writes are absorbed. The element
+    /// is a per-thread, per-type scratch slot, re-emptied on every out-of-range access (<see cref="Empty{T}()"/>), so a
+    /// group element is read and stored whole like any other. An occurrence that saturated sits at <c>long</c>'s
+    /// extreme, which no table contains, so it falls into the out-of-range outcome with no test of its own.</para>
     /// </summary>
     [GeneratedCodeCallable]
     public static ref T At<T>(T[] table, Occurrence occurrence)
     {
         long position = occurrence.Value;
-        // A NULL table is itself an out-of-range chain: a multi-dimension reference whose outer subscript was
-        // out of range continues through the zeroed scratch struct, whose nested OCCURS arrays are null
-        // (NC401M's 5-deep FAIL-path read), every further level resolves benignly too.
+        // A null table counts as a table of no occurrences, so every subscript of it is out of range and resolves
+        // benignly too, at every further level of a multi-dimension reference.
         int highest = table?.Length ?? 0;
         if (Permissible(position, highest)) return ref table![(int)(position - 1)];
         SubscriptOutOfRange(occurrence, highest);
         return ref OutOfRange<T>();
     }
 
-    /// <summary>The one §2023:8.4.2.3.4 GR2 RANGE TEST of a subscript, for every kind of table the runtime holds: a
+    /// <summary>The one §2023:8.4.2.3.4 GR2 range test of a subscript, for every kind of table the runtime holds: a
     /// fixed or occurs-depending table here, a dynamic-capacity table's <see cref="CobolDynTable{T}"/> accessors and a
     /// report writer's repeating sum counter, so no kind writes the test itself. GR2: "If the
     /// value of the subscript is not a positive integer or is less than one or is greater than the highest permissible
@@ -60,9 +58,9 @@ public static class CobolTable
     /// the highest permissible occurrence number of the table kind asking.</summary>
     internal static bool Permissible(long position, long highest) => position >= 1 && position <= highest;
 
-    /// <summary>The one §2023:8.4.2.3.4 GR2 RAISE: sets EC-BOUND-SUBSCRIPT with the one detail text,
+    /// <summary>The one §2023:8.4.2.3.4 GR2 raise: sets EC-BOUND-SUBSCRIPT with the one detail text,
     /// which names the subscript's value as the program holds it (<see cref="Occurrence.ToString"/>, even past
-    /// <c>long</c>) and the range it left. Raised BEFORE any continuation, so a CHECKING-ON reference reports the
+    /// <c>long</c>) and the range it left. Raised before any continuation, so a reference with checking on reports the
     /// condition; with checking off it returns and the caller continues with its own table kind's continuation (the
     /// fixed table's <see cref="OutOfRange{T}"/>, the dynamic table's seeded scratch, the sum counter's zero).</summary>
     /// <param name="occurrence">The subscript's value.</param>
@@ -203,7 +201,7 @@ public static class CobolTable
 
     /// <summary>The out-of-range reference's scratch cell (checking off: the reference reads the empty value and a
     /// store into it is discarded). <b>One per thread</b>: it is returned by <c>ref</c>, so a
-    /// process-wide cell let two run units on two threads that both took an out-of-range subscript write one
+    /// process-wide cell would let two run units on two threads that both took an out-of-range subscript write one
     /// location between the reset above and the caller's use. A run unit executes on one thread at a time and the
     /// cell is overwritten before every use, so a per-thread cell carries nothing between run units.</summary>
     private static class Scratch<T>
@@ -216,19 +214,18 @@ public static class CobolTable
         private sealed class Cell { public T Value = default!; }
     }
 
-    /// <summary>The CURRENT character extent of an occurs-depending GROUP operand (ISO/IEC 1989:2023 §2023:13.18.38
+    /// <summary>The current character extent of an occurs-depending group operand (ISO/IEC 1989:2023 §2023:13.18.38
     /// GR8): the fixed prefix plus data-name-1's value clamped to [0, max] occurrences, times the per-occurrence
-    /// width. A count outside integer-1..integer-2 makes the excess content undefined (GR7); the benign clamp is
-    /// the COBOL-85 policy (no exception conditions) and the 2002+ default until EC-BOUND-ODO checking lands.</summary>
+    /// width. A count outside integer-1..integer-2 makes the excess content undefined (GR7) and sets EC-BOUND-ODO
+    /// where checking is enabled; with checking off the benign clamp stands.</summary>
     /// <param name="min">integer-1 of the OCCURS DEPENDING clause: the lower bound §2023:13.18.38.4 GR7 requires the
-    /// control value to fall within. It was previously absent and the floor hardcoded to 0, so a below-minimum
-    /// DEPENDING value silently clamped instead of raising.</param>
+    /// control value to fall within.</param>
     [GeneratedCodeCallable]
     public static int OdoExtent(Occurrence count, int min, int max, int fixedUnits, int elemUnits) =>
         fixedUnits + (int)CurrentCount(count, min, max) * elemUnits;
 
-    /// <summary>The CURRENT extent, in positions, of an occurs-depending GROUP operand whose occurrences are
-    /// <paramref name="strideUnits"/> apart but whose LAST occurrence ends where its own width does, a bit table's
+    /// <summary>The current extent, in positions, of an occurs-depending group operand whose occurrences are
+    /// <paramref name="strideUnits"/> apart but whose last occurrence ends where its own width does, a bit table's
     /// with an ALIGNED subject or member (§2023:13.18.1.4 GR2: "applies to each occurrence of that item", so the
     /// occurrences are a whole number of bytes apart; §2023:8.5.1.6.3 generates filler only "as needed to advance alignment to a required natural boundary for the
     /// next item", and the last occurrence has no next one). <paramref name="trailingUnits"/> is the filler that pads
@@ -260,13 +257,13 @@ public static class CobolTable
         return n < 0 ? 0 : n > max ? max : n;
     }
 
-    /// <summary>The current CHARACTER extent of an occurs-depending GROUP operand whose positions are counted in
+    /// <summary>The current character extent of an occurs-depending group operand whose positions are counted in
     /// <paramref name="positionsPerChar"/> units (1 for a character subtree, 8 for one holding USAGE BIT leaves,
-    /// ISO/IEC 1989:2023 §2023:8.5.1.6.3): <see cref="OdoExtentTrimmed"/> rounded UP to whole characters.
+    /// ISO/IEC 1989:2023 §2023:8.5.1.6.3): <see cref="OdoExtentTrimmed"/> rounded up to whole characters.
     /// The ceiling is where §2023:8.5.1.6.3's trailing-filler rule puts the group's own partial byte, and it is the same
     /// rounding §2023:15.50.4 RV9 requires of every other bit width. With <paramref name="positionsPerChar"/> = 1 it is
     /// the identity, so the character channel has one arm, never a units branch.
-    /// <para>The LAST occurrence's <paramref name="trailingUnits"/> are given back BEFORE the ceiling, exactly as the
+    /// <para>The last occurrence's <paramref name="trailingUnits"/> are given back before the ceiling, exactly as the
     /// position channel gives them back: a bit table whose occurrences stride whole bytes can begin in
     /// the middle of a byte, and then its stride-counted end lies in a later byte than its real end does,
     /// <c>05 BA PIC 1(2). 05 SUB GROUP-USAGE BIT OCCURS 1 TO 3 DEPENDING ON N. 10 SA PIC 1. 10 TA PIC 1(5) ALIGNED.</c>
@@ -283,7 +280,7 @@ public static class CobolTable
 
     /// <summary>
     /// The storage image of a whole table a statement references without the subscripts of its own level (X3.23-1985 USE FOR
-    /// DEBUGGING general rule 24 c: DEBUG-CONTENTS "contains the content of the data item referenced by identifier-1"): the images of its CURRENT occurrences in storage order, the same row-major walk as <c>IntrinsicArguments.AllArgs</c>,
+    /// DEBUGGING general rule 24 c: DEBUG-CONTENTS "contains the content of the data item referenced by identifier-1"): the images of its current occurrences in storage order, the same row-major walk as <c>IntrinsicArguments.AllArgs</c>,
     /// each level's range read as that level is entered. A table whose current count is zero (an OCCURS DEPENDING table at
     /// integer-1 = 0, a dynamic-capacity table at capacity zero) has the empty image; it is not an error, because this is the
     /// content of a data item and not an argument list.
@@ -310,7 +307,7 @@ public static class CobolTable
         Walk(0);
     }
 
-    /// <summary>A FIXED table's initial elements, built at run time: <paramref name="element"/> composes occurrence
+    /// <summary>A fixed table's initial elements, built at run time: <paramref name="element"/> composes occurrence
     /// <c>o</c> (1..<paramref name="count"/>) afresh for every element, so an element that holds a nested table gets
     /// its own array and no two occurrences share storage. It is what lets the compiler emit a table's initial
     /// state in text proportional to its description rather than to its element count (an array
@@ -341,22 +338,20 @@ public static class CobolTable
     /// re-throws it as <see cref="InvalidOperationException"/> "Failed to compare two elements in the array",
     /// on the assumption that a throwing comparer is an inconsistent one. A COBOL comparer is not: §2023:14.9.40.4
     /// GR8 makes a key comparison follow the relation-condition rules, and §2023:14.6.13.2 GR2 makes referencing a
-    /// numeric key whose content is not valid set the fatal EC-DATA-INCOMPATIBLE. Wrapped, that fatal never
-    /// matched the emitted statement guard's <c>catch (CobolFatalException)</c>, so a program with a USE
-    /// declarative for the condition died with an unhandled .NET exception instead of running its declarative.
-    /// Measured, not deduced: a group MOVE plants "AB1" in a key, and the run unit aborted with
-    /// <c>System.InvalidOperationException: Failed to compare two elements in the array</c>.</para>
+    /// numeric key whose content is not valid set the fatal EC-DATA-INCOMPATIBLE. Wrapped, that fatal would not
+    /// match the emitted statement guard's <c>catch (CobolFatalException)</c>, so a program with a USE
+    /// declarative for the condition would die with an unhandled .NET exception instead of running its declarative.</para>
     /// <para>So the wrapper is undone here, at the one place a COBOL comparer is handed to the framework, and the
     /// original is re-thrown with its stack intact (<see cref="ExceptionDispatchInfo"/>, never a bare
     /// <c>throw f</c>, which would reset it). Any future comparer raise, a float key's EC-DATA-NOT-FINITE, a
     /// locale collation condition, is covered by construction rather than by remembering to add an arm.</para>
     /// </remarks>
-    /// <param name="occurrences">The table's CURRENT occurrences, and only those (§2023:14.9.40.4 GR20, "The number of
+    /// <param name="occurrences">The table's current occurrences, and only those (§2023:14.9.40.4 GR20, "The number of
     /// occurrences of table elements referenced by data-name-2 is determined by the rules in the OCCURS clause"):
     /// the first data-name-1 elements of an OCCURS DEPENDING table (§2023:13.18.38.4 GR7), a
     /// dynamic-capacity table's current capacity (<see cref="CobolDynTable{T}.CurrentOccurrences"/>), the whole
-    /// array of a fixed one. Sorting the physical array pulled the stale content past the current count into the
-    /// table and pushed real elements out of it. The sorted occurrences are placed back into the same span (GR24).</param>
+    /// array of a fixed one. Sorting the physical array would pull the stale content past the current count into the
+    /// table and push real elements out of it. The sorted occurrences are placed back into the same span (GR24).</param>
     /// <param name="compare">The statement's key comparer (GR2 significance, GR19 direction).</param>
     [GeneratedCodeCallable]
     public static void SortInPlace<T>(Span<T> occurrences, Comparison<T> compare)

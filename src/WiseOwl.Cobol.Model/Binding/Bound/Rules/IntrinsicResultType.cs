@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 /// </summary>
 /// <remarks>
 /// <para>
-/// ⭐ <b>It resolves the §2023:15.2 TYPE, not the category, and that is deliberate.</b> The obvious shape was to return
+/// <b>It resolves the §2023:15.2 type, not the category, and that is deliberate.</b> The obvious shape was to return
 /// a <see cref="PicCategory"/> directly, since that is what the binder stores on the bound node. But
 /// <see cref="IntrinsicSig.ResultCategory"/> collapses INTEGER and NUMERIC into
 /// <see cref="PicCategory.Numeric"/>: a correct collapse for every consumer that exists today, and one that would
@@ -24,11 +24,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 /// answer is already correct instead of needing this rule set re-derived.
 /// </para>
 /// <para>
-/// <b>FAIL-SOFT by construction.</b> An argument whose category is not statically decidable (a group, a
+/// <b>Fail-soft by construction.</b> An argument whose category is not statically decidable (a group, a
 /// figurative, an ALL literal, an error operand) leaves the row's declared <see cref="IntrinsicSig.Type"/> in
 /// place. Every one of these rules can only ever move a result from the declared type to a narrower, more
-/// specific one; none can invent a type from nothing. A missed resolution is an open inventory row, whereas a
-/// wrong one rejects legal source: the same deliberate asymmetry <c>IntrinsicArgumentRules</c> documents.
+/// specific one; none can invent a type from nothing. A missed resolution only leaves a rule unenforced, whereas a
+/// wrong one rejects legal source, so the asymmetry is deliberate.
 /// </para>
 /// </remarks>
 internal static class IntrinsicResultType
@@ -68,7 +68,7 @@ internal static class IntrinsicResultType
             ValueMayLeaveCarrier(sig.Id, args));
     }
 
-    /// <summary>Can the exact VALUE of a function whose argument's size is not its VALUE's pass the <see cref="Int128"/> carrier? The value of
+    /// <summary>Can the exact value of a function whose argument's size is not its value's pass the <see cref="Int128"/> carrier? The value of
     /// INTEGER-OF-BOOLEAN is as many bits as argument-1 has positions (§2023:15.45.4 RV1), and n! outgrows every numeric item from 34 on
     /// (§2023:15.36.4 RV1), so the bound the argument's description gives decides the carrier (<c>FunctionValueLane</c>,
     /// <c>IntrinsicRenderer.RenderNum</c>); an argument with no bound may pass it. Every other numeric function's value is bounded by the
@@ -120,9 +120,8 @@ internal static class IntrinsicResultType
         // constant written first is then "a national character value" (§2023:8.3.3.6.4 GR1). The two
         // "usage National" rows of the §2023:15.18.1 table (Numeric usage National, Boolean usage National) are the
         // USAGE limb: `PIC 9(4) USAGE NATIONAL` answers category Numeric and `PIC 1(4) USAGE NATIONAL` Boolean, so a
-        // category-only test labelled their CONCAT alphanumeric and the Table-16 MOVE guard (§2023:14.9.25.3 SR10) let
-                // the national result into an alphanumeric receiver without a word (the usage limb: the arm reads class or usage,
-                // never the category alone).
+        // category-only test would label their CONCAT alphanumeric and the Table-16 MOVE guard (§2023:14.9.25.3 SR10) would let
+        // the national result into an alphanumeric receiver (the arm therefore reads class or usage, never the category alone).
         IntrinsicResultRule.FollowsConcatArguments =>
             HasNationalArgument(args) ? IntrinsicType.National : IntrinsicType.Alphanumeric,
 
@@ -136,8 +135,7 @@ internal static class IntrinsicResultType
 
         // This catch-all means a new enum member fails silently as `Fixed`, not at compile time: a C# switch
         // expression over an enum warns rather than errors, so exhaustiveness cannot be enforced here.
-        // `IntrinsicResultTypeDriftTests.EveryResultRule_IsHandledByTheResolver` is the guard that makes it loud;
-        // it is a test precisely because the language will not do it.
+        // Adding a member to IntrinsicResultRule therefore means adding its arm here.
         _ => sig.Type,
     };
 
@@ -223,8 +221,8 @@ internal static class IntrinsicResultType
             _ => false,
         };
 
-    /// <summary>The arguments of a call that resolved to the INTEGER row, in the SCALE-0 form that row's VALUE needs. An integer function "has an operational sign and no digits to the right of the decimal point" (§2023:15.2 GR5), and ABS,
-    /// MAX, MIN, RANGE and SUM return their argument's value at the argument's own scale; an argument integral by VALUE but written
+    /// <summary>The arguments of a call that resolved to the Integer row, in the scale-0 form that row's value needs. An integer function "has an operational sign and no digits to the right of the decimal point" (§2023:15.2 GR5), and ABS,
+    /// MAX, MIN, RANGE and SUM return their argument's value at the argument's own scale; an argument integral by value but written
     /// with fraction digits (<c>I2 + 1.0</c>) is Integer through <see cref="IsIntegerArgument"/> (§2023:15.3 AR6) and so must reach the
     /// function without the digits (<see cref="IntegralExpression.IntegralForm"/>), or <c>MOVE FUNCTION ABS(I2 + 1.0) TO A10</c>
     /// stores <c>4.0</c>. The type is read from the arguments as written and is unchanged by the rewrite (the value is the same). The

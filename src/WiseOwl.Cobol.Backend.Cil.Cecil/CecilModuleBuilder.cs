@@ -14,7 +14,7 @@ using CecilTypeAttributes = Mono.Cecil.TypeAttributes;
 namespace WiseOwl.Cobol.Backend.Cil.Cecil;
 
 /// <summary>
-/// One <see cref="IlFinishedModule"/> as a mono.cecil <see cref="ModuleDefinition"/>.
+/// One <see cref="IlFinishedModule"/> as a Mono.Cecil <see cref="ModuleDefinition"/>.
 /// Every seam object maps to one Cecil object, cached by reference, so one seam reference is one Cecil
 /// reference and one metadata row. References are built by hand (a <see cref="TypeReference"/> bound to its
 /// <see cref="AssemblyNameReference"/>); nothing is imported from a <see cref="System.Type"/> and nothing is resolved.
@@ -81,7 +81,7 @@ internal sealed class CecilModuleBuilder
     /// whose types carry that byte; and the type system, on first use, adds an <c>mscorlib</c> reference when the module
     /// references no core library. A built-in type in a signature writes no scope, so the scope is pinned to a stand-in
     /// that is removed before anything is written: the type system never adds a row the seam did not state. A built-in
-    /// type named as a TOKEN is a TypeRef into <see cref="IlModule.CoreLibrary"/> (<see cref="PrimitiveToken"/>), never
+    /// type named as a token is a TypeRef into <see cref="IlModule.CoreLibrary"/> (<see cref="PrimitiveToken"/>), never
     /// one of these.
     /// </summary>
     private void PinBuiltInTypes()
@@ -189,7 +189,7 @@ internal sealed class CecilModuleBuilder
     /// <summary>The type as a signature spells it: a built-in type is its element-type byte.</summary>
     private TypeReference Type(IlType seam) => seam is IlPrimitiveType primitive ? Primitive(primitive.Kind) : Composite(seam);
 
-    /// <summary>The type as a TOKEN names it (an instruction's operand, a catch type, a base type, an interface, a
+    /// <summary>The type as a token names it (an instruction's operand, a catch type, a base type, an interface, a
     /// member's parent): a built-in type is a TypeRef into the core library (<see cref="IlModule.CoreLibrary"/>;
     /// ECMA-335 II.23.2.14 has no TypeSpec for one).</summary>
     private TypeReference TokenType(IlType seam) => seam is IlPrimitiveType primitive ? PrimitiveToken(primitive.Kind) : Composite(seam);

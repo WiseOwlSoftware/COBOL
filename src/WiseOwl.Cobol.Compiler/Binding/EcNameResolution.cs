@@ -7,12 +7,10 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The one funnel for resolving a written exception-name. Before it, the unknown-name
-/// diagnostic (COBOL0711) and the introduction gate (COBOL0878) existed as four verbatim copies each,
-/// &gt;&gt;TURN (TurnState), the Format-3 USE builder (ProcedureTableBuilder), the exception-checking PERFORM's
-/// WHEN list (EcBinder.ExceptionPerform), and RAISE / EXIT-GOBACK RAISING (EcBinder), which is exactly the
-/// shape under which R05's §2023:15.33 width advisory would have been added to one arm of six
-/// (feedback_two_arm_dispatch; feedback_one_rule_one_place: the extraction is the fix).
+/// The one funnel for resolving a written exception-name, so that the unknown-name diagnostic (COBOL0711), the
+/// introduction gate (COBOL0878) and the §2023:15.33 width advisory are the same wherever a name is written:
+/// &gt;&gt;TURN, the Format 3 USE statement, the exception-checking PERFORM's WHEN list, and RAISE / EXIT-GOBACK
+/// RAISING.
 ///
 /// <para>The procedure-division-header RAISING phrase (§2023:14.2.2 SR7, program, function and METHOD-ID headers
 /// alike, through the one partition <c>RaisingPhrase.Partition</c>) resolves through
@@ -23,7 +21,7 @@ internal static class EcNameResolution
 {
     /// <summary>Resolve a written exception-name: COBOL0711 when it is neither in the §2023:14.6.13.1 catalog nor
     /// a valid EC-USER- name; optionally COBOL0710 when a level-1/-2 name stands where
-    /// only level-3 is legal (the RAISE/RAISING contexts, checked BEFORE the introduction gate so the level
+    /// only level-3 is legal (the RAISE/RAISING contexts, checked before the introduction gate so the level
     /// error keeps priority for a level-2 name of a later family); COBOL0878 when the name's family postdates
     /// the targeted edition. Otherwise <see cref="Advise"/> adds the §2023:15.33 width advisory.
     /// <para><paramref name="level3"/> is the RAISING site, not a bool, because the rule it enforces has a
@@ -78,7 +76,7 @@ internal static class EcNameResolution
     /// indistinguishable from anything sharing its first 31 characters through that one function, checking,
     /// declarative selection and WHEN matching all use the full name (ExceptionState.LastName). The r1 width is
     /// implemented as written (EcFunctions.Status); this makes the collision visible at compile time instead of
-    /// a documented-nowhere truncation (Phase-B F6). Below 2023 the word itself cannot reach here (the 31-char
+    /// a silent truncation. Below 2023 the word itself cannot reach here (the 31-char
     /// COBOL-2002 word limit rejects it first), so no edition guard is needed. One advisory per spelling:
     /// the same name legitimately appears at TURN + RAISE + USE in one program.</summary>
     /// <returns><see langword="true"/>: every exception-name of the edition in force belongs to a module this implementation

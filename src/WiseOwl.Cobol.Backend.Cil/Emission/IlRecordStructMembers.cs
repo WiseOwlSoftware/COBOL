@@ -23,7 +23,8 @@ namespace WiseOwl.Cobol.Backend.Cil.Emission;
 /// <c>", "</c>; a value type's value by its own <c>ToString()</c> (a constrained call, no box), a reference's by <c>Append(object)</c>; true when it appended any.</item>
 /// </list>
 /// Each is <c>CompilerGenerated</c>; the instance ones are readonly members (<c>IsReadOnly</c>), since a record struct's synthesized members do not change the instance. A record
-/// struct that declares one of these itself is refused, loudly: C# then synthesizes the rest around it, a rule the lowering has no record struct that needs.
+/// struct that declares a member with one of these names is refused with an exception: C# would synthesize the other members around it, and no record struct the
+/// lowering makes needs that rule.
 /// </summary>
 internal sealed class IlRecordStructMembers(IlReferences refs, TypeDecl type, IlTypeDef def)
 {

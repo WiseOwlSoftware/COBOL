@@ -79,8 +79,8 @@ public static class CtNumeric
     }
 
     /// <summary>The value in the scientific text form a <see cref="decimal"/> parse accepts
-    /// (<c>significandEexponent</c>): the one bridge from the carrier into System.Decimal, so a value enters that
-    /// mode through the same parse (and the same rounding of excess fraction digits) a literal always did.</summary>
+    /// (<c>significandEexponent</c>): the one bridge from the carrier into System.Decimal, so a value entering that
+    /// mode goes through a decimal parse, which rounds excess fraction digits.</summary>
     public static string ToScientificText(CobolDec v) =>
         v.Sig.ToString(CultureInfo.InvariantCulture) + "E" + v.Exp.ToString(CultureInfo.InvariantCulture);
 

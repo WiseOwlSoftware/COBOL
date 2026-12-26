@@ -91,8 +91,8 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
         return members.ToImmutable();
     }
 
-    /// <summary>The METHOD's half of §2023:14.9.49.4 GR4: a method is a source element of its own
-    /// (§2023:14.2.2 SR10 admits USE declaratives in a method definition; design SSOT §9.10), so its GENERATE and
+    /// <summary>The method's half of §2023:14.9.49.4 GR4: a method is a source element of its own
+    /// (§2023:14.2.2 SR10 admits USE declaratives in a method definition), so its GENERATE and
     /// TERMINATE statements select over its declaratives, GR4 a), and, being contained in no source element with a
     /// procedure division (§2023:14.2.2 SR12/SR13), GR4 b)'s outward walk has nowhere to go. The selectors are local
     /// functions of the method (they call its local <c>__RunUse</c> and capture its data), over the reports its
@@ -216,7 +216,7 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
         if (s.Detail is { } det && det.Name is null)
         {
             // A GENERATE-able detail always has a data-name (§2023:13.16.3 SR7): unreachable unless the binder let
-            // an unnamed group through; loud, never a silent wrong-group generate (§1.4).
+            // an unnamed group through; loud, never a silent wrong-group generate.
             return [LoudStmt(b, $"GENERATE of an unnamed detail group of report {s.Report.Name}")];
         }
         var selector = SelectorArgument(b, s.Report);
@@ -244,11 +244,11 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
     private ImmutableArray<EmitStmt> EmitPresenting(Func<ImmutableArray<EmitStmt>> calls) => scopes.SizeCheckingScope(calls);
 
     /// <summary>SUPPRESS PRINTING (§2023:14.9.45): name the group of the enclosing USE BEFORE REPORTING procedure
-    /// (resolved at bind, <see cref="BoundSuppress.Group"/>) to its report's engine, which inhibits the CURRENT
+    /// (resolved at bind, <see cref="BoundSuppress.Group"/>) to its report's engine, which inhibits the current
     /// instance of that group only when the statement executes during that group's own hook (GR1/GR2),
     /// printing, page advance, NEXT GROUP and LINE-COUNTER changes, but not the end-of-group sum reset.
     /// The argument is the group's ordinal in its report description: the <c>ReportGroup.Index</c> that
-    /// <c>ReportSectionEmitter.EmitReportConstruction</c>'s AddGroup order assigns and the §2023:14.9.49.4 GR3 selector switches on.</summary>
+    /// <c>ReportSectionEmitter.EmitReportConstruction</c>'s AddGroup order assigns and the §2023:14.9.49.4 GR4 selector switches on.</summary>
     public ImmutableArray<EmitStmt> EmitSuppress(BoundSuppress s)
     {
         var b = Builder;

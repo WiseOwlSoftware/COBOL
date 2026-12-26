@@ -9,18 +9,15 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// The single owner of all run-unit-lifetime state (ISO §2023:14.6.1 run unit).
-/// Replaces the five independent process-global static stores: one instance per run unit owning the program
-/// table, the EC engine, the EXTERNAL store, the MODULE-NAME stack, the file registry, the clock, and the FUNCTION RANDOM
-/// sequence (the sixth store). The
-/// ambient current run unit is an <see cref="AsyncLocal{T}"/> so a host that thread-hops or runs run units
-/// concurrently each see their own (uniform threading model, the former <c>[ThreadStatic]</c>-vs-plain-static
-/// split is gone). The pre-existing static facades (<see cref="ProgramRegistry"/>, <see cref="ExceptionState"/>,
-/// <see cref="CobolFile"/>, <see cref="CobolModule"/>, <see cref="ExternalStore"/>) remain the emitted surface
-/// as thin delegators over <see cref="Current"/>, so generated code is byte-stable pre-G8. <b>A new run unit is a
-/// NEW <see cref="RunUnit"/> object, on every path</b>: the emitted driver's
-/// <c>ProgramRegistry.Reset()</c> is <see cref="Begin"/>, and a host's <see cref="Run"/> constructs one too, so no
-/// member can be forgotten by a hand-written reset list (the switch, locale and report-flow state all were, and
-/// survived into the next run unit a host began in the same process). The §2023:14.6.11 implicit CloseAll and the
+/// One instance per run unit owns the program table, the EC engine, the EXTERNAL store, the MODULE-NAME stack,
+/// the file registry, the clock, and the FUNCTION RANDOM sequence, among other state. The
+/// ambient current run unit is an <see cref="AsyncLocal{T}"/>, so a host that thread-hops or runs run units
+/// concurrently sees each its own. The static facades (<see cref="ProgramRegistry"/>, <see cref="ExceptionState"/>,
+/// <see cref="CobolFile"/>, <see cref="CobolModule"/>, <see cref="ExternalStore"/>) are the emitted surface,
+/// thin delegators over <see cref="Current"/>. <b>A new run unit is a new <see cref="RunUnit"/> object, on every
+/// path</b>: the emitted driver's <c>ProgramRegistry.Reset()</c> is <see cref="Begin"/>, and a host's
+/// <see cref="Run"/> constructs one too, so no member can be forgotten by a hand-written reset list and survive into
+/// the next run unit a host begins in the same process. The §2023:14.6.11 implicit CloseAll and the
 /// §2023:14.6.12 abnormal-termination surface are runtime-side: <see cref="ProgramTable.RunMain"/> and <see cref="Terminate"/>.
 /// </summary>
 [GeneratedCodeCallable]
@@ -105,7 +102,7 @@ public sealed class RunUnit
     internal Communication.MessageControlSession MessageControl { get; } = new();
 
     /// <summary>The run unit's peer of the 2023 asynchronous messaging facility (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE): a cheap shell whose socket directory, transport and protocol exist from the run unit's first messaging statement, or from its beginning when
-    /// <see cref="MessagingSettings.ServedName"/> is set. <see cref="Terminate"/> ends it (design 5.6). Independent of <see cref="MessageControl"/>,
+    /// <see cref="MessagingSettings.ServedName"/> is set. <see cref="Terminate"/> ends it. Independent of <see cref="MessageControl"/>,
     /// the communication facility's.</summary>
     internal MessagingPeer Messaging { get; }
 
@@ -123,7 +120,7 @@ public sealed class RunUnit
     public RandomSequence Random { get; } = new();
 
     /// <summary>The run unit's Report Writer control-flow state: the USE BEFORE REPORTING range
-    /// (ISO §2023:14.9.49.4 GR10, <see cref="ReportFlowState"/> records why the range is the RUN UNIT's).</summary>
+    /// (ISO §2023:14.9.49.4 GR10, <see cref="ReportFlowState"/> records why the range is the run unit's).</summary>
     public ReportFlowState ReportFlow { get; } = new();
 
     /// <summary>The run unit's clock (ISO §2023:14.9.1.4 GR7; injectable, a test may set a fixed clock). Host
@@ -153,15 +150,15 @@ public sealed class RunUnit
     public LocaleState Locale { get; } = new();
 
     /// <summary>The X3.23-1985 OBJECT-TIME (run-time) debug switch (the '85 debug module, deleted 2002, absent 2023;
-    /// WiseOwl COBOL models the facility only at <c>--std 85</c>, VCR Table 7 row 7.17). §1985:XV.1.3.4: "This switch
+    /// WiseOwl COBOL models the facility only at <c>--std 85</c>). §1985:XV.1.3.4: "This switch
     /// cannot be addressed in the program; it is controlled outside the COBOL environment", and "Recompilation of the
-    /// source program is not required to provide or take away this facility". The COMPILE-time switch (SOURCE-COMPUTER …
+    /// source program is not required to provide or take away this facility". The compile-time switch (SOURCE-COMPUTER …
     /// WITH DEBUGGING MODE) gates whether the debug scaffolding is emitted at all; this one gates whether the emitted
     /// triggers fire, and the emitted <c>__RunDebug</c> helper reads it at each trigger. Unless a host sets it, its value
     /// is the environment variable <see cref="DebugSwitchVariable"/>, read at its first use in the run unit: <c>OFF</c>
     /// takes the facility away from a program built WITH DEBUGGING MODE, and <c>ON</c>, empty or unset gives it (the
     /// CCVS posture), so a user of a built program turns it either way with no recompilation. A value
-    /// that is neither stops the run (an input the runtime cannot resolve; the rule for the clock pin).
+    /// that is neither stops the run (an input the runtime cannot resolve; the same rule as for the clock pin).
     /// Host configuration like <see cref="Clock"/> (<see cref="HostConfiguration"/>).</summary>
     [GeneratedCodeCallable]
     public bool DebugMode
@@ -193,13 +190,13 @@ public sealed class RunUnit
     /// <summary>The names of the members that are host configuration rather than run-unit state: set by the host
     /// (or a test) that embeds the runtime, not by any COBOL statement, and carried from the ambient run unit into
     /// the one <see cref="Begin"/> starts in its place, a host that injects a fixed clock and then runs a compiled
-    /// program's <c>Main</c> (whose first statement begins the run unit) keeps its clock. Every OTHER member is
+    /// program's <c>Main</c> (whose first statement begins the run unit) keeps its clock. Every other member is
     /// fresh in a new run unit; <c>RunUnitStateDriftTests</c> holds both halves by reflection.</summary>
     public static IReadOnlyList<string> HostConfiguration { get; } = [nameof(Clock), nameof(DebugMode), nameof(MessagingSettings), nameof(Terminal)];
 
     /// <summary>The run unit's factory objects, one per class, created at the first reference in this run unit
     /// (ISO §2023:9.3.14.2: "A factory object is created before it is first referenced by a run unit", and "deleted
-    /// after it is last referenced by a run unit", both lifetimes are the RUN UNIT's). A factory
+    /// after it is last referenced by a run unit", both lifetimes are the run unit's). A factory
     /// is therefore never a process-lifetime <c>static readonly</c> singleton on its generated class: its factory data
     /// (and every instance object, ALLOCATEd area and dynamic item reachable from it) would outlive the run unit and be
     /// visible to the next one a host begins in the same process, contrary to §2023:14.6.11 items 3, 4 and 6. Keyed by
@@ -250,8 +247,8 @@ public sealed class RunUnit
             + $"({CodeLoadFaults.FaultText(failure.InnerException ?? failure)}; ISO §2023:14.9.23.4 GR7b)");
 
     /// <summary>The static-storage resets this run unit has adopted, in adoption order. Static data,
-    /// a RECURSIVE program's or a function's WORKING-STORAGE (§2023:13.5.4 GR1) and a class's METHOD WORKING-STORAGE (OO
-    /// deep-dive D3), is a C# static on its generated type, so it is the one kind of run-unit state that a new
+    /// a RECURSIVE program's or a function's WORKING-STORAGE (§2023:13.5.4 GR1) and a class's METHOD WORKING-STORAGE, is a
+    /// C# static on its generated type, so it is the one kind of run-unit state that a new
     /// <see cref="RunUnit"/> object cannot make fresh by construction. The set is keyed by the reset delegate (two
     /// delegates of one static method are equal), so a class reached through several subclass factories adopts once.</summary>
     private readonly List<Action> _staticStorage = [];
@@ -330,7 +327,7 @@ public sealed class RunUnit
             finally
             {
                 // ISO §2023:14.6.11 GR7: each active message is answered EC-MCS-NORMAL-TERMINATION, and §2023:14.6.12 has an abnormal ending perform the same
-                // operations after the rollback; the peer then closes its links and listeners and deletes its socket files (design 5.6). Last, and in its
+                // operations after the rollback; the peer then closes its links and listeners and deletes its socket files. Last, and in its
                 // own finally, so no failed close above can skip it.
                 Messaging.End(EndedAbnormally);
             }
@@ -350,7 +347,7 @@ public sealed class RunUnit
         return false;
     }
 
-    /// <summary>The termination status of a run unit that ends in error with no status of its own: Annex A's ERROR ⇒ 1, the settled §18.16 implementor choice
+    /// <summary>The termination status of a run unit that ends in error with no status of its own: Annex A's ERROR ⇒ 1, the implementor choice
     /// (docs/conformance item 192). An abnormal termination's (§2023:14.6.12), and that of a normal one whose implicit CLOSE could not write.</summary>
     internal const int ErrorTerminationStatus = 1;
 
@@ -362,7 +359,7 @@ public sealed class RunUnit
     /// (§2023:14.6.12). On .NET the single observable of that hand-over is the process exit code, so the STATUS value and the
     /// ERROR/NORMAL indication collapse into this one canonical integer (the documented implementor mapping,
     /// <c>docs/conformance</c> §4.2.16; Annex A "required documented behavior" items 192/193): the STATUS value when
-    /// specified, else ERROR ⇒ 1 / NORMAL ⇒ 0; with no phrase 1 when the end of the run unit lost records, else 0 (item 193). <b>It is the RUN UNIT's state and nothing else's</b>: writing it touches no
+    /// specified, else ERROR ⇒ 1 / NORMAL ⇒ 0; with no phrase 1 when the end of the run unit lost records, else 0 (item 193). <b>It is the run unit's state and nothing else's</b>: writing it touches no
     /// process-wide cell, because a run unit embedded in a .NET host (<see cref="Run"/>, <see cref="ProgramTable.RunMain"/>)
     /// must not end or restate the host's exit code (DOC-A.1-167, STOP RUN and a fatal condition "end the RUN UNIT ONLY"). The boundary that is the process entry (the generated <c>Main</c>'s
     /// <see cref="ProgramTable.RunModule"/>) delivers it to <c>Environment.ExitCode</c> once, when the run unit has ended,
@@ -370,12 +367,10 @@ public sealed class RunUnit
     /// unit from anywhere (§2023:14.9.42.4 GR6) and every module of the run unit writes this one shared field through
     /// <see cref="SetExitStatus"/>: a status set by a separately-compiled CALLed module reaches the entry boundary even
     /// though the run unit's main program carries no status phrase of its own. Default 0 (a status-free run unit never
-    /// writes this field, and the generated <c>Main</c> stays scaffolding-free, the zero-scaffolding invariant, design
-    /// §18.16). The future RETURN-CODE special register writes this same field (singular-pattern, one exit-code source,
-    /// never two).
+    /// writes this field, and the generated <c>Main</c> stays free of scaffolding).
     /// <para>The host exit code is a 32-bit integer, so the entry boundary clamps the status to that range through the one
-    /// saturating narrowing (<see cref="CobolNum.Position32"/>), never wraps it: a bare <c>(int)</c> turned
-    /// <c>STOP RUN WITH ERROR STATUS 4294967296</c> into exit 0, a NORMAL termination for an ERROR phrase.
+    /// saturating narrowing (<see cref="CobolNum.Position32"/>), never wraps it: a bare <c>(int)</c> would turn
+    /// <c>STOP RUN WITH ERROR STATUS 4294967296</c> into exit 0, a normal termination for an ERROR phrase.
     /// docs/conformance item 192 documents the range (and a POSIX host's own low-8-bit
     /// report).</para></summary>
     public long ExitStatus
@@ -401,9 +396,9 @@ public sealed class RunUnit
         lock (_openRunUnits) _ = owes || Screen.UsesTerminal ? _openRunUnits.Add(this) : _openRunUnits.Remove(this);
     }
 
-    /// <summary>End every run unit the process leaves running, as a NORMAL termination (§2023:14.6.11 GR2): "These implicit
+    /// <summary>End every run unit the process leaves running, as a normal termination (§2023:14.6.11 GR2): "These implicit
     /// close statements shall be executed for all open files in the run unit"; the first of them commits, §2023:9.1.18.5:
-    /// "When a run unit terminates normally, all file changes are permanently committed"). A failure of one run unit's
+    /// "When a run unit terminates normally, all file changes are permanently committed". A failure of one run unit's
     /// close is reported on standard error and does not stop the others, because a process exit has no caller to hand it to.</summary>
     internal static void EndAtProcessExit()
     {
@@ -448,7 +443,7 @@ public sealed class RunUnit
     /// <summary>End this run unit for the .NET host whose activation it was running when a STOP RUN or a run-unit fatal
     /// reached the outermost boundary (<see cref="ProgramTable.CallProgram"/> with no caller;
     /// docs/conformance DOC-A.1-167): the §2023:14.6.11 actions (<see cref="Terminate"/>), then, when this run unit is the
-    /// ambient one, a NEW ambient run unit in its place, so the host's next activation begins a run unit that inherits
+    /// ambient one, a new ambient run unit in its place, so the host's next activation begins a run unit that inherits
     /// nothing (a new run unit is a new object) while the host process continues. The termination status
     /// travels in the <see cref="RunUnitEndedException"/> the boundary throws, and the new run unit's own
     /// <see cref="ExitStatus"/> starts at 0; neither touches the host process's exit code.</summary>
@@ -458,7 +453,7 @@ public sealed class RunUnit
         if (ReferenceEquals(_current.Value, this)) _current.Value = StartAfter(this, serve: false);
     }
 
-    /// <summary>Begin a NEW run unit and make it the ambient one: the emitted run-unit driver's first statement
+    /// <summary>Begin a new run unit and make it the ambient one: the emitted run-unit driver's first statement
     /// (<c>ProgramRegistry.Reset()</c>). Every member of the new run unit is fresh (program table, EXTERNAL store,
     /// MODULE-NAME stack, files, switches (§2023:12.3.7.4 GR4, the implementor-defined scope is the run unit), locale
     /// (§2023:14.6.11 GR5), FUNCTION RANDOM sequence
@@ -487,7 +482,7 @@ public sealed class RunUnit
             ru.MessagingSettings = prior.MessagingSettings;
             ru.Terminal = prior.Terminal;
         }
-        // design 5.5: a run unit that serves a name is reachable from its beginning. The ambient replacement of EndForHost serves nothing: no program runs
+        // A run unit that serves a name is reachable from its beginning. The ambient replacement of EndForHost serves nothing: no program runs
         // in it until the host's next activation, so a published name would have no server behind it (the first lazy ambient run unit serves nothing either).
         if (serve) ru.Messaging.StartServing();
         return ru;

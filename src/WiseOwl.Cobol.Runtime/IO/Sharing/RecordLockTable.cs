@@ -266,7 +266,7 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
 
     /// <summary>Would acquiring one NEW lock (a record <paramref name="name"/> does not already hold) exceed a
     /// §2023:12.4.5.9.4 GR7 ceiling? Returns 54/53/00 without acquiring: the one statement of the two ceilings, asked by
-    /// <see cref="Acquire"/> at the grant and, before it, by a verb whose statement must be unsuccessful with the operation NOT
+    /// <see cref="Acquire"/> at the grant and, before it, by a verb whose statement must be unsuccessful with the operation not
     /// performed (§2023:14.9.51.4 GR15 / §2023:14.9.35.4 GR14) rather than lock-fail after the record already changed.
     /// <para>The one statement of the COMMIT posture's exemption: the record locks of a keyed connector under
     /// commit control (<paramref name="holder"/>) have no ceiling but the host's (DOC-A.1-154/155):

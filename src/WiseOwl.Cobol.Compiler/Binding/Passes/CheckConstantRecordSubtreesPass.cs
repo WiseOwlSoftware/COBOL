@@ -8,21 +8,21 @@ using WiseOwl.Cobol.Frontend.Cst;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The CheckConstantRecordSubtrees pass: row 3 of the per-unit resolve pipeline (TypesExpanded to TypesExpanded).
+/// The CheckConstantRecordSubtrees pass: a pass of the per-unit resolve pipeline (TypesExpanded to TypesExpanded).
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// What a CONSTANT RECORD's composed description may not contain: §2023:13.16.3 SR13, §2023:13.18.40.3 SR32, §2023:13.18.38.3 SR19/SR23/SR33. Rules about an item's POSITION, so they are asked of the composed forest: immediately after ExpandTypes, which supplies the TYPE / SAME AS clones, and before anything clears a flag the rule reads.
+/// What a CONSTANT RECORD's composed description may not contain: §2023:13.16.3 SR13, §2023:13.18.40.3 SR32, §2023:13.18.38.3 SR19/SR23/SR33. Rules about an item's position, so they are asked of the composed forest: immediately after ExpandTypes, which supplies the TYPE / SAME AS clones, and before anything clears a flag the rule reads.
 /// </para>
 /// <para>
 /// What a CONSTANT RECORD's composed description may not contain: §2023:13.16.3 SR13 (the excluded clauses),
 /// §2023:13.18.40.3 SR32 (no format 2 PICTURE) and §2023:13.18.38.3 SR19 / SR23 / SR33 (the OCCURS formats). Every one is a rule
-/// about an item's POSITION (the record item itself, or "any data item subordinate to" it) so it is a property of the composed
+/// about an item's position (the record item itself, or "any data item subordinate to" it) so it is a property of the composed
 /// entry, and the pass walks <see cref="DataForests.CompositionForest"/> after <c>ExpandTypes</c>. The screens do not run at
 /// entry-attach time (<c>BindEntries</c>), which sees only the entries the programmer wrote: an item a
 /// <c>TYPE</c> or <c>SAME AS</c> reference brings into the record would never be asked, so
 /// <c>01 T TYPEDEF. 05 X PIC 9 BLANK WHEN ZERO. 01 C CONSTANT RECORD. 05 Y TYPE T.</c> would compile clean
-/// (the two-arm dispatch, feedback_two_arm_dispatch). The record item itself is composed the same way: the effect of
+/// (the copied items must be screened as well as the written ones). The record item itself is composed the same way: the effect of
 /// <c>01 C CONSTANT RECORD TYPE T</c> and of <c>SAME AS S</c> is "as though the data description ... had been coded in place"
 /// (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1). The clauses written in the record's own entry are asked in <c>BindEntry</c>, where
 /// the written clause set exists and a violation clears <see cref="DataItem.IsConstantRecord"/>, so an excluded clause this pass

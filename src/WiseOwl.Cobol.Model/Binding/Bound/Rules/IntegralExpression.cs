@@ -44,10 +44,10 @@ internal static class IntegralExpression
     {
         // An integral fold is proof only when the ARITHMETIC reproduces it. The fold is the algebraic value, and the
         // arithmetic of a statement stores every quotient at a finite number of digits: `1 / 3 * 3` is exactly 1 and the compiler
-        // stores 0.9999, so an argument proved integral by the fold alone was rewritten to the literal 1 (`IntegralForm`) and
-        // `FUNCTION ABS (1 / 3 * 3)` returned 1 where `COMPUTE X = 1 / 3 * 3` stores 0.9999. A quotient whose exact value has a
+        // stores 0.9999, so proving an argument integral by the fold alone would rewrite it to the literal 1 (`IntegralForm`) and
+        // `FUNCTION ABS (1 / 3 * 3)` would return 1 where `COMPUTE X = 1 / 3 * 3` stores 0.9999. A quotient whose exact value has a
         // non-terminating decimal expansion, or a terminating one longer than the fraction digits the arithmetic keeps
-        // (`1 / 1048576 * 1048576`), therefore voids the proof (§2023:15.3 AR6) asks for an expression that "will always result in
+        // (`1 / 1048576 * 1048576`), therefore voids the proof (§2023:15.3 AR6 asks for an expression that "will always result in
         // an integer value", and that value is the one the arithmetic produces); the argument stays a Numeric one and the type 6 screen does not prove it (it is undecided: its exact value is 1, so it is checked at run time).
         _ when ExactValue(e) is { } v => v.IsInteger && QuotientsAreExact(e),
         // Category NUMERIC only: any other operand an extension admits (a de-edited numeric-edited item, say) is
@@ -56,8 +56,8 @@ internal static class IntegralExpression
             => !IntegerArgumentRules.AdmitsNonIntegralValue(p),
         BoundBinary { Op: '+' or '-' or '*' } b => ProvablyIntegral(b.Left) && ProvablyIntegral(b.Right),
         BoundNegate n => ProvablyIntegral(n.Operand),
-        // An INTEGER-TYPE function-identifier is an integer for every reference (§2023:15.2 type 5 - its value is an integer by the
-        // function's TYPE, never by this reference's value), so a sum, product or negation over one is always integral. The
+        // An integer-type function-identifier is an integer for every reference (§2023:15.2 type 5 - its value is an integer by the
+        // function's type, never by this reference's value), so a sum, product or negation over one is always integral. The
         // arguments beneath the call are the call's business, not terms of this sum.
         BoundIntrinsicCall { ResultType: IntrinsicType.Integer } => true,
         BoundIntrinsicCall => false,
@@ -76,9 +76,9 @@ internal static class IntegralExpression
 
     /// <summary>The SCALE-0 form of an argument that <see cref="ProvablyIntegral"/> proved integral.
     /// An integer function "has an operational sign and no digits to the right of the decimal point" (§2023:15.2 GR5), and ABS, MAX, MIN,
-    /// RANGE and SUM return their argument's value at the argument's own scale, so an argument integral by VALUE but written with
+    /// RANGE and SUM return their argument's value at the argument's own scale, so an argument integral by value but written with
     /// fraction digits (<c>I2 + 1.0</c>, <c>1.5 + 0.5</c>, <c>4 / 2</c>) would return <c>4.0</c> from a function whose type says it has
-    /// none: <c>MOVE FUNCTION ABS(I2 + 1.0) TO A10</c> stored <c>4.0</c>. The rewrite replaces every integral-valued subtree written with
+    /// none: <c>MOVE FUNCTION ABS(I2 + 1.0) TO A10</c> would store <c>4.0</c>. The rewrite replaces every integral-valued subtree written with
     /// fraction digits (a literal of fraction or floating-point form, a quotient) by the integer literal of its exact value (the folds
     /// <see cref="ExactValue"/> makes, the very folds the proof read) and walks the remaining +, −, ×, unary − and ** spine, so the value is
     /// the same and every carrier it reaches is at scale 0. Everything else (an integer-form literal or constant, an item, a register, an
@@ -87,8 +87,8 @@ internal static class IntegralExpression
     internal static BoundExpr? IntegralForm(BoundExpr e, ArithmeticMode arithmetic)
     {
         if (LiteralScaleZeroForm(e) is not { } form) return null;
-        // An argument the TYPE 6 classifier admits by a literal factor or a quotient by a literal is an
-        // integer by VALUE but is computed at a scale above 0 (`S * 10` at S's scale, `WN / 2 * 2` at the quotient's): its scale-0 form is
+        // An argument the type 6 classifier admits by a literal factor or a quotient by a literal is an
+        // integer by value but is computed at a scale above 0 (`S * 10` at S's scale, `WN / 2 * 2` at the quotient's): its scale-0 form is
         // FUNCTION INTEGER-PART of it, the integer function whose value is the integer part (§2023:15.49.1). The wrap is a no-op on
         // every argument it is given: IntegerRowArguments wraps only an argument IsAlwaysIntegral admitted under the
         // arithmetic in force, and that admission requires every intermediate to be exact in that arithmetic (the guard digits of a nested
@@ -102,8 +102,8 @@ internal static class IntegralExpression
     /// integer literal of its exact value, walking the +, −, ×, unary − and ** spine; null when such a value is wider than the carrier.</summary>
     private static BoundExpr? LiteralScaleZeroForm(BoundExpr e)
     {
-        // A subtree that needs no REWRITE is returned as the instance it was: the binder's evaluation-order analysis
-        // (OperandOrder, §2023:8.4.3.2.4 GR2) holds an argument by reference, and a rebuilt-but-equal node made it lose
+        // A subtree that needs no rewrite is returned as the instance it was: the binder's evaluation-order analysis
+        // (OperandOrder, §2023:8.4.3.2.4 GR2) holds an argument by reference, and a rebuilt-but-equal node would make it lose
         // the frozen value of `FUNCTION SUM(WS-B * WS-B, FUNCTION RVBMP(WS-B))` (pb3974_expression_subject_frozen_past_carrier);
         // an integer constant such as `10 ** 40` is no business of this rewrite either.
         if (!WrittenWithFraction(e)) return e;
@@ -190,7 +190,7 @@ internal static class IntegralExpression
 
     /// <summary>Does every quotient (and negative-exponent power) in a literal-only subtree have a value the arithmetic stores
     /// exactly, so that it stores what <see cref="ExactValue"/> folded? The one statement of what makes an exact fold
-    /// trustworthy as a VALUE: <see cref="ProvablyIntegral"/> reads it, and <see cref="IntegralForm"/>,
+    /// trustworthy as a value: <see cref="ProvablyIntegral"/> reads it, and <see cref="IntegralForm"/>,
     /// which rewrites a folded value into a literal, is reached only after that proof. False when the subtree cannot be folded.
     /// <para>A value is stored exactly when its decimal expansion terminates (a denominator of 2s and 5s only) within the fraction
     /// digits the arithmetic keeps. A nested quotient is truncated at <see cref="CobolNum.NestedQuotientScale"/>
@@ -207,10 +207,6 @@ internal static class IntegralExpression
         BoundNumLiteral => true,
         _ => false,
     };
-
-    /// <summary>The fraction digits a nested quotient keeps whatever the receiver and the operands: the working scale of
-    /// <see cref="CobolNum.NestedQuotientScale"/> at receiver scale 0 and operand precision 0 (the guard digits alone). Read from
-    /// the arithmetic's one home, so a change to the guard moves this fold with it.</summary>
 
     /// <summary>Does the arithmetic store a power as <see cref="ExactValue"/> folded it? A power to an integer exponent is not a nested
     /// quotient and is never cut at <see cref="ExactFractionDigits"/>: a non-negative exponent is the exact power
@@ -229,7 +225,7 @@ internal static class IntegralExpression
 
     /// <summary>
     /// The one exact decode both literal screens read: <see cref="WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParseExact"/>,
-    /// "the ONE exact parser the binder's range checks, the standard-decimal literal operand and the VALUE
+    /// "the one exact parser the binder's range checks, the standard-decimal literal operand and the VALUE
     /// initializer share", which handles the FIXED-POINT form (§2023:8.3.3.3.2) and the floating-point form
     /// (§2023:8.3.3.3.3, whose GR5 value is "the algebraic product of the value of its significand and the quantity
     /// derived by raising ten to the power of the exponent") alike. Returns the literal's value as an unscaled
@@ -237,7 +233,7 @@ internal static class IntegralExpression
     /// </summary>
     /// <remarks>The DECIMAL-POINT IS COMMA radix separator (§2023:12.3.7.4 GR14a, "the character written in
     /// numeric literals to represent the decimal separator shall be the comma") is folded to '.' first: the two
-    /// screens below have always treated ',' as the radix point, and §2023:8.3.3.3.2 gives a numeric literal no
+    /// screens below treat ',' as the radix point, and §2023:8.3.3.3.2 gives a numeric literal no
     /// grouping separator at all ("digits '0' through '9', the plus sign, the minus sign, and the decimal
     /// point") and at most one decimal point (r3), so the substitution cannot change a literal's value.</remarks>
     private static bool TryLiteralValue(string text, out System.Numerics.BigInteger unscaled, out int exp10)
@@ -249,21 +245,22 @@ internal static class IntegralExpression
     }
 
     /// <summary>
-    /// Is this numeric literal's VALUE not an integer? §2023:15.3 type 6 admits an integer literal (§2023:5.5 2)a), "an
+    /// Is this numeric literal's value not an integer? §2023:15.3 type 6 admits an integer literal (§2023:5.5 2)a), "an
     /// integer literal, as defined in 8.3.3.3.2, Fixed-point numeric literals") or an arithmetic expression
-    /// that always results in an integer value, and a literal IS an arithmetic expression (§2023:8.8.1.1), so the
-    /// question the screen must ask is about the VALUE, not the written form: <c>1.0</c> and <c>1.0E2</c> pass,
+    /// that always results in an integer value, and a literal is an arithmetic expression (§2023:8.8.1.1), so the
+    /// question the screen must ask is about the value, not the written form: <c>1.0</c> and <c>1.0E2</c> pass,
     /// <c>1.5</c> and <c>2.02402299E7</c> do not.
     /// </summary>
-    /// <remarks>It does not open with <c>if (text.Contains('E')) return false;</c>: "an E-form literal is left to
-    /// the runtime" would disarm the arm for every floating-point literal, and the grammar
-    /// admits one directly in the argument region. <c>FUNCTION TEST-DATE-YYYYMMDD(2.02402299E7)</c> would reach the
+    /// <remarks>A floating-point literal is not left to the runtime: the grammar admits one directly in the argument
+    /// region, and <c>FUNCTION TEST-DATE-YYYYMMDD(2.02402299E7)</c> would otherwise reach the
     /// runtime's <c>TryIntegerArg</c>, be truncated to 20240229, and answer "valid date".</remarks>
     internal static bool HasNonIntegralValue(string text) =>
         TryLiteralValue(text, out var sig, out int exp10)
         && exp10 < 0
         && System.Numerics.BigInteger.Abs(sig) % System.Numerics.BigInteger.Pow(10, -exp10) != 0;
 
-    /// <summary>The fraction digits a nested quotient keeps.</summary>
+    /// <summary>The fraction digits a nested quotient keeps whatever the receiver and the operands: the working scale of
+    /// <see cref="CobolNum.NestedQuotientScale"/> at receiver scale 0 and operand precision 0 (the guard digits alone). Read from
+    /// the arithmetic's one home, so a change to the guard moves this fold with it.</summary>
     internal static readonly int ExactFractionDigits = CobolNum.NestedQuotientScale(0, 0);
 }

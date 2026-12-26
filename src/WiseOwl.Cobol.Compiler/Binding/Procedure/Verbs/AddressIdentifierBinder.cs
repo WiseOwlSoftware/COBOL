@@ -49,7 +49,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
             : null;
     }
 
-    /// <summary>An address-identifier in a VALUE operand position, a relation operand, an EVALUATE selection
+    /// <summary>An address-identifier in a value operand position, a relation operand, an EVALUATE selection
     /// subject or object, a function argument: the bound operand, or a refused carrier when
     /// <see cref="BindAddressIdentifier"/> has already reported, so the position binds on without a second
     /// diagnostic.</summary>
@@ -85,10 +85,11 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
     /// implicit pointer (§2023:8.6.5); an ordinary record must have been storage-forced onto a cell by the data
     /// pass (or be an EXTERNAL record, already cell-backed). A qualified operand resolves through the one
     /// §2023:8.4.2.2 qualification machinery; a subscripted operand addresses the occurrence (GR1): the resolver
-    /// returns its in-class occurrence displacement (<c>ReferenceResolver.ResolveForAddressOf</c>). Un-forcible
+    /// returns its in-class occurrence displacement (<c>ReferenceResolver.ResolveForAddressOf</c>). A reference
+    /// modifier is kept as the operand's leftmost-position facts (<see cref="AddressRefModOf"/>). Un-forcible
     /// shapes (a class rejected for a national or pointer-class leaf, an OCCURS-resident anchor, a
-    /// carrier-resident LINKAGE formal) and reference-modified operands stage loud, never a pointer to the
-    /// wrong storage, and the diagnostic INTERPOLATES the class's own RejectReason rather than listing the
+    /// carrier-resident LINKAGE formal) are refused, never given a pointer to the
+    /// wrong storage, and the diagnostic interpolates the class's own RejectReason rather than listing the
     /// reasons it might have been. A COMP/float/INDEX leaf is not un-forcible:
     /// every numeric byte form rides the cell, and neither is a USAGE BIT leaf: the
     /// §2023:8.5.1.6.3 packing rides it too.
@@ -224,19 +225,19 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
 
     /// <summary>The function-prototype-names in scope whose externalized name is another word, each followed by that name, as
     /// <see cref="ExternalizedNames.OfFunctionPrototype"/> reads them (§2023:8.4.3.12.4 GR1a. The PROGRAM-address-identifier has no
-    /// twin: §2023:8.3.2.2 lists it among the places an externalized name is written in, and maps identifier-1's value as "a
+    /// counterpart: §2023:8.3.2.2 lists it among the places an externalized name is written in, and maps identifier-1's value as "a
     /// program-name for which no AS phrase is specified", never through the REPOSITORY paragraph.</summary>
     private string[] RenamedFunctionPrototypes() =>
         [.. ctx.Symbols.Prototypes.RenamedFunctionPrototypes().SelectMany(static p => new[] { p.Word, p.Externalized })];
 
-    /// <summary>The one binder for A §2023:8.4.3.13 program-address-identifier operand: the SET
+    /// <summary>The one binder for a §2023:8.4.3.13 program-address-identifier operand: the SET
     /// Format-9 sender and the CALL argument (§2023:14.9.4.3 SR3/SR4, an address-identifier being §2023:8.4.3.1.2
     /// identifier Format 9) both bind through it, so the three braced arms and their three syntax rules are
     /// stated once. <paramref name="site"/> is the statement text that precedes the identifier in a message
     /// (<c>SET P TO</c>, <c>CALL … USING</c>). Null having reported.
     /// <para>Three braced operand arms, three syntax rules, all on
     /// <see cref="DiagnosticCatalog.ProgramAddressOperand"/>: SR1 identifier-1, SR2 literal-1, SR3
-    /// program-prototype-name-1, asked FIRST, like the function twin: the name is a user-defined word in a slot
+    /// program-prototype-name-1, asked first, as for the function address: the name is a user-defined word in a slot
     /// where the standard lists the prototype meaning, and §2023:8.3.2.2 keeps the two name types apart by
     /// context.</para></summary>
     internal BoundProgramAddress? BindProgramAddress(Core.ProgramAddressIdentifierContext pai, string site)
@@ -346,7 +347,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
         return name;
     }
 
-    /// <summary>The one §2023:8.4.3.12.3 SR1 / §2023:8.4.3.13.3 SR1 SCREEN ("Identifier-1 shall be of category alphanumeric
+    /// <summary>The one §2023:8.4.3.12.3 SR1 / §2023:8.4.3.13.3 SR1 screen ("Identifier-1 shall be of category alphanumeric
     /// or national") over the data item the name operand of an address-identifier references.
     /// The function-address-identifier and the program-address-identifier print the same sentence, so one
     /// reader answers both: <see cref="ItemCategory.IsAlphanumericOrNational(Place, EditionInfo)"/>, the compiler's one category

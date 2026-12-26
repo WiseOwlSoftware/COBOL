@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// (<see cref="IsUpperTertiary"/>); for a CLDR-tailored element, the case of the tailored string, which may be
 /// <see cref="ElementCase.Mixed"/> ("Aa"). Read only by <see cref="CaseFirst"/>; without it the tertiary weight alone
 /// orders lowercase before uppercase.</param>
-/// <param name="Quaternary">The LEVEL-4 tailoring weight (UTS #35 Part 5, the <c>&lt;&lt;&lt;&lt;</c> quaternary
+/// <param name="Quaternary">The level-4 tailoring weight (UTS #35 Part 5, the <c>&lt;&lt;&lt;&lt;</c> quaternary
 /// difference, in CLDR's Japanese <c>private-kana</c>, Hiragana before Katakana): 0 = none, which every element of the
 /// root table carries; a CLDR collation that tailors with <c>&lt;&lt;&lt;&lt;</c> gives the tailored string a positive
 /// slot placed after its anchor's. Compared at <see cref="CollationStrength.Quaternary"/> and above (<see
@@ -61,7 +61,7 @@ public enum ElementCase
 
 /// <summary>
 /// The comparison depth of a collation: how many weight levels decide the order before two strings are called equal.
-/// The value is the level NUMBER (STANDARD-COMPARE's argument-4 "ordering level" maps onto it directly).
+/// The value is the level number (STANDARD-COMPARE's argument-4 "ordering level" maps onto it directly).
 /// </summary>
 public enum CollationStrength
 {
@@ -78,7 +78,7 @@ public enum CollationStrength
     /// tailoring put there (<see cref="CollationElement.Quaternary"/>; the root has none), so on an untailored table this
     /// strength behaves as <see cref="Tertiary"/>.</summary>
     Quaternary = 4,
-    /// <summary>All four levels, then the canonically-decomposed code point sequence as a final tie-break: a TOTAL
+    /// <summary>All four levels, then the canonically-decomposed code point sequence as a final tie-break: a total
     /// order over distinct (canonically inequivalent) strings.</summary>
     Identical = 5,
 }
@@ -95,7 +95,7 @@ public enum AlternateHandling
     Shifted = 1,
 }
 
-/// <summary>Whether case decides BEFORE the other tertiary distinctions (UTS #35 <c>caseFirst</c>; the BCP 47 key
+/// <summary>Whether case decides before the other tertiary distinctions (UTS #35 <c>caseFirst</c>; the BCP 47 key
 /// <c>kf</c>): with <see cref="Off"/> the tertiary weights alone order the variants (lowercase before uppercase, then
 /// width/compat/font/circled); <see cref="Upper"/> puts every uppercase variant before every non-uppercase one of the
 /// same letter (Danish); <see cref="Lower"/> the reverse, the case bit is read as a leading tertiary distinction.</summary>
@@ -106,7 +106,7 @@ public enum CaseFirst
     Lower = 2,
 }
 
-/// <summary>The LAST reordering group whose elements are variable under <see cref="AlternateHandling.Shifted"/> (UTS #35
+/// <summary>The last reordering group whose elements are variable under <see cref="AlternateHandling.Shifted"/> (UTS #35
 /// <c>maxVariable</c>; the BCP 47 key <c>kv</c>): <see cref="Punct"/>, spaces and punctuation, the CLDR default and the
 /// derived table's own variable marking; <see cref="Space"/> narrows it to whitespace; <see cref="Symbol"/> adds the
 /// (non-currency) symbols; <see cref="Currency"/> adds the currency signs too. <see cref="Ducet"/> is no CLDR setting: it is the set the

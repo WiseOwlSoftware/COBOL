@@ -56,7 +56,7 @@ internal static class SourceTextClassifier
 
     /// <summary>The keyword token types the vocabulary publishes no spelling for: DEFINED, a keyword only inside a directive
     /// expression (the lexer retypes the word there), PIC_IS, the IS of a PICTURE clause in the PICTURE mode, and PERFORM_INLINE, a
-    /// PERFORM while the parse runs (<see cref="InlinePerformReading"/>). With the types the vocabulary spells, they are every word type <see cref="FixedClassOf"/> leaves to the parse (the drift test's proof).</summary>
+    /// PERFORM verb a parse round retypes so that only the inline format takes it (<see cref="InlinePerformReading"/>). With the types the vocabulary spells, they are every word type <see cref="FixedClassOf"/> leaves to the parse (the drift test's proof).</summary>
     internal static readonly IReadOnlySet<int> UnspelledKeywords = new HashSet<int>
         { CobolLexer.DEFINED, CobolLexer.PIC_IS, CobolParserCore.PERFORM_INLINE };
 

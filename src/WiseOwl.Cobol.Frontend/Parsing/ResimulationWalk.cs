@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Frontend.Cst;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>The walk is ANTLR'S own full-context simulation, not a copy of it. The re-simulation
+/// <summary>The walk is ANTLR's own full-context simulation, not a copy of it. The re-simulation
 /// runs on the runtime's <see cref="ParserATNSimulator"/>: its <c>Closure</c> in full-context mode, its
 /// graph-structured call stacks (<see cref="PredictionContext"/>, seeded from the parser's real invocation stack by
 /// <see cref="PredictionContext.FromRuleContext"/>) and its merge of the configurations reaching one state. The walk
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// runtime's <c>ComputeReachSet</c>: once a single alternative remains it returns the moved configurations without
 /// closing them, which serves prediction and defeats a walk with one alternative. So the token step is the loop of
 /// <see cref="Consume"/>, and everything else is the runtime's.</para>
-/// <para>The answer is then READ off the final configuration set: the closure keeps every configuration at a state
+/// <para>The answer is then read off the final configuration set: the closure keeps every configuration at a state
 /// with a token edge, each with its whole stack. <see cref="Probe"/> reads the closed-format residue there (a call of
 /// the error production is a frame of some stack, and a period in the parser's own context is a period edge whose
 /// stack is one of the parser's own, <see cref="_own"/>); <see cref="Expected"/> and <see cref="EmptyBlockOwner"/>
@@ -31,7 +31,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 internal sealed class ResimulationWalk : ParserATNSimulator
 {
     /// <summary>How far past the parser a closed format's residue may stand (<c>ClosedFormatResidues.ClosedFormatResidue</c>,
-    /// <c>WrittenResidueItem</c>), and how many words a phrase may hold (<see cref="TakesPhraseAt"/>): a clause-list
+    /// <c>WrittenResidueItem</c>), how many words a phrase may hold (<see cref="TakesPhraseAt"/>), and how many tokens of a
+    /// sentence are tried after an assumed period (<see cref="OffendingPosition.APeriodLetsTheSentenceFollow"/>): a clause-list
     /// prediction that failed further ahead than this is not at a position anyone would call the list's place, and the 0g
     /// hint says nothing. It bounds those readings only, never a walk to a token (<see cref="To"/>): a dangling decision
     /// (the optional END-IF of an <c>IF … ELSE IF … END-IF</c> nest) looks ahead to the end of the sentence, and the parse
@@ -109,16 +110,16 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     /// cuts stays open: an IDENTIFIER edge a predicate guards (<c>(CHARACTERS | {memoryUnitAhead()}?
     /// IDENTIFIER)</c>, MEMORY SIZE's unit) is in their expected set whatever word was written, and a clause whose
     /// left-edge predicate refused an earlier word goes on taking the tokens after it (<c>XYZ SEGMENT-LIMIT IS .</c>
-    /// reached the period through CHARACTER CLASSIFICATION's path, which SEGMENT-LIMIT never opens, and the period
-    /// seemed to admit a locale-name). This walk re-runs the same simulation from <paramref name="start"/> in
+    /// reaches the period through CHARACTER CLASSIFICATION's path, which SEGMENT-LIMIT never opens, so the period
+    /// would seem to admit a locale-name). This walk re-runs the same simulation from <paramref name="start"/> in
     /// <paramref name="context"/> over the tokens from <paramref name="first"/> to <paramref name="token"/> with every
-    /// closure evaluating the predicates it meets AT the token it precedes, as ANTLR's full-context prediction
+    /// closure evaluating the predicates it meets at the token it precedes, as ANTLR's full-context prediction
     /// evaluates a decision's (its <c>PredTransition</c> seeks the input to <c>startIndex</c>; a closure crosses no
     /// token, so every predicate it meets belongs to that token's position). Its expected set is what the parse
     /// admits there, and the last closure records the words its refusing predicates compared the token with
     /// (<see cref="EvalSemanticContext"/>). Null when it cannot reach the token. Error path only: the runtime restores
     /// the parser's input after each evaluation.
-    /// <para>With <paramref name="whateverTheWordIs"/> the closure AT the token evaluates none: the result is what the position takes of a
+    /// <para>With <paramref name="whateverTheWordIs"/> the closure at the token evaluates none: the result is what the position takes of a
     /// word no predicate withholds there (<see cref="OffendingPosition.Admitted"/>).</para></summary>
     public static Admitted? AdmittedAt(Parser recognizer, ATNState start, RuleContext context, IToken first, IToken token,
         bool whateverTheWordIs = false)
@@ -327,7 +328,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         return true;
     }
 
-    /// <summary>Every token some configuration at the walk's position can take: the expected set AT the offending
+    /// <summary>Every token some configuration at the walk's position can take: the expected set at the offending
     /// token, whatever decision the parser itself was rewound to. Predicate-blind, as the parser's own
     /// <c>GetExpectedTokens</c> is: a text-predicated IDENTIFIER edge is in it whatever word was written.</summary>
     public IntervalSet Expected() => TokensOf(_configs);
@@ -374,17 +375,17 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         return holds;
     }
 
-    /// <summary>The names of every rule OPEN at the walk's position: entered before it and not complete. Read off the
+    /// <summary>The names of every rule open at the walk's position: entered before it and not complete. Read off the
     /// configurations that took the token before the position (<see cref="_entered"/>): the rule of each one's state
     /// and of every frame on its stack, over all of its paths, where that invocation can still take a token of its
-    /// own (<see cref="Continues"/>). The rule invocation stack AT the offending token, for the hints that ask
+    /// own (<see cref="Continues"/>). The rule invocation stack at the offending token, for the hints that ask
     /// whether a construct is open there.
     /// <para>Never the closed configurations at the position, and never a complete invocation.
     /// The closure at the position enters every rule that may begin there, the rule of every statement
     /// where a statement may begin among them, and none of those has taken a token; and the statement whose
-    /// terminator was the token before stands complete at its rule's end. Counted as open, either put an
+    /// terminator was the token before stands complete at its rule's end. Counted as open, either would put an
     /// <c>ifStatement</c> on the stack of a stray END-IF (after a complete MOVE; after <c>IF … IF … END-IF END-IF</c>),
-    /// which then found its IF and lost hint 13's COBOL0306: an explicit scope terminator pairs only with an
+    /// which would then find its IF and lose hint 13's COBOL0306: an explicit scope terminator pairs only with an
     /// unterminated statement (ISO §2023:14.5.3.2). The parser's own stack, read where it stands at the token, holds
     /// neither: it enters the one rule its prediction chose, and a rule it completes it returns from.</para></summary>
     public string[] OpenRuleNames()
@@ -448,7 +449,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         return next.Count > (next.Contains(TokenConstants.EPSILON) ? 1 : 0);
     }
 
-    /// <summary>The EMPTY-BLOCK test asks the parse, not the expected set. The statement whose
+    /// <summary>The empty-block test asks the parse, not the expected set. The statement whose
     /// required imperative-statement is empty at the walk's position, named for the message (<c>IF</c>,
     /// <c>SEARCH ALL</c>), or null when no block is empty there.
     /// <para>A block is empty exactly when one statement written here would let <paramref name="offending"/> follow:
@@ -456,8 +457,8 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     /// §2023:14.9.9.1, whose general format §2023:14.9.9.2 is the one word) and asks whether the closed result takes the offending token. A block that already holds
     /// a statement could end where it stands, so a token that may follow one more statement may follow it now and
     /// would not have failed; a token that may follow no statement at all (<c>OF</c> in <c>IF LENGTH OF X</c>, the
-    /// NOT of <c>IF A NOT &lt;&gt; B</c>) is a fault of what was written, not a missing statement. The test it
-    /// replaces (the expected set holds every statement start and the token is none) is true of both, and of the
+    /// NOT of <c>IF A NOT &lt;&gt; B</c>) is a fault of what was written, not a missing statement. An expected-set
+    /// test (the set holds every statement start and the token is none) is true of both, and of the
     /// position after a complete statement too.</para>
     /// <para>The name is read off the stack of the configuration that passes: the frame that returns from
     /// <c>statementBlock</c> into its caller, then the first enclosing rule named <c>…Statement</c>, so an ON SIZE
@@ -548,7 +549,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     private ATNConfigSet _configs;
 
     /// <summary>The configurations <see cref="_configs"/> was closed from: those that took the last token (or the
-    /// walk's start, before any): the rules the walk had entered BEFORE its position, never one the closure entered
+    /// walk's start, before any): the rules the walk had entered before its position, never one the closure entered
     /// at it (<see cref="OpenRuleNames"/>).</summary>
     private List<ATNConfig> _entered;
 
@@ -593,7 +594,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     /// <summary>The configurations of <paramref name="closed"/> that stand in a rule of a general format: a walk that
     /// skips the error productions (<see cref="_skipsErrorProductions"/>) drops each configuration inside one, so a
     /// token is taken only where a general format prints it. A residue run takes any word, and without this the walk
-    /// took the head of every entry. The ATN's own closure is not overridable, so the configurations are dropped after
+    /// would take the head of every entry. The ATN's own closure is not overridable, so the configurations are dropped after
     /// it, before any token is stepped over them.</summary>
     private ATNConfigSet WithoutErrorProductions(ATNConfigSet closed)
     {
@@ -704,7 +705,8 @@ internal readonly record struct Admitted(IntervalSet Tokens, IReadOnlyCollection
     Func<int, bool> WordChangesNothing, bool WordsStandForLiterals, Func<EditionPlace[], IntervalSet> TakenOnlyAt,
     bool RefusesTheReservedWord);
 
-/// <summary>What the final closure of <see cref="ClosedFormatResidue"/> found: the innermost closed format whose
+/// <summary>What the final closure of a walk made for <see cref="ClosedFormatResidues.ClosedFormatResidue"/> found
+/// (<see cref="ResimulationWalk.Probe"/>): the innermost closed format whose
 /// error production it reached, the form of the production that list calls, and the tokens that may follow a
 /// period it reached.</summary>
 internal sealed class ResidueProbe

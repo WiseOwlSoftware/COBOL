@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// The elements a REPLACING action would ALTER, judged as they are written. Alphanumeric, boolean and national literals and
+/// The elements a REPLACING action would alter, judged as they are written. Alphanumeric, boolean and national literals and
 /// constant entries specifying a FROM phrase "shall be syntactically correct in the initial source text and library text"
 /// (§2002:7.1; §2014:7.2; §2023:7.2.1), so COPY REPLACING and REPLACE cannot make one correct: <c>01 D CONSTANT FROM :V:.</c> is
 /// refused though the phrase would write a compilation-variable-name for <c>:V:</c>.

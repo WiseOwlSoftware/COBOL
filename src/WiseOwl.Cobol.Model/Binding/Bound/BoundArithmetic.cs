@@ -68,13 +68,13 @@ public sealed record BoundCompute(BoundExpr Rhs, IReadOnlyList<Receiver> Targets
 /// arithmetic expression (or a floating-point item) and stores the ordinal position it denotes in
 /// <paramref name="Temp"/>, an integer compiler temporary the reference reads back. The
 /// integrality rule, §2023:8.4.2.3.4 GR1b for a subscript (<paramref name="RefMod"/> false), §2023:8.4.3.3.4 GR5)c) for a
-/// leftmost-position or length, is asked of <paramref name="Value"/> on the carrier it evaluates on, BEFORE the
+/// leftmost-position or length, is asked of <paramref name="Value"/> on the carrier it evaluates on, before the
 /// store, so no fixed fraction width can turn a non-integer into an integer.</summary>
 public sealed record BoundPositionValue(BoundExpr Value, Place Temp, bool RefMod) : BoundStatement;
 
 /// <summary><c>COMPUTE boolean-targets = boolean-expression</c> (ISO §2023:14.9.8 Format 2). Each receiver is an
 /// elementary boolean item; the stored value has the length of the expression, "the number of boolean positions in the
 /// largest boolean item referenced in the expression" (§2023:14.9.8.4 GR3), which is that of §2023:8.8.2 GR9 and GR10: a literal
-/// counts. It is left-aligned / right-zero-filled / right-truncated (§2023:14.6.8.6). No ROUNDED, no SIZE ERROR (F2). The length
+/// counts. It is left-aligned / right-zero-filled / right-truncated (§2023:14.6.8.6). No ROUNDED, no SIZE ERROR (Format 2). The length
 /// is not a member: an operand's length can be a run-time quantity (a reference-modified slice, a boolean function's temporary item).</summary>
 public sealed record BoundComputeBoolean(BoundBoolExpr Rhs, IReadOnlyList<Place> Targets) : BoundStatement;

@@ -192,8 +192,8 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
         return method;
     }
 
-    /// <summary>What the delegate's <c>Invoke</c> returns, as its declaration states it (<see cref="RuntimeInterfaceMembers.DelegateSignature"/>, the one answer the checker's
-    /// B4 holds the lambda to).</summary>
+    /// <summary>What the delegate's <c>Invoke</c> returns, as its declaration states it (<see cref="RuntimeInterfaceMembers.DelegateSignature"/>, the one answer the tree checker's
+    /// lambda rule holds the lambda to).</summary>
     private static EmitType InvokeReturn(EmitType delegateType) => RuntimeInterfaceMembers.DelegateSignature(delegateType)?.Return
         ?? throw new IlModelException($"the lambda's delegate type {EmitTypeText.Format(delegateType)} is no runtime delegate (rule B4)");
 }

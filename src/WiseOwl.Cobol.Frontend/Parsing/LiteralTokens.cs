@@ -4,12 +4,10 @@
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// The token types that are a literal of class alphanumeric, boolean or national: the four DEFAULT-mode literal tokens
-/// and their SUBSCRIPT-mode twins. One set, read by both rules that are asked of every literal token: the literal's
+/// The token types that are a literal of class alphanumeric, boolean or national: the four delimited literal tokens.
+/// One set, read by both rules that are asked of every literal token: the literal's
 /// own §2023:8.3.3 syntax rules (<c>LiteralScreen</c>) and its §2023:8.3.5 SR5 delimiter separation
-/// (<see cref="SeparatorRule"/>). Derived-and-pinned: <c>LiteralScreenDriftTests</c> reads the lexer grammar and
-/// requires this set to equal the tokens defined over a literal body fragment, so a new literal token joins both
-/// rules or fails there.
+/// (<see cref="SeparatorRule"/>), so a new literal token added here joins both rules.
 /// </summary>
 public static class LiteralTokens
 {
@@ -21,12 +19,11 @@ public static class LiteralTokens
 
     /// <summary>Every token type that is a floating-point numeric literal (ISO §2023:8.3.3.3.3): the dot-decimal
     /// <c>FLOATLIT</c> and its DECIMAL-POINT IS COMMA twin <c>COMMA_FLOATLIT</c>. The sign-adjacent lexer twins
-    /// (<c>FN_SIGNED_FLOATLIT</c>, <c>FN_SIGNED_COMMA_FLOATLIT</c>) are RE-TYPED to these two by the lexer action
+    /// (<c>FN_SIGNED_FLOATLIT</c>, <c>FN_SIGNED_COMMA_FLOATLIT</c>) are retyped to these two by the lexer action
     /// <c>OnSignedLiteral</c>, so the parser, and the screen, only ever see these. Read by <c>LiteralScreen</c> for the
     /// literal FORMAT's edition gate (the floating-point-literal-2002 construct); a separate set from
-    /// <see cref="Types"/> because those are the DELIMITED literals, whose length, grouping, repertoire and separation
-    /// rules do not apply to a numeric literal. <c>LiteralScreenDriftTests</c> derives it from the lexer grammar
-    /// (every token defined over a <c>FLOAT*_BODY</c> fragment).</summary>
+    /// <see cref="Types"/> because those are the delimited literals, whose length, grouping, repertoire and separation
+    /// rules do not apply to a numeric literal.</summary>
     public static IReadOnlySet<int> FloatingPointTypes { get; } = new HashSet<int>
     {
         CobolLexer.FLOATLIT, CobolLexer.COMMA_FLOATLIT,

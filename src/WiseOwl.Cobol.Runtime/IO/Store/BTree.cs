@@ -5,24 +5,24 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <summary>The B+ tree of the keyed store engine:
 /// variable-length keys and values over <see cref="PagedFile"/>'s pages, ordered by one
 /// <see cref="IKeyOrder"/>. Every tree of the format is an instance: the prime and alternate trees of an INDEXED file,
-/// the record-number tree of a RELATIVE file, the FREE tree and the ledger tree (2.2.1.6 R2), and the TRANSACTIONS,
-/// UNDO and HOLDINGS trees of 2.2.1.10.
-/// <para><b>Path copying, one WRITE per page per statement (2.2.1.6 R1, R3).</b> A change never touches a page: it copies
+/// the record-number tree of a RELATIVE file, the FREE tree and the ledger tree, and the TRANSACTIONS,
+/// UNDO and HOLDINGS trees.
+/// <para><b>Path copying, one write per page per statement.</b> A change never touches a page: it copies
 /// the nodes on its path in memory (the edit), and <see cref="Flush"/> writes each changed node once, children before
 /// parents, to pages of the statement's reservation, then hands the statement every page the tree stopped referencing.
 /// So no page either slot references is ever written, and no (page, generation) pair is written twice however many
 /// changes a statement makes to one tree. Because every change is in memory until the flush, the pages a statement will
-/// write (<see cref="PagesToWrite"/>) are known BEFORE it begins, and its reservation is sized exactly.</para>
-/// <para><b>stamped pointers.</b> Every child reference, root and overflow link is a <see cref="PagePointer"/>; every
+/// write (<see cref="PagesToWrite"/>) are known before it begins, and its reservation is sized exactly.</para>
+/// <para><b>Stamped pointers.</b> Every child reference, root and overflow link is a <see cref="PagePointer"/>; every
 /// read verifies the page against its stamp, and a page that is torn, stale or misplaced answers '30' (§2023:9.1.13.6 GR1)
 /// through <see cref="StoreStatus.PermanentError"/>. A failed read or write discards the pending edit: the tree is then as
 /// its last flush left it.</para>
 /// <para><b>No sibling pointers.</b> A leaf's <c>next</c> is 0: a rewritten leaf's left neighbour would still name the
-/// superseded page, and re-pointing it would copy every leaf to its left (R1 forbids the fix in place). A cursor crosses
+/// superseded page, and re-pointing it would copy every leaf to its left (a referenced page is never rewritten in place). A cursor crosses
 /// leaves through its root-to-leaf path instead (<see cref="BTreeCursor"/>).</para>
 /// <para><b>Sizes.</b> A key is at most <see cref="MaxKeyBytes"/>; a value is inline when it is at most
 /// <see cref="MaxInlineValueBytes"/> and its whole entry fits half a page body, otherwise it is an OVERFLOW chain
-/// (<see cref="OverflowChain"/>), so any two entries fit one page and a split always yields two pages. A node splits when
+/// (<see cref="OverflowChain"/>), so any two entries fit one page and a split yields two pages. A node splits when
 /// it passes a page body and is merged with, or borrows from, a sibling when it falls below a quarter of one.</para>
 /// <para><b>Two arrangements, one engine.</b> This type is the edit engine both share; what differs is whether
 /// a flushed node stays in memory (<see cref="Retained"/>). A <see cref="PagedTree"/> reads the nodes a walk needs and keeps
@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// a walk in key order <see cref="BTreeCursor"/>.</para></summary>
 internal abstract class BTree
 {
-    /// <summary>The longest key a tree holds (2.2.1.4: a longer key is refused at the OPEN with '39').</summary>
+    /// <summary>The longest key a tree holds (a longer key is refused at the OPEN with '39').</summary>
     public const int MaxKeyBytes = 1016;
 
     /// <summary>The longest value kept inline in its leaf (a quarter of a page body); a longer one is an overflow chain.</summary>
@@ -66,7 +66,7 @@ internal abstract class BTree
         _root = _flushed = root;
     }
 
-    /// <summary>The one difference of the two ARRANGEMENTS: the reference the tree keeps to a node the flush wrote (and to
+    /// <summary>The one difference of the two arrangements: the reference the tree keeps to a node the flush wrote (and to
     /// its root after a flush), the page alone (<see cref="PagedTree"/>), or the page and the node (<see cref="ResidentTree"/>).</summary>
     private protected abstract BTreeChild Retained(BTreeChild flushed);
 
@@ -83,7 +83,7 @@ internal abstract class BTree
     private protected BTreeChild FlushedRoot => _flushed;
 
     /// <summary>One more at every change of the tree's view: an edit, a flush, a discard, an adoption. A cursor compares
-    /// it, never the root: an edit to a node this edit already copied changes that node IN PLACE and leaves the root the
+    /// it, never the root: an edit to a node this edit already copied changes that node in place and leaves the root the
     /// same.</summary>
     internal long Version => _version;
 
@@ -159,7 +159,7 @@ internal abstract class BTree
 
     /// <summary>Position a cursor by <paramref name="relation"/> against <paramref name="key"/>, the whole key, or with
     /// <paramref name="prefix"/> the leading positions of each stored key (a START's partial key, §2023:14.9.41.4 GR17c) to
-    /// e): the LESS relations search <i>"in reverse order"</i>, so they land on the LAST qualifying entry). The cursor has
+    /// e): the LESS relations search <i>"in reverse order"</i>, so they land on the last qualifying entry). The cursor has
     /// no current entry when none qualifies. A prefix the order does not narrow (<see cref="IKeyOrder.PrefixNarrows"/>: a
     /// partial key under a locale-based sequence) is the search GR17 c) and d) state, entry by entry, from the tree's
     /// primary-level bound and through the run that ties it (<see cref="BTreeCursor"/>'s search); a prefix as long as the key is
@@ -231,7 +231,7 @@ internal abstract class BTree
             if (found) _values.Supersede(original.Slots[at], _superseded);
             var before = path.ConvertAll(p => p.Node.Bytes);
             // An append (a new key above every key of the tree) splits off only what it added, so a sequential load
-            // fills its pages (Berkeley DB's rule for a split at the right edge; the 2.2.1.4 fan-out arithmetic).
+            // fills its pages (Berkeley DB's rule for a split at the right edge).
             bool append = !found && at == original.Keys.Count
                 && path.Take(path.Count - 1).All(p => p.Index == p.Node.Children.Count - 1);
             _version++;
@@ -260,7 +260,7 @@ internal abstract class BTree
         }
     }
 
-    /// <summary>DELETE every entry at once, a transaction's UNDO tree, which its COMMIT, ROLLBACK or a dead owner's
+    /// <summary>Delete every entry at once, as for a transaction's UNDO tree, which its COMMIT, ROLLBACK or a dead owner's
     /// rollback retires whole:
     /// every page the tree references, its nodes and its values' overflow chains, read to be found,
     /// is superseded, so the statement that flushes the edit releases them all, and the tree is empty. A torn page
@@ -295,7 +295,7 @@ internal abstract class BTree
 
     /// <summary>Write the pending edit through <paramref name="sink"/> (overflow chains, then each changed node once,
     /// children before parents) and release every page it superseded; the new root. A refused write discards the edit
-    /// and answers '30' (the statement is refused; nothing it wrote is reachable, R1).</summary>
+    /// and answers '30' (the statement is refused; nothing it wrote is reachable).</summary>
     public StoreStatus Flush(IPageSink sink, out PagePointer root)
     {
         if (!HasPendingChanges)
@@ -518,7 +518,7 @@ internal abstract class BTree
     /// <summary>The value of a leaf's <paramref name="slot"/>, its overflow chain read and verified when it has one.</summary>
     internal byte[] ValueOf(BTreeSlot slot) => _values.Read(slot);
 
-    /// <summary>The node on the page <paramref name="pointer"/> stamps, read through it (2.2.1.6 R3): decoded once and
+    /// <summary>The node on the page <paramref name="pointer"/> stamps, read through it: decoded once and
     /// then served by the page cache (<see cref="PagedFile.ReadNode"/>); a page that does not verify, or does
     /// not hold a node, throws <see cref="TornPage"/>. The node carries its page and is never changed.</summary>
     private protected static BTreeNode Fetch(PagedFile file, PagePointer pointer)

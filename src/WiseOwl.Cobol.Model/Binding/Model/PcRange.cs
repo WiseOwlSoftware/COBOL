@@ -7,19 +7,19 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// PERFORM, and the same value for every other construct that names one (a SORT/MERGE INPUT/OUTPUT PROCEDURE,
 /// §2023:14.9.40.4 GR10/GR11). It is a RETURN-ADDRESS pair, not a physical block: execution begins at
 /// <see cref="Start"/> and the compiler-inserted return mechanism fires when pc <see cref="End"/> falls off its
-/// own end (control-flow deep-dive D5). Every consumer that must know whether the set is empty asks
+/// own end. Every consumer that must know whether the set is empty asks
 /// <see cref="IsEmpty"/>; nothing decodes the pair arithmetically.
 /// </summary>
 /// <remarks>
-/// <para><b>EMPTINESS cannot be derived from the pair, and that is the whole reason this type exists</b>.
+/// <para><b>Emptiness cannot be derived from the pair, and that is the whole reason this type exists</b>.
 /// A section with ZERO paragraphs is legal COBOL (§2023:14.4.2, "a section header followed by zero,
 /// one, or more successive paragraphs"), and it resolves to <c>(s, s−1)</c>. An inverted THRU range,
 /// procedure-name-2 physically preceding procedure-name-1, reached by a GO TO, which §2023:14.9.28.4 GR6 explicitly
 /// permits ("There is no necessary relationship between procedure-name-1 and procedure-name-2") and NIST NC102A
 /// PFM-TEST-F1-10 exercises, also resolves to <c>End &lt; Start</c>, and when the two procedures are adjacent it
 /// resolves to the same pair <c>(s, s−1)</c>. One must execute nothing; the other must execute from <c>s</c>
-/// until control reaches <c>s−1</c>. So <c>End &lt; Start</c> is ambiguous, every hand-written
-/// <c>start &gt; end</c> / <c>Start &lt;= End</c> test was answering the wrong question, and the bit is carried.</para>
+/// until control reaches <c>s−1</c>. So <c>End &lt; Start</c> is ambiguous, a
+/// <c>start &gt; end</c> / <c>Start &lt;= End</c> test answers the wrong question, and the bit is carried.</para>
 /// <para>The canonical empty range is still <c>(s, s−1)</c> rather than a sentinel, because that pair is exactly
 /// what makes GR4's THRU composition come out right: an empty procedure-name-1's <see cref="Start"/> is the pc at
 /// which execution continues past it, and an empty procedure-name-2's <see cref="End"/> is the last pc before it,
@@ -85,7 +85,7 @@ public readonly record struct PcRange
     /// <summary>Compose <c>procedure-name-1 THRU procedure-name-2</c> (§2023:14.9.28.4 GR4, "all statements beginning
     /// with the first statement of procedure-name-1 and ending with the last statement of procedure-name-2";
     /// GR5b, the return mechanism is after the last statement of procedure-name-2). The composition is empty
-    /// only when both endpoints are empty procedures AND nothing lies between them, i.e. this range's entry pc is
+    /// only when both endpoints are empty procedures and nothing lies between them, i.e. this range's entry pc is
     /// exactly one past the composed exit; any statement in between (or a non-empty endpoint) makes the set
     /// non-empty, including the inverted arrangements GR6 permits.</summary>
     public PcRange Through(PcRange last) =>
@@ -93,11 +93,11 @@ public readonly record struct PcRange
             Math.Min(SpanLow, last.SpanLow), Math.Max(SpanHigh, last.SpanHigh));
 
     /// <summary>Does a paragraph lie lexically within this procedure?, the question a syntax rule asks of a range
-    /// ("shall not appear in an input or output procedure", §2023:14.9.40.3 SR3), asked of the TEXT: every paragraph from
+    /// ("shall not appear in an input or output procedure", §2023:14.9.40.3 SR3), asked of the text: every paragraph from
     /// the first named procedure to the last, in whichever physical order the two stand. Never <c>Start &lt;= pc &lt;=
     /// End</c> read as a numeric interval, for a legal inverted THRU range (§2023:14.9.28.4 GR6, <see cref="End"/> physically
-    /// before <see cref="Start"/>) that interval is the empty set, which is how a MERGE written inside an inverted
-    /// SORT input procedure escaped its prohibition. The empty range has no paragraph.
+    /// before <see cref="Start"/>) that interval is the empty set, so a MERGE written inside an inverted
+    /// SORT input procedure would escape its prohibition. The empty range has no paragraph.
     /// <para>This is the lexical model, and it is the right one for a syntax rule. §2023:14.9.40.4 GR10 defines the RANGE of
     /// a sort procedure by the statements executed as the result of a transfer of control (a PERFORM out of the procedure
     /// and back extends it beyond any span of the text), but GR10 attaches its own consequence to that dynamic range

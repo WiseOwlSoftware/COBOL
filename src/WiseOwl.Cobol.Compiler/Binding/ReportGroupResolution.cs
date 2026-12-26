@@ -16,13 +16,11 @@ using Core = CobolParserCore;
 /// report group by name, <c>GENERATE data-name-1</c> (ISO §2023:14.9.16.3 SR1), <c>USE BEFORE REPORTING
 /// identifier-1</c> (§2023:14.9.49.3 SR9) and the SUM clause's <c>UPON data-name-2</c>
 /// (§2023:13.18.54.3 SR7: "Data-name-2 shall be the name of a detail. It may be qualified only by a report-name",
-/// the DATA-division site, resolved in <c>ReportResolver.ResolveReports</c> once every group is described), and
-/// before this funnel the two statement sites were written as
-/// <c>foreach (report) if (report.Groups.FirstOrDefault(name-matches) is {} g) return g;</c>: a loop shape that
-/// encodes <i>find one</i> where §2023:8.4.2.2 requires <i>find exactly one</i>. With the same 01-level group name in
-/// two report description entries, the reference bound to whichever RD was written first, silently, so a
-/// GENERATE of the second report's group ran the OTHER report's declarative and nothing downstream noticed
-/// (feedback_two_arm_dispatch: two arms, and neither one was right).
+/// the DATA-division site, resolved in <c>ReportResolver.ResolveReports</c> once every group is described).
+/// A loop of the shape <c>foreach (report) if (report.Groups.FirstOrDefault(name-matches) is {} g) return g;</c>
+/// encodes <i>find one</i> where §2023:8.4.2.2 requires <i>find exactly one</i>: with the same 01-level group name in
+/// two report description entries, the reference would bind to whichever RD was written first, silently, so a
+/// GENERATE of the second report's group would run the other report's declarative and nothing downstream would notice.
 ///
 /// <para><b>The rule.</b> §2023:8.4.2.2.1: "Identical user-defined names may be specified in a source unit; however,
 /// uniqueness shall be established through qualification for each user-defined name explicitly referenced,
@@ -54,7 +52,7 @@ internal static class ReportGroupResolution
     /// <summary>Split a <c>reportGroupReference</c> parse context into (head, qualifier). The qualifier is the
     /// <c>IN/OF report-name-1</c> tail (§2023:8.4.2.2.2 Format 1's file-report-qualifier), null when unqualified.
     /// Read from the context's children, never <c>GetText()</c> of the whole context, that concatenates
-    /// <c>DET-A OF R-B</c> into an unmatchable key (the same trap <c>ResolveProcedure</c> documents).</summary>
+    /// <c>DET-A OF R-B</c> into an unmatchable key.</summary>
     public static (string Head, string? Qualifier) Parts(Core.ReportGroupReferenceContext r) =>
         (r.cobolWord().GetText(), r.reportName()?.GetText());
 
@@ -62,7 +60,7 @@ internal static class ReportGroupResolution
     /// <c>reportGroupReference</c> (<see cref="Parts"/>), or the <c>dataReference</c> of a SUM clause's UPON operand, which
     /// <c>ReportOperandBinder.UponDetailRef</c> has screened to one qualifier at most (read through the one decomposition of a written
     /// reference, <see cref="ReferenceResolver.ReadWritten"/>). The symbol table's lookup (<c>ReportNames.ReportGroupsNamed</c>) and
-    /// this funnel's diagnostic and data-item count read the SAME words from here, so the candidates a qualifier restricts and the
+    /// this funnel's diagnostic and data-item count read the same words from here, so the candidates a qualifier restricts and the
     /// reference the funnel treats as qualified cannot drift apart. Null for any other context, or a <c>dataReference</c> with no word.</summary>
     internal static (string Head, string? Qualifier)? Words(ParserRuleContext written)
     {
@@ -122,13 +120,13 @@ internal static class ReportGroupResolution
                 is { Hits: var hits } ? hits : [];
         if (found.Count == 0) return Match.None;
         var (head, qualifier) = Words(written)!.Value;   // the table answered, so the reference has words
-        // a data item of the same spelling is another declaration of the name. A report group's name and a
+        // A data item of the same spelling is another declaration of the name. A report group's name and a
         // Working-Storage item's live in one namespace of user-defined names: "For each nonunique user-defined name that is explicitly
         // referenced, uniqueness must be established through a sequence of qualifiers which precludes any ambiguity of reference"
         // (§1985:IV.4.3.8.1 SRL2.1; §2023:8.4.2.2.3 SR1), and a data item has no qualifier that tells it from the report group, so an
         // unqualified reference to the shared name is the ambiguity and the report-name qualifier (DA OF R-1) is the way out. Counted
         // in the source element the reports are (the data lookup leaves no item a nearer report entry hides). At
-        // EVERY site: the reach chooses which reports are searched, never whether a data item of the spelling is a declaration of the
+        // every site: the reach chooses which reports are searched, never whether a data item of the spelling is a declaration of the
         // name, so the SUM clause's UPON operand (NameReach.Own) counts them as GENERATE and USE BEFORE REPORTING do.
         int dataItems = qualifier is null
             ? binder.Symbols.IdentifyDataName(HeadOnly(written), report: false).ItemCount : 0;

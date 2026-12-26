@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 namespace WiseOwl.Cobol.Compiler.Listing;
 
 /// <summary>
-/// The CROSS-REFERENCE: a view of the finished symbol table's entries
+/// The cross-reference: a view of the finished symbol table's entries
 /// and the occurrences the bind recorded of them, each placed on its listing line through the one index, and of the inclusions (the
 /// copy members). It derives no reference: every position and use is the table's. The PERFORM and CALL graphs are views of the
 /// procedure and program references. The joins onto the source lines (each line's names, a statement line's margin) are made here
@@ -23,7 +23,7 @@ internal static class CrossReferenceBuilder
         IReadOnlyList<ListingProgram> units)
     {
         // The symbols in their final order first, then each symbol's references made once with its id (a reference is immutable, so
-        // none is copied to take the id: DESIGN-listing.md section 9).
+        // none is copied to take the id).
         var drafted = new List<Draft>(symbols.Entries.Count);
         foreach (var entry in symbols.Entries)
         {
@@ -39,7 +39,7 @@ internal static class CrossReferenceBuilder
         foreach (var member in inclusions.GroupBy(static i => (i.File, Written: i.File is null ? (i.TextName, i.LibraryName) : default)))
         {
             var first = member.First();
-            // Its sort key is the fold of its text-name like every symbol's (Annex C, section 6.7): `payrec` and `PAYREC` are one text-name.
+            // Its sort key is the fold of its text-name like every symbol's (ISO §2023 Annex C): `payrec` and `PAYREC` are one text-name.
             var (name, fold) = members[first.Id];
             drafted.Add(new Draft(fold, null, name, ListingSymbolKind.CopyMember, null, null, null, [.. member], false, drafted.Count));
         }
@@ -179,8 +179,8 @@ internal static class CrossReferenceBuilder
     /// <summary>The CALL graph: each reference to a program (one of the compilation group's, or the external program a literal names),
     /// program-prototype or function-prototype name written in a CALL or CANCEL statement or activating a function, from the source unit
     /// the line stands in: a program's own symbol, else (a method, a function: units that are no cross-reference symbol) the unit's name
-    /// as <see cref="ListingEdge.FromUnit"/>. A literal target is the occurrence the bind recorded at the literal (section 6.7.1, "The
-    /// program-name literal").</summary>
+    /// as <see cref="ListingEdge.FromUnit"/>. A literal target is the occurrence the bind recorded at the program-name
+    /// literal.</summary>
     private static List<ListingEdge> Calls(IReadOnlyList<ListingSymbol> symbols, IReadOnlyList<LineDraft> drafts,
         IReadOnlyList<ListingProgram> units)
     {
@@ -210,7 +210,7 @@ internal static class CrossReferenceBuilder
     /// The joins of the cross-reference onto the source lines: each line's names
     /// (<see cref="ListingLine.Names"/>, every reference placed on it, in column order; a definition is the line's own and stands at its
     /// entry, so it is no name of the line) and, on a line that declares no data item and
-    /// writes references, its margin: the listing lines that define the names it uses (section 6.2).
+    /// writes references, its margin: the listing lines that define the names it uses.
     /// </summary>
     public static void MarkLines(ListingCrossReference xref, IReadOnlyList<LineDraft> drafts)
     {

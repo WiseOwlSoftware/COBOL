@@ -13,15 +13,15 @@ namespace WiseOwl.Cobol.Runtime;
 /// reference: READ must restore it for as long as the thing it names lives, so no entry is ever weak. Each is a <see cref="PointerImage.ImagedEntry"/>,
 /// and one whose life has ended (a cell life at FREE or CANCEL) is dropped by a sweep that runs each time the table has doubled, so a long batch that
 /// images a million ALLOCATEd and FREEd cells retains none of them. An entry that names no storage life (a program name, an addressless
-/// identity such as a saved-locale handle) lives as long as the run unit, which owns it. Held weakly, as a far pointer's and an identity's once were,
-/// a collection between the WRITE and the READ dropped the entry while the thing it named was alive, and the token read back foreign.</para>
+/// identity such as a saved-locale handle) lives as long as the run unit, which owns it. A weakly held entry could be dropped by
+/// a collection between the WRITE and the READ while the thing it names is still alive, and the token would read back foreign.</para>
 /// </summary>
 internal sealed class SlotImageTable
 {
     private const int FirstSweepAt = 1024;
     private const int SerialBits = 8;                        // the message-serial bits a token carries itself
     private const long SerialMask = (1L << SerialBits) - 1;
-    private static long s_lastTagBlock;   // PROCESS-wide, like the pointer bases: two run units of one process never issue the same tag block
+    private static long s_lastTagBlock;   // process-wide, like the pointer bases: two run units of one process never issue the same tag block
 
     private readonly object _gate = new();
     private readonly Dictionary<long, PointerImage.ImagedEntry> _bases = [];
@@ -58,7 +58,7 @@ internal sealed class SlotImageTable
 
     /// <summary>The identifier of <paramref name="tag"/> in this run unit: the process epoch in the high half, and in the low half a block number
     /// (a process-wide serial, so no two run units of a process share one) above the low <see cref="SerialBits"/> bits of the message serial number.
-    /// The message serial number rides IN the token, because the tag read back must reply to the message it was sent for; the table holds
+    /// The message serial number travels inside the token, because the tag read back must reply to the message it was sent for; the table holds
     /// one entry per (party, serial block), never one per message, so a long SEND/RECEIVE batch grows it by one entry per
     /// 2^<see cref="SerialBits"/> messages of a party.</summary>
     internal long TagId(MessageTag tag)

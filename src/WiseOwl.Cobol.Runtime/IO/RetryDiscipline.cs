@@ -17,7 +17,7 @@ internal static class RetryDiscipline
     /// timeout period to the implementor's maximum meaningful value, which WiseOwl COBOL defines as ZERO (A.1 item
     /// 166, docs/conformance/7), so its period is zero-length and it likewise makes none. GR3: FOREVER attempts
     /// "until the input-output operation has been completed".</para>
-    /// <para>who holds the locked resource decides whether a later attempt can succeed, and every
+    /// <para>Who holds the locked resource decides whether a later attempt can succeed, and every
     /// attempt says (<see cref="RetryAttempt.HolderOutsideRunUnit"/>). A holder outside the executing run unit
     /// (another run unit, or another process holding the host file) can let go while this statement waits, so a
     /// re-attempt against it waits <see cref="RetryInterval"/> first (A.1 item 165) and FOREVER keeps attempting
@@ -91,8 +91,8 @@ internal static class RetryDiscipline
     /// the same landing ("the appropriate value is placed in the I-O status associated with the file connector
     /// according to the rules for 9.1.13") so the answer is the conflict's own status, with exactly one
     /// documented implementor exception.
-    /// <para>The EXCEPTION IS CLASS-SCOPED, and harmonizing the two classes breaks conformance in one
-    /// direction or two green goldens in the other. §2023:9.1.13.9 (file sharing) defines exactly two values, '61'
+    /// <para>The exception applies to one class only: treating file sharing conflicts and record conflicts alike
+    /// would be wrong for one of them. §2023:9.1.13.9 (file sharing) defines exactly two values, '61'
     /// for OPEN and '62' for DELETE FILE, and no deadlock value, so a file-sharing conflict has no landing but
     /// its own; §2023:14.9.10.4 GR15b is imperative there ("The value … is placed") where its record-conflict twin
     /// GR6b says only "A value". §2023:9.1.13.8 GR2's '52' is a RECORD-conflict value whose detection conditions

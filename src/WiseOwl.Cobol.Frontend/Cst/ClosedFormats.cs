@@ -12,11 +12,11 @@ namespace WiseOwl.Cobol.Frontend.Cst;
 
 /// <summary>
 /// One closed general format that ends in the error production (<c>unrecognizedClause</c>, or its data division form
-/// <c>unrecognizedDataClause</c>:): the format the offending word violates, and the code that refuses it.
+/// <c>unrecognizedDataClause</c>): the format the offending word violates, and the code that refuses it.
 /// </summary>
 /// <param name="Format">The general format, as every table that screens it names and cites it (<see cref="GeneralFormat"/>).</param>
-/// <param name="Diagnostic">The catalogue descriptor the refusal reports. §2023:13.16.2 keeps COBOL1941, allocated when
-/// it was closed alone; the clause-list formats share COBOL1970 and the paragraph-list formats
+/// <param name="Diagnostic">The catalogue descriptor the refusal reports. §2023:13.16.2 has a code of its own,
+/// COBOL1941; the other clause-list formats share COBOL1970 and the paragraph-list formats
 /// COBOL1971. Carried on the row, so neither refusal site re-derives the code from the noun.</param>
 public sealed record ClosedFormat(GeneralFormat Format, DiagnosticDescriptor Diagnostic)
 {
@@ -35,18 +35,15 @@ public sealed record ClosedFormat(GeneralFormat Format, DiagnosticDescriptor Dia
 /// The one table of closed general formats whose residue is refused by name, keyed by the
 /// parse-tree context of the alternative list that ends in the error production (either form).
 ///
-/// <para>Why a table and not eight diagnostic sites. The catch-all this closes (<c>genericClause :
-/// IDENTIFIER (IDENTIFIER|literal)*</c>) was one grammar rule wired into six sites spanning eight closed general
-/// formats, and closing it one site at a time is how it survived: closed §2023:13.16.2 and its sibling
-/// sweep, reading the grammar by rule NAME, counted four of the remaining five and missed the I-O-CONTROL
-/// paragraph's inline alternative entirely. One production, one pass and one table make the NEXT closed format
+/// <para>Why a table and not one diagnostic site per format. Closing formats one site at a time misses some (an
+/// alternative written inline in a rule, such as the I-O-CONTROL paragraph's, is not found by reading the grammar
+/// by rule name). One production, one pass and one table make the next closed format
 /// automatic: add the error production to its alternative list and <c>ClosedFormatDriftTests</c> fails
 /// until a row lands here, rather than the format parsing into silence.</para>
 ///
-/// <para>Every row's clause list was rendered from the printed page before its site was closed
-/// (<c>scripts/render-spec-page.py</c>; the OCR'd diagrams are systematically lossy toward falsely-restrictive
-/// syntax, and closing a list against a lossy diagram rejects legal source, strictly worse than the silence it
-/// replaces). The rendered list is recorded in a comment above each site's alternative list in the .g4 files,
+/// <para>Every row's clause list is read from the printed page (the OCR'd diagrams are systematically lossy toward
+/// falsely-restrictive syntax, and closing a list against a lossy diagram rejects legal source, which is strictly
+/// worse than silence). The rendered list is recorded in a comment above each site's alternative list in the .g4 files,
 /// with the PDF page and printed folio.</para>
 /// </summary>
 public static class ClosedFormats
@@ -59,8 +56,8 @@ public static class ClosedFormats
     public static readonly FrozenDictionary<Type, ClosedFormat> ByContext =
         new Dictionary<Type, ClosedFormat>
         {
-            // §2023:13.16.2 Format 1: the data description entry. Closed first, alone; PDF p393 /
-            // folio 363. Keeps COBOL1941 and its message verbatim: the code was allocated for this format and
+            // §2023:13.16.2 Format 1: the data description entry. PDF p393 /
+            // folio 363. Has COBOL1941 and its own message: the code is for this format and
             // is pinned by conformance:cases/13.16-Data-description/pb487-unrecognized-data-clause.
             [typeof(Core.DataDescriptionClauseContext)] =
                 new(GeneralFormat.DataDescriptionEntry, DiagnosticCatalog.DataClauseUnrecognized),
@@ -69,7 +66,7 @@ public static class ClosedFormats
             [typeof(Core.FileDescriptionClauseContext)] =
                 new(GeneralFormat.FileDescriptionEntry, DiagnosticCatalog.ClosedFormatUnrecognizedClause),
 
-            // §2023:13.4.6.2: the sort-merge file description entry (SD). PDF p376 / folio 346. The SAME grammar
+            // §2023:13.4.6.2: the sort-merge file description entry (SD). PDF p376 / folio 346. The same grammar
             // rule must not serve both this format and the FD's: one catch-all would leave two formats open.
             [typeof(Core.SortMergeDescriptionClauseContext)] =
                 new(GeneralFormat.SortMergeFileDescriptionEntry, DiagnosticCatalog.ClosedFormatUnrecognizedClause),
@@ -78,8 +75,8 @@ public static class ClosedFormats
             [typeof(Core.FileControlClausesContext)] =
                 new(GeneralFormat.FileControlEntry, DiagnosticCatalog.ClosedFormatUnrecognizedClause),
 
-            // §2023:12.4.6.2: the I-O-CONTROL paragraph. PDF p363 / folio 333. The alternative's
-            // sweep missed: it is inline, not a named `xxxClause : genericClause` wrapper.
+            // §2023:12.4.6.2: the I-O-CONTROL paragraph. PDF p363 / folio 333. The alternative is
+            // written inline in its rule, not as a named wrapper rule.
             [typeof(Core.IoControlClauseContext)] =
                 new(GeneralFormat.IoControlParagraph, DiagnosticCatalog.ClosedFormatUnrecognizedClause),
 
@@ -89,22 +86,22 @@ public static class ClosedFormats
 
             // §2023:12.3.5.2: the SOURCE-COMPUTER paragraph. PDF p314 / folio 284: `SOURCE-COMPUTER. [computer-name-1] .`
             // and nothing else (the WITH DEBUGGING MODE clause, §2002:12.2.4.1, obsolete 2002 and removed 2014, is modelled so
-            // its edition gate can name it). Closed because the residue is a `~DOT` token sink, not `genericClause`.
+            // its edition gate can name it).
             [typeof(Core.SourceComputerParagraphContext)] =
                 new(GeneralFormat.SourceComputerParagraph, DiagnosticCatalog.ClosedFormatUnrecognizedClause),
 
             // §2023:12.3.6.2: the OBJECT-COMPUTER paragraph. PDF p315 / folio 285: the CHARACTER CLASSIFICATION and
             // PROGRAM COLLATING SEQUENCE clauses (plus the modelled '85 MEMORY SIZE and SEGMENT-LIMIT, deleted
-            // 2002). Closed by the SOURCE-COMPUTER row's twin.
+            // 2002). The SOURCE-COMPUTER row's twin.
             [typeof(Core.ObjectComputerClauseContext)] =
                 new(GeneralFormat.ObjectComputerParagraph, DiagnosticCatalog.ClosedFormatUnrecognizedClause),
 
-            // §2023:12.3.2: the configuration section. PDF p313 / folio 283. A PARAGRAPH list, not a clause list:
+            // §2023:12.3.2: the configuration section. PDF p313 / folio 283. A paragraph list, not a clause list:
             // four bracketed paragraph names and nothing else.
             [typeof(Core.ConfigurationParagraphContext)] =
                 new(GeneralFormat.ConfigurationSection, DiagnosticCatalog.ClosedFormatUnrecognizedParagraph),
 
-            // §2023:11.2.1: the identification division structure. PDF p293 / folio 263. Also a PARAGRAPH list.
+            // §2023:11.2.1: the identification division structure. PDF p293 / folio 263. Also a paragraph list.
             [typeof(Core.IdentificationParagraphContext)] =
                 new(GeneralFormat.IdentificationDivision, DiagnosticCatalog.ClosedFormatUnrecognizedParagraph),
         }.ToFrozenDictionary();
@@ -160,7 +157,7 @@ public static class ClosedFormats
     public static bool IsParagraphList(ClosedFormat format) => format.Diagnostic == DiagnosticCatalog.ClosedFormatUnrecognizedParagraph;
 
     /// <summary>The run of a paragraph a paragraph list does not print (<c>unrecognizedClause DOT</c>) when <paramref name="paragraph"/>
-    /// is one (its header as written) or null. The entries under such a header are that PARAGRAPH's: the list is closed
+    /// is one (its header as written) or null. The entries under such a header are that paragraph's: the list is closed
     /// (§2023:12.3.2, §2023:11.2.1; §1985:VI.4.2), so a word run that follows a foreign header, up to the next header the list
     /// prints, is no paragraph of its own. The closed-format pass refuses the header and not its entries
     /// (<see cref="IsEntryOfForeignParagraph"/>), and the parse layer names the header where an entry opens with a reserved word
@@ -296,7 +293,7 @@ public static class ClosedFormats
         return head + $"a computer-name is a system-name, and a reserved word is never one ({EditionInfo.Designated(rule)}; {reservedRule})";
     }
 
-    /// <summary>The entry whose own NAME is still due, or null where no entry waits for one.
+    /// <summary>The entry whose own name is still due, or null where no entry waits for one.
     /// ISO §2023:13.16.3 SR4: "the entry-name clause shall immediately follow the level-number" and, when it is not specified,
     /// the entry is a filler; so a data description entry whose context holds no data-name has two readings of the first
     /// word after its level-number, the entry-name and the first clause, and only a word that is neither is "not a

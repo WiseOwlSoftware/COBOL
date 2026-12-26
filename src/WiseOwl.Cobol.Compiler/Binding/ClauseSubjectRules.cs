@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// <b>The CLAUSE-SUBJECT RULES: what a clause's subject must be, asked of its analyzed PICTURE and usage profile</b>.
+/// <b>The clause-subject rules: what a clause's subject must be, asked of its analyzed PICTURE and usage profile</b>.
 /// Each rule is a function of a <see cref="PicInfo"/> and the edition and reads no binder state, so it is
 /// a static type of its own and every asker reaches it without the data binder: the data description entry's post-forest
 /// screen (<see cref="Passes.CheckClauseSubjectsPass"/>, <see cref="Passes.CheckSignClausesPass"/>) and the report group
@@ -47,10 +47,10 @@ internal static class ClauseSubjectRules
     }
 
     /// <summary>§1985:VI.5.14.3 SR6: "The BLANK WHEN ZERO, JUSTIFIED, PICTURE, SYNCHRONIZED, and VALUE clauses must not
-    /// be specified for data items whose usage is INDEX." The other four are refused at every edition (a usage-INDEX item
-    /// has no category either of them admits, and its PICTURE and VALUE are barred by their own rules); SYNCHRONIZED is the
-    /// one that was not, because the 2002 and later texts state no usage exclusion for it and leave an index item's alignment
-    /// to the implementor (§2002:13.16.58.3 GR9). So the rule is asked of the edition; the usage is the
+    /// be specified for data items whose usage is INDEX." The other four are refused at every edition by other rules (a
+    /// usage-INDEX item has no category that BLANK WHEN ZERO or JUSTIFIED admits, and its PICTURE and VALUE are barred by
+    /// their own rules). SYNCHRONIZED is different: the 2002 and later texts state no usage exclusion for it and leave an index item's
+    /// alignment to the implementor (§2002:13.16.58.3 GR9). So this rule is asked of the edition; the usage is the
     /// item's, written or inherited (§1985:VI.5.14.4 GR1).</summary>
     public static string? SynchronizedViolation(PicInfo pic, EditionInfo edition) =>
         !edition.IndexItemMayBeSynchronized && pic.Usage is Usage.Index
@@ -78,7 +78,7 @@ internal static class ClauseSubjectRules
         return null;
     }
 
-    /// <summary>The one ELEMENTARY-SUBJECT TEST for the SIGN clause, read by the data description entry
+    /// <summary>The one elementary-subject test for the SIGN clause, read by the data description entry
     /// (<see cref="CheckSignClausesPass.Run"/>) and the report group description entry (<c>ReportEntryBinder.BindReportEntry</c>) alike:
     /// SR1's first two bullets are one test ("a numeric … entry whose picture character-string contains the
     /// symbol 'S'") and SR2 names "an elementary item" of either kind. Null when legal, or when the entry's

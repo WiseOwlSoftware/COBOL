@@ -16,30 +16,30 @@ namespace WiseOwl.Cobol.Runtime.Globalization;
 /// <see cref="MonetaryFacts"/>; <c>CobolLocale</c> (LOCALE-DATE, LOCALE-TIME, LOCALE-TIME-FROM-SECONDS) formats only
 /// through it and never reads a <see cref="DateTimeFormatInfo"/> or <see cref="NumberFormatInfo"/> itself
 /// (<c>LocaleTextNormalizationDriftTests</c> keeps that true).
-/// <para>⚖ Why normalizing the pattern was not enough: .NET formats the pattern's <c>/</c> and
+/// <para>Why normalizing the pattern is not enough: .NET formats the pattern's <c>/</c> and
 /// <c>:</c> with the culture's own <see cref="DateTimeFormatInfo.DateSeparator"/> / <see cref="DateTimeFormatInfo.TimeSeparator"/>
 /// and its <c>tt</c> with the raw AM/PM designators. ICU puts U+200F RIGHT-TO-LEFT mark in every ar-* date separator
-/// (28 cultures) and U+00A0 inside <c>a. m.</c> / <c>p. m.</c> of nine es-* / yrl-* cultures, so a pattern L10 had
-/// already cleaned (<see cref="LocaleFacts.DateFormat"/>, <see cref="LocaleFacts.TimeFormat"/>) still produced those
+/// (28 cultures) and U+00A0 inside <c>a. m.</c> / <c>p. m.</c> of nine es-* / yrl-* cultures, so a pattern cleaned
+/// per L10 (<see cref="LocaleFacts.DateFormat"/>, <see cref="LocaleFacts.TimeFormat"/>) alone would still produce those
 /// bytes through the separator and the designator, the host-varying, character-position-consuming text determination L10/L12 exist to remove.</para>
-/// <para>⚖ determination L13 (docs/conformance/4 item 5): the DATE rendered is the Gregorian date argument-1 names
+/// <para>Determination L13 (docs/conformance/4 item 5): the date rendered is the Gregorian date argument-1 names
 /// (§2023:15.52.3 AR2: "a date in the same format as the year, month, and day returned in character positions 1 through 8
-/// by the CURRENT-DATE function"; §2023:15.52.4 RV2: <c>d_fmt</c> is a FORMAT of that date, ISO/IEC 9945 strftime, which
+/// by the CURRENT-DATE function"; §2023:15.52.4 RV2: <c>d_fmt</c> is a format of that date, ISO/IEC 9945 strftime, which
 /// formats a Gregorian broken-down time, its alternative-era formats are the separate <c>era_d_fmt</c>), never the
 /// culture's own calendar: .NET's default calendar for fa-*, ps-*, ckb-IR, lrc, mzn, uz-Arab (Persian), th-* (Thai
-/// Buddhist) and ar-SA (Umm al-Qura) made <c>LOCALE-DATE("20261008", fa-IR)</c> read 1405/7/16, a different date.
+/// Buddhist) and ar-SA (Umm al-Qura) would make <c>LOCALE-DATE("20261008", fa-IR)</c> read 1405/7/16, a different date.
 /// The renderer takes the year, month and day from the Gregorian date directly, and the day, month and era names from
 /// a Gregorian-calendar clone of the culture's format data.</para>
 /// </summary>
 internal sealed class TimeFacts
 {
-    /// <summary>The letters <see cref="Render"/> treats as DATE tokens. Every unquoted ASCII letter of every
+    /// <summary>The letters <see cref="Render"/> treats as date tokens. Every unquoted ASCII letter of every
     /// predefined culture's short date pattern is one of them (measured over the 889 cultures of .NET 10, and held
     /// there by <c>LocaleTextNormalizationDriftTests</c>), so no letter reaches a COBOL result as an unrendered
     /// literal.</summary>
     internal const string DateTokenLetters = "dMyg";
 
-    /// <summary>The letters <see cref="Render"/> treats as TIME tokens (long time pattern; same census).</summary>
+    /// <summary>The letters <see cref="Render"/> treats as time tokens (long time pattern; same census).</summary>
     internal const string TimeTokenLetters = "Hhmst";
 
     private readonly string _dateFormat;
@@ -104,7 +104,8 @@ internal sealed class TimeFacts
     public string FormatTime(int hh, int mm, int ss, string? fraction) =>
         Render(_timeFormat, new Moment(default, hh, mm, ss, fraction, HasTime: true));
 
-    /// <summary>What a pattern renders: a date, a time of day, or (never both at once in the locale data) either.</summary>
+    /// <summary>What a pattern renders: a date or a time of day, as <c>HasTime</c> says (the locale data never asks
+    /// for both at once).</summary>
     private readonly record struct Moment(DateTime Date, int Hour, int Minute, int Second, string? Fraction, bool HasTime);
 
     /// <summary>Render <paramref name="pattern"/> over its tokens. Date tokens: <c>d</c>/<c>dd</c> day of month,

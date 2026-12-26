@@ -53,11 +53,11 @@ public static class LogicalLineConverter
         => CommentEntryParagraphs.Contains(asReplaced is null ? word : asReplaced(word));
 
     /// <summary>The compiler-directive word this stage owns (ISO §2023:7.3.24; the <c>source-format-directive-2002</c>
-    /// registry row's single <c>directiveWords</c> entry, FORMAT and is are §2023:5.2.3 optional words, not part of
+    /// registry row's single <c>directiveWords</c> entry; FORMAT and IS are §2023:5.2.3 optional words, not part of
     /// the word).</summary>
     internal const string SourceFormatWord = "SOURCE";
 
-    /// <summary>The one §2023:6.5 logical-conversion walker, for source text AND library text (§2023:6.5 applies to both "in
+    /// <summary>The one §2023:6.5 logical-conversion walker, for source text and library text (§2023:6.5 applies to both "in
     /// the order that lines of source text and library text are obtained"), also reporting the reference format it
     /// read each physical line in (<paramref name="formats"/>).
     /// <para>Each <c>&gt;&gt;SOURCE FORMAT [IS] {FIXED|FREE}</c> directive (ISO §2023:7.3.24) switches the reference format of the
@@ -109,13 +109,13 @@ public static class LogicalLineConverter
         var lines = PhysicalLines.Read(sourceText, ccvsIndicators).Lines;
 
         // The initial format: the one the caller selected (fixed form by default, §2023:7.3.24.3 GR2) or inherited from the
-        // COPY statement (3)), or, only under the documented Auto extension, the one IsFixedForm detects in the text
+        // COPY statement (§2023:7.3.24.3 GR3), or, only under the documented Auto extension, the one IsFixedForm detects in the text
         // before the first line that could be a >>SOURCE directive in either reading.
         bool firstFixed = initialFixed ?? IsFixedForm(lines[..FirstSourceDirectiveCandidate(lines)]);
         var (segments, directiveLines, saved) = FormatSegments(lines, firstFixed, gates, sourcePath, implicitOps ?? [],
             savedFormats ?? SavedFormatFlow.None, inclusion);
-        // What each physical line is, recorded where the conversion decides it.
-        // Where it discards a line's text as a comment or a comment-entry, for a source listing only (section 7.2).
+        // What each physical line is, recorded where the conversion decides it; where it discards a line's text as a
+        // comment or a comment-entry is recorded too, for a source listing only.
         var kinds = new PhysicalLineRecord(lines.Length, recordsDiscarded);
 
         // No format boundary → the whole text is one segment in its initial format.
@@ -128,7 +128,7 @@ public static class LogicalLineConverter
             return Mapped(wl, wo, sourcePath);
         }
 
-        // Per-segment. The INITIAL segment (before the first boundary) is in the initial format; each subsequent
+        // Per-segment. The initial segment (before the first boundary) is in the initial format; each subsequent
         // segment is in the format its boundary left in force (GR4 bootstrap: a leading directive makes the initial
         // segment empty, so its format governs from the next line). Emit one output line per source line, the
         // directive lines blanked: a fixed segment's continuation joins reduce its line count exactly as the
@@ -177,20 +177,16 @@ public static class LogicalLineConverter
     /// carried by the one <see cref="DirectiveStateStack"/> (<see cref="SavedFormatWalk"/>, which begins with what the texts before
     /// this one saved): this stage's share of the directive state, as the
     /// conditional-compilation driver holds the compilation variables.
-    /// <para>A line is a directive line only in the program-text area OF THE FORMAT IN effect
-    /// (<see cref="DirectiveText"/>): character positions 8-72 of a source line in fixed form, the
-    /// sequence area may hold any character (§2023:6.3.2), and the whole line in free form. Recognizing it by a character
-    /// class instead ("digits or spaces before <c>&gt;&gt;</c>") missed a fixed-form directive whose sequence area was
-    /// not numeric, and took a directive preceded by program text, or written past margin R in free form, as a
-    /// switch, the following text was then read in the wrong format.</para>
+    /// <para>A line is a directive line only in the program-text area of the format in effect
+    /// (<see cref="DirectiveText"/>): character positions 8-72 of a source line in fixed form (the
+    /// sequence area may hold any character, §2023:6.3.2), and the whole line in free form.</para>
     /// <para>Where the edition has compiler directives (<c>HasCompilerDirectives</c>, 2002 on) this stage consumes the
     /// &gt;&gt;SOURCE FORMAT line (it must, the following segment's reference format depends on it), so the line never
     /// reaches the shared directive-recognition point in TextManipulationRun, and the operand check
     /// (COBOL1911) is asked here. Where it has none (--std 85) no directive line is recognized at all:
     /// the line stays text and the driver emits the COBOL0900 introduction gate
-    /// (source-format-directive-2002), once, with the operand check. Both are silent when the conversion
-    /// carries no DiagnosticBag.</para>
-    /// <para>a PUSH or POP of the SOURCE FORMAT directive acts here, and in the false path of an if or EVALUATE directive too.
+    /// (source-format-directive-2002), once, with the operand check.</para>
+    /// <para>A PUSH or POP of the SOURCE FORMAT directive acts here, and in the false path of an if or EVALUATE directive too.
     /// "SOURCE FORMAT directives in the false path shall be processed to correctly interpret input lines" (§2023:7.2.1 step 1), and which
     /// format the lines after a POP are in is that same question: <c>&gt;&gt;PUSH SOURCE</c>, <c>&gt;&gt;SOURCE FREE</c>,
     /// <c>&gt;&gt;POP SOURCE</c> in a false path leaves the format as it was only if all three are processed. The conversion is
@@ -198,9 +194,8 @@ public static class LogicalLineConverter
     /// for the directive, so it alone warns of a POP SOURCE that finds nothing (COBOL2297); the ALL form saves and restores the
     /// format here, and every other directive's state in the stages that read the selected lines.</para>
     /// <para>Recognition is by the directive word through the one compiler-directive line parse
-    /// (<see cref="CompilerDirectiveLine"/>), never by the whole line's shape: the end-anchored regex that preceded it
-    /// failed to match a legal <c>&gt;&gt;SOURCE FORMAT FIXED *&gt; switch</c>, so the line stayed in the text and the
-    /// following segment was read in the wrong reference format.</para>
+    /// (<see cref="CompilerDirectiveLine"/>), never by the whole line's shape, so a legal
+    /// <c>&gt;&gt;SOURCE FORMAT FIXED *&gt; switch</c> with its inline comment is recognized.</para>
     /// </summary>
     private static (List<(int Index, bool Fixed, bool KeepsLine)> Segments, List<int> DirectiveLines, SavedFormatWalk Saved) FormatSegments(
         ReadOnlySpan<PhysicalLine> lines, bool initialFixed, ReferenceFormatDiagnostics gates, string file,
@@ -221,7 +216,7 @@ public static class LogicalLineConverter
             // A COPY statement that ends before this line: what its library text saved and restored.
             for (; nextCopy < copies.Count && copies[nextCopy].FromLine <= i + 1; nextCopy++)
                 state.Apply(copies[nextCopy].Change, i + 1);
-            // The implicit PUSH ALL / POP ALL boundaries that fall before this line apply BEFORE it is read: through the
+            // The implicit PUSH ALL / POP ALL boundaries that fall before this line apply before it is read: through the
             // same stack the written >>PUSH / >>POP use, so they nest with them and restore whatever format is in force.
             // A POP that restores a different format closes the previous line's segment: the restored format governs this
             // line itself ("immediately preceding the END PERFORM phrase"), and the line before it is kept (it is not a
@@ -270,7 +265,7 @@ public static class LogicalLineConverter
     }
 
     /// <summary>ISO §2023:14.9.28.4 GR14's implicit PUSH ALL / POP ALL as boundaries between physical lines,
-    /// in the order they apply (<paramref name="ops"/> are at this text's PHYSICAL lines and in token order, which nests
+    /// in the order they apply (<paramref name="ops"/> are at this text's physical lines and in token order, which nests
     /// each PERFORM's pair, <see cref="ImplicitFormatOps"/>). A reference format is read per line, so an op is a position
     /// between two lines, and the two ops of a pair sit on opposite sides of the lines they bracket:
     /// <list type="bullet">
@@ -303,7 +298,7 @@ public static class LogicalLineConverter
         return fixedLine.HasProgramText && fixedLine.Indicator.Value == ' ' ? fixedLine.ProgramText : null;
     }
 
-    /// <summary>The 0-based PHYSICAL column (a character position of the line as the file holds it) of
+    /// <summary>The 0-based physical column (a character position of the line as the file holds it) of
     /// the directive indicator of a line <see cref="DirectiveText"/> read as a directive in the given form, where a
     /// diagnostic about the line points, as every other directive's does
     /// (<see cref="CompilerDirectiveLine.IndicatorIndex"/>): the program-text area's start in fixed form (0 in free
@@ -339,10 +334,10 @@ public static class LogicalLineConverter
     /// <summary>
     /// The <see cref="InitialReferenceFormat.Auto"/> extension's detector, never the default (it reads
     /// conforming fixed-form source with a non-numeric or blank sequence area and text past margin R as free form).
-    /// Heuristic detection of fixed-form. Checks:
-    /// - Lines are consistently >= 7 chars
-    /// - Column 7 often contains space, *, or -
-    /// - Columns 1-6 are often digits or spaces
+    /// Heuristic detection of fixed-form. Text is taken as fixed form when more than
+    /// <see cref="FixedFormThresholdPercent"/> percent of its non-blank lines have a fixed indicator in column 7
+    /// (space, *, /, D or -) after a sequence area of digits or spaces, and either some such line has a digit in
+    /// columns 1-6, or some has a non-space indicator and no line runs past margin R.
     /// </summary>
     public static bool IsFixedForm(ReadOnlySpan<PhysicalLine> lines)
     {
@@ -369,7 +364,7 @@ public static class LogicalLineConverter
             // beyond margin R are not an error: they are simply outside the program-text area (§2023:6.3.4;
             // comment-text likewise runs only "up to margin R"). ISO 2023 has no "identification area"; that
             // was a COBOL-85 card-image convention.
-            // What this flag captures: OUR margin R is column 72 (Annex A item 158, a REQUIRED documented
+            // What this flag captures: our margin R is column 72 (Annex A item 158, a required documented
             // item, recorded in docs/conformance/7). Source with real text past column 72 is therefore
             // source we would truncate if we treated it as fixed, so (absent a numeric sequence area proving
             // card-image origin) it is far likelier to be free-form. NIST/CCVS fills 73-80 with its member tag
@@ -416,15 +411,14 @@ public static class LogicalLineConverter
             }
         }
 
-        // Either signal suffices: a numeric sequence area, OR a real column-7 indicator glyph. Both are
+        // Either signal suffices: a numeric sequence area, or a real column-7 indicator glyph. Both are
         // gated behind the same structural ratio (columns 1-6 digits-or-blank and a valid indicator on most
         // lines), which is what keeps genuinely free-form source (whose code starts at column 1, so columns
         // 1-6 hold letters and seqOk fails) from being dragged into the fixed branch.
         // A numeric sequence area is decisive on its own (the NIST/CCVS shape).
-        // Failing that, a real column-7 indicator glyph means fixed-form ONLY IF nothing runs past column 72:
+        // Failing that, a real column-7 indicator glyph means fixed-form only if nothing runs past column 72:
         // free-form source is not column-bounded, so text in 73+ is proof the file is not fixed. Without this
-        // veto the relaxed rule dragged 168 free-form corpus programs into the fixed branch, where truncation
-        // at column 72 silently cut their code (30 conformance failures).
+        // veto free-form programs would be taken as fixed, and truncation at column 72 would silently cut their code.
         bool fixedShape = hasNumericSequence || (hasFixedIndicatorGlyph && !hasContentPastSourceArea);
         return totalLines > 0 && fixedShape &&
                fixedIndicators * 100 / totalLines > FixedFormThresholdPercent;

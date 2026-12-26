@@ -20,7 +20,7 @@ internal enum SourceUnitKind { ProgramDefinition, ProgramPrototype, FunctionDefi
 /// ANTLR cannot make the four formats differ by the kind of the paragraph that opens them. What the formats say is
 /// therefore read here, from <see cref="FormatOf"/>, for every unit kind, not only the two prototype kinds
 /// asked: otherwise a function nested in a program, a function without its end marker, <c>END FUNCTION</c> closing a
-/// program and a program that contains programs but owns no procedure division all compile clean.
+/// program and a program that contains programs but owns no procedure division would all compile clean.
 /// <para>The four formats differ in exactly the dimensions of <see cref="Format"/>: whether the unit can be a
 /// contained program-definition, whether it has the <c>[ procedure-division [ program-definition ] … ]</c> slot,
 /// which keyword closes it, and whether the end marker is bracketed. A fifth kind, or a fifth dimension, is one row

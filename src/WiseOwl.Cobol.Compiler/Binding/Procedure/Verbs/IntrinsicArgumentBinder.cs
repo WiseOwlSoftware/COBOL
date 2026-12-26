@@ -31,8 +31,7 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
 
     /// <summary>A bare-word argument that names a TYPE (§2023:15.50.3 AR1 / §2023:15.14.3 AR1: "… a based entry, a type-name,
     /// or a data item of any class or category"), a level-1 TYPEDEF's type-name is the symbol table's (<c>NameClass.TypeName</c>), off the
-    /// data-name namespace, so <c>BindArgOperand</c> would report it undefined (AR-15.50.3-1 /
-    /// AR-15.14.3-1). Returns the type's template item, or null when the word is not a type-name. An own data-name
+    /// data-name namespace, so <c>BindArgOperand</c> would report it undefined. Returns the type's template item, or null when the word is not a type-name. An own data-name
     /// of the same spelling cannot exist beside an own type-name (one user-word namespace); but a data-name visible
     /// here wins over an inherited global type-name (§2023:8.4.6.2.1 3 a, a name declared in the referencing element is
     /// the one referenced), which is why the guard resolves the data-name first, in the statement's
@@ -63,7 +62,7 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
     /// index-name reads its occurrence number, §2023:13.18.38); anything that is not a sole operand (an operator, a unary
     /// sign on an item, enclosing parentheses) is an arithmetic expression: it binds through the §2023:8.8.1.1-screened
     /// <c>BindExpr</c> and is a computed operand, a parenthesized item or literal included. OMITTED is barred for an intrinsic argument
-    /// (§2023:8.4.3.2.3 SR7); an unconsumed phrase word is a loud named operand, never a silent skip (§1.4).
+    /// (§2023:8.4.3.2.3 SR7); an unconsumed phrase word is reported and yields a refused operand, never a silent skip.
     /// <para><paramref name="function"/> is the intrinsic function the argument is written for, null only for a function-prototype activation (UdfBinder), the one
     /// position where the argument crosses to a formal parameter, and it decides two things an intrinsic argument does not
     /// (both kinds of argument are asked their written shape, a parenthesized item or literal being an arithmetic
@@ -113,7 +112,7 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
             return activationArgument && nn.predefinedNull() is not null
                 ? host.Literal.NullAdmittingOperand(nn)!
                 : NonNumericOperand(nn);
-        // §2023:8.4.3.2.3 SR8: "a boolean expression" as an argument (FMT-15.45.2): bound through the one
+        // §2023:8.4.3.2.3 SR8: "a boolean expression" as an argument: bound through the one
         // boolean-expression binder; the class-boolean operand every §2023:15.3 item-3 rule (INTEGER-OF-BOOLEAN,
         // BOOLEAN-OF-INTEGER's siblings) admits and the renderer images as its '0'/'1' string.
         if (a.booleanExpression() is { } be) return new BoundBoolOperand(host.Cond.Boolean.BindBoolExpr(be));
@@ -140,7 +139,7 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
         // A sole argument (an unparenthesized item, literal or function-identifier) is not an §2023:8.8.1.1 arithmetic expression: its
         // legality comes from this function's own §15.x argument rule, and the string functions admit alphanumeric data. The named
         // entry (BindFunctionArgumentExpr) says so at the call site: TRIM / SUBSTITUTE / FIND-STRING / CONVERT over a PIC X item are
-        // legal (DA6). An argument that is not sole is one, and is screened below.
+        // legal. An argument that is not sole is an arithmetic expression, and is screened below.
         // A function-prototype activation's argument is a literal, an identifier or an arithmetic expression by its written
         // shape (§2023:8.4.3.2.4 GR5), asked of the parse tree: the bound one has lost the parentheses. A sole
         // figurative ZERO keeps the path below (SoleOperand.NumericLiteral answers a written numeric literal only).
@@ -219,7 +218,7 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
 
     /// <summary>A non-numeric-literal argument as a categorized operand (§2023:8.3.3.4/.5/.6.4, the same decode +
     /// introduction-gate helpers every literal channel uses). HEXLIT decodes as the alphanumeric literal it is
-    /// (§2023:8.3.3.2 Format 2): DA3.</summary>
+    /// (§2023:8.3.3.2 Format 2).</summary>
     private BoundOperand NonNumericOperand(Core.NonNumericLiteralContext nn)
     {
         // Through the one literal mapping (LiteralOperandBinder.NonNumericLiteralOperand), so every literal position
@@ -243,12 +242,12 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
     /// ANYCASE, HEX, NAT, ANUM, BYTE, CURRENT, ACTIVATING, NESTED, STACK, TOP-LEVEL). Uppercase; null when the
     /// argument is not a bare word. A word that matches no phrase keyword falls back to the ordinary operand
     /// bind, so a data-name argument is never swallowed.
-    /// <para>The one >>COBOL-WORDS funnel for §15 phrase words (ISO §2023:7.3.10.4 GR2/GR3/GR4).
+    /// <para>The one &gt;&gt;COBOL-WORDS funnel for §15 phrase words (ISO §2023:7.3.10.4 GR2/GR3/GR4).
     /// Every phrase-keyword function reads its words through here, so the directive is applied once, for the
     /// whole class, in both directions: <see cref="WiseOwl.Cobol.Editions.CobolWordsMap.Resolve"/> maps an EQUATE/
     /// SUBSTITUTE synonym onto the canonical keyword (GR2/GR4) and returns null for an UNDEFINE'd/SUBSTITUTE'd-away
     /// word (GR3/GR4), which drops the argument into the ordinary operand bind as the user-defined word it now is.
-    /// This is not redundant with the lexer's token retype: it is the ONLY mechanism that reaches a phrase word
+    /// This is not redundant with the lexer's token retype: it is the only mechanism that reaches a phrase word
     /// the lexer does not make a keyword token (ANYCASE and LOCALE are §2023:8.9 reserved words yet arrive as plain
     /// IDENTIFIERs, <c>CobolExpressions.g4</c> functionArgument), and it is also what closes the de-reserved arm
     /// for the words that are tokens: the retype turns a de-reserved LEADING into an IDENTIFIER, which would
@@ -288,8 +287,7 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
     /// property is <see cref="IntrinsicSig.RepeatsAnArgument"/>, pinned to the §15.x.2 formats by drift test.</para>
     /// <para><b>The ranges are the standard's three</b>, one <see cref="AllCount"/> per ALL level, outermost first:
     /// a fixed OCCURS count; an OCCURS DEPENDING table's data-name-1 value ("the range of values is determined by
-    /// the object of the OCCURS DEPENDING ON clause", the runtime quantity, the
-    /// FMT-15.60.2 family); a dynamic-capacity table's current capacity ("from 1 to the current capacity of the
+    /// the object of the OCCURS DEPENDING ON clause", a run-time quantity); a dynamic-capacity table's current capacity ("from 1 to the current capacity of the
     /// table", a level a walk over <c>Occurs</c> alone cannot build, because a dynamic table has no <c>Occurs</c>). A nested dynamic
     /// table's capacity path carries the outer index variables, so each occurrence's own capacity is read.</para>
     /// </summary>
@@ -300,15 +298,15 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
         string name = named.Name;
         var before = host.Window.Mark;   // the pre-ops its subscripts register are the argument's own (§2023:8.4.3.2.4 GR2, recorded below)
 
-        // Collect OF/IN qualifiers and the one trailing subscript group, which the grammar hangs off the LAST
+        // Collect OF/IN qualifiers and the one trailing subscript group, which the grammar hangs off the last
         // qualification when qualifiers are present (qualification : (OF|IN) cobolWord (subscriptPart|refModPart)*).
-        // A reference modifier written AFTER the subscript group is part of the shape: the identifier
+        // A reference modifier written after the subscript group is part of the shape: the identifier
         // format prints `[ ( {subscript} ... ) ] [ reference-modifier ]` (§1985:IV.4.3.8.5.2), and "If an ALL subscript
         // is specified for an operand, the reference-modifier is applied to each of the implicitly specified elements of
         // the table" (§1985:IV.4.3.8.4.4 GR3a; §2023:15.3: "the effect is as if each table element associated with that
         // subscript position were specified", each one the identifier with its modifier). It is admitted below through
-        // the one reference-modification tail. A modifier BEFORE the subscripts is not this shape.
-        // A qualifier written AFTER the subscripts (`TE (ALL) OF TT`, `TE (ALL) OF TT (2:2)`) is ExpressionFormationPass's
+        // the one reference-modification tail. A modifier before the subscripts is not this shape.
+        // A qualifier written after the subscripts (`TE (ALL) OF TT`, `TE (ALL) OF TT (2:2)`) is ExpressionFormationPass's
         // COBOL2776 at every edition (§2023:8.4.2.3.2 Format 1 and §1985:IV.4.3.8.5.2: the subscripts follow the whole
         // qualified name); like every other reader of a reference (ReferenceResolver.ReadWritten) the ALL bind flattens it into
         // the qualifier list, so that one diagnostic is the whole report, handing the argument to the ordinary bind instead
@@ -343,10 +341,10 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
         }
         if (sp is null) return false;
 
-        // The SAME declaration-informed '(' predicate the two reference-resolution callers use:
+        // The same declaration-informed '(' predicate the two reference-resolution callers use:
         // without it the "unknown → no split" fallback would apply here and a
         // §2023:8.4.2.3.2 NOTE-2 parenthesized-expression subscript (`T (CTR (- OFF) ALL)`) would join itself to the
-        // preceding name. Three callers, one §2023:8.4.2.3.3 SR2 answer.
+        // preceding name. Every caller gets the one §2023:8.4.2.3.3 SR2 answer.
         var innerSegs = ctx.Refs.Subscripts.SubscriptSegmentsOf(sp);
         if (!innerSegs.Any(SubscriptBinder.IsAllSegment)) return false;
 
@@ -357,7 +355,7 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
             return true;
         }
         // A repeating sum entry's counter is a table too (ISO §2023:13.18.54.4 GR8a: "corresponding occurrence of the
-        // sum counter"): it is asked of the one counter resolver FIRST, in the order
+        // sum counter"): it is asked of the one counter resolver first, in the order
         // ReferenceResolver.Resolve asks it, and its register carries the OCCURS levels the walk below reads.
         var counter = ctx.Refs.Counters.SumCounterFamilyFor(dref, report: true);
         if ((counter?.Family.Register ?? ctx.Refs.Names.FindReportedItem(dref, named)) is not { } item)

@@ -22,7 +22,7 @@ internal enum ParameterValueForm
 }
 
 /// <summary>
-/// The one rule for what a <c>&gt;&gt;DEFINE … PARAMETER</c> VALUE is (DOC-A.1-49). ISO §2023:7.3.11.4 GR4,
+/// The one rule for what a <c>&gt;&gt;DEFINE … PARAMETER</c> value is (DOC-A.1-49). ISO §2023:7.3.11.4 GR4,
 /// "If the PARAMETER phrase is specified, the value referenced by compilation-variable-name-1 is obtained from the
 /// operating environment by an implementor-defined method when the DEFINE directive is processed. If no value is made
 /// available from the operating environment, compilation-variable-name-1 is not defined", leaves the form of that value to
@@ -34,12 +34,12 @@ internal enum ParameterValueForm
 /// ends it (§2023:8.3.3.2.3 SR3: a doubled one is content); one that is not so closed is no value. GnuCOBOL tests only the first and
 /// last characters; this compiler holds the value to one literal, so <c>"a" &amp; "b"</c> and <c>"a"b"</c> are no value.</item>
 /// <item>A value that is the spelling of a fixed-point numeric literal (§2023:8.3.3.3.2, <see cref="NumericLiteral.IsFixedPointLiteralForm"/>)
-/// is that numeric literal, of ANY length: its digit capacity is the literal's own limit, enforced where the literal is
+/// is that numeric literal, of any length: its digit capacity is the literal's own limit, enforced where the literal is
 /// evaluated (<c>CompileTimeExpressionEvaluator</c>), exactly as for <c>&gt;&gt;DEFINE X AS 12…</c>. GnuCOBOL's test also
 /// calls <c>5.</c> numeric; §2023:8.3.3.3.2 SR3 forbids the decimal point as the rightmost character, so it is alphanumeric here.</item>
 /// <item>Anything else (<c>1,000</c>, <c>1E5</c>, <c>7x</c>, <c>5 </c>) is alphanumeric, the text as given.</item>
 /// </list>
-/// The classification names a form; the VALUE of a numeric or quoted one is made by the same compile-time operand path as a
+/// The classification names a form; the value of a numeric or quoted one is made by the same compile-time operand path as a
 /// literal written in the directive, so the two can never disagree about a literal's value, capacity or screening.
 /// </summary>
 internal static class DefineParameterValue
@@ -57,7 +57,7 @@ internal static class DefineParameterValue
 
     /// <summary>The value of the PARAMETER phrase's compilation-variable-name from the operating environment (§2023:7.3.11.4
     /// GR4, §2023:7.3.12.4 GR3), or null when none is made available: the environment variable named by the name in its
-    /// canonical UPPER-CASE spelling (DOC-A.1-49, DOC-A.1-55), which is <see cref="CobolNames.UpperFold"/> (the Annex C
+    /// canonical upper-case spelling (DOC-A.1-49, DOC-A.1-55), which is <see cref="CobolNames.UpperFold"/> (the Annex C
     /// fold of §2023:8.1.3.2 GR3b with the basic letters raised, the one upper-case key of a COBOL word) and not the
     /// host's <c>ToUpperInvariant</c>. A compilation-variable-name is a COBOL word, so every spelling of one name (§2023:8.3.1;
     /// an extended letter and its own lowercase) reads one variable, and two names Annex C keeps apart (the Kelvin sign

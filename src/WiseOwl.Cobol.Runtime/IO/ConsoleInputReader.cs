@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// The end-of-input signal of an interactive windows console, kept when the console is READ through its wide-character
+/// The end-of-input signal of an interactive Windows console, kept when the console is read through its wide-character
 /// interface. A Windows console in line-input mode reports Ctrl+Z as the end of its input when the
 /// line starts with it: a read returns zero bytes, and <see cref="TextReader.ReadLine"/> returns <c>null</c>, as it does
 /// at the end of a pipe or a file. <see cref="StandardStreams.EnsureUtf8"/> puts an interactive console's standard input

@@ -11,12 +11,11 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para>What the field is. A function's temporary has a description - digit positions, fraction digits, a sign - and
 /// DISPLAY shows it exactly as it shows any other numeric item of that description
 /// (<see cref="DeviceNumber.DisplayDecimal(Int128, in NumProfile, bool)"/>): the decimal point at the scale, a signed
-/// item's leading <c>+</c> or <c>-</c>. WiseOwl COBOL's determination, GnuCOBOL 3.2.0's by the precedence of CLAUDE.md
-/// rule 1 because the standard leaves the description to the implementor, is the description GnuCOBOL gives each
-/// function's temporary, and it is one of three shapes:</para>
+/// item's leading <c>+</c> or <c>-</c>. Because the standard leaves the description to the implementor, WiseOwl COBOL's
+/// determination is the description GnuCOBOL 3.2.0 gives each function's temporary, and it is one of three shapes:</para>
 /// <list type="bullet">
 ///   <item><b>The argument's own description</b> (<see cref="OfItem"/>, <see cref="OfLiteral"/>): ABS, MAX, MIN, an odd
-///         count's MEDIAN and a single argument's MEAN RETURN THE CONTENT of an argument (§2023:15.7.1 for ABS, §2023:15.59.4 RV1)
+///         count's MEDIAN and a single argument's MEAN return the content of an argument (§2023:15.7.1 for ABS, §2023:15.59.4 RV1)
 ///         and §2023:15.63.4 RV1 for the selections), so the temporary is a copy of that argument's item: <c>FUNCTION MAX(U S)</c>
 ///         shows the greater item exactly as <c>DISPLAY</c> of that item does, and ABS keeps the argument's description with
 ///         the sign made positive.</item>
@@ -27,12 +26,12 @@ namespace WiseOwl.Cobol.Runtime;
 ///   <item><b>The binary64 image</b> (<see cref="OfFloat"/>): a floating-point value keeps the shortest round-trip image a
 ///         floating-point item has (GnuCOBOL's 100-digit float image is not copied).</item>
 /// </list>
-/// <para>the same item is what <c>FUNCTION LENGTH</c> AND <c>FUNCTION BYTE-LENGTH</c> measure (<see cref="Length"/>, <see cref="ByteLength"/>):
+/// <para>The same item is what <c>FUNCTION LENGTH</c> and <c>FUNCTION BYTE-LENGTH</c> measure (<see cref="Length"/>, <see cref="ByteLength"/>):
 /// a function-identifier "references the unique data item that results from the evaluation of a function" (§2023:8.4.3.2.1), so both
 /// functions measure the temporary by the description above and never a fixed width of the implementation's own. They measure it in
 /// different units: BYTE-LENGTH in bytes (§2023:15.14.4 RV1), LENGTH in national character positions for a usage-national item (§2023:15.50.4 RV2)
 /// and in alphanumeric character positions otherwise (r3). The two differ only for the copy of a USAGE NATIONAL argument.</para>
-/// <para>one struct carries all three so that a function nested in another function's argument list (<c>ABS(INTEGER(X))</c>,
+/// <para>One struct carries all three so that a function nested in another function's argument list (<c>ABS(INTEGER(X))</c>,
 /// <c>MAX(ABS(X) 3)</c>) hands its caller its description and not only its value - the selection picks a description
 /// as well as a value. The compiler builds it only for the functions that select or copy
 /// (<c>FunctionDeviceText</c>); every other function's text is <see cref="DeviceNumber.DeviceFunctionText"/> of its value.</para>
@@ -142,7 +141,7 @@ public readonly struct FunctionValueField
     {
         if (value.IsNonFinite)   // no digits describe it: the floating-point temporary shows it, and holds it as its arithmetic does
             return new(Shape.Float, value, default, sizeof(double), CobolFloat.Display(value.ToDouble()));
-        // The description is fixed when the temporary is made - its sign position follows the value's sign THEN, so ABS of a
+        // The description is fixed when the temporary is made - its sign position follows the value's sign at that moment, so ABS of a
         // negative expression is a signed item holding the magnitude, as GnuCOBOL's is. A value of more than 38 digits has no
         // Int128 unscaled form to show an item by; its text is composed from the value, and the description it keeps is the
         // sign position alone (DeviceText), so ABS of a negative 54-digit expression is still a signed item. A value of more
@@ -170,7 +169,7 @@ public readonly struct FunctionValueField
     /// an argument expression in which an exact wide intermediate met an SDIDI-carried operand, an arbitrary-precision value of an
     /// expression past the 256-bit form, a selection or mean over such values): <see cref="OfWide"/> for a value on the wide form, the
     /// same temporary over the arbitrary-precision value for one past it - every digit, as GnuCOBOL's arbitrary-precision temporary
-    /// shows it, never the value's 34-digit image - and <see cref="OfValue"/> for one the SDIDI carries. A BINARY64 IS A BINARY64
+    /// shows it, never the value's 34-digit image - and <see cref="OfValue"/> for one the SDIDI carries. A binary64 is a binary64
     /// temporary: an exact value that is a float item's content or an engine's approximation (<see cref="CobolExact.TryBinary64"/>,
     /// a nested selection's returned content and its negation, which only the run time knows) is <see cref="OfBinary64"/> in
     /// <paramref name="mode"/> or <see cref="OfFloat"/>, as the renderer describes a binary64 it knows at compile time, so an even
@@ -286,8 +285,8 @@ public readonly struct FunctionValueField
         // so DISPLAY shows what COMPUTE stores. When a middle value is binary64 the function's equivalent expression is evaluated in
         // binary64 (docs/conformance DOC-A.1-92b), as the renderer's float lane and StatisticalFunctions.MedianExact forms it: the mean
         // of the two middles, each as its double; a binary64 elsewhere in the list is no operand of the mean. Otherwise it is the exact sum
-        // times the exact one half, whatever form the sum takes (a sum truncated at 34 digits and then halved was 4.5 units off in its 34th
-        // digit, and MEDIAN (A B) = (A + B) / 2 was true on COMPUTE alone). Under a standard mode the mean is the SDIDI's
+        // times the exact one half, whatever form the sum takes (a sum truncated at 34 digits and then halved can be 4.5 units off in its 34th
+        // digit, and then MEDIAN (A B) = (A + B) / 2 would be true on COMPUTE alone). Under a standard mode the mean is the SDIDI's
         // (<see cref="MedianStandard"/>).
         if (low._shape == Shape.Float || high._shape == Shape.Float)
             return OfBinary64(StatisticalFunctions.MedianReal(low.Double(), high.Double()), mode);
@@ -300,7 +299,7 @@ public readonly struct FunctionValueField
     /// <summary>MEDIAN under a STANDARD arithmetic mode (§2023:15.61.4 RV2): the mean of the two middle values is the arithmetic expression
     /// <c>(A + B) / 2</c> whose every step is an SDIDI (§2023:15.4.1), rounded by the mode's intermediate rounding
     /// (<paramref name="mode"/>) exactly as <c>StatisticalFunctions.MedianDec</c> forms it for COMPUTE, so DISPLAY shows what COMPUTE stores
-    /// (the exact mean of <see cref="Median"/> showed a 35th digit the standard form cannot hold).</summary>
+    /// (the exact mean of <see cref="Median"/> would show a 35th digit the standard form cannot hold).</summary>
     [GeneratedCodeCallable]
     public static FunctionValueField MedianStandard(CobolRounding mode, params ReadOnlySpan<FunctionValueField> arguments)
     {

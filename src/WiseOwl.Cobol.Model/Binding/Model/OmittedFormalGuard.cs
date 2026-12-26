@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// <b>The REFERENCE-TIME *-ARG-OMITTED fact of a formal parameter</b>: carried by the formal's
+/// <b>The reference-time *-ARG-OMITTED fact of a formal parameter</b>: carried by the formal's
 /// root <see cref="DataItem"/> (<see cref="DataItem.OmittedGuard"/>) and copied onto the root segment of every
 /// <see cref="AccessPath"/> built from that item, so every reference the backend renders through the path is
 /// checked, whatever verb or operand position produced it. ISO §2023:14.9.4.4 GR12 (program), §2023:8.4.3.2.4 GR8 (function)
@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 public sealed record OmittedFormalGuard(OmittedProbe Presence, ActivatedElementKind Kind, string FormalName,
     bool PassesCarrier = false)
 {
-    /// <summary>The identifier of the <c>bool</c> that is TRUE when the argument was omitted: a program or function formal's presence member of
+    /// <summary>The identifier of the <c>bool</c> that is true when the argument was omitted: a program or function formal's presence member of
     /// the program class, a method formal's presence parameter.</summary>
     public string PresenceName => Presence switch
     {

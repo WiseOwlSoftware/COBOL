@@ -18,7 +18,7 @@ internal sealed class SharedAppendStream(FileStream inner) : Stream
 {
     private readonly FileStream _inner = inner;
 
-    /// <summary>The whole point. Reposition at the CURRENT end, then write: another connector's record may
+    /// <summary>The whole point. Reposition at the current end, then write: another connector's record may
     /// have arrived since this stream's last write, and §2023:14.9.51.4 GR19 puts this record after it.</summary>
     public override void Write(ReadOnlySpan<byte> buffer)
     {

@@ -11,14 +11,14 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// execution of the GENERATE, INITIATE, or TERMINATE statement is unsuccessful, and the state of the report is
 /// unchanged."
 ///
-/// <para>the RANGE IS THE RUN UNIT'S, not one report's, and not one program's. It is DYNAMIC (the standard's
+/// <para>The range is the run unit's, not one report's, and not one program's. It is dynamic (the standard's
 /// other flow rules read the same way: §2023:14.9.32.4 GR1 makes a RELEASE legal only "within the range of an input
 /// procedure being executed by a SORT statement"), and GR10 attaches no element qualifier where its nearest
 /// neighbour §2023:14.9.18.4 GR6 attaches one explicitly for EC-FLOW-GLOBAL-GOBACK ("… and that USE statement is
 /// specified in the same program as the GOBACK statement"). The standard says "the same program" when it means
 /// it; GR10 does not. So a declarative on report R-1 that reaches a GENERATE of a second report (or, through a
-/// CALL, a report of another runtime element) is still inside the range, and a per-<see cref="CobolReport"/>
-/// flag would be exactly the one-arm-of-two dispatch this project keeps rediscovering.</para>
+/// CALL, a report of another runtime element) is still inside the range, which a per-<see cref="CobolReport"/>
+/// flag would miss.</para>
 ///
 /// <para>A depth rather than a bool: §2023:14.9.49.4 GR2's re-entrancy guard blocks re-invocation of an active use
 /// procedure, but two different groups' declaratives nest routinely (a control footing presented from inside a
@@ -182,7 +182,7 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
 
     /// <summary>One rolled addition: add <paramref name="Apply"/>'s result into counter <paramref name="SumId"/> of
     /// <paramref name="Target"/> when the group is processed, unless the addend entry is absent in this
-    /// presentation's snapshot at <paramref name="PresentSlot"/> (§2023:13.18.54.4 GR11; −1 = always present).</summary>
+    /// presentation's snapshot at <paramref name="PresentSlot"/> (§2023:13.18.54.4 GR11; −1 = always present).
     /// <paramref name="CrossFoot"/> marks the additions that are the group's own sum-counter arithmetic, the addend is a
     /// sum counter of this group (roll forward) or the counter added into is defined in this group (crossfoot), which
     /// precede the group's USE BEFORE REPORTING declarative (§1985:XIII.3.20.4 GR10 a)/b); §2023:14.9.49.4 GR9b). Any
@@ -256,14 +256,13 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
 
 /// <summary>
 /// The per-report Report Writer Control System engine (ISO/IEC 1989:2023 §2023:14.9.16 GENERATE / §2023:14.9.21 INITIATE /
-/// §2023:14.9.46 TERMINATE over the §2023:13.18 report description clauses; REPORT_WRITER_DESIGN): the entries the
+/// §2023:14.9.46 TERMINATE over the §2023:13.18 report description clauses): the entries the
 /// emitted code calls (registration, the three statements, SUPPRESS, the counters, the SUM counter images and line
 /// composition) over four owned collaborators:
 /// <see cref="ReportControlBreaks"/> (the CONTROL hierarchy and its priors), <see cref="PageAdvance"/> (the page model and
 /// the print device), <see cref="ReportGroupPresentation"/> (each group's processing and placement) and
 /// <see cref="SumCounters"/> (the SUM counters and every addition into them). The statements' order of events
 /// (§2023:14.9.21.4, §2023:14.9.16.4 GR4-GR5, §2023:14.9.46.4 GR3) is written here, once; each step is a collaborator's.
-/// There is no byte plan, no registration kinds: the typed-native singular pattern.
 /// </summary>
 [GeneratedCodeCallable]
 public sealed class CobolReport
@@ -799,8 +798,8 @@ public sealed class CobolReport
             // footing is printed, if defined. d) The contents of any control data items are restored to the values
             // they had at the start of execution of the TERMINATE statement." The restore is the LAST action, so
             // the report footing (and the final page footing, which §2023:13.18.57.4 GR6f prints immediately before it)
-            // are composed while the control items still hold their prior values. The restore does not close the
-            // control-footing loop: an RF / last PF that SOURCEs a control item would print the value the program
+            // are composed while the control items still hold their prior values. A restore placed right after the
+            // control footings would make an RF / last PF that SOURCEs a control item print the value the program
             // had moved in after its last GENERATE.
             string[]? current = null;
             try
@@ -851,7 +850,7 @@ public sealed class CobolReport
     /// <item>§2023:13.18.14.4 GR4, "any given column position is used for only one printable item when the line is
     /// printed. If this rule is violated the EC-REPORT-COLUMN-OVERLAP exception condition is set to exist and the
     /// results are undefined." When it is raised, §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 resume "at the next report
-    /// item": this item is not placed. With checking off it overwrites, as it always did. An absent item never
+    /// item": this item is not placed. With checking off it overwrites. An absent item never
     /// reaches here (its compose guard), which is §2023:13.18.41.4 GR3e, the rule "not applied to items associated
     /// with absent data items".</item>
     /// <item>§2023:13.18.14.4 GR5, an item whose final column exceeds the page width sets EC-REPORT-PAGE-WIDTH, and
@@ -905,7 +904,7 @@ public sealed class ReportLineImage
     /// <summary>Write <paramref name="image"/> from column index <paramref name="start"/>. Each column up to
     /// <paramref name="limit"/> (the page width, §2023:13.18.14.4 GR5) is marked used, because the line a printable item
     /// belongs to is bounded by the page width and not by the record (GR4's occupancy); only the TEXT is cut at the
-    /// line's width, the record the report writes (§2023:13.18.43.4 GR6/GR7/GR18; Annex A.1 159), docs/conformance).</summary>
+    /// line's width, the record the report writes (§2023:13.18.43.4 GR6/GR7/GR18; Annex A.1 159, docs/conformance).</summary>
     internal void Write(int start, string image, int limit)
     {
         int reach = Math.Min(start + image.Length, limit);

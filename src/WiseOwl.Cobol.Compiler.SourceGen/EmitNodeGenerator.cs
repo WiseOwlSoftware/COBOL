@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.SourceGen;
 /// For every abstract root the compilation's own assembly marks <c>[EmitNode]</c> (the attribute is declared in the Lowering assembly, as
 /// ordinary source, so this generator is inert in every other compilation it is loaded into), it emits:
 /// <list type="bullet">
-/// <item>a typed <c>I{Root}Visitor&lt;out T&gt;</c> with one <c>Visit</c> per sealed leaf and a <c>Accept&lt;T&gt;</c> extension that dispatches
+/// <item>a typed <c>I{Root}Visitor&lt;out T&gt;</c> with one <c>Visit</c> per sealed leaf and an <c>Accept&lt;T&gt;</c> extension that dispatches
 /// each leaf, so a node kind added tomorrow fails to compile in every printer until it has an arm (the bound tree's own guarantee,
 /// <see cref="BoundVisitorGenerator"/>);</item>
 /// <item><c>EmitShape.Describe</c>: for every leaf, its stored state handed to an <c>IEmitShapeSink</c> one property at a time, base type
@@ -114,7 +114,7 @@ public sealed class EmitNodeGenerator : IIncrementalGenerator
 
     /// <summary><c>EmitRewrite.Rewrite</c>: the structural rewrite of a node, its children first offered to a map that replaces one or leaves it (null) to be
     /// rewritten below; a node none of whose children changed is returned as it is, else a copy of the same kind (<c>with</c>, so its origin and comment stay).
-    /// Generated from the same state <see cref="State"/> reads, so a property added to a kind is rewritten by existing.</summary>
+    /// Generated from the same state <see cref="State"/> reads, so a property added to a kind is rewritten with no further code.</summary>
     private static void AppendRewrite(StringBuilder sb, List<INamedTypeSymbol> leaves, List<INamedTypeSymbol> roots)
     {
         const string Map = "global::System.Func<object, object?>";

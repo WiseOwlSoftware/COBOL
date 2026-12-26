@@ -4,22 +4,19 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-// The ACCEPT bound nodes (the binder half became the real Verbs/AcceptDisplayBinder;
-// these types stay here, the VersionConformancePass EndAccept2002 gate reads HasEndTerminator, and
-// the source-generated visitor keys on this namespace).
+// The ACCEPT bound nodes, made by Verbs/AcceptDisplayBinder.
 
 /// <summary><c>ACCEPT identifier [FROM source]</c> (ISO §2023:14.9.1). <see cref="AcceptKind.Device"/> is Format 1,
 /// the hardware-device transfer (a plain <c>ACCEPT</c>, GR5, or <c>FROM mnemonic-name</c> resolved through the
-/// SPECIAL-NAMES device registry, §2023:12.3.7.2): data replaces the receiver's content, stored ALIGNED LEFT
+/// SPECIAL-NAMES device registry, §2023:12.3.7.2): data replaces the receiver's content, stored aligned left,
 /// with additional transfers requested / excess ignored by size (GR1-GR4, explicitly not the MOVE rules). Every
-/// other kind is Format 2: a temporal source read from the system clock as a conceptual UNSIGNED INTEGER USAGE
-/// DISPLAY item and transferred BY THE MOVE RULES (GR6), of conceptual width 6/8/5/7/8/1 (GR7-GR12).</summary>
+/// other kind is Format 2: a temporal source read from the system clock as a conceptual unsigned integer item of
+/// usage DISPLAY and transferred by the MOVE rules (GR6), of conceptual width 6/8/5/7/8/1 (GR7-GR12).</summary>
 public sealed record BoundAccept(Place Target, AcceptKind Kind) : BoundStatement
 {
     /// <summary>True when the ACCEPT was written with the explicit END-ACCEPT scope terminator (ISO §2023:14.9.1
-    /// general formats, COBOL-2002; the 1985 ACCEPT has none). The edition gate (EndAccept2002) reads this in the
-    /// post-bind <c>VersionConformancePass</c> (rearch PHASE-03 Step 14e); the terminator has no
-    /// semantic effect, so only its presence is recorded.</summary>
+    /// general formats, COBOL-2002; the 1985 ACCEPT has none). The terminator has no semantic effect, so only its
+    /// presence is recorded. The edition gate (EndAccept2002, <c>ProcedureConstructGate</c>) tests the parse tree.</summary>
     public bool HasEndTerminator { get; init; }
 
     /// <summary>Format 2 only: the §2023:14.9.1.4 GR7-GR12 conceptual data item ("an unsigned elementary integer data

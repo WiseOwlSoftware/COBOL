@@ -35,20 +35,19 @@ public enum EvaluateObjectOperand
 /// of a selection subject with a selection object are permissible. "The letter 'Y' indicates a permissible
 /// combination. A space indicates an invalid combination."
 ///
-/// <para><b>This is a TABLE because the standard prints a TABLE</b> (prefer
-/// the shape that makes the NEXT case automatic). A chain of <c>if</c>s over 54 cells is a hand-maintained list
-/// where a structure belongs, and it cannot be checked against the source it came from. This one can:
-/// <c>EvaluateOperandCombinationsDriftTests</c> re-parses Table 15 out of <c>specs/ISO_COBOL_2023.md</c> and asserts
+/// <para><b>This is a table because the standard prints a table.</b> A chain of <c>if</c>s over 54 cells would be a
+/// hand-maintained list where a structure belongs, and it could not be checked against the source it came from.
+/// This one can:
+/// <c>EvaluateOperandCombinationsDriftTests</c> re-parses Table 15 out of the 2023 standard's text and asserts
 /// this matrix equals it cell for cell, so a transcription fix upstream fails the battery here rather than
 /// silently diverging.</para>
 ///
-/// <para><b>What this table does not decide is which KIND an operand is.</b> That classification is
-/// <c>WhenPhraseBinder.ClassifyPair</c>'s, and it is a JOINT question, not two independent ones: §2023:14.9.13.3 SR6
-/// changes a boolean operand's kind "for a particular WHEN phrase" according to the OTHER side of the pair. The
-/// classifier still declines rather than guess where it cannot name a shape (a null on either side means no
-/// diagnostic) but that is the Partial-expression row alone, which no operand can reach while the partial
-/// forms do not parse. It must not include the two BOOLEAN rows: declining them is not free, since the
-/// crash SR6 b) is meant to prevent would ship instead.</para>
+/// <para><b>What this table does not decide is which kind an operand is.</b> That classification is
+/// <c>WhenPhraseBinder.ClassifyPair</c>'s, and it is a joint question, not two independent ones: §2023:14.9.13.3 SR6
+/// changes a boolean operand's kind "for a particular WHEN phrase" according to the other side of the pair. The
+/// classifier declines rather than guess where it cannot name a shape (a null on either side means no
+/// diagnostic): a bare operand that is none of identifier, literal or arithmetic expression. The partial-expression
+/// and boolean rows are not among those cases.</para>
 /// </summary>
 public static class EvaluateOperandCombinations
 {
@@ -85,11 +84,9 @@ public static class EvaluateOperandCombinations
     /// three rows the table prints with no column of their own (range-expression, partial-expression, ANY are
     /// selection-OBJECT forms; §2023:14.9.13.2's general format admits no such selection subject).
     /// <para>This exists so the binder can classify a selection subject and a selection object with one
-    /// function. Two independently written classifiers is the two-arm-dispatch shape, and it
-    /// produced exactly that defect: the object classifier recognised a switch-status condition-name and the
-    /// subject classifier did not, so <c>EVALUATE W-ON WHEN TRUE</c> was refused while the level-88 spelling in
-    /// the identical position compiled. <c>EvaluateOperandAxisDriftTests</c> pins the mapping against the
-    /// printed labels.</para></summary>
+    /// function: two independently written classifiers could disagree, for example by recognising a switch-status
+    /// condition-name on the object side only. <c>EvaluateOperandCombinationsDriftTests</c> pins the mapping against
+    /// the printed labels.</para></summary>
     public static EvaluateSubjectOperand? AsSubjectOperand(EvaluateObjectOperand o) => o switch
     {
         EvaluateObjectOperand.Identifier => EvaluateSubjectOperand.Identifier,

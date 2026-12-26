@@ -139,7 +139,7 @@ internal static class EditingPhraseAnalyzer
         // Pre-scan every phrase's character-1. SR12b's "only character-1 and 9 . cs P V Z" names the FOR phrase's own
         // symbol, and SR25 admits two extended editing sign control symbols in one character-string ("the first
         // occurrence of the EDITING phrase shall be for the leftmost symbol ... and the second ... for the rightmost
-        // symbol"), so the test admits the character-1 of EVERY FOR phrase (forChar1), and no fixed editing sign control
+        // symbol"), so the test admits the character-1 of every FOR phrase (forChar1), and no fixed editing sign control
         // symbol (a literal-1 phrase's character-1, SR12's first sentence), which is on neither list.
         var forChar1 = new HashSet<char>();
         foreach (var ph0 in editing)
@@ -196,9 +196,8 @@ internal static class EditingPhraseAnalyzer
             // not exceed 50." And SR9's FIRST sentence (the literal CLASS) screened against the subject in the
             // same walk, because they are one rule: a national subject (USAGE IS NATIONAL, or an 'N' in
             // character-string-1) takes NATIONAL literals and every other subject takes ALPHANUMERIC ones. Both
-            // halves were unenforced while national-edited could not be defined at all: the
-            // decoded literal reached here as a bare string with its class discarded, so `PIC NNTNN EDITING T
-            // IS ":"` and `PIC XXTXX EDITING T IS N":"` each bound silently.
+            // halves need the literal's class, which EditLiteral carries: `PIC NNTNN EDITING T IS ":"` and
+            // `PIC XXTXX EDITING T IS N":"` are both refused.
             // A figurative operand takes the subject's class here (§2023:8.3.3.6.4 GR1), before either sentence is asked.
             EditLiteral? simpleLit = ph.Simple?.InContext(nationalSubject);
             EditLiteral? negLitSpec = ph.Neg?.InContext(nationalSubject);
@@ -293,7 +292,7 @@ internal static class EditingPhraseAnalyzer
         // SR25: "When extended editing sign control symbols are used and two are specified, the first occurrence of
         // the EDITING phrase shall be for the leftmost symbol in character-string-1 and the second occurrence shall
         // be for the rightmost symbol in character-string-1."
-        // determination: the sentence is read as written, the first phrase's
+        // Determination: the sentence is read as written. The first phrase's
         // character-1 is character-string-1's leftmost symbol and the second's is its rightmost. Reading "the
         // leftmost symbol" as the leftmost of the two would constrain only the phrase ORDER, on the premise that
         // §2023:13.18.40.6's sentence giving 'es' the precedence of 'cs' "cannot be applied literally": Table 10's blank
@@ -311,9 +310,9 @@ internal static class EditingPhraseAnalyzer
         }
 
         // An SR error → no rule set is applied (the item still binds numeric-edited; under the doomed emit
-        // character-1 renders verbatim, harmless, the compile has already failed). There is no staged
-        // arm: a literal wider than one character and a floating (repeated) character-1 under a FOR phrase are both
-        // rendered, so no legal EDITING phrase is refused.
+        // character-1 renders verbatim, harmless, the compile has already failed). A literal wider than one character
+        // and a floating (repeated) character-1 under a FOR phrase are both rendered, so no legal EDITING phrase is
+        // refused.
         return error || rules.Count == 0 ? null : rules.ToArray();
     }
 }

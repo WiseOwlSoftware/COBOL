@@ -23,7 +23,7 @@ options {
 
 // §2023:13.9.2 prints `SCREEN SECTION. [ constant-entry | screen-description-entry ] …`: a constant entry
 // (§2023:13.10) may stand among the screen description entries, as it does among a report's (CobolReportWriter.g4's
-// reportDescriptionEntry). Without the alternative `01 K CONSTANT AS 5.` drew a syntax error instead of the section's
+// reportDescriptionEntry). Without the alternative `01 K CONSTANT AS 5.` would draw a syntax error instead of the section's
 // named refusal; DataBinder binds the constant as the report host does, so a reference to it is not "undefined".
 screenSection
     : SCREEN SECTION DOT (constantEntry | screenDescriptionEntry)*
@@ -33,8 +33,8 @@ screenSection
 // only the screen-name format or filler format may be specified"). The entry-name clause is §2023:13.18.20, the same rule as
 // the data and report group description entries' (§2023:13.18.20.4 GR1: "The word FILLER may be used to name a data, report,
 // or screen item"), so the screen arm reads `dataName` like CobolReportWriter.g4's reportGroupEntry. A
-// screen-name rule of its own (`cobolWord | FILLER`) admitted no reservation-gated word, so `01 SCREEN LINE 1.` left the
-// section loop constantEntry as its one surviving alternative and drew "expected CONSTANT" where WORKING-STORAGE names
+// screen-name rule of its own (`cobolWord | FILLER`) would admit no reservation-gated word, so `01 SCREEN LINE 1.` would leave
+// constantEntry as the section loop's one surviving alternative and draw "expected CONSTANT" where WORKING-STORAGE names
 // §2023:8.9 with the funnel's COBOL0901. The name slot yields to the clause a reserved word begins (entryNameHere):
 // the clause list is its own rule, screenDescriptionBody, followed by the period alone
 // (ReadingParsesFollowDriftTests), so the predicate's probe reads exactly the entry's clauses.
@@ -101,14 +101,14 @@ screenBlankClause
     ;
 
 // ERASE {[END] [OF] {LINE | SCREEN} | EOL | EOS}   (§2023:13.17.2 format 2 / §2023:13.18.21.3 SR1: "The word EOL is
-// equivalent to the words END OF LINE"). The two long spellings were missing and produced a parse error.
-// END AND OF ARE OPTIONAL WORDS (§2023:8.3.2.4.3). Measured on printed page 429 / folio
-// 399: ERASE carries a rule at 92.2% cover, LINE 89.7%, SCREEN 94.0%, EOL 87.9% and EOS 87.5%, while both
+// equivalent to the words END OF LINE").
+// END and OF are optional words (§2023:8.3.2.4.3). On printed page 429 / folio
+// 399, ERASE carries an underline at 92.2% cover, LINE 89.7%, SCREEN 94.0%, EOL 87.9% and EOS 87.5%, while both
 // occurrences of END (boxes 127.54-148.05 and 127.53-148.03) and both of OF (150.39-163.11 and 150.37-163.09)
 // have no horizontal rule in their band at all. The transcription's own figure note agrees.
-// The brace is still required: LINE / SCREEN / EOL / EOS stays a mandatory choice (§2023:5.2.6.3), so a bare
-// `ERASE` remains a parse error exactly as before, this relaxes the two words inside the alternative, it does
-// not make the alternative empty. With END and OF gone the clause can open on LINE, which is also the head of
+// The brace is required: LINE / SCREEN / EOL / EOS is a mandatory choice (§2023:5.2.6.3), so a bare
+// `ERASE` is a parse error; only the two words inside the alternative are optional, the alternative is
+// not empty. Because END and OF are optional, ERASE can be followed directly by LINE, which is also the head of
 // screenLineClause; that is unambiguous because ANTLR is deciding inside screenEraseClause once ERASE is
 // consumed, and screenClause* only resumes after the alternative completes.
 screenEraseClause
@@ -160,24 +160,23 @@ screenUsingClause
 // ==========================================
 
 // The positioning phrase shared verbatim by ACCEPT format 3 and DISPLAY format 2. Rendered from the printed
-// general formats (PDF pages 607 and 640, the OCR'd diagrams were the reason to render):
+// general formats (PDF pages 607 and 640):
 //
 //     [ AT {| [ LINE NUMBER {identifier|integer} ] [ {COLUMN|COL} NUMBER {identifier|integer} ] |} ]
 //
 // AT and NUMBER are not underlined (optional words); LINE, COLUMN and COL are. The formats print no IS, which the LINE and
 // COLUMN clauses of the screen description entry print. The inner group carries choice
-// indicators (§2023:5.2.6.4, one or more, each at most once, ANY ORDER), which is why this is a `+` over the two
-// legs and not a fixed LINE-then-COLUMN sequence: `DISPLAY SG COLUMN 5` with no LINE is legal, and it is exactly
-// the shape kb/Work PB260 measured binding as a THREE-operand device DISPLAY.
-// The exception phrases are the STATEMENT's own `conditionalPhrases`, not a tail of this phrase.
+// indicators (§2023:5.2.6.4, one or more, each at most once, any order), which is why this is a `+` over the two
+// legs and not a fixed LINE-then-COLUMN sequence: `DISPLAY SG COLUMN 5` with no LINE is legal.
+// The exception phrases are the statement's own `conditionalPhrases`, not a tail of this phrase.
 // The printed formats (pages 607 and 640) put the AT group and the [| ON EXCEPTION | NOT ON EXCEPTION |] group in two
-// independent brackets, so `ACCEPT screen-name-1 ON EXCEPTION …` is the screen format too. The phrases used to be bound
-// to this phrase (a rule `screenTail`), which made that unpositioned spelling a parse error ("unexpected 'ON'").
-// The coupling existed to stop an inner DISPLAY STEALING an enclosing statement's arm:
+// independent brackets, so `ACCEPT screen-name-1 ON EXCEPTION …` is the screen format too; tying the phrases to this
+// phrase would make that unpositioned spelling a parse error. An inner DISPLAY must still not steal an enclosing
+// statement's arm:
 //
 //     DELETE FILE F ON EXCEPTION DISPLAY X NOT ON EXCEPTION DISPLAY "NOEXC" END-DELETE
 //
-// and that is §2023:14.5.3.3's association question, which ConditionalPhraseAssociation answers for every owner: a literal,
+// That is §2023:14.5.3.3's association question, which ConditionalPhraseAssociation answers for every owner: a literal,
 // function-identifier, inline-invocation or second operand, UPON, NO ADVANCING or FROM rules the screen format out
 // (Format.Unprinted); this positioning phrase proves it, and so does an operand that is a screen-name, which the parser
 // knows from the screen description entries it has read (Format.ProvedBy, ScreenNameScopes). With neither, `X` is the
@@ -187,7 +186,7 @@ screenPositionPhrase
     : AT? screenPositionLeg+
     ;
 
-// The IDENTIFIER of a leg is the one sendingIdentifier (CobolExpressions.g4). The formats print `identifier-n` and the statement only
+// The identifier of a leg is the one sendingIdentifier (CobolExpressions.g4). The formats print `identifier-n` and the statement only
 // reads it, so it is "any of the formats for an identifier" (§2023:8.4.3.1.3 SR1): the integer form of FUNCTION ABS may stand here, which
 // §2023:8.4.3.2.3 SR12 excepts by name. The rule that it is an unsigned integer data item (§2023:14.9.1.3 SR5, §2023:14.9.11.3 SR3) is asked of
 // the bound identifier (ScreenStatementBinder). The identifier-1 of a clause of the screen description entry, above, stays a dataReference: each
@@ -199,11 +198,11 @@ screenPositionLeg
 
 // SET screen-name-1 ATTRIBUTE {| BELL | BLINK | HIGHLIGHT | LOWLIGHT | REVERSE-VIDEO | UNDERLINE |} {OFF|ON} …
 // (ISO §2023:14.9.39.2 Format 6, rendered from PDF page 760.)
-// The FORMAT HAS NO `TO`. A proposal to witness this as `SET SG ATTRIBUTE HIGHLIGHT TO ON` would have been
-// illegal source; the printed diagram puts ON/OFF directly after the attribute group.
+// The format has no `TO`: `SET SG ATTRIBUTE HIGHLIGHT TO ON` is not legal source, because the printed diagram puts
+// ON/OFF directly after the attribute group.
 // ATTRIBUTE is a §2023:8.10 context-sensitive word ("SET statement"), not a reserved word and not a lexer token,
-// so it arrives as an ordinary word and the arm is recognized by a LEFT-EDGE predicate on the text, the
-// ORDER TABLE / SET LOCALE precedent. Not edition-gated: `SET x ATTRIBUTE …` has no other reading at any
+// so it arrives as an ordinary word and the arm is recognized by a left-edge predicate on the text, as
+// ORDER TABLE and SET LOCALE are. Not edition-gated: `SET x ATTRIBUTE …` has no other reading at any
 // edition (Format 1 requires TO, Format 2 requires UP/DOWN BY), so recognizing it everywhere is what lets the
 // named refusal replace a raw parse error at COBOL-85 too.
 setScreenAttributeStatement

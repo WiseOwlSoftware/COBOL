@@ -8,15 +8,10 @@ namespace WiseOwl.Cobol.Listing;
 /// The source listing of one compilation: the source as read, with its COPY inclusions and programs. Lines are referred to by
 /// their listing line number and files by their id. Every format (text, JSON) renders this one document.
 /// </summary>
-/// <remarks>The one LISTING model: built once by
+/// <remarks>The one listing model: built once by
 /// the compiler's <c>ListingBuilder</c> from the source and the compiler's own data, and read by every renderer. Every type is
 /// an immutable record. The summaries are the JSON schema's descriptions (<see cref="Json.ListingJsonSchema"/>), so they state
-/// what a reader of the listing needs; step notes go in remarks. Step 1 of the design's section 11 built the header, files,
-/// inclusions, lines and programs; step 2 the JSON form; step 3 the diagnostics; step 4a the directive hooks (the LISTING and
-/// PAGE directives, COPY SUPPRESS, the DISPLAY directive's transfers, the lines REPLACE changed); step 5 the options, the
-/// statistics and the verbs, and the choice of sections; step 6 the data map and the file map, the program attributes and the
-/// margin, all from the symbol table; step 8 the object-code map and the object code, from the assembly and its PDB; later steps add
-/// their sections beside them.</remarks>
+/// what a reader of the listing needs; notes for maintainers go in remarks.</remarks>
 /// <param name="Header">The compiler, the edition, the compilation timestamp, the main source and the outcome.</param>
 /// <param name="Files">Every file read: the source and each library text.</param>
 /// <param name="Inclusions">Every COPY statement processed, in text order.</param>
@@ -265,7 +260,7 @@ public sealed record ListingLine(int Number, int File, int FileLine, int? Inclus
     ListingReplacement Replacement, string? Replaced, IReadOnlyList<int> Diagnostics, ListingMargin? Margin,
     IReadOnlyList<ListingNameUse> Names, IReadOnlyList<ListingSpan> Spans)
 {
-    /// <summary>The one answer to whether the source section prints the LINE,
+    /// <summary>The one answer to whether the source section prints the line,
     /// read from the two facts the builder recorded: <see cref="Listed"/>, then <see cref="Replacement"/>. It is derived, not
     /// written to the JSON listing, so a reader of a JSON listing gets the same answer from the same two facts.</summary>
     [JsonIgnore]

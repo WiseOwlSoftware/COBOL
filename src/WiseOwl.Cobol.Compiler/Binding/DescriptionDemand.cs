@@ -16,15 +16,15 @@ using Core = CobolParserCore;
 /// an item described later or not yet completed. It holds the entry walk's open descriptions, the records and entries bound out
 /// of source order, the table bounds still pending, and the subtrees completed ahead of the pipeline; the data binder's section
 /// walk (<see cref="DataEntryBinder.BindEntries"/>) reports each entry to it and asks it what was bound ahead. Owned by the data
-/// binder (<see cref="DataBinder.Demand"/>), like its other carved binders.
+/// binder (<see cref="DataBinder.Demand"/>), like its other helper binders.
 /// <para><b>The order.</b></para>
-/// The ORDER in which the data division's records bind. The binder walks each section's entries in
+/// The order in which the data division's records bind. The binder walks each section's entries in
 /// source order, and a record's description is read once, as it is bound. A constant entry, though, may measure a data
-/// item described AFTER it, §2023:13.10.3 SR4 ("The length of data-name-1 or data-name-2 shall not be dependent, directly
+/// item described after it, §2023:13.10.3 SR4 ("The length of data-name-1 or data-name-2 shall not be dependent, directly
 /// or indirectly, upon the value of constant-name-1") forbids only the circular case, and no clause of §2023:13.10 or §2023:8.4
-/// orders the two, and an entry BEFORE that item may need the constant's value: <c>01 A PIC X(K). 01 K CONSTANT AS
+/// orders the two, and an entry before that item may need the constant's value: <c>01 A PIC X(K). 01 K CONSTANT AS
 /// LENGTH OF W. 01 W PIC X(7).</c> describes A as X(7).
-/// <para>So the records bind in dependency order and stand in SOURCE order. When a constant's value is demanded and
+/// <para>So the records bind in dependency order and stand in source order. When a constant's value is demanded and
 /// its operand's record has not been reached, that record (its level-01 or level-77 entry and every entry up to the
 /// next one, its 66 and 88 entries included) is bound then, through the same <see cref="DataEntryBinder.BindEntries"/> walk, and
 /// parked (<see cref="_preboundRecordRoots"/>). The section's own walk, on reaching it, places the parked roots
@@ -43,7 +43,7 @@ using Core = CobolParserCore;
 /// the whole forest after the DATA DIVISION is bound: the §2023:13.16.3 SR9 VALUE-implied PICTURE
 /// (<see cref="SynthesizeImpliedPicturesPass.Run"/>), TYPE and SAME AS composition (<see cref="ExpandTypesPass.Run"/>), group USAGE
 /// (§2023:13.18.60.4 GR1, <see cref="UsageInheritancePass.Run"/>) and group SIGN (§2023:13.18.52.4 GR1, <see cref="InheritSignClausesPass.Run"/>).
-/// A constant entry is bound when the section walk reaches it or when a reference demands its value, both BEFORE the
+/// A constant entry is bound when the section walk reaches it or when a reference demands its value, both before the
 /// pipeline, so an operand measured as bound would be half-described: a COMP-5 group's PIC 9(4) leaf 4 bytes where it
 /// occupies 2, a record holding a TYPE'd member 1 position where it is 6, a VALUE-implied picture 1 where it is 4, a
 /// group SIGN LEADING SEPARATE leaf 3 where it is 4, and the program would compile and run on the wrong value.
@@ -53,7 +53,7 @@ using Core = CobolParserCore;
 /// as a length operand is), and the usage and SIGN walks started at the operand with what its ancestors hand down
 /// (<see cref="DescriptionInheritance.InheritedUsageAt"/>, <see cref="DescriptionInheritance.InheritedSignAt"/>). The subtree is recorded, and the pipeline's walks
 /// pass over it (<see cref="DescriptionInheritance.UsageInheritanceWalk"/>, <see cref="DescriptionInheritance.InheritSignWalk"/>); the other two passes are
-/// idempotent. A subtree inside a record whose description is still OPEN (an entry bound ahead of the walk) completes the same way: its ancestors' clauses are already bound, and they are what it inherits.</para>
+/// idempotent. A subtree inside a record whose description is still open (an entry bound ahead of the walk) completes the same way: its ancestors' clauses are already bound, and they are what it inherits.</para>
 /// </summary>
 internal sealed class DescriptionDemand(DataBinder owner)
 {
@@ -84,7 +84,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// record's walk finds the already-bound item it is subordinate to (<see cref="BindLaterEntriesOfOpenRecord"/>).</summary>
     private readonly Dictionary<Core.DataDescriptionEntryContext, DataItem> _entryItems = [];
 
-    /// <summary>The entries of an OPEN record bound ahead of its walk, by entry: the item the walk
+    /// <summary>The entries of an open record bound ahead of its walk, by entry: the item the walk
     /// attaches when it reaches the entry (an operand's own entry, or a group entry it is subordinate to), or null
     /// for an entry bound as part of an operand's subordinate run, which the walk skips.</summary>
     private readonly Dictionary<Core.DataDescriptionEntryContext, DataItem?> _preboundEntryItems = [];
@@ -120,7 +120,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// <summary>Bind, now and out of source order, every record that declares <paramref name="name"/> and whose bind has
     /// not begun; true when one was bound. The roots are parked for the section walk to place
     /// (<see cref="TakePreboundRecord"/>). A record whose first entry has begun binding is skipped: it is bound
-    /// already, or open, and an item later in an open record cannot be measured yet.</summary>
+    /// already, or open, and a later item of an open record is <see cref="BindLaterEntriesOfOpenRecord"/>'s.</summary>
     internal bool BindLaterRecords(string name)
     {
         bool any = false;
@@ -140,7 +140,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
         return any;
     }
 
-    /// <summary>Part of an OPEN record, bound ahead of its walk. <c>01 R. 05 A PIC X(K). 05 W PIC
+    /// <summary>Part of an open record, bound ahead of its walk. <c>01 R. 05 A PIC X(K). 05 W PIC
     /// X(7). 01 K CONSTANT AS LENGTH OF W.</c> - A's PICTURE demands K while R is being described, and W is a later
     /// entry of R. §2023:13.10.3 SR4 ("The length of data-name-1 or data-name-2 shall not be dependent, directly or
     /// indirectly, upon the value of constant-name-1") is not violated: W's length does not depend on K, so W can be
@@ -316,7 +316,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
 
     /// <summary>The composition half of <see cref="CompleteDescriptionAhead"/>: <paramref name="item"/>'s subtree is composed by every
     /// composing pass the pipeline declares (<see cref="BindPipeline.DescriptionCompletion"/>), in the pipeline's
-    /// order: today its §2023:13.16.3 SR9 implied PICTUREs, then its TYPE and SAME AS expansions. Every step is idempotent (an
+    /// order: its §2023:13.16.3 SR9 implied PICTUREs, then its TYPE and SAME AS expansions. Every step is idempotent (an
     /// expanded clause is marked expanded), so the pipeline passes over what this did.</summary>
     private void ComposeAhead(DataItem item)
     {
@@ -326,7 +326,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
 
     /// <summary>A length operand may be a subordinate that a TYPE or same as clause supplies.
     /// §2023:13.18.57.4 GR2a makes a TYPE'd group's subject "a group whose subordinate elements have the same names,
-    /// descriptions, and hierarchy as the subordinate elements of type-name-1" (§2023:13.18.49.4 GR2a) says the same of SAME
+    /// descriptions, and hierarchy as the subordinate elements of type-name-1" (§2023:13.18.49.4 GR2a says the same of SAME
     /// AS), so `01 V TYPE T.` has the subordinate `M OF V`, but those subordinates exist only once the clause is
     /// expanded, and the pipeline expands after the DATA DIVISION is bound, while a constant's length phrase is
     /// evaluated during it. When a length operand's name finds no item, every bound subject whose composition is still

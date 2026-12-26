@@ -17,7 +17,7 @@ using WiseOwl.Cobol.Runtime;
 /// A partial of <see cref="SpecialNamesBinder"/>.</summary>
 public sealed partial class SpecialNamesBinder
 {
-    /// <summary>The per-TYPE runtime carriers a THROUGH range's <c>IN alphabet-name-1</c> phrase needs (ISO
+    /// <summary>The per-type runtime carriers a THROUGH range's <c>IN alphabet-name-1</c> phrase needs (ISO
     /// §2023:14.7.8 GR2, "the collating sequence used for range evaluation is the collating sequence defined by that
     /// alphabet"), one per ALPHABET the phrase resolves to, in the order first named. Each is declared beside
     /// <c>__COLLATE</c> by <c>ObjectComputerEmit</c>, and the node of each range carries its identity
@@ -49,12 +49,11 @@ public sealed partial class SpecialNamesBinder
 
     /// <summary>The carrier of an alphabet of either class as a range collating sequence, with no field when the alphabet is
     /// the native order (an identity sequence needs none: §2023:14.7.8 GR2's "the collating sequence defined by that
-    /// alphabet" IS the native one, and the two-argument <c>CobolString.Compare</c> overload is it).</summary>
-    /// <para>every accepted ALPHABET gets a carrier, the two that need no declaration of their own included, an
-    /// identity sequence (a NULL field: the native comparison IS "the collating sequence defined by that alphabet") and
+    /// alphabet" is the native one, and the two-argument <c>CobolString.Compare</c> overload is it).
+    /// <para>Every accepted ALPHABET gets a carrier, the two that need no declaration of their own included: an
+    /// identity sequence (a null field: the native comparison is "the collating sequence defined by that alphabet") and
     /// one that is the program collating sequence (whose <c>__COLLATE</c> is already declared). A range with no carrier
-    /// falls back to the category-derived sequence and silently reinstates the very default the phrase overrides:
-    /// measured, while these two cases returned early instead of recording themselves.</para>
+    /// would fall back to the category-derived sequence and silently reinstate the very default the phrase overrides.</para></summary>
     private RangeCollationId RangeCollationOf(string name, AlphabetDef def)
         => Register(def, name,
             def.IsNational
@@ -105,7 +104,7 @@ public sealed partial class SpecialNamesBinder
         // SR3 sentence 1: the phrase is admitted only over a range a COLLATING SEQUENCE can order. §2023:14.7.8 GR1
         // orders a numeric range algebraically and names no sequence at all, and GR2 (the sequence rule) is
         // written for "alphanumeric or national literals"; a boolean range cannot carry THROUGH in the first place
-        // (§2023:14.9.13.3 SR4 / §2023:13.18.63.3 SR29). The same predicate the EC gates ask: §2023:14.7.8 GR2 owns the sequence,
+        // (§2023:14.9.13.3 SR4 / §2023:13.18.63.3 SR29). The same predicate the exception-condition gates ask: §2023:14.7.8 GR2 owns the sequence,
         // the IN phrase and the exception together, so the three sites read one antecedent.
         if (!CollatingSelection.IsCollatedThroughRange(rangeClass))
         {
@@ -113,8 +112,8 @@ public sealed partial class SpecialNamesBinder
             return null;
         }
         // SR3 sentence 2: the alphabet's class shall be the range's. The two domains are disjoint (§2023:12.3.6
-        // SR1/SR2), so the lookup itself is the class test: a national range resolves in NationalAlphabets, an
-        // alphanumeric one in Alphabets, and finding the name in the OTHER map is the violation, not an absence.
+        // SR1/SR2), so the lookup itself is the class test: a national range is identified as a national alphabet, an
+        // alphanumeric one as an alphanumeric alphabet, and a name declared in the other class is the violation, not an absence.
         bool national = rangeClass is CollatingClass.National;
         if (national)
         {
@@ -161,10 +160,9 @@ public sealed partial class SpecialNamesBinder
     /// "specified with the LOCALE phrase" (§2023:12.3.7.3 SR16g / SR17d): of either class (<c>ALPHABET … IS LOCALE</c>
     /// declares an alphanumeric alphabet-name, <c>ALPHABET … FOR NATIONAL IS LOCALE</c> a national one, both in the symbol table)?
     /// Such an alphabet defines a collating sequence only (§2023:12.3.7.4 GR7, Table 6: the LOCALE row names no coded
-    /// character set), so the one question every site that needs a coded character set asks is this one (
-    /// the class condition's alphabet-name-1; the CLASS / SYMBOLIC CHARACTERS <c>IN</c> phrases and CODE-SET
-    /// when they bind). An undeclared name is not a locale alphabet: its own diagnostic is elsewhere.
-    /// A predicate, recording no §2023:8.3.2.2 use: a true answer is a refusal at every asker.</summary>
+    /// character set). The class condition's alphabet-name-1 asks this; the CLASS / SYMBOLIC CHARACTERS <c>IN</c>
+    /// phrases and CODE-SET refuse such an alphabet through <see cref="CodedCharacterSetOf"/>. An undeclared name is not a
+    /// locale alphabet: its own diagnostic is elsewhere. A predicate, recording no §2023:8.3.2.2 use: a true answer is a refusal.</summary>
     public bool IsLocaleAlphabet(string alphabetName) => _host.Symbols.Configuration.IsLocaleAlphabet(alphabetName);
 
     /// <summary>The one resolver of an alphabet-name referenced where a coded character set is required (ISO
@@ -204,8 +202,8 @@ public sealed partial class SpecialNamesBinder
     /// (GR10, the PCS re-derivation applies only outside SPECIAL-NAMES).</summary>
     private void AlphabetBind(Core.AlphabetClauseContext alpha)
     {
-        // ALPHABET … FOR ALPHANUMERIC/NATIONAL: the FOR phrase edition gate is now VersionConformancePass
-        // EnvironmentConstructGate.CheckAlphabetClause (14g.4, recognition), as is the UCS-4/UTF-8/UTF-16 phrase gate
+        // ALPHABET … FOR ALPHANUMERIC/NATIONAL: the FOR phrase edition gate is VersionConformancePass
+        // EnvironmentConstructGate.CheckAlphabetClause, as is the UCS-4/UTF-8/UTF-16 phrase gate
         // (alphabet-national-2002). The ISO position for the FOR phrase is between the name and IS
         // (§2023:12.3.7.2); a FOR phrase after the definition is refused by name in ClosedFormatPass
         // and read here only to recover.
@@ -223,12 +221,12 @@ public sealed partial class SpecialNamesBinder
             if (!ConstructRegistry.IsAvailable(Edition.Edition, Constructs.AlphabetLocale2002)) return;
             // `IS LOCALE` (no locale-name-2): the LOCALE-based collating sequence of the locale CURRENT at each use
             // (§2023:12.3.7.4 GR7e; §2023:12.3.6.4 GR11/GR12): the runtime LocaleCollation over the derived CLDR/UCA engine
-            // (the T3 arm; determination L5 makes one locale sequence serve both classes). Table 6 row LOCALE: a
+            // (one locale sequence serves both classes). Table 6 row LOCALE: a
             // collating sequence, not a coded character set, CODE-SET / SYMBOLIC … IN / CLASS … IN may not name it
             // (§2023:12.3.7.3 SR16g/SR17d); the one coded-set resolver (CodedCharacterSetOf) refuses it for all three with
             // COBOL1669, because AlphabetDef.CodedSet is null for this arm.
             // `IS LOCALE locale-name-2` (§2023:12.3.7.3 SR24: "locale-name-2 shall be a locale-name defined by the LOCALE clause"),
-            // the named form (T1): the sequence of that locale, whose external identification the symbol carries and
+            // the named form: the sequence of that locale, whose external identification the symbol carries and
             // whose availability is decided at use (EC-LOCALE-MISSING). An undeclared name is COBOL1664 and the
             // alphabet falls back to the current-locale form so the rest of the program still binds.
             var locale = LocaleCollatingSpec.CurrentLocale;
@@ -290,7 +288,7 @@ public sealed partial class SpecialNamesBinder
     }
 
     /// <summary>A LOCALE sequence's run-time citation at the edition in force, or null where it is COBOL-2023's, the text the runtime's
-    /// <c>LocaleCollation</c> already writes (the CALL site's pattern, <c>CallEmitter</c>'s <c>Rule</c>): the run time has no edition of
+    /// <c>LocaleCollation</c> already writes (the CALL site's pattern, <c>CallSiteEmitter</c>'s <c>Rule</c>): the run time has no edition of
     /// its own, so the compiled carrier hands it the edition's rule.</summary>
     private string? AtThisEdition(Func<Editions.EditionInfo, string> rule) =>
         rule(Edition.Edition) is var here && here == rule(Editions.EditionInfo.Latest) ? null : here;
@@ -378,9 +376,8 @@ public sealed partial class SpecialNamesBinder
     /// SPARSELY: the runtime computes it arithmetically); k5, THROUGH expands the native run in either direction;
     /// k6, ALSO members share one position, of which literal-1 is the first character defined.
     /// <para>§2023:12.3.7.3 SR14 a is enforced here, in <c>Assign</c>: "<i>A given character shall not be specified
-    /// more than once in that ALPHABET clause.</i>" A <c>// diagnostic later</c> comment at
-    /// exactly this line that silently keeps the first occurrence would leave the violation unreported. "First wins"
-    /// survives as the recovery posture so the rest of the program still binds; it is not the answer.</para>
+    /// more than once in that ALPHABET clause.</i>" The violation is reported, and the first specification is then kept so the
+    /// rest of the program still binds.</para>
     /// <para>SR14 b4/c4 ("<i>The number of characters specified shall not exceed the number of characters in the
     /// native … character set</i>") needs no separate check: SR14 a makes every specified character distinct, and
     /// distinct characters of a set cannot outnumber the set. Enforcing a) enforces it.</para></remarks>
@@ -395,13 +392,13 @@ public sealed partial class SpecialNamesBinder
         var repByPos = new List<char>();        // per position: the FIRST character DEFINED there (§2023:15.15.4 RV2 / GR7 k6)
         // An int, never a ushort: the position COUNT reaches 65,536 when the phrase specifies
         // every native character (SR14 b4/c4's bound is "shall not exceed", so equal is legal), one past what a
-        // 16-bit counter holds, it wrapped to 0 and the whole table lost its specified block.
+        // 16-bit counter holds, where it would wrap to 0 and the whole table would lose its specified block.
         int next = 0;
         void Assign(char c, bool advance)
         {
             if (pos.ContainsKey(c))
             {
-                // SR14 a. The recovery posture is the historical one (the FIRST specification wins) so the
+                // SR14 a. For recovery the first specification wins, so the
                 // sequence stays well-formed and the rest of the source still binds.
                 Edition.Error(DiagnosticArms.AlphabetClauseViolation.CharacterSpecifiedMoreThanOnceGiven, what, DescribeChar(c));
                 return;
@@ -523,7 +520,7 @@ public sealed partial class SpecialNamesBinder
         // A single non-figurative bare word that is not a coded-set name is code-name-2 (§2023:12.3.7.3 SR15,
         // implementor-defined). Figurative words are literal-phrase operands (GR10). One lookup, shared with the
         // alphanumeric arm, which has no SR15 check of its own. The table holds no
-        // code-name-2 row today (kb/Work PB793 decided the ALPHANUMERIC spellings only), so this arm always
+        // code-name-2 row (only alphanumeric spellings are supported), so this arm always
         // refuses; it is a lookup and not a refusal so that a national row would bind with no code change.
         switch (AlphabetCodeName(name, def, national: true, out var codeName))
         {
@@ -539,9 +536,8 @@ public sealed partial class SpecialNamesBinder
 
     /// <summary>The ALPHABET clause's view of <see cref="LiteralPhraseOperand"/>: the operands of one alphabet
     /// entry (literal-1 and the THROUGH / ALSO operands), each held to §2023:12.3.7.3 SR14 b (ALPHANUMERIC) or SR14 c
-    /// (NATIONAL). No arm has a copy of its own: a second copy would implement NONE of
-    /// the rules (<c>feedback_two_arm_dispatch</c>); the CLASS clause has no third copy either,
-    /// which is why the decoder is shared by clause rather than by arm.</summary>
+    /// (NATIONAL). Neither arm has a copy of the decoder of its own, and neither does the CLASS clause: a second copy
+    /// could miss the rules, which is why the decoder is shared by clause rather than by arm.</summary>
     private List<PhraseOperand> AlphabetOperands(Core.AlphabetEntryContext entry, LiteralPhraseRules rules)
     {
         var result = new List<PhraseOperand>();
@@ -578,9 +574,7 @@ public sealed partial class SpecialNamesBinder
     /// Table 6's empty collating-sequence column) defines no sequence at all.
     /// <para>Asked by every site that names an ALPHABET as a collating sequence: the
     /// file-control collating sequence clause, the OBJECT-COMPUTER program collating sequence clause
-    /// (<c>ResolveProgramCollating</c>) and the SORT/MERGE collating sequence phrase (<c>SortBinder</c>). The program
-    /// collating sequence kept its own copy of this test and made alphabet-name-1's undeclared arm inert, its
-    /// alphabet-name-2 slot refused the same shapes (the two-arm dispatch).</para>
+    /// (<c>ResolveProgramCollating</c>) and the SORT/MERGE collating sequence phrase (<c>SortMergePhraseBinder</c>).</para>
     /// <para>A word whose ALPHABET clause did declare it but failed its own screens has no fault of its own: that
     /// clause reported already, and a second "not declared" would be false about the source (one fault, one
     /// verdict), the caller then finds no definition to apply and continues on the native order, in a compilation

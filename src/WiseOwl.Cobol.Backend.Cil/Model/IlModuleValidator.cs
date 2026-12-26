@@ -6,8 +6,8 @@ using System.Reflection;
 namespace WiseOwl.Cobol.Backend.Cil.Model;
 
 /// <summary>
-/// The one copy of what a writer may not WRITE. A model the
-/// writers must refuse is a fact about the <see cref="IlModule"/>, not about a library, so every rule that can be
+/// The one copy of the rules for what a writer may not write. Whether the writers must refuse a model
+/// is a fact about the <see cref="IlModule"/>, not about a library, so every rule that can be
 /// decided from the model lives here, and it runs in exactly one place: <see cref="IlModule.Finish"/>, the only way to the
 /// <see cref="IlFinishedModule"/> an <see cref="IIlWriter"/> accepts. The two writers therefore refuse the same modules
 /// with the same message; a writer keeps only a refusal its own library forces (a fact about that library), and names why.

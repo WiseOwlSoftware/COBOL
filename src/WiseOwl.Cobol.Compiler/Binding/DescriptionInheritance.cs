@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// </summary>
 internal sealed class DescriptionInheritance(DataBinder data)
 {
-    /// <summary>The USAGE an entry hands DOWN to the elementary items under it: ISO §2023:13.18.60.4 GR1, "If the
+    /// <summary>The USAGE an entry hands down to the elementary items under it: ISO §2023:13.18.60.4 GR1, "If the
     /// USAGE clause is specified or implied at a group level, it applies only to each elementary item in the
     /// group … and not to the group itself".
     /// <para><see cref="Pictureless"/> is the representation entry bind synthesized for a picture-less usage
@@ -40,11 +40,11 @@ internal sealed class DescriptionInheritance(DataBinder data)
         public string? FromName => From?.CobolName;
     }
 
-    /// <summary>The one "usage this entry carries in its OWN right" derivation: its written USAGE clause, or
+    /// <summary>The one "usage this entry carries in its own right" derivation: its written USAGE clause, or
     /// the one a GROUP-USAGE clause implies (§2023:13.18.29.3 SR2/SR3, "USAGE BIT / NATIONAL may be implicitly
     /// specified"), or null when the entry states neither. §2023:13.18.60.4 GR1 is written over "specified OR IMPLIED",
     /// so the two spellings are one fact and this is where it is computed.
-    /// <para>Read PUSH-style by <see cref="UsageInheritanceWalk"/>, which hands it down the forest, and PULL-style
+    /// <para>Read push-style by <see cref="UsageInheritanceWalk"/>, which hands it down the forest, and pull-style
     /// by <c>DataBinder.ImpliedPicture</c>'s §2023:8.3.3.6.4 GR1 context question, which runs before that walk.</para></summary>
     internal static Usage? DeclaredUsageOf(DataItem item) => item.OwnUsage ?? item.GroupUsage switch
     {
@@ -64,7 +64,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
     }
 
     /// <summary>One entry of the §2023:13.18.60.4 GR1 walk: screen its own clause against the one it inherited
-    /// (§2023:13.18.60.3 SR2), decide what it hands DOWN, and dispatch to the group or the elementary arm.</summary>
+    /// (§2023:13.18.60.3 SR2), decide what it hands down, and dispatch to the group or the elementary arm.</summary>
     internal void UsageInheritanceWalk(DataItem item, InheritedUsage inherited)
     {
         // A subtree a constant's length phrase completed ahead of the pipeline was walked then, with the usage its
@@ -215,7 +215,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
 
     /// <summary>§2023:13.18.29.3 SR2/SR3: "all subordinate group items shall be explicitly or implicitly described with
     /// GROUP-USAGE BIT / NATIONAL": a subordinate group that writes no GROUP-USAGE clause is implicitly described
-    /// with <paramref name="group"/>'s. False when it writes the OTHER usage, the violation the caller reports.</summary>
+    /// with <paramref name="group"/>'s. False when it writes the other usage, the violation the caller reports.</summary>
     private static bool ImplyGroupUsage(DataItem group, DataItem subordinate)
     {
         if (subordinate.GroupUsage is GroupUsage.None) subordinate.GroupUsage = group.GroupUsage;
@@ -231,14 +231,14 @@ internal sealed class DescriptionInheritance(DataBinder data)
         copy.ClonedFrom is { } original
         && (group.ClonedFrom is not null || original.Parent?.GroupUsage == group.GroupUsage);
 
-    /// <summary>The GROUP arm of the §2023:13.18.60.4 GR1 walk: the GROUP-USAGE conformance rules (§2023:13.18.29.3), the
+    /// <summary>The group arm of the §2023:13.18.60.4 GR1 walk: the GROUP-USAGE conformance rules (§2023:13.18.29.3), the
     /// COBOL-2023 SYNCHRONIZED-on-a-group gate, and GR1's own "not to the group itself", shed the profile entry
     /// bind synthesized here and hand it to the elementary items below.</summary>
     private void UsageInheritanceGroup(DataItem item, InheritedUsage down, bool answered)
     {
-        // GROUP-USAGE (ISO §2023:13.18.29; D20), SR1's forest-dependent halves, and SR2/SR3's "all subordinate
+        // GROUP-USAGE (ISO §2023:13.18.29), SR1's forest-dependent halves, and SR2/SR3's "all subordinate
         // group items shall be explicitly or implicitly described with GROUP-USAGE BIT / NATIONAL": a
-        // subordinate group inherits, one that declares the OTHER usage is a violation.
+        // subordinate group inherits, one that declares the other usage is a violation.
         if (item.GroupUsage is not GroupUsage.None)
         {
             string gu = item.GroupUsage is GroupUsage.Bit ? "BIT" : "NATIONAL";
@@ -361,7 +361,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
             return;
         }
 
-        // ── A PICTURE-BEARING elementary item ────────────────────────────────────────────────────────────────
+        // ── A picture-bearing elementary item ────────────────────────────────────────────────────────────────
         // An entry that wrote its own usage clause was bound and screened by BindEntry, so only the acquired
         // half needs the representation work; the WITH NO SIGN phrase below is the one rule both spellings
         // still owe, and it runs for both (§2023:13.18.60.4 GR1's equivalence).
@@ -378,7 +378,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
         // ── The USAGE clause's WITH NO SIGN phrase (ISO §2023:13.18.60.2), for both spellings ─────────────────────
         // Its subject is "the subject of the entry" the phrase applies to (§2023:13.18.40.3 SR31), and §2023:13.18.60.4
         // GR1 makes that each elementary item in the group when the clause was written at a group level. Run
-        // AFTER ApplyEffectiveUsage so the screened representation is the one the rule reads.
+        // after ApplyEffectiveUsage so the screened representation is the one the rule reads.
         if (item.OwnNoSign) ApplyEffectiveNoSign(item, fromGroupName: null);
         else if (acquired && fromGroup.NoSign) ApplyEffectiveNoSign(item, fromGroup.FromName ?? "FILLER");
     }
@@ -390,8 +390,8 @@ internal sealed class DescriptionInheritance(DataBinder data)
         // §2023:13.16.3 SR10 ("The VALUE clause shall not be specified for data items of class index, message-tag,
         // object, or pointer") for the usage the item acquired. The class is the item's whichever way the usage
         // reached it, so `01 G USAGE INDEX. 05 A VALUE 1.` is the same violation as `05 A USAGE INDEX VALUE 1.`,
-        // with the same diagnostic BindEntry reports for the written clause (the acquired spelling
-        // would compile clean and seed the index item). The value is dropped after the report, as there.
+        // with the same diagnostic BindEntry reports for the written clause. The value is dropped after the report,
+        // as there, so it never seeds the index item.
         if (!UsageFamilies.AdmitsNoValueLiteral(effective)
             || !(item.Writes(DataClauseKind.Value) || item.RawValue is not null || item.TableValues is not null)) return;
         data.Edition.Error(DiagnosticArms.ValueOnNonLiteralUsage.ValueClauseNotSpecifiedUsageInherited, item.DisplayName,
@@ -400,7 +400,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
         item.TableValues = null;
     }
 
-    /// <summary>A PICTURE-BEARING item takes a USAGE its own entry did not WRITE, as though the entry had written it: from the group it is
+    /// <summary>A picture-bearing item takes a USAGE its own entry did not write, as though the entry had written it: from the group it is
     /// subordinate to (§2023:13.18.60.4 GR1), or from the group data-name-1 is subordinate to, for the subject of a SAME AS clause (§2023:13.18.49.4
     /// GR3). <paramref name="pictureless"/> is the profile the clause of that group, <paramref name="groupName"/>, synthesized for a picture-less
     /// usage. False when the item takes the usage's profile in place of its
@@ -475,9 +475,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
     /// representation rewrite the screened usage calls for.
     /// <para>One site for every route by which an elementary item acquires a usage its own entry did not
     /// write: §2023:13.18.60.4 GR1 group inheritance (<see cref="UsageInheritancePass.Run"/>) and the §2023:13.18.49.4 GR3
-    /// SAME-AS ancestor transform. Neither carries its own copy of a three-member
-    /// <c>Binary or Packed or Comp5</c> hand-list over a <c>{ Numeric, !IsFloat, Display }</c> leaf shape, which
-    /// would silently drop every usage outside it.</para>
+    /// SAME-AS ancestor transform. Every usage goes through this screen, not only the binary and packed ones.</para>
     /// <para>A recovery profile is left alone: its PICTURE was already rejected and the written-clause path
     /// never reached the screen either (<c>Analyze</c> returns before it), so screening it here would report a
     /// second, invented defect on one entry.</para></summary>
@@ -511,24 +509,24 @@ internal sealed class DescriptionInheritance(DataBinder data)
     /// <see cref="ApplyEffectiveUsage"/>, and the one <see cref="PicInfo.SignKindFor"/> recomputation.
     /// <para>One site for every route by which a signed numeric item acquires a SIGN clause its own entry did
     /// not write: §2023:13.18.52.4 GR1 group inheritance (<see cref="InheritSignClausesPass.Run"/>) and the §2023:13.18.49.4 GR5
-    /// SAME-AS ancestor transform (<c>ExpandSameAs</c>). Each carried its own copy of the guard, and the copies
-    /// drift: a guard widened to the usage pair §2023:13.18.52.3 SR2 names ("The usage of an
-    /// elementary item for which the SIGN clause is specified shall be display or national") leaves the SAME-AS copy
-    /// at DISPLAY alone, so <c>01 TN USAGE NATIONAL SIGN IS LEADING SEPARATE. 05 TNE PIC S9(3).
-    /// 01 SNX SAME AS TNE.</c> would give <c>FUNCTION LENGTH</c> 3 / <c>BYTE-LENGTH</c> 6 and the over-punch image
-    /// <c>04N</c> against the inheritance route's 4 / 8 / <c>-045</c> for the very same description, though
+    /// SAME-AS ancestor transform (<c>ExpandSameAs</c>). Sharing it keeps the two from disagreeing about the usages
+    /// §2023:13.18.52.3 SR2 names ("The usage of an
+    /// elementary item for which the SIGN clause is specified shall be display or national"): in
+    /// <c>01 TN USAGE NATIONAL SIGN IS LEADING SEPARATE. 05 TNE PIC S9(3).
+    /// 01 SNX SAME AS TNE.</c>, SNX is described as TNE is (<c>FUNCTION LENGTH</c> 4, <c>BYTE-LENGTH</c> 8), and
     /// GR5 names "an alphanumeric group item, national group item, or strongly-typed group item" explicitly.
-    /// <see cref="PicInfo.SignKindFor"/> owns what each usage's sign representation IS; this owns WHEN an
+    /// <see cref="PicInfo.SignKindFor"/> owns what each usage's sign representation is; this owns when an
     /// inherited clause reaches it.</para></summary>
     internal static void ApplyEffectiveSign(DataItem item, SignSpec sign) => item.Pic = WithInheritedSign(item.Pic, sign);
 
-    /// <summary>The one rule for a SIGN clause an item did not WRITE: the profile <paramref name="pic"/> takes
+    /// <summary>The one rule for a SIGN clause an item did not write: the profile <paramref name="pic"/> takes
     /// <paramref name="sign"/> when it is a signed numeric item (§2023:13.18.52.4 GR1: "The SIGN clause applies only to
     /// numeric items whose picture character-string contains the symbol 'S'") of usage display or national (the usage
     /// pair §2023:13.18.52.3 SR2 names, a binary or packed item has no sign position for the clause to
     /// place, so it keeps its own representation); any other profile is returned unchanged. Read by
     /// <see cref="ApplyEffectiveSign"/> (the data division's group inheritance and the SAME AS ancestor transform)
-    /// and by <see cref="ReportPrintablePicture"/> (a report group entry's inherited clause).
+    /// and by <see cref="DataBinder.ReportPrintablePicture"/> and the screen item description (the inherited clause of a report group or
+    /// screen entry).
     /// <para>A COBOL-85 BLANK WHEN ZERO promotion of a signed numeric PICTURE (<see cref="PicInfo.BlankWhenZeroSigned"/>) is
     /// such an item too: its PICTURE contains the 'S' (§1985:VI.5.12.3 SR1), so a SEPARATE clause it inherits gives its
     /// edited image the sign's own position, exactly as its own clause would.</para></summary>

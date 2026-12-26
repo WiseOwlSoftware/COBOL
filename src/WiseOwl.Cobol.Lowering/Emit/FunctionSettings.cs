@@ -62,9 +62,9 @@ internal sealed class FunctionSettings(EmitContext ctx)
     /// directive fact (<c>DataBinder.LeapSecond</c>), passed as a trailing named argument only when ON.</summary>
     internal IEnumerable<Named> LeapSecondFlag => Flag("leapSecond", ctx.Data.LeapSecond);
 
-    /// <summary>The weights argument of a function relative to the program collating sequence, trailing for CHAR, ORD and CHAR-NATIONAL and FIRST for the
-    /// string forms of MAX, MIN, ORD-MAX and ORD-MIN (whose <c>params</c> list can take no trailing one), or none (hazard H5: the binder
-    /// set <see cref="BoundIntrinsicCall.Collate"/>/<see cref="BoundIntrinsicCall.CollateNat"/> only when the
+    /// <summary>The weights argument of a function relative to the program collating sequence, trailing for CHAR, ORD and CHAR-NATIONAL and first for the
+    /// string forms of MAX, MIN, ORD-MAX and ORD-MIN (whose <c>params</c> list can take no trailing one), or none (the binder
+    /// sets <see cref="BoundIntrinsicCall.Collate"/>/<see cref="BoundIntrinsicCall.CollateNat"/> only when the
     /// matching non-identity PCS exists, exactly when the program class emitted its <c>__COLLATE</c> /
     /// <c>__COLLATE_NAT</c> table; the two never coexist on one call, CHAR/alphanumeric-ORD read the
     /// alphanumeric sequence, CHAR-NATIONAL/national-ORD the national one, §2023:15.15.4/§2023:15.16.4/§2023:15.70.4).</summary>
@@ -93,7 +93,7 @@ internal sealed class FunctionSettings(EmitContext ctx)
     }
 
     /// <summary>The bound <see cref="BoundIntrinsicCall.Locale"/> as the runtime's <c>localeTag</c> argument: the named
-    /// locale's L1-normalized tag literal, the category's tag of the locale the statement held before the arguments were evaluated
+    /// locale's normalized tag literal, the category's tag of the locale the statement held before the arguments were evaluated
     /// (<see cref="BoundIntrinsicCall.HeldLocale"/>), or <c>null</c> for the current-locale form.</summary>
     internal EmitExpr LocaleTagArg(BoundIntrinsicCall ic) => ic.HeldLocale is { } held
         ? LocaleB(LocaleBody.HeldTag, ctx.RequiredTree("a held locale").Places.Read(held),

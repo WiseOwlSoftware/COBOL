@@ -33,7 +33,7 @@ internal sealed class CldrImportExpander(List<string> unsupported)
                     continue;
                 }
                 // A collation already being expanded: a rule-level problem of this import, listed like the missing
-                // type above (it must not throw NotSupportedException past Run's per-rule catch).
+                // type above rather than thrown (the expansion runs outside Builder.Run's per-rule catch).
                 if (_importing.Contains(ImportKey(imported, found.Tag)))
                 {
                     unsupported.Add($"line {rule.Line}: {imp} — circular [import] through {ImportKey(imported, found.Tag)}; nothing imported");

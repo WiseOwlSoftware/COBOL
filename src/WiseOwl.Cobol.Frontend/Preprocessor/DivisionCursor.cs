@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// The one rule for "WHICH DIVISION IS THIS TEXT IN" in the §2023:6.5 logical conversion: the
+/// The one rule for "which division is this text in" in the §2023:6.5 logical conversion: the
 /// comment-entry paragraphs (COBOL-85's AUTHOR … SECURITY, and the older REMARKS) exist only in the IDENTIFICATION DIVISION, so
 /// the converter must know whether it stands in one, otherwise a PROCEDURE DIVISION paragraph named REMARKS is read as a
 /// comment-entry and its lines are lost.
@@ -22,12 +22,12 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// REPLACE word to its separator period outside pseudo-text (§2023:8.3.5 3) and 6)). The library text a COPY brings in is read
 /// by its own cursor (<see cref="Adopt"/>).</para>
 /// <para>Three readers feed the one rule through <see cref="Feed"/>: the fixed-form and free-form converters over the logical
-/// lines they have settled (<see cref="Read"/>) (source and library text alike) , the COPY driver over the text-words
+/// lines they have settled (<see cref="Read"/>, source and library text alike), the COPY driver over the text-words
 /// of a block of logical text (<see cref="InIdentificationDivisionAt"/>), so the library text of a COPY starts in the
 /// division the COPY statement stands in, and <see cref="CommentEntryResolver"/> over the finished text. The cursor is per
 /// TEXT, not per block: the merged driver hands the COPY engine one block per directive boundary, and the cursor carries
 /// across them (<see cref="Finish"/>). A division header inside a literal or a comment is never one.</para>
-/// <para>the DIVISION IS A THREE-VALUED fact (<see cref="InIdentificationDivision"/>: yes, no, or not known). §2023:6.5 converts
+/// <para>The division is a three-valued fact (<see cref="InIdentificationDivision"/>: yes, no, or not known). §2023:6.5 converts
 /// "before the application of replacing and conditional compilation actions", and <c>&gt;&gt;COBOL-WORDS</c> respells
 /// words after that, so a reader of the text as written (<paramref name="words"/> null: the converters and the COPY driver)
 /// knows the division only until something it cannot see could have changed what its words mean: a conditional group whose
@@ -65,9 +65,9 @@ internal sealed class DivisionCursor(bool? startsInIdentificationDivision, bool 
     private List<ConditionalGroup>? _groups;
 
     /// <summary>One <c>&gt;&gt;IF</c> … <c>&gt;&gt;END-IF</c> or <c>&gt;&gt;EVALUATE</c> … <c>&gt;&gt;END-EVALUATE</c> as the
-    /// §2023:6.5 converter can read it: BEFORE it is known which branch is compiled (§2023:6.5: text is "logically converted to
+    /// §2023:6.5 converter can read it: before it is known which branch is compiled (§2023:6.5: text is "logically converted to
     /// free-form reference format before the application of replacing and conditional compilation actions"). Division
-    /// words in the branches are evidence of the division the text is in AFTER the group only if every branch (the one
+    /// words in the branches are evidence of the division the text is in after the group only if every branch (the one
     /// no condition selects included, when there is no <c>&gt;&gt;ELSE</c> or <c>&gt;&gt;WHEN OTHER</c>) ends in the same
     /// division; otherwise which division the text stands in depends on a condition only the conditional-compilation
     /// stage evaluates, and the reader says not known: a comment-entry paragraph after such a group is a candidate the

@@ -62,8 +62,8 @@ internal sealed class EntryClauses(Core.DataDescriptionEntryContext entry, int l
 
     // ── USAGE and GROUP-USAGE (§2023:13.18.60, §2023:13.18.29) ──
 
-    /// <summary>The entry's first USAGE clause. §2023:13.18.60.3 SR21's subject is the SET of usage clauses in the entry, split in two so
-    /// that the overwhelmingly common ONE-clause entry allocates nothing.</summary>
+    /// <summary>The entry's first USAGE clause. §2023:13.18.60.3 SR21's subject is the set of usage clauses in the entry, split in two so
+    /// that the overwhelmingly common one-clause entry allocates nothing.</summary>
     internal Core.UsageClauseContext? FirstUsage { get; set; }
 
     /// <summary>The USAGE clauses after the first; null unless a second clause is written.</summary>

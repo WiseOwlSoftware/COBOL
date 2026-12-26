@@ -640,7 +640,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     // ── expressions ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>B2 (review round 3): <paramref name="expr"/> is the value of a typed target (a store, a local's initializer, a method's return, an array
+    /// <summary>B2: <paramref name="expr"/> is the value of a typed target (a store, a local's initializer, a method's return, an array
     /// element, a member initializer), whose type the checker holds equal to the target's. There, and only there, C# applies the same implicit conversion the tree states,
     /// so the value may be an implicit <see cref="Conversion"/>, which the C# printer prints as its operand. Anywhere else (an operand, an argument, a receiver, a condition, a hole)
     /// C# would type the operand by its own type (<c>(long)x * (long)y</c> printed <c>x * y</c> multiplies ints; <c>M((double)i)</c> printed <c>M(i)</c> binds <c>M(int)</c>),
@@ -1005,7 +1005,6 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return n.Type;
     }
 
-    /// <summary><c>local++</c> as a value (<see cref="PostIncrement"/>): the local is read and written, so it is in scope and definitely assigned, and it is an <c>int</c> or a <c>long</c>.</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(IndexerCompound n)
     {
         if (n.Getter.Definition.Role is not MethodRole.Getter) Report(n, $"a compound assignment's getter {n.Getter.Definition.Name} is no getter");
@@ -1015,6 +1014,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return n.Type;
     }
 
+    /// <summary><c>variable++</c> as a value (<see cref="PostIncrement"/>): the variable (a local, a parameter or a captured variable) is read and written, so it is in scope and definitely assigned, and it is an <c>int</c> or a <c>long</c>.</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(PostIncrement n)
     {
         if (n.Place is not (LocalPlace or ParamPlace or CapturedPlace)) Report(n, $"an increment of a {n.Place.GetType().Name}, which is no local, parameter or captured variable");
@@ -1165,7 +1165,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     }
 
     /// <summary>B5: a method group is a static method with no receiver, or an instance method of a module type with a receiver of that type (the
-    /// object the delegate binds; a module type declares no virtual method, so <c>ldftn</c> binds it, and an object type the module does not declare is refused), whose parameters and return are its delegate's Invoke signature, by the runtime's metadata; a module method is held to its declaration (B1).</summary>
+    /// object the delegate binds, by <c>ldftn</c>: a virtual slot is refused, and so is a method of an object type the module does not declare, which may be virtual), whose parameters and return are its delegate's Invoke signature, by the runtime's metadata; a module method is held to its declaration (B1).</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(MethodGroup n)
     {
         _members.Method(n, n.Method);
@@ -1174,7 +1174,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         {
             if (n.Receiver is not { } receiver) Report(n, $"B5: the method group {n.Method.Name} is an instance method with no receiver to bind");
             else if (n.Method.DeclaringType is not ModuleType declaring) Report(n, $"B5: the method group {n.Method.Name} is an instance method of {T(n.Method.DeclaringType)}, not of a module type");
-            // an object class the OO emitter writes as text may declare the method virtual, which a delegate binds by ldvirtftn: the node binds by ldftn
+            // an object class of another assembly may declare the method virtual, which a delegate binds by ldvirtftn: the node binds by ldftn
             else if (_ooTypes.Contains(declaring.QualifiedName)) Report(n, $"B5: the method group {n.Method.Name} is an instance method of the object type {T(declaring)}, which may be virtual");
             else if (_members.DeclarationOf(declaring) is { } decl && decl.Methods.Any(m => m.Name == n.Method.Name && m.Slot != MethodSlot.Direct))
                 Report(n, $"B5: the method group {n.Method.Name} is a virtual slot of {T(declaring)}, which a delegate binds by ldvirtftn");
@@ -1262,7 +1262,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     /// <summary>An identity comparison: <c>==</c> or <c>!=</c> of two references of one type, which C# binds to reference equality and the CLI executes as <c>ceq</c>
     /// on two object references (ECMA-335 III.1.5, Table 4: <c>ceq</c> takes <c>O</c>, never a value type). Only these qualify: <c>object</c>, an array, and a module
-    /// sealed class declaring no <c>op_Equality</c> or <c>op_Inequality</c> (it has no base class whose operator C# could bind, ECMA-334 clause 12.4.6).
+    /// sealed class that itself declares no <c>op_Equality</c> or <c>op_Inequality</c> (an operator of a base class it states, which C# would also find, is not looked for).
     /// Everything else is refused: a record struct (C# binds its synthesized <c>op_Equality</c>; <c>ceq</c> has no value-type form), a generic parameter (CS0019 unconstrained), a by-ref, a generic instance or a runtime type other than an enum (whose kind and operators the tree
     /// does not state), and <c>string</c>, <c>Int128</c>, <c>UInt128</c> and <c>decimal</c>, whose equality is a call. Such an equality is an explicit <see cref="Call"/>.</summary>
     private bool IsReferenceComparison(EmitType type) => type switch

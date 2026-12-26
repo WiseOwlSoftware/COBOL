@@ -11,9 +11,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// GR2/GR3/GR4). The binder classifies a name by what the directive made of it (a synonym denotes its
 /// canonical intrinsic, a de-reserved word denotes none) and the lexer already applied the directive to every token it
 /// could reach (<see cref="CobolWordsRewriter.Plan"/>: a synonym of a keyword token arrives respelled canonically, a
-/// de-reserved keyword arrives as an <c>IDENTIFIER</c>). Resolving the text of a token a second time reads a
-/// SUBSTITUTE'd literal-4 (canonical AND de-reserved at once) as "removed", so
-/// <c>SUBSTITUTE "SUM" BY "TOTAL"</c> made <c>FUNCTION TOTAL(1 2 3)</c> "not an intrinsic function". These factories
+/// de-reserved keyword arrives as an <c>IDENTIFIER</c>). Resolving the text of a token a second time would read a
+/// SUBSTITUTE'd literal-4 (canonical and de-reserved at once) as "removed", so that under
+/// <c>SUBSTITUTE "SUM" BY "TOTAL"</c> the reference <c>FUNCTION TOTAL(1 2 3)</c> would be "not an intrinsic function". These factories
 /// are the only ways to make one, so every consumer asks the same once-only question:
 /// <see cref="OfToken"/> for a word read off a token (the token-aware <see cref="CobolWordsRewriter.CanonicalWordOf"/>
 /// knows which tokens were resolved already), <see cref="OfWrittenWord"/> for a word that is source text no lexer

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 using Core = CobolParserCore;
 
-/// <summary>X3.23-1985 USE FOR DEBUGGING (VCR Table 7 row 7.17):
+/// <summary>X3.23-1985 USE FOR DEBUGGING:
 /// the debugging declaratives <see cref="ProcedureTableBuilder"/> collected, resolved to their trigger subjects (a
 /// paragraph or section of the pc space) and targets (a data-name, ALL REFERENCES OF, a file-name, a cd-name) once every
 /// procedure is in the pc space, each operand held to the §1985:XV.3.2.3 syntax rules, and the DEBUG-CONTENTS width they
@@ -22,7 +22,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     List<BoundDebugSubject> subjects, List<BoundDebugTarget> targets, int contentsWidth)
 {
     /// <summary>Resolve the collected debug declaratives to trigger subjects now that the whole pc space exists
-    /// (X3.23-1985 debug module, VCR Table 7 row 7.17). <c>ALL PROCEDURES</c> and a bare procedure-name bind to
+    /// (X3.23-1985 debug module). <c>ALL PROCEDURES</c> and a bare procedure-name bind to
     /// real trigger points at procedures outside every debugging section (a debugging declarative is never debugged,
     /// the '85 ALL PROCEDURES exclusion, DB101A "USE PROCEDURE NOT EXECUTED"): a paragraph-name is its pc, a
     /// section-name its first pc (<see cref="AddDebugSectionSubject"/>). The data-name (incl. ALL REFERENCES OF), file-name and
@@ -35,7 +35,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     public int FinalizeDebug(IReadOnlyList<(SectionInfo Section, Core.UseStatementContext Use)> pending)
     {
         if (pending.Count == 0) return _debugContentsWidth;
-        // §1985:XV.3.2.3 SR7 and SR8 relate the operands of EVERY USE FOR DEBUGGING statement of the program, so the first
+        // §1985:XV.3.2.3 SR7 and SR8 relate the operands of every USE FOR DEBUGGING statement of the program, so the first
         // ALL PROCEDURES operand is found before any operand is recorded.
         var allProcedures = pending.SelectMany(p => p.Use.useDebugTarget()).FirstOrDefault(t => t.PROCEDURES() is not null);
         foreach (var (section, use) in pending)
@@ -71,16 +71,16 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
                     }
                     AddDebugDataTarget(adr, section, DebugTargetKind.AllReferences);
                 }
-                else if (t.dataReference() is { } dr)    // bare name: procedure-name, else file/data/cd (staged)
+                else if (t.dataReference() is { } dr)    // bare name: a procedure-name, else a data, cd or file name
                 {
                     string nm = DebugOperandAsWritten(dr);
-                    // The SAME §2023:8.4.2.2 resolution as every other procedure-name reference, through the same
+                    // The same §2023:8.4.2.2 resolution as every other procedure-name reference, through the same
                     // method: USE FOR DEBUGGING ON procedure-name is an explicit reference, so
                     // an ambiguous spelling owes the same diagnostic here as it does at GO TO. The referencing
                     // section is this declarative section, which is what §2023:8.4.2.2.1 SR6 is measured against.
                     // One procedure-name is one trigger point (§1985:XV.3.2.4 GR3 a: "Immediately before each execution
                     // of the named procedure"): a paragraph is its own pc, and a SECTION is executed when control
-                    // reaches its FIRST paragraph, so it is one trigger there, named by the section. Treating the section
+                    // reaches its first paragraph, so it is one trigger there, named by the section. Treating the section
                     // as every one of its paragraphs would run the debugging section once per paragraph under the paragraph's
                     // name (GR9 and GR16).
                     var subject = ResolveDebugProcedure(dr, section, report: true);
@@ -141,12 +141,6 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     private ProcedureResolution ResolveDebugProcedure(Core.DataReferenceContext operand, SectionInfo section, bool report) =>
         table.Identified(operand, section, report);
 
-    /// <summary>Whether the operand names a data item the program declares, or a special register: the §2023:8.4.2.2
-    /// lookup alone, asked silently (<see cref="ReferenceResolver.ProbeDeclaration"/>), so the answer is about the
-    /// declaration. The reference shape screens that <see cref="ReferenceResolver.Probe"/> applies are left out on
-    /// purpose: the debug identifier of a table element is written without its subscripts (the DEBUG-SUB-n items
-    /// report them, X3.23-1985), so that operand is the data item the trigger watches, not one the
-    /// COBOL2270 "shall be subscripted" rule (ISO §2023:8.4.2.3.3 SR5) judges.</summary>
     /// <summary>Whether the operand names the DEBUG-ITEM special register or one of its members. It is identifier-1 of §1985:XV.3.2.2
     /// (§1985:XV.3.2.4 GR10 gives it an implicit data description), so the operand is legal; and it is never a trigger: §1985:XV.3.2.3
     /// SR11 confines every reference to DEBUG-ITEM to a debugging section, and §1985:XV.3.2.4 GR1 says "Automatic execution of a
@@ -155,6 +149,12 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
         operand.dataReferenceSuffix().Length == 0 && operand.cobolWord() is { } word
         && ctx.Symbols.DebugRegisters.Named(NameKeys.Key(word.GetText())).Symbol is not null;
 
+    /// <summary>Whether the operand names a data item the program declares, or a special register: the §2023:8.4.2.2
+    /// lookup alone, asked silently (<see cref="ReferenceResolver.ProbeDeclaration"/>), so the answer is about the
+    /// declaration. The reference shape screens that <see cref="ReferenceResolver.Probe"/> applies are left out on
+    /// purpose: the debug identifier of a table element is written without its subscripts (the DEBUG-SUB-n items
+    /// report them, X3.23-1985), so that operand is the data item the trigger watches, not one the
+    /// COBOL2270 "shall be subscripted" rule (ISO §2023:8.4.2.3.3 SR5) judges.</summary>
     private bool NamesDataItem(Core.DataReferenceContext operand) =>
         operand.Register() != SpecialRegister.None || ctx.Refs.ProbeDeclaration(operand) is not null
         || SumCounterOf(operand) is not null;
@@ -187,8 +187,8 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     /// Any other operand is asked of the one reference resolver, which says why, "'X' is not defined" for a name
     /// nothing declares (COBOL1639, ISO §2023:8.4.2.1: "a statement shall contain a reference that uniquely identifies
     /// that resource"), the ambiguity for a name several declarations share (§2023:8.4.2.2.3 SR1). True when it
-    /// reported; false when it found nothing to say, and the caller falls back to the staged COBOL1571 rather than
-    /// let an operand through in silence.</summary>
+    /// reported; false when it found nothing to say, and the caller falls back to the unreported-refusal diagnostic rather
+    /// than let an operand through in silence.</summary>
     private bool ReportUnresolvedDebugOperand(Core.DataReferenceContext operand, SectionInfo section)
     {
         if (operand.dataReferenceSuffix().Length > 0 && operand.cobolWord() is { } head

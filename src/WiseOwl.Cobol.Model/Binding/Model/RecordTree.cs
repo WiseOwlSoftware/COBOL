@@ -22,7 +22,7 @@ public static class RecordTree
         }
     }
 
-    /// <summary>The items a GROUP item is composed of, as a rule worded over a group's subordinate or elementary items reads
+    /// <summary>The items a group item is composed of, as a rule worded over a group's subordinate or elementary items reads
     /// them: a level-66 alias included, which <see cref="DescendantsOf"/> cannot answer because the alias rides
     /// <see cref="DataItem.Renames66"/> and has no <see cref="DataItem.Children"/>. A no-THROUGH alias has all of data-name-2's attributes
     /// (§1985:VI.5.11.4 GR2, §2023:13.18.45.4 GR1), so its items are data-name-2's; a THROUGH alias "is a group item which
@@ -61,7 +61,7 @@ public static class RecordTree
         foreach (var d in DescendantsOf(item)) yield return d;
     }
 
-    /// <summary>Every data item of <paramref name="item"/>'S tree a data-name can reference: <see cref="SelfAndDescendantsOf"/>
+    /// <summary>Every data item of <paramref name="item"/>'s tree a data-name can reference: <see cref="SelfAndDescendantsOf"/>
     /// with each item's level-66 entries after it. A level-66 entry is a data item of its own, "all of the
     /// data attributes of data-name-2 become the data attributes for data-name-1" (§1985:VI.5.11.4 GR2; §2002:13.16.43.3 GR1 and
     /// §2023:13.18.45.4 GR1 add its storage), so a clause that may name a data item may name it, but it rides <see cref="DataItem.Renames66"/>, not
@@ -92,15 +92,14 @@ public static class RecordTree
     internal static DataItem? OdoTableOnOrBeneath(DataItem c) =>
         c.OccursSpec?.DependingOperand is not null ? c : OdoTableBeneath(c);
 
-    /// <summary>The one walk to the OCCURS DEPENDING table beneath a GROUP: the first occurs-depending table
+    /// <summary>The one walk to the OCCURS DEPENDING table beneath a group: the first occurs-depending table
     /// among <paramref name="g"/>'s strict subordinates in the order written, REDEFINES subtrees aside, or null; every other
     /// question about it (<see cref="OdoTableOnOrBeneath"/>, <see cref="HasOdoBeneath"/>, <see cref="HasOdoOnOrBeneath"/>) is
     /// this walk. A first match is exact: §2023:13.18.38.3 SR22 lets an occurs-depending subject be followed within its record only
-    /// by entries subordinate to it, so at most one such table lies on any group's chain and it is the TRAILING storage of every
+    /// by entries subordinate to it, so at most one such table lies on any group's chain and it is the trailing storage of every
     /// group that contains it, the fact the current-extent composer's character-prefix law and <c>OdoModel.GeometryOf</c> rest on.
     /// A redefinition is skipped because §2023:13.18.44.3 SR5 refuses an occurs-depending table in either the original definition
-    /// or the redefinition (COBOL0855), so on a program that compiles no table lies there. Three more walks once answered this:
-    /// two of them stepped into a redefinition and this one did not, so one record had two answers.</summary>
+    /// or the redefinition (COBOL0855), so on a program that compiles no table lies there.</summary>
     internal static DataItem? OdoTableBeneath(DataItem g)
     {
         if (!g.IsGroup) return null;

@@ -8,20 +8,20 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
 /// The line-entry stage of the reference-format pipeline: the one place where decoded source or
-/// library text becomes LINES, so that the four determinations ISO §2023:6.1 leaves to the implementor are each written
+/// library text becomes lines, so that the determinations ISO §2023:6.1 leaves to the implementor are each written
 /// exactly once and every later stage (the Auto format detector, the directive scan, the fixed-form and free-form
 /// converters) reads the same lines.
 /// <list type="number">
-/// <item><b>Terminators</b> (docs/conformance DOC-A.1-156; §2023:6.1 SR3b) "The implementor shall specify any control
-/// characters that terminate a free-form line"): a LINE feed ends a line, and a carriage return immediately before it
-/// is part of that terminator. A lone CR (one not followed by a LINE feed) is an ordinary character of the line (the
-/// GnuCOBOL reader's rule, <c>ppinput</c>; rule-1 precedence). The end of the text ends its last line, so a text with
-/// <c>n</c> LINE FEEDs has <c>n</c> + 1 lines.</item>
-/// <item><b>Tabs</b> (DOC-A.1-157; §2023:6.1 GR1c) "The implementor shall specify the meaning of lines and character
+/// <item><b>Terminators</b> (docs/conformance DOC-A.1-156; §2023:6.1 SR3b, "The implementor shall specify any control
+/// characters that terminate a free-form line"): a line feed ends a line, and a carriage return immediately before it
+/// is part of that terminator. A lone CR (one not followed by a line feed) is an ordinary character of the line (the
+/// GnuCOBOL reader's rule, <c>ppinput</c>). The end of the text ends its last line, so a text with
+/// <c>n</c> line feeds has <c>n</c> + 1 lines.</item>
+/// <item><b>Tabs</b> (DOC-A.1-157; §2023:6.1 GR1c, "The implementor shall specify the meaning of lines and character
 /// positions"): a horizontal tab U+0009 advances to the next tab stop, positions 1, 9, 17, 25, …, a position being one
-/// CHARACTER and not one UTF-16 unit (<see cref="CharacterPositions"/>), and is replaced by
-/// the one to eight spaces that fill the gap, everywhere, an alphanumeric literal included (owner decision, the tab is an input-medium positioning control, not a character of the literal; <c>X"09"</c> is how a
-/// program puts a tab in data).
+/// character and not one UTF-16 unit (<see cref="CharacterPositions"/>), and is replaced by
+/// the one to eight spaces that fill the gap, everywhere, an alphanumeric literal included (the tab is an input-medium
+/// positioning control, not a character of the literal; <c>X"09"</c> is how a program puts a tab in data).
 /// No tab survives this stage, so no later stage has a tab rule. A line that held a tab
 /// or a supplementary-plane character keeps a <see cref="ColumnMap"/> from each expanded index to the character
 /// position the file holds it at, which is the one column unit every diagnostic is named in.</item>
@@ -37,7 +37,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// </summary>
 public static class PhysicalLines
 {
-    /// <summary>The tab stops are every 8 positions: DOC-A.1-157 (GnuCOBOL's default <c>tab-width</c>; rule 1).</summary>
+    /// <summary>The tab stops are every 8 positions: DOC-A.1-157 (GnuCOBOL's default <c>tab-width</c>).</summary>
     public const int TabWidth = 8;
 
     /// <summary>Read <paramref name="decodedText"/> as lines. <paramref name="ccvsIndicators"/> is the NIST CCVS
@@ -51,7 +51,7 @@ public static class PhysicalLines
             int lf = decodedText.IndexOf('\n', start);
             bool last = lf < 0;
             int end = last ? decodedText.Length : lf;
-            // A CR before the LINE feed is part of the terminator; a CR at the very end of the text has no LINE feed
+            // A CR before the line feed is part of the terminator; a CR at the very end of the text has no line feed
             // after it and is a character of the line.
             if (!last && end > start && decodedText[end - 1] == '\r') end--;
             lines.Add(Line(lines.Count + 1, decodedText.AsSpan(start, end - start), ccvsIndicators));
@@ -110,7 +110,7 @@ public static class PhysicalLines
 /// <param name="Number">The 1-based number of the line in its file.</param>
 /// <param name="Text">The line without its terminator, every tab expanded to spaces.</param>
 /// <param name="Columns">The map from an index of <paramref name="Text"/> to the character position the file holds it at,
-/// present only when the line held a tab or a supplementary-plane character, on any other line the index is the
+/// present only when the line held a tab or a supplementary-plane character; on any other line the index is the
 /// position.</param>
 public readonly record struct PhysicalLine(int Number, string Text, ColumnMap? Columns)
 {
@@ -142,7 +142,7 @@ public sealed class ColumnMap
 
     /// <summary>The 0-based character position, in the physical line, of the character that produced the 0-based expanded
     /// index <paramref name="expanded"/> (the expanded length maps to the physical length in positions, and an index past
-    /// it continues the line one for one, the program-text area of a short fixed-form line is read as space-filled to
+    /// it continues the line one for one, since the program-text area of a short fixed-form line is read as space-filled to
     /// margin R).</summary>
     public int ToPhysical(int expanded)
     {

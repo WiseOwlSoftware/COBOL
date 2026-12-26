@@ -11,12 +11,10 @@ namespace WiseOwl.Cobol.Editions;
 /// <para>ISO/IEC 1989:2023 §2023:7.3.2 gives one general format for every directive (<c>&gt;&gt;compiler-instruction</c>)
 /// and §2023:7.3.3 SR6 says compiler-instruction opens with a compiler-directive word (§2023:8.12). So "which word may
 /// head a <c>&gt;&gt;</c> line" and "from which edition" is one fact per directive, and it belongs in one table.
-/// It does not live in several places at once (a flat <c>KnownIgnoredDirectives</c> set with no edition
-/// column would silently accept words at <c>--std 85</c>, where COBOL has no compiler directives at all, and
-/// hand-rolled <c>if (dialectLevel &lt; 2002)</c> tests would carry bespoke diagnostic codes): every row is gated
-/// through <see cref="ConstructRegistry.Check"/>, so the whole §2023:E.2 item 5 family is gated alike.</para>
+/// Every row is gated through <see cref="ConstructRegistry.Check"/>, so the whole §2023:E.2 item 5 family is gated
+/// alike, and no word is accepted at <c>--std 85</c>, where COBOL has no compiler directives at all.</para>
 ///
-/// <para>Now a directive is one <c>tests/version-matrix/constructs/</c> row carrying
+/// <para>A directive is one <c>tests/version-matrix/constructs/</c> row carrying
 /// <c>directiveWords</c> plus a regen: the word becomes recognized, its introducing edition becomes enforced by
 /// the one COBOL0900 producer, and the version matrix compiles its <c>source</c> at all four editions
 /// automatically. <c>CompilerDirectiveCatalogDriftTests</c> keeps the roster honest against §2023:7.3 itself.</para>
@@ -67,8 +65,8 @@ public static class CompilerDirectiveCatalog
 
     /// <summary>
     /// The operand check for a compiler-directive line: §2023:7.3.3 SR6 composes compiler-instruction
-    /// "as specified in the syntax of each directive", and for the ten directives whose syntax is a closed word
-    /// set that specification is DATA on the row, <see cref="ConstructDialectStatus.DirectiveOperand"/>. One
+    /// "as specified in the syntax of each directive", and for the directives whose syntax is a closed word
+    /// set that specification is data on the row, <see cref="ConstructDialectStatus.DirectiveOperand"/>. One
     /// producer, <c>COBOL1911</c>, for the whole family: a directive line that violates its
     /// own printed general format is refused by the one rule, not accepted in silence or refused by a stage with a code
     /// of its own.

@@ -4,14 +4,13 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
-/// <summary>The KIND of source element whose PROCEDURE DIVISION is being bound. ISO §2023:14.2.2 SR10 enumerates the
+/// <summary>The kind of source element whose PROCEDURE DIVISION is being bound. ISO §2023:14.2.2 SR10 enumerates the
 /// five source elements that may carry a Format-1/2 procedure division ("a function definition, a function
 /// prototype definition, a method definition, a program definition, or a program prototype definition") and the
 /// EXIT / GOBACK placement rules are written against that enumeration, not against a program/not-program bit.
-/// <para>The enumeration is the point: <c>BindExit</c>'s SR7 arm does not test the single
-/// predicate <c>host.InMethod</c>: of the four non-program elements exactly one would be refused and a FUNCTION
-/// definition ending in EXIT PROGRAM would be accepted AND given the program-activation machinery. A scalar where the
-/// rule names a SET is the shape that rejects (or here admits) silently.</para></summary>
+/// <para>The kinds are an enumeration, not an "in a method" flag, because the rules name a set of elements: testing only
+/// "is this a method" would refuse one of the four non-program elements and accept a FUNCTION definition ending in
+/// EXIT PROGRAM, giving it the program-activation machinery.</para></summary>
 internal enum SourceElementKind
 {
     /// <summary>A program definition (ISO §2023:10.3): the only element whose procedure division EXIT PROGRAM's
@@ -75,15 +74,12 @@ internal readonly record struct EnclosingFrame(EnclosingConstruct Construct, boo
 /// The one "WHERE AM I BOUND?" probe: the answer every placement syntax rule needs, computed once at the bind
 /// cursor instead of re-derived by hand at each verb.
 ///
-/// <para><b>Why it exists.</b> ISO writes at least eight placement rules over four verbs (§2023:14.9.14.3 SR2, SR6,
-/// SR7, SR8; §2023:14.9.18.3 SR1, SR5; §2023:14.9.33.3 SR1, SR2) and every one of them asks some part of the same
-/// question: which source element is this, am I inside a declarative (and does its USE carry GLOBAL), am I inside
-/// an inline or exception-checking PERFORM, am I inside a WHEN phrase. Before this type, RESUME answered it by
-/// scanning <c>ctx.Table.Declaratives</c> in its own binder, the exception-checking PERFORM answered the
-/// EXIT-PERFORM-CYCLE half by walking its own parse subtree after the fact, EXIT PROGRAM answered a quarter of it
-/// with one boolean, and EXIT PERFORM's placement half was not answered at all, which is how
-/// <c>EXIT PERFORM</c> outside every PERFORM compiled clean and emitted a bare <c>break;</c> that spun the pc
-/// dispatcher forever. One question written down four times is the defect; the extraction is the fix.</para>
+/// <para><b>Why it exists.</b> ISO writes at least eight placement rules over the EXIT, GOBACK and RESUME statements
+/// (§2023:14.9.14.3 SR2, SR6, SR7, SR8; §2023:14.9.18.3 SR1, SR5; §2023:14.9.33.3 SR1, SR2) and every one of them asks
+/// some part of the same question: which source element is this, am I inside a declarative (and does its USE carry
+/// GLOBAL), am I inside an inline or exception-checking PERFORM, am I inside a WHEN phrase. Answering it here once
+/// keeps the verb binders from answering it differently: for example an EXIT PERFORM written outside every PERFORM
+/// must be refused, or it would be emitted as a bare <c>break;</c> that leaves the pc dispatcher looping.</para>
 ///
 /// <para><b>What it is.</b> A read-only view over <see cref="BinderContext"/>'s live bind position: the source
 /// element kind, the enclosing-construct stack, and the declarative section containing the bind cursor. It
@@ -157,12 +153,12 @@ internal readonly struct EnclosingContext
     public bool InExceptionCheckingPerform => NearestPerform is EnclosingConstruct.ExceptionCheckingPerform;
 
     /// <summary>Is this statement in "a WHEN phrase in a PERFORM statement" (ISO §2023:14.9.14.3 SR6, §2023:14.9.18.3 SR5,
-    /// §2023:14.9.33.3 SR1)? ANY enclosing WHEN frame counts: a statement nested in an inline PERFORM written inside
+    /// §2023:14.9.33.3 SR1)? Any enclosing WHEN frame counts: a statement nested in an inline PERFORM written inside
     /// a WHEN phrase is still an imperative statement in that WHEN phrase.</summary>
     public bool InPerformWhen => _stack is not null && _stack.Exists(f => f.Construct == EnclosingConstruct.PerformWhen);
 
     /// <summary>Is this statement lexically under an inline PERFORM "with the VARYING phrase or either the TEST
-    /// BEFORE or TEST AFTER phrase" (ISO §2023:14.9.28.3 SR8)? ANY enclosing such frame counts, however deep: an inline
+    /// BEFORE or TEST AFTER phrase" (ISO §2023:14.9.28.3 SR8)? Any enclosing such frame counts, however deep: an inline
     /// PERFORM's imperative-statement-1 is its specified set (§2023:14.9.28.4 GR4), so everything nested in it is in its
     /// range. The out-of-line half of "under" (a statement reached through a PERFORM of a procedure) is not lexical
     /// and is answered over the bound procedures by <c>UntilExitPlacement</c>.</summary>
@@ -171,10 +167,9 @@ internal readonly struct EnclosingContext
     /// <summary>The one predicate behind "only in a declarative procedure or a WHEN phrase of a PERFORM
     /// statement": the position three rules name, once per statement: the RAISING LAST phrase of GOBACK
     /// (§2023:14.9.18.3 SR5) and of EXIT (§2023:14.9.14.3 SR6), and the RESUME statement itself (§2023:14.9.33.3 SR1).
-    /// <para>It is one property rather than three tests: SR5 written down twice in
-    /// the binder would be absent on the program arm and an unconditional refusal on the method arm, by a
-    /// diagnostic whose own text quoted the rule the source satisfied. The rule carries no method qualifier and
-    /// no verb qualifier, so neither does this predicate; what differs per statement is only the ordinal the
+    /// <para>It is one property rather than a test per statement, so the program and method paths of a statement
+    /// cannot disagree. The rule carries no method qualifier and no verb qualifier, so neither does this
+    /// predicate; what differs per statement is only the ordinal the
     /// message cites, which travels on <see cref="EcRaiseSite"/>.</para></summary>
     public bool InDeclarativeOrPerformWhen => InDeclarative || InPerformWhen;
 }
@@ -185,12 +180,10 @@ internal readonly struct EnclosingContext
 /// <see cref="EcRaiseSite"/>.
 ///
 /// <para><b>Why a screen and not an <c>if</c> at each verb.</b> <see cref="EnclosingContext"/> answers "where am
-/// I bound?"; it does not answer "is that legal here?". Before this type the second half was the part that kept
-/// going missing: §2023:14.9.18.3 SR1 and §2023:14.9.14.3 SR2 had no asker at all (a GOBACK or EXIT PROGRAM in a GLOBAL
-/// declarative compiled clean while the byte-identical RESUME program was refused), and §2023:14.9.18.3 SR5 had two
-/// askers that disagreed, nothing on the program arm and an unconditional refusal on the method arm. One
-/// predicate + one message + one citation channel means the next statement that acquires one of these rules is
-/// one call, and <c>ExitPlacementContextDriftTests</c> is where its row goes.</para>
+/// I bound?"; it does not answer "is that legal here?". Stating that second half once, with one predicate, one
+/// message and one citation channel, keeps GOBACK and EXIT from missing a rule or disagreeing on it: the next
+/// statement that acquires one of these rules is one call, and <c>ExitPlacementContextDriftTests</c> is where its
+/// row goes.</para>
 ///
 /// <para>Each returns TRUE when the statement is refused (the diagnostic has been raised), so a caller reads
 /// <c>if (PlacementRules.X(...)) return BoundRejected.Reported(ctx.Edition);</c>: the refusal the statement funnel
@@ -220,12 +213,11 @@ internal static partial class PlacementRules
     /// ("or a WHEN phrase in a PERFORM statement") and mean the same two positions, so one predicate answers
     /// both and the ordinal comes from the site.
     /// <para>No method qualifier. §2023:14.9.18.4 GR4 makes a method's GOBACK a GOBACK and §2023:14.9.18.3 carries no
-    /// "in a program" wording, so the method arm asks exactly this, and does not refuse the phrase outright in a
-    /// message that quotes this very rule.</para></summary>
+    /// "in a program" wording, so the method arm asks exactly this and does not refuse the phrase outright.</para></summary>
     public static bool RefusedRaisingLastHere(BinderContext ctx, EcRaiseSite site)
     {
         if (ctx.Enclosing.InDeclarativeOrPerformWhen) return false;
-        // 2002 and 2014 SR6: a declarative only
+        // The 2002 and 2014 SR6 name a declarative only; a WHEN phrase exists only with the 2023 exception-checking PERFORM.
         ctx.Edition.Error(DiagnosticArms.RaisingLastOutOfPlace.LastPhraseMaySpecifiedOnlyDeclarative, site.Context,
             site.Citation(ctx.Edition.Edition, EcRaiseRule.Last));
         return true;

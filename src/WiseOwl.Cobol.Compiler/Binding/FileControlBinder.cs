@@ -80,7 +80,7 @@ public sealed class FileControlBinder
             using var _ = Edition.At(grp);
             if (grp.fileName()?.GetText() is not { } name) continue;
             // ISO §2023:12.4.5.2 SR2: one SELECT per file-name. The first entry stands: binding the second would
-            // REPLACE it in the file-name table, so the program would silently run against the last ASSIGN target.
+            // replace it in the file-name table, so the program would silently run against the last ASSIGN target.
             if (screened && _host.Symbols.Declared.IsSelected(name))
             {
                 _selectedAgain.Add((Edition.Cursor, _host.Symbols.Files.SelectedFiles.First(s => CobolNames.Same(s.Item1, name)).Item2));
@@ -99,7 +99,7 @@ public sealed class FileControlBinder
             // §2023:12.4.5.2 SR12: "If the LINE SEQUENTIAL phrase of the ORGANIZATION clause is specified, the RESERVE
             // clause shall not be specified". A clause-pair exclusion decidable from the entry alone,
             // so it sits here beside its two siblings and not in FileControlKeyRules.
-            // The predicate is LINE SEQUENTIAL itself, NOT `IsSequential`: RECORD SEQUENTIAL and the omitted
+            // The predicate is LINE SEQUENTIAL itself, not `IsSequential`: RECORD SEQUENTIAL and the omitted
             // clause (§2023:12.4.5.10.3 GR6) are sequential too and keep RESERVE (NIST IX4014, SQ2034, SQ2264 …).
             // The ORGANIZATION clause may follow the RESERVE clause, so the screen waits for the whole entry.
             // Reachable at 2023 only: below it the phrase is refused by its introduction gate. The subject is the written
@@ -120,8 +120,8 @@ public sealed class FileControlBinder
             if (file.LockMode is { Multiple: true }
                 && (file.AccessMode is FileAccessMode.Sequential || file.IsSequential))
                 Edition.Error(DiagnosticArms.LockMultipleOnSequentialFile.LockModeLockMultipleRecordsMay, name);
-            // §2023:14.9.27.3 SR8 is **not** checked here, and must never be RE-ADDED. It is a syntax rule of the
-            // OPEN STATEMENT about file-name-1, which §2023:14.9.27.2's general format defines as the OPEN
+            // §2023:14.9.27.3 SR8 is not checked here, and does not belong here. It is a syntax rule of the
+            // OPEN statement about file-name-1, which §2023:14.9.27.2's general format defines as the OPEN
             // statement's operand: both disjuncts of its antecedent presuppose an OPEN ("if the sharing phrase
             // is omitted from the OPEN statement and the ALL phrase is specified in the SHARING clause of the
             // file control entry for file-name-1 or if the ALL phrase is specified on the OPEN statement"), and
@@ -131,11 +131,11 @@ public sealed class FileControlBinder
             // has exactly one general rule ("The SHARING clause specifies the sharing mode to be used for the
             // file unless it is overridden by the SHARING phrase of the OPEN statement") and no syntax rules, so
             // §2023:14.9.27.3 SR8 is the standard's only source of a LOCK MODE requirement anywhere.
-            // A second copy here dropped the antecedent and rejected legal source (a file whose OPEN supplies
-            // its own non-ALL sharing phrase, and a file never opened at all) while duplicating the diagnostic
-            // for programs that do violate it. The one home is OpenRules.CheckOpenSharingAllOther,
-            // called from SequentialIoBinder.BindOpen per file-name (
-            // conformance:OpenSharingLockModeTests pins the single-diagnostic count).
+            // A check here could not apply the antecedent: it would reject legal source (a file whose OPEN supplies
+            // its own non-ALL sharing phrase, and a file never opened at all) and duplicate the diagnostic
+            // for programs that do violate the rule. The one home is OpenRules.CheckOpenSharingAllOther,
+            // called from SequentialIoBinder.BindOpen per file-name
+            // (conformance:OpenSharingLockModeTests pins the single-diagnostic count).
             _host.Words.DeclareUserWord(name, UserWordKind.FileName);   // §2023:8.3.2.2: the one declaration funnel
             _host.Symbols.Files.Declare(file, name, selected: screened);
         }
@@ -154,7 +154,7 @@ public sealed class FileControlBinder
         if (clause.alternateKeyClause() is { } alternate) { BindAlternateKeyClause(file, alternate); return FileControlClause.AlternateRecordKey; }
         if (clause.relativeKeyClause() is { } relative) { BindRelativeKeyClause(file, relative); return FileControlClause.RelativeKey; }
         // The SHARING (§2023:12.4.5.15) and LOCK MODE (§2023:12.4.5.9) edition gates are VersionConformancePass's
-        // (IoConstructGate.CheckSharingClause, VisitLockModeClause), which fire on the clause's presence.
+        // (IoConstructGate.CheckSharingClause, IoConstructGate.CheckLockModeClause), which fire on the clause's presence.
         if (clause.sharingClause() is { } sharing) { file.Sharing = MapSharing(sharing.sharingMode()); return FileControlClause.Sharing; }
         if (clause.lockModeClause() is { } lockMode) { file.LockMode = MapLockMode(lockMode); return FileControlClause.LockMode; }
         if (clause.fileCollatingSequenceClause() is { } collating)   // §2023:12.4.5.7
@@ -246,10 +246,9 @@ public sealed class FileControlBinder
     /// <summary>The ALTERNATE RECORD KEY clause (ISO §2023:12.4.5.6).</summary>
     private void BindAlternateKeyClause(FileModel file, Core.AlternateKeyClauseContext ak)
     {
-        // The SAME two-form choice as its prime-key twin above, taken in the same order and for the
+        // The same two-form choice as its prime-key twin above, taken in the same order and for the
         // same reason: §2023:12.4.5.6.2 prints the identical brace group, and Annex A.3 item 40 names
-        // both clauses in one sentence, so one omission here would be the two-arm defect shape
-        // (feedback_two_arm_dispatch) on a clause that literally is the other arm.
+        // both clauses in one sentence.
         var aks = ak.recordKeySourcePhrase();
         if (aks is not null || ak.dataReference() is not null)
         {
@@ -296,7 +295,7 @@ public sealed class FileControlBinder
         // RESERVE clause (ISO §2023:12.4.5.14), integer-1 is the connector's input-output area count
         // (§2023:12.4.5.14.3 GR1, "If the RESERVE clause is specified, the number of input-output areas allocated
         // is equal to the value of integer-1"): the emitter tells the connector
-        // (FileRegistrationEmitter.EmitReserveRegistration), whose reader, writer or store handle allocates them.
+        // (FileRegistrationEmitter, through CobolFile.RegisterReserve), whose reader, writer or store handle allocates them.
         // It is also part of an external file connector's entry identity: §2023:12.4.5.3 GR1d, "The same value
         // for integer-1 in the RESERVE clause" (the EC-EXTERNAL-FILE-MISMATCH fingerprint).
         // The areas are one host buffer, so integer-1 above IoAreaSizing.MaxInputOutputAreas is refused
@@ -403,9 +402,9 @@ public sealed class FileControlBinder
     /// position does not admit) with the cursor its post-build rules report at. The key is resolved in
     /// <see cref="FileResolver.ResolveFiles"/>, as data-name-1's is: "Record-key-name-1 defines a record key consisting of the
     /// concatenation of all occurrences of data-name-2 in the order specified" (§2023:12.4.5.12.4 GR2 / §2023:12.4.5.6.4
-    /// GR2; Annex A.3 item 40, provided, which retired the COBOL1954 refusal).
-    /// <para>One capture for both clauses: the two general formats print the same brace group, so a second copy
-    /// would be the two-arm shape (feedback_two_arm_dispatch). record-key-name-1 is declared here, through the one
+    /// GR2; Annex A.3 item 40, provided).
+    /// <para>One capture for both clauses: the two general formats print the same brace group.
+    /// record-key-name-1 is declared here, through the one
     /// declaration funnel, because the phrase is what defines it (§2023:8.3.2.2.24).</para></summary>
     private RecordKeySource CaptureRecordKeySource(Core.RecordKeySourcePhraseContext src, string clause, SubscriptedClauseOperand row,
         string subscriptRule)
@@ -425,8 +424,8 @@ public sealed class FileControlBinder
 
     /// <summary>Map the <c>sharingMode</c> production to the model enum. One mapper for both of its writers:
     /// the file control entry's SHARING clause (ISO §2023:12.4.5.15) and the OPEN statement's sharing phrase
-    /// (§2023:14.9.27.2), which are the same grammar production and therefore the same three words. One copy serves both: a
-    /// second one in <c>SequentialIoBinder</c> would force a fourth mode word to be added in two places.</summary>
+    /// (§2023:14.9.27.2), which are the same grammar production and therefore the same three words. One copy serves both, so
+    /// that a fourth mode word is added in one place.</summary>
     internal static FileSharing MapSharing(Core.SharingModeContext m) =>
         m.READ() is not null ? FileSharing.ReadOnly
         : m.NO() is not null ? FileSharing.NoOther

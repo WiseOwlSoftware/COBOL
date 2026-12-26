@@ -2,10 +2,10 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>The COBOL-85 DESIGNATIONS of the syntax rules a data-name clause operand breaks where the 2023 text has another rule,
+/// <summary>The COBOL-85 designations of the syntax rules a data-name clause operand breaks where the 2023 text has another rule,
 /// each one a <see cref="Rule1985"/> beside the 2023 citation of the arm that asks it, so a refusal at
 /// <c>--std 85</c> names the rule that edition prints. <c>RecordClauseRuleDriftTests.Every1985Designation_QuotesItsOwnNumberedRuleOfTheClauseItCites</c>
-/// re-derives each from <c>specs/ANSI_COBOL_1985.md</c>. A 2023 rule with no 1985 counterpart (a dynamic-length item, a BASED
+/// re-derives each from the 1985 text. A 2023 rule with no 1985 counterpart (a dynamic-length item, a BASED
 /// clause, a LOCAL-STORAGE section) is unreachable at COBOL-85 and has no designation here.</summary>
 internal static class ClauseOperandRules1985
 {

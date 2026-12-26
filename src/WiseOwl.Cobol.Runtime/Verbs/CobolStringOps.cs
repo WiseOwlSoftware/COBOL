@@ -21,7 +21,7 @@ public static class CobolStringOps
     /// operands into an n-character receiver costs O(n), not O(k·n). Only the touched positions change,
     /// no space filling is ever applied (GR3a / GR7: every untouched position keeps its prior content). A <see langword="null"/> or zero-length
     /// <paramref name="delimiter"/> means DELIMITED BY SIZE (SR9 / GR3c, a zero-length delimiter item behaves as
-    /// SIZE); otherwise the transfer stops BEFORE the first occurrence of the delimiter in the sender, and the
+    /// SIZE); otherwise the transfer stops before the first occurrence of the delimiter in the sender, and the
     /// delimiter characters are not transferred (GR3b; a delimiter that never occurs, including one longer than
     /// the sender, moves the whole sender). Characters move one at a time at position <paramref name="pointer"/>,
     /// which increments after each character and is changed by nothing else (GR6); before each move, a pointer
@@ -81,7 +81,7 @@ public static class CobolStringOps
     /// is returned in <paramref name="matched"/> (−1 when the examination ended at the end of the sender, so nothing
     /// was matched): exact, never guessed back from the text. Only one occurrence of the matched delimiter is
     /// consumed here: with the ALL phrase the contiguous repeats (GR7) are consumed by
-    /// <see cref="UnstringSkipRun"/>, which the caller runs AFTER the receiving area's INTO store, because an
+    /// <see cref="UnstringSkipRun"/>, which the caller runs after the receiving area's INTO store, because an
     /// identifier delimiter that store overwrote governs the run (GR18, docs/conformance D-UNS2). With no (effective) delimiters,
     /// exactly <paramref name="receiverSize"/> characters are examined, the receiving area's size in character
     /// positions, one less when its sign occupies a separate position (GR11b, computed by the binder), or fewer
@@ -105,7 +105,7 @@ public static class CobolStringOps
     /// or two or more contiguous occurrences of literal-1 … or the content of the data item referenced by
     /// identifier-2 are treated as if they were only one occurrence"), starting at the 1-based
     /// <paramref name="pointer"/> that <see cref="UnstringExtract"/> left just past that first occurrence. Run by the
-    /// emitter AFTER the receiving area's INTO store and BEFORE its DELIMITER IN and COUNT IN stores, over the
+    /// emitter after the receiving area's INTO store and before its DELIMITER IN and COUNT IN stores, over the
     /// sender and the delimiter as that store left them (libcob <c>cob_unstring_into</c>: the repeat loop follows the
     /// <c>cob_memcpy</c> into the receiving area and compares against the delimiter item's own storage), so an INTO
     /// store into the delimiter or the sender changes the run (GR18, Annex A.2 item 61; D-UNS2). Does nothing for a

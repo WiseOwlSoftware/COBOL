@@ -3,8 +3,8 @@
 namespace WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>The KIND of a compile-time expression diagnostic. The shared <see cref="CompileTimeExpressionEvaluator"/>
-/// builds the message text; each consumer maps the kind to its own diagnostic CODE (a bare message delegate would
-/// lose the code, the byte-identical-binder requirement), e.g. the CONSTANT-entry binder routes
+/// builds the message text; each consumer maps the kind to its own diagnostic code (a bare message delegate would
+/// lose the kind, and so the code), e.g. the CONSTANT-entry binder routes
 /// <see cref="ArithmeticRule"/> to its <c>ConstantEntryRule</c> descriptor and <see cref="NumericSeparator"/> to
 /// COBOL0895, while the frontend conditional-compilation stage routes both to COBOL1619.</summary>
 public enum CtDiagCode
@@ -18,8 +18,8 @@ public enum CtDiagCode
 
     /// <summary>A compiler-directive expression formation rule OTHER than the shared §2023:7.3.6 arithmetic core: the
     /// §2023:7.3.3 SR10 master constraint (no floating-point literal / figurative constant / concatenation in a
-    /// directive), a §2023:7.3.7 boolean-operand rule, or a §2023:7.3.8 constant-conditional-expression rule. Raised only by
-    /// the directive-only entry points (<c>EvaluateOperand</c> / <c>EvaluateCce</c>), so a
+    /// directive), a §2023:7.3.7 boolean-operand rule, or a §2023:7.3.8 constant-conditional-expression rule. Raised only on
+    /// the directive side (<c>EvaluateOperand</c> / <c>EvaluateCce</c> and the EVALUATE directive's checks in <c>LineSelection</c>), so a
     /// consumer that evaluates only arithmetic operands (the CONSTANT-entry binder) never sees it; the frontend
     /// routes it to COBOL1619.</summary>
     DirectiveRule,
@@ -30,9 +30,9 @@ public enum CtDiagCode
     DirectiveWordAsName,
 }
 
-/// <summary>A CODE-preserving diagnostic sink for the shared compile-time expression evaluator. The evaluator
+/// <summary>A code-preserving diagnostic sink for the shared compile-time expression evaluator. The evaluator
 /// reports a <see cref="CtDiagCode"/> plus the fully-formed message; the caller maps the kind to its own
-/// diagnostic channel (so the CONSTANT binder keeps its exact codes/descriptors and the frontend routes to its
+/// diagnostic channel (so the CONSTANT binder uses its own codes and descriptors and the frontend routes to its
 /// own frontend code).</summary>
 public interface ICtDiagnostics
 {

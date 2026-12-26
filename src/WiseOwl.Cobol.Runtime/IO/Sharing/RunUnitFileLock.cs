@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// is the ordering that makes the test race-free without a mutex, and it needs a test that ignores the asker's
 /// own publication, which is what every host is chosen for, because a class that refuses its own kind (NO OTHER,
 /// an OUTPUT) would otherwise refuse itself.</para>
-/// <para><b>What it is NOT.</b> The table is read from <see cref="Table19"/>, never rewritten: the cross-run-unit
+/// <para><b>What it is not.</b> The table is read from <see cref="Table19"/>, never rewritten: the cross-run-unit
 /// answer and the in-run-unit answer are one lookup, so they cannot drift (<c>RunUnitFileLockDriftTests</c> proves
 /// it over every pair, on each host). A host share mode (<see cref="FileLockPosture"/>) is still taken on the connector's own
 /// handle: it is the only thing a non-COBOL process meets, and on a host whose <see cref="FileShare"/> is
@@ -146,7 +146,7 @@ internal sealed class RunUnitFileLock : IDisposable
     /// file locks are released"</i>, so the connector's own re-OPEN, which establishes a lock of its own that the kept one
     /// would refuse as another holder's, must not give the kept one back first and take it again if the OPEN fails
     /// (§2023:14.9.27.4 GR25, <i>"If the execution of the OPEN statement is unsuccessful, the file is not affected"</i>): that
-    /// left the file unlocked for two instants, in which another run unit's OPEN against the kept column was admitted.
+    /// would leave the file unlocked for two instants, in which another run unit's OPEN against the kept column would be admitted.
     /// <see cref="Outcome.Held"/>: this lock now holds the new column, and <see cref="Revert"/> can publish the old one
     /// again. <see cref="Outcome.Refused"/> or <see cref="Outcome.Unavailable"/>: the lock is exactly as it was.
     /// <para><paramref name="owesWrites"/> is true when the connector's re-OPEN is an INPUT opener whose handle is open for

@@ -19,19 +19,19 @@ internal static class BooleanLengths
 
     /// <summary>The static width of a boolean-result function reference, BOOLEAN-OF-INTEGER's argument-2 (§2023:15.13.4
     /// r1 "a boolean item of length argument-2") when it is a numeric literal; null when the length is a runtime
-    /// value (the §2023:8.8.4.3.3 SR1 length-1 test and the §2023:14.9.13.3 SR6 test then fail OPEN, no false rejection).</summary>
+    /// value (the §2023:8.8.4.3.3 SR1 length-1 test and the §2023:14.9.13.3 SR6 test then accept it, so there is no false rejection).</summary>
     internal static int? StaticBoolCallWidth(BoundBoolCall c) =>
         c.Call.Sig.Id == IntrinsicFunction.BooleanOfInteger && c.Call.Args.Count == 2
         && c.Call.Args[1] is BoundNumericLiteral { Text: { } t }
-        // The one integer-literal reader: an int.TryParse read an 11-digit length as "runtime" and
-        // the length-1 tests failed open; saturated, it is a static width that is not 1.
+        // The one integer-literal reader. It saturates, so an 11-digit length is a static width that is not 1
+        // (a plain int.TryParse would read it as "runtime" and the length-1 tests would accept it).
         && HostIntegers.TryHostValue(t, out int w) ? w : null;
 
     /// <summary>The compile-time length of a boolean item operand, or null when it is a run-time quantity. A
     /// reference-modified operand is the §2023:8.4.3.3.4 GR5 unique data item of the slice's positions
-    /// (<see cref="RefModPlace.StaticLength"/>), never its inner item's full length, which is what the deleted
-    /// <c>RefModLen</c> substituted for an unknown slice (`IF B(1:N)` over a PIC 1(8) item would be
-    /// rejected by SR1 as an 8-position operand). OperandPic: a bit group's as-if 1(m).</summary>
+    /// (<see cref="RefModPlace.StaticLength"/>), never its inner item's full length: substituting that for an unknown
+    /// slice would make SR1 reject `IF B(1:N)` over a PIC 1(8) item as an 8-position operand. OperandPic: a bit
+    /// group's as-if 1(m).</summary>
     internal static int? StaticBoolRefLength(BoundBoolRef r) =>
         r.Place is RefModPlace rm ? rm.StaticLength(rm.StaticInnerPositions) : r.Place.Item.OperandPic?.Length;
 
@@ -54,13 +54,13 @@ internal static class BooleanLengths
     internal static bool BoolExprAllLengthOne(BoundBoolExpr e) => e switch
     {
         BoundBoolLiteral l => l.Bits.Length == 1,
-        // A run-time-length slice fails OPEN, exactly as a run-time-length function result does below: SR1 is a
+        // A run-time-length slice passes, exactly as a run-time-length function result does below: SR1 is a
         // syntax rule and its length is unknowable at compile time.
         BoundBoolRef r => StaticBoolRefLength(r) is { } len ? len == 1 : r.Place is RefModPlace,
         BoundBoolBinary b => BoolExprAllLengthOne(b.Left) && BoolExprAllLengthOne(b.Right),
         BoundBoolNot n => BoolExprAllLengthOne(n.Operand),
         BoundBoolShift s => BoolExprAllLengthOne(s.Operand),   // shift preserves length (rule 9)
-        BoundBoolCall c => (StaticBoolCallWidth(c) ?? 1) == 1,   // a runtime-length result fails open
+        BoundBoolCall c => (StaticBoolCallWidth(c) ?? 1) == 1,   // a runtime-length result passes
         BoundBoolAll => true,   // positionless: materializes to the sibling's length
         _ => true,              // error nodes already reported
     };
@@ -79,7 +79,7 @@ internal static class BooleanLengths
         BoundBoolLiteral l => l.Bits.Length,
         BoundBoolRef r => StaticBoolRefLength(r),              // null for a run-time-length slice
         BoundBoolNot n => BoolResultLength(n.Operand),
-        BoundBoolShift s => BoolResultLength(s.Operand),      // r9: the FIRST item's positions
+        BoundBoolShift s => BoolResultLength(s.Operand),      // r9: the first item's positions
         BoundBoolBinary b => LargerOf(BoolResultLength(b.Left), BoolResultLength(b.Right)),   // r10
         BoundBoolCall c => StaticBoolCallWidth(c),
         BoundBoolAll => null,                                  // positionless (§2023:8.3.3.6.4 GR4)

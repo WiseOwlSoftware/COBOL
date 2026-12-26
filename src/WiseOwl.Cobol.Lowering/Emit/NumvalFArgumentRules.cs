@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// §2002:15.56.2 AR1; "one, two, three, or four digits" from 2014, §2014:15.64.2 AR1), and <c>embeddedSpacesIgnored</c>, §2014:15.64.2 AR5 ("Embedded
 /// spaces in argument-1 are ignored except between the first numeric digit and the last digit that precedes a letter 'E'"), which 2002 does not have: its
 /// figure alone admits spaces, so a space inside <c>n</c> or after a lone decimal point is a character in error. The one decision of them, read by
-/// <c>IntrinsicRenderer</c> for FUNCTION NUMVAL-F and TEST-NUMVAL-F and by <c>AcceptNodes</c> for an ACCEPT into a floating-point item, whose device record is
+/// <c>FunctionSettings</c> for FUNCTION NUMVAL-F and TEST-NUMVAL-F and by <c>AcceptNodes</c> for an ACCEPT into a floating-point item, whose device record is
 /// read in the NUMVAL-F argument format (docs/conformance/7/DOC-A.1-1.md).
 /// </summary>
 internal readonly record struct NumvalFArgumentRules(int ExponentDigits, bool EmbeddedSpacesIgnored)

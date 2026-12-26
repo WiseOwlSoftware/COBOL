@@ -18,14 +18,11 @@ internal enum SortKeyRules
     Merge,
 }
 
-/// <summary>The one KEY-ADMISSIBILITY predicate of the sort-merge verbs: which data items
+/// <summary>The one key-admissibility predicate of the sort-merge verbs: which data items
 /// may be a KEY, asked of the data description alone, by the three statements that name keys. The rule is printed
 /// three times, §2023:14.9.40.3 SR6 (SORT Format 1), §2023:14.9.40.3 SR14 (Format 2) and §2023:14.9.24.3 SR4 (MERGE), and each
-/// copy lists the same four shapes in slightly different words, so the statements would enforce whichever one
-/// they remembered: the file verbs would ask only whether the key has a character image (which happens to catch a
-/// dynamic-length item, and with the wrong diagnosis), the table sort would ask nothing at all, and a BOOLEAN key, a
-/// POINTER key and an occurs-depending group key would compile clean in every one of them. Written once, here, so a fourth
-/// shape is one arm and the three callers cannot drift apart.
+/// copy lists much the same restrictions in slightly different words. They are written once here, so a new
+/// restriction is one arm and the three callers cannot drift apart.
 /// <para>The arms, with the rule each is:</para>
 /// <list type="bullet">
 ///   <item><b>OCCURS</b>, SORT Format 1 SR6 b) and f) ("Key data names shall not be subject to any OCCURS clauses";
@@ -58,7 +55,7 @@ internal static class SortKeyAdmission
             y2002: "ISO §2002:14.8.23.2 SR4", y2014: "ISO §2014:14.9.23.2 SR4"),
     };
 
-    /// <summary>The 1985 and 2023 letter of the minimum-record-size sub-rule.</summary>
+    /// <summary>The letter of the minimum-record-size sub-rule: "f)" in COBOL-85, "g)" from 2002.</summary>
     public static string MinimumSize(EditionInfo edition) => edition.Cite("f)", "g)", y2002: "g)", y2014: "g)");
 
     /// <summary>The refusal text for <paramref name="key"/> under <paramref name="rules"/> (the violated rule quoted
@@ -127,8 +124,8 @@ internal static class SortKeyAdmission
                     + "or an item subordinate to a dynamic-capacity table",
             };
             quoted = $"\"{quoted}\" ({clause} d))";
-            // COBOL-85 prints one sentence, about an occurs-depending group alone (§1985:XI.4.4.3 SR4c, §1985:XI.4.1.3 SR4c); the shapes a
-            // variable-length group and a dynamic-length item are COBOL-2014's. COBOL-2002 prints one sentence for the three rules
+            // COBOL-85 prints one sentence, about an occurs-depending group alone (§1985:XI.4.4.3 SR4c, §1985:XI.4.1.3 SR4c); the
+            // variable-length group and dynamic-length item shapes are COBOL-2014's. COBOL-2002 prints one sentence for the three rules
             // (§2002:14.8.36.2 SR6d, SR14d, and §2002:14.8.23.2 SR4d).
             return DiagnosticArms.StatementOperandRule.Key.With(verb, name, shape, clause, quoted);
         }

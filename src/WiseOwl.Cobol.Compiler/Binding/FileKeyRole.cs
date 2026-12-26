@@ -18,12 +18,12 @@ internal enum FileKeyRole
     /// <summary>RELATIVE KEY IS data-name-1 (ISO §2023:12.4.5.13): Format 2, at most one per entry.</summary>
     RelativeKey,
 
-    /// <summary>Not a key clause: the file control ENTRY itself, for a rule whose subject is the entry rather
+    /// <summary>Not a key clause: the file control entry itself, for a rule whose subject is the entry rather
     /// than one operand of it, §2023:12.4.5.2 SR8, SR9 and SR11's second sentence, <i>"The associated file description
     /// entry shall not be a sort-merge file description entry"</i>, which is broken by an entry that specifies
     /// §2023:12.4.5.1's Format 1, 2 or 3 in any of its ways, including by writing only
     /// <c>ORGANIZATION IS INDEXED</c> with no key clause at all; SR13, the SD's own rule that its entry is Format 4;
-    /// and SR11's FIRST sentence, Format 3 for a file that is not sequential. It contributes exactly one operand,
+    /// and SR11's first sentence, Format 3 for a file that is not sequential. It contributes exactly one operand,
     /// with a null name, so a rule about the entry is the same kind of row as a rule about an operand.</summary>
     Entry,
 

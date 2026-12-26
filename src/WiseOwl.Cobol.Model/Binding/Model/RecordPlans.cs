@@ -26,12 +26,12 @@ internal sealed record PlanGuard(int CountOffset, int CountLength, PicInfo? Coun
 internal sealed record RecordPlanModel(int Width, IReadOnlyList<PlanStep> Steps, DataItem? OutsideCount = null, bool WholeItem = false);
 
 /// <summary>
-/// The one layout of a record description entry as FORMATTABLE items, the elementary data description entries of the entry
+/// The one layout of a record description entry as formattable items, the elementary data description entries of the entry
 /// (ISO §2023:13.18.24.4 GR3: "Elementary data description entries of the selected record description entry are used to determine
 /// the data items to be formatted"; §2023:13.18.13.4 GR4: "each data item described with usage display in the selected record
 /// description entry") as the contiguous, non-overlapping steps of its byte image that the runtime's
 /// <see cref="RecordFormat"/> translates. Which kind of item selects which step is the FORMAT clause's (GR4 - GR6) and the
-/// runtime's; this walk only says what each item IS, and where it is.
+/// runtime's; this walk only says what each item is, and where it is.
 /// <para><b>Occurrences.</b> A table's every occurrence is a step of its own (GR3 reads the elementary entries; each occurrence is
 /// a data item, §2023:8.5.1.8), at the first occurrence's offset plus the occurrence stride. The occurrences of a table whose size depends
 /// on a data item (OCCURS DEPENDING ON, §2002:13.16.36) are planned at the table's maximum, each step guarded by the occurrence it is in
@@ -247,7 +247,7 @@ internal static class RecordPlans
             long start = record.HasBitDescendant ? BitLayout.StartBitOf(record, item) : -1;
             if (start < 0 && bit) return;   // a bit item the layout walk cannot place (reported where the layout is)
             if (start < 0) start = RecordLayout.Product(offsets.OffsetInEntry(item) ?? 0, BitLayout.BitsPerCharacter);
-            // Both walks answer the FIRST occurrence's place, so a table's later occurrences are all in the delta.
+            // Both walks answer the first occurrence's place, so a table's later occurrences are all in the delta.
             windows.Add((RecordLayout.Plus(start, bitDelta), bit ? item.Pic!.Length : RecordLayout.Product(item.ByteWidth, BitLayout.BitsPerCharacter), item, guard));
             return;
         }

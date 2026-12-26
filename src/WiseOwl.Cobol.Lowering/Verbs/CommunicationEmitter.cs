@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 
 /// <summary>
-/// The compiler half of the communication facility (ISO/IEC 1989:2002 Annex a). Every statement renders one
+/// The compiler half of the communication facility (ISO/IEC 1989:2002 Annex A). Every statement renders one
 /// call of <c>WiseOwl.Cobol.Runtime.Communication.MessageControl</c>: the CD's area goes over as its image, through <see cref="RecordAreaImage.Of"/>, the one record-area channel, and
 /// the image the call returns comes back through <see cref="SequentialIoEmitter.ImageInto"/>, its receiving inverse, verbatim, because other descriptions of the area read the same storage.
 /// </summary>

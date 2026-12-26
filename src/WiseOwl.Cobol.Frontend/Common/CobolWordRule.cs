@@ -9,21 +9,19 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Common;
 
 /// <summary>
-/// The §2023:8.3.2.1 word-length ceiling, in one place, because it was in one place (the VersionConformancePass
-/// <c>VisitCobolWord</c> funnel, which walks the main parse tree) and that place cannot see DIRECTIVE-carried
-/// words: a 44-character exception-name in <c>&gt;&gt;TURN</c> and a 44-character compilation-variable-name in
-/// <c>&gt;&gt;DEFINE</c> both compiled clean at <c>--std 2002</c> while the same word in a RAISE statement was
-/// correctly rejected (found by kb/Work R05's own conformance fact, the evidence ledger's "correctly rejected
-/// with COBOL1567" was measured on the statement spelling only). §2023:8.3.2.1 covers every COBOL word, "a
+/// The §2023:8.3.2.1 word-length and character rules, in one place, because two kinds of stage apply them: the
+/// compiler's conformance walk over the parse tree (<c>CobolWordGate</c>), which cannot see directive-carried words,
+/// and the directive stages, for a word such as an exception-name in <c>&gt;&gt;TURN</c> or a
+/// compilation-variable-name in <c>&gt;&gt;DEFINE</c>. §2023:8.3.2.1 covers every COBOL word, "a
 /// compiler-directive word, a context-sensitive word, an intrinsic-function-name, a reserved word, a
-/// system-name, or a user-defined word", so the directive stages enforce the same rule through the same text,
+/// system-name, or a user-defined word", so both enforce the same rule through the same text,
 /// reporting on their own channels. (&gt;&gt;COBOL-WORDS asks it of the fresh word of each entry, SR4 requires "a
 /// COBOL word that meets the requirements for a user-defined data-name", because a word no statement uses never
-/// reaches the tree funnel.)
+/// reaches the tree walk.)
 ///
 /// <para>The ceiling: 63 at COBOL-2023 (Annex E.3.3 item 11, a relaxation, so firing below 2023 for a 32..63
 /// word is a length error, not an introduction gate), 31 at 2002/2014, 30 at 1985. Above 63 is a hard cap at
-/// every edition. The CHARACTER half of §2023:8.3.2.1 is here too: from 2002 each character outside the
+/// every edition. The character half of §2023:8.3.2.1 is here too: from 2002 each character outside the
 /// basic repertoire must be where the edition's Annex B.3 permits it, and at every edition one that no Annex B holds is
 /// refused (<see cref="CharacterViolation"/>, COBOL2773); the below-2002 gates of the underscore and
 /// the extended letters are asked with it by <see cref="Parsing.WordCharacterScreen"/> over the lexer's words (parse or
@@ -111,7 +109,7 @@ public static class CobolWordRule
     /// every edition), or a character the edition's Annex B does not permit where it stands
     /// (<see cref="CobolCharacterRepertoire.Violation"/>); null when every character is legal. From COBOL
     /// 2002, which introduced extended letters, that is the edition's own Annex B. Below it there is no Annex B, and
-    /// ANY character outside the basic repertoire is the construct gate <c>user-word-extended-letter-2002</c>, which
+    /// any character outside the basic repertoire is the construct gate <c>user-word-extended-letter-2002</c>, which
     /// the caller asks instead, except a character no edition's Annex B holds (U+00A0, the euro
     /// sign), which is no extended letter, so it is COBOL2773 at every target
     /// (<see cref="CobolCharacterRepertoire.ViolationAtEveryEdition"/>).</summary>

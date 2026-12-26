@@ -16,19 +16,15 @@ using Core = CobolParserCore;
 /// The post-build reading of the names a report clause operand writes: after the data division
 /// is built, the lookup of a clause operand's data-name with its ambiguity report (<see cref="LookupQualified"/>, one §2023:8.4.2.2.3 SR1 verdict),
 /// the report-section-only test the CONTROL operand rule asks (§2023:13.18.16.3 SR2, "data-name-1 shall not be defined in the report section"),
-/// the report-section item a SOURCE or SUM operand names (§2023:13.18.53.3 SR4) and the subscript readers with their screen. The report section's
-/// binder holds it as <c>_names</c> until the resolver takes it (step 13).
+/// the report-section item a SOURCE or SUM operand names (§2023:13.18.53.3 SR4) and the subscript readers with their screen.
+/// <see cref="ReportResolver"/> holds it as <c>_names</c> and shares it with <see cref="ReportSumResolver"/>.
 /// </summary>
 internal sealed class ReportOperandNames(DataBinder host, ReportScope scope) : ReportSectionPart(host, scope)
 {
     /// <summary>Resolve a report clause's (possibly IN/OF-qualified) data-name (CONTROL, SOURCE, SUM) through the
     /// one §2023:8.4.2.2 resolver (<see cref="SymbolTable.IdentifyDataName(WrittenDataName, Model.Scope)"/>) and the one ambiguity verdict
     /// (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous"/>). <paramref name="ambiguous"/> says the null was reported here as
-    /// §2023:8.4.2.2.3 SR1's ambiguity; any other null names nothing, which the caller's own clause rule reports.
-    /// <para>This was a private first-match twin: an unqualified name took <c>ByName[n][0]</c>
-    /// and a qualified one the first candidate whose chain matched, so <c>RD RPT CONTROL IS K OF G</c> with both
-    /// <c>A.G.K</c> and <c>B.G.K</c> declared compiled clean and broke control on whichever K came first. Its
-    /// qualifier walk also knew nothing of the file-name qualifier (§2023:8.4.2.2.2 Format 1).</para></summary>
+    /// §2023:8.4.2.2.3 SR1's ambiguity; any other null names nothing, which the caller's own clause rule reports.</summary>
     internal DataItem? LookupQualified(WrittenDataName operand, string face, out bool ambiguous) =>
         _d.Uniqueness.UniqueOrReportAmbiguous(_d.Symbols.IdentifyDataName(operand, Model.Scope.Program), face, operand.Written, out ambiguous);
 
@@ -49,7 +45,7 @@ internal sealed class ReportOperandNames(DataBinder host, ReportScope scope) : R
     /// Pass <paramref name="countersOf"/> = null and the report as <paramref name="varyingOf"/>.</item>
     /// <item>SOURCE, ISO §2023:13.18.53.3 SR4: "If identifier-1 specifies a report section item, it shall be a report
     /// counter identifier or a sum counter defined in the current report. This same Syntax rule applies to any
-    /// identifier appearing in arithmetic-expression-1." Pass the CURRENT report.</item>
+    /// identifier appearing in arithmetic-expression-1." Pass the current report.</item>
     /// </list>
     /// Returns the first offending identifier as written, or null when every identifier is admissible.</summary>
     internal string? ReportSectionNameIn(Antlr4.Runtime.Tree.IParseTree node, ReportModel? countersOf = null, ReportModel? varyingOf = null)
@@ -68,13 +64,13 @@ internal sealed class ReportOperandNames(DataBinder host, ReportScope scope) : R
                 // how the counter of a different report is referenced ("shall be qualified explicitly by the
                 // report-name associated with the different report"), so that spelling is legal. A qualifier that
                 // names no report is the qualification rule's own error, reported where the counter is bound;
-                // it is not a report section NAME and is not flagged here.
+                // it is not a report section name and is not flagged here.
                 if (countersOf is null) return WrittenSource.Of(dref);
                 return null;
             }
             if (dref.cobolWord()?.GetText() is { } w && isReportItem(w))
             {
-                // A sum counter of the CURRENT report is SR4's other admitted report-section item.
+                // A sum counter of the current report is SR4's other admitted report-section item.
                 // A counter the written qualifiers reach in another report only (SC OF R2) is no counter "defined in the current
                 // report" though the current report also owns a counter of that base word (§1985:XIII.3.19.3 SR5: the
                 // report-name is a sum counter's highest qualifier, so homonyms are legal).
@@ -158,8 +154,7 @@ internal sealed class ReportOperandNames(DataBinder host, ReportScope scope) : R
     /// <summary>ISO §2023:8.4.2.3.3 SR8, "In the report section, neither a sum counter nor the LINE-COUNTER
     /// and PAGE-COUNTER identifiers may be used as a subscript." Asked once per written entry, over every clause that
     /// can carry a subscripted reference, SOURCE, SUM, VARYING, OCCURS … DEPENDING ON, because the rule is about the
-    /// subscript wherever it is written, not about one clause's operand: three arms each resolved the base name and
-    /// evaluated the subscript in the procedure phase, and none asked it. A PRESENT WHEN condition is §2023:13.15.3 SR16's
+    /// subscript wherever it is written, not about one clause's operand. A PRESENT WHEN condition is §2023:13.15.3 SR16's
     /// (it refuses every sum counter, register and report section item the condition references, subscript or not),
     /// so it is not asked twice. A report section item that is neither is the clause's own section rule
     /// (<see cref="ReportSectionNameIn"/>, §2023:13.18.53.3 SR4 / §2023:13.18.54.3 SR6).</summary>

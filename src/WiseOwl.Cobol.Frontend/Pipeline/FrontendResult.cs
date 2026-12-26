@@ -16,10 +16,10 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 /// </summary>
 /// <param name="Tree">The parse tree, or <see langword="null"/> when a fatal syntax error was reported (diagnostics hold it), or when the
 /// source text was never read.</param>
-/// <param name="LineMap">The RESULTANT-line → source-origin map: built by the preprocessing chain (fixed-form continuation joins,
+/// <param name="LineMap">The resultant-line → source-origin map: built by the preprocessing chain (fixed-form continuation joins,
 /// conditional compilation, COPY, REPLACE, the stages that change line counts), consulted by every user-facing position: the parser's
 /// diagnostic locations (<see cref="CobolErrorListener"/>), the binder's diagnostic cursor and <c>FUNCTION EXCEPTION-LOCATION</c>'s line
-/// identifier. The directive stages after COPY are line-count preserving, so their resultant lines, the &gt;&gt;TURN / &gt;&gt;flag anchors,
+/// identifier. The directive stages after COPY are line-count preserving, so their resultant lines, the &gt;&gt;TURN / &gt;&gt;FLAG anchors,
 /// stay directly comparable to token lines.</param>
 /// <param name="Directives">every directive-derived fact the binder consumes, with §2023:14.9.28.4 GR14's implicit PUSH ALL / POP ALL already
 /// replayed into every event timeline (the front end places them, because the conditional-compilation driver's state needs them too); the
@@ -78,7 +78,7 @@ public sealed record ListedPass(
     public static ListedPass None { get; } = new(TextStageTrace.None, new Dictionary<string, ReferenceFormatMap>(), null, "", null);
 }
 
-/// <summary>The OTHER reading of a program's debugging lines (§1985:VI.7.3), whose parse was clean: the debugging lines of a unit in
+/// <summary>The other reading of a program's debugging lines (§1985:VI.7.3), whose parse was clean: the debugging lines of a unit in
 /// WITH DEBUGGING MODE read as comment lines, or those of a unit without the mode read as source. <paramref name="Tree"/> is the
 /// whole group parsed under that reading; <paramref name="Lines"/> are the debugging lines it reads differently, each the first
 /// token of its line (the place a COBOL7061 names).</summary>

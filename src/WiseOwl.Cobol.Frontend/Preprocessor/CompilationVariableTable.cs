@@ -20,7 +20,7 @@ internal sealed class CompilationVariableTable
     private readonly List<CompilationVariableEvent> _events = [];
 
     /// <summary>Every change a DEFINE made to the table, in encounter order;
-    /// <see cref="CompilationVariableEvent.Line"/> is the 0-based line of the run's OUTPUT frame.</summary>
+    /// <see cref="CompilationVariableEvent.Line"/> is the 0-based line of the run's output frame.</summary>
     public IReadOnlyList<CompilationVariableEvent> Events => _events;
 
     /// <summary>The value <paramref name="name"/> references, or null when it is not defined.</summary>

@@ -21,7 +21,7 @@ internal ref struct ContractionWalker
     // Char indices consumed early by a discontiguous contraction match (rare; lazily allocated).
     private List<int>? _removed;
 
-    /// <summary>The char index just past the LAST position the most recent successful <see cref="TryMatchContraction"/>
+    /// <summary>The char index just past the last position the most recent successful <see cref="TryMatchContraction"/>
     /// consumed: its contiguous end, or past the furthest non-starter it took discontiguously, so a contraction's
     /// mapping spans [its first code point, <see cref="MatchEnd"/>) of the text, with any unconsumed (blocked) marks
     /// inside that span walked later as mappings of their own.</summary>

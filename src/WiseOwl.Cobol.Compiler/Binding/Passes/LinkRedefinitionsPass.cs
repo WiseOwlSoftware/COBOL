@@ -7,24 +7,24 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The LinkRedefinitions pass of the per-unit resolve pipeline (SignResolved to SignResolved): every REDEFINES clause's subject is
-/// linked to its data-name-2 (<see cref="DataItem.SetRedefinition"/>) BEFORE any pass measures an item.
+/// linked to its data-name-2 (<see cref="DataItem.SetRedefinition"/>) before any pass measures an item.
 /// </summary>
 /// <remarks>
 /// <para><b>Why a pass of its own, and why here</b>. The
 /// layout reads a redefiner's overlay off the resolved <see cref="DataItem.RedefinesTarget"/> (<c>BitLayout</c>'s walk: a redefining
 /// child begins where its target does, §2023:13.18.44.4 GR1), never by matching the written data-name-2 again (the model reads the
 /// symbol the table resolved). The link is not made by <see cref="ResolveRedefinesPass"/>, which
-/// runs AFTER <see cref="CheckStorageLimitsPass"/>, and that pass measures every item (<c>RecordLayout.ExceedsSizeLimit</c> through
+/// runs after <see cref="CheckStorageLimitsPass"/>, and that pass measures every item (<c>RecordLayout.ExceedsSizeLimit</c> through
 /// <c>BitLayout.ExactExtentBits</c>, whose phase of a redefining bit group is its target's): measured before the link, a redefining
 /// bit group would be placed at bit 0 of a byte instead of its target's bit. The SR8 size screen and the other entry rules still run in
 /// <see cref="ResolveRedefinesPass"/>, after the size limit, because measuring an over-limit item narrows a size that no admitted item
 /// has; the link measures nothing, so it runs first and every measure reads a linked overlay.</para>
-/// <para><b>link, then clear, one item at a TIME</b>. A clause whose data-name-2 names
+/// <para><b>Link, then clear, one item at a time</b>. A clause whose data-name-2 names
 /// no preceding entry is reported here (COBOL1577 for a method's level-01 entry, otherwise the unresolved-target error, COBOL1654)
 /// and its written name cleared before the next item is linked: "no half-state, an unresolved redefiner is an ordinary entry".
 /// <see cref="DataItem.RedefinedEntry"/> picks the nearest candidate that is no redefinition by reading each candidate's
 /// <see cref="DataItem.RedefinesTargetName"/>, so a later redefiner linked while an earlier unresolved one still carried its name
-/// would be linked as if that entry were a redefinition (<c>05 A. 05 A REDEFINES ZZ. 05 C REDEFINES A.</c> would link C to the FIRST A)
+/// would be linked as if that entry were a redefinition (<c>05 A. 05 A REDEFINES ZZ. 05 C REDEFINES A.</c> would link C to the first A)
 /// and then screened as if it were ordinary (SR10's spurious "the entry 'A' between them defines new storage"). The link is the
 /// resolution, so the resolution's verdict is reported with it; the entry rules over a linked pair stay in
 /// <see cref="ResolveRedefinesPass"/>.</para>
@@ -84,8 +84,7 @@ internal sealed class LinkRedefinitionsPass : IBindPass
         }
         using var _ = binder.Edition.At(item);
         // A method 01 REDEFINES whose target isn't in the method's own roots is a scope error (never a silent cross-scope bind
-        // to an object/program item), §2023:11.7.4 GR5. 1577, renumbered from a bare "COBOL1518" that collided with the
-        // locale-module non-support meaning (review V11, the code comes from the catalog descriptor, never a literal).
+        // to an object/program item), §2023:11.7.4 GR5 (COBOL1577).
         if (item.Parent is null && binder.Oo.RootOwner.ContainsKey(item.Root))
             binder.Edition.Error(DiagnosticArms.MethodRedefinesScope.RedefinesTargetMethodDataItemNot, tname, item.DisplayName);
         else if (SeparatedTargetOf(binder, item) is { } separated)
@@ -141,7 +140,7 @@ internal sealed class LinkRedefinitionsPass : IBindPass
     /// A subordinate (02+) redefiner's siblings (correct in every scope). A top-level 01/77 METHOD redefiner's own section of the
     /// owning method (§2023:13.18.44.3, the target is a preceding item in the same data description; a method may not redefine
     /// object or program data, §2023:11.7.4 GR5, and cross-section local / LINKAGE aliasing is illegal, their storage classes differ),
-    /// never the cross-scope global roots (M2-OO-1h step 3). Any other top-level redefiner, the unit's roots: the candidates are
+    /// never the cross-scope global roots. Any other top-level redefiner, the unit's roots: the candidates are
     /// narrowed to the subject's own section by <see cref="SymbolTable.RedefinitionCandidatesOf"/>.
     /// </summary>
     internal static IReadOnlyList<DataItem> RedefinitionScopeOf(DataBinder binder, DataItem item)

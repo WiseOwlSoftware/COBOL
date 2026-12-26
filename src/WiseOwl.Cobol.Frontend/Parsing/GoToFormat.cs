@@ -40,7 +40,7 @@ public static class GoToFormats
 {
     /// <summary>The general format <paramref name="g"/> was written in. Total: the grammar admits no fourth
     /// shape.
-    /// <para>Both probes are SINGLE-CHILD accessors (<c>DEPENDING()</c> and <c>procedureName(0)</c> scan
+    /// <para>Both probes are single-child accessors (<c>DEPENDING()</c> and <c>procedureName(0)</c> scan
     /// the context's children and return the first match) never <c>procedureName()</c>, whose generated body
     /// allocates a fresh <c>List</c> on every call. This runs once per GO TO at bind, once more in the edition
     /// pass, and once per single-statement paragraph in the ALTER prepass. Format 2 is keyed on the DEPENDING
@@ -55,8 +55,8 @@ public static class GoToFormats
     /// <summary>The message for a written GO TO shape that neither general format admits, or null when the shape
     /// is one a format prints. The parse-layer error strategy asks this so the diagnostic names the formats and
     /// their cardinalities instead of reporting the token the parser happened to stop on.
-    /// <para>The two complement shapes are exactly the two the old union rule accepted: a list of
-    /// procedure-names with no DEPENDING phrase (only Format 2 prints the list, and its DEPENDING is required),
+    /// <para>The two complement shapes are exactly those a single union rule with every element optional would also
+    /// accept: a list of procedure-names with no DEPENDING phrase (only Format 2 prints the list, and its DEPENDING is required),
     /// and a DEPENDING phrase with no procedure-name (Format 2's <c>{ procedure-name-1 } …</c> is a brace group,
     /// so §2023:5.2.6.3 requires one).</para></summary>
     public static string? DiagnoseWrittenShape(int procedureNames, bool hasDepending, EditionInfo edition) => (procedureNames, hasDepending) switch

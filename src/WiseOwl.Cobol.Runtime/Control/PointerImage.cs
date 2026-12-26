@@ -5,26 +5,27 @@ using System.Runtime.CompilerServices;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The one STORAGE-IMAGE codec for a class-pointer item: data-pointer, program-pointer and function-pointer
-/// (arm 2; <c>docs/conformance</c> §7 DOC-A.1-216). A pointer's VALUE is a managed reference
+/// The one storage-image codec for a class-pointer item: data-pointer, program-pointer and function-pointer
+/// (<c>docs/conformance</c> DOC-A.1-216). A pointer's value is a managed reference
 /// (<see cref="ManagedPointer"/> / <see cref="ProgramPointer"/> / <see cref="FunctionPointer"/>) and its storage
 /// is 8 character positions; this is the one place that says what those 8 positions hold, for every consumer
 /// that must see the bytes rather than the reference, today the CALL boundary's BY CONTENT record (ISO §2023:14.2.3
 /// GR9, "That argument is moved to this allocated record without conversion"; <c>CobolArgAdapt</c>) and the byte
 /// view of a pointer member of a shared storage area (a BASED, EXTERNAL or ADDRESS-OF cell, or an ALLOCATEd one):
 /// <c>CobolPtr.SlotWrite</c> keeps the member's positions equal to its slot's image, the cell seeds and ALLOCATE
-/// start them at <see cref="NullImage"/>, and the one-way group image of a record struct renders it. The slot holds the VALUE, the positions hold this image of it, and this codec is the only author.
-/// <para>The determination (CLAUDE.md rule 1's ISO → GnuCOBOL → IBM/Micro Focus precedence; the standard leaves
+/// start them at <see cref="NullImage"/>, and the one-way group image of a record struct renders it. The slot holds the value,
+/// the positions hold this image of it, and this codec is the only author.
+/// <para>The determination (the standard leaves
 /// size and representation to the implementor, §2023:13.18.60.4 GR23/GR24/GR26): GnuCOBOL stores a pointer as the
 /// machine address (an unsigned integer in the byte order of the platform's native binary integers, so a
 /// pointer passed BY CONTENT to a BINARY-DOUBLE formal reads as its address) and the predefined NULL as the zero
 /// address, which is also IBM's and Micro Focus's NULL. This implementation has no machine address to store, so
-/// the image is an ADDRESS TOKEN in the same shape, in this implementation's binary byte order (big-endian, the
+/// the image is an address token in the same shape, in this implementation's binary byte order (big-endian, the
 /// order DOC-A.1-205/207 pin for every BINARY and BINARY-DOUBLE item) so the GnuCOBOL property (the image read
 /// as an 8-byte binary integer is the address) holds here too:</para>
 /// <list type="bullet">
 /// <item>NULL, of every category → eight X"00" positions.</item>
-/// <item>A data-pointer into a storage area → the area's BASE plus the pointer's displacement, as a signed 64-bit
+/// <item>A data-pointer into a storage area → the area's base plus the pointer's displacement, as a signed 64-bit
 /// integer in this implementation's binary order, big-endian. Each area is given its base the first time one of its addresses is imaged: the k-th
 /// base is (E + k) × 2^32, E a random per-process epoch below 2^30 (see below), so two areas' images never meet while a displacement stays inside ±2^31, and
 /// <c>SET P UP BY n</c> moves the image by exactly n, the address arithmetic GnuCOBOL programs expect.</item>
@@ -32,13 +33,13 @@ namespace WiseOwl.Cobol.Runtime;
 /// case-folded externalized name), so equal pointers (§2023:8.8.4.2.16) have equal images and no image of one
 /// category is ever an image of another.</item>
 /// </list>
-/// A token a FILE carries outlives its process, and every process counts its bases from the start: without the epoch E a file written
+/// A token a file carries outlives its process, and every process counts its bases from the start: without the epoch E a file written
 /// by an earlier job would decode to this run unit's k-th reference. The epoch makes two processes' bases
 /// disjoint but for a chance of about n/2^30 per token (n the bases the reading process imaged), so a token of another process is a
 /// <see cref="ForeignAddress"/> in practice, never a live reference. A pointer's image is therefore stable for the run unit and not
 /// across runs, as a machine address is not under address-space randomization.
 /// The token is stable for the run unit and never reused, and it decodes back:
-/// a FILE carries the 8-position token of a pointer leaf and READ, RETURN and SORT GIVING restore the same reference within
+/// a file carries the 8-position token of a pointer leaf and READ, RETURN and SORT GIVING restore the same reference within
 /// the run unit. The inverse is <see cref="DataPointerOf"/> / <see cref="ProgramPointerOf"/> / <see cref="FunctionPointerOf"/>, answered from the run unit's
 /// <see cref="SlotImageTable"/>, which records every base this run unit imaged. A token that table does not hold, one a file
 /// brought in from another run unit, or from a program that wrote it with other bases, is not read as NULL: it is a
@@ -87,7 +88,7 @@ public static class PointerImage
     {
         private int _prunedFor = -1;   // the cell generation the ended lives were last dropped for
         private readonly Dictionary<int, long> _bases = [];
-        /// <summary>The base each far pointer into the cell was given (<see cref="FarBase"/>), by its life and displacement.</summary>
+        /// <summary>The base each far pointer into the cell was given (<see cref="FarBase"/>), keyed by its life and displacement.</summary>
         private readonly Dictionary<(int Generation, long Offset), long> _far = [];
 
         /// <summary>The base of <paramref name="pointer"/>'s life.</summary>
@@ -110,7 +111,7 @@ public static class PointerImage
         /// <summary>How many life bases and far bases the cell holds; a test reads it to pin that a cell of many lives stays bounded.</summary>
         public (int Bases, int Far) Count => (_bases.Count, _far.Count);
 
-        /// <summary>Drop the bases of every ended life the first time <paramref name="pointer"/>'s cell is imaged in its CURRENT life; imaging a pointer into
+        /// <summary>Drop the bases of every ended life the first time <paramref name="pointer"/>'s cell is imaged in its current life; imaging a pointer into
         /// an ended life drops nothing, so equal dangling pointers image equal until the cell's next life is imaged.</summary>
         private void DropEndedLives(CellPointer pointer)
         {
@@ -140,8 +141,8 @@ public static class PointerImage
 
     /// <summary>An entry the run unit's table holds strongly. Every token this codec renders names one of these or the identity of an
     /// addressless pointer (<see cref="Identity"/>). A token on a file is the program still holding the reference, so the table must resolve it for as long
-    /// as the thing it names lives: held weakly, an entry was collected at the next GC while that thing was alive (nothing else references a record made for
-    /// the table, and a saved-locale handle whose only holder is a file token is referenced by nothing at all), and the token read back as a
+    /// as the thing it names lives: held weakly, an entry could be collected at the next GC while that thing was alive (nothing else references a record made for
+    /// the table, and a saved-locale handle whose only holder is a file token is referenced by nothing at all), and the token would read back as a
     /// <see cref="ForeignAddress"/>. The table drops an entry only when <see cref="Ended"/> says the storage it names has ended.</summary>
     internal closed record ImagedEntry
     {
@@ -299,8 +300,8 @@ public static class PointerImage
         return b;
     }
 
-    /// <summary>A far pointer gets a BASE of its own. <c>SET P UP BY n</c> is unbounded, so a displacement can leave the ±2^31 window in which
-    /// base + displacement is unambiguous, and that image is the image of another area's window: decoded, it was a valid pointer to the wrong storage, a silent
+    /// <summary>A far pointer gets a base of its own. <c>SET P UP BY n</c> is unbounded, so a displacement can leave the ±2^31 window in which
+    /// base + displacement is unambiguous, and that image is the image of another area's window: decoded, it would be a valid pointer to the wrong storage, a silent
     /// wrong answer. Such a pointer addresses no data storage of its cell (a dereference is EC-BOUND-PTR, §2023:13.18.5.4 GR4: "not a valid address of storage"), so its image needs no address
     /// arithmetic, only identity: one base per (cell life, displacement), so equal pointers image equal (§2023:8.8.4.2.16) and the token decodes to exactly it.</summary>
     private static long FarBase(CellPointer pointer)

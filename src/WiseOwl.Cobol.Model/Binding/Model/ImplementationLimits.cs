@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <summary>The rule that admits the limits of an implementation, as each edition prints it.</summary>
 internal static class ImplementationLimits
 {
-    /// <summary>The rule that admits an implementation's LIMITS, quoted from <paramref name="edition"/>'s text: every report of a limit no pass over the source can place
+    /// <summary>The rule that admits an implementation's limits, quoted from <paramref name="edition"/>'s text: every report of a limit no pass over the source can place
     /// ends with it (<c>CheckStorageLimitsPass</c>, and the back ends' limits on a program's text, COBOL9740, and on the members of its class, COBOL9741).</summary>
     internal static string LimitsOfAnImplementationIn(WiseOwl.Cobol.Editions.EditionInfo edition) =>
         edition.Cite(LimitsOfAnImplementation1985, LimitsOfAnImplementation, y2002: LimitsOfAnImplementation2002, y2014: LimitsOfAnImplementation2014);

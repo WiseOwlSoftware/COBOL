@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// file-name, report-name, or screen-name described using a GLOBAL clause is a global name"; GR2: a contained program "may
 /// reference that name without describing it again"; §2023:8.4.6.2): the value slice of <see cref="DataBindState"/> whose one
 /// producer is <see cref="InheritStep"/>,
-/// which writes it BEFORE the unit's first data phase from its containers, nearest container first. Empty for an outermost
+/// which writes it before the unit's first data phase from its containers, nearest container first. Empty for an outermost
 /// program and for every OO source element.
 /// <para>A lookup reads the unit's own declarations first and this slice after (<see cref="FileNames.VisibleFiles"/>,
 /// <c>TypeNames.TypeDeclarationOf</c>), which is the §2023:8.4.6.2.1 GR3a rule ("if the name is declared in source

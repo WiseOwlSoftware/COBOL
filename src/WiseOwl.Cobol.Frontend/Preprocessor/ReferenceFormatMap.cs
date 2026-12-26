@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <summary>
 /// The reference format in effect at each physical line of one source file or library text, what
 /// the §2023:6.5 logical conversion decided while it read that text: the initial format, then each change a
-/// <c>&gt;&gt;SOURCE FORMAT</c> directive (§2023:7.3.24.3 GR1) or a <c>&gt;&gt;POP</c> of the format (§2023:7.3.22) makes.
+/// <c>&gt;&gt;SOURCE FORMAT</c> directive (§2023:7.3.24.3 GR1) or a <c>&gt;&gt;POP</c> of the format (§2023:7.3.20) makes.
 /// <para>Its asker is the COPY statement: "The default reference format of library text is the reference format that
 /// was in effect for the COPY statement that resulted in processing of this library text" (§2023:7.3.24.3 GR3). The COPY
 /// statement's physical line (its <see cref="Common.SourceOrigin"/>) is looked up in the map of the text it was
@@ -69,8 +69,8 @@ public sealed class ReferenceFormatMap
         PhysicalText = physicalText;
     }
 
-    /// <summary>The text of each PHYSICAL line of this file, as the line-entry stage settled it (<see cref="PhysicalLines"/>:
-    /// terminators gone, tabs expanded), 0-based. The line-entry stage is the ONLY place a text becomes lines
+    /// <summary>The text of each physical line of this file, as the line-entry stage settled it (<see cref="PhysicalLines"/>:
+    /// terminators gone, tabs expanded), 0-based. The line-entry stage is the only place a text becomes lines
     /// (<c>PhysicalLinesDriftTests</c>), so a later stage that must look at the physical text of a file (the front end's
     /// search for an END-PERFORM phrase the parse could not read) reads it here, never splits the file
     /// again.</summary>
@@ -113,7 +113,7 @@ public sealed class ReferenceFormatMap
     /// <paramref name="line"/>, and as what: the 0-based physical column an inline comment (§2023:6.5 GR3) or the comment-entry of
     /// the paragraph the line heads begins at. Null when it discarded none, and always when the conversion was not asked to record
     /// it, which only a compilation producing a source listing asks. On a comment-entry candidate
-    /// line (<see cref="PhysicalLineKind.CommentEntryCandidate"/>) it is where the comment-entry begins IF the line heads a
+    /// line (<see cref="PhysicalLineKind.CommentEntryCandidate"/>) it is where the comment-entry begins if the line heads a
     /// comment-entry paragraph, which only the parse of each copy of the line settles: the caller asks it of a candidate the
     /// parse read as a header, and of no other candidate.</summary>
     public (int Column, SourceTextClass Class)? DiscardedAt(int line) =>
@@ -131,13 +131,13 @@ public sealed class ReferenceFormatMap
     public bool IsFixedAt(int line) => At(line).Fixed;
 
     /// <summary>The 0-based index into the expanded text of 1-based physical <paramref name="line"/>
-    /// (<see cref="PhysicalText"/>, tabs expanded) of the character at 0-based PHYSICAL <paramref name="column"/>, the
+    /// (<see cref="PhysicalText"/>, tabs expanded) of the character at 0-based physical <paramref name="column"/>, the
     /// column a source map names (<see cref="Common.SourcePoint"/>). A line that is not one of this text's
     /// reads the column as it is.</summary>
     public int ExpandedIndexAt(int line, int column)
         => line >= 1 && line <= _columns.Length ? _columns[line - 1]?.ToExpanded(column) ?? column : column;
 
-    /// <summary>The one column a listing record names: the 1-based CHARACTER position
+    /// <summary>The one column a listing record names: the 1-based character position
     /// in the expanded text of 1-based physical <paramref name="line"/> (<see cref="PhysicalText"/>, tabs expanded) of the character at
     /// 0-based physical <paramref name="column"/>. <see cref="ExpandedIndexAt"/> counts UTF-16 code units, so a supplementary-plane
     /// character before the column (an emoji in a literal) is one character but two units; this counts it once, as the text listing's
@@ -210,7 +210,7 @@ public sealed class ReferenceFormatMap
 
     /// <summary>The initial reference format of library text copied by a COPY statement at 1-based physical line
     /// <paramref name="line"/> of this text (§2023:7.3.24.3 GR3's "reference format that was in effect for the COPY
-    /// statement") or null when this text holds no format to hand on and the library text's own is detected.
+    /// statement"), or null when this text holds no format to hand on and the library text's own is detected.
     /// <para>A format a directive stated, or one the library text inherited, is handed on as the rule says. A
     /// detected format comes only from the documented <c>--source-format auto</c> extension over §2023:7.3.24.3 GR2's
     /// fixed-form default (text is classified by its structure): a text detected FIXED showed the fixed

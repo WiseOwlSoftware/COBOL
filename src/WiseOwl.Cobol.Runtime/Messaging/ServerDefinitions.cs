@@ -7,13 +7,14 @@ using WiseOwl.Cobol.Runtime.Mcs;
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
 /// <summary>
-/// The reader of <c>mcs.json</c>'S <c>servers</c> member (docs/rearchitecture/DESIGN-message-control.md §0 Q3, 5.4.5; the communication facility reads the file's other
+/// The reader of <c>mcs.json</c>'s <c>servers</c> member (the communication facility reads the file's other
 /// members by name and ignores this one). Each entry is <c>{ "name": "BALANCE", "start": "...", "maxLength": 4096 }</c>: <c>name</c>
 /// is required and is a server name as <see cref="McsServerName.Normalize"/> spells it (two entries naming one server are refused), <c>start</c> is optional and is the command
-/// the MCS starts when a request finds no live server (a command line, split at spaces with double quotes grouping, or an array of strings: the program, then its
+/// the MCS starts when a request finds no live server (a command line, split at spaces and tabs with double quotes grouping, or an array of strings: the program, then its
 /// arguments), and <c>maxLength</c> is optional and is a positive whole number, the longest message the server allows (§2023:14.9.38.4 GR1).
-/// <para>A file that is absent defines nothing. A file that cannot be read, is not JSON, or whose <c>servers</c> member is of the wrong shape is an
-/// <see cref="IOException"/>, which is EC-MCS-IMP at the run unit's first messaging statement (§0 Q8: "an unusable <c>mcs.json</c>").</para>
+/// <para>A file that is absent defines nothing. A file that is not JSON, or whose <c>servers</c> member is of the wrong shape, is an
+/// <see cref="IOException"/>; a file the host refuses throws what the file system throws (<see cref="McsDefinitionsFile.Read"/>). Either is
+/// EC-MCS-IMP at the run unit's messaging statements.</para>
 /// </summary>
 internal static class ServerDefinitions
 {

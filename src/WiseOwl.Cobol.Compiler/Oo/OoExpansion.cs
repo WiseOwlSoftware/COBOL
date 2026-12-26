@@ -78,7 +78,7 @@ internal static class OoExpansion
     /// definitions that some expansion re-binds (<see cref="ExpansionNames.IsExpanded"/>, the names of the expansion that the
     /// group tier of the symbol table holds, <see cref="Result.Names"/>): those are checked through their
     /// expansions, never also as themselves, because one fact is one diagnostic and a report naming the definition
-    /// would sit beside each expansion's report of the same line (train 1053 review).</summary>
+    /// would sit beside each expansion's report of the same line.</summary>
     public sealed record Result(
         IReadOnlyList<Core.ClassDefinitionContext> Classes,
         IReadOnlyList<Core.InterfaceDefinitionContext> Interfaces,
@@ -599,8 +599,8 @@ internal static class OoExpansion
     /// type of user-defined word it declares (§2023:8.3.2.2): the one table <see cref="SlotOf"/> reads. A
     /// parameter-name written in one of them breaks §2023:11.3.4 GR6 / §2023:11.6.4 GR4. The grammar marks every position that
     /// defines a word with a <c>def</c>-prefixed label (<c>defIndexNameList1=indexNameList</c>); <c>OoExpansionDeclarationSlotDriftTests</c>
-    /// holds this table total over every such label that names a name rule, so a rule added to the grammar cannot be missed
-    /// again (an index-name was, since the table was a hand-written list). A word is declared in a source element of its own
+    /// holds this table total over every such label that names a name rule, so a rule added to the grammar cannot be
+    /// missed. A word is declared in a source element of its own
     /// class definition only through the rules a REPOSITORY paragraph or SPECIAL-NAMES paragraph write, which the
     /// §2023:8.3.2.2 census of the class definition's element already refuses beside the formal; the
     /// factory, object and method elements are separate source elements (§2023:8.4.6.1), where this table is the only screen.</summary>
@@ -652,6 +652,9 @@ internal static class OoExpansion
         for (int i = 0; i < node.ChildCount; i++) CollectExpandsEntries(node.GetChild(i), into);
     }
 
+    private static HashSet<string> ClientWrittenTexts(IEnumerable<IToken> tokens) =>
+        [.. tokens.OfType<ExpansionToken>().Where(t => t.ClientWritten).Select(t => t.Text)];
+
     /// <summary>The expansion's token run: the skeleton's own on-channel tokens, copied (a fresh stream renumbers
     /// them, and the originals belong to the live tree), with, (a) the header's and the end marker's name
     /// replaced by the expansion's name; (b) the USING clause dropped, since the expansion is not parameterized
@@ -662,16 +665,13 @@ internal static class OoExpansion
     /// specifier's object-class-name-1 (§2023:12.3.8.4 GR5 "a class object-class-name-1 is created"); and (d) every
     /// user-defined-word occurrence of a formal replaced by its actual (§2023:12.3.8.4 GR5/GR8, sound by §2023:11.3.4 GR6 /
     /// §2023:11.6.4 GR4, see the type summary).</summary>
-    private static HashSet<string> ClientWrittenTexts(IEnumerable<IToken> tokens) =>
-        [.. tokens.OfType<ExpansionToken>().Where(t => t.ClientWritten).Select(t => t.Text)];
-
     private static List<IToken> SubstitutedTokens(Expansion x, DiagnosticRegion region, ExpansionNames names)
     {
         var skel = x.Of;
         var substitution = ExpansionNames.Substitution(skel.Formals, x.Actuals);
         // The identity an actual stands for is its specifier's (`AS literal-1`, ISO §2023:12.3.8.4 GR2), not its word: the formal's own
         // specifier in the definition's REPOSITORY paragraph becomes the actual's, so the expansion names the class the actual
-        // names wherever it is made ("substitutes the ACTUALS' identities (not the importer's words)").
+        // names wherever it is made.
         var actualSpecifier = ((Core.RepositoryParagraphContext)x.Entry.Parent).repositoryEntry();
 
         var drop = new HashSet<IToken>();
@@ -741,8 +741,8 @@ internal static class OoExpansion
                     copy.Type = CobolLexer.IDENTIFIER;
                 }
                 // The text is another group's, recorded as one line; its positions are places in a text this group never read as a file.
-                // The LINE becomes the EXPANDS entry's, which is the line every directive fold of the group reads (the expansion is asked for
-                // there); the COLUMN stays the token's own in the recorded text, so two places of the text stay two. Where
+                // The line becomes the EXPANDS entry's, which is the line every directive fold of the group reads (the expansion is asked for
+                // there); the column stays the token's own in the recorded text, so two places of the text stay two. Where
                 // a diagnostic about it is printed is the region's (DiagnosticRegion.ReportedAt, the entry), as the expansion's own
                 // compilation prints it (ExpansionAssemblies.AtTheEntry).
                 if (published) copy.Line = entryLine;

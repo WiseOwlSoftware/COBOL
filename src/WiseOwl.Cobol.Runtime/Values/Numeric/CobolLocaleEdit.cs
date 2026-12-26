@@ -6,15 +6,15 @@ using WiseOwl.Cobol.Runtime.Globalization;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// PICTURE format 2: LOCALE editing and de-editing (ISO/IEC 1989:2023 §2023:13.18.40.2 format 2, §2023:13.18.40.4
+/// PICTURE format 2: locale editing and de-editing (ISO/IEC 1989:2023 §2023:13.18.40.2 format 2, §2023:13.18.40.4
 /// GR16-GR18, §2023:13.18.40.5 rules 9-15). Sits beside
 /// <see cref="CobolEdit"/>, deliberately not inside it: format 1's mask is a 1:1 character map and locale editing
-/// has no fixed mask, the currency string, separators and sign are the LOCALE's, multi-character, and placed by
+/// has no fixed mask, the currency string, separators and sign are the locale's, multi-character, and placed by
 /// the locale's conventions (<see cref="MonetaryPlacement"/>), so the item's rendering is runtime data.
 /// <para>The PICTURE contributes exactly two presence booleans and the digit shape (§2023:13.18.40.4 GR18): a currency
 /// symbol means "the item is to include a currency string in accordance with the specifications in the locale", a
 /// '+' means "the item is to be signed in accordance with the specifications in the locale" (absent ⇒ the item is
-/// UNSIGNED and the absolute value is edited, no exception, the standard provides none). Everything else,
+/// unsigned and the absolute value is edited, no exception, the standard provides none). Everything else,
 /// position, length, characters of the currency string (r9), separators and group sizes (r12), the sign
 /// convention (r13), is LC_MONETARY's (<see cref="MonetaryFacts"/>). Table 11's written order ('+' then cs
 /// then digits) is a syntax constraint on character-string-1, never an output ordering: a locale with
@@ -64,24 +64,24 @@ public static class CobolLocaleEdit
     /// <summary>Edit a fixed-point value into a format-2 item, §2023:13.18.40.5 rules 9-15: the §2023:13.18.40.4 GR18 sign decision
     /// (no '+' ⇒ the absolute value, unsigned); r14's decimal-point alignment (zero fill or silent truncation on
     /// either end, EC-LOCALE-SIZE belongs only to the final move), which reads the PICTURE alone and so runs
-    /// FIRST, because the two zero short-circuits below are both about the value being stored and that is the
-    /// ALIGNED value (§2023:13.18.8.4 GR1, r15 b); the r10 BLANK WHEN ZERO short-circuit (precedence
+    /// first, because the two zero short-circuits below are both about the value being stored and that is the
+    /// aligned value (§2023:13.18.8.4 GR1, r15 b); the r10 BLANK WHEN ZERO short-circuit (precedence
     /// over locale editing, still no locale consulted, so an unavailable locale still stores blanks for a stored
     /// zero); the §2023:8.2.1 locale resolution (r11 named-else-current, at this moment); r15 b's all-Z zero; the
-    /// hypothetical data item at FULL width (r9/r12/r13, grouping, separators, currency string and sign per the
+    /// hypothetical data item at full width (r9/r12/r13, grouping, separators, currency string and sign per the
     /// locale, through the one <see cref="MonetaryPlacement.Render(MonetaryConvention, string, string, string, out int)"/>);
-    /// r15 zero suppression (the all-Z-and-zero case blanks ALL <paramref name="size"/> positions, no separator,
+    /// r15 zero suppression (the all-Z-and-zero case blanks all <paramref name="size"/> positions, no separator,
     /// no currency string, no sign, and otherwise the window stops at the first nonzero digit, the first
     /// non-suppressible position, or the decimal point, a grouping separator inside the suppressed run becoming a
-    /// space too); then r14 a)/b), right-justify with space fill, or LEFT-truncate with the one EC-LOCALE-SIZE
-    /// raise when a truncated character is neither a zero nor a space caused by a suppressed zero (CHARACTER-based:
+    /// space too); then r14 a)/b), right-justify with space fill, or left-truncate with the one EC-LOCALE-SIZE
+    /// raise when a truncated character is neither a zero nor a space caused by a suppressed zero (character-based:
     /// a truncated currency character, separator or sign raises; Table 13's "digits were truncated" gloss is
     /// narrower and is not what r14 b says). Never reads <c>frac_digits</c>, the fraction width is the
     /// picture's (r12 hands the locale only the separators and group sizes).</summary>
     /// <param name="unscaled">The sending value, unscaled.</param>
     /// <param name="valueScale">The sending value's scale (decimal digits carried in <paramref name="unscaled"/>).</param>
     /// <param name="picture">The canonical expanded format-2 character-string (<c>+ $ Z 9 .</c>).</param>
-    /// <param name="localeTag">locale-name-1's L1-normalized tag, or null for the current LC_MONETARY locale.</param>
+    /// <param name="localeTag">locale-name-1's normalized tag, or null for the current LC_MONETARY locale.</param>
     /// <param name="size">integer-1, the item's character positions (§2023:13.18.40.4 GR17).</param>
     /// <param name="blankWhenZero">The BLANK WHEN ZERO clause (r10).</param>
     [GeneratedCodeCallable]
@@ -93,7 +93,7 @@ public static class CobolLocaleEdit
         UInt128 mag = DecUnscaled.UAbs(unscaled);
 
         // r14 sentence 1: align on the decimal point position, zero fill or silent truncation on either end.
-        // Done over the digit STRING so a wide rescale cannot overflow the carrier. Hoisted above r10 and
+        // Done over the digit string so a wide rescale cannot overflow the carrier. It runs above r10 and
         // r15 b), because both ask what is being stored (§2023:13.18.8.4 GR1 "the value being stored"; r15 b) "the
         // value of the data to be stored") and after r14's truncation that is not always the sending value: 0.4
         // into a format-2 item with no fraction digit positions stores zero. The alignment reads
@@ -111,7 +111,7 @@ public static class CobolLocaleEdit
             : fracPart + new string('0', p.DigitsRight - fracPart.Length);
         // The value the item is left holding: what §2023:13.18.8.4 GR1 and r15 b) both test.
         bool storesZero = I.AsSpan().IndexOfAnyExcept('0') < 0 && F.AsSpan().IndexOfAnyExcept('0') < 0;
-        // GR18 '+' — absent ⇒ unsigned, |v|. The sign is the stored value's, never the sending one's: a sending
+        // GR18 '+': absent ⇒ unsigned, |v|. The sign is the stored value's, never the sending one's: a sending
         // -0.001 truncated to zero is zero, "considered a unique value regardless of the sign" (§2023:8.8.4.2.4), and
         // takes the nonnegative layout exactly as CobolEdit.Format's fixed editing signs do.
         bool negative = p.HasPlus && unscaled < 0 && !storesZero;
@@ -123,13 +123,13 @@ public static class CobolLocaleEdit
         if (p.AllZ && storesZero) return new string(' ', size);             // r15 b): "all character positions
                                                                             //  of the ITEM" are spaces
 
-        // The hypothetical data item at FULL width, with per-position roles for r15/r14 b).
-        // roleDigit[i] = the 1-based integer-digit index at position i (0 = not an integer digit);
-        // roleSepAfter[i] = for a grouping separator, the integer-digit index to its LEFT (0 otherwise).
+        // The hypothetical data item at full width, with per-position roles for r15/r14 b).
+        // numDigit[i] = the 1-based integer-digit index at position i (0 = not an integer digit);
+        // numSepAfter[i] = for a grouping separator, the integer-digit index to its left (0 otherwise).
         var num = new System.Text.StringBuilder(I.Length * 2 + 1 + F.Length);
         var numDigit = new List<int>();                                     // parallel to num: digit index or 0
         var numSepAfter = new List<int>();                                  // parallel: left-digit index or 0
-        int[] boundaries = GroupBoundaries(facts, p.DigitsLeft);            // digit indexes AFTER which a separator sits
+        int[] boundaries = GroupBoundaries(facts, p.DigitsLeft);            // digit indexes after which a separator sits
         int b = 0;
         for (int j = 1; j <= I.Length; j++)
         {
@@ -168,11 +168,11 @@ public static class CobolLocaleEdit
             int pos = valStart + i;
             int dj = numDigit[i], sj = numSepAfter[i];
             // r15 a: every character position preceding the first non-suppressed digit becomes a space, a
-            // grouping separator whose LEFT digit is still inside the suppressed run (sj < k) included.
+            // grouping separator whose left digit is still inside the suppressed run (sj < k) included.
             if ((dj > 0 && dj < k) || (sj > 0 && sj < k)) { h[pos] = ' '; suppressed[pos] = true; }
         }
 
-        // r14 a)/b): the move into the SIZE-declared item. Right-justify / LEFT-truncate: the opposite of the
+        // r14 a)/b): the move into the SIZE-declared item. Right-justify / left-truncate: the opposite of the
         // ordinary alphanumeric move.
         if (size >= h.Length) return new string(' ', size - h.Length) + new string(h);
         int cut = h.Length - size;
@@ -188,11 +188,11 @@ public static class CobolLocaleEdit
         return new string(h, cut, size);
     }
 
-    /// <summary>The ARITHMETIC store's capacity-checked twin (§2023:14.7.5, the size error condition): false, with the
+    /// <summary>The arithmetic store's capacity-checked twin (§2023:14.7.5, the size error condition): false, with the
     /// receiver's content untouched, when the aligned |value| carries more integer digits than the picture's
     /// integer digit positions; otherwise the <see cref="Format"/> result. The size error condition (digit
-    /// CAPACITY, EC-SIZE-TRUNCATION under EC checking) is distinct from EC-LOCALE-SIZE (§2023:13.18.40.5 GR14 b's
-    /// CHARACTER truncation in the layout's move into the SIZE-declared item): both can arise on one store, and a
+    /// capacity, EC-SIZE-TRUNCATION under EC checking) is distinct from EC-LOCALE-SIZE (§2023:13.18.40.5 GR14 b's
+    /// character truncation in the layout's move into the SIZE-declared item): both can arise on one store, and a
     /// capacity-clean value can still lose a currency character to a small SIZE, Format raises that one.</summary>
     [GeneratedCodeCallable]
     public static bool TryFormat(Int128 unscaled, int valueScale, string picture, string? localeTag, int size,
@@ -210,8 +210,8 @@ public static class CobolLocaleEdit
         return true;
     }
 
-    /// <summary>The integer-digit indexes (1-based, LEFT-to-right over <paramref name="digitsLeft"/> digits) after
-    /// which a grouping separator sits, mon_grouping applied RIGHT-to-left from the decimal delimiter
+    /// <summary>The integer-digit indexes (1-based, left-to-right over <paramref name="digitsLeft"/> digits) after
+    /// which a grouping separator sits, mon_grouping applied right-to-left from the decimal delimiter
     /// (§2023:13.18.40.5 GR12; the size list is read only through <see cref="MonetaryFacts.GroupSize"/>, the last size
     /// repeats unless the list terminates).</summary>
     private static int[] GroupBoundaries(MonetaryFacts f, int digitsLeft)
@@ -311,15 +311,15 @@ public static class CobolLocaleEdit
         return num.Length > 0;
     }
 
-    /// <summary>The numeric body's inverse of Format's steps 4a/5: the LEADING spaces are the suppressed
+    /// <summary>The inverse of Format's zero suppression and layout of the numeric body: the leading spaces are the suppressed
     /// positions (digits and separators alike, r15 replaces both) and contribute nothing, grouping separators
     /// are skipped left of the decimal separator, the decimal separator appears once when the picture has a '.',
-    /// and the fraction width must be exactly the picture's. An interior space AFTER the first digit is not a
+    /// and the fraction width must be exactly the picture's. An interior space after the first digit is not a
     /// possible editing result (suppression is a leading run). The integer part may be shorter than digitsLeft:
     /// r14 b) may have left-truncated it. The separators among the visible integer digits must stand exactly where
     /// Format's <see cref="GroupBoundaries"/> put them: every mon_grouping position, measured from the decimal
     /// delimiter, carries one (a separator elsewhere, or a missing one, is not a possible editing result);
-    ///a separator LEFT of the first visible digit is the r14 b) truncation's remainder and is skipped.</summary>
+    /// a separator left of the first visible digit is the r14 b) truncation's remainder and is skipped.</summary>
     private static Int128 DeEditNum(string num, in Shape p, MonetaryFacts facts, bool negative, string original, out string? incompatible)
     {
         incompatible = null;

@@ -29,14 +29,13 @@ internal static class ObjectComputerEmit
 {
     /// <summary>The one spelling of the type's ALPHANUMERIC program collating carrier field (ISO §2023:12.3.6):
     /// <see cref="Members"/> declares it and every renderer that passes the program collating sequence names it through this
-    /// constant, so the declaration and its readers cannot drift apart (a rename of one alone was a CS0103 in every program with a
-    /// non-native PROGRAM COLLATING SEQUENCE).</summary>
+    /// constant, so the declaration and its readers cannot drift apart.</summary>
     public const string ProgramCollation = "__COLLATE";
 
     /// <summary>The NATIONAL twin of <see cref="ProgramCollation"/> (ISO §2023:12.3.6.4 GR9/GR11).</summary>
     public const string NationalProgramCollation = "__COLLATE_NAT";
 
-    /// <summary>The per-type members: the collating carriers and, for a program type, the <c>__CLASSIFY</c> field, as member nodes in declaration order (the program class's and the OO emitter's text both take them where they stand).
+    /// <summary>The per-type members: the collating carriers and, for a program type, the <c>__CLASSIFY</c> field, as member nodes in declaration order (the program emitter and the OO emitter both place them in that order).
     /// Stamped with the program shell, which owns this renderer.</summary>
     public static ImmutableArray<EmitMember> Members(EmitBuilder b, DataBindResult data, bool classificationField)
     {

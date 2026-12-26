@@ -27,7 +27,7 @@ internal static class ProcedureBindPass
         var data = session.Binders.Of(unit).Data;
         // The unit's user-defined functions (§2023:12.3.8.4 GR11, plus §2023:8.4.6.6's containing function definition: inside a
         // function definition its own name is a referable function-prototype-name, and §2023:12.3.8.3 SR11 makes a present
-        // self-entry a no-op), the symbol table's.
+        // self-entry a no-op), recorded in the symbol table.
         RepositoryPrototypeBinder.ResolveFunctions(data, unit, session.Repository, unit.SourcePosition, session.Binders);
         var binder = new StatementBindContext(data)
         {
@@ -53,7 +53,7 @@ internal static class ProcedureBindPass
             UnitRecursive = unit.Recursive,   // §2023:14.9.7.3 SR1 / §2023:14.9.36.3 SR1
         };
         // The unit's visible program prototypes (§2023:12.3.8.2 specifiers resolved through §2023:12.3.8.4 GR10, plus
-        // §2023:8.4.6.8's containing-program spelling), the symbol table's.
+        // §2023:8.4.6.8's containing-program spelling), recorded in the symbol table.
         RepositoryPrototypeBinder.ResolvePrograms(data, unit, session.Repository, unit.SourcePosition, session.Binders);
         binder.Ec.ConfigureEc(session.Checking, session.DirectiveSites, unit.Name);   // the EC bind context (TURN fold + directive sites + §2023:15.30 location element)
         // The temporaries each container's screen of its GLOBAL validation clauses made: its procedure phase has run (containers bind first).

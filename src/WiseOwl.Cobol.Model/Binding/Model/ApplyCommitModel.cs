@@ -18,7 +18,7 @@ public sealed class ApplyCommitModel
 {
     /// <summary>The file-name-1 operands, in written order, each once: the files the clause puts under COMMIT control, of
     /// every organization §2023:9.1.18.2 admits (the keyed ones' transaction is their store's;
-    /// the sequential ones' is the transaction journal, 2.2.2). The activation, the statements' own-file arms
+    /// the sequential ones' is the transaction journal). The activation, the statements' own-file arms
     /// and the EC binding read this list.</summary>
     public List<FileModel> Files { get; } = [];
 

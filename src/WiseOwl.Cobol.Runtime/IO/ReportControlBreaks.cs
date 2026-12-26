@@ -17,7 +17,7 @@ internal sealed class ReportControlBreaks(CobolReport report)
 
     /// <summary>One CONTROL operand (ISO §2023:13.18.16): FINAL or a data item reached through generated get/set
     /// delegates over the program's typed storage. The character image is what §2023:13.18.16.4 GR3's prior control
-    /// saves and restores (representation-faithful for every category); whether two images are EQUAL is the
+    /// saves and restores (representation-faithful for every category); whether two images are equal is the
     /// program's own comparison, <see cref="Equal"/>.</summary>
     private sealed class ControlEntry(bool isFinal, Func<string> get, Action<string> set, Func<string, string, bool>? equal)
     {
@@ -99,10 +99,10 @@ internal sealed class ReportControlBreaks(CobolReport report)
         finally { _footingPhaseCurrent = null; }
     }
 
-    /// <summary>The one SAVE-CURRENT / STORE-PRIOR STEP, a control break's (§2023:13.18.16.4 GR4a: "the current contents of
+    /// <summary>The one save-current / store-prior step, a control break's (§2023:13.18.16.4 GR4a: "the current contents of
     /// control data items are saved and the corresponding prior controls are stored in the control data items before any
     /// control footing is printed") and TERMINATE's GR3a (§2023:14.9.46.4). It is two passes: every control's current value is
-    /// saved FIRST, then every prior is stored. Two controls may "refer to the same physical data item or to overlapping
+    /// saved first, then every prior is stored. Two controls may "refer to the same physical data item or to overlapping
     /// data items" (§2023:13.18.16.3 SR6), so a prior stored into the shared bytes before the next control's current is read
     /// would corrupt that control's saved value and, at the restore, the program's own item. Returns the
     /// saved current values, major → minor, for the restore.</summary>
@@ -115,7 +115,7 @@ internal sealed class ReportControlBreaks(CobolReport report)
         return current;
     }
 
-    /// <summary>The most-major control level whose CURRENT value differs from its prior (§2023:13.18.16.4 GR3,
+    /// <summary>The most-major control level whose current value differs from its prior (§2023:13.18.16.4 GR3,
     /// tested major→minor, the first change wins; FINAL never breaks mid-report, GR2), by the program's own
     /// comparison (<see cref="ControlEntry.ChangedFrom"/>). Null when no break.</summary>
     internal int? DetectBreakLevel()

@@ -11,10 +11,7 @@ namespace WiseOwl.Cobol.Frontend.Cst;
 /// <see cref="ClauseCardinalities.ByClauseContext"/> how often and in what order its elements are written,
 /// <see cref="ClosedFormats.ByContext"/> which words are none of its elements, and <see cref="ParagraphPeriods.ByContext"/>
 /// where its separator periods go. Each row references the format here, so a format is named, and cited at every edition,
-/// one way by all three. Until each table carried its own copy, and the copies disagreed: at <c>--std 85</c> a repeated
-/// file description clause cited "ANSI X3.23-1985" while the unrecognized clause of the same entry cited
-/// <c>§1985:VII.3.2.2</c>, and the identification division was "identification division" in one table and
-/// "IDENTIFICATION DIVISION" in the other.
+/// one way by all three: a copy per table could drift apart.
 ///
 /// <para>A sealed class with a private constructor, so the formats below are the only ones there are: no table can
 /// construct its own copy of a format another table already names (<c>GeneralFormatDriftTests</c> holds every row to a
@@ -44,7 +41,7 @@ public sealed class GeneralFormat
     public string Clause2023 { get; }
 
     /// <summary>The general format's subclause in ISO/IEC 1989:2002 (<c>§2002:13.14.1</c>), which a diagnostic at COBOL-2002
-    /// cites (it cited the 2023 subclause).</summary>
+    /// cites.</summary>
     public string Clause2002 { get; }
 
     /// <summary>The general format's subclause in ISO/IEC 1989:2014 (<c>§2014:13.16.1</c>).</summary>
@@ -54,12 +51,12 @@ public sealed class GeneralFormat
     /// "… is not a clause of the {Subject}" and for the subject a screen's message opens with.</summary>
     public string Subject { get; }
 
-    /// <summary>"clause" or "paragraph": what the format's list is a list OF. The §2023:12.3.2 and §2023:11.2.1 formats list
+    /// <summary>"clause" or "paragraph": what the format's list is a list of. The §2023:12.3.2 and §2023:11.2.1 formats list
     /// paragraphs, and a diagnostic that called a paragraph a "clause" would send the reader to the wrong subclause.</summary>
     public string Noun { get; }
 
     /// <summary>"Format 1 " where the subclause prints several formats and only one carries the list; the empty string
-    /// where it prints one. Written WITH its trailing space so a message reads "§2023:13.16.2 Format 1 general format" or
+    /// where it prints one. Written with its trailing space so a message reads "§2023:13.16.2 Format 1 general format" or
     /// "§2023:13.4.5.2 general format" with no second template.</summary>
     public string FormatLabel { get; }
 

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// about to screen is the targeted edition's language at all (<see cref="RefuseIfUnavailable"/>, <see cref="UsageRefused"/>).
 /// Two copies of the mapping would let the binder stand down for a construct the pass never reports, or screen one it
 /// does.</para>
-/// <para>the gate first and alone. Below the edition that introduced a national or boolean
+/// <para>The gate first and alone. Below the edition that introduced a national or boolean
 /// PICTURE, the floating-point edited PICTURE or a 2002 usage, the entry is no data description of the targeted edition:
 /// COBOL-85's PICTURE symbols (§1985:VI.5.9.3 SR2) and its USAGE clause (§1985:VI.5.14.2) have none of them. The one fault
 /// is the introduction gate's COBOL0900, so the rules of the edition that introduced the construct (§2023:13.16.3 SR8 and

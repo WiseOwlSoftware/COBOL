@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// RELATIVE KEY: <c>SubscriptedClauseOperand.IdentifiedAtReference</c>), a subscript that is not a literal is evaluated then, so
 /// the place built from these positions reads its subscript where the statement stores into or reads the item (§2002:14.5.4)
 /// and is range-tested there (EC-BOUND-SUBSCRIPT, §2002:8.4.1.2.3 GR2). Empty for an operand written without a subscript.
-/// <para>A position READ at run time is bound twice. The clause's data-phase pass reads it, which screens it (§2002:8.4.1.2.2) and
+/// <para>A position that is read at run time is bound twice. The clause's data-phase pass reads it, which screens it (§2002:8.4.1.2.2) and
 /// lets the clause's own rules ask its arity; but a position reads its data item through the item's access path, and a later data-phase
 /// pass may still move the item's record into a storage cell (a BY REFERENCE argument, an ADDRESS OF target, a BASED record:
 /// <c>PtrBindBasedAndAddressablesPass</c>), so the procedure phase reads the subscripts again over the settled storage
@@ -26,7 +26,7 @@ public sealed class ClauseOccurrence
 
     private ClauseOccurrence(int arity) => Arity = arity;
 
-    /// <summary>An occurrence the data phase cannot READ: a subscript the direct walk cannot read (a function, a division, a power:
+    /// <summary>An occurrence the data phase cannot read: a subscript the direct walk cannot read (a function, a division, a power:
     /// the §2023:15.4 temporary) or one that reads an item of a record held in a storage cell needs the statement machinery the
     /// procedure phase holds. Its <paramref name="arity"/> (the subscripts written) and <paramref name="writtenSubscripts"/> are known, so the clause's own rules ask it; its
     /// positions are bound when the procedure phase begins (<see cref="Rebind"/>), and reading them before throws.</summary>

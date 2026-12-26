@@ -18,9 +18,8 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// <remarks>
 /// <para><b>Colors.</b> COBOL numbers the colors black 0, blue 1, green 2, cyan 3, red 4, magenta 5, brown or yellow 6 and
 /// white 7 (§2023:9.2.7); ECMA-48 numbers them black, red, green, yellow, blue, magenta, cyan, white. A color outside
-/// 0 to 7 is the device's default (SGR 39, 49; row I5 of the design's section 2.14). Without color (row I6) no color is
-/// written and the other attributes stay.</para>
-/// <para><b>Characters wider or narrower than a cell (section 5.6, row I11).</b> A position of the virtual screen is one
+/// 0 to 7 is the device's default (SGR 39, 49). Without color no color is written and the other attributes stay.</para>
+/// <para><b>Characters wider or narrower than a cell.</b> A position of the virtual screen is one
 /// character; a device shows a character of East Asian width W or F in two cells and a combining character in none
 /// (<see cref="ScreenCellWidth"/>). The writer lays out each run of the screen by itself (<see cref="VirtualScreen.BeginsRun"/>:
 /// what one statement put for one field, or one clearing): the run begins at its own column and takes exactly its count of
@@ -53,7 +52,7 @@ internal sealed class VtWriter
     private VirtualScreen? _presented;
     private bool _drawn;
 
-    /// <summary>A writer to <paramref name="output"/>; <paramref name="color"/> false leaves the colors out (row I6).</summary>
+    /// <summary>A writer to <paramref name="output"/>; <paramref name="color"/> false leaves the colors out.</summary>
     public VtWriter(TextWriter output, bool color)
     {
         _output = output;

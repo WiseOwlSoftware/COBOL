@@ -17,9 +17,7 @@ internal static class OperandClass
     /// this is a view of <see cref="CandidateClasses"/>, not a second classifier. "The class of this operand"
     /// is the right question only for an operand that has one; a figurative constant does not (§2023:8.3.3.6.4 GR4,
     /// ZERO is "the numeric value '0' … or … the character '0' … DEPENDING ON CONTEXT"). Modelling the answer as
-    /// a SET and reading the singleton off it keeps both questions on one table
-    /// (<c>feedback_model_the_rule_shape_not_one_case</c>); the previous scalar-only shape is why a figurative
-    /// had to fall out of the screen entirely as "not statically decidable".
+    /// a set and reading the singleton off it keeps both questions on one table.
     /// <para>The two arms below are one table, not two. Everything except a figurative constant and an ALL
     /// literal reaches <see cref="CandidateClasses"/>'s own <c>_ =&gt; ClassOf1(op)</c> arm, so calling
     /// <see cref="ClassOf1"/> directly for those shapes is the same lookup with the one-element array elided:
@@ -38,17 +36,11 @@ internal static class OperandClass
     /// the figurative constant ZERO …", so an operand is admissible in an arithmetic-expression position iff its
     /// class is (or, for a figurative, may be) NUMERIC.
     /// <para>
-    /// Before this, that question was answered by four independent mechanisms: <c>ArithmeticOperandScreen</c>'s private
-    /// <c>NonNumericOperandKind</c> category switch (which had no index-data-item arm, so
-    /// <c>COMPUTE N = IDX + 1</c> compiled clean under strict and returned the occurrence number), its
-    /// <c>BindPrimary</c> <c>ResultCategory</c> test (which folds §2023:15.2 GR6's INDEX functions into numeric),
-    /// the receiving-side <c>ScreenResultant</c> (which did have the index arm), and this table, which nothing in
-    /// the arithmetic funnel used. Expressing the rule over <see cref="CandidateClasses"/> closes the index hole,
-    /// the pointer/object hole and the bit/national-group hole in one stroke, and preserves the owner
-    /// decision on numeric-edited by construction (Table 2 puts category numeric-edited in class alphanumeric,
-    /// which this table reports as <see cref="Table2Class.NumericEditedDeEditing"/>, never Numeric).
+    /// Expressing the rule over <see cref="CandidateClasses"/> covers the index, pointer, object and bit/national-group
+    /// operands in one place. A numeric-edited item is refused by construction (Table 2 puts category numeric-edited in
+    /// class alphanumeric, which this table reports as <see cref="Table2Class.NumericEditedDeEditing"/>, never Numeric).
     /// </para>
-    /// <para>An empty candidate set means "not statically decidable", and fails OPEN: the screen exists to reject
+    /// <para>An empty candidate set means "not statically decidable", and fails open: the screen exists to reject
     /// what the standard names, never to reject what this compiler cannot classify.</para></summary>
     public static bool IsArithmeticOperandClass(BoundOperand op) =>
         CandidateClasses(op) is var set && (set.Length == 0 || set.Contains(Table2Class.Numeric));
@@ -95,7 +87,7 @@ internal static class OperandClass
     /// alphanumeric character value." GR4 (Format 1) then makes ZERO the exceptional one: it "represents the
     /// numeric value '0', one or more of the boolean character '0', or one or more of the character '0' in the
     /// computer's runtime coded character set, depending on context." GR5/GR6/GR7/GR8 give SPACE, HIGH-VALUE,
-    /// LOW-VALUE and QUOTE a CHARACTER reading only, none of them names a numeric or boolean value.
+    /// LOW-VALUE and QUOTE a character reading only, none of them names a numeric or boolean value.
     /// </para>
     /// <para>
     /// So the asymmetry is the point, and it is what a scalar column could not express: <b>ZERO is admissible
@@ -106,9 +98,8 @@ internal static class OperandClass
     /// </para>
     /// <para>
     /// <c>ALL literal-1</c> is not class-neutral and is deliberately screened here: SR1a's "without the ALL
-    /// phrase" bars even <c>ALL "5"</c> from a numeric position, so it carries its literal's own class. Before
-    /// this, <c>FUNCTION ABS(ALL "5")</c> compiled clean and aborted at run time on <c>bound operand
-    /// 'BoundAllLiteral'</c>: the wrong-stage family again, on source the standard rejects.
+    /// phrase" bars even <c>ALL "5"</c> from a numeric position, so it carries its literal's own class and
+    /// <c>FUNCTION ABS(ALL "5")</c> is refused at compile time.
     /// </para>
     /// </remarks>
     public static Table2Class[] CandidateClasses(BoundOperand op) => op switch
@@ -117,7 +108,7 @@ internal static class OperandClass
         // '0'; GR1 makes that character national in a national context. Four candidates, and the context picks.
         BoundFigurative { Kind: 'Z' } =>
             [Table2Class.Numeric, Table2Class.Alphanumeric, Table2Class.National, Table2Class.Boolean],
-        // GR5/GR6/GR7/GR8: SPACE, HIGH-VALUE, LOW-VALUE, QUOTE are CHARACTER values, alphanumeric by GR1 or
+        // GR5/GR6/GR7/GR8: SPACE, HIGH-VALUE, LOW-VALUE, QUOTE are character values, alphanumeric by GR1 or
         // national in a national context. Never numeric, never boolean.
         BoundFigurative { Kind: 'S' or 'H' or 'L' or 'Q' } => [Table2Class.Alphanumeric, Table2Class.National],
         // NULL is not a figurative constant: §2023:8.3.3.6.2 lists Formats 1-7 and NULL is none of them. It is the predefined address (§2023:8.4.3.10.1, class pointer) / object reference (§2023:8.4.3.7), an
@@ -135,12 +126,9 @@ internal static class OperandClass
     /// <see cref="ClassOf"/>, now reached through <see cref="CandidateClasses"/> so there is one table.</summary>
     private static Table2Class? ClassOf1(BoundOperand op) => op switch
     {
-        // A literal has a category, and this ignored it, the PB1 trap, sprung a second time and caught by the
-        // corpus, not by reading. `BoundStringLiteral` carries `Category` (Alphanumeric by default, but National
-        // for N"…" and BOOLEAN for B"…"), and returning a flat Alphanumeric made the brand-new §2023:15.45.3 AR1
-        // boolean screen reject `FUNCTION INTEGER-OF-BOOLEAN(B"00000101")`, legal source, written in
-        // `conformance:cases/15.2-Types-of-functions/intrinsics_boolean_conv` and in a spec-derived unit test. A screen is only as good as its
-        // classifier, and a classifier that flattens a category is how a correct rule rejects a correct program.
+        // A literal has a category: `BoundStringLiteral` carries `Category` (Alphanumeric by default, but National
+        // for N"…" and BOOLEAN for B"…"). Returning a flat Alphanumeric would make the §2023:15.45.3 AR1
+        // boolean screen reject the legal `FUNCTION INTEGER-OF-BOOLEAN(B"00000101")`.
         BoundStringLiteral { IsRefused: true } => null,   // a literal its edition gate refuses
         BoundStringLiteral sl => ItemClass.ClassOfCategory(sl.Category) ?? Table2Class.Alphanumeric,
         BoundNumericLiteral => Table2Class.Numeric,
@@ -149,13 +137,13 @@ internal static class OperandClass
         // intrinsic contributes the class of its result category, resolved through the same
         // type the binder gave the call (BoundIntrinsicCall.ResultType): §2023:15.2 GR6
         // makes MAX/MIN over index arguments an INDEX function ("these are of the class and category index"),
-        // and the storage model's ResultCategory folds Index into Numeric, so reading the category alone let
-        // FUNCTION SQRT(FUNCTION MAX(IX1 IX2)) pass a class-numeric screen (GR-15.2-6 / AR-15.3-10).
+        // and the storage model's ResultCategory folds Index into Numeric, so reading the category alone would let
+        // FUNCTION SQRT(FUNCTION MAX(IX1 IX2)) pass a class-numeric screen.
         BoundComputedOperand { Expr: BoundIntrinsicCall ic } =>
             ic.ResultType is IntrinsicType.Index
                 ? Table2Class.Index : ItemClass.ClassOfCategory(ic.ResultCategory),
         // An index-name operand: class index (§2023:8.5.2.1 Table 2), which no §15 argument rule
-        // admits, BEFORE the generic computed arm, whose is-numeric answer let `FUNCTION INTEGER(IX)`
+        // admits. This arm comes before the generic computed arm, whose is-numeric answer would let `FUNCTION INTEGER(IX)`
         // compute the occurrence number silently.
         BoundComputedOperand { Expr: BoundIndexRef } => Table2Class.Index,
         BoundComputedOperand => Table2Class.Numeric,
@@ -166,12 +154,9 @@ internal static class OperandClass
 
     /// <summary>The ISO §2023:8.5.2.1 class of a place spelled for a diagnostic that names why an operand was refused:
     /// <see cref="ClassOfPlace"/>'s answer through <see cref="Name"/>, so a message never states a class of its own.
-    /// <para>One rule, one place. <c>ArithmeticOperandScreen.NonNumericOperandKind</c> spelled the class
-    /// itself, <c>"group item … (class alphanumeric, ISO §2023:8.5)"</c> for every group and <c>"class alphanumeric"</c>
-    /// for every reference-modified operand, so a <c>GROUP-USAGE BIT</c> group (class boolean, §2023:8.5.2.5 GR3), a
+    /// <para>One rule, one place: a <c>GROUP-USAGE BIT</c> group (class boolean, §2023:8.5.2.5 GR3), a
     /// <c>GROUP-USAGE NATIONAL</c> group (class national, §2023:8.5.2.10 GR3) and a reference-modified national item
-    /// (class national, §2023:8.4.3.3.4 GR6 b)/c)) were each told they were alphanumeric while LENGTH, MOVE and the
-    /// class screen itself read them correctly.</para>
+    /// (class national, §2023:8.4.3.3.4 GR6 b)/c)) are named for the class they have, never as alphanumeric.</para>
     /// <para>The one place this differs from <see cref="ItemClass.ClassOfItem"/> is the strongly-typed group, and it is
     /// a reading, not a fork: §2023:8.5.2.1, "Both the class and the category of a strongly-typed group item are the
     /// type-name specified in the TYPE clause", while <see cref="ItemClass.ClassOfItem"/> answers ALPHANUMERIC for it on
@@ -181,7 +166,7 @@ internal static class OperandClass
     /// <para>Three overloads, one reading: a caller holding a <see cref="Place"/>, a
     /// resolved <see cref="DataItem"/> (a procedure-header formal) or an operand whose class its screen already
     /// computed asks this family, never <see cref="Name"/> over <see cref="ItemClass.ClassOfItem"/>, that pair states
-    /// "alphanumeric" for a strongly-typed group outside a function argument (<c>ClassSpellingDriftTests</c>).</para></summary>
+    /// "alphanumeric" for a strongly-typed group outside a function argument (<c>StrongGroupClassNameTests</c>).</para></summary>
     internal static string ClassNameOf(Place p) =>
         (p.DenotedItem is not null ? StrongGroupClassName(p.Item) : null)
             ?? (ClassOfPlace(p) is { } cls ? Name(cls) : "unknown");
@@ -196,12 +181,12 @@ internal static class OperandClass
     internal static string ClassNameOf(BoundOperand op, Table2Class cls) =>
         (StrongGroupOf(op) is { } group ? StrongGroupClassName(group) : null) ?? Name(cls);
 
-    /// <summary>"OF THE SAME CLASS" For two operands outside a function argument: the identity a
+    /// <summary>"Of the same class" for two operands outside a function argument: the identity a
     /// pair rule worded in CLASS asks (§2023:14.9.13.3 SR4's range-expression, "The two operands in a range-expression
     /// shall be of the same class"). <paramref name="ca"/> and <paramref name="cb"/> are the lattice's answers
     /// (<see cref="ClassOf"/>, projected through <see cref="ItemClass.TableTwoClass"/> where the rule says class), and they
     /// are not enough: for a strongly-typed group the lattice answers ALPHANUMERIC (§2023:15.3 AR2's reading of a
-    /// function argument) while §2023:8.5.2.1 makes its class the type-name, so comparing the answers called a strongly
+    /// function argument) while §2023:8.5.2.1 makes its class the type-name, so comparing the answers would call a strongly
     /// typed group "the same class" as any alphanumeric item and as a strongly-typed group of another type. A
     /// strongly-typed group is of the class of another operand only when that operand is a strongly-typed group of
     /// the same type (§2023:8.5.3.3; the type identity the relation checkpoint asks too).</summary>
@@ -213,7 +198,7 @@ internal static class OperandClass
             _ => false,
         };
 
-    /// <summary>"OF THE SAME CLASS" When an end can present more than one CLASS: a figurative constant
+    /// <summary>"Of the same class" when an end can present more than one class: a figurative constant
     /// (§2023:14.9.13.3 SR4; §1985:VI.6.13.3 SR4). <see cref="ClassOf"/> abstains for such an operand, and a screen that
     /// skips its same-class test on an abstention lets <c>SPACE THRU 9</c> through though no class SPACE can present is
     /// numeric: SPACE, QUOTE, HIGH-VALUE and LOW-VALUE represent character values, alphanumeric (national in a national
@@ -248,13 +233,10 @@ internal static class OperandClass
 
     /// <summary>Every lattice member whose §2023:8.5.2.1 Table-2 CLASS is one of <paramref name="classes"/>, in the
     /// rule's own wording order with each class's refinements following it: how a CLASS-worded §15 argument rule
-    /// states its admissible set, so a refined member is admitted BY ITS CLASS and never by being remembered in
+    /// states its admissible set, so a refined member is admitted by its class and never by being remembered in
     /// the list.</summary>
-    /// <remarks>the literal lists it replaces were the hand-maintained form of <see cref="ItemClass.TableTwoClass"/>.
-    /// The AlphabeticAlphanumericOrNational,
-    /// Concat, Numeric, Integer and Boolean arms each spelled out which refined members their class admits, so the NEXT refined
-    /// member would have to be remembered at five sites plus <see cref="IntrinsicArgumentRules.CrossViolation"/>, and the sixth site
-    /// had already been forgotten. A CATEGORY-worded rule is not a set here at all: it is a class set plus the
+    /// <remarks>The members are derived through <see cref="ItemClass.TableTwoClass"/>, so a refined member added later is
+    /// admitted by every rule of its class. A category-worded rule is not a set here at all: it is a class set plus the
     /// <see cref="ArgPredicateKind.CharacterCategory"/> predicate, because the class column cannot
     /// derive a category set.</remarks>
     internal static Table2Class[] ByClass(params Table2Class[] classes) =>
@@ -285,37 +267,27 @@ internal static class OperandClass
     /// <summary>
     /// ISO §2023:8.5.2.1: the data category of a bound operand, TOTAL over the statically categorized
     /// shapes the one definition; <c>IntrinsicBinder</c> reads it from here rather
-    /// than keeping its own copy (<c>feedback_one_rule_one_place</c>), and so does
+    /// than keeping its own copy, and so does
     /// <see cref="CollatingSelection.OperandCategory"/>, the comparison/collation face of the same question.
-    /// <para>It was written down twice, and the second copy dropped three shapes.
-    /// <c>CollatingSelection.OperandCategory</c> carried its own switch that answered NULL for a
-    /// <c>BoundComputedOperand</c>, for a numeric-result <c>BoundIntrinsicCall</c> and for a
-    /// <c>BoundBoolOperand</c>, and <see cref="CollatingSelection.ForComparison"/> reads a null as the
-    /// ALPHANUMERIC arm, so an EVALUATE THROUGH range with arithmetic-expression ends (§2023:14.9.13.2's
-    /// arithmetic-expression-3/-4, numeric by §2023:8.8.1.1) classified ALPHANUMERIC and slipped past §2023:14.9.13.3
-    /// SR3's class screen: <c>EVALUATE N WHEN A + 1 THRU B + 2 IN AL</c> compiled clean and was evaluated as a
-    /// STRING range under AL (measured). One reader now, so a shape added here is seen by both faces.</para>
+    /// <para>There is one reader, so a shape added here is seen by both faces. The shapes matter:
+    /// <see cref="CollatingSelection.ForComparison"/> reads a null as the ALPHANUMERIC arm, so an EVALUATE THROUGH range
+    /// with arithmetic-expression ends (§2023:14.9.13.2's arithmetic-expression-3/-4, numeric by §2023:8.8.1.1) that
+    /// answered null would get past §2023:14.9.13.3 SR3's class screen.</para>
     /// A categorized literal (plain or ALL,
     /// §2023:8.3.3.6.4 GR9 gives an ALL literal its literal's category), a field reference, a nested intrinsic's own
     /// result category, or numeric for a computed arithmetic expression; null only for the genuinely
     /// context-dependent shapes (figuratives, §2023:8.3.3.6.4 GR1/GR4; error operands).
     /// <para>
-    /// A ref-mod view takes §2023:8.4.3.3.4 GR6's rewrites through the one reader (<see cref="RefModPlace.CategoryOf"/>).
-    /// An earlier revision read the inner item's category while its own comment cited GR6, GR6c rewrites a
-    /// numeric view to class-and-category ALPHANUMERIC, so <c>FUNCTION MAX(N9(1:1) "A")</c> is a uniform
-    /// alphanumeric list (§2023:15.59.3 AR2) whose answer is "A" by the §2023:8.8.4.2.7 relation, and the skipped rewrite
-    /// sent it down the numeric row, where it answered 0 (measured). One citation, two behaviors: the code now
-    /// implements the clause it names.
+    /// A ref-mod view takes §2023:8.4.3.3.4 GR6's rewrites through the one reader (<see cref="RefModPlace.CategoryOf"/>):
+    /// GR6c rewrites a numeric view to class-and-category ALPHANUMERIC, so <c>FUNCTION MAX(N9(1:1) "A")</c> is a uniform
+    /// alphanumeric list (§2023:15.59.3 AR2) whose answer is "A" by the §2023:8.8.4.2.7 relation.
     /// </para>
     /// <para>
-    /// A GROUP answers its §2023:8.5.2.1 CLASS ("an alphanumeric group item has class and category alphanumeric")
-    /// NOT null. The former null was defended as "the honest answer", and its own analysis refuted that: a group
-    /// with no GROUP-USAGE clause that is not strongly typed is an alphanumeric group item (§2023:13.18.29.4 GR3), a
-    /// fixed, statically-known category that null mis-reported as unknowable. The cost was measured twice:
-    /// <c>FUNCTION MAX(G1 G2)</c> resolved its TYPE through the numeric row while <c>IsStringOperand</c> chose the string
-    /// body, and the two halves of one decision disagreeing crashed at run time ("no numeric render recipe",
-        /// the shape both sites' comments warn about); and <c>DISPLAY-OF(group)</c> sailed past the
-    /// §2023:15.26.3 AR1 class-national screen. A bit or national group never reaches the Alphanumeric fallback: it
+    /// A group answers its §2023:8.5.2.1 class ("an alphanumeric group item has class and category alphanumeric"),
+    /// not null: a group with no GROUP-USAGE clause that is not strongly typed is an alphanumeric group item
+    /// (§2023:13.18.29.4 GR3), a fixed, statically known category. A null answer would make
+    /// <c>FUNCTION MAX(G1 G2)</c> take the numeric row of its result type while its body compares strings, and would
+    /// let <c>DISPLAY-OF(group)</c> past the §2023:15.26.3 AR1 class-national screen. A bit or national group never reaches the Alphanumeric fallback: it
     /// answers its as-if picture's category through <c>OperandPic</c> (§2023:13.18.29.4 GR1b/GR2b). A strongly-typed
     /// group does reach it, though its class is its type-name (§2023:8.5.2.1): Alphanumeric is §2023:15.3 AR2's reading
     /// of it as an argument ("treated as though they were of class and category alphanumeric"), and the relation
@@ -332,14 +304,14 @@ internal static class OperandClass
         BoundFieldOperand { Place: RefModPlace rmp } => rmp.Category,
         // A table(ALL) argument is its element as a static classifier sees it (TableAllPlace's own contract): `NE (ALL) (3:1)` is a
         // TableAllPlace over the reference-modified element, and reading the decorator's Item answered the numeric item's category
-        // where §2023:8.4.3.3.4 GR6c makes the view alphanumeric, so `FUNCTION MAX (NE (ALL) (3:1))` typed NUMERIC while
-        // `MAX (NE (1) (3:1) NE (2) (3:1))` typed alphanumeric (the COBOL-85 placement screen asks the type).
+        // where §2023:8.4.3.3.4 GR6c makes the view alphanumeric, so `FUNCTION MAX (NE (ALL) (3:1))` would type NUMERIC while
+        // `MAX (NE (1) (3:1) NE (2) (3:1))` types alphanumeric (the COBOL-85 placement screen asks the type).
         BoundFieldOperand { Place: TableAllPlace all } => OperandCategory(new BoundFieldOperand(all.Element)),
         // The one reader: a bit / national group answers its as-if picture's category (§2023:13.18.29.4
         // GR1a/GR2a), an alphanumeric group ALPHANUMERIC (§2023:8.5.2.1), an elementary item its own.
         // Through <c>DataItem.OperandPic</c>, never <c>Pic</c> guarded by <c>IsGroup</c>. The
-        // guarded pair spells out exactly what OperandPic (<c>Pic ?? AsIfPic</c>) already is, the same two
-        // spellings of one reading that D20 keeps out of the renderer, and the ONLY part that is not
+        // guarded pair spells out exactly what OperandPic (<c>Pic ?? AsIfPic</c>) already is, two
+        // spellings of one reading, and the only part that is not
         // OperandPic's is the alphanumeric-group fallback, which is §2023:8.5.2.1's own answer for the item whose
         // OperandPic is null because it is an ordinary group (an elementary PICTURE-less usage, INDEX, keeps
         // its honest null).
@@ -362,15 +334,13 @@ internal static class OperandClass
     internal static Table2Class? ClassOfPlace(Place p)
     {
         // ISO §2023:8.4.3.3.4 GR6: the unique data item reference modification creates has the same class and
-        // category as identifier-1 except for the three lettered rewrites. This said "class alphanumeric,
-        // always", on the authority of a clause number that does not exist (the old text cited "8.4.2.4";
-        // cite.py --check reports no such clause). The rule now lives in one
-        // place; a ref-modified boolean item is class BOOLEAN and a ref-modified national item class NATIONAL.
+        // category as identifier-1 except for the three lettered rewrites, so a ref-modified boolean item is class
+        // BOOLEAN and a ref-modified national item class NATIONAL.
         // A table(ALL) argument is its element as a static classifier sees it (TableAllPlace's own contract):
         // `N-EL (ALL) (1:1)` is a TableAllPlace over the reference-modified element, and testing only `p is RefModPlace`
         // fell to the decorator's Item, the numeric element, where §1985:IV.4.3.8.4.4 GR3a applies the reference-modifier
         // to each implicitly specified element and GR5 makes each class and category alphanumeric (§2023:8.4.3.3.4 GR6
-        // the same). OperandCategory already peels it, so the two readers of one class now agree.
+        // the same). OperandCategory peels it too, so the two readers of one class agree.
         if (p is TableAllPlace all)
             return ClassOfPlace(all.Element);
         // A ref-modded GROUP is an elementary alphanumeric item (GR6). A ref-modded ALPHABETIC item stays class
@@ -398,16 +368,14 @@ internal static class OperandClass
         // yield an integer value" (HIGHEST-ALGEBRAIC of a numeric-edited item folds to 999).
         BoundNumericLiteral { FunctionType: { } ft } => ft is IntrinsicType.Integer,
         BoundNumericLiteral n => WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm(n.Text),
-        // The one §2023:5.5 2)b)2. Primitive. This arm read the scale alone
-        // (`{ Category: Numeric, Scale: <= 0, Usage: not Index }`) and a floating-point item is PICTURE-less, so
-        // PicInfo.FloatItem gives it Scale 0 and it answered TRUE: `PERFORM … F TIMES` over a COMP-2 holding 3.7
-        // iterated three times with no diagnostic (§2023:14.9.28.3 SR2), and every all-integer-arguments result row
-        // selected INTEGER for a floating-point argument. The missing "fixed-point" conjunct now lives in
-        // PicInfo.IsIntegerDescription, which the §2023:15.3 type-6 argument screen reads as its complement.
+        // The one §2023:5.5 2)b)2. primitive, PicInfo.IsIntegerDescription, which the §2023:15.3 type-6 argument
+        // screen reads as its complement. Scale alone is not enough: a floating-point item is PICTURE-less, so
+        // PicInfo.FloatItem gives it Scale 0, and `PERFORM … F TIMES` over a COMP-2 holding 3.7 would iterate
+        // with no diagnostic (§2023:14.9.28.3 SR2).
         // A reference-modified operand is never one: the unique data item it creates takes "class and
         // category national if the usage is national; otherwise ... alphanumeric" for a numeric base (§2023:8.4.3.3.4 GR6;
         // RefModPlace.CategoryOf rewrites numeric away in both directions), so reading the base item's PICTURE through
-        // the reference modification let `PERFORM N2 (1:1) TIMES` and SEND's `WITH I9 (1:1)` pass as integer items.
+        // the reference modification would let `PERFORM N2 (1:1) TIMES` and SEND's `WITH I9 (1:1)` pass as integer items.
         BoundFieldOperand { Place: RefModPlace } => false,
         BoundFieldOperand { Place.Item: { IsGroup: false } item } =>
             item.Pic is { IsIntegerDescription: true },
@@ -437,8 +405,7 @@ internal static class OperandClass
     /// "shall reference an integer data item", SR4 c) / SR5 c) "shall be a … integer"). The varying-phrase's
     /// FROM/BY operands are bound as <see cref="BoundExpr"/>, so this reduces the shapes that slot can hold to
     /// their <see cref="BoundOperand"/> twins and asks <see cref="IsIntegerOperand(BoundOperand)"/>: it does not
-    /// restate the test. A hand-written second copy is how one of two arms rots (feedback two_arm_dispatch):
-    /// the §2023:5.5 2)b) primitive stays in exactly one place. A leading sign is part of the numeric literal for this
+    /// restate the test, so the §2023:5.5 2)b) primitive stays in exactly one place. A leading sign is part of the numeric literal for this
     /// purpose (§2023:8.3.3.3.2 SR2), so <see cref="BoundNegate"/> asks its operand.</summary>
     public static bool IsIntegerOperand(BoundExpr e) => e switch
     {

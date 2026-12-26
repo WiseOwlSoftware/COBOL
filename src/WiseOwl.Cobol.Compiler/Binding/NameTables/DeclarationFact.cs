@@ -87,7 +87,7 @@ internal readonly record struct DeclarationFact(
     DeclarationKind Kind, string? TypeName = null, bool DeclarationRefused = false, int Depth = 0, string? Spelling = null,
     string? Report = null, int Line = 0, ReportEntryFormat? ReportFormat = null)
 {
-    /// <summary>The one wording of what <paramref name="name"/> IS, completing a sentence whose subject
+    /// <summary>The one wording of what <paramref name="name"/> is, completing a sentence whose subject
     /// is the reference as <paramref name="written"/>: "'T' is declared as a type-name …". Every site that refuses a
     /// reference for naming no data item says this rather than "not defined", which would send the user hunting a
     /// declaration that is right there. Its citations are <paramref name="edition"/>'s own (<see cref="ClassPhrase"/>).</summary>
@@ -130,7 +130,7 @@ internal readonly record struct DeclarationFact(
 
     /// <summary>What a declaration of a class of §1985:X.1.3.8.2 GR1's name set is, as a noun phrase: the one wording of
     /// <see cref="DeclaredAs"/> ("is declared as …, not as a data item"), of the condition-only position's refusal of a
-    /// condition-name a nearer declaration of the class hides (<c>NameResolution.HiddenConditionText</c>, ISO §2023:8.4.6.2.1 GR3a)
+    /// condition-name a nearer declaration of the class hides (<c>ConditionBinder.HidingClassPhrase</c>, ISO §2023:8.4.6.2.1 GR3a)
     /// and of a report verb's refusal of a report-name one hides (<see cref="Placed"/>). The clause it names is the
     /// one of the edition the program is compiled at (<see cref="EditionInfo.Cite"/>): COBOL-85 has its own index-name,
     /// file control, communication description and report description clauses, and no

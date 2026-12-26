@@ -55,8 +55,7 @@ public sealed class RepositoryEntry
 }
 
 /// <summary>The answer of a <see cref="RepositoryLocator"/> lookup: the entry, or none with the reason a file beside the
-/// lookup's name was no answer. A reason is a plain miss's absence: a directory with no file that could carry the name has
-/// none.</summary>
+/// lookup's name was no answer. A plain miss, in a directory with no file that could carry the name, has no reason.</summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public sealed class RepositoryFind
 {
@@ -73,7 +72,7 @@ public sealed class RepositoryFind
     public RepositoryEntry? Entry { get; }
 
     /// <summary>The path of a second, different assembly (another module version id) that publishes the same unit, or null.
-    /// Two such assemblies are a collision (§7.4): <see cref="Entry"/> is the first, in ordinal path order, and neither is an
+    /// Two such assemblies are a collision: <see cref="Entry"/> is the first, in ordinal path order, and neither is an
     /// answer a caller may use.</summary>
     public string? Collision { get; }
 
@@ -95,11 +94,11 @@ public sealed class RepositoryFind
 /// <summary>
 /// The one locator of a compiled unit in a repository directory, over
 /// <see cref="RepositoryIndex"/>: the run-time probe's way to a sibling module (<c>AppContext.BaseDirectory</c>, before it loads
-/// anything) and, from slice 7, the compiler's to a <c>--repository</c> directory.
+/// anything) and the compiler's to a <c>--repository</c> directory.
 /// <list type="number">
 ///   <item><b>The named file.</b> <c>&lt;externalized name&gt;.dll</c> in the directory is read first; when its
 ///     <c>Units</c> index lists the unit it is the answer and nothing else is read, so <c>PAY.dll</c> beside
-///     <c>PAY - Copy.dll</c> keeps working and a program whose name is its file's name costs one file read.</item>
+///     <c>PAY - Copy.dll</c> is no collision, and a program whose name is its file's name costs one file read.</item>
 ///   <item><b>The directory index</b>, only on a miss: every <c>*.dll</c> of the directory (files only, no recursion, no
 ///     reparse point, sorted ordinally), each read once per process and remembered by its path, length and last write time as
 ///     the rows of its index, so a program whose assembly is not named after it is found too. A file that is not a managed
@@ -109,19 +108,19 @@ public sealed class RepositoryFind
 /// The zero-length name is compared as every other: a class may be externalized so (§2023:11.3.3 SR1 admits a zero-length literal), and
 /// no unit of another kind can be, so none answers it.
 /// Two different assemblies (different module version ids) publishing one unit are a collision; identical copies are one
-/// entry. Reading throws nothing: an unreadable file is a reason or a skip (§2023:15.2, §2023:15.3).
+/// entry. Reading throws nothing: an unreadable file is a reason or a skip.
 /// <para>It is public for the same reason <see cref="RepositoryIndex"/> is (the compiler cannot see the runtime's internals) and
 /// is the compiler's and the probe's ABI, not an API for a hand-written caller.</para>
 /// </summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static class RepositoryLocator
 {
-    /// <summary>The largest file the locator reads (§2023:15.2): 256 MiB. A larger one is skipped.</summary>
+    /// <summary>The largest file the locator reads: 256 MiB. A larger one is skipped.</summary>
     public const long MaxFileBytes = 256L * 1024 * 1024;
 
     /// <summary>What reading one file of a directory established, by the file's path, length and last write time (a different
     /// length or time is another build of the file, and a build a caller proved gone is read again, <see cref="FindInFile"/>): the
-    /// file is read once per build, not once per lookup (§7.4, §16).
+    /// file is read once per build, not once per lookup.
     /// <paramref name="Problem"/> is the reason the file is no entry, in words, and <paramref name="Failure"/> the same as a
     /// typed outcome.</summary>
     private sealed record FileFacts(string Path, long Length, DateTime LastWriteUtc, string? Problem,
@@ -136,7 +135,7 @@ public static class RepositoryLocator
     private static readonly ConcurrentDictionary<string, FileFacts> Cache = new(StringComparer.Ordinal);
 
     /// <summary>Locate the unit of <paramref name="kind"/> whose externalized name is <paramref name="externalizedName"/>
-    /// (compared by the Annex C fold, <see cref="ExternalizedNames.Same"/>) in <paramref name="directory"/> (§7.4).</summary>
+    /// (compared by the Annex C fold, <see cref="ExternalizedNames.Same"/>) in <paramref name="directory"/>.</summary>
     /// <param name="directory">The repository directory.</param>
     /// <param name="kind">What the unit is.</param>
     /// <param name="externalizedName">The unit's externalized name.</param>
@@ -172,7 +171,7 @@ public static class RepositoryLocator
     }
 
     /// <summary>The <c>*.dll</c> files of <paramref name="directory"/> the directory index skips for exceeding
-    /// <see cref="MaxFileBytes"/> (§2023:15.2: the compiler's REPO-1 lists them), in ordinal path order.</summary>
+    /// <see cref="MaxFileBytes"/> (the compiler's REPO-1 lists them), in ordinal path order.</summary>
     /// <param name="directory">The repository directory.</param>
     public static IReadOnlyList<string> SkippedForSize(string directory) =>
         Listing(directory).Where(path => FactsOf(path) is { Length: > MaxFileBytes }).ToList();
@@ -278,8 +277,8 @@ public static class RepositoryLocator
     public static IReadOnlyList<RepositoryEntry> EntriesInFile(string path, string? excluding = null) =>
         !SameFile(path, excluding) && FactsOf(path) is { IsEntry: true } facts ? [.. facts.Units.Select(row => EntryOf(facts, row))] : [];
 
-    /// <summary>The assemblies of <paramref name="directory"/> that REFERENCE the assembly named <paramref name="assemblyName"/>,
-    /// read from each file's <c>AssemblyRef</c> table and nothing loaded (§2023:10.5's stale-expansion scan: the groups compiled against
+    /// <summary>The assemblies of <paramref name="directory"/> that reference the assembly named <paramref name="assemblyName"/>,
+    /// read from each file's <c>AssemblyRef</c> table and nothing loaded (the stale-expansion scan: the groups compiled against
     /// a superseded expansion), as full paths in ordinal order.</summary>
     /// <param name="directory">The repository directory.</param>
     /// <param name="assemblyName">The referenced assembly's simple name.</param>
@@ -319,7 +318,7 @@ public static class RepositoryLocator
         name.AsSpan().IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0 ? null
         : System.IO.Path.Combine(directory, name + ".dll");
 
-    /// <summary>The <c>*.dll</c> FILES directly in <paramref name="directory"/> (no recursion, no reparse point), sorted
+    /// <summary>The <c>*.dll</c> files directly in <paramref name="directory"/> (no recursion, no reparse point), sorted
     /// ordinally on the full path; none for a directory that is missing or unreadable.</summary>
     private static List<string> Listing(string directory)
     {
@@ -338,7 +337,7 @@ public static class RepositoryLocator
     }
 
     /// <summary>What <paramref name="path"/> is, or null when there is no such file or it is not a plain file (a reparse point
-    /// is no repository entry, §2023:15.2). The facts are read once per build of the file: an equal length and last write
+    /// is no repository entry). The facts are read once per build of the file: an equal length and last write
     /// time is taken as the same build, unless the cached facts are of <paramref name="replacedBuild"/>, which the caller has
     /// proved gone (a stamp is no proof against a same-length replacement inside one clock tick).</summary>
     private static FileFacts? FactsOf(string? path, Guid? replacedBuild = null)

@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 
 /// <summary>A value too large for a leaf, stored as a chain of <see cref="PageKind.Overflow"/> pages
 /// (the OVERFLOW layout): each page's body begins with the next
-/// page's generation (8 bytes), so the chain is stamped like every other pointer (2.2.1.6 R3), then up to
+/// page's generation (8 bytes), so the chain is stamped like every other pointer, then up to
 /// <see cref="PayloadBytes"/> payload bytes; the header's <c>entries</c> is the page's payload byte count, its <c>next</c>
 /// the next page, and flags bit 0 marks the last. The leaf holds the chain's head POINTER and the value's total length,
 /// so a reader knows where the value ends before it reads a page of it.</summary>
@@ -45,7 +45,7 @@ internal static class OverflowChain
     }
 
     /// <summary>Read the chain whose head is <paramref name="head"/> and whose value is <paramref name="total"/> bytes,
-    /// verifying every page through its stamped pointer (2.2.1.6 R3) with <paramref name="read"/>. The value on
+    /// verifying every page through its stamped pointer with <paramref name="read"/>. The value on
     /// <see cref="PageCheck.Whole"/>; a chain whose pages do not add up to <paramref name="total"/> is damaged
     /// (<see cref="PageCheck.ChecksumFails"/>: its pages verified, its content cannot be the value).</summary>
     public static PageCheck Read(PagePointer head, uint total, Func<PagePointer, byte[], PageCheck> read, out byte[] value)

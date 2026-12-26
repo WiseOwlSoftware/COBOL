@@ -5,9 +5,9 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 
 /// <summary>
-/// The C# PRINTER'S STATEMENTS: each statement node is written as lines into the line-directive writer
-/// (<c>stmt;</c> on one line, a block as its header, <c>{</c>, the indented body and <c>}</c>), and the writer places the directives and sequence points. A comment of <see cref="CommentPlacement.EndOfLine"/> follows its statement after three spaces, as the 500
-/// citations of the emitted text do. A statement kind no converted family builds yet throws <see cref="NotSupportedException"/> naming the package that adds its arm.
+/// The C# printer's statements: each statement node is written as lines into the line-directive writer
+/// (<c>stmt;</c> on one line, a block as its header, <c>{</c>, the indented body and <c>}</c>), and the writer places the directives and sequence points. A comment of <see cref="CommentPlacement.EndOfLine"/> follows its statement after three spaces, as the
+/// citations of the emitted text do. A statement that cannot be printed where it stands (one of more than one line in a lambda's one-line body) throws <see cref="NotSupportedException"/>.
 /// </summary>
 internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExprPrinter expressions) : IEmitStmtVisitor<bool>, ISwitchCaseVisitor<string>
 {
@@ -15,7 +15,7 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
     public static void Print(EmitStmt statement, CSharpDirectiveWriter writer, CSharpExprPrinter expressions) =>
         new CSharpStmtPrinter(writer, expressions).Statement(statement);
 
-    /// <summary>The one line of a statement that is one line (an expression statement, a declaration, a return, a throw), as a lambda's body holds it.
+    /// <summary>The text of a statement on one line, as a lambda's body holds it.
     /// Its comments are delimited (<c>/* … */</c>), before it when they stand on their own line and after it when they end it: a <c>//</c> comment would swallow what
     /// follows on the line.</summary>
     public static string OneLine(EmitStmt statement, CSharpExprPrinter expressions)
@@ -28,7 +28,7 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         return (before.Length > 0 ? before + " " : "") + line + (after.Length > 0 ? " " + after : "");
     }
 
-    /// <summary>The one-line statements of a block, a space apart; a line break follows one that holds a <c>//</c> comment (a statement's trailing comment), which would otherwise swallow the next.</summary>
+    /// <summary>The one-line statements of a block, a space apart; a line break instead of the space when the last line of the text so far holds <c>//</c>, which as a comment would otherwise swallow the next.</summary>
     internal static string JoinOneLines(IEnumerable<string> lines)
     {
         var text = new System.Text.StringBuilder();
@@ -57,12 +57,12 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         // user-defined function's activation) that captures its identified storage; its variables' declarations, then its scope's statements, in the scope that holds it, as it
         // prints on lines of its own
         DisplayClassDecl d => JoinOneLines(d.Fields.Select(f => $"{CSharpTypeText.Of(f.Type)} {f.Name};").Concat(d.Scope.Statements.Select(inner => OneLine(inner, expressions)))),
-        // an if and a try are the statements of a size error's two phases (an arithmetic statement standing in an operand's evaluation step): C# reads
-        // their braces and keywords on one line as on several
+        While w => $"while ({expressions.Print(w.Condition)}) " + OneLine(w.Body, expressions),
         // a for loop (a cell-backed group's leaf-vector store, PlaceTree.WriteGroupLeaves; the comparison of two dynamic tables): its header and its body's one line. A lambda in
         // it that captures its variables (For.Environment) reads them by name, as on lines of its own
-        While w => $"while ({expressions.Print(w.Condition)}) " + OneLine(w.Body, expressions),
-        For f => $"for ({ForInit(f, expressions)}; {expressions.Print(f.Condition)}; {expressions.Print(f.Step)}) " + OneLine(f.Body, expressions),
+        // an if and a try are the statements of a size error's two phases (an arithmetic statement standing in an operand's evaluation step): C# reads
+        // their braces and keywords on one line as on several
+        For f =>$"for ({ForInit(f, expressions)}; {expressions.Print(f.Condition)}; {expressions.Print(f.Step)}) " + OneLine(f.Body, expressions),
         If s => $"if ({expressions.Print(s.Condition)}) " + OneLine(s.Then, expressions) + (s.Else is { } otherwise ? " else " + OneLine(otherwise, expressions) : ""),
         Try t => "try " + OneLine(t.Body, expressions)
             + string.Concat(t.Catches.Select(c => $" catch ({CSharpTypeText.Of(c.ExceptionType)}{(c.Variable is { } v ? " " + v.Name : "")})"
@@ -186,7 +186,7 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
     }
 
     /// <summary>Whether C# can reach the end of <paramref name="statement"/> (ECMA-334 clause 13.2, end points and reachability), as far as a switch section asks: a jump, a return, a
-    /// throw and a rethrow end nowhere; a block ends where its last statement does (a label is reachable by its gotos); an if with an else ends where either branch does. A try ends where its body or a catch ends, and only if its finally does. Any other statement is taken to complete, which only ever adds a <c>break;</c> C# reports as unreachable.</summary>
+    /// throw and a rethrow end nowhere; a block ends where its last statement does (a label is reachable by its gotos); a statement scope or a closure environment where its body does; an if with an else ends where either branch does. A try ends where its body or a catch ends, and only if its finally does. Any other statement is taken to complete, which only ever adds a <c>break;</c> C# reports as unreachable.</summary>
     private static bool Completes(EmitStmt statement) => statement switch
     {
         Goto or Return or Throw or Rethrow => false,

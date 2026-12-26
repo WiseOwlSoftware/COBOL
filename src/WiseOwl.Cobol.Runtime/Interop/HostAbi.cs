@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 namespace WiseOwl.Cobol.Runtime.Interop;
 
 /// <summary>
-/// The one statement of which process shape the runtime's LINUX-SPECIFIC native bindings were written for.
+/// The one statement of which process shape the runtime's Linux-specific native bindings were written for.
 /// The <c>fcntl</c> open-file-description commands and their <see cref="LibC.Flock"/> layout (<c>OfdRegionLocks</c>) and the
 /// <c>statx</c> binding (<c>HostFileIdentity</c>) are Linux x86-64 / arm64 facts; a host where <see cref="IsLinux64"/> is false
 /// (macOS, a 32-bit or other-architecture Linux, Windows) never reaches those calls. Supporting another shape is a change to

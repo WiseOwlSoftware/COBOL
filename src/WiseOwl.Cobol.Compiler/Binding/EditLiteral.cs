@@ -7,9 +7,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <para>The class is carried, not dropped, because ISO §2023:13.18.40.3 SR9 is a rule about it: "If USAGE IS
 /// NATIONAL is specified for the subject of the entry or if character-string-1 contains the symbol 'N',
 /// literal-1, literal-2, and literal-3 shall be national literals. Otherwise, literal1, literal-2, and literal-3
-/// shall be alphanumeric literals." The decoded TEXT alone would leave neither half of that
-/// sentence askable, so both would go unenforced, `PIC NNTNN EDITING T IS ":"` and
-/// `PIC XXTXX EDITING T IS N":"` would both bind silently.</para>
+/// shall be alphanumeric literals." The decoded text alone would leave neither half of that
+/// sentence askable: `PIC NNTNN EDITING T IS ":"` and `PIC XXTXX EDITING T IS N":"` could not be refused.</para>
 /// <para>A literal position admits more than a written literal: a constant-name (§2023:13.10.3 SR2)
 /// and a symbolic-character arrive here AS the literal they stand for, and a keyword figurative constant
 /// (§2023:8.3.3.6.3 SR1) arrives as <see cref="EditLiteralClass.Figurative"/>, one character (§2023:8.3.3.6.4 GR3b)

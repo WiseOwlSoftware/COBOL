@@ -31,7 +31,7 @@ internal sealed class SortEmitter(EmitContext ctx, DispatchState dispatch, Seque
     /// implicit OPEN INPUT / READ / RELEASE / CLOSE (GR12), or the INPUT PROCEDURE as a bounded dispatch (GR11);
     /// (b) sequence, one stable key sort (GR8; stability = the GR3 DUPLICATES IN ORDER order, safe without the
     /// phrase per GR4); (c) return, the GIVING files via implicit OPEN OUTPUT / RETURN / WRITE / CLOSE, each file
-    /// receiving the FULL sorted result (GR15), or the OUTPUT PROCEDURE whose RETURN statements pull records (GR14).</summary>
+    /// receiving the full sorted result (GR15), or the OUTPUT PROCEDURE whose RETURN statements pull records (GR14).</summary>
     public ImmutableArray<EmitStmt> EmitSort(BoundSort so)
     {
         var b = B;
@@ -45,7 +45,7 @@ internal sealed class SortEmitter(EmitContext ctx, DispatchState dispatch, Seque
         // procedure: an implicit transfer, a statement of the INPUT or OUTPUT PROCEDURE (which runs in a nested dispatch
         // no raise site can jump out of), a program CALLed or a method INVOKEd from the range, whose declarative, or a
         // containing program's GLOBAL one, may be the one that does not complete normally whatever this scope declares,
-        // or another USE procedure running within any of them. So EVERY format 1 SORT registers and lands.
+        // or another USE procedure running within any of them. So every format 1 SORT registers and lands.
         bool ownDeclaratives = HasEcModelDeclaratives;
         var init = b.Commented(Init(so.File, so.Keys, so.Collating),
             $"SORT {so.File.DisplayName} (ISO §2023:14.9.40.4; the keys, and BOTH GR5 sequences snapshotted — §2023:14.6.6 GR5)");
@@ -225,7 +225,7 @@ internal sealed class SortEmitter(EmitContext ctx, DispatchState dispatch, Seque
 
     /// <summary>MERGE (ISO §2023:14.9.24): obtain every USING file's records via the implicit OPEN INPUT / READ / CLOSE
     /// (GR7), k-way-merge the pre-sorted streams, equal keys keep USING-file order, all of one file before the
-    /// next (GR4), then write the FULL merged result to every GIVING file (GR12) or run the OUTPUT PROCEDURE
+    /// next (GR4), then write the full merged result to every GIVING file (GR12) or run the OUTPUT PROCEDURE
     /// (GR8/GR9). Unordered input is GR6's EC-SORT-MERGE-SEQUENCE, raised by the runtime's <c>Merge</c> when
     /// checking is enabled.</summary>
     public ImmutableArray<EmitStmt> EmitMerge(BoundMerge mg)

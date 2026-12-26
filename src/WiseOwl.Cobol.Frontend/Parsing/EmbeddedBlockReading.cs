@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⭐ An embedded precompiler block is one token that stands for what its precompiler writes in its place, from before the
+/// An embedded precompiler block is one token that stands for what its precompiler writes in its place, from before the
 /// first reader of the stream. ISO/IEC 1989 defines no EXEC construct: <c>EXEC SQL …
 /// END-EXEC</c> is the input of a vendor's precompiler, which ISO §2023:4.2.14 lets an implementation require ("This permits an
 /// implementation to require components outside the COBOL implementation, such as precompilers"), and this implementation
@@ -23,8 +23,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// (<c>embeddedBlockStatement</c>), so a block that is the only statement of an IF's or an ELSE's branch, a WHEN, or an
 /// inline PERFORM leaves that construct whole (ISO §2023:14.9.19.3 SR1); elsewhere (an entry of WORKING-STORAGE)
 /// <see cref="CobolErrorStrategy"/> consumes it as nothing. Done before the parse, every prediction sees the token: a
-/// block the parse met as text was mispredicted (<c>WHEN 1 EXEC SQL …</c> read "1 IS EXEC", a class condition) or
-/// failed a decision made before it (<c>WHEN OTHER EXEC SQL …</c>), and drew false cascades.</para>
+/// block the parse met as text would be mispredicted (<c>WHEN 1 EXEC SQL …</c> would read "1 IS EXEC", a class
+/// condition) or fail a decision made before it (<c>WHEN OTHER EXEC SQL …</c>), and draw false cascades.</para>
 /// <para>EXEC is no reserved word (§2023:8.9 lists none of EXEC, END-EXEC), so a program may name a data item EXEC, and
 /// then <c>DISPLAY EXEC SQL END-EXEC.</c> is three operands. The source reads EXEC as a block's opener only where it
 /// cannot be a word: when no EXEC of the source is one. An EXEC that opens no block (a declaration, <c>01 EXEC PIC

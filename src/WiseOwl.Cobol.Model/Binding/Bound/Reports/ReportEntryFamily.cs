@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 /// of the SOURCE or VALUE clause") so the entry is the unit a rolled total is resolved against, whether it prints
 /// (a COLUMN clause) or not (§2023:13.18.53.4 GR3: "the SOURCE clause causes no action, except where the entry is referred
 /// to by means of a SUM clause").
-/// <para>Its repetition geometry is the one a sum counter always had (<see cref="ReportSumFamily"/>):
+/// <para>Its repetition geometry is the same as a sum counter's (<see cref="ReportSumFamily"/>):
 /// §2023:13.15.4 GR3's three vehicles, an OCCURS clause, a multiple LINE clause (§2023:13.18.35.4 GR9) and a multiple COLUMN
 /// clause (§2023:13.18.14.4 GR12), are all OCCURS levels, so an entry's occurrences form a table of
 /// <see cref="Extents"/>, outermost level first. §2023:13.18.54.4 GR8 maps an addend's occurrences onto a counter's by
@@ -34,7 +34,7 @@ public closed class ReportEntryFamily
 
     /// <summary>The enclosing repeating entries' OCCURS clauses, outermost first (§2023:13.18.38 Format 3, or a multiple
     /// LINE clause's §2023:13.18.35.4 GR9 equivalent): one table level each. They also answer what a table(ALL)
-    /// argument asks of a level's CURRENT range: §2023:15.3, "If the ALL subscript is associated with a data item
+    /// argument asks of a level's current range: §2023:15.3, "If the ALL subscript is associated with a data item
     /// described with an OCCURS DEPENDING ON clause, the range of values is determined by the object of the OCCURS
     /// DEPENDING ON clause", read by §2023:13.18.38.4 GR13's own count (<see cref="Model.AllCount.ReportDepending"/>).</summary>
     public required IReadOnlyList<ReportOccursSpec> Repetitions { get; init; }

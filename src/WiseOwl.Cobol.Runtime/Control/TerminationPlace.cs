@@ -24,7 +24,7 @@ internal static class TerminationPlace
     internal const int MostActivators = 20;
 
     /// <summary>The tag of a method body's C# name, <c>__SUPER_&lt;n&gt;_&lt;class&gt;_&lt;method&gt;</c>, n being the length of the class word
-    /// (<c>NamingConvention.SuperTargetName</c>, part of the contract between modules: DESIGN-external-repository §6.2).</summary>
+    /// (<c>NamingConvention.SuperTargetName</c>, part of the contract between modules).</summary>
     private const string MethodBodyPrefix = "__SUPER_";
 
     /// <summary>The names of the C# methods that hold a source element's statements, a program's or function's and a method's

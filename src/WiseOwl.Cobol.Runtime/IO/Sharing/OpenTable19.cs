@@ -75,10 +75,9 @@ internal enum ExistingSharingColumn
 /// arbiter, and <c>OpenTable19Tests</c> pins both readings against it: the 35 cells cell-by-cell, and the
 /// §2023:9.1.15 rule-set over all 144 (sharing, mode)² combinations.</para>
 /// <para>the switch is exhaustive on purpose. Both operands are enums with no default arm, so a new row or a
-/// new column cannot be added without the compiler naming the cells it owes. That is the property the previous
-/// shape lacked: the predicate chain's final <c>return false;</c> carried the comment <c>// (e) ALL OTHER</c>,
-/// the letter of the one sub-case it had never implemented, attached to the fall-through that swallowed it, so
-/// every incoming OPEN OUTPUT was allowed to truncate a file another connector held open.</para>
+/// new column cannot be added without the compiler naming the cells it owes. A chain of predicates with a final
+/// fall-through would silently swallow a missing case, for example letting an incoming OPEN OUTPUT truncate a
+/// file another connector holds open.</para>
 /// <para>The <i>"most restrictive"</i> in the column heading is realized by the caller, not here: the arbitration
 /// tests the incoming request against every connector currently open on the physical file and is unsuccessful if
 /// any one of them yields <see cref="OpenSharingOutcome.UnsuccessfulOpen"/>, which is the same answer as looking
@@ -166,7 +165,7 @@ internal static class Table19
 
         // Row "SHARING WITH ALL OTHER / OUTPUT":                  U     |  U     |  U      |  U     |  U
         // (§2023:9.1.13.9 GR1e): "An attempt is made to open a physical file in the output mode and the physical file
-        // is currently open by another file connector", the sub-case that had no implementation at all.)
+        // is currently open by another file connector".)
         (OpenRequestRow.AllOtherOutput, ExistingSharingColumn.NoOtherAnyMode) => OpenSharingOutcome.UnsuccessfulOpen,
         (OpenRequestRow.AllOtherOutput, ExistingSharingColumn.ReadOnlyNonInput) => OpenSharingOutcome.UnsuccessfulOpen,
         (OpenRequestRow.AllOtherOutput, ExistingSharingColumn.ReadOnlyInput) => OpenSharingOutcome.UnsuccessfulOpen,

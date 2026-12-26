@@ -81,7 +81,7 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBindContext
     /// <item>function-pointer, SR20: "The function-prototypes associated with identifier-12 and identifier-13 shall
     /// have the same signature".</item>
     /// </list>
-    /// the data-pointer arm is not here: SR19's three sentences are one rule over the one restriction model
+    /// The data-pointer arm is not here: SR19's three sentences are one rule over the one restriction model
     /// (<see cref="StrongTypeModel.PointerRestriction"/>), written once as
     /// <see cref="ScreenPointerReceiverRestriction"/>, which the Format-7 routes and
     /// <see cref="ScreenImplicitSet"/> all ask.</summary>

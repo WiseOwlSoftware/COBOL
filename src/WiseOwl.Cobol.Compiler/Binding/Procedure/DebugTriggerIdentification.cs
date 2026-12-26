@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// The binder's identification of the references a debugging section describes (X3.23-1985 use for debugging). A
 /// subscript is "evaluated only once as the first operation of the execution of that statement" (§1985:IV.4.3.8), and DEBUG-SUB-n and DEBUG-CONTENTS describe "the occurrence
 /// number of each level" of that reference (§1985:XV.3.2.4 GR14) and the content of the item it names "at the time that control passes to the debugging section" (§1985:XV.3.2.4 GR24).
-/// A <see cref="Place"/> reads its subscripts where it is used, so a fire that runs after <c>MOVE TE (SUB) TO SUB</c> would describe the occurrence the NEW SUB names; each data fire's
+/// A <see cref="Place"/> reads its subscripts where it is used, so a fire that runs after <c>MOVE TE (SUB) TO SUB</c> would describe the occurrence the new value of SUB names; each data fire's
 /// place is therefore identified through <see cref="OperandIdentification"/> into statement locals, by one <see cref="BoundIdentify"/> that runs before anything of the statement does
 /// (<see cref="BoundDebugTriggered.Identify"/>).
 /// <para>Not identified: a place the binder already identified (<see cref="ItemIdentification.HoldsUnidentifiedFragment"/>: INSPECT, STRING, UNSTRING, CALL, INVOKE and RECEIVE, whose

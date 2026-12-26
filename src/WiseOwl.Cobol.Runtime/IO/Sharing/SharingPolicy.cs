@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// Who may OPEN a PHYSICAL file beside WHOM (ISO §2023:9.1.15): the sharing posture each file connector's file control entry
 /// declares, the implementor default of one that declares none, and the two admission questions of an OPEN. The first is
 /// asked before the connector opens and is about the connectors that hold the file open (<see cref="Refusal"/>), whose answers
-/// are the cells of <see cref="Table19"/>; the second is asked of a refusal and is about what this run unit still holds of a closed
+/// are the cells of <see cref="Table19"/> ('41' for a COBOL-85 program); the second is asked of a refusal and is about what this run unit still holds of a closed
 /// file (<see cref="RunUnitRefusesOpen"/>). The record locks are not decided here: their table is <see cref="RecordLockTable"/> and
 /// their protocol <see cref="GovernedStatement"/>.
 /// </summary>
@@ -20,12 +20,12 @@ internal sealed class SharingPolicy(FileRegistry registry)
     private readonly Dictionary<string, ConnectorShare> _connectorShares = new(CobolNames.Comparer);
 
     // ── COBOL-2002 file sharing / record locking (ISO §2023:9.1.15/§2023:9.1.16/§2023:14.9.27/§2023:14.9.47/§2023:14.7.9) ─────────────
-    // Design D1: the 51/52/61 statuses are defined over "another file connector" (§2023:9.1.13.9), two SELECTs bound
+    // The 51/52/61 statuses are defined over "another file connector" (§2023:9.1.13.9): two SELECTs bound
     // to one resolved host path are two distinct connectors over one physical file within one run unit, so the
     // machinery is real. A conflict held by a connector of this run unit cannot clear while the statement runs, so
     // an exhausted retry lands on the conflict's own §2023:9.1.13 status, never a manufactured one; a conflict held
     // outside the run unit (the host's refusal) can clear, and RetryDiscipline.RetryLoop waits for it.
-    // See D8 in docs/FILES_DESIGN.md, RetryAttempt and RetryDiscipline.ExhaustionStatus.
+    // See RetryAttempt and RetryDiscipline.ExhaustionStatus.
 
     /// <summary>The one place WiseOwl COBOL'S IMPLEMENTOR-DEFAULT SHARING mode is named (ISO §2023:9.1.15:
     /// <i>"If no specification is made in either location, the implementor defines the sharing mode in which the
@@ -36,15 +36,14 @@ internal sealed class SharingPolicy(FileRegistry registry)
     /// the default is <b>a function of the open mode</b> and is always one of §2023:9.1.15's own three
     /// modes, <c>OPEN INPUT</c> establishes SHARING WITH READ ONLY and <c>OPEN OUTPUT</c>, <c>I-O</c> and
     /// <c>EXTEND</c> establish SHARING WITH NO OTHER. It is GnuCOBOL's posture (a file opened for input takes a
-    /// shared lock, every other mode an exclusive one; CLAUDE.md rule 1 takes it because ISO leaves the choice to
+    /// shared lock, every other mode an exclusive one; it is chosen because ISO leaves the choice to
     /// the implementor). Because it is a real mode, every arbitration is the plain <see cref="Table19"/> lookup:
     /// there is no undetermined side and no quantifier.</para>
-    /// <para>do not hard-code a mode at a call site instead. Hard-coding a mode at a call site splits one determination into three arms: a LOCK-MODE-only SELECT
-    /// registered as ALL OTHER by the emitter, a RETRY-phrase-only OPEN registered as ALL OTHER here,
-    /// and a clause-less file not registered at all, two of the three arms would
-    /// silently answer it. The default is applied at one read, the attempt of <see cref="OpenStatement"/>,
-    /// where the OPEN statement's mode is known.</para>
-    /// <para>the default is a function of the edition too
+    /// <para>Do not hard-code a mode at a call site instead: that would split one determination into several arms (a
+    /// LOCK-MODE-only SELECT, a RETRY-phrase-only OPEN, a clause-less file) that could answer differently. The default
+    /// is applied at one read, the attempt of <see cref="OpenStatement"/>, where the OPEN statement's mode is
+    /// known.</para>
+    /// <para>The default is a function of the edition too
     /// (docs/conformance DOC-A.1-77): the file sharing facility is a COBOL-2002 module
     /// (<see cref="DialectBehavior.FileSharingFacility"/>), so for a program compiled for <paramref name="edition"/>
     /// <c>85</c> the mode is the one that restricts no OTHER RUN UNIT: <see cref="FileSharing.AllOther"/>, whose file lock
@@ -56,7 +55,7 @@ internal sealed class SharingPolicy(FileRegistry registry)
         !DialectBehaviors.IsActive(DialectBehavior.FileSharingFacility, edition) ? FileSharing.AllOther
         : mode == FileOpenMode.Input ? FileSharing.ReadOnly : FileSharing.NoOther;
 
-    /// <summary>The one reader of the opt-in posture map, and therefore the one place a connector that never
+    /// <summary>The one lookup of a connector's posture in the opt-in map, and therefore the one place a connector that never
     /// opted in is given the §2023:12.4.5.9.4 GR1b.2 default rather than a different code path. Every governed
     /// record verb starts here. It is not a <c>TryGetValue</c> whose miss returns the ungoverned body, which would
     /// let a connector with no LOCK MODE clause read, rewrite and DELETE a record another
@@ -74,15 +73,14 @@ internal sealed class SharingPolicy(FileRegistry registry)
     public void RegisterSharing(string name, FileSharing? sharing, FileLockMode lockMode, bool multiple) =>
         // The posture is recorded here and derived at the OPEN, never written to the connector here as well.
         // A registration that ran before its connector existed would otherwise leave this map and the connector
-        // disagreeing silently, so the attempt of `OpenStatement` reads everything it needs off this map immediately before
-        // `c.Open(mode)`, which is the ONLY caller of it (the write-ordinal seeding rides the
-        // same read, so a second answer would only drift).
-        // And what it records is not the host handle's share mode. The boolean this method
-        // would set ("did this SELECT write a SHARING or LOCK MODE clause?") would be spent on §2023:9.1.15's OTHER
-        // audience as well, the file lock against other run units, and answer it backwards. That share mode is
-        // derived, by `FileLockPosture` from the arbitrated sharing mode and the connectors Table 19 has
-        // already admitted, and handed down as `FileConnector.HostShare`; this map's record-locking posture is
-        // one of its inputs and never its author.
+        // disagreeing silently, so the attempt of `OpenStatement` reads everything it needs off this map immediately
+        // before it calls `c.Open(mode)` (the write-ordinal seeding rides the same read, so a second answer would
+        // only drift).
+        // And what it records is not the host handle's share mode: "did this SELECT write a SHARING or LOCK MODE
+        // clause?" says nothing about §2023:9.1.15's other audience, the file lock against other run units. That share
+        // mode is derived by `FileLockPosture` from the arbitrated sharing mode and handed down as
+        // `FileConnector.HostShare`; this map's record-locking posture is one of the arbitration's inputs and never the
+        // share mode's author.
         _connectorShares[name] = new ConnectorShare(sharing, lockMode, multiple);
 
     // ── A connector under commit control (kept by TransactionCoordinator.RegisterCommitControl) ──────────────
@@ -184,8 +182,8 @@ internal sealed class SharingPolicy(FileRegistry registry)
     }
 
     /// <summary>The run unit's own transaction journal on a file of either organization refuses a writable OPEN, or with
-    /// <paramref name="exclusive"/> an OPEN OUTPUT or a DELETE FILE, of a connector that does not cover it (2.2.2.14: a replaced transaction refuses every writable OPEN, and any live one an exclusive request);
-    /// a covered
+    /// <paramref name="exclusive"/> an OPEN OUTPUT or a DELETE FILE, of a connector that does not cover it (a transaction
+    /// that replaced the file refuses every writable OPEN, and any live one an exclusive request); a covered
     /// connector's own transaction is the one it changes the file in.</summary>
     public bool OwnTransactionRefuses(FileConnector c, bool exclusive) =>
         !c.CommitControlled && registry.Transactions.Sequential.Of(c.HostPath) is { } own && (exclusive || own.Replaced);

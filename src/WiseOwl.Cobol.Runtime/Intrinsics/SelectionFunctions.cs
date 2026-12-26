@@ -12,7 +12,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// an <see cref="ISelectionOrder"/>: the aligned <see cref="Int128"/> and the binary64 by their own operators
 /// (<see cref="ValueOrder{T}"/>), the (unscaled, scale) pair through <see cref="CobolNum.Compare"/>
 /// (<see cref="ScaledOrder"/>), the SDIDI through <see cref="CobolDec.Compare"/> (<see cref="DecOrder"/>), and an
-/// alphanumeric or national argument through the program collating sequence (<see cref="StringOrder"/>), the exact argument values through <see cref="CobolExact.Compare"/> (<see cref="ExactOrder"/>), and the aligned
+/// alphanumeric or national argument through the program collating sequence (<see cref="StringOrder"/>), the exact
+/// argument values through <see cref="CobolExact.Compare"/> (<see cref="ExactOrder"/>), and the aligned
 /// 256-bit values through <see cref="CobolWide.Compare"/> (<see cref="WideOrder"/>).
 /// </summary>
 /// <remarks>The …At bodies select without an alignment. Widening every argument to the common scale first can leave the
@@ -35,7 +36,7 @@ public static class SelectionFunctions
     }
 
     /// <summary>The 0-based position of the greatest (<paramref name="max"/>) or least argument under
-    /// <paramref name="order"/>, the LEFTMOST on a tie (a later argument replaces the selection only when it is strictly
+    /// <paramref name="order"/>, the leftmost on a tie (a later argument replaces the selection only when it is strictly
     /// greater, or strictly less). An empty list is the §2023:15.3 assertion <see cref="IntrinsicArguments.RequireArguments"/> raises.</summary>
     internal static int ExtremeIndex<TOrder>(in TOrder order, bool max, string function) where TOrder : struct, ISelectionOrder, allows ref struct
     {
@@ -78,7 +79,7 @@ public static class SelectionFunctions
 
     /// <summary>Alphanumeric or national arguments under the program collating sequence: the native one
     /// (<see cref="CobolString.Compare"/>, §2023:8.8.4.2.7 GR2's space padding) when <paramref name="collation"/> is null,
-    /// else the alphanumeric or national PCS the emitter passes (CA23).</summary>
+    /// else the alphanumeric or national program collating sequence the emitter passes.</summary>
     internal readonly ref struct StringOrder(ReadOnlySpan<string> xs, CobolCollation? collation) : ISelectionOrder
     {
         private readonly ReadOnlySpan<string> _xs = xs;
@@ -108,7 +109,7 @@ public static class SelectionFunctions
     // ── MAX (ISO §2023:15.59) ────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>§2023:15.59 MAX by value selection: the leftmost greatest argument, rescaled to
-    /// <paramref name="toScale"/>. A RECEIVER-BOUND result (<paramref name="store"/>) rescales with the
+    /// <paramref name="toScale"/>. A receiver-bound result (<paramref name="store"/>) rescales with the
     /// store-cap (§2023:14.9.25.4 GR6 high-order truncation semantics, the receiver's own capacity mod finishes
     /// the job); a receiverless result stays loud on the escape check, because a comparison consuming a
     /// capped value would silently compare the wrong number.</summary>

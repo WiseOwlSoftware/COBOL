@@ -79,7 +79,7 @@ internal readonly record struct TextWord(string Source, TextWordKind Kind, int S
     /// <item>3. "Except when used in the non-hexadecimal formats of alphanumeric and national literals, … each
     /// lowercase letter is equivalent to its corresponding uppercase letter" - so a character-string compares
     /// case-insensitively, and so do a literal's delimiter prefix and the content of its hexadecimal and boolean
-    /// formats, while the content of <c>"…"</c> and <c>N"…"</c> compares case-SENSITIVELY;</item>
+    /// formats, while the content of <c>"…"</c> and <c>N"…"</c> compares case-sensitively;</item>
     /// <item>4. a. "The two representations of the quotation symbol match" - the quote character is not
     /// compared;</item>
     /// <item>4. b. "two contiguous occurrences of the character used as the quotation symbol in the opening
@@ -142,7 +142,7 @@ internal readonly record struct LiteralParts(string Prefix, string Content, bool
 /// A fixed-form debugging line reaches this stage as <see cref="TextCarrier.DebugLine.Text"/> + its
 /// text: the carrier is skipped and the text scanned, so its text-words take part in matching as if the <c>D</c>
 /// were absent (the COBOL-85 rule the carrier exists for). A comment-entry carrier is a space. An ordinary
-/// <c>*&gt;</c> is NOT: the comment indicator is the §2023:6.5 logical conversion's to read, which removes every comment
+/// <c>*&gt;</c> is not: the comment indicator is the §2023:6.5 logical conversion's to read, which removes every comment
 /// of source and library text "before the application of replacing and conditional compilation actions", and
 /// reads none below COBOL-2002 in fixed form, where <c>*&gt;</c> is an ordinary text-word (§1985:III, "Text-word": "Any
 /// other sequence of contiguous COBOL characters except comment lines and the word 'COPY'"). What reaches this scanner
@@ -251,7 +251,7 @@ internal static class TextWordScanner
     /// <summary>A period, comma or semicolon is a separator only "when followed by a space" (§2023:8.3.5 2) / 3)); the end
     /// of a line and of the text count as one (a space is assumed at the end of a source line, §2023:7.2.4.4 NOTE 2), and
     /// so does a closing pseudo-text delimiter: §2023:8.3.5 SR8 lets the separator space optionally precede that separator,
-    /// so <c>==STOP RUN.==</c> and <c>==STOP RUN. ==</c> must form the same text-words (determination).</summary>
+    /// so <c>==STOP RUN.==</c> and <c>==STOP RUN. ==</c> must form the same text-words (this implementation's reading).</summary>
     private static bool SeparatorFollows(string text, int pos)
         => pos + 1 >= text.Length || CobolSpace.IsSeparator(text[pos + 1]) || IsPseudoTextDelimiter(text, pos + 1);
 

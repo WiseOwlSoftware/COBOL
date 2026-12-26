@@ -6,11 +6,11 @@ namespace WiseOwl.Cobol.Runtime.Repository;
 /// The identity of one published unit:
 /// its kind, its user-defined word and its externalized name (ISO §2023:8.3.2.2, §2023:8.13), carried by the unit's host-entry
 /// class, a program, a function or a prototype, or by its public CLR type, a class or an interface. Every unit of a
-/// module carries one whether or not the module carries signatures (§2023:7.1), and the assembly's
+/// module carries one whether or not the module carries signatures, and the assembly's
 /// <see cref="CobolRepositoryAttribute.Units"/> index lists the same rows.
 /// <para>Like every attribute of the repository schema it is <c>sealed</c>, not inherited, takes its identity in one
 /// constructor and every other fact as a named property of a primitive, <c>string</c>, array or <c>int</c>-backed enum
-/// type, and references no <c>System.Type</c>, so a reader decodes it from metadata without loading the assembly (§6).</para>
+/// type, and references no <c>System.Type</c>, so a reader decodes it from metadata without loading the assembly.</para>
 /// </summary>
 /// <param name="kind">What the unit is.</param>
 /// <param name="name">The unit's user-defined word as declared (the program-name, user-function-name, class-name or
@@ -31,8 +31,8 @@ public sealed class CobolUnitAttribute(RepositoryUnitKind kind, string name, str
     public string ExternalizedName { get; } = externalizedName;
 
     // The signature facts of ISO §2023:8.13 that belong to the unit rather than to a formal, written only by a module built with
-    // --repository-update on (§2023:7.1, §2023:9.1). A currency and a RAISING element are structured values, so each is flattened into
-    // parallel arrays of one length (§2023:6.2 rule 3); absent arrays are an empty list.
+    // --repository-update on. A currency and a RAISING element are structured values, so each is flattened into
+    // parallel arrays of one length; absent arrays are an empty list.
 
     /// <summary>The entry convention (§2023:8.13 "the entry convention of the source unit"); written whenever the module carries
     /// signatures.</summary>
@@ -62,9 +62,9 @@ public sealed class CobolUnitAttribute(RepositoryUnitKind kind, string name, str
     /// <summary>Each RAISING element's FACTORY phrase.</summary>
     public bool[]? RaisingFactory { get; set; }
 
-    // The facts of a class or an interface (§2023:6.1 ClassRecord), written only with the signatures. Every other class identity
+    // The facts of a class or an interface, written only with the signatures. Every other class identity
     // is its externalized name; the factory is a CLR type of its own, named here by its
-    // type name in this type's namespace, never by a System.Type (§2023:6.2 "Anchoring").
+    // type name in this type's namespace, never by a System.Type.
 
     /// <summary>CLASS-ID … IS FINAL (ISO §2023:11.3.4 GR3: the class shall not be a superclass).</summary>
     public bool Final { get; set; }
@@ -75,7 +75,7 @@ public sealed class CobolUnitAttribute(RepositoryUnitKind kind, string name, str
 
     /// <summary>The externalized name of the superclass whose type the class's type derives from, when that is not the first of
     /// <see cref="Superclasses"/>: the class carries every other class of its lineage as a copy (multiple inheritance),
-    ///so this says which type of its derivation renders each superclass's methods; absent otherwise.</summary>
+    /// so this says which type of its derivation renders each superclass's methods; absent otherwise.</summary>
     public string? EmittedBase { get; set; }
 
     /// <summary>An object of a class whose type does not derive from this class's may be an object of it: the class is not FINAL, so a
@@ -105,7 +105,7 @@ public sealed class CobolUnitAttribute(RepositoryUnitKind kind, string name, str
 
     // An expansion of a parameterized class or interface (kind Expansion; ISO §2023:9.3.12, §2023:9.3.13):
     // which definition it expands, with which actuals, the key that says what it means and where it lives. Every identity is an
-    // externalized name (§2023:6.4).
+    // externalized name.
 
     /// <summary>The externalized name of the parameterized definition this unit expands (ISO §2023:12.3.8.4 GR5 / GR8).</summary>
     public string? ExpandsDefinition { get; set; }

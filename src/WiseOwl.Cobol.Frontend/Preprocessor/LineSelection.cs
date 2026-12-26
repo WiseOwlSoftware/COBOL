@@ -118,7 +118,7 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
         bool parentActive = Emitting;
         var f = new Frame { Kind = FrameKind.Evaluate, Phase = FramePhase.EvaluateBeforeWhen, TextId = _currentText,
             ParentActive = parentActive, Emitting = false, BranchTaken = false,
-            Start = at, EvaluateFlagOn = flagScan.IsOn(FlagOption.Flag14Evaluate) };   // c anchor (§2023:7.3.15.4 GR4c)
+            Start = at, EvaluateFlagOn = flagScan.IsOn(FlagOption.Flag14Evaluate) };   // FLAG-14 c anchor (§2023:7.3.15.4 GR4c)
         string subj = rest.TrimSpaces();
         if (CobolKeywords.Same(subj, "TRUE")) f.TruthForm = true;
         else f.Subject = evaluator.EvaluateOperandText(subj, ">>EVALUATE", compiled: parentActive);
@@ -151,7 +151,7 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
             else if (evalFrame.Phase == FramePhase.EvaluateOther)
                 diag.Structure($">>WHEN: follows the >>WHEN OTHER of the >>EVALUATE opened at {DescribeStart(evalFrame)} — "
                     + $">>WHEN OTHER is the last phrase before >>END-EVALUATE (ISO {EvaluateFormat})");
-            // c EVALUATE: record the syntactic presence of a >>WHEN / >>WHEN OTHER (independent of which
+            // FLAG-14 c EVALUATE: record the syntactic presence of a >>WHEN / >>WHEN OTHER (independent of which
             // branch emits), GR4 c flags a directive containing both.
             if (isOther) evalFrame.SawWhenOther = true; else evalFrame.SawWhen = true;
             if (isOther)
@@ -163,7 +163,7 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
             else
             {
                 if (evalFrame.Phase == FramePhase.EvaluateBeforeWhen) evalFrame.Phase = FramePhase.EvaluateWhen;
-                // §2023:7.3.13.3 SR3/SR11/SR12/SR14-16 are properties of EVERY >>WHEN of the directive, not of the
+                // §2023:7.3.13.3 SR3/SR11/SR12/SR14-16 are properties of every >>WHEN of the directive, not of the
                 // branch §2023:7.3.13.4 GR4 selects: the operand is parsed and category-checked
                 // whenever the directive itself is being compiled; only the emit decision is gated on an earlier match.
                 // A directive in an omitted branch is asked them of its written form, and selects nothing.
@@ -187,7 +187,7 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
                 diag.Structure($">>END-EVALUATE: the >>EVALUATE opened at {DescribeStart(endFrame)} has no >>WHEN "
                     + $"{(endFrame.SawWhenOther ? "before its >>WHEN OTHER " : "")}— "
                     + $"the general format writes one or more (ISO {EvaluateFormat})");
-            // c EVALUATE (§2023:7.3.15.4 GR4 c; E.2 item 8): flag the directive when it carried both a >>WHEN
+            // FLAG-14 c EVALUATE (§2023:7.3.15.4 GR4 c; E.2 item 8): flag the directive when it carried both a >>WHEN
             // and a >>WHEN OTHER and FLAG-14 EVALUATE was ON at the >>EVALUATE line.
             if (endFrame.SawWhen && endFrame.SawWhenOther && endFrame.EvaluateFlagOn)
                 diag.FlagWarning(FlagOption.Flag14Evaluate, "the >>EVALUATE directive", endFrame.Start);
@@ -222,7 +222,7 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
     private static string DescribeStart(Frame f) => $"{f.Start.FileName} line {f.Start.Line + 1}";
 
     /// <summary>Format-1 WHEN match (§2023:7.3.13.4 GR4): subject == object, or (with THROUGH/THRU) the subject in the
-    /// inclusive NUMERIC range [object, object3] (SR12, a range requires numeric operands). Non-numeric equality
+    /// inclusive numeric range [object, object3] (SR12, a range requires numeric operands). Non-numeric equality
     /// is category-aware and length-sensitive (GR7).</summary>
     /// <param name="subject">The selection subject. One a compilation-variable-name in left-out text decides takes the category of
     /// the first object that has one, since every object is of the subject's category (§2023:7.3.13.3 SR11).</param>
@@ -250,7 +250,7 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
         if (subject.Category == CtCategory.Unread) subject = CtValue.Unread(lo.Category);
         if (hiText is null) return subject.RelationalEquals(lo);   // GR4a: subject == object (boolean right-extends, §2023:8.8.4.2.8)
         if (evaluator.EvaluateOperandText(hiText, ">>WHEN", compiled) is not { } hi) return false;
-        // GR4b / SR12: an inclusive NUMERIC range.
+        // GR4b / SR12: an inclusive numeric range.
         if (subject.IsNonNumeric || lo.IsNonNumeric || hi.IsNonNumeric)
         {
             diag.Report(CtDiagCode.DirectiveRule, $">>WHEN: a THROUGH range requires numeric operands (ISO {EvaluateRule("SR12")})");

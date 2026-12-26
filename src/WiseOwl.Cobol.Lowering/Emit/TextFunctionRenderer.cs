@@ -9,7 +9,7 @@ using static WiseOwl.Cobol.Lowering.Emit.FunctionNodes;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
-/// <summary>The functions that return characters or bits (<see cref="CharacterRecipe"/>) and need more than one body call of their arguments.</summary>
+/// <summary>The functions that return characters or bits (<see cref="CharacterRecipe"/>) and need more than a plain call of one runtime body over their arguments.</summary>
 internal sealed class TextFunctionRenderer(EmitContext ctx, NumericRenderer num, FunctionArgumentLists lists, FunctionNumericArguments numbers,
     FunctionTextArguments texts, FunctionSettings settings)
 {
@@ -25,7 +25,7 @@ internal sealed class TextFunctionRenderer(EmitContext ctx, NumericRenderer num,
     /// <summary>UPPER-CASE / LOWER-CASE (§2023:15.97 / §2023:15.57), length-preserving: with a LOCALE phrase, the named locale's LC_CTYPE
     /// (r2); else, when this module has a CHARACTER CLASSIFICATION, the classification's LC_CTYPE for the
     /// operand's class (r3, __classify, resolved at activation); else the implementor's correspondence (r4,
-    /// the invariant map the function always used).</summary>
+    /// the invariant map).</summary>
     internal EmitExpr CaseMapped(BoundIntrinsicCall ic, string ofLocale, RuntimeBody invariant) =>
         ic.Locale.Tag is { } tag ? LocaleB(ofLocale, texts.Str(ic.Args[0]), Txt(tag))
         : ctx.Data.Configuration.Classification is not null ? LocaleB(ofLocale, texts.Str(ic.Args[0]), settings.Classification(ic.Args[0]))

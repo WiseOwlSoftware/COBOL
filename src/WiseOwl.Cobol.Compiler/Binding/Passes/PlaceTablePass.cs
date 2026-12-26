@@ -7,8 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// <b>Every place the code generator needs is in the bound tree before it starts</b> (
-/// DESIGN-backend-abstraction §1.3 L6). Requires <c>StorageComputed</c>, Produces <c>PlacesBuilt</c>: it
+/// <b>Every place the code generator needs is in the bound tree before it starts</b>. Requires <c>StorageComputed</c>, Produces <c>PlacesBuilt</c>: it
 /// builds, once per source element, the <see cref="PlaceTable"/> of every data item and the place of every CONTROL
 /// operand of a report, from the facts a finished binding fixed. It follows the storage-form pass because the places it
 /// builds read the early-image facts that pass settles (<see cref="IPlaceFacts.IsImageBackedEarly"/>), and it precedes

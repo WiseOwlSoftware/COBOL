@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Editions;
 
-/// <summary>How a compiler directive's operand is checked: the TOTAL partition.</summary>
+/// <summary>How a compiler directive's operand is checked. Every directive row declares one of these.</summary>
 public enum DirectiveOperandForm
 {
     /// <summary>A closed set of words, given by the directive's own general format: the operand is validated
@@ -27,18 +27,18 @@ public enum DirectiveOperandForm
 
 /// <summary>
 /// One directive's operand syntax: the column <c>constructs/</c> carries beside <c>directiveWords</c>,
-/// so that "which words may follow this directive word" is DATA on the same row that already
+/// so that "which words may follow this directive word" is data on the same row that already
 /// carries "from which edition may this directive word appear at all".
 ///
 /// <para>ISO §2023:7.3.3 SR6: "Compiler-instruction is composed of compiler-directive words, system-names, and
 /// user-defined words <b>as specified in the syntax of each directive</b>." Each directive's general format says
-/// exactly which; for ten of them that syntax is a closed word set, and modelling it as data means the next such
+/// exactly which; for several of them that syntax is a closed word set, and modelling it as data means the next such
 /// directive is one row plus a regen rather than another hand-written check with another diagnostic code. A
 /// directive line that violates its own printed general format (<c>&gt;&gt;SOURCE FORMAT UNKNOWN</c> among them) is
 /// refused by this one rule, not compiled in silence or refused by a stage with a code of its own.</para>
 ///
-/// <para><see cref="ChoiceOmissible"/> is decided by the printed underlining, never by the braces
-/// (feedback_underlining_not_bracketing). §2023:7.3.24.2 underlines both FIXED and FREE, so SOURCE FORMAT's choice
+/// <para><see cref="ChoiceOmissible"/> is decided by the printed underlining, never by the braces.
+/// §2023:7.3.24.2 underlines both FIXED and FREE, so SOURCE FORMAT's choice
 /// shall be written; §2023:7.3.17.2, §2023:7.3.18.2, §2023:7.3.21.2 and §2023:7.3.23.2 leave ON un-underlined, which per §2023:5.2.3 makes
 /// it an OPTIONAL word: the ON alternative may be selected with the word omitted, so a bare
 /// <c>&gt;&gt;LEAP-SECOND</c> is conforming and must not be diagnosed.</para>
@@ -46,7 +46,7 @@ public enum DirectiveOperandForm
 public sealed record DirectiveOperandSyntax
 {
     /// <summary>Which of the three checking regimes this row is in. There is no fourth, and no default:
-    /// <c>CompilerDirectiveOperandDriftTests</c> asserts every catalogued row declares one.</summary>
+    /// <c>CompilerDirectiveCatalogDriftTests</c> asserts every catalogued directive row declares its operand syntax.</summary>
     public required DirectiveOperandForm Form { get; init; }
 
     /// <summary>The general format's OPTIONAL words (§2023:5.2.3), in the sequence it prints them ahead of the choice (§2023:5.2.1):

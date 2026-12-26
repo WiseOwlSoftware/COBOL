@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The one place COBOL-85'S placement of comment lines is asked. "A comment line can appear as any line in a source program
+/// The one place COBOL-85's placement of comment lines is asked. "A comment line can appear as any line in a source program
 /// after the Identification Division header and as any line in library text of a COBOL library" (§1985:IV.7.2.4 p1), so a
 /// comment line written in the source before a program's header is outside the 1985 reference format, while a blank line "can
 /// appear anywhere in the source program" (§1985:IV.7.2.3 p1). COBOL-2002 lifted the restriction: "A comment line may be written
@@ -24,7 +24,7 @@ using Core = CobolParserCore;
 /// compile time", and that is <c>--flag-extensions</c>: this pass names each run of such lines through
 /// <see cref="EditionContext.Extension(string, string)"/>, once per program, at the run's first line. From COBOL-2002 the row is no
 /// extension (<see cref="NonstandardExtension.StandardFrom"/>) and the pass asks nothing.</para>
-/// <para>where the header is. A program's header is the first token of its IDENTIFICATION DIVISION (a 1985 program has the header:
+/// <para>Where the header is. A program's header is the first token of its IDENTIFICATION DIVISION (a 1985 program has the header:
 /// its absence is the 2002 relaxation <c>identification-header-optional-2002</c>, refused at 85). The lines judged are those of the
 /// main source file after the previous program of the compilation group ends (or from the file's first line) and before the
 /// header. A header that a COPY statement brings in from library text stands, in the source, at the COPY statement: the comment

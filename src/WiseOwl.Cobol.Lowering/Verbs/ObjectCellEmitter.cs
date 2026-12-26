@@ -23,7 +23,7 @@ internal static class ObjectCellEmitter
 
     /// <summary>The EXTERNAL record-area backings of a data forest as member nodes of the type <paramref name="self"/> (ISO §2023:13.18.22.4 GR4b / §2023:8.6.7):
     /// each <c>FD … IS EXTERNAL</c> record 01 re-bases onto a run-unit <c>ExternalStore</c> cell keyed by the FD name, so every describer (a program AND an
-    /// object/factory) sees one shared record area. Shared by the program class (<c>ProgramClassEmitter.EmitProgramClass</c>) and the OO type-half (M2-OO-1i inc 5): a class
+    /// object/factory) sees one shared record area. Shared by the program class (<c>ProgramClassEmitter.EmitProgramClass</c>) and the OO type-half: a class
     /// EXTERNAL FD needs the same backing property, and <c>LinkageBinder.CallBindExternalAndGlobal</c> populates <c>Linkage.ExternalBackings</c> on the class binder too (it runs
     /// in <c>BindResolve</c>).</summary>
     public static ImmutableArray<EmitMember> ExternalBackings(EmitContext ctx, EmitBuilder b, DataBindResult data, ModuleType self)
@@ -36,9 +36,9 @@ internal static class ObjectCellEmitter
             // with the category-DEFAULT initial image. §2023:11.9.10.4 GR7: a CONSTANT RECORD is the one external item
             // initialized at initial state, so its cell seeds with the VALUE-composed image. One seeder, one flag
             // (ImageInitializer.ImageInitOf, what RecordStructEmitter uses for every other character area): two seeders
-            // composing different bytes for one cell is how a COMP-5, float or INDEX leaf once seeded with ASCII '0'
-            // characters where its own codec writes the zero encoding. ISO mandates no initial value for a plain EXTERNAL
-            // item (§2023:14.6.2.3.3 leaves it undefined), so this is consistency, not a corrected answer.
+            // could compose different bytes for one cell, such as ASCII '0' characters for a COMP-5, float or INDEX leaf where
+            // its own codec writes the zero encoding. ISO mandates no initial value for a plain EXTERNAL item
+            // (§2023:14.6.2.3.3 leaves it undefined), so the shared seeder is a matter of consistency.
             // The byte image and the area's managed slots are two halves of one StorageCell, which every view of the area reads and stores through.
             members.Add(b.Stamp(new PropertyDecl(ext.CellClrName, CellType, Nullability.Oblivious, false, Visibility.Private,
                 b.Block(b.Return(b.Call(RuntimeRefs.ExternalStore.Cell, null, b.Constant(Str, ext.ExternalName), new DataEmitter(ctx).ExternalCellFactory(ext)))))) with
@@ -49,8 +49,7 @@ internal static class ObjectCellEmitter
 
     /// <summary>The data-pointer members of a data forest as member nodes of the type <paramref name="self"/> (ISO §2023:13.18.5 BASED / §2023:8.4.3.11 ADDRESS OF):
     /// each ADDRESS-OF-taken record's <c>StorageCell</c>, and each BASED root's implicit data-address pointer and its deref cell.
-    /// The one renderer for the program class AND the OO type-halves: a class whose emitter declared only the data fields had to refuse every BASED item and
-    /// ADDRESS OF target, since the members the bound places name did not exist.
+    /// The one renderer for the program class and the OO type-halves, since the places bound in a class name these members too.
     /// <para>Storage duration follows the owning section. A RECURSIVE unit's static-WS based root and a method WORKING-STORAGE root emit static members (§2023:13.5.4 GR1 /
     /// §2023:8.6.4 static items, one copy on the class); a method LOCAL-STORAGE / LINKAGE root's member is per activation, so it is not <c>readonly</c>: <see cref="MethodEmitter.EmitMethod"/>
     /// re-seeds it on entry (<see cref="ActivationPointerSeeds"/>) and restores the activator's on exit.</para></summary>
@@ -111,7 +110,7 @@ internal static class ObjectCellEmitter
     /// cell are computed on every read.</summary>
     public static bool CellIsProperty(DataBindResult data, RedefinesClass cls) => !data.StorageTier.AddressableCellOf.ContainsKey(cls);
 
-    /// <summary>The per-activation data-pointer seeds, one function for the method arm AND the
+    /// <summary>The per-activation data-pointer seeds, one function for the method arm and the
     /// cached-singleton program arm (<c>ActivatedFormalEmitter.EmitCallMethod</c>): for each cell-backed root of
     /// <paramref name="roots"/>, the activation's LOCAL-STORAGE roots, its non-formal LINKAGE roots and the temporaries of its statements, the member and
     /// the fresh value an activation starts from. A BASED root's implicit pointer starts NULL (§2023:13.18.5.4 GR2 "The implicit

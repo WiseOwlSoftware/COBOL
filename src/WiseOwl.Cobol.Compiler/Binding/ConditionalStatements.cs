@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 /// is delimited by its explicit scope terminator, as specified in Table 12, Procedural statements" and "Any statement
 /// with a conditional phrase that is not terminated by its explicit scope terminator is a conditional statement."
 ///
-/// <para>both halves are READ off the parse, never off a verb list. A conditional phrase of Table 12 (AT END, INVALID
+/// <para>Both halves are read off the parse, never off a verb list. A conditional phrase of Table 12 (AT END, INVALID
 /// KEY, ON SIZE ERROR, ON OVERFLOW, ON EXCEPTION, AT END-OF-PAGE, THEN / ELSE, WHEN) always carries an
 /// imperative-statement (or IF's statement-n) operand, which the grammar spells <c>statementBlock</c>, so "a conditional
 /// phrase is written" is "the statement's own syntax holds a <c>statementBlock</c>" (nested statements are inside the

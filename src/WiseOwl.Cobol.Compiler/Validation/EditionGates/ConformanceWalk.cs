@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Validation.EditionGates;
 /// node to the <see cref="ConstructGate"/> of the grammar fragment that defines its rule and then, unless the gate says otherwise,
 /// visits its children. One walk and not one per gate, because diagnostics are reported in the order they are found and nothing
 /// sorts them: a program's reports stand in tree order.
-/// <para>It fires on RECOGNITION: an introduction gate must name its edition even when the construct ALSO has a semantic error. The
+/// <para>It fires on recognition: an introduction gate must name its edition even when the construct also has a semantic error. The
 /// bound node it would have produced is dropped on that path; its parse node is always there. The walk runs after the bind, so such a
 /// construct has both its edition diagnostic and its bind diagnostics, and both are true.</para>
 /// <para>One walk per text: a repository text's reports are withdrawn when its expansion is compiled apart or imported, so what a
@@ -26,7 +26,7 @@ internal sealed class ConformanceWalk : CursorFollowingVisitor
     /// <summary>A format phrase written twice is one construct. A phrase or clause the
     /// general format allows once in a statement or entry, written twice there (GOBACK's <c>(raisingPhrase | statusPhrase)*</c>, a
     /// data description entry's clauses in any order), is one construct the edition lacks, whose repetition is the binder's own error
-    /// (<c>ChoiceIndicators.AtMostOnce</c> counts the same parsed arrays); reporting it per copy drew one COBOL0879/COBOL0900 each.
+    /// (<c>ChoiceIndicators.AtMostOnce</c> counts the same parsed arrays), and reporting it per copy would draw one COBOL0879/COBOL0900 each.
     /// Every gate asks through <see cref="Check"/>, and the first refusal of a construct among the format phrases of one statement
     /// or entry (<see cref="PhraseOwnerOf"/>) is reported, a later one not. Any other occurrence is independent and refused where it
     /// stands: a subscript, a function call or a literal at another site, a construct of the statement's or entry's own rule.</summary>

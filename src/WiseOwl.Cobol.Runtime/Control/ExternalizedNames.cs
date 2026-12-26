@@ -13,11 +13,11 @@ namespace WiseOwl.Cobol.Runtime;
 /// unreachable even by <c>CALL "trail  "</c>).
 /// <list type="bullet">
 /// <item><b>Formation</b> (<see cref="Form"/>): the name is the literal's or the identifier's content with its
-/// LEADING AND TRAILING SPACES removed; spaces inside the name are kept. Only the space character is removed,
+/// leading and trailing spaces removed; spaces inside the name are kept. Only the space character is removed,
 /// the national space of this implementation's UTF-16 repertoire is the same U+0020, never other white space,
 /// because a tab or a no-break space is a character of the name, not padding.</item>
 /// <item><b>Mapping</b> (<see cref="Same"/>, <see cref="Comparer"/>): two externalized names are the same name
-/// when they are the same COBOL word, equal under the one Annex C fold, <see cref="CobolNames"/> (§2023:8.1.3.2 GR3b)
+/// when they are the same COBOL word, equal under the one Annex C fold, <see cref="CobolNames"/> (§2023:8.1.3.2 GR3b
 /// and GR4 b); DOC-A.1-219), so <c>CALL "sub-p"</c> reaches <c>PROGRAM-ID. SUB-P</c> and
 /// <c>CALL "prüf"</c> reaches <c>PROGRAM-ID. PRÜF</c>, by the same equality the compiler's name tables use.
 /// §2023:8.3.2.2 2) then makes every source element that names the same externalized name refer to the same
@@ -35,7 +35,7 @@ public static class ExternalizedNames
     public static string Form(string? written) => (written ?? "").Trim(' ');
 
     /// <summary>Form an externalized name that names a word, as the edition <paramref name="dialectLevel"/> compares
-    /// words: <see cref="Form"/>, then the EDITION's spelling (<see cref="CobolNames.EditionSpelling"/>). A name names what a word names (a PROGRAM-ID, a METHOD-ID) and the lexer wrote that word in the
+    /// words: <see cref="Form"/>, then the edition's spelling (<see cref="CobolNames.EditionSpelling"/>). A name names what a word names (a PROGRAM-ID, a METHOD-ID) and the lexer wrote that word in the
     /// edition's Annex C spelling, so below 2023 <c>CALL "X&lt;final sigma&gt;"</c> reaches
     /// <c>PROGRAM-ID. X&lt;sigma&gt;</c> (Annex E.2 item 14 deleted the pair's mapping at 2023 only). The one function
     /// for both ways the name arrives: a literal written in source text (the binder calls it) and an identifier's

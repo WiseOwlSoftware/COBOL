@@ -4,15 +4,14 @@ using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>The §2023:13.18.63.4 GR5 GROUP-VALUE AREA, <b>in the UNIT the group's own storage is measured in</b>:
+/// <summary>The §2023:13.18.63.4 GR5 group-value area, <b>in the unit the group's own storage is measured in</b>:
 /// <paramref name="Text"/> is the area's contents and <paramref name="Bits"/> says whether those are boolean
-/// positions (a bit group, §2023:13.18.29.4 GR1b) or CHARACTER positions (every other group).
+/// positions (a bit group, §2023:13.18.29.4 GR1b) or character positions (every other group).
 ///
-/// <para>The unit travels WITH the area rather than being re-derived by each consumer, because the two consumers,
+/// <para>The unit travels with the area rather than being re-derived by each consumer, because the two consumers,
 /// the record-struct lane (<c>FieldInitializer.ComposedInit</c>) and the character-image lane
-/// (<c>ImageInitializer.ImageInitOf</c>), must never disagree about it. Restating "is this a bit group?"
-/// at a call site is how <c>ImageInitializer.ImageInitOfOne</c> came to carry a narrower copy of the previous
-/// exclusion; one producer, one answer.</para>
+/// (<c>ImageInitializer.ImageInitOf</c>), must never disagree about it. So no call site restates "is this a bit group?";
+/// there is one producer and one answer.</para>
 /// <para><b>The area is never materialized at its full width</b>: it is
 /// <paramref name="Head"/> (the literal's own positions) followed by <paramref name="Unit"/> repeated to
 /// <paramref name="Width"/> (the figurative's one character, the ALL literal, or the GR7 pad) so a group VALUE
@@ -92,36 +91,35 @@ internal readonly record struct GroupArea(string Head, string Unit, int Width, b
     /// puts in the group's storage, ridden by both initializer lanes, <c>GroupValueSlicer</c> (the typed-native record-struct
     /// fields) and <c>ImageInitializer.ImageInitOf</c> (the character-image backings: Tier-B REDEFINES,
     /// EXTERNAL cells, BASED records, OO cells), and by the storage-form decision, which asks what the area leaves in each
-    /// leaf (<see cref="GroupValueLeaves"/>). Returns the area's contents PLUS its unit
+    /// leaf (<see cref="GroupValueLeaves"/>). Returns the area's contents plus its unit
     /// (<see cref="GroupArea"/>), padded / right-truncated to the group's own width per GR7, or null when the
     /// entry carries no VALUE or an operand form that is not an area fill.
     ///
     /// <para>GR5 is "the group area is initialized without consideration for the individual elementary or group
     /// items contained within this group": so the deposit is positional and the members are whatever their own
-    /// descriptions make of the positions underneath them. For an ALPHANUMERIC group that reading needs no
+    /// descriptions make of the positions underneath them. For an alphanumeric group that reading needs no
     /// character/byte reconciliation, because §2023:13.18.63.3 SR14 requires every data item subordinate to an
     /// alphanumeric group item carrying a VALUE to be usage DISPLAY (screened by
     /// <c>CheckGroupValueDeclarationsPass</c>, COBOL1702): the character image is the byte image for
     /// that whole population.</para>
     ///
-    /// <para><b>Two units, because a BIT GROUP's area is not made of characters.</b> §2023:13.18.29.4 GR1a makes a
+    /// <para><b>Two units, because a bit group's area is not made of characters.</b> §2023:13.18.29.4 GR1a makes a
     /// GROUP-USAGE BIT group "a bit group and also a bit data item; its class and category are boolean", and GR1b
     /// describes it "as though it were an elementary data item of usage bit and class and category boolean
     /// described with PICTURE 1(m), where m is the bit length of the group", so its area is <b>m boolean
     /// positions</b> laid out by the §2023:8.5.1.6.3 walk, not the <c>ceil(m/8)</c> characters
     /// <see cref="DataItemLayout.extension(DataItem).ImageWidth"/> reports. The two are different numbers and the members do not tile the
     /// character count: <c>01 BG GROUP-USAGE BIT VALUE B"1010". 05 B1 PIC 1(2). 05 B2 PIC 1(2).</c> is 4 bits =
-    /// one character while B1 and B2 occupy <c>ceil(2/8)</c> = one character each. A positional CHARACTER slice
-    /// over that group ran off the end of the area (an unhandled <c>ArgumentOutOfRangeException</c> out of
-    /// <c>GroupValueSlicer.SliceInit</c>) and its single-member twin stored one boolean position where the literal has
-    /// four, which this method now answers instead of refusing.</para>
+    /// one character while B1 and B2 occupy <c>ceil(2/8)</c> = one character each. A positional character slice
+    /// over that group would run off the end of the area, and one over its single-member twin would store one boolean
+    /// position where the literal has four, so a bit group's area is measured in boolean positions.</para>
     ///
     /// <para><b>Three operand forms, all of them area fills</b> (a figurative operand is an area fill too: `01 GZ VALUE
     /// ZEROS. 05 Z1 PIC X(2). 05 Z2 PIC X(2).` is four '0' characters, as GR5 requires, not four SPACES from the
     /// member-wise default, where each member takes its own category default). §2023:8.3.3.6.4 GR2 is the one rule for
     /// the repeat: it is the branch for the case "the length of the string is specified in the rules for the
     /// context", it names the VALUE clause explicitly, and it gives both the repeat-to-width and the
-    /// truncate-from-the-right this method implements. (GR3 is the complementary branch, the length NOT
+    /// truncate-from-the-right this method implements. (GR3 is the complementary branch, the length not
     /// specified, and its sub-rule a is scoped to a concatenation expression; neither governs here, because
     /// §2023:13.18.63.4 GR5 makes the group area the receiving field and so specifies the length.)</para>
     /// <list type="number">
@@ -136,21 +134,21 @@ internal readonly record struct GroupArea(string Head, string Unit, int Width, b
     /// </list></summary>
     public static GroupArea? Of(DataItem group, AlphabetDef? collating, AlphabetDef? nationalCollating, Subscripts subs = default)
     {
-        // Both VALUE carriers, through the one reader (DataItem.ValueAt): a group entry may carry a FORMAT 2
+        // Both VALUE carriers, through the one reader (DataItem.ValueAt): a group entry may carry a format 2
         // (table) VALUE just as it may carry a format 1, §2023:13.18.63.3 SR16 pulls SR13 onto it and §2023:13.18.63.4 GR5
-        // still says the GROUP AREA is what gets initialized, per occurrence. Reading RawValue alone silently
-        // discarded `05 GT OCCURS 2 VALUE "ABCD" FROM (1) TO (2).` at every edition.
+        // still says the group area is what gets initialized, per occurrence. Reading RawValue alone would
+        // discard `05 GT OCCURS 2 VALUE "ABCD" FROM (1) TO (2).` at every edition.
         if (group.ValueAt(subs) is not { } raw) return null;
-        // The UNIT AND the width, in one place. A GROUP-USAGE BIT group's area is its §2023:13.18.29.4 GR1b
+        // The unit and the width, in one place. A GROUP-USAGE BIT group's area is its §2023:13.18.29.4 GR1b
         // as-if PICTURE 1(m): m boolean positions from the §2023:8.5.1.6.3 walk; every other group's is its
-        // ImageWidth CHARACTER positions.
+        // ImageWidth character positions.
         bool bits = group.GroupUsage is GroupUsage.Bit;
         // A group that is not a bit group but carries a USAGE BIT descendant is measured by the bit walk
-        // (DataItem.ImageWidth switches on HasBitDescendant, D19) while its AREA is a character run, so
+        // (DataItem.ImageWidth switches on HasBitDescendant) while its area is a character run, so
         // neither unit describes it, and no such entry is conforming source: §2023:13.18.63.3 SR14 requires every
-        // data item subordinate to an ALPHANUMERIC group item carrying a VALUE to be explicitly or implicitly
+        // data item subordinate to an alphanumeric group item carrying a VALUE to be explicitly or implicitly
         // usage DISPLAY, and a USAGE BIT leaf (or a nested GROUP-USAGE BIT group) is not
-        // (CheckGroupValueDeclarationsPass rejects it, COBOL1702); under a NATIONAL group
+        // (CheckGroupValueDeclarationsPass rejects it, COBOL1702); under a national group
         // §2023:13.18.29.3 SR3 requires usage national of every subordinate elementary item. Returning null keeps
         // both lanes total over that non-conforming residue rather than slicing a width the members do not
         // tile, never a substitute for the diagnostic, which is stated where the rule is.
@@ -165,7 +163,7 @@ internal readonly record struct GroupArea(string Head, string Unit, int Width, b
         // truncation to the right" (§2023:14.6.8.6, the boolean zero, not the space that would not be a boolean
         // position at all), every other category with space fill (§2023:14.6.8.5). GR7's own exception applies to
         // both: initialization is not affected by JUSTIFIED and no editing takes place. The repeat is the area's
-        // UNIT, never a full-width string.
+        // unit, never a full-width string.
         string pad = bits ? "0" : " ";
         var op = FigurativeConstants.Classify(raw);
         if (op.Kind is { } kind)

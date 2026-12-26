@@ -7,10 +7,10 @@ namespace WiseOwl.Cobol.Runtime;
 /// One argument (or the RETURNING slot) crossing a UNIVERSAL object-reference dispatch
 /// (<see cref="CobolObject.__CobolInvoke"/>). The <see cref="Description"/> is the caller's
 /// description of the operand (<see cref="ActivationDescription"/>, built by the compiler's one builder): the
-/// generated callee switch asks <see cref="ActivationMatch"/> whether it matches the method's formal (ISO §2023:9.3.6,
-/// resolution continues and ends in EC-OO-METHOD when it does not) and then whether the bound method conforms
-/// (§2023:14.9.23.4 GR7c), EC-OO-UNIVERSAL when it does not; conformance through a universal receiver is checked at
-/// runtime, §2023:9.3.8.2.1 NOTE). <see cref="Value"/> is the argument in its canonical box form, everything crossing a
+/// generated callee switch asks <see cref="ActivationMatch"/> whether it matches the method's formal (ISO §2023:9.3.6;
+/// when it does not, resolution continues and ends in EC-OO-METHOD) and then whether the bound method conforms
+/// (§2023:14.9.23.4 GR7c; EC-OO-UNIVERSAL when it does not, since conformance through a universal receiver is checked at
+/// run time, §2023:9.3.8.2.1 NOTE). <see cref="Value"/> is the argument in its canonical box form, everything crossing a
 /// universal dispatch is implicitly BY REFERENCE (§2023:14.9.23.3 SR6), and ISO §2023:14.2.3 GR8 makes the formal occupy "the same
 /// storage area as the argument", so an identifier argument's box is live: its accessors read and write
 /// the argument's own storage on every access, the callee's formal is a converting view over it, and its
@@ -129,7 +129,7 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
         return taken;
     }
 
-    /// <summary>The end of a SEARCH among several members of one name (<see cref="CobolObject.ResolvesApart"/>): the class of <paramref name="receiver"/> has asked every method an
+    /// <summary>The end of a search among several members of one name (<see cref="CobolObject.ResolvesApart"/>): the class of <paramref name="receiver"/> has asked every method an
     /// invocation of it can bind, its inherited ones too, and none met it. A typed invocation takes the next step of §2023:9.3.6's search in the same class, or raises EC-OO-METHOD
     /// after the last; false for a universal one, which goes on to the inherited class as every other does.</summary>
     [GeneratedCodeCallable]

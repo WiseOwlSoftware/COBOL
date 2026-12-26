@@ -34,8 +34,8 @@ internal static class HostFaultClassifier
         _ => false,
     };
 
-    /// <summary>The one host classification of a refusal as "NO FILE IS THERE" (the opposite direction of
-    /// <see cref="IsAlreadyExists"/>): did a handle opened <see cref="FileMode.Open"/> fail because the path names no file, or its
+    /// <summary>The one host classification of a refusal as "no file is there" (the opposite direction of
+    /// <see cref="IsExistsRefusal"/>): did a handle opened <see cref="FileMode.Open"/> fail because the path names no file, or its
     /// directory is gone? That is what an OPEN that decided on its presence probe to USE an existing file meets when another run unit
     /// removed it between the probe and the handle, and the OPEN is made again from its start over the path as it now stands
     /// (<c>FileConnector.Open</c>). .NET reports the host's <c>ERROR_FILE_NOT_FOUND</c> / <c>ERROR_PATH_NOT_FOUND</c> and Unix's

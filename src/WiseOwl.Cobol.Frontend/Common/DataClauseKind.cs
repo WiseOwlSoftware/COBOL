@@ -12,8 +12,7 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// picture-clause, PROPERTY, SAME AS, select-when-clause, SIGN, SYNCHRONIZED, TYPE, usage-clause,
 /// validation-clauses, value-clause. Level-number and entry-name are not <c>dataDescriptionClause</c>
 /// alternatives (they are separate elements of <c>dataDescriptionEntry</c>) and so have no bit here; every other
-/// slot does, plus <see cref="Unrecognized"/> for the error production that replaced the vendor catch-all
-///.</para>
+/// slot does, plus <see cref="Unrecognized"/> for the error production that takes an unrecognized word.</para>
 ///
 /// <para><b>Do not add a member without adding its row to <c>DataClauseKinds.ByContextType</c></b>,
 /// and do not add a <c>dataDescriptionClause</c> alternative without adding both. <c>DataClauseKindDriftTests</c>
@@ -41,8 +40,7 @@ public enum DataClauseKind : uint
     Synchronized = 1u << 6,
     /// <summary>JUSTIFIED / JUST (§2023:13.18.32).</summary>
     Justified = 1u << 7,
-    /// <summary>BLANK WHEN ZERO (§2023:13.18.8). This cited §2023:13.18.9, which is the BLINK clause: the same
-    /// off-by-one-clause inheritance measured in StrongTypeModel, found by its sweep.</summary>
+    /// <summary>BLANK WHEN ZERO (§2023:13.18.8).</summary>
     BlankWhenZero = 1u << 8,
     /// <summary>ALIGNED (§2023:13.18.1).</summary>
     Aligned = 1u << 9,

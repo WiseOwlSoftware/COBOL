@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Editions;
 /// following rules", so the Annex C fold of an extended letter (4) b)) governs user-defined words only. A keyword is
 /// basic letters, digits and hyphens, so a word that holds any other character is not that keyword: <c>DİSPLAY</c>
 /// (U+0130) and <c>KEY</c> spelled with the Kelvin sign U+212A are not the keywords DISPLAY and KEY. The user-defined-word fold agrees: it applies no pair from an extended
-/// letter to a basic one (<c>CobolNames.NotApplied</c>, owner decision), so those two spellings are user words
+/// letter to a basic one (<c>CobolNames.NotApplied</c>), so those two spellings are user words
 /// of their own that fold to no reserved word, and a fold-keyed table and this comparison answer alike for every keyword
 /// (<c>AnnexBCDriftTests</c> holds it). This class stays the keyword question's home because it needs no table, never
 /// allocates, and keeps a word's spelling as written.

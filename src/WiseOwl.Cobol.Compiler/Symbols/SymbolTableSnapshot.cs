@@ -6,11 +6,11 @@ namespace WiseOwl.Cobol.Compiler.Symbols;
 /// <summary>
 /// The finished symbol table: every name the compilation
 /// declared, in declaration order, each with the attributes the binder decided for it. The binder makes it once, when the bind
-/// is finished (<c>SymbolTable.Finish</c>), and hands it to the listing's collector; the listing's symbol-table views (the data
+/// is finished (<c>SymbolTableFinish.Of</c>), and hands it to the listing's collector; the listing's symbol-table views (the data
 /// map, the file map, the program map's attributes, the text margin) read only it.
-/// <para>It is plain values in a layer of its own (<c>compiler.symbols</c> in the allowed edges of DESIGN-architecture-review §8.1): it
-/// names no binder, emitter or Roslyn type, so the listing that reads it cannot reach the binder. Positions are resultant (the
-/// frame of the listed pass's line map), placed on listing lines by the listing's one index.</para>
+/// <para>It is plain values in a namespace of its own: it names no binder, emitter or Roslyn type, so the listing that reads it
+/// cannot reach the binder. Positions are resultant (the frame of the listed pass's line map), placed on listing lines by the
+/// listing's one index.</para>
 /// </summary>
 /// <param name="Entries">Every entry, in declaration order; an entry's <see cref="SymbolEntry.Id"/> is its 1-based index here.</param>
 internal sealed record SymbolTableSnapshot(IReadOnlyList<SymbolEntry> Entries);
@@ -58,8 +58,9 @@ internal enum NameClass
     /// <summary>A mnemonic-name of a SPECIAL-NAMES implementor-name entry.</summary>
     Mnemonic,
     /// <summary>The data-name of a report group (ISO §2023:13.15.3 SR7: GENERATE, USE BEFORE REPORTING, a SUM clause's UPON phrase).
-    /// The class a reference's position admits: the entry it identifies, like a sum counter's, a report entry's and a SUM operand's
-    /// below, is the report group description entry's (<see cref="Data"/>, at its level-number).</summary>
+    /// This is the class that a reference in such a position asks for. The entry the reference identifies is the report group
+    /// description entry's own (class <see cref="Data"/>, at its level-number), and the same holds for <see cref="SumCounter"/>,
+    /// <see cref="ReportEntry"/> and <see cref="ReportSumOperand"/> below.</summary>
     ReportGroup,
     /// <summary>The data-name of a SUM entry, which names its sum counter (ISO §2023:13.18.54.4 GR5).</summary>
     SumCounter,

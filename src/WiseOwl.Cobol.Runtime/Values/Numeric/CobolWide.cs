@@ -6,18 +6,18 @@ namespace WiseOwl.Cobol.Runtime;
 /// The exact wide intermediate of native arithmetic: a signed 256-bit integer (sign and a
 /// <see cref="UInt128"/> pair of magnitude) that carries an unscaled value whose decimal scale the compiler tracks
 /// (exactly as it tracks the scale of the <see cref="Int128"/> lane). It exists so that a native product past the
-/// <see cref="Int128"/> carrier, NESTED in a larger expression, keeps every digit until the one final transfer
+/// <see cref="Int128"/> carrier, nested in a larger expression, keeps every digit until the one final transfer
 /// (§2023:14.7.7 GR3 NOTE 1: ROUNDED governs only that transfer): <c>COMPUTE R = A * B - C * D</c> over
 /// <c>PIC 9(21)</c> operands forms two 41-digit products and subtracts them exactly. The 34-digit SDIDI
-/// (a product reduced by <see cref="CobolDec.FromWideToOdd"/>) it replaces rounded each product first, and the cancellation of the two nearly
-/// equal products left only the rounding error.
+/// (a product reduced by <see cref="CobolDec.FromWideToOdd"/>) would round each product first, and the cancellation of the two nearly
+/// equal products would leave only the rounding error.
 /// <para>The implementor's choice (§2023:8.8.1.3, "Native arithmetic is an implementor-defined method of evaluating an
 /// arithmetic expression"; §2023:14.7.7 GR4a, "an implementor-defined intermediate data item is used"; docs/conformance
 /// DOC-A.1-123) follows GnuCOBOL, whose <c>cob_decimal_mul</c>, <c>cob_decimal_add</c> and
 /// <c>cob_decimal_sub</c> are exact over an arbitrary-precision integer. This type is that integer, bounded: the
 /// compiler selects it only where its digit-bound analysis proves the exact value fits <see cref="MaxDigits"/>
 /// decimal digits (the bound is a property of the operands' PICTUREs, not of their values), and falls back to the
-/// SDIDI's round-to-odd beyond it. It also carries a NESTED quotient whose bound passes the <see cref="Int128"/> lane
+/// SDIDI's round-to-odd beyond it. It also carries a nested quotient whose bound passes the <see cref="Int128"/> lane
 /// (<see cref="DivTruncated"/>, the same truncated value that lane forms). Every constructive operation
 /// (<see cref="Mul"/>, <see cref="Up"/>, <see cref="Add"/>, <see cref="Sub"/>) also checks its own overflow and raises EC-SIZE-OVERFLOW (§2023:14.7.5 case 5, A.1 item 179), so the bound
 /// is a compile-time optimisation of a run-time guarantee: this type never wraps.</para>
@@ -68,7 +68,7 @@ public readonly struct CobolWide
     public static CobolWide From(Int128 value) => new(value < 0, 0, DecUnscaled.UAbs(value));
 
     /// <summary>An unsigned 16-byte value (a <see cref="UInt128"/> container, any scale) as a wide value of the same unscaled
-    /// magnitude. A distinct NAME, not an overload of <see cref="From"/>: a <c>ulong</c> converts implicitly to both
+    /// magnitude. A distinct name, not an overload of <see cref="From"/>: a <c>ulong</c> converts implicitly to both
     /// <see cref="Int128"/> and <see cref="UInt128"/>, so an overload pair would make an emitted call ambiguous (CS0121).</summary>
     [GeneratedCodeCallable]
     public static CobolWide FromUnsigned(UInt128 value) => new(false, 0, value);
@@ -99,7 +99,7 @@ public readonly struct CobolWide
     internal static CobolWide PowerOfTen(int digits) => Up(From(1), digits);
 
     /// <summary>The quotient of <paramref name="a"/> by <paramref name="b"/> truncated toward zero, with the remainder, which has
-    /// the dividend's sign (<c>a = b × quotient + remainder</c>, |remainder| &lt; |b|) — both unscaled values at one scale. A zero
+    /// the dividend's sign (<c>a = b × quotient + remainder</c>, |remainder| &lt; |b|); both are unscaled values at one scale. A zero
     /// divisor is the caller's own rule (§2023:15.64.3 AR2, §2023:15.77.3 AR2), so it is refused here as a defect.</summary>
     internal static CobolWide DivRem(CobolWide a, CobolWide b, out CobolWide remainder)
     {
@@ -163,20 +163,20 @@ public readonly struct CobolWide
         }
     }
 
-    /// <summary>The exact quotient of this value (at <paramref name="scale"/>) BY A COUNT, ROUNDED ONCE TO the SDIDI:
+    /// <summary>The exact quotient of this value (at <paramref name="scale"/>) by a count, rounded once to the SDIDI:
     /// the single division of FUNCTION MEAN's <c>Σ / n</c> (ISO §2023:15.60.4 RV1) over an exact
     /// wide sum, where <see cref="ToDec"/> then <see cref="CobolDec.Div"/> would round twice,
     /// <see cref="QuotientDec(int, CobolWide, int, CobolRounding, bool)"/>.</summary>
     internal CobolDec QuotientDec(int scale, int count, CobolRounding mode) =>
         QuotientDec(scale, From(count), 0, mode, jam: false);
 
-    /// <summary>The one exact quotient of two scaled wide values, ROUNDED ONCE TO the SDIDI: this
+    /// <summary>The one exact quotient of two scaled wide values, rounded once to the SDIDI: this
     /// value at <paramref name="scale"/> over a nonzero <paramref name="divisor"/> at <paramref name="divisorScale"/>, to 34 digits in
     /// <paramref name="mode"/>, MEAN's, VARIANCE's and PRESENT-VALUE's single division and, with <paramref name="jam"/>, a native
     /// final-transfer quotient over exact operands (<c>CobolExact.DivToOdd</c>). With <paramref name="jam"/> the 34-digit result is
     /// round-to-odd (<see cref="CobolDec.DivToOdd"/>'s rule), whatever <paramref name="mode"/>: an inexact quotient keeps an odd last
     /// digit, so the receiver's one rounding sees the exact quotient's side of every boundary. It divides the exact operands: the
-    /// 34-digit image of a 45-digit dividend over its factor stored 999999999999998 where 999999999999999 is owed.
+    /// 34-digit image of a 45-digit dividend over its factor would store 999999999999998 where 999999999999999 is owed.
     /// <para>The dividend is scaled by powers of ten until the integer quotient has 36 or 37 digits, the true remainder is the sticky
     /// bit, and <see cref="CobolDec.Round34Wide"/> lands the 34-digit significand: the rounding <see cref="CobolDec.Div"/> applies to
     /// an SDIDI dividend, so the two agree wherever both can form the quotient. When that scaled dividend would leave the 256-bit range
@@ -268,7 +268,7 @@ public readonly struct CobolWide
 
     private static CobolSizeError Overflow() => CobolSizeError.IntermediateOverflow("a native intermediate exceeds the exact 256-bit range");
 
-    /// <summary>The range of the native intermediate data item, A scaled <see cref="Int128"/> (§2023:14.7.5 case 5; DOC-A.1-179): the value itself, or the size
+    /// <summary>The range of the native intermediate data item, a scaled <see cref="Int128"/> (§2023:14.7.5 case 5; DOC-A.1-179): the value itself, or the size
     /// error condition with EC-SIZE-OVERFLOW where <paramref name="taken"/> has that condition and the unscaled value leaves the carrier. The compiler asks it of
     /// a sum, a difference and a negation of carrier values that it forms here because their digit bounds do not prove that the carrier holds the result, in a statement
     /// that takes the condition; elsewhere the exact value stands (DOC-A.1-70).
@@ -380,7 +380,7 @@ public readonly struct CobolWide
     [GeneratedCodeCallable]
     public static CobolWide Sub(CobolWide a, CobolWide b) => Add(a, Negate(b));
 
-    /// <summary>The NESTED quotient on the exact wide form: the quotient of
+    /// <summary>The nested quotient on the exact wide form: the quotient of
     /// <paramref name="a"/> (at <paramref name="aScale"/>) by <paramref name="b"/> (at <paramref name="bScale"/>) truncated at
     /// <paramref name="resultScale"/>, as the unscaled value at that scale, the same value <c>CobolNum.Divide</c> forms in
     /// <see cref="CobolRounding.Truncation"/> on the <see cref="Int128"/> lane, for operands whose digit bounds do not prove
@@ -410,7 +410,7 @@ public readonly struct CobolWide
         return (qHi, qLo);
     }
 
-    // ── The 256-BIT magnitude primitives: the one home of the product, the division and the decimal-digit
+    // ── The 256-bit magnitude primitives: the one home of the product, the division and the decimal-digit
     // division of an unsigned 256-bit magnitude held as a UInt128 hi:lo pair. The decimal types read them here (CobolDec's
     // exact product and quotient, the carrier landing) and keep only their decimal rounding; CobolDec keeps none of its own
     // 256 ÷ 128 division beside this type's 256 ÷ 256 one, and this type does not call back into CobolDec for its product.
@@ -437,7 +437,7 @@ public readonly struct CobolWide
         return (hi, lo);
     }
 
-    /// <summary>The one 256-BIT DIVISION: the truncated quotient and the remainder of <paramref name="nHi"/>:<paramref name="nLo"/>
+    /// <summary>The one 256-bit division: the truncated quotient and the remainder of <paramref name="nHi"/>:<paramref name="nLo"/>
     /// by <paramref name="dHi"/>:<paramref name="dLo"/> (nonzero). The native divide when both fit 128 bits, else binary
     /// shift-subtract from the dividend's top bit. The partial remainder stays below the divisor, so after its one-bit shift it
     /// is below 2^257: the bit shifted out of the top is carried, and a carried remainder is always at least the divisor.</summary>

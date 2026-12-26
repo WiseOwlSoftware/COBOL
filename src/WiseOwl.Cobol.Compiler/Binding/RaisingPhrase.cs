@@ -17,11 +17,6 @@ using WiseOwl.Cobol.Runtime;
 /// and function prototypes (<c>RaisingBinder.EcCollectPdRaising</c>), method definitions and method prototypes
 /// (<c>OoDataBinder.BindMethodData</c>), calls this, and gets back the tuples
 /// (<see cref="RaisingTarget"/>) the consuming rules compare against.
-/// <para><b>What it replaced.</b> Two verbatim copies (the PD-header arm and the METHOD-ID arm) each
-/// partitioning a bare word list into "EC name" and "class name", each carrying the same comment that SR9's
-/// interface alternative was "a later refinement", and neither able to see FACTORY because the grammar had
-/// dropped it (<c>raisingClause : RAISING cobolWord+</c>). A fix to one would have left the other refusing the
-/// same source (feedback_two_arm_dispatch); the extraction is the fix.</para>
 /// <para><b>Why the partition is a bind-time question.</b> The three alternatives are each one user-defined
 /// word; only the EC catalog (§2023:14.6.13.1) and the REPOSITORY scope of this source element (§2023:8.4.6.4, through
 /// <see cref="ObjectClassNames.Lookup"/>, the one class/interface funnel) can tell them apart. The grammar keeps
@@ -43,7 +38,7 @@ internal static class RaisingPhrase
             string up = CobolNames.UpperFold(word.GetText());
             bool factory = t.FACTORY() is not null;
             // Every report below is about this element's name, so it stands on that word, not on FACTORY OF: a method prototype's header has no
-            // enclosing position of its own, and its refusals printed with none.
+            // enclosing position of its own, so without this its refusals would print with none.
             using var atTarget = edition.At(word);
 
             // exception-name-1 (SR7). Direct TryGet, not the EcNameResolution funnel: an unresolved word here may

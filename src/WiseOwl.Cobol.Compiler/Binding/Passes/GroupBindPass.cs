@@ -11,17 +11,18 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <c>VersionConformancePass</c>'s parse-tree arm walks it, carrying it on the GROUP context puts no parse context
 /// on any bound node), the collected units + class units, and the group-bind session (turn state, class table,
 /// edition, uid bands). Deliberately does not carry the OO bind driver, no group pass needs the
-/// emitter-hosted OO bind bodies (they all run BEFORE the tail), so a pass reaching for emit state is a compile
+/// emitter-hosted OO bind bodies (they all run before the tail), so a pass reaching for emit state is a compile
 /// error by construction. <see cref="SkeletonClasses"/> / <see cref="SkeletonInterfaceData"/> are the unexpanded
 /// parameterized definitions' forests: bound for their own rules, never emitted, so
 /// they are deliberately outside <see cref="AllBinders"/> (no producing pass runs over them) and are read only by the
 /// edition pass, which gates their data and walks their bound method bodies.
-/// <para><see cref="Texts"/>, Not <see cref="Tree"/>, is what a screen of the SOURCE text walks. The written tree
+/// <para><see cref="Texts"/>, not <see cref="Tree"/>, is what a screen of the source text walks. The written tree
 /// does not hold the text of an expansion of a skeleton read from the repository (it is lexed from the recorded text and parsed
-/// apart, <c>OoExpansion</c>), so a parse-tree screen that walked only <see cref="Tree"/> never asked it: the edition gates of the
-/// parse-tree arm (COBOL0903 for NEXT SENTENCE), the expression-formation, declined-facility and closed-format screens. An expansion in
-/// an assembly of its own got them from its own compilation and one in the group's assembly got none. <see cref="Tree"/> stays for
-/// the one walk that is about the written SOURCE and not its text: the <c>&gt;&gt;FLAG</c> directives bracket lines the user wrote,
+/// apart, <c>OoExpansion</c>), so a parse-tree screen that walked only <see cref="Tree"/> would never ask it: the edition gates of the
+/// parse-tree arm (COBOL0903 for NEXT SENTENCE), the expression-formation, declined-facility and closed-format screens. Without this an
+/// expansion in an assembly of its own would get them from its own compilation and one in the group's assembly would get none.
+/// <see cref="Tree"/> stays for the one walk that is about the written source and not its text: the <c>&gt;&gt;FLAG</c> directives
+/// bracket lines the user wrote,
 /// and the recorded state of a skeleton does not carry them (<c>CompileState</c>), so its expansion's own compilation flags nothing
 /// either (<c>FlagConformancePass</c>). Every other pass reads <see cref="Texts"/>.</para></summary>
 /// <param name="Tree">The written compilation unit.</param>
@@ -37,7 +38,7 @@ internal sealed record GroupBindContext(
     IReadOnlyDictionary<OoInterfaceSymbol, DataBinder> SkeletonInterfaceData,
     BindSession Session)
 {
-    /// <summary>Every DataBinder of the group, in the fused pipeline's order: class OBJECT + FACTORY forests,
+    /// <summary>Every DataBinder of the group, in one order: class OBJECT + FACTORY forests,
     /// then the program units. The one group-forest enumerator: the pass bodies and the watermark
     /// advance/require loops all ride it. (The INTERFACE forests are deliberately separate,
     /// <see cref="InterfaceData"/>, they carry prototype formals only, which take a storage form because an element that activates the

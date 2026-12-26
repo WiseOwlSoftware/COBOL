@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Listing;
 /// listed line as, made once, here, so the HTML page colours the text and the JSON carries the classes and neither renderer
 /// decides one. Two inputs, both the front end's own answers and neither a pattern over the text:
 /// <list type="bullet">
-///   <item>the REFERENCE FORMAT of the line (<see cref="ReferenceFormatMap.RegionsAt"/>, <see cref="ReferenceFormatMap.KindAt"/>,
+///   <item>the reference format of the line (<see cref="ReferenceFormatMap.RegionsAt"/>, <see cref="ReferenceFormatMap.KindAt"/>,
 ///     <see cref="ReferenceFormatMap.DiscardedAt"/>): the sequence number area, the indicator, the text past margin R, the whole
 ///     program text of a comment line, a comment-entry line or a directive line, and the inline comment or comment-entry the
 ///     conversion discarded from a line, which no token reads;</item>
@@ -102,7 +102,7 @@ internal static class SyntaxSpanBuilder
         }
 
         // The resultant columns [from, to) of resultant line `line`, placed on each physical line their origin spans name. The
-        // resultant columns are UTF-16 indexes, the spans' source columns CHARACTER positions (a tab one, a supplementary-plane
+        // resultant columns are UTF-16 indexes, the spans' source columns character positions (a tab one, a supplementary-plane
         // character one), and the line's text, the expanded text, UTF-16 again: each stretch is placed from the expanded index
         // of its first unit (StretchStart) one unit for one, which within one origin span is exact, and the stretches one
         // token's text makes on one line (a surrogate pair begins a span at each of its units) are one piece.
@@ -155,7 +155,7 @@ internal static class SyntaxSpanBuilder
 
     /// <summary>The spans of a line from its pieces (0-based indexes of its expanded text): in column order, the first of two that
     /// overlap kept (an embedded block's one token spans the text tokens it stands for), each clipped to the text and counted in
-    /// CHARACTER positions, a supplementary-plane character one, as every column of the listing is.</summary>
+    /// character positions, a supplementary-plane character one, as every column of the listing is.</summary>
     private static ListingSpan[] Finish(string text, List<(int Start, int End, SourceTextClass Class)> pieces)
     {
         pieces.Sort((x, y) => x.Start != y.Start ? x.Start.CompareTo(y.Start) : y.End.CompareTo(x.End));

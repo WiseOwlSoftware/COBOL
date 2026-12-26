@@ -18,13 +18,13 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// other reader of the default channel never see (the line is a comment).</para>
 /// <para><b>Per source unit.</b> ISO §2023:12.3.5.4 GR1: "All clauses of the SOURCE-COMPUTER paragraph apply to the source
 /// unit in which they are explicitly or implicitly specified and to any source unit contained within that source
-/// unit" (<c>cite.py --check 12.3.5.4</c>), so a debugging line is source when its own unit, or a unit that contains
+/// unit", so a debugging line is source when its own unit, or a unit that contains
 /// it (the one decision, which the binder reads as <see cref="DebuggingModeUnits"/>), declares the mode. A unit is the
 /// run of tokens from its <c>PROGRAM-ID</c>/<c>FUNCTION-ID</c>/<c>CLASS-ID</c>/<c>INTERFACE-ID</c>/<c>METHOD-ID</c>
 /// paragraph header to its <c>END PROGRAM/FUNCTION/CLASS/INTERFACE/METHOD</c> header, nesting as the source nests.
 /// The clause itself is read from the tokens of the unit's SOURCE-COMPUTER paragraph, never from a debugging line
 /// (a mode switch written on a debugging line would decide its own line).</para>
-/// <para><b>A debugging SECTION is a comment by the same switch</b>. §1985:XV.2.1.3 GR2: without WITH DEBUGGING MODE "any
+/// <para><b>A debugging section is a comment by the same switch</b>. §1985:XV.2.1.3 GR2: without WITH DEBUGGING MODE "any
 /// USE FOR DEBUGGING statements and all associated debugging sections are compiled as if they were comment lines", so a
 /// declarative section whose first sentence is a USE FOR DEBUGGING statement leaves the default channel with the rest of the
 /// unit's comment text, a body line that is not COBOL syntax, which a comment line may hold, never reaches the parser. Asked where
@@ -37,7 +37,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// settle by moving tokens. The lexer is in PICMODE or subscript there, and which of "source" and "comment" the line's
 /// text is decides whether the text moves the lexer's own mode (a <c>)</c> that closes the subscript, the PICTURE
 /// string that ends PICMODE), so the region modes skip the text and leave a
-/// <see cref="CobolLexer.DEBUG_LINE_IN_REGION"/> marker. <see cref="Rewrite"/> then names the FIRST such line whose unit
+/// <see cref="CobolLexer.DEBUG_LINE_IN_REGION"/> marker. <see cref="Rewrite"/> then names the first such line whose unit
 /// declares the mode, and the frontend blanks that line's carrier (<see cref="WithCarriersBlanked"/>) and lexes the text
 /// again: the line is plain source the second time. Only the first, because every later token of the first lex came
 /// from a lexer that skipped a line which is in fact source, so a decision about a later line read off those tokens may
@@ -172,7 +172,7 @@ public static class DebuggingLineRewriter
     /// <summary>The tokens a debugging line owns: its marker at <see cref="Start"/> and every following token on the
     /// marker's line, to <see cref="End"/> exclusive. A region line (<see cref="Region"/>) owns the marker alone: its
     /// text was skipped, not lexed. <see cref="Blank"/>: the line holds nothing but spaces from margin A to margin R, so
-    /// §1985:VI.7.3 makes it "the same as a blank line", one that may stand anywhere (kb/Work PB5453 lead, COBOL7060).</summary>
+    /// §1985:VI.7.3 makes it "the same as a blank line", one that may stand anywhere (so COBOL7060 does not apply to it).</summary>
     private readonly record struct Extent(int Start, int End, bool Region, bool Blank = false);
 
     /// <summary>A stretch of a DECLARATIVES portion that is comment text: the tokens <see cref="First"/> to <see cref="Last"/>
@@ -376,13 +376,13 @@ public static class DebuggingLineRewriter
     }
 }
 
-/// <summary>What one debugging-line pass READ of one token stream (<see cref="DebuggingLineRewriter.Rewrite"/>),
+/// <summary>What one debugging-line pass read of one token stream (<see cref="DebuggingLineRewriter.Rewrite"/>),
 /// one immutable value built fresh per call, so each lex attempt's reading replaces the last and no caller clears a collector.
 /// <para><paramref name="FirstSourceRegionLine"/>: the first debugging line inside a PICTURE or subscript region that is source,
 /// the lexer skipped its text, so the caller must blank its carrier and lex again
 /// (<see cref="DebuggingLineRewriter.WithCarriersBlanked"/>), then read again, or <see langword="null"/> when there is none,
 /// which is when the token stream is final.</para>
-/// <para><paramref name="SourceLines"/>: the marker of every other debugging line the stream keeps as SOURCE: the
+/// <para><paramref name="SourceLines"/>: the marker of every other debugging line the stream keeps as source: the
 /// lines the caller may still have to diagnose, because a source line is not a comment line and the logical conversion passed it
 /// over as one. They are this stream's: the final one's are complete apart from the region lines the caller blanked on the way.</para>
 /// <para><paramref name="MisplacedLines"/>: the lines that stand where no debugging line may, before the paragraph of the edition's

@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
 /// The cells a character takes on a terminal. The screen model counts
-/// character positions, one UTF-16 code unit for each column (row I11); the writer converts a position to cells with this table when
+/// character positions, one UTF-16 code unit for each column; the writer converts a position to cells with this table when
 /// it draws a field, because a terminal draws some characters two cells wide and some in no cell of their own.
 /// </summary>
 /// <remarks>

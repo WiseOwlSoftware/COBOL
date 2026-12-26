@@ -15,7 +15,7 @@ public closed record ExternalDescriptor;
 /// or null for a variable-length record (one holding a dynamic-length item or a dynamic-capacity table), which defines no
 /// fixed number of bytes, so GR6's byte agreement does not reach it and a description of its table that disagrees is
 /// EC-DATA-INCOMPATIBLE at the reference (§2023:14.6.13.2 GR6). <see cref="ValueImage"/> is the record name's
-/// own value clause specification as a canonical KEY, else null (GR6's "identical VALUE clause specification": the clause's
+/// own value clause specification as a canonical key, else null (GR6's "identical VALUE clause specification": the clause's
 /// words are case-folded, a literal's characters are kept exactly, <c>ExternalRecordDescription.ValueSpecificationKey</c>; it
 /// is not a composed image); a complete-record REDEFINES contributes nothing (GR6 exempts it for records that are not
 /// strongly typed, so the description is built from the base record only). <see cref="StrongTypeKey"/> is the identity of the external
@@ -119,7 +119,7 @@ public sealed record ExternalFileDescriptor(
     /// when they say the same thing: §1985:VII.2.8.4 GR6, "all RECORD DELIMITER clauses in the run unit which are associated with
     /// that file connector must have the same specifications", so STANDARD-1 differs from every implementor-name, and two
     /// implementor-names agree when they name the same method (each name names its own, so the same name). An entry that writes
-    /// NO clause agrees with every other (null): it has the implementor's method (§1985:VII.2.8.4 GR4), which both the declined
+    /// no clause agrees with every other (null): it has the implementor's method (§1985:VII.2.8.4 GR4), which both the declined
     /// STANDARD-1 and BINARY-SEQUENTIAL leave in force, and a method it cannot share is the organization's
     /// difference, which the fingerprint compares. The relation is therefore not transitive, which is why it is checked pairwise.</summary>
     public static bool RecordDelimitersAgree(string? a, string? b) => a is null || b is null || string.Equals(a, b, StringComparison.Ordinal);

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Listing;
 
 /// <summary>What the front end's listed pass leaves for the listing: every file's
 /// reference-format map, the text stages' trace, the parse's unit facts, the resultant line map, the resultant text it maps and
-/// what the lexer and the parse read each stretch of that text as (section 7.2), all of one pass.</summary>
+/// what the lexer and the parse read each stretch of that text as, all of one pass.</summary>
 internal sealed record FrontendFacts(string SourcePath, IReadOnlyDictionary<string, ReferenceFormatMap> Formats,
     TextStageTrace Trace, SourceUnitFacts? Units, SourceLineMap LineMap, string ResultantText,
     IReadOnlyList<SourceTextSpan>? TextClasses);
@@ -20,8 +20,8 @@ internal sealed record FrontendFacts(string SourcePath, IReadOnlyDictionary<stri
 /// decided by this state, never by which return of the body was taken: no source text deposited, no listing; source deposited,
 /// a listing whose every section is present or says why not. A compilation without a listing has no collector at all.
 /// </summary>
-/// <remarks>It names no type of the compiler pipeline (<c>CompilerDriver</c>): the builder is a layer below the composition root
-/// (the allowed edges of DESIGN-architecture-review §8.1, layer <c>compiler.listing</c>), so the driver hands it plain values.</remarks>
+/// <remarks>It names no type of the compiler pipeline (<c>CompilerDriver</c>): the listing builder is a layer below the composition
+/// root (layer <c>compiler.listing</c>), so the driver hands it plain values.</remarks>
 /// <param name="request">The listing asked for.</param>
 /// <param name="inputs">The compilation's ambient-input record.</param>
 /// <param name="sourcePath">The source path as the compilation read it.</param>

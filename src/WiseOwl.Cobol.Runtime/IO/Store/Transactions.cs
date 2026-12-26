@@ -15,11 +15,11 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <see cref="ValueKind"/> a unique alternate key value the transaction's change freed (the key's index and the value's
 /// channel bytes) → nothing;</item>
 /// <item>the HOLDINGS tree (its root in the meta page): the same (kind, identity) keys → the 8-byte id of the transaction
-/// that holds them. It is the file's INDEX, by identity, of every open transaction's UNDO entries, and a transaction's
+/// that holds them. It is the file's index, by identity, of every open transaction's UNDO entries, and a transaction's
 /// UNDO tree is its own list of its holdings: after every statement the HOLDINGS tree's key set equals the union of the
 /// UNDO trees' key sets.</item>
 /// </list>
-/// The UNDO and HOLDINGS trees are ordered by <see cref="HoldingsKeyOrder"/>, the FILE'S own key orders (§2023:12.4.5.12.4
+/// The UNDO and HOLDINGS trees are ordered by <see cref="HoldingsKeyOrder"/>, the file's own key orders (§2023:12.4.5.12.4
 /// GR1: <i>"The equality or inequality is based on the collating sequence used for the file according to the rules for a
 /// relation condition"</i>): two key images the file's collating sequence makes equal are one identity, whatever their
 /// bytes, so a holding taken under one spelling is found, and kept, under the other. The TRANSACTIONS
@@ -101,8 +101,8 @@ internal static class TransactionKeys
     public static byte[]? ImageOf(byte[] value) => value.Length > 0 && value[0] == Present ? value[1..] : null;
 }
 
-/// <summary>The ORDER OF the UNDO AND HOLDINGS trees' keys: a
-/// holding key is a kind byte and then an identity, and two keys are the same holding exactly when the FILE says they are
+/// <summary>The order of the UNDO and HOLDINGS trees' keys: a
+/// holding key is a kind byte and then an identity, and two keys are the same holding exactly when the file says they are
 /// the same key. A <see cref="TransactionKeys.RecordKind"/> key compares its record identity through
 /// <paramref name="records"/>, the order of the prime tree (the record's identity is its prime key, and §2023:12.4.5.12.4
 /// GR1 decides the equality of two prime keys by <i>"the collating sequence used for the file according to the rules for a
@@ -197,7 +197,7 @@ internal sealed class HoldingsKeyOrder(IKeyOrder records, IReadOnlyList<IKeyOrde
 /// <summary>One walk of a transaction's UNDO tree, and everything that retires it:
 /// every key the walk meets (R and V alike) removed from the HOLDINGS tree, the transaction's entry
 /// removed from the TRANSACTIONS tree, and the UNDO tree emptied (every page of it superseded, so the statement releases
-/// it). A COMMIT's retirement (<c>PagedFile</c>'s retirement statement, which the slot write decided) walks with no
+/// it). A COMMIT's retirement (<c>StorePromotion</c>'s retirement statement, which the slot write decided) walks with no
 /// restore; a ROLLBACK, a dead owner's rollback and a COMMIT's reversal re-apply every R before-image through
 /// <c>restore</c> on the way. It is the one enumeration of a transaction's holdings, so whoever retires or rolls back a
 /// transaction finds every lock it holds. The edits are in memory; the caller's statement flushes them
@@ -259,7 +259,7 @@ internal sealed class TransactionRetirement
     }
 
     /// <summary>Flush the three trees through <paramref name="statement"/> and set the two meta roots: '30' at a refused
-    /// write (the statement is refused; nothing it wrote is reachable, R1).</summary>
+    /// write (the statement is refused; nothing it wrote is reachable, since it wrote only pages no tree references).</summary>
     public StoreStatus Flush(PageStatement statement)
     {
         if (Undo.Flush(statement, out _) is var undone && undone != StoreStatus.Ok) return undone;
@@ -277,7 +277,7 @@ internal sealed class TransactionRetirement
     }
 }
 
-/// <summary>The data trees one ROLLBACK statement edits (the ROLLBACK bullet): the
+/// <summary>The data trees one ROLLBACK statement edits: the
 /// organization's, over the roots of the meta the statement starts from. <see cref="Restore"/> writes a before-image
 /// back under its identity (a frame with its old ordinals, the alternate trees' composite entries rebuilt from the
 /// frame's ordinal vector, the absent marker a delete) in memory; <see cref="Edited"/> lists every tree it changed with
@@ -294,17 +294,18 @@ internal interface IRestoringTrees
 }
 
 /// <summary>Makes the organization's <see cref="IRestoringTrees"/> over <paramref name="meta"/>'s roots: handed to the
-/// page layer by the connector so a COMMIT whose second sync is refused can REVERSE itself (2.2.1.10 region 3) without
+/// page layer by the connector so a COMMIT whose second sync is refused can reverse itself without
 /// the page layer knowing an organization.</summary>
 internal delegate IRestoringTrees RestoringTreesFactory(PagedFile file, MetaPage meta);
 
-/// <summary>What a COMMIT's promotion did (2.2.1.10's three regions).</summary>
+/// <summary>What a COMMIT's promotion did: it committed, was refused with the transaction intact, or had its second sync
+/// refused (reversed, or unacknowledged when the reversal was refused too).</summary>
 internal enum CommitOutcome
 {
     /// <summary>Sync 2 landed: committed, whatever became of the retirement (the next entry completes it).</summary>
     Committed,
 
-    /// <summary>Refused BEFORE the slot write (the claim, sync 1 or the slot write): the transaction is intact, and the
+    /// <summary>Refused before the slot write was done (at the claim, sync 1 or the slot write): the transaction is intact, and the
     /// claim is unwound by the next entry's restart rule, the owner's own ROLLBACK's included.</summary>
     Refused,
 

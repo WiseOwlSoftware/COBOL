@@ -4,7 +4,7 @@ using System.Globalization;
 
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>The sending operand of §2023:14.2.3 GR9's MOVE (<see cref="MoveSending"/>) of an item that is a VALUE: an evaluated
+/// <summary>The sending operand of §2023:14.2.3 GR9's MOVE (<see cref="MoveSending"/>) of an item that is a value: an evaluated
 /// expression or function, a standard-decimal value, and the result of a method.</summary>
 internal static class ArgumentSending
 {
@@ -22,10 +22,10 @@ internal static class ArgumentSending
         // A cell that stated its own sending operand (SdidiValue) keeps it: its characters are the value's, not the cell's.
         Sending = arg.Sending ?? arg.Carrier switch
         {
-            // storageImage is stated when the value's usage is NATIONAL or BIT (a national or boolean function): its characters
+            // storageImage is stated when the value's usage is national or bit (a national or boolean function): its characters
             // are then not its representation, and the compiler names the codec from the value's usage.
             ManagedPointer<string> s => new MoveSending(s.Value ?? "", StorageImage: storageImage?.Invoke(s.Value ?? "")),
-            // A numeric VALUE states its digits as its group-move image: a numeric or integer function's value has
+            // A numeric value states its digits as its group-move image: a numeric or integer function's value has
             // no representation for §2023:14.9.25.4 GR4 to preserve (§2023:15.2 4)-5), §2023:15.4.1), so a plain-group formal reads the digits of
             // the value, as a numeric literal and a MOVE of the function to a group send them (NumericText.GroupDigits; D-B4).
             ManagedPointer<double> d => new MoveSending(CobolFloat.Display(d.Value), Numeric: true, Real: d.Value, Approximate: approximate,
@@ -86,13 +86,13 @@ internal static class ArgumentSending
         };
     }
 
-    /// <summary>An SDIDI VALUE crosses at its own exponent, not at a scale the activating element chose: the
+    /// <summary>A standard-decimal (SDIDI) value crosses at its own exponent, not at a scale the activating element chose: the
     /// <see cref="CobolArg"/> of a BY CONTENT / BY VALUE argument whose value is a <see cref="CobolDec"/> (a STANDARD-DECIMAL
     /// expression, or a numeric function that returned an SDIDI) and whose formal the activating element cannot see (a Format-1
     /// CALL, or a program located at run time). §2023:14.2.3 GR9 moves the argument "without conversion" into a record "of the same
     /// length as the argument" and GR10 / GR9's second regime COMPUTE it into the formal's description "without the ROUNDED
     /// phrase", so what the callee reads is the value, cut only by its formal. The activating element does not land the value at
-    /// 6 fraction digits (<c>ReceiverContext.SdidiLandingScaleFloor</c>), which would cut the value BEFORE any formal: the group formal
+    /// 6 fraction digits (<c>ReceiverContext.SdidiLandingScaleFloor</c>), which would cut the value before any formal: the group formal
     /// of <c>CALL "W" USING BY CONTENT FUNCTION MIN(F 3)</c> with <c>F</c> COMP-2 0.0001 would read <c>0000100</c> where the same
     /// argument to a nested program and <c>MOVE FUNCTION MIN(F 3) TO G</c> store the 24 digits of the value, and the value 2 would read
     /// <c>2000000</c> where they store <c>2</c>.

@@ -9,16 +9,15 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>A cursor over the text-words of one COPY or REPLACE statement: the parser of their general formats
 /// (§2023:7.2.3.2 / §2023:7.2.4.2) reads through it. Separator commas and semicolons "may be used anywhere the separator
-/// space is used" (§2023:8.3.5 SR2), so <see cref="TryPeek"/> steps over them. Only a statement's FIRST syntax error is
+/// space is used" (§2023:8.3.5 SR2), so <see cref="TryPeek"/> steps over them. Only a statement's first syntax error is
 /// reported; recovery (<see cref="ExpectSeparatorPeriod"/>) skips to the statement's separator period.
-/// <para>A literal its line ends inside is named where it is consumed. The text-word scanner makes
-/// an open literal run to the end of its line, as the lexer does (ISO §2023:6.3.5 SR1) and §2023:6.4.2 let a literal stay open at
-/// a line's end only where a continuation line continues it, and the reference-format stage has joined every one that
-/// was), so a COPY or REPLACE statement holding one has lost the rest of its line: <c>COPY "ABC</c> drew COBOL2450 "not
-/// an alphanumeric literal" and then COBOL2449 at the next line's first word. Every text-word the statement consumes
-/// passes <see cref="Advance"/> or <see cref="TryTake"/>, so the literal is named there, once, by the code and the
-/// words the lexer's own screen uses (COBOL5563, <c>LiteralScreen.ReportUnterminated</c>), and it is the statement's
-/// first error: nothing else is reported for the text it swallowed.</para>
+/// <para>A literal that its line ends inside is reported where it is consumed. The text-word scanner makes
+/// an open literal run to the end of its line, as the lexer does. A literal may stay open at a line's end only where a
+/// continuation line continues it (ISO §2023:6.3.5 SR1, §2023:6.4.2), and the reference-format stage has joined every
+/// such literal, so a COPY or REPLACE statement holding an open one has lost the rest of its line. Every text-word the
+/// statement consumes passes <see cref="Advance"/> or <see cref="TryTake"/>, so the literal is reported there, once, with
+/// the code and the words the lexer's own screen uses (COBOL5563, <c>LiteralScreen.ReportUnterminated</c>), and it is the
+/// statement's first error: nothing else is reported for the text it swallowed.</para>
 /// <para>The same place asks the rest of the literal's rules: the statement leaves the text before the lexer reads it, so the
 /// literals of its operands and of its pseudo-text are judged here (<see cref="InitialTextLiterals"/>), the separators beside them
 /// at every edition, for §1985:IV.4.2.1 SR5 names the pseudo-text delimiters among them.</para></summary>
@@ -56,7 +55,7 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
     /// or null when every statement the text starts is finished. A statement ends at its separator period (§2023:7.2.3.4 GR6,
     /// the REPLACE general formats of §2023:7.2.4.2 both end with their period), and a period inside pseudo-text is a text-word of the operand and ends nothing, so
     /// the walk is the statements' own: the same <see cref="TextWordScanner"/> words, a statement opened by the keyword
-    /// <see cref="FindStatementKeyword"/> finds, the pseudo-text delimiters toggling. The merged driver asks it of the
+    /// <see cref="FindStatementKeyword"/> finds, the pseudo-text delimiters toggling. The text-manipulation driver asks it of the
     /// text before each compiler directive line (§2023:7.3.3 SR8b): "within a source text manipulation statement", so the question has one answer for COPY and REPLACE alike. <c>InPseudoText</c> says the text ends
     /// between a pair of pseudo-text delimiters: the place §2023:7.2.3.3 SR10 / §2023:7.2.4.3 SR10 bar a directive line from appearing.</summary>
     internal static (string Keyword, int Start, bool InPseudoText)? OpenStatementAt(string text, EditionInfo edition)

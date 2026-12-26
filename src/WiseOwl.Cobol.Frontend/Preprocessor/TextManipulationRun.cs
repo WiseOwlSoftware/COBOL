@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// One run of the text-manipulation stage (ISO §2023:7.2.1): the walk of a text's lines, INTERLEAVED with COPY expansion, that
+/// One run of the text-manipulation stage (ISO §2023:7.2.1): the walk of a text's lines, interleaved with COPY expansion, that
 /// meets every compiler directive line. All directive state (the compilation variables, the
 /// <c>&gt;&gt;IF</c>/<c>&gt;&gt;EVALUATE</c> frame stack, the <see cref="FlagState.Scan"/>, the shared evaluator)
 /// lives here so it is threaded through the recursive COPY expansion (a copybook <c>&gt;&gt;DEFINE</c> is visible
@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// (<c>&gt;&gt;compiler-instruction</c>) and §2023:7.3.3 SR6 opens compiler-instruction with a compiler-directive word
 /// (§2023:8.12), so "may this word head a <c>&gt;&gt;</c> line at the targeted edition" is one question asked once,
 /// here, against <see cref="CompilerDirectiveCatalog"/> (the <c>directiveWords</c> column of
-/// <c>constructs/</c>, inverted). It answers for the consumed directives, the ones a downstream stage owns,
+/// <c>tests/version-matrix/constructs/</c>, inverted). It answers for the consumed directives, the ones a downstream stage owns,
 /// and the conditional-compilation directives alike. The roster has an edition column, so a directive word is refused
 /// at an edition that lacks it (at <c>--std 85</c>, an edition with no compiler directives at all, every one is).
 /// <c>&gt;&gt;SOURCE FORMAT</c> is
@@ -75,17 +75,17 @@ internal sealed class TextManipulationRun
     private int _implicitPopLine;
 
     /// <summary>Every <c>&gt;&gt;</c> line met and, with a listing, every library text's start and end, in encounter order;
-    /// <see cref="StateEncounter.Line"/> is the 0-based line of this run's OUTPUT frame.</summary>
+    /// <see cref="StateEncounter.Line"/> is the 0-based line of this run's output frame.</summary>
     public IReadOnlyList<StateEncounter> Encounters => _encounters;
 
     private readonly List<(int Inclusion, int First, int Count)> _libraryTexts = [];
 
-    /// <summary>Every library text rendered: its inclusion number, and the 0-based line of this run's OUTPUT frame it begins at
+    /// <summary>Every library text rendered: its inclusion number, and the 0-based line of this run's output frame it begins at
     /// and how many it has.</summary>
     public IReadOnlyList<(int Inclusion, int First, int Count)> LibraryTexts => _libraryTexts;
 
     /// <summary>Every change a DEFINE made to the compilation-variable table, in encounter order;
-    /// <see cref="CompilationVariableEvent.Line"/> is the 0-based line of this run's OUTPUT frame.</summary>
+    /// <see cref="CompilationVariableEvent.Line"/> is the 0-based line of this run's output frame.</summary>
     public IReadOnlyList<CompilationVariableEvent> CompilationVariables => _variables.Events;
 
     // The targeted edition, which the compiler-directive introduction/removal gate below reads.
@@ -269,7 +269,7 @@ internal sealed class TextManipulationRun
             }
             else openStatementText = "";
 
-            // A directive ends the current emitting block (a COPY can never span a directive line). Flush FIRST
+            // A directive ends the current emitting block (a COPY can never span a directive line). Flush first,
             // so the block's copybooks' own directives (a copybook >>DEFINE / >>IF) have already run: the
             // following directive's condition + emitting state see them (ISO §2023:7.2.1 Step-2 encounter order).
             Flush();
@@ -411,7 +411,7 @@ internal sealed class TextManipulationRun
     /// as in a compiled branch, a word no edition has in the walk's default arm. An obsolete
     /// directive is one the edition has, and its COBOL0903 stays with the compiled branches. The operand below is
     /// asked of every directive line whichever branch it is in, and the conditional-compilation arms parse
-    /// their operands in an omitted branch too (they only EVALUATE them in a compiled one).
+    /// their operands in an omitted branch too (they only evaluate them in a compiled one).
     /// </summary>
     private void JudgeDirective(string keyword, string rest, bool emitting)
     {
