@@ -5,7 +5,9 @@
   {"id": "subordinate-to-table", "text": "an item subordinate to a dynamic-capacity table", "observable": "yes", "restricts": "yes"},
   {"id": "subordinate-to-group", "text": "or an item subordinate to a group that contains a dynamic-length elementary item", "observable": "yes", "restricts": "yes"},
   {"id": "element-fixed-occurs-table-not", "text": "an element of a table with a fixed number of occurrences is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "containing-group", "text": "only an item subordinate to such a group: the group itself that contains a dynamic-length elementary item is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "containing-group", "text": "only an item subordinate to such a group: the group itself that contains a dynamic-length elementary item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "address-lower-below-dynamic-table", "text": "an item subordinate to a dynamic-capacity table that is not directly below the table's entry", "observable": "yes", "restricts": "yes"},
+  {"id": "address-in-subgroup-beside-dynamic-item", "text": "an item subordinate to a group that contains a dynamic-length elementary item, where that group is not the one directly above the item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-8_4_2_11_2-7", "test-digest": "3f9753ae8cef87fd", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_4_2_11_2-7-2", "test-digest": "9fc2cbebb88cd176", "shows": ["subordinate-to-group"], "how": "read", "reader": "opus"},
@@ -14,4 +16,6 @@
   {"test": "2014-SR-8_4_2_11_2-7-legal", "test-digest": "1f0d92e2e2e9203c", "shows": ["containing-group"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_3_11_3-6", "test-digest": "1abe0077392a8b9e", "shows": ["element-fixed-occurs-table-not"], "how": "read", "reader": "opus"},
   {"test": "address-of-an-item-before-a-dynamic-length-item", "test-digest": "6c296dcda7d9100e", "shows": ["subordinate-to-group"], "how": "read", "reader": "opus"},
+  {"test": "address-of-an-item-in-a-subgroup-beside-a-dynamic-length-item", "test-digest": "95540d66d294321d", "shows": ["address-in-subgroup-beside-dynamic-item"], "how": "read", "reader": "opus"},
+  {"test": "address-of-an-item-two-levels-below-a-dynamic-table", "test-digest": "20b4f0c49bae2b3d", "shows": ["address-lower-below-dynamic-table"], "how": "read", "reader": "opus"},
   {"test": "address-of-bit-item-subscripted-by-a-power-control", "test-digest": "776a048c302097f6", "shows": ["element-fixed-occurs-table-not"], "how": "read", "reader": "opus"}]}

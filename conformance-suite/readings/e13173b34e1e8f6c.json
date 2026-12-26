@@ -10,9 +10,11 @@
   {"id": "factory-on-both-accepted", "text": "FACTORY on both: accepted", "observable": "yes", "restricts": "no"},
   {"id": "argument-passed-value-heading-passed", "text": "the argument passed by value (the heading: passed by content or by value)", "observable": "yes", "restricts": "no"},
   {"id": "formal-parameter-has-factory-only", "text": "the formal parameter has FACTORY and the ONLY-class argument has not (and the accepted FACTORY pair)", "observable": "yes", "restricts": "yes"},
-  {"id": "argument-passed-value-under-object", "text": "an argument passed BY VALUE under the object-class-name/ONLY rule is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "argument-passed-value-under-object", "text": "an argument passed BY VALUE under the object-class-name/ONLY rule is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "only-by-value-refused", "text": "argument passed by value (heading: by content or by value) for which the SET statement into the ONLY reference is not valid", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_1_2_2-2", "test-digest": "02ef9a36e68ec8a9", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "active-class-formal-by-value-of-a-reference-without-only", "test-digest": "86b1c8d6ed15330e", "shows": ["only-by-value-refused"], "how": "read", "reader": "opus"},
   {"test": "argument_of_active_class_each_invocation", "test-digest": "b318357582fc857d", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "pb1112_active_class_invocation", "test-digest": "370c47af3b46b7c5", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "pb7819_active_class_content_only", "test-digest": "a3c583484b800b88", "shows": ["argument-passed-value-heading-passed", "argument-passed-value-under-object"], "how": "read", "reader": "opus"},

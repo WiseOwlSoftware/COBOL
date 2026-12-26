@@ -1,5 +1,7 @@
 {"rule-digest": "d70b61916828b88c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "dynamic-table-two-levels-below-constant", "text": "any data item subordinate: a dynamic-capacity table below a group of the constant record", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13d-occurs-dynamic-in-constant-record", "test-digest": "351e2245633fda86", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-dynamic-in-constant-record", "test-digest": "351e2245633fda86", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "occurs-dynamic-two-levels-below-a-constant-record", "test-digest": "441a04db07b12d38", "shows": ["dynamic-table-two-levels-below-constant"], "how": "read", "reader": "opus"}]}

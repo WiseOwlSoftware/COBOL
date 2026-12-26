@@ -12,8 +12,10 @@
   {"id": "leading", "text": "LEADING", "observable": "yes", "restricts": "no"},
   {"id": "trailing", "text": "TRAILING", "observable": "yes", "restricts": "no"},
   {"id": "repeated", "text": "more than one operand pair", "observable": "yes", "restricts": "no"},
-  {"id": "period", "text": "the format prints the period that ends the statement: a COPY statement without it is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "period", "text": "the format prints the period that ends the statement: a COPY statement without it is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "copy-replacing-word-operand", "text": "the operands of REPLACING are == pseudo-text-1 == BY == pseudo-text-2 == alone; a word or a literal without the delimiters is no operand of the 2023 format", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "copy-replacing-non-pseudo-text", "test-digest": "f17e233eea52a164", "shows": ["copy-replacing-word-operand"], "how": "read", "reader": "opus"},
   {"test": "copy-without-its-period", "test-digest": "65157453aa6aeeff", "shows": ["period"], "how": "read", "reader": "opus"},
   {"test": "copy-without-its-period-control", "test-digest": "d89acd575367741d", "shows": ["text-name-1"], "how": "read", "reader": "opus"},
   {"test": "copy_library_named_by_a_literal", "test-digest": "ec906cc8028e171f", "shows": ["of", "in", "literal-2"], "how": "read", "reader": "opus"},

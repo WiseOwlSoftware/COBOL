@@ -1,9 +1,11 @@
 {"rule-digest": "10fc0fa448198438",
  "parts": [
   {"id": "record", "text": "specified in a data item described with the CONSTANT RECORD clause", "observable": "yes", "restricts": "yes"},
-  {"id": "subordinate", "text": "or in any data item subordinate to a data item described with the CONSTANT RECORD clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "subordinate", "text": "or in any data item subordinate to a data item described with the CONSTANT RECORD clause", "observable": "yes", "restricts": "yes"},
+  {"id": "property-two-levels-below-constant", "text": "any data item subordinate: PROPERTY without the SET phrase below a group of the constant record", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-13_18_42_2-5-2", "test-digest": "209fb2debd5ad56a", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_42_2-5-legal-2", "test-digest": "a46766ce1c4115e7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1273-property-constant-record-without-no-set", "test-digest": "3453613dd7f9e0e9", "shows": ["subordinate"], "how": "read", "reader": "opus"},
-  {"test": "property-on-a-constant-record-item", "test-digest": "1a9e9acef6f12dfd", "shows": ["record"], "how": "read", "reader": "opus"}]}
+  {"test": "property-on-a-constant-record-item", "test-digest": "1a9e9acef6f12dfd", "shows": ["record"], "how": "read", "reader": "opus"},
+  {"test": "property-two-levels-below-a-constant-record", "test-digest": "3082e751def21672", "shows": ["property-two-levels-below-constant"], "how": "read", "reader": "opus"}]}

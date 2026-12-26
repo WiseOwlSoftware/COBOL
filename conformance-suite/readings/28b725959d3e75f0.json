@@ -10,9 +10,11 @@
   {"id": "move", "text": "d) Otherwise, the rules of MOVE", "observable": "yes", "restricts": "no"},
   {"id": "numeric-not-valid", "text": "a) an argument that is no valid sending operand of COMPUTE for a numeric formal parameter", "observable": "yes", "restricts": "yes"},
   {"id": "index-not-valid", "text": "b) an argument that is no valid sending operand of SET for an index formal parameter", "observable": "yes", "restricts": "yes"},
-  {"id": "move-not-valid", "text": "d) an argument that is no valid sending operand of MOVE for the formal parameter", "observable": "yes", "restricts": "yes"}],
+  {"id": "move-not-valid", "text": "d) an argument that is no valid sending operand of MOVE for the formal parameter", "observable": "yes", "restricts": "yes"},
+  {"id": "method-numeric-formal-compute-rules", "text": "the activated element is a method and the formal parameter is numeric: the rules of COMPUTE, not those of MOVE", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "numeric-formal-by-content-of-an-alphanumeric-item", "test-digest": "6f847041b0d93cc4", "shows": ["numeric-not-valid"], "how": "read", "reader": "opus"},
+  {"test": "numeric-formal-of-a-method-by-content-of-an-alphanumeric-item", "test-digest": "113e1f359d09c187", "shows": ["method-numeric-formal-compute-rules"], "how": "read", "reader": "opus"},
   {"test": "numeric_formal_by_content_of_a_numeric_item", "test-digest": "ca68a05a672004d0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1113-content-literal-into-index", "test-digest": "b2741b0c64330fc4", "shows": ["index-not-valid"], "how": "read", "reader": "opus"},
   {"test": "pb1113-content-numeric-into-index", "test-digest": "e630a3f36a281a02", "shows": ["index-not-valid"], "how": "read", "reader": "opus"},

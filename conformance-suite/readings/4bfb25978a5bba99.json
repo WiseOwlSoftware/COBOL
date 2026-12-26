@@ -7,7 +7,8 @@
   {"id": "status", "text": "the file status item is restored", "observable": "yes", "restricts": "no"},
   {"id": "clauses", "text": "the data items of the LINAGE and RECORD clauses are restored", "observable": "yes", "restricts": "no"},
   {"id": "record-locks", "text": "record locks are restored or released", "observable": "yes", "restricts": "no"},
-  {"id": "rollback-restores-every-data-item", "text": "all data-items referenced in active APPLY COMMIT clauses: a clause that names two data items", "observable": "yes", "restricts": "no"}],
+  {"id": "rollback-restores-every-data-item", "text": "all data-items referenced in active APPLY COMMIT clauses: a clause that names two data items", "observable": "yes", "restricts": "no"},
+  {"id": "rollback-restores-deleted-record", "text": "all files are restored to the state at the last COMMIT: a relative and an indexed file from which a DELETE statement removed a record since", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_36_4-3", "test-digest": "ff7f4116c51e9d27", "shows": ["state"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "GR-9_1_15-p8", "test-digest": "d5ee4127d5e619f5", "shows": ["state"], "how": "read", "reader": "claude-opus-5-6"},
@@ -25,4 +26,5 @@
   {"test": "pb7903_rollback_open_state_sequential", "test-digest": "4c5c37a8086608ac", "shows": ["files", "state"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7903_rollback_reopens_print_file", "test-digest": "f55ed43ddd6e9076", "shows": ["state"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "rollback_deactivates_the_clause_of_an_exited_initial_program", "test-digest": "c313106c84ee2ceb", "shows": ["items"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "rollback_releases_record_lock", "test-digest": "88642f5f34970f08", "shows": ["record-locks"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "rollback_releases_record_lock", "test-digest": "88642f5f34970f08", "shows": ["record-locks"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "rollback_restores_deleted_records", "test-digest": "d14cf41f56c9fff6", "shows": ["rollback-restores-deleted-record"], "how": "read", "reader": "opus"}]}

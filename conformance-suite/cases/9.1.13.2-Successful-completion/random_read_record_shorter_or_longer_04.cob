@@ -11,8 +11,8 @@
 *> to the fixed file attributes for that file". Here the READ statements are random ones, of a relative file.
 *> W writes the records 1, 2 and 3 of 3, 15 and 7 characters. R describes the same file with records of 5 to 10 and reads
 *> them by key: 04, 04 and 00, each time a successful READ, so the INVALID KEY phrase is never executed. Of the record of 3
-*> only its own characters are shown, since the rest of the record area is undefined, and the one of 15 is truncated on
-*> the right to 10 (§2023:14.9.30.4 GR14).
+*> only its own characters are shown, since the rest of the record area is undefined, and of the one of 15 the first 10,
+*> which are all the record area holds (§2002:14.8.29.3 GR13 and §2014:14.9.29.3 GR14: "truncated on the right to the maximum size").
 *> It is assumed (requires A.1-129) that no OPEN refuses the file for its organization or its record sizes. S makes the
 *> file without a record, and R is open before W writes, so that a compiler which keeps the attributes in the file finds
 *> none when R is opened.

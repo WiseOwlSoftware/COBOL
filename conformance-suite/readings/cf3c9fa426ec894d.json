@@ -5,9 +5,11 @@
   {"id": "set-program", "text": "program-pointer: the same", "observable": "yes", "restricts": "yes"},
   {"id": "move-literal", "text": "another category: a MOVE statement with literal-1 as the sending item shall be valid", "observable": "yes", "restricts": "yes"},
   {"id": "move-identifier", "text": "another category: a MOVE statement with identifier-2 as the sending item shall be valid", "observable": "yes", "restricts": "yes"},
-  {"id": "second-phrase", "text": "For each of the other categories: the invalid sender in the second of two phrases is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "second-phrase", "text": "For each of the other categories: the invalid sender in the second of two phrases is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "initialize-invalid-category-without-an-item", "text": "each category stated in the REPLACING phrase must be a permissible receiving category for its sender, also a stated category that no item of identifier-1 has", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_19_2-3-legal", "test-digest": "a8e6709299077925", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "initialize-category-that-no-item-has", "test-digest": "623250c8917e2df8", "shows": ["initialize-invalid-category-without-an-item"], "how": "read", "reader": "opus"},
   {"test": "initialize-numeric-by-an-alphabetic-item", "test-digest": "edea76ef71b11bfd", "shows": ["move-identifier", "second-phrase"], "how": "read", "reader": "opus"},
   {"test": "initialize-numeric-by-an-alphabetic-item-control", "test-digest": "e18a4258e91e4b3e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "initialize-replacing-noninteger-alnum", "test-digest": "a12a5cf2d763b88e", "shows": ["move-literal"], "how": "read", "reader": "opus"},

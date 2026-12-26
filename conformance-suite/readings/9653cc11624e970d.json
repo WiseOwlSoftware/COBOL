@@ -2,11 +2,13 @@
  "parts": [
   {"id": "subordinate", "text": "an item subordinate to identifier-1 is described with the DEPENDING phrase", "observable": "yes", "restricts": "yes"},
   {"id": "itself", "text": "the data item referenced by identifier-1 is itself described with it", "observable": "yes", "restricts": "yes"},
-  {"id": "beneath", "text": "an item beneath a table with the DEPENDING phrase, which neither has the phrase nor holds an item that has it, is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "beneath", "text": "an item beneath a table with the DEPENDING phrase, which neither has the phrase nor holds an item that has it, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "initialize-depending-table-further-down", "text": "any items subordinate to identifier-1 may not contain the DEPENDING phrase: the item is not the first one, and stands below a group within identifier-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "initialize-an-element-of-a-depending-table", "test-digest": "029a81eba1c80ce4", "shows": ["itself"], "how": "read", "reader": "opus"},
   {"test": "initialize-an-element-of-a-depending-table-control", "test-digest": "91d4ec4d01afd091", "shows": [], "how": "read", "reader": "opus"},
   {"test": "initialize-an-item-beneath-a-depending-table-85", "test-digest": "1856132b2cb110a6", "shows": ["beneath"], "how": "read", "reader": "opus"},
+  {"test": "initialize-group-deeper-depending-table", "test-digest": "ca0a474dcbc9764a", "shows": ["initialize-depending-table-further-down"], "how": "read", "reader": "opus"},
   {"test": "initialize-group-holding-odo", "test-digest": "3ffbfd636b68db35", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "initialize-group-holding-odo-control", "test-digest": "b260da5ebaa1b7bc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7030_initialize_categories_85", "test-digest": "66115ec29c57b695", "shows": [], "how": "read", "reader": "opus"}]}

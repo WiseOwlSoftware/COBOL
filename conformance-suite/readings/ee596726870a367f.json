@@ -1,6 +1,8 @@
 {"rule-digest": "ee596726870a367f",
  "parts": [
-  {"id": "rule", "text": "a UTC format reflects the adjustment by argument-3", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "a UTC format reflects the adjustment by argument-3", "observable": "yes", "restricts": "no"},
+  {"id": "formatted-time-utc-offset-with-minutes", "text": "UTC format: the time portion reflects the adjustment by an offset in argument-3 that is not a whole number of hours", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "formatted_time_utc_offset_with_minutes", "test-digest": "d98ed9c515e8abae", "shows": ["formatted-time-utc-offset-with-minutes"], "how": "read", "reader": "opus"},
   {"test": "l1_formatted_time_offset_normalization", "test-digest": "c4b2607f706b367a", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

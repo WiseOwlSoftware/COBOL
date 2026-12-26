@@ -6,7 +6,8 @@
   {"id": "reference-modified-format-2", "text": "or reference modified: format 2", "observable": "yes", "restricts": "yes"},
   {"id": "indexed", "text": "its description must contain an OCCURS clause including an INDEXED BY phrase", "observable": "yes", "restricts": "yes"},
   {"id": "key", "text": "The description of identifier-1 in format 2 must also contain the KEY IS phrase in its OCCURS clause", "observable": "yes", "restricts": "yes"},
-  {"id": "occurs", "text": "its description must contain an OCCURS clause: an item without one is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "occurs", "text": "its description must contain an OCCURS clause: an item without one is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "search-subscripted-by-enclosing-index", "text": "identifier-1 must not be subscripted: the subscript is that of an enclosing table", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb443-search-identifier-1-no-indexed-phrase", "test-digest": "3ef7f46aaf915c25", "shows": ["indexed"], "how": "read", "reader": "opus"},
   {"test": "pb443-search-identifier-1-no-indexed-phrase-control", "test-digest": "a21707e5bdbf1758", "shows": [], "how": "read", "reader": "opus"},
@@ -21,4 +22,5 @@
   {"test": "search-all-identifier-1-reference-modified", "test-digest": "78dff536e06f9e5b", "shows": ["reference-modified-format-2"], "how": "read", "reader": "opus"},
   {"test": "search-all-identifier-1-subscripted", "test-digest": "bf58f7cdde90157c", "shows": ["subscripted-format-2"], "how": "read", "reader": "opus"},
   {"test": "search-of-an-item-without-occurs-85", "test-digest": "69e984c89404d37f", "shows": ["occurs"], "how": "read", "reader": "opus"},
+  {"test": "search-subscripted-by-enclosing-index-85", "test-digest": "f67c88a66f866ca3", "shows": ["search-subscripted-by-enclosing-index"], "how": "read", "reader": "opus"},
   {"test": "w85_1985-SR-VI_6_22_3-1", "test-digest": "3948b6aaadf8ea78", "shows": [], "how": "read", "reader": "opus"}]}

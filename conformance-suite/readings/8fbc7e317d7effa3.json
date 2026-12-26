@@ -4,9 +4,11 @@
   {"id": "subject-item", "text": "the subject of the entry shall not be a dynamic-length elementary item", "observable": "yes", "restricts": "yes"},
   {"id": "object-group", "text": "data-name-2 shall not be a variable-length group", "observable": "yes", "restricts": "yes"},
   {"id": "object-item", "text": "data-name-2 shall not be a dynamic-length elementary item", "observable": "yes", "restricts": "yes"},
-  {"id": "subordinate-variable-length-group-accepted", "text": "subordinate to a variable-length group accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "subordinate-variable-length-group-accepted", "text": "subordinate to a variable-length group accepted", "observable": "yes", "restricts": "no"},
+  {"id": "redefines-group-with-dynamic-capacity-table", "text": "a variable-length group that is one by a subordinate dynamic-capacity table", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb177-redefines-dynamic-length-target", "test-digest": "791f9d67d261007c", "shows": ["object-item"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "pb177-redefines-dynamic-subordinate", "test-digest": "688655b37bd04f76", "shows": ["redefines-group-with-dynamic-capacity-table"], "how": "read", "reader": "opus"},
   {"test": "suite14-redefines-by-dynamic-length-item", "test-digest": "61988079acee1e86", "shows": ["subject-item"], "how": "read", "reader": "opus"},
   {"test": "suite14-redefines-by-variable-length-group", "test-digest": "66d8b129ec0117f3", "shows": ["subject-group"], "how": "read", "reader": "opus"},
   {"test": "suite14-redefines-group-below-a-record", "test-digest": "06fdbb45e0bc30f6", "shows": ["object-group"], "how": "read", "reader": "opus"},
