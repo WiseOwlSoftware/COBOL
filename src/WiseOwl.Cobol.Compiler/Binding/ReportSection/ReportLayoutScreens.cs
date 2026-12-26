@@ -210,11 +210,10 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                 int? preceding = Cobol85FinalLineCounter(g, model, Edition.DialectLevel);
                 var bound = RelativeGroupLowerLimit(g, model, Edition.DialectLevel, lower);
                 if (!g.Lines.Exists(l => l.Kind == ReportLineKindModel.Absolute)
-                    && MinimumLastLine(g, model, null, preceding) is { } relativeEnd && relativeEnd > bound.Limit)
+                    && LinePlacements(g, model, AlwaysPresent, preceding) is [.., (var bottom, var relativeEnd)] && relativeEnd > bound.Limit)
                 {
-                    var last = g.Lines[^1];
-                    using var at = Edition.At(last.Entry);
-                    Violation(last, $"the relative lines of {ReportGroupTypeWords(g.Kind).ToLowerInvariant()} report group "
+                    using var at = Edition.At(bottom.Entry);
+                    Violation(bottom, $"the relative lines of {ReportGroupTypeWords(g.Kind).ToLowerInvariant()} report group "
                         + $"'{g.Name ?? "FILLER"}' reach line {relativeEnd}"
                         + (preceding is { } p ? $", placed after the {(g.Kind == ReportGroupKindModel.PageHeading
                             ? "report heading" : "page footing")}'s final LINE-COUNTER setting {p}" : "")
@@ -252,10 +251,9 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
             // description is not refused there. Absolute lines are SR6 c)'s and d)'s, above and below.
             if (!DialectBehaviors.IsActive(DialectBehavior.ReportGroupPageFitAtCompileTime, Edition.DialectLevel)
                 && g.Kind is ReportGroupKindModel.Detail or ReportGroupKindModel.ControlHeading or ReportGroupKindModel.ControlFooting
-                && g.Lines.Count > 0 && !g.Lines.Exists(l => l.Kind == ReportLineKindModel.Absolute)
-                && MinimumLastLine(g, model) is { } bodyEnd && bodyEnd > lower)
+                && !g.Lines.Exists(l => l.Kind == ReportLineKindModel.Absolute)
+                && LinePlacements(g, model, AlwaysPresent) is [.., (var last, var bodyEnd)] && bodyEnd > lower)
             {
-                var last = g.Lines[^1];
                 using var at = Edition.At(last.Entry);
                 Violation(last, $"the relative lines of {ReportGroupTypeWords(g.Kind).ToLowerInvariant()} report group "
                     + $"'{g.Name ?? "FILLER"}' reach line {bodyEnd} from the first detail line {model.FirstDetail}, past the "
@@ -266,7 +264,8 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
             // d) — a group of unconditional absolute lines that ends in relative lines. The tail is every line after
             // the group's last absolute one; the rule is asked of all of it, unless each tail line carries a PRESENT
             // WHEN clause the others do not, and then of the vertically largest alone — each in turn, with the
-            // unconditional lines, as the only one present.
+            // unconditional lines, as the only one present. The report stands at the line the rule is applied to: the
+            // largest of those, or the last line of a tail judged whole.
             int lastAbsolute = g.Lines.FindLastIndex(l => l.Kind == ReportLineKindModel.Absolute);
             if (lastAbsolute >= 0 && lastAbsolute < g.Lines.Count - 1
                 && AlwaysPresent(g.Lines[lastAbsolute]))
@@ -274,15 +273,21 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                 var tail = g.Lines.Skip(lastAbsolute + 1).ToList();
                 var upToAbsolute = new HashSet<ReportLineModel>(g.Lines.Take(lastAbsolute + 1), ReferenceEqualityComparer.Instance);
                 var tailClauses = tail.Select(l => (IReadOnlyList<object>)PresentWhenClausesOf(l, Edition.DialectLevel)).ToList();
-                int? extent = EachDifferentPresentWhen(tailClauses)
-                    ? tail.Select(only => MinimumLastLine(g, model, l => upToAbsolute.Contains(l) || ReferenceEquals(l, only))).Max()
-                    : MinimumLastLine(g, model, _ => true);
-                if (extent is { } last && last > lower)
+                bool eachAlone = EachDifferentPresentWhen(tailClauses);
+                var (lowest, reach) = eachAlone
+                    ? tail.Select(only => LinePlacements(g, model, l => upToAbsolute.Contains(l) || ReferenceEquals(l, only))[^1]).MaxBy(p => p.At)
+                    : LinePlacements(g, model, _ => true)[^1];
+                if (reach > lower)
                 {
-                    using var at = Edition.At(tail[^1].Entry);
-                    Violation(tail[^1], $"the relative lines at the end of {ReportGroupTypeWords(g.Kind).ToLowerInvariant()} "
-                        + $"report group '{g.Name ?? "FILLER"}' carry its last line to line {last}, past the group's lower limit "
-                        + $"{lower}, and are not each subject to a different PRESENT WHEN clause ({Edition.Edition.CiteRule("§1985:XIII.3.8.3 SR9", "§2023:13.18.35.3 SR6d", y2002: "§2002:13.16.33.2 SR6d", y2014: "§2014:13.18.35.2 SR6d")})");
+                    using var at = Edition.At(lowest.Entry);
+                    Violation(lowest, $"the relative lines at the end of {ReportGroupTypeWords(g.Kind).ToLowerInvariant()} "
+                        + $"report group '{g.Name ?? "FILLER"}' "
+                        + (eachAlone
+                            ? $"are each subject to a different PRESENT WHEN clause, and the vertically largest of them, {LineWords(lowest)}, "
+                                + $"carries the group's last line to line {reach}, past its lower limit {lower} ("
+                            : $"carry its last line to line {reach}, past the group's lower limit {lower}, and are not each subject to a "
+                                + "different PRESENT WHEN clause (")
+                        + $"{Edition.Edition.CiteRule("§1985:XIII.3.8.3 SR9", "§2023:13.18.35.3 SR6d", y2002: "§2002:13.16.33.2 SR6d", y2014: "§2014:13.18.35.2 SR6d")})");
                 }
             }
         }

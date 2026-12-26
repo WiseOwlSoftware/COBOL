@@ -98,7 +98,7 @@ internal static class FileDescriptionIdentity
         int lo = written.Min(RecordLayout.MinRecordSize), hi = written.Max(RecordLayout.MaxRecordSize);
         string shown = lo == hi ? $"{hi} character positions" : $"{lo} to {hi} character positions";
         return new FdClauseValue(RecordValue(new RecordClauseFacts(lo == hi ? RecordClauseFormat.Fixed : RecordClauseFormat.FixedOrVariable, lo, hi, f.RecordClauseAt)),
-            "record descriptions of " + shown, f.EntryAt);
+            "record descriptions of " + shown, f.DescriptionAt);
     }
 
     /// <summary>The RECORD clause's operands as the pair (lower|upper) the three general formats share: Format 1's integer-1 is the upper operand with no lower, Format 2's

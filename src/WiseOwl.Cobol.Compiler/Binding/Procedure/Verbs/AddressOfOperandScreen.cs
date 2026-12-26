@@ -97,8 +97,11 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
             && StrongTypeModel.StrongRoot(item) is { } owner)
         {
             Report(DiagnosticCatalog.AddressOfOperandKind, text,
-                $"is a strongly-typed group item subordinate to '{owner.DisplayName}' and defined without a TYPE clause of its "
-                + "own, so it shall not be the identifier-1 of ADDRESS OF; identifier-1 shall be defined with a TYPE clause "
+                $"is a strongly-typed group item subordinate to '{owner.DisplayName}' and defined "
+                + (item.TypeDeclaration is { } weak
+                    ? $"with a TYPE clause referencing '{weak.DisplayName}', a type declaration without the STRONG phrase"
+                    : "without a TYPE clause of its own")
+                + ", so it shall not be the identifier-1 of ADDRESS OF; identifier-1 shall be defined with a TYPE clause "
                 + "referencing a type declaration described with the STRONG phrase "
                 + ctx.Edition.Edition.Cite("(ISO §2002:8.4.2.11.2 SR4)", "(ISO §2002:8.4.2.11.2 SR4)", "(ISO §2002:8.4.2.11.2 SR4)", "(ISO §2014:8.4.2.11.2 SR5)"));
             ok = false;
