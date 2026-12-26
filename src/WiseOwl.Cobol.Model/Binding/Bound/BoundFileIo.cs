@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
@@ -20,9 +21,6 @@ public sealed record BoundCommitRollback(bool IsCommit, IReadOnlyList<FileModel>
     : BoundStatement;
 
 // ── File I/O (ISO §2023:14.9; DESIGN §8) ───────────────────────────────────────────────────────────────────
-
-/// <summary>How a file is opened (ISO §2023:14.9.27). Maps 1:1 to the runtime <c>FileOpenMode</c>.</summary>
-public enum BoundOpenMode { Input, Output, Extend, IO }
 
 /// <summary>The written form of a CLOSE statement (ISO §2023:14.9.6) — the four rows of Table 14 (§2023:14.9.6.4 GR3)
 /// plus <c>WITH LOCK</c>, which is not a Table 14 row but the plain form with a reopen prohibition. The runtime
@@ -44,18 +42,9 @@ public enum BoundCloseKind
     NoRewind,
 }
 
-/// <summary>The LOCK-RETENTION phrase on a READ/WRITE/REWRITE — the printed `[ WITH LOCK | WITH NO LOCK ]`
-/// bracket of ISO §2023:14.9.30.2 / §2023:14.9.51.2 / §2023:14.9.35.2: explicit WITH LOCK, WITH NO LOCK (never lock), or None
-/// = the file's effective LOCK MODE governs (AUTOMATIC locks on READ, MANUAL does not — §2023:14.9.30.4 GR11c/d).
-/// <para>⛔ IGNORING LOCK IS NOT A MEMBER, AND MUST NOT BECOME ONE. It is an alternative of the
-/// OTHER, INDEPENDENT bracket — see <c>CobolIO.g4#readLockContentionPhrase</c> and
-/// <c>BoundRead.IgnoringLock</c> — and §2023:5.2.6.1 lets a READ select from both brackets at once, so
-/// `IGNORING LOCK WITH NO LOCK` is one legal statement that a single enum cannot represent. Folding contention
-/// and retention back together is what made that spelling a syntax error.</para></summary>
-public enum BoundRecordLock { None, WithLock, WithNoLock }
-
 /// <summary>A RETRY phrase (ISO §2023:14.7.9): retry a locked operation N TIMES (§2023:14.7.9.3 GR1), FOR N SECONDS
-/// (GR2), or FOREVER (GR3). ⛔ THE THREE FORMS ARE NOT INTERCHANGEABLE AND THIS ENUM MUST STAY THREE-VALUED —
+/// (GR2), or FOREVER (GR3), as <paramref name="Kind"/> says; a statement that writes no RETRY phrase has no
+/// <see cref="RetrySpec"/>, so the kind is never <see cref="FileRetryKind.None"/>. ⛔ THE THREE FORMS ARE NOT INTERCHANGEABLE —
 /// GR1's count is a bounded loop over the connector registry, GR2's timeout period is clamped to this
 /// implementation's maximum meaningful value of ZERO (Annex A.1 item 166) so it makes no further attempt, and
 /// GR3's unbounded wait is the ONE form whose failure this implementation reports as the §2023:9.1.13.8 GR2
@@ -63,9 +52,8 @@ public enum BoundRecordLock { None, WithLock, WithNoLock }
 /// (docs/FILES_DESIGN.md "D8"); nothing upstream may restate the outcome, because a comment that does
 /// is what drifted when the SECONDS/FOREVER arms were split. GR4 a) — "the result of the
 /// evaluation of arithmetic-expression-1 or arithmetic-expression-2 is negative or zero" — is screened there
-/// too, which is why <see cref="RetrySpec.Amount"/> travels for SECONDS as well as for TIMES.</summary>
-public enum RetryKind { Times, Seconds, Forever }
-public sealed record RetrySpec(RetryKind Kind, BoundExpr? Amount);
+/// too, which is why <paramref name="Amount"/> travels for SECONDS as well as for TIMES.</summary>
+public sealed record RetrySpec(FileRetryKind Kind, BoundExpr? Amount);
 
 /// <summary><c>UNLOCK file [RECORD[S]]</c> (ISO §2023:14.9.47): release all record locks this connector holds on the
 /// file; always succeeds when the file is open (else I-O status 42).</summary>
@@ -98,20 +86,8 @@ public sealed record BoundUnlock(FileModel File, bool Records) : BoundStatement;
 /// <para>A <c>readonly record struct</c>, not a class: it is the per-file-name PAYLOAD of one statement node,
 /// never a polymorphic bound node, and it replaced a <c>ValueTuple</c> in the same list — so the value shape
 /// keeps the binder's allocation profile at one list rather than one object per opened file-name.</para></summary>
-public readonly record struct BoundOpenFile(FileModel File, BoundOpenMode Mode, SharingMode? Sharing,
-    RetrySpec? Retry, BoundOpenTapePhrase Tape, string? Unsupported);
-
-/// <summary>The per-file-name TAPE PHRASE of one OPEN group — the alternation
-/// <c>[ REVERSED | WITH NO REWIND ]</c> that COBOL-85's OPEN general format printed beside each file-name and
-/// that the superset grammar still parses as <c>openFileSpec : dataReference (REVERSED | WITH? NO REWIND)?</c>.
-/// ⛔ ONE enum, never one bool per phrase: the grammar makes the alternatives mutually exclusive, and the
-/// per-phrase syntax screens and the per-phrase run-time effect are then a TABLE over these members rather than
-/// a chain of independent tests each of which can be forgotten.
-/// <para><see cref="NoRewind"/> survives into COBOL-2023 (§2023:14.9.27.2, §2023:14.9.27.4 GR11/GR12);
-/// <see cref="Reversed"/> was deleted by ISO 2002 and is legal source only at <c>--std 85</c>, where
-/// <c>VersionConformancePass</c>'s <c>open-reversed-removed-2002</c> gate admits it
-/// (VERSION_CHANGE_REFERENCE row 7.12).</para></summary>
-public enum BoundOpenTapePhrase { None, NoRewind, Reversed }
+public readonly record struct BoundOpenFile(FileModel File, FileOpenMode Mode, FileSharing? Sharing,
+    RetrySpec? Retry, OpenTapePhrase Tape, string? Unsupported);
 
 /// <summary><c>OPEN {INPUT|OUTPUT|I-O|EXTEND} [sharing] [retry] {file [WITH NO REWIND]} … …</c> (ISO §2023:14.9.27) —
 /// the statement's repeated groups flattened to §2023:14.9.27.4 GR20's per-file-name normal form. The statement
@@ -147,7 +123,7 @@ public sealed record BoundWrite(FileModel File, Place Record, BoundMove? FromMov
     /// <summary>The explicit record-lock phrase (ISO §2023:14.9.51 Format 1 — WITH LOCK / WITH NO LOCK), or None;
     /// on a sharing-active file WITH LOCK locks the record written (GR11), single locking releases the
     /// connector's prior lock (GR10).</summary>
-    public BoundRecordLock Lock { get; init; } = BoundRecordLock.None;
+    public FileRecordLock Lock { get; init; } = FileRecordLock.None;
     /// <summary>Whether the statement is the <c>FILE file-name-1</c> alternative (Annex A.4.13): its record is the FROM operand's, not a record
     /// description entry of the file, and a SELECT WHEN clause selects the entry it is formatted by (§2023:13.18.51.4 GR2).</summary>
     public bool FilePhrase { get; init; }
@@ -216,7 +192,7 @@ public sealed record BoundRewrite(FileModel File, Place Record, BoundMove? FromM
 {
     /// <summary>The explicit record-lock phrase (ISO §2023:14.9.35 — WITH LOCK / WITH NO LOCK; the GR11/GR12 lock
     /// rules are ALL-FORMATS rules), or None.</summary>
-    public BoundRecordLock Lock { get; init; } = BoundRecordLock.None;
+    public FileRecordLock Lock { get; init; } = FileRecordLock.None;
     /// <summary>Whether the statement is the <c>FILE file-name-1</c> alternative (Annex A.4.13), as <see cref="BoundWrite.FilePhrase"/>.</summary>
     public bool FilePhrase { get; init; }
     /// <summary>As <see cref="BoundWrite.FormatEntry"/>.</summary>

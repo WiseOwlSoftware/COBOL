@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VIII.4.5.4-2",
  "rule-digest": "c9ea4ae936fe",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead; src/WiseOwl.Cobol.Model/Binding/Bound/BoundKeyedIo.cs#ReadKind; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#AccessMode; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedAccess",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead; src/WiseOwl.Cobol.Model/Binding/Bound/BoundKeyedIo.cs#ReadKind; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#AccessMode; src/WiseOwl.Cobol.Runtime/IO/FileAccessMode.cs#FileAccessMode",
  "test-ref": "conformance:cases/VIII.4.5@1985-READ-STATEMENT/g85_f21_03",
  "notes": "§1985:VIII.4.5.4 GR2: \"For files in sequential access mode, the NEXT phrase is optional and has no ...\" Observed at --std 85: READ S1 and READ S1 NEXT in sequential access gave the same sequence. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-14.9.30.3-8, GR-14.9.30.4-19, GR-12.4.5.5.3-1).",
  "next": {

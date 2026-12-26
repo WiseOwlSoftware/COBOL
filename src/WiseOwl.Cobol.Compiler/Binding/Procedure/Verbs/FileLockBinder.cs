@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -45,20 +46,20 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBindContext hos
     /// bracket of ISO §2023:14.9.30.2 / §2023:14.9.51.2 / §2023:14.9.35.2 — against the file's effective LOCK MODE (§2023:14.9.30.3 SR4
     /// / §2023:14.9.51.3 SR22 / §2023:14.9.35 SR4 → COBOL1512): no explicit lock phrase is permitted when the effective
     /// LOCK MODE is AUTOMATIC, because the lock is then implicit. Called from the READ/WRITE/REWRITE binders,
-    /// which thread the returned <see cref="BoundRecordLock"/> into their bound nodes for the emitters'
+    /// which thread the returned <see cref="FileRecordLock"/> into their bound nodes for the emitters'
     /// governed-verb routing (§2023:9.1.16).
     /// <para>⛔ THE BODY ENFORCES SR4 ONLY (the AUTOMATIC test); SR3 ("IGNORING LOCK and WITH LOCK are mutually
     /// exclusive") is <see cref="CheckIgnoringLock"/>'s. The forbidden pair would be unwritable if the grammar merged
     /// the two printed brackets, and splitting them correctly without that check would open a silent hole.
     /// This method's contract is exactly bracket 2.</para></summary>
-    public BoundRecordLock CheckRecordLockPhrase(FileModel file, Core.RecordLockPhraseContext? lock_, string verb)
+    public FileRecordLock CheckRecordLockPhrase(FileModel file, Core.RecordLockPhraseContext? lock_, string verb)
     {
-        if (lock_ is null) return BoundRecordLock.None;
+        if (lock_ is null) return FileRecordLock.None;
         // The lock-retention phrase is a COBOL-2002 introduction; its edition gate (RecordLockPhrase2002) fires on
         // RECOGNITION in the VersionConformancePass parse-arm (VisitRecordLockPhrase, the verb named from the parent
         // statement type); Step 14h.4a. This method keeps only the §2023:14.9.30/.51/.35 SR validation.
-        var kind = lock_.NO() is not null ? BoundRecordLock.WithNoLock : BoundRecordLock.WithLock;
-        ScreenLockPhraseAgainstAutomatic(file, verb, kind == BoundRecordLock.WithNoLock ? "WITH NO LOCK" : "WITH LOCK");
+        var kind = lock_.NO() is not null ? FileRecordLock.WithNoLock : FileRecordLock.WithLock;
+        ScreenLockPhraseAgainstAutomatic(file, verb, kind == FileRecordLock.WithNoLock ? "WITH NO LOCK" : "WITH LOCK");
         return kind;
     }
 
@@ -73,11 +74,11 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBindContext hos
     /// <item>SR4 — the AUTOMATIC-locking ban lists IGNORING LOCK among its three phrases, so it applies here too.
     /// </item></list></summary>
     public bool CheckIgnoringLock(FileModel file, Core.ReadLockContentionPhraseContext? contention,
-        BoundRecordLock retention)
+        FileRecordLock retention)
     {
         if (contention?.readIgnoringLock() is null) return false;
         ScreenLockPhraseAgainstAutomatic(file, "READ", "IGNORING LOCK");
-        if (retention == BoundRecordLock.WithLock)
+        if (retention == FileRecordLock.WithLock)
             ctx.Edition.Error(DiagnosticArms.ReadIgnoringWithLock.LockPhraseNotSpecifiedSameRead, file.DisplayName);
         return true;
     }
@@ -91,7 +92,7 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBindContext hos
     /// WRITE is not asked.</para></summary>
     private void ScreenLockPhraseAgainstAutomatic(FileModel file, string verb, string phrase)
     {
-        if (file.LockMode is { Kind: LockKind.Automatic })
+        if (file.LockMode is { Kind: FileLockMode.Automatic })
             ctx.Edition.Error(DiagnosticArms.LockPhraseUnderAutomaticLocking.PhraseMayNotSpecifiedWhenFile, verb, file.DisplayName, phrase);
         string? applyCommitRule = verb switch
         {
@@ -116,7 +117,7 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBindContext hos
     /// implementation's maximum meaningful value of zero, and GR3's unbounded wait is the only one whose
     /// failure is reported as the §2023:9.1.13.8 GR2 deadlock — collapsing any two of them upstream is the defect.</summary>
     private RetrySpec BindRetry(Core.RetryPhraseContext rp) =>
-        rp.FOREVER() is not null ? new RetrySpec(RetryKind.Forever, null)
-        : rp.SECONDS() is not null ? new RetrySpec(RetryKind.Seconds, host.Expr.BindExpr(rp.arithmeticExpression()))
-        : new RetrySpec(RetryKind.Times, host.Expr.BindExpr(rp.arithmeticExpression()));
+        rp.FOREVER() is not null ? new RetrySpec(FileRetryKind.Forever, null)
+        : rp.SECONDS() is not null ? new RetrySpec(FileRetryKind.Seconds, host.Expr.BindExpr(rp.arithmeticExpression()))
+        : new RetrySpec(FileRetryKind.Times, host.Expr.BindExpr(rp.arithmeticExpression()));
 }

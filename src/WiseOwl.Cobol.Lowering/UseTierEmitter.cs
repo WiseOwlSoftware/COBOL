@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Lowering;
 
@@ -64,7 +65,7 @@ internal static class UseTierEmitter
                         sections.Add(b.StringSection([!f.ConnectorKey.IsPerObject ? b.Case(f.ConnectorKey.Text) : b.GuardCase(Equal(b, file(), FileKey(b, f, self)))], Selected(i)));
             tiers.Add(b.StringSwitch(file(), sections.ToImmutable()));
         }
-        if (!decls.Any(d => Qualifies(d) && d.ModeIndex is not null)) return tiers.ToImmutable();
+        if (!decls.Any(d => Qualifies(d) && d.Mode is not null)) return tiers.ToImmutable();
         // A file the container names in a USE statement without GLOBAL is excepted from the container's open-mode procedures
         // for the same condition (§1985:VIII.4.8.4 GR5b, §2023:14.9.49.4 GR6b: "except those files referenced by file-name-1
         // in another USE statement specifying the same condition"), and that non-GLOBAL declarative is not selectable from a
@@ -81,11 +82,11 @@ internal static class UseTierEmitter
         // else the mode the executing OPEN or CLOSE is scoped to ("in the process of being opened"). The runtime picks the one
         // mode from the set this unit declares (ExceptionSelectionEmitter.OpenModeSelected, the WHEN arms' too), so the switch stays single:
         // where both modes have a procedure the text names no order, and the open mode's runs, as GnuCOBOL's does.
-        int declared = ExceptionSelectionEmitter.DeclaredModes(decls.Where(Qualifies).Select(d => d.ModeIndex).OfType<int>());
+        int declared = ExceptionSelectionEmitter.DeclaredModes(decls.Where(Qualifies).Select(d => d.Mode).OfType<FileOpenMode>());
         var modes = ImmutableArray.CreateBuilder<SwitchSection>();
         for (int i = 0; i < decls.Count; i++)
-            if (Qualifies(decls[i]) && decls[i].ModeIndex is { } m)
-                modes.Add(b.Section([m], Selected(i)));
+            if (Qualifies(decls[i]) && decls[i].Mode is { } m)
+                modes.Add(b.Section([(int)m], Selected(i)));
         EmitStmt modeTier = b.Switch(b.Call(RuntimeRefs.CobolFile.UseModeOf, null, file(), b.Constant(Int, declared)), modes.ToImmutable());
         tiers.Add(when is null ? modeTier : b.If(when, b.Block(modeTier)));
         return tiers.ToImmutable();

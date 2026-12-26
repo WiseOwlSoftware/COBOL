@@ -82,7 +82,7 @@ internal sealed class ExceptionPhraseRequirement(BinderContext ctx)
 
         static bool Covers(BoundDeclarative d, FileModel file) =>
             d.Files.Any(f => ReferenceEquals(f, file))
-            || (d.ModeIndex is { } mode && (mode != (int)FileOpenMode.Extend || file.CanOpenExtend));
+            || (d.Mode is { } mode && (mode != FileOpenMode.Extend || file.CanOpenExtend));
     }
 
     /// <summary>One row of the rule: the statement's name, the phrase the rule names, and the 1985 syntax rule that words

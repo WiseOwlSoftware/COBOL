@@ -40,7 +40,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class FileAuthorityPresenceTests : IDisposable
 {
-    private const int SeqAccess = 0;   // KeyedAccess.Sequential
+    private const FileAccessMode SeqAccess = FileAccessMode.Sequential;
 
     private readonly string _root =
         ScratchDirectory.Create("pb323-");

@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -35,12 +36,12 @@ internal sealed class ReadPhraseBinder(BinderContext ctx, StatementBindContext h
     /// <summary>Bracket 2 of §2023:14.9.30.2, the retention phrase (§2023:14.9.30.3 SR4 → COBOL1512). The two brackets are
     /// INDEPENDENT (§2023:5.2.6.1) and SR3 tests bracket 1's IGNORING LOCK against this one, so it is bound before
     /// <see cref="BindBrackets"/>.</summary>
-    public BoundRecordLock BindRetention(Core.ReadStatementContext r, FileModel file) =>
+    public FileRecordLock BindRetention(Core.ReadStatementContext r, FileModel file) =>
         fileLock.CheckRecordLockPhrase(file, r.recordLockPhrase(), "READ");
 
     /// <summary>Both brackets as the node carries them: bracket 1 (RETRY §2023:14.9.30.4 GR9, ADVANCING ON LOCK GR22, IGNORING LOCK GR12
     /// with SR3 → COBOL1818) beside the <paramref name="retention"/> bound by <see cref="BindRetention"/>.</summary>
-    public ReadLockBrackets BindBrackets(Core.ReadStatementContext r, FileModel file, BoundRecordLock retention)
+    public ReadLockBrackets BindBrackets(Core.ReadStatementContext r, FileModel file, FileRecordLock retention)
     {
         var contention = r.readLockContentionPhrase();
         return new ReadLockBrackets(retention, fileLock.BindVerbRetry(contention?.retryPhrase()),

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -60,7 +61,7 @@ internal static class FileEntryFormats
         new("a LOCK MODE clause", Formats123, f => f.LockMode is { Multiple: false }),
         new("a LOCK MODE clause with WITH LOCK ON MULTIPLE RECORDS", Formats12, f => f.LockMode is { Multiple: true }),
         new("a RESERVE clause", Formats123, f => f.ReserveAreas is not null),
-        new("a SHARING clause", Formats123, f => f.Sharing is not SharingMode.None),
+        new("a SHARING clause", Formats123, f => f.Sharing is not null),
     ];
 
     /// <summary>The general format of the file control entry of the 1985 module that holds a file of <paramref name="kind"/>: the

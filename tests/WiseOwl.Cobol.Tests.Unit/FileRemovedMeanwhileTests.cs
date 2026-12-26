@@ -41,11 +41,11 @@ public sealed class FileRemovedMeanwhileTests
                 reg.Registration.Register("F", host, recordWidth: 8, lineSequential: false, optional: optional, varyMin: -1, varyMax: -1);
                 break;
             case FileOrg.Relative:
-                reg.Registration.RegisterRelative("F", host, recordWidth: 8, optional: optional, accessMode: (int)KeyedAccess.Dynamic,
+                reg.Registration.RegisterRelative("F", host, recordWidth: 8, optional: optional, accessMode: FileAccessMode.Dynamic,
                     relativeKeyDigits: 4, varyMin: -1, varyMax: -1);
                 break;
             default:
-                reg.Registration.RegisterIndexed("F", host, recordWidth: 8, optional: optional, accessMode: (int)KeyedAccess.Dynamic,
+                reg.Registration.RegisterIndexed("F", host, recordWidth: 8, optional: optional, accessMode: FileAccessMode.Dynamic,
                     primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
                 break;
         }

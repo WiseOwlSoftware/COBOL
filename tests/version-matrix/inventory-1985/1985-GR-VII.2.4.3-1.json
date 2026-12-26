@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VII.2.4.3-1",
  "rule-digest": "fc7509ec6703",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#AccessMode; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedAccess",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#AccessMode; src/WiseOwl.Cobol.Runtime/IO/FileAccessMode.cs#FileAccessMode",
  "test-ref": "conformance:cases/VII.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf19_05",
  "notes": "§1985:VII.2.4.3 GR1: no ACCESS clause: sequential access. The code location is that of the linked rule (GR-12.4.5.5.3-1).",
  "next": {

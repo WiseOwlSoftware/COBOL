@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// the arm they cannot.
 ///
 /// They are the regression net for the WRITE open-mode screen of both keyed connectors: a WRITE gated on
-/// <c>_access == KeyedAccess.Sequential || Mode == FileOpenMode.Extend</c> would route a
+/// <c>_access == FileAccessMode.Sequential || Mode == FileOpenMode.Extend</c> would route a
 /// random- or dynamic-access connector into the sequential-release branch, whose own screen accepts extend —
 /// so the WRITE would succeed and append a record. Without that disjunct the runtime answers item 8 b) on its own,
 /// without depending on a bind-time screen holding (see <see cref="KeyedConnector"/>).
@@ -25,12 +25,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class Table20WriteOpenModeTests
 {
-    private const int SeqAccess = 0;      // KeyedAccess.Sequential
-    private const int RandomAccess = 1;   // KeyedAccess.Random
-    private const int DynamicAccess = 2;  // KeyedAccess.Dynamic
+    private const FileAccessMode SeqAccess = FileAccessMode.Sequential;
+    private const FileAccessMode RandomAccess = FileAccessMode.Random;
+    private const FileAccessMode DynamicAccess = FileAccessMode.Dynamic;
 
     /// <summary>A relative connector at <paramref name="access"/> holding one record at RRN 1, closed.</summary>
-    private static (FileRegistry reg, string host) SeededRelative(int access)
+    private static (FileRegistry reg, string host) SeededRelative(FileAccessMode access)
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("rel");
@@ -43,7 +43,7 @@ public sealed class Table20WriteOpenModeTests
     }
 
     /// <summary>An indexed connector at <paramref name="access"/> holding one record keyed K001, closed.</summary>
-    private static (FileRegistry reg, string host) SeededIndexed(int access)
+    private static (FileRegistry reg, string host) SeededIndexed(FileAccessMode access)
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("idx");
@@ -82,7 +82,7 @@ public sealed class Table20WriteOpenModeTests
     [Theory]
     [InlineData(RandomAccess)]
     [InlineData(DynamicAccess)]
-    public void RelativeWrite_ExtendModeAtNonSequentialAccess_Is48_AndReleasesNothing(int access)
+    public void RelativeWrite_ExtendModeAtNonSequentialAccess_Is48_AndReleasesNothing(FileAccessMode access)
     {
         var (reg, host) = SeededRelative(access);
         try
@@ -100,7 +100,7 @@ public sealed class Table20WriteOpenModeTests
     [Theory]
     [InlineData(RandomAccess)]
     [InlineData(DynamicAccess)]
-    public void IndexedWrite_ExtendModeAtNonSequentialAccess_Is48_AndReleasesNothing(int access)
+    public void IndexedWrite_ExtendModeAtNonSequentialAccess_Is48_AndReleasesNothing(FileAccessMode access)
     {
         var (reg, host) = SeededIndexed(access);
         try
@@ -149,7 +149,7 @@ public sealed class Table20WriteOpenModeTests
     [Theory]
     [InlineData(RandomAccess)]
     [InlineData(DynamicAccess)]
-    public void RelativeWrite_IoModeAtNonSequentialAccess_Succeeds(int access)
+    public void RelativeWrite_IoModeAtNonSequentialAccess_Succeeds(FileAccessMode access)
     {
         var (reg, host) = SeededRelative(access);
         try
@@ -166,7 +166,7 @@ public sealed class Table20WriteOpenModeTests
     [Theory]
     [InlineData(RandomAccess)]
     [InlineData(DynamicAccess)]
-    public void IndexedWrite_IoModeAtNonSequentialAccess_Succeeds(int access)
+    public void IndexedWrite_IoModeAtNonSequentialAccess_Succeeds(FileAccessMode access)
     {
         var (reg, host) = SeededIndexed(access);
         try

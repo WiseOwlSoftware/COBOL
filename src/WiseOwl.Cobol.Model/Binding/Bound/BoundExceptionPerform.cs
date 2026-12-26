@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Runtime.IO;
+
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 // The exception-checking PERFORM bound nodes (ISO §2023:14.9.28 Format 3, COBOL-2023). These records STAY in the
@@ -35,12 +37,12 @@ public sealed record BoundExceptionPerform(
 
 /// <summary>One ordinary WHEN phrase of a Format-3 PERFORM — its selector plus the pc of its bound handler body
 /// (imperative-statement-2, <paramref name="Imp2Pc"/>, a single appended synthetic paragraph). The selector is
-/// exactly ONE of: an open mode, <paramref name="ModeIndex"/> (WHEN EXCEPTION INPUT|OUTPUT|I-O|EXTEND, the runtime
-/// <c>FileOpenMode</c> ordinal, the same representation as <see cref="BoundDeclarative.ModeIndex"/>); or an
+/// exactly ONE of: an open mode, <paramref name="Mode"/> (WHEN EXCEPTION INPUT|OUTPUT|I-O|EXTEND, as
+/// <see cref="BoundDeclarative.Mode"/>); or an
 /// <paramref name="Operands"/> list of <see cref="BoundExceptionSelector"/>, each an exception-name (with an optional paired
 /// FILE, §2023:14.9.28.3 SR16) or a bare file-name. The emitter sorts operands by their §2023:14.9.49.4 GR3 tier; first
 /// TIER match wins (§2023:14.9.28.4 GR17), source order only within a tier.</summary>
 public sealed record BoundExceptionMatch(
-    int? ModeIndex,
+    FileOpenMode? Mode,
     IReadOnlyList<BoundExceptionSelector> Operands,
     int Imp2Pc);
