@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.13.3-12",
  "rule-digest": "f4c5919c2e2d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/StatementEmitter.cs; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod; src/WiseOwl.Cobol.Lowering/EmitterState.cs#TransferJumpNode",
- "test-ref": "conformance:cases/14.9.14-EXIT/pb405_exit_paragraph_section_in_inline_perform",
+ "code-location": "src/WiseOwl.Cobol.Lowering/StatementEmitter.cs; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod; src/WiseOwl.Cobol.Lowering/EmitterState.cs#TransferJumpNode; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#CollectSectionBody; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitExitSection",
+ "test-ref": "conformance:cases/14.9.14-EXIT/pb405_exit_paragraph_section_in_inline_perform; conformance:cases/14.9.14-EXIT/exit_section_from_a_performed_paragraph; conformance:cases/14.9.14-EXIT/exit_section_from_a_performed_thru_range; conformance:cases/14.9.14-EXIT/exit_section_from_a_range_that_ends_with_the_section; conformance:cases/14.9.14-EXIT/exit_section_from_a_sort_input_procedure",
  "notes": "§2014:14.9.13.3 GR12. Arms: skips the rest of the section (no B-TAIL, no C); takes the PERFORM return (AFTER-S3, no S3-B). retired-witness: src/WiseOwl.Cobol.Lowering/EmitterState.cs#TransferJump (TransferJump is now EmitterState.TransferJumpNode (kb/Work PB7884))"
 }

@@ -264,14 +264,16 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBinder host)
                     : new BoundUnsupported("EXIT PROGRAM RAISING identifier (the exception-object form of the RAISING phrase — the OO wave)");
             return new BoundExitProgram();
         }
-        if (e.SECTION() is not null)   // §2023:14.9.14 Format 4, GR7 — transfer to the section's end (its return mechanism)
+        if (e.SECTION() is not null)   // §2023:14.9.14 Format 4, GR7 — transfer to the unnamed empty paragraph at the section's end
         {
             if (ctx.CurrentSection is not { } sec)   // §2023:14.9.14.3 SR9 — EXIT SECTION may be specified only in a section
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ExitStatementPlacement,
                     "EXIT SECTION may be specified only in a section (ISO §2023:14.9.14.3 SR9)");
             }
-            return new BoundExitSection(sec.EndPc, ctx.SourceLine(e));
+            return new BoundExitSection(sec.EndParagraphPc ?? throw new InvalidOperationException(
+                $"internal: section '{sec.Name}' has an EXIT SECTION and no unnamed empty paragraph at its end (ProcedureTableBuilder.CollectSectionBody)"),
+                ctx.SourceLine(e));
         }
         if (e.methodKeyword() is not null) return host.Oo.OoBindExitMethod(e);   // method-return synonym ≤2014; 0902 at 2023 (validator)
         if (e.FUNCTION() is not null) return BindExitFunction(e);   // function-return synonym ≤2014; 0900/0902 window (validator)
