@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// (<see cref="IoAreaSizing"/>), the file vocabulary's enums (one file each) and the shared append stream
 /// (<see cref="SharedAppendStream"/>). The lock-file and lock-directory primitives, the directory fsync and the sort work file stay
 /// here: each asks the operating environment a question or opens a stream, which this type is the one home of.</para></summary>
-public static class HostFile
+internal static class HostFile
 {
     /// <summary>⛔ THE ONE ANSWER TO "DO THESE TWO HOST PATHS NAME ONE PHYSICAL FILE?", for the two
     /// tables keyed on the physical file — Table 19's arbitration state (<c>PhysicalFileTable</c>) and the keyed record

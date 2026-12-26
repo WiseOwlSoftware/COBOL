@@ -23,35 +23,43 @@ public sealed class CloseTable14Tests
 {
     /// <summary>The printed table, transcribed once — rows in Table 14's own order, cells left to right under
     /// Non-unit · Sequential single-unit · Sequential multi-unit · Non-sequential single/multi-unit.</summary>
-    public static TheoryData<CloseFormat, PhysicalFileCategory, CloseSymbol> PrintedCells() => new()
-    {
+    /// <remarks>The enums are the runtime's own, so a case carries their members' names.</remarks>
+    public static TheoryData<string, string, string> PrintedCells() => Named(
+    [
         // | CLOSE                  | c     | c,f   | a,c,f   | c   |
-        { CloseFormat.Normal, PhysicalFileCategory.NonUnit, CloseSymbol.CloseFile },
-        { CloseFormat.Normal, PhysicalFileCategory.SequentialSingleUnit, CloseSymbol.CloseFile | CloseSymbol.Rewind },
-        { CloseFormat.Normal, PhysicalFileCategory.SequentialMultiUnit, CloseSymbol.PreviousUnits | CloseSymbol.CloseFile | CloseSymbol.Rewind },
-        { CloseFormat.Normal, PhysicalFileCategory.NonSequential, CloseSymbol.CloseFile },
+        (CloseFormat.Normal, PhysicalFileCategory.NonUnit, CloseSymbol.CloseFile),
+        (CloseFormat.Normal, PhysicalFileCategory.SequentialSingleUnit, CloseSymbol.CloseFile | CloseSymbol.Rewind),
+        (CloseFormat.Normal, PhysicalFileCategory.SequentialMultiUnit, CloseSymbol.PreviousUnits | CloseSymbol.CloseFile | CloseSymbol.Rewind),
+        (CloseFormat.Normal, PhysicalFileCategory.NonSequential, CloseSymbol.CloseFile),
         // | CLOSE WITH NO REWIND   | c,g   | b,c   | a,b,c   | N/A |
-        { CloseFormat.NoRewind, PhysicalFileCategory.NonUnit, CloseSymbol.CloseFile | CloseSymbol.PhrasesIgnored },
-        { CloseFormat.NoRewind, PhysicalFileCategory.SequentialSingleUnit, CloseSymbol.NoRewindCurrentReel | CloseSymbol.CloseFile },
-        { CloseFormat.NoRewind, PhysicalFileCategory.SequentialMultiUnit, CloseSymbol.PreviousUnits | CloseSymbol.NoRewindCurrentReel | CloseSymbol.CloseFile },
-        { CloseFormat.NoRewind, PhysicalFileCategory.NonSequential, CloseSymbol.NotApplicable },
+        (CloseFormat.NoRewind, PhysicalFileCategory.NonUnit, CloseSymbol.CloseFile | CloseSymbol.PhrasesIgnored),
+        (CloseFormat.NoRewind, PhysicalFileCategory.SequentialSingleUnit, CloseSymbol.NoRewindCurrentReel | CloseSymbol.CloseFile),
+        (CloseFormat.NoRewind, PhysicalFileCategory.SequentialMultiUnit, CloseSymbol.PreviousUnits | CloseSymbol.NoRewindCurrentReel | CloseSymbol.CloseFile),
+        (CloseFormat.NoRewind, PhysicalFileCategory.NonSequential, CloseSymbol.NotApplicable),
         // | CLOSE UNIT             | e     | e,f   | e,f     | N/A |
-        { CloseFormat.Unit, PhysicalFileCategory.NonUnit, CloseSymbol.CloseUnit },
-        { CloseFormat.Unit, PhysicalFileCategory.SequentialSingleUnit, CloseSymbol.CloseUnit | CloseSymbol.Rewind },
-        { CloseFormat.Unit, PhysicalFileCategory.SequentialMultiUnit, CloseSymbol.CloseUnit | CloseSymbol.Rewind },
-        { CloseFormat.Unit, PhysicalFileCategory.NonSequential, CloseSymbol.NotApplicable },
+        (CloseFormat.Unit, PhysicalFileCategory.NonUnit, CloseSymbol.CloseUnit),
+        (CloseFormat.Unit, PhysicalFileCategory.SequentialSingleUnit, CloseSymbol.CloseUnit | CloseSymbol.Rewind),
+        (CloseFormat.Unit, PhysicalFileCategory.SequentialMultiUnit, CloseSymbol.CloseUnit | CloseSymbol.Rewind),
+        (CloseFormat.Unit, PhysicalFileCategory.NonSequential, CloseSymbol.NotApplicable),
         // | CLOSE UNIT FOR REMOVAL | e     | d,e,f | d,e,f   | N/A |
-        { CloseFormat.UnitForRemoval, PhysicalFileCategory.NonUnit, CloseSymbol.CloseUnit },
-        { CloseFormat.UnitForRemoval, PhysicalFileCategory.SequentialSingleUnit, CloseSymbol.UnitRemoval | CloseSymbol.CloseUnit | CloseSymbol.Rewind },
-        { CloseFormat.UnitForRemoval, PhysicalFileCategory.SequentialMultiUnit, CloseSymbol.UnitRemoval | CloseSymbol.CloseUnit | CloseSymbol.Rewind },
-        { CloseFormat.UnitForRemoval, PhysicalFileCategory.NonSequential, CloseSymbol.NotApplicable },
-    };
+        (CloseFormat.UnitForRemoval, PhysicalFileCategory.NonUnit, CloseSymbol.CloseUnit),
+        (CloseFormat.UnitForRemoval, PhysicalFileCategory.SequentialSingleUnit, CloseSymbol.UnitRemoval | CloseSymbol.CloseUnit | CloseSymbol.Rewind),
+        (CloseFormat.UnitForRemoval, PhysicalFileCategory.SequentialMultiUnit, CloseSymbol.UnitRemoval | CloseSymbol.CloseUnit | CloseSymbol.Rewind),
+        (CloseFormat.UnitForRemoval, PhysicalFileCategory.NonSequential, CloseSymbol.NotApplicable),
+    ]);
+
+    private static TheoryData<string, string, string> Named((CloseFormat Format, PhysicalFileCategory Category, CloseSymbol Expected)[] cells)
+    {
+        var data = new TheoryData<string, string, string>();
+        foreach (var (format, category, expected) in cells) data.Add(format.ToString(), category.ToString(), expected.ToString());
+        return data;
+    }
 
     /// <summary>Every cell equals what Table 14 prints for it.</summary>
     [Theory]
     [MemberData(nameof(PrintedCells))]
-    public void Cell_TranscribesTheStandardsTable(CloseFormat format, PhysicalFileCategory category, CloseSymbol expected) =>
-        Assert.Equal(expected, Table14.Cell(format, category));
+    public void Cell_TranscribesTheStandardsTable(string format, string category, string expected) =>
+        Assert.Equal(Enum.Parse<CloseSymbol>(expected), Table14.Cell(Enum.Parse<CloseFormat>(format), Enum.Parse<PhysicalFileCategory>(category)));
 
     /// <summary>The table is TOTAL over both enums, and both enums still have exactly the members the standard
     /// names — four written CLOSE forms (§2023:14.9.6.4 GR3's four rows) and four categories (GR2 a–d). Adding a

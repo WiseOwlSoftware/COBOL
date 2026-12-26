@@ -118,17 +118,17 @@ public sealed class LocaleFacts
     /// <summary>LC_TIME — the culture's date/time formats (<c>d_fmt</c> = <see cref="DateTimeFormatInfo.ShortDatePattern"/>,
     /// <c>t_fmt</c> = <see cref="DateTimeFormatInfo.LongTimePattern"/>; L10). ⛔ RAW .NET culture data: its separators,
     /// designators and names carry the host ICU's U+200F / U+00A0 bytes, so nothing that builds a COBOL result reads
-    /// it — <see cref="TimeFacts"/> is the LC_TIME snapshot that normalizes each string (DETERMINATION L12; <c>LocaleTextNormalizationDriftTests</c>). Removing this shipped public member is a runtime-major
-    /// change (<c>RuntimeAbiPinDriftTests</c>), which is why it is documented here rather than deleted.</summary>
-    public DateTimeFormatInfo DateTimeFormat { get; }
+    /// it — <see cref="TimeFacts"/> is the LC_TIME snapshot that normalizes each string (DETERMINATION L12;
+    /// <c>LocaleTextNormalizationDriftTests</c>).</summary>
+    internal DateTimeFormatInfo DateTimeFormat { get; }
 
     /// <summary>ISO 9945 <c>d_fmt</c> — the culture's short date pattern (L10), normalized by
     /// <see cref="NormalizeLocaleText(string)"/>.</summary>
-    public string DateFormat => NormalizeLocaleText(DateTimeFormat.ShortDatePattern);
+    internal string DateFormat => NormalizeLocaleText(DateTimeFormat.ShortDatePattern);
 
     /// <summary>ISO 9945 <c>t_fmt</c> — the culture's long time pattern, hours, minutes AND seconds (L10),
     /// normalized by <see cref="NormalizeLocaleText(string)"/>.</summary>
-    public string TimeFormat => NormalizeLocaleText(DateTimeFormat.LongTimePattern);
+    internal string TimeFormat => NormalizeLocaleText(DateTimeFormat.LongTimePattern);
 
     /// <summary>⚖ DETERMINATION L12 (docs/CONFORMANCE.md, generalizing L10; T6): THE
     /// ONE per-character equivalence of locale-sourced text. A Unicode FORMAT character (category Cf: the ar-* currency
@@ -197,7 +197,7 @@ public sealed class LocaleFacts
     /// patterns; the PICTURE format 2 / NUMVAL-C increment T6 reads these). ⛔ RAW .NET culture data, like
     /// <see cref="DateTimeFormat"/>: only the snapshots that normalize it (<see cref="MonetaryFacts"/> for LC_MONETARY,
     /// <see cref="TimeFacts"/> for the decimal point of a seconds fraction) read it.</summary>
-    public NumberFormatInfo NumberFormat { get; }
+    internal NumberFormatInfo NumberFormat { get; }
 
     /// <summary>LC_MONETARY <c>int_curr_symbol</c> — the region's ISO 4217 code, or null for a neutral / invariant culture.</summary>
     public RegionInfo? Region { get; }

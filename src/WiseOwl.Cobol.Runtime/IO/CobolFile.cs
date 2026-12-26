@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Diagnostics.CodeAnalysis;
 using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.IO.Store;
 
@@ -61,7 +62,7 @@ public static class CobolFile
 
     /// <summary>The SELECT-spelled name of a registered connector (ISO §2023:15.28.4 RV1c/r2b) — the
     /// no-argument FUNCTION EXCEPTION-FILE's display of the last-exception connector.</summary>
-    public static string SelectNameOf(string cobolName) => _reg.SelectNameOf(cobolName);
+    internal static string SelectNameOf(string cobolName) => _reg.SelectNameOf(cobolName);
 
     /// <summary>Register one ALTERNATE RECORD KEY (§2023:12.4.5.6) by its byte windows (<see cref="KeySegment"/> — one per
     /// data-name-2 of the SOURCE phrase, §2023:12.4.5.6.4 GR2), in declaration order, with its optional §2023:12.4.5.7
@@ -149,11 +150,11 @@ public static class CobolFile
 
     /// <summary>Plain <c>WRITE record</c> (ISO §2023:14.9.51); <paramref name="length"/> is the varying-record length
     /// (ISO §2023:13.18.43.4 GR13a), -1 = the record's own size.</summary>
-    public static void Write(string name, string image, int length, Func<LinagePage>? page)
+    internal static void Write(string name, string image, int length, Func<LinagePage>? page)
         => _reg.Write(name, image, length, page);
 
     /// <summary><c>WRITE record {BEFORE|AFTER} ADVANCING {n LINES | PAGE}</c>; <paramref name="lines"/> = -1 is PAGE.</summary>
-    public static void WriteAdvancing(string name, string image, int lines, bool before, Func<LinagePage>? page)
+    internal static void WriteAdvancing(string name, string image, int lines, bool before, Func<LinagePage>? page)
         => _reg.WriteAdvancing(name, image, lines, before, page);
 
     /// <summary>Make <paramref name="drain"/> the holder of the one held-back print line of the connector of
@@ -298,7 +299,7 @@ public static class CobolFile
     /// <summary>The open mode of a connector that IS OPEN, null otherwise (ISO §2023:9.1.4) -- the
     /// §2023:14.9.21.4 GR3 report-file-mode test. See <see cref="OpenModeMachine.OpenModeIfOpen"/> for why this is
     /// not the USE mode view (<see cref="UseModeOf"/>).</summary>
-    public static FileOpenMode? OpenModeIfOpen(string name) => _reg.OpenModeIfOpen(name);
+    internal static FileOpenMode? OpenModeIfOpen(string name) => _reg.OpenModeIfOpen(name);
 
     /// <summary>Stage the RELATIVE KEY item's value for the next keyed verb.</summary>
     [GeneratedCodeCallable]
@@ -330,7 +331,7 @@ public static class CobolFile
 
     /// <summary>FUNCTION EXCEPTION-FILE(file-connector-name) (ISO §2023:15.28.4 RV2) — the named connector's I-O status +
     /// SELECT-spelled name, or two spaces when never opened/attempted/accessed.</summary>
-    public static string ExceptionFile(string name) => _reg.ExceptionFile(name);
+    internal static string ExceptionFile(string name) => _reg.ExceptionFile(name);
 
     /// <summary>Declare a SELECTed file's record area NATIONAL (§2023:14.9.30.4 GR15 — the short-record fill is then
     /// the national space character).</summary>
@@ -518,16 +519,16 @@ public static class CobolFile
     public static void Unlock(string name, bool records) => _reg.Unlock(name, records);
 
     /// <summary>Acquire a record lock (§2023:12.4.5.9.4 GR7 ceilings enforced; the CobolFileLockTests surface).</summary>
-    public static string LockRecord(string name, string recId) => _reg.LockRecord(name, recId);
+    internal static string LockRecord(string name, string recId) => _reg.LockRecord(name, recId);
 
     /// <summary>True when <paramref name="recId"/> is locked by a connector OTHER than <paramref name="name"/>.</summary>
-    public static bool IsLockedByOther(string name, string recId) => _reg.IsLockedByOther(name, recId);
+    internal static bool IsLockedByOther(string name, string recId) => _reg.IsLockedByOther(name, recId);
 
     /// <summary>Release every record lock held by <paramref name="name"/> (UNLOCK, CLOSE).</summary>
-    public static void ReleaseAllForConnector(string name) => _reg.ReleaseAllForConnector(name);
+    internal static void ReleaseAllForConnector(string name) => _reg.ReleaseAllForConnector(name);
 
     /// <summary>Release a single record lock (the LOCK MODE single-lock discipline, §2023:12.4.5.9.4 GR6).</summary>
-    public static void ReleaseSingle(string name, string recId) => _reg.ReleaseSingle(name, recId);
+    internal static void ReleaseSingle(string name, string recId) => _reg.ReleaseSingle(name, recId);
 
     /// <summary>Resolve an ASSIGN target to a host file path: a target that already looks like a path (has a
     /// directory separator or an extension) is used verbatim; otherwise it becomes <c>&lt;lowercased&gt;.txt</c> in the
@@ -547,7 +548,9 @@ public static class CobolFile
     /// refusal where every other open failure is already an I-O status ('35' for a probe that finds nothing, '30'
     /// for a creation the host refuses; <c>FileConnector.Open</c>). The content that §2023:12.4.5.3 GR3b itself calls
     /// not consistent, empty or carrying a control character, is '31' before this is asked.</para></summary>
-    public static string ResolveHostPath(string assignTarget)
+    [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
+        Justification = "The mapping of a target that is not a path is documented as lower case with a .txt extension (docs/CONFORMANCE.md DOC-A.1-71, DOC-A.1-73): on a host whose file names are case-sensitive, upper case names another file.")]
+    internal static string ResolveHostPath(string assignTarget)
     {
         // An EMPTY target identifies NO physical file, and the empty host path is exactly how a connector says
         // "not yet associated" (FileConnector.HostPath). A bare `ASSIGN USING data-name-1` file registers with one,

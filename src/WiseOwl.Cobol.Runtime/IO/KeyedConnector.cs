@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>The ACCESS MODE of a keyed file connector (ISO/IEC 1989:2023 §2023:12.4.5.5, ACCESS MODE clause). The
 /// ordinals mirror the compiler's <c>FileAccessMode</c> enum — registration passes the raw int.</summary>
-public enum KeyedAccess
+internal enum KeyedAccess
 {
     /// <summary>ACCESS SEQUENTIAL — records in ascending RRN / key-of-reference order (§2023:12.4.5.5.3 GR2).</summary>
     Sequential = 0,
@@ -47,7 +47,7 @@ public enum KeyedAccess
 /// Random/Extend and Dynamic/Extend WRITE cells blank), not divert into the sequential-release branch and
 /// succeed.
 /// </summary>
-public abstract class KeyedConnector : FileConnector
+internal abstract class KeyedConnector : FileConnector
 {
     protected KeyedConnector(string hostPath, int recordWidth, KeyedAccess access, int varyMin, int varyMax)
         : base(hostPath, recordWidth, varyMin, varyMax) => Access = access;

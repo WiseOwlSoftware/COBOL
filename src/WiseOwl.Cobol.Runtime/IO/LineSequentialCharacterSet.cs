@@ -43,7 +43,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// to true "per COBOL 2022" and validates "that the data should be validated as it is read (status 09) /
 /// written (status 71)", treating data below SPACE as invalid — the same boundary, and the same two statuses.
 /// </para></summary>
-public static class LineSequentialCharacterSet
+internal static class LineSequentialCharacterSet
 {
     /// <summary>The lowest code point in the set — U+0020, the space character.</summary>
     public const int Lowest = ' ';

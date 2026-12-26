@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// R4: <see cref="BeginCoveredOpen"/>, <c>FileRegistry.DeleteFile</c>), and a creation begins a transaction with no file at its
 /// start (START <c>A</c>).</para>
 /// </summary>
-public sealed partial class SequentialConnector : IJournalData
+internal sealed partial class SequentialConnector : IJournalData
 {
     /// <summary>The covered connector's host handle: the open connector's, or the one its CLOSE kept (<see cref="_kept"/>).</summary>
     private FileStream? _held;
