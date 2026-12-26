@@ -25,6 +25,6 @@
     "<c>ClauseCardinalities</c>; and a",
     "WRITE whose retry phrase or WITH LOCK phrase follows its INVALID KEY phrases, which every edition's Format 2 prints after",
     "them (§2002:14.8.47.1, §2014:14.9.47.1, §2023:14.9.51.2), is refused by",
-    "<c>VersionConformancePass.ParseArm.GateRetryLockPlace</c>."
+    "<c>IoConstructGate.CheckRetryLockPlace</c>."
   ]
 }

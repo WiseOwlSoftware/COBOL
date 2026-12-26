@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-13.18.2.1",
  "rule-digest": "ea9648a82bf0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#anyLengthClause; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitAnyLengthClause; src/WiseOwl.Cobol.Editions/ConstructRegistry.g.cs#any-length-clause-2002",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#anyLengthClause; src/WiseOwl.Cobol.Editions/ConstructRegistry.g.cs#any-length-clause-2002; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/DataConstructGate.cs#CheckAnyLengthClause",
  "test-ref": "conformance:cases/13.18.2-ANY-LENGTH/any_length_contained; conformance:cases/13.18.2-ANY-LENGTH/oo_any_length",
- "notes": "Two required words; any_length_contained and oo_any_length print lengths that depend on the clause."
+ "notes": "Two required words; any_length_contained and oo_any_length print lengths that depend on the clause. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitAnyLengthClause (the member moved, DESIGN-architecture-review section 8.3)"
 }

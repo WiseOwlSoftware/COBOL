@@ -276,7 +276,7 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
     /// rule 1), and no language-name is "specified by the implementor" (§1985:VI.6.12.3 SR1), so every ENTER is refused by
     /// name rather than compiled to nothing, which ran a program as if the other-language routine had run.
     /// <para>The statement's edition gate (the construct <c>enter-removed-2002</c>) is asked where every statement gate is, on
-    /// recognition by the version-conformance pass (<c>VersionConformancePass.ParseArm.VisitEnterStatement</c>). The
+    /// recognition by the version-conformance pass (<c>ProcedureConstructGate.CheckEnterStatement</c>). The
     /// statement is deleted from COBOL-2002, so from 2002 that gate's error is the one report and the binder binds the no-op. Under <c>--permissive</c> the gate only warns, and the statement, which is not provided at any edition, still draws
     /// the refusal.</para></summary>
     private BoundStatement BindEnter(Core.EnterStatementContext enter) =>
@@ -412,7 +412,7 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
     /// same question. Anywhere else the grammar lets NEXT SENTENCE through — an AT END phrase (whose operand is
     /// an imperative-statement), an inline PERFORM or EVALUATE body, a sentence of its own, beside another
     /// statement — no format prints it. IF Format 2's arms under an END-IF are refused by
-    /// <c>VersionConformancePass.VisitIfStatement</c> (COBOL7486).</summary>
+    /// <c>ControlFlowConstructGate.CheckIfStatement</c> (COBOL7486).</summary>
     internal static bool IsNextSentenceArm(Core.StatementBlockContext? block) =>
         block is { Parent: Core.IfStatementContext or Core.SearchWhenClauseContext or Core.SearchAllWhenClauseContext }
         && block.statement() is [{ } only] && only.nextSentenceStatement() is not null;

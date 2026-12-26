@@ -743,7 +743,7 @@ public static partial class DiagnosticCatalog
     /// <c>ClauseCardinalities</c>; and a
     /// WRITE whose retry phrase or WITH LOCK phrase follows its INVALID KEY phrases, which every edition's Format 2 prints after
     /// them (§2002:14.8.47.1, §2014:14.9.47.1, §2023:14.9.51.2), is refused by
-    /// <c>VersionConformancePass.ParseArm.GateRetryLockPlace</c>.</summary>
+    /// <c>IoConstructGate.CheckRetryLockPlace</c>.</summary>
     public static readonly DiagnosticDescriptor FormatElementOutOfOrder = new(
         "COBOL2987", "format-element-out-of-order", DiagnosticSeverity.Error,
         "A clause or paragraph is written ahead of one its general format prints before it. ISO §2023:5.2.1: \"The words, "
@@ -1141,7 +1141,7 @@ public static partial class DiagnosticCatalog
 
     /// <summary>COBOL6819 — an X3.23-1985 segment-number outside the range the Segmentation module gives it:
     /// SEGMENT-LIMIT 1 through 49, a section 0 through 99, a declarative section less than 50. Emitted by
-    /// VersionConformancePass.ParseArm.ScreenSegmentNumber where the module's constructs exist (COBOL-85; from 2002 they are
+    /// SegmentNumberScreen.Check where the module's constructs exist (COBOL-85; from 2002 they are
     /// COBOL0902, removed), and for a section's number also where --permissive keeps its COBOL-85 meaning at a later edition
     /// (<c>Segmentation.MeaningKept</c>).</summary>
     public static readonly DiagnosticDescriptor SegmentNumberOutOfRange = new(
@@ -1493,7 +1493,7 @@ public static partial class DiagnosticCatalog
     /// (§1985:VI.4.3.3 SR1, §1985:VI.4.4.3 SR1), and §1985:IV.4.2.2.1.2: "Within a given implementation these three types of
     /// system-names form disjoint sets; a given system-name may belong to one and only one of them." The rule is 1985's alone:
     /// §2002:8.3.1.1.2 and §2023:8.3.2.3.1 keep the disjointness for device-name, feature-name and switch-name only. Asked by
-    /// <c>VersionConformancePass.GateComputerName</c>.</summary>
+    /// <c>EnvironmentConstructGate.CheckComputerName</c>.</summary>
     public static readonly DiagnosticDescriptor ComputerNameIsImplementorName = new(
         "COBOL7624", "computer-name-is-implementor-name", DiagnosticSeverity.Error,
         "A computer-name is spelled as one of this implementation's implementor-names. \"Computer-name is a system-name.\" "

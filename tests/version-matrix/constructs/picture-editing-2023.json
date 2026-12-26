@@ -1,6 +1,6 @@
 {
  "id": "picture-editing-2023",
- "description": "The PICTURE clause EDITING phrase (ISO 13.18.40.2 Format 1) - user-defined picture editing via the new-in-2023 reserved word EDITING (Annex E.3.3 item 19). Below 2023 the whole EDITING phrase is rejected with the introduction gate, recognition-fired from VersionConformancePass.ParseArm.VisitPictureClause on editingPhrase presence (the AnyLength/DynamicLength recognition-gate precedent).",
+ "description": "The PICTURE clause EDITING phrase (ISO 13.18.40.2 Format 1) - user-defined picture editing via the new-in-2023 reserved word EDITING (Annex E.3.3 item 19). Below 2023 the whole EDITING phrase is rejected with the introduction gate, recognition-fired from DataConstructGate.CheckPictureClause on editingPhrase presence (the AnyLength/DynamicLength recognition-gate precedent).",
  "display": "the PICTURE EDITING phrase",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.40.2 Format 1 / §2023:13.18.40.5; Annex E.3.3 item 19; §2023:13.18.40.3 SR10",

@@ -2,9 +2,9 @@
  "rule-id": "2002-SR-14.8.36.2-3",
  "rule-digest": "7af61d2451db",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSortCollatingPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IoConstructGate.cs#CheckSortCollatingPhrase",
  "test-ref": "conformance:cases/14.9.40-SORT/l1c29-sort-collating-slot2-alphanumeric; conformance:cases/14.9.40-SORT/l1c29-sort-collating-national-utf8",
- "notes": "§2002:14.8.36.2 SR3 \"Alphabet-name-2 shall reference an alphabet that defines a national collating sequence.\" Observed at 2002: an alphanumeric alphabet for NATIONAL is refused COBOL5989, for a file and a table; NATIVE for national compiles. Link right: SR-14.9.40.3-2 has the same words and effect.",
+ "notes": "§2002:14.8.36.2 SR3 \"Alphabet-name-2 shall reference an alphabet that defines a national collating sequence.\" Observed at 2002: an alphanumeric alphabet for NATIONAL is refused COBOL5989, for a file and a table; NATIVE for national compiles. Link right: SR-14.9.40.3-2 has the same words and effect. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSortCollatingPhrase (the member moved, DESIGN-architecture-review section 8.3)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

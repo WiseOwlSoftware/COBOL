@@ -2,9 +2,9 @@
  "rule-id": "2002-SR-13.16.51.2-1",
  "rule-digest": "fe8d67460456",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportSourceClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#SOURCES; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportSourceClause",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportSourceClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#SOURCES; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/ReportWriterConstructGate.cs#CheckReportSourceClause",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb1221_report_keyword_prefixes; conformance:cases/13.16.33@2002-LINE-CLAUSE/pb7608-report-synonym-spellings-2002",
- "notes": "§2002:13.16.51.2 SR1: \"SOURCE and SOURCES are synonyms.\" Observed: 8 legal form(s) accepted (src0, src1, src2, src3, src6, src7, src8, src9), 0 illegal form(s) refused (; ). SOURCE ARE and SOURCES IS are accepted through the synonym rule.",
+ "notes": "§2002:13.16.51.2 SR1: \"SOURCE and SOURCES are synonyms.\" Observed: 8 legal form(s) accepted (src0, src1, src2, src3, src6, src7, src8, src9), 0 illegal form(s) refused (; ). SOURCE ARE and SOURCES IS are accepted through the synonym rule. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportSourceClause (the member moved, DESIGN-architecture-review section 8.3)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

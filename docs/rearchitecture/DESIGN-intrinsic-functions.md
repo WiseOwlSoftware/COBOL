@@ -60,7 +60,7 @@ branched on a function's name or keyed a table by it:
 By file: `IntrinsicRenderer` 119 sites (31 labels, 35 arms, 19 predicates, the 34 keys of `Binary64Bodies`);
 `IntrinsicCarrierRules` 127 (10 sets, the 16 keys of `WideWorkRules`, 10 arms and predicates); `IntrinsicArgumentRules`
 94 keys; `IntrinsicBinder` 59 (25 arms, 32 predicates, 2 labels) in 18 members; `IntrinsicCarrierBodies` 27 keys; and
-one to three each in `BoundExpr.cs` (`CurrentLocaleCategory`), `FlagConformancePass.Flag85`, `BooleanExpressionBinder`,
+one to three each in `BoundExpr.cs` (`CurrentLocaleCategory`), `Flag85Rules`, `BooleanExpressionBinder`,
 `OperandOrder`, `NumericRenderer` and `FunctionDeviceText`. Besides these, `IntrinsicCatalog` has 94 rows,
 `IntrinsicFunctionNames` 94 names, `IntrinsicCitationConcordance` 113 rows that name a function, and
 `IntrinsicCitations` two tables of rule renumberings covering 14 and 6 functions.

@@ -89,7 +89,7 @@ internal static class OoClassTableBuilder
         {
             string iname = ictx.interfaceName(0).GetText();
             using var atInterface = edition.At(ictx.interfaceName(0));   // every pass-1 report is positioned
-            // COBOL-2002 introduction gate: VersionConformancePass ParseArm.VisitInterfaceDefinition (rearch 14g.3,
+            // COBOL-2002 introduction gate: OoConstructGate.CheckInterfaceDefinition (rearch 14g.3,
             // recognition — fires per parse node, so a duplicate/colliding definition dropped below still names its edition).
             var isym = NewInterfaceSymbol(ictx);
             string icsName = isym.ClrName;
@@ -279,7 +279,7 @@ internal static class OoClassTableBuilder
             var id = ctx.classIdParagraph();
             string name = id.className(0).GetText();
             using var atClass = edition.At(id.className(0));
-            // COBOL-2002 introduction gate: VersionConformancePass ParseArm.VisitClassDefinition (rearch 14g.3,
+            // COBOL-2002 introduction gate: OoConstructGate.CheckClassDefinition (rearch 14g.3,
             // recognition — fires per parse node, so a duplicate/colliding definition dropped below still names its edition).
             var sym = NewClassSymbol(ctx);
             string csName = sym.ClrName;

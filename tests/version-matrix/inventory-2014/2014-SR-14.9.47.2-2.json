@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.47.2-2",
  "rule-digest": "83d07cbd269a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#writeStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#retryLockPhrases; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateRetryLockPlace",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#writeStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#retryLockPhrases; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IoConstructGate.cs#CheckRetryLockPlace",
  "test-ref": "conformance:cases/14.9.51-WRITE/write-invalid-key-sequential-org; conformance:cases/14.9.51-WRITE/write-not-invalid-key-sequential-org; conformance:cases/14.9.51-WRITE/SR-14_9_51_3-2",
- "notes": "§2014:14.9.47.2 SR2. Accepting either phrase on a sequential file would lose COBOL1720; SR-14_9_51_3-2 is the accepted format 1."
+ "notes": "§2014:14.9.47.2 SR2. Accepting either phrase on a sequential file would lose COBOL1720; SR-14_9_51_3-2 is the accepted format 1. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateRetryLockPlace (the member moved, DESIGN-architecture-review section 8.3)"
 }

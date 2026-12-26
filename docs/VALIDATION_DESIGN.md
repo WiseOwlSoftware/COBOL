@@ -30,15 +30,15 @@ semantics).
   TWO-ARM pass over the bound run unit, run as the manifest's NAMED TERMINAL pass (`CompilationGroupBinder.GroupTail`;
   Requires `StorageComputed`, Produces `EditionConformanceChecked`) INSIDE `CompilationGroupBinder.Bind`, so the Bind
   result already carries every edition diagnostic and the driver HALTs before emit if errors are present (no
-  codegen on an errored tree). The **parse-tree arm** (`ParseArm`, a visitor over the generated
+  codegen on an errored tree). The **parse-tree arm** (`ConformanceWalk`, a visitor over the generated
   `CobolParserCoreBaseVisitor<object?>` — no listener is generated) fires every SYNTACTIC introduction/removal/
-  phrase gate + the `VisitCobolWord` §2023:8.9 reserved-word funnel on the construct's RECOGNITION; the **bound-tree
+  phrase gate, each in the `ConstructGate` of the grammar fragment that defines its rule (`Validation/EditionGates/`), + the `CobolWordGate` §2023:8.9 reserved-word funnel on the construct's RECOGNITION; the **bound-tree
   arm** fires only the genuinely-SEMANTIC gates whose identity is a RESOLVED bound fact (MOVE figurative-category,
   plus the gates conditioned on file-organization / access-mode / USAGE / pointer-category). Recognition-based
   syntactic gating is required so an introduction gate names its edition even when the below-edition construct
   ALSO fails to bind: the bound node it would have produced is dropped (`BoundUnsupported`/`BoundNop`), but its
-  PARSE node is always present. Every parse-arm gate goes through `ParseArm.Check`, which reports a construct once among the FORMAT PHRASES of one
-  statement or entry (`ParseArm.PhraseOwnerOf`: a `...Phrase` or `...Clause` node that is one of the nearest `...Statement` or
+  PARSE node is always present. Every parse-arm gate goes through `ConformanceWalk.Check`, which reports a construct once among the FORMAT PHRASES of one
+  statement or entry (`ConformanceWalk.PhraseOwnerOf`: a `...Phrase` or `...Clause` node that is one of the nearest `...Statement` or
   `...Entry` node's own phrases): a phrase the format allows once, written twice (GOBACK's `(raisingPhrase |
   statusPhrase)*`, a data description entry's clauses in any order), is one construct whose repetition is the binder's own error
   (`ChoiceIndicators.AtMostOnce`). Every other occurrence (a subscript, a function call, a literal at another site) is independent

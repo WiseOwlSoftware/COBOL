@@ -851,7 +851,7 @@ subset of the RERUN clause for the Sequential I-O module", so a scan's format is
 of its construct (`construct_of`: a statement by its verb, anything else by its whole title), as one band of a vector
 edition holds every format of its clause. **An edition gate is a later phase that decides one edition's format**: the
 marker takes the editions after the member, `// audit:required-word AFTER PROCEDURE decided-by
-VersionConformancePass.VisitUseStatement at 1985`, decides that edition's candidates alone and is found dead by a full
+ControlFlowConstructGate.CheckUseStatement at 1985`, decides that edition's candidates alone and is found dead by a full
 run of that edition (USE's AFTER and PROCEDURE, PERFORM's BY, SET Format 4's repetition). And the drawing reader pairs a
 delimiter typed at the head of one line with the closer that ends its portion lines later (`figure_reading.spans`,
 1985 EVALUATE's `{{WHEN` and `[ALSO`): such a pair holds the text between its delimiters in reading order. The 1985 run
@@ -1084,7 +1084,7 @@ paragraphs make beyond the parse is 1985's: a computer-name spelled as one of th
 (a row of `ImplementorNameRegistry`, the one registry of every implementor-name the implementation specifies, assembled
 from the SPECIAL-NAMES, ALPHABET code-name, ASSIGN device class and RECORD DELIMITER tables) is COBOL7624
 below 2002 (§1985:IV.4.2.2.1.2's disjoint system-name sets), asked by
-`VersionConformancePass.GateComputerName` from both paragraph visitors. The implementation specifies no language-name.
+`EnvironmentConstructGate.CheckComputerName` from both paragraph visitors. The implementation specifies no language-name.
 
 ### 3.4 Delete dead grammars; quarantine JSON/XML (D5)
 
@@ -2656,7 +2656,7 @@ names the literal categories expected (COBOL5506), and the COBOL0308 guess is go
 
 **The two IF formats** are ONE grammar rule, so `END_IF?` also parses `IF X = 1 NEXT SENTENCE END-IF`. No format prints it
 (§2023:14.9.19.2: Format 1 ends in END-IF and takes statements only, Format 2 takes NEXT SENTENCE and has no END-IF) and
-§1985:VI.6.16.3 SR3 forbids it, so `VersionConformancePass.VisitIfStatement` refuses it at every edition (COBOL7486).
+§1985:VI.6.16.3 SR3 forbids it, so `ControlFlowConstructGate.CheckIfStatement` refuses it at every edition (COBOL7486).
 
 **The SEARCH formats.** SEARCH's `[ AT END imperative-statement-1 ]` is the shared
 `conditionalPhrases` (§3.16), whose association table gives both SEARCH formats the AT END phrase alone — the READ/RETURN
@@ -2962,7 +2962,7 @@ lowercase with Annex C. Three pieces, each in one place:
   writes, the basic ones raised — and never in its fold, which lowercases an upper-case extended letter: the
   `>>COBOL-WORDS` fresh word (literal-2/5/6) is kept in that spelling (`CobolWordsDirectiveProcessor.Spelled`; the map's sets,
   SR5's set and the §2023:8.9 / §2023:8.10 tables compare it through their fold comparers), and the §2023:8.9 funnel
-  (`VersionConformancePass.FlagReservedUserWord`) looks the word up by its fold and names its spelling, so `RESERVE "café"`
+  (`CobolWordGate.FlagReservedUserWord`) looks the word up by its fold and names its spelling, so `RESERVE "café"`
   then `01 CAFÉ` reads `'CAFÉ' is a reserved word`, never `'CAFé'`.
 - **The encoding of the grammar itself** — ANTLR reads a `.g4` in the JVM's default charset (UTF-8 on
   Java 18+ and on Linux, Cp1252 on Windows CI's JVM), so `Invoke-Antlr4CSharp.ps1` passes `-encoding UTF-8` and every
@@ -3177,7 +3177,7 @@ association stays order-blind at every edition: at 85 a phrase written after its
 statement either (each 1985 format prints one pair, and the enclosing statement has written the phrase or its twin
 already, or a phrase of another pair), so reading the order there would move no
 phrase and would only trade the named refusal for an anonymous syntax error. The refusal is the conformance pass's,
-on recognition: `VersionConformancePass.ParseArm.VisitConditionalPhrases` asks
+on recognition: `ProcedureConstructGate.CheckConditionalPhrases` asks
 `ConditionalPhraseAssociation.OutOfPrintedOrder` of every owner's loop and reports the construct
 `conditional-phrases-any-order-2002` (COBOL0900) at the late phrase, so a statement that gains the rule later inherits
 the check with its `Owners` row. Witnessed by `ConditionalPhraseOrderTests` (every owner 85 prints a pair for, both

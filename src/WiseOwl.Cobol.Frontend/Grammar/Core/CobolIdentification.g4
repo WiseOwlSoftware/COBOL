@@ -23,7 +23,7 @@ options {
 // folio 263) — so a program or function source unit may open directly on its PROGRAM-ID / FUNCTION-ID paragraph,
 // exactly as the class, factory, object, interface and method units (Core/CobolOO.g4) already do. X3.23-1985
 // REQUIRED the header, so the header-less form is a 2002 relaxation, gated on recognition
-// (VersionConformancePass ParseArm.VisitIdentificationDivision, identification-header-optional-2002; kb/Work
+// (IdentificationConstructGate.CheckIdentificationDivision, identification-header-optional-2002; kb/Work
 // PB829 — `PROGRAM-ID. X.` as a unit's first line was `COBOL0001: unexpected 'PROGRAM-ID'` at every edition).
 // Position-safe: PROGRAM-ID and FUNCTION-ID are reserved tokens that open no other construct, so the optional
 // header cannot let a unit boundary be mistaken for anything inside the preceding unit.
@@ -44,7 +44,7 @@ identificationBody
 // body, so a caller resolves a separately-compiled definition across the run unit (M2-UDF-3). The optional tail
 // starts with a unique leading token, so it changes no other parse; it is gated 2002+.
 functionIdParagraph
-    : FUNCTION_ID DOT defProgramName1=programName externalizedNamePhrase? prototypePhrase? DOT  // [AS literal-1] rides BOTH formats (ISO §2023:11.5.2 F1/F2 print it between the name and IS PROTOTYPE); IS PROTOTYPE introduction-gated by VersionConformancePass ParseArm.VisitPrototypePhrase (kb/Work PB894); position-safe (dedicated tail, programName consumes a bare name)
+    : FUNCTION_ID DOT defProgramName1=programName externalizedNamePhrase? prototypePhrase? DOT  // [AS literal-1] rides BOTH formats (ISO §2023:11.5.2 F1/F2 print it between the name and IS PROTOTYPE); IS PROTOTYPE introduction-gated by IdentificationConstructGate.CheckPrototypePhrase (kb/Work PB894); position-safe (dedicated tail, programName consumes a bare name)
     ;
 
 // ------------------------------------------
@@ -65,7 +65,7 @@ functionIdParagraph
 // FUNCTION-ID §2023:11.5.3 SR1, CLASS-ID §2023:11.3.3 SR1, INTERFACE-ID §2023:11.6.3 SR1, METHOD-ID §2023:11.7.3 SR1 and the
 // REPOSITORY paragraph §2023:12.3.8.3 SR2 — the same sentence six times) narrows it at BIND time through the
 // single screen `ExternalizedName.Screen`, matching the cancelTarget/callTarget discipline. The COBOL-2002
-// introduction is gated post-parse by VersionConformancePass ParseArm.VisitExternalizedNamePhrase
+// introduction is gated post-parse by IdentificationConstructGate.CheckExternalizedNamePhrase
 // (externalized-name-as-2002) — a below-2002 use names its edition instead of drawing a bare syntax error.
 // The WORD alternative is a constant-name (kb/Work PB2588): ISO §2023:13.10.3 SR2 — "constant-name-1 may be used
 // anywhere that a format specifies a literal of the class and category of constant-name-1" — puts one in every
@@ -103,7 +103,7 @@ programIdParagraph
 // The `IS PROTOTYPE` tail of §2023:11.10.2 Format 2 and of the FUNCTION-ID paragraph's prototype format — ONE rule for
 // the one phrase (IS is not underlined in either printed figure, so it is optional). The COBOL-2002 introductions
 // (function-prototype-2002 / program-prototype-2002) are recognition-fired on THIS node by VersionConformancePass
-// ParseArm.VisitPrototypePhrase, the parent paragraph picking the row.
+// IdentificationConstructGate.CheckPrototypePhrase, the parent paragraph picking the row.
 prototypePhrase
     : IS? PROTOTYPE
     ;
@@ -219,7 +219,7 @@ defaultRoundedClause
 // "A KEYWORD SLOT MAY NOT BORROW cobolWord"), whose every occurrence the §2023:8.9 funnel screens as a name.
 // Some keywords cannot take a lexer token (LOCALE must stay a bare word inside `LOWER-CASE(x LOCALE …)`, which
 // IntrinsicBinder reads by text; the LC_ categories and CLASSIFICATION are §2023:8.10 context-sensitive), so they ride
-// this rule instead: IDENTIFIER, never `cobolWord`, so the funnel (`VersionConformancePass.VisitCobolWord`) does
+// this rule instead: IDENTIFIER, never `cobolWord`, so the funnel (`CobolWordGate.CheckCobolWord`) does
 // not meet it BY CONSTRUCTION — no per-slot exemption list exists to forget the next slot. The recognizing
 // predicate stays where it always was: at the enclosing clause's left edge (localeClauseAhead,
 // classificationAhead, …) for a slot that is ONLY the keyword, or at the left edge of the brace alternative
