@@ -190,7 +190,7 @@ public sealed class CopyProcessor(
         bool? standsInIdentificationDivision, out int afterCopy)
     {
         string text = mapped.Text;
-        var at = mapped.LocateAt(copyIdx);   // the COPY statement's SOURCE position
+        var at = mapped.LocateAt(copyIdx);   // the COPY statement's SOURCE position; a report about a word of it stands at the word
 
         // §2023:7.2.3.3 SR2: "A COPY statement shall be preceded by a space except when it is the first statement in a
         // compilation group" — a COPY word directly after a parenthesis, a colon, a literal's closing delimiter or a
@@ -209,20 +209,21 @@ public sealed class CopyProcessor(
         if (statement.LibraryName is { } libraryNameWord && statement.LibraryNameIsWord)
             _copyNames.Add(new CopyNameUse(libraryNameWord, IsLibraryName: true, copyOrigin));
         string libraryName = statement.TextName;
+        var atTextName = mapped.LocateAt(statement.TextNameAt);
         // §2023:7.2.3.4 GR12: "If the REPLACING phrase is not specified, the library text may contain a COPY statement that
         // does not include a REPLACING phrase" — so a COPY met INSIDE library text shall not have one
         // (GR10, the outer-REPLACING arm of the same rule, is checked below once the library text is read).
         // Not at COBOL-85, where no COPY statement may stand in library text at all (§1985:XII.2.4 GR12): the outer statement's
         // edition gate (CopyNestedLibraryText2002, below) is that refusal, and a second one would cite a 2023 rule.
-        if (inLibraryText && statement.ReplacingSpecified && ConstructRegistry.IsAvailable(EditionInfo.Of(dialectLevel, permissive), Constructs.CopyNestedLibraryText2002))
+        if (inLibraryText && statement.ReplacingAt is { } nestedReplacing && ConstructRegistry.IsAvailable(EditionInfo.Of(dialectLevel, permissive), Constructs.CopyNestedLibraryText2002))
             _diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.CopyReplacingNestedCopy.Code,
                 $"COPY {libraryName} REPLACING is written inside library text — ISO " + EditionInfo.Of(dialectLevel, permissive).CiteFrom2002("§2002:7.1.2.3 GR14", "§2023:7.2.3.4 GR12", y2014: "§2014:7.2.2.3 GR13") + $": \"If the REPLACING "
                 + "phrase is not specified, the library text may contain a COPY statement that does not include a "
                 + "REPLACING phrase\". Move the REPLACING phrase to the outermost COPY, or flatten the copybook.",
-                at, default);
+                mapped.LocateAt(nestedReplacing), default);
 
         string? copybookPath = _locator.FindCopybook(libraryName, statement.LibraryName, out bool libraryAvailable);
-        CountLibraries(libraryName, statement.LibraryName, libraryAvailable, at);
+        CountLibraries(libraryName, statement.LibraryName, libraryAvailable, atTextName);
         if (copybookPath == null)
         {
             // §2023:7.2.3.4 GR1 "Text-name-1 or literal-1 identifies the library text to be processed by the COPY
@@ -230,7 +231,7 @@ public sealed class CopyProcessor(
             // provide access to the library text": text that cannot be located is an error at every edition and on
             // every path — never a silently omitted COPY.
             string named = statement.LibraryName is { } lib ? $"{libraryName} OF {lib}" : libraryName;
-            Report(DiagnosticDescriptors.COBOL3620, at, named, string.Join("; ", _locator.LibraryPlaces()),
+            Report(DiagnosticDescriptors.COBOL3620, atTextName, named, string.Join("; ", _locator.LibraryPlaces()),
                 statement.LibraryName is null
                     ? Edition.CiteRule("§1985:XII.2.4 GR2", "§2023:7.2.3.4 GR1", y2002: "§2002:7.1.2.3 GR1", y2014: "§2014:7.2.2.3 GR1")
                     : Edition.CiteRule("§1985:XII.2.4 GR2", "§2023:7.2.3.4 GR2", y2002: "§2002:7.1.2.3 GR2", y2014: "§2014:7.2.2.3 GR2"));
@@ -240,7 +241,7 @@ public sealed class CopyProcessor(
         {
             // ISO §2023:7.2.3.4 GR12: "The library text being copied shall not cause the processing of a COPY statement
             // that directly or indirectly copies itself."
-            Report(DiagnosticDescriptors.COBOL3621, at, libraryName, LibraryTextCopyRule);
+            Report(DiagnosticDescriptors.COBOL3621, atTextName, libraryName, LibraryTextCopyRule);
             return new OneCopyResult(CopyOutcome.Circular, $"{TextCarrier.CopyNote.Text}{libraryName} — circular include skipped", null, TextName: libraryName, LibraryName: statement.LibraryName, Suppress: statement.Suppress);
         }
 
@@ -299,18 +300,18 @@ public sealed class CopyProcessor(
         {
             if (_diagnostics is not null
                 && FindStatementKeyword(Replace(resolved, normalizedMapped, report: false).Text, 0, "COPY", edition) >= 0)
-                ConstructRegistry.Check(edition, new BagSink(_diagnostics, at), Constructs.CopyNestedLibraryText2002,
+                ConstructRegistry.Check(edition, new BagSink(_diagnostics, atTextName), Constructs.CopyNestedLibraryText2002,
                     $"COPY {libraryName} — §1985:XII.2.4 GR12: \"The text produced as a result of the complete processing "
                     + "of a COPY statement must not contain a COPY statement\"");
         }
-        else if (statement.ReplacingSpecified && libraryHoldsCopy)
+        else if (statement.ReplacingAt is { } replacing && libraryHoldsCopy)
             _diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.CopyReplacingNestedCopy.Code,
                 $"COPY {libraryName} REPLACING: the library text contains a COPY statement — ISO §2023:7.2.3.4 "
                 + "GR10 forbids the combination (\"If the REPLACING phrase is specified, the library text "
                 + "shall not contain a COPY statement\"); nesting is permitted only without REPLACING "
                 + "(" + EditionInfo.Of(dialectLevel, permissive).CiteFrom2002("§2002:7.1.2.3 GR14", "§2023:7.2.3.4 GR12", y2014: "§2014:7.2.2.3 GR13")
                 + "). Flatten the copybook, or drop the REPLACING phrase.",
-                at, default);
+                mapped.LocateAt(replacing), default);
         return resolved;
     }
 
@@ -345,7 +346,7 @@ public sealed class CopyProcessor(
     /// place holds (<see cref="CopyTextLocator.FindCopybook"/>). A subdirectory no COPY statement names is no library the compilation
     /// uses, so it does not make every unqualified COPY of a program wrong. The set is known only as the group is read, so
     /// an unqualified COPY met before the first named library waits for it, and each is refused when it is found, at its
-    /// own position. <paramref name="libraryAvailable"/> is whether a library place holds the library
+    /// the text-name that lacks its qualifier. <paramref name="libraryAvailable"/> is whether a library place holds the library
     /// <paramref name="libraryName"/> names (<see cref="CopyTextLocator.FindCopybook"/>).</summary>
     private void CountLibraries(string textName, string? libraryName, bool libraryAvailable, SourceLocation at)
     {
@@ -370,11 +371,11 @@ public sealed class CopyProcessor(
     }
 
     /// <summary>A parsed COPY statement: text-name-1 or the value of literal-1 (null when the statement names no
-    /// usable library text — its diagnostic is already reported), library-name-1 or the value of literal-2, whether
-    /// the REPLACING phrase was written (§2023:7.2.3.4 GR10 turns on that, not on how many operands parsed), its operands,
+    /// usable library text — its diagnostic is already reported) and where it is written, library-name-1 or the value of literal-2, where
+    /// the REPLACING phrase is written, null when it is not (§2023:7.2.3.4 GR10 turns on that, not on how many operands parsed), its operands,
     /// and the position just past the statement's separator period.</summary>
-    private readonly record struct CopyStatement(string? TextName, bool TextNameIsWord, string? LibraryName,
-        bool LibraryNameIsWord, bool Suppress, bool ReplacingSpecified, List<Replacement> Replacements, int End);
+    private readonly record struct CopyStatement(string? TextName, int TextNameAt, bool TextNameIsWord, string? LibraryName,
+        bool LibraryNameIsWord, bool Suppress, int? ReplacingAt, List<Replacement> Replacements, int End);
 
     /// <summary>Parse the COPY statement at <paramref name="copyIdx"/> in its §2023:7.2.3.2 general-format order, over
     /// §2023:7.2.2.5 text-words: <c>COPY {text-name-1 | literal-1} [{OF | IN} {library-name-1 | literal-2}]
@@ -390,6 +391,7 @@ public sealed class CopyProcessor(
         var c = new StatementCursor(mapped, copyIdx + "COPY".Length, _diagnostics, "COPY",
             edition.Cite("§1985:XII.2.2", "§2023:7.2.3.2", y2002: "§2002:7.1.2.1", y2014: "§2014:7.2.2.1"), _referenceFormats, edition);
 
+        int textNameAt = c.TryPeek(out var first) ? first.Start : copyIdx;
         string? textName = ReadCopyName(mapped, c, "text-name-1 or literal-1", out bool textNameIsWord);
         string? libraryName = null;
         bool libraryNameIsWord = false;
@@ -412,10 +414,10 @@ public sealed class CopyProcessor(
         }
 
         var replacements = new List<Replacement>();
-        bool replacing = false;
+        int? replacingAt = null;
         if (!c.HasError && c.TryPeek(out w) && w.IsWord("REPLACING"))
         {
-            replacing = true;
+            replacingAt = w.Start;
             c.Advance(w);
             // The VCR-row-4 gate rides the operand reads (COPY only — REPLACE is not in the E.2 removal).
             ParseReplacingOperands(c, replacements,
@@ -432,7 +434,7 @@ public sealed class CopyProcessor(
             c.MarkError();
         }
         c.ExpectSeparatorPeriod();
-        return new CopyStatement(textName, textNameIsWord, libraryName, libraryNameIsWord, suppress, replacing, replacements, c.Pos);
+        return new CopyStatement(textName, textNameAt, textNameIsWord, libraryName, libraryNameIsWord, suppress, replacingAt, replacements, c.Pos);
     }
 
     /// <summary>⛔ THE EDITION GATE OF THE COPY STATEMENT'S OWN PHRASES — the introduction gate (COBOL0900 below the

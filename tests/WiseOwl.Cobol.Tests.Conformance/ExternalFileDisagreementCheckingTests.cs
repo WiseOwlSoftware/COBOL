@@ -97,6 +97,34 @@ public sealed class ExternalFileDisagreementCheckingTests
         if (accepted) Accepted(source); else Refused(source, "COBOL6847");
     }
 
+    /// <summary>The refusal stands where the later entry writes the clause that differs, and at the entry when it writes none. <paramref name="at"/> is that
+    /// text, whose last occurrence in the source is the later entry's.</summary>
+    [Theory]
+    [InlineData(Sequential, Relative, "ORGANIZATION IS RELATIVE")]
+    [InlineData(Sequential, Relative, "ORGANIZATION IS RELATIVE", 85)]
+    [InlineData(Relative, "", "SELECT XF")]                                                      // the organization is not written, and differs
+    [InlineData(" RESERVE 2 AREAS", " RESERVE 3 AREAS", "RESERVE 3")]
+    [InlineData(" RESERVE 2 AREAS", "", "SELECT XF")]
+    [InlineData(Relative + " ACCESS IS RANDOM\n            RELATIVE KEY IS E1", Relative + " ACCESS IS DYNAMIC\n            RELATIVE KEY IS E1", "ACCESS IS DYNAMIC")]
+    [InlineData("", "", "OPTIONAL", 2023, "SELECT XF", "SELECT OPTIONAL XF")]
+    [InlineData("", "", "ASSIGN TO \"OTHER\"", 2023, "ASSIGN TO \"PB9326\"", "ASSIGN TO \"OTHER\"")]
+    public void The_refusal_stands_at_the_clause_that_differs(string selectM, string selectS, string at, int edition = 2023, string? replaced = null, string? by = null)
+    {
+        string source = Group(null, null, null, selectM, selectS).Replace("       >>TURN EC-ALL CHECKING OFF\n", "");   // which COBOL-85 has not
+        if (replaced is not null)
+        {
+            int later = source.LastIndexOf(replaced, StringComparison.Ordinal);
+            source = source[..later] + by + source[(later + replaced.Length)..];
+        }
+        int offset = source.LastIndexOf(at, StringComparison.Ordinal);
+        int line = source[..offset].Count(c => c == '\n'), column = offset - source.LastIndexOf('\n', offset) - 1;
+
+        var (_, diags) = Compile(source, edition);
+
+        var stands = Assert.Single(diags, d => d.Code == "COBOL6847").Location!.Value;
+        Assert.Equal((line, column), (stands.Line, stands.Column));
+    }
+
     /// <summary>§2023:12.4.5.3 GR1 h) and i): a clause that one entry alone writes is a difference of the entries (FILE); two items of other storage break §2023:14.8.4.2 too
     /// (FILE or DATA).</summary>
     [Theory]

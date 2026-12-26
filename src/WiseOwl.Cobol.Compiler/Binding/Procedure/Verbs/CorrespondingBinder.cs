@@ -496,7 +496,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBindContex
         /// `SUBTRACT CORRESPONDING` over two occurs-depending groups — §2023:14.9.44.3 SR6 admits the kind by name —
         /// aborted the run unit.</para></summary>
         public static CorrOperand? Create(Place group, MethodLocal local, List<CorrespondingHoist> hoists, ReferenceResolver refs, bool perPair)
-            => group.Undecorated switch
+            => group.Undecorated.PlacedAs(group) switch
             {
                 MemberPlace m => perPair
                     ? new CorrOperand(m, PlaceCursor.Over(m), hoist: null, hoists, refs)
@@ -524,7 +524,9 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBindContex
 
         /// <summary>The pair item's <see cref="Place"/> for the relative <paramref name="chain"/> (group-exclusive,
         /// pair item last), or <see langword="null"/> for an unreachable shape (the caller fails loud).</summary>
-        public Place? ChildPlace(IReadOnlyList<DataItem> chain)
+        public Place? ChildPlace(IReadOnlyList<DataItem> chain) => Reached(chain)?.PlacedAs(_group);
+
+        private Place? Reached(IReadOnlyList<DataItem> chain)
         {
             DataItem leaf = chain[^1];
             switch (_group)

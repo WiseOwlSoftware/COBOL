@@ -656,13 +656,13 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("t7.cob", Head
             + "           >>DEFINE\n"                           // line 6: the directive's indicator in column 12
             + "       PROCEDURE DIVISION.\n"
-            + "           COPY \"no-such-member.cpy\".\n"       // line 8: COPY in column 12
+            + "           COPY \"no-such-member.cpy\".\n"       // line 8: the literal that names the text in column 17
             + "           REPLACE \"LIT\" BY ==X==.\n"          // line 9: the literal operand in column 20
             + "           STOP RUN.\n");
         var (ok, lines) = Compile("t7.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
         Assert.Contains(lines, d => d.ToString().Contains("t7.cob(6,12): error COBOL2651"));
-        Assert.Contains(lines, d => d.ToString().Contains("t7.cob(8,12): error COBOL3620"));
+        Assert.Contains(lines, d => d.ToString().Contains("t7.cob(8,17): error COBOL3620"));
         Assert.Contains(lines, d => d.ToString().Contains("t7.cob(9,20): error COBOL1641"));
         // >>SOURCE FORMAT is read by the reference-format stage, not the directive stage: a report about a word of the operand
         // stands at that word there too
@@ -670,6 +670,32 @@ public sealed class DiagnosticPositionTests : IDisposable
         (ok, lines) = Compile("s7.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
         Assert.Contains(lines, d => d.ToString().Contains("s7.cob(6,28): error COBOL1911"));
+    }
+
+    [Fact] // a report about the library text of a COPY statement stands at the text-name, one about the REPLACING phrase at the phrase
+    public void CopyDiagnostics_NameTheWordTheyAreAbout()
+    {
+        Write("PLAIN.cpy", "           CONTINUE.\n");
+        Write("NESTS.cpy", "           COPY\n             PLAIN.\n");
+        Write("LOOPS.cpy", "           COPY\n             LOOPS.\n");
+        Write("REPLS.cpy", "           COPY PLAIN\n             REPLACING ==A== BY ==B==.\n");
+        string head = Head + "       PROCEDURE DIVISION.\n       P1.\n";                 // the COPY statement begins line 8
+        IEnumerable<string> Report(string statement, int edition)
+        {
+            Write("c.cob", head + statement + "           STOP RUN.\n");
+            var (ok, lines) = Compile("c.cob", edition, format: InitialReferenceFormat.Fixed);
+            Assert.False(ok);
+            return [.. lines.Select(d => d.ToString())];
+        }
+
+        Assert.Contains(Report("           COPY\n             NOSUCH.\n", 2023), d => d.Contains("c.cob(9,14): error COBOL3620"));
+        Assert.Contains(Report("           COPY\n             \"NOSUCH\" OF LIB.\n", 2002), d => d.Contains("c.cob(9,14): error COBOL3620"));
+        Assert.Contains(Report("           COPY LOOPS.\n", 2023), d => d.Contains("LOOPS.cpy(2,14): error COBOL3621"));
+        // §1985:XII.2.4 GR12: library text holds no COPY statement
+        Assert.Contains(Report("           COPY\n             NESTS.\n", 85), d => d.Contains("c.cob(9,14): error COBOL0900"));
+        // §2023:7.2.3.4 GR10, GR12: a REPLACING phrase and a nested COPY exclude each other
+        Assert.Contains(Report("           COPY NESTS\n             REPLACING ==A== BY ==B==.\n", 2023), d => d.Contains("c.cob(9,14): error COBOL1640"));
+        Assert.Contains(Report("           COPY REPLS.\n", 2023), d => d.Contains("REPLS.cpy(2,14): error COBOL1640"));
     }
 
     [Fact] // the parse-tree conformance arm: an edition gate names the construct's position

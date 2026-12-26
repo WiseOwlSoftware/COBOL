@@ -85,7 +85,8 @@ semantics).
   `>>REF-MOD-ZERO-LENGTH` anchors stay in resultant space by design (event lines compared with token lines).
   **A rule asked of a bound operand stands at the operand** (`Binding/Bound/WrittenPositions.cs`): the binder of an operand gives the node it returns
   the place it is written at (`WrittenAt`, which takes no part in the record's equality), and a method that judges the operand opens
-  `using var _ = edition.On(operand);`. `OpeningNamePositionTests` holds it, with the messages that do not follow it yet in `diagnostic-positions.txt`.
+  `using var _ = edition.On(operand);`. An item reached from a written group stands at the group (`PlaceCursor`), a rule about a clause of a file
+  control entry at the clause (`FileModel.WrittenClauses`), and one about a word of a COPY statement at the word. `OpeningNamePositionTests` holds it.
   A new walker positions the cursor once at its loop; a new line-count-changing preprocessing stage is written
   MAPPED (its string overload = the mapped one's `.Text`). Tests: `DiagnosticPositionTests`,
   `SourceLineMapTests`, `conformance:cases/15.30.3-Returned-value-rules/pb82_exception_location_source_line`.
