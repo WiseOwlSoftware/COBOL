@@ -1,0 +1,9 @@
+{
+  "name": "COBOL1719",
+  "twinOf": "DiagnosticCatalog.ExpressionFormationPair",
+  "template": "{0}",
+  "comment": [
+    "COBOL1719: an operator or a right parenthesis that an expression's combination table does not let follow the symbol",
+    "before it (ExpressionSymbolPairs), the parse-layer twin of the cells the compiler's screen reports."
+  ]
+}

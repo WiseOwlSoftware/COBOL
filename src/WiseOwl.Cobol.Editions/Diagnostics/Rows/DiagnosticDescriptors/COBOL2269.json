@@ -1,0 +1,11 @@
+{
+  "name": "COBOL2269",
+  "twinOf": "DiagnosticCatalog.StatementFormatShape",
+  "template": "{0}",
+  "comment": [
+    "COBOL2269: a statement written in a shape none of its general formats prints — the",
+    "parse-layer twin, for the shapes the grammar now REFUSES rather than admits and hands to the binder: the",
+    "SEARCH phrases no SEARCH format prints (NOT AT END, a KEY phrase, a second Format-2 WHEN).",
+    "Same single-sourcing as 2172/2173: ONE code, the message composed at the CobolErrorStrategy site."
+  ]
+}
