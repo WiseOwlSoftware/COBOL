@@ -45,7 +45,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         members.AddRange(AlterSwitchEmitter.Fields(bound, b));   // the per-altered-paragraph mutable GO TO target fields (control-flow design D4)
         members.AddRange(AlterSwitchEmitter.SegmentState(bound, b, self, out bool segmentEntry));   // an independent segment's initial state (§1985:XVI.1.4.3)
         dispatchState.SegmentEntry = segmentEntry;
-        members.AddRange(reportSection.EmitReportMembers());   // per-report engine fields, presence probes and line compose methods (Verbs/ReportSectionEmitter.cs)
+        members.AddRange(reportSection.EmitReportMembers());   // per-report engine fields, presence probes and line compose methods
         members.AddRange(screenSection.EmitScreenMembers());   // per screen record its engine field and the methods the engine calls back (Verbs/ScreenSectionEmitter.cs)
         if (ctx.Element.DebugActive) members.AddRange(debugRunner.Fields(bound, b));
         members.Add(Activate());

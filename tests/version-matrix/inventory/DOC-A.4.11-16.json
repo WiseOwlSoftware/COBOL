@@ -2,7 +2,7 @@
  "rule-id": "DOC-A.4.11-16",
  "rule-digest": "ce8245dfb43f",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#BindSourceOperand; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#TransferImage",
+ "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#BindSourceOperand; src/WiseOwl.Cobol.Lowering/Verbs/ReportLineEmitter.cs#TransferImage",
  "test-ref": "conformance:cases/13.18.53-SOURCE/SR-13_18_53_3-6",
  "editions": "2014,2023",
  "notes": "Claimed; 001  022  333 are the three sources.",

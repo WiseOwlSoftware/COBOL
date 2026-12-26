@@ -653,7 +653,7 @@ internal sealed class EcState
     /// <summary>Pushed true (read <c>Over(false)</c>) while the report compose renders its CHECKED twin of one of its numeric renders:
     /// the compose is compiled once, outside every statement, and runs as part of whichever GENERATE or TERMINATE
     /// presents the line, so it is rendered both ways and selects at run time on the presenting statement's EC-SIZE
-    /// enablement (<c>ReportSectionEmitter.UnderPresentingChecking</c>, the one writer). Its receiver-less numeric renders
+    /// enablement (<c>ReportClauseEmitter.UnderPresentingChecking</c>, the one writer). Its receiver-less numeric renders
     /// then pass that enablement, read at run time, to the checked operators
     /// instead of a compile-time <see cref="SizeChecks"/>.</summary>
     public Scoped<bool> ComposeSizeChecking { get; } = new();

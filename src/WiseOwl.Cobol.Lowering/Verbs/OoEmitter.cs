@@ -354,7 +354,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         body.AddRange(U.SeqIo.Registration.FileRegistration(U.KeyedIo));   // each file registers under its key: a literal, or this.__fkey_X
         body.AddRange(U.ReportSection.EmitReportConstruction());   // a REPORT SECTION's engines, after their FDs register
-        members.AddRange(U.ReportSection.TakeHeldControlFields(b));   // the held CONTROL subscripts the construction named
+        members.AddRange(U.ReportControls.TakeHeldControlFields(b));   // the held CONTROL subscripts the construction named
         body.AddRange(U.ScreenSection.EmitScreenConstruction());   // a SCREEN SECTION's engines: a new object is in the initial state (§2023:14.6.2.3.2)
         foreach (var f in hostFiles.Where(f => f.ConnectorKey.IsPerObject))   // closed and dropped when the object is deleted (§2023:9.1.4)
             body.Add(b.Do(b.Call(RuntimeRefs.CobolObject.__TrackInstanceFile, b.Load(b.ThisAt(self)), UseTierEmitter.FileKey(b, f, self))));

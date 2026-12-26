@@ -252,8 +252,8 @@ internal sealed class ProgramClassEmitter
             for (int i = 0; i < dispatcher.Count; i++) members.Add(i == 0 ? dispatcher[i] with { BlankLinesBefore = dispatcher[i].BlankLinesBefore + 1 } : dispatcher[i]);
             // the cached LINAGE readers the statements named (FileRegistrationEmitter.LinageArg)
             members.AddRange(_owner.Current.SeqIo.Registration.TakeLinageReaderFields(b));
-            // the held CONTROL subscripts the report construction named (ReportSectionEmitter.Control)
-            members.AddRange(_owner.Current.ReportSection.TakeHeldControlFields(b));
+            // the held CONTROL subscripts the report construction named (ReportControlEmitter.Control)
+            members.AddRange(_owner.Current.ReportControls.TakeHeldControlFields(b));
             // the members that evaluate the clause operands' subscripts the class's code named (ClauseSubscriptMembers)
             if (unit.Children.Count > 0) _owner.Current.ClauseSubscripts.NameGlobal();
             members.AddRange(_owner.Current.ClauseSubscripts.TakeMembers(b));

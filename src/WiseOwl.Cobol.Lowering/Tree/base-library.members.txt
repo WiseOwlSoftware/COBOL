@@ -169,7 +169,7 @@ instance ~[System.Runtime]System.Decimal::CompareTo(~[System.Runtime]System.Deci
 # Enumerable.ToArray of Enumerable.Select over Enumerable.Range(1, count) (above), and a bit group's padded table filler the concatenation of its gaps' boolean positions.
 static [System.Runtime]System.String::Concat([System.Runtime]System.Collections.Generic.IEnumerable`1<string>)string
 #
-# The REPORT SECTION (Verbs/ReportSectionEmitter.cs): a compose method returns its line buffer's characters (CobolReport's ReportLineImage overrides Object.ToString),
+# The REPORT SECTION (Verbs/ReportSectionEmitter.cs and its clause emitters): a compose method returns its line buffer's characters (CobolReport's ReportLineImage overrides Object.ToString),
 # and a COBOL-85 index data item CONTROL (§1985:XIII.3.7.4 GR3b) is saved as its occurrence number in the invariant culture and restored by parsing it back.
 instance [System.Runtime]System.Object::ToString()string
 instance ~[System.Runtime]System.Int64::ToString([System.Runtime]System.IFormatProvider)string
