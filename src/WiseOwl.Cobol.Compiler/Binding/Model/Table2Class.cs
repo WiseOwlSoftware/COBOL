@@ -1,8 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Compiler.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>The ISO §2023:8.5.2.1 Table-2 CLASSES.</summary>
 /// <remarks>
@@ -18,7 +17,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// reachable and the exclusions that name it (§2023:15.95.3 AR1, §2023:15.93.3 AR1) are enforced.
 /// </para>
 /// </remarks>
-internal enum CobolClass
+internal enum Table2Class
 {
     Alphanumeric,
 
@@ -57,7 +56,7 @@ internal enum CobolClass
     /// <see cref="NumericEditedDeEditing"/>. Reading the class off the CATEGORY
     /// alone cannot see the usage Table 2 splits the row on, so a national numeric-edited item would answer
     /// "alphanumeric" and INSPECT's §2023:14.9.22.3 SR4 would refuse the legal N" " operand beside it while admitting the
-    /// illegal " ". Every CLASS-worded rule reads it as national through <see cref="OperandClass.TableTwoClass"/>.</summary>
+    /// illegal " ". Every CLASS-worded rule reads it as national through <see cref="ItemClass.TableTwoClass"/>.</summary>
     NumericEditedNational,
     Boolean,
     National,

@@ -7,82 +7,6 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>One operand's position in ISO §2023:14.9.25.3 Table 16 — the axes the table actually keys on, which are
-/// finer than <see cref="PicCategory"/>. Alphabetic and alphanumeric-edited are separate ROWS/COLUMNS there but
-/// share <see cref="PicCategory.Alphanumeric"/> here, and the numeric row splits on integer-vs-noninteger.</summary>
-/// <param name="Category">The §2023:8.5.2.1 category.</param>
-/// <param name="IsAlphabetic">PIC A — Table 16's Alphabetic row/column.</param>
-/// <param name="IsEdited">Carries an edit mask — the Alphanumeric-edited and National-edited ROWS, which Table 16
-/// prints separately from their plain categories. Both COLUMNS pair the edited form with the plain one
-/// ("Alphanumeric-edited, Alphanumeric" and "National, National-edited"), which is why only the ROWS read this.</param>
-/// <param name="IsNonInteger">A numeric operand with digits right of the decimal point — Table 16 splits the
-/// numeric ROW into Integer and Noninteger and they differ in three columns.</param>
-/// <param name="IsRefused">The operand is an item whose description was already refused (<see cref="PicInfo.IsRecovery"/>),
-/// or a literal its edition gate refused (<see cref="BoundStringLiteral.IsRefused"/>): its <paramref name="Category"/> is not
-/// a category the program's edition gives it, so it is no heading of the table and no MOVE involving it is refused by
-/// Table 16 (kb/Work PB7360, PB7431).</param>
-public readonly record struct Table16Operand(
-    PicCategory Category, bool IsAlphabetic = false, bool IsEdited = false, bool IsNonInteger = false, bool IsRefused = false,
-    bool IsIndex = false)
-{
-    /// <summary>⛔ THE ONE MAPPING of these axes to the table's printed headings (<see cref="Table16Category"/>), which
-    /// the ONE table reads (<see cref="MoveValidity.Table16Refusal"/>, in the runtime because §2023:9.3.6 match rule 7 asks
-    /// it at run time too). The alphabetic rider wins over an edit mask (a PIC A item is Table 16's
-    /// Alphabetic row and column whatever else it carries); a group, every class SR1 governs (class index is one, <see cref="IsIndex"/>, whatever storage category its item has) and a refused description (<see cref="IsRefused"/>) are no heading.</summary>
-    public Table16Category Heading => IsRefused || IsIndex ? Table16Category.None : Category switch
-    {
-        PicCategory.Alphanumeric => IsAlphabetic ? Table16Category.Alphabetic
-            : IsEdited ? Table16Category.AlphanumericEdited : Table16Category.Alphanumeric,
-        PicCategory.National => IsEdited ? Table16Category.NationalEdited : Table16Category.National,
-        PicCategory.Numeric => IsNonInteger ? Table16Category.NumericNoninteger : Table16Category.NumericInteger,
-        PicCategory.NumericEdited => Table16Category.NumericEdited,
-        PicCategory.Boolean => Table16Category.Boolean,
-        _ => Table16Category.None,
-    };
-
-    /// <summary>The Table-16 position of a described item — its OWN picture, or a bit / national group's as-if
-    /// picture (§2023:13.18.29.4 GR1b/GR2b: a national group is Table 16's NATIONAL row, never the GR4 group
-    /// exemption); an alphanumeric group is the GR4 conversion-free copy.</summary>
-    public static Table16Operand Of(DataItem item) =>
-        item.OperandPic is not { } p ? new Table16Operand(PicCategory.Group) : Of(p);
-
-    /// <summary>The Table-16 position of a PICTURE — the one reading of its axes, for an item (<see cref="Of(DataItem)"/>)
-    /// and for the entry whose description exists only as an analysed PICTURE (a report group entry's subject,
-    /// <c>MoveTable16.NumericSenderRefusal</c>).</summary>
-    public static Table16Operand Of(PicInfo p) =>
-        new(p.Category, p.IsAlphabetic, p.EditMask is not null || p.LocaleEdit is not null,
-            p.Category is PicCategory.Numeric && (p.IsFloat || p.Scale > 0), IsRefused: p.IsRecovery, IsIndex: p.Usage is Usage.Index);
-
-    /// <summary>The Table-16 position of a PLACE — the entry every MOVE/INVOKE crossing must use, because a
-    /// REFERENCE-MODIFIED view carries only PART of the inner item's finer flags: §2023:8.4.3.3.4
-    /// GR6 gives the unique data item "the same class, category, and usage as that defined for identifier-1"
-    /// EXCEPT the exhaustive lettered rewrites — alphanumeric-edited → alphanumeric, national-edited → national,
-    /// numeric / numeric-edited → alphanumeric or national — so a view is NEVER edited and NEVER numeric (
-    /// <c>MOVE AE-ITEM(1:2) TO a-boolean</c> is alphanumeric → boolean "Yes", refused), but it IS
-    /// still ALPHABETIC over a PIC A item and BOOLEAN over a boolean one (kb/Work PB73: GR2's
-    /// "as if redefined … alphanumeric" governs the ref-mod OPERATION, not the result — the 85 lineage kept the
-    /// two rules apart — so <c>MOVE A-ITEM(1:2) TO a-boolean</c> and <c>MOVE B4(1:1) TO PIC 9</c> are the "No"
-    /// cells their unsliced twins are). The CATEGORY routes through the ONE GR6 reader
-    /// (<see cref="RefModPlace.CategoryOf"/>) and the alphabetic rider reads the inner PICTURE; a ref-mod view
-    /// over a GROUP is an ELEMENTARY alphanumeric item (GR6's lead sentence), never Group-exempt.</summary>
-    public static Table16Operand Of(Place p) => p switch
-    {
-        RefModPlace rm => new Table16Operand(rm.Category, IsAlphabetic: rm.Inner.Item.Pic is { IsAlphabetic: true }),
-        _ => Of(p.Item),
-    };
-
-    /// <summary>The <c>--permissive</c> reading of a position (kb/Work PB73): the leniencies GnuCOBOL and this
-    /// compiler's earlier releases extended — a NUMERIC-typed function treated as the Integer row (its literal
-    /// text moves to a character receiver) and a reference-modified view read as plain alphanumeric (an alphabetic
-    /// slice loses its row). Never the strict axis; the caller warns when only this reading admits the move.</summary>
-    public static Table16Operand Lenient(Table16Operand op, bool isFunction, bool isRefModView) =>
-        op with
-        {
-            IsNonInteger = op.IsNonInteger && !isFunction,
-            IsAlphabetic = op.IsAlphabetic && !isRefModView,
-        };
-}
-
 /// <summary>WHICH §2023:14.9.25.3 syntax rule refused a sender/receiver pair — the part of a refusal a caller frames
 /// (its diagnostic code); the rule text itself is <see cref="MoveRefusal.Reason"/>.</summary>
 public enum MoveRule
@@ -291,7 +215,7 @@ public static class MoveTable16
     /// exemption is Table 16's, not SR8's — SR10 is the rule that routes to the table, and SR10 does not reach
     /// a case SR8 describes.</para></summary>
     private static string? ShapeRefusal(DataItem sender, Table16Operand receiver, MoveCitations cites) =>
-        MoveValidity.BinaryWidthRefusal(IsBinaryWidth(sender), receiver.Heading, cites);
+        MoveValidity.BinaryWidthRefusal(Table16Operand.IsBinaryWidth(sender), receiver.Heading, cites);
 
     /// <summary>⛔ THE CITATIONS OF §2023:14.9.25.3's RULES IN THE EDITION IN FORCE (kb/Work PB4950), which every asker of the chain hands
     /// to <see cref="MoveValidity"/>: the edition's own numbers from COBOL-2002 on (<see cref="ConformanceChapter.Of"/>, the one table the
@@ -320,12 +244,6 @@ public static class MoveTable16
             Noninteger = "§1985:VI.6.19.4 GR3c",
         };
     }
-
-    /// <summary>SR8's antecedent — "a data item described with usage binary-char, binary-short, binary-long, or
-    /// binary-double" — the ONE reading of it, which the universal crossing's description carries too
-    /// (<c>ActivationDescriptions</c>, <see cref="ActivationDescription.BinaryWidth"/>).</summary>
-    public static bool IsBinaryWidth(DataItem item) =>
-        item.Pic is { } p && UsageFamilies.IsFixedWidthBinary(p.Usage);
 
     /// <summary>ISO §2023:14.9.25.3 SR9 — <i>"If identifier-1 or identifier-2 references a variable-length group then
     /// these groups shall be compatible groups as specified in 8.5.1.12, Variable-length groups"</i> — as the
@@ -504,7 +422,7 @@ public static class MoveTable16
     /// ⭐ ISO §2023:14.9.25.3 SR1 ITSELF — <i>"The class of identifier-1 or identifier-2 shall not be index,
     /// message-tag, object, or pointer"</i> — asked of ONE operand's class, whichever position it occupies.
     /// <para>⛔ THE EXCLUDED SET IS THE RULE'S WHOLE LIST, NOT THE ONE MEMBER THAT HAPPENED TO BE REACHABLE.
-    /// This test was <c>is not CobolClass.Index</c>, excused by a comment asserting that
+    /// This test was <c>is not Table2Class.Index</c>, excused by a comment asserting that
     /// "message-tag/object/pointer classes cannot reach a bound MOVE yet (their usages are compile-gated
     /// skeletons)". <c>PicInfo</c> contradicted that premise in its own XML docs — <c>Usage.Pointer</c> "LIVE
     /// (Phase-4b increment 1)", <c>Usage.ProgramPointer</c> "LIVE (P10 Step 7)", <c>Usage.ObjectReference</c>
@@ -514,7 +432,7 @@ public static class MoveTable16
     /// user's alphanumeric item with no diagnostic anywhere. A premise about what "cannot reach" a screen is
     /// self-invalidating: it is written while a feature is staged and never revisited when the feature lands,
     /// so the rule is written out in full instead.</para>
-    /// <para>MESSAGE-TAG is a <see cref="CobolClass"/> member, so an operand of that class is refused
+    /// <para>MESSAGE-TAG is a <see cref="Table2Class"/> member, so an operand of that class is refused
     /// here like the other three. <c>MoveOperandClassDriftTests</c> asserts that every usage §2023:13.18.60.3 SR4 names — which is
     /// exactly the six producing these four classes — is refused here, so a usage that gains a bound model fails the test
     /// rather than the screen silently narrowing.</para>
@@ -525,31 +443,31 @@ public static class MoveTable16
     /// <param name="cls">The operand's §2023:8.5.2.1 Table-2 class, or null when it is not statically decidable (a
     /// figurative constant whose class the context chooses) — which fails OPEN, as every class screen here does.</param>
     /// <param name="why">An operand-shape-specific reason to append, or null for the class's own.</param>
-    private static string? Sr1ClassRefusal(EditionInfo edition, CobolClass? cls, string? why, bool procedureDivisionStatement) => cls switch
+    private static string? Sr1ClassRefusal(EditionInfo edition, Table2Class? cls, string? why, bool procedureDivisionStatement) => cls switch
     {
         // COBOL-85 states the rule as its own SR4 ("An index data item must not appear as an operand of a MOVE statement",
         // §1985:VI.6.19.3 SR4) and lists the contexts of an index data item in the USAGE clause (§1985:VI.5.14.3 SR5): no
         // intrinsic function, no inline method and no INVOKE exist there (kb/Work PB4950). SR5 limits what a Procedure Division
         // STATEMENT may reference (§1985:IV.4.4.1), so a Report Section clause that executes an implicit MOVE (the SOURCE clause,
         // §1985:XIII.3.18.3 SR2) does not cite it at COBOL-85: SR4 alone refuses the sender there.
-        CobolClass.Index => edition.Choose("a MOVE operand must not be an index data item (", "a MOVE operand shall not be of class index (")
+        Table2Class.Index => edition.Choose("a MOVE operand must not be an index data item (", "a MOVE operand shall not be of class index (")
             + Sr1Rule(edition)
             + IndexContextClause(why ?? IndexExplicitReferenceRule(edition, procedureDivisionStatement)) + ")",
         // The class arms name the rule of the edition in force: §2002:14.8.24.2 SR1, §2014:14.9.24.2 SR1,
         // §2023:14.9.25.3 SR1, and the pointer data items' reference rules §2002:13.16.58.2 SR8/SR7, §2014:13.18.60.2 SR9/SR8,
         // §2023:13.18.60.3 SR9/SR8. COBOL-85 has none of these classes, and only COBOL-2023 has class message-tag.
-        CobolClass.Pointer => "a MOVE operand shall not be of class pointer, the class of the "
+        Table2Class.Pointer => "a MOVE operand shall not be of class pointer, the class of the "
             + edition.Choose("data-pointer and program-pointer", "data-pointer, function-pointer and program-pointer", y2002: "data-pointer and program-pointer")
             + " categories (" + Sr1Rule(edition) + "; "
             + EditionInfo.Designated(edition.CiteFrom2002("§2002:13.16.58.2 SR8", "§2023:13.18.60.3 SR9", y2014: "§2014:13.18.60.2 SR9"))
             + " — \"" + ExplicitReferenceLists.DataPointer + "\", and "
             + edition.CiteFrom2002("§2002:13.16.58.2 SR7", "§2023:13.18.60.3 SR8", y2014: "§2014:13.18.60.2 SR8")
             + " says the same of a program-pointer). Use SET to assign a pointer",
-        CobolClass.MessageTag => "a MOVE operand shall not be of class message-tag — §2023:8.5.2.1 Table 2 gives usage "
+        Table2Class.MessageTag => "a MOVE operand shall not be of class message-tag — §2023:8.5.2.1 Table 2 gives usage "
             + "MESSAGE-TAG the message-tag category of class message-tag (ISO §2023:14.9.25.3 SR1; §2023:8.4.3.10.3 SR1b admits NULL "
             + "only as a sending operand of an INITIALIZE or a SET statement or in a message-tag relation condition). "
             + "Use SET to assign a message tag",
-        CobolClass.Object => "a MOVE operand shall not be of class object, the class of the object-reference category of a "
+        Table2Class.Object => "a MOVE operand shall not be of class object, the class of the object-reference category of a "
             + "USAGE OBJECT REFERENCE item (" + Sr1Rule(edition) + "). Use SET to assign an object reference",
         _ => null,
     };

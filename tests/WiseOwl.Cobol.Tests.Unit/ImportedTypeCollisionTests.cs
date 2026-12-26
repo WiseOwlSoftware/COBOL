@@ -3,7 +3,6 @@
 using Microsoft.CodeAnalysis;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Backend.CSharp;
-using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -66,7 +65,7 @@ public sealed class ImportedTypeCollisionTests
         Assert.Equal("global::Cobol.@class.LEDGER", NamingConvention.ImportedTypeName(CsNames.ModuleNamespaceOf("class"), "LEDGER"));
         // The key an imported class has in the class table holds a quote and a space, which no COBOL word does, so it is
         // neither a class of the group's word nor another identity's.
-        string key = OoClassTable.ImportedKey("Ledger");
+        string key = OoClassSymbol.ImportedKey("Ledger");
         Assert.Equal("class \"Ledger\"", key);
         Assert.Contains('"', key);
         Assert.Contains(' ', key);
@@ -83,7 +82,7 @@ public sealed class ImportedTypeCollisionTests
         Assert.NotEqual(ObjectRefDescriptor.ObjectClass("OTHER"), plain);
         // A class of the group is named by its word; an imported one by its full name, and its factory by the sibling.
         Assert.Equal("LEDGER", resolved.ClrTypeName);
-        var imported = ObjectRefDescriptor.ObjectClass(OoClassTable.ImportedKey("Ledger"))
+        var imported = ObjectRefDescriptor.ObjectClass(OoClassSymbol.ImportedKey("Ledger"))
             .Resolved("Ledger", "global::Cobol.LIB.LEDGER");
         Assert.Equal("global::Cobol.LIB.LEDGER", imported.ClrTypeName);
         Assert.Equal("global::Cobol.LIB.__FACTORY_LEDGER", (imported with { Factory = true }).ClrTypeName);

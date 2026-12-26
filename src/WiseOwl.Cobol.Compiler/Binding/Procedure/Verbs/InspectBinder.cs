@@ -189,7 +189,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBindContext host
         // TALLYING counter (identifier-2) is not named. The rule shape STRING SR1 and UNSTRING SR3 share, asked of
         // the ONE predicate (AllOrNothingClass).
         _sr4Operands = [Sr4Entry(targetOperand)];
-        _identifier1IsBoolean = OperandClass.ClassOf(targetOperand) == CobolClass.Boolean;
+        _identifier1IsBoolean = OperandClass.ClassOf(targetOperand) == Table2Class.Boolean;
         try
         {
             var bound = BindPhraseOperands(targetOperand, ins);
@@ -197,7 +197,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBindContext host
             {
                 var all = _sr4Operands.Select(e => e.Class).ToArray();
                 var triggers = _sr4Operands.Where(e => e.Triggers).Select(e => e.Class).ToArray();
-                foreach (var governing in (ReadOnlySpan<CobolClass>)[CobolClass.Boolean, CobolClass.National])
+                foreach (var governing in (ReadOnlySpan<Table2Class>)[Table2Class.Boolean, Table2Class.National])
                     if (AllOrNothingClass.Violated(ctx.Edition.Edition, governing, all, triggers))
                     {
                         string rule = ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.21.2 SR4", "§2023:14.9.22.3 SR4", y2014: "§2014:14.9.21.2 SR4");
@@ -460,7 +460,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBindContext host
     /// <summary>The operand classes of the INSPECT statement being bound, for ISO §2023:14.9.22.3 SR4 — set for the
     /// duration of <see cref="BindPhrases"/> and read once at its end. Every sending-operand position funnels
     /// through <see cref="InspectCharOperand"/>, so recording there reaches all of them without a per-phrase copy.</summary>
-    private List<(CobolClass? Class, bool Triggers)>? _sr4Operands;
+    private List<(Table2Class? Class, bool Triggers)>? _sr4Operands;
 
     /// <summary>True while binding an INSPECT whose identifier-1 is of class boolean — SR3's "only the figurative
     /// constant ZERO may be specified" is asked of every operand against it. Set and cleared with
@@ -472,7 +472,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBindContext host
     /// "all shall reference a data item or literal" of that class, so an alphanumeric group conforms by its class but never
     /// triggers. A bit group and a national group are treated as elementary items (§2023:13.18.29.4 GR1b / GR2b), so they
     /// trigger it (a national-group identifier-1 with an alphanumeric literal violates it).</summary>
-    private static (CobolClass? Class, bool Triggers) Sr4Entry(BoundOperand op) =>
+    private static (Table2Class? Class, bool Triggers) Sr4Entry(BoundOperand op) =>
         (OperandClass.ClassOf(op), op is not BoundFieldOperand { Place: var place } || ItemCategory.IsElementaryOrBitNationalGroupReference(place));
 
     /// <summary>⛔ SR3's last sentence, asked of every literal position: "Literal-1, literal-2,

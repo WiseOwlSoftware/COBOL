@@ -121,6 +121,6 @@ public sealed partial class DataBinder
     /// whether or not `CONSTANT AS BYTE-LENGTH OF E` measured E first.</summary>
     internal void CopyClauseDescription(DataItem from, DataItem to, DescriptionReceiver receiver)
     {
-        DescriptionCopier.Copy(from, to, receiver, Demand.WrittenAhead(from));
+        DescriptionCopier.Copy(from, to, receiver, Demand.WrittenAhead(from), ClauseSyntax);
     }
 }

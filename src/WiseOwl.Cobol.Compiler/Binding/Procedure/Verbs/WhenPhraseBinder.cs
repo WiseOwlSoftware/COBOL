@@ -302,7 +302,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBindContext h
     /// because Table 15 is about the subject↔object PAIRING and not about a range's internals.</para>
     /// <para>CLASS here is §2023:8.5.2.1 Table 2's, read through the ONE Table-2 lattice
     /// (<see cref="OperandClass.ClassOf"/>, projected onto the class column by
-    /// <see cref="OperandClass.TableTwoClass"/>) — never <see cref="CollatingSelection.ForComparison"/>,
+    /// <see cref="ItemClass.TableTwoClass"/>) — never <see cref="CollatingSelection.ForComparison"/>,
     /// which answers the different question of which §2023:8.8.4.2 comparison rule a RELATION selects and deliberately
     /// collapses alphabetic onto alphanumeric and numeric-against-alphanumeric onto alphanumeric. A null class is
     /// a figurative constant (§2023:8.3.3.6.4 GR1 gives it its context's category, so the lattice answers a SET and
@@ -325,7 +325,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBindContext h
         {
             using var atEnd = ctx.Edition.At(range.valueOperand(end));
             if ((end == 0 ? loClass : hiClass) is not { } c) continue;
-            if (c is not (CobolClass.Boolean or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer)) continue;
+            if (c is not (Table2Class.Boolean or Table2Class.MessageTag or Table2Class.Object or Table2Class.Pointer)) continue;
             excluded = true;
             ok = false;
             ctx.Edition.Error(DiagnosticCatalog.EvaluateRangeOperandInvalid,
@@ -388,13 +388,13 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBindContext h
     }
 
     /// <summary>The operand's ISO §2023:8.5.2.1 Table 2 CLASS COLUMN — the lattice's answer projected through
-    /// <see cref="OperandClass.TableTwoClass"/>, so category numeric-edited answers with the class
+    /// <see cref="ItemClass.TableTwoClass"/>, so category numeric-edited answers with the class
     /// Table 2 gives it (alphanumeric) rather than with the refined member the lattice keeps for the
     /// category-worded rules. §2023:14.9.13.3 SR4 says CLASS, and §2023:8.5.2.1's closing sentence is why the projection
     /// is not optional: "Use of the name of a data class or data category in the rules of COBOL refers to the
     /// category unless class is specifically indicated."</summary>
-    private static CobolClass? TableTwoClassOf(BoundOperand o) =>
-        OperandClass.ClassOf(o) is { } c ? OperandClass.TableTwoClass(c) : null;
+    private static Table2Class? TableTwoClassOf(BoundOperand o) =>
+        OperandClass.ClassOf(o) is { } c ? ItemClass.TableTwoClass(c) : null;
 
     // The object's pair of the two parse spellings of a selection operand (EvaluateSubjectBinder holds the
     // subject's and the comment that explains them).

@@ -1380,7 +1380,7 @@ public sealed record RefModPlace(Place Inner, Position Start, Position? Length) 
 
     /// <summary>⛔ <b>THE MOST POSITIONS identifier-1 can have</b> — the bound every slice of it lies within, which is
     /// the capacity §2023:14.9.25.4 GR1's intermediate result item needs (<c>SendingValueTemp.OfPlace</c>) and the maximum
-    /// extent §2023:14.8.2.2 SR1 measures a run-time-length slice by (<c>ActivationDescriptions.OfReferenceModification</c>,
+    /// extent §2023:14.8.2.2 SR1 measures a run-time-length slice by (<c>ItemDescriptions.OfReferenceModification</c>,
     /// docs/CONFORMANCE.md D-RM1 a)). It is identifier-1's <see cref="PositionCount"/> for every item whose description
     /// fixes a bound: its static count, or for a DYNAMIC LENGTH item its §2023:8.5.1.10.1 maximum size (it "is smallest of": "the
     /// value declared in the LIMIT phrase", …, "the maximum permitted by the implementor"), of which a reference-modified one's

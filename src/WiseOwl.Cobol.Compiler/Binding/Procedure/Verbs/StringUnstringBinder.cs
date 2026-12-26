@@ -143,14 +143,14 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         // PIC X(8). STRING NN DELIMITED BY SIZE INTO XX` must not compile clean and transcode silently. A rule
         // implemented at only some of its positions is a defect.
         // The ONE all-or-nothing predicate (UNSTRING SR3 and INSPECT SR4 state the same rule).
-        CobolClass?[] stringClasses =
+        Table2Class?[] stringClasses =
             [OperandClass.ClassOf(intoOperand), .. values.Select(OperandClass.ClassOf),
              .. delims.Select(d => d is null ? null : OperandClass.ClassOf(d))];
-        if (AllOrNothingClass.Violated(ctx.Edition.Edition, CobolClass.National, stringClasses))
+        if (AllOrNothingClass.Violated(ctx.Edition.Edition, Table2Class.National, stringClasses))
         {
             string rule = ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.39.2 SR1", "§2023:14.9.43.3 SR1", y2014: "§2014:14.9.39.2 SR1");
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandClassMix, $"STRING INTO '{intoText}' "
-                + AllOrNothingClass.Offence(CobolClass.National, rule) + $" ({rule})");
+                + AllOrNothingClass.Offence(Table2Class.National, rule) + $" ({rule})");
         }
 
         Place? pointer = null;
@@ -190,7 +190,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         return new BoundStringStmt(identifiedSendings, identifiedInto, identifiedPointer, onOvf, notOvf)
         {
             // §2023:14.9.43.4 GR2 — a figurative literal-1 / literal-2 takes identifier-3's usage.
-            CharacterCategory = OperandClass.ClassOf(intoOperand) is CobolClass.National
+            CharacterCategory = OperandClass.ClassOf(intoOperand) is Table2Class.National
                 ? PicCategory.National : PicCategory.Alphanumeric,
         };
     }
@@ -368,20 +368,20 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         // of the two rules together supports. SR4's own pairing is the answer: a usage-national numeric receiver
         // stands with the national operands, a usage-display one with the others (DETERMINATION D-UN3,
         // docs/CONFORMANCE.md §3).
-        CobolClass?[] sr3Classes =
+        Table2Class?[] sr3Classes =
         [
             OperandClass.ClassOf(source),
             .. delims.Select(d => OperandClass.ClassOf(d.Value)),
             .. areas.Select(a => a.Target.DenotedItem is not null && a.Target.Item.OperandPic is { Category: PicCategory.Numeric } np
-                ? (CobolClass?)(np.Usage is Usage.National ? CobolClass.National : CobolClass.Alphanumeric)
+                ? (Table2Class?)(np.Usage is Usage.National ? Table2Class.National : Table2Class.Alphanumeric)
                 : OperandClass.ClassOf(new BoundFieldOperand(a.Target))),
             .. areas.Where(a => a.DelimiterIn is not null).Select(a => OperandClass.ClassOf(new BoundFieldOperand(a.DelimiterIn!))),
         ];
-        if (AllOrNothingClass.Violated(ctx.Edition.Edition, CobolClass.National, sr3Classes))
+        if (AllOrNothingClass.Violated(ctx.Edition.Edition, Table2Class.National, sr3Classes))
         {
             string rule = ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.44.2 SR3", "§2023:14.9.48.3 SR3", y2014: "§2014:14.9.44.2 SR3");
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandClassMix, $"UNSTRING '{senderText}' "
-                + AllOrNothingClass.Offence(CobolClass.National, rule) + $" ({rule})");
+                + AllOrNothingClass.Offence(Table2Class.National, rule) + $" ({rule})");
         }
 
         Place? pointer = null;
@@ -419,7 +419,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         // per receiver category: a copy is where ANY LENGTH, reference-modified and dynamic-length receivers
         // go missing. Bound AFTER every syntax screen above, so a refused statement mints nothing. The same
         // category is GR7's figurative-delimiter context (BoundUnstringStmt.CharacterCategory).
-        var itemCategory =OperandClass.ClassOf(source) is CobolClass.National
+        var itemCategory =OperandClass.ClassOf(source) is Table2Class.National
             ? PicCategory.National : PicCategory.Alphanumeric;
         var examined = ConceptualItem(itemCategory, "unstring");
         Place? delimiting = areas.Any(a => a.DelimiterIn is not null) ? ConceptualItem(itemCategory, "unsdelim") : null;

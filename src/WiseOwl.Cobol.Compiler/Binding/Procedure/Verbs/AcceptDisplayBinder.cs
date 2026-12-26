@@ -200,8 +200,8 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
     /// item out of DISPLAY — the old numeric arm printed a zero-digit EMPTY image for it; and the
     /// grammar-carried NULL word (class pointer — NOT a §2023:8.3.3.6.2 figurative) rejects through the same
     /// gate, where it previously printed U+0000.</summary>
-    private static readonly CobolClass[] DisplayExcludedClasses =
-        [CobolClass.Pointer, CobolClass.MessageTag, CobolClass.Object, CobolClass.Index];
+    private static readonly Table2Class[] DisplayExcludedClasses =
+        [Table2Class.Pointer, Table2Class.MessageTag, Table2Class.Object, Table2Class.Index];
 
     private const string DisplayClassCite2023 =
         "ISO §2023:14.9.11.3 SR1 (class message-tag/object/pointer); §2023:13.18.60.3 SR10 (an index data item may be referenced "

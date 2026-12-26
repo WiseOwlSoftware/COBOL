@@ -1820,7 +1820,7 @@ current capacity: corresponding elements first, then each remaining element of t
 tables alike; what a remaining item is that has no comparison with spaces is the determination D-STRONG-TABLE-SPACES.
 Correspondence is by leaf POSITION (§2023:8.5.3.1 defines equivalence over elementary items, not group structure);
 REDEFINES entries are set aside (⚠ determination — the redefined entry's storage is already compared at its
-position). §2023:8.8.4.2.3 SR4's equality-only screen asks the §2023:8.5.2.1 class lattice (`OperandClass.ClassOfItem`),
+position). §2023:8.8.4.2.3 SR4's equality-only screen asks the §2023:8.5.2.1 class lattice (`ItemClass.ClassOfItem`),
 so all three pointer categories are class pointer.
 
 **Implemented (the CORE increments).** (1)
@@ -2151,7 +2151,7 @@ pointer/object Tier-D backstop (D5 / `REDEFINES_DESIGN.md`) unreachable-by-const
 source; the backstop is kept as the recovery-path guard, never deleted.
 
 **USAGE MESSAGE-TAG is a bound category** (slice S1 of `rearchitecture/DESIGN-message-control.md`): the entry binds
-`PicInfo.MessageTagItem` (`PicCategory.MessageTag`, PICTURE-less per §2023:13.16.3 SR8), whose class is `CobolClass.MessageTag` and whose
+`PicInfo.MessageTagItem` (`PicCategory.MessageTag`, PICTURE-less per §2023:13.16.3 SR8), whose class is `Table2Class.MessageTag` and whose
 carrier is the runtime `MessageTag` struct on a managed slot (`SlotWindow.CarriedBySlot`, 8 positions, DOC-A.1-212). Below 2023 the usage
 does not exist and the COBOL0900 gate `usage-message-tag-2023` is the whole answer. Its former refusal, COBOL1943, and
 the recovery profile `PicInfo.MessageTagRecovery` are deleted. The §2023:13.18.60.3 rules over the usage hold on the written entry, and each has

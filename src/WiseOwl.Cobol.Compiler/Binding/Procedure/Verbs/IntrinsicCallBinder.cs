@@ -303,5 +303,5 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBindContex
     /// leave this dispatch behind (<c>feedback_one_rule_one_place</c>).</remarks>
     private static bool IsClassNeutralOperand(BoundOperand op) =>
         OperandClass.CandidateClasses(op) is { Length: > 1 } candidates
-        && candidates.Contains(CobolClass.Numeric);
+        && candidates.Contains(Table2Class.Numeric);
 }

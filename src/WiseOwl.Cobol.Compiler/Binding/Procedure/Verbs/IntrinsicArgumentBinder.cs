@@ -184,7 +184,7 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
         if (!soleOperand && bound is BoundNumRef or BoundNumLiteral)
         {
             var enclosedOperand = IntrinsicBinder.OperandOf(bound, functionValue: false);
-            return OperandClass.ClassOf(enclosedOperand) is not CobolClass.Boolean ? new BoundComputedOperand(bound)
+            return OperandClass.ClassOf(enclosedOperand) is not Table2Class.Boolean ? new BoundComputedOperand(bound)
                 : enclosedOperand is BoundFieldOperand { Place: var item } ? new BoundBoolOperand(new BoundBoolRef(item))
                 : enclosedOperand;
         }

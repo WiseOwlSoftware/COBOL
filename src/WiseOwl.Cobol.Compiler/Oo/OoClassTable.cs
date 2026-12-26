@@ -113,13 +113,13 @@ public sealed class OoClassTable
     /// <summary>The classes this compilation IMPORTED from the external repository (DESIGN-external-repository §10.1), in
     /// the order they were first asked for. They are in no other list: nothing emits one, binds its data or walks its
     /// source, and a lookup reaches one by identity (<see cref="ObjectClassNames.ImportClass"/>) or by its table key
-    /// (<see cref="ImportedKey"/>).</summary>
+    /// (<see cref="OoClassSymbol.ImportedKey"/>).</summary>
     public IReadOnlyList<OoClassSymbol> ImportedClasses => _importedList;
     private readonly List<OoClassSymbol> _importedList = [];
 
     /// <summary>The interfaces this compilation IMPORTED from the external repository (the twin of <see cref="ImportedClasses"/>),
     /// in the order they were first asked for: in no emission list, reached by identity (<see cref="ObjectClassNames.ImportInterface"/>)
-    /// or by their table key (<see cref="ImportedInterfaceKey"/>).</summary>
+    /// or by their table key (<see cref="OoInterfaceSymbol.ImportedKey"/>).</summary>
     public IReadOnlyList<OoInterfaceSymbol> ImportedInterfaces => _importedInterfaceList;
     private readonly List<OoInterfaceSymbol> _importedInterfaceList = [];
     private readonly IOoImporter? _importer;
@@ -133,16 +133,6 @@ public sealed class OoClassTable
 
     /// <summary>Append an interface the name tier imported to <see cref="ImportedInterfaces"/>.</summary>
     internal void AddImported(OoInterfaceSymbol symbol) => _importedInterfaceList.Add(symbol);
-
-    /// <summary>The key an imported class has in this table and in every object-reference description naming it
-    /// (<see cref="OoClassSymbol.Name"/>): <c>class "&lt;identity&gt;"</c>, the spelling DESIGN-external-repository §8.7 gives an
-    /// identity no source element has a word for. A word is per source element (§2023:8.4.6.4), so two elements may give one
-    /// identity two words or two identities one word; the key is group-wide and — a quote and a space are in no COBOL word —
-    /// can be neither a group class's word nor another identity's.</summary>
-    public static string ImportedKey(string identity) => $"class \"{identity}\"";
-
-    /// <summary>The interface twin of <see cref="ImportedKey"/>: <c>interface "&lt;identity&gt;"</c>.</summary>
-    public static string ImportedInterfaceKey(string identity) => $"interface \"{identity}\"";
 
     /// <summary>This compilation group's symbol for the standard class BASE (ISO §16; <see cref="OoStandardClasses"/>).
     /// Never in <see cref="Classes"/>: it has no source, binds nothing and emits nothing.</summary>

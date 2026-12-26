@@ -65,39 +65,39 @@ internal static class IntrinsicArgumentRules
     /// <summary>§15's "shall be of class NUMERIC" rows (Numeric and Integer) — <see cref="OperandClass.ByClass"/>-derived, so
     /// numeric-edited stays excluded BY ITS CLASS (Table 2 puts it under alphanumeric) rather than by absence,
     /// which is what preserves the owner decision by construction.</summary>
-    private static readonly CobolClass[] ClassNumeric = OperandClass.ByClass(CobolClass.Numeric);
+    private static readonly Table2Class[] ClassNumeric = OperandClass.ByClass(Table2Class.Numeric);
 
     /// <summary>§2023:15.45.3 AR1's "shall be of class BOOLEAN" row (Boolean).</summary>
-    private static readonly CobolClass[] ClassBoolean = OperandClass.ByClass(CobolClass.Boolean);
+    private static readonly Table2Class[] ClassBoolean = OperandClass.ByClass(Table2Class.Boolean);
 
     /// <summary>The CLASS-worded string rows (AlphabeticAlphanumericOrNational) — "class alphabetic, alphanumeric, or national".</summary>
-    private static readonly CobolClass[] ClassStringRules =
-        OperandClass.ByClass(CobolClass.Alphabetic, CobolClass.Alphanumeric, CobolClass.National);
+    private static readonly Table2Class[] ClassStringRules =
+        OperandClass.ByClass(Table2Class.Alphabetic, Table2Class.Alphanumeric, Table2Class.National);
 
     /// <summary>CONCAT's row (Concat, §2023:15.18.3 AR1) — "class alphabetic, alphanumeric, boolean, numeric or
     /// national": everything Table 2 names but index, object and pointer.</summary>
-    private static readonly CobolClass[] ClassConcat = OperandClass.ByClass(
-        CobolClass.Alphabetic, CobolClass.Alphanumeric, CobolClass.National, CobolClass.Numeric,
-        CobolClass.Boolean);
+    private static readonly Table2Class[] ClassConcat = OperandClass.ByClass(
+        Table2Class.Alphabetic, Table2Class.Alphanumeric, Table2Class.National, Table2Class.Numeric,
+        Table2Class.Boolean);
 
     /// <summary>The AlphanumericOrNational rows — "class alphanumeric or national", with class ALPHABETIC left out (Table 2 gives it
     /// its own row, and §2023:15.93.3 AR1 / §2023:15.52.3 AR1 write "alphanumeric or national" where §2023:15.96.3 AR1 writes
     /// "alphabetic, alphanumeric, or national"). <see cref="OperandClass.ByClass"/>-derived, so a refined member (the
     /// numeric-edited ones) is admitted by its class. The CATEGORY-worded rows (NUMVAL, NUMVAL-F, NUMVAL-C) share
     /// this set and add the <see cref="ArgPredicateKind.CharacterCategory"/> predicate on top.</summary>
-    private static readonly CobolClass[] ClassAlphanumericOrNational =
-        OperandClass.ByClass(CobolClass.Alphanumeric, CobolClass.National);
+    private static readonly Table2Class[] ClassAlphanumericOrNational =
+        OperandClass.ByClass(Table2Class.Alphanumeric, Table2Class.National);
 
     /// <summary>The classes §2023:15.59.3 / §2023:15.63.3 / §2023:15.71.3 AR1 / §2023:15.72.3 AR1 EXCLUDE from a polymorphic
     /// (MAX/MIN/ORD-MAX/ORD-MIN) argument: "shall not be of class boolean, message-tag, object, or pointer".</summary>
-    private static readonly CobolClass[] PolymorphicExcluded =
-        [CobolClass.Boolean, CobolClass.MessageTag, CobolClass.Object, CobolClass.Pointer];
+    private static readonly Table2Class[] PolymorphicExcluded =
+        [Table2Class.Boolean, Table2Class.MessageTag, Table2Class.Object, Table2Class.Pointer];
 
     /// <summary>The classes a verified class code admits, or <see langword="null"/> for "no general screen" —
     /// the function's rule is a NEGATIVE list and its own arm owns it.</summary>
     /// <remarks>⚠ Every arm returns a SHARED, PRE-COMPUTED array: a <see cref="OperandClass.ByClass"/>-derived set must be
     /// computed once, and the screen runs per argument of every intrinsic call in the compilation unit.</remarks>
-    public static CobolClass[]? Admissible(ArgClass cls) => cls switch
+    public static Table2Class[]? Admissible(ArgClass cls) => cls switch
     {
         // ⛔ Numeric is for a rule that says CLASS NUMERIC in those words — §2023:15.7.3 AR1 (ABS), §2023:15.9.3 AR1, §2023:15.74.3 AR1,
         // §2023:15.75.3 AR1, §2023:15.76.3 AR1, §2023:15.77.3 AR1 and the trig family. Table 2 puts NUMERIC-EDITED under class
@@ -177,7 +177,7 @@ internal static class IntrinsicArgumentRules
         if (IntrinsicCatalog.Of(function).Schema is not { } schema
             || schema.At(position) is not { } rule
             || Admissible(rule.Class) is not { } classes
-            || OperandClass.ClassOfCategory(category) is not { } cls
+            || ItemClass.ClassOfCategory(category) is not { } cls
             || classes.Contains(cls))
             return null;
         return EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, rule.Clause));
@@ -221,8 +221,8 @@ internal static class IntrinsicArgumentRules
         }
 
         if (Admissible(cls) is not { } ok) return null;
-        bool alphabeticStandsAsAlphanumeric = edition.AlphabeticIsAlphanumeric && ok.Contains(CobolClass.Alphanumeric);
-        if (candidates.Any(c => ok.Contains(c) || (alphabeticStandsAsAlphanumeric && c == CobolClass.Alphabetic))) return null;
+        bool alphabeticStandsAsAlphanumeric = edition.AlphabeticIsAlphanumeric && ok.Contains(Table2Class.Alphanumeric);
+        if (candidates.Any(c => ok.Contains(c) || (alphabeticStandsAsAlphanumeric && c == Table2Class.Alphabetic))) return null;
 
         string wanted = Wanted(ok, edition);
         string byClass = $"is of class {OperandClass.Describe(candidates, edition)}; {EditionInfo.Designated(IntrinsicCitations.ArgumentTypes(edition))} requires class {wanted}";
@@ -236,10 +236,10 @@ internal static class IntrinsicArgumentRules
     /// the ones the edition does not have. A numeric-edited member is not named: it is a CATEGORY of class alphanumeric or national,
     /// so a class-worded rule admits it by naming its class, and a category-worded one (the position's
     /// <see cref="ArgPredicateKind.CharacterCategory"/> predicate, which the caller reads for the word "category") refuses it.</summary>
-    private static string Wanted(CobolClass[] admissible, EditionInfo edition)
+    private static string Wanted(Table2Class[] admissible, EditionInfo edition)
     {
-        string[] names = [.. admissible.Select(OperandClass.TableTwoClass).Distinct()
-            .Where(c => c != CobolClass.National || edition.HasClassNational).Select(OperandClass.Name)];
+        string[] names = [.. admissible.Select(ItemClass.TableTwoClass).Distinct()
+            .Where(c => c != Table2Class.National || edition.HasClassNational).Select(OperandClass.Name)];
         return names.Length == 1 ? names[0] : string.Join(", ", names[..^1]) + " or " + names[^1];
     }
 
@@ -383,7 +383,7 @@ internal static class IntrinsicArgumentRules
 
         HashSet<int>? governed = schema.Cross == CrossArgRule.AllSameClass ? null : [.. schema.MatchedPositions(args[^1].Position + 1)];
 
-        CobolClass[]? common = null;
+        Table2Class[]? common = null;
         foreach (var (operand, i) in args)
         {
             if (governed?.Contains(i) is false || refusedPositions.Contains(i)) continue;
@@ -407,7 +407,7 @@ internal static class IntrinsicArgumentRules
 
     /// <summary>
     /// The BLOCK a candidate class occupies for a CROSS-argument rule: its §2023:8.5.2.1 Table-2 class
-    /// (<see cref="OperandClass.TableTwoClass"/>), with class alphabetic and class alphanumeric then merged.
+    /// (<see cref="ItemClass.TableTwoClass"/>), with class alphabetic and class alphanumeric then merged.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -426,13 +426,13 @@ internal static class IntrinsicArgumentRules
     /// </para>
     /// <para>
     /// ⚠ A merge that ran on the UNPROJECTED member — the one-case fold this replaced — left
-    /// <see cref="CobolClass.NumericEditedDeEditing"/> alone in a block of its own, which is how a screen that
+    /// <see cref="Table2Class.NumericEditedDeEditing"/> alone in a block of its own, which is how a screen that
     /// had already been told "Table 2 makes numeric-edited (display) class ALPHANUMERIC" (the AlphabeticAlphanumericOrNational arm's own
     /// comment, and the member's own doc) came to reject an alphanumeric literal standing beside it. Written the
     /// other way round the message even said so: "argument-2 is of class alphanumeric (numeric-edited), which
     /// cannot agree with argument-1" (<c>feedback_two_arm_dispatch</c>).
     /// </para>
     /// </remarks>
-    private static CobolClass CrossBlock(CobolClass c) =>
-        OperandClass.TableTwoClass(c) is var cls && cls == CobolClass.Alphabetic ? CobolClass.Alphanumeric : cls;
+    private static Table2Class CrossBlock(Table2Class c) =>
+        ItemClass.TableTwoClass(c) is var cls && cls == Table2Class.Alphabetic ? Table2Class.Alphanumeric : cls;
 }

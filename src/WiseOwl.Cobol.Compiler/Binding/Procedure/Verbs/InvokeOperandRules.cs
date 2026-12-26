@@ -64,7 +64,7 @@ internal sealed class InvokeOperandRules(BinderContext ctx, StatementBindContext
     internal bool ByValueClassAdmitted(BoundOperand operand, string written, string subject)
     {
         if (OperandClass.ClassOf(operand) is not { } valueClass
-            || valueClass is CobolClass.MessageTag or CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer)
+            || valueClass is Table2Class.MessageTag or Table2Class.Numeric or Table2Class.Object or Table2Class.Pointer)
             return true;
         ctx.Edition.Error(DiagnosticCatalog.InvokeByValueOperandClass,
             $"{subject}: BY VALUE operand '{written}' is of class "

@@ -445,7 +445,7 @@ sealed class LocaleCollation       : CobolCollation { … }   // LOCALE / orderi
 // the NATIVE sequence: no object — CobolString.Compare(l, r, pad) and null in every optional slot
 ```
 
-Compile side, the twin: `Binding/CollatingModel.cs` — `AlphabetDef(CollatingTable? Table, LocaleCollatingSpec? Locale,
+Compile side, the twin: `Binding/Model/` — `AlphabetDef(CollatingTable? Table, LocaleCollatingSpec? Locale,
 string Phrase)` (the alphanumeric alphabet map's value type and the type of the PCS `SpecialNamesBinder.Collating`, `BoundSort*.Collating`,
 `FileModel.PrimeKeyCollation`/`AlternateKeyCollations`), `NationalAlphabetDef` gaining a `Locale` slot, and
 `LocaleCollatingSpec(string? LocaleName)` (null = the current locale at each use). Both defs expose `HighValue`/`LowValue`
@@ -1193,7 +1193,7 @@ on the author's machine and fail in CI — a failure mode this repo has already 
 | `WiseOwl.Cobol.Frontend/Grammar/**` | G1–G5 (§5); delete the `computerAttributes` sink |
 | `WiseOwl.Cobol.Frontend/Parsing/LocalePredicates.cs` | `localeClauseAhead()` stays; add the analogous OBJECT-COMPUTER predicate if needed |
 | `Compiler/Binding/SpecialNamesBinder.Locales.cs` and `SpecialNamesBinder.Alphabets.cs` | LOCALE clause arm: declare instead of reject; ALPHABET `IS LOCALE`; ORDER TABLE |
-| `Compiler/Binding/CollatingModel.cs` | `LocaleCollatingSpec`; `AlphabetDef.HasCodedCharacterSet` |
+| `Compiler/Binding/Model/LocaleCollatingSpec.cs`, `AlphabetDef.cs` | `LocaleCollatingSpec`; `AlphabetDef.HasCodedCharacterSet` |
 | `Compiler/Binding/Model/LocaleRef.cs`, `LocaleSymbol.cs` | NEW |
 | `Compiler/Binding/IntrinsicCatalog.cs` | five rows lose `IntrinsicBind.Unsupported`; `IntrinsicResultRule.RuntimeDetermined` (the locale-name position is `ArgClass.LocaleName` in the function's argument schema) |
 | `Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs` | delete `LocaleUnsupported`; bind the LOCALE phrase instead of rejecting it |

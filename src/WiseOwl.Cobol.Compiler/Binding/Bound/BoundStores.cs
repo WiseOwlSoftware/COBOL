@@ -267,7 +267,7 @@ public static class BoundStores
         private bool StatusHit(IEnumerable<FileModel> files) => connector is not null && files.Any(f => ConnectorHit(f, FileConnectorStore.Status));
 
         /// <summary>The control data items of each of <paramref name="reports"/>, which a control break swaps for their prior controls while
-        /// the control footings are printed (<c>PlaceBuilder.ControlStores</c>). Only <see cref="SurveyOwnStores"/> passes a
+        /// the control footings are printed (<c>ReceivingOperandBinder.ControlStores</c>). Only <see cref="SurveyOwnStores"/> passes a
         /// <c>controls</c>: <see cref="StoresInto"/> asks of a USE BEFORE REPORTING procedure, where neither statement may
         /// be written (§2023:14.9.49.3 SR10), and the other queries ask of operands the statement writes.</summary>
         private bool ControlHit(IReadOnlyList<ReportModel> reports) => controls is not null && reports.Any(r => controls(r).Any(Hit));

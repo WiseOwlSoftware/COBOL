@@ -46,9 +46,9 @@ internal static class RelationComparability
     /// decidable. The rule is symmetric; both operand orders answer alike.</summary>
     public static RelationComparabilityBreach? Breach(BoundOperand left, BoundOperand right)
     {
-        CobolClass[] l = OperandClass.CandidateClasses(left), r = OperandClass.CandidateClasses(right);
+        Table2Class[] l = OperandClass.CandidateClasses(left), r = OperandClass.CandidateClasses(right);
         if (l.Length == 0 || r.Length == 0 || OwnedByAnotherBand(l) || OwnedByAnotherBand(r)) return null;
-        bool li = IsClass(l, CobolClass.Index), ri = IsClass(r, CobolClass.Index);
+        bool li = IsClass(l, Table2Class.Index), ri = IsClass(r, Table2Class.Index);
         if (li || ri)
             return li && ri || IndexNameAgainstNumeric(li ? left : right, li ? right : left)
                 ? null : RelationComparabilityBreach.IndexPair;
@@ -57,9 +57,9 @@ internal static class RelationComparability
         // that can be numeric (ZERO, §2023:8.3.3.6.4 GR4) takes the numeric reading opposite a numeric operand.
         // Only an operand FIXED in class numeric is item 6's numeric operand: ZERO opposite a character operand takes
         // its character reading (GR4), so it is item 3/5, never a breach of §2023:8.8.4.2.5.
-        if (l is [CobolClass.Numeric] && IsCharacter(r) && !IsNumericIntegerOperand(left))
+        if (l is [Table2Class.Numeric] && IsCharacter(r) && !IsNumericIntegerOperand(left))
             return RelationComparabilityBreach.NumericAgainstCharacter;
-        if (r is [CobolClass.Numeric] && IsCharacter(l) && !IsNumericIntegerOperand(right))
+        if (r is [Table2Class.Numeric] && IsCharacter(l) && !IsNumericIntegerOperand(right))
             return RelationComparabilityBreach.NumericAgainstCharacter;
         return null;
     }
@@ -125,23 +125,23 @@ internal static class RelationComparability
             { ExpressionAsWritten: true } => false,
             BoundNumericLiteral or BoundFigurative { Kind: 'Z' } => true,
             BoundFieldOperand or BoundComputedOperand { Expr: BoundIntrinsicCall } =>
-                OperandClass.ClassOf(other) is CobolClass.Numeric,
+                OperandClass.ClassOf(other) is Table2Class.Numeric,
             BoundComputedOperand { Expr: var register } => AlgebraicRanges.IsCounterRegister(register),
             _ => false,
         };
 
     /// <summary>True when the operand's class is fixed and is <paramref name="cls"/>, or — for a figurative constant
     /// — when <paramref name="cls"/> is among the classes its context may choose.</summary>
-    private static bool IsClass(CobolClass[] set, CobolClass cls) => Array.IndexOf(set, cls) >= 0;
+    private static bool IsClass(Table2Class[] set, Table2Class cls) => Array.IndexOf(set, cls) >= 0;
 
     /// <summary>Class alphanumeric, alphabetic or national in EVERY reading (§2023:8.8.4.2.1 GR7's set; Table 2 puts
     /// numeric-edited in class alphanumeric) — so ZERO, which may also be numeric, is never "character" here.</summary>
-    private static bool IsCharacter(CobolClass[] set) =>
-        Array.TrueForAll(set, c => OperandClass.TableTwoClass(c) is CobolClass.Alphanumeric
-            or CobolClass.Alphabetic or CobolClass.National);
+    private static bool IsCharacter(Table2Class[] set) =>
+        Array.TrueForAll(set, c => ItemClass.TableTwoClass(c) is Table2Class.Alphanumeric
+            or Table2Class.Alphabetic or Table2Class.National);
 
     /// <summary>A class another band of the relation checkpoint owns, in EVERY reading: boolean (§2023:8.8.4.2.2 Format
     /// 2, COBOL0844), message-tag, object and pointer (Format 3, COBOL0868/0869 — NULL's only class here).</summary>
-    private static bool OwnedByAnotherBand(CobolClass[] set) =>
-        Array.TrueForAll(set, c => c is CobolClass.Boolean or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer);
+    private static bool OwnedByAnotherBand(Table2Class[] set) =>
+        Array.TrueForAll(set, c => c is Table2Class.Boolean or Table2Class.MessageTag or Table2Class.Object or Table2Class.Pointer);
 }

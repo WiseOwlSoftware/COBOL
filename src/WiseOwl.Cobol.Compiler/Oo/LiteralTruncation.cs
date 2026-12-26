@@ -64,7 +64,7 @@ internal static class LiteralTruncation
     private static int? PositionsOf(DataItem formal) =>
         formal.IsAnyLength ? null
         : formal.IsDynamicLength ? formal.DynMaxSize
-        : formal.IsGroup ? ActivationDescriptions.Of(formal, classes: null) is { Shape: ActivationShape.AlphanumericGroup or ActivationShape.Elementary, Positions: > 0 and var positions } ? positions : null
+        : formal.IsGroup ? ItemDescriptions.Of(formal) is { Shape: ActivationShape.AlphanumericGroup or ActivationShape.Elementary, Positions: > 0 and var positions } ? positions : null
         : formal.Pic switch
         {
             { EditMask: { Length: > 0 } mask } => mask.Count(c => c is 'X' or 'A' or '9' or 'N'),

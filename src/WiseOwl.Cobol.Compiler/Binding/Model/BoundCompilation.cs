@@ -24,7 +24,6 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <c>OoConformance.ValidateImplements</c>; the interface emitter renders one explicit implementation per pair).</param>
 /// <param name="Imported">The classes and interfaces the group imported from the external repository (DESIGN-external-repository
 /// §2023:10.1): the assemblies the backend references and the types it names in another assembly.</param>
-/// <param name="Turn">The group's compile-time TurnState (ISO §2023:7.3.25; EC deep-dive D10).</param>
 /// <param name="EcActive">ANY EC-model feature in use (gates every machinery emission; SSOT §18.16).</param>
 /// <param name="Edition">The ISO edition (<c>EditionContext.DialectLevel</c>: 85, 2002, 2014 or 2023) the group was bound under;
 /// the module's repository record names it (DESIGN-external-repository §5.4 item 2).</param>
@@ -52,7 +51,6 @@ internal sealed record BoundCompilation(
     IReadOnlyDictionary<OoInterfaceSymbol, DataBindResult> InterfaceData,
     IReadOnlyList<AdapterPair> OoAdapters,
     ImportedTypes Imported,
-    TurnState Turn,
     bool EcActive,
     bool AnyFiles,
     int Edition,

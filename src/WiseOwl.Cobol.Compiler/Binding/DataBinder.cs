@@ -707,7 +707,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// every unit's DATA has bound), so this is the prototype twin of <see cref="ExpandTypesPass.ResolveRestrictedTypes"/> run at the point
     /// those tables are built — <c>PointerRestrictionResolver.Resolve</c>, over every forest that declares pointers
     /// (a method's LINKAGE roots are on its class's). A name the table does not hold resolves to nothing, and the pointer
-    /// keeps its own name as its identity (<see cref="PrototypeSignatures.SignatureRestriction"/>). The first of two
+    /// keeps its own name as its identity (<see cref="PointerRestrictions.SignatureRestriction"/>). The first of two
     /// passes: <see cref="PrototypeSignatures.StampContentRestrictions"/> runs only once EVERY forest has been through this
     /// one, because a prototype's signature identity describes its formals, whose own restrictions may be declared in other
     /// forests. Both passes walk <see cref="DataForests.ClauseResolutionForest"/>, the TYPEDEF templates too: a data-pointer restricted

@@ -173,7 +173,7 @@ internal sealed class CompilationGroupBinder
         // external file's entry identity), written over the finished bind, so no backend asks the class table.
         BackendAnswers.Write(units, classes, table, entryUnits, edition.Edition);
         return new BoundCompilation(units, groupClasses, table.Interfaces, interfaceData, ooAdapters,
-            new ImportedTypes(table.ImportedClasses, table.ImportedInterfaces), compileInputs.Turn, ecActive,
+            new ImportedTypes(table.ImportedClasses, table.ImportedInterfaces), ecActive,
             UsesFiles(units, classes), edition.DialectLevel, edition.SignEncoding, expansions,
             entryUnits, publishes, interfaceRecords, [.. classes.Where(c => c.Symbol.CopyOf is not null)]);
     }

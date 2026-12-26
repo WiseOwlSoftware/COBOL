@@ -349,7 +349,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBindContext
         if (sender.Predefined is not null) return SetOperandKind.ObjectReference;
         if (sender.TemporaryItem is { } temp)
             return KindOfItem(temp.Item, Table16Operand.Of(temp).Category);
-        return sender.IdentifierClass is CobolClass.Index ? SetOperandKind.IndexDataItem : SetOperandKind.Unclassified;
+        return sender.IdentifierClass is Table2Class.Index ? SetOperandKind.IndexDataItem : SetOperandKind.Unclassified;
     }
 
     /// <summary>Classify every receiving operand of one SET statement, in source order.</summary>

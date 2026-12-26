@@ -3,7 +3,6 @@
 
 using System.Text.Json;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
 
@@ -51,9 +50,8 @@ public sealed class EditionFreeDescriptionTests
                END PROGRAM OUTERP.
         """;
 
-    private static ActivationDescription Description(int edition, string unit, string name) => ActivationDescriptions.Of(
-        RepositoryCodecTests.Bind(Source, edition).Units.Single(u => u.Name == unit).Data.Forest.WorkingStorageRoots.Single(r => r.CobolName == name),
-        classes: null)!;
+    private static ActivationDescription Description(int edition, string unit, string name) => ItemDescriptions.Of(
+        RepositoryCodecTests.Bind(Source, edition).Units.Single(u => u.Name == unit).Data.Forest.WorkingStorageRoots.Single(r => r.CobolName == name))!;
 
     [Theory]
     [InlineData("REC")]

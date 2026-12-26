@@ -208,7 +208,7 @@ level-3 names, so a directive or declarative naming it covers whichever are rais
 
 The parse side is `Grammar/Core/CobolValidation.g4` (`validationClause`, `validateValidPhrase`, `validateStatusClause`), imported by the
 parser with the per-edition predicates kept; its printed keywords are those of the cited formats.
-Each clause is captured with its entry in `DataBinder` as `DataItem.Validation` (`ValidationClauses`: one ordered list, `Written`, of every
+Each clause is captured with its entry in `DataBinder` in the source element's clause syntax (`ClauseSyntax.ValidationOf(item)`, a `ValidationClauses`: one ordered list, `Written`, of every
 clause of the group, of which the named clauses are readings, and the content-validation entries that follow the entry; the format-5
 entry's placement by `CheckValuePlacementPass`, §2023:13.18.63.3 SR25). The statement's syntax rules SR1 to SR5 (§2002:14.8.46.2) are
 screened by `ValidateBinder`; SR3 (a VALIDATE-STATUS clause in identifier-1 that references identifier-1 or an item within it) is COBOL4779.
@@ -249,7 +249,7 @@ OCCURS takes one status per occurrence (GR8).
   COBOL1710 retired, the EC-VALIDATE names resolve. NOT in S1 (DEFAULT is a clause, so it comes with its clause): the DEFAULT value
   of §2023:13.18.17 (S2) and the edited-picture format check (S4).
 - **S2 (BUILT)** DEFAULT and DESTINATION (stage 2) and the overlap rules (§2002:14.8.46.3 GR9, GR10). The data phase
-  captures the clauses with their entry (`DataItem.Validation`); `ValidateBinder.ScreenClauses` asks their syntax rules once
+  captures the clauses with their entry (`ClauseSyntax.ValidationOf`); `ValidateBinder.ScreenClauses` asks their syntax rules once
   per entry at the start of the procedure phase, in the scope of the source element that declares the entry (a method's own items for a
   method's entry, the object's for the object's, even inside a method's VALIDATE; `DataBinder.EnterEntryClauseOf`), and each
   statement's stage two resolves the operands in the same scope (DEFAULT SR1 and DESTINATION SR3 are COBOL9097, SR3 asking every

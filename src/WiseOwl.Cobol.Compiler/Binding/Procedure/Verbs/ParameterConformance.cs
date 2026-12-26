@@ -314,11 +314,11 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBindConte
     /// an alphanumeric group formal of no more bytes, to an ANY LENGTH formal and to one of its length. Null when the pair conforms.</summary>
     private string? ByReferenceViolation(Place argument, DataItem formal)
     {
-        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.EitherRefused(argument.Item, formal)) return null;
+        if (ItemDescriptions.EitherRefused(argument.Item, formal)) return null;
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfPlace(argument, host.OoClasses) is not { } a)
-            return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(argument.Item, "argument");
+            return ItemDescriptions.NoDescriptionReason(argument.Item, "argument");
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(formal, host.OoClasses) is not { } f)
-            return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(formal, "formal parameter");
+            return ItemDescriptions.NoDescriptionReason(formal, "formal parameter");
         return ArgumentConformance.CallArgumentViolation(CobolPassMode.Reference, a, f, specifiedProgram: true, Clauses);
     }
 
@@ -355,7 +355,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBindConte
     /// delivers by that rule's MOVE, kb/Work PB7521), not a diagnostic. Null when conformant.</summary>
     internal string? ReturningConformanceViolation(DataItem activated, Place receiving, ObjectRefDescriptor? invokedWith = null)
     {
-        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.EitherRefused(activated, receiving.Item)) return null;
+        if (ItemDescriptions.EitherRefused(activated, receiving.Item)) return null;
         if (activated.Pic is { Category: PicCategory.ObjectReference } sendPic
             && receiving.DescribedItem?.Pic is { Category: PicCategory.ObjectReference } recvPic)
             return host.OoClasses is { } classes
@@ -371,9 +371,9 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBindConte
         // Everything else is the run-time CALL lane's relation over the two descriptions: §2023:14.8.3.2's
         // groups, §2023:14.8.3.3's elementary identity and its "Additionally" 4) / 5) ANY LENGTH rules.
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(activated, host.OoClasses) is not { } sending)
-            return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(activated, "returning item");
+            return ItemDescriptions.NoDescriptionReason(activated, "returning item");
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfPlace(receiving, host.OoClasses) is not { } receivingItem)
-            return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(receiving.Item, "receiving item");
+            return ItemDescriptions.NoDescriptionReason(receiving.Item, "receiving item");
         return ReturningConformance.CallReturningViolation(receivingItem, sending, Clauses);
     }
 
@@ -433,7 +433,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBindConte
     /// <param name="invokedWith">INVOKE only: how the method is invoked (§2023:14.8.2.3.3's ACTIVE-CLASS alternatives).</param>
     internal string? ContentConformanceReason(DataItem formal, BoundCallArg arg, ObjectRefDescriptor? invokedWith = null)
     {
-        if (!ChecksConformance || WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.EitherRefused(formal, arg.Place?.Item)) return null;
+        if (!ChecksConformance || ItemDescriptions.EitherRefused(formal, arg.Place?.Item)) return null;
         if (formal.Pic is { Category: PicCategory.ObjectReference } formalPic
             && arg.Place?.DescribedItem?.Pic is { Category: PicCategory.ObjectReference } argumentPic)
             return WiseOwl.Cobol.Compiler.Oo.OoConformance.ObjectReferenceContentMismatch(host.OoClasses, formalPic, argumentPic,
@@ -441,10 +441,10 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBindConte
                 WiseOwl.Cobol.Compiler.Binding.Model.ConformanceChapter.Of(ctx.Edition.Edition));
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfCallArgument(arg, prototypeRestriction: null, host.OoClasses)
             is not { } a)
-            return arg.Place is { } p ? WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(p.Item, "argument")
+            return arg.Place is { } p ? ItemDescriptions.NoDescriptionReason(p.Item, "argument")
                 : null;
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(formal, host.OoClasses) is not { } f)
-            return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(formal, "formal parameter");
+            return ItemDescriptions.NoDescriptionReason(formal, "formal parameter");
         return ArgumentConformance.CallArgumentViolation(arg.Mode, a, f, specifiedProgram: true, Clauses);
     }
 
@@ -456,16 +456,16 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBindConte
     /// bare identifier or index-name that reached the binder inside an expression node must be unwrapped first:
     /// a <see cref="BoundNumRef"/> is the identifier's own item, and a <see cref="BoundIndexRef"/> is class index
     /// (§2023:8.5.2.1 Table 2's own row).</para></summary>
-    internal static CobolClass? ValueArgumentClass(BoundOperand op) => op switch
+    internal static Table2Class? ValueArgumentClass(BoundOperand op) => op switch
     {
         BoundComputedOperand { Expr: BoundNumRef { Place: { } place } } =>
             OperandClass.ClassOf(new BoundFieldOperand(place)),
-        BoundComputedOperand { Expr: BoundIndexRef } => CobolClass.Index,
+        BoundComputedOperand { Expr: BoundIndexRef } => Table2Class.Index,
         // A figurative constant's class is chosen by its context (§2023:8.3.3.6.4 GR1/GR4), so the general classifier
         // answers "undecidable" for it. A BY VALUE position admits the one reading that can be numeric — ZERO —
         // and no figurative or ALL literal is ever of class object or pointer.
-        BoundFigurative { Kind: 'Z' } => CobolClass.Numeric,
-        BoundFigurative or BoundAllLiteral => CobolClass.Alphanumeric,
+        BoundFigurative { Kind: 'Z' } => Table2Class.Numeric,
+        BoundFigurative or BoundAllLiteral => Table2Class.Alphanumeric,
         _ => OperandClass.ClassOf(op),
     };
 
