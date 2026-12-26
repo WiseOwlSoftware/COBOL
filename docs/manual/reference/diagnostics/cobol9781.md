@@ -24,13 +24,55 @@ The identifier of the LINE or COLUMN clause of a screen description entry is no 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The item that a LINE or COLUMN clause names is not an elementary unsigned integer data item: it is signed, has
+decimal places, is a group, is alphanumeric, or is a report counter or screen item.
+[§2023:13.18.35.3 SR12](../../../standard/2023/clause-13-18-35/#13-18-35-3-sr12) (for LINE, and
+[§2023:13.18.14.3 SR12](../../../standard/2023/clause-13-18-14/#13-18-14-3-sr12) for COLUMN) requires: "Identifier-1 shall be described in
+the file, working-storage, local-storage, or linkage section as an elementary unsigned integer data item."
+
+To fix it, describe the item as `PIC 9(n)`, or move the value into such an item first.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+The line number is a signed item:
+
+```cobol edition=2002 format=fixed expect=COBOL9781
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SIGNLINE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MESSAGE-LINE    PIC S99 VALUE 5.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE MESSAGE-LINE COLUMN 1 VALUE "SAVED".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program describes it unsigned:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SIGNLINE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MESSAGE-LINE    PIC 99 VALUE 5.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE MESSAGE-LINE COLUMN 1 VALUE "SAVED".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

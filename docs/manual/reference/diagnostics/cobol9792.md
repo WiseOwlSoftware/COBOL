@@ -24,13 +24,55 @@ A screen description entry with the OCCURS clause writes a LINE or COLUMN clause
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A screen item with OCCURS has no relative position, so nothing says where the next occurrence goes.
+[§2023:13.18.38.3 SR14](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr14) says: "If a screen description entry that includes the
+OCCURS clause also contains the COLUMN clause, then the COLUMN clause shall include the PLUS or MINUS phrase, unless the
+screen description entry also includes a LINE clause with a PLUS or MINUS phrase."
+[SR15](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr15) says the same of the LINE clause.
+
+To fix it, make the direction in which the occurrences repeat relative: `LINE PLUS 1` for rows, or `COLUMN PLUS n` for
+columns.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+Both positions of this repeated item are absolute. The occurrences then fall on one spot, so the DISPLAY statement also
+draws the overlap warning COBOL9795:
+
+```cobol edition=2002 format=fixed expect=COBOL9792,COBOL9795
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCCPOS.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "GRID".
+           05  LINE 2 COLUMN 1 VALUE "-" OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program places each occurrence on the next line:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCCPOS.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "GRID".
+           05  LINE PLUS 1 COLUMN 1 VALUE "-" OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

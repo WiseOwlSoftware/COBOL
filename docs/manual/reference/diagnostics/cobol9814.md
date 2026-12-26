@@ -24,13 +24,52 @@ A SET statement of the attribute format writes one attribute more than once. ISO
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+One SET ATTRIBUTE statement names an attribute twice, for instance `BLINK ON` and later `BLINK OFF`.
+[§2023:14.9.39.3 SR15](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr15) says: "Any particular screen-attribute shall not be specified
+more than once in a SET statement."
+
+To fix it, write each of BELL, BLINK, HIGHLIGHT, LOWLIGHT, REVERSE-VIDEO and UNDERLINE at most once, with the setting you
+want. To change an attribute and later change it back, write two SET statements at the two points in the program.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+BLINK is named twice:
+
+```cobol edition=2002 format=fixed expect=COBOL9814
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETATTR.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  MESSAGE-FIELD LINE 1 COLUMN 1 VALUE "SAVED".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET MESSAGE-FIELD ATTRIBUTE BLINK ON BLINK OFF
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program names it once:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETATTR.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  MESSAGE-FIELD LINE 1 COLUMN 1 VALUE "SAVED".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET MESSAGE-FIELD ATTRIBUTE BLINK OFF
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

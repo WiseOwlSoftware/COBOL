@@ -24,13 +24,56 @@ The identifier of the FOREGROUND-COLOR or BACKGROUND-COLOR clause is no unsigned
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The item that FOREGROUND-COLOR or BACKGROUND-COLOR names is not an unsigned integer data item: it is signed, has
+decimal places, or is not numeric. The item holds a color number, and
+[§2023:13.18.23.3 SR1](../../../standard/2023/clause-13-18-23/#13-18-23-3-sr1) requires: "Identifier-1 shall be described in the file,
+working-storage, local-storage, or linkage section as an unsigned integer data item."
+
+To fix it, describe the item as `PIC 9`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+The color is held in an alphanumeric item:
+
+```cobol edition=2002 format=fixed expect=COBOL9783
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COLORITM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ALERT-COLOR     PIC X VALUE "4".
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "ALERT"
+               FOREGROUND-COLOR ALERT-COLOR.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program holds it in a numeric item:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COLORITM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ALERT-COLOR     PIC 9 VALUE 4.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "ALERT"
+               FOREGROUND-COLOR ALERT-COLOR.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

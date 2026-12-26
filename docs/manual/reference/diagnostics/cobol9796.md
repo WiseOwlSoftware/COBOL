@@ -24,13 +24,56 @@ A numeric screen item has values its field cannot show. The field has the charac
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+This is a warning. A numeric screen item can hold values that its field has no room to show. The field is as wide as
+the PICTURE's character positions, and the value appears in it as an argument of NUMVAL
+([§2023:14.9.1.4 GR22](../../../standard/2023/clause-14-9-1/#14-9-1-4-gr22)), which needs a position for the decimal separator and for a
+minus sign. An assumed decimal point (`V`), a `P` or an `S` without SIGN SEPARATE takes no position, so such a value
+appears as asterisks. No value is lost.
+
+To fix it, give the screen item a numeric-edited PICTURE, such as `-ZZ9.99`, or add SIGN SEPARATE for a signed
+integer.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+The field for this amount has no position for the decimal separator:
+
+```cobol edition=2002 format=fixed expect=COBOL9796
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NARROW.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3)V99 VALUE 12.50.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 PIC 9(3)V99 FROM AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program uses a numeric-edited PICTURE:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NARROW.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3)V99 VALUE 12.50.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 PIC ZZ9.99 FROM AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->
