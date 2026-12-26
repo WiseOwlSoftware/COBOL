@@ -2,9 +2,9 @@
  "rule-id": "1985-GR-VII.4.7.4-7",
  "rule-digest": "a93f0567cc16",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReleaseRecord; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#TakeFileLock; src/WiseOwl.Cobol.Runtime/IO/Sharing/FileLockPosture.cs#AdmitsAnotherRunUnit",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReleaseRecord; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#TakeFileLock; src/WiseOwl.Cobol.Runtime/IO/Host/HostFile.cs#AdmitsAnotherRunUnit",
  "test-ref": "conformance:cases/VII.4.7@1985-WRITE-STATEMENT/g85_f22_05",
- "notes": "§1985:VII.4.7.4 GR7: \"The execution of the WRITE statement releases a logical record to the operating system.\" Observed at --std 85: each successful WRITE put one record in the file, read back later; a failed one put none. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.51.4-12).",
+ "notes": "§1985:VII.4.7.4 GR7: \"The execution of the WRITE statement releases a logical record to the operating system.\" Observed at --std 85: each successful WRITE put one record in the file, read back later; a failed one put none. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.51.4-12). retired-witness: src/WiseOwl.Cobol.Runtime/IO/Sharing/FileLockPosture.cs#AdmitsAnotherRunUnit (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

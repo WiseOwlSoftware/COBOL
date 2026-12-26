@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.4.4.8.3-8",
  "rule-digest": "233bdb6f681b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ApplyPostReadLockActions; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#LockRecord; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#GrantReadLockBeforeRetrieval",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#ApplyPostReadLockActions; src/WiseOwl.Cobol.Runtime/IO/Sharing/RecordLockTable.cs#Acquire; src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#GrantReadLockBeforeRetrieval",
  "test-ref": "conformance:cases/_unassigned/pb2848_lock_ceiling_after_record_rules; conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/pb338_read_lock_limit_position",
- "notes": "§2014:12.4.4.8.3 GR8 \"The setting of a record lock is part of\". A statement whose lock cannot be set has no effect: the refused WRITE gives 54 and the record is not in the file (pb2848: R-W16-OK 54, R-READ16 23, the same for the indexed file); the refused READ gives 54 and the next one 46 (pb338_read_lock_limit_position)."
+ "notes": "§2014:12.4.4.8.3 GR8 \"The setting of a record lock is part of\". A statement whose lock cannot be set has no effect: the refused WRITE gives 54 and the record is not in the file (pb2848: R-W16-OK 54, R-READ16 23, the same for the indexed file); the refused READ gives 54 and the next one 46 (pb338_read_lock_limit_position). retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ApplyPostReadLockActions (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved) retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#GrantReadLockBeforeRetrieval (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved) retired-witness: src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#LockRecord (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

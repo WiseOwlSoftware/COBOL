@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.47.3-19",
  "rule-digest": "d50788039873",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#IsMediumBoundary; src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#WriteStatus",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/Host/HostFaultClassifier.cs#IsMediumBoundary; src/WiseOwl.Cobol.Runtime/IO/HostFaultStatus.cs#WriteStatus",
  "test-ref": "conformance-test:SequentialWriteBoundaryTests.AWriteBeyondTheBoundary_SetsTheBoundaryStatus_RunsTheUseDeclarative_AndLeavesTheRecordAreaAlone",
- "notes": "§2002:14.8.47.3 GR19: a write beyond the externally-defined boundaries is unsuccessful and sets status 34. The --std 2002 row writes to /dev/full, whose medium is full by construction: OPEN 00, WRITE 34, the USE procedure runs once, the record area is unchanged. The test runs on Linux (it returns without a check on a host that has no such device). Code: HostFaultClassifier.IsMediumBoundary maps the medium-full fault to 34; the boundary is 2002-DOC-B.1-84."
+ "notes": "§2002:14.8.47.3 GR19: a write beyond the externally-defined boundaries is unsuccessful and sets status 34. The --std 2002 row writes to /dev/full, whose medium is full by construction: OPEN 00, WRITE 34, the USE procedure runs once, the record area is unchanged. The test runs on Linux (it returns without a check on a host that has no such device). Code: HostFaultClassifier.IsMediumBoundary maps the medium-full fault to 34; the boundary is 2002-DOC-B.1-84. retired-witness: src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#IsMediumBoundary (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved) retired-witness: src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#WriteStatus (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

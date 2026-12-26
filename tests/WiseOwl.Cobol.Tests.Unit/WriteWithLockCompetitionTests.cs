@@ -1,0 +1,228 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Microsoft.Win32.SafeHandles;
+using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Host;
+using WiseOwl.Cobol.Tests.Shared;
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.Unit;
+
+/// <summary>
+/// A WRITE or REWRITE WITH LOCK that answers success holds the lock it was to set. §2023:14.9.51.4 GR11 sets the lock on the
+/// record written <i>"when the execution of the WRITE statement is successful"</i>, §2023:14.9.35.4 GR12 c) on the record replaced
+/// <i>"at completion"</i>, and §2023:12.4.5.9.4 GR8 makes that <i>"part of the operation of an I-O statement"</i>. So another run unit
+/// that competes for the record at the instant the lock is taken either finds it locked (§2023:9.1.16) or has it first, and then
+/// the statement is unsuccessful ('51', §2023:9.1.13.8 GR1) and leaves the record as it was (§2023:14.9.35.4 GR11 c), GR14).
+/// Each <see cref="FileRegistry"/> is one run unit.
+/// </summary>
+public sealed class WriteWithLockCompetitionTests
+{
+    /// <summary>The host of this process, whose endpoints run an action once before the next record lock any of them takes, or refuse
+    /// that lock as a host does while another handle holds it.</summary>
+    private sealed class CompetingHost : IRegionLockHost
+    {
+        internal Action? BeforeNextRecordLock;
+        internal bool RefuseRecordLocks;
+
+        public RegionLocks Open(SafeFileHandle handle, string hostPath, bool writable) =>
+            new Endpoint(HostRegionLocks.HostOfThisProcess.Open(handle, hostPath, writable), this);
+
+        private sealed class Endpoint(RegionLocks inner, CompetingHost host) : RegionLocks(inner.Writable)
+        {
+            internal override bool ExclusiveNeedsWritableHandle => inner.ExclusiveNeedsWritableHandle;
+
+            internal override RegionLockResult Hold(long offset, bool exclusive, bool wait)
+            {
+                if (offset >= HostRegionLocks.RegionBase + (1L << 60))   // a record's byte (HostRegionLocks.RecordLockByte)
+                {
+                    if (host.RefuseRecordLocks) return RegionLockResult.Held;
+                    if (Interlocked.Exchange(ref host.BeforeNextRecordLock, null) is { } compete) compete();
+                }
+                return inner.Hold(offset, exclusive, wait);
+            }
+
+            internal override RegionLockResult HeldByAnother(long offset) => inner.HeldByAnother(offset);
+
+            internal override void Release(long offset) => inner.Release(offset);
+
+            public override void Dispose() => inner.Dispose();
+        }
+    }
+
+    private static FileRegistry Sequential(string host, bool lines, FileOpenMode mode)
+    {
+        var unit = new FileRegistry();
+        unit.Register("F", host, recordWidth: 8, lineSequential: lines, optional: false, varyMin: -1, varyMax: -1);
+        return Opened(unit, mode);
+    }
+
+    private static FileRegistry Opened(FileRegistry unit, FileOpenMode mode)
+    {
+        unit.RegisterSharing("F", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+        unit.OpenStatic("F", mode);
+        Assert.Equal("00", unit.Status("F"));
+        return unit;
+    }
+
+    private static string Read(FileRegistry unit, FileRecordLock phrase, out string image) =>
+        unit.ReadShared("F", previous: false, phrase, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out image);
+
+    private static void Seed(string host, bool lines)
+    {
+        var unit = Sequential(host, lines, FileOpenMode.Output);
+        Assert.Equal("00", unit.WriteShared("F", "RECORD-1", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+        unit.Close("F");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Write_OtherRunUnitReadsTheRecordAsTheLockIsTaken_NeverLocksItToo(bool lines)
+    {
+        string host = FileHarness.Tmp("wlock");
+        var medium = new CompetingHost();
+        using var forced = HostRegionLocks.Forcing(medium);
+        try
+        {
+            Seed(host, lines);
+            FileRegistry writer = Sequential(host, lines, FileOpenMode.Extend), reader = Sequential(host, lines, FileOpenMode.Input);
+            Assert.Equal("00", Read(reader, FileRecordLock.None, out _));
+            string competing = "";
+            medium.BeforeNextRecordLock = () => competing = Read(reader, FileRecordLock.WithLock, out _);
+            Assert.Equal("00", writer.WriteShared("F", "RECORD-2", -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
+            Assert.Equal("10", competing);   // the record was not in the file when the lock was taken
+
+            var third = Sequential(host, lines, FileOpenMode.Input);
+            Assert.Equal("00", Read(third, FileRecordLock.None, out _));
+            Assert.Equal("51", Read(third, FileRecordLock.None, out _));   // locked by the writer: §2023:14.9.51.4 GR11
+            writer.Close("F");
+            Assert.Equal("00", Read(third, FileRecordLock.None, out string image));
+            Assert.Equal("RECORD-2", image);
+            reader.Close("F");
+            third.Close("F");
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Rewrite_OtherRunUnitLocksTheRecordFirst_Is51_AndTheRecordIsAsItWas(bool lines)
+    {
+        string host = FileHarness.Tmp("rlock");
+        var medium = new CompetingHost();
+        using var forced = HostRegionLocks.Forcing(medium);
+        try
+        {
+            Seed(host, lines);
+            FileRegistry writer = Sequential(host, lines, FileOpenMode.IO), reader = Sequential(host, lines, FileOpenMode.Input);
+            Assert.Equal("00", Read(writer, FileRecordLock.None, out _));
+            string competing = "";
+            medium.BeforeNextRecordLock = () => competing = Read(reader, FileRecordLock.WithLock, out _);
+            Assert.Equal("51", writer.RewriteShared("F", "REWRITE1", -1, FileRecordLock.WithLock, FileRetryKind.None, 0));
+            Assert.Equal("51", writer.Status("F"));
+            Assert.Equal("00", competing);
+
+            var third = Sequential(host, lines, FileOpenMode.Input);
+            Assert.Equal("51", Read(third, FileRecordLock.None, out _));   // the reader's lock stands
+            reader.Close("F");
+            Assert.Equal("00", Read(third, FileRecordLock.None, out string image));
+            Assert.Equal("RECORD-1", image);
+            writer.Close("F");
+            third.Close("F");
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+
+    /// <summary>§2023:14.9.35.4 GR11 — "additional attempts may be made to rewrite the record": the holder gives the record back
+    /// while the statement waits, and the statement is successful "as if the … record operation conflict had never occurred"
+    /// (§2023:14.7.9.3 GR4).</summary>
+    [Fact]
+    public void Rewrite_RetryForever_WaitsForTheLockAnotherRunUnitTookFirst()
+    {
+        string host = FileHarness.Tmp("rlockretry");
+        var medium = new CompetingHost();
+        using var forced = HostRegionLocks.Forcing(medium);
+        try
+        {
+            Seed(host, lines: false);
+            FileRegistry writer = Sequential(host, false, FileOpenMode.IO), reader = Sequential(host, false, FileOpenMode.Input);
+            Assert.Equal("00", Read(writer, FileRecordLock.None, out _));
+            medium.BeforeNextRecordLock = () => Assert.Equal("00", Read(reader, FileRecordLock.WithLock, out _));
+            int waits = 0;
+            FileRegistry.PauseObserver.Value = _ => { waits++; reader.Close("F"); };
+            try
+            {
+                Assert.Equal("00", writer.RewriteShared("F", "REWRITE1", -1, FileRecordLock.WithLock, FileRetryKind.Forever, 0));
+            }
+            finally { FileRegistry.PauseObserver.Value = null; }
+            Assert.Equal(1, waits);
+
+            var third = Sequential(host, false, FileOpenMode.Input);
+            Assert.Equal("51", Read(third, FileRecordLock.None, out _));   // GR12 c): set at completion
+            writer.Close("F");
+            Assert.Equal("00", Read(third, FileRecordLock.None, out string image));
+            Assert.Equal("REWRITE1", image);
+            third.Close("F");
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+
+    private static FileRegistry Of(string organization, string host, FileOpenMode mode)
+    {
+        if (organization is "sequential") return Sequential(host, lines: false, mode);
+        var unit = new FileRegistry();
+        if (organization is "relative")
+            unit.RegisterRelative("F", host, recordWidth: 8, optional: false, (int)KeyedAccess.Sequential, relativeKeyDigits: 4, varyMin: -1, varyMax: -1);
+        else
+            unit.RegisterIndexed("F", host, recordWidth: 8, optional: false, (int)KeyedAccess.Sequential, primeKey: [new(0, 8)], varyMin: -1, varyMax: -1);
+        return Opened(unit, mode);
+    }
+
+    /// <summary>In every organization a WRITE and a REWRITE whose lock the host refuses are '51' and change nothing; the same
+    /// statement succeeds once the lock can be had, and then holds it.</summary>
+    [Theory]
+    [InlineData("sequential")]
+    [InlineData("relative")]
+    [InlineData("indexed")]
+    public void AStatementWhoseLockIsRefused_Is51_AndChangesNothing(string organization)
+    {
+        string host = FileHarness.Tmp("refused");
+        var medium = new CompetingHost();
+        using var forced = HostRegionLocks.Forcing(medium);
+        try
+        {
+            var seed = Of(organization, host, FileOpenMode.Output);
+            Assert.Equal("00", seed.WriteShared("F", "RECORD-1", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+            seed.Close("F");
+
+            var writer = Of(organization, host, FileOpenMode.Extend);
+            medium.RefuseRecordLocks = true;
+            Assert.Equal("51", writer.WriteShared("F", "RECORD-2", -1, FileRecordLock.WithLock, FileRetryKind.Times, 2, page: null));
+            medium.RefuseRecordLocks = false;
+            Assert.Equal("00", writer.WriteShared("F", "RECORD-3", -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
+
+            var other = Of(organization, host, FileOpenMode.IO);
+            Assert.Equal("00", Read(other, FileRecordLock.None, out string first));
+            Assert.Equal("RECORD-1", first);
+            Assert.Equal("51", Read(other, FileRecordLock.None, out _));
+            writer.Close("F");
+            Assert.Equal("00", Read(other, FileRecordLock.None, out string second));
+            Assert.Equal("RECORD-3", second);   // the refused WRITE released no record
+
+            medium.RefuseRecordLocks = true;
+            Assert.Equal("51", other.RewriteShared("F", "RECORD-3", -1, FileRecordLock.WithLock, FileRetryKind.None, 0));
+            medium.RefuseRecordLocks = false;
+            other.Close("F");
+
+            // The refused statements left no lock behind.
+            var last = Of(organization, host, FileOpenMode.Input);
+            Assert.Equal("00", Read(last, FileRecordLock.WithLock, out _));
+            Assert.Equal("00", Read(last, FileRecordLock.WithLock, out _));
+            Assert.Equal("10", Read(last, FileRecordLock.WithLock, out _));
+            last.Close("F");
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+}

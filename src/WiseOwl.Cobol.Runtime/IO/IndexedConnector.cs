@@ -766,7 +766,7 @@ public sealed class IndexedConnector : KeyedConnector
         // invalid key conditions (GR42, which ignore locks) and before the record is touched.
         if (MutationGate(() => [TransactionKeys.Record(prime),
                 .. alternates.Select((value, i) => UniqueValueHolding(i, value)).OfType<byte[]>()],
-                () => Write(originalImage, length, originalExtents), requestsRecordLock: true) is { } ended)
+                () => Write(originalImage, length, originalExtents), lockedRecord: () => Identity(prime)) is { } ended)
             return ended;   // '51' (RETRY: GR16), '54' / '53'
         if (RemovedFileRefusal is { } gone) return Status = gone;
         // §2023:14.9.51.4 GR40 — the WRITE RELEASES the record, so it is positioned last in the duplicate set of
@@ -853,7 +853,7 @@ public sealed class IndexedConnector : KeyedConnector
         // holdings; under commit control each unique value it frees becomes a holding of the transaction.
         if (MutationGate(() => [TransactionKeys.Record(prime),
                 .. moves.Select(m => UniqueValueHolding(m.Key, m.New)).OfType<byte[]>()],
-                () => Rewrite(originalImage, length, originalExtents), requestsRecordLock: true) is { } ended)
+                () => Rewrite(originalImage, length, originalExtents), lockedRecord: () => Identity(prime)) is { } ended)
             return ended;   // '51', '54' / '53'
         // §2023:14.9.35.4 GR24a — "When the value of a specific alternate record key is not changed, the order of
         // retrieval when that key is the key of reference remains unchanged" — so ONLY the keys this REWRITE
@@ -893,7 +893,7 @@ public sealed class IndexedConnector : KeyedConnector
         if (AlternateEntries(_st.FrameSlots, frame) is not { } entries) return Status = FileStatusCode.PermanentError;
         // 2.2.1.10: the record's identity is tested against the holdings after GR3's invalid key ('23'), and under commit
         // control the DELETE holds the identity (it stays held after the record is gone) and every unique value it frees.
-        if (MutationGate(() => [TransactionKeys.Record(prime)], () => Delete(keyedRecordImage, areaExtents), requestsRecordLock: false) is { } ended)
+        if (MutationGate(() => [TransactionKeys.Record(prime)], () => Delete(keyedRecordImage, areaExtents), lockedRecord: null) is { } ended)
             return ended;   // '51'
         var removed = _st.Remove(Entered, _orders, prime, entries, out bool done, TransactionFor(prime, frame,
             () => [.. entries.Select(e => UniqueValueHolding(e.Key, IndexedStore.Split(e.Entry).KeyPart)).OfType<byte[]>()]));

@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-84",
  "rule-digest": "10d3159f092f",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-84; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#IsMediumBoundary; src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#WriteStatus",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-84; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/Host/HostFaultClassifier.cs#IsMediumBoundary; src/WiseOwl.Cobol.Runtime/IO/HostFaultStatus.cs#WriteStatus",
  "test-ref": "unit:FileBoundaryTests.SequentialWrite_OnAFullMedium_Is34_AtTheWrite; unit:FileBoundaryTests.WriteFailure_MediumExhaustionIs34_AnyOtherFailureIs30; conformance-test:SequentialWriteBoundaryTests.AWriteBeyondTheBoundary_SetsTheBoundaryStatus_RunsTheUseDeclarative_AndLeavesTheRecordAreaAlone",
- "notes": "§2002:9.1.12.5 GR3: the implementor specifies the boundaries of a sequential file; the entry says host medium capacity. The runtime path has no edition arm for '34', so these runtime tests stand at 2002. Run on Windows from the built unit assembly: pass; the /dev/full leg asserts only on Linux."
+ "notes": "§2002:9.1.12.5 GR3: the implementor specifies the boundaries of a sequential file; the entry says host medium capacity. The runtime path has no edition arm for '34', so these runtime tests stand at 2002. Run on Windows from the built unit assembly: pass; the /dev/full leg asserts only on Linux. retired-witness: src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#IsMediumBoundary (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved) retired-witness: src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#WriteStatus (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

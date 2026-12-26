@@ -254,6 +254,28 @@ public abstract class FileConnector
     /// REWRITE makes once its own rules have passed and before it changes anything.</summary>
     private protected string? RefusedAtCommit() => CommitGate?.Invoke();
 
+    /// <summary>⛔ ONE ATTEMPT TO TAKE THE RECORD LOCK A WRITE OR REWRITE WITH LOCK SETS, on the record it names, asked by each
+    /// organization after <see cref="CommitGate"/> and BEFORE it changes the file. §2023:12.4.5.9.4 GR8 — <i>"The setting of a
+    /// record lock is part of the operation of an I-O statement"</i> — so a lock that cannot be set makes the statement
+    /// unsuccessful, and an unsuccessful statement changes nothing (§2023:14.9.35.4 GR14). Taken after the change,
+    /// the lock could be another file connector's by then, with the record already written and no status left to say so. Null when
+    /// the statement sets no new lock. Set and cleared by the registry around the statement, which gives the lock back when the
+    /// statement is unsuccessful.</summary>
+    internal Func<string, RetryAttempt>? RecordLockAttempt { get; set; }
+
+    /// <summary>The status that refuses the statement the lock on <paramref name="recordId"/> once its RETRY phrase is spent, or null
+    /// when the lock is held or none is requested. <paramref name="waited"/>: the statement waited for another run unit, so what it
+    /// read of the file before may be stale.</summary>
+    private protected string? RecordLockRefusal(string recordId, out bool waited)
+    {
+        waited = false;
+        if (RecordLockAttempt is not { } attempt) return null;
+        int attempts = 0;
+        string status = FileRegistry.RetryLoop(() => { attempts++; return attempt(recordId); }, StatementRetry.Kind, StatementRetry.Amount, waiter: this);
+        waited = attempts > 1;
+        return status == FileStatusCode.Success ? null : status;
+    }
+
     /// <summary>The RETRY phrase of the governed statement now executing (§2023:14.7.9; none outside one), which the keyed
     /// organizations' holdings test applies to a transaction's lock (DESIGN-runtime-library.md 2.2.1.10; §2023:14.9.51.4 GR16).
     /// Set and cleared by the registry around the statement, as <see cref="CommitGate"/> is.</summary>
