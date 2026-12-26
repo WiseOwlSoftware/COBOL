@@ -19,7 +19,8 @@
 *> that position (§2002:14.8.1.3 GR18, GR23): 004003.
 *> S2, the group format: each form of LINE and COLUMN and USAGE without IS in a group entry. The keys go to its one
 *> input item. The test shows of these entries that they are translated and that the record is accepted. S3 has the
-*> other forms in elementary entries and is displayed.
+*> other forms in elementary entries and is displayed. Its last two entries are group entries with LEADING and with
+*> TRAILING SEPARATE, the phrase SIGN IS left out.
 *> A compiler that lacks a form does not translate the program, and one that reads a form of LINE or COLUMN in S1
 *> otherwise gives another position.
 *> The later texts have the same formats: §2014:13.17.1, §2023:13.17.2.
@@ -37,6 +38,7 @@ WORKING-STORAGE SECTION.
 01  WS-1 PIC 9 VALUE 1.
 01  WS-2 PIC 9 VALUE 2.
 01  WS-0 PIC 9(2) VALUE 0.
+01  WS-S PIC S9(2) VALUE -5.
 01  WS-A PIC X VALUE "?".
 01  WS-B PIC X(2) VALUE "??".
 01  RESULT-LINE PIC X(60).
@@ -66,6 +68,10 @@ SCREEN SECTION.
     05  LINE 1 COLUMN 1 PIC 9(2) FROM WS-0 USAGE DISPLAY BLANK ZERO.
     05  LINE 2 COLUMN 1 ERASE LINE VALUE "L".
     05  LINE 3 COLUMN 1 ERASE SCREEN VALUE "S".
+    05  LINE 4 COLUMN 1 LEADING.
+        10  PIC S9(2) FROM WS-S.
+    05  LINE 5 COLUMN 1 TRAILING SEPARATE.
+        10  PIC S9(2) FROM WS-S.
 PROCEDURE DIVISION.
 MAIN-PARA.
     ACCEPT S1 END-ACCEPT

@@ -2,6 +2,7 @@
       *> id: e85-idx-open-several-files
       *> rules: [1985-FMT-IX.4.4.2]
       *> accept: [85]
+      *> requires: [A.3-34]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.4.2 (THE OPEN STATEMENT), the general format: after
@@ -11,6 +12,11 @@
       *> and the records written to X3, which is read back. A compiler
       *> that takes one file-name a phrase, or gives a file the mode of
       *> another phrase, does not show both records.
+      *> OPEN EXTEND X1 X2 then opens both files again, and a record
+      *> with a higher key is added to each: each file holds its first
+      *> record and the new one. A compiler that takes one file-name
+      *> after EXTEND, or extends the first file alone, does not show
+      *> them.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. E85A23.
        ENVIRONMENT DIVISION.
@@ -59,4 +65,20 @@
            READ X3 AT END DISPLAY "X3 END".
            DISPLAY R3.
            CLOSE X3.
+           OPEN EXTEND X1 X2.
+           MOVE "K3A3" TO R1.
+           WRITE R1 INVALID KEY DISPLAY "X1 INVALID".
+           MOVE "K4B4" TO R2.
+           WRITE R2 INVALID KEY DISPLAY "X2 INVALID".
+           CLOSE X1 X2.
+           OPEN INPUT X1 X2.
+           PERFORM SHOW-1 2 TIMES.
+           PERFORM SHOW-2 2 TIMES.
+           CLOSE X1 X2.
            STOP RUN.
+       SHOW-1.
+           READ X1 AT END DISPLAY "X1 END".
+           DISPLAY "X1 " R1.
+       SHOW-2.
+           READ X2 AT END DISPLAY "X2 END".
+           DISPLAY "X2 " R2.
