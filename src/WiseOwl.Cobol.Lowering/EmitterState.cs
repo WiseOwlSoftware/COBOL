@@ -537,11 +537,11 @@ internal sealed class EcState
     /// <paramref name="raising"/>: the §2023:14.6.13.1.5 items 1 and 3 census of its classes and interfaces (an exception object is
     /// applicable when it is an instance of the class, the factory of the class, or of a class that implements the
     /// interface).</summary>
-    public static IReadOnlyList<ClassRef> RaisingObjectCsTypes(IEnumerable<Binding.Model.RaisingTarget> raising) =>
+    public static IReadOnlyList<ClrTypeName> RaisingObjectCsTypes(IEnumerable<Binding.Model.RaisingTarget> raising) =>
         [.. raising.SelectMany(r => r switch
         {
-            { Class: { } c } => (IEnumerable<ClassRef>)[c.FactoryOrInstanceClasses[r.Factory ? 1 : 0]],   // with the fact that the standard class BASE is the runtime's
-            { Interface: { } i } => i.ImplementedClrNames.Select(n => new ClassRef(n)),
+            { Class: { } c } => (IEnumerable<ClrTypeName>)[r.Factory ? c.FactoryClrName : c.ClrName],
+            { Interface: { } i } => i.ImplementedClrNames,
             _ => [],
         }).Distinct()];
 

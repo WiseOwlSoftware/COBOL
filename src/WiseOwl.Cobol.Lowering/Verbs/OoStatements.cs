@@ -88,15 +88,15 @@ internal sealed partial class OoEmitter
     /// from the external repository, or an EXPANSION placed in one (imported, or written to an assembly of its own; DESIGN-external-repository
     /// §2023:10.5), which this module names through a <c>using</c> alias of its local name. The owner's internal profile fields are that
     /// assembly's own, named by ITS binder's uids, so they are never spelled through the owner.</summary>
-    private bool OwnerIsInAnotherAssembly(string? clrName) =>
-        clrName is not null && (imported.Declares(clrName) || expansions.LivesElsewhere(clrName));
+    private bool OwnerIsInAnotherAssembly(ClrTypeName? clrName) =>
+        clrName is { } name && (imported.Declares(name) || expansions.LivesElsewhere(name));
 
     /// <summary>⛔ THE ONE WAY A STATEMENT CALLS A METHOD THAT MAY BE ANOTHER MODULE'S: <paramref name="call"/> through its link (<see cref="MethodLinkTable"/>) when a type of
     /// another module declares it, so a method the deployed module does not have is EC-OO-METHOD where the statement executes it (§2023:14.9.23.4 GR7b); a call within the module
     /// is itself. <paramref name="method"/> is the method's name for the reason a user reads.</summary>
     private Call Linked(EmitBuilder b, Call call, string method) =>
-        call.Target.Definition.DeclaringType is ModuleType { QualifiedName: var name } && (NamingConvention.IsImportedTypeName(name) || expansions.LivesElsewhere(name))
-            ? links.Through(b, call, NamingConvention.ClassOfType(name), method)
+        call.Target.Definition.DeclaringType is ModuleType type && (type.OfAnotherModule || expansions.LivesElsewhere(new(type.QualifiedName)))
+            ? links.Through(b, call, NamingConvention.ClassOfType(type.QualifiedName[(type.QualifiedName.LastIndexOf('.') + 1)..]), method)
             : call;
 
     /// <summary>⛔ NO METHOD IS LOCATED (<see cref="BoundInvoke.NoMatch"/>, kb/Work PB7491, PB9811): the source conforms (§2023:14.9.23.3 SR4, SR5c) and the search finds no
@@ -290,7 +290,7 @@ internal sealed partial class OoEmitter
     private MethodRef InvokedMethod(BoundInvoke inv, OoMethodSymbol m, Place? receiver)
     {
         string name = m.ClrName;
-        if (inv.ReceiverInterface is { } through) return MethodRefOf(CarrierTypes.OfInterface(through.Presenting(m).ClrName), name, m);
+        if (inv.ReceiverInterface is { } through) return MethodRefOf(CarrierTypes.OfClass(through.Presenting(m).ClrName), name, m);
         if (receiver?.Item.Pic?.ObjectRef is { IsClrInterface: true }) return MethodRefOf(ObjectTypeOf(receiver), name, m, typed: m.OverriddenRoot);
         if (m.Standard is not StandardMethod.None) return MethodRefOf(m.IsFactory ? RuntimeRefs.Types.__FACTORY_BASE : RuntimeRefs.Types.BASE, name, m);
         if (inv.ReceiverClass is { } resolvedIn) return MethodRefOf(DeclaringTypeOf(resolvedIn, m), name, m);
@@ -300,7 +300,7 @@ internal sealed partial class OoEmitter
                 return MethodRefOf(DeclaringTypeOf(f.Stack, found), name, found);
             if (inv.Form is InvokeForm.Self or InvokeForm.Super or InvokeForm.SuperOf) return MethodRefOf(DeclaringTypeOf(f.Stack, m), name, m);
         }
-        return MethodRefOf(ClassNamed(inv.OwnerClrName ?? throw new InvalidOperationException($"OoEmitter: the INVOKE of '{m.Name}' names no owning class")), name, m);
+        return MethodRefOf(CarrierTypes.OfClass(inv.OwnerClrName ?? throw new InvalidOperationException($"OoEmitter: the INVOKE of '{m.Name}' names no owning class")), name, m);
     }
 
     /// <summary>The result-length argument of a call that asks nothing.</summary>
@@ -316,7 +316,7 @@ internal sealed partial class OoEmitter
         if (formal.Pic is not { Category: PicCategory.Numeric } pic) return null;
         if (OwnerIsInAnotherAssembly(inv.OwnerClrName)) return b.AddressOf(b.ValueAt(NumProfileTree.Of(pic, Ctx.SignEncoding)), EmitRefKind.In);
         var owner = inv.OwnerClrName ?? throw new InvalidOperationException($"OoEmitter: the numeric formal '{formal.CobolName}' of an INVOKE names no owning class");
-        return b.AddressOf(b.FieldAt(null, new FieldRef(ClassNamed(owner), formal.ProfileName, RuntimeRefs.Types.NumProfile, true)), EmitRefKind.In);
+        return b.AddressOf(b.FieldAt(null, new FieldRef(CarrierTypes.OfClass(owner), formal.ProfileName, RuntimeRefs.Types.NumProfile, true)), EmitRefKind.In);
     }
 
     /// <summary>The carrier of a VARIABLE-length group argument: an OCCURS DEPENDING table in it at its current count BY CONTENT, at its maximum BY REFERENCE (§2023:14.8.2.2).</summary>

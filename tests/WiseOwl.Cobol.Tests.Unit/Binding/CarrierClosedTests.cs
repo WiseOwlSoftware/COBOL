@@ -38,15 +38,15 @@ public sealed class CarrierClosedTests
     public void NoPropertyCanBeSet() =>
         Assert.All(typeof(Carrier).GetProperties(BindingFlags.Public | BindingFlags.Instance), p => Assert.Null(p.SetMethod));
 
-    /// <summary>An object reference needs a class: the factory refuses <c>default(ClassRef)</c>, and a class reference refuses a
+    /// <summary>An object reference needs a class: the factory refuses <c>default(ClrTypeName)</c>, and a class reference refuses a
     /// blank name.</summary>
     [Fact]
     public void AnObjectReference_NeedsAClass()
     {
         Assert.Throws<ArgumentException>(() => Carrier.ObjectReference(default));
-        Assert.ThrowsAny<ArgumentException>(() => new ClassRef(null!));
-        Assert.ThrowsAny<ArgumentException>(() => new ClassRef(""));
-        Assert.ThrowsAny<ArgumentException>(() => new ClassRef(" "));
+        Assert.ThrowsAny<ArgumentException>(() => new ClrTypeName(null!));
+        Assert.ThrowsAny<ArgumentException>(() => new ClrTypeName(""));
+        Assert.ThrowsAny<ArgumentException>(() => new ClrTypeName(" "));
     }
 
     /// <summary>Every scalar factory carries no class, and two carriers of one class compare equal whoever built them.</summary>
@@ -64,10 +64,10 @@ public sealed class CarrierClosedTests
             Assert.NotEqual(CarrierKind.ObjectReference, c.Kind);
             Assert.Equal(default, c.Class);
         }
-        var a = Carrier.ObjectReference(new ClassRef("MYCLASS"));
+        var a = Carrier.ObjectReference(new ClrTypeName("MYCLASS"));
         Assert.Equal(CarrierKind.ObjectReference, a.Kind);
-        Assert.Equal(a, Carrier.ObjectReference(new ClassRef("MYCLASS")));
-        Assert.NotEqual(a, Carrier.ObjectReference(new ClassRef("OTHER")));
-        Assert.Equal(a.KeyText, Carrier.ObjectReference(new ClassRef("OTHER")).KeyText);   // the class is keyed by its externalized name, never by its emitted type (kb/Work PB9742)
+        Assert.Equal(a, Carrier.ObjectReference(new ClrTypeName("MYCLASS")));
+        Assert.NotEqual(a, Carrier.ObjectReference(new ClrTypeName("OTHER")));
+        Assert.Equal(a.KeyText, Carrier.ObjectReference(new ClrTypeName("OTHER")).KeyText);   // the class is keyed by its externalized name, never by its emitted type (kb/Work PB9742)
     }
 }
