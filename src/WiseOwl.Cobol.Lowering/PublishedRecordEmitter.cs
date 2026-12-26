@@ -812,8 +812,8 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         if (SlotWindow.CarriedBySlot(leaf))
         {
             var carrier = CarrierTypes.Of(pic.Carrier);
-            yield return assign(b.Conditional(b.IsNull(cell), SeedNodes.DefaultOf(b, pic, pic.Carrier),
-                b.Call(new MethodInstance(RuntimeRefs.CobolPtr.SlotRead, [carrier]), null, cell, Bytes(at), SeedNodes.DefaultOf(b, pic, pic.Carrier))));
+            yield return assign(b.Conditional(b.IsNull(cell), SeedNodes.DefaultOf(b, pic.InitialState),
+                b.Call(new MethodInstance(RuntimeRefs.CobolPtr.SlotRead, [carrier]), null, cell, Bytes(at), SeedNodes.DefaultOf(b, pic.InitialState))));
             yield break;
         }
         var chars = Characters(leaf, b.Call(RuntimeRefs.String.Substring_Int32_Int32, image, Bytes(at), I(leaf.ByteWidth)));

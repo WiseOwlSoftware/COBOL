@@ -437,7 +437,7 @@ outcome back through the ordinary channels:
 - RETURNING data-name-1 takes the server tag; Format 2 hands the tag over by value.
 - The phrase pair follows the outcome's `Successful` (`SequentialIoEmitter.EmitPhrasePair`'s shape).
 - SET Format 17 is a field assignment; the relation is `MessageTag.SameParty(a, b)` (negated for NOT and `<>`).
-- A message-tag field is seeded `MessageTag.Null`, through `PicInfo.DefaultInitializer`, the seed every pointer uses.
+- A message-tag field is seeded `MessageTag.Null`, through `PicInfo.InitialState`, the seed every pointer uses.
 
 ### 4.5 The exception conditions
 

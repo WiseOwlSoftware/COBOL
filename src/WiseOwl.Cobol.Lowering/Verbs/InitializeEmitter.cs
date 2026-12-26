@@ -88,7 +88,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
         // §2023:14.9.20.4 GR4/GR6c: an implicit SET Target TO the predefined NULL (data-pointer → ManagedPointer.Null,
         // program-pointer → ProgramPointer.Null, object-reference → null). A SET, NOT a MOVE — the
         // item's initial state, matching SetEmitter.EmitSetPointer / OoEmitter.EmitSetObjectRef.
-        return [Places.Write(s.Target, SeedNodes.DefaultOf(b, s.Target.Item.Pic!, s.Target.Item.Carrier))];
+        return [Places.Write(s.Target, SeedNodes.DefaultOf(b, s.Target.Item.Pic!.InitialState))];
     }
 
     public ImmutableArray<EmitStmt> Visit(InitializeSetFrom s)

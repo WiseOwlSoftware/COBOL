@@ -428,7 +428,7 @@ public static class StrongTypeModel
         IsFloatEdited, LocaleEdit, EditMask, CurrencyString, CurrencyClass, Clause, DecimalPointIsComma, EditingRules,
         IsCharacterEdited, IsAlphabetic, IsWide, IsIntegerDescription, IsUnscaledInteger, TrailingPScaling, LeadingPScaling,
         HasPScaling, IsClassNumericFixedPoint, IsClassNumeric, IsUnsignedWideBinary, IsUnsignedLongBinary, UnscaledDigitBound,
-        DigitPositions, WrittenDigitPositions, HoldsSign, ObjectRef, IsStringCarrier, Carrier, IsFloat, IsSingle, DefaultInitializer, ByteForm,
+        DigitPositions, WrittenDigitPositions, HoldsSign, ObjectRef, IsStringCarrier, Carrier, IsFloat, IsSingle, InitialState, ByteForm,
         HasImageByteForm, IsCharacterFormNumeric, Truncation, BytesPerPosition, StorageWidth, HasSeparateSign, ZonedWidth,
         IsBinaryFloat, RefusingGate,
     }
@@ -497,7 +497,7 @@ public static class StrongTypeModel
         ProfileMember.Carrier => (ProfileCompare.Not, ProfileKeySlot.Value, p.Carrier),
         ProfileMember.IsFloat => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsFloat),
         ProfileMember.IsSingle => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsSingle),
-        ProfileMember.DefaultInitializer => (ProfileCompare.Not, ProfileKeySlot.Value, p.DefaultInitializer),
+        ProfileMember.InitialState => (ProfileCompare.Not, ProfileKeySlot.Value, p.InitialState),
         ProfileMember.ByteForm => (ProfileCompare.Not, ProfileKeySlot.Value, p.ByteForm),
         ProfileMember.HasImageByteForm => (ProfileCompare.Not, ProfileKeySlot.Value, p.HasImageByteForm),
         ProfileMember.IsCharacterFormNumeric => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsCharacterFormNumeric),
@@ -530,9 +530,9 @@ public static class StrongTypeModel
             if (slot is ProfileKeySlot.None) continue;
             if (!first) text.Append(", ");
             first = false;
-            // The carrier keeps the label ClrType it had when it was a C# type name, and its KeyText is the value: the key is compared
-            // across separately compiled programs (§2023:14.8.2.2) and every key already carried spells it (kb/Work PB6849).
-            text.Append(m is ProfileMember.Carrier ? "ClrType" : m.ToString()).Append(" = ");
+            // The carrier and the initial state keep the labels ClrType and DefaultInitializer they had when they were C# text, and their KeyText is the value: the key is
+            // compared across separately compiled programs (§2023:14.8.2.2) and every key already carried spells it (kb/Work PB6849, PB7050).
+            text.Append(m switch { ProfileMember.Carrier => "ClrType", ProfileMember.InitialState => "DefaultInitializer", _ => m.ToString() }).Append(" = ");
             if (slot is ProfileKeySlot.Value) text.Append(value);
         }
         return text.Append(" }").ToString();
