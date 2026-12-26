@@ -67,6 +67,8 @@ public static class CrossReferenceText
         ListingSymbolKind.ExternalProgram => "EXTERNAL",
         ListingSymbolKind.FunctionPrototype => "FUNC-PROTO",
         ListingSymbolKind.DebugRegister => "DEBUG-REG",
+        ListingSymbolKind.SpecialRegister => "REGISTER",
+        ListingSymbolKind.PredefinedObject => "OBJECT",
         ListingSymbolKind.TypeName => "TYPE",
         ListingSymbolKind.CapacityRegister => "CAPACITY",
         ListingSymbolKind.ObjectClass => "OBJ-CLASS",

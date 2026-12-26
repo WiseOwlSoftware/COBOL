@@ -161,7 +161,7 @@ are the header.
 | Data map, file map | the symbol table's data, index, condition, constant and file entries (attributes) |
 | Cross-reference | the symbol table's entries and their occurrences |
 | Program map | the symbol table's program entries, joined to the source's program ranges |
-| Statistics and verb counts | the source (lines, verbs) and the symbol table (counts of names and uses) |
+| Statistics and verb counts | the source (lines, verbs) and the cross-reference (counts of names and uses, when the listing holds it) |
 | Object-code map | the PDB's sequence points, placed by source position |
 | Options, header | the compilation's options and timestamp |
 
@@ -1844,7 +1844,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       rule, not a name rule, some path of which BEGINS with a direct slot (a transition into a name rule or an
       alternative-of-a-slot token): its head. That is `procedureName` (every path) and `dataReference` (its `cobolWord`
       alternative; the LINAGE-COUNTER, LINE-COUNTER and PAGE-COUNTER alternatives begin with the register's token, which
-      is no slot: a register reference is covered by the planted programs, below), and 36 rules in all (beside 21 name rules). "Begins" counts a
+      no label marks: the occurrence check demands the register's occurrence at that token), and 36 rules in all (beside 21 name rules). "Begins" counts a
       direct slot only, so a rule whose paths begin with a transition into a reference rule (`recordName : dataReference`)
       is not one, and its uses need no label: the closure does not climb to the statements.
     - **An alternative of a slot** is a one-element alternative of a block one of whose other alternatives is one
@@ -1961,9 +1961,17 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
   - *No listing asked, no listing work (review round 1).* Every identification funnel records a data-name or condition-name through
     `SymbolTable.RecordData`, which asks the entry (`DataEntryOf`, which throws for a candidate that has none) only when the group records
     references.
-  - *What is not built (section 11):* the LINAGE-COUNTER, LINE-COUNTER,
-    PAGE-COUNTER and EXCEPTION-OBJECT registers have no entry, so their references record nothing; the statistics' counts of names and uses (section 4.1's table); a `--permissive` ambiguous reference records
-    no occurrence; the occurrence check's corpus is the NIST programs.
+  - *The registers.* A reference to LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER records an occurrence where the one resolution of a
+    counter answers its file or report (`CounterResolver.LinageFileOf`, `ReportOf`). The register's entry (class `SpecialRegister`) is made
+    at its first reference (`EntryStore.Register`), one per register of each file or report, so a register the program never names is no
+    symbol. It belongs to the element that describes the file or report, and stands at the LINAGE clause (§2023:13.18.34.4 GR7) or the
+    report description entry. The receiving PAGE-COUNTER's place is linked, so a store into it is written or modified. EXCEPTION-OBJECT
+    has one entry in the group (class `PredefinedObject`) at no position, since the standard describes it.
+  - *An ambiguous reference under `--permissive`* records an occurrence of the declaration it references, the first
+    (`ReferenceUniqueness.Referenced`, which the ambiguity verdict and the identification funnels both ask). A sum counter's and a
+    condition-name's occurrence is recorded where their binder has decided that no nearer or rival name takes the reference
+    (`RecordSumCounter`, `RecordConditionName`), and a CAPACITY register's once its qualifiers have chosen the register.
+  - *What is not built (section 11):* the occurrence check's corpus is the NIST programs.
 
 #### 6.7.2 The mechanism
 
@@ -1990,7 +1998,7 @@ severity, and VBREF: each verb as written, its count and every listing line. Ver
 (`SourceUnitFacts`), so they are counted as the programmer wrote them (not as the binder desugared them) and exist on a
 failed bind. No timings: they make two listings of one source differ for no reader's benefit.
 
-**As built (step 5):** `ListingStatistics(Lines, Files, Diagnostics, Parse)`, built by `StatisticsSectionBuilder` from the
+**As built (step 5):** `ListingStatistics(Lines, Files, Diagnostics, Parse, Names)`, built by `StatisticsSectionBuilder` from the
 finished lines and the diagnostics the compilation reported:
 - `ListingLineCounts(Lines, Kinds, Omitted, Copied, Unlisted)` for the whole listing and for each file (`ListingFileStatistics`,
   in the order of the files; a library text copied twice counts each copy). `Kinds` holds EVERY `ListingLineKind`, a zero
@@ -2009,7 +2017,11 @@ finished lines and the diagnostics the compilation reported:
   written, never as the binder desugars it. Each `ListingVerb` holds its count and the listing line each of its statements
   begins on, placed through the one index (`ListingLineIndex.Of`), in listing order, one entry per statement; the verbs are in
   the ordinal order of their words.
-- The text prints the kinds that have lines, each file's counts, the programs, statements and diagnostics, then the verbs
+- `Names` (`ListingNameStatistics(Names, Kinds, Unreferenced, References, Uses)`): the symbols of the cross-reference by
+  `ListingSymbolKind`, those never referenced, and the references by `ListingUse`, definitions left out. They are counted from the
+  finished cross-reference (`StatisticsSectionBuilder.NamesOf`), so they are null when the listing holds none: recording the references
+  costs the bind, and the statistics alone do not ask for it.
+- The text prints the kinds that have lines, each file's counts, the programs, statements and diagnostics, the names and references, then the verbs
   (IBM's VBREF): `VERB  COUNT  LINES` (`StatisticsText.Rows`).
 
 ### 6.9 COBOL to object-code map (backend-neutral; owner decision)
@@ -2679,11 +2691,6 @@ that can close, ten of the twelve) take these tests as witnesses.
 ## 11. What is not built
 
 Every part of this design is built except the list below. Each item is a kb/Work item, never a silent gap:
-- Section 6.7.1, "Step 7b, as built": the special registers LINAGE-COUNTER, LINE-COUNTER, PAGE-COUNTER and EXCEPTION-OBJECT have no entry;
-  a `--permissive` first-declaration resolution records no occurrence. (`BoundReferences` enters a value
-  tuple: the generated operand walk.) An index-name's store, a whole table's store and a literal CALL target are built.
-- Section 4.1's table: the statistics' counts of names and uses.
-
 - Section 2.2's two 2002 DOC rows (`2002-DOC-B.1-90`, `-165`): documented in DOC-A.1-117 and DOC-A.1-200 but held at GAP.
 - Section 7's `IListingRenderer`: not built by decision (section 7; kb/Work PB5954).
 - Section 9's `All` budget: some runs of NC218A and SM201A still lie over 25 % by a share that is not the cross-reference's.

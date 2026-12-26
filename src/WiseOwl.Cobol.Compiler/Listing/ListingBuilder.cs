@@ -111,7 +111,7 @@ internal static class ListingBuilder
             wanted.Contains(ListingSection.Source) ? displays : [],
             wanted.Contains(ListingSection.Options) ? facts.Options : [],
             wanted.Contains(ListingSection.Statistics)
-                ? StatisticsSectionBuilder.Build(lines, files, diagnostics, programs, units, index) : null,
+                ? StatisticsSectionBuilder.Build(lines, files, diagnostics, programs, units, crossReference, index) : null,
             dataMap?.Map,
             crossReference,
             objectCode,

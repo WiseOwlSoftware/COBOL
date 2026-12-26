@@ -46,7 +46,7 @@ The listing is made of sections, each starting a page, in this order:
 | Source | `source` | every line of the source and of each library text, with the diagnostics under their lines and the `>>DISPLAY` output (below) |
 | Program map | `programs` | every program, its kind, the listing lines it spans, and the programs nested in it; for each program the compiler bound, its COMMON, INITIAL, RECURSIVE and PROTOTYPE attributes, the name it is externalized as, and the .NET type it became |
 | Data map | `data-map` | every data item, condition-name, index-name, constant, report, CD and file of every program, class and method, in the order written, with its level, offset, length, usage, picture and the .NET field it became; and, in the source section, each data description line's offset, length and usage in the right margin |
-| Statistics | `statistics` | the lines by kind and by file, the programs, the statements, the diagnostics by severity, and each verb with its count and lines |
+| Statistics | `statistics` | the lines by kind and by file, the programs, the statements, the diagnostics by severity, and each verb with its count and lines, and with `xref` the names and references |
 | Cross-reference | `xref` | every name the program declares, with the line it is defined on and every line that references it, each reference marked written (`W`) or modified (`M`) when the statement stores into it, a name never referenced flagged `UNREFERENCED`, and the library texts the COPY statements name; then the PERFORM graph and the CALL graph; and, in the source section, a statement line's right margin lists the lines that define the names it uses (`DEF 12 15`) |
 | Object-code map | `object-map` | each COBOL statement's object code: the .NET method that holds it and its IL offset range, read from the assembly the compilation wrote and its PDB (below) |
 | Object code | `object-code` | under each COBOL statement, its IL instructions, decoded from the assembly (below) |
@@ -93,7 +93,8 @@ The statistics count each line of the listing by kind (source, comment, blank, .
 comment-entry line of a replaced DATE-COMPILED paragraph), for the whole listing and for each file; a library text copied
 twice counts twice. They count the programs and the statements (a statement nested in another counts too), the diagnostics
 by severity, and list each verb, as written (`GO` for GO TO), with the number of statements it begins and the listing line
-of each:
+of each. When the listing also has the cross-reference (`xref`), they count its names by kind, the names never referenced, and
+the references by use (read, written, modified). A listing without a cross-reference has no such counts:
 
 ```text
 VERB                      COUNT  LINES
@@ -485,7 +486,9 @@ The bar at the top links to each section and holds a filter: type text to show o
 
 With `xref` in the sections, the listing holds every name the program declares: data items, condition-names, index-names,
 constants, files, reports, CDs, paragraphs and sections, programs, the CONFIGURATION SECTION and REPOSITORY names, classes and
-interfaces, and each library text a COPY statement names. Each row gives the name's kind, the listing line it is defined on and
+interfaces, and each library text a COPY statement names. A LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER the program refers to
+is listed as a `REGISTER` defined on the line of the LINAGE clause or report description entry that describes it, and
+EXCEPTION-OBJECT as an `OBJECT` with no definition line. Each row gives the name's kind, the listing line it is defined on and
 every line that references it, sorted by name:
 
 ```
@@ -505,8 +508,8 @@ In the source section, the right margin of a line that references names and decl
 link the definition and each reference to its line, so a name leads to its definition and the definition's row leads back to every use. A name the standard declares implicitly (no definition line) links to its row of the cross-reference instead. The names are links only when the page holds the cross-reference (`--listing-sections xref` or `all`). The JSON listing carries every reference with its line, column, length, use and verb.
 
 A reference is recorded where the compiler identifies the name, so it is exactly what the compiler bound: a name the compiler did
-not bind (a statement it refused) has no reference. Two uses are not yet classified: the cell of an index-name (SET index-name UP
-BY, a VARYING index) is listed as read, and a whole table a SORT or INITIALIZE stores into is listed as read.
+not bind (a statement it refused) has no reference. Under `--permissive` an ambiguous reference is one to the first declaration, which is
+the one the compiled program uses.
 
 ## Later additions
 

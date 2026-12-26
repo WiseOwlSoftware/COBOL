@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Symbols;
+using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
@@ -20,7 +21,8 @@ internal readonly record struct SymbolId(int Value)
 
 /// <summary>A candidate set an identification may answer instead of one symbol (a report-section name that reaches several entries,
 /// a CAPACITY register several tables name, a procedure-name several procedures carry): the entry of each candidate, in the order of
-/// its candidates. An occurrence is recorded for the listing only when the set has exactly one member.</summary>
+/// its candidates. An occurrence is recorded for the listing when the set references one entry
+/// (<see cref="ElementEntries.ReferencedEntry"/>).</summary>
 internal interface ICandidateEntries
 {
     /// <summary>Each candidate's entry, in the order of the candidates.</summary>
@@ -82,6 +84,35 @@ internal sealed class EntryStore
         _external.Add(name, id);
         return id;
     }
+
+    // The registers the program's references named, one entry per register of each file or report description entry.
+    private readonly Dictionary<(SymbolId Owner, SpecialRegister Register), SymbolId> _registers = [];
+
+    /// <summary>The entry of the <paramref name="register"/> that the description of <paramref name="owner"/> (a file with a LINAGE clause,
+    /// §2023:13.18.34.4 GR7, or a report, §2023:8.4.3.15) describes implicitly at <paramref name="at"/>, made where its first reference
+    /// is identified: it is the owner's element's, whichever element refers to it.</summary>
+    internal SymbolId Register(SymbolId owner, SpecialRegister register, SymbolPosition at)
+    {
+        if (!owner.IsSet) return default;
+        if (_registers.TryGetValue((owner, register), out var known)) return known;
+        string name = register switch
+        {
+            SpecialRegister.LinageCounter => "LINAGE-COUNTER",
+            SpecialRegister.LineCounter => "LINE-COUNTER",
+            SpecialRegister.PageCounter => "PAGE-COUNTER",
+            _ => throw new ArgumentOutOfRangeException(nameof(register), register, "no register"),
+        };
+        var id = Enter(this[owner].Element, NameClass.SpecialRegister, name, at, new object());
+        _registers.Add((owner, register), id);
+        return id;
+    }
+
+    private SymbolId _exceptionObject;
+
+    /// <summary>The entry of the predefined object reference EXCEPTION-OBJECT (§2023:8.4.3.6), made where its first reference is
+    /// identified: the run unit has one, no source element describes it, and it stands at no position.</summary>
+    internal SymbolId ExceptionObject =>
+        _exceptionObject.IsSet ? _exceptionObject : _exceptionObject = Enter(null, NameClass.PredefinedObject, "EXCEPTION-OBJECT", default, new object());
 
     /// <summary>The entry the declaration of <paramref name="symbol"/> made, or none.</summary>
     internal SymbolId IdOf(object symbol) => _bySymbol.GetValueOrDefault(symbol);

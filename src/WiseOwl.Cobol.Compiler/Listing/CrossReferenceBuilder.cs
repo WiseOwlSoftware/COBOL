@@ -117,6 +117,8 @@ internal static class CrossReferenceBuilder
         NameClass.ExternalProgram => ListingSymbolKind.ExternalProgram,
         NameClass.FunctionPrototype => ListingSymbolKind.FunctionPrototype,
         NameClass.DebugRegister => ListingSymbolKind.DebugRegister,
+        NameClass.SpecialRegister => ListingSymbolKind.SpecialRegister,
+        NameClass.PredefinedObject => ListingSymbolKind.PredefinedObject,
         NameClass.TypeName => ListingSymbolKind.TypeName,
         NameClass.CapacityRegister => ListingSymbolKind.CapacityRegister,
         NameClass.ObjectClass => ListingSymbolKind.ObjectClass,

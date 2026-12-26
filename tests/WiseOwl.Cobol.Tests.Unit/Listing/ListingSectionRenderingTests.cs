@@ -88,13 +88,13 @@ public sealed class ListingSectionRenderingTests
         objectCode,
         sections);
 
-    private static ListingStatistics Statistics(ListingParseStatistics? parse) => new(
+    private static ListingStatistics Statistics(ListingParseStatistics? parse, ListingNameStatistics? names = null) => new(
         StatisticsSectionBuilder.Count(Lines),
         [new ListingFileStatistics(1, StatisticsSectionBuilder.Count(Lines.Where(l => l.File == 1))),
          new ListingFileStatistics(2, StatisticsSectionBuilder.Count(Lines.Where(l => l.File == 2)))],
         [new ListingSeverityCount(ListingSeverity.Error, 0), new ListingSeverityCount(ListingSeverity.Warning, 2),
          new ListingSeverityCount(ListingSeverity.Info, 0)],
-        parse);
+        parse, names);
 
     private static ListingSectionStatus Produced(ListingSection section) => new(section, true, null);
 
@@ -225,6 +225,30 @@ public sealed class ListingSectionRenderingTests
             "MOVE                          2  1 6",
             "STOP                          1  6",
         ], rows);
+    }
+
+    /// <summary>The names and references are printed between the diagnostics and the verbs: the kinds that have names, and every use.</summary>
+    [Fact]
+    public void TheStatistics_OfAListingWithACrossReference_PrintTheNamesAndTheReferences()
+    {
+        var statistics = Statistics(new ListingParseStatistics(1, 0, []), new ListingNameStatistics(5,
+            [new ListingNameCount(ListingSymbolKind.Data, 4), new ListingNameCount(ListingSymbolKind.Index, 0), new ListingNameCount(ListingSymbolKind.File, 1)],
+            2, 7, [new ListingUseCount(ListingUse.Read, 6), new ListingUseCount(ListingUse.Written, 1), new ListingUseCount(ListingUse.Modified, 0)]));
+        var rows = StatisticsText.Rows(statistics, Document([]).Files, ListingParse.Parsed, 132).ToList();
+        int names = rows.FindIndex(r => r.StartsWith("NAMES", StringComparison.Ordinal));
+        Assert.Equal(
+        [
+            "NAMES                         5",
+            "  DATA                        4",
+            "  FILE                        1",
+            "  never referenced            2",
+            "REFERENCES                    7",
+            "  read                        6",
+            "  written                     1",
+            "  modified                    0",
+        ], rows.GetRange(names, 8));
+        Assert.StartsWith("DIAGNOSTICS", rows[names - 2], StringComparison.Ordinal);
+        Assert.StartsWith("VERB", rows[names + 9], StringComparison.Ordinal);
     }
 
     /// <summary>A source that was not parsed has no programs, statements or verbs to count, and the statistics say so.</summary>

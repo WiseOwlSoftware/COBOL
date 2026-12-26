@@ -260,6 +260,15 @@ public static class HtmlListingRenderer
             Cell(page, StatisticsText.DiagnosticsLabel);
             Cell(page, StatisticsText.DiagnosticCountsText(statistics));
             page.Write("</tr>\n</tbody>\n</table>\n");
+            if (statistics.Names is { } names)
+            {
+                page.Write("<table>\n<tbody>\n");
+                Count(StatisticsText.NamesLabel, names.Names);
+                foreach (var (name, count) in StatisticsText.NameCountsOf(names)) Count(name, count, "sub");
+                Count(StatisticsText.ReferencesLabel, names.References);
+                foreach (var (name, count) in StatisticsText.UseCountsOf(names)) Count(name, count, "sub");
+                page.Write("</tbody>\n</table>\n");
+            }
             if (statistics.Parse is not { } verbs) return page;
             Head(page, StatisticsText.VerbHeadings);
             foreach (var verb in verbs.Verbs)

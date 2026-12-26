@@ -963,6 +963,119 @@
             "statements",
             "verbs"
           ]
+        },
+        "names": {
+          "description": "The names and their references, counted from the cross-reference, or null when the listing holds none.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "names": {
+              "description": "The symbols of the cross-reference (Symbols).",
+              "type": "integer"
+            },
+            "kinds": {
+              "description": "The symbols of each kind, every kind once, in the order of ListingSymbolKind.",
+              "type": "array",
+              "items": {
+                "description": "The names of one kind.",
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. Program: A program-name or a user-function-name. Data: A data-name of a data description entry, a level-66 entry included. Condition: A condition-name. Index: An index-name. Constant: A constant-name. File: A file-name. Report: A report-name. CommunicationDescription: A cd-name. Procedure: A paragraph-name or a section-name. SwitchCondition: A SPECIAL-NAMES switch-status condition-name. ClassName: A class-name of a CLASS clause. Alphabet: An alphabet-name of an alphanumeric ALPHABET clause. NationalAlphabet: An alphabet-name of an ALPHABET … FOR NATIONAL clause. SymbolicCharacter: A symbolic-character. OrderingName: An ordering-name. DynamicLengthStructure: A dynamic-length-structure-name. Locale: A locale-name. Mnemonic: A mnemonic-name. ReportGroup: The data-name of a report group, as a reference that names a report group uses it. SumCounter: A sum counter. ReportVarying: A report VARYING counter. ReportEntry: A report entry named before the report section binds. ReportSumOperand: A SUM clause's data-name-1. ProgramPrototype: A program-prototype-name. ExternalProgram: A program no source element of the compilation group defines, named by the literal of a CALL or CANCEL. FunctionPrototype: A function-prototype-name. DebugRegister: The DEBUG-ITEM special register or one of its members. SpecialRegister: The LINAGE-COUNTER of a file, or the LINE-COUNTER or PAGE-COUNTER of a report: its definition is the LINAGE clause or the report description entry that describes it implicitly. PredefinedObject: The predefined object reference EXCEPTION-OBJECT. TypeName: A type-name. CapacityRegister: A named OCCURS DYNAMIC CAPACITY register. ObjectClass: An object-class-name. Interface: An interface-name. ParameterName: A parameter-name of a parameterized class or interface definition. CopyMember: A library text a COPY statement names: its definition is none, each COPY statement that names it a reference.",
+                    "enum": [
+                      "Program",
+                      "Data",
+                      "Condition",
+                      "Index",
+                      "Constant",
+                      "File",
+                      "Report",
+                      "CommunicationDescription",
+                      "Procedure",
+                      "SwitchCondition",
+                      "ClassName",
+                      "Alphabet",
+                      "NationalAlphabet",
+                      "SymbolicCharacter",
+                      "OrderingName",
+                      "DynamicLengthStructure",
+                      "Locale",
+                      "Mnemonic",
+                      "ReportGroup",
+                      "SumCounter",
+                      "ReportVarying",
+                      "ReportEntry",
+                      "ReportSumOperand",
+                      "ProgramPrototype",
+                      "ExternalProgram",
+                      "FunctionPrototype",
+                      "DebugRegister",
+                      "SpecialRegister",
+                      "PredefinedObject",
+                      "TypeName",
+                      "CapacityRegister",
+                      "ObjectClass",
+                      "Interface",
+                      "ParameterName",
+                      "CopyMember"
+                    ]
+                  },
+                  "count": {
+                    "description": "The names of that kind.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "count"
+                ]
+              }
+            },
+            "unreferenced": {
+              "description": "The names the program never references (Unreferenced).",
+              "type": "integer"
+            },
+            "references": {
+              "description": "Every reference to them, their definitions not counted.",
+              "type": "integer"
+            },
+            "uses": {
+              "description": "Those references by use, every use but the definition once, in the order of ListingUse.",
+              "type": "array",
+              "items": {
+                "description": "The references of one use.",
+                "type": "object",
+                "properties": {
+                  "use": {
+                    "description": "The use. Defined: The declaration. Read: A reference at no position its statement stores into. Written: A reference at a position its statement stores into, wholly or in part. Modified: A reference at a position its statement reads and stores into (ADD TO, SUBTRACT FROM, INSPECT REPLACING, a STRING POINTER, ...).",
+                    "enum": [
+                      "Defined",
+                      "Read",
+                      "Written",
+                      "Modified"
+                    ]
+                  },
+                  "count": {
+                    "description": "The references that use their name so.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "use",
+                  "count"
+                ]
+              }
+            }
+          },
+          "required": [
+            "names",
+            "kinds",
+            "unreferenced",
+            "references",
+            "uses"
+          ]
         }
       },
       "required": [
@@ -1426,7 +1539,7 @@
                 "type": "string"
               },
               "kind": {
-                "description": "What the name names. Program: A program-name or a user-function-name. Data: A data-name of a data description entry, a level-66 entry included. Condition: A condition-name. Index: An index-name. Constant: A constant-name. File: A file-name. Report: A report-name. CommunicationDescription: A cd-name. Procedure: A paragraph-name or a section-name. SwitchCondition: A SPECIAL-NAMES switch-status condition-name. ClassName: A class-name of a CLASS clause. Alphabet: An alphabet-name of an alphanumeric ALPHABET clause. NationalAlphabet: An alphabet-name of an ALPHABET … FOR NATIONAL clause. SymbolicCharacter: A symbolic-character. OrderingName: An ordering-name. DynamicLengthStructure: A dynamic-length-structure-name. Locale: A locale-name. Mnemonic: A mnemonic-name. ReportGroup: The data-name of a report group, as a reference that names a report group uses it. SumCounter: A sum counter. ReportVarying: A report VARYING counter. ReportEntry: A report entry named before the report section binds. ReportSumOperand: A SUM clause's data-name-1. ProgramPrototype: A program-prototype-name. ExternalProgram: A program no source element of the compilation group defines, named by the literal of a CALL or CANCEL. FunctionPrototype: A function-prototype-name. DebugRegister: The DEBUG-ITEM special register or one of its members. TypeName: A type-name. CapacityRegister: A named OCCURS DYNAMIC CAPACITY register. ObjectClass: An object-class-name. Interface: An interface-name. ParameterName: A parameter-name of a parameterized class or interface definition. CopyMember: A library text a COPY statement names: its definition is none, each COPY statement that names it a reference.",
+                "description": "What the name names. Program: A program-name or a user-function-name. Data: A data-name of a data description entry, a level-66 entry included. Condition: A condition-name. Index: An index-name. Constant: A constant-name. File: A file-name. Report: A report-name. CommunicationDescription: A cd-name. Procedure: A paragraph-name or a section-name. SwitchCondition: A SPECIAL-NAMES switch-status condition-name. ClassName: A class-name of a CLASS clause. Alphabet: An alphabet-name of an alphanumeric ALPHABET clause. NationalAlphabet: An alphabet-name of an ALPHABET … FOR NATIONAL clause. SymbolicCharacter: A symbolic-character. OrderingName: An ordering-name. DynamicLengthStructure: A dynamic-length-structure-name. Locale: A locale-name. Mnemonic: A mnemonic-name. ReportGroup: The data-name of a report group, as a reference that names a report group uses it. SumCounter: A sum counter. ReportVarying: A report VARYING counter. ReportEntry: A report entry named before the report section binds. ReportSumOperand: A SUM clause's data-name-1. ProgramPrototype: A program-prototype-name. ExternalProgram: A program no source element of the compilation group defines, named by the literal of a CALL or CANCEL. FunctionPrototype: A function-prototype-name. DebugRegister: The DEBUG-ITEM special register or one of its members. SpecialRegister: The LINAGE-COUNTER of a file, or the LINE-COUNTER or PAGE-COUNTER of a report: its definition is the LINAGE clause or the report description entry that describes it implicitly. PredefinedObject: The predefined object reference EXCEPTION-OBJECT. TypeName: A type-name. CapacityRegister: A named OCCURS DYNAMIC CAPACITY register. ObjectClass: An object-class-name. Interface: An interface-name. ParameterName: A parameter-name of a parameterized class or interface definition. CopyMember: A library text a COPY statement names: its definition is none, each COPY statement that names it a reference.",
                 "enum": [
                   "Program",
                   "Data",
@@ -1455,6 +1568,8 @@
                   "ExternalProgram",
                   "FunctionPrototype",
                   "DebugRegister",
+                  "SpecialRegister",
+                  "PredefinedObject",
                   "TypeName",
                   "CapacityRegister",
                   "ObjectClass",

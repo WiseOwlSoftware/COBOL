@@ -49,12 +49,11 @@ public sealed class ReferenceOccurrenceDriftTests
     internal readonly record struct Slot(int Line, int Column, string Prefix, string Rule, string Label, bool Optional, string Word);
 
     /// <summary>Whether a labelled node writes no name: the alternative its rule matched is an element labelled <c>nn</c> (a literal
-    /// beside a constant-name, a class word beside a class-name, a keyword beside a file-name), or it is a special register's reference
-    /// (<c>LINAGE-COUNTER</c>, <c>LINE-COUNTER</c>, <c>PAGE-COUNTER</c>: a dataReference whose word is its qualifier, section 6.7.1's
-    /// "A reference that writes no name is no name").</summary>
+    /// beside a constant-name, a class word beside a class-name, a keyword beside a file-name). A special register's reference
+    /// (<c>LINAGE-COUNTER</c>, <c>LINE-COUNTER</c>, <c>PAGE-COUNTER</c>) writes the register's name, which no label marks.</summary>
     private static bool NamesNothing(ParserRuleContext node)
     {
-        if (node.Start.Type is CobolParserCore.LINAGE_COUNTER or CobolParserCore.LINE_COUNTER or CobolParserCore.PAGE_COUNTER) return true;
+        if (node.Start.Type is CobolParserCore.LINAGE_COUNTER or CobolParserCore.LINE_COUNTER or CobolParserCore.PAGE_COUNTER) return false;
         // A reference rule writes a name only when the path it matched BEGINS with its head slot (an integer operand's literal, a USE
         // phrase's INPUT keyword is no name).
         if (ReferenceRules.Contains(CobolParserCore.ruleNames[node.RuleIndex]))
