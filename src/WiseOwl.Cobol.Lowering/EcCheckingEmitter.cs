@@ -45,7 +45,7 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
     /// §2014:14.6.12.1.2 and §2002:14.5.12.1.2 have no such item — a fatal exception condition runs the applicable declarative
     /// and "If execution of the declarative completes normally the execution of the run unit is terminated abnormally", so at
     /// <c>--std 2002</c> and <c>2014</c> the SORT/MERGE guard keeps the general fatal disposition like every other statement's.
-    /// <see cref="SortEmitter"/>'s implicit-transfer hooks ask this one predicate too
+    /// <see cref="SortTransferEmitter"/>'s implicit-transfer hooks ask this one predicate too
     /// (<see cref="SortMergeDisposesFatalConditions"/>).</para></summary>
     internal static bool VerbDisposes(BoundStatement inner, int dialectLevel) =>
         inner is BoundSort or BoundMerge && SortMergeDisposesFatalConditions(dialectLevel);

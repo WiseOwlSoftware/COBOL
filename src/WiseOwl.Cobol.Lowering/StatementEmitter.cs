@@ -308,10 +308,10 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
 
     // ── SORT / MERGE / RELEASE / RETURN ──────────────────────────────────────────────────────────────────────
     public Lowered Visit(BoundSort n) => Lowered.Through(_sort.EmitSort(n));
-    public Lowered Visit(BoundTableSort n) => Lowered.Through(_sort.EmitTableSort(n));
+    public Lowered Visit(BoundTableSort n) => Lowered.Through(_u.TableSort.EmitTableSort(n));
     public Lowered Visit(BoundMerge n) => Lowered.Through(_sort.EmitMerge(n));
-    public Lowered Visit(BoundRelease n) => Lowered.Through(_sort.EmitRelease(n));
-    public Lowered Visit(BoundReturn n) => Lowered.Through(_sort.EmitReturn(n));
+    public Lowered Visit(BoundRelease n) => Lowered.Through(_u.ReleaseReturn.EmitRelease(n));
+    public Lowered Visit(BoundReturn n) => Lowered.Through(_u.ReleaseReturn.EmitReturn(n));
 
     // ── STRING / UNSTRING / ACCEPT / INITIALIZE ──────────────────────────────────────────────────────────────
     public Lowered Visit(BoundStringStmt n) => Lowered.Through(_strings.EmitString(n));

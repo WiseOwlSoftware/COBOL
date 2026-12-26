@@ -179,7 +179,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             // statement is performed "as if" that statement "had been executed" (§2023:14.9.40.4 GR12, GR15; §2023:14.9.24.4 GR7,
             // GR12), so §2023:9.1.13.1's action for its fatal status is the one the explicit statement gets; the verb's rules
             // say what becomes of the SORT/MERGE when the run unit continues. The verb's disposition
-            // (SortEmitter.EmitDisposition) emits the termination AFTER its one rule that continues past a status nothing
+            // (SortTransferEmitter.EmitDisposition) emits the termination AFTER its one rule that continues past a status nothing
             // covers (the GIVING WRITE's boundary), so for it this hook RETURNS the condition rather than emitting it.
             UncoveredFatal? Uncovered(EmitExpr? noProcedure)
             {

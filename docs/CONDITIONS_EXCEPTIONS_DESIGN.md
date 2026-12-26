@@ -821,7 +821,7 @@ exception-checking PERFORM handler is not a USE procedure, so its RESUME keeps t
 complete normally lands when the verb's own rule terminates the statement: §2023:14.6.13.1.3 GR2 ("If the executed
 statement is a MERGE or SORT statement, then the rules for those statements apply") precedes 5)/7), so these
 sites call `__IoCheckEc(…, __verbRule: true)`, which skips the fatal throw, and dispose of the status from
-`SortEmitter.RuleFor` (`FILES_DESIGN.md`, the implicit-transfer section). The conditions the statement raises itself take the same rule from the statement guard: a SORT/MERGE
+`SortTransferEmitter.RuleFor` (`FILES_DESIGN.md`, the implicit-transfer section). The conditions the statement raises itself take the same rule from the statement guard: a SORT/MERGE
 statement asks the EC-SORT-MERGE names it can raise (and the EC-I-O family per USING/GIVING file, which is what arms
 the hooks above), `CobolSort`'s statement entries MARK what they raise (`CobolFatalException.RaisedBySortMerge`, set
 by an exception filter that declines the catch), and `EcCheckingEmitter.VerbDisposes` makes the SORT/MERGE catch run the

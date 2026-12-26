@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XI.4.1.4-12",
  "rule-digest": "082f6b8537ae",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ShortRecordFillNational; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#FillTo; src/WiseOwl.Cobol.Runtime/IO/RecordFill.cs#Fit; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitGivingFile",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ShortRecordFillNational; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#FillTo; src/WiseOwl.Cobol.Runtime/IO/RecordFill.cs#Fit; src/WiseOwl.Cobol.Lowering/Verbs/SortTransferEmitter.cs#EmitGivingFile",
  "test-ref": "conformance:cases/XI.4.1@1985-MERGE-STATEMENT/g85_bf33_02",
  "notes": "§1985:XI.4.1.4 GR12: \"If the file referenced by file-name-4 contains only fixed length records, any record in the file referenced by file-name-1 containing fewer ...\" Observed at --std 85: 2- and 6-character records given to 3- and 8-character fixed files were space filled on the right. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.24.4-13).",
  "next": {

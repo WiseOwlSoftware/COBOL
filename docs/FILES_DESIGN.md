@@ -1217,7 +1217,7 @@ place its rule is written:
 | `ApplyPostReadLockActions` | GR11 b)/c)/d), the only lock actions that ARE conditioned on success |
 | `ReleasePriorRecordLocks` | §2023:12.4.5.9.4 GR6 / §2023:14.9.30.4 GR11a, for all four governed verbs |
 
-The SORT and MERGE USING loop (`SortEmitter.EmitInputFile`) builds it as a node wrapped in `IoStatusClass.Successful` (`[0] == '0'`), so
+The SORT and MERGE USING loop (`SortTransferEmitter.EmitInputFile`) builds it as a node wrapped in `IoStatusClass.Successful` (`[0] == '0'`), so
 its bool contract is unchanged; `KeyedIoEmitter` renders `ReadKind.Next`/`Previous` through the same entry.
 **Format 2 has its own governed entry, `FileRegistry.ReadKeyedShared`**, built to the same shape and for the
 same reason: it OWNS the physical retrieval so the GR9 check and the GR7 ceiling precede it. It replaced a
@@ -1732,7 +1732,7 @@ concurrent access to a physical file through file connectors other than this one
 *"specifies exclusive access to a physical file"*. Searching the standard for *"as if an OPEN statement"*
 returns those four and nothing else, and *"as if a CLOSE statement"* returns their four terminations.
 
-**The decision.** `SortEmitter.EmitImplicitOpen(file, mode, sharing, ruleComment)` is the ONE renderer for all
+**The decision.** `SortTransferEmitter.EmitImplicitOpen(file, mode, sharing, ruleComment)` is the ONE renderer for all
 four, and both directions of both verbs reach it (`EmitInputFile` and `EmitGivingFile` each serve SORT and
 MERGE, so the verb axis needs no arm). A non-null sharing mode renders `CobolFile.OpenShared` — the same entry
 an explicit `OPEN … SHARING` renders, through the same `OpenCore` and the same Table 19 (**D14**); a null one
@@ -1784,7 +1784,7 @@ CLOSE's status for all three and ran no declarative for a failed retrieval whose
 `conformance:cases/14.9.24-MERGE/pb837_sort_implicit_io_status` ('61' → '47' for SORT and MERGE USING, where the fatal '47' ends the
 statement; one '71' for a LINE SEQUENTIAL GIVING file, which ends the SORT too).
 
-**Each hook is followed by its DISPOSITION — one table, `SortEmitter.RuleFor`.** A hook alone
+**Each hook is followed by its DISPOSITION — one table, `SortTransferEmitter.RuleFor`.** A hook alone
 only runs the procedure; what the status then does to the statement is the verb's rule, and no site
 would have one — a fatal GIVING OPEN ('30') would run the declarative, then again for every record's WRITE ('48') against the
 unopened file, then for the CLOSE ('42'), and the SORT would "complete". Every as-if statement goes
@@ -1813,7 +1813,7 @@ the as-if statement is performed "as if" the statement "had been executed", so i
 answer: a fatal status on a file with no FILE STATUS clause, no USE procedure applied and no checking enabled for its
 condition ends the run unit. `SequentialIoEmitter.EmitUseHook` computes that condition for every hook; an explicit
 statement renders it at once, while a SORT/MERGE hook (`verbDisposes`) returns it as `UseHookResult.Uncovered` and
-`SortEmitter.EmitDisposition` renders it through the same `SequentialIoEmitter.EmitUncoveredFatalTermination`,
+`SortTransferEmitter.EmitDisposition` renders it through the same `SequentialIoEmitter.EmitUncoveredFatalTermination`,
 first, ahead of the table's cell. It sits in the disposition rather than the hook because the GIVING write's
 boundary paragraph — "if no such USE procedure is specified, the processing of the file is terminated" — is the one
 rule that continues past a status nothing covers, and its test runs between the hook and the disposition. Under
@@ -1829,7 +1829,7 @@ or WRITE statement"* and says *"Any I-O status associated with an unsuccessful c
 completion is associated with an exception condition"*; §2023:12.4.5.8.4 GR1 puts the status in the FILE STATUS item. The
 contract is therefore the same for all four as-if statements, OPEN, READ, WRITE and CLOSE, and it is the contract of
 the explicit verbs: the status is stored into the FILE STATUS item after the statement whatever it was, and a hook
-runs when something can observe it. `SortEmitter.EmitSuccessfulTransfer` / `EmitSuccessfulTransferHook` are the two
+runs when something can observe it. `SortTransferEmitter.EmitSuccessfulTransfer` / `EmitSuccessfulTransferHook` are the two
 halves for the retrieval and the write: the store is emitted per record only for a file with a FILE STATUS clause
 (`EmitStoreFileStatus` returns no statement without one), and the hook only where an EC-I-O name is enabled for the file
 (`EcState.IoChecksFor`, the predicate `EmitUseHook`'s own `successArm` asks, so the guard and the hook cannot
@@ -1846,7 +1846,7 @@ length of the receiving file: with the NATIONAL space when there is one record d
 item or an elementary item of usage national and category numeric, numeric-edited or boolean (a), and with the
 alphanumeric space otherwise (c); arm b), several record descriptions with SELECT WHEN clauses, takes the national space when the SELECTED
 entry is described as national (decided at run time, `CobolFile.SelectedRecordIsNational`; see the FORMAT and SELECT WHEN section). `FileModel.ShortRecordFillNational`
-is that one test, over the file's own record descriptions, and `SortEmitter.ShortRecordFillNational` its one emitter. It is NOT the connector's `NationalRecordArea`, which is
+is that one test, over the file's own record descriptions, and `SortTransferEmitter.ShortRecordFillNational` its one emitter. It is NOT the connector's `NationalRecordArea`, which is
 §2023:14.9.30.4 GR15's per-record-area test for the READ's own fill (any national record description of the FD, so a
 `PIC 9(3) USAGE NATIONAL` record got the alphanumeric space and a two-record FD with one national record the
 national one). `RecordFill.Fit` is the one right-fill both use; the USING release calls `CobolSort.FillTo` with the

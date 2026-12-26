@@ -36,7 +36,7 @@
   with the record (§2023:14.9.32.4 GR2, §2023:14.9.34.4 GR3, GR5 b)). The memory limit of (a) therefore bounds the records' characters
   and not these arrays. The INPUT/OUTPUT PROCEDURE form, a USING or GIVING file and a MERGE are all admitted: a file record
   carries each pointer or message-tag leaf as its 8-position token (A.1 items 212/216), so USING decodes the record into
-  the SD record and releases the slot vector beside its image (`SortEmitter.EmitInputFile`, `CobolSort.Release`'s `slots`), and
+  the SD record and releases the slot vector beside its image (`SortTransferEmitter.EmitInputFile`, `CobolSort.Release`'s `slots`), and
   GIVING writes the stored image, which is that token. Witnesses: `conformance-test:SortWorkSpillConformanceTests`
   (a SORT and a MERGE many times the limit, run as a separate process, the work directory empty afterwards),
   `conformance-test:UnreadableSettingStopsTheRunTests` (a limit that is not a size ends the run at its first SORT, after
