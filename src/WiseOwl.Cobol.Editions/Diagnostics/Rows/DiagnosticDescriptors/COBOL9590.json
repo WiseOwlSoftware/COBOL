@@ -1,0 +1,6 @@
+{
+  "name": "COBOL9590",
+  "twinOf": "DiagnosticCatalog.AddressIdentifierMisplaced",
+  "template": "{0}",
+  "comment": "COBOL9590: an address-identifier where the grammar takes no operand of class pointer (MisplacedAddressIdentifier)."
+}

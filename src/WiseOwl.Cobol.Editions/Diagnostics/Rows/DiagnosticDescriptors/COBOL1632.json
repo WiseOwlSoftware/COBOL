@@ -1,0 +1,6 @@
+{
+  "name": "COBOL1632",
+  "twinOf": "DiagnosticCatalog.FunctionIdentifierReceiving",
+  "template": "{0}",
+  "comment": "COBOL1632: a function-identifier written where a receiving operand stands, the parse-layer twin."
+}
