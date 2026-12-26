@@ -325,13 +325,12 @@ internal static class StatementRaiseDeclarations
         // returned value according to the rules specified in the function definition … the EC-ARGUMENT-FUNCTION exception
         // condition is set to exist", with no statement-kind qualification, and the families that ride the same inline
         // intrinsic call are the same shape: EC-ORDER-NOT-SUPPORTED (fatal, §2023:15.85.4 RV2, FUNCTION STANDARD-COMPARE),
-        // EC-DATA-CONVERSION (nonfatal, §2023:15.19.4 RV1/r3, FUNCTION CONVERT's substitution character) and EC-LOCALE-INVALID
-        // (§2023:8.2.1, the LOCALE intrinsics over incomplete locale content). The intrinsic renders inline inside an
+        // and EC-LOCALE-INVALID (§2023:8.2.1, the LOCALE intrinsics over incomplete locale content). EC-DATA-CONVERSION (FUNCTION CONVERT's
+        // substitution character, §2023:15.19.4 RV1) needs no row here: AmbientRaises declares it for every statement. The intrinsic renders inline inside an
         // arbitrary expression, so the statement's guard wraps the statement and the raise site consults the flag; a guard
         // around a statement whose argument is valid is a no-op.
         (PartHasIntrinsic, "EC-ARGUMENT-FUNCTION"),
         (PartHasIntrinsic, "EC-ORDER-NOT-SUPPORTED"),
-        (PartHasIntrinsic, "EC-DATA-CONVERSION"),
         (PartHasIntrinsic, "EC-LOCALE-INVALID"),
     ];
 
@@ -379,8 +378,7 @@ internal static class StatementRaiseDeclarations
         // may hold a UTF-16 code unit with no one-byte image, and every read of the storage image the item shares through
         // a REDEFINES (a bit, national, binary, packed or floating-point view; CobolBits / NumericImage, through
         // StorageByte.ImageByte) substitutes '?' and records the condition. The read renders inline into whichever verb
-        // reaches the view, so no node kind identifies it; the intrinsic-bearing arm (CONVERT's byte legs) stays an
-        // OperandRaises row.
+        // reaches the view, so no node kind identifies it; this row also covers CONVERT's byte legs.
         new("EC-DATA-CONVERSION"),
         // EC-BOUND-OVERFLOW (nonfatal, §2023:8.5.1.9.6 GR1): a dynamic-capacity table's implicit growth past its expected
         // capacity (CobolDynTable.RefReceiving) records the last exception status while checking is enabled.
