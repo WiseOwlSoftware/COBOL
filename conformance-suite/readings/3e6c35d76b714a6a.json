@@ -5,7 +5,8 @@
   {"id": "maximum", "text": "a subscript-1 greater than the maximum number of occurrences of its OCCURS clause is refused", "observable": "yes", "restricts": "yes"},
   {"id": "more-subscripts-than-occurs-clauses", "text": "more subscripts than OCCURS clauses", "observable": "yes", "restricts": "yes"},
   {"id": "a-second-subscript-above-its-own-maximum", "text": "a second subscript above its own maximum", "observable": "yes", "restricts": "yes"},
-  {"id": "each-from-phrase", "text": "\"each instance of subscript-1\": one of a later FROM phrase above the maximum is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "each-from-phrase", "text": "\"each instance of subscript-1\": one of a later FROM phrase above the maximum is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "from-above-minimum-of-depending", "text": "subscript-1 above the minimum and not above \"the maximum number of occurrences specified in the OCCURS clause\", where that clause specifies both (OCCURS integer-1 TO integer-2 DEPENDING ON): accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-value-cd-record-table", "test-digest": "75ce440cc119bfde", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "g2-value-cd-record-table-ws", "test-digest": "bf3009eadfd92621", "shows": ["order"], "how": "read", "reader": "opus"},
@@ -17,4 +18,5 @@
   {"test": "table-value-from-second-subscript-too-large", "test-digest": "d0fa7e462e45a3b6", "shows": ["a-second-subscript-above-its-own-maximum"], "how": "read", "reader": "opus"},
   {"test": "table-value-from-too-many-subscripts", "test-digest": "816ab2c2152b2a74", "shows": ["more-subscripts-than-occurs-clauses"], "how": "read", "reader": "opus"},
   {"test": "table-value-second-from-phrase-too-large", "test-digest": "6a5c7fbc87cae720", "shows": ["maximum", "each-from-phrase"], "how": "read", "reader": "opus"},
-  {"test": "table-value-subscripts-of-each-level-ok", "test-digest": "ca7e71d69fba6da0", "shows": ["order"], "how": "read", "reader": "opus"}]}
+  {"test": "table-value-subscripts-of-each-level-ok", "test-digest": "ca7e71d69fba6da0", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "table_value_from_above_the_minimum_of_depending", "test-digest": "4758a15b35e2cbfd", "shows": ["from-above-minimum-of-depending"], "how": "read", "reader": "opus"}]}

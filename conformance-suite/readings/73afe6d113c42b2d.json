@@ -8,7 +8,8 @@
   {"id": "occurs-depending", "text": "an occurs-depending table", "observable": "yes", "restricts": "yes"},
   {"id": "without-through", "text": "without THROUGH", "observable": "yes", "restricts": "yes"},
   {"id": "clean-range-accepted", "text": "clean range accepted", "observable": "yes", "restricts": "no"},
-  {"id": "restriction-applied-data-name-2", "text": "the restriction applied to data-name-2 alone, without THROUGH", "observable": "yes", "restricts": "yes"}],
+  {"id": "restriction-applied-data-name-2", "text": "the restriction applied to data-name-2 alone, without THROUGH", "observable": "yes", "restricts": "yes"},
+  {"id": "renames-dynamic-capacity-table-in-range", "text": "a variable-length data item within the range that is a dynamic-capacity table (the term refers to either a dynamic-capacity table or a dynamic-length elementary item)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_43_2-7", "test-digest": "959334383fcdf963", "shows": ["clean-range-accepted"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-strong-renamed-part-flagged", "test-digest": "166347428af982f9", "shows": ["without-through", "restriction-applied-data-name-2"], "how": "read", "reader": "opus"},
@@ -17,4 +18,5 @@
   {"test": "g2-renames-strong-record", "test-digest": "7f82a8534f2bad0b", "shows": ["strong-subordinate"], "how": "read", "reader": "opus"},
   {"test": "g2-renames-strong-subgroup", "test-digest": "346cfa6119f69059", "shows": ["strong-group"], "how": "read", "reader": "opus"},
   {"test": "pb1284-renames-dynamic-in-range", "test-digest": "f7b59557f1562e7b", "shows": ["variable-length"], "how": "read", "reader": "opus"},
-  {"test": "pb1284-renames-odo-in-range", "test-digest": "a7b11f8e47b1f9b4", "shows": ["occurs-depending"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1284-renames-odo-in-range", "test-digest": "a7b11f8e47b1f9b4", "shows": ["occurs-depending"], "how": "read", "reader": "opus"},
+  {"test": "renames-dynamic-capacity-table-in-range", "test-digest": "9f4bfbc5c638bb40", "shows": ["renames-dynamic-capacity-table-in-range"], "how": "read", "reader": "opus"}]}

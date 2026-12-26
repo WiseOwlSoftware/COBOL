@@ -3,8 +3,10 @@
   {"id": "index", "text": "of class index", "observable": "yes", "restricts": "yes"},
   {"id": "object", "text": "of class object", "observable": "yes", "restricts": "yes"},
   {"id": "message-tag", "text": "of class message-tag", "observable": "yes", "restricts": "yes"},
-  {"id": "pointer", "text": "of class pointer", "observable": "yes", "restricts": "yes"}],
+  {"id": "pointer", "text": "of class pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-name-on-program-pointer", "text": "class pointer, a second member: a program-pointer is no conditional variable", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g2002-condvar-program-pointer", "test-digest": "e84d0bf481069b2c", "shows": ["condition-name-on-program-pointer"], "how": "read", "reader": "opus"},
   {"test": "usage-condition-name-on-index-item", "test-digest": "4f9ba9af373b79d6", "shows": ["index"], "how": "read", "reader": "opus"},
   {"test": "usage-condition-name-on-message-tag", "test-digest": "84e78001364c2dfb", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "usage-condition-name-on-object-item", "test-digest": "d965078adae751ad", "shows": ["object"], "how": "read", "reader": "opus"},
