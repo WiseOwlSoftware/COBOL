@@ -1468,7 +1468,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             var addressMode = byValue ? CobolPassMode.Value : arg.ByContentWritten ? CobolPassMode.Content : CobolPassMode.Reference;
             if (host.Params.ChecksConformance && host.Ptr.AddressConformanceReason(formal, ao, addressMode) is { } awhy)
             {
-                Err($"USING argument '{WrittenSource.Of(addrCtx)}' (an address-identifier) does not conform to "
+                Err($"USING argument '{ao.Written}' does not conform to "
                     + $"formal parameter '{formal.DisplayName}': {awhy}");
                 return null;
             }

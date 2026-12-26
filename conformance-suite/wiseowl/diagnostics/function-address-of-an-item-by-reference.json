@@ -1,1 +1,1 @@
-{"refuse-at": ["2014", "2023"], "expect": "COBOL1688"}
+{"refuse-at": ["2014", "2023"], "expect": "argument 1 ('ADDRESS OF FUNCTION WN') does not conform to formal parameter 'L-FP'"}

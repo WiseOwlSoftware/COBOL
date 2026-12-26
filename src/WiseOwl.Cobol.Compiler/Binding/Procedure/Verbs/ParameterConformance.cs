@@ -246,7 +246,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         {
             if (host.Ptr.AddressConformanceReason(formal, address, arg.Mode) is { } awhy)
                 ctx.Edition.Error(site.Conformance,
-                    $"{site.Callee} argument {position} (an address-identifier) does not conform to formal "
+                    $"{site.Callee} argument {position} ('{address.Written}') does not conform to formal "
                     + $"parameter '{formal.DisplayName}': {awhy}");
             return;
         }
