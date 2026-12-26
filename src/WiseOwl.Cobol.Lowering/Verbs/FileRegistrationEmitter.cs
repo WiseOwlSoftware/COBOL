@@ -74,7 +74,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
                     // file with NO record description, so no rule comparing its bytes with a record length (the
                     // layout notice) applies to it.
                     list.Add(b.Do(b.Call(RuntimeRefs.CobolFile.RegisterReport, null, Key(b, file), b.Constant(Str, file.AssignTarget), b.Constant(Int, width),
-                        b.Constant(Flag, file.Optional), b.Constant(Str, file.SelectName), b.Constant(Int, ctx.Data.DialectLevel))));
+                        b.Constant(Flag, file.Optional), b.Constant(Str, file.CobolName), b.Constant(Int, ctx.Data.DialectLevel))));
                     // ⛔ The SAME connector properties every other registration declares: a report
                     // file has input-output areas (§2023:12.4.5.14.3 GR1), §2023:13.4.5.2 Format 3 prints CODE-SET for it
                     // (§2023:13.18.13.4 GR1 converts "during output operations"), and its SELECT is a Format 3 entry
@@ -105,7 +105,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
             list.Add(b.Do(b.Call(register, null, Key(b, file), b.Constant(Str, file.AssignTarget), b.Constant(Int, file.RecordWidth),
                 b.Constant(Flag, file.Organization == FileOrganization.LineSequential), b.Constant(Flag, file.Optional),
                 Or(b, register, 5, vary ? b.Constant(Int, file.VaryMin) : null), Or(b, register, 6, vary ? b.Constant(Int, file.VaryMax) : null),
-                b.Constant(Str, file.SelectName), b.Constant(Int, ctx.Data.DialectLevel),
+                b.Constant(Str, file.CobolName), b.Constant(Int, ctx.Data.DialectLevel),
                 Or(b, register, 9, recordMax > 0 ? b.Constant(Int, recordMax) : null), Or(b, register, 10, file.WrittenWithAdvancing ? b.Constant(Flag, true) : null))));
             list.AddRange(AreaRegistrations(b, file));
             list.AddRange(RecordFormatRegistration(b, file));
@@ -270,7 +270,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         // The I-O-CONTROL RERUN clause's integer-1 RECORDS form (§1985:VII.2.12.4 GR2d): the device implementor-name-1 names and the number of records of this file
         // (file-name-2) between rerun points. Registered ONLY for a file such a clause names.
         if (file.RerunRecords is { } point)
-            Add(b.Do(b.Call(RuntimeRefs.CobolFile.RegisterRerunRecords, null, Key(b, file), b.Constant(Long, point.Every), b.Constant(Str, point.Device), b.Constant(Str, file.SelectName))));
+            Add(b.Do(b.Call(RuntimeRefs.CobolFile.RegisterRerunRecords, null, Key(b, file), b.Constant(Long, point.Every), b.Constant(Str, point.Device), b.Constant(Str, file.CobolName))));
         return list.ToImmutable();
     }
 

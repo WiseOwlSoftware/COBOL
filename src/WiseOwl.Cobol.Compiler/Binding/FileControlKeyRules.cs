@@ -101,7 +101,7 @@ internal static class FileControlKeyRules
             (f, op) => op.Name is not null && !FileKeyMatching.IsInRecordOfFile(f, op.Item),
             (f, op) => $"{op.ClauseFace} {op.Written} {(op.Item is null ? "references nothing described in this program" : "references an item outside this file's record descriptions")}; "
                 + $"{op.OperandFace} shall reference a data item within a record description entry associated with "
-                + $"'{f.SelectName}' (ISO §2023:12.4.5.12.3 SR2)"),
+                + $"'{f.CobolName}' (ISO §2023:12.4.5.12.3 SR2)"),
 
         // SR2's OTHER obligation. The sentence joins a CATEGORY and a LOCATION with "within", and a rule read as
         // one predicate gets one screen: the location half above alone would let a `PIC 9(5)` prime key build
@@ -188,7 +188,7 @@ internal static class FileControlKeyRules
             (f, op) => !FileKeyMatching.IsInRecordOfFile(f, op.Item),
             (f, op) => $"{op.ClauseFace} {op.Written} {(op.Item is null ? "references nothing described in this program" : "references an item outside this file's record descriptions")}; "
                 + $"{op.OperandFace} shall be defined within a record description entry associated with "
-                + $"'{f.SelectName}' (ISO §2023:12.4.5.6.3 SR2)"),
+                + $"'{f.CobolName}' (ISO §2023:12.4.5.6.3 SR2)"),
 
         new("SR-12.4.5.6.3-2", "12.4.5.6.3", "ISO §2023:12.4.5.6.3 SR2",
             "shall be defined as a data item of category alphanumeric or national",
@@ -513,7 +513,7 @@ internal static class FileControlKeyRules
             (f, op) => op.Name is not null && !FileKeyMatching.IsInRecordOfFile(f, op.Item),
             (f, op) => $"{op.ClauseFace} {op.Written} {(op.Item is null ? "references nothing described in this program" : "references an item outside this file's record descriptions")}; "
                 + $"{op.OperandFace} must reference a data item within a record description entry associated with "
-                + $"'{f.SelectName}' (ANSI §1985:IX.2.7.3 SR2)")
+                + $"'{f.CobolName}' (ANSI §1985:IX.2.7.3 SR2)")
         { Supersedes = "SR-12.4.5.12.3-2" },
         new("1985-SR-IX.2.7.3-2", "IX.2.7.3", "ANSI §1985:IX.2.7.3 SR2",
             "must reference a data item of the category alphanumeric",
@@ -530,7 +530,7 @@ internal static class FileControlKeyRules
             (f, op) => !FileKeyMatching.IsInRecordOfFile(f, op.Item),
             (f, op) => $"{op.ClauseFace} {op.Written} {(op.Item is null ? "references nothing described in this program" : "references an item outside this file's record descriptions")}; "
                 + $"{op.OperandFace} must be defined within a record description entry associated with "
-                + $"'{f.SelectName}' (ANSI §1985:IX.2.5.3 SR2)")
+                + $"'{f.CobolName}' (ANSI §1985:IX.2.5.3 SR2)")
         { Supersedes = "SR-12.4.5.6.3-2" },
         new("1985-SR-IX.2.5.3-2", "IX.2.5.3", "ANSI §1985:IX.2.5.3 SR2",
             "must be defined as a data item of the category alphanumeric",

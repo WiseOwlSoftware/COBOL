@@ -197,7 +197,7 @@ public sealed class RecordClauseRuleDriftTests
     [Fact]
     public void EveryRow_ShipsAMessageThatNamesItsOwnCitation()
     {
-        var file = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
+        var file = new FileModel { CobolName = "F", AssignTarget = "F" };
         var record = new DataItem { Level = 1, CobolName = "F-REC", ClrName = "FRec" };
         var depending = new DataItem { Level = 1, CobolName = "F-LEN", ClrName = "FLen", RootSection = EntrySection.File };
         foreach (var rule in RecordClauseRules.Catalog)
@@ -305,20 +305,20 @@ public sealed class RecordClauseRuleDriftTests
     [Fact]
     public void TheClauseProjection_MapsEachBoundShapeToItsOwnFormatAndNoClauseToNone()
     {
-        var none = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
+        var none = new FileModel { CobolName = "F", AssignTarget = "F" };
         Assert.Null(none.RecordClause);
 
-        var fixedLen = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F", RecordContains = 80 };
+        var fixedLen = new FileModel { CobolName = "F", AssignTarget = "F", RecordContains = 80 };
         Assert.Equal(RecordClauseFormat.Fixed, fixedLen.RecordClause!.Value.Format);
         Assert.Equal(80, fixedLen.RecordClause!.Value.Upper);
         Assert.Null(fixedLen.RecordClause!.Value.Lower);
 
-        var varying = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F",
+        var varying = new FileModel { CobolName = "F", AssignTarget = "F",
             Varying = new VaryingRecordInfo(0, 20, new WrittenDataName("L"), VaryingClause: true) };
         Assert.Equal(RecordClauseFormat.Varying, varying.RecordClause!.Value.Format);
         Assert.Equal((0, 20), (varying.RecordClause!.Value.Lower, varying.RecordClause!.Value.Upper));
 
-        var fov = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F",
+        var fov = new FileModel { CobolName = "F", AssignTarget = "F",
             Varying = new VaryingRecordInfo(4, 12, null, VaryingClause: false) };
         Assert.Equal(RecordClauseFormat.FixedOrVariable, fov.RecordClause!.Value.Format);
     }

@@ -814,8 +814,8 @@ RECORD KEY's (the key as written, the entries it is made of, the DUPLICATES phra
 area is the file's record entries; the file map also lists the reports its REPORT clause names. A file connector is held
 in the run unit's registry under a NAME, not in a native field (correction): the file map gives that name (`FileModel.CobolName`,
 the program's path and the file-name, or an EXTERNAL file's external name) and, for a file of an object or a factory, the
-field that holds each object's own connector key (`FileModel.InstanceKeyField`). So the table is finished after the run unit
-names every connector (`BinderDriver`, after `QualifyClassFiles`).
+field that holds each object's own connector key (`NamingConvention.InstanceFileKeyName`). So the table is finished after the run unit
+names every connector (`BinderDriver`, after `KeyClassFiles`).
 
 **As built (step 6), with the corrections the code proved:**
 
@@ -844,7 +844,7 @@ names every connector (`BinderDriver`, after `QualifyClassFiles`).
   CAPACITY register after its table's subordinates, marked implicit, the level-66 entries after their record), the type
   declarations (`ForestSlice.TypeDeclarations`: listed where written, with no offset, bytes or field, since "A type declaration has no
   storage associated with it", ISO §2023:13.18.58.4 GR2), the constant entries (`ConstantEntryBinder.DeclaredConstants`: a constant
-  makes no data item, ISO §2023:13.10.4 GR1, so it is read off the binder), the file-names (`FileModel.SelectName`), each report
+  makes no data item, ISO §2023:13.10.4 GR1, so it is read off the binder), the file-names (`FileModel.CobolName`), each report
   description entry with its report group description entries (`ReportScope.Declared`, `ReportModel.WrittenEntries`: stored
   nowhere of their own, so no offset, bytes or field), and each CD's
   cd-name with the implicit description of its record area (`CommunicationSlice.Declared`), ordered by their positions. The

@@ -100,8 +100,8 @@ public sealed class RenamesEntryPlaceDriftTests
     {
         var unit = Unit();
         var files = unit.Data.Files.Declared;
-        var f1 = files.Single(f => f.SelectName == "F1");
-        var f2 = files.Single(f => f.SelectName == "F2");
+        var f1 = files.Single(f => f.CobolName == "F1");
+        var f2 = files.Single(f => f.CobolName == "F2");
 
         var operands = f1.ClauseOperandItems.Concat(f2.ClauseOperandItems).ToList();
         Assert.Equal(["NM66", "FS66", "LN66", "LG66", "FT-66", "TP66", "BT66", "FT66", "RK66"],

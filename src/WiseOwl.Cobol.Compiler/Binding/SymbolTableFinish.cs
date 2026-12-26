@@ -390,8 +390,8 @@ internal static class SymbolTableFinish
             file.PrimeKey is { } prime ? KeyOf(prime, duplicates: false, ids) : null,
             [.. file.AlternateKeys.Select(alternate => KeyOf(alternate.Key, alternate.Duplicates, ids))],
             file.RelativeKeyItem is { } relative ? ids(relative) : null,
-            file.CobolName,
-            file.InstanceKeyField);
+            file.ConnectorKey.Text,
+            NamingConvention.InstanceFileKeyName(file));
 
     /// <summary>A key as the file control entry writes it (<see cref="RecordKey.Face"/>) and the entries it is made of.</summary>
     private static FileKey KeyOf(RecordKey key, bool duplicates, Func<object, int?> ids) =>

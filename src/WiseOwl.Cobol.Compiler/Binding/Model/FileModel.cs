@@ -282,21 +282,24 @@ public sealed class FileModel
     /// advance whichever of the file's WRITE statements runs first.</summary>
     public bool WrittenWithAdvancing { get; set; }
 
-    /// <summary>The COBOL file-name (the SELECT / FD name), until the binder qualifies it into the run-unit registry key
-    /// (<see cref="FileConnectorKey"/>) once name resolution is finished.</summary>
-    public required string CobolName { get; set; }
+    /// <summary>The COBOL file-name, EXACTLY as spelled in the SELECT clause (or in the FD or SD when no SELECT names it), never qualified and
+    /// never case-folded: FUNCTION EXCEPTION-FILE / EXCEPTION-FILE-N return "the file-name exactly as specified in the
+    /// SELECT clause" (ISO §2023:15.28.4 RV1c/r2b, §2023:15.29.4 RV1c/r2b), so the connector is registered with THIS name, and
+    /// under <see cref="ConnectorKey"/>, from which the runtime never recovers a display name.</summary>
+    public required string CobolName { get; init; }
 
-    /// <summary>The file-name EXACTLY as spelled in the SELECT clause (or the FD/SD when no SELECT names it) —
-    /// never qualified, never case-folded: FUNCTION EXCEPTION-FILE / EXCEPTION-FILE-N return "the file-name exactly
-    /// as specified in the SELECT clause" (ISO §2023:15.28.4 RV1c/r2b, §2023:15.29.4 RV1c/r2b), so the connector
-    /// is registered with THIS name and the runtime never recovers a display name from the registry KEY (whose
-    /// bands — <c>PROG::</c>, <c>::EXT::</c> + the uppercased external name, <c>Class::INST::</c> + a per-object
-    /// <c>#N</c> — are an emit-side namespace).</summary>
-    public string SelectName { get; init; } = "";
-
-    /// <summary><see cref="SelectName"/> as the declaring token wrote it, which a listing prints (<see cref="SelectName"/> is the lexer's
+    /// <summary><see cref="CobolName"/> as the declaring token wrote it, which a listing prints (<see cref="CobolName"/> is the lexer's
     /// edition spelling, the one comparer's key); null when the word is written as it is spelled.</summary>
     public string? WrittenName { get; init; }
+
+    /// <summary>The key the run unit registers this file's connector under. The binder states it once, when the group is bound
+    /// (<see cref="FileConnectorKey.Of"/>): a reader before that has no key to read, and a file has one owner, so a second
+    /// statement is a binder's fault.</summary>
+    public FileConnectorKey ConnectorKey
+    {
+        get => field ?? throw new InvalidOperationException($"the connector key of file '{CobolName}' is read before the group is bound");
+        set => field = field is null ? value : throw new InvalidOperationException($"the connector key of file '{CobolName}' is stated twice");
+    }
 
     /// <summary>The name a diagnostic prints for this file: <see cref="WrittenName"/>, else <see cref="CobolName"/>.</summary>
     public string DisplayName => WrittenName ?? CobolName;
@@ -738,7 +741,7 @@ public sealed class FileModel
     /// <summary>True for an <c>FD … IS EXTERNAL</c> file (ISO §2023:13.18.22.4 GR4a/GR4b): the file connector is an
     /// EXTERNAL file connector — ONE per run unit, shared by every program describing it — and the record data
     /// is external (one record area per run unit). The connector keys the run-unit registry by
-    /// <see cref="FileRegistryKey.ExternalFileBand"/> + <see cref="ExternalName"/> instead of the per-program qualification (<see cref="FileConnectorKey"/>), and the record
+    /// <see cref="FileRegistryKey.ExternalFileBand"/> + <see cref="ExternalName"/> instead of the per-program qualification (<see cref="ConnectorKey"/>), and the record
     /// area re-bases onto a run-unit <c>ExternalStore</c> cell (the WS-EXTERNAL Tier-B machinery). FILE STATUS
     /// items stay per-program (§2023:13.18.22 is about the connector and record data, not the status item).</summary>
     public bool IsExternal { get; set; }
@@ -756,13 +759,6 @@ public sealed class FileModel
     /// registrations compare for EC-EXTERNAL-FILE-MISMATCH (§2023:14.8.4.4). Built by <c>FileEntryIdentity.Of</c> at the end of the
     /// bind (<c>BackendAnswers</c>), over the finished entry; null for a file that is not EXTERNAL.</summary>
     public string? SelectFingerprint { get; set; }
-
-    /// <summary>For a per-object instance or factory file (M2-OO-1i; §2023:9.3.9): the name of the emitted object field holding this
-    /// connector's per-object minted key (<c>__fkey_&lt;name&gt;</c>). One connector per object instance
-    /// (ISO §2023:9.3.1; its implicit CLOSE when the object is deleted is §2023:9.1.4), so the runtime key is minted per object rather than a
-    /// static literal. Null for every program / EXTERNAL / SD file, whose connector key IS the static
-    /// qualified <see cref="CobolName"/>; <c>EmitText.FileKeyExpr</c> selects between the two.</summary>
-    public string? InstanceKeyField { get; set; }
 
     /// <summary>True when this file is described by an SD (sort-merge file description, ISO §2023:13.4.6): it has no
     /// host storage — only SORT/MERGE/RELEASE/RETURN may reference it (SR3/SR4); its runtime store is the
