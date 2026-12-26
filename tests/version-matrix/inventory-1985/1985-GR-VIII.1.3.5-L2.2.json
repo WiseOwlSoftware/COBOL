@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VIII.1.3.5-L2.2",
  "rule-digest": "41629fa3352f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitNotPhrase; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitNotPhrase; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase",
  "test-ref": "conformance:cases/9.1.14-Invalid-key-condition/l1_delete_invalid_key_transfer",
  "notes": "§1985:VIII.1.3.5 GRL2.2: (the listed I-O status or invalid key items) Observed at --std 85: NOT INVALID KEY ran after success and was followed by the next statement; GO TO in it was obeyed. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-9.1.14-L2.2).",
  "next": {

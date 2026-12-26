@@ -98,5 +98,5 @@ public sealed class CheckedConditionTests
     [Theory]
     [MemberData(nameof(Conditions))]
     public void EveryCondition_HasAStatementGuard(CheckedCondition condition) =>
-        Assert.Contains(EcEmitter.Gates, row => row.Gate == condition);
+        Assert.Contains(EcCheckingEmitter.Gates, row => row.Gate == condition);
 }

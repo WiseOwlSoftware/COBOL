@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.26.3-25",
  "rule-digest": "ec923181538b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.EmitUseHook; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#OpenCloseEmitter.EmitOpen",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.EmitUseHook; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#OpenCloseEmitter.EmitOpen",
  "test-ref": "conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_unsuccessful_order; conformance:cases/14.8.26@2002-OPEN-STATEMENT/2002-GR-14_8_26_3-25; conformance:cases/14.9.33-RESUME/pb4546_resume_next_statement",
  "notes": "Arms: a) and b) before c): the USE procedure prints the status (35, 41) and EXCEPTION-STATUS EC-I-O-PERMANENT-ERROR / LOGIC-ERROR; c) with a format 1 USE (2002-GR-14_8_26_3-25 USE STATUS 35) and an EC-format USE; physical file not affected: G1=AAAA G2=BBBB after the refused OPEN OUTPUT, F stays absent (second OPEN 35)."
 }

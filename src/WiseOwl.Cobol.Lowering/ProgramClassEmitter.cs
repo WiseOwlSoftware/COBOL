@@ -223,10 +223,10 @@ internal sealed class ProgramClassEmitter
             // the declaratives of the ACTIVATION that is executing (kb/Work PB367b; the activation boundary in
             // ProgramTable installs it). A unit with no F3 machinery emits nothing and takes the interface
             // default's "no qualifying declarative", which is what keeps the zero-scaffolding invariant.
-            if (_owner.Current.Ec.UnitHasDispatchFunnel)
+            if (_owner.Current.Raises.UnitHasDispatchFunnel)
             {
                 var str = new PrimitiveType(Primitive.String);
-                var select = _owner.Current.Ec.EcDispatchNode(b, self, b.Load(b.ParamAt(0, "__ec", str)), b.Constant(str, ""));
+                var select = _owner.Current.Raises.EcDispatchNode(b, self, b.Load(b.ParamAt(0, "__ec", str)), b.Constant(str, ""));
                 members.Add(b.Stamp(new MethodDecl("NonfatalDispatch", [b.Stamp(new ParameterDecl("__ec", str, Nullability.Oblivious, null))], new PrimitiveType(Primitive.Int32),
                     Nullability.Oblivious, false, Visibility.Private, b.Block(b.Return(select)), [], (RuntimeType)RuntimeRefs.Types.INonfatalSelector)));
             }
@@ -409,7 +409,7 @@ internal sealed class ProgramClassEmitter
         // Every declarative this selector can run is a GLOBAL one (globalOnly). A RESUME written in it is
         // refused (§2023:14.9.33.3 SR2), and a RESUME in a procedure it PERFORMs is executed "within the scope of
         // execution of a global declarative", which ISO §2023:14.9.33.4 GR1 makes "the equivalent of the execution
-        // of a CONTINUE statement" — EcEmitter.EmitResume renders that as a no-op while this program's
+        // of a CONTINUE statement" — RaiseStatementEmitter.EmitResume renders that as a no-op while this program's
         // __useActive[global ids] is set, so the action is never produced. That is the rule's REALIZATION; it
         // is not this call site's decision, and a declarative's action is not "discarded by GR1" (the raiser
         // is not what GR1 is about). __IoCheck's LOCAL

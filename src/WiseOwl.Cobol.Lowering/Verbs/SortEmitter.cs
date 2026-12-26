@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// table's current occurrences in place with a typed comparer (<c>SortEmitter.Table.cs</c>, DESIGN §8.2).
 /// </summary>
 internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, DispatchState dispatch,
-    SequentialIoEmitter seqIo, MoveEmitter move, NumericStoreEmitter numericStore, EcEmitter ec, IStatementSink statements, DebugTriggerEmitter debug)
+    SequentialIoEmitter seqIo, MoveEmitter move, NumericStoreEmitter numericStore, EcState ecState, IStatementSink statements, DebugTriggerEmitter debug)
 {
     private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -49,13 +49,13 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         // §2023:14.9.40.4 GR17: "If a USE procedure invoked while a format 1 SORT statement is active does
         // not complete normally, the SORT statement is terminated." The body registers, first, the statement as the
         // run unit's active format 1 SORT, with this scope's declaratives (null when it has no EC-model one —
-        // EcEmitter.SortUseScope); every declarative's __RunUse asks the question once it has finished
+        // HasEcModelDeclaratives); every declarative's __RunUse asks the question once it has finished
         // (CobolSort.AfterUseProcedure) and this statement's catch lands the termination — whatever invoked the
         // procedure: an implicit transfer, a statement of the INPUT or OUTPUT PROCEDURE (which runs in a nested dispatch
         // no raise site can jump out of), a program CALLed or a method INVOKEd from the range — whose declarative, or a
         // containing program's GLOBAL one, may be the one that does not complete normally whatever this scope declares —
         // or another USE procedure running within any of them. So EVERY format 1 SORT registers and lands.
-        bool ownDeclaratives = ec.SortUseScope is not null;
+        bool ownDeclaratives = HasEcModelDeclaratives;
         var init = b.Commented(Init(so.File, so.Keys, so.Collating),
             $"SORT {so.File.DisplayName} (ISO §2023:14.9.40.4; the keys, and BOTH GR5 sequences snapshotted — §2023:14.6.6 GR5)");
         var body = b.Block(Phases());
@@ -128,11 +128,17 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     private ImmutableArray<EmitStmt> DebugCause(string cause, int line, PcRange performed) =>
         dispatch.DebugCauseNodes(ctx.Element, B, ctx.Tree?.Self, cause, line, performed);
 
-    /// <summary>The declaratives a format 1 SORT registers for §2023:14.9.40.4 GR17 (<c>EcEmitter.SortUseScope</c>): the unit's USE re-entrancy guards
+    /// <summary>Does this scope register its own declaratives with a format 1 SORT for §2023:14.9.40.4 GR17: exactly when its <c>__RunUse</c> asks <c>CobolSort.AfterUseProcedure</c> — the
+    /// EC-model form over at least one DECLARATIVE id (<c>DeclarativeDispatchEmitter.EmitUseMachinery</c>). Without an EC-model declarative no USE procedure of THIS scope can return having
+    /// completed not normally (RESUME and the fatal-in-scope mark are EC-model facts, and EXIT PROGRAM, GOBACK and STOP unwind through the SORT statement's <c>finally</c>, which ends it), so the
+    /// SORT has no own action to land — but it still registers, because another element's USE procedure can terminate it.</summary>
+    private bool HasEcModelDeclaratives => ecState.Active && ctx.Element.DeclCount > 0;
+
+    /// <summary>The declaratives a format 1 SORT registers for §2023:14.9.40.4 GR17 (<see cref="HasEcModelDeclaratives"/>): the unit's USE re-entrancy guards
     /// (<see cref="DispatchState.UseGuards"/>), or null when the scope has no EC-model declarative.</summary>
     private EmitExpr UseScope(EmitBuilder b)
     {
-        if (ec.SortUseScope is null) return b.Constant(Obj, null);
+        if (!HasEcModelDeclaratives) return b.Constant(Obj, null);
         return b.Convert(dispatch.UseGuards(b, Tree.Self), Obj, ConversionKind.Reference);
     }
 
@@ -212,7 +218,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     /// checking off nothing is raised, so the checking-off output carries no test at all).</summary>
     private ImmutableArray<EmitStmt> EmitFilesNotOpen(FileModel sd, IReadOnlyList<FileModel> files)
     {
-        if (!ec.EnabledHere("EC-SORT-MERGE-FILE-OPEN")) return [];
+        if (!ecState.Checks("EC-SORT-MERGE-FILE-OPEN")) return [];
         var tests = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var file in files)
             tests.Add(B.Commented(B.Do(B.Call(RuntimeRefs.CobolSort.FileNotOpen, null, Key(sd), Key(file))),
@@ -267,7 +273,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             // procedure every USING file is closed already and no GIVING file is open yet. A key whose content is not valid ends the
             // merge at the same point (§2023:14.6.13.2 GR2, GR3) and leaves the same files open, so they are closed the same way.
             var merge = b.Commented(b.Do(b.Call(RuntimeRefs.CobolSort.Merge, null, Key(mg.File))), "the keys and the GR5 sequences are Init's; GR6's sequence test");
-            if (closeAfterOutputProcedure && mg.Using.Count > 0 && MergeConditions.Any(name => ec.EnabledHere(name)))
+            if (closeAfterOutputProcedure && mg.Using.Count > 0 && MergeConditions.Any(name => ecState.Checks(name)))
             {
                 var closeAll = b.Block([.. mg.Using.Select(seqIo.OpenClose.EmitImplicitClose), b.Rethrow()]);
                 phases.Add(b.Commented(b.Try(b.Block(merge), [b.Catch(RuntimeRefs.Types.CobolFatalException, null, null, closeAll)]),
@@ -755,7 +761,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         Local? used = !successArm && RuleFor(tx.Merge, io, ctx.Data.DialectLevel).NeedsCompletion
             ? B.NewLocal(ctx.Names.Next(NameStems.SortUsed), Flag) : null;
         var use = seqIo.EmitUseHook(file, "SORT/MERGE", out var hook, atEndHandled: atEndHandled, notNormalLabel: tx.EndLabel,
-            sortMergeTransfer: true, verbDisposes: EcEmitter.SortMergeDisposesFatalConditions(ctx.Data.DialectLevel), useCompleted: used, successArm: successArm);
+            sortMergeTransfer: true, verbDisposes: EcCheckingEmitter.SortMergeDisposesFatalConditions(ctx.Data.DialectLevel), useCompleted: used, successArm: successArm);
         tx.Terminable |= hook.Terminable;
         transferHook = new TransferHook(used, hook.Uncovered);
         return use;
@@ -782,7 +788,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     /// WRITE chains it as the <c>else</c> arm of its unsuccessful-status test.</summary>
     private Block? SuccessfulTransferHook(FileModel file, Func<EmitExpr> status, TransferIo io, Transfer tx)
     {
-        if (!ec.IoChecksFor(file).Any) return null;
+        if (!ecState.IoChecksFor(file).Any) return null;
         var b = B;
         return b.Block(b.If(IoStatusClass.Warning(b, status), b.Block(EmitTransferUse(file, io, tx, out _, successArm: true))));
     }

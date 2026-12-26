@@ -180,7 +180,7 @@ public static partial class DiagnosticCatalog
     /// RAISEs and no TURN directive. "Provably" is exact here: checking is lexical (§2023:7.3.25.4 GR6; an exception-checking
     /// PERFORM's WHEN phrase is an implicit TURN over imperative-statement-1, §2023:14.9.28.4 GR14), so the enablement the
     /// binder folds at the statement is the one the generated code obeys — the advisory and
-    /// <c>EcEmitter.EmitRaise</c>'s nothing-emitted arm read the SAME <c>BoundRaise.Enabled</c>. A FATAL name with
+    /// <c>RaiseStatementEmitter.EmitRaise</c>'s nothing-emitted arm read the SAME <c>BoundRaise.Enabled</c>. A FATAL name with
     /// checking off is not advised: it terminates the run unit (the §2023:14.6.13.1.3 GR8 implementor arm),
     /// which no reader misses.</summary>
     public static readonly DiagnosticDescriptor RaiseCheckingNotEnabled = new(

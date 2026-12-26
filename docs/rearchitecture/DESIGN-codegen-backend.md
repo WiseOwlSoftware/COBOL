@@ -59,7 +59,7 @@ works over *parse* contexts (not the bound tree), so it stays a switch, and no e
 
 ### 1.3 The lowering's collaborators
 Emission lives on real collaborators — `ProgramEmitter` (run-unit orchestration) → `UnitEmitters` (the per-unit
-composition root) → `DispatchEmitter`/`StatementEmitter` + the `Verbs/*Emitter` set + `EcEmitter` + the `DataDivision/`
+composition root) → `DispatchEmitter`/`StatementEmitter` + the `Verbs/*Emitter` set + the exception emitters (`ConditionRaiseEmitter`, `EcCheckingEmitter`, `DeclarativeDispatchEmitter`) + the `DataDivision/`
 emitters — over an immutable `EmitContext`. Binding is a real phase boundary: `CompilationGroupBinder.Bind` runs the bind passes
 (collect units, bind interface/class/program data, validate overrides, bind bodies, build the UDF table, bind
 procedures, compute the EC gate, qualify file connectors) and returns an immutable `BoundCompilation`; the lowering
