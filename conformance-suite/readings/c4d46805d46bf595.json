@@ -13,7 +13,7 @@
   {"test": "SR-7_2_4_3-3", "test-digest": "fdf3e63873987819", "shows": ["beside-a-word"], "how": "read", "reader": "opus"},
   {"test": "copy-empty-pseudo-text-1", "test-digest": "de41c81895433634", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "copy-operand-of-a-separator-comma", "test-digest": "a4fca3e2e853a076", "shows": ["comma"], "how": "read", "reader": "opus"},
-  {"test": "copy-second-pseudo-text-1-without-a-text-word", "test-digest": "f4ea0d90ebad2e5b", "shows": ["later-pair"], "how": "read", "reader": "opus"},
+  {"test": "copy-second-pseudo-text-1-without-a-text-word", "test-digest": "f4ea0d90ebad2e5b", "shows": ["one", "later-pair"], "how": "read", "reader": "opus"},
   {"test": "copy_replacing_matching_items", "test-digest": "d9328f6d5a11535c", "shows": ["beside-a-word"], "how": "read", "reader": "opus"},
   {"test": "copy_replacing_without_a_directive", "test-digest": "b789d8d0d07ddfe3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-copy-debugging-line-no-mode", "test-digest": "000017572f332c33", "shows": [], "how": "read", "reader": "opus"},

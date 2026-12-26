@@ -8,7 +8,7 @@
  "pairs": [
   {"test": "2002-GR-9_1_14-2-2", "test-digest": "6a5f0c2b4f2ca755", "shows": ["io", "locks"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_14-3", "test-digest": "0c8bdd68b765a110", "shows": ["input"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-14_9_26_3-2", "test-digest": "ca7e84d66e77e3f8", "shows": ["output"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_26_3-2", "test-digest": "ca7e84d66e77e3f8", "shows": ["input", "io", "extend", "output"], "how": "read", "reader": "opus"},
   {"test": "pb321_table19_open_arbitration", "test-digest": "3dd4686176ca71f9", "shows": ["input"], "how": "read", "reader": "opus"},
   {"test": "pb740_clauseless_share_2023", "test-digest": "144b01fdb952cab2", "shows": ["input", "extend"], "how": "read", "reader": "opus"},
   {"test": "pb771_keyed_file_lock_2002", "test-digest": "0e727ac0383866b6", "shows": ["io", "extend"], "how": "read", "reader": "opus"},

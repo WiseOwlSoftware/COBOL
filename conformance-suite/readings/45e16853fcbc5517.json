@@ -62,7 +62,7 @@
   {"test": "locale_with_the_same_external_locale_name", "test-digest": "6ab971444a59f629", "shows": ["locale-identification-same"], "how": "read", "reader": "opus"},
   {"test": "pb1418-function-arg-picture-mismatch", "test-digest": "699c74425709aaee", "shows": ["picture", "function"], "how": "read", "reader": "opus"},
   {"test": "pb1418_function_arg_picture_match", "test-digest": "3be27a061d5b1593", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb165_dynamic_call_description_check", "test-digest": "f8bc25708e333010", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "pb165_dynamic_call_description_check", "test-digest": "f8bc25708e333010", "shows": ["other-program"], "how": "read", "reader": "opus"},
   {"test": "pb165_repository_prototype_description_check", "test-digest": "066f71ad35596304", "shows": [], "how": "read", "reader": "opus"},
   {"test": "repository-parameter-of-a-named-locale", "test-digest": "762e3e7814cb7e28", "shows": ["locale-name"], "how": "read", "reader": "opus"},
   {"test": "repository-parameter-of-another-external-locale", "test-digest": "96cfb33d2378d9d2", "shows": ["locale-identification", "locale-literal-differs"], "how": "read", "reader": "opus"},

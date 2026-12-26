@@ -13,4 +13,4 @@
   {"test": "lengths_of_bits_and_of_a_type", "test-digest": "c93c852a4c5da011", "shows": ["lit", "type", "item"], "how": "read", "reader": "opus"},
   {"test": "pb7277_length_receiving_odo_outside", "test-digest": "401526fe3098046b", "shows": ["based", "type"], "how": "read", "reader": "opus"},
   {"test": "suite14_byte_length_arguments_and_groups", "test-digest": "24ee910e39e2ab22", "shows": ["lit", "based", "type", "item"], "how": "read", "reader": "opus"},
-  {"test": "table_length_functions_by_class", "test-digest": "5d1715084adc6524", "shows": ["item-of-each-class"], "how": "read", "reader": "opus"}]}
+  {"test": "table_length_functions_by_class", "test-digest": "5d1715084adc6524", "shows": ["item", "item-of-each-class"], "how": "read", "reader": "opus"}]}

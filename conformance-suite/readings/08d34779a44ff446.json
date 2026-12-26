@@ -5,4 +5,4 @@
   {"id": "one-of-several-open", "text": "any of the other file-names: the area stays available while one of the others is open and another is not", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_6_3-7", "test-digest": "ae937810e18edb8b", "shows": ["available"], "how": "read", "reader": "opus"},
-  {"test": "GR-14_9_6_4-7", "test-digest": "c3e7f7513e2ec529", "shows": ["one-of-several-open"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_9_6_4-7", "test-digest": "c3e7f7513e2ec529", "shows": ["available", "one-of-several-open"], "how": "read", "reader": "opus"}]}
