@@ -437,9 +437,9 @@ image-carried formal see the record's own sign.
 
 **THE ARGUMENT EXPRESSION IS EVALUATED FOR THE FORMAL'S DESCRIPTION.** The same COMPUTE has a
 *sending operand* — the argument — and a *resultant* — the record of the formal's description — so an arithmetic-expression
-argument is rendered as the final transfer into that resultant, not receiver-less. `CallEmitter.ArgText`'s computed-operand
-arm and `OoEmitter.FormalValue` (the INVOKE twin) build the expression's `ReceiverContext` with `ReceiverContext.Of(formal
-PICTURE, …, Truncation, …)` — the one derivation the arithmetic statements use for their resultants — and render with
+argument is rendered as the final transfer into that resultant, not receiver-less. The CALL and
+function lane and the INVOKE lane take the expression's `ReceiverContext` from `ParameterRecord.ComputeResultant` (`ReceiverContext.Of(formal
+PICTURE, …, Truncation, …)`) — the one derivation the arithmetic statements use for their resultants — and render with
 `outermost: true`: a quotient lands at the formal's fraction digits (`CALL … AS NESTED USING BY VALUE 1 / 3` into a
 `PIC S9(5)V9(20)` formal is 0.33333333333333333333, not the receiver-less 6-digit working scale's 0.333333), a nested
 product past the `Int128` carrier is rounded once at the formal's scale, and an expression into a
@@ -474,7 +474,7 @@ GR9's second branch (and every BY VALUE crossing is GR10's) with no `BoundCallAr
 program a CALL by data-name reaches is known only at run time. So the ACTIVATED unit registers, for each
 numeric formal and whatever its checking state, its profile and its CLR carrier (`BoundaryItem.Num` +
 `BoundaryItem.Landing`, a stateless `CarrierLanding<T>.Instance` with `T` the formal's `PicInfo.Carrier`, chosen by
-the same `CallEmitter.NumericLandingPic` the compile-time landing asks); a site that held no signature
+the same `ParameterRecord.FillOf` the compile-time landing asks); a site that held no signature
 (`BoundCallProgram.CalleeSignatureKnown` false) and passes an argument BY CONTENT or BY VALUE, or that describes its
 operands (below), states its program-specifiers (the empty array when it writes none) and its EC-SIZE-TRUNCATION state
 (`siteSizeTruncationChecking:`); and `ProgramTable.CallProgram`, once the program is located and its arguments
@@ -488,15 +488,17 @@ both, so no lane can answer differently.
 formal that is neither numeric nor *"of class index, object, or pointer"* by *"otherwise, a MOVE statement"*: a
 JUSTIFIED formal right-justifies, an edited one edits (§2023:14.9.25.4 GR6), a signed numeric argument loses its
 operational sign and a binary one is converted to digits (GR6 a)), a boolean formal fills with boolean zeros
-(§2023:14.6.8.6), and a GROUP argument is GR4's unedited, unconverted group move. ONE test says which formals take it
-(`CallEmitter.IsMovedFormal`: an elementary — or bit / national group — formal of a category that is not numeric,
+(§2023:14.6.8.6), and a GROUP argument is GR4's unedited, unconverted group move. ONE test says which statement fills a formal's record
+(`ParameterRecord.FillOf`; the MOVE's formals: an elementary — or bit / national group — formal of a category that is not numeric,
 not slot-carried and not ANY LENGTH, whose record is the argument itself; a group formal's GR4 move is its text
 adapter's character copy), and ONE receiving half fills it (`ElementaryMoveConverter.CharacterStore`, which the MOVE statement's
 `Convert` also stores through, plus `ReceivingStore.GroupMoveCharacters` for GR4, the one group-move rule the MOVE statement's group-to-elementary store states):
 - *The activating element knows the formal* (`BoundCallArg.Formal` — a NESTED or GR10 a) CALL, a function, the
   typed INVOKE): it performs the MOVE itself, `MovedRecordBuilder.RecordValue` over the argument operand, and the record
-  crosses as a character cell with no numeric description (`CallEmitter.MovedArgText`). The INVOKE lane reaches the
-  same `RecordValue` for a literal, a figurative constant and a group argument.
+  crosses as a character cell with no numeric description. The CALL, function and INVOKE lanes ask ONE value,
+  `ParameterRecord.Moved` (a plain group's sending image `ParameterRecord.GroupMoveSender`, a function pointer's SET
+  `ParameterRecord.SetAddress`), over one description of the argument (`ArgumentSender`): the CALL lane wraps it in a `CobolArg`,
+  the INVOKE lane in the cell the method's signature takes.
 - *It does not* (the run-time-located lanes above, which include a program defined LATER in the same compilation
   group — §2023:12.3.8.4 GR10a takes the details only from a definition *"specified previously"*): the activating
   element states the SENDING half of the MOVE for each BY CONTENT argument (`CobolArg.Sending`, a `MoveSending`
@@ -1002,7 +1004,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   prototyped program, a method, a function — allocates "a data item with the same description and the same number
   of bytes as the formal parameter, where the maximum length is used if the formal parameter is described as a
   variable-occurrence data item" and MOVEs the argument into it; §2023:8.3.3.6.4 GR2 repeats the figurative to that
-  record's character positions. ONE helper, `CallArgumentNodes.FigurativeArgument`, renders the value for all three
+  record's character positions. ONE helper, `ParameterRecord.Fill`, renders the value for all three
   lanes (CALL and function through `ArgText`; INVOKE through `BoundInvokeArg.ContentFill`), at
   `FigurativeFillWidth` = the formal's text-crossing window (`BoundaryImageWidth`): an elementary non-numeric
   item's positions, an alphanumeric group's record image (an OCCURS DEPENDING group at its MAXIMUM, per GR9 — no

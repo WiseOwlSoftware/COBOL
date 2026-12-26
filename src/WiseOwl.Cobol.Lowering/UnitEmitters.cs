@@ -32,6 +32,8 @@ internal sealed class UnitEmitters
     public MoveEmitter Move { get; }
     /// <summary>The §2023:14.2.3 GR9 record a MOVE fills at the activation boundary.</summary>
     public MovedRecordBuilder Records { get; }
+    /// <summary>The record of a known formal parameter, which the activating element fills.</summary>
+    public ParameterRecord ParameterRecord { get; }
     public EcEmitter Ec { get; }
     /// <summary>The one store of an arithmetic value into a receiver, which the arithmetic statements and every verb that stores a count or a length call.</summary>
     public NumericStoreEmitter NumericStore { get; }
@@ -106,6 +108,7 @@ internal sealed class UnitEmitters
         Converter = new ElementaryMoveConverter(Ctx, Num);
         Move = new MoveEmitter(Ctx, Num, Places, Brackets, Debug, Converter);
         Records = new MovedRecordBuilder(Converter);
+        ParameterRecord = new ParameterRecord(Ctx, Num, ecState, Records, Ptr);
         NumericStore = new NumericStoreEmitter(Ctx, Num, ecState);
         SizeErrorScope = new SizeErrorScope(Ctx, ecState, Ec, Brackets, Debug, Statements);
         Arith = new ArithmeticEmitter(Ctx, Num, NumericStore, SizeErrorScope, Brackets);
@@ -131,7 +134,7 @@ internal sealed class UnitEmitters
         ControlFlow = new ControlFlowEmitter(Ctx, Num, Cond, dispatchState, Set, Brackets, Statements, Debug, Ec);
         ExceptionPerform = new ExceptionPerformEmitter(Ctx, dispatchState, Statements);
         Search = new SearchEmitter(Ctx, Cond, Set, Brackets, Statements, Debug, Ec, dispatchState);   // SEARCH with EC-RANGE checking and no AT END dispatches through the one EcEmitter selection (CA36)
-        Call = new CallEmitter(Ctx, Places, Num, ecState, Ec, Move, Records, dispatchState, Ptr, Brackets, Statements, Debug);
+        Call = new CallEmitter(Ctx, Places, Num, ecState, Ec, Move, Records, ParameterRecord, dispatchState, Ptr, Brackets, Statements, Debug);
         Transactions = new TransactionEmitter(Ctx, Places, SeqIo, Call);   // APPLY COMMIT, COMMIT, ROLLBACK; an item's area is the activation boundary's
         ReportSection = new ReportSectionEmitter(Ctx, Num, Places, Converter, Cond, ecState, Call);   // the REPORT SECTION's engines, over the activation boundary's image pair
         ScreenSection = new ScreenSectionEmitter(Ctx, Num, Cond, NumericStore, ecState);   // the SCREEN SECTION's engines and the methods they call back
