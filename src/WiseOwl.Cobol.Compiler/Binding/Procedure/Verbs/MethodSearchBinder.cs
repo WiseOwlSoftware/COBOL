@@ -163,14 +163,14 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
     /// <summary><paramref name="invoke"/>, bound to <paramref name="m"/>, with what it tells the class of the object
     /// (<see cref="WiseOwl.Cobol.Runtime.MethodInvocation"/>): how each argument meets its parameter in <paramref name="m"/> and in a method whose parameter is of the other kind, and the
     /// returning item. An invocation that does not match <paramref name="m"/> is made all the same when a method of another class can match it, and carries why;
-    /// one that no method can match stays as it is, and raises EC-OO-METHOD here (<see cref="BoundInvoke.NoMatch"/>).</summary>
+    /// one that no method can match, as one whose returning item no SET and no MOVE transfers, stays as it is, and raises EC-OO-METHOD here (<see cref="BoundInvoke.NoMatch"/>).</summary>
     private BoundInvoke WithInvocation(BoundInvoke invoke, OoMethodSymbol m, int written)
     {
         if (!m.TakesInvocation) return invoke;
         var args = invoke.Args ?? [];
         if (invoke.NoMatch is not null
             && (!ResolvedByObject || args.Any(a => a.NoMatch is not null && a.OfOtherKind is MethodMatch.None)
-                || invoke.InvocationNoMatch is not null && !(m.ReturningVaries && invoke.Returning is not null
+                || invoke.InvocationNoMatch is not null && !(m.ReturningVaries && invoke.Returning is { } wanted && host.ArgumentVerdicts.UntransferableReturning(m.Binding!.Returning!, wanted) is null
                     && ParameterConformance.ArgumentCountConforms(m.Binding!.Formals, written, f => f.Optional)))) return invoke;
         string kinds = m.ParameterKinds;
         string Met(char kind) => string.Concat(args.Select((a, i) => Verdict(kinds[i] is WiseOwl.Cobol.Runtime.MethodInvocation.OnlyKind || kinds[i] == kind

@@ -82,6 +82,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
             var fpF = a.Formal.Pic!;
             NumX fv = a.Source is { } lsrc ? num.AsNum(new BoundFieldOperand(lsrc), ReceiverContext.None)
                 : a.ContentExpr is { } fex ? ComputedFor(fex, fpF)
+                : a.StringLiteral is { } text ? num.AsNum(text, ReceiverContext.None)   // no COMPUTE takes one, so it is met only when the conformance rules are not checked
                 : UnscaledLit(a.NumericLiteral!);
             var landed = new NumNodes(b).FloatResultantStore(fv, CobolRounding.Truncation, fpF.IsSingle, ecState.SizeTruncationChecking,
                 FloatUnderflow.IsSizeError(ctx, fpF, phrase: false));

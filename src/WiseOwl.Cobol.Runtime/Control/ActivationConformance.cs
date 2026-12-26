@@ -46,7 +46,7 @@ internal static class ActivationConformance
         if (mismatchChecked && n.Formals is { } formals)
             for (int i = 0; i < args.Length && i < formals.Length; i++)
                 if (!args[i].Carrier.IsNull
-                    && args[i].Item.ArgumentViolation(args[i].Mode, formals[i], specifiedProgram) is { } why)
+                    && Sent(args[i]).ArgumentViolation(args[i].Mode, formals[i], specifiedProgram) is { } why)
                     throw new CobolCallException(
                         $"{Activated(n)}: argument {i + 1} ({args[i].Item.Describe()}, {args[i].Mode.ToString().ToUpperInvariant()}) "
                         + $"and the corresponding formal parameter ({formals[i].Describe()}) do not conform: {why} — "
@@ -84,6 +84,12 @@ internal static class ActivationConformance
             ? LandArguments(args, landings, specifiedProgram, siteSizeTruncationChecking)
             : args;
     }
+
+    /// <summary>What <paramref name="arg"/> states of itself: an argument passed by content or by value as the sending operand it is now that it has its
+    /// value (<see cref="ActivationClauses.SentAddress"/>).</summary>
+    private static BoundaryItem Sent(in CobolArg arg) =>
+        arg.Mode is not CobolPassMode.Reference && arg.Item is { Description: { } description } item
+            ? item with { Description = ActivationClauses.SentAddress(description, arg.Carrier) } : arg.Item;
 
     /// <summary>What a refusal says was activated: the CALL of a program, or the function a function-identifier references.</summary>
     private static string Activated(ProgramNode n) => $"{(n.IsFunction ? "FUNCTION" : "CALL")} '{n.Name}'";

@@ -176,13 +176,8 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
                 _formal.DisplayName, awhy);
             return null;
         }
-        return new BoundInvokeArg(_formal, null, null, null, WriteBack: false, ByContent: true)
-        {
-            Address = ao,
-            ByName = host.ArgumentVerdicts.OfAnotherSignature(new BoundCallArg(addressMode, null, null) { Address = ao }, _byValue),
-            MatchesExactly = addressMode is CobolPassMode.Reference || host.ArgumentVerdicts.SameDescription(oof,
-                new BoundCallArg(addressMode, null, null) { Address = ao }),
-        };
+        return Located(new BoundInvokeArg(_formal, null, null, null, WriteBack: false, ByContent: true) { Address = ao },
+            host.ArgumentVerdicts.AddressArgumentVerdict(oof, new BoundCallArg(addressMode, null, null) { Address = ao }), ao.Written);
     }
 
     private BoundInvokeArg? BindSelf()
@@ -669,16 +664,16 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
                 // numeric formal — ZERO arrived above as the numeric literal 0; rule 2d / §2023:14.8.2.2 SR2 ask the
                 // MOVE) and crosses on its own fill channel, which §2023:14.2.3 GR9 sizes at the method's formal
                 // (ParameterRecord.Fill).
-                var fillVerdict = host.ArgumentVerdicts.ContentArgumentVerdict(oof, LiteralArg(_literal2));
+                // §2023:14.8.2.3.3 rule 2 d)'s MOVE also carries §2023:14.9.25.3 SR5's edition rows — the CALL and function
+                // lanes ask them through the same method. A pair they decide is reported there.
+                var fillVerdict = host.Params.GateFigurativeEdition(_formal, _literal2, $"{verb} \"{methodName}\" argument")
+                    ? default : host.ArgumentVerdicts.ContentArgumentVerdict(oof, LiteralArg(_literal2));
                 if (fillVerdict.Refusal is { } fErr)
                 {
                     ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.FigurativeConstantArgumentFormal, verb, methodName,
                         literalText, _formal.DisplayName, fErr);
                     return null;
                 }
-                // §2023:14.8.2.3.3 rule 2 d)'s MOVE also carries §2023:14.9.25.3 SR5's edition rows — the CALL and function
-                // lanes ask them through the same method.
-                host.Params.GateFigurativeEdition(_formal, _literal2, $"{verb} \"{methodName}\" argument");
                 return Located(new BoundInvokeArg(_formal, null, null, null, WriteBack: false, ByContent: true)
                     { ContentFill = _literal2 }, fillVerdict, literalText);
             case BoundOperandError { IsUnbuilt: false }:

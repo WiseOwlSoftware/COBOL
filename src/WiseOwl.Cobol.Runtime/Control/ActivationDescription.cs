@@ -95,8 +95,8 @@ public static class ActivationCategory
     public const string MessageTag = "message-tag";
     /// <summary>Class and category numeric: the sending operand a COMPUTE takes (§2023:8.8.1.1; §2023:14.8.2.3.3 rule 2 a)).</summary>
     public const string Numeric = "numeric";
-    /// <summary>A figurative constant other than ZERO, or an ALL literal with a character that is not a boolean character
-    /// (a <see cref="ActivationShape.Literal"/>): an alphanumeric value whose category the receiving context chooses
+    /// <summary>A figurative constant or an ALL literal of which no fact is stated (a <see cref="ActivationShape.Literal"/>; <see cref="OfFigurative"/> adds a word for
+    /// each fact the MOVE rules read): an alphanumeric value whose category the receiving context chooses
     /// (§2023:8.3.3.6.4 GR1), which §2023:14.9.25.3 SR7 keeps out of a boolean receiver.</summary>
     public const string Figurative = "figurative";
     /// <summary>The figurative constant ZERO (a <see cref="ActivationShape.Literal"/>): a <see cref="Figurative"/> that is
@@ -111,30 +111,46 @@ public static class ActivationCategory
     /// §2023:14.9.25.3 SR5 keeps out of a numeric or numeric-edited receiver at every edition.</summary>
     public const string FigurativeSpace = "figurative-space";
 
-    /// <summary>The figurative categories, each paired with the §2023:14.9.25.3 sender it stands for — the ONE table both
-    /// directions read (<see cref="OfFigurative"/> when the compiler describes an argument, <see cref="FigurativeSenderOf"/>
-    /// when a relation asks the MOVE rules of it), so a figurative category cannot exist on one side only.</summary>
-    private static readonly (string Category, FigurativeSender Sender)[] FigurativeCategories =
+    /// <summary>What a figurative category says after <see cref="Figurative"/> for each fact of its §2023:14.9.25.3 sender, in the order the facts are
+    /// written — the ONE table both directions read (<see cref="OfFigurative"/> when the compiler describes an argument, <see cref="FigurativeSenderOf"/>
+    /// when a relation asks the MOVE rules of it), so a fact cannot exist on one side only.</summary>
+    private static readonly (string Suffix, FigurativeSender Fact)[] FigurativeFacts =
     [
-        (Figurative, FigurativeSender.Other),
-        (FigurativeZero, FigurativeSender.Zero),
-        (FigurativeSpace, FigurativeSender.Space),
-        (FigurativeBoolean, FigurativeSender.BooleanCharacters),
+        ("-zero", FigurativeSender.Zero),
+        ("-space", FigurativeSender.Space),
+        ("-boolean", FigurativeSender.BooleanCharacters),
+        ("-digits", FigurativeSender.Digits),
+        ("-string", FigurativeSender.MultiCharacter),
+        ("-accepted", FigurativeSender.RemovedMovesAccepted),
     ];
 
     /// <summary>The category of a figurative-constant or ALL-literal argument whose §2023:14.9.25.3 sender is
     /// <paramref name="sender"/>.</summary>
     public static string OfFigurative(FigurativeSender sender) =>
-        Array.Find(FigurativeCategories, p => p.Sender == sender).Category;
+        Figurative + string.Concat(FigurativeFacts.Where(f => sender.HasFlag(f.Fact)).Select(f => f.Suffix));
 
     /// <summary>The §2023:14.9.25.3 sender a figurative <paramref name="category"/> stands for, or null when the category is
     /// no figurative one.</summary>
     public static FigurativeSender? FigurativeSenderOf(string? category)
     {
-        foreach (var (c, s) in FigurativeCategories)
-            if (string.Equals(c, category, StringComparison.Ordinal)) return s;
-        return null;
+        if (category is null || !category.StartsWith(Figurative, StringComparison.Ordinal)) return null;
+        var rest = category.AsSpan(Figurative.Length);
+        var sender = FigurativeSender.Other;
+        foreach (var (suffix, fact) in FigurativeFacts)
+            if (rest.StartsWith(suffix, StringComparison.Ordinal))
+            {
+                sender |= fact;
+                rest = rest[suffix.Length..];
+            }
+        return rest.IsEmpty ? sender : null;
     }
+
+    /// <summary>How a refusal names a figurative argument.</summary>
+    internal static string Spelled(FigurativeSender sender) =>
+        sender.HasFlag(FigurativeSender.Zero) ? "the figurative constant ZERO"
+        : sender.HasFlag(FigurativeSender.Space) ? "the figurative constant SPACE"
+        : sender.HasFlag(FigurativeSender.BooleanCharacters) ? "an ALL literal of boolean characters"
+        : "a figurative constant or an ALL literal";
 }
 
 /// <summary>
@@ -392,10 +408,7 @@ public sealed record ActivationDescription
         ActivationShape.StrongGroup => $"a strongly-typed group of type {Category[(Category.IndexOf(':') + 1)..]}",
         ActivationShape.Literal => Category switch
         {
-            ActivationCategory.Figurative => "a figurative constant or an ALL literal",
-            ActivationCategory.FigurativeZero => "the figurative constant ZERO",
-            ActivationCategory.FigurativeSpace => "the figurative constant SPACE",
-            ActivationCategory.FigurativeBoolean => "an ALL literal of boolean characters",
+            _ when ActivationCategory.FigurativeSenderOf(Category) is { } sender => ActivationCategory.Spelled(sender),
             ActivationCategory.Alphanumeric => "an alphanumeric value",
             _ => $"a {Category} value",
         },

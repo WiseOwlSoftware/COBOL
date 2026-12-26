@@ -43,5 +43,7 @@ internal sealed class ProgramNode
     public bool ArgMismatchChecking;    // the ACTIVATED half of GR3d's enabled-in-both gate (TURN at PD entry)
     public BoundaryItem? Returning;     // §2023:14.8.3.1: the RETURNING item's registered description (one that states nothing included); null = the header has none
     public BoundaryItem[]? Formals;     // §2023:14.8.2: each formal's registered description, in order; null = none stated
+    public string? Signature;           // the identity of a function's signature, which a function-pointer's prototype states too
+                                        // (§2023:13.18.60.4 GR26; ProgramTable.FunctionSignatureMatches); null for a program
     public List<ProgramNode> Children = [];    // contained programs, source order (GR4 cancels in REVERSE)
 }

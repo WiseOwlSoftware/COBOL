@@ -52,7 +52,7 @@ internal static class CallStyle
         ["StorageImage", "Group", "Fill", "Numeric", "Unscaled", "Scale", "Real", "Approximate", "Computed", "NationalGroup", "DeEdit"];
 
     private static readonly ImmutableArray<string> RegisterOptions =
-        ["staticReset", "formalCount", "requiredCount", "argMismatchChecking", "returning", "formals", "isFunction", "externalizedName"];
+        ["staticReset", "formalCount", "requiredCount", "argMismatchChecking", "returning", "formals", "isFunction", "externalizedName", "signature"];
 
     /// <summary>The generic members whose C# call leaves the type argument to inference, by member identity (declaring type and member name): every emitter wrote the table accessor
     /// <c>CobolTable.At</c> and the omitted-formal guards <c>OmittedFormal.Ref</c> and <c>OmittedFormal.Carrier</c> without one (<c>CobolTable.At(table, i)</c>), since the argument is the

@@ -75,7 +75,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
         {
             { Program: { } program } => new BoundSetEntry([item], program.NameLiteral, program.NamePlace),
             // No receiver of the program's own: the store of the item states the signature to compare (§2023:14.9.39.4 GR14).
-            { Function: { } function } => new BoundSetFunctionAddress([item], function, ExpectedFormals: -1),
+            { Function: { } function } => new BoundSetFunctionAddress([item], function, Signature: null),
             _ => new BoundSetPointer([new BoundPointerReceiver(item, null)], null, ToNull: false, address.Data),
         });
         return new BoundFieldOperand(item);
@@ -195,8 +195,9 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
             // §2023:8.4.3.12.4 GR2 names the EXTERNALIZED function-name as the address's identity, and that is what
             // the run-unit registry holds a unit under (§2023:11.5.4 GR1's AS literal-1 when one is written; the
             // word otherwise) — so the operand carries the externalized spelling, never the source word.
+            var restriction = prototype.Signature?.Restriction;
             return new BoundFunctionAddress(prototype.Signature?.Externalized ?? word, null, wordWritten, [])
-                { Restriction = prototype.Signature is { } signature ? signature.Restriction : null };
+                { Restriction = restriction, Signature = restriction is null ? null : PrototypeSignatures.Identity(restriction) };
         }
         // identifier-1 in a format that references a temporary item (§2023:8.4.3.1.3 SR1): SR1's category screen is asked of
         // the item it references (§2023:8.4.3.2.1, §2023:8.4.3.4.4 GR1).

@@ -1841,9 +1841,9 @@ WiseOwl.Cobol.Runtime.ProgramTable.CallPointer(WiseOwl.Cobol.Runtime.ProgramPoin
 WiseOwl.Cobol.Runtime.ProgramTable.CallProgram(string! name, string? callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, string! notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false) -> void
 WiseOwl.Cobol.Runtime.ProgramTable.EntryOf(string! name, out bool notFound) -> WiseOwl.Cobol.Runtime.ProgramPointer
 WiseOwl.Cobol.Runtime.ProgramTable.FunctionAddressOf(string! name, out bool notFound) -> WiseOwl.Cobol.Runtime.FunctionPointer
-WiseOwl.Cobol.Runtime.ProgramTable.FunctionSignatureMatches(WiseOwl.Cobol.Runtime.FunctionPointer p, int expectedFormals) -> bool
+WiseOwl.Cobol.Runtime.ProgramTable.FunctionSignatureMatches(WiseOwl.Cobol.Runtime.FunctionPointer p, string? signature) -> bool
 WiseOwl.Cobol.Runtime.ProgramTable.ProgramTable(WiseOwl.Cobol.Runtime.RunUnit! owner) -> void
-WiseOwl.Cobol.Runtime.ProgramTable.Register(string! path, string! name, string? parentPath, bool initial, bool common, bool recursive, System.Func<WiseOwl.Cobol.Runtime.ICobolProgram?, WiseOwl.Cobol.Runtime.ICobolProgram!>! factory, System.Action? staticReset = null, int formalCount = -1, int requiredCount = 0, bool argMismatchChecking = false, bool isFunction = false, string? externalizedName = null, WiseOwl.Cobol.Runtime.BoundaryItem? returning = null, WiseOwl.Cobol.Runtime.BoundaryItem[]? formals = null) -> void
+WiseOwl.Cobol.Runtime.ProgramTable.Register(string! path, string! name, string? parentPath, bool initial, bool common, bool recursive, System.Func<WiseOwl.Cobol.Runtime.ICobolProgram?, WiseOwl.Cobol.Runtime.ICobolProgram!>! factory, System.Action? staticReset = null, int formalCount = -1, int requiredCount = 0, bool argMismatchChecking = false, bool isFunction = false, string? externalizedName = null, WiseOwl.Cobol.Runtime.BoundaryItem? returning = null, WiseOwl.Cobol.Runtime.BoundaryItem[]? formals = null, string? signature = null) -> void
 WiseOwl.Cobol.Runtime.ProgramTable.RegisterModule(string! registrar, string! runtimeVersion, int callAbi, System.Action! register) -> void
 WiseOwl.Cobol.Runtime.ProgramTable.RunMain(string! path) -> void
 WiseOwl.Cobol.Runtime.RandomSequence
@@ -3360,8 +3360,8 @@ static WiseOwl.Cobol.Runtime.ProgramRegistry.EntryOf(string! name, out bool notF
 static WiseOwl.Cobol.Runtime.ProgramRegistry.EntryOfArgument(string! name, bool checkNotFound) -> WiseOwl.Cobol.Runtime.ProgramPointer
 static WiseOwl.Cobol.Runtime.ProgramRegistry.EntryOfOperand(string! name, bool checkNotFound) -> WiseOwl.Cobol.Runtime.ProgramPointer
 static WiseOwl.Cobol.Runtime.ProgramRegistry.FunctionAddressOf(string! name, out bool notFound) -> WiseOwl.Cobol.Runtime.FunctionPointer
-static WiseOwl.Cobol.Runtime.ProgramRegistry.FunctionSignatureMatches(WiseOwl.Cobol.Runtime.FunctionPointer p, int expectedFormals) -> bool
-static WiseOwl.Cobol.Runtime.ProgramRegistry.Register(string! path, string! name, string? parentPath, bool initial, bool common, bool recursive, System.Func<WiseOwl.Cobol.Runtime.ICobolProgram?, WiseOwl.Cobol.Runtime.ICobolProgram!>! factory, System.Action? staticReset = null, int formalCount = -1, int requiredCount = 0, bool argMismatchChecking = false, bool isFunction = false, string? externalizedName = null, WiseOwl.Cobol.Runtime.BoundaryItem? returning = null, WiseOwl.Cobol.Runtime.BoundaryItem[]? formals = null) -> void
+static WiseOwl.Cobol.Runtime.ProgramRegistry.FunctionSignatureMatches(WiseOwl.Cobol.Runtime.FunctionPointer p, string? signature) -> bool
+static WiseOwl.Cobol.Runtime.ProgramRegistry.Register(string! path, string! name, string? parentPath, bool initial, bool common, bool recursive, System.Func<WiseOwl.Cobol.Runtime.ICobolProgram?, WiseOwl.Cobol.Runtime.ICobolProgram!>! factory, System.Action? staticReset = null, int formalCount = -1, int requiredCount = 0, bool argMismatchChecking = false, bool isFunction = false, string? externalizedName = null, WiseOwl.Cobol.Runtime.BoundaryItem? returning = null, WiseOwl.Cobol.Runtime.BoundaryItem[]? formals = null, string? signature = null) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.RegisterModule(string! registrar, string! runtimeVersion, int callAbi, System.Action! register) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.Reset() -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.RunMain(string! path) -> void

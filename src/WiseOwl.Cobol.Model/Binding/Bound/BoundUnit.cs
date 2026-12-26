@@ -72,6 +72,10 @@ internal sealed class BoundUnit
     /// transcribes it and never encodes one.</summary>
     public RepositoryRecord? Record;
 
+    /// <summary>The identity of a FUNCTION's signature (<c>PrototypeSignatures.Identity</c>), which its registration states so that §2023:14.9.39.4 GR14
+    /// can ask it of an address known at run time; null for a program. Written at the end of the bind (<c>BackendAnswers</c>).</summary>
+    public string? SignatureIdentity;
+
     /// <summary>The §2023:14.8.2 description of each FORMAL, in <c>Linkage.Formals</c> order, and the §2023:14.8.3 description of the
     /// RETURNING item (<see cref="ReturningDescription"/>), each null for an item with no crossing form: what §2023:14.9.4.4 GR3d
     /// compares at a CALL located by name at run time. Built by the binder's one description builder

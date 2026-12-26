@@ -146,6 +146,6 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
     /// this compilation group compiles (<see cref="BoundCallProgram.CalleeCompiledHere"/>).</summary>
     internal static BoundCallArg Described(StatementBindContext host, SymbolTable symbols, BoundCallArg arg, EditionInfo edition) => arg with
     {
-        Description = ActivationDescriptions.OfCallArgument(arg, symbols.Prototypes.RestrictionOf(arg.Address), host.OoClasses),
+        Description = ActivationDescriptions.OfCallArgument(arg, symbols.Prototypes.RestrictionOf(arg.Address), host.OoClasses, edition),
     };
 }

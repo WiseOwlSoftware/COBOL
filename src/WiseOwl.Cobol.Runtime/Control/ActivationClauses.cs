@@ -189,7 +189,8 @@ internal static class ActivationClauses
     /// <item>program-pointer — Format 9 SR21 / SR22: a program-pointer, and a RESTRICTED receiver needs a sender whose
     /// program-prototype has the same signature; an unrestricted receiver takes any.</item>
     /// <item>function-pointer — Format 8 SR20: "The function-prototypes associated with identifier-12 and
-    /// identifier-13 shall have the same signature".</item>
+    /// identifier-13 shall have the same signature". The prototype of <c>ADDRESS OF FUNCTION identifier-1</c> is the one the content of
+    /// identifier-1 names when the statement runs (§2023:8.4.3.12.4 GR1), so <paramref name="sending"/> is what <see cref="SentAddress"/> gives.</item>
     /// <item>⛔ THE PREDEFINED NULL, WHICH IS NO DATA ITEM AND HAS NO CLASS OF ITS OWN HERE (kb/Work PB7700): it is the null object
     /// reference opposite an object reference (SR10 to SR14 each list it among their senders) and the null address opposite any
     /// class pointer, restricted or not (SR19, SR20 and SR22: "shall be the predefined address NULL or shall reference ..."), and
@@ -216,6 +217,23 @@ internal static class ActivationClauses
             ActivationCategory.Object => ObjectReferenceSet.Refusal(ObjectOperand(sending), ObjectOperand(receiving), ObjectReferenceSet.Rules2023) is null,
             _ => true,   // index — SR2 asks only the class, which SetClass compared
         };
+    }
+
+    /// <summary>⛔ THE SENDING OPERAND OF THE SET THAT PASSES AN ARGUMENT BY CONTENT OR BY VALUE, WITH ITS VALUE KNOWN. The one description a value
+    /// completes is <c>ADDRESS OF FUNCTION identifier-1</c>'s: "Identifier-1 shall reference a function prototype specified in the REPOSITORY
+    /// paragraph" (§2023:8.4.3.12.4 GR1), so a prototype is associated with it, as §2023:14.9.39.3 SR20 asks, but only its content says which. The
+    /// address then has the signature of the function it located, or is the predefined address NULL when it located none (GR4). Every other address
+    /// has its restriction when it is compiled: a function-prototype-name's by GR3, a function-pointer item's by its USAGE clause, and a
+    /// program-address-identifier that names no prototype has none, because no rule of §2023:8.4.3.13.4 gives its operand one.</summary>
+    /// <param name="described">The argument as its statement was compiled.</param>
+    /// <param name="value">The value it has.</param>
+    internal static ActivationDescription SentAddress(ActivationDescription described, ManagedPointer? value)
+    {
+        if (described is not { Shape: ActivationShape.Elementary, Category: ActivationCategory.FunctionPointer, ContentRestriction: ActivationDescription.Unrestricted }
+            || value is not ManagedPointer<FunctionPointer> { Value: var address }) return described;
+        return address.IsNull ? new ActivationDescription { Shape = ActivationShape.PredefinedNull }
+            : RunUnit.Current.Programs.SignatureOf(address) is { } signature ? described with { ContentRestriction = signature }
+            : described;
     }
 
     /// <summary>⛔ THE SET RELATION'S "SAME RESTRICTION" FOR TWO CLASS POINTERS — §2023:14.9.39.3 SR19 ("restricted to the same

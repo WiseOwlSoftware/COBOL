@@ -13,6 +13,12 @@
   the pointer against NULL exactly as it would after a handled condition; **for EC-FUNCTION-PTR-INVALID it keeps its
   address**, and a parameter's record keeps the NULL it was allocated with. Rejected: terminating the run unit — GR4 and GR14 already define the receiving value, so continuing leaves a
   defined, testable result.
+  **The signature is compared as the standard's prototypes are** (§2023:14.9.39.3 SR20): a registered function carries the
+  identity of its signature, and a parameter, a returning item or a description that differs is another signature. The function
+  that `ADDRESS OF FUNCTION identifier-1` names is known only when the statement runs, so the pair is decided there. As an
+  argument of a CALL whose formal parameter is known only at run time, a function of another signature makes the CALL
+  unsuccessful with EC-PROGRAM-ARG-MISMATCH (§2023:14.9.4.4 GR3d, §2023:14.8.2.3.3); where the compiler knows the formal
+  parameter, the SET that fills the parameter's record decides it, with EC-FUNCTION-PTR-INVALID.
   Code sites: `PtrEmitter.EmitSetEntry` and `PtrEmitter.EmitSetFunctionAddress` (the `_ = nf` lines),
   `PtrEmitter.ScreenedStores` and `ProgramRegistry.SentFunctionPointer`; pinned by
   `conformance-test:FatalRaiseSelectionTests` (the checking-off case) and

@@ -149,6 +149,19 @@ public static class ActivationMatch
             : null;
     }
 
+    /// <summary>Why no statement at all can take <paramref name="sending"/> to <paramref name="receiving"/>, or null: a SET takes two items of one class of index, object or pointer
+    /// (the predefined NULL is of the class of the pointer or object item it meets, §2023:8.4.3.10.4) and a MOVE two items of none of them (§2023:14.9.25.3 SR1), and a boolean item has
+    /// no numeric value for a numeric one. It asks less than the validity of the SET or the MOVE (<see cref="ContentMatchViolation"/>), whose other refusals still have a value to transfer.</summary>
+    public static string? Untransferable(ActivationDescription sending, ActivationDescription receiving, ConformanceClauses clauses)
+    {
+        string? setClass = ActivationClauses.SetClass(receiving);
+        bool oneClass = sending.Shape is ActivationShape.PredefinedNull ? setClass is not (null or ActivationCategory.Index)
+            : string.Equals(ActivationClauses.SetClass(sending), setClass, StringComparison.Ordinal);
+        if (!oneClass) return $"one of the two is of class index, object or pointer and the other is not of that class (ISO {clauses.MoveClass})";
+        return setClass is null && sending.Table16 is Table16Category.Boolean && receiving.Table16 is Table16Category.NumericInteger or Table16Category.NumericNoninteger
+            ? ActivationClauses.MoveViolation(sending, receiving, clauses) : null;
+    }
+
     /// <summary>⛔ THE CRITERIA OF AN EXACT MATCH OVER TWO DESCRIPTIONS (§2023:9.3.6, 1) to 3)). They are the identities match rule 3 c) to e) states for an argument passed by reference, so that
     /// relation is asked, with one difference: rule 3 e) reads the ANY LENGTH clause of a parameter as one that takes an argument of any length (docs/conformance D-RM1 a)), because an
     /// argument passed by reference would else have no such parameter to match. Criterion 3 only prefers one of several methods that match, and asks "the same ANY LENGTH ... clauses"
@@ -170,7 +183,7 @@ public static class ActivationMatch
             return argument.Description.Shape is ActivationShape.ObjectReference or ActivationShape.PredefinedNull
                 && ActiveClassValueMatches(sent.Carrier.ObjectReferenceValue, formal.Factory, receiver);
         var clauses = ConformanceClauses.InForce;
-        if (ContentMatchViolation(argument.Description, formal, clauses) is not null) return false;
+        if (ContentMatchViolation(ActivationClauses.SentAddress(argument.Description, sent.Carrier), formal, clauses) is not null) return false;
         return argument.Step switch
         {
             MethodMatchStep.Exact => argument.Equivalent is { } described && DescribedAlike(described, formal, clauses),
