@@ -1,26 +1,31 @@
-*>--- conformance-case
-*> id: pb4107-call-byref-pointer-two-types
-*> rules: [GR-14.8.2.3.2-4, 2014-SR-14.8.1.2.1-p2]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> kb/Work PB4107 - a restricted program-pointer passed BY REFERENCE needs a formal OF THE SAME TYPE, and two
-      *> type-names that restrict alike are two types.
-      *> 14.8.2.3.2: "If either is a restricted pointer, both shall be restricted and of the same type."
-      *>   cite.py: OK  14.8.2.3.2 4)
-      *> 8.5.3.1: "Two typed items are of the same type when:" "The items are described with TYPE clauses that reference
-      *>   equivalent type declarations"   cite.py: OK  8.5.3.1 - and equivalent declarations have the same type-name.
-      *> 14.9.4.3 SR25: "The rules for conformance specified in 14.8.2, Parameters and 14.8.3, Returning items apply."
-      *>   cite.py: OK  14.9.4.3 25)
-      *> S4107N is specified earlier in the group, so its formal is known at compile time (12.3.8.4 GR10 a)) and the CALL
-      *> is refused there: PC is of type TC, the formal F of type TB, both TO P4107N (COBOL1688). A SET PB TO PC, or the
-      *> same CALL BY CONTENT, is legal (14.9.39.3 SR22, one prototype): the positive golden
-      *> pb4107_restricted_pointer_identity_and_signature.
+      *>--- conformance-case
+      *> id: pb4107-call-byref-pointer-two-types
+      *> rules: [SR-14.8.2.3.2-p2, 2014-SR-14.8.1.2.1-p2,
+      *>    2002-SR-14.7.1.2.1-p2,
+      *>    GR-14.8.2.3.2-4]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the TYPE
+      *>    clauses of the argument and of the formal parameter are in
+      *>    the compilation group"}
+      *> control: byref_restricted_program_pointer_of_the_same_type
+      *> source-format: fixed
+      *>---
+      *> §2023:14.8.2.3.2: "If either the argument or the formal
+      *> parameter is of class pointer, the corresponding formal
+      *> parameter or argument shall be of class pointer and the
+      *> corresponding items shall be of the same category. If either
+      *> is a restricted pointer, both shall be restricted and of the
+      *> same type." (§2002:14.7.1.2.1 and §2014:14.8.1.2.1 say the
+      *> same.)
+      *> F and PC are program-pointers restricted to one prototype, of
+      *> the types TB and TC. Two type-names are two types
+      *> (§2023:8.5.3.1), so PC is not of the type of F.
+      *> Fails if only the category of two program-pointers, or only
+      *> the prototype they are restricted to, is compared.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P4107N IS PROTOTYPE.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 L-X PIC 9(4).
+       01  L-X PIC 9(4).
        PROCEDURE DIVISION USING L-X.
        END PROGRAM P4107N.
        IDENTIFICATION DIVISION.
@@ -31,10 +36,11 @@
            PROGRAM P4107N.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 TB TYPEDEF USAGE PROGRAM-POINTER TO P4107N.
+       01  TB TYPEDEF USAGE PROGRAM-POINTER TO P4107N.
        LINKAGE SECTION.
-       01 F TYPE TB.
+       01  F TYPE TB.
        PROCEDURE DIVISION USING F.
+           DISPLAY "CALLED"
            GOBACK.
        END PROGRAM S4107N.
        IDENTIFICATION DIVISION.
@@ -46,10 +52,15 @@
            PROGRAM S4107N.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 TC TYPEDEF USAGE PROGRAM-POINTER TO P4107N.
-       01 PC TYPE TC.
+       01  TB TYPEDEF USAGE PROGRAM-POINTER TO P4107N.
+       01  TC TYPEDEF USAGE PROGRAM-POINTER TO P4107N.
+       01  PB TYPE TB.
+       01  PC TYPE TC.
+       01  PU USAGE PROGRAM-POINTER.
        PROCEDURE DIVISION.
+           SET PB TO NULL
            SET PC TO NULL
-           CALL S4107N USING BY REFERENCE PC
+           SET PU TO NULL
+<<         CALL S4107N USING BY REFERENCE PC
            GOBACK.
        END PROGRAM T4107N.
