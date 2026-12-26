@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// delivered: the value of an item the function holds as a value, and the storage image of one it holds as characters. A reader of the value tests which it is; a reader of the content
 /// has the image made when it asks.
 /// <para>Generated code reaches it as the <see cref="ManagedPointer{T}"/> of its image (<see cref="Carrier"/>), as it reaches a formal parameter's storage, so every reader of an
-/// item stored as its image reads it; the decodes below are those of <see cref="CobolNum"/> over that image, without making it.</para>
+/// item stored as its image reads it; the decodes below are those of <see cref="NumericImage"/> over that image, without making it.</para>
 /// </summary>
 [GeneratedCodeCallable]
 public sealed class FunctionResult
@@ -32,7 +32,7 @@ public sealed class FunctionResult
     /// <summary>The content as the characters of the item's storage.</summary>
     internal string Image
     {
-        get => _image ??= CobolNum.FormatImage(_value, _item);
+        get => _image ??= NumericImage.FormatImage(_value, _item);
         set => (_image, _holdsValue) = (value, false);
     }
 
@@ -45,23 +45,23 @@ public sealed class FunctionResult
         return true;
     }
 
-    /// <summary><see cref="CobolNum.ParseImage"/> of the result.</summary>
+    /// <summary><see cref="NumericImage.ParseImage"/> of the result.</summary>
     [GeneratedCodeCallable]
     public static Int128 Parse(ManagedPointer<string> carrier, in NumProfile item) =>
-        carrier.Result is { _holdsValue: true } result ? result._value : CobolNum.ParseImage(carrier.Value, item);
+        carrier.Result is { _holdsValue: true } result ? result._value : NumericImage.ParseImage(carrier.Value, item);
 
-    /// <summary><see cref="CobolNum.ParseImageSending"/> of the result: a value is always valid content (§2023:14.6.13.2 GR2).</summary>
+    /// <summary><see cref="NumericImage.ParseImageSending"/> of the result: a value is always valid content (§2023:14.6.13.2 GR2).</summary>
     [GeneratedCodeCallable]
     public static Int128 ParseSending(ManagedPointer<string> carrier, in NumProfile item) =>
-        carrier.Result is { _holdsValue: true } result ? result._value : CobolNum.ParseImageSending(carrier.Value, item);
+        carrier.Result is { _holdsValue: true } result ? result._value : NumericImage.ParseImageSending(carrier.Value, item);
 
-    /// <summary><see cref="CobolNum.ParseImageSelector"/> of the result.</summary>
+    /// <summary><see cref="NumericImage.ParseImageSelector"/> of the result.</summary>
     [GeneratedCodeCallable]
     public static Int128 ParseSelector(ManagedPointer<string> carrier, in NumProfile item) =>
-        carrier.Result is { _holdsValue: true } result ? result._value : CobolNum.ParseImageSelector(carrier.Value, item);
+        carrier.Result is { _holdsValue: true } result ? result._value : NumericImage.ParseImageSelector(carrier.Value, item);
 
-    /// <summary><see cref="CobolNum.ImageIsNegative"/> of the result: the sign its content carries.</summary>
+    /// <summary><see cref="ZonedImage.ImageIsNegative"/> of the result: the sign its content carries.</summary>
     [GeneratedCodeCallable]
     public static bool IsNegative(ManagedPointer<string> carrier, in NumProfile item) =>
-        carrier.Result is { _holdsValue: true } result ? result._value < 0 : CobolNum.ImageIsNegative(carrier.Value, item);
+        carrier.Result is { _holdsValue: true } result ? result._value < 0 : ZonedImage.ImageIsNegative(carrier.Value, item);
 }

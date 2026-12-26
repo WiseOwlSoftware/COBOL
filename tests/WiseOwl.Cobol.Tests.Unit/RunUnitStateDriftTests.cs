@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <remarks>
 /// <para><see cref="RunUnit"/> is "the single owner of all run-unit-lifetime state (ISO §2023:14.6.1)", replacing five
 /// process-global stores — and FUNCTION RANDOM's sequence was a SIXTH the consolidation missed:
-/// <c>private static Random _random</c> on <c>CobolIntrinsics</c>, whose own doc-comment said "ONE current
+/// <c>private static Random _random</c> on the intrinsic functions' class, whose own doc-comment said "ONE current
 /// pseudo-random sequence per run unit". §2023:15.75.3 AR4 scopes the implementor seed to "the first reference to this
 /// function in the run unit", so a second run unit in one .NET process (the <see cref="RunUnit.Run"/> /
 /// <see cref="RunUnit.Begin"/> host shape) must NOT continue the first's sequence — and it did.</para>
@@ -35,12 +35,12 @@ public sealed class RunUnitStateDriftTests
         double draw4 = 0, afterReset = 0;
         RunUnit.Run(_ =>
         {
-            CobolIntrinsics.Random((Int128)7);
-            CobolIntrinsics.Random();
-            CobolIntrinsics.Random();
+            NumericFunctions.Random((Int128)7);
+            NumericFunctions.Random();
+            NumericFunctions.Random();
             draw4 = new Random(7).Skip(3);
             RunUnit.Begin();                   // cross the run-unit boundary (the emitted driver's ProgramRegistry.Reset)
-            afterReset = CobolIntrinsics.Random();
+            afterReset = NumericFunctions.Random();
         });
         Assert.NotEqual(draw4, afterReset);
     }
@@ -54,11 +54,11 @@ public sealed class RunUnitStateDriftTests
         double secondRunUnit = 0;
         RunUnit.Run(_ =>
         {
-            first[0] = CobolIntrinsics.Random((Int128)7);
-            first[1] = CobolIntrinsics.Random();
-            first[2] = CobolIntrinsics.Random((Int128)7);   // r3: a new sequence from the same seed
+            first[0] = NumericFunctions.Random((Int128)7);
+            first[1] = NumericFunctions.Random();
+            first[2] = NumericFunctions.Random((Int128)7);   // r3: a new sequence from the same seed
         });
-        RunUnit.Run(_ => secondRunUnit = CobolIntrinsics.Random());
+        RunUnit.Run(_ => secondRunUnit = NumericFunctions.Random());
 
         var reference = new Random(7);
         Assert.Equal(reference.NextDouble(), first[0]);

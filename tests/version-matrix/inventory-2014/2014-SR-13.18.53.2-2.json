@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.53.2-2",
  "rule-digest": "2b578ec97a81",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#ReportWriterBinder.ScreenSourceIdentifier; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/MoveTable16.cs#MoveTable16.Validity",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#ReportWriterBinder.ScreenSourceIdentifier; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/MoveTable16.cs#MoveTable16.Validity",
  "test-ref": "conformance:cases/13.18.53-SOURCE/pb1293-source-numeric-to-alphabetic; conformance:cases/13.18.53-SOURCE/pb1293-source-alphabetic-to-numeric; conformance:cases/13.18.53-SOURCE/pb1292_source_forms_85; conformance:cases/13.18.53-SOURCE/pb5807_report_source_group_sender",
  "notes": "§2014:13.18.53.2 SR2. The two pb1293 programs (one violation each) would compile if the screen broke. Arms: invalid move refused, both directions; valid elementary and group senders accepted (pb1292_source_forms_85, pb5807)."
 }

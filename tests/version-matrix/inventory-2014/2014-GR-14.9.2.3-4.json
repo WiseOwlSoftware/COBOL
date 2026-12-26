@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.2.3-4",
  "rule-digest": "425cae37c61c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#CombineCore; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#CombineAdditive; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.Sum.cs#SumCore; src/WiseOwl.Cobol.Compiler/Binding/Bound/NumericLanes.cs#Sum",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#CombineCore; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#CombineAdditive; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.Sum.cs#SumCore; src/WiseOwl.Cobol.Model/Binding/Bound/NumericLanes.cs#Sum",
  "test-ref": "conformance:cases/14.9.2-ADD/pb8090_standard_float_add_keeps_every_digit; conformance:cases/14.9.2-ADD/pb8090_function_operand_sum_keeps_every_digit; conformance:cases/14.9.2-ADD/ca6_binary_operand_composite; conformance:cases/14.9.2-ADD/pb7751_floating_literal_sum_keeps_every_digit; conformance:cases/8.3.3.3.3-Floating-point-numeric-literals/pb7751_36_digit_literal_moved_and_added; conformance:cases/8.3.3.3.3-Floating-point-numeric-literals/pb156_float_literal_exact_native",
  "notes": "§2014:14.9.2.3 GR4: with native arithmetic an ADD of fixed-point items, a floating-point literal, a function value or an item of a standard floating-point usage (none of the usages the rule excepts) keeps every digit of the sum. Would fail if one such operand moved the whole sum to binary floating point."
 }

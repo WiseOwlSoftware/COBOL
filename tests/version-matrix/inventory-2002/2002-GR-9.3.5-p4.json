@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.3.5-p4",
  "rule-digest": "c50d3321fbea",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/MethodRoster.cs#MethodRoster.Find; src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#OoClassSymbol.FindFactoryMethod",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/MethodRoster.cs#MethodRoster.Find; src/WiseOwl.Cobol.Model/Binding/Model/OoClassSymbol.cs#OoClassSymbol.FindFactoryMethod",
  "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_5-p4",
  "notes": "§2002:9.3.5 p4: INVOKE GREETER \"HELLO\" names the class, so the factory object is used and the call resolves to a factory method. Case defines HELLO in both FACTORY and OBJECT; it prints FACTORY HELLO at --std 2002 (a compiler resolving to the instance method would print OBJECT HELLO or fail). Code: roster Find selects FindFactoryMethod when the roster is the factory one."
 }

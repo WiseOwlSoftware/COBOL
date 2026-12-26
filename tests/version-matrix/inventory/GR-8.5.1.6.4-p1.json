@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.1.6.4-p1",
  "rule-digest": "2446227f6328",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#PhysicalWidth",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#PhysicalWidth",
  "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_sync_occurs_and_no_auto_align; conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/l1c40_no_automatic_alignment",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:8.5.1.6.4. Describes memory and permits storage that ignores natural boundaries; what a program can observe, no inserted alignment, is carried by GR-8.5.1.6.4-p5."

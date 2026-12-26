@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.93.3-1",
  "rule-digest": "f3a36bac0daa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#YearToYyyyAt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#YearToYyyyAt",
  "test-ref": "conformance:cases/15.100-YEAR-TO-YYYY-function/RV-15_100_4-1; conformance:cases/15.23.4-Returned-value-rule/intrinsics_date_window",
  "notes": "§2014:15.93.3 RV1. maximum-year is argument-2 + argument-3: lines 2045 (45,50,1995) and 1946 (46,50,1995) would move."
 }

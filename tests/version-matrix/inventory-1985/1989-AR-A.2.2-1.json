@@ -2,7 +2,7 @@
  "rule-id": "1989-AR-A.2.2-1",
  "rule-digest": "6bcdb0819f34",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/OperandClass.cs#ClassOf1",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/OperandClass.cs#ClassOf1",
  "test-ref": "conformance:cases/A.2@1985-GENERAL-DESCRIPTION/g85_f32_01",
  "notes": "§1989:A.2.2 AR1 \"Numeric. An arithmetic expression must be specified. The value of the arithmetic expression, including ...\" Every numeric argument of 26 functions takes an expression, a literal and an item, signs used (MEAN (i -1) = 1, two arguments; MEAN (i - 1) = 2; MEAN (- i) = -3; SQRT (ZERO) = 0); class alphanumeric, alphabetic, edited, group, SPACE, condition-name, index-name, index data item each refused. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

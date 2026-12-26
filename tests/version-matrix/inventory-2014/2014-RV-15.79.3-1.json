@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.79.3-1",
  "rule-digest": "04f1516c9d93",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#StandardCompare",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#StandardCompare",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare; conformance:cases/15.85-STANDARD-COMPARE-function/RV-15_85_4-1; conformance:cases/_unassigned/pb2631_standard_compare_level_value",
  "notes": "A lower default level would turn pb101 OMHY=< into = (level 3) and RV-15_85_4-1 DIFFERENT into EQUAL (level 2). Single arm: argument-4 omitted (with and without ordering-name)."
 }

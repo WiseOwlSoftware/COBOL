@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.10.2-12",
  "rule-digest": "f5207160c929",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#DynamicLengthOrVariableLengthGroup; src/WiseOwl.Cobol.Compiler/Binding/ConstantLengthOperand.cs#BindConstantLength",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/VariableLengthCompatibility.cs#DynamicLengthOrVariableLengthGroup; src/WiseOwl.Cobol.Compiler/Binding/ConstantLengthOperand.cs#BindConstantLength",
  "test-ref": "conformance:cases/13.10@2014-Constant-entry/2014-SR-13_10_2-12; conformance:cases/13.10-Constant/pb1213-constant-length-variable-group; conformance:cases/13.10@2014-Constant-entry/2014-SR-13_10_2-12-2; conformance:cases/13.10@2014-Constant-entry/2014-SR-13_10_2-12-3",
  "notes": "§2014:13.10.2 SR12. LENGTH OF a variable-length group (pb1213-constant-length-variable-group); LENGTH OF a dynamic-length elementary item, BYTE-LENGTH OF a variable-length group and BYTE-LENGTH OF a dynamic-length item (the placed refusals)."
 }

@@ -35,7 +35,7 @@ public sealed class FunctionTextImageTests
     [InlineData(-14, 0, "-14")]        // FUNCTION MIN(3 -14 0 8 -3)
     [InlineData(-1, 0, "-1")]
     public void Integers_RenderAsSignificantDigits(long unscaled, int scale, string expected) =>
-        Assert.Equal(expected, CobolNum.FormatFunctionText(unscaled, scale));
+        Assert.Equal(expected, NumericText.FormatFunctionText(unscaled, scale));
 
     /// <summary>A scaled value shows exactly `scale` fraction digits, including trailing zeros — the scale is a
     /// property of the returned value, so dropping them would understate its precision.</summary>
@@ -47,7 +47,7 @@ public sealed class FunctionTextImageTests
     [InlineData(0, 2, "0.00")]
     [InlineData(100, 2, "1.00")]
     public void ScaledValues_ShowExactlyTheScale(long unscaled, int scale, string expected) =>
-        Assert.Equal(expected, CobolNum.FormatFunctionText(unscaled, scale));
+        Assert.Equal(expected, NumericText.FormatFunctionText(unscaled, scale));
 
     /// <summary>A NEGATIVE scale is P-scaling: the P positions are trailing zeros that occupy no storage
     /// (§2023:13.18.40.4 GR14 symbol P, operations b)), so the text restores them.</summary>
@@ -55,7 +55,7 @@ public sealed class FunctionTextImageTests
     [InlineData(12, -2, "1200")]
     [InlineData(-12, -2, "-1200")]
     public void NegativeScale_RestoresThePZeros(long unscaled, int scale, string expected) =>
-        Assert.Equal(expected, CobolNum.FormatFunctionText(unscaled, scale));
+        Assert.Equal(expected, NumericText.FormatFunctionText(unscaled, scale));
 
     /// <summary>An SDIDI intermediate (STANDARD-DECIMAL arithmetic, §2023:8.8.1.5) routes through the SAME rule, so a
     /// function result does not change appearance with the arithmetic mode in effect.</summary>
@@ -81,7 +81,7 @@ public sealed class FunctionTextImageTests
     [InlineData(0, 0, "0")]
     public void DeSign_DropsTheOperationalSign(long unscaled, int scale, string expected)
     {
-        Assert.Equal(expected, CobolNum.FormatFunctionText(unscaled, scale, deSign: true));
+        Assert.Equal(expected, NumericText.FormatFunctionText(unscaled, scale, deSign: true));
         Assert.Equal(expected, new CobolDec(unscaled, -scale).ToFunctionText(deSign: true));
     }
 
@@ -99,16 +99,16 @@ public sealed class FunctionTextImageTests
     [InlineData(12, -2, "1200")]
     public void CommaMode_SpellsTheDecimalSeparatorAsTheComma(long unscaled, int scale, string expected)
     {
-        Assert.Equal(expected, CobolNum.FormatFunctionText(unscaled, scale, commaMode: true));
+        Assert.Equal(expected, NumericText.FormatFunctionText(unscaled, scale, commaMode: true));
         Assert.Equal(expected, new CobolDec(unscaled, -scale).ToFunctionText(commaMode: true));
     }
 
     [Fact]
     public void CommaMode_ComposesWithDeSign_AndTheDefaultIsThePeriod()
     {
-        Assert.Equal("1,5", CobolNum.FormatFunctionText(-15, 1, deSign: true, commaMode: true));
+        Assert.Equal("1,5", NumericText.FormatFunctionText(-15, 1, deSign: true, commaMode: true));
         Assert.Equal("1,5", new CobolDec(-15, -1).ToFunctionText(deSign: true, commaMode: true));
-        Assert.Equal("-1.5", CobolNum.FormatFunctionText(-15, 1));
+        Assert.Equal("-1.5", NumericText.FormatFunctionText(-15, 1));
     }
 
     /// <summary>The magnitude is the UNSIGNED one: negating <c>Int128.MinValue</c> leaves it negative,
@@ -116,9 +116,9 @@ public sealed class FunctionTextImageTests
     [Fact]
     public void TheSignedMinimum_PrintsOneMinusSign()
     {
-        Assert.Equal("-170141183460469231731687303715884105728", CobolNum.FormatFunctionText(Int128.MinValue, 0));
-        Assert.Equal("-1701411834604692317316873037158841057,28", CobolNum.FormatFunctionText(Int128.MinValue, 2, commaMode: true));
-        Assert.Equal("170141183460469231731687303715884105728", CobolNum.FormatFunctionText(Int128.MinValue, 0, deSign: true));
+        Assert.Equal("-170141183460469231731687303715884105728", NumericText.FormatFunctionText(Int128.MinValue, 0));
+        Assert.Equal("-1701411834604692317316873037158841057,28", NumericText.FormatFunctionText(Int128.MinValue, 2, commaMode: true));
+        Assert.Equal("170141183460469231731687303715884105728", NumericText.FormatFunctionText(Int128.MinValue, 0, deSign: true));
     }
 
     /// <summary>DISPLAY is NOT a de-signing context — §2023:14.9.11.4 GR1 transfers the operand's content, and the sign
@@ -127,7 +127,7 @@ public sealed class FunctionTextImageTests
     [InlineData(-14, 0, "-14")]
     [InlineData(-4250, 2, "-42.50")]
     public void WithoutDeSign_TheSignIsKept(long unscaled, int scale, string expected) =>
-        Assert.Equal(expected, CobolNum.FormatFunctionText(unscaled, scale));
+        Assert.Equal(expected, NumericText.FormatFunctionText(unscaled, scale));
 
     /// <summary>The property that actually matters, stated directly: a value reached by the FOLD (which renders
     /// as the literal's own text) and the same value reached by COMPUTATION render identically. This is the fact
@@ -139,6 +139,6 @@ public sealed class FunctionTextImageTests
     public void FoldAndCompute_AreIndistinguishable(long value, string literalText)
     {
         // The fold path emits the literal's text verbatim; the computed path formats at scale 0.
-        Assert.Equal(literalText, CobolNum.FormatFunctionText(value, 0));
+        Assert.Equal(literalText, NumericText.FormatFunctionText(value, 0));
     }
 }

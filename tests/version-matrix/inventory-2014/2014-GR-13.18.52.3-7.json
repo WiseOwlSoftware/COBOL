@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.52.3-7",
  "rule-digest": "b7026897a775",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#CobolNum",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicInfo; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#CobolNum",
  "test-ref": "conformance:cases/13.16.50@2002-SIGN-CLAUSE/2002-GR-13_16_50_3-7; conformance:cases/13.18.52-SIGN/l1_sign_signed_item_conversion",
  "notes": "§2014:13.18.52.3 GR7. Comparing or adding the images instead of the values changes LESS, EQ=YES and SUM=[0024-]. Arms: computation and comparison (both cases)."
 }

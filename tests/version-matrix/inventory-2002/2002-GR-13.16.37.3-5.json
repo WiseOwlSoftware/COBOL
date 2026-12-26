@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.37.3-5",
  "rule-digest": "ea41c0b3badd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Reports/ReportModel.cs#DefaultPageWidth; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportSection",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Reports/ReportModel.cs#DefaultPageWidth; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportSection",
  "test-ref": "conformance:cases/13.16.14@2002-COLUMN-CLAUSE/suite02-column-past-page-width-control; conformance:cases/13.16.14@2002-COLUMN-CLAUSE/suite02-column-past-page-width-flagged",
  "notes": "§2002:13.16.37.3 GR5: 'If integer-2 is omitted, a value of 999 is assumed for the page width.' With no integer-2, the control's COLUMN 997 PIC X(3) (ends at 999) is accepted and runs (MATCH); the flagged case's COLUMN 1000 (refuse-at [2002]) is refused at --std 2002 with COBOL2710/COBOL2745 naming the assumed width 999. BindReportSection sets PageWidth to ReportModel.DefaultPageWidth (999) when integer-2 is omitted at 2002. Observation: those messages cite §2023 clauses at --std 2002 (message only)."
 }

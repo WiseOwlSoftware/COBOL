@@ -57,7 +57,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
 
     /// <summary>⛔ THE ONE NARROWING OF THE <c>Int128</c> A STORE RETURNS TO A RECEIVER'S CARRIER <paramref name="carrier"/>: a <c>long</c> or <c>ulong</c> through <c>Int128</c>'s
     /// explicit operator, exact since the stored value fits the receiver's digits; a <c>UInt128</c> through <c>Int128</c>'s explicit operator to <c>UInt128</c>, the reinterpretation
-    /// of the container's bits (<c>CobolNum.WrapBinary</c>'s 16-byte contract, kb/Work R10); an <c>Int128</c> as it is.</summary>
+    /// of the container's bits (<c>FixedPointStore.WrapBinary</c>'s 16-byte contract, kb/Work R10); an <c>Int128</c> as it is.</summary>
     public static EmitExpr Narrowed(EmitBuilder b, EmitExpr store, PrimitiveType carrier) =>
         carrier.Kind switch
         {
@@ -73,14 +73,14 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
         value.Type is PrimitiveType { Kind: Primitive.Int128 } && item.Pic is { Category: PicCategory.Numeric, IsFloat: false } pic ? Narrowed(b, value, NarrowedCarrier(pic)) : value;
 
     /// <summary>Whether a value's carrier is an unsigned 16-byte binary item's <c>UInt128</c>, the unsigned-wide lane (<see cref="NumXCarrier.UnsignedWide"/>), which
-    /// <see cref="Widened"/> refuses: each consumer takes it on that lane's own member (<c>CobolNum.StoreU</c>, <c>CobolNum.RescaleStoreCapU</c>, <c>CobolNum.Widen</c>,
+    /// <see cref="Widened"/> refuses: each consumer takes it on that lane's own member (<c>FixedPointStore.StoreU</c>, <c>CobolNum.RescaleStoreCapU</c>, <c>CobolNum.Widen</c>,
     /// a <c>UInt128</c> overload).</summary>
     public static bool IsUnsignedWide(EmitExpr value) => value.Type is PrimitiveType { Kind: Primitive.UInt128 };
 
     /// <summary>⛔ THE ONE CROSSING DECODE AS NODES, <see cref="NumericRenderer.CarrierOfImage"/>'s twin: the native carrier of the elementary numeric <paramref name="item"/>
     /// decoded from its storage image <paramref name="image"/> through the item's own profile, a copy of the content and never an arithmetic read. A fixed-point carrier is
-    /// <c>CobolNum.StoreImage(image, profile, default(carrier))</c>, the overload of the carrier's own type (<see cref="NumericMove.NativeCarrier"/>); a floating-point one is
-    /// <c>CobolNum.ParseImageSingle</c> or <c>ParseImageFloat</c> on its own binary32 or binary64 lane. Null, and the caller keeps its text, for an item stored as its image
+    /// <c>NumericImage.StoreImage(image, profile, default(carrier))</c>, the overload of the carrier's own type (<see cref="NumericMove.NativeCarrier"/>); a floating-point one is
+    /// <c>NumericImage.ParseImageSingle</c> or <c>ParseImageFloat</c> on its own binary32 or binary64 lane. Null, and the caller keeps its text, for an item stored as its image
     /// (it has no native carrier), a carrier of no stated type and a profile the unit's class chain does not declare.</summary>
     public static EmitExpr? CarrierOfImage(EmitBuilder b, PlaceTree places, EmitExpr image, DataItem item)
     {
@@ -90,64 +90,64 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
     }
 
     /// <summary>⛔ THE ONE DECODE OF A FIXED-POINT NUMERIC ITEM'S STORAGE IMAGE TO ITS NATIVE CARRIER, for every caller (the tree's, and the text's <see cref="NumericRenderer.CarrierOfImage"/>):
-    /// <c>CobolNum.StoreImage(image, profile, default(carrier))</c>, the overload of the carrier's own type. A floating-point item decodes through <c>CobolNum.ParseImageSingle</c> or
+    /// <c>NumericImage.StoreImage(image, profile, default(carrier))</c>, the overload of the carrier's own type. A floating-point item decodes through <c>NumericImage.ParseImageSingle</c> or
     /// <c>ParseImageFloat</c> on its own binary32 or binary64 lane. Null for an item with no native carrier.</summary>
     public static EmitExpr CarrierOfImage(EmitBuilder b, EmitExpr image, DataItem item, EmitExpr profile)
     {
         var carrier = CarrierTypes.Of(item.Pic!.Carrier);
         if (item.Pic.IsFloat)
-            return b.Convert(b.Call(item.Pic.IsSingle ? RuntimeRefs.CobolNum.ParseImageSingle : RuntimeRefs.CobolNum.ParseImageFloat, null, image, profile), carrier, ConversionKind.Identity);
+            return b.Convert(b.Call(item.Pic.IsSingle ? RuntimeRefs.NumericImage.ParseImageSingle : RuntimeRefs.NumericImage.ParseImageFloat, null, image, profile), carrier, ConversionKind.Identity);
         var store = carrier switch
         {
-            PrimitiveType { Kind: Primitive.Int64 } => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_Int64,
-            PrimitiveType { Kind: Primitive.Int128 } => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_Int128,
-            PrimitiveType { Kind: Primitive.UInt64 } => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_UInt64,
-            PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_UInt128,
-            PrimitiveType { Kind: Primitive.String } => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_String,
-            _ => throw new InvalidOperationException($"item '{item.CobolName}' decodes its image onto a {EmitTypeText.Format(carrier)}, which no CobolNum.StoreImage overload takes"),
+            PrimitiveType { Kind: Primitive.Int64 } => RuntimeRefs.NumericImage.StoreImage_String_RefNumProfile_Int64,
+            PrimitiveType { Kind: Primitive.Int128 } => RuntimeRefs.NumericImage.StoreImage_String_RefNumProfile_Int128,
+            PrimitiveType { Kind: Primitive.UInt64 } => RuntimeRefs.NumericImage.StoreImage_String_RefNumProfile_UInt64,
+            PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.NumericImage.StoreImage_String_RefNumProfile_UInt128,
+            PrimitiveType { Kind: Primitive.String } => RuntimeRefs.NumericImage.StoreImage_String_RefNumProfile_String,
+            _ => throw new InvalidOperationException($"item '{item.CobolName}' decodes its image onto a {EmitTypeText.Format(carrier)}, which no NumericImage.StoreImage overload takes"),
         };
         return b.Call(store, null, image, profile, b.Default(carrier));
     }
 
-    /// <summary>⛔ THE ONE DECODE OF A DISPLAY IMAGE TO A NATIVE NUMERIC CARRIER: <c>CobolNum.StoreDisplay(display, profile, current)</c>, the overload of <paramref name="current"/>'s
+    /// <summary>⛔ THE ONE DECODE OF A DISPLAY IMAGE TO A NATIVE NUMERIC CARRIER: <c>ZonedImage.StoreDisplay(display, profile, current)</c>, the overload of <paramref name="current"/>'s
     /// type, which keeps the positions the image leaves unset from the current value (a report's CONTROL restore, a universal method's zoned formal).</summary>
     public static EmitExpr CarrierOfDisplay(EmitBuilder b, EmitExpr display, EmitExpr profile, EmitExpr current)
     {
         var store = current.Type switch
         {
-            PrimitiveType { Kind: Primitive.Int64 } => RuntimeRefs.CobolNum.StoreDisplay_String_RefNumProfile_Int64,
-            PrimitiveType { Kind: Primitive.Int128 } => RuntimeRefs.CobolNum.StoreDisplay_String_RefNumProfile_Int128,
-            PrimitiveType { Kind: Primitive.UInt64 } => RuntimeRefs.CobolNum.StoreDisplay_String_RefNumProfile_UInt64,
-            PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.CobolNum.StoreDisplay_String_RefNumProfile_UInt128,
-            _ => throw new InvalidOperationException($"a numeric carrier of {EmitTypeText.Format(current.Type)} has no CobolNum.StoreDisplay overload"),
+            PrimitiveType { Kind: Primitive.Int64 } => RuntimeRefs.ZonedImage.StoreDisplay_String_RefNumProfile_Int64,
+            PrimitiveType { Kind: Primitive.Int128 } => RuntimeRefs.ZonedImage.StoreDisplay_String_RefNumProfile_Int128,
+            PrimitiveType { Kind: Primitive.UInt64 } => RuntimeRefs.ZonedImage.StoreDisplay_String_RefNumProfile_UInt64,
+            PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.ZonedImage.StoreDisplay_String_RefNumProfile_UInt128,
+            _ => throw new InvalidOperationException($"a numeric carrier of {EmitTypeText.Format(current.Type)} has no ZonedImage.StoreDisplay overload"),
         };
         return b.Call(store, null, display, profile, current);
     }
 
-    /// <summary>⛔ THE ONE ENCODING OF A NUMERIC ITEM'S CARRIER AS ITS STORAGE IMAGE: a floating-point item's IEEE bytes (<c>CobolNum.FormatImageSingle</c> / <c>FormatImageFloat</c>), a
-    /// fixed-point item's <c>CobolNum.FormatImage</c> of the overload C# chooses for the carrier (a <c>long</c> through <c>Int128</c>'s implicit widening, a <c>ulong</c> or <c>UInt128</c> its own).</summary>
+    /// <summary>⛔ THE ONE ENCODING OF A NUMERIC ITEM'S CARRIER AS ITS STORAGE IMAGE: a floating-point item's IEEE bytes (<c>NumericImage.FormatImageSingle</c> / <c>FormatImageFloat</c>), a
+    /// fixed-point item's <c>NumericImage.FormatImage</c> of the overload C# chooses for the carrier (a <c>long</c> through <c>Int128</c>'s implicit widening, a <c>ulong</c> or <c>UInt128</c> its own).</summary>
     public static EmitExpr ImageOfCarrier(EmitBuilder b, EmitExpr value, DataItem item, EmitExpr profile)
     {
         if (!item.Pic!.IsFloat) return ImageOfNarrowed(b, value, profile);
         return item.Pic.IsSingle
-            ? b.Call(RuntimeRefs.CobolNum.FormatImageSingle, null, b.Convert(value, new PrimitiveType(Primitive.Single), value.Type is PrimitiveType { Kind: Primitive.Single } ? ConversionKind.Identity : ConversionKind.NumericNarrowUnchecked), profile)   // the text's (float)(…) cast: conv.r4
-            : b.Call(RuntimeRefs.CobolNum.FormatImageFloat, null, value.Type is PrimitiveType { Kind: Primitive.Double } ? value : b.Convert(value, new PrimitiveType(Primitive.Double), ConversionKind.NumericWiden), profile);
+            ? b.Call(RuntimeRefs.NumericImage.FormatImageSingle, null, b.Convert(value, new PrimitiveType(Primitive.Single), value.Type is PrimitiveType { Kind: Primitive.Single } ? ConversionKind.Identity : ConversionKind.NumericNarrowUnchecked), profile)   // the text's (float)(…) cast: conv.r4
+            : b.Call(RuntimeRefs.NumericImage.FormatImageFloat, null, value.Type is PrimitiveType { Kind: Primitive.Double } ? value : b.Convert(value, new PrimitiveType(Primitive.Double), ConversionKind.NumericWiden), profile);
     }
 
-    /// <summary>A narrowed fixed-point store's <c>CobolNum.FormatImage</c> (the overload of the carrier's own type; a <c>long</c> widens to <c>Int128</c>).</summary>
+    /// <summary>A narrowed fixed-point store's <c>NumericImage.FormatImage</c> (the overload of the carrier's own type; a <c>long</c> widens to <c>Int128</c>).</summary>
     public static EmitExpr ImageOfNarrowed(EmitBuilder b, EmitExpr narrowed, EmitExpr profile) =>
         narrowed.Type switch
         {
-            PrimitiveType { Kind: Primitive.UInt64 } => b.Call(RuntimeRefs.CobolNum.FormatImage_UInt64_RefNumProfile, null, narrowed, profile),
-            PrimitiveType { Kind: Primitive.UInt128 } => b.Call(RuntimeRefs.CobolNum.FormatImage_UInt128_RefNumProfile, null, narrowed, profile),
-            PrimitiveType { Kind: Primitive.String } => b.Call(RuntimeRefs.CobolNum.FormatImage_String_RefNumProfile, null, narrowed, profile),
-            _ => b.Call(RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile, null, Widened(b, narrowed) ?? narrowed, profile),
+            PrimitiveType { Kind: Primitive.UInt64 } => b.Call(RuntimeRefs.NumericImage.FormatImage_UInt64_RefNumProfile, null, narrowed, profile),
+            PrimitiveType { Kind: Primitive.UInt128 } => b.Call(RuntimeRefs.NumericImage.FormatImage_UInt128_RefNumProfile, null, narrowed, profile),
+            PrimitiveType { Kind: Primitive.String } => b.Call(RuntimeRefs.NumericImage.FormatImage_String_RefNumProfile, null, narrowed, profile),
+            _ => b.Call(RuntimeRefs.NumericImage.FormatImage_Int128_RefNumProfile, null, Widened(b, narrowed) ?? narrowed, profile),
         };
 
     /// <summary>⛔ THE TREE'S ONE WINDOWED NUMERIC READER, the twin of <see cref="NumericRenderer.WindowedNode"/>'s fixed-point lanes: the value of an elementary
     /// fixed-point numeric item stored as its character image (<see cref="DataItem.StoreAsImage"/>), its image decoded through the item's own profile at its picture's
-    /// scale. An unsigned 16-byte binary item decodes onto its <c>UInt128</c> lane (<c>CobolNum.ParseImageU128</c>), every other onto the signed <c>Int128</c> one
-    /// (<c>CobolNum.ParseImage</c>); where <paramref name="sending"/> is not exempt from §2023:14.6.13.2 GR2 ("the content of that sending operand would evaluate to false in
+    /// scale. An unsigned 16-byte binary item decodes onto its <c>UInt128</c> lane (<c>NumericImage.ParseImageU128</c>), every other onto the signed <c>Int128</c> one
+    /// (<c>NumericImage.ParseImage</c>); where <paramref name="sending"/> is not exempt from §2023:14.6.13.2 GR2 ("the content of that sending operand would evaluate to false in
     /// a numeric class condition"), the decode is the checked one (<c>ParseImageSending</c>, <c>ParseImageU128Sending</c>). An index data item, which is no numeric sending item, always takes the unchecked one. Null, and the caller keeps its text, for a
     /// floating-point item (its IEEE window bytes, <see cref="NumericRenderer.WindowedNode"/>'s floating-point lane), a place no windowed reader decodes (<see cref="IsImagePlace"/>: a coded window, a byte view)
     /// and a profile the unit's class chain does not declare.</summary>
@@ -177,9 +177,9 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
             return new NumValue(b.Call(sending.IncompatibleSelectsNothing() ? RuntimeRefs.FunctionResult.ParseSelector
                 : check ? RuntimeRefs.FunctionResult.ParseSending : RuntimeRefs.FunctionResult.Parse, null, carrier, profile), pic.Scale);
         var decode = pic.IsUnsignedWideBinary
-            ? check ? RuntimeRefs.CobolNum.ParseImageU128Sending : RuntimeRefs.CobolNum.ParseImageU128
-            : sending.IncompatibleSelectsNothing() ? RuntimeRefs.CobolNum.ParseImageSelector
-            : check ? RuntimeRefs.CobolNum.ParseImageSending : RuntimeRefs.CobolNum.ParseImage;
+            ? check ? RuntimeRefs.NumericImage.ParseImageU128Sending : RuntimeRefs.NumericImage.ParseImageU128
+            : sending.IncompatibleSelectsNothing() ? RuntimeRefs.NumericImage.ParseImageSelector
+            : check ? RuntimeRefs.NumericImage.ParseImageSending : RuntimeRefs.NumericImage.ParseImage;
         return new NumValue(b.Call(decode, null, image, profile), pic.Scale);
     }
 
@@ -192,38 +192,30 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
 
     private static readonly PrimitiveType Text = new(Primitive.String);
     private static readonly PrimitiveType Flag = new(Primitive.Boolean);
-    private const int DeEditCurrencyParameter = 2;
 
     /// <summary>⛔ THE DE-EDITING OF A FIXED-POINT NUMERIC-EDITED ITEM'S IMAGE TO ITS VALUE AT THE MASK'S SCALE (§2023:14.9.25.4 GR6d.1; the runtime holds the §2023:14.6.13.2 GR4
-    /// test): <c>CobolEdit.DeEdit</c> with the item's mask, DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14), PICTURE EDITING rules, currency string and BLANK WHEN ZERO as typed
-    /// constants, or <c>CobolLocaleEdit.DeEdit</c> under a LOCALE picture's locale (§2023:13.18.40.5 GR11). The MOVE's sender (<c>NumericMove</c>) and the arithmetic operand
+    /// test): <c>CobolEdit.DeEdit</c> with the item's mask (<see cref="EditMaskTable"/>), or <c>CobolLocaleEdit.DeEdit</c> under a LOCALE picture's locale (§2023:13.18.40.5 GR11). The MOVE's sender (<c>NumericMove</c>) and the arithmetic operand
     /// (<see cref="NumericRenderer.FieldNum"/>) take it here; the scale is the picture's (<see cref="PicInfo.ReceiverScale"/>, a locale picture's own).</summary>
-    public static EmitExpr DeEdited(EmitBuilder b, EmitExpr image, DataItem item)
+    public static EmitExpr DeEdited(EmitContext ctx, EmitBuilder b, EmitExpr image, DataItem item)
     {
         var pic = item.Pic!;
         if (pic.LocaleEdit is { } locale)
             return b.Call(RuntimeRefs.CobolLocaleEdit.DeEdit, null, image, b.Constant(Text, locale.Picture), b.Constant(Text, locale.Locale.Tag), b.Constant(Flag, item.BlankWhenZero));
-        var deEdit = RuntimeRefs.CobolEdit.DeEdit;
-        return b.Call(deEdit, null, image, b.Constant(Text, pic.EditMask!), b.Constant(deEdit.ParameterTypes[DeEditCurrencyParameter], deEdit.Defaults.Single(d => d.Position == DeEditCurrencyParameter).Value),
-            b.Constant(Flag, pic.DecimalPointIsComma), NumericMove.EditRules(b, pic), b.Constant(Text, pic.CurrencyString), b.Constant(Flag, item.BlankWhenZero));
+        return b.Call(RuntimeRefs.CobolEdit.DeEdit, null, image, ctx.Masks.Of(b, item));
     }
 
-    /// <summary>⛔ THE DE-EDITING OF A FLOATING-POINT NUMERIC-EDITED ITEM'S IMAGE TO ITS EXACT VALUE (§2023:14.9.25.4 GR6d.1): <c>CobolEdit.DeEditFloat</c>, a <c>CobolDec</c>, with the
-    /// item's mask, DECIMAL-POINT IS COMMA, PICTURE EDITING rules and BLANK WHEN ZERO; its picture holds no currency symbol (§2023:13.18.40.6 Table 10).</summary>
-    public static EmitExpr DeEditedFloat(EmitBuilder b, EmitExpr image, DataItem item)
-    {
-        var pic = item.Pic!;
-        return b.Call(RuntimeRefs.CobolEdit.DeEditFloat, null, image, b.Constant(Text, pic.EditMask!), b.Constant(Flag, pic.DecimalPointIsComma), NumericMove.EditRules(b, pic),
-            b.Constant(Flag, item.BlankWhenZero));
-    }
+    /// <summary>⛔ THE DE-EDITING OF A FLOATING-POINT NUMERIC-EDITED ITEM'S IMAGE TO ITS EXACT VALUE (§2023:14.9.25.4 GR6d.1): <c>FloatEdit.DeEditFloat</c>, a <c>CobolDec</c>, with the
+    /// item's mask.</summary>
+    public static EmitExpr DeEditedFloat(EmitContext ctx, EmitBuilder b, EmitExpr image, DataItem item) =>
+        b.Call(RuntimeRefs.FloatEdit.DeEditFloat, null, image, ctx.Masks.Of(b, item));
 
     /// <summary>The de-editing of any numeric-edited item's image to its exact value, a <c>CobolDec</c>: <see cref="DeEditedFloat"/>'s, or <see cref="DeEdited"/>'s at the
     /// picture's scale.</summary>
-    public static EmitExpr DeEditedExact(EmitBuilder b, EmitExpr image, DataItem item)
+    public static EmitExpr DeEditedExact(EmitContext ctx, EmitBuilder b, EmitExpr image, DataItem item)
     {
         var pic = item.Pic!;
-        return pic.IsFloatEdited ? DeEditedFloat(b, image, item)
-            : b.Call(RuntimeRefs.CobolDec.From, null, DeEdited(b, image, item), b.Constant(new PrimitiveType(Primitive.Int32), DeEditedScale(pic)));
+        return pic.IsFloatEdited ? DeEditedFloat(ctx, b, image, item)
+            : b.Call(RuntimeRefs.CobolDec.From, null, DeEdited(ctx, b, image, item), b.Constant(new PrimitiveType(Primitive.Int32), DeEditedScale(pic)));
     }
 
     /// <summary>The scale of <see cref="DeEdited"/>'s value: a LOCALE picture's own, a mask's <see cref="PicInfo.ReceiverScale"/>.</summary>

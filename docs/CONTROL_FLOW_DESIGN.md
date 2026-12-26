@@ -82,7 +82,7 @@ DEFINES that set and an empty set is a set, so the PERFORM's own semantics still
 induction variable BEFORE any transfer, GR9 takes the TIMES count once, GR10 evaluates the condition, GR5 then finds
 no first statement to transfer to. **The control phrase is the statement; the range is only what the body does.**
 
-`ResolveProcedure` therefore returns `PcRange` (`src/WiseOwl.Cobol.Compiler/Binding/Model/PcRange.cs`), which carries
+`ResolveProcedure` therefore returns `PcRange` (`src/WiseOwl.Cobol.Model/Binding/Model/PcRange.cs`), which carries
 `IsEmpty` alongside `Start`/`End`, composes THRU through `Through` (GR4/GR5b) and answers ALTER's
 "procedure-name-1 shall be a paragraph" through `IsParagraph`. `BoundOutOfLinePerform` carries the range;
 `ControlFlowEmitter` emits `EmitPerform(control, body)` for EVERY range and supplies an EMPTY body action when
@@ -354,7 +354,7 @@ internal static void Main() {
 Inline PERFORM (idiomatic loops, no Dispatch):
 ```csharp
 // PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3  ... END-PERFORM
-for (long _v = 1; ; ) { I = CobolNum.Store(_v, 0, _P_I); if (I > 3L) break; /*body*/ _v += 1; }
+for (long _v = 1; ; ) { I = FixedPointStore.Store(_v, 0, _P_I); if (I > 3L) break; /*body*/ _v += 1; }
 // PERFORM UNTIL DONE  ... END-PERFORM (TEST BEFORE)     -> while (!(DONE)) { /*body; EXIT PERFORM=break*/ }
 // PERFORM 3 TIMES ... END-PERFORM                       -> for (long _i=0;_i<3;_i++) { /*body*/ }
 ```
@@ -476,7 +476,7 @@ Lay declarative paragraphs at the LOW PC indices [0..declEnd); set EntryParagrap
   (`IsParagraph` is false). A DECLARATIVE section is never empty: `DeclCollectSection` materializes a zero-sentence
   paragraph so the USE range always has a pc.
 - Empty/absent PROCEDURE DIVISION or zero paragraphs: emit a Main with an empty try (N==0 → no Dispatch).
-- GO TO DEPENDING ON selector value 0 or > number of targets: no transfer, control passes to the next statement (fall-through) — ISO §2023:14.9.17. Selector content that is not numeric, with EC-DATA-INCOMPATIBLE checking off: no transfer either (§2023:14.9.17.4 GR2; `CobolNum.ParseImageSelector`), whatever digits it holds.
+- GO TO DEPENDING ON selector value 0 or > number of targets: no transfer, control passes to the next statement (fall-through) — ISO §2023:14.9.17. Selector content that is not numeric, with EC-DATA-INCOMPATIBLE checking off: no transfer either (§2023:14.9.17.4 GR2; `NumericImage.ParseImageSelector`), whatever digits it holds.
 - Bare GO TO (alterable) never targeted by an ALTER and never given a written target: default _alter_X = -1 → on dispatch pc=-1 exits the dispatcher loop: the end of the element at the activation, a return to the performer inside a PERFORM (undefined behavior in ANSI X3.23-1985; ALTER is archaic Annex F.1).
 - ALTER targeting a GO TO that was written with an explicit target: the explicit target is the _alter_X initial value, ALTER overwrites it at runtime.
 - EXIT PROGRAM executed in the MAIN program (not a CALLed subprogram): treated as CONTINUE — control passes to the next statement (§2023:14.9.14.4 GR2; §2023:14.6.3); emitted as `if (__asCalled) throw ProgramReturn`, so in a main program it is a plain fall-through. GOBACK executed in the MAIN program: acts as a STOP statement, ending the run unit (§2023:14.9.18.4 GR3) — its `ProgramReturn` reaches the run-unit boundary, which terminates the run unit.

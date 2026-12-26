@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.5.2.2-p2",
  "rule-digest": "ee07d74793b8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FigurativeConstants.FillChar",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FigurativeConstants.cs#FigurativeConstants.FillChar",
  "test-ref": "conformance:cases/14.5.2@2002-State-of-a-function-method-object/2002-GR-14_5_2_2-p2-2",
  "notes": "Observable as for the program twin: object data with VALUE LOW-VALUE in a class whose PROGRAM COLLATING SEQUENCE puts Z lowest holds Z. The pinned build conforms (OBJ[Z], MAIN NOT Z, EXPECT MATCH). The citing case has no class. Add the draft and its .out."
 }

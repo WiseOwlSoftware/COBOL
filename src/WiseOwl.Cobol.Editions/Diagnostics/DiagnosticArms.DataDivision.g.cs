@@ -952,7 +952,7 @@ public static partial class DiagnosticArms
             new ArmCitation("§2023:13.10.4 GR1", "§2023:13.10.4 GR1", null, null));
 
         public static readonly DiagnosticArm AlphanumericNationalLiteralConcatenationExpressionClass = new(DiagnosticCatalog.SpecialNamesLiteralClass,
-            "{0}: {1} shall be an alphanumeric or national literal ({rule0}); this concatenation expression is class {2} "
+            "{0}: {1} shall be an alphanumeric or national literal ({rule0}); this concatenation expression is of class boolean "
             + "({cite1}/GR3)",
             new ArmCitation("§2002:12.2.6.2 SR10", "§2023:12.3.7.3 SR10", "§2002:12.2.6.2 SR10", "§2014:12.3.6.2 SR10"),
             new ArmCitation("§2023:8.8.3.3 GR1", "§2023:8.8.3.3 GR1", null, null));

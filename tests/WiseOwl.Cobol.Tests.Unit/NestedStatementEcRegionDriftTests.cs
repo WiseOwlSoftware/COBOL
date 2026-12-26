@@ -69,14 +69,14 @@ public sealed class NestedStatementEcRegionDriftTests
         // imp-5: between the FINALLY label and the end-of-PERFORM label.
         string finallyBody = Slice(cs, "__f3fin", "__f3end");
         Assert.DoesNotContain("__sizeErr", finallyBody);
-        Assert.Contains("CobolNum.Store(", finallyBody);   // the bare store is there — the ADD was not dropped
+        Assert.Contains("FixedPointStore.Store(", finallyBody);   // the bare store is there — the ADD was not dropped
 
         // imp-2: the synthetic handler pc case, its section's first line the comment naming it (kb/Work PB6906), its end the fall-through's break.
         var handler = Regex.Match(cs, @"case \d+:\s*\{\s*// \(exception-checking PERFORM handler\)(?<b>.*?)\n\s*break;",
             RegexOptions.Singleline);
         Assert.True(handler.Success, $"no generated F3 handler case in:\n{cs}");
         Assert.DoesNotContain("__sizeErr", handler.Groups["b"].Value);
-        Assert.Contains("CobolNum.Store(", handler.Groups["b"].Value);
+        Assert.Contains("FixedPointStore.Store(", handler.Groups["b"].Value);
     }
 
     /// <summary>The boundary is NOT a Format-3 special case. A <c>&gt;&gt;TURN … CHECKING OFF</c> written inside an
@@ -101,7 +101,7 @@ public sealed class NestedStatementEcRegionDriftTests
                        STOP RUN.
             """);
         Assert.DoesNotContain("__sizeErr", cs);
-        Assert.Contains("CobolNum.Store(", cs);
+        Assert.Contains("FixedPointStore.Store(", cs);
     }
 
     private static string Slice(string text, string from, string to)

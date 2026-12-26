@@ -34,7 +34,7 @@ public sealed class Table20WriteOpenModeTests
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("rel");
-        reg.RegisterRelative("F", host, 8, false, access, 4, -1, -1);
+        reg.Registration.RegisterRelative("F", host, 8, false, access, 4, -1, -1);
         reg.OpenStatic("F", FileOpenMode.Output);
         reg.SetRelativeKey("F", 1);
         Assert.Equal(FileStatusCode.Success, reg.WriteShared("F", "AAAAAAAA", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
@@ -47,7 +47,7 @@ public sealed class Table20WriteOpenModeTests
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("idx");
-        reg.RegisterIndexed("F", host, 8, false, access, [new(0, 4)], -1, -1);
+        reg.Registration.RegisterIndexed("F", host, 8, false, access, [new(0, 4)], -1, -1);
         reg.OpenStatic("F", FileOpenMode.Output);
         Assert.Equal(FileStatusCode.Success, reg.WriteShared("F", "K001AAAA", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
         reg.Close("F");
@@ -58,7 +58,7 @@ public sealed class Table20WriteOpenModeTests
     private static int CountRelative(string host)
     {
         var reg = new FileRegistry();
-        reg.RegisterRelative("C", host, 8, false, SeqAccess, 4, -1, -1);
+        reg.Registration.RegisterRelative("C", host, 8, false, SeqAccess, 4, -1, -1);
         reg.OpenStatic("C", FileOpenMode.Input);
         int n = 0;
         while (reg.ReadShared("C", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out _) == FileStatusCode.Success) n++;
@@ -69,7 +69,7 @@ public sealed class Table20WriteOpenModeTests
     private static int CountIndexed(string host)
     {
         var reg = new FileRegistry();
-        reg.RegisterIndexed("C", host, 8, false, SeqAccess, [new(0, 4)], -1, -1);
+        reg.Registration.RegisterIndexed("C", host, 8, false, SeqAccess, [new(0, 4)], -1, -1);
         reg.OpenStatic("C", FileOpenMode.Input);
         int n = 0;
         while (reg.ReadShared("C", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out _) == FileStatusCode.Success) n++;

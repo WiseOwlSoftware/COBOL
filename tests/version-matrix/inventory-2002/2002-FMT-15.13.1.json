@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.13.1",
  "rule-digest": "200b52431c73",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15.13@2002-CHAR-FUNCTION/2002-FMT-15_13_1-legal; conformance:cases/15.13@2002-CHAR-FUNCTION/2002-FMT-15_13_1",
  "notes": "§2002:15.13.1 format FUNCTION CHAR ( argument-1 ). The legal case passes at 2002 (MATCH); the refusal case 2002-FMT-15_13_1 (two arguments) is refused at 2002 with COBOL1504 (sidecar refuse-at 2002; re-run EXIT 65, 'takes 1 argument(s); 2 given'). Catalog CHAR is Fixed 1..1."
 }

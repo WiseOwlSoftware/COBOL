@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// </summary>
 internal readonly record struct NumvalFArgumentRules(int ExponentDigits, bool EmbeddedSpacesIgnored)
 {
-    /// <summary>The rules from 2014, which are the runtime parameters' defaults (<c>CobolIntrinsics.NumvalFDec</c>, <c>TestNumvalF</c>).</summary>
+    /// <summary>The rules from 2014, which are the runtime parameters' defaults (<c>NumvalFunctions.NumvalFDec</c>, <c>TestNumvalF</c>).</summary>
     public static NumvalFArgumentRules From2014 { get; } = new(4, true);
 
     /// <summary>The rules of 2002 (and of 85, which has no NUMVAL-F function but compiles an ACCEPT into a floating-point item).</summary>

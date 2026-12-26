@@ -34,7 +34,7 @@
     },
     {
       "name": "ConstantNameSubstitutesLiteralCategoryNot",
-      "template": "constant-name '{0}' substitutes a literal of category {1} and is not a numeric operand (ISO {cite0} / {cite1})",
+      "template": "constant-name '{0}' substitutes a literal of category {1} and is not a numeric operand ({rule0} / {cite1})",
       "citations": [
         {
           "y1985": "§1985:VI.6.2.1",

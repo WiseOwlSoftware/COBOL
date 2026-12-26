@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XIII.4.5.4-8",
  "rule-digest": "f64eddcbab42",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundFileIo.cs#BoundOpenFile; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#OpenTape; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#NoRewindPhraseEffect; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseByFormat; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#PhraseOnNonReelMedium",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Model/Binding/Bound/BoundFileIo.cs#BoundOpenFile; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#OpenTape; src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#NoRewindPhraseEffect; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Runtime/IO/CloseStatement.cs#Execute; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#PhraseOnNonReelMedium",
  "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb317_open_no_rewind_85; conformance:cases/9.1.13.2-Successful-completion/pb141_close_forms; conformance:cases/9.1.13.2-Successful-completion/pb1515_io_status_07_open_close_only; conformance:cases/9.1.13.2-Successful-completion/pb1515_io_status_07_keyed_organizations",
  "notes": "§1985:XIII.4.5.4 GR8 \"The NO REWIND phrase will be ignored if it does not apply ...\". Observed at 85: OPEN OUTPUT WITH NO REWIND on disk succeeds, status 07. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.27.4-11, GR-9.1.13.2-6).",
  "next": {

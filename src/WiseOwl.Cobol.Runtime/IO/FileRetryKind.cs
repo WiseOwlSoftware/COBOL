@@ -10,7 +10,7 @@ public enum FileRetryKind
     /// <summary>No RETRY phrase — a single lock attempt (GR4a).</summary>
     None,
     /// <summary>RETRY n TIMES — the lock check is attempted n+1 times (GR1), each re-attempt against a holder outside
-    /// the run unit after <c>FileRegistry.RetryInterval</c> (A.1 item 165); a zero or negative n makes no further
+    /// the run unit after <c>RetryDiscipline.RetryInterval</c> (A.1 item 165); a zero or negative n makes no further
     /// attempt (GR4a).</summary>
     Times,
     /// <summary>RETRY FOR n SECONDS — a timeout period clamped by GR2 to the implementor's MAXIMUM MEANINGFUL
@@ -23,6 +23,6 @@ public enum FileRetryKind
     /// holder is outside the run unit. A holder inside it — another file connector of this run unit — can never
     /// release while the statement runs, so there the conflict's own §2023:9.1.13 status stands, except that a wait on
     /// a record locked by another file connector is the deadlock §2023:9.1.13.8 GR2 defines and this implementation
-    /// detects ('52'; A.1 item 109). See <c>FileRegistry.RetryLoop</c> and <c>ExhaustionStatus</c>.</summary>
+    /// detects ('52'; A.1 item 109). See <c>RetryDiscipline.RetryLoop</c> and <c>ExhaustionStatus</c>.</summary>
     Forever,
 }

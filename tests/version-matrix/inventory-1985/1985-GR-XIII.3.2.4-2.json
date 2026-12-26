@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XIII.3.2.4-2",
  "rule-digest": "b8dcd054bc84",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterReport; docs/CONFORMANCE.md#DOC-A.1-159; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistration",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs; src/WiseOwl.Cobol.Runtime/IO/FileRegistration.cs#RegisterReport; docs/CONFORMANCE.md#DOC-A.1-159; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistration",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb690_report_line_byte_image_85",
  "notes": "§1985:XIII.3.2.4 GR2 \"The report writer logical record structure of the file associated with file-name-1 ...\". Observed at 85: implementor-defined and documented: the record is the print line, with the CODE characters in front. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.4.5.4-4).",
  "next": {

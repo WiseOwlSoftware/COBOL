@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.15.3-7",
  "rule-digest": "f9764bcad190",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeParser.cs#Analyze",
  "test-ref": "conformance:cases/7.3.17-LEAP-SECOND/pb65_leap_second_off",
  "notes": "§2014:7.3.15.3 GR7: under OFF \"235959\" is valid (T2 86399.00) and \"235960\" is invalid at position 5 (T3); a ceiling of 61 would change T3."
 }

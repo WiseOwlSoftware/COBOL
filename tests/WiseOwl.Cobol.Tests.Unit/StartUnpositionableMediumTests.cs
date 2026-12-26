@@ -30,7 +30,7 @@ public sealed class StartUnpositionableMediumTests
         {
             File.WriteAllBytes(host, "REC1REC2"u8.ToArray());
             var reg = new FileRegistry { Medium = new FaultHostMedium { NonSeekableReads = !positionable } };
-            reg.Register("F", host, recordWidth: 4, lineSequential: false, optional: false, varyMin: -1, varyMax: -1, edition: edition);
+            reg.Registration.Register("F", host, recordWidth: 4, lineSequential: false, optional: false, varyMin: -1, varyMax: -1, edition: edition);
             reg.OpenStatic("F", FileOpenMode.Input);
             Assert.Equal("00", reg.Status("F"));
             reg.StartFirstLast("F", last);

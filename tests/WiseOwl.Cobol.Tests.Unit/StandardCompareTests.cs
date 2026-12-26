@@ -42,28 +42,28 @@ public sealed class StandardCompareTests
     [Fact]
     public void Level1_ComparesBaseLettersOnly()
     {
-        Assert.Equal("=", CobolIntrinsics.StandardCompare("a", "A", Default, 1));
-        Assert.Equal("=", CobolIntrinsics.StandardCompare("a", "á", Default, 1));
-        Assert.Equal("=", CobolIntrinsics.StandardCompare("A", "á", Default, 1));
-        Assert.Equal("<", CobolIntrinsics.StandardCompare("a", "b", Default, 1));
-        Assert.Equal(">", CobolIntrinsics.StandardCompare("b", "a", Default, 1));
+        Assert.Equal("=", TextFunctions.StandardCompare("a", "A", Default, 1));
+        Assert.Equal("=", TextFunctions.StandardCompare("a", "á", Default, 1));
+        Assert.Equal("=", TextFunctions.StandardCompare("A", "á", Default, 1));
+        Assert.Equal("<", TextFunctions.StandardCompare("a", "b", Default, 1));
+        Assert.Equal(">", TextFunctions.StandardCompare("b", "a", Default, 1));
     }
 
     /// <summary>Level 2 adds the accents and nothing else — "a" = "A" still, "a" &lt; "á" now.</summary>
     [Fact]
     public void Level2_AddsAccents_NotCase()
     {
-        Assert.Equal("=", CobolIntrinsics.StandardCompare("a", "A", Default, 2));
-        Assert.Equal("<", CobolIntrinsics.StandardCompare("a", "á", Default, 2));
-        Assert.Equal(">", CobolIntrinsics.StandardCompare("á", "a", Default, 2));
+        Assert.Equal("=", TextFunctions.StandardCompare("a", "A", Default, 2));
+        Assert.Equal("<", TextFunctions.StandardCompare("a", "á", Default, 2));
+        Assert.Equal(">", TextFunctions.StandardCompare("á", "a", Default, 2));
     }
 
     /// <summary>Level 3 adds case: the CLDR root orders lowercase before uppercase at the tertiary level.</summary>
     [Fact]
     public void Level3_AddsCase()
     {
-        Assert.Equal("<", CobolIntrinsics.StandardCompare("a", "A", Default, 3));
-        Assert.Equal(">", CobolIntrinsics.StandardCompare("A", "a", Default, 3));
+        Assert.Equal("<", TextFunctions.StandardCompare("a", "A", Default, 3));
+        Assert.Equal(">", TextFunctions.StandardCompare("A", "a", Default, 3));
     }
 
     /// <summary>
@@ -78,9 +78,9 @@ public sealed class StandardCompareTests
     [Fact]
     public void Level4_WeighsPunctuation_WhichLevels1To3Ignore()
     {
-        Assert.Equal("=", CobolIntrinsics.StandardCompare("a-b", "ab", Default, 1));
-        Assert.Equal("=", CobolIntrinsics.StandardCompare("a-b", "ab", Default, 3));
-        Assert.Equal("<", CobolIntrinsics.StandardCompare("a-b", "ab", Default, 4));
+        Assert.Equal("=", TextFunctions.StandardCompare("a-b", "ab", Default, 1));
+        Assert.Equal("=", TextFunctions.StandardCompare("a-b", "ab", Default, 3));
+        Assert.Equal("<", TextFunctions.StandardCompare("a-b", "ab", Default, 4));
     }
 
     /// <summary>§2023:15.85.4 RV1 — "If argument-4 is unspecified, the highest level defined in the ordering table is
@@ -89,11 +89,11 @@ public sealed class StandardCompareTests
     [Fact]
     public void OmittedLevel_IsTheHighestLevelTheTableDefines()
     {
-        Assert.Equal(CobolIntrinsics.StandardCompare("a-b", "ab", Default, 4),
-                     CobolIntrinsics.StandardCompare("a-b", "ab", Default, null));
-        Assert.Equal("<", CobolIntrinsics.StandardCompare("a-b", "ab", Default, null));
-        Assert.NotEqual(CobolIntrinsics.StandardCompare("a-b", "ab", Default, 3),
-                        CobolIntrinsics.StandardCompare("a-b", "ab", Default, null));
+        Assert.Equal(TextFunctions.StandardCompare("a-b", "ab", Default, 4),
+                     TextFunctions.StandardCompare("a-b", "ab", Default, null));
+        Assert.Equal("<", TextFunctions.StandardCompare("a-b", "ab", Default, null));
+        Assert.NotEqual(TextFunctions.StandardCompare("a-b", "ab", Default, 3),
+                        TextFunctions.StandardCompare("a-b", "ab", Default, null));
     }
 
     // ── §2023:15.85.4 RV4 / r6 / r7 — the operands and the result ──────────────────────────────────────────────────
@@ -104,12 +104,12 @@ public sealed class StandardCompareTests
     [Fact]
     public void TrailingSpaces_AreTruncated_AllSpacesToOne()
     {
-        Assert.Equal("=", CobolIntrinsics.StandardCompare("abc", "abc   ", Default, null));
-        Assert.Equal("=", CobolIntrinsics.StandardCompare("abc  ", "abc", Default, null));
-        Assert.Equal("=", CobolIntrinsics.StandardCompare("     ", " ", Default, null));
-        Assert.Equal("=", CobolIntrinsics.StandardCompare("", "", Default, null));
-        Assert.Equal("<", CobolIntrinsics.StandardCompare("", " ", Default, null));   // "" stays ""; "   " becomes " "
-        Assert.Equal("=", CobolIntrinsics.StandardCompare(null, "", Default, null));
+        Assert.Equal("=", TextFunctions.StandardCompare("abc", "abc   ", Default, null));
+        Assert.Equal("=", TextFunctions.StandardCompare("abc  ", "abc", Default, null));
+        Assert.Equal("=", TextFunctions.StandardCompare("     ", " ", Default, null));
+        Assert.Equal("=", TextFunctions.StandardCompare("", "", Default, null));
+        Assert.Equal("<", TextFunctions.StandardCompare("", " ", Default, null));   // "" stays ""; "   " becomes " "
+        Assert.Equal("=", TextFunctions.StandardCompare(null, "", Default, null));
     }
 
     /// <summary>§2023:15.85.4 RV6 — the three returned values — and r7: "The length of the returned value is 1."</summary>
@@ -118,19 +118,19 @@ public sealed class StandardCompareTests
     {
         foreach (string r in new[]
         {
-            CobolIntrinsics.StandardCompare("a", "a", Default, null),
-            CobolIntrinsics.StandardCompare("a", "b", Default, null),
-            CobolIntrinsics.StandardCompare("b", "a", Default, null),
-            CobolIntrinsics.StandardCompare("resume", "Résumé", Default, null),
+            TextFunctions.StandardCompare("a", "a", Default, null),
+            TextFunctions.StandardCompare("a", "b", Default, null),
+            TextFunctions.StandardCompare("b", "a", Default, null),
+            TextFunctions.StandardCompare("resume", "Résumé", Default, null),
         })
         {
             Assert.Equal(1, r.Length);
             Assert.Contains(r, new[] { "<", "=", ">" });
         }
-        Assert.Equal("=", CobolIntrinsics.StandardCompare("abc", "abc", Default, null));
+        Assert.Equal("=", TextFunctions.StandardCompare("abc", "abc", Default, null));
         // Culturally sensitive, and "not necessarily a character-by-character comparison" (§2023:15.85.4's NOTE):
         // ordinally 'R' (0x52) < 'r' (0x72), so a code-unit comparison would answer ">" here.
-        Assert.Equal("<", CobolIntrinsics.StandardCompare("resume", "Résumé", Default, null));
+        Assert.Equal("<", TextFunctions.StandardCompare("resume", "Résumé", Default, null));
     }
 
     // ── §2023:15.85.3 AR5 / §2023:12.3.7.4 GR17 — which ordering table ──────────────────────────────────────────────────
@@ -146,9 +146,9 @@ public sealed class StandardCompareTests
     public void TheDefaultTable_IsNamedInEverySpelling(string name)
     {
         foreach (int level in new[] { 0, 1, 2, 3, 4 })
-            Assert.Equal(CobolIntrinsics.StandardCompare("a-b", "ab", Default, level),
-                         CobolIntrinsics.StandardCompare("a-b", "ab", name, level));
-        Assert.Equal("<", CobolIntrinsics.StandardCompare("a", "A", name, 3));
+            Assert.Equal(TextFunctions.StandardCompare("a-b", "ab", Default, level),
+                         TextFunctions.StandardCompare("a-b", "ab", name, level));
+        Assert.Equal("<", TextFunctions.StandardCompare("a", "A", name, 3));
     }
 
     /// <summary>§2023:12.3.7.4 GR17 — "The implementor specifies the allowable content of literal-9" — and WiseOwl COBOL's
@@ -158,9 +158,9 @@ public sealed class StandardCompareTests
     [Fact]
     public void ALocaleTag_NamesItsTailoredOrderingTable()
     {
-        Assert.Equal("<", CobolIntrinsics.StandardCompare("ñu", "nz", Default, null));
-        Assert.Equal(">", CobolIntrinsics.StandardCompare("ñu", "nz", "es-ES", null));
-        Assert.Equal("<", CobolIntrinsics.StandardCompare("ñu", "nz", Default, null));
+        Assert.Equal("<", TextFunctions.StandardCompare("ñu", "nz", Default, null));
+        Assert.Equal(">", TextFunctions.StandardCompare("ñu", "nz", "es-ES", null));
+        Assert.Equal("<", TextFunctions.StandardCompare("ñu", "nz", Default, null));
     }
 
     // ── §2023:15.85.4 RV2 — EC-ORDER-NOT-SUPPORTED ─────────────────────────────────────────────────────────────────
@@ -182,7 +182,7 @@ public sealed class StandardCompareTests
         {
             ExceptionState.Clear();
             var ex = Assert.Throws<CobolFatalException>(
-                () => CobolIntrinsics.StandardCompare("a", "b", table, level));
+                () => TextFunctions.StandardCompare("a", "b", table, level));
             Assert.Equal("EC-ORDER-NOT-SUPPORTED", ex.EcName);
             Assert.Equal("EC-ORDER-NOT-SUPPORTED", ExceptionState.LastName);
             Assert.True(RunUnit.Current.Exceptions.LastFatal);
@@ -199,7 +199,7 @@ public sealed class StandardCompareTests
         {
             ExceptionState.Clear();
             var ex = Assert.Throws<CobolFatalException>(
-                () => CobolIntrinsics.StandardCompare("a", "b", table, level));
+                () => TextFunctions.StandardCompare("a", "b", table, level));
             Assert.EndsWith(expected, ex.Message);
         }));
     }
@@ -218,13 +218,13 @@ public sealed class StandardCompareTests
         RunUnit.Run(_ =>
         {
             ExceptionState.Clear();
-            Assert.Equal(" ", CobolIntrinsics.StandardCompare("a-b", "ab", Default, level));
+            Assert.Equal(" ", TextFunctions.StandardCompare("a-b", "ab", Default, level));
             Assert.Null(ExceptionState.LastName);                                  // checking off: nothing recorded
             bool saved = ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
             ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
             try
             {
-                var ex = Assert.Throws<CobolFatalException>(() => CobolIntrinsics.StandardCompare("a-b", "ab", Default, level));
+                var ex = Assert.Throws<CobolFatalException>(() => TextFunctions.StandardCompare("a-b", "ab", Default, level));
                 Assert.Equal("EC-ARGUMENT-FUNCTION", ex.EcName);
             }
             finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
@@ -248,8 +248,8 @@ public sealed class StandardCompareTests
             try
             {
                 ExceptionState.Clear();
-                Assert.Equal("=", CobolIntrinsics.StandardCompare("a", "b", "NO SUCH TABLE", null));
-                Assert.Equal("=", CobolIntrinsics.StandardCompare("a", "b", Default, 5));
+                Assert.Equal("=", TextFunctions.StandardCompare("a", "b", "NO SUCH TABLE", null));
+                Assert.Equal("=", TextFunctions.StandardCompare("a", "b", Default, 5));
                 Assert.Null(ExceptionState.LastName);
             }
             finally { ExceptionState.SetChecking(CheckedCondition.OrderNotSupported, saved); }

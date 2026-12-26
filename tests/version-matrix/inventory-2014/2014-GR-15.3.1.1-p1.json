@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-15.3.1.1-p1",
  "rule-digest": "6380028f02dd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormat.cs#DateTimeFormat",
  "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar",
  "notes": "§2014:15.3.1.1 p1. CAL-B/E, ORD-B/E and WK-B/E lines: any of the six formats unsupported would fail to compile or print differently."
 }

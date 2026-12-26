@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.8.4.1.3.2-4",
  "rule-digest": "520a81fdb703",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/ClassConditionModel.cs#Violates; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/ClassConditionModel.cs#Alternatives",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/ClassConditionModel.cs#Violates; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/ClassConditionModel.cs#Alternatives",
  "test-ref": "conformance:cases/8.8.4.1.3@2014-Class-condition/2014-SR-8_8_4_1_3_2-4; conformance:cases/8.8.4.4-Simple-class-condition/pb571-class-alphabetic-on-numeric; conformance:cases/8.8.4.4-Simple-class-condition/class-alphabetic-on-boolean; conformance:cases/14.9.13-EVALUATE/pb843-bare-classname-numeric-subject; conformance:cases/8.8.4.4-Simple-class-condition/SR-8_8_4_4_3-4; conformance:cases/8.8.4.4-Simple-class-condition/pb571_class_condition_one_table; conformance:cases/8.8.4.1.3@2014-Class-condition/2014-SR-8_8_4_1_3_2-4-2; conformance:cases/8.8.4.1.3@2014-Class-condition/2014-SR-8_8_4_1_3_2-4-3",
  "notes": "§2014:8.8.4.1.3.2 SR4. Alphanumeric admitted: SR-8_8_4_4_3-4. ALPHABETIC refused on numeric (pb571) and on boolean (class-alphabetic-on-boolean); class-name-1 on numeric refused: pb843. ALPHABETIC on numeric-edited, ALPHABETIC-LOWER and ALPHABETIC-UPPER refused: the three placed programs (COBOL6000)."
 }

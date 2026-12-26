@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.8.4.1.1.2-1",
  "rule-digest": "7e8b10195e02",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/RelationConditionRules.cs#CheckRelationalOperands; src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#SameType",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/RelationConditionRules.cs#CheckRelationalOperands; src/WiseOwl.Cobol.Model/Binding/Model/StrongTypeModel.cs#SameType",
  "test-ref": "conformance:cases/8.8.4.1.1@2014-Relation-conditions/2014-SR-8_8_4_1_1_2-1; conformance:cases/8.8.4.2-Simple-relation-conditions/strong-group-heterogeneous-compare; conformance:cases/8.8.4.2-Simple-relation-conditions/SR-8_8_4_2_3-1; conformance:cases/8.8.4.1.1@2014-Relation-conditions/2014-SR-8_8_4_1_1_2-1-2",
  "notes": "§2014:8.8.4.1.1.2 SR1. Two strong groups of different types refused: strong-group-heterogeneous-compare. Same type accepted: SR-8_8_4_2_3-1. Only one operand strong, against an ordinary group and against a literal: the two placed refusals (COBOL1533)."
 }

@@ -26,7 +26,7 @@ public sealed class FieldEditorTests
 
     /// <summary>The program's answer for a field: the argument rule of NUMVAL for a numeric field, and no rule for another.</summary>
     private static Func<int, string, bool> Consistency(EditorField[] fields) =>
-        (field, text) => fields[field].Category != Numeric || CobolIntrinsics.TestNumval(text) == 0;
+        (field, text) => fields[field].Category != Numeric || NumvalFunctions.TestNumval(text) == 0;
 
     /// <summary>Press the keys and answer the editor and what it said to the last key.</summary>
     private static (FieldEditor Editor, EditorAnswer Last) Press(string keys, params EditorField[] fields)

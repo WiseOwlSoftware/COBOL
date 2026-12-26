@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.15",
  "rule-digest": "6acd4475bd09",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DayToYyyyddd; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#YearToYyyyAt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DayToYyyyddd; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#YearToYyyyAt",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_15-legal; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_15",
  "notes": "§2002:15.20.3 RV1 (checked) with 15.81.3 (window end year = arg-2 + arg-3, MOD(max,100) >= YY picks the same century). Legal case: (95001,50,1990)=1995001, (10032,50,1990)=2010032, (40365,50,1990)=2040365 (end year inclusive); a wrong century changes the output. Passes at 2002. T22_15 (non-integer \"85001\" literal) is a refusal at 2002 per its diagnostics sidecar (refuse-at 2002, COBOL1627) and gives the 15.20.2 AR1 refusal control."
 }

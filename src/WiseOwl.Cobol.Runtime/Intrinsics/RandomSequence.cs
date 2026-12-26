@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// on <see cref="RunUnit"/> beside the other run-unit-lifetime stores, because §2023:15.75.3 AR4 scopes the implementor
 /// seed to "the first reference to this function in the run unit" — so run unit #2 in one process begins the
 /// implementor's sequence rather than CONTINUING run unit #1's (the defect when this state was a process-global
-/// <c>static</c> on <see cref="CobolIntrinsics"/>). r3 (a seeded reference starts a new sequence) and r5 (an
+/// <c>static</c> on <see cref="NumericFunctions"/>). r3 (a seeded reference starts a new sequence) and r5 (an
 /// argument-less reference returns the next number of the current one) both act INSIDE that run unit.
 /// </summary>
 /// <remarks>The implementor seed of r4 is <c>docs/CONFORMANCE.md#DOC-A.1-144</c>: OS entropy — the parameterless
@@ -22,7 +22,7 @@ public sealed class RandomSequence
     public double Next() => (_current ??= new Random()).NextDouble();
 
     /// <summary>§2023:15.75.3 AR3: a seeded reference starts a NEW sequence and returns its first number. The seed is the
-    /// already-reduced generator state (<c>CobolIntrinsics.Random(Int128)</c> owns the DOC-A.1-145 reduction).</summary>
+    /// already-reduced generator state (<c>NumericFunctions.Random(Int128)</c> owns the DOC-A.1-145 reduction).</summary>
     public double Restart(int seed)
     {
         _current = new Random(seed);

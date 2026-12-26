@@ -2,7 +2,7 @@
  "rule-id": "DOC-A.1-195",
  "rule-digest": "6972851bd683",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#DOC-A.1-195; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#ExtentBits; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#IsSynchronizedBit",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-195; src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#ExtentBits; src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#IsSynchronizedBit",
  "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler; conformance:cases/13.18.55-SYNCHRONIZED/pb7874_sync_bit_item_own_bytes",
  "editions": "85,2002,2014,2023",
  "notes": "kb/Work PB7874: a USAGE BIT item described with SYNCHRONIZED shares no byte with another item, its unused bits are part of the size of the group that contains it, and each occurrence of a table is placed so (BitLayout.IsSynchronizedBit); items of whole bytes are laid out as without the clause. A.1 item 195 (13.18.55.4 GR9 with 8.5.1.6.3). Measured by the SYNC=3 leg (an implementation aligning a binary item answers 4) and the SBIT=2 leg (one that lets a synchronized bit item share a byte answers 1). || editions 85,2002,2014,2023 (kb/Work PB3173, S0b; DESIGN-conformance-suite.md §6 step 0): a facility that exists at every edition (the COBOL-85 nucleus, I-O, inter-program and SPECIAL-NAMES implementor-names; its arithmetic, the only arithmetic of COBOL-85, is what later editions name native).",

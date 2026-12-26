@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.62.2-5",
  "rule-digest": "775de02ed70d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SwitchBindDecimalPoint; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NvScan",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SwitchBindDecimalPoint; src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NvScan",
  "test-ref": "conformance:cases/15.67-NUMVAL/numval_argument_formats; conformance:cases/11.9-OPTIONS/pb60_nested_configuration_inheritance",
  "notes": "§2014:15.62.2 AR5. Arms: period is the separator by default (V1=12.34); comma under DECIMAL-POINT IS COMMA, period then invalid (NV=123,45 and NVP=0)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.34.3-1",
  "rule-digest": "0a642b4da26c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#FormattedCurrentDate",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#FormattedCurrentDate",
  "test-ref": "conformance:cases/15.38.3-Argument-rules/l1_datetime_general_formats; conformance:cases/15.34@2014-FORMATTED-CURRENT-DATE-function/2014-RV-15_34_3-2",
  "notes": "§2014:15.34.3 RV1. Current system date and time (FCD-TRACKS-SYSTEM-DATE=YES and -CLOCK=YES would become NO); formatted by argument-1 (FCD-SEPARATORS=OK)."
 }

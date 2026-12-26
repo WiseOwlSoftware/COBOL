@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.14.3-2",
  "rule-digest": "63dd5304ec6c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#DisplayTextWidth; docs/CONFORMANCE.md#2014-DOC-A.1-141; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItemLayout.cs#DisplayTextWidth; docs/CONFORMANCE.md#2014-DOC-A.1-141; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb541_report_national_item",
  "notes": "One column per national character: pb541 '[WXYZ ABC]' would shift or overlap ABC under another correspondence. Documented as §2014:A.1 item 141."
 }

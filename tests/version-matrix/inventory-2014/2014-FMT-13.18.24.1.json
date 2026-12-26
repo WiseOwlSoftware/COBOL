@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-13.18.24.1",
  "rule-digest": "e587880952e2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindFormatClause; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordPlans.cs#Of; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#RecordFormatRegistration",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindFormatClause; src/WiseOwl.Cobol.Model/Binding/Model/RecordPlans.cs#Of; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#RecordFormatRegistration",
  "test-ref": "conformance:cases/13.16.22@2002-FORMAT-CLAUSE/g2-format-any-order-data-omitted; conformance:cases/13.18.24@2014-FORMAT-clause/2014-GR-13_18_24_3-5; conformance:cases/13.16.22@2002-FORMAT-CLAUSE/format_odo_table_roundtrip_2002; conformance:cases/13.4.4@2014-File-description-entry/2014-FMT-13_4_4_1-8; conformance:cases/13.18.24@2014-FORMAT-clause/2014-FMT-13_18_24_1",
  "notes": "The 2014 diagram matches 2002 and 2023 by reading. All run at 2014. Arms: BIT DATA: 2014-GR-13_18_24_3-5; CHARACTER and NUMERIC alone or combined in either order, DATA omitted: g2-format-any-order-data-omitted, format_odo_table_roundtrip_2002; a word repeated refused: 2014-FMT-13_4_4_1-8 (COBOL2104). FORMAT DATA with no word is refused by probe (COBOL5506)."
 }

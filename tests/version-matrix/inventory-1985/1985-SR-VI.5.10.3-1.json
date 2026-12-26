@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VI.5.10.3-1",
  "rule-digest": "0f89015a8271",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDescriptionClauses; src/WiseOwl.Cobol.Frontend/Cst/DataClauseKind.cs; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryClausePlacement.cs#ScreenLeadingClausePosition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDescriptionEntry; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryRunWalk.cs#RegisterTypeDecl",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDescriptionClauses; src/WiseOwl.Cobol.Frontend/Common/DataClauseKind.cs; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryClausePlacement.cs#ScreenLeadingClausePosition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDescriptionEntry; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryRunWalk.cs#RegisterTypeDecl",
  "test-ref": "conformance:cases/13.16-Data-description/pb1280-redefines-after-picture; conformance:cases/13.16-Data-description/pb1280-redefines-after-global",
  "notes": "§1985:VI.5.10.3 SR1: \"The REDEFINES clause, when specified, must immediately follow the subject of the entry.\" Observed at --std 85: REDEFINES after PICTURE refused, with and without a data-name. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.44.3-1, SR-13.16.3-4).",
  "next": {

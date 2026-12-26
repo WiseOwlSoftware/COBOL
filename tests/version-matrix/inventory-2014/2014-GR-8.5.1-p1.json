@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.1-p1",
  "rule-digest": "910f3ceb3dc4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#UsageFamilies.Representation; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#UsageFamilies.Representation; src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
  "test-ref": "conformance:cases/13.18.38-OCCURS/l1c20_occurs_dynamic_usage_per_occurrence; conformance:cases/A.1-Implementor-defined-language-element-list/l1_usage_fixed_width_lengths",
  "notes": "§2014:8.5.1 p1. The data description clauses determine the representation in storage: a USAGE that did not select the representation would change the byte lengths of l1c20 (PL=2, BL=2, DL=3 for packed, binary and display) and the LEN, FLEN and byte lines of l1_usage_fixed_width_lengths (accepted from 2023). The documentation duty of the paragraph is the Annex A item of the 2014 documentation rows."
 }

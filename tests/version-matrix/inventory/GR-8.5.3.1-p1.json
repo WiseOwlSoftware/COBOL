@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.3.1-p1",
  "rule-digest": "04e095d7ac2f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#SameEssentialCharacteristics",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/StrongTypeModel.cs#SameEssentialCharacteristics",
  "test-ref": "conformance:cases/8.5.3-Types/GR-8_5_3_1-2; conformance:cases/8.5.3-Types/type_declaration_template_2023",
  "editions": "2002,2014,2023",
  "notes": "Describes a type and lists its essential characteristics; §2023:8.5.3.1 p6 (equivalence over those characteristics) and the TYPE clause rules carry the effect. (§2023:8.5.3.1 'Two type declarations are considered equivalent when')"

@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.29.2-10",
  "rule-digest": "7d5bb3b1b30a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#RecordKeyNameOf; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#SameClassCategoryUsage; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyIndexOfKeyItem; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#GenericKeyIndex",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#RecordKeyNameOf; src/WiseOwl.Cobol.Model/Binding/Model/FileKeyMatching.cs#SameClassCategoryUsage; src/WiseOwl.Cobol.Model/Binding/Model/FileKeyMatching.cs#KeyIndexOfKeyItem; src/WiseOwl.Cobol.Model/Binding/Model/FileKeyMatching.cs#GenericKeyIndex",
  "test-ref": "conformance:cases/14.9.30-READ/pb331_read_lock_brackets; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source; conformance:cases/14.9.30-READ/pb5794-read-key-numeric-twin; conformance:cases/14.9.30-READ/pb5877-read-key-redefines-own-record",
  "notes": "§2002:14.8.29.2 SR10 \"Data-name-1 or record-key-name-1 shall be specified in the RECORD KEY clause or an ALTERNATE RECORD KEY ...\" Observed at 2002: a KEY that is no record key of the file, or another file's, is refused COBOL0864. Link right: SR-14.9.30.3-11 has the same words and effect.",
  "next": {

@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.79.3-6",
  "rule-digest": "9fe820c1e9d2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#StandardCompare",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#StandardCompare",
  "test-ref": "conformance:cases/15.85-STANDARD-COMPARE-function/RV-15_85_4-6; conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare",
  "notes": "A wrong sign would change EQ:/LT:/GT:. Arms: =, <, > each printed by RV-15_85_4-6."
 }

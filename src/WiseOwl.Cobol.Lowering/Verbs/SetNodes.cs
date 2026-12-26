@@ -158,7 +158,7 @@ internal static class SetNodes
 
     /// <summary>The guarded augment of one index, <c>CobolIndex.Augment(index, amount, down, detail)</c>, which raises EC-RANGE-INDEX and leaves the index unchanged for a result
     /// outside the implementor range (§2023:14.9.39.4 GR4a; §2023:13.18.38.4 GR2) where a sum formed in the carrier would wrap: an index-name's cell; a native index data
-    /// item's <c>long</c>; an index data item that holds its image decoded through its profile (<c>CobolNum.ParseImage</c>: an index data item's class and category are INDEX, not
+    /// item's <c>long</c>; an index data item that holds its image decoded through its profile (<c>NumericImage.ParseImage</c>: an index data item's class and category are INDEX, not
     /// numeric, §2023:13.18.60.4 GR10, so §2023:14.6.13.2 GR2's sending check is not about it) and the result re-encoded by the carrier store.</summary>
     private static EmitStmt Augmented(EmitBuilder b, PlaceTree places, BoundSetTarget t, bool down, EmitExpr by, string detail)
     {
@@ -171,7 +171,7 @@ internal static class SetNodes
             case SetPlaceTarget { Place: var p } when p.Item is { IsGroup: false, StoreAsImage: false, Pic.Usage: Usage.Index }:
                 return places.WriteCarrier(p, Guarded(places.Read(p)));
             case SetPlaceTarget { Place: var p } when p.Item is { IsGroup: false, Pic.Usage: Usage.Index }:
-                var decoded = b.Convert(b.Call(RuntimeRefs.CobolNum.ParseImage, null, places.Read(p), places.Profile(p.Item)), Long, ConversionKind.UserDefined, false,
+                var decoded = b.Convert(b.Call(RuntimeRefs.NumericImage.ParseImage, null, places.Read(p), places.Profile(p.Item)), Long, ConversionKind.UserDefined, false,
                     RuntimeRefs.Int128.op_Explicit_Int128_Returns_Int64);
                 return places.WriteCarrier(p, Guarded(decoded));
             default:

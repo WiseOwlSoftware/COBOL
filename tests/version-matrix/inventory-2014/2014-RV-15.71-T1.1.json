@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.71-T1.1",
  "rule-digest": "85615a66065c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_63-T1_1-2",
  "notes": "All arguments integer gives an integer function: FACTORIAL(FUNCTION RANGE(2 5 3)) prints 6 and MOD(FUNCTION RANGE(W-A W-B 8) 5) prints 2; typed numeric both would be refused (§2014:8.4.2.2.2 SR11). Arms: literal arguments (line 6); data item arguments (line 2). Run at 2014, expected output."
 }

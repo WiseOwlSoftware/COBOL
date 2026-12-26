@@ -35,7 +35,7 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBindContex
     internal BoundExpr Bind(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
         // ANNUITY / PRESENT-VALUE / VARIANCE / STANDARD-DEVIATION evaluate their §2023:15.4.1 r1 equivalent
-        // arithmetic expressions on the SDIDI carrier (CobolIntrinsics.Dec.cs, dispatched by
+        // arithmetic expressions on the SDIDI carrier (the runtime's …Dec bodies, dispatched by
         // IntrinsicRenderer.RenderDec), so a standard-arithmetic program gets the standard-decimal values the
         // rule requires.
 

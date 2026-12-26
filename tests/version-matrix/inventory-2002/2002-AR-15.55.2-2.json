@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.55.2-2",
  "rule-digest": "cd23097db93e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindNumvalCFamily; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.CurrencyStringViolatesContentRules",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindNumvalCFamily; src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalFunctions.CurrencyStringViolatesContentRules",
  "test-ref": "conformance:cases/15.55@2002-NUMVAL-C-FUNCTION/2002-AR-15_55_2-2; conformance:cases/15.68.3-Argument-rules/pb5161-numval-c-currency-content",
  "notes": "§2002:15.55.2 AR2 (checked). AR-2-2 case passes at 2002: argument-2 \"  EUR  \" with surrounding spaces ignored (1234.50) and an internal-space currency \"U S\" (12.75). Refusals: pb5161 (sidecar refuse-at includes 2002) is refused at 2002 with COBOL1627 for a '.' in argument-2; pb30 (numeric argument-2, class mismatch) is refused too. The lineage refuter's alphabetic-argument-2 defect does NOT reproduce on the pinned build: PIC A(3) argument-2 with a PIC X argument-1 is accepted at 2002 and gives 1234.56 (drafts/w4s06/ar2-alpha-a2.cob; control ar2-ctl.cob), as §2002:8.5.2.1 (checked) permits."
 }

@@ -34,6 +34,10 @@ internal sealed class PaddingClauseBinder(DataBinder host, EditionContext editio
 {
     private readonly DataBinder _host = host;
 
+    /// <summary>Data-name-1 of each clause as written, whose subscripts COBOL-2002 admits in any form
+    /// (<see cref="SubscriptedClauseOperand.PaddingCharacter"/>), bound into <see cref="PaddingCharacterSpec.Occurrence"/> once the operand resolves.</summary>
+    private readonly Dictionary<PaddingCharacterSpec, Core.DataReferenceContext> _written = [];
+
     private EditionContext Edition { get; } = edition;
 
     /// <summary>Capture the clause as written and screen literal-1 (data-name-1 is screened once resolved,
@@ -66,7 +70,9 @@ internal sealed class PaddingClauseBinder(DataBinder host, EditionContext editio
             }
             var dataName = _host.DataNameOperands.ClauseDataNameSubscripted(dref, "PADDING CHARACTER", SubscriptedClauseOperand.PaddingCharacter,
                 _host.DataNameOperands.OperandSubscriptRule("", "", "", "")).Name;
-            return new PaddingCharacterSpec { DataName = dataName, Written = dref, At = Edition.Cursor };
+            var padding = new PaddingCharacterSpec { DataName = dataName, At = Edition.Cursor };
+            _written.Add(padding, dref);
+            return padding;
         }
         var lit = clause.literal();
         using var at = Edition.At(lit);
@@ -135,7 +141,7 @@ internal sealed class PaddingClauseBinder(DataBinder host, EditionContext editio
         // COBOL-2002's data-name-1 is a user-defined word "including qualification and subscription if needed" (§2002:5.1.3) and
         // SR2 refuses no subscript (SubscriptedClauseOperand.PaddingCharacter), so the clause names the occurrence its subscripts
         // name, bound and screened by the one occurrence reading; a refusal leaves no item, and the rules below stay silent.
-        if (_host.DataNameOccurrences.ResolveClauseOccurrence(item, SubscriptedClauseOperand.PaddingCharacter, pad.Written!, "PADDING CHARACTER",
+        if (_host.DataNameOccurrences.ResolveClauseOccurrence(item, SubscriptedClauseOperand.PaddingCharacter, _written[pad], "PADDING CHARACTER",
                 pad.DataName!.Value, pad.At) is not { } occurrence)
         {
             pad.Item = null;

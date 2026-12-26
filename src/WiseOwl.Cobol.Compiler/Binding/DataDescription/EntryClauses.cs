@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Frontend.Cst;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding.DataDescription;
@@ -105,6 +105,9 @@ internal sealed class EntryClauses(Core.DataDescriptionEntryContext entry, int l
 
     /// <summary>SAME AS data-name-1 and its OF/IN qualifiers: the entry this one copies, expanded post-build.</summary>
     internal WrittenDataName? SameAs { get; set; }
+
+    /// <summary>Data-name-1 of the SAME AS clause as written, its subscripts included.</summary>
+    internal Core.DataReferenceContext? SameAsWritten { get; set; }
 
     // ── ANY LENGTH (§2023:13.18.2) and DYNAMIC LENGTH (§2023:13.18.19) ──
 

@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.5.10.4-2",
  "rule-digest": "34c761b986cc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#PlaceForItem; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#BuildBackingPath; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#SameStoredForm",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#PlaceForItem; src/WiseOwl.Cobol.Model/Binding/Model/PlaceBuilder.cs#BuildBackingPath; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#SameStoredForm",
  "test-ref": "conformance:cases/13.18.44-REDEFINES/pb1279_redefines_within_occurs; conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/g85_redef_sign_views",
  "notes": "§1985:VI.5.10.4 GR2: \"When the same character position is defined by more than one data description entry, the data-name associated with any of those data ...\" Observed at --std 85: a value stored through any of the names is read through the others (character, numeric, signed, binary). The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.44.4-2).",
  "next": {

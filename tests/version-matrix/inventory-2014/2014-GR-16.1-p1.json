@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-16.1-p1",
  "rule-digest": "323f27f3356b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#__New; src/WiseOwl.Cobol.Compiler/Binding/Model/OoStandardClasses.cs#BuildBase",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#__New; src/WiseOwl.Cobol.Model/Binding/Model/OoStandardClasses.cs#BuildBase",
  "test-ref": "conformance:cases/16.2.1-New-method/pb1548_standard_class_base",
  "notes": "§2014:16.1 p1. Without a provided BASE class, pb1548_standard_class_base would not compile and its SHOW lines would be lost. Arms: BASE provided as a root with New and FactoryObject: pb1548; use not required (a class without INHERITS BASE): permission, no program can show it broken."
 }

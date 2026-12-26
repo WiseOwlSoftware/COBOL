@@ -5,7 +5,7 @@
     docs/rearchitecture/DESIGN-backend-abstraction.md section 3). It implements the writer seam of
     WiseOwl.Cobol.Backend.Cil (IIlWriter) over Cecil's ModuleDefinition and derives its CodeGenBackend
     (BackendId.CilCecil) from CilBackend. It is the ONLY product assembly that references Mono.Cecil, and it does not
-    reference the SRM back end (ArchitectureEdgesDriftTests).
+    reference the SRM back end.
   -->
   <PropertyGroup>
     <RootNamespace>WiseOwl.Cobol.Backend.Cil.Cecil</RootNamespace>
@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The lowering and the writer seam; the compiler's contract arrives through it. -->
+    <!-- The lowering and the writer seam; the model's contract arrives through it. -->
     <ProjectReference Include="..\WiseOwl.Cobol.Backend.Cil\WiseOwl.Cobol.Backend.Cil.csproj" />
     <PackageReference Include="Mono.Cecil" />
   </ItemGroup>

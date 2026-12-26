@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.1.8-p2",
  "rule-digest": "44fd4ab3e941",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicInfo",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.5.1.8-p2",
  "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.5.1.8-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence defines the complement of variable-length (§2014:8.5.1.8 p2); the rules that use the term carry what differs."
 }

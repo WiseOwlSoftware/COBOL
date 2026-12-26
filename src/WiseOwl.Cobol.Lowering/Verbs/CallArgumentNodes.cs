@@ -183,7 +183,7 @@ internal sealed partial class CallEmitter
         if (a.Formal is { } formal ? ParameterRecord.FillOf(formal) is not RecordFill.Compute : a.Mode is not CobolPassMode.Value) return null;
         if (!pic.IsFloat)
             return IsImageCarriedNumeric(p)
-                ? Cell(Text, B.Call(RuntimeRefs.CobolNum.SendingImage, null, Tree.Places.Read(p), Tree.Places.Profile(item)))
+                ? Cell(Text, B.Call(RuntimeRefs.NumericImage.SendingImage, null, Tree.Places.Read(p), Tree.Places.Profile(item)))
                 : null;
         if (!SendingRef.Normal.FloatChecked(pic)) return null;
         var value = NumericRenderer.FloatCarrier(Tree.Places, p, SendingRef.Normal);
@@ -549,7 +549,7 @@ internal sealed partial class CallEmitter
         var b = B;
         using var family = b.Family(EmitFamily.EditedData);
         var parameter = b.Stamp(new ParameterDecl("__e", Text, Nullability.Oblivious, null));
-        return b.Lambda(null, [parameter], b.Block(b.Return(NumValue.DeEditedExact(b, b.Load(b.ParamAt(0, "__e", Text)), item))), DeEditFunction, isStatic: true);
+        return b.Lambda(null, [parameter], b.Block(b.Return(NumValue.DeEditedExact(ctx, b, b.Load(b.ParamAt(0, "__e", Text)), item))), DeEditFunction, isStatic: true);
     }
 
     /// <summary><c>new MoveSending(characters, Group, Fill, Numeric, Unscaled, Scale, Real, StorageImage, Approximate, Computed, NationalGroup, DeEdit)</c>, every argument stated, as a

@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.23.3-1",
  "rule-digest": "79314a5fe5d2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.DisplayOf; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Repertoire",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#ConversionFunctions.DisplayOf; src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#ConversionFunctions.Repertoire",
  "test-ref": "conformance:cases/15.21@2002-DISPLAY-OF-FUNCTION/g2-display-of-substitution-argument; conformance:cases/15.26.4-Returned-value-rules/pb59_repertoire_identity",
  "notes": "§2014:15.23.3 RV1, run at 2014: ABC converts to ABC and a non-Latin-1 character round-trips under the implementor-defined identity correspondence; another conversion changes the output."
 }

@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.32",
  "rule-digest": "48baf540e08c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.38-FORMATTED-CURRENT-DATE/AR-15_38_3-2; conformance:cases/15.38.3-Argument-rules/l1_datetime_general_formats",
  "editions": "2023",
  "notes": "§2023:15.6 Table 21. Alphanumeric and national format literals (FCD-NAT-SEPARATORS=OK)."

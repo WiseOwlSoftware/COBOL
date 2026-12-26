@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.2.12-p2",
  "rule-digest": "3285c84642a6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicInfo",
  "test-ref": "conformance:cases/8.5.2.12-Numeric-category/pb1401_computed_numeric_class",
  "editions": "2002,2014,2023",
  "notes": "The sentence only names the items of the category (numeric data item); it obliges nothing by itself. Its effect is carried by GR-8.5.2.12-1..7 (§2023:8.5.2.12 GR1 \"described as numeric by its PICTURE\")."

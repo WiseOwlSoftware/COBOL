@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.1.5-p1",
  "rule-digest": "2ddda79a1883",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicInfo",
  "test-ref": "conformance:cases/13.18.40-PICTURE/GR-13_18_40_4-16; conformance:cases/13.18.52-SIGN/pb803_sign_default_representation",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:8.5.1.5 p1. Operational sign of a signed item and negative literal, and the editing sign in PIC -99 (lines -05, 05, NEG). add 2023 to 2002-GR-8_5_1_4-p1 (run at 2023: passes)."

@@ -2,7 +2,7 @@
  "rule-id": "GR-15.6-p4",
  "rule-digest": "0d45ad942d61",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.44.3-Argument-rule/l1_integer_floor_85; conformance:cases/15.39.3-Argument-rules/pb15_result_type_follows_argument",
  "editions": "85,2002,2014,2023",
  "notes": "The paragraph explains how Int and Num are written in the 'arguments' column of the summary table and obliges nothing by itself; the argument-dependent type tables (MAX: §2023:15.59.1) and their rows carry the effect."

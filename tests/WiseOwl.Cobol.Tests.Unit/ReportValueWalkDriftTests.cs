@@ -26,7 +26,7 @@ public sealed class ReportValueWalkDriftTests
 {
     private static readonly string ModelNamespace = typeof(ReportModel).Namespace!;
 
-    private static readonly Assembly Compiler = typeof(ReportModel).Assembly;
+    private static readonly Assembly Model = typeof(ReportModel).Assembly;
 
     /// <summary>⛔ THE REFERENCES THE WALK DOES NOT FOLLOW, each with why. The walk follows containment (a report holds its groups,
     /// a group its lines, a line its fields, an occurrence its source). These properties name another part of the description, or
@@ -62,7 +62,7 @@ public sealed class ReportValueWalkDriftTests
         if (!t.IsClass || t.Namespace != ModelNamespace) yield break;
         yield return t;
         if (t.IsAbstract)
-            foreach (var d in Compiler.GetTypes().Where(c => !c.IsAbstract && c.IsSubclassOf(t))) yield return d;
+            foreach (var d in Model.GetTypes().Where(c => !c.IsAbstract && c.IsSubclassOf(t))) yield return d;
     }
 
     /// <summary>The types a property type is a collection or option of: <c>List&lt;X&gt;</c>, <c>IReadOnlyList&lt;X&gt;</c>, <c>X?</c>.</summary>

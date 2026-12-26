@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// truncation of digits at the least significant end and that has the same number of digits and the same decimal point
 /// location as the data item referenced by identifier-3". A floating-point item has no fixed decimal point, so the
 /// quotient is truncated INTO ITS SHAPE: a floating-point numeric-edited item keeps its significand's digits at the
-/// quotient's own exponent (<see cref="CobolEdit.TruncateToFloatShape"/>), and a binary floating-point item the value of
+/// quotient's own exponent (<see cref="FloatEdit.TruncateToFloatShape"/>), and a binary floating-point item the value of
 /// its format nearest the quotient without passing it - the landing the item's own store performs under implied TRUNCATION
 /// (<see cref="FloatResultant"/>, ISO §2023:14.7.4.3 GR10). Expected values are worked from the rule by hand, not read from the code.
 /// </summary>
@@ -32,15 +32,15 @@ public sealed class FloatSubsidiaryQuotientTests
     [InlineData("999999", -3, "999E0")]                             // 999.999 truncates to 9.99E+2, never rounds up to 1.00E+3
     [InlineData("0", 0, "0E0")]
     public void AFloatEditedItem_KeepsItsSignificandDigits_AtTheQuotientsOwnExponent(string sig, int exp, string expected) =>
-        Assert.Equal(expected, Show(CobolEdit.TruncateToFloatShape(Dec(sig, exp), "+9.99E+99")));
+        Assert.Equal(expected, Show(FloatEdit.TruncateToFloatShape(Dec(sig, exp), new FloatEdit.FloatMask("+9.99E+99"))));
 
     [Fact]
     public void AFloatEditedItem_HoldsAValueBeyondItsExponentAsTheSaturatedContent_AndANearerOneAsZero()
     {
         // +9.99E+9: exponent 0..9. 5E12 is farther from zero than 9.99E+9: the store's pinned all-nines image.
-        Assert.Equal("999E7", Show(CobolEdit.TruncateToFloatShape(Dec("5", 12), "+9.99E+9")));
+        Assert.Equal("999E7", Show(FloatEdit.TruncateToFloatShape(Dec("5", 12), new FloatEdit.FloatMask("+9.99E+9"))));
         // 3.33E-25 is nearer to zero than the item can hold (1.00E-9 is the smallest nonzero): zero.
-        Assert.Equal("0E0", Show(CobolEdit.TruncateToFloatShape(Dec("333", -27), "+9.99E+9")));
+        Assert.Equal("0E0", Show(FloatEdit.TruncateToFloatShape(Dec("333", -27), new FloatEdit.FloatMask("+9.99E+9"))));
     }
 
     [Fact]
@@ -51,9 +51,9 @@ public sealed class FloatSubsidiaryQuotientTests
         foreach (var (sig, exp) in new (string, int)[] { ("1", 0), ("7", -1), ("123456789", -4), ("-2", -3), ("99999", 0), ("5", -30), ("-17", 20) })
         {
             var q = Dec(sig, exp);
-            string image = CobolEdit.FormatFloatStore(q, "+9.99E+99", CobolRounding.Truncation);
-            var held = CobolEdit.DeEditFloat(image, "+9.99E+99");
-            Assert.Equal(0, CobolDec.Compare(held, CobolEdit.TruncateToFloatShape(q, "+9.99E+99")));
+            string image = FloatEdit.FormatFloatStore(q, new FloatEdit.FloatMask("+9.99E+99"), CobolRounding.Truncation);
+            var held = FloatEdit.DeEditFloat(image, new FloatEdit.FloatMask("+9.99E+99"));
+            Assert.Equal(0, CobolDec.Compare(held, FloatEdit.TruncateToFloatShape(q, new FloatEdit.FloatMask("+9.99E+99"))));
         }
     }
 

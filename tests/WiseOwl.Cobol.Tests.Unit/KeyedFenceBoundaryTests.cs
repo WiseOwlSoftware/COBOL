@@ -29,13 +29,13 @@ public sealed class KeyedFenceBoundaryTests : WiseOwlCobolTestBase
 
     internal static void RegisterIndexed(FileRegistry reg, string host)
     {
-        reg.RegisterIndexed("IX", host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+        reg.Registration.RegisterIndexed("IX", host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
             primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
-        reg.AddAlternateKey("IX", [new(4, 4)], duplicates: true);
+        reg.Registration.AddAlternateKey("IX", [new(4, 4)], duplicates: true);
     }
 
     private static void RegisterRelative(FileRegistry reg, string host) =>
-        reg.RegisterRelative("RV", host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+        reg.Registration.RegisterRelative("RV", host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
             relativeKeyDigits: 4, varyMin: -1, varyMax: -1);
 
     /// <summary>OPEN OUTPUT under SHARING WITH ALL OTHER, so that the host handle admits a reader beside it

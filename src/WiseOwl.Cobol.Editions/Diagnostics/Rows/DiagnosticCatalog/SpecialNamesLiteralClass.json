@@ -49,7 +49,7 @@
     {
       "name": "AlphanumericNationalLiteralConcatenationExpressionClass",
       "template": [
-        "{0}: {1} shall be an alphanumeric or national literal ({rule0}); this concatenation expression is class {2} ",
+        "{0}: {1} shall be an alphanumeric or national literal ({rule0}); this concatenation expression is of class boolean ",
         "({cite1}/GR3)"
       ],
       "citations": [

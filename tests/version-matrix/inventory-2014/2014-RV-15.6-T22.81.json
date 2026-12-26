@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.81",
  "rule-digest": "e56dad52bd5f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.TestNumvalC; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.NumvalLocale.cs#CobolIntrinsics.TestNumvalCLocale",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalFunctions.TestNumvalC; src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalFunctions.TestNumvalCLocale",
  "test-ref": "conformance:cases/15.94-TEST-NUMVAL-C/RV-15_94_4-1; conformance:cases/15.2@2002-ARGUMENTS/g2-arg-keyword-locale; conformance:cases/15.94-TEST-NUMVAL-C/pb250_test_numvalc_remaining_shapes; conformance:cases/_unassigned/pb2766_numvalc_locale_l12_argument; conformance:cases/15.68.3-Argument-rules/pb5721-test-numval-c-category-rules-2014; conformance:cases/15.6-Summary-of-functions/suite14_test_numval_c_national_currency",
  "notes": "§2014:15.6 Table 22 row 81. A wrong position would change RV-15_94_4-1's lines 0, 3, 1, 4. Arms: 0 or character position: RV-15_94_4-1; currency argument and ANYCASE: g2-arg-keyword-locale; LOCALE and ANYCASE keywords: pb250_test_numvalc_remaining_shapes; national argument-1: pb2766; argument category refused: pb5721; national currency argument-2: suite14_test_numval_c_national_currency."
 }

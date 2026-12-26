@@ -205,7 +205,7 @@ Each quotation was run through `cite.py --check`. **(group)** marks a row the in
 | §2023:14.2.3 GR13; A.1 141 | "When either the activating or the activated runtime element is other than a COBOL runtime element, the implementor shall specify the restrictions and mechanisms for all supported language products"; "Procedure division header rules when either the activating or the activated runtime element is not a COBOL element" | §4.3 (the host entry: parameter matching, representation, return of a value, omission, the refusals, the exception contract), §9.4 (DOC-A.1-141's text) |
 | §2023:14.2.2 SR2 | BY VALUE data "shall be defined as a data item of class numeric, message-tag, object, or pointer" | §4.3's host-type table (no OPTIONAL BY VALUE; message-tag has no item, §4.3) |
 | §2023:13.18.2.3 SR2/SR4 | ANY LENGTH only "in an elementary level 1 entry in the linkage section of a function, of a contained program, or of a method that is not a property method", and in a function "as a formal parameter with the BY REFERENCE phrase" | §4.3's host-type table (no ANY LENGTH RETURNING, ANY LENGTH only on a function's BY REFERENCE formal) |
-| §2023:8.8.4.4.4 GR3n | the NUMERIC class test: "consists entirely of a valid representation for the usage" (and the display/national arm) | §4.3 — the ONE validity rule for write-back and RETURNING at the host door (`CobolNum.IsNumericImage`) |
+| §2023:8.8.4.4.4 GR3n | the NUMERIC class test: "consists entirely of a valid representation for the usage" (and the display/national arm) | §4.3 — the ONE validity rule for write-back and RETURNING at the host door (`NumericImage.IsNumericImage`) |
 | §2023:9.3.12 | "Within a run unit, two classes with the same externalized object-class-name that are created by expanding the same parameterized class with the same actual parameters are the same class instance. If two classes expand a parameterized class with different actual parameters, they are not the same class instance and shall not have the same externalized object-class-name." | §10.5 (D3: one CLR type per (name, triple) by reuse of the expansion of the same `ExpansionKey`; a superseded key is a stale caller REPO-9 names; the "shall not" is reported where the two will necessarily share a run unit) |
 | A.1 66 / 67 / 161 / 162 | "External repository (mechanism for specifying whether checking and updating occur)"; "External repository information (other information beyond the required information)"; "how external repository and class-specifier determine which class is used"; "how interface specifier and external repository determine which interface is used" | §9 |
 
@@ -495,7 +495,7 @@ public static class ACCT_UPDATE
   narrowed amount is a wrong answer. One runtime class decides it, `HostLanding`, so the rule is written once (r7-brk:
   high-order, sign, low-order, COMP-5 capacity and string length each refused): `HostLanding.Land(value, formal's
   NumProfile, parameter, member)` for a number, one overload per numeric host type, which runs the runtime's own COMPUTE
-  store (`CobolNum.TryStore`/`TryStoreU`) under `CobolRounding.Prohibited` — so "exact" is the capacity rule every
+  store (`FixedPointStore.TryStore`/`TryStoreU`) under `CobolRounding.Prohibited` — so "exact" is the capacity rule every
   COBOL receiver of that description obeys, and an inexact transfer is refused — and returns the formal's unscaled carrier
   value; `HostLanding.LandText` (fixed length) and `LandVariable` (DYNAMIC LENGTH up to its LIMIT, ANY LENGTH) for a
   string, through the MOVE's own alignment (`CobolString.Store`, space fill, zero fill for boolean, ISO §2023:13.18.32.4 GR2).
@@ -537,7 +537,7 @@ public static class ACCT_UPDATE
   receiver — allocated by the entry as an activating COBOL element allocates it (§2023:14.2.3 GR6 NOTE 1) — is decoded the
   same way and returned (`void` when the unit has none). A numeric content is decoded only when it is a valid
   representation of its description: the class test NUMERIC (§2023:8.8.4.4.4 GR3n) is true of it, as the runtime's one
-  implementation of that test (`CobolNum.IsNumericImage`) answers — the content a REDEFINES alias, a reference
+  implementation of that test (`NumericImage.IsNumericImage`) answers — the content a REDEFINES alias, a reference
   modification or a non-conforming caller can leave there (§2023:14.8.2.3.2 rule 1 lets a COBOL activator's argument carry
   it). Content that fails it leaves that variable unchanged (or returns no value), and after every other write-back the
   entry throws `FormatException` naming the formal (or the RETURNING item, or the group member) and quoting the
@@ -832,7 +832,7 @@ compiler, the attribute types and their enum vocabulary in the runtime (the comp
 reverse).
 
 ### 6.1 The model
-The program, function, prototype, class and interface records are in the tree (`src/WiseOwl.Cobol.Compiler/Binding/Model/RepositoryRecord.cs`); `Skeleton` and `Expansion` join `RepositoryRecord` in §21 piece 8, which carries them. The records are MODEL data:
+The program, function, prototype, class and interface records are in the tree (`src/WiseOwl.Cobol.Model/Binding/Model/RepositoryRecord.cs`); `Skeleton` and `Expansion` join `RepositoryRecord` in §21 piece 8, which carries them. The records are MODEL data:
 the binder writes each published unit's record at the end of the bind (`RepositoryPublication.Publish`, under
 `--repository-update on`) and the bound compilation carries it (`BoundUnit.Record`, `OoClassUnit.Record`,
 `BoundCompilation.InterfaceRecords`), so a backend transcribes a value and never runs the codec (DESIGN-codegen-backend §2.2); the
@@ -2214,7 +2214,7 @@ work edits the same member.
 | `CsNames.Allocate(baseName, scope)` | The ONE allocator for internal and published names: the Sanitized base, then the smallest free `_n`, over a scope seeded with the emitter's own members in that scope and the imported type names (§4.5). `NameAllocator` (the `__`-prefixed temporaries, which no COBOL word can spell) is a separate mechanism | `DataBinder` (every caller), `RecordStructEmitter`, `HostEntryEmitter`, `PublishedRecordEmitter`, `OoEmitter` |
 | `CallEmitter.ArgText` | The one argument renderer is callable for "an argument of description D passed by CONTENT over a detached value" (`CallEmitter.Described`, `ArgumentLength`), so the host entry renders through it | `HostEntryEmitter` |
 | `PublishedRecordEmitter` | A group FORMAL has no internal record struct (the program reads it through windows over its area), so there is no member walk to share with `RecordStructEmitter`; the emitter renders the published record from the DESCRIPTION over the shared geometry (`BitLayout`) and the door rules (§4.3) | `HostEntryEmitter` |
-| `HostLanding` (runtime, `[EditorBrowsable(Never)]`) | The exact landing that refuses every loss (`ArgumentOutOfRangeException`), the alias grouping (`ArgumentException`), the validity decode (`CobolNum.IsNumericImage`; `FormatException`): one implementation of §4.3's door rules | `HostEntryEmitter`, `PublishedRecordEmitter` |
+| `HostLanding` (runtime, `[EditorBrowsable(Never)]`) | The exact landing that refuses every loss (`ArgumentOutOfRangeException`), the alias grouping (`ArgumentException`), the validity decode (`NumericImage.IsNumericImage`; `FormatException`): one implementation of §4.3's door rules | `HostEntryEmitter`, `PublishedRecordEmitter` |
 | `BindSession.Repository : RepositoryResolver` | The resolver over `GroupRepositoryProvider` (its `Find` answers the provider interface; `ResolveProgram` / `ResolveFunction` apply `RepositoryNameRule`'s D-R3) and the metadata provider (§8.0) | `CompilationGroupBinder.Bind`, `BuildGroupRepository`, `UserFunctionsOf`, `ProgramPrototypesOf`, `BindUnitProcedure`, `OoDriver` |
 | `ProgramPrototypesOf(…, repository, position)`; `ProgramPrototype(…, CalleeSignature Signature)` | Resolver-driven: a specifier no provider answers is REPO-1 and registers no prototype; `ProgramPrototype.Details` and `Signature` are non-nullable; `PrototypeSignatures.Same` is `FirstDifference is null`, the one comparison; a name a binder's table does not hold raises no second fault (`PrototypeSignatures.Differ`). There is no `HasSignature` flag on `PrototypeRecord` or `CobolPrototypeAttribute`; an old module's "EXTERNAL TO" description text is refused by its runtime major first (§6.4) | `CallBinder`, `SetBinder`, `PtrBinder`, CANCEL arm, `CheckPrototypeSignaturePairs`, `ActivationClauses.MaySet` |
 | `BoundCallProgram.CalleeSignatureKnown`, `CalleeCompiledHere` | `CalleeSignatureKnown` says "checked at bind time"; `CalleeCompiledHere` says "cannot differ at run time"; a site whose callee is compiled elsewhere describes its operands for GR3 d) (§4.2) | `CallBinder`, `UdfBinder`, `CallEmitter` (`DescribesOperands` / `LandsAtRunTime`) |
@@ -2634,7 +2634,7 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
 - **The door rules are one function:** every landing, alias and validity decision in emitted code is a `HostLanding`
   call (no inline range test); `HostLanding.Land` refuses every row of a loss fixture (high order, low order, sign, P
   positions, each binary capacity, string length, boolean characters) and accepts the exact boundary values; the
-  validity decode agrees with `CobolNum.IsNumericImage` on a fixture of valid and invalid images per byte form.
+  validity decode agrees with `NumericImage.IsNumericImage` on a fixture of valid and invalid images per byte form.
 - **Names**: for every LINKAGE root of the corpus (each
   compiled by its own golden, which a CS0102/CS0542/CS0111 in its entry classes fails) plus a collision fixture (a word
   twice in one record, words equal to the enclosing type, to `AsImage`/`FromImage`/`Equals`/`ToString`/`GetHashCode`,

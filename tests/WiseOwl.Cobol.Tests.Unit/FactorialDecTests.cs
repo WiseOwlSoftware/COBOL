@@ -22,22 +22,22 @@ public sealed class FactorialDecTests
         // 34! = 295232799039604140847618609643520000000 (39 digits, 7 trailing zeros): the per-multiply
         // Round34 only ever drops trailing zeros, landing the 34-digit significand at 10^5 — exact in any mode.
         var expected = D("2952327990396041408476186096435200", 5);
-        Assert.Equal(expected, CobolIntrinsics.FactorialDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), 34));
-        Assert.Equal(expected, CobolIntrinsics.FactorialDec(DecArithmetic.Sdidi(CobolRounding.Truncation), 34));
+        Assert.Equal(expected, NumericFunctions.FactorialDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), 34));
+        Assert.Equal(expected, NumericFunctions.FactorialDec(DecArithmetic.Sdidi(CobolRounding.Truncation), 34));
     }
 
     [Fact]
     public void Factorial_ZeroAndOne_AreOne()
     {
-        Assert.Equal(D("1", 0), CobolIntrinsics.FactorialDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), 0));
-        Assert.Equal(D("1", 0), CobolIntrinsics.FactorialDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), 1));
+        Assert.Equal(D("1", 0), NumericFunctions.FactorialDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), 0));
+        Assert.Equal(D("1", 0), NumericFunctions.FactorialDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), 1));
     }
 
     [Fact]
     public void Factorial_Negative_IsTheArgumentErrorDefault()
     {
         // §2023:15.36.3 AR1 via EC-ARGUMENT-FUNCTION → the §2023:15.3 default 0 (checking disabled in-process).
-        Assert.Equal(D("0", 0), CobolIntrinsics.FactorialDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), -1));
+        Assert.Equal(D("0", 0), NumericFunctions.FactorialDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), -1));
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class FactorialDecTests
         // 38 * 37 * ... * 1 with each product rounded to 34 digits ends in 746 (1 * 2 * ... * 38 ends in 742): the value is the
         // equivalent arithmetic expression's (§2023:15.4.1 RV1), evaluated from left to right (§2023:8.8.1.2 GR3). kb/Work PB7955.
         Assert.Equal(D("5230226174666011117600072241000746", 11),
-            CobolIntrinsics.FactorialDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), 38));
+            NumericFunctions.FactorialDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), 38));
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public sealed class FactorialDecTests
         // The product exceeds 9.999…E+6144 near n ≈ 1755; the raise comes from CobolDec.Mul's range check
         // (§2023:8.8.1.5.2 GR2), never from an iteration cap.
         Assert.Throws<CobolSizeError>(() =>
-            CobolIntrinsics.FactorialDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), 9999));
+            NumericFunctions.FactorialDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), 9999));
     }
 
     [Fact]
@@ -63,19 +63,19 @@ public sealed class FactorialDecTests
     {
         // 33! is the last one the Int128 body is called for; 34! = 295232799039604140847618609643520000000 fits neither
         // 38 digits nor Int128. Expected values from an arbitrary-precision product.
-        Assert.Equal(Int128.Parse("8683317618811886495518194401280000000"), CobolIntrinsics.Factorial(33));
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.FactorialExact(34), CobolExact.FromDec(D("2952327990396041408476186096435200", 5))));
+        Assert.Equal(Int128.Parse("8683317618811886495518194401280000000"), NumericFunctions.Factorial(33));
+        Assert.Equal(0, CobolExact.Compare(NumericFunctions.FactorialExact(34), CobolExact.FromDec(D("2952327990396041408476186096435200", 5))));
         Assert.Equal(UInt128.Parse("295232799039604140847618609643520000000"),
-            CobolIntrinsics.FactorialExact(34).ToUnscaledMagnitude(0, CobolRounding.Truncation, checkedTransfer: true));
+            NumericFunctions.FactorialExact(34).ToUnscaledMagnitude(0, CobolRounding.Truncation, checkedTransfer: true));
         // 40! = 815915283247897734345611269596115894272000000000, its low-order 38 digits in an unchecked transfer.
         Assert.Equal(Int128.Parse("47897734345611269596115894272000000000"),
-            CobolIntrinsics.FactorialExact(40).ToUnscaled(0, CobolRounding.Truncation, checkedTransfer: false));
+            NumericFunctions.FactorialExact(40).ToUnscaled(0, CobolRounding.Truncation, checkedTransfer: false));
     }
 
     [Fact]
     public void NativeFactorial_PastThePublishedRange_RaisesSizeOverflow()
     {
         // 2200! has 6400 digits, past the 10^6145 of DOC-A.1-179.
-        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolIntrinsics.FactorialExact(2200)).EcName);
+        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => NumericFunctions.FactorialExact(2200)).EcName);
     }
 }

@@ -47,7 +47,7 @@ internal enum PhysicalFileCategory
 
 /// <summary>The four rows of Table 14 (§2023:14.9.6.4 GR3) — the written forms of the CLOSE statement whose effect
 /// the table is indexed by. <c>WITH LOCK</c> is deliberately absent: it is not a Table 14 row, it is the plain
-/// <see cref="Normal"/> form plus §2023:14.9.6.4's reopen prohibition, and <see cref="FileRegistry.CloseWithLock"/>
+/// <see cref="Normal"/> form plus §2023:14.9.6.4's reopen prohibition, and <see cref="CloseStatement.ExecuteWithLock"/>
 /// layers it over this dispatch.</summary>
 internal enum CloseFormat
 {

@@ -9,11 +9,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The decimal-digit drop of a 256-bit magnitude and the carrier landing, against an independent reference.
-/// <c>CobolDec.DropDigits</c> drops up to 19 digits per division; the reference here is the slower one-digit walk (one per six
+/// <c>DecUnscaled.DropDigits</c> drops up to 19 digits per division; the reference here is the slower one-digit walk (one per six
 /// divisions) — one digit at a time, the last dropped digit the round digit, every earlier
 /// nonzero digit (and the round digit brought in) folded into the sticky bit, stopped by a magnitude that reaches zero — over
 /// <see cref="BigInteger"/>, so nothing it computes comes from the code under test. The final transfer
-/// (<c>CobolDec.TransferWide</c>) is checked whole against the arithmetic it states: the value moved <c>shift</c> places,
+/// (<c>DecUnscaled.TransferWide</c>) is checked whole against the arithmetic it states: the value moved <c>shift</c> places,
 /// rounded once by <c>RoundingRule.BumpsOnDigit</c>, landed as itself when it fits <see cref="Int128.MaxValue"/>, else
 /// EC-SIZE-TRUNCATION when checked and the low-order 38 digits otherwise.
 /// </summary>
@@ -67,7 +67,7 @@ public sealed class DecimalDigitDropTests
             var (hi, lo) = Split(v);
             int roundDigit = roundIn;
             bool sticky = stickyIn;
-            var (kh, kl) = CobolDec.DropDigits(hi, lo, count, ref roundDigit, ref sticky);
+            var (kh, kl) = DecUnscaled.DropDigits(hi, lo, count, ref roundDigit, ref sticky);
             var expected = ReferenceDrop(v, count, roundIn, stickyIn);
             Assert.True(expected == (Join(kh, kl), roundDigit, sticky), $"DropDigits({v}, {count}, {roundIn}, {stickyIn})");
         }
@@ -84,7 +84,7 @@ public sealed class DecimalDigitDropTests
             var (hi, lo) = Split(v);
             int exp = 0, roundDigit = 0;
             bool sticky = false;
-            var (kh, kl) = CobolDec.DropTo34(hi, lo, ref exp, ref roundDigit, ref sticky);
+            var (kh, kl) = DecUnscaled.DropTo34(hi, lo, ref exp, ref roundDigit, ref sticky);
             int excess = Math.Max(0, v.ToString().Length - 34);
             var expected = ReferenceDrop(v, excess, 0, false);
             Assert.True(expected == (Join(kh, kl), roundDigit, sticky) && exp == excess && Join(kh, kl) < limit, $"DropTo34({v})");
@@ -125,7 +125,7 @@ public sealed class DecimalDigitDropTests
 
             var (hi, lo) = Split(v);
             Int128? actual;
-            try { actual = CobolDec.TransferWide(negative, hi, lo, shift, mode, checkedTransfer); }
+            try { actual = DecUnscaled.TransferWide(negative, hi, lo, shift, mode, checkedTransfer); }
             catch (CobolSizeError) { actual = null; }
             Assert.True(expected == actual, $"TransferWide({(negative ? "-" : "")}{v}, shift {shift}, {mode}, checked {checkedTransfer})");
         }

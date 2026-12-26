@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-11.6.3-1",
  "rule-digest": "df42095203d2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalizedNamespace.cs#Check; src/WiseOwl.Cobol.Compiler/Binding/Model/OoInterfaceSymbol.cs#ExternalizedName; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#Lookup; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Repository/ImportedOoSymbols.cs#Interface",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalizedNamespace.cs#Check; src/WiseOwl.Cobol.Model/Binding/Model/OoInterfaceSymbol.cs#ExternalizedName; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#Lookup; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Repository/ImportedOoSymbols.cs#Interface",
  "test-ref": "conformance:cases/11.8-OBJECT/oo_interface; conformance:cases/11.5@2002-INTERFACE-ID-PARAGRAPH/2002-GR-11_5_3-1",
  "notes": "§2014:11.6.3 GR1. interface-name-1 names the interface: oo_interface (the REPOSITORY paragraph, IMPLEMENTS and the object reference all name it). literal-1 is the externalized name: 2002-GR-11_5_3-1 (the REPOSITORY paragraph reaches it through the literal under another word)."
 }

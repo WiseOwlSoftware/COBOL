@@ -96,12 +96,12 @@ internal sealed record FixedFileAttributes(
     /// their record-length framing parses, which is <c>SequentialConnector</c>'s own answer and needs no value.
     /// This method therefore holds no per-organization branch: the organization IS the caller.</para>
     /// <para>The twin of this method for §2023:14.9.10.4 GR19 (DELETE FILE) is
-    /// <c>FileRegistry.ValidateFixedFileAttributes</c>, whose set is EMPTY and deliberately so — Annex A.1 makes
+    /// <c>DeleteFileStatement.ValidateFixedFileAttributes</c>, whose set is EMPTY and deliberately so — Annex A.1 makes
     /// the two required determinations separately (items 50 and 129) and they are not the same answer: a DELETE
     /// FILE destroys the file, so nothing downstream depends on the description having been right.</para></summary>
     /// <param name="declared">The connector's declared attributes (<c>FileConnector.DeclaredAttributes</c>).</param>
     /// <param name="validateKeys">False when the run unit set <c>WISEOWL_COBOL_KEYCHECK</c> off
-    /// (<see cref="FileRegistry.KeyCheckVariable"/>) — the documented runtime opt-out for the INDEXED key check,
+    /// (<see cref="FileRegistration.KeyCheckVariable"/>) — the documented runtime opt-out for the INDEXED key check,
     /// GnuCOBOL's <c>COB_KEYCHECK=OFF</c> under this repository's naming. It removes the key table from the
     /// validated set for that run and leaves the organization, the record type and the record sizes in it; that
     /// narrowing is itself part of the A.1 item 129 determination, under GR10's "the implementor defines which

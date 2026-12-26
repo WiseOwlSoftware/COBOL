@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.4-p1",
  "rule-digest": "34e8d6ca23aa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#NeedsLengthFreeze",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/MoveClassifier.cs#NeedsLengthFreeze",
  "test-ref": "conformance:cases/8.5-Data-description-and-representation/GR-8_5_4-1; conformance:cases/8.5-Data-description-and-representation/GR-8_5_4-2; conformance:cases/8.5-Data-description-and-representation/GR-8_5_4-3; conformance:cases/8.5-Data-description-and-representation/GR-8_5_4-4; conformance:cases/8.5-Data-description-and-representation/GR-8_5_4-7; conformance:cases/8.5.4-Zero-length-items/pb721_zero_length_record; conformance:cases/8.5.4-Zero-length-items/pb425_zero_length_sender_shapes",
  "editions": "2002,2014,2023",
  "notes": "Defines zero-length item and introduces its list; the list items' rows GR-8.5.4-1..9 carry the effect. (§2023:8.5.4 'A zero-length item is one of the following')"

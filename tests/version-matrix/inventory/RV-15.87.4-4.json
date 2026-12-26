@@ -2,7 +2,7 @@
  "rule-id": "RV-15.87.4-4",
  "rule-digest": "2505915cdb67",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Substitute",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#Substitute",
  "test-ref": "conformance:cases/15.87.3-Argument-rules/substitute; conformance:cases/15.87.4-Returned-value-rules/pb81_substitute_table_all; conformance:cases/15.87.4-Returned-value-rules/substitute_pairs_one_pass",
  "editions": "2023",
  "notes": "Subsequent argument-2/argument-3 pairs are tried from the first position following the previous substitution — the single-pass scan (the `substitute` golden's MULTI row; PB81's TWO row over two enumerations).",

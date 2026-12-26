@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.14.3-9",
  "rule-digest": "b8159e65c90e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Reports/ReportColumnSpec.cs#ReportColumnSpec; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Reports/ReportColumnSpec.cs#ReportColumnSpec; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb1220_column_alignment; conformance:cases/13.18.14-COLUMN/pb951_relative_sign_synonyms",
  "notes": "A relative item after RIGHT, even CENTER and odd CENTER items would land elsewhere if the counter were not the rightmost column (pb1220 line 2: P at 12, Q at 23, S at 34)."
 }

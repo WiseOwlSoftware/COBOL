@@ -2,7 +2,7 @@
  "rule-id": "GR-15.3.3.6.2-p2",
  "rule-digest": "1b5a68c16ba9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.EmitFormatted; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Tokenize",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormatter.cs#DateTimeFormatter.EmitFormatted; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormat.cs#DateTimeFormat.Tokenize",
  "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.40.3-Argument-rules/l1_fdt_offset_omitted_is_zero",
  "editions": "2014,2023",
  "notes": "§2023:15.3.3.6.2. Arms: the two common-time colons and the offset colon appear in produced data - T-OFF=01:00:00+01:00. Data lacking the offset colon is rejected (probed: position 12)."

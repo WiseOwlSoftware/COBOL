@@ -2,7 +2,7 @@
  "rule-id": "1989-AR-A.2.30.3-2",
  "rule-digest": "65ffa697591e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NvScan; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NumvalCDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NvScan; src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalCDec",
  "test-ref": "conformance:cases/A.2.30@1985-NUMVAL-C-FUNCTION/g85_bf41_04",
  "notes": "§1989:A.2.30.3 AR2 \"If the DECIMAL-POINT IS COMMA clause is specified in the SPECIAL-NAMES paragraph, the functions ...\" With DECIMAL-POINT IS COMMA \"W1.234,5\" gives 1234.5 and \"1.2.3,25CR\" gives -123.25. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

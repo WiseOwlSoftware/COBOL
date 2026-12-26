@@ -418,7 +418,7 @@ public sealed class FileAuthorityPresenceTests : IDisposable
         if (NotReadable() is not { } witness) { NoPrecondition(); return; }
         Assert.True(HostFile.PermitsWrite(witness), "The premise is a file the host lets this process write.");
         var reg = Register("seq", witness, optional: false);
-        reg.RegisterSharing("F", FileSharing.AllOther, FileLockMode.Manual, false);
+        reg.Sharing.RegisterSharing("F", FileSharing.AllOther, FileLockMode.Manual, false);
         reg.OpenStatic("F", FileOpenMode.Output);
         Assert.Equal("00", reg.Status("F"));
         reg.Write("F", "WRITE-ONLY-REC-01", -1, null);
@@ -437,7 +437,7 @@ public sealed class FileAuthorityPresenceTests : IDisposable
     {
         if (NotReadable() is not { } witness) { NoPrecondition(); return; }
         var reg = Register("seq", witness, optional: false);
-        reg.RegisterSharing("F", FileSharing.AllOther, FileLockMode.Manual, false);
+        reg.Sharing.RegisterSharing("F", FileSharing.AllOther, FileLockMode.Manual, false);
         reg.OpenStatic("F", FileOpenMode.Extend);
         Assert.Equal("37", reg.Status("F"));
     }
@@ -462,7 +462,7 @@ public sealed class FileAuthorityPresenceTests : IDisposable
         switch (framing)
         {
             case "sharing-clause-no-lock-mode":
-                reg.RegisterSharing("F", FileSharing.AllOther, FileLockMode.None, false);
+                reg.Sharing.RegisterSharing("F", FileSharing.AllOther, FileLockMode.None, false);
                 reg.OpenStatic("F", FileOpenMode.Extend);
                 break;
             case "open-sharing-phrase-no-clause":
@@ -470,7 +470,7 @@ public sealed class FileAuthorityPresenceTests : IDisposable
                     0, OpenTapePhrase.None, witness, assignDynamic: false, page: null);
                 break;
             default:
-                reg.RegisterSharing("F", null, FileLockMode.Manual, false);
+                reg.Sharing.RegisterSharing("F", null, FileLockMode.Manual, false);
                 reg.OpenStatic("F", FileOpenMode.Extend);
                 break;
         }
@@ -606,9 +606,9 @@ public sealed class FileAuthorityPresenceTests : IDisposable
         var reg = new FileRegistry();
         switch (organization)
         {
-            case "seq": reg.Register("F", host, 17, false, optional, -1, -1, edition: edition); break;
-            case "rel": reg.RegisterRelative("F", host, 17, optional, SeqAccess, 4, -1, -1, edition: edition); break;
-            case "idx": reg.RegisterIndexed("F", host, 17, optional, SeqAccess, [new(0, 4)], -1, -1, edition: edition); break;
+            case "seq": reg.Registration.Register("F", host, 17, false, optional, -1, -1, edition: edition); break;
+            case "rel": reg.Registration.RegisterRelative("F", host, 17, optional, SeqAccess, 4, -1, -1, edition: edition); break;
+            case "idx": reg.Registration.RegisterIndexed("F", host, 17, optional, SeqAccess, [new(0, 4)], -1, -1, edition: edition); break;
             default: throw new ArgumentOutOfRangeException(nameof(organization), organization, "seq|rel|idx");
         }
         return reg;

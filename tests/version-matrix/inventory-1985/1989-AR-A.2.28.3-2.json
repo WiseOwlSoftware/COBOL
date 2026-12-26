@@ -2,7 +2,7 @@
  "rule-id": "1989-AR-A.2.28.3-2",
  "rule-digest": "58f959a57791",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#ModScaled; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#ModDec; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentError; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#ModZeroDivisor; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#ModScaled; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#ModDec; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentError; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#ModZeroDivisor; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
  "test-ref": "conformance:cases/A.2.28@1985-MOD-FUNCTION/g85_bf41_01",
  "notes": "§1989:A.2.28.3 AR2 \"The value of argument-2 must not be zero.\" The bounds and values inside are accepted; a value outside terminates the run unit with this rule named (D-85-ARGUMENT-BREACH; the 1989 text leaves the result undefined). Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

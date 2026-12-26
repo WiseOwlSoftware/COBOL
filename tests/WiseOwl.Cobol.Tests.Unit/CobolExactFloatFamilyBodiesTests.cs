@@ -22,10 +22,10 @@ public sealed class CobolExactFloatFamilyBodiesTests
     [Fact]
     public void Variance_AndStandardDeviation_OfABinary64Argument_AreTheBinary64Body_AsAnApproximation()
     {
-        CobolExact variance = CobolIntrinsics.VarianceExact(Away, F, Half);
+        CobolExact variance = StatisticalFunctions.VarianceExact(Away, F, Half);
         Assert.True(variance.TryBinary64(out double v) && v == 0.04);
         Assert.False(variance.IsFloatContent);
-        CobolExact deviation = CobolIntrinsics.StdDevExact(Away, F, Half);
+        CobolExact deviation = StatisticalFunctions.StdDevExact(Away, F, Half);
         Assert.True(deviation.TryBinary64(out double s) && s == 0.2);
         Assert.False(deviation.IsFloatContent);
     }
@@ -33,7 +33,7 @@ public sealed class CobolExactFloatFamilyBodiesTests
     [Fact]
     public void Variance_OfFixedPointArguments_StaysTheExactValue()
     {
-        CobolExact variance = CobolIntrinsics.VarianceExact(Away, CobolExact.From(5, 1), CobolExact.From(5, 2));
+        CobolExact variance = StatisticalFunctions.VarianceExact(Away, CobolExact.From(5, 1), CobolExact.From(5, 2));
         Assert.False(variance.TryBinary64(out _));
         Assert.Equal(0, CobolDec.Compare(new CobolDec(50625, -6), variance.Image));
     }
@@ -42,25 +42,25 @@ public sealed class CobolExactFloatFamilyBodiesTests
     public void PresentValue_OfABinary64RateOrAmount_IsTheBinary64Body()
     {
         // 0.1 / 1.5 + 0.5 / 1.5 ** 2 over the exact rate 0.5 and the float amount 0.1.
-        CobolExact amount = CobolIntrinsics.PresentValueExact(Away, Half, F, Half);
+        CobolExact amount = FinancialFunctions.PresentValueExact(Away, Half, F, Half);
         Assert.True(amount.TryBinary64(out double a) && a == 0.28888888888888886);
         // A float rate: the discount base is the binary64 1 + 0.1.
-        CobolExact rate = CobolIntrinsics.PresentValueExact(Away, F, CobolExact.From(11, 1));
+        CobolExact rate = FinancialFunctions.PresentValueExact(Away, F, CobolExact.From(11, 1));
         Assert.True(rate.TryBinary64(out double r) && r == 11d / 10d / (1 + 0.1));
         // Fixed-point arguments: exact.
-        Assert.False(CobolIntrinsics.PresentValueExact(Away, Half, CobolExact.From(1, 0)).TryBinary64(out _));
+        Assert.False(FinancialFunctions.PresentValueExact(Away, Half, CobolExact.From(1, 0)).TryBinary64(out _));
     }
 
     [Fact]
     public void Annuity_OfABinary64Rate_IsTheBinary64Body_AndAFixedRateStaysTheSdidiValue()
     {
         CobolDec three = CobolDec.From(3, 0);
-        CobolExact binary = CobolIntrinsics.AnnuityExact(Away, F, three);
-        Assert.True(binary.TryBinary64(out double d) && d == CobolIntrinsics.Annuity(0.1, 3));
+        CobolExact binary = FinancialFunctions.AnnuityExact(Away, F, three);
+        Assert.True(binary.TryBinary64(out double d) && d == FinancialFunctions.Annuity(0.1, 3));
         Assert.False(binary.IsFloatContent);
-        CobolExact fixedRate = CobolIntrinsics.AnnuityExact(Away, CobolExact.From(1, 1), three);
+        CobolExact fixedRate = FinancialFunctions.AnnuityExact(Away, CobolExact.From(1, 1), three);
         Assert.False(fixedRate.TryBinary64(out _));
-        Assert.Equal(CobolIntrinsics.AnnuityDec(DecArithmetic.Sdidi(Away), CobolDec.From(1, 1), three), fixedRate.Image);
+        Assert.Equal(FinancialFunctions.AnnuityDec(DecArithmetic.Sdidi(Away), CobolDec.From(1, 1), three), fixedRate.Image);
     }
 
     /// <summary>§2023:15.4.1: under native arithmetic ANNUITY approximates the value of its expression (§2023:15.9.4 RV1b), whatever a 34-digit
@@ -78,7 +78,7 @@ public sealed class CobolExactFloatFamilyBodiesTests
     public void Annuity_OfAnExactRate_ApproximatesTheExpressionsValue(int rate, int places, int count, int zeros, double timesRate)
     {
         CobolDec r = CobolDec.From(rate, places), n = CobolDec.From(count, -zeros);
-        CobolDec value = CobolIntrinsics.AnnuityExact(Away, CobolExact.FromDec(r), n).Image;
+        CobolDec value = FinancialFunctions.AnnuityExact(Away, CobolExact.FromDec(r), n).Image;
         Assert.Equal(timesRate, CobolDec.Div(value, r, Away).ToDouble(), 1e-15);
     }
 
@@ -86,7 +86,7 @@ public sealed class CobolExactFloatFamilyBodiesTests
     [InlineData(38)]
     [InlineData(6000)]   // the square of the rate is below the decimal128 range
     public void Annuity_OfTwelvePeriodsAtATinyRate_IsATwelfth(int places) =>
-        Assert.Equal(1d / 12, CobolIntrinsics.AnnuityExact(Away, CobolExact.FromDec(CobolDec.From(1, places)), CobolDec.From(12, 0)).Image.ToDouble(), 1e-17);
+        Assert.Equal(1d / 12, FinancialFunctions.AnnuityExact(Away, CobolExact.FromDec(CobolDec.From(1, places)), CobolDec.From(12, 0)).Image.ToDouble(), 1e-17);
 
     [Fact]
     public void SubsidiaryQuotient_OfAFloatItemsContent_IsTheTruncatedBinary64Quotient()

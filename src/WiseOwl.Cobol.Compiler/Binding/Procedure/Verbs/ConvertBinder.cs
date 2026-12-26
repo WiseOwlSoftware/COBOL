@@ -97,7 +97,7 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
                     IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR9"));
             // SR1 — argument-1 shall not be zero length. This arm is the COMPILE-TIME catch for the one shape
             // knowable here (an empty literal — ISO 8.5.4's shape 8); the RUNTIME twin at the top of
-            // CobolIntrinsics.Convert screens the other 8.5.4 zero-length shapes (a DYNAMIC LENGTH item at
+            // ConversionFunctions.Convert screens the other 8.5.4 zero-length shapes (a DYNAMIC LENGTH item at
             // length 0, a zero-occurrence ODO group, …) with EC-ARGUMENT-FUNCTION (AR-15.19.3-1).
             using var argument = ctx.Edition.On(operands[0]);
             if (operands[0] is BoundStringLiteral { IsZeroLength: true })
@@ -144,7 +144,7 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
                 BoundNumericLiteral { FunctionValue: false } number => number.Image,
                 _ => null,
             };
-            if (src == 2 && hexCharacters is not null && CobolIntrinsics.ConvertHexSourceViolation(hexCharacters) is { } badHex)
+            if (src == 2 && hexCharacters is not null && ConversionFunctions.ConvertHexSourceViolation(hexCharacters) is { } badHex)
                 ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.HexSourceLiteralViolationFlaggedAt, badHex,
                     IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR4"));
 

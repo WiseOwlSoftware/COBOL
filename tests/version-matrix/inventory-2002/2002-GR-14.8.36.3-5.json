@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.36.3-5",
  "rule-digest": "482464f5c7c8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/CollatingSelection.cs#CollatingSelection; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#SequenceFor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs#TableWeights",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/CollatingSelection.cs#CollatingSelection; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#SequenceFor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs#TableWeights",
  "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb678_table_sort_key_class",
  "notes": "§2002:14.8.36.3 GR5 \"The alphanumeric collating sequence that applies to the comparison of key data items of class alphabetic ...\" Observed at 2002: the phrase's alphabet came first, per class, and a class without one took the program collating sequence, for files and tables. Link right: GR-14.9.40.4-5 has the same words and effect.",
  "next": {

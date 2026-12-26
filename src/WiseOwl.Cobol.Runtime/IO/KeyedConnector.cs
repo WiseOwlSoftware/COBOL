@@ -56,7 +56,7 @@ internal abstract class KeyedConnector : FileConnector
     /// see the type remarks for why the open mode is never part of one.</summary>
     protected KeyedAccess Access { get; }
 
-    /// <summary>Whether this run unit validates the INDEXED key table (<see cref="FileRegistry.KeyCheckVariable"/>
+    /// <summary>Whether this run unit validates the INDEXED key table (<see cref="FileRegistration.KeyCheckVariable"/>
     /// — <c>WISEOWL_COBOL_KEYCHECK=OFF</c> turns it off). Handed down by the registry at registration, exactly as
     /// <see cref="FileConnector.SharedStores"/> is, so a connector never has to ask an ambient run unit which
     /// registry it belongs to. A standalone connector (no registry) validates, the safe default.</summary>
@@ -886,7 +886,7 @@ internal abstract class KeyedConnector : FileConnector
 
     /// <inheritdoc/>
     /// <remarks>⛔ THE ONE DECISION that a CLOSE keeps the file lock, the handle that is it and the record locks published
-    /// through it (§2023:14.9.6.4 GR9; <see cref="CloseCore"/>, <c>FileRegistry.SharedClose</c>): the connector is under commit
+    /// through it (§2023:14.9.6.4 GR9; <see cref="CloseCore"/>, <c>CloseStatement.SharedClose</c>): the connector is under commit
     /// control and has a handle to keep (an absent OPTIONAL INPUT file has none, and so has nothing to keep).</remarks>
     internal sealed override bool CloseKeepsLocks =>
         CommitControlled && _storeHandle is not null;
@@ -947,7 +947,7 @@ internal abstract class KeyedConnector : FileConnector
     /// file or none: the kept state belonged to the file that was removed or renamed away outside the run
     /// unit, nothing of its store describes the file the path names now, and the OPEN is an ordinary OPEN of that file, or of none.
     /// The kept state RETIRES (<see cref="RetireKept"/>) as it does where the connector is associated with another file
-    /// (<c>FileRegistry.Associate</c>): its transaction, record locks and file lock stay the COMMIT's and the
+    /// (<c>OpenStatement.Associate</c>): its transaction, record locks and file lock stay the COMMIT's and the
     /// ROLLBACK's in the physical file they belong to, which the run unit's tables hold apart from the file now at the path
     /// (<see cref="StoreTable"/>, <c>PhysicalFileTable.For</c>), so a renamed file's changes are committed, not abandoned. It
     /// retires whatever this OPEN goes on to answer: §2023:14.9.27.4 GR25's <i>"the file is not affected"</i> is about the file the path
@@ -1040,7 +1040,7 @@ internal abstract class KeyedConnector : FileConnector
         var keys = holdingKeys();
         int attempts = 0;
         bool rolledBack = false;
-        string status = FileRegistry.RetryLoop(() =>
+        string status = RetryDiscipline.RetryLoop(() =>
         {
             attempts++;
             foreach (var key in keys)

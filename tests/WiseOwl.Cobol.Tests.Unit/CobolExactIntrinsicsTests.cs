@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE NATIVE SDIDI LANE OVER EXACT ARGUMENTS (docs/CONFORMANCE.md DOC-A.1-123): <see cref="CobolExact"/>
-/// and the <c>CobolIntrinsics.*Exact</c> bodies. Every expected value comes from the function's returned-value rule evaluated by an
+/// and the <c>…Exact</c> bodies of the function families. Every expected value comes from the function's returned-value rule evaluated by an
 /// oracle the runtime does not use — <see cref="BigInteger"/> for integers, Python <c>fractions.Fraction</c> divided once by
 /// <c>decimal</c> at 34 digits, ROUND_HALF_UP (NEAREST-AWAY-FROM-ZERO, §2023:11.9.11.2 GR3a) for quotients — and each body is also
 /// driven past the 256-bit wide form, where it must answer exactly as the SDIDI body over the images does (DOC-A.1-123's
@@ -71,47 +71,47 @@ public sealed class CobolExactIntrinsicsTests
     public void TheSelections_OrderExactly_AndTakeTheLeftmostTie()
     {
         // §2023:15.71.4 RV2 / §2023:15.72.4 RV2: the simple-condition order; 3): the leftmost of equal values.
-        Assert.Equal(2, CobolIntrinsics.OrdMaxExact(Wide(P - 1), Wide(P), Sdidi("20", -1)));
-        Assert.Equal(2, CobolIntrinsics.OrdMinExact(Wide(P), Wide(P - 1), Sdidi("1", 50)));
-        Assert.Equal(1, CobolIntrinsics.OrdMaxExact(Fixed(2), Sdidi("20", -1)));
-        Assert.Equal(2, CobolIntrinsics.OrdMinExact(Fixed(3), Sdidi("-1", 6000), Sdidi("1", -6000)));
+        Assert.Equal(2, SelectionFunctions.OrdMaxExact(Wide(P - 1), Wide(P), Sdidi("20", -1)));
+        Assert.Equal(2, SelectionFunctions.OrdMinExact(Wide(P), Wide(P - 1), Sdidi("1", 50)));
+        Assert.Equal(1, SelectionFunctions.OrdMaxExact(Fixed(2), Sdidi("20", -1)));
+        Assert.Equal(2, SelectionFunctions.OrdMinExact(Fixed(3), Sdidi("-1", 6000), Sdidi("1", -6000)));
         // MAX's content (§2023:15.59.4 RV1) is the selected argument ITSELF, every digit of it: an SDIDI as itself, a wide
         // value of 39 digits whole - its 34-digit rounding is a consumer's lowering (Image), never the selection's value.
-        Assert.Equal(0, CobolExact.Compare(Sdidi("1", 50), CobolIntrinsics.MaxExact(Wide(P), Sdidi("1", 50))));
-        Assert.Equal(0, CobolExact.Compare(Wide(P), CobolIntrinsics.MaxExact(Wide(P), Sdidi("20", -1))));
-        Assert.Equal(0, CobolExact.Compare(Wide(P + 98999), CobolIntrinsics.MaxExact(Wide(P + 98999), Fixed(1))));      // P + 98999 ends …0000|99998
-        Assert.Equal(D("9989999999999999980020000000000001") with { Exp = 5 }, CobolIntrinsics.MaxExact(Wide(P + 98999), Fixed(1)).Image);
+        Assert.Equal(0, CobolExact.Compare(Sdidi("1", 50), SelectionFunctions.MaxExact(Wide(P), Sdidi("1", 50))));
+        Assert.Equal(0, CobolExact.Compare(Wide(P), SelectionFunctions.MaxExact(Wide(P), Sdidi("20", -1))));
+        Assert.Equal(0, CobolExact.Compare(Wide(P + 98999), SelectionFunctions.MaxExact(Wide(P + 98999), Fixed(1))));      // P + 98999 ends …0000|99998
+        Assert.Equal(D("9989999999999999980020000000000001") with { Exp = 5 }, SelectionFunctions.MaxExact(Wide(P + 98999), Fixed(1)).Image);
         // A 38-digit wide value is the native Dec lane's exact operand, unrounded.
         BigInteger d38 = BigInteger.Pow(10, 38) - 1;
-        Assert.Equal(0, CobolExact.Compare(Wide(d38), CobolIntrinsics.MinExact(Wide(d38), Sdidi("1", 50))));
+        Assert.Equal(0, CobolExact.Compare(Wide(d38), SelectionFunctions.MinExact(Wide(d38), Sdidi("1", 50))));
     }
 
     [Fact]
     public void TheStatistics_CancelExactly_AndRoundOnce()
     {
         CobolExact negQ = Sdidi("-998999999999999998002", 18);
-        Assert.Equal(D("999"), CobolIntrinsics.SumExact(Away, Wide(P), negQ).Image);
-        Assert.Equal(D("2000"), CobolIntrinsics.RangeExact(Away, Wide(P), Wide(P - 2000), Sdidi("998999999999999998002", 18)).Image);
-        Assert.Equal(D("499.5"), CobolIntrinsics.MeanExact(Away, Wide(P), negQ).Image);
-        Assert.Equal(D("499.5"), CobolIntrinsics.MidrangeExact(Away, Wide(P), negQ).Image);
-        Assert.Equal(D("499.5"), CobolIntrinsics.MedianExact(Away, Wide(P), negQ).Image);
+        Assert.Equal(D("999"), StatisticalFunctions.SumExact(Away, Wide(P), negQ).Image);
+        Assert.Equal(D("2000"), StatisticalFunctions.RangeExact(Away, Wide(P), Wide(P - 2000), Sdidi("998999999999999998002", 18)).Image);
+        Assert.Equal(D("499.5"), StatisticalFunctions.MeanExact(Away, Wide(P), negQ).Image);
+        Assert.Equal(D("499.5"), StatisticalFunctions.MidrangeExact(Away, Wide(P), negQ).Image);
+        Assert.Equal(D("499.5"), StatisticalFunctions.MedianExact(Away, Wide(P), negQ).Image);
         // An odd count's MEDIAN is the middle argument's content: here the SDIDI P − 999 itself.
         Assert.Equal(new CobolDec(Int128.Parse("998999999999999998002", CultureInfo.InvariantCulture), 18),
-            CobolIntrinsics.MedianExact(Away, Wide(P), Wide(P - 2000), Sdidi("998999999999999998002", 18)).Image);
+            StatisticalFunctions.MedianExact(Away, Wide(P), Wide(P - 2000), Sdidi("998999999999999998002", 18)).Image);
         // MEAN of the 39-digit sum (P + 1) / 2: one rounding of 499499999999999999001000000000000000500 at 34 digits.
-        Assert.Equal(D("4994999999999999990010000000000000") with { Exp = 5 }, CobolIntrinsics.MeanExact(Away, Wide(P), Fixed(1)).Image);
+        Assert.Equal(D("4994999999999999990010000000000000") with { Exp = 5 }, StatisticalFunctions.MeanExact(Away, Wide(P), Fixed(1)).Image);
     }
 
     [Fact]
     public void ModAndRem_TakeEveryDigit_WithTheirSignRules()
     {
         // §2023:15.64.4 RV1 floors (the divisor's sign), §2023:15.77.4 RV1 truncates (the dividend's): P = 1024 × 975585937499999998048828125000000000 + 999.
-        Assert.Equal(D("999"), CobolIntrinsics.ModWhole(Wide(P), Sdidi("1024")).Image);
-        Assert.Equal(D("999"), CobolIntrinsics.RemWhole(Wide(P), Sdidi("1024")).Image);
-        Assert.Equal(D("25"), CobolIntrinsics.ModWhole(Wide(-P), Sdidi("1024")).Image);
-        Assert.Equal(D("-999"), CobolIntrinsics.RemWhole(Wide(-P), Sdidi("1024")).Image);
-        Assert.Equal(D("-25"), CobolIntrinsics.ModWhole(Wide(P), Sdidi("-1024")).Image);
-        Assert.Equal((int)(BigInteger.Remainder(P, 7) + 7) % 7, (int)CobolIntrinsics.ModWhole(Wide(P), Fixed(7)).Image.Sig);
+        Assert.Equal(D("999"), NumericFunctions.ModWhole(Wide(P), Sdidi("1024")).Image);
+        Assert.Equal(D("999"), NumericFunctions.RemWhole(Wide(P), Sdidi("1024")).Image);
+        Assert.Equal(D("25"), NumericFunctions.ModWhole(Wide(-P), Sdidi("1024")).Image);
+        Assert.Equal(D("-999"), NumericFunctions.RemWhole(Wide(-P), Sdidi("1024")).Image);
+        Assert.Equal(D("-25"), NumericFunctions.ModWhole(Wide(P), Sdidi("-1024")).Image);
+        Assert.Equal((int)(BigInteger.Remainder(P, 7) + 7) % 7, (int)NumericFunctions.ModWhole(Wide(P), Fixed(7)).Image.Sig);
     }
 
     /// <summary>⛔ The WHOLE bodies keep every digit of the value: 10000 + .9999999999999999999999999999999 is a
@@ -124,12 +124,12 @@ public sealed class CobolExactIntrinsicsTests
         CobolExact a = Fixed(10000), h = CobolExact.From(Int128.Parse(nines, CultureInfo.InvariantCulture), 31);
         CobolDec Of(string digits, int scale) => CobolExact.From(Int128.Parse(digits, CultureInfo.InvariantCulture), scale).Image;
         CobolDec sum = Of("10000" + nines, 31);
-        Assert.Equal(0, CobolDec.Compare(sum, CobolIntrinsics.SumWhole(a, h).Image));
-        Assert.True(CobolDec.Compare(CobolIntrinsics.SumExact(Away, a, h).Image, sum) > 0);   // the rounded body is the 34-digit image, 10001
-        Assert.Equal(0, CobolDec.Compare(Of("9999" + new string('0', 30) + "1", 31), CobolIntrinsics.RangeWhole(a, h).Image));
+        Assert.Equal(0, CobolDec.Compare(sum, StatisticalFunctions.SumWhole(a, h).Image));
+        Assert.True(CobolDec.Compare(StatisticalFunctions.SumExact(Away, a, h).Image, sum) > 0);   // the rounded body is the 34-digit image, 10001
+        Assert.Equal(0, CobolDec.Compare(Of("9999" + new string('0', 30) + "1", 31), StatisticalFunctions.RangeWhole(a, h).Image));
         CobolDec half = Of("50004" + new string('9', 30) + "5", 32);
-        Assert.Equal(0, CobolDec.Compare(half, CobolIntrinsics.MidrangeWhole(a, h).Image));
-        Assert.Equal(0, CobolDec.Compare(half, CobolIntrinsics.MedianWhole(a, h).Image));
+        Assert.Equal(0, CobolDec.Compare(half, StatisticalFunctions.MidrangeWhole(a, h).Image));
+        Assert.Equal(0, CobolDec.Compare(half, StatisticalFunctions.MedianWhole(a, h).Image));
     }
 
     /// <summary>⛔ EVERY ARGUMENT AN SDIDI WITH A POSITIVE EXPONENT aligns at the NEGATIVE common scale, exactly.
@@ -140,37 +140,37 @@ public sealed class CobolExactIntrinsicsTests
     {
         BigInteger e40 = BigInteger.Pow(10, 40);
         CobolExact plus40 = Sdidi("10", 39), minus40 = Sdidi("-10", 39);              // 1.0E40 and -1.0E40, as the literals carry them
-        Assert.Equal(0, CobolDec.Compare(D("100000"), CobolIntrinsics.SumExact(Away, plus40, Sdidi("10", 4), minus40).Image));
-        Assert.Equal(0, CobolDec.Compare(D("100000"), CobolIntrinsics.MeanExact(Away, plus40, Sdidi("30", 4), minus40).Image));
-        Assert.Equal(0, CobolDec.Compare(D("150000"), CobolIntrinsics.MedianExact(Away, plus40, Sdidi("10", 4), Sdidi("20", 4), minus40).Image));
+        Assert.Equal(0, CobolDec.Compare(D("100000"), StatisticalFunctions.SumExact(Away, plus40, Sdidi("10", 4), minus40).Image));
+        Assert.Equal(0, CobolDec.Compare(D("100000"), StatisticalFunctions.MeanExact(Away, plus40, Sdidi("30", 4), minus40).Image));
+        Assert.Equal(0, CobolDec.Compare(D("150000"), StatisticalFunctions.MedianExact(Away, plus40, Sdidi("10", 4), Sdidi("20", 4), minus40).Image));
         // §2023:15.64.4 RV1 floored, §2023:15.77.4 RV1 truncated: 10^40 mod 300000.
         int mod = (int)BigInteger.Remainder(e40, 300000);
         Assert.Equal(100000, mod);
-        Assert.Equal(0, CobolDec.Compare(D("100000"), CobolIntrinsics.ModWhole(plus40, Sdidi("30", 4)).Image));
-        Assert.Equal(0, CobolDec.Compare(D("100000"), CobolIntrinsics.RemWhole(plus40, Sdidi("30", 4)).Image));
-        Assert.Equal(0, CobolDec.Compare(D("200000"), CobolIntrinsics.ModWhole(minus40, Sdidi("30", 4)).Image));
-        Assert.Equal(0, CobolDec.Compare(D("-100000"), CobolIntrinsics.RemWhole(minus40, Sdidi("30", 4)).Image));
+        Assert.Equal(0, CobolDec.Compare(D("100000"), NumericFunctions.ModWhole(plus40, Sdidi("30", 4)).Image));
+        Assert.Equal(0, CobolDec.Compare(D("100000"), NumericFunctions.RemWhole(plus40, Sdidi("30", 4)).Image));
+        Assert.Equal(0, CobolDec.Compare(D("200000"), NumericFunctions.ModWhole(minus40, Sdidi("30", 4)).Image));
+        Assert.Equal(0, CobolDec.Compare(D("-100000"), NumericFunctions.RemWhole(minus40, Sdidi("30", 4)).Image));
         // §2023:15.98.4 RV1: {10^43 + 10^10, 10^43} deviate by ±5·10^9 from the exact mean, so the variance is 2.5·10^19; the 34-digit
         // mean of the images rounds 10^43 + 5·10^9 to 10^43 + 10^10 and answered 5·10^19.
         Assert.Equal(0, CobolDec.Compare(new CobolDec(25, 18),
-            CobolIntrinsics.VarianceExact(Away, Sdidi("1000000000000000000000000000000001", 10), Sdidi("1", 43)).Image));
+            StatisticalFunctions.VarianceExact(Away, Sdidi("1000000000000000000000000000000001", 10), Sdidi("1", 43)).Image));
     }
 
     [Fact]
     public void VarianceAndPresentValue_AreTheExactExpression_DividedOnce()
     {
-        Assert.Equal(D("0.25"), CobolIntrinsics.VarianceExact(Away, Wide(P), Wide(P - 1)).Image);
-        Assert.Equal(D("0.5"), CobolIntrinsics.StdDevExact(Away, Wide(P), Wide(P - 1)).Image);
-        Assert.Equal(D("1.555555555555555555555555555555556"), CobolIntrinsics.VarianceExact(Away, Fixed(1), Fixed(2), Fixed(4)).Image);
+        Assert.Equal(D("0.25"), StatisticalFunctions.VarianceExact(Away, Wide(P), Wide(P - 1)).Image);
+        Assert.Equal(D("0.5"), StatisticalFunctions.StdDevExact(Away, Wide(P), Wide(P - 1)).Image);
+        Assert.Equal(D("1.555555555555555555555555555555556"), StatisticalFunctions.VarianceExact(Away, Fixed(1), Fixed(2), Fixed(4)).Image);
         CobolExact e30 = Fixed(1, -30), e30p1 = CobolExact.From(Int128.Parse("1000000000000000000000000000001", CultureInfo.InvariantCulture), 0);
-        Assert.Equal(D("0.2222222222222222222222222222222222"), CobolIntrinsics.VarianceExact(Away, e30, e30p1, e30p1).Image);
-        Assert.Equal(D("0"), CobolIntrinsics.VarianceExact(Away, Wide(P)).Image);                 // one argument: no deviation
+        Assert.Equal(D("0.2222222222222222222222222222222222"), StatisticalFunctions.VarianceExact(Away, e30, e30p1, e30p1).Image);
+        Assert.Equal(D("0"), StatisticalFunctions.VarianceExact(Away, Wide(P)).Image);                 // one argument: no deviation
         // §2023:15.74.4 RV1: 100 / 1.05 + 100 / 1.05²; 1 / 1.5 − 2 / 1.5² + 0.7 / 1.5³; rate 0 sums the amounts.
-        Assert.Equal(D("185.9410430839002267573696145124717"), CobolIntrinsics.PresentValueExact(Away, Fixed(5, 2), Fixed(100), Fixed(100)).Image);
+        Assert.Equal(D("185.9410430839002267573696145124717"), FinancialFunctions.PresentValueExact(Away, Fixed(5, 2), Fixed(100), Fixed(100)).Image);
         Assert.Equal(D("-0.01481481481481481481481481481481481"),
-            CobolIntrinsics.PresentValueExact(Away, Fixed(5, 1), Fixed(1), Fixed(-2), Fixed(7, 1)).Image);
-        Assert.Equal(D("1"), CobolIntrinsics.PresentValueExact(Away, Fixed(0), Wide(P), Wide(1 - P)).Image);
-        Assert.Equal(D("0.25"), CobolIntrinsics.PresentValueExact(Away, Fixed(3),
+            FinancialFunctions.PresentValueExact(Away, Fixed(5, 1), Fixed(1), Fixed(-2), Fixed(7, 1)).Image);
+        Assert.Equal(D("1"), FinancialFunctions.PresentValueExact(Away, Fixed(0), Wide(P), Wide(1 - P)).Image);
+        Assert.Equal(D("0.25"), FinancialFunctions.PresentValueExact(Away, Fixed(3),
             Sdidi("1000000000000000000000000000000001"), Sdidi("-4", 33)).Image);
     }
 
@@ -181,9 +181,9 @@ public sealed class CobolExactIntrinsicsTests
         ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, false);
         try
         {
-            Assert.Equal(0, CobolIntrinsics.PresentValueExact(Away, Fixed(-1), Fixed(5)).Image.Sig);                       // §2023:15.74.3 AR2: the §2023:15.3 default
-            Assert.Equal(0, CobolIntrinsics.PresentValueExact(Away, Sdidi("-1000000000000000000001", -21), Fixed(5)).Image.Sig);
-            Assert.NotEqual(0, CobolIntrinsics.PresentValueExact(Away, Sdidi("-999999999999999999999", -21), Fixed(5)).Image.Sig);
+            Assert.Equal(0, FinancialFunctions.PresentValueExact(Away, Fixed(-1), Fixed(5)).Image.Sig);                       // §2023:15.74.3 AR2: the §2023:15.3 default
+            Assert.Equal(0, FinancialFunctions.PresentValueExact(Away, Sdidi("-1000000000000000000001", -21), Fixed(5)).Image.Sig);
+            Assert.NotEqual(0, FinancialFunctions.PresentValueExact(Away, Sdidi("-999999999999999999999", -21), Fixed(5)).Image.Sig);
         }
         finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
     }
@@ -195,16 +195,16 @@ public sealed class CobolExactIntrinsicsTests
         CobolExact tiny = Sdidi("1", -6000), huge = Sdidi("1", 100);
         CobolExact[] list = [Fixed(1), tiny, Fixed(3)];
         CobolDec[] images = [D("1"), new CobolDec(1, -6000), D("3")];
-        Assert.Equal(CobolIntrinsics.SumDec(DecArithmetic.Sdidi(Away), images), CobolIntrinsics.SumExact(Away, list).Image);
-        Assert.Equal(CobolIntrinsics.MeanDec(DecArithmetic.Sdidi(Away), images), CobolIntrinsics.MeanExact(Away, list).Image);
-        Assert.Equal(CobolIntrinsics.VarianceDec(DecArithmetic.Sdidi(Away), images), CobolIntrinsics.VarianceExact(Away, list).Image);
-        Assert.Equal(CobolIntrinsics.ModDec(DecArithmetic.Sdidi(Away), D("5"), new CobolDec(1, 100)), CobolIntrinsics.ModWhole(Fixed(5), huge).Image);
+        Assert.Equal(StatisticalFunctions.SumDec(DecArithmetic.Sdidi(Away), images), StatisticalFunctions.SumExact(Away, list).Image);
+        Assert.Equal(StatisticalFunctions.MeanDec(DecArithmetic.Sdidi(Away), images), StatisticalFunctions.MeanExact(Away, list).Image);
+        Assert.Equal(StatisticalFunctions.VarianceDec(DecArithmetic.Sdidi(Away), images), StatisticalFunctions.VarianceExact(Away, list).Image);
+        Assert.Equal(NumericFunctions.ModDec(DecArithmetic.Sdidi(Away), D("5"), new CobolDec(1, 100)), NumericFunctions.ModWhole(Fixed(5), huge).Image);
         // A rate of 70 places: the powers of 10^70 leave the wide form at two periods, and the value is formed exactly on the
         // arbitrary-precision form: 2 / (1 + r) + 3 / (1 + r)^2 = 5 - 8r + ..., rounded away at 34 digits to 5.
         CobolExact rate = CobolExact.From(1, 70);
-        Assert.Equal(0, CobolDec.Compare(D("5"), CobolIntrinsics.PresentValueExact(Away, rate, Fixed(2), Fixed(3)).Image));
+        Assert.Equal(0, CobolDec.Compare(D("5"), FinancialFunctions.PresentValueExact(Away, rate, Fixed(2), Fixed(3)).Image));
         // The ordering never needs the fallback.
-        Assert.Equal(2, CobolIntrinsics.OrdMinExact(Fixed(1), tiny, Fixed(3)));
+        Assert.Equal(2, SelectionFunctions.OrdMinExact(Fixed(1), tiny, Fixed(3)));
     }
 
     /// <summary>⛔ The numbers VARIANCE and PRESENT-VALUE form on the way to their value are WORKING values: VARIANCE
@@ -214,12 +214,12 @@ public sealed class CobolExactIntrinsicsTests
     public void WorkingNumbersPastTheValueRange_DoNotOverflowAnInRangeResult()
     {
         CobolExact[] list = [.. Enumerable.Repeat(Fixed(0), 9), Sdidi("2", 3072)];
-        CobolDec variance = CobolIntrinsics.VarianceExact(Away, list).Image;
+        CobolDec variance = StatisticalFunctions.VarianceExact(Away, list).Image;
         Assert.Equal(0, CobolDec.Compare(new CobolDec(36, 6142), variance));
-        CobolDec pv = CobolIntrinsics.PresentValueExact(Away, Sdidi("1", 3100), Fixed(1), Fixed(1), Fixed(1)).Image;
+        CobolDec pv = FinancialFunctions.PresentValueExact(Away, Sdidi("1", 3100), Fixed(1), Fixed(1), Fixed(1)).Image;
         Assert.True(CobolDec.Compare(new CobolDec(2, -3100), pv) > 0 && CobolDec.Compare(new CobolDec(5, -3101), pv) < 0);
         // The result's own range is still the caller's: a variance whose VALUE is past 10^6145 stays a size error.
-        Assert.Throws<CobolSizeError>(() => CobolIntrinsics.VarianceExact(Away, Fixed(0), Sdidi("1", 3100)).Image);
+        Assert.Throws<CobolSizeError>(() => StatisticalFunctions.VarianceExact(Away, Fixed(0), Sdidi("1", 3100)).Image);
     }
 
     // ── THE RUN-TIME-SCALED EXACT CARRIER: an expression in which a wide value meets an SDIDI-carried operand. ──
@@ -369,10 +369,10 @@ public sealed class CobolExactIntrinsicsTests
     [Fact]
     public void IntegerIntake_KeepsEveryDigit_OnEitherCarrier()
     {
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.IntegerArgExact(Wide(P * 10, 1)), Wide(P)));
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.IntegerArgExact(Sdidi("1", 40)), Sdidi("1", 40)));
+        Assert.Equal(0, CobolExact.Compare(NumericArguments.IntegerArgExact(Wide(P * 10, 1)), Wide(P)));
+        Assert.Equal(0, CobolExact.Compare(NumericArguments.IntegerArgExact(Sdidi("1", 40)), Sdidi("1", 40)));
         CobolExact product = CobolExact.Mul(Wide(P), Sdidi("1", 5));
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.IntegerArgExact(product), Wide(P * 100000)));
+        Assert.Equal(0, CobolExact.Compare(NumericArguments.IntegerArgExact(product), Wide(P * 100000)));
     }
 
     /// <summary>⛔ AN EXACT BASE TO AN INTEGER EXPONENT IS EXACT ON THE WIDE FORM (GnuCOBOL's
@@ -404,24 +404,24 @@ public sealed class CobolExactIntrinsicsTests
     public void UnaryExactBodies_KeepEveryDigit()
     {
         CobolExact negSum = CobolExact.Negate(CobolExact.Add(Wide(P), Sdidi("2")));
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.AbsExact(negSum), Wide(P + 2)));
-        Assert.Equal(-1, CobolIntrinsics.SignExact(CobolExact.Sub(Wide(P), CobolExact.Add(Wide(P), Sdidi("1", -30)))));
+        Assert.Equal(0, CobolExact.Compare(NumericFunctions.AbsExact(negSum), Wide(P + 2)));
+        Assert.Equal(-1, NumericFunctions.SignExact(CobolExact.Sub(Wide(P), CobolExact.Add(Wide(P), Sdidi("1", -30)))));
         CobolExact negHalf = CobolExact.Add(CobolExact.Negate(Wide(P)), Sdidi("-25", -1));
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.FloorExact(negHalf), Wide(-P - 3)));
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.TruncateExact(negHalf), Wide(-P - 2)));
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.FractionPartExact(Away, negHalf), Sdidi("-5", -1)));
-        Assert.Equal(0, CobolIntrinsics.FloorExact(negHalf).ImageWithPrecision.Precision);
+        Assert.Equal(0, CobolExact.Compare(NumericFunctions.FloorExact(negHalf), Wide(-P - 3)));
+        Assert.Equal(0, CobolExact.Compare(NumericFunctions.TruncateExact(negHalf), Wide(-P - 2)));
+        Assert.Equal(0, CobolExact.Compare(NumericFunctions.FractionPartExact(Away, negHalf), Sdidi("-5", -1)));
+        Assert.Equal(0, NumericFunctions.FloorExact(negHalf).ImageWithPrecision.Precision);
         Assert.Equal(0, CobolExact.Compare(
-            CobolIntrinsics.FractionPartExact(Away, CobolExact.Add(Wide(P), Sdidi("25", -1))), Sdidi("5", -1)));
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.FloorExact(Sdidi("15", 39)), Sdidi("15", 39)));
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.FloorExact(Sdidi("-15", -1)), Fixed(-2)));
+            NumericFunctions.FractionPartExact(Away, CobolExact.Add(Wide(P), Sdidi("25", -1))), Sdidi("5", -1)));
+        Assert.Equal(0, CobolExact.Compare(NumericFunctions.FloorExact(Sdidi("15", 39)), Sdidi("15", 39)));
+        Assert.Equal(0, CobolExact.Compare(NumericFunctions.FloorExact(Sdidi("-15", -1)), Fixed(-2)));
         CobolExact past = CobolExact.Mul(Wide(P), Sdidi("1", 40));
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.TruncateExact(past), past));
-        Assert.Equal(0, CobolIntrinsics.TruncateExact(past).ImageWithPrecision.Precision);
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.IntegerArgExact(past), past));
-        Assert.Equal(0, CobolIntrinsics.FractionPartExact(Away, past).Sign);
-        Assert.Equal(CobolNum.FormatWideFunctionText(W((P + 2) * 10 + 5), 1),
-            CobolNum.FormatExactFunctionText(CobolExact.Add(Wide(P), Sdidi("25", -1))));
+        Assert.Equal(0, CobolExact.Compare(NumericFunctions.TruncateExact(past), past));
+        Assert.Equal(0, NumericFunctions.TruncateExact(past).ImageWithPrecision.Precision);
+        Assert.Equal(0, CobolExact.Compare(NumericArguments.IntegerArgExact(past), past));
+        Assert.Equal(0, NumericFunctions.FractionPartExact(Away, past).Sign);
+        Assert.Equal(NumericText.FormatWideFunctionText(W((P + 2) * 10 + 5), 1),
+            NumericText.FormatExactFunctionText(CobolExact.Add(Wide(P), Sdidi("25", -1))));
     }
 
     /// <summary>⛔ The final transfer rounds the exact value ONCE, in the receiver's mode, on either carrier; checked, a value past

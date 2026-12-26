@@ -31,7 +31,7 @@
   read characters, so there the value is its digits with its minus sign, 2D3431 for ANUM (§2023:15.19.4 RV1, RV2;
   `conformance:cases/15.19-CONVERT-function/pb7986_convert_numeric_literal`,
   `conformance:wiseowl/cases/15.19-CONVERT-function/pb7986_convert_any_value_storage`). An ITEM sends its storage image (a signed DISPLAY item its overpunched sign), which D-B3's codec already gives.
-  Written once, in `StorageImage.GroupMoveSender`, whose digit rule is `CobolNum.GroupDigits`; witnessed by
+  Written once, in `StorageImage.GroupMoveSender`, whose digit rule is `NumericText.GroupDigits`; witnessed by
   `conformance:wiseowl/cases/14.9.25-MOVE/pb3570_numeric_literal_group_move`,
   `conformance:wiseowl/cases/14.9.25-MOVE/pb3570_floating_literal_group_move`,
   `conformance:wiseowl/cases/14.2-Procedure-division-structure/pb3570_numeric_literal_group_formal`,

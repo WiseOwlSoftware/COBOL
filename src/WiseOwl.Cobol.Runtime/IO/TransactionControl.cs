@@ -65,7 +65,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     /// <summary>⛔ ACTIVATE an APPLY COMMIT clause (§2023:12.4.6.3.4 GR5) — emitted at the activation of a runtime element that
     /// contains one, at every activation. <paramref name="fileNames"/> are the file connectors the clause names (every
     /// organization §2023:9.1.18.2 admits: the keyed ones and the sequential ones),
-    /// put under commit control (<see cref="FileRegistry.RegisterCommitControl"/>) at the first one. The data items' state is
+    /// put under commit control (<see cref="TransactionCoordinator.RegisterCommitControl"/>) at the first one. The data items' state is
     /// saved at once, because a ROLLBACK before the first COMMIT restores the state "at the start of the run unit" (§2023:14.9.36.4 GR3),
     /// which for an element activated later is its state at activation. A later activation of the same instance adds what it binds anew,
     /// its local-storage and the arguments its linkage items stand for (<see cref="SavedDataItems{TClause}"/>). An activation
@@ -88,7 +88,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
         var participant = _participants.Find(p => ReferenceEquals(p.Owner, owner) && !p.Retired);
         if (participant is null)
         {
-            foreach (var name in fileNames) files.RegisterCommitControl(name);
+            foreach (var name in fileNames) files.Transactions.RegisterCommitControl(name);
             _participants.Add(participant = new Participant(owner, fileNames, items, storeStatus));
         }
         _saved.Save(participant, participant.Items());
@@ -113,14 +113,14 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     /// (§2023:14.9.7.4 GR3, §2023:14.9.36.4 GR4-GR6): its data items stop being restored, and the next COMMIT or ROLLBACK
     /// deactivates its clause. Its files stay under commit control until then (a CLOSE under commit control keeps the
     /// transaction), but no ROLLBACK opens one again: its internal file connectors ended with the instance
-    /// (<see cref="FileRegistry.EndWithItsElement"/>).</summary>
+    /// (<see cref="TransactionCoordinator.EndWithItsElement"/>).</summary>
     public void Retire(object owner)
     {
         foreach (var p in _participants)
             if (ReferenceEquals(p.Owner, owner))
             {
                 p.Retired = true;
-                foreach (var name in p.Files) files.EndWithItsElement(name);
+                foreach (var name in p.Files) files.Transactions.EndWithItsElement(name);
                 _saved.Ended(p);
             }
     }
@@ -180,7 +180,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     /// own CLOSE of the file) does not change the answer; the emitter runs <see cref="RollbackOnFatal"/> after the
     /// declarative when it is true (<c>SequentialIoEmitter.Item8Applies</c>, the one rule).</summary>
     public bool RollbackDueOnFatal(string name, bool checkingEnabled) =>
-        !checkingEnabled && files.IsCommitControlled(name) && ExceptionCatalog.IsFatalIoStatus(files.Status(name));
+        !checkingEnabled && files.Transactions.IsCommitControlled(name) && ExceptionCatalog.IsFatalIoStatus(files.Status(name));
 
     /// <summary>⛔ §2023:14.6.13.1.3 ITEM 8's ROLLBACK: <i>"a ROLLBACK statement is executed"</i>, so it is the ROLLBACK
     /// statement's general rules (<see cref="Execute"/>): with no active clause it is CONTINUE (§2023:14.9.36.4 GR1), and under
@@ -230,7 +230,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     /// <summary>⛔ DEACTIVATE the retired clauses — §2023:14.9.7.4 GR3, <i>"The COMMIT statement also deactivates any APPLY COMMIT
     /// clauses in exited initial programs and canceled runtime elements"</i>, and §2023:14.9.36.4 GR6 for the ROLLBACK — and take
     /// out of commit control every file connector a deactivated clause named that no remaining active clause names
-    /// (<see cref="FileRegistry.ReleaseCommitControl"/>): §2023:12.4.6.3.4 GR5 makes a clause active only
+    /// (<see cref="TransactionCoordinator.ReleaseCommitControl"/>): §2023:12.4.6.3.4 GR5 makes a clause active only
     /// until that deactivation, so the file's later changes are no ROLLBACK's and §2023:14.6.13.1.3 GR8 ceases to apply to
     /// it. An EXTERNAL file connector another active clause still names stays under commit control through that clause.</summary>
     private void DeactivateRetired()
@@ -241,7 +241,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
         if (named is null) return;
         _participants.RemoveAll(p => p.Retired);
         foreach (var name in named)
-            if (!NamedByAnActiveClause(name)) files.ReleaseCommitControl(name);
+            if (!NamedByAnActiveClause(name)) files.Transactions.ReleaseCommitControl(name);
     }
 
     /// <summary>Whether a remaining participant names the file connector <paramref name="name"/>.</summary>

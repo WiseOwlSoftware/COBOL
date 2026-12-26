@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.9.2-2",
  "rule-digest": "00615ae30931",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#AnnuityDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/FinancialFunctions.cs#AnnuityDec",
  "test-ref": "conformance:cases/15.9.3-Argument-rules/pb65_domain_guards; conformance:cases/15.8.3-Argument-rules/pb952_argument_domain_bound_adjacent",
  "notes": "Arms: negative rate rejected (AN-NEG; ANNUITY-MINUS-TINY RAISED); zero accepted (AN-OK =+0000.2500)."
 }

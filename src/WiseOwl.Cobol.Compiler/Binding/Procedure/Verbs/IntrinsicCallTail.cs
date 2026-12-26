@@ -276,8 +276,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
             {
                 if (nUsage is not (Usage.Display or Usage.National))
                 {
-                    string usage = nUsage.ToString();
-                    report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentNumericItemUsage.With(i + 1, usage,
+                    report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentNumericItemUsage.With(i + 1, UsageFamilies.UsageWord(nUsage),
                         IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR3")), a);
                     continue;
                 }
@@ -305,9 +304,8 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
             }
             // r2: the usage family.
             if ((a is BoundNumericLiteral ? Usage.Display : OperandUsage.StaticUsageOf(a)) is not { } u) continue;   // fail open
-            string named = u.ToString();
             if (u is not (Usage.Display or Usage.National))
-                report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentUsageRequiresEvery.With(i + 1, named,
+                report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentUsageRequiresEvery.With(i + 1, UsageFamilies.UsageWord(u),
                     IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR2")), a);
             else if (anyNational && u is Usage.Display)
                 report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentUsageDisplayWhile.With(i + 1,

@@ -7,7 +7,7 @@ related_files:
   - src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs
   - src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs
   - src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs
-  - src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.cs
+  - src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs
   - src/WiseOwl.Cobol.Runtime/Control/ManagedPointer.cs
   - src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs
   - docs/NUMERIC_DESIGN.md
@@ -56,7 +56,7 @@ string (`FileStatusCode`); ordering uses a typed `CobolSort.Key`, shared by inde
 [[kb/Semantics/Validation Rules]].
 
 ## Intrinsic Functions
-`CobolIntrinsics` (partials `.Text`/`.Float`/`.Exact`) plus `CobolDate` implement the full ISO §15 catalog (~70+
+The types of `Intrinsics/`, one per family (`NumericFunctions` … `DateTimeFunctions`), implement the full ISO §15 catalog (~70+
 functions), typed by §2023:15.2 class: **integer**→`long`/`Int128` (FACTORIAL), **floating math**→`double` (SQRT, trig,
 LOG, ANNUITY, PRESENT-VALUE, RANDOM), **exact numeric**→NumX (SUM, MEAN, MOD, INTEGER, NUMVAL) through
 `CobolNum.Store`, **alphanumeric/national**→`string` (UPPER-CASE, TRIM, CHAR, NATIONAL-OF), **boolean**→`bool`. The

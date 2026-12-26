@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.82-p1",
  "rule-digest": "38c08e49d2ca",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics.Tan; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#TrigonometricFunctions.Tan; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_72-p1",
  "notes": "TAN(PI/4), TAN(1) and TAN(-0.5) fall in the expected intervals; a wrong function, degrees instead of radians, or a lost sign prints a BAD line. Run at 2014, expected output."
 }

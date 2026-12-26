@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-1",
  "rule-digest": "58da51de432c",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-1; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#AcceptDisplayEmitter.EmitAcceptDevice; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.DeviceDecimal.cs#CobolNum.ParseDeviceDecimal",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-1; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#AcceptDisplayEmitter.EmitAcceptDevice; src/WiseOwl.Cobol.Runtime/Values/Numeric/DeviceNumber.cs#ParseDeviceDecimal",
  "test-ref": "conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z05; conformance:cases/14.8.1@2002-ACCEPT-STATEMENT/2002-GR-14_8_1_3-4",
  "notes": "§2002:14.8.1.3 GR1: 'Any conversion of data required between the hardware device and the data item ... is defined by the implementor' (checked); B.1 item 1 requires and documents it. docs/conformance/10/2002-DOC-B.1-1.md exists, points to DOC-A.1-1 (conversion by receiver shape) and adds the 2002 CD arm. Probe E:/Temp/claude/s/863822338700/scratchpad/inv2002r5/waves/w4/drafts/w4s09/2002-DOC-B.1-1.cob with stdin '12.50 / AB / QUEUE1 / WXYZ' at --std 2002 (COBOL0903 warning only): COMP S9(3)V99 receives +012.50, X(6) stores AB padded, CD item IN-Q stores QUEUE1 as-is, and ACCEPT into IN-K of the record entry overwrites the first 4 positions of the queue name (Q=[WXYZE1 ...]), the implicit redefinition the entry states. Case 2002-GR-14_8_1_3-4 passes at 2002 (alphanumeric as-is arm). The conversion arm is witnessed by g85_z05 (accept [85, 2002]), which ACCEPTs into a numeric item and matches at --std 2002 (refuter w4 r-s09-s10: 2002-GR-14_8_1_3-4 accepts into a zero-length item and converts nothing)."
 }

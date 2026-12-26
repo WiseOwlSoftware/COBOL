@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.3.1.2.5.3-4",
  "rule-digest": "59f97a57f930",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FillChar",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FigurativeConstants.cs#FillChar",
  "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_code_values; conformance:cases/14.9.25-MOVE/pb3468_figurative_constant_receivers",
  "notes": "Any other fill changes the AN-SP/NA-SP flags and the SPACE lines of pb3468. Arms: alphanumeric and national. l1c10 needs 2014 added."
 }

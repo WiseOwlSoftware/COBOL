@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.63.2-7",
  "rule-digest": "ec0d1dd4692e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalCDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalFunctions.NumvalCDec",
  "test-ref": "conformance:cases/15.68.3-Argument-rules/l1_numval_family_cap_discriminators",
  "notes": "A cap other than 31 changes the NVC-31 value and NVC-34 position."
 }

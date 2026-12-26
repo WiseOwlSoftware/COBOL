@@ -18,7 +18,7 @@ public static class NationalImage
 {
     /// <summary>The UTF-16BE byte serialization of a NATIONAL string — one char per BYTE, two bytes (high-order
     /// first) per national position (D-N1: national is UTF-16, one code unit per character position). ⛔ THE ONE
-    /// national→bytes reduction: <c>CobolIntrinsics.Convert</c>'s NAT source arm and the compiler-emitted CONVERT
+    /// national→bytes reduction: <c>ConversionFunctions.Convert</c>'s NAT source arm and the compiler-emitted CONVERT
     /// ANY raw-storage channel (a national leaf's storage bits, §2023:15.19.3 AR7) both ride it — never a second
     /// serializer. The char==byte string convention is <see cref="CobolBits.Pack"/>'s, and every byte
     /// becomes a character through <see cref="StorageByte"/>'s law.</summary>

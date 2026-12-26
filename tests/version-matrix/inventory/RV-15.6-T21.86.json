@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.86",
  "rule-digest": "1512e9014ba6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.92.3-Argument-rules/l1_test_formatted_datetime_national_format; conformance:cases/15.3.3.6.1-Offset-subformats/pb23_week_date_beyond_integer_date_form",
  "editions": "2023",
  "notes": "§2023:15.6 Table 21. Alphanumeric and national format and data, integer 0 or error position (NAT-BADMONTH= 6)."

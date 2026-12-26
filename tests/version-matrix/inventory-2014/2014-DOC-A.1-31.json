@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-31",
  "rule-digest": "841eecea6286",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-31; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Repertoire; src/WiseOwl.Cobol.Runtime/Values/Text/StorageByte.cs#StorageByte.ImageByte; src/WiseOwl.Cobol.Lowering/Emit/StorageImage.cs#StorageImage",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-31; src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#Repertoire; src/WiseOwl.Cobol.Runtime/Values/Text/StorageByte.cs#StorageByte.ImageByte; src/WiseOwl.Cobol.Lowering/Emit/StorageImage.cs#StorageImage",
  "test-ref": "conformance:cases/15.26.4-Returned-value-rules/pb59_repertoire_identity; conformance:cases/15.2-Types-of-functions/national_intrinsics",
  "notes": "§2014:A.1 item 31. UTF-16 identity both ways: the NOF-RT=SAME and A2-NOF=SAME lines of pb59 change under any other correspondence."
 }

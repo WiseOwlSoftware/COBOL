@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.4.6.2-4",
  "rule-digest": "976c38be793e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl",
  "test-ref": "conformance:cases/12.4.6@2014-SAME-clause/2014-SR-12_4_6_2-4; conformance:cases/12.4.6.4-SAME/l1c28_same_area_mixed_org; conformance:cases/12.4.6.4-SAME/SR-12_4_6_4_3-4",
  "notes": "§2014:12.4.6.2 SR4. Differing organization and access in each format: file area (l1c28_same_area_mixed_org), record area (SR-12_4_6_4_3-4), sort-merge area (the placed program: sort file, sequential, relative random and indexed dynamic; a refusal stops it compiling)."
 }

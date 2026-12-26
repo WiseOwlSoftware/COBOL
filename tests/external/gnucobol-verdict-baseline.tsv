@@ -15,10 +15,10 @@
 # does so must ATTRIBUTE every changed row. A flip is either a fix (we now accept ISO source we rejected), a
 # regression, or a corpus refresh — and only the first two are visible here. Rewriting to make a red go away
 # destroys the only record that the behaviour moved. `--write-baseline` therefore REQUIRES `--record "<which battery,
-# which adjudication>"`, and writes it as the `# Last recorded:` line below.
+# which adjudication>"`, and writes it as the `# Last recorded: nightly run 51969620790 at main 2e4c7246d4e (2026-12-26), no re-run; two flips of the screen module: syn_screen:592 WE_REJECT_THEY_ACCEPT -> AGREE_ACCEPT (FULL, §2023:13.18.26) and syn_screen:506 AGREE_REJECT -> WE_ACCEPT_THEY_REJECT, a screen item with OCCURS and neither LINE nor COLUMN, which is legal: §2023:13.18.38.3 SR14 and SR15 ask for PLUS or MINUS only of a COLUMN or LINE clause that is written
 #
 # Tab-separated, sorted by id; a leading # is a comment. Columns: id<TAB>tier<TAB>verdict
-# Last recorded: the 2014 battery (rounds 35 to 38 and the documentation rows): listings:2808, run_extensions:4952, run_extensions:4980 and syn_misc:6950 AGREE_ACCEPT -> WE_REJECT_THEY_ACCEPT, each for >>ELIF, a directive of GnuCOBOL's own that no edition of the standard has (ISO 2023:7.3.2 SR6; COBOL9509; kb/Work PB8235)
+# Last recorded: nightly run 51969620790 at main 2e4c7246d4e (2026-12-26), no re-run; two flips of the screen module: syn_screen:592 WE_REJECT_THEY_ACCEPT -> AGREE_ACCEPT (FULL, §2023:13.18.26) and syn_screen:506 AGREE_REJECT -> WE_ACCEPT_THEY_REJECT, a screen item with OCCURS and neither LINE nor COLUMN, which is legal: §2023:13.18.38.3 SR14 and SR15 ask for PLUS or MINUS only of a COLUMN or LINE clause that is written
 configuration:105	ISO_PINNED	AGREE_REJECT
 configuration:126	DEFAULT_DIALECT	AGREE_REJECT
 configuration:147	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
@@ -1292,9 +1292,9 @@ syn_screen:341	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
 syn_screen:371	DEFAULT_DIALECT	AGREE_REJECT
 syn_screen:402	DEFAULT_DIALECT	AGREE_REJECT
 syn_screen:473	DEFAULT_DIALECT	AGREE_REJECT
-syn_screen:506	DEFAULT_DIALECT	AGREE_REJECT
+syn_screen:506	DEFAULT_DIALECT	WE_ACCEPT_THEY_REJECT
 syn_screen:566	ISO_PINNED	AGREE_REJECT
-syn_screen:592	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
+syn_screen:592	DEFAULT_DIALECT	AGREE_ACCEPT
 syn_screen:616	DEFAULT_DIALECT	AGREE_REJECT
 syn_screen:774	DEFAULT_DIALECT	AGREE_REJECT
 syn_screen:822	DEFAULT_DIALECT	AGREE_REJECT

@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.29.2-9",
  "rule-digest": "7d5bb3b1b30a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#RecordKeyNameOf; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#SameClassCategoryUsage; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyIndexOfKeyItem; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#GenericKeyIndex",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#RecordKeyNameOf; src/WiseOwl.Cobol.Model/Binding/Model/FileKeyMatching.cs#SameClassCategoryUsage; src/WiseOwl.Cobol.Model/Binding/Model/FileKeyMatching.cs#KeyIndexOfKeyItem; src/WiseOwl.Cobol.Model/Binding/Model/FileKeyMatching.cs#GenericKeyIndex",
  "test-ref": "conformance:cases/14.9.30-READ/SR-14_9_30_3-11; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source; conformance:cases/14.9.30-READ/pb5794-read-key-numeric-twin; conformance-test:FileControlKeyRuleSpecTests.KeyPhraseRecordKeyName_MustBeDeclaredForTheStatementsFile",
  "notes": "Arms: data-name-1 prime and alternate (SR-14_9_30_3-11 lines); record-key-name-1 prime and alternate (pb1099 R1, R2); a data item that is not a key refused (pb5794, COBOL0864); another file's record-key-name refused (the unit theory, which compiles at 2002, 2014 and 2023 and asserts the 2014 citation). A probe shows another file's data-name key refused too. §2014:14.9.29.2 SR9."
 }

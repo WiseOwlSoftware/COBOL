@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VIII.2.4.4-1",
  "rule-digest": "fc7509ec6703",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#AccessMode; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedAccess",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#AccessMode; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedAccess",
  "test-ref": "conformance:cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf19_06",
  "notes": "§1985:VIII.2.4.4 GR1: \"If the ACCESS MODE clause is not specified, sequential access is assumed.\" Observed at --std 85: a relative file without ACCESS MODE was read in ascending order of the existing record numbers. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-12.4.5.5.3-1).",
  "next": {

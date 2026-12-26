@@ -154,7 +154,7 @@ public sealed class ImageWidthIsStorageWidthTests
     /// hand-spell <c>StrStore(chars, pic.Length)</c>: for a zoned DISPLAY leaf the two numbers
     /// are the same and nothing could catch it, but for a byte-form <c>StoreAsImage</c> leaf the seed
     /// would write a window of the wrong LENGTH and displace every following member of the group image. Both
-    /// seeders encode through <c>CobolNum.FormatImage</c> with the item's own profile, so the width
+    /// seeders encode through <c>NumericImage.FormatImage</c> with the item's own profile, so the width
     /// comes from the pinned byte form by construction — this test states the fact that makes any future
     /// re-introduction of a <c>pic.Length</c>-wide numeric seed wrong.</para>
     /// <para>The last row is the case that shows the axis is not only about COMP: a SIGN SEPARATE zoned DISPLAY

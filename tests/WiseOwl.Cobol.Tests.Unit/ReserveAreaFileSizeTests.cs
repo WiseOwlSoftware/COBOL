@@ -28,9 +28,9 @@ public sealed class ReserveAreaFileSizeTests : IDisposable
     {
         string path = Path.Combine(_dir, "w.dat");
         var reg = new FileRegistry();
-        reg.Register("W", path, 64, false, false, -1, -1, edition: 2014);
-        reg.RegisterSharing("W", FileSharing.NoOther, FileLockMode.None, false);
-        if (areas is { } n) reg.RegisterReserve("W", n);
+        reg.Registration.Register("W", path, 64, false, false, -1, -1, edition: 2014);
+        reg.Sharing.RegisterSharing("W", FileSharing.NoOther, FileLockMode.None, false);
+        if (areas is { } n) reg.Registration.RegisterReserve("W", n);
         reg.Open("W", FileOpenMode.Output, path, false, null);
         string record = new('R', 64);
         for (int i = 0; i < 100; i++) reg.Write("W", record, 64, null);

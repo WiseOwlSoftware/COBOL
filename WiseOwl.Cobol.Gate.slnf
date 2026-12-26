@@ -14,6 +14,7 @@
       "src\\WiseOwl.Cobol.Editions\\WiseOwl.Cobol.Editions.csproj",
       "src\\WiseOwl.Cobol.Frontend\\WiseOwl.Cobol.Frontend.csproj",
       "src\\WiseOwl.Cobol.Listing\\WiseOwl.Cobol.Listing.csproj",
+      "src\\WiseOwl.Cobol.Model\\WiseOwl.Cobol.Model.csproj",
       "src\\WiseOwl.Cobol.Runtime\\WiseOwl.Cobol.Runtime.csproj",
       "tests\\WiseOwl.Cobol.ArchOracle\\WiseOwl.Cobol.ArchOracle.csproj",
       "tests\\WiseOwl.Cobol.Tests.Characterization\\WiseOwl.Cobol.Tests.Characterization.csproj",

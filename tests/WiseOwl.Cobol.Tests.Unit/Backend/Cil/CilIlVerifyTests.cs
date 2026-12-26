@@ -371,7 +371,7 @@ public sealed class CilIlVerifyTests
         [Instruction.Create(OpCodes.Ldc_I4, value), Instruction.Create(OpCodes.Conv_U), Instruction.Create(OpCodes.Stloc, local)];
 
     /// <summary>A copy of the dispatcher's first <c>in</c> pass of a readonly profile, as the lowering emits it
-    /// (<c>Int128 value; ldc.i4.0; ldsflda profile; ldc.i4.0; call CobolNum.Store</c>), its result popped.</summary>
+    /// (<c>Int128 value; ldc.i4.0; ldsflda profile; ldc.i4.0; call FixedPointStore.Store</c>), its result popped.</summary>
     private static Instruction[] InPassOfAProfile(PlantSite p)
     {
         IList<Instruction> body = p.Dispatcher.Body.Instructions;

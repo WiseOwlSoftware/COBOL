@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.37.2-6",
  "rule-digest": "4e5217542f2c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#EmitFormatted",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormatter.cs#EmitFormatted",
  "test-ref": "conformance:cases/15.41.3-Argument-rules/l1_formatted_time_offset_normalization; conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar",
  "notes": "§2014:15.37.2 AR6. UTC format: R7-OMIT equals R8-ZERO; offset format: OMIT-OFF=010000+0000 would change."
 }

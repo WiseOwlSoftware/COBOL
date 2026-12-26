@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.53",
  "rule-digest": "4e2e883e7c4d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#OrdMaxString; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#OrdMaxDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#OrdMaxString; src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#OrdMaxDec",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_53",
  "notes": "§2002:15.5 Table 22 row 53 + §2002:15.58.3 RV1 (position of the greatest argument). Case passes: ORD-MAX(3 7 5)=2, ORD-MAX(\"C\" \"A\" \"B\")=1. My probe: national ORD-MAX(N\"AbCd\" N\"AbCe\")=2, index items (3,2)=1."
 }

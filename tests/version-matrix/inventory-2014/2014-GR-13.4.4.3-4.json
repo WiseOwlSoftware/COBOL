@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.4.4.3-4",
  "rule-digest": "b8dcd054bc84",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterReport",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs; src/WiseOwl.Cobol.Runtime/IO/FileRegistration.cs#RegisterReport",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb690_report_line_byte_image_85",
  "notes": "§2014:13.4.4.3 GR4. Implementor-defined structure; the documented one (docs/conformance, one print line per record) is read back byte by byte. The documentation duty is the Annex A row's."
 }

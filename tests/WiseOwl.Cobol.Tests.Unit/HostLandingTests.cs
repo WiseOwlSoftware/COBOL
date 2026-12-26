@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// and §2023:14.2.3 GR13 lets the implementor state the restrictions for a non-COBOL activator: the one stated for .NET is that
 /// the landing must be exact. This pins <see cref="HostLanding"/> on the loss fixture the design names — high order, low
 /// order, sign, P positions, each binary capacity, string length, boolean characters — refused, the exact boundary values
-/// accepted, and the validity decode agreeing with <see cref="CobolNum.IsNumericImage"/> per byte form. Every expected
+/// accepted, and the validity decode agreeing with <see cref="NumericImage.IsNumericImage"/> per byte form. Every expected
 /// value is derived from the description's capacity rule, never from the code's output.
 /// </summary>
 public sealed class HostLandingTests
@@ -205,25 +205,25 @@ public sealed class HostLandingTests
         (string Image, NumProfile Item)[] fixture =
         [
             ("0123", zoned), ("9999", zoned), ("ABC ", zoned), ("12 4", zoned), ("    ", zoned),
-            (CobolNum.FormatImage(-12345, packed), packed), (CobolNum.FormatImage(99999, packed), packed), ("ÿÿÿ", packed),
-            (CobolNum.FormatImage(9999, binary), binary), (CobolNum.FormatImage(10000, binary), binary),
+            (NumericImage.FormatImage(-12345, packed), packed), (NumericImage.FormatImage(99999, packed), packed), ("ÿÿÿ", packed),
+            (NumericImage.FormatImage(9999, binary), binary), (NumericImage.FormatImage(10000, binary), binary),
         ];
         foreach (var (image, item) in fixture)
         {
             FormatException? failure = null;
             bool decoded = HostLanding.TryDecode(image, item, "LK-N", ref failure, out Int128 unscaled);
-            Assert.Equal(CobolNum.IsNumericImage(image, item), decoded);
+            Assert.Equal(NumericImage.IsNumericImage(image, item), decoded);
             Assert.Equal(decoded, failure is null);
-            if (decoded) Assert.Equal(CobolNum.ParseImage(image, item), unscaled);
+            if (decoded) Assert.Equal(NumericImage.ParseImage(image, item), unscaled);
         }
         // The values, from the descriptions: zoned "0123" is 123; the packed image of -123.45 decodes to it.
         FormatException? none = null;
         Assert.True(HostLanding.TryDecode("0123", zoned, "N", ref none, out Int128 v));
         Assert.Equal((Int128)123, v);
-        Assert.True(HostLanding.TryDecode(CobolNum.FormatImage(-12345, packed), packed, "N", ref none, out v));
+        Assert.True(HostLanding.TryDecode(NumericImage.FormatImage(-12345, packed), packed, "N", ref none, out v));
         Assert.Equal((Int128)(-12345), v);
         // A PIC 9(4) BINARY item's image of 10000 is not a value of its PICTURE (the class test is false).
-        Assert.False(CobolNum.IsNumericImage(CobolNum.FormatImage(10000, binary), binary));
+        Assert.False(NumericImage.IsNumericImage(NumericImage.FormatImage(10000, binary), binary));
         // The FIRST refusal is kept: the entry throws it, naming the formal and quoting the characters.
         FormatException? first = null;
         Assert.False(HostLanding.TryDecode("ABC ", zoned, "HRET", ref first, out _));

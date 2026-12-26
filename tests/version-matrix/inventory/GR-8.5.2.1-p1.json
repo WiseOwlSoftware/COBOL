@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.2.1-p1",
  "rule-digest": "1119d0396e37",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicCategory",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicCategory",
  "test-ref": "conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_3-1; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_5-1; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_10-1; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_12-1",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:8.5.2.1. Class and category by item."

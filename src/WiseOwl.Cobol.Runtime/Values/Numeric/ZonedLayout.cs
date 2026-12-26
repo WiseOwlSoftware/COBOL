@@ -5,9 +5,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>
 /// ⛔ THE ONE LAYOUT OF A SIGNED ZONED (USAGE DISPLAY) IMAGE: where a <see cref="NumericSign"/> puts the
 /// operational sign, how many characters it adds to the digits, and whether it is a character of its own or an over-punch
-/// of a digit (§2023:13.18.52.4 GR5a, GR6a; with no SIGN clause, the implementor's placement of GR4). The writer (<c>CobolNum.FormatZoned</c>), the parser
-/// (<c>CobolNum.ParseDisplayMagnitude</c>), the device reader (<c>CobolNum.DisplayDecimal</c>), the de-signing read
-/// (<c>CobolNum.DeSignImage</c>), the class test (<c>CobolNum.IsNumericZonedImage</c>) and the overlapping MOVE's geometry
+/// of a digit (§2023:13.18.52.4 GR5a, GR6a; with no SIGN clause, the implementor's placement of GR4). The writer (<c>ZonedImage.FormatZoned</c>), the parser
+/// (<c>ZonedImage.ParseDisplayMagnitude</c>), the device reader (<c>DeviceNumber.DisplayDecimal</c>), the de-signing read
+/// (<c>NumericImage.DeSignImage</c>), the class test (<c>NumericImage.IsNumericZonedImage</c>) and the overlapping MOVE's geometry
 /// read it here instead of each switching on the kind; the punched CHARACTERS stay <see cref="ZonedSign"/>'s (kb/Work PB803).
 /// What each reader does with content that is not a valid representation (§2023:14.6.13.2) is its own; the layout answers only
 /// where the sign is and what it is.

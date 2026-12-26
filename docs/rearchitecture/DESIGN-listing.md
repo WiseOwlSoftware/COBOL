@@ -114,7 +114,7 @@ The design names the structures each part reads. Every claim is from the tree at
 | Front-end diagnostics | `Diagnostic(Code, Severity, Message, Location, Span)` (src/WiseOwl.Cobol.Frontend/Diagnostics/Diagnostic.cs), structured, physical `SourceLocation` |
 | Bind diagnostics | (before step 3) `EditionContext.Diagnostics` and `EditionContext.Warnings` were `List<string>`, rendered at report time from the resultant `EditionContext.Cursor`; the driver's result carried strings. (Step 3:) `EditionContext.Records` holds each as a `Diagnostic`, and `CompilerDriver.Result.Diagnostics` is the result's one list; section 6.3 |
 | Edition citation in a message | `EditionInfo.Cite` (src/WiseOwl.Cobol.Editions/EditionInfo.cs), chooses the edition's text when the message is built |
-| Program units | `BoundUnit.Name`, `ExternalizedName`, `ClassName`, `Parent`, `Children`, `Initial`, `Common`, `Recursive`, `IsFunction`, `IsPrototype`, `SourcePosition` (src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundUnit.cs); only after a successful bind |
+| Program units | `BoundUnit.Name`, `ExternalizedName`, `ClassName`, `Parent`, `Children`, `Initial`, `Common`, `Recursive`, `IsFunction`, `IsPrototype`, `SourcePosition` (src/WiseOwl.Cobol.Model/Binding/Bound/BoundUnit.cs); only after a successful bind |
 | Data items | `DataItem.Level`, `CobolName`, `ClrName`, `StructName`, `Pic`, `PictureText`, `Occurs`, `OccursSpec`, `RedefinesTarget`, `Renames`, `Storage` (`StorageForm`: `NativeInt`, `NativeFloat`, `CharImage`, ...), `DeclaredAt`, `Indexes`, `Own88s`; roots in `DataBindResult.Forest` (`ForestSlice.Roots`) |
 | Offsets and lengths | `RecordLayout.OffsetInRootWithEveryIndexOne`, `RecordLayout.FirstOccurrenceOffsetOf`, `RecordLayout.OccupiedBytes`, `ItemLength.Positions` |
 | Data references of a statement | `BoundReferences.Of` returns `Reach` (the `Place`s a bound statement references, in source order) and a `Place` carries NO source position; `BoundStores.StoreKindOf(BoundStatement, DataItem)` answers per ITEM per statement (`StoreKind.Write`, `ReadWrite`, `WriteInPart`), not per occurrence; a written name reaches its symbol along many paths (section 6.7.2), none of which records the use: `ReferenceResolver.ResolveImpl` is one of them, not a funnel every reference passes |
@@ -584,7 +584,7 @@ returns the captured value on every later call of the same compilation, recordin
 `_whenCompiledStamp`, unchanged) and the listing builder both call it, so whichever runs first captures and the other
 reads the same instant. `CompilationInputs.CompileClock` stays the one clock seam (tests set it).
 
-Formats: WHEN-COMPILED keeps its §2023:15.99 21-character form (`CobolDate.Format21`). The listing heading and the
+Formats: WHEN-COMPILED keeps its §2023:15.99 21-character form (`DateTimeFunctions.Format21`). The listing heading and the
 DATE-COMPILED replacement print the same instant as ISO 8601 local time with offset, `YYYY-MM-DD hh:mm:ss -05:00`;
 `DATE-COMPILED. YYYY-MM-DD hh:mm:ss -05:00.` (the "current date" form is the implementor's). A compilation that asks for
 a listing reads the clock even when the program has no WHEN-COMPILED, so `ReadsCompilationTime` is true for it: the
@@ -934,11 +934,11 @@ The bound tree cannot answer "where, and how": a `Place` carries no position, `B
 `BoundStores.StoreKindOf(BoundStatement, DataItem)` answers once per item. For `ADD WS-A` / `TO WS-B` written on two
 lines both uses would get the statement's line, and in `MOVE WS-X (WS-X) TO WS-X` the three uses of one item would get
 one kind. And the names themselves live in dozens of tables (section 6.7.2). The design gives the binder ONE symbol
-table, `SymbolTable` (`src/WiseOwl.Cobol.Compiler/Binding/Model/SymbolTable.cs`: today's scope-aware resolver of that
+table, `SymbolTable` (`src/WiseOwl.Cobol.Model/Binding/Model/SymbolTable.cs`: today's scope-aware resolver of that
 name grows into the whole table, and every other name table moves into it), and the listing reads only it:
 
 ```csharp
-// src/WiseOwl.Cobol.Compiler/Binding/Model/SymbolEntry.cs (new)
+// src/WiseOwl.Cobol.Model/Binding/Model/SymbolEntry.cs (new)
 internal sealed class SymbolEntry
 {
     public required int Id { get; init; }

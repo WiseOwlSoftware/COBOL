@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-IX.4.9.4-2",
  "rule-digest": "f16a06844dec",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitWrite",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitWrite",
  "test-ref": "conformance:cases/14.9.51-WRITE/l1c37_write_same_record_area",
  "notes": "§1985:IX.4.9.4 GR2: with SAME RECORD AREA the record stays available after WRITE, also to the other file. The code location is that of the linked rule (GR-14.9.51.4-4).",
  "next": {

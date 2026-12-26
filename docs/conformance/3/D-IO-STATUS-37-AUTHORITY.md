@@ -7,7 +7,7 @@
   (`UnauthorizedAccessException` → GR3's '37'); `File.Exists` collapses both to `false` and is banned throughout
   `Runtime/IO` for that reason. `FileConnector.Open` answers GR3 from the probe
   for INPUT/I-O/EXTEND — OUTPUT is excluded because GR18 makes it a creation that never consults presence, so a
-  writable-but-unlistable directory still accepts a new file — and `FileRegistry.DeleteFile` takes the same probe
+  writable-but-unlistable directory still accepts a new file — and `DeleteFileStatement.Execute` takes the same probe
   for §2023:14.9.10.4 GR14/GR16. Any refusal the probe cannot see still maps from `UnauthorizedAccessException` in
   `Open`'s `catch`. Witnesses: `unit:FileAuthorityPresenceTests` (a real DACL/mode denial — the corpus runner has
   no way to express the precondition) and `conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb323_open_presence_arms` for the probe's other two

@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.28",
  "rule-digest": "af27c419c8fe",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/AlgebraicRange.cs#AlgebraicRange; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/AlgebraicRange.cs#AlgebraicRange; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_28",
  "notes": "§2002:15.5 Table 22 row 28 and §2002:15.33.3 RV1 (greatest algebraic value representable in argument-1; both checked). S9(3) gives 999, 99V9 gives 99.9; passes at 2002 (MATCH). The case covers numeric items only; the numeric-edited and national-edited arguments of the row are not in a case (a second witness could be added)."
 }

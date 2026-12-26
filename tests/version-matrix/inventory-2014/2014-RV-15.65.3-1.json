@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.65.3-1",
  "rule-digest": "041fe403c311",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Ord",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#Ord",
  "test-ref": "conformance:cases/15.57@2002-ORD-FUNCTION/g2ord01; conformance:cases/12.3.6-OBJECT-COMPUTER/pb3_ord_collating_tail; conformance:cases/12.3.6-OBJECT-COMPUTER/l1c19_native_collating_default; conformance:cases/12.3.7-SPECIAL-NAMES/pb101_alphabet_locale_pcs; conformance:cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7024_program_collating_sequence",
  "notes": "§2014:15.65.3 RV1. Arms: alphabetic and alphanumeric ordinals follow the alphanumeric program collating sequence (pb3_ord_collating_tail AL=5, AN=1 under REV); the native sequence (l1c19); a locale sequence (pb101); an ALSO sequence (w85_pb7024)."
 }

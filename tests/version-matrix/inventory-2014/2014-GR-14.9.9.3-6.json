@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.9.3-6",
  "rule-digest": "9edf5fb48cdd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ExhaustionStatus",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RetryDiscipline.cs#ExhaustionStatus",
  "test-ref": "conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/file_sharing_mutate",
  "notes": "Arms: no RETRY gives 51 (DELQ51), RETRY exhausted gives 51 (DELQRT), record not removed and statement unsuccessful (DELQ=00 succeeds after UNLOCK)."
 }

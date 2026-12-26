@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.54-p1",
  "rule-digest": "8652e79cc4d2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalFunctions.NumvalDec",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_54-p1",
  "notes": "§2002:15.54 p1 (checked). Case passes at --std 2002: NUMVAL(\"  123  \") gives 123 and NUMVAL(\" -12.5 \") gives -12.5; a compiler not ignoring the spaces or the sign would change the output. NumvalDec parses [space][sign][space]digits[space] and returns a CobolDec."
 }

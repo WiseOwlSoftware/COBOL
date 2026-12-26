@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.21.3-1",
  "rule-digest": "eef6424ab90b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.DayOfInteger",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateTimeFunctions.DayOfInteger",
  "test-ref": "conformance:cases/15.24-DAY-OF-INTEGER-function/RV-15_24_4-1; conformance:cases/15.19@2002-DAY-OF-INTEGER-FUNCTION/g2-day-of-integer-julian-form",
  "notes": "§2014:15.21.3 RV1, run at 2014: day 1, 365, 366, 1096 and 1461 give their Julian equivalents; a wrong epoch or leap rule changes them."
 }

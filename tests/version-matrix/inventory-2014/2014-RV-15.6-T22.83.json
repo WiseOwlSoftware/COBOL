@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.83",
  "rule-digest": "79b220e1c683",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Trim",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#TextFunctions.Trim",
  "test-ref": "conformance:cases/15.89@2014-TRIM-function/2014-RV-15_89_3-1; conformance:cases/15.2-Types-of-functions/pb15-trim-national-result-to-an",
  "notes": "§2014:15.6 Table 22 row 83. Spaces left or removed on the wrong side would change 2014-RV-15_89_3-1's LEAD, TRAIL and BOTH lines. Arms: alphanumeric and national argument, LEADING, TRAILING and both: 2014-RV-15_89_3-1; national argument gives a national function: pb15-trim-national-result-to-an; alphabetic argument: probe only (argcls line TA); numeric argument refused: probe only (TRIMNUM, COBOL1627)."
 }

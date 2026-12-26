@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.78",
  "rule-digest": "045a11812f0d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.TestDayYyyyddd",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateTimeFunctions.TestDayYyyyddd",
  "test-ref": "conformance:cases/15.90.4-Returned-value-rule/intrinsics_test_validators; conformance:cases/15.91-TEST-DAY-YYYYDDD-function/RV-15_91_4-1",
  "notes": "§2014:15.6 Table 22 row 78. A wrong sub-field code would change the J lines of intrinsics_test_validators. Arms: 0 for a valid Julian date and the failing sub-field: intrinsics_test_validators, RV-15_91_4-1; integer argument: probe only (TDAYD refused, COBOL1627)."
 }

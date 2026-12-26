@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.42-p2",
  "rule-digest": "4a0a0c66f970",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_42-p2-legal",
  "notes": "§2002:15.42 p2: LOCALE-TIME is an alphanumeric function. The case moves LOCALE-TIME and its (1:1) to PIC X items; a national result would be refused there at 2002 (§2002:14.8.24 Table 17, COBOL0819) and a numeric result could not be reference-modified, so the case reaches the type. Round-3 wave-4 refuter (Opus) overturned the adjudicator's witness-needed on this ground; probe natmove.cob."
 }

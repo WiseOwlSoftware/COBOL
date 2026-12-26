@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.53.2-1",
  "rule-digest": "248e8624b5f5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#PredicateViolation; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#LowerCase",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#PredicateViolation; src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#LowerCase",
  "test-ref": "conformance:cases/15.45@2002-LOWER-CASE-FUNCTION/2002-AR-15_45_2-1; conformance:cases/_unassigned/pb19-string-arg-numeric; conformance:cases/15.78.3-Argument-rule/pb5622-case-reverse-zero-length",
  "notes": "§2014:15.53.2 AR1: arms: alphabetic, alphanumeric, national accepted (2002-AR-15_45_2-1 lines and NAT OK); other class refused (pb19-string-arg-numeric); zero length raises (LOWER-CASE-ON RAISED in pb5622). A probe also refuses LOWER-CASE of an empty literal and of a boolean at 2014."
 }

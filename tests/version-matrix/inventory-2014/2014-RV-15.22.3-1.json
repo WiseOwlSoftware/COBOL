@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.22.3-1",
  "rule-digest": "5d1eecfbd9a0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.DayToYyyydddAt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateTimeFunctions.DayToYyyydddAt",
  "test-ref": "conformance:cases/15.20@2002-DAY-TO-YYYYDDD-FUNCTION/2002-RV-15_20_3-1-2; conformance:cases/15.23.4-Returned-value-rule/intrinsics_date_window",
  "notes": "§2014:15.22.3 RV1, run at 2014: 2010004 and 1995005 (NOTE 1) and EQ against the written expression under standard arithmetic."
 }

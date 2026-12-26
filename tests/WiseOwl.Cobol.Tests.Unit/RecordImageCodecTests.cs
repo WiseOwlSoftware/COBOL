@@ -74,9 +74,9 @@ public sealed class RecordImageCodecTests
                         bool minus = negative && signed && value != 0;
                         string sign = noSign ? "" : !signed ? "F" : minus ? "D" : "C";
                         string nibbles = kept.PadLeft(2 * item.StorageLength - sign.Length, '0') + sign;
-                        string image = CobolNum.FormatImage(negative ? -value : value, item);
+                        string image = NumericImage.FormatImage(negative ? -value : value, item);
                         Assert.Equal(nibbles, Hex(image).Replace(" ", ""));
-                        Assert.Equal(minus ? -Int128.Parse(kept) : Int128.Parse(kept), CobolNum.ParseImage(image, item));
+                        Assert.Equal(minus ? -Int128.Parse(kept) : Int128.Parse(kept), NumericImage.ParseImage(image, item));
                     }
             }
     }
@@ -92,9 +92,9 @@ public sealed class RecordImageCodecTests
                 Int128 top = width == 16 ? Int128.MaxValue : (Int128.One << (8 * width - 1)) - 1;
                 foreach (Int128 value in (Int128[])[0, 1, 127, top, top - 1, .. signed ? (Int128[])[-1, -128, -top, -top - 1] : width < 16 ? (Int128[])[top + 1, 2 * top + 1] : []])
                 {
-                    string image = CobolNum.FormatImage(value, item);
+                    string image = NumericImage.FormatImage(value, item);
                     Assert.Equal(((UInt128)value).ToString("X32")[^(2 * width)..], Hex(image).Replace(" ", ""));
-                    Assert.Equal(value, CobolNum.ParseImage(image, item));
+                    Assert.Equal(value, NumericImage.ParseImage(image, item));
                 }
             }
     }
@@ -104,19 +104,19 @@ public sealed class RecordImageCodecTests
     [Fact]
     public void Binary_Unsigned_IsBigEndianTwosComplement()
     {
-        AssertImage(Bytes(0x04, 0xD2), CobolNum.FormatImage(1234, P(Usage.Binary, 4, signed: false)));
-        AssertImage(Bytes(0x63), CobolNum.FormatImage(99, P(Usage.Binary, 2, signed: false)));
-        AssertImage(Bytes(0x07, 0x5B, 0xCD, 0x15), CobolNum.FormatImage(123456789, P(Usage.Binary, 9, signed: false)));
+        AssertImage(Bytes(0x04, 0xD2), NumericImage.FormatImage(1234, P(Usage.Binary, 4, signed: false)));
+        AssertImage(Bytes(0x63), NumericImage.FormatImage(99, P(Usage.Binary, 2, signed: false)));
+        AssertImage(Bytes(0x07, 0x5B, 0xCD, 0x15), NumericImage.FormatImage(123456789, P(Usage.Binary, 9, signed: false)));
     }
 
     [Fact]
     public void Binary_Signed_NegativeIsTwosComplement()
     {
-        AssertImage(Bytes(0x04, 0xD2), CobolNum.FormatImage(1234, P(Usage.Binary, 4, signed: true)));
-        AssertImage(Bytes(0xFB, 0x2E), CobolNum.FormatImage(-1234, P(Usage.Binary, 4, signed: true)));   // 65536−1234
-        AssertImage(Bytes(0xFF), CobolNum.FormatImage(-1, P(Usage.Binary, 2, signed: true)));
+        AssertImage(Bytes(0x04, 0xD2), NumericImage.FormatImage(1234, P(Usage.Binary, 4, signed: true)));
+        AssertImage(Bytes(0xFB, 0x2E), NumericImage.FormatImage(-1234, P(Usage.Binary, 4, signed: true)));   // 65536−1234
+        AssertImage(Bytes(0xFF), NumericImage.FormatImage(-1, P(Usage.Binary, 2, signed: true)));
         AssertImage(Bytes(0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF),
-            CobolNum.FormatImage(-1, P(Usage.Binary, 18, signed: true)));
+            NumericImage.FormatImage(-1, P(Usage.Binary, 18, signed: true)));
     }
 
     /// <summary>An UNSIGNED receiver holds the absolute value (ISO §2023:14.9.25.4 GR6d.2.b), so the image can never carry
@@ -125,8 +125,8 @@ public sealed class RecordImageCodecTests
     [Fact]
     public void Binary_Unsigned_StoresTheMagnitude()
     {
-        AssertImage(Bytes(0x00, 0x05), CobolNum.FormatImage(-5, P(Usage.Binary, 4, signed: false)));
-        Assert.Equal(5, CobolNum.ParseImage(Bytes(0x00, 0x05), P(Usage.Binary, 4, signed: false)));
+        AssertImage(Bytes(0x00, 0x05), NumericImage.FormatImage(-5, P(Usage.Binary, 4, signed: false)));
+        Assert.Equal(5, NumericImage.ParseImage(Bytes(0x00, 0x05), P(Usage.Binary, 4, signed: false)));
     }
 
     /// <summary>The 16-byte tier: §2023:13.18.60.4 GR4 requires storage "sufficient … to contain the maximum range of
@@ -139,9 +139,9 @@ public sealed class RecordImageCodecTests
         Assert.Equal(16, p.StorageLength);
         Int128 v = Int128.Parse("1000000000000000000");   // 10^18 = 0x0DE0B6B3A7640000
         AssertImage(Bytes(0, 0, 0, 0, 0, 0, 0, 0, 0x0D, 0xE0, 0xB6, 0xB3, 0xA7, 0x64, 0x00, 0x00),
-            CobolNum.FormatImage(v, p));
-        Assert.Equal(v, CobolNum.ParseImage(CobolNum.FormatImage(v, p), p));
-        Assert.Equal(-v, CobolNum.ParseImage(CobolNum.FormatImage(-v, p), p));
+            NumericImage.FormatImage(v, p));
+        Assert.Equal(v, NumericImage.ParseImage(NumericImage.FormatImage(v, p), p));
+        Assert.Equal(-v, NumericImage.ParseImage(NumericImage.FormatImage(-v, p), p));
     }
 
     // ── PACKED-DECIMAL: radix 10 BCD, sign nibble 0xC/0xD/0xF (§2023:13.18.60.4 GR11) ──
@@ -149,9 +149,9 @@ public sealed class RecordImageCodecTests
     [Fact]
     public void Packed_SignNibbleIsCorDorF()
     {
-        AssertImage(Bytes(0x01, 0x23, 0x4C), CobolNum.FormatImage(1234, P(Usage.Packed, 4, signed: true)));
-        AssertImage(Bytes(0x01, 0x23, 0x4D), CobolNum.FormatImage(-1234, P(Usage.Packed, 4, signed: true)));
-        AssertImage(Bytes(0x01, 0x23, 0x4F), CobolNum.FormatImage(1234, P(Usage.Packed, 4, signed: false)));
+        AssertImage(Bytes(0x01, 0x23, 0x4C), NumericImage.FormatImage(1234, P(Usage.Packed, 4, signed: true)));
+        AssertImage(Bytes(0x01, 0x23, 0x4D), NumericImage.FormatImage(-1234, P(Usage.Packed, 4, signed: true)));
+        AssertImage(Bytes(0x01, 0x23, 0x4F), NumericImage.FormatImage(1234, P(Usage.Packed, 4, signed: false)));
     }
 
     /// <summary>The implied decimal point occupies no nibble — the image is the UNSCALED digit run, exactly as
@@ -159,7 +159,7 @@ public sealed class RecordImageCodecTests
     [Fact]
     public void Packed_ScaleIsImplied_NotRepresented()
     {
-        AssertImage(Bytes(0x12, 0x34, 0x5C), CobolNum.FormatImage(12345, P(Usage.Packed, 5, signed: true, scale: 2)));
+        AssertImage(Bytes(0x12, 0x34, 0x5C), NumericImage.FormatImage(12345, P(Usage.Packed, 5, signed: true, scale: 2)));
     }
 
     /// <summary>⛔ THE COLLISION: at an ODD digit count the signed and WITH NO SIGN forms occupy the SAME number
@@ -172,15 +172,15 @@ public sealed class RecordImageCodecTests
         var noSign3 = P(Usage.Packed, 3, signed: false, noSign: true);
         Assert.Equal(2, signed3.StorageLength);
         Assert.Equal(2, noSign3.StorageLength);
-        AssertImage(Bytes(0x12, 0x3C), CobolNum.FormatImage(123, signed3));
-        AssertImage(Bytes(0x01, 0x23), CobolNum.FormatImage(123, noSign3));
-        Assert.Equal(123, CobolNum.ParseImage(Bytes(0x01, 0x23), noSign3));
+        AssertImage(Bytes(0x12, 0x3C), NumericImage.FormatImage(123, signed3));
+        AssertImage(Bytes(0x01, 0x23), NumericImage.FormatImage(123, noSign3));
+        Assert.Equal(123, NumericImage.ParseImage(Bytes(0x01, 0x23), noSign3));
     }
 
     [Fact]
     public void Packed_WithNoSign_EvenDigits_IsPureBcd()
     {
-        AssertImage(Bytes(0x12, 0x34), CobolNum.FormatImage(1234, P(Usage.Packed, 4, signed: false, noSign: true)));
+        AssertImage(Bytes(0x12, 0x34), NumericImage.FormatImage(1234, P(Usage.Packed, 4, signed: false, noSign: true)));
     }
 
     /// <summary>Every packed producer agrees on the sign READING: 0xB and 0xD are negative, everything else
@@ -195,7 +195,7 @@ public sealed class RecordImageCodecTests
     public void Packed_ForeignSignNibbles_Decode(int nibble, int expected)
     {
         var p = P(Usage.Packed, 4, signed: true);
-        Assert.Equal(expected, CobolNum.ParseImage(Bytes(0x01, 0x23, 0x40 | nibble), p));
+        Assert.Equal(expected, NumericImage.ParseImage(Bytes(0x01, 0x23, 0x40 | nibble), p));
     }
 
     // ── ZONED: unchanged, and the codec routes to it ──
@@ -204,9 +204,9 @@ public sealed class RecordImageCodecTests
     public void Zoned_RoutesToTheDisplayImage()
     {
         var p = P(Usage.Display, 4, signed: false);
-        Assert.Equal("1234", CobolNum.FormatImage(1234, p));
-        Assert.Equal(CobolNum.FormatDisplay(1234, p), CobolNum.FormatImage(1234, p));
-        Assert.Equal(1234, CobolNum.ParseImage("1234", p));
+        Assert.Equal("1234", NumericImage.FormatImage(1234, p));
+        Assert.Equal(ZonedImage.FormatDisplay(1234, p), NumericImage.FormatImage(1234, p));
+        Assert.Equal(1234, NumericImage.ParseImage("1234", p));
     }
 
     // ── The invariants that hold for EVERY form ──
@@ -230,8 +230,8 @@ public sealed class RecordImageCodecTests
     {
         var p = P(usage, digits, signed);
         int expected = usage is Usage.Display ? digits : p.StorageLength;
-        Assert.Equal(expected, CobolNum.FormatImage(0, p).Length);
-        Assert.Equal(expected, CobolNum.FormatImage(signed ? -1 : 1, p).Length);
+        Assert.Equal(expected, NumericImage.FormatImage(0, p).Length);
+        Assert.Equal(expected, NumericImage.FormatImage(signed ? -1 : 1, p).Length);
     }
 
     /// <summary>Every character the codec emits is a byte image under the storage-byte law (U+0000–U+00FE and U+FFFF
@@ -241,7 +241,7 @@ public sealed class RecordImageCodecTests
     public void EveryEmittedCharIsAByte(Usage usage, int digits, bool signed)
     {
         var p = P(usage, digits, signed);
-        foreach (char c in CobolNum.FormatImage(signed ? -1 : 1, p))
+        foreach (char c in NumericImage.FormatImage(signed ? -1 : 1, p))
             Assert.True(StorageByte.HasByte(c) && c != '\u00FF', $"U+{(int)c:X4} is not a storage-byte image");
     }
 
@@ -254,9 +254,9 @@ public sealed class RecordImageCodecTests
         for (int i = 0; i < digits; i++) cap *= 10;
         foreach (Int128 v in new[] { Int128.Zero, Int128.One, cap - 1, cap / 2 })
         {
-            Assert.Equal(v, CobolNum.ParseImage(CobolNum.FormatImage(v, p), p));
-            if (signed) Assert.Equal(-v, CobolNum.ParseImage(CobolNum.FormatImage(-v, p), p));
-            else Assert.Equal(v, CobolNum.ParseImage(CobolNum.FormatImage(-v, p), p));   // magnitude (§2023:14.9.25.4 GR6d.2.b)
+            Assert.Equal(v, NumericImage.ParseImage(NumericImage.FormatImage(v, p), p));
+            if (signed) Assert.Equal(-v, NumericImage.ParseImage(NumericImage.FormatImage(-v, p), p));
+            else Assert.Equal(v, NumericImage.ParseImage(NumericImage.FormatImage(-v, p), p));   // magnitude (§2023:14.9.25.4 GR6d.2.b)
         }
     }
 
@@ -270,7 +270,7 @@ public sealed class RecordImageCodecTests
             Digits = 0, FractionDigits = 0, Signed = false,
             Truncation = NumericTruncation.DigitCount, ByteForm = NumericByteForm.None,
         };
-        Assert.Throws<InvalidOperationException>(() => CobolNum.FormatImage(1, index));
-        Assert.Throws<InvalidOperationException>(() => CobolNum.ParseImage("x", index));
+        Assert.Throws<InvalidOperationException>(() => NumericImage.FormatImage(1, index));
+        Assert.Throws<InvalidOperationException>(() => NumericImage.ParseImage("x", index));
     }
 }

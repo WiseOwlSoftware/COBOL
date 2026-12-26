@@ -2,7 +2,7 @@
  "rule-id": "GR-14.9.51.4-16",
  "rule-digest": "f0b0a2ad7ac3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RetryLoop",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteShared; src/WiseOwl.Cobol.Runtime/IO/RetryDiscipline.cs#RetryLoop",
  "test-ref": "conformance:cases/14.9.51-WRITE/write_retry_held_record; unit:SequentialCommitControlTests.A_statement_meeting_another_run_units_journal_holding_retries_under_its_retry_phrase",
  "editions": "2002,2014,2023",
  "notes": "GR16: \"The RETRY phrase is used to control the behavior of the WRITE statement for files opened for file sharing for the case where resources needed to write a record are locked by another run unit. The I-O status is set in accordance with the rules in 14.7.9, RETRY phrase.\" The resource is what a transaction under an APPLY COMMIT clause holds (docs/conformance A.1 item 152): the identity of a record it deleted, a unique alternate key value its change freed, the end of a sequential file. WriteShared makes the attempt inside RetryLoop, so a WRITE that meets a holding answers 51 at once with no RETRY phrase and after the last attempt of n TIMES, and is written once the holder commits. The suite case shows a holder of the run unit itself, which no RETRY waits for: 51, and 52 for FOREVER (A.1 item 109); the unit test shows another run unit's. The lock ceiling (53, 54; §2023:12.4.5.9.4 GR7) is this run unit's own count and is decided before the loop."

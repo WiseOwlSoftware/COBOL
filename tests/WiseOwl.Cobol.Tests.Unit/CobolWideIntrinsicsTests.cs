@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE EXACT INTRINSIC FAMILY ON THE EXACT WIDE INTERMEDIATE (docs/CONFORMANCE.md DOC-A.1-123): the
-/// <c>CobolIntrinsics.*Wide</c> bodies, the <see cref="CobolWide"/> primitives they stand on, and the temporary DISPLAY shows
+/// <c>…Wide</c> bodies of the function families, the <see cref="CobolWide"/> primitives they stand on, and the temporary DISPLAY shows
 /// (<see cref="FunctionValueField.OfWide"/>). Every expected value is computed by <see cref="BigInteger"/>, an independent
 /// arbitrary-precision oracle the runtime deliberately does not use (DESIGN §1.2 invariant 2), from the function's returned-value
 /// rule: ABS §2023:15.7.4, INTEGER §2023:15.44.4, INTEGER-PART §2023:15.49.4, FRACTION-PART §2023:15.42.4, MOD §2023:15.64.4 (floored), REM §2023:15.77.4
@@ -64,14 +64,14 @@ public sealed class CobolWideIntrinsicsTests
     {
         // −(Product39) × 1.5 at scale 1: −1498499999999999997003000000000000001498.5
         BigInteger unscaled = -Product39 * 15;
-        Assert.Equal(Product39, Of(CobolIntrinsics.AbsWide(W(-Product39))));
-        Assert.Equal(-1, CobolIntrinsics.SignWide(W(-Product39)));
-        Assert.Equal(0, CobolIntrinsics.SignWide(default));
-        Assert.Equal(BigInteger.Divide(unscaled, 10) - 1, Of(CobolIntrinsics.FloorWide(W(unscaled), 1)));        // floor of −…498.5 is −…499
-        Assert.Equal(BigInteger.Divide(unscaled, 10), Of(CobolIntrinsics.TruncateWide(W(unscaled), 1)));
-        Assert.Equal(BigInteger.Remainder(unscaled, 10), Of(CobolIntrinsics.FractionPartWide(W(unscaled), 1)));   // −5 at scale 1
-        Assert.Equal(Product39 * 100, Of(CobolIntrinsics.TruncateWide(W(Product39), -2)));                       // trailing P: an integer already
-        Assert.Equal(0, Of(CobolIntrinsics.FractionPartWide(W(Product39), 0)));
+        Assert.Equal(Product39, Of(NumericFunctions.AbsWide(W(-Product39))));
+        Assert.Equal(-1, NumericFunctions.SignWide(W(-Product39)));
+        Assert.Equal(0, NumericFunctions.SignWide(default));
+        Assert.Equal(BigInteger.Divide(unscaled, 10) - 1, Of(NumericFunctions.FloorWide(W(unscaled), 1)));        // floor of −…498.5 is −…499
+        Assert.Equal(BigInteger.Divide(unscaled, 10), Of(NumericFunctions.TruncateWide(W(unscaled), 1)));
+        Assert.Equal(BigInteger.Remainder(unscaled, 10), Of(NumericFunctions.FractionPartWide(W(unscaled), 1)));   // −5 at scale 1
+        Assert.Equal(Product39 * 100, Of(NumericFunctions.TruncateWide(W(Product39), -2)));                       // trailing P: an integer already
+        Assert.Equal(0, Of(NumericFunctions.FractionPartWide(W(Product39), 0)));
     }
 
     /// <summary>Product39 ends …000999, so a − b × INTEGER (a / b) is 999 / 1 / −1 / −999 by the sign table of §2023:15.64.4's NOTE (the
@@ -84,31 +84,31 @@ public sealed class CobolWideIntrinsicsTests
     public void ModIsFloored_AndRemIsTruncated(int dividendSign, int divisor, int mod, int rem)
     {
         BigInteger a = dividendSign * Product39;
-        Assert.Equal(mod, Of(CobolIntrinsics.ModWide(W(a), W(divisor))));
-        Assert.Equal(rem, Of(CobolIntrinsics.RemWide(W(a), W(divisor))));
+        Assert.Equal(mod, Of(NumericFunctions.ModWide(W(a), W(divisor))));
+        Assert.Equal(rem, Of(NumericFunctions.RemWide(W(a), W(divisor))));
     }
 
     [Fact]
     public void TheSelectionsAndStatistics_OrderEveryDigit()
     {
         CobolWide low = W(Product39), high = W(Product39 + 1), other = W(Big18 * Big18 * 998);
-        Assert.Equal(Product39 + 1, Of(CobolIntrinsics.MaxWide(low, high)));
-        Assert.Equal(Product39, Of(CobolIntrinsics.MinWide(high, low)));
-        Assert.Equal(2, CobolIntrinsics.OrdMaxWide(low, high));
-        Assert.Equal(1, CobolIntrinsics.OrdMaxWide(high, high));      // the leftmost of equal values
-        Assert.Equal(2, CobolIntrinsics.OrdMinWide(high, low));
-        Assert.Equal(Product39 * 2 + 1, Of(CobolIntrinsics.SumWide(low, high)));
-        Assert.Equal(Product39 - Big18 * Big18 * 998, Of(CobolIntrinsics.RangeWide(low, other)));
-        Assert.Equal((Product39 + Big18 * Big18 * 998) * 5, Of(CobolIntrinsics.MedianWide(low, other)));   // the mean, one place further
-        Assert.Equal(Big18 * Big18 * 998 * 10, Of(CobolIntrinsics.MedianWide(low, W(1), other)));        // the middle, one place further
-        Assert.Equal((Product39 + 1) * 5, Of(CobolIntrinsics.MidrangeWide(low, W(1), other)));
+        Assert.Equal(Product39 + 1, Of(SelectionFunctions.MaxWide(low, high)));
+        Assert.Equal(Product39, Of(SelectionFunctions.MinWide(high, low)));
+        Assert.Equal(2, SelectionFunctions.OrdMaxWide(low, high));
+        Assert.Equal(1, SelectionFunctions.OrdMaxWide(high, high));      // the leftmost of equal values
+        Assert.Equal(2, SelectionFunctions.OrdMinWide(high, low));
+        Assert.Equal(Product39 * 2 + 1, Of(StatisticalFunctions.SumWide(low, high)));
+        Assert.Equal(Product39 - Big18 * Big18 * 998, Of(StatisticalFunctions.RangeWide(low, other)));
+        Assert.Equal((Product39 + Big18 * Big18 * 998) * 5, Of(StatisticalFunctions.MedianWide(low, other)));   // the mean, one place further
+        Assert.Equal(Big18 * Big18 * 998 * 10, Of(StatisticalFunctions.MedianWide(low, W(1), other)));        // the middle, one place further
+        Assert.Equal((Product39 + 1) * 5, Of(StatisticalFunctions.MidrangeWide(low, W(1), other)));
     }
 
     [Fact]
     public void TheIntegerIntake_KeepsEveryDigit_AndTruncatesAFractionWithCheckingOff()
     {
-        Assert.Equal(Product39, Of(CobolIntrinsics.IntegerArgWide(W(Product39 * 100), 2)));
-        Assert.Equal(Product39, Of(CobolIntrinsics.IntegerArgWide(W(Product39 * 10 + 7), 1)));
+        Assert.Equal(Product39, Of(NumericArguments.IntegerArgWide(W(Product39 * 100), 2)));
+        Assert.Equal(Product39, Of(NumericArguments.IntegerArgWide(W(Product39 * 10 + 7), 1)));
     }
 
     [Fact]

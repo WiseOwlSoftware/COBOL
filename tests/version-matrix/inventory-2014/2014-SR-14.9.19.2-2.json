@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.19.2-2",
  "rule-digest": "ca17798ae8f2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/InitializeRules.cs#CheckInitializeReplacingSetCategoryIdentifier; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundInitialize.cs#InitializeCategories; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#Bind",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/InitializeRules.cs#CheckInitializeReplacingSetCategoryIdentifier; src/WiseOwl.Cobol.Model/Binding/Bound/BoundInitialize.cs#InitializeCategories; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#Bind",
  "test-ref": "conformance:cases/14.9.20-INITIALIZE/pb415-initialize-replacing-pointer-literal; conformance:cases/14.9.20-INITIALIZE/pb415_initialize_replacing_set_form; conformance:cases/14.9.20-INITIALIZE/suite14_initialize_replacing_pointer_control; conformance:cases/14.9.20-INITIALIZE/suite14-initialize-replacing-object-literal; conformance:cases/14.9.20-INITIALIZE/suite14-initialize-replacing-program-literal; conformance:cases/14.9.20-INITIALIZE/suite14_initialize_replacing_function_pointer_control; conformance:cases/14.9.20-INITIALIZE/suite14-initialize-replacing-function-literal",
  "notes": "§2014:14.9.19.2 SR2. Accepting a literal for DATA-POINTER would lose COBOL1982 (its text cites 2023 at 2014, the lead's defect 4). Arms: DATA-POINTER: pb415 refusal; FUNCTION-POINTER, OBJECT-REFERENCE, PROGRAM-POINTER: suite14_initialize_replacing_pointer_control, suite14_initialize_replacing_function_pointer_control, suite14-initialize-replacing-object-literal, suite14-initialize-replacing-program-literal and suite14-initialize-replacing-function-literal (all COBOL1982)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-IX.4.6.4-4",
  "rule-digest": "265809f157df",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#OutOfLineRecordsOfArea; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#EmitReleasedRecordAlsoAvailable",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#OutOfLineRecordsOfArea; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#EmitReleasedRecordAlsoAvailable",
  "test-ref": "conformance:cases/IX.4.6@1985-REWRITE-STATEMENT/g85_bf07_09",
  "notes": "§1985:IX.4.6.4 GR4: with SAME RECORD AREA the record stays available after REWRITE, also to the other file. The code location is that of the linked rule (GR-14.9.35.4-6, GR-14.9.35.4-10).",
  "next": {

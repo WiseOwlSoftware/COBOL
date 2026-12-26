@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.65-p2",
  "rule-digest": "3a070140af31",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_57-p2-2; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_57-p2",
  "notes": "§2014:15.65: ORD is integer. 57-p2-2 passes ORD(\"A\") - 63 to FACTORIAL (6); 57-p2 uses it as a reference-modification position; both refuse a numeric function."
 }
