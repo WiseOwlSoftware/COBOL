@@ -169,7 +169,7 @@ and every back end sits above it**: the assembly `WiseOwl.Cobol.Lowering` lowers
 (`DESIGN-emit-tree.md`), and each back end prints that tree: the C# printer (`CSharpPrinter`, then Roslyn) or the IL
 emitter (`IlEmitter`, then the Cecil or System.Reflection.Metadata writer). The emit tree keeps structured control, as
 `PIPELINE_DESIGN.md` D1 requires (no basic-block or SSA IR); only the IL emitter lowers it to branches, privately
-(`IlBodyEmitter`, finished by `IlBodyBuilder`). The bound-tree computations a bound node calls and the lowering reads
+(`IlBodyEmitter` and `IlExprEmitter`, finished by `IlBodyBuilder`). The bound-tree computations a bound node calls and the lowering reads
 (`MoveClassifier`, `MoveOverlap` in `compiler.bound`; `AccessPath`, `TableValuePlan` in `compiler.model`) stay below the
 lowering. (2) **The runtime is a foundation, not the last stage**: `WiseOwl.Cobol.Runtime` references no other project,
 and every compiler layer uses it, because the one numeric and text law is written there once (`CobolDec`, `CobolNames`,
@@ -1977,26 +1977,25 @@ one step that rewrites arms. *Proof:* §4, and the checker's findings, by text a
 over a type, a member reference, a flow fact, or an arm); a conflict with a conversion branch is resolved by the change that
 lands second (§2).
 
-**(20) `WiseOwl.Cobol.Backend.Cil.Emission.IlBodyEmitter`** (one file; `DESIGN-emit-tree.md` section 2). *Responsibilities, from
-the members.* One body of the emit tree translated to IL through `IlBodyBuilder`, which already owns the instruction-level
-choices (short forms, branch sizes, the stack). Inside the emitter: the statement visitor (structured control as branches,
-labels and their regions, `leave` and the one return block, the unreachable-statement rule, the sequence points); the
-expression visitor (constants, calls, creation, the conversions and their numeric table, the operators, the tests, string
-concatenation, lambdas, method groups); the place operations (`LoadFrom`, `AddressOfPlace`, `StoreTo`, and the typed indirect
-and element instructions), three hand switches over `EmitPlace` that each end in a `default` arm throwing at run time; and the
-frame the three share (the references, the builder, the parameters, the locals). The C# back end prints the same tree as
-source with two types at the same roots, `CSharpStmtPrinter` and `CSharpExprPrinter`, the second implementing `IEmitPlaceVisitor`.
-*Target types,* in `Backend.Cil/Emission/` (`backend.cil`): `IlBodyFrame` (what one body's emitters share and none owns);
-`IlPlaceEmitter` (load, address and store, each an `IEmitPlaceVisitor`, so a place kind added to the tree fails to compile
-here; a kind an operation does not translate keeps its refusal as an explicit arm); `IlExprEmitter` (the expression visitor; it
-owns the place emitter); `IlBodyEmitter` keeps the statement visitor.
+**(20) `WiseOwl.Cobol.Backend.Cil.Emission.IlBodyEmitter`** (landed; `DESIGN-emit-tree.md` section 2). One body of the emit
+tree translated to IL through `IlBodyBuilder`, which owns the instruction-level choices (short forms, branch sizes, the
+stack). The C# back end prints the same tree as source with two types at the same roots, `CSharpStmtPrinter` and
+`CSharpExprPrinter`, the second implementing `IEmitPlaceVisitor`.
+*Types,* in `Backend.Cil/Emission/` (`backend.cil`): `IlBodyFrame` (what one body's emitters share and none owns: the
+references, the builder, whether the method is static, its parameters, the locals); `IlClosureScope` (the closure environments
+in scope and the frame of the body's local functions, and how the instance of each is pushed: the places, the calls of local
+functions, the lambdas and the statements that open an environment all ask it, so it belongs to none of them);
+`IlPlaceEmitter` (load, address, store and increment, each an `IEmitPlaceVisitor`, so a place kind added to the tree fails to
+compile here; a kind an operation does not translate keeps its refusal as an explicit arm); `IlExprEmitter` (the expression
+visitor: constants, calls, creation, the conversions and their numeric table, the operators, string concatenation, lambdas,
+method groups; it owns the place emitter); `IlPatternTest` (one pattern tested against a held value, an
+`IEmitPatternVisitor`); `IlBodyEmitter`, the statement visitor (structured control as branches, labels and their regions,
+`leave` and the one return block, the unreachable-statement rule, the sequence points).
 *Seams:* `IlPlaceEmitter.Load(EmitPlace)`, `AddressOf(EmitPlace)`, `Store(EmitPlace, EmitExpr, bool keep)`;
 `IlExprEmitter.Push(EmitExpr)` and `PushDiscarded(EmitExpr)`. The dependency runs one way, statements to expressions to
 places; a place's operands (an array, an index, an instance) are expressions, so the place emitter is constructed by the
-expression emitter over it, the one back edge, inside one owner.
-*Order:* the frame and the places, then the expressions. *Proof:* §4, with the ILVerify and run comparisons the CIL back
-end tests make. Each arm lands in the type its root names, and a lowering that is more than an arm (a pattern's decision tree)
-is a type of its own from the start.
+expression emitter over it, the one back edge, inside one owner. An arm lands in the type its root names, and a lowering
+that is more than an arm is a type of its own.
 
 **(21) `WiseOwl.Cobol.Frontend.Parsing.ParseErrorDiagnoses`** (landed; a target type of (11) that had grown past the
 line). *Responsibilities it held.* The hint catalogue (`Fault`, the ordered `Arms` table, its runner
