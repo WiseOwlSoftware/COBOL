@@ -370,7 +370,7 @@ AC"XEYXFYZX#AB"D
 ## Proven by
 
 <!-- generated:proven-by -->
-139 conformance-suite test(s) name a rule of this entry in their header:
+140 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.4-Item-identification/pb1123_inspect_item_identification_once`
 - `conformance-suite/cases/14.8.21@2002-INSPECT-STATEMENT/2002-GR-14_8_21_3-3`
@@ -475,6 +475,7 @@ AC"XEYXFYZX#AB"D
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-leading-with-two-before-phrases`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-numeric-literal-operand`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-numeric-literal-operand-control`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-of-an-item-described-usage-display-85`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-one-before-or-after-phrase-each-control`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-replacing-by-longer-item`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-replacing-by-longer-item-control`

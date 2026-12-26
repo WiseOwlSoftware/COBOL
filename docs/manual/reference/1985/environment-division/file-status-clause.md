@@ -152,7 +152,7 @@ CLOSE A CLOSED FILE: 42
 ## Proven by
 
 <!-- generated:proven-by -->
-24 conformance-suite test(s) name a rule of this entry in their header:
+25 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g2fst02-status-item-in-cd-record`
 - `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g2fst02-status-item-in-cd-record-control`
@@ -178,4 +178,5 @@ CLOSE A CLOSED FILE: 42
 - `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/pb5870_file_status_group_item_85`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_f20_02-use-85`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_access_modes_85`
+- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/pb7006-file-status-linkage-using-operand`
 <!-- /generated:proven-by -->
