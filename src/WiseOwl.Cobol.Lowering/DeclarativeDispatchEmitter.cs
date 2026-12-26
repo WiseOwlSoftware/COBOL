@@ -614,7 +614,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
         }
         // ⛔ §2023:14.6.13.1.3 GR2 PRECEDES 5) and 7): "If the executed statement is a MERGE or SORT statement, then
         // the rules for those statements apply." A SORT/MERGE implicit transfer passes __verbRule, and the fatal
-        // disposition is then the verb's own (SortEmitter.EmitTransferDisposition — terminate the statement,
+        // disposition is then the verb's own (SortTransferEmitter.EmitDisposition — terminate the statement,
         // bypass the file, or continue), never the run-unit termination below.
         var stmt = Param(6, "__stmt", Str);
         var detail = b.Concat(b.Constant(Str, "I-O status "), St(), b.Constant(Str, " on "), File(),

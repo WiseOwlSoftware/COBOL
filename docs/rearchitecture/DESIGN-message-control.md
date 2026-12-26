@@ -308,7 +308,7 @@ no parse alternative reads.
   area or an EXTERNAL item rides the managed slot exactly as a function-pointer does, and `MembersOf` carries it through
   SORT, MOVE and a message (§5.2). A FILE SORT over an SD record holding one carries it as the record's leaf vector
   (`PlaceTree.GroupLeaves`, `CobolSort.ReleaseStatement`'s `slots`, `CobolSort.LastReturnedSlots`) beside the one-way
-  transfer image the keys read, decided by `SortEmitter.HoldsSlots` (a slot leaf, never the image capability), so a later
+  transfer image the keys read, decided by `ReleaseReturnEmitter.HoldsSlots` (a slot leaf, never the image capability), so a later
   slice that gives a tag group a two-way image must give it the leaf-vector methods too: the sort still takes this path
   and fails to compile, rather than lose a tag, if it does not.
 - **The runtime type `MessageTag`** (`src/WiseOwl.Cobol.Runtime/Messaging/MessageTag.cs`): a `readonly struct`, NOT a

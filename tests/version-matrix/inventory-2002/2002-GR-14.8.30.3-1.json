@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.30.3-1",
  "rule-digest": "857e8aecf30e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#ReleaseStatement; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#EnterProcedure; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease; src/WiseOwl.Cobol.Lowering/EcCheckingEmitter.cs#Gates; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcNameSetBinder.cs#EcWrap",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#ReleaseStatement; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#EnterProcedure; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs#EmitRelease; src/WiseOwl.Cobol.Lowering/EcCheckingEmitter.cs#Gates; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcNameSetBinder.cs#EcWrap",
  "test-ref": "conformance:cases/14.9.32-RELEASE/pb349_sort_merge_flow_ec",
  "notes": "§2002:14.8.30.3 GR1 \"A RELEASE statement may be executed only when it is within the range of an input ...\" Observed at 2002: RELEASE outside SORT, in an output procedure and for another sort file raised EC-FLOW-RELEASE; in a paragraph performed from the input procedure it was legal. Link right: GR-14.9.32.4-1 has the same words and effect.",
  "next": {

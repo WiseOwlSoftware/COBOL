@@ -1,7 +1,7 @@
 - **D-SORT-IMPLICIT-TRANSFERS — The SORT/MERGE implicit transfers after an unsuccessful as-if OPEN, READ, WRITE or CLOSE (§2023:14.9.40.4 GR12,
   GR15, GR17; §2023:14.9.24.4 GR7, GR12; §2023:9.1.13.1; §2023:14.6.13.1.3 GR2)**: the USE procedure runs first, then the verb's
   rule disposes of the status — **terminate the statement, bypass the file, or continue** — from ONE table
-  (`SortEmitter.RuleFor`). Four points the standard leaves to a reading: **(a) a FATAL status the verb's rules do
+  (`SortTransferEmitter.RuleFor`). Four points the standard leaves to a reading: **(a) a FATAL status the verb's rules do
   not name terminates the statement.** §2023:9.1.13.1: if the implementor continues the run unit (WiseOwl COBOL does, with
   checking off, when the file has a FILE STATUS clause or a USE procedure applies — A.1 item 103 in §7; with neither,
   the as-if statement ends the run unit exactly as the explicit one does, before this table is read), "control is transferred to the end of the statement that produced the fatal exception condition

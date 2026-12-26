@@ -12,8 +12,15 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>SORT Format 2, the in-place table sort (ISO §2023:14.9.40.4 GR18–GR24), as emit-tree nodes.</summary>
-internal sealed partial class SortEmitter
+internal sealed class TableSortEmitter(EmitContext ctx, PlaceTable places, SortKeyEmitter sortKeys)
 {
+    private static readonly PrimitiveType Str = new(Primitive.String);
+    private static readonly PrimitiveType Int = new(Primitive.Int32);
+
+    private EmitBuilder B => ctx.RequiredTree("an input-output statement").Builder;
+
+    private TreeEmission Tree => ctx.Tree ?? throw new InvalidOperationException("a table SORT is emitted where no unit tree is open");
+
     /// <summary>SORT Format 2 — the in-place TABLE sort (ISO §2023:14.9.40.4 GR18–GR24): a stable typed-comparer sort over
     /// the table's CURRENT occurrences, the sorted elements placed back in data-name-2 (GR24). Stability preserves
     /// the pre-sort relative order of equal keys (GR3c DUPLICATES IN ORDER; without the phrase the order is
@@ -378,11 +385,11 @@ internal sealed partial class SortEmitter
         };
         if (def is null) return null;
         var b = B;
-        if (ReferenceEquals(def, program)) return () => Weights(def, national)!;
+        if (ReferenceEquals(def, program)) return () => sortKeys.Weights(def, national)!;
         if (!carriers.TryGetValue(cls, out var carrier))
         {
             carriers[cls] = carrier = b.NewLocal(name, RuntimeRefs.Types.CobolCollation);
-            scope.Add(b.Commented(b.LocalDecl(carrier, Weights(def, national)), why));
+            scope.Add(b.Commented(b.LocalDecl(carrier, sortKeys.Weights(def, national)), why));
         }
         return () => b.Load(b.LocalAt(carrier));
     }

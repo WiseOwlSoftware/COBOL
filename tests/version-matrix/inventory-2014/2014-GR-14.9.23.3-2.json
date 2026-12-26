@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.23.3-2",
  "rule-digest": "e985dee4f8a7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ShortRecordFillNational; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#FillTo; src/WiseOwl.Cobol.Runtime/IO/RecordFill.cs#Fit; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitInputFile",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ShortRecordFillNational; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#FillTo; src/WiseOwl.Cobol.Runtime/IO/RecordFill.cs#Fit; src/WiseOwl.Cobol.Lowering/Verbs/SortTransferEmitter.cs#EmitInputFile",
  "test-ref": "conformance:cases/14.9.23@2014-MERGE-statement/2014-GR-14_9_23_3-2; conformance:cases/14.9.24-MERGE/pb1917_merge_fixed_sd_short_record_fill; conformance:cases/14.8.36@2002-SORT-STATEMENT/pb5578_sort_merge_short_record_select_when_fill",
  "notes": "§2014:14.9.23.3 GR2. A usage-national numeric-edited and boolean USING record is filled with national spaces (draft). Suite arms: a) national and usage-national numeric (pb1917), b) SELECT WHEN (pb5578), c) (pb1917). Draft: drafts/same-055/2014-GR-14.9.23.3-2/national-edited-boolean-using.cob."
 }

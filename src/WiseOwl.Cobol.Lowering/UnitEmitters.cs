@@ -70,7 +70,11 @@ internal sealed class UnitEmitters
     public TableHoldEmitter TableHold { get; }
     public KeyedIoEmitter KeyedIo { get; }
     public SequentialIoEmitter SeqIo { get; }
+    /// <summary>SORT format 1 and MERGE.</summary>
     public SortEmitter Sort { get; }
+    /// <summary>SORT format 2, the table sort.</summary>
+    public TableSortEmitter TableSort { get; }
+    public ReleaseReturnEmitter ReleaseReturn { get; }
     public TransactionEmitter Transactions { get; }
     public CommunicationEmitter Communication { get; }
     public MessagingEmitter Messaging { get; }
@@ -144,7 +148,10 @@ internal sealed class UnitEmitters
         KeyedIo = new KeyedIoEmitter(Ctx, Num, Places, Move, SeqIo, Statements, Debug);   // over SequentialIo's file-I/O common services
         Communication = new CommunicationEmitter(Ctx, Num, Places, SeqIo, Statements, Debug);   // the communication facility
         Messaging = new MessagingEmitter(Ctx, Num, ecState, Raises, SeqIo, NumericStore, Statements);   // the asynchronous messaging facility
-        Sort = new SortEmitter(Ctx, Places, dispatchState, SeqIo, Move, NumericStore, ecState, Statements, Debug);
+        var sortKeys = new SortKeyEmitter(Ctx);
+        Sort = new SortEmitter(Ctx, dispatchState, SeqIo, sortKeys, new SortTransferEmitter(Ctx, Places, SeqIo, NumericStore, ecState), ecState, Statements);
+        TableSort = new TableSortEmitter(Ctx, Places, sortKeys);
+        ReleaseReturn = new ReleaseReturnEmitter(Ctx, SeqIo, Move, NumericStore, Statements, Debug);
         ReportWriter = new ReportWriterEmitter(Ctx, dispatchState, ecState, CheckingScopes);
         ControlFlow = new ControlFlowEmitter(Ctx, Num, Cond, dispatchState, Set, Brackets, Statements, Debug, Raises);
         ExceptionPerform = new ExceptionPerformEmitter(Ctx, dispatchState, Statements);
