@@ -91,7 +91,7 @@ public sealed class OoClassSymbol
     /// CLASS-ID <c>AS literal-1</c>; else <see cref="Name"/>. An object-class-name is only ever referenced
     /// by a user-defined WORD (§2023:8.4.6.4 — the containing definition or a REPOSITORY entry), so nothing
     /// in COBOL resolves against this, and a written class's <see cref="ClrName"/> does NOT derive from it: a description
-    /// with no type name of its own is typed by the class's word (<see cref="ObjectRefDescriptor.ClrTypeName"/>). An expansion's does,
+    /// with no type name of its own is typed by the class's word (<see cref="ObjectRefDescriptor.Class"/>). An expansion's does,
     /// because its externalized name is its identity (§2023:9.3.12), and its descriptions carry it (<see cref="DescribedClrName"/>).</summary>
     public string ExternalizedName { get; init; }
 
@@ -433,7 +433,7 @@ public sealed class OoClassSymbol
         };
     }
 
-    /// <summary>Every CLR type an object reference to this class may be typed by (<c>ObjectRefDescriptor.ClrTypeName</c>): its two halves
+    /// <summary>Every CLR type an object reference to this class may be typed by (<c>ObjectRefDescriptor.Class</c>): its two halves
     /// (<see cref="FactoryOrInstanceClrNames"/>), and, when the class is <see cref="IsCarried"/>, its class and factory INTERFACES
     /// (<see cref="NamingConvention.ClassInterfaceName"/>, <see cref="NamingConvention.FactoryInterfaceName"/>), which a reference that admits a
     /// subclass names. The ONE census of them, for a class of the group and an imported one alike (an imported

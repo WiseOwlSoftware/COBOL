@@ -35,10 +35,10 @@ public enum HostTypeKind
     Group,
 }
 
-/// <summary>The host type of one description: its row and, for an elementary item, the C# type text (root-relative, as
-/// every emitted file's <c>using global::WiseOwl.Cobol.Runtime;</c> resolves it). A group's type is the published record
-/// struct the host entry's own name allocator names, so its <see cref="CsType"/> is null here.</summary>
-public readonly record struct HostType(HostTypeKind Kind, string? CsType);
+/// <summary>The host type of one description: its row and the storage type the host's value is held in. Two rows have no <see cref="Carrier"/>: a
+/// <see cref="HostTypeKind.Dec"/> value is the runtime's <see cref="CobolDec"/>, which no item is stored as, and a <see cref="HostTypeKind.Group"/>'s
+/// type is the published record struct, which the host entry's own name allocator names.</summary>
+public readonly record struct HostType(HostTypeKind Kind, Carrier? Carrier);
 
 /// <summary>
 /// ⛔ THE HOST TYPE OF A DESCRIPTION, DECIDED ONCE (DESIGN-external-repository §4.3 "The host type of a description").
@@ -73,14 +73,14 @@ public static class HostSurface
             ?? throw new InvalidOperationException($"HostSurface.TypeOf: '{description.DisplayName}' has no description");
         return pic.Category switch
         {
-            PicCategory.Numeric when pic.Usage is Usage.Index => new HostType(HostTypeKind.Index, "long"),
-            PicCategory.Numeric when pic.IsFloat => new HostType(HostTypeKind.Float, pic.Carrier.KeyText),
+            PicCategory.Numeric when pic.Usage is Usage.Index => new HostType(HostTypeKind.Index, Carrier.Int64),
+            PicCategory.Numeric when pic.IsFloat => new HostType(HostTypeKind.Float, pic.Carrier),
             PicCategory.Numeric => FixedPoint(pic),
-            _ when pic.IsStringCarrier => new HostType(HostTypeKind.Text, "string"),   // the ONE carrier decision
+            _ when pic.IsStringCarrier => new HostType(HostTypeKind.Text, Carrier.String),   // the ONE carrier decision
             PicCategory.Pointer or PicCategory.ProgramPointer or PicCategory.FunctionPointer
-                => new HostType(HostTypeKind.Pointer, pic.Carrier.KeyText),
-            PicCategory.ObjectReference => new HostType(HostTypeKind.ObjectReference, pic.Carrier.KeyText),
-            PicCategory.MessageTag => new HostType(HostTypeKind.MessageTag, pic.Carrier.KeyText),
+                => new HostType(HostTypeKind.Pointer, pic.Carrier),
+            PicCategory.ObjectReference => new HostType(HostTypeKind.ObjectReference, pic.Carrier),
+            PicCategory.MessageTag => new HostType(HostTypeKind.MessageTag, pic.Carrier),
             _ => throw new InvalidOperationException(
                 $"HostSurface.TypeOf: '{description.DisplayName}' is of category {pic.Category}, which has no host type"),
         };
@@ -106,17 +106,17 @@ public static class HostSurface
             if (capacity && pic.Scale == 0)
                 return new HostType(HostTypeKind.Integer, (pic.StorageWidth, pic.Signed) switch
                 {
-                    (16, false) => "UInt128",
-                    (16, true) or (8, false) => "Int128",
-                    _ => "long",
+                    (16, false) => Carrier.UInt128,
+                    (16, true) or (8, false) => Carrier.Int128,
+                    _ => Carrier.Int64,
                 });
             int valueDigits = unscaledDigits - pic.Scale;
-            return valueDigits <= 18 ? new HostType(HostTypeKind.Integer, "long")
-                : valueDigits <= 38 ? new HostType(HostTypeKind.Integer, "Int128")
-                : new HostType(HostTypeKind.Dec, "CobolDec");
+            return valueDigits <= 18 ? new HostType(HostTypeKind.Integer, Carrier.Int64)
+                : valueDigits <= 38 ? new HostType(HostTypeKind.Integer, Carrier.Int128)
+                : new HostType(HostTypeKind.Dec, null);
         }
         return unscaledDigits <= 28 && pic.Scale <= 28
-            ? new HostType(HostTypeKind.Decimal, "decimal")
-            : new HostType(HostTypeKind.Dec, "CobolDec");
+            ? new HostType(HostTypeKind.Decimal, Carrier.Decimal)
+            : new HostType(HostTypeKind.Dec, null);
     }
 }

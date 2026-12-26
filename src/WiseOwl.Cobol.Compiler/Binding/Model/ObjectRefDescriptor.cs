@@ -104,7 +104,7 @@ public enum ObjectRefKind
 /// <param name="Carried">The class <paramref name="Name"/> names is CARRIED (<c>OoClassSymbol.IsCarried</c>): an
 /// object of it may be of a class that carries its definitions as a copy and does not derive from its emitted type (every
 /// class that is not FINAL, since a module compiled later may copy it), so a
-/// reference that admits a subclass is typed by the class's interface (<see cref="ClrTypeName"/>). A function of
+/// reference that admits a subclass is typed by the class's interface (<see cref="Class"/>). A function of
 /// <paramref name="Name"/> over the class table like <paramref name="Identity"/>, so not part of the equality.</param>
 /// <param name="Standard">The class <paramref name="Name"/> names is the standard class BASE (<c>OoSymbolOrigin.Standard</c>, §2023:16.1), which the runtime declares:
 /// a function of <paramref name="Name"/> over the class table like <paramref name="Identity"/>, so not part of the equality.</param>
@@ -171,8 +171,8 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
     /// being equally true of every other shape).</summary>
     public bool IsUniversal => Kind is ObjectRefKind.Universal;
 
-    /// <summary>The emitted C# type of a reference with this description, WITHOUT the trailing <c>?</c>.
-    /// Universal → <c>CobolObject</c> (D-U1). Otherwise the name mapping the ClassUnit emission convention
+    /// <summary>⛔ The class a reference of this description is typed by, as the carrier holds it (<see cref="Carrier.ObjectReference"/>): its emitted type name, and which
+    /// runtime type of the standard class BASE it is when <see cref="Standard"/>. Universal → <c>CobolObject</c> (D-U1). Otherwise the name mapping the ClassUnit emission convention
     /// uses (<c>DataItem.WordIdentifier</c> — two spellings of one COBOL word are one class, §2023:8.1.3.2 GR3), plus
     /// behind <c>NamingConvention.FactoryClassName</c> when FACTORY OF was written, because a factory object's emitted
     /// type is the sibling singleton class (design D11), not the instance class. ACTIVE-CLASS emits its
@@ -180,29 +180,25 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
     /// which are assignable to it, so the containing class is the sound static bound. A <see cref="Carried"/> class's
     /// reference that admits a subclass (all but ONLY, GR22 d)2.) is its class or factory INTERFACE, which every class
     /// carrying a copy of it implements.</summary>
-    public string ClrTypeName
+    public ClassRef Class
     {
         get
         {
-            if (Kind is ObjectRefKind.Universal || Name is null) return UniversalClrName;
+            if (Kind is ObjectRefKind.Universal || Name is null) return new(UniversalClrName);
             string cls = ClrName ?? DataItem.WordIdentifier(Name);
             if (IsCarriedInterface)
-                return Factory ? NamingConvention.FactoryInterfaceName(cls) : NamingConvention.ClassInterfaceName(cls);
-            return Factory ? NamingConvention.FactoryClassName(cls) : cls;
+                return new(Factory ? NamingConvention.FactoryInterfaceName(cls) : NamingConvention.ClassInterfaceName(cls));
+            return new(Factory ? NamingConvention.FactoryClassName(cls) : cls, !Standard ? StandardClass.None : Factory ? StandardClass.BaseFactory : StandardClass.Base);
         }
     }
 
-    /// <summary>True when <see cref="ClrTypeName"/> is a carried class's interface (see <see cref="Carried"/>).</summary>
+    /// <summary>True when <see cref="Class"/> is a carried class's interface (see <see cref="Carried"/>).</summary>
     private bool IsCarriedInterface => Carried && !Only && Kind is ObjectRefKind.ObjectClass or ObjectRefKind.ActiveClass;
 
     /// <summary>The emitted C# type of a universal object reference (D-U1) — the runtime root every emitted class derives
-    /// from. The ONE spelling <see cref="ClrTypeName"/> and the method ABI's return-type projection
+    /// from. The ONE spelling <see cref="Class"/> and the method ABI's return-type projection
     /// (<c>OoSignatureNodes.ReturnProjection</c>) both read.</summary>
     public const string UniversalClrName = "CobolObject";
-
-    /// <summary>The class a reference of this description is typed by, as the carrier holds it (<see cref="Carrier.ObjectReference"/>): its emitted type name, and which runtime type of the
-    /// standard class BASE it is when <see cref="Standard"/>.</summary>
-    public ClassRef Class => new(ClrTypeName, !Standard ? StandardClass.None : Factory ? StandardClass.BaseFactory : StandardClass.Base);
 
     /// <summary>True when the emitted C# type is an INTERFACE (<c>OoEmitter.EmitInterfaceUnit</c>) — the one description
     /// kind C# cannot convert to <see cref="UniversalClrName"/> without a cast (a class type converts up implicitly; an

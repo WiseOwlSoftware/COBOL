@@ -87,7 +87,7 @@ public sealed class IdentifierInjectivityTests
         Assert.Equal(OoStandardClasses.BaseClrName, "global::" + typeof(WiseOwl.Cobol.Runtime.BASE).FullName);
         Assert.Equal("global::" + typeof(WiseOwl.Cobol.Runtime.__FACTORY_BASE).FullName, OoStandardClasses.BaseFactoryClrName);
         Assert.Equal(typeof(WiseOwl.Cobol.Runtime.__FACTORY_BASE).Name,
-            ObjectRefDescriptor.ActiveClass(OoStandardClasses.BaseName, factory: true).ClrTypeName);
+            ObjectRefDescriptor.ActiveClass(OoStandardClasses.BaseName, factory: true).Class.TypeName);
         Assert.Equal(OoStandardClasses.BaseInterfaceClrName, typeof(WiseOwl.Cobol.Runtime.IBaseInterface).Name);
         Assert.Equal(OoStandardClasses.BaseFactoryInterfaceClrName, typeof(WiseOwl.Cobol.Runtime.IBaseFactoryInterface).Name);
         foreach (string name in new[] { OoStandardClasses.BaseInterfaceClrName, OoStandardClasses.BaseFactoryInterfaceClrName })

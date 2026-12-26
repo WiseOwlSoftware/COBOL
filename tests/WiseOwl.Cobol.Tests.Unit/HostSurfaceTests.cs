@@ -86,38 +86,38 @@ public sealed class HostSurfaceTests
                05 REC-ID     PIC 9(4).
             """);
         HostType Of(string name) => HostSurface.TypeOf(d.Forest.ItemNamed(name));
-        void Row(string name, HostTypeKind kind, string? cs) => Assert.Equal(new HostType(kind, cs), Of(name));
+        void Row(string name, HostTypeKind kind, Carrier? carrier) => Assert.Equal(new HostType(kind, carrier), Of(name));
 
-        Row("AMOUNT", HostTypeKind.Decimal, "decimal");
-        Row("COUNTER", HostTypeKind.Integer, "long");
-        Row("EIGHTEEN", HostTypeKind.Integer, "long");
-        Row("NINETEEN", HostTypeKind.Integer, "Int128");
-        Row("THIRTY-ONE", HostTypeKind.Integer, "Int128");
-        Row("THOUSANDS", HostTypeKind.Integer, "long");        // up to 999000
-        Row("WIDE-P", HostTypeKind.Integer, "Int128");         // 31 digit positions, 11 of them P
-        Row("TINY", HostTypeKind.Decimal, "decimal");          // scale 5
-        Row("BIG-SCALED", HostTypeKind.Dec, "CobolDec");       // 30 digits: past decimal
-        Row("DEC28", HostTypeKind.Decimal, "decimal");         // 28 digits: decimal's reach
-        Row("BSHORT", HostTypeKind.Integer, "long");
-        Row("BDOUBLE", HostTypeKind.Integer, "long");          // [-2^63, 2^63)
-        Row("BDOUBLE-U", HostTypeKind.Integer, "Int128");      // [0, 2^64)
-        Row("C5-SCALED", HostTypeKind.Decimal, "decimal");     // an 8-byte container: 19 digits
-        Row("C5-WIDE", HostTypeKind.Integer, "Int128");        // a 16-byte container: [-2^127, 2^127)
-        Row("C5-WIDE-U", HostTypeKind.Integer, "UInt128");     // [0, 2^128)
-        Row("C5-WIDE-SCALED", HostTypeKind.Dec, "CobolDec");   // 39 digits at scale 2
-        Row("C5-WIDE-U-SCALED", HostTypeKind.Dec, "CobolDec"); // the stated GR13 restriction (HostLanding.TryDec)
-        Row("SINGLE", HostTypeKind.Float, "float");
-        Row("DOUBLE", HostTypeKind.Float, "double");
-        Row("TEXT", HostTypeKind.Text, "string");
-        Row("NAT", HostTypeKind.Text, "string");
-        Row("BOOL", HostTypeKind.Text, "string");
-        Row("EDITED", HostTypeKind.Text, "string");
-        Row("IDX", HostTypeKind.Index, "long");
-        Row("PTR", HostTypeKind.Pointer, "ManagedPointer");
-        Row("PPTR", HostTypeKind.Pointer, "ProgramPointer");
-        Row("FPTR", HostTypeKind.Pointer, "FunctionPointer");
-        Row("OBJ", HostTypeKind.ObjectReference, "CobolObject?");
+        Row("AMOUNT", HostTypeKind.Decimal, Carrier.Decimal);
+        Row("COUNTER", HostTypeKind.Integer, Carrier.Int64);
+        Row("EIGHTEEN", HostTypeKind.Integer, Carrier.Int64);
+        Row("NINETEEN", HostTypeKind.Integer, Carrier.Int128);
+        Row("THIRTY-ONE", HostTypeKind.Integer, Carrier.Int128);
+        Row("THOUSANDS", HostTypeKind.Integer, Carrier.Int64);        // up to 999000
+        Row("WIDE-P", HostTypeKind.Integer, Carrier.Int128);         // 31 digit positions, 11 of them P
+        Row("TINY", HostTypeKind.Decimal, Carrier.Decimal);          // scale 5
+        Row("BIG-SCALED", HostTypeKind.Dec, null);       // 30 digits: past decimal
+        Row("DEC28", HostTypeKind.Decimal, Carrier.Decimal);         // 28 digits: decimal's reach
+        Row("BSHORT", HostTypeKind.Integer, Carrier.Int64);
+        Row("BDOUBLE", HostTypeKind.Integer, Carrier.Int64);          // [-2^63, 2^63)
+        Row("BDOUBLE-U", HostTypeKind.Integer, Carrier.Int128);      // [0, 2^64)
+        Row("C5-SCALED", HostTypeKind.Decimal, Carrier.Decimal);     // an 8-byte container: 19 digits
+        Row("C5-WIDE", HostTypeKind.Integer, Carrier.Int128);        // a 16-byte container: [-2^127, 2^127)
+        Row("C5-WIDE-U", HostTypeKind.Integer, Carrier.UInt128);     // [0, 2^128)
+        Row("C5-WIDE-SCALED", HostTypeKind.Dec, null);   // 39 digits at scale 2
+        Row("C5-WIDE-U-SCALED", HostTypeKind.Dec, null); // the stated GR13 restriction (HostLanding.TryDec)
+        Row("SINGLE", HostTypeKind.Float, Carrier.Single);
+        Row("DOUBLE", HostTypeKind.Float, Carrier.Double);
+        Row("TEXT", HostTypeKind.Text, Carrier.String);
+        Row("NAT", HostTypeKind.Text, Carrier.String);
+        Row("BOOL", HostTypeKind.Text, Carrier.String);
+        Row("EDITED", HostTypeKind.Text, Carrier.String);
+        Row("IDX", HostTypeKind.Index, Carrier.Int64);
+        Row("PTR", HostTypeKind.Pointer, Carrier.Pointer);
+        Row("PPTR", HostTypeKind.Pointer, Carrier.ProgramPointer);
+        Row("FPTR", HostTypeKind.Pointer, Carrier.FunctionPointer);
+        Row("OBJ", HostTypeKind.ObjectReference, Carrier.ObjectReference(ObjectRefDescriptor.Universal.Class));
         Row("REC", HostTypeKind.Group, null);
-        Row("REC-ID", HostTypeKind.Integer, "long");
+        Row("REC-ID", HostTypeKind.Integer, Carrier.Int64);
     }
 }
