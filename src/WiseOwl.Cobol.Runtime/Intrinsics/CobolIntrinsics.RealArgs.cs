@@ -57,39 +57,6 @@ namespace WiseOwl.Cobol.Runtime;
 /// </remarks>
 public static partial class CobolIntrinsics
 {
-    /// <summary>§2023:15.7 ABS — the absolute value of a floating-point argument. A NaN has none (<see cref="NumericResults.NoReturnedValue"/>).</summary>
-    [GeneratedCodeCallable, CorrectlyRounded]
-    public static double AbsReal(double v) => NumericResults.NoReturnedValue(double.IsNaN(v), "ABS", "§2023:15.7.4 RV1") ? 0 : Math.Abs(v);
-
-    /// <summary>§2023:15.81 SIGN — −1 / 0 / +1. Mirrors the exact body: only a value that IS zero returns 0, so a
-    /// negative zero reports 0 rather than −1 (IEEE −0.0 compares equal to 0.0).</summary>
-    [GeneratedCodeCallable]
-    public static long SignOfReal(double v) =>
-        NumericResults.NoReturnedValue(double.IsNaN(v), "SIGN", "§2023:15.81.4 RV1") ? 0 : v > 0 ? 1 : v < 0 ? -1 : 0;
-
-    /// <summary>§2023:15.44 INTEGER — the greatest integer not greater than the argument (a FLOOR, so −3.5 gives −4).</summary>
-    [GeneratedCodeCallable, CorrectlyRounded]
-    public static double FloorReal(double v) => NumericResults.Returned(Math.Floor(v), "INTEGER", "§2023:15.44.4 RV1");
-
-    /// <summary>§2023:15.49 INTEGER-PART — truncation toward zero (so −3.5 gives −3, unlike §2023:15.44).</summary>
-    [GeneratedCodeCallable, CorrectlyRounded]
-    public static double TruncateReal(double v) => NumericResults.Returned(Math.Truncate(v), "INTEGER-PART", "§2023:15.49.4 RV1");
-
-    /// <summary>§2023:15.42 FRACTION-PART — argument minus its integer part, keeping the argument's sign.</summary>
-    [GeneratedCodeCallable, CorrectlyRounded]
-    public static double FractionPartReal(double v) => NumericResults.Returned(v - Math.Truncate(v), "FRACTION-PART", "§2023:15.42.4 RV1");
-
-    /// <summary>§2023:15.77 REM — the TRUNCATED remainder, whose result takes the sign of argument-1
-    /// (§2023:15.77.4: <c>argument-1 − (argument-2 × FUNCTION INTEGER-PART (argument-1 / argument-2))</c>).
-    /// ⚠ Distinct from MOD exactly as the two exact bodies are: REM(−7, 3) is −1 where MOD(−7, 3) is 2. MOD has no
-    /// binary64 body: both its positions are §2023:15.3 type 6, so the renderer takes their integers first and the call
-    /// never reaches this lane. Shares <see cref="RemZeroDivisor"/> with the exact carrier (one raise
-    /// site per rule), and computes C#'s <c>%</c> on the two doubles — IEC 60559's exact truncated
-    /// remainder, which IS §2023:15.77.4's value; the literal <c>a − (b × truncate(a / b))</c> cancels catastrophically
-    /// once <c>b·⌊a/b⌋</c> passes 2⁵³.</summary>
-    [GeneratedCodeCallable, CorrectlyRounded]
-    public static double RemReal(double a, double b) => b == 0 ? RemZeroDivisor() : NumericResults.Returned(a % b, "REM", "§2023:15.77.4 RV1");
-
     /// <summary>§2023:15.59 MAX — the leftmost argument with the greatest value (the one selection rule).</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double MaxReal(params ReadOnlySpan<double> xs) => xs[ExtremeIndex(new ValueOrder<double>(xs), true, "MAX")];
@@ -97,77 +64,6 @@ public static partial class CobolIntrinsics
     /// <summary>§2023:15.63 MIN — the leftmost argument with the least value.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double MinReal(params ReadOnlySpan<double> xs) => xs[ExtremeIndex(new ValueOrder<double>(xs), false, "MIN")];
-
-    // ⛔ THE binary64 LIST BODIES FORM THEIR EQUIVALENT ARITHMETIC EXPRESSION IN THE binary64 INTERMEDIATE,
-    // so a sum or a half-sum that leaves binary64's range is §2023:14.7.5 case 5 — EC-SIZE-OVERFLOW, or
-    // EC-SIZE-UNDERFLOW for a nonzero value rounded to zero — through the ONE check the checked native operators
-    // and FUNCTION EXP use (CobolFloat.InBinary64Range), never a silent ±Infinity: SUM(C C) over a COMP-2 C
-    // holding 1.0E+308 printed Infinity. A list with a NON-FINITE argument keeps its DOC-A.1-70 disposition
-    // (ListInRange), exactly as a non-finite operand does.
-
-    /// <summary>A list body's binary64 value, range-checked when every argument is finite.</summary>
-    private static double ListInRange(double r, ReadOnlySpan<double> xs, bool nonzero, string function)
-    {
-        foreach (double x in xs) if (!double.IsFinite(x)) return r;
-        return NumericResults.InBinary64Range(r, nonzero, function);
-    }
-
-    /// <summary>The half-sum <c>(a + b) / 2</c> a list body forms (MIDRANGE's EAE, MEDIAN's even-count middle), each
-    /// operation range-checked.</summary>
-    private static double HalfSumInRange(double a, double b, ReadOnlySpan<double> xs, string function)
-    {
-        double s = ListInRange(a + b, xs, nonzero: false, function);
-        return ListInRange(s / 2.0, xs, nonzero: s != 0, function);
-    }
-
-    /// <summary>§2023:15.88 SUM.</summary>
-    [GeneratedCodeCallable, CorrectlyRounded]
-    public static double SumReal(params ReadOnlySpan<double> xs)
-    {
-        IntrinsicArguments.RequireArguments(xs.Length, "SUM");
-        double t = 0;
-        foreach (double x in xs) t += x;
-        return ListInRange(t, xs, nonzero: false, "SUM");
-    }
-
-    /// <summary>§2023:15.76 RANGE — MAX minus MIN.</summary>
-    [GeneratedCodeCallable, CorrectlyRounded]
-    public static double RangeReal(params ReadOnlySpan<double> xs)
-    {
-        IntrinsicArguments.RequireArguments(xs.Length, "RANGE");
-        return ListInRange(MaxReal(xs) - MinReal(xs), xs, nonzero: false, "RANGE");
-    }
-
-    /// <summary>§2023:15.61 MEDIAN — the middle value of the sorted arguments; the mean of the two middle values when
-    /// the count is even (§2023:15.61.4).</summary>
-    [GeneratedCodeCallable, CorrectlyRounded]
-    public static double MedianReal(params ReadOnlySpan<double> xs)
-    {
-        IntrinsicArguments.RequireArguments(xs.Length, "MEDIAN");
-        double[] s = [.. xs];
-        Array.Sort(s);
-        int m = s.Length / 2;
-        return (s.Length & 1) == 1 ? s[m] : HalfSumInRange(s[m - 1], s[m], xs, "MEDIAN");
-    }
-
-    /// <summary>§2023:15.62 MIDRANGE — the mean of the greatest and least arguments.</summary>
-    [GeneratedCodeCallable, CorrectlyRounded]
-    public static double MidrangeReal(params ReadOnlySpan<double> xs)
-    {
-        IntrinsicArguments.RequireArguments(xs.Length, "MIDRANGE");
-        return HalfSumInRange(MaxReal(xs), MinReal(xs), xs, "MIDRANGE");
-    }
-
-    /// <summary>§2023:15.60 MEAN — the arithmetic mean of the arguments.</summary>
-    [GeneratedCodeCallable, CorrectlyRounded]
-    public static double MeanReal(params ReadOnlySpan<double> xs)
-    {
-        IntrinsicArguments.RequireArguments(xs.Length, "MEAN");
-        double t = 0;
-        foreach (double x in xs) t += x;
-        _ = ListInRange(t, xs, nonzero: false, "MEAN");                  // the EAE's sum, then its quotient
-        return ListInRange(t / xs.Length, xs, nonzero: t != 0, "MEAN");
-    }
 
     /// <summary>§2023:15.71 ORD-MAX — the 1-based ORDINAL POSITION of the greatest argument, leftmost on a tie
     /// (§2023:15.71.4 RV3). Returns a position, never a value, so the count — not the arguments — bounds the result.</summary>

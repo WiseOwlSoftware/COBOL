@@ -93,11 +93,11 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>Aligned 256-bit values (the emitter brought every argument to one scale), compared by value
-    /// (<see cref="CompareAligned"/>).</summary>
+    /// (<see cref="StatisticalFunctions.CompareAligned"/>).</summary>
     internal readonly ref struct WideOrder(ReadOnlySpan<CobolWide> xs) : ISelectionOrder
     {
         private readonly ReadOnlySpan<CobolWide> _xs = xs;
         public int Count => _xs.Length;
-        public int Compare(int i, int j) => CompareAligned(_xs[i], _xs[j]);
+        public int Compare(int i, int j) => StatisticalFunctions.CompareAligned(_xs[i], _xs[j]);
     }
 }

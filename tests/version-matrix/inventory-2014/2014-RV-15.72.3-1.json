@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.72.3-1",
  "rule-digest": "77f6893ed9f0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#RemDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#RemDec",
  "test-ref": "conformance:cases/15.64.4-Returned-value-rule/pb7932_mod_rem_rounded_past_the_dividend; conformance:cases/15.64.4-Returned-value-rule/pb7932_mod_rem_exact_native",
  "notes": "kb/Work PB7932. Under STANDARD-DECIMAL the value is the expression's, each operation rounded to 34 digits (§2014:15.4.1): REM of 34 nines by 2 is -1, and the function equals its expression written out."
 }

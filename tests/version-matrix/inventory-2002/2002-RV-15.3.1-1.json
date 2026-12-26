@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.3.1-1",
  "rule-digest": "9b331f3eddff",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#MeanExact; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#Midrange; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#Sum",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#MeanExact; src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#Midrange; src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#Sum",
  "test-ref": "conformance:cases/15.3@2002-Intrinsic-functions/2002-RV-15_3_1-1-2",
  "notes": "§2002:15.3.1 RV1. Witness case: CONFORMS by reading and by my draft run (MATCH at --std 2002): under ARITHMETIC IS STANDARD, MEAN(A B C) = (A+B+C)/3, a 7-argument MEAN, MEAN of two and MIDRANGE all compare EQUAL, while MEAN(1 0 0) = 0.3333 is NOT EQUAL. The placed case 2002-RV-15_3_1-1 has no ARITHMETIC IS STANDARD (it runs native arithmetic, where the rule does not apply) and sums exactly-representable .10 and .20, so it would pass if the rule were ignored (audit WEAK is right). Place the draft. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
 }

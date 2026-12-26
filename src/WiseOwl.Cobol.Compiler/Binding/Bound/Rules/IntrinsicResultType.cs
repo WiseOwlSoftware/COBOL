@@ -82,7 +82,7 @@ internal static class IntrinsicResultType
                 && (BooleanLengths.GreatestPositions(boolean) is not { } positions || positions > CobolIntrinsics.ScaledBooleanPositions),
             ValueBound.ByFactorial => args switch
             {
-                [BoundNumericLiteral literal, ..] => !NumericLiteral.TryGetIntegerValue(literal.Text, out Int128 n) || n > CobolIntrinsics.ScaledFactorialArgument,
+                [BoundNumericLiteral literal, ..] => !NumericLiteral.TryGetIntegerValue(literal.Text, out Int128 n) || n > NumericFunctions.ScaledFactorialArgument,
                 // A one-digit integer item is at most 9; two digits reach 99.
                 [BoundFieldOperand { Place: { DenotedItem.Pic: { Category: PicCategory.Numeric, IsFloat: false, Scale: 0, UnscaledDigitBound: 1 } } }, ..] => false,
                 _ => true,

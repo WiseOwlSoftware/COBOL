@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.34.4-1",
  "rule-digest": "f602807c9905",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SignDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#PresentValueBase; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#PresentValue; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#SignDec; src/WiseOwl.Cobol.Runtime/Intrinsics/FinancialFunctions.cs#PresentValueBase; src/WiseOwl.Cobol.Runtime/Intrinsics/FinancialFunctions.cs#PresentValue; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake",
  "test-ref": "conformance:cases/15.74.3-Argument-rules/pb1000_present_value_rate_near_minus_one; conformance:cases/15.74.4-Returned-value-rule/pb1565_variadic_exact_argument_list",
  "notes": "§1989:A.2.34.4 RV1 \"The returned value is an approximation of the summation of a series of calculations ...\" Rates .1, -.5, 0, 1 with one to four amounts and a table (ALL) agree with the summation. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

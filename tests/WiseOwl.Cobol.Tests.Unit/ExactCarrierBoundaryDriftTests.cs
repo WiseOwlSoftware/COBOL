@@ -55,17 +55,17 @@ public sealed class ExactCarrierBoundaryDriftTests
     {
         // Three arguments each individually inside the carrier whose SUM is not: the shape RescaleEscape's
         // per-argument bound cannot see, and the one measurable from COBOL source.
-        "SUM" => CobolIntrinsics.SumScaled(Max / 2, Max / 2, Max / 2),
+        "SUM" => StatisticalFunctions.SumScaled(Max / 2, Max / 2, Max / 2),
         // A positive maximum less a negative minimum — the difference is up to twice the larger operand.
-        "RANGE" => CobolIntrinsics.RangeScaled(Max, Int128.MinValue + 1),
+        "RANGE" => StatisticalFunctions.RangeScaled(Max, Int128.MinValue + 1),
         // The ×10 / ×5 that keeps the halving exact spends a decimal digit of headroom.
-        "MEDIAN-ODD" => CobolIntrinsics.MedianScaled(Max / 2),
-        "MEDIAN-EVEN" => CobolIntrinsics.MedianScaled(Max / 2, Max / 2),
-        "MIDRANGE" => CobolIntrinsics.MidrangeScaled(Max / 2, Max / 2),
+        "MEDIAN-ODD" => StatisticalFunctions.MedianScaled(Max / 2),
+        "MEDIAN-EVEN" => StatisticalFunctions.MedianScaled(Max / 2, Max / 2),
+        "MIDRANGE" => StatisticalFunctions.MidrangeScaled(Max / 2, Max / 2),
         // b × FUNCTION INTEGER(a/b) reaches |a| + |b| once the floor adjustment fires on opposite signs.
-        "MOD" => CobolIntrinsics.ModScaled(Max, -(Max - 1)),
+        "MOD" => NumericFunctions.ModScaled(Max, -(Max - 1)),
         // -Int128.MinValue wraps to itself: the magnitude 2^127 is the one value past the carrier.
-        "ABS" => CobolIntrinsics.AbsScaled(Int128.MinValue),
+        "ABS" => NumericFunctions.AbsScaled(Int128.MinValue),
         // §2023:15.17.4 RV1 at seconds scale 27 is read at scale 32: the last integer date (3,067,671, §2023:15.5.2)
         // × 10^32 is 3.07e38, past the carrier's 1.7e38 — the product the exact lane formed raw.
         "COMBINED-DATETIME" => CobolDate.CombinedDatetime(3067671, 0, 27),
@@ -80,16 +80,16 @@ public sealed class ExactCarrierBoundaryDriftTests
     [Fact]
     public void JustInsideTheBoundary_TheExactCarrierStillAnswersExactly()
     {
-        Assert.Equal(Max, CobolIntrinsics.SumScaled(Max - 1, 1));
-        Assert.Equal(Max, CobolIntrinsics.SumScaled(Max - 3, 1, 1, 1));
-        Assert.Equal(Max, CobolIntrinsics.RangeScaled(Max, 0));
+        Assert.Equal(Max, StatisticalFunctions.SumScaled(Max - 1, 1));
+        Assert.Equal(Max, StatisticalFunctions.SumScaled(Max - 3, 1, 1, 1));
+        Assert.Equal(Max, StatisticalFunctions.RangeScaled(Max, 0));
         Int128 tenth = Max / 10;
-        Assert.Equal(tenth * 10, CobolIntrinsics.MedianScaled(tenth));               // odd ⇒ middle × 10
-        Assert.Equal(tenth * 5, CobolIntrinsics.MidrangeScaled(tenth, 0));           // (max + min) × 5
-        Assert.Equal(4, CobolIntrinsics.ModScaled(-11, 5));                          // §2023:15.64.4 NOTE's sign table
-        Assert.Equal(-1, CobolIntrinsics.RemScaled(-11, 5));                         // §2023:15.77.4 truncates
-        Assert.Equal(Max, CobolIntrinsics.AbsScaled(Int128.MinValue + 1));           // -(2^127 - 1): the largest magnitude that fits
-        Assert.Equal(Max, CobolIntrinsics.AbsScaled(Max));
+        Assert.Equal(tenth * 10, StatisticalFunctions.MedianScaled(tenth));               // odd ⇒ middle × 10
+        Assert.Equal(tenth * 5, StatisticalFunctions.MidrangeScaled(tenth, 0));           // (max + min) × 5
+        Assert.Equal(4, NumericFunctions.ModScaled(-11, 5));                          // §2023:15.64.4 NOTE's sign table
+        Assert.Equal(-1, NumericFunctions.RemScaled(-11, 5));                         // §2023:15.77.4 truncates
+        Assert.Equal(Max, NumericFunctions.AbsScaled(Int128.MinValue + 1));           // -(2^127 - 1): the largest magnitude that fits
+        Assert.Equal(Max, NumericFunctions.AbsScaled(Max));
         // One scale digit inside COMBINED-DATETIME's boundary: 3,067,671 × 10^31 fits, and the seconds add exactly.
         Assert.Equal(3067671 * Int128.Parse("10000000000000000000000000000000") + 5,
                      CobolDate.CombinedDatetime(3067671, 5, 26));

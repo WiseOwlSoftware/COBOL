@@ -24,6 +24,9 @@ internal static class ConstantEvaluator
     {
         [nameof(NumericArguments)] = typeof(NumericArguments),
         [nameof(NumericResults)] = typeof(NumericResults),
+        [nameof(NumericFunctions)] = typeof(NumericFunctions),
+        [nameof(StatisticalFunctions)] = typeof(StatisticalFunctions),
+        [nameof(FinancialFunctions)] = typeof(FinancialFunctions),
         [nameof(CobolIntrinsics)] = typeof(CobolIntrinsics),
         [nameof(CobolDate)] = typeof(CobolDate),
         [nameof(CobolNum)] = typeof(CobolNum),

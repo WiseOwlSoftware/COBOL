@@ -50,23 +50,23 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         {
             // The EXACT (Int128) carrier — this arm was already correct.
             var exact = Assert.Throws<CobolFatalException>(() =>
-                fn == "MOD" ? CobolIntrinsics.ModScaled(11, 0) : CobolIntrinsics.RemScaled(11, 0));
+                fn == "MOD" ? NumericFunctions.ModScaled(11, 0) : NumericFunctions.RemScaled(11, 0));
 
             // The SDIDI (CobolDec) carrier — this arm named the WRONG function's rule.
             var dec = Assert.Throws<CobolFatalException>(() => fn == "MOD"
-                ? CobolIntrinsics.ModDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), CobolDec.From(11, 0), CobolDec.From(0, 0))
-                : CobolIntrinsics.RemDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), CobolDec.From(11, 0), CobolDec.From(0, 0)));
+                ? NumericFunctions.ModDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), CobolDec.From(11, 0), CobolDec.From(0, 0))
+                : NumericFunctions.RemDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), CobolDec.From(11, 0), CobolDec.From(0, 0)));
 
             // The native SDIDI lane's exact-argument body and the exact wide body.
             var exactValue = Assert.Throws<CobolFatalException>(() => fn == "MOD"
-                ? CobolIntrinsics.ModWhole(CobolExact.From(11, 0), CobolExact.From(0, 0)).Image
-                : CobolIntrinsics.RemWhole(CobolExact.From(11, 0), CobolExact.From(0, 0)).Image);
+                ? NumericFunctions.ModWhole(CobolExact.From(11, 0), CobolExact.From(0, 0)).Image
+                : NumericFunctions.RemWhole(CobolExact.From(11, 0), CobolExact.From(0, 0)).Image);
             var wide = Assert.Throws<CobolFatalException>(() =>
-                fn == "MOD" ? CobolIntrinsics.ModWide(CobolWide.From(11), CobolWide.From(0)) : CobolIntrinsics.RemWide(CobolWide.From(11), CobolWide.From(0)));
+                fn == "MOD" ? NumericFunctions.ModWide(CobolWide.From(11), CobolWide.From(0)) : NumericFunctions.RemWide(CobolWide.From(11), CobolWide.From(0)));
 
             var carriers = new List<CobolFatalException> { exact, dec, exactValue, wide };
             // The BINARY64 carrier, reached whenever a type-10 argument renders as a double — this arm was silent.
-            if (fn == "REM") carriers.Add(Assert.Throws<CobolFatalException>(() => CobolIntrinsics.RemReal(11d, 0d)));
+            if (fn == "REM") carriers.Add(Assert.Throws<CobolFatalException>(() => NumericFunctions.RemReal(11d, 0d)));
 
             foreach (var e in carriers)
             {
@@ -89,12 +89,12 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, false);
         try
         {
-            Assert.Equal(0, (double)CobolIntrinsics.ModScaled(11, 0));
-            Assert.Equal(0, CobolIntrinsics.ModDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), CobolDec.From(11, 0), CobolDec.From(0, 0)).ToDouble());
-            Assert.Equal(0, CobolIntrinsics.ModWhole(CobolExact.From(11, 0), CobolExact.From(0, 0)).Image.ToDouble());
-            Assert.Equal(0, CobolIntrinsics.RemWhole(CobolExact.From(11, 0), CobolExact.From(0, 0)).Image.ToDouble());
-            Assert.Equal(0, (double)CobolIntrinsics.RemScaled(11, 0));
-            Assert.Equal(0, CobolIntrinsics.RemReal(11d, 0d));
+            Assert.Equal(0, (double)NumericFunctions.ModScaled(11, 0));
+            Assert.Equal(0, NumericFunctions.ModDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), CobolDec.From(11, 0), CobolDec.From(0, 0)).ToDouble());
+            Assert.Equal(0, NumericFunctions.ModWhole(CobolExact.From(11, 0), CobolExact.From(0, 0)).Image.ToDouble());
+            Assert.Equal(0, NumericFunctions.RemWhole(CobolExact.From(11, 0), CobolExact.From(0, 0)).Image.ToDouble());
+            Assert.Equal(0, (double)NumericFunctions.RemScaled(11, 0));
+            Assert.Equal(0, NumericFunctions.RemReal(11d, 0d));
         }
         finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
     }

@@ -320,7 +320,7 @@ public static class NumericResults
     internal static Int128 SizeEscape(string fn) => throw SizeEscapeError(fn);
 
     /// <summary>The §2023:14.7.5 rule 5 condition itself, for the bodies whose carrier is not <see cref="Int128"/>
-    /// (the unsigned-wide <see cref="CobolIntrinsics.IntegerPartU"/>) — the ONE message and EC name (see <see cref="SizeEscape"/>).</summary>
+    /// (the unsigned-wide <see cref="NumericFunctions.IntegerPartU"/>) — the ONE message and EC name (see <see cref="SizeEscape"/>).</summary>
     internal static CobolSizeError SizeEscapeError(string fn) =>
         CobolSizeError.Overflow($"FUNCTION {fn}: an arithmetic operation took the intermediate outside the Int128 carrier's range "
             + "(NUMERIC_DESIGN.md D1; ISO §2023:14.7.5 GR5)");

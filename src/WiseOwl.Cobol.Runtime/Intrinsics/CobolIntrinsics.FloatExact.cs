@@ -32,14 +32,6 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double Tan(CobolExact x) => NumericArguments.OfExact(x, Tan, Tan, TanWide);
 
-    /// <summary>§2023:15.55 LOG of an exact argument of any form (<see cref="NumericArguments.OfExact"/>). <c>null</c> = rejected by §2023:15.55.3 r2.</summary>
-    [GeneratedCodeCallable]
-    public static double Log(CobolExact? x) => NumericArguments.OfExact(x, Log, v => Log(v), (v, scale) => LogWide(v, scale));
-
-    /// <summary>§2023:15.56 LOG10 of an exact argument of any form (<see cref="NumericArguments.OfExact"/>). <c>null</c> = rejected by §2023:15.56.3 r2.</summary>
-    [GeneratedCodeCallable]
-    public static double Log10(CobolExact? x) => NumericArguments.OfExact(x, Log10, v => Log10(v), (v, scale) => Log10Wide(v, scale));
-
     /// <summary>§2023:15.8 ACOS of an exact argument of any form (<see cref="NumericArguments.OfExact"/>). <c>null</c> = rejected by §2023:15.8.3 r2.</summary>
     [GeneratedCodeCallable]
     public static double Acos(CobolExact? x) => NumericArguments.OfExact(x, Acos, v => Acos(v), (v, scale) => AcosWide(v, scale));
@@ -47,12 +39,4 @@ public static partial class CobolIntrinsics
     /// <summary>§2023:15.10 ASIN of an exact argument of any form (<see cref="NumericArguments.OfExact"/>). <c>null</c> = rejected by §2023:15.10.3 r2.</summary>
     [GeneratedCodeCallable]
     public static double Asin(CobolExact? x) => NumericArguments.OfExact(x, Asin, v => Asin(v), (v, scale) => AsinWide(v, scale));
-
-    /// <summary>§2023:15.34 EXP of an exact argument of any form (<see cref="NumericArguments.OfExact"/>).</summary>
-    [GeneratedCodeCallable]
-    public static double Exp(CobolExact x) => NumericArguments.OfExact(x, Exp, Exp, ExpWide);
-
-    /// <summary>§2023:15.35 EXP10 of an exact argument of any form, as <see cref="Exp(CobolExact)"/>.</summary>
-    [GeneratedCodeCallable]
-    public static double Exp10(CobolExact x) => NumericArguments.OfExact(x, Exp10, Exp10, Exp10Wide);
 }

@@ -111,7 +111,7 @@ public sealed class CorrectlyRoundedDriftTests
     public void TheWalk_FindsTheLibraryCallsOfTheUnmarkedBodies_AndPassesCleanOnes()
     {
         Assert.Contains("Sin", FirstFinding(typeof(CobolIntrinsics).GetMethod(nameof(CobolIntrinsics.Sin), [typeof(double)])!, [], []));
-        Assert.Contains("Pow", FirstFinding(typeof(CobolIntrinsics).GetMethod(nameof(CobolIntrinsics.PresentValue), [typeof(double), typeof(ReadOnlySpan<double>)])!, [], []));
+        Assert.Contains("Pow", FirstFinding(typeof(FinancialFunctions).GetMethod(nameof(FinancialFunctions.PresentValue), [typeof(double), typeof(ReadOnlySpan<double>)])!, [], []));
         Assert.Null(FirstFinding(typeof(Plants).GetMethod(nameof(Plants.Clean))!, [], []));
         Assert.Null(FirstFinding(typeof(CleanStaticPlants).GetMethod(nameof(CleanStaticPlants.ThroughACleanStatic))!, [], []));
         Assert.Null(FirstFinding(typeof(CleanStaticPlants).GetMethod(nameof(CleanStaticPlants.ThroughTheInvariantProvider))!, [], []));

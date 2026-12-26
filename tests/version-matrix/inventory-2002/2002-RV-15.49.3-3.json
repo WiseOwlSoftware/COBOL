@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.49.3-3",
  "rule-digest": "28856af62deb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#CobolIntrinsics.Median; src/WiseOwl.Cobol.Runtime/Intrinsics/FunctionValueField.cs#FunctionValueField.MedianMiddles",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#StatisticalFunctions.Median; src/WiseOwl.Cobol.Runtime/Intrinsics/FunctionValueField.cs#FunctionValueField.MedianMiddles",
  "test-ref": "conformance:cases/15.49@2002-MEDIAN-FUNCTION/2002-RV-15_49_3-3",
  "notes": "§2002:15.49.3 RV3: sorting uses simple-condition (algebraic) comparison. Case passes at --std 2002: MEDIAN(10 -20 3)=3 and MEDIAN(100 9 25 7 50)=25; a magnitude or text sort would give 10, so the output depends on the rule. The reader's defect (32-digit equality under ARITHMETIC IS STANDARD, §2002:8.8.1.3.1.3 GR1 'all 32 digits shall be used' among intrinsic arguments) is not reproduced on the pinned build: sel_std32f.cob (the reader's probe with a free-format header) prints MAX-minus-b=0.00, MIN-minus-a=0.00, MEDIAN-minus-b=0.00 at --std 2002 (waves/w4/drafts/w4s05/sel_std32f.cob). Code sorts stably with CobolExact.Compare / FunctionValueField.Compare."
 }

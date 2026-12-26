@@ -26,7 +26,7 @@ public sealed class CobolIntrinsicsMinValueTests
     [InlineData("170141183460469231731687303715884105727", "170141183460469231731687303715884105727")]
     [InlineData("-170141183460469231731687303715884105727", "170141183460469231731687303715884105727")]
     public void AbsScaled_IsTheMagnitude_ForEveryValueWhoseMagnitudeFits(string value, string expected) =>
-        Assert.Equal(Int128.Parse(expected), CobolIntrinsics.AbsScaled(Int128.Parse(value)));
+        Assert.Equal(Int128.Parse(expected), NumericFunctions.AbsScaled(Int128.Parse(value)));
 
     /// <summary>|−2^127| = 2^127 is past the native intermediate data item (DOC-A.1-123), so ABS raises the size
     /// error condition (§2023:14.7.5 rule 5, range checked — DOC-A.1-179) and never returns the negative number
@@ -34,7 +34,7 @@ public sealed class CobolIntrinsicsMinValueTests
     [Fact]
     public void AbsScaled_OfMinValue_IsTheSizeError_NotANegativeNumber()
     {
-        var e = Assert.Throws<CobolSizeError>(() => CobolIntrinsics.AbsScaled(Int128.MinValue));
+        var e = Assert.Throws<CobolSizeError>(() => NumericFunctions.AbsScaled(Int128.MinValue));
         Assert.Equal("EC-SIZE-OVERFLOW", e.EcName);
         Assert.Contains("FUNCTION ABS", e.Message);
     }
@@ -44,35 +44,35 @@ public sealed class CobolIntrinsicsMinValueTests
     [Theory]
     [InlineData(0UL, 0L)]
     [InlineData(1UL, 1L)]
-    public void SignOfU_IsZeroOrPlusOne(ulong v, long expected) => Assert.Equal(expected, CobolIntrinsics.SignOfU(v));
+    public void SignOfU_IsZeroOrPlusOne(ulong v, long expected) => Assert.Equal(expected, NumericFunctions.SignOfU(v));
 
     [Fact]
     public void SignOfU_AboveInt128Max_IsPlusOne_NotASizeError() =>
-        Assert.Equal(1L, CobolIntrinsics.SignOfU(UInt128.MaxValue));
+        Assert.Equal(1L, NumericFunctions.SignOfU(UInt128.MaxValue));
 
     [Fact]
     public void IntegerPartU_KeepsTheWholeContainerAtScaleZero() =>
-        Assert.Equal(UInt128.MaxValue, CobolIntrinsics.IntegerPartU(UInt128.MaxValue, 0));
+        Assert.Equal(UInt128.MaxValue, NumericFunctions.IntegerPartU(UInt128.MaxValue, 0));
 
     [Fact]
     public void IntegerPartU_DropsTheFraction() =>
-        Assert.Equal(UInt128.MaxValue / 100, CobolIntrinsics.IntegerPartU(UInt128.MaxValue, 2));
+        Assert.Equal(UInt128.MaxValue / 100, NumericFunctions.IntegerPartU(UInt128.MaxValue, 2));
 
     [Fact]
     public void IntegerPartU_AtANegativeScale_MultipliesAndEscapesPastTheContainer()
     {
-        Assert.Equal((UInt128)1200, CobolIntrinsics.IntegerPartU(12, -2));
-        var e = Assert.Throws<CobolSizeError>(() => CobolIntrinsics.IntegerPartU(UInt128.MaxValue, -1));
+        Assert.Equal((UInt128)1200, NumericFunctions.IntegerPartU(12, -2));
+        var e = Assert.Throws<CobolSizeError>(() => NumericFunctions.IntegerPartU(UInt128.MaxValue, -1));
         Assert.Equal("EC-SIZE-OVERFLOW", e.EcName);
     }
 
     [Fact]
     public void FractionPartU_IsTheDigitsBelowTheScale() =>
-        Assert.Equal((Int128)55, CobolIntrinsics.FractionPartU(UInt128.MaxValue, 2));   // ...211455 mod 100
+        Assert.Equal((Int128)55, NumericFunctions.FractionPartU(UInt128.MaxValue, 2));   // ...211455 mod 100
 
     [Fact]
     public void FractionPartU_AtAnIntegerScale_IsZero() =>
-        Assert.Equal(Int128.Zero, CobolIntrinsics.FractionPartU(UInt128.MaxValue, 0));
+        Assert.Equal(Int128.Zero, NumericFunctions.FractionPartU(UInt128.MaxValue, 0));
 
     // ── INTEGER / INTEGER-PART on the carrier: the ×10^k of a negative scale escapes loud, never wraps ──────────
 
@@ -80,9 +80,9 @@ public sealed class CobolIntrinsicsMinValueTests
     public void FloorAndTruncate_AtANegativeScale_RaiseTheSizeErrorPastTheCarrier()
     {
         Int128 big = Int128.MaxValue / 10 + 1;
-        Assert.Equal(big * 10 - 10, CobolIntrinsics.Floor(big - 1, -1));       // still inside: exact
-        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolIntrinsics.Floor(big, -1)).EcName);
-        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolIntrinsics.Truncate(big, -1)).EcName);
+        Assert.Equal(big * 10 - 10, NumericFunctions.Floor(big - 1, -1));       // still inside: exact
+        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => NumericFunctions.Floor(big, -1)).EcName);
+        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => NumericFunctions.Truncate(big, -1)).EcName);
     }
 
     // ── The NUMVAL-F SDIDI lift and the binary32 feed: the scan's magnitude is non-negative, so MinValue is

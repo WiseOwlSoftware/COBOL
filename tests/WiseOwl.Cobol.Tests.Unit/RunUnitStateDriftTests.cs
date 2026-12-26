@@ -35,12 +35,12 @@ public sealed class RunUnitStateDriftTests
         double draw4 = 0, afterReset = 0;
         RunUnit.Run(_ =>
         {
-            CobolIntrinsics.Random((Int128)7);
-            CobolIntrinsics.Random();
-            CobolIntrinsics.Random();
+            NumericFunctions.Random((Int128)7);
+            NumericFunctions.Random();
+            NumericFunctions.Random();
             draw4 = new Random(7).Skip(3);
             RunUnit.Begin();                   // cross the run-unit boundary (the emitted driver's ProgramRegistry.Reset)
-            afterReset = CobolIntrinsics.Random();
+            afterReset = NumericFunctions.Random();
         });
         Assert.NotEqual(draw4, afterReset);
     }
@@ -54,11 +54,11 @@ public sealed class RunUnitStateDriftTests
         double secondRunUnit = 0;
         RunUnit.Run(_ =>
         {
-            first[0] = CobolIntrinsics.Random((Int128)7);
-            first[1] = CobolIntrinsics.Random();
-            first[2] = CobolIntrinsics.Random((Int128)7);   // r3: a new sequence from the same seed
+            first[0] = NumericFunctions.Random((Int128)7);
+            first[1] = NumericFunctions.Random();
+            first[2] = NumericFunctions.Random((Int128)7);   // r3: a new sequence from the same seed
         });
-        RunUnit.Run(_ => secondRunUnit = CobolIntrinsics.Random());
+        RunUnit.Run(_ => secondRunUnit = NumericFunctions.Random());
 
         var reference = new Random(7);
         Assert.Equal(reference.NextDouble(), first[0]);
