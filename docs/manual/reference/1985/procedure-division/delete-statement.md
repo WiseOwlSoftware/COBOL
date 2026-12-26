@@ -188,7 +188,7 @@ REMAINS C03CLARK
 ## Proven by
 
 <!-- generated:proven-by -->
-53 conformance-suite test(s) name a rule of this entry in their header:
+55 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-2`
 - `conformance-suite/cases/14.9.10-DELETE/delete-invalid-key-access-mode-omitted`
@@ -209,6 +209,7 @@ REMAINS C03CLARK
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/1985-FMT-IX_4_3_2`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/1985-SR-IX_4_3_3-2`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/1985-SR-IX_4_3_3-2-control`
+- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/delete-indexed-file-open-output-85`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/delete-indexed-only-not-invalid-key-85`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/delete-indexed-use-of-another-file-85`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/delete-indexed-use-of-another-file-85-control`
@@ -230,6 +231,7 @@ REMAINS C03CLARK
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/1985-SR-VIII_4_3_3-2-control`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-after-a-read-at-end-85`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-after-a-rewrite-or-a-start-85`
+- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-relative-file-open-output-85`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-relative-only-not-invalid-key-85`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-relative-use-of-another-file-85`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-relative-use-of-another-file-85-control`
