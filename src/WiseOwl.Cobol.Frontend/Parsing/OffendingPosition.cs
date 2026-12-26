@@ -457,17 +457,30 @@ internal sealed class OffendingPosition
     /// <summary>What the parse admits at the token, every predicate on the way to it evaluated, or null when that walk
     /// cannot reach it (<see cref="ResimulationWalk.AdmittedAt"/>): from where the parser stands, or, carried forward,
     /// from the start of the construct closed early. Unlike <see cref="Expected"/>, it is walked even where the parser
-    /// stands at the token, because the parser's own expected set is predicate-blind too. Computed once.</summary>
+    /// stands at the token, because the parser's own expected set is predicate-blind too. Computed once.
+    /// <para>⛔ A RESERVED WORD A PREDICATE KEEPS OUT OF A NAME POSITION. LOCALE has no lexer token and is an IDENTIFIER, and FREE is a
+    /// word some edition leaves free, so a predicate and not the token's type refuses them where a user-defined word is due (the first item of
+    /// <c>SYMBOLIC CHARACTERS FOR ALPHANUMERIC</c> before <c>LOCALE FR IS "fr-FR"</c>, the section-name after <c>DECLARATIVES.</c>):
+    /// every path refuses the word and the walk admits nothing. A word ISO §2023:8.9 reserves is no user-defined word (§2023:8.3.2.1 SR1),
+    /// so what the position takes is what it takes of any other word, which the walk reads with no predicate asked at the token.</para></summary>
     public Admitted? Admitted()
     {
         if (_admittedAsked) return _admitted;
         _admittedAsked = true;
         if (Token.Type == TokenConstants.EOF) return null;
+        _admitted = WalkToAdmitted(whateverTheWordIs: false);
+        if (_admitted is { Tokens.Count: 0, Words.Count: 0 } && (_recognizer as CobolParserCoreBase)?.EditionWords.IsReserved(Token) == true)
+            _admitted = WalkToAdmitted(whateverTheWordIs: true);
+        return _admitted;
+    }
+
+    private Admitted? WalkToAdmitted(bool whateverTheWordIs)
+    {
         var atn = _recognizer.Atn;
-        return _admitted = _closed is { } closed
-            ? ResimulationWalk.AdmittedAt(_recognizer, atn.ruleToStartState[closed.RuleIndex], closed, closed.Start, Token)
+        return _closed is { } closed
+            ? ResimulationWalk.AdmittedAt(_recognizer, atn.ruleToStartState[closed.RuleIndex], closed, closed.Start, Token, whateverTheWordIs)
             : ResimulationWalk.AdmittedAt(_recognizer, atn.states[_recognizer.State], _recognizer.Context,
-                ((ITokenStream)_recognizer.InputStream).LT(1), Token);
+                ((ITokenStream)_recognizer.InputStream).LT(1), Token, whateverTheWordIs);
     }
 
     private Admitted? _admitted;

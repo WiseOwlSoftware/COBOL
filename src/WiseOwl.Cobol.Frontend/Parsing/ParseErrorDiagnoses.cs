@@ -682,7 +682,7 @@ internal static class ParseErrorDiagnoses
                    at.APeriodLetsTheSentenceFollow, theEditionPrints,
                    (constantNamesPrinted || !admitted.WordsStandForLiterals) && !unprinted.Contains(CobolLexer.IDENTIFIER),
                    at.ClosedConstructCouldTake, FaultTokenFacts.EditionOf(recognizer),
-                   token.Type == CobolLexer.DOT ? StatementOpenAtAPeriod(recognizer) : null, out bool anOperandIsDue) is { } kindMsg)
+                   token.Type == CobolLexer.DOT ? StatementOpenAtAPeriod(recognizer) : null, admitted.RefusesTheReservedWord, out bool anOperandIsDue) is { } kindMsg)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL5506, HintRank.Structural, [kindMsg], LeavesNoTail: anOperandIsDue));
         // ⛔ A LITERAL WHERE THE NEXT SENTENCE WOULD BEGIN: the parser's own position has left the
         // procedure division (OffendingPosition.SentenceMayBeginAt), so the position the refusal names is the sentence
@@ -690,7 +690,7 @@ internal static class ParseErrorDiagnoses
         // word there may be a paragraph-name whose period is missing, which hint 14 says; it is not asked.
         else if (token.Type != CobolLexer.IDENTIFIER && at.SentenceMayBeginAt()
                  && AdmittedKinds.Refusal(token, ParserGrammarFacts.StatementBlockStart, new(), [], _ => false, ParserGrammarFacts.StatementBlockStart,
-                        () => false, theEditionPrints, aUserWordIsPrinted: true, () => null, FaultTokenFacts.EditionOf(recognizer), null, out _) is { } sentenceMsg)
+                        () => false, theEditionPrints, aUserWordIsPrinted: true, () => null, FaultTokenFacts.EditionOf(recognizer), null, aReservedWordIsRefused: false, out _) is { } sentenceMsg)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL5506, HintRank.Structural, [sentenceMsg]));
     }
 
