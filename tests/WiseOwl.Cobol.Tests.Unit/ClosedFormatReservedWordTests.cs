@@ -279,7 +279,7 @@ public sealed class ClosedFormatReservedWordTests
     /// SEGMENT-LIMIT and MEMORY SIZE were clauses, FOO is still neither.</summary>
     public static TheoryData<string, int, string, string, string> PredicateRefusedWord() => new()
     {
-        // The note's repro: the run FOO ends at IS, and only `{segmentLimitAhead()}? IDENTIFIER IS? integerLiteral` survives.
+        // The note's repro: the run FOO ends at IS, and only `{Lookahead.segmentLimitAhead()}? IDENTIFIER IS? integerLiteral` survives.
         { "object-computer-segment-limit-shape", 85, "       OBJECT-COMPUTER. XYZ FOO IS 12.\n",
           "COBOL1970", "'FOO' is not a clause of the OBJECT-COMPUTER paragraph" },
         { "object-computer-segment-limit-shape-2023", 2023, "       OBJECT-COMPUTER. XYZ FOO IS 12.\n",
@@ -300,7 +300,7 @@ public sealed class ClosedFormatReservedWordTests
         // already named, whose residue drew a second refusal at IS ("not a paragraph of the CONFIGURATION SECTION").
         { "object-computer-character-shape", 2023, "       OBJECT-COMPUTER. XYZ CHARACTER FOO IS X.\n",
           "COBOL1970", "'CHARACTER' is not a clause of the OBJECT-COMPUTER paragraph" },
-        // The SPECIAL-NAMES LOCALE clause `{localeClauseAhead()}? formatWord cobolWord IS? (cobolWord | literal)`.
+        // The SPECIAL-NAMES LOCALE clause `{Locale.localeClauseAhead()}? formatWord cobolWord IS? (cobolWord | literal)`.
         { "special-names-locale-shape", 2023, "       SPECIAL-NAMES.\n           FOO BAR IS \"x\".\n",
           "COBOL1970", "'FOO' is not a clause of the SPECIAL-NAMES paragraph" },
         { "special-names-locale-shape-85", 85, "       SPECIAL-NAMES.\n           FOO BAR IS \"x\".\n",

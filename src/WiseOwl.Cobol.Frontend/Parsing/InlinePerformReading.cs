@@ -30,7 +30,7 @@ internal sealed class InlinePerformReading(CommonTokenStream tokenStream)
     public bool Revise(CobolParserCoreBase parser)
     {
         bool changed = false;
-        foreach (var word in parser.ReservedWordsReferredToAsProcedures)
+        foreach (var word in parser.EditionWords.ReservedWordsReferredToAsProcedures)
         {
             if (TokenSpan.PreviousDefault(tokenStream, word.TokenIndex) is not CommonToken { Type: CobolLexer.PERFORM } verb
                 || TokenSpan.NextDefault(tokenStream, word.TokenIndex) is not { } next

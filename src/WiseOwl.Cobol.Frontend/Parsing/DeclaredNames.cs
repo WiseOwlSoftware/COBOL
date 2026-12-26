@@ -1,0 +1,103 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime;
+using WiseOwl.Cobol.Runtime;
+
+namespace WiseOwl.Cobol.Frontend.Parsing;
+
+/// <summary>The names the program declares that a predicate decides by: those the grammar's actions record while the parse goes on, and the
+/// constant-names, read off the whole token stream. A predicate type of the parser (<see cref="CobolParserCoreBase.Declared"/>); the
+/// grammar's predicate and declaration actions call it.</summary>
+internal sealed class DeclaredNames(CobolParserCoreBase parser)
+{
+    private ITokenStream TokenStream => parser.TokenStream;
+
+    /// <summary>A new pass declares its names again. The names read off the token stream stay: the text is the same.</summary>
+    internal void Reset()
+    {
+        _declaredNames = null;
+        _communicationNames.Clear();
+        _interfaceNames.Clear();
+    }
+
+    /// <summary>The interface-names the REPOSITORY paragraphs parsed so far declare (the action of <c>repositoryEntry</c>).</summary>
+    private readonly HashSet<string> _interfaceNames = new(StringComparer.Ordinal);
+
+    internal void declareInterfaceName(IToken? name)
+    {
+        if (name?.Text is { } text) _interfaceNames.Add(CobolNames.UpperFold(text));
+    }
+
+    /// <summary>The left edge of the object-view's ONLY. The format prints ONLY after object-class-name-1 and not after
+    /// interface-name-1 (§2023:8.4.3.5.2), and the grammar reads both as one word, so after a declared interface-name a program's own
+    /// data item ONLY is the next argument (§2023:8.10). Where the program declares no such item the word stays with the view, and the
+    /// binder refuses it by name.</summary>
+    internal bool objectViewOnlyHere()
+        => !(_declaredNames?.Contains("ONLY") ?? false) || TokenStream.LT(-1)?.Text is not { } viewed
+           || !_interfaceNames.Contains(CobolNames.UpperFold(viewed));
+
+    /// <summary>The cd-names the communication sections parsed so far declare. A data division precedes its
+    /// procedure division, and an action never runs during prediction, so a name is here by the time a statement can name it.</summary>
+    private readonly HashSet<string> _communicationNames = new(StringComparer.Ordinal);
+
+    /// <summary>The action of the <c>cdName</c> rule: record the name it just matched.</summary>
+    internal void declareCommunicationName(IToken? name)
+    {
+        if (name?.Text is { } text) _communicationNames.Add(CobolNames.UpperFold(text));
+    }
+
+    /// <summary>Whether the word after the current token (SEND or RECEIVE) is a declared cd-name, the one reading of <c>SEND x FROM y</c>
+    /// no parse alternative can make: it is ISO/IEC 1989:2002 A.2.6.1 Format 1 when x is a cd-name and the 2023 format
+    /// (§2023:14.9.38.2) otherwise. A literal LEFT-EDGE predicate over LT(2), so ANTLR may evaluate it from an enclosing rule.</summary>
+    internal bool communicationNameFollows() =>
+        _communicationNames.Count > 0 && TokenStream.LT(2)?.Text is { } word && _communicationNames.Contains(CobolNames.UpperFold(word));
+
+    private HashSet<string>? _declaredNames;
+
+    /// <summary>⛔ IS THE LOOKAHEAD THE NEXT OPERAND OF A SPECIAL-NAMES CLASS CLAUSE'S VALUE LIST? The
+    /// LEFT-EDGE predicate of the list's loop body. An operand may be a constant-name (§2023:13.10.3 SR2 — "constant-name-1
+    /// may be used anywhere that a format specifies a literal of the class and category of constant-name-1"), so the
+    /// list admits a WORD; but a switch or device entry written after the clause with no separator period begins with
+    /// words too, and an unrecognized word run is the paragraph's last alternative — so a word continues the list only
+    /// when the compilation unit DECLARES it a constant-name, and every other token is left to the grammar. The
+    /// declaration stands LATER, in the DATA DIVISION, which the parser has not reached: it is read off the token
+    /// stream (<see cref="ConstantEntryNames"/>). The binder still decides what the word names
+    /// (<c>DataBinder.SpecialNamesConstant</c>); this only keeps a word that names no constant out of the list.</summary>
+    internal bool classOperandAhead()
+    {
+        var t = TokenStream.LT(TokenStream.LA(1) == CobolLexer.COMMA ? 2 : 1);
+        return t is null || t.Type != CobolLexer.IDENTIFIER || ConstantEntryNames.Contains(t.Text);
+    }
+
+    private HashSet<string>? _constantEntryNames;
+
+    /// <summary>The constant-names the compilation unit's constant entries declare, read off the whole token stream once:
+    /// the word between a level-number 1 or 01 and the keyword CONSTANT (§2023:13.10.2: <c>{1 | 01} constant-name-1
+    /// CONSTANT …</c>), excluding the CONSTANT RECORD clause of a data description entry (§2023:13.18.15), whose CONSTANT
+    /// is followed by RECORD. Default-channel tokens only, so a comment never contributes.</summary>
+    internal HashSet<string> ConstantEntryNames
+    {
+        get
+        {
+            if (_constantEntryNames is not null) return _constantEntryNames;
+            var names = new HashSet<string>(CobolNames.Comparer);
+            var tokens = TokenSpan.DefaultChannelTokens(TokenStream);
+            for (int i = 2; i < tokens.Count; i++)
+                if (tokens[i].Type == CobolLexer.CONSTANT
+                    && (i + 1 >= tokens.Count || tokens[i + 1].Type != CobolLexer.RECORD)
+                    && tokens[i - 2] is { Type: CobolLexer.INTEGERLIT, Text: "1" or "01" })
+                    names.Add(tokens[i - 1].Text);
+            return _constantEntryNames = names;
+        }
+    }
+
+    /// <summary>Records a user-defined word the program DECLARES (a data-name, a file-name) — called by grammar
+    /// actions, which never run during prediction. Read by <see cref="EditionWordPredicates.IsKeywordReadingHere"/>.</summary>
+    internal void declareName(IToken? name)
+    {
+        if (name?.Text is { Length: > 0 } t) (_declaredNames ??= new(StringComparer.Ordinal)).Add(CobolNames.UpperFold(t));
+    }
+
+    /// <summary>Does the program declare <paramref name="word"/> (<see cref="declareName"/>), as the parse has read it so far?</summary>
+    internal bool Contains(string word) => _declaredNames?.Contains(word) ?? false;
+}

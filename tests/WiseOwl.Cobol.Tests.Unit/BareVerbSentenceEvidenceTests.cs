@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ CONFORMING SOURCE PAYS NOTHING FOR THE BARE-VERB QUESTION. A reservation-gated
 /// statement verb alone in its sentence (<c>GOBACK.</c>) is a legal statement, and the parse asks, to take it as a statement,
-/// whether another sentence names the word as a procedure (<c>CobolParserCoreBase.NamedAsAProcedureElsewhere</c>). The
+/// whether another sentence names the word as a procedure (<c>ProcedureNameReadings.NamedAsAProcedureElsewhere</c>). The
 /// evidence is gathered once per word, and a token that is itself a bare verb sentence is no reference without a read, so a
 /// program of N <c>GOBACK.</c> paragraphs costs no speculative read at all. The witness is the count of reads the parser made
 /// (a structural guard, never a wall-clock limit): the first version read the sentence of every other GOBACK for each
@@ -31,7 +31,7 @@ public sealed class BareVerbSentenceEvidenceTests
         var tree = parser.procedureDivision();
         Assert.Equal(0, parser.NumberOfSyntaxErrors);
         Assert.Equal(60, tree.GetText().Split("GOBACK", StringSplitOptions.None).Length - 1);
-        Assert.Equal(0, parser.ProcedureNameReadsMade);
+        Assert.Equal(0, parser.ProcedureNames.ProcedureNameReadsMade);
     }
 
     /// <summary>The evidence still decides: one reference elsewhere (<c>PERFORM GOBACK.</c>) is found once, whatever the number
@@ -46,8 +46,8 @@ public sealed class BareVerbSentenceEvidenceTests
         var parser = new CobolParserCore(new CommonTokenStream(lexer)) { Edition = EditionInfo.Of(2023, false) };
         parser.RemoveErrorListeners();
         parser.procedureDivision();
-        Assert.True(parser.ProcedureNameReadsMade == 1,
-            $"the evidence is gathered once for the word, got {parser.ProcedureNameReadsMade} reads");
+        Assert.True(parser.ProcedureNames.ProcedureNameReadsMade == 1,
+            $"the evidence is gathered once for the word, got {parser.ProcedureNames.ProcedureNameReadsMade} reads");
     }
 
     private const string ReferencedGoback = "PROCEDURE DIVISION.\nMAIN-P.\n    PERFORM GOBACK.\n    STOP RUN.\nQ1.\n    GOBACK.\nQ2.\n    IF 1 = 1 GOBACK END-IF.\n";
@@ -71,12 +71,12 @@ public sealed class BareVerbSentenceEvidenceTests
         var (parser, tokens) = ParserOf(ReferencedGoback);
         tokens.Fill();   // the parser runs over a complete stream, as the compiler's rewriters leave it
         parser.procedureDivision();
-        int firstPass = parser.ProcedureNameReadsMade;
+        int firstPass = parser.ProcedureNames.ProcedureNameReadsMade;
         Assert.True(firstPass > 0, "the program must make the speculative read this test counts");
         tokens.Seek(0);
         parser.Reset();
         parser.procedureDivision();
-        Assert.Equal(firstPass, parser.ProcedureNameReadsMade);
+        Assert.Equal(firstPass, parser.ProcedureNames.ProcedureNameReadsMade);
     }
 
     /// <summary>A token whose type changes between passes (the reservation gate frees a word) makes the evidence stale: the next pass rescans.</summary>
@@ -86,13 +86,13 @@ public sealed class BareVerbSentenceEvidenceTests
         var (parser, tokens) = ParserOf(ReferencedGoback);
         tokens.Fill();   // the parser runs over a complete stream, as the compiler's rewriters leave it
         parser.procedureDivision();
-        int firstPass = parser.ProcedureNameReadsMade;
+        int firstPass = parser.ProcedureNames.ProcedureNameReadsMade;
         var freed = tokens.GetTokens().Where(t => t.Type == CobolLexer.GOBACK).ElementAt(2);   // the one inside the IF
         ((CommonToken)freed).Type = CobolLexer.IDENTIFIER;
         tokens.Seek(0);
         parser.Reset();
         parser.procedureDivision();
-        Assert.True(parser.ProcedureNameReadsMade > firstPass, $"a changed stream must not be answered from the earlier pass memo: {firstPass} then {parser.ProcedureNameReadsMade}");
+        Assert.True(parser.ProcedureNames.ProcedureNameReadsMade > firstPass, $"a changed stream must not be answered from the earlier pass memo: {firstPass} then {parser.ProcedureNames.ProcedureNameReadsMade}");
     }
 
     /// <summary>Every speculative reading predicts through the one DFA: two parsers' readings predict through the SAME
@@ -103,11 +103,11 @@ public sealed class BareVerbSentenceEvidenceTests
     {
         var (first, _) = ParserOf(ReferencedGoback);
         first.procedureDivision();
-        var learned = first.LastReadingDfa;
+        var learned = first.Readings.LastReadingDfa;
         Assert.NotNull(learned);
         Assert.True(learned.Sum(d => d.states.Count) > 0, "the first parser's readings learned no DFA state");
         var (second, _) = ParserOf(ReferencedGoback);
         second.procedureDivision();
-        Assert.Same(learned, second.LastReadingDfa);
+        Assert.Same(learned, second.Readings.LastReadingDfa);
     }
 }

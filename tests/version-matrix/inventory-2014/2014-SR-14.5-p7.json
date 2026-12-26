@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.5-p7",
  "rule-digest": "5a0fb19fee46",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrase; src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#conditionalPhraseAssociates",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrase; src/WiseOwl.Cobol.Frontend/Parsing/EditionWordPredicates.cs#conditionalPhraseAssociates",
  "test-ref": "conformance:cases/14@2002-Procedure-division/2002-SR-14_4-p7; conformance:cases/14.9.19-IF/pb396-if-empty-consequent; conformance:cases/14.9.34-RETURN/pb351-return-at-end-conditional",
  "notes": "§2014:14.5. Arms: several statements ended by a phrase, by END-ADD and by a period: 2002-SR-14_4-p7 (SIZE1 SIZE2 NOT3 NOT4 AFTER); at least one: pb396-if-empty-consequent (COBOL2072); only imperative statements: pb351 (COBOL2796)."
 }

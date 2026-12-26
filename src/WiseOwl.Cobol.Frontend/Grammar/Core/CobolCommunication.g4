@@ -33,7 +33,7 @@ communicationDescriptionEntry
 // (IsProvableUserWordPosition) make a word §2023:8.9 reserves draw COBOL0901. The actions record the name for keywordContinuesHere, and for
 // communicationNameFollows: a SEND of the COBOL-85 format 1 and of the 2023 format are the same tokens.
 cdName
-    : (nameCobolWord1=cobolWord | nameReservedGatedWord1=reservedGatedWord) { declareName(TokenStream.LT(-1)); declareCommunicationName(TokenStream.LT(-1)); }
+    : (nameCobolWord1=cobolWord | nameReservedGatedWord1=reservedGatedWord) { Declared.declareName(TokenStream.LT(-1)); Declared.declareCommunicationName(TokenStream.LT(-1)); }
     ;
 
 cdMode

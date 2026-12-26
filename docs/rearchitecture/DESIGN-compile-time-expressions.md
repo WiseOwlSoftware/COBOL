@@ -411,7 +411,7 @@ Format 2 evaluates each WHEN's cce (§2023:7.3.8). Single-numeric-literal reclas
 The directive's operand list is a fragment of the SAME grammar (`displayDirectiveFragment` in `CobolExpressions.g4`):
 `displayDirectiveOperand+ displayUponPhrase? EOF`, each operand a `compileTimeOperand` — so §2023:7.3.12.3 SR2/SR3 ("formed in
 accordance with 7.3.6 / 7.3.7") and §2023:7.3.3 SR10 are the evaluator's, not a third copy — or `PARAMETER` + a word
-(`parameterPhraseAhead()` in `CobolParserCoreBase`: PARAMETER is no lexer token, so it is told apart by its text). `DisplayDirective` evaluates the operands in order (GR4), looks a PARAMETER up through the
+(`parameterPhraseAhead()` in `LookaheadPredicates`: PARAMETER is no lexer token, so it is told apart by its text). `DisplayDirective` evaluates the operands in order (GR4), looks a PARAMETER up through the
 ONE environment lookup the DEFINE PARAMETER phrase uses (`ParameterText`, DOC-A.1-49 / DOC-A.1-55), resolves the UPON words,
 and **transfers** (GR1): `DiagnosticBag.Transfer(stream, line)`, one line per destination — the images of the operands joined
 by one space (DOC-A.1-53) — which `CompilerDriver.Result.CompileOutput` hands to the CLI, which writes each line to the compiler

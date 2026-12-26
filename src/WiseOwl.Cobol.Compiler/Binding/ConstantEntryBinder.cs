@@ -347,7 +347,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
 
     /// <summary>⛔ WHETHER THE COMPILE EDITION HAS A CONSTANT-NAME TO STAND WHERE A FORMAT SPECIFIES A LITERAL: ISO §2023:13.10.3 SR2 puts one "anywhere that a format specifies a literal", and the constant entry that
     /// declares it is COBOL-2002's (constant-entry-2002), so a COBOL-85 refusal of a word in a literal position never
-    /// offers one. The parse-side twin is <c>CobolParserCoreBase.PrintsConstantName</c>.</summary>
+    /// offers one. The parse-side twin is <c>EditionWordPredicates.PrintsConstantName</c>.</summary>
     internal static bool ConstantNamesExist(EditionContext edition) =>
         WiseOwl.Cobol.Editions.ConstructRegistry.IsAvailable(edition.Edition, WiseOwl.Cobol.Editions.Constructs.ConstantEntry2002);
 }

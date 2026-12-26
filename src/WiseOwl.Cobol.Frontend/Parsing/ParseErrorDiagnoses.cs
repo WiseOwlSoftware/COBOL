@@ -208,7 +208,7 @@ internal static class ParseErrorDiagnoses
         // ⛔ 0 again: ANY OTHER WORD THIS IMPLEMENTATION RESERVES FOR AN EXTENSION, WRITTEN WHERE THE ENTRY'S NAME IS DUE
         // (`01 ENTRY PIC X.`): the same reservation and sentence, without the vendor statement's tail.
         else if (at.EntryNameIsDue && recognizer is CobolParserCoreBase extensionParser
-                 && extensionParser.ExtensionReservedWord(token) is { } extensionWord)
+                 && extensionParser.EditionWords.ExtensionReservedWord(token) is { } extensionWord)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0313, HintRank.Structural,
                 [ExtensionReservationSentence(recognizer, token, extensionWord) + "."]));
     }
@@ -747,9 +747,9 @@ internal static class ParseErrorDiagnoses
         var recognizer = fault.Recognizer;
         var at = fault.At;
         var token = fault.Token;
-        Func<string, bool> theEditionPrints = recognizer is CobolParserCoreBase editionParser ? editionParser.PrintsKeyword : _ => true;
+        Func<string, bool> theEditionPrints = recognizer is CobolParserCoreBase editionParser ? editionParser.EditionWords.PrintsKeyword : _ => true;
         // A user-defined word where a format specifies a literal is a constant-name, which COBOL-85 has none of.
-        bool constantNamesPrinted = recognizer is not CobolParserCoreBase constantParser || constantParser.PrintsConstantName;
+        bool constantNamesPrinted = recognizer is not CobolParserCoreBase constantParser || constantParser.EditionWords.PrintsConstantName;
         // A token the reference format puts after a separator period (OffendingPosition.OpensTheNextEntry) is
         // refused by no kind: hint 14 names the missing period.
         if (!at.EntrySlotYields && !at.OpensTheNextEntry && ParserGrammarFacts.ScopeTerminator(token.Type) is null
@@ -888,7 +888,7 @@ internal static class ParseErrorDiagnoses
     // The listener names the directive and the rule beside the error (CobolErrorListener.NoteDirectingStatementSynonym).
     // ⛔ At the entry-name slot the question is OffendingPosition.PeriodIsMissingBeforeTheEntrySlot, the one the slot itself
     // asks. The expected set above is predicate-blind, so it holds a word the name's predicate refused
-    // (CobolParserCoreBase.noHeaderWrittenHere: LOCAL-STORAGE before SECTION), and that word is the missing period's too.
+    // (LookaheadPredicates.noHeaderWrittenHere: LOCAL-STORAGE before SECTION), and that word is the missing period's too.
     // ⛔ And at a token that begins its fixed-form line in area A the reference format answers what the expected set cannot
     // (OffendingPosition.PeriodIsMissingBeforeAnAreaAOpening): the parse refused it as an operand, so the
     // predicate-blind set holds it and is read as null above.
@@ -1013,7 +1013,7 @@ internal static class ParseErrorDiagnoses
         // `01 MOVE PIC X.` writes MOVE where §2023:13.16.3 SR4 puts the entry-name, so the fault is §2023:8.3.2.1
         // 1)'s (the reserved-word report, or the extension word's own hint) and "not a clause of the data description
         // entry" would send the reader to the wrong rule.
-        if (!refusedWord && at.EntryNameIsDue && recognizer is CobolParserCoreBase parser && parser.ReservedAsAName(token)) return null;
+        if (!refusedWord && at.EntryNameIsDue && recognizer is CobolParserCoreBase parser && parser.EditionWords.ReservedAsAName(token)) return null;
         var stream = (ITokenStream)recognizer.InputStream;
         // The residue is named only where the parse gave up near the parser: a closed construct carried forward, or a
         // prediction that failed past the bound, is not the place a clause list stands (ResimulationWalk.MaxResimulatedTokens).
@@ -1052,7 +1052,7 @@ internal static class ParseErrorDiagnoses
         // reference format says so (OffendingPosition.OpensAreaA).
         bool beginsWhatFollows = at.OpensAreaA
                                  || probe.AfterPeriod.Contains(token.Type)
-                                    && CobolParserCoreBase.NumericLiteralWidth(stream, k) <= 1;
+                                    && TokenSpan.NumericLiteralWidth(stream, k) <= 1;
         return probe.Format is { } format && (refusedWord || !beginsWhatFollows)
             ? new Residue(format, probe.Production)
             : null;
@@ -1096,7 +1096,7 @@ internal static class ParseErrorDiagnoses
             var at = stream.LT(k);
             if (at.TokenIndex > token.TokenIndex || at.Type == TokenConstants.EOF) break;
             if (at.TokenIndex != token.TokenIndex) continue;
-            int width = CobolParserCoreBase.NumericLiteralWidth(stream, k);
+            int width = TokenSpan.NumericLiteralWidth(stream, k);
             return width > 1 ? stream.GetText(at, stream.LT(k + width - 1)) : WrittenSource.Of(token);
         }
         return WrittenSource.Of(token);
@@ -1421,10 +1421,10 @@ internal static class ParseErrorDiagnoses
         EditionOf(recognizer).CiteRule(y1985, later, y2002, y2014);
 
     /// <summary>⛔ THE ONE EDITION READ OF THE ERROR STRATEGY (kb/Work PB4950): the edition the parse is diagnosed for,
-    /// through <see cref="CobolParserCoreBase.EditionInForce"/>. This strategy is installed only on a COBOL parser, so a recognizer
+    /// through <see cref="CobolParserCoreBase.Edition"/>. This strategy is installed only on a COBOL parser, so a recognizer
     /// that is not one is an internal error, never a silent later-edition default.</summary>
     private static EditionInfo EditionOf(Parser recognizer) => recognizer is CobolParserCoreBase parser
-        ? parser.EditionInForce
+        ? parser.Edition
         : throw new InvalidOperationException(
             $"CobolErrorStrategy diagnosed a {recognizer.GetType().Name}, which is no COBOL parser and has no edition to cite");
 

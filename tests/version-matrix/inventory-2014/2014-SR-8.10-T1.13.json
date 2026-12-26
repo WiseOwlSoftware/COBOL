@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.10-T1.13",
  "rule-digest": "25f1e0c6d1df",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#CobolParserCoreBase.classificationAhead; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/LocalePredicates.cs#LocalePredicates.classificationAhead; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord",
  "test-ref": "conformance:cases/8.10-Context-sensitive-words/pb8160-classification-computer-name; conformance:cases/8.10-Context-sensitive-words/pb8160-classification-second-alphabet; conformance:cases/8.10-Context-sensitive-words/pb8160_classification_free_position; conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_10; conformance:cases/12.3.6-OBJECT-COMPUTER/pb111_class_object_computer; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
  "notes": "§2014:8.10, the row of CLASSIFICATION. In its context (OBJECT-COMPUTER paragraph) the word is reserved: pb8160-classification-computer-name and pb8160-classification-second-alphabet are refused with COBOL9600. Elsewhere it is a user-defined word: pb8160_classification_free_position prints the items so named. The keyword or the free word also in: 2002-SR-8_10-T1_10 and pb111_class_object_computer. Also suite14_context_sensitive_words_as_names."
 }

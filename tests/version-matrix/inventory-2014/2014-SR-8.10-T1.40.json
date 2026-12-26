@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.10-T1.40",
  "rule-digest": "7538b6d2df6f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#CobolParserCoreBase.setLocaleAhead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#SetLocaleBinder; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/LocalePredicates.cs#LocalePredicates.setLocaleAhead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#SetLocaleBinder; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries",
  "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_31; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
  "notes": "§2014:8.10. Reserving LC_TIME everywhere, or not recognizing it in the SET statement, would refuse T1_31. Arms: keyword in the SET statement: T1_31; user-defined word elsewhere: T1_31. Also suite14_context_sensitive_words_as_names."
 }

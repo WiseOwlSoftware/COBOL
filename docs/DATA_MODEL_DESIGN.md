@@ -332,7 +332,7 @@ paragraph's literal-1 … literal-9 (§2023:12.3.7.2) are literal positions too,
 DIVISION. CLASS literal-5/-6, CURRENCY SIGN literal-7/-8 and ORDER TABLE literal-9 are `specialNamesLiteral : literal |
 cobolWord` (`CobolEnvironment.g4`); the ALPHABET literal phrase and the LOCALE clause already admitted a word with a
 meaning of its own (code-name, figurative synonym, external-locale-name-1) and keep their shape. The CLASS value list's
-LATER operands are steered by `classOperandAhead()` (`CobolParserCoreBase`): a word continues the list only when the unit
+LATER operands are steered by `classOperandAhead()` (`DeclaredNames`): a word continues the list only when the unit
 declares it a constant-name, read off the token stream (`{1|01} word CONSTANT`, never `CONSTANT RECORD`), so a switch or
 device entry written after the clause without a period keeps its reading. In the binder `DataBinder.SpecialNamesConstant`
 is the one constant reading of such a word (it binds the later entry on demand through `SymbolTable.Identify`),
