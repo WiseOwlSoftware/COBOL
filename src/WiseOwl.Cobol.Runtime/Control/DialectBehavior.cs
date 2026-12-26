@@ -924,8 +924,8 @@ public enum DialectBehavior
 public static class DialectBehaviors
 {
     /// <summary>One behaviour change: the edition it took effect in, the
-    /// <c>docs/VERSION_CHANGE_REFERENCE.md</c> Table 1 row that owns it, and the normative + informative
-    /// citations the gate is written against.</summary>
+    /// <c>docs/VERSION_CHANGE_REFERENCE.md</c> Table 1 row that owns it, and the
+    /// citations the gate is written against: the rule as it is now and where the change shows.</summary>
     /// <param name="Behavior">The enum member this row describes (its ordinal IS the row's index).</param>
     /// <param name="Id">The kebab identifier, identical to the owning VCR row's <c>&lt;!-- gate:… --&gt;</c>
     /// marker.</param>
@@ -934,11 +934,12 @@ public static class DialectBehaviors
     /// <c>29</c> for a Table 1 row (the 2014 to 2023 window Annex E itemizes), <c>7.39</c> for a Table 7 row (any
     /// earlier window).</param>
     /// <param name="SpecRef">The normative clause the rule is written in.</param>
-    /// <param name="AnnexRef">The informative annex item that records the change: an Annex E item for a 2023 change,
-    /// the Annex A.4 optional module for a facility an earlier edition does not have.</param>
+    /// <param name="ChangeRef">Where the standards show the change: the rule of the edition before that <paramref name="SpecRef"/> replaces, or the
+    /// informative annex item that records it (an Annex E item for a 2023 change, the Annex A.4 optional module for a facility an earlier edition does
+    /// not have).</param>
     /// <param name="Title">A one-line statement of what changed.</param>
     public readonly record struct Row(DialectBehavior Behavior, string Id, int ChangedIn, string VcrRow,
-        string SpecRef, string AnnexRef, string Title);
+        string SpecRef, string ChangeRef, string Title);
 
     private static readonly Row[] Table =
     [
