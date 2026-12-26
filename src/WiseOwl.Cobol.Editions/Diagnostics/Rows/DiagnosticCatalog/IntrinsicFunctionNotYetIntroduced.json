@@ -9,5 +9,23 @@
     "added is not a word of the earlier one."
   ],
   "citation": "ISO §15; Annex E",
-  "doc": "COBOL1502 — intrinsic function not yet introduced."
+  "doc": "COBOL1502 — intrinsic function not yet introduced.",
+  "arms": [
+    {
+      "name": "FunctionTrimArgument2FormRemoving",
+      "template": [
+        "the FUNCTION TRIM argument-2 form (removing characters other than space) was introduced by ISO/IEC 1989:2023 ",
+        "({cite0}; Annex E.3.3 item 31) — it requires --std 2023 or later (targeting COBOL-{0}); TRIM removed only spaces ",
+        "through 2014"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:15.96",
+          "later": "§2023:15.96",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

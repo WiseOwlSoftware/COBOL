@@ -10,5 +10,22 @@
     "format exclude it."
   ],
   "citation": "ISO §2023:14.9.1.3",
-  "no1985Reason": "No1985Dynamic"
+  "no1985Reason": "No1985Dynamic",
+  "arms": [
+    {
+      "name": "AcceptReceiverReferencesVariableLengthGroup",
+      "template": [
+        "ACCEPT receiver '{0}' references a variable-length group (a DYNAMIC LENGTH item or dynamic-capacity table is ",
+        "subordinate to it) — {rule0}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:14.9.1.2 SR6",
+          "later": "§2023:14.9.1.3 SR6",
+          "y2002": "§2014:14.9.1.2 SR6",
+          "y2014": "§2014:14.9.1.2 SR6"
+        }
+      ]
+    }
+  ]
 }

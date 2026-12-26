@@ -21,5 +21,22 @@
   "doc": [
     "COBOL2049 — §2023:14.9.39.3 SR7: <c>SET condition-name TO FALSE</c> over a condition-name whose",
     "VALUE clause writes no <c>WHEN SET TO FALSE</c> phrase."
+  ],
+  "arms": [
+    {
+      "name": "ValueClauseConditionNameWritesNo",
+      "template": [
+        "SET '{0}' TO FALSE: the VALUE clause of condition-name '{0}' writes no WHEN SET TO FALSE phrase, so there is no ",
+        "literal-4 to place in the conditional variable ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.35.2 SR7",
+          "later": "§2023:14.9.39.3 SR7",
+          "y2002": "§2002:14.8.35.2 SR7",
+          "y2014": "§2014:14.9.35.2 SR7"
+        }
+      ]
+    }
   ]
 }

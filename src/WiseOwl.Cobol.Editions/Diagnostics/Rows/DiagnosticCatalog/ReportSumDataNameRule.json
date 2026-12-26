@@ -42,5 +42,23 @@
     "another report (GR7 c) 2)) are now registered with the engine whose group or GENERATE triggers the addition",
     "(`CobolReport.AddRolled`, `AddGenerateTrigger`), so the report that owns the counter and the report that fires it",
     "may be different. The ids are retired, never reallocated."
+  ],
+  "arms": [
+    {
+      "name": "EntryDataName1SumClause",
+      "template": [
+        "RD '{0}': the entry '{1}' is the data-name-1 of a SUM clause, but the operand of its SOURCE or VALUE clause is not a ",
+        "number a sum counter can add ({rule0} — the value added is that of the operand; GR3 — added by the ADD statement's ",
+        "rules)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.52.3 GR6",
+          "later": "§2023:13.18.54.4 GR6",
+          "y2002": "§2002:13.16.52.3 GR6",
+          "y2014": "§2014:13.18.54.3 GR6"
+        }
+      ]
+    }
   ]
 }

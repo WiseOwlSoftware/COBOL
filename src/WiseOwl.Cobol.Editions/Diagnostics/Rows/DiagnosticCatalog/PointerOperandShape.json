@@ -18,5 +18,328 @@
   "comment": [
     "COBOL0869, COBOL0881 and COBOL1529 are BANDS: one code over a family of neighbouring rules, as COBOL1720 is. The title states the",
     "band, and each site composes the rule it caught."
+  ],
+  "arms": [
+    {
+      "name": "Identifier1ReferenceDataItemDefined",
+      "template": [
+        "ADDRESS OF '{0}': identifier-1 shall reference a data item defined in the file, working-storage, local-storage or ",
+        "linkage section ({rule0}) — the operand names none (an undeclared name, a SCREEN SECTION or REPORT SECTION entry, a ",
+        "constant-name or a special register) or is mis-subscripted ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.11.3 SR1",
+          "later": "§2023:8.4.3.11.3 SR1",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:8.4.2.3",
+          "later": "§2023:8.4.2.3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "OperandRecordCouldNotPlacedAddressable",
+      "template": "ADDRESS OF '{0}': the operand's record could not be placed on addressable cell storage ({1}; {rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.11",
+          "later": "§2023:8.4.3.11",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "AnnexD922Restricted",
+      "template": [
+        "{0}: {1}. {cite0}: a restricted data-pointer \"shall contain only the predefined address NULL or the address of a data ",
+        "item of the specified type\""
+      ],
+      "citations": [
+        {
+          "y1985": "Annex D.9.2.2",
+          "later": "Annex D.9.2.2",
+          "y2002": "§2002:13.16.58.3 GR15",
+          "y2014": "§2014:13.18.60.3 GR22"
+        }
+      ]
+    },
+    {
+      "name": "Identifier6SendingOperandSetFormat",
+      "template": [
+        "'{0}': identifier-6, the sending operand of SET Format 7, shall be of category data-pointer — the predefined address ",
+        "NULL, a USAGE POINTER data item, a function-identifier or inline method invocation of category data-pointer, or ",
+        "ADDRESS OF an identifier ({1})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "AllocateCharactersRequiresReturningPhraseWithout",
+      "template": [
+        "ALLOCATE CHARACTERS requires the RETURNING phrase ({rule0} — without a based item there is no other way to address ",
+        "the storage)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.3.3 SR2",
+          "later": "§2023:14.9.3.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "IndexNameCannotReceivingOperandData",
+      "template": [
+        "SET '{0}': an index-name cannot be a receiving operand of a data-pointer SET — identifier-9 shall be of category ",
+        "data-pointer ({cite0}). An index-name operand belongs to Format 2, whose receiving operand is index-name-3"
+      ],
+      "citations": [
+        {
+          "y1985": "ISO §2023:14.9.39.2 Format 10, §2023:14.9.39.3 SR23",
+          "later": "ISO §2023:14.9.39.2 Format 10, §2023:14.9.39.3 SR23",
+          "y2002": "ISO §2002:14.8.35.1 Format 9, §2002:14.8.35.2 SR22",
+          "y2014": "ISO §2014:14.9.35.1 Format 10, §2014:14.9.35.2 SR23"
+        }
+      ]
+    },
+    {
+      "name": "UsagePointerDataItem",
+      "template": "'{0}': {1} shall be a USAGE POINTER data item",
+      "citations": []
+    },
+    {
+      "name": "OperandBasedLevel0177Item",
+      "template": [
+        "'{0}': the operand shall be a BASED level-01/77 item ({rule0} / {cite1} — rebasing or allocating a non-BASED item is ",
+        "not ISO COBOL)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.39.3 SR18",
+          "later": "§2023:14.9.39.3 SR18",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:14.9.3.3 SR1",
+          "later": "§2023:14.9.3.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ReceivingOperandSetAddressFunctionUsage",
+      "template": "SET '{0}': the receiving operand of SET … TO ADDRESS OF FUNCTION shall be USAGE FUNCTION-POINTER ({1} / {cite0})",
+      "citations": [
+        {
+          "y1985": "§2014:8.4.2.12.3 GR1",
+          "later": "§2023:8.4.3.12.4 GR1",
+          "y2002": "§2014:8.4.2.12.3 GR1",
+          "y2014": "§2014:8.4.2.12.3 GR1"
+        }
+      ]
+    },
+    {
+      "name": "EntryLiteralAlphanumericNationalLiteralNot",
+      "template": [
+        "SET {0} TO ENTRY {1}: the ENTRY literal shall be an alphanumeric or national literal, not zero-length, naming a ",
+        "program ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.12.2 SR2 / §2002:8.3.1.1.1",
+          "later": "§2023:8.4.3.13.3 SR2 / §2023:8.3.2.2",
+          "y2002": "§2002:8.4.2.12.2 SR2 / §2002:8.3.1.1.1",
+          "y2014": "§2014:8.4.2.13.2 SR2 / §2014:8.3.1.1.1"
+        }
+      ]
+    },
+    {
+      "name": "ReceivingOperandUsageProgramPointer",
+      "template": "SET '{0}': the receiving operand of {1} shall be USAGE PROGRAM-POINTER ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:14.8.35.1 Format 8 / §2002:14.8.35.2 SR20",
+          "later": "§2023:14.9.39.2 Format 9 / §2023:14.9.39.3 SR21",
+          "y2002": "§2002:14.8.35.1 Format 8 / §2002:14.8.35.2 SR20",
+          "y2014": "§2014:14.9.35.1 Format 9 / §2014:14.9.35.2 SR21"
+        }
+      ]
+    },
+    {
+      "name": "IndexNameCannotSetOperandCategory",
+      "template": [
+        "SET '{0}': an index-name cannot be the {1} of a {2} SET — that operand shall be of category {2} ({3}). An index-name ",
+        "operand belongs to Format 1, whose receiver is a data item of class index or an integer data item ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.23.3 SR2",
+          "later": "§2023:14.9.39.3 SR1",
+          "y2002": "§2002:14.8.35.2 SR1",
+          "y2014": "§2014:14.9.35.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "SelfSuperObjectReferencesNotData",
+      "template": [
+        "SET {0} TO {1}: SELF and SUPER are object references, not data pointers ({rule0} — the sender of a data-pointer SET ",
+        "is NULL or another pointer; SELF and SUPER belong to Format 5, the object-reference assignment)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.39.2 Format 7",
+          "later": "§2023:14.9.39.2 Format 7",
+          "y2002": "§2002:14.8.35.1 Format 7",
+          "y2014": "§2014:14.9.35.1 Format 7"
+        }
+      ]
+    },
+    {
+      "name": "ReceivingOperandDataPointerSetCategory",
+      "template": "SET '{0}': the receiving operand of a data-pointer SET shall be of category data-pointer ({cite0})",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.23.2, whose SET statement has no data-pointer format",
+          "later": "ISO §2023:14.9.39.2 Format 7, §2023:14.9.39.3 SR17",
+          "y2002": "ISO §2002:14.8.35.1 Format 7, §2002:14.8.35.2 SR17",
+          "y2014": "ISO §2014:14.9.35.1 Format 7, §2014:14.9.35.2 SR17"
+        }
+      ]
+    },
+    {
+      "name": "Identifier6CategoryDataPointerData",
+      "template": [
+        "SET {0} TO {1}: identifier-6 shall be of category data-pointer — a data-pointer sender is the predefined address ",
+        "NULL, another USAGE POINTER item, a function-identifier or inline method invocation of category data-pointer, or ",
+        "ADDRESS OF an identifier, never a literal or an arithmetic expression ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.23.2, whose SET statement has no data-pointer format",
+          "later": "ISO §2023:14.9.39.2 Format 7, §2023:14.9.39.3 SR17",
+          "y2002": "ISO §2002:14.8.35.1 Format 7, §2002:14.8.35.2 SR17",
+          "y2014": "ISO §2014:14.9.35.1 Format 7, §2014:14.9.35.2 SR17"
+        }
+      ]
+    },
+    {
+      "name": "DataPointerSenderPredefinedAddressNull",
+      "template": [
+        "SET {0} TO '{1}': a data-pointer sender shall be the predefined address NULL, another USAGE POINTER item, a ",
+        "function-identifier or inline method invocation of category data-pointer, or ADDRESS OF an identifier ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.39 Format 7",
+          "later": "§2023:14.9.39 Format 7",
+          "y2002": "§2002:14.8.35 Format 7",
+          "y2014": "§2014:14.9.35 Format 7"
+        }
+      ]
+    },
+    {
+      "name": "MessageTagSetNamesExactlyOne",
+      "template": [
+        "SET {0} TO {1}: a message-tag SET names exactly one receiving data-name-4 ({rule0} prints no repetition of the ",
+        "receiving operand)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.39.2 Format 17",
+          "later": "§2023:14.9.39.2 Format 17",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ReceivingOperandMessageTagSetMessage",
+      "template": [
+        "SET '{0}': the receiving operand of a message-tag SET shall be a message-tag data item ({rule0} — \"Data-name-4 and ",
+        "data-name-5 shall be message-tag data items\")"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.39.3 SR35",
+          "later": "§2023:14.9.39.3 SR35",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "DataName5MessageTagData",
+      "template": [
+        "SET {0} TO {1}: data-name-5 shall be a message-tag data item — the sender of a message-tag SET is NULL or another ",
+        "message-tag item, never a literal or an arithmetic expression ({rule0}, {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.39.2 Format 17",
+          "later": "§2023:14.9.39.2 Format 17",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:14.9.39.3 SR35",
+          "later": "§2023:14.9.39.3 SR35",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "DataName5MessageTagDataItem",
+      "template": [
+        "SET {0} TO '{1}': data-name-5 shall be a message-tag data item or NULL ({rule0} — \"Data-name-4 and data-name-5 shall ",
+        "be message-tag data items\")"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.39.3 SR35",
+          "later": "§2023:14.9.39.3 SR35",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SelfSuperObjectReferencesNotSender",
+      "template": [
+        "SET {0} TO {1}: SELF and SUPER are object references, not {2} ({3} — the sender of a {4} SET is NULL, another {4}, or ",
+        "{5}; SELF and SUPER belong to Format 5, the object-reference assignment)"
+      ],
+      "citations": []
+    },
+    {
+      "name": "ReceivingOperandSetUsage",
+      "template": "SET '{0}': the receiving operand of a {1} SET shall be USAGE {2} ({3})",
+      "citations": []
+    },
+    {
+      "name": "CategorySenderNullAnotherUsageItem",
+      "template": [
+        "SET {0} TO {1}: {2} shall be of category {3} — a {3} sender is NULL, another USAGE {4} item, a function-identifier or ",
+        "inline method invocation of category {3}, or {5}, never a literal or an arithmetic expression ({6}, {7})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SenderNullAnotherUsageItemFunction",
+      "template": [
+        "SET {0} TO '{1}': a {2} sender shall be NULL, another USAGE {3} item, a function-identifier or inline method ",
+        "invocation of category {2}, or {4} ({5} / {6})"
+      ],
+      "citations": []
+    }
   ]
 }

@@ -16,5 +16,23 @@
     "§2023:13.18.54.3 SR9 makes every SUM there not preceded by FUNCTION the SUM clause, even when the REPOSITORY",
     "declares the intrinsic, so `SOURCE WA + SUM(WB WC)` writes the clause where no clause can stand. COBOL 2002 has no such rule",
     "(§2002:12.2.7.3 GR13), so there the same source is the keyword-omitted function and compiles."
+  ],
+  "arms": [
+    {
+      "name": "WrittenFunctionCallWithoutWordFunction",
+      "template": [
+        "'{0}' is written as a function call without the word FUNCTION, and within a report description entry a SUM not ",
+        "preceded by FUNCTION is the SUM clause even when the REPOSITORY declares the intrinsic ({rule0}) — write 'FUNCTION ",
+        "{0}'."
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.54.2 SR9",
+          "later": "§2023:13.18.54.3 SR9",
+          "y2002": "§2014:13.18.54.2 SR9",
+          "y2014": "§2014:13.18.54.2 SR9"
+        }
+      ]
+    }
   ]
 }

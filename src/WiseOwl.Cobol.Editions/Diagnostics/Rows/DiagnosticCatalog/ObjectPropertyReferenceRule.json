@@ -11,5 +11,37 @@
   ],
   "citation": "ISO §2023:8.4.3.9.3 SR1, SR2, SR3, SR4 / §2023:8.4.3.9.2",
   "no1985Reason": "No1985Oo",
-  "doc": "COBOL0843 — object property reference rule."
+  "doc": "COBOL0843 — object property reference rule.",
+  "arms": [
+    {
+      "name": "ObjectPropertyReferenceReceivingOperandClass",
+      "template": [
+        "the object-property reference {0} is a RECEIVING operand but the class has no SET property method ({rule0} — WITH NO ",
+        "SET, or no accessor defined)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.9.3 SR4",
+          "later": "§2023:8.4.3.9.3 SR4",
+          "y2002": "§2002:8.4.2.9.2 SR4",
+          "y2014": "§2014:8.4.2.9.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "ObjectPropertyReferenceSendingOperandClass",
+      "template": [
+        "the object-property reference '{0}' OF '{1}' is a SENDING operand but the class has no GET property method ({rule0} — ",
+        "WITH NO GET, or no accessor defined)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.9.3 SR3",
+          "later": "§2023:8.4.3.9.3 SR3",
+          "y2002": "§2002:8.4.2.9.2 SR3",
+          "y2014": "§2014:8.4.2.9.2 SR3"
+        }
+      ]
+    }
+  ]
 }

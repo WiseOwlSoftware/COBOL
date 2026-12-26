@@ -15,5 +15,22 @@
     "specified.\"</i> A prototype or intrinsic reference may omit an empty list; a function-pointer reference may",
     "not, because the bare name is the reference to the POINTER itself (what SET and a pointer comparison",
     "read)."
+  ],
+  "arms": [
+    {
+      "name": "FunctionPointerFunctionIdentifierWriteArgument",
+      "template": [
+        "{0}: '{1}' is a function-pointer, so the function-identifier shall write its argument list in parentheses — '(' ')' ",
+        "for none ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:8.4.2.2.2 SR5",
+          "later": "§2023:8.4.3.2.3 SR5",
+          "y2002": "§2014:8.4.2.2.2 SR5",
+          "y2014": "§2014:8.4.2.2.2 SR5"
+        }
+      ]
+    }
   ]
 }

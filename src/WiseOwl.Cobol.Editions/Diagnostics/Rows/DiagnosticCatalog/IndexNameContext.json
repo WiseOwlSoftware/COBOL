@@ -74,6 +74,48 @@
           "y2014": "§2014:8.4.2.1.1"
         }
       ]
+    },
+    {
+      "name": "AcceptReceiverIndexNameIndexName",
+      "template": [
+        "ACCEPT receiver '{0}' is an index-name — an index-name is not an identifier ({rule0}) and ACCEPT is not among the ",
+        "contexts that may reference one ({cite1}); SET a data item to it first ({cite2})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.8.3 SR13",
+          "later": "§2023:8.4.3.1.2",
+          "y2002": "§2002:8.4.2.1.1",
+          "y2014": "§2014:8.4.2.1.1"
+        },
+        {
+          "y1985": "the formats of the 1985 standard",
+          "later": "§2023:13.18.38.3 SR7",
+          "y2002": "§2002:13.16.36.2 SR7",
+          "y2014": "§2014:13.18.38.2 SR7"
+        },
+        {
+          "y1985": "§1985:VI.6.23.1",
+          "later": "§2023:14.9.39",
+          "y2002": "§2002:14.8.35",
+          "y2014": "§2014:14.9.35"
+        }
+      ]
+    },
+    {
+      "name": "InspectIdentifier1IndexNameNot",
+      "template": [
+        "INSPECT identifier-1 is the index-name '{0}', which is not an identifier ({rule0}); {1} as a subscript, in ",
+        "PERFORM/SEARCH VARYING, in SET, or in a relation condition"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.8.3 SR13",
+          "later": "§2023:8.4.3.1.2",
+          "y2002": "§2002:8.4.2.1.1",
+          "y2014": "§2014:8.4.2.1.1"
+        }
+      ]
     }
   ]
 }

@@ -10,5 +10,97 @@
   ],
   "citation": "ISO §2023:14.9.39.3 (SET Format 17); §2023:8.5.2.2; §2023:8.4.3.8.3 SR1",
   "no1985Reason": "No1985Oo",
-  "doc": "COBOL0867 — object reference assignment not conforming."
+  "doc": "COBOL0867 — object reference assignment not conforming.",
+  "arms": [
+    {
+      "name": "SuperNotSendingOperandObjectReference",
+      "template": "SET {0} TO {1}: SUPER shall not be the sending operand of an object-reference SET ({rule0} SR9)",
+      "citations": [
+        {
+          "y1985": "§2002:14.8.35.2",
+          "later": "§2023:14.9.39.3",
+          "y2002": "§2002:14.8.35.2",
+          "y2014": "§2014:14.9.35.2"
+        }
+      ]
+    },
+    {
+      "name": "ReceivingOperandObjectReferenceSetUsage",
+      "template": "SET '{0}': the receiving operand of an object-reference SET shall be a USAGE OBJECT REFERENCE data item ({rule0} SR8)",
+      "citations": [
+        {
+          "y1985": "§2002:14.8.35.2",
+          "later": "§2023:14.9.39.3",
+          "y2002": "§2002:14.8.35.2",
+          "y2014": "§2014:14.9.35.2"
+        }
+      ]
+    },
+    {
+      "name": "SelfDefinedOnlyWithinMethodDefinition",
+      "template": "SET {0} TO SELF: SELF is defined only within a method definition ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.8.3 SR1",
+          "later": "§2023:8.4.3.8.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SetSelf",
+      "template": "SET '{0}' TO SELF: {1}",
+      "citations": []
+    },
+    {
+      "name": "Identifier4ObjectReferenceSendingOperand",
+      "template": [
+        "SET {0} TO {1}: identifier-4 shall be an object reference — the sending operand of an object-reference SET is an ",
+        "object-reference data item, a function-identifier or inline method invocation of class object, {2}, NULL or SELF, ",
+        "never a literal or an arithmetic expression ({rule0}, {cite1} SR9)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.35.1 Format 5",
+          "later": "§2023:14.9.39.2 Format 5",
+          "y2002": "§2002:14.8.35.1 Format 5",
+          "y2014": "§2014:14.9.35.1 Format 5"
+        },
+        {
+          "y1985": "§2002:14.8.35.2",
+          "later": "§2023:14.9.39.3",
+          "y2002": "§2002:14.8.35.2",
+          "y2014": "§2014:14.9.35.2"
+        }
+      ]
+    },
+    {
+      "name": "SendsFactoryObjectClass",
+      "template": "SET '{0}' TO {1}: {2} sends the FACTORY OBJECT of class '{3}' ({rule0}), and {4}",
+      "citations": [
+        {
+          "y1985": "§2002:14.8.35.3 GR9",
+          "later": "§2023:14.9.39.4 GR10",
+          "y2002": "§2002:14.8.35.3 GR9",
+          "y2014": "§2014:14.9.35.3 GR10"
+        }
+      ]
+    },
+    {
+      "name": "SendingOperandObjectReferenceDataItem",
+      "template": [
+        "SET {0} TO '{1}': the sending operand shall be an object-reference data item, a function-identifier or inline method ",
+        "invocation of class object, NULL, SELF, or a class-name ({rule0} SR9/SR12/SR13)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.35.2",
+          "later": "§2023:14.9.39.3",
+          "y2002": "§2002:14.8.35.2",
+          "y2014": "§2014:14.9.35.2"
+        }
+      ]
+    }
+  ]
 }

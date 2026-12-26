@@ -9,5 +9,37 @@
   ],
   "citation": "ISO §2023:14.8.2; §2023:14.8.3.3; §2023:9.3.6; §2023:14.9.23",
   "no1985Reason": "No1985Oo",
-  "doc": "COBOL0828 — invoke argument not conforming."
+  "doc": "COBOL0828 — invoke argument not conforming.",
+  "arms": [
+    {
+      "name": "UsingArgumentFormalParameterMethodCorrespondence",
+      "template": [
+        "{0} \"{1}\": {2} USING argument(s) for {3} formal parameter(s) of the method ({4}; {cite0} — correspondence is ",
+        "positional){5}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.22.3 GR3",
+          "later": "§2023:14.9.23.4 GR3",
+          "y2002": "§2002:14.8.22.3 GR3",
+          "y2014": "§2014:14.9.22.3 GR3"
+        }
+      ]
+    },
+    {
+      "name": "MethodDeclaresNoReturningItemNothing",
+      "template": "{0} \"{1}\" RETURNING: the method declares no RETURNING item ({2} / {3} — nothing to deliver)",
+      "citations": []
+    },
+    {
+      "name": "MethodDeclaresReturningItemInvokeMust",
+      "template": "INVOKE \"{0}\": the method declares a RETURNING item ('{1}') — the INVOKE must specify RETURNING to receive it ({2})",
+      "citations": []
+    },
+    {
+      "name": "ReturningItemConformance",
+      "template": "INVOKE \"{0}\" RETURNING '{1}': {2} ({3} returning-item conformance)",
+      "citations": []
+    }
+  ]
 }

@@ -82,6 +82,255 @@
           "y2014": "§2014:14.9.45.1"
         }
       ]
+    },
+    {
+      "name": "EveryMultiplyFormatPrintsIdentifier1",
+      "template": "MULTIPLY with no multiplicand: every MULTIPLY format prints identifier-1 or literal-1 after the verb ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.20.2",
+          "later": "§2023:14.9.26.2",
+          "y2002": "§2002:14.8.25.1",
+          "y2014": "§2014:14.9.25.1"
+        }
+      ]
+    },
+    {
+      "name": "EveryDivideFormatPrintsIdentifier1",
+      "template": "DIVIDE: every DIVIDE format prints identifier-1 or literal-1 followed by an INTO or a BY phrase ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.11.2",
+          "later": "§2023:14.9.12.2",
+          "y2002": "§2002:14.8.11.1",
+          "y2014": "§2014:14.9.11.1"
+        }
+      ]
+    },
+    {
+      "name": "BothComputeFormatsPrintArithmeticBoolean",
+      "template": "COMPUTE with no expression after '=': both COMPUTE formats print an arithmetic or a boolean expression ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.8.2",
+          "later": "§2023:14.9.8.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "CallUsingReferenceNeitherIdentifierNor",
+      "template": "CALL USING BY REFERENCE with neither an identifier nor OMITTED ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.4.2",
+          "later": "§2023:14.9.4.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "EveryCallFormatNamesProgramActivate",
+      "template": [
+        "CALL with neither a program identifier or literal nor a program-prototype-name: every CALL format names the program ",
+        "to activate ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.4.2",
+          "later": "§2023:14.9.4.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "StatementMatchesNoAddFormat",
+      "template": "ADD: the statement matches no ADD format ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.2.2",
+          "later": "§2023:14.9.2.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "StatementMatchesNoSubtractFormat",
+      "template": "SUBTRACT: the statement matches no SUBTRACT format ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.44.2",
+          "later": "§2023:14.9.44.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "GeneralFormatPrintsExactlyTwoGroup",
+      "template": "{0} CORRESPONDING: its general format prints exactly two group operands, the sending group and the receiving group",
+      "citations": []
+    },
+    {
+      "name": "TallyingPhrasePrintsOnlyCharactersAll",
+      "template": "INSPECT TALLYING FOR {0}: the tallying-phrase of {rule0} prints only CHARACTERS, ALL and LEADING",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.18.2 Format 1",
+          "later": "§2023:14.9.22.2",
+          "y2002": "§2002:14.8.21.1",
+          "y2014": "§2014:14.9.21.1"
+        }
+      ]
+    },
+    {
+      "name": "ReplacingPhrasePrintsOnlyCharactersAll",
+      "template": "INSPECT REPLACING TRAILING: the replacing-phrase of {rule0} prints only CHARACTERS, ALL, LEADING and FIRST",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.18.2 Format 2",
+          "later": "§2023:14.9.22.2",
+          "y2002": "§2002:14.8.21.1",
+          "y2014": "§2014:14.9.21.1"
+        }
+      ]
+    },
+    {
+      "name": "Format1PrintsOneSendingOperand",
+      "template": "MOVE '{0}': Format 1 prints one sending operand and TO identifier-2 … ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.18.2",
+          "later": "§2023:14.9.25.2",
+          "y2002": "§2002:14.8.24.1",
+          "y2014": "§2014:14.9.24.1"
+        }
+      ]
+    },
+    {
+      "name": "SetUpDownNoReceivingOperand",
+      "template": "SET UP BY / DOWN BY with no receiving operand ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.39.2",
+          "later": "§2023:14.9.39.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ScreenFormatAcceptPrintsNoFrom",
+      "template": "ACCEPT '{0}' FROM {1}: the screen format of ACCEPT prints no FROM phrase ({2} Format 3)",
+      "citations": []
+    },
+    {
+      "name": "ScreenFormatDisplayPrintsOneOperand",
+      "template": [
+        "DISPLAY '{0}': the screen format of DISPLAY prints one operand, screen-name-1, with no UPON and no NO ADVANCING ",
+        "phrase, and this statement also writes '{1}' ({2} Format 2)"
+      ],
+      "citations": []
+    },
+    {
+      "name": "PhraseWrittenTwiceAtPhraseHolds",
+      "template": [
+        "{0}, {1}: the {2} phrase is written twice. The AT phrase holds the LINE phrase and the COLUMN phrase once each, in ",
+        "either order ({3}; {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:5.1.5.3",
+          "later": "§2023:5.2.6.4",
+          "y2002": "§2002:5.1.5.3",
+          "y2014": "§2014:5.2.5.3"
+        }
+      ]
+    },
+    {
+      "name": "PhraseWrittenColumnCol",
+      "template": "{0}, {1}: the phrase is written COLUMN or COL ({2})",
+      "citations": []
+    },
+    {
+      "name": "MnemonicNameWritesLineLinesOnly",
+      "template": [
+        "WRITE ADVANCING {0} {1}: '{2}' is a mnemonic-name, and {rule0} writes LINE or LINES only after the count alternative ",
+        "{{ identifier-2 | integer-1 }} — the other alternative is {{ mnemonic-name-1 | PAGE }} with no such word. Remove ",
+        "'{3}'."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VII.4.7.2",
+          "later": "§2023:14.9.51.2 Format 1",
+          "y2002": "§2002:14.8.47.1 Format 1",
+          "y2014": "§2014:14.9.47.1 Format 1"
+        }
+      ]
+    },
+    {
+      "name": "SetAddressFunctionNoReceivingOperand",
+      "template": "SET TO ADDRESS OF FUNCTION with no receiving operand ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.39.2",
+          "later": "§2023:14.9.39.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SetEntryNoReceivingOperand",
+      "template": "SET TO ENTRY with no receiving operand ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.39.2",
+          "later": "§2023:14.9.39.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SetAddressProgramNoReceivingOperand",
+      "template": "SET TO ADDRESS OF PROGRAM with no receiving operand ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.39.2",
+          "later": "§2023:14.9.39.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "EachAlterEntryProcedureName1",
+      "template": "ALTER '{0}': each ALTER entry is procedure-name-1 TO [PROCEED TO] procedure-name-2 ({cite0})",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.7.2",
+          "later": "§1985:VI.6.7.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "StatementMatchesNoSetFormat",
+      "template": "SET '{0}': the statement matches no SET format ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.39.2",
+          "later": "§2023:14.9.39.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
     }
   ]
 }

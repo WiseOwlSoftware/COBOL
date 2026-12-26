@@ -22,5 +22,12 @@
     "ONE code per rule FAMILY, message-differentiated, the COBOL1720 shape: 1760 answers \"is this word a",
     "declared program-prototype-name?\" for every reference site (CALL Format 2, CANCEL), 1761 screens the",
     "DECLARATION itself (§2023:12.3.8.3's ALL-SPECIFIERS rules 1 and 2, restricted to the program-specifier)."
+  ],
+  "arms": [
+    {
+      "name": "NotProgramPrototype",
+      "template": "{0} {1}: '{1}' is not a program prototype — {2}{3}",
+      "citations": []
+    }
   ]
 }

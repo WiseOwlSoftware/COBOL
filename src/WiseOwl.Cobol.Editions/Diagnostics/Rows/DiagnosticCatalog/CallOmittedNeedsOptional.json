@@ -8,5 +8,12 @@
     "specified for the corresponding formal parameter in the procedure division header.\""
   ],
   "citation": "ISO §2023:14.9.4.3 SR24",
-  "no1985Reason": "No1985Arguments"
+  "no1985Reason": "No1985Arguments",
+  "arms": [
+    {
+      "name": "CorrespondingFormalParameterNotDeclaredOptional",
+      "template": "CALL USING OMITTED at argument {0}: the corresponding formal parameter '{1}' is not declared OPTIONAL ({2})",
+      "citations": []
+    }
+  ]
 }

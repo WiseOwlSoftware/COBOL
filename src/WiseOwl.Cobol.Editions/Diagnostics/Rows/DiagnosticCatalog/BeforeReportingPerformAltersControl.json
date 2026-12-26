@@ -18,5 +18,31 @@
     "procedure and does not say whether a performed statement counts (§1985:XIII.4.9.3 SR3 names the range of a PERFORM for",
     "GENERATE, INITIATE and TERMINATE; SR4 does not), so this is a warning, never a refusal (docs/CONFORMANCE.md",
     "D-RW-PERFORMED-CONTROL-STORE): the store changes the value the control break test compares."
+  ],
+  "arms": [
+    {
+      "name": "NextGenerateStatementTestsChangedValue",
+      "template": [
+        "the performed range changes the control data item '{0}' (paragraph '{1}'), and the PERFORM is in USE BEFORE REPORTING ",
+        "declarative section '{2}': the next GENERATE statement tests the changed value for a control break. The standard ",
+        "forbids the procedure to alter the item and does not say whether a performed statement counts; written in the section ",
+        "itself the store is refused — \"A USE BEFORE REPORTING procedure {cite0} not alter the value of any control data item\" ",
+        "({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "must",
+          "later": "shall",
+          "y2002": "shall",
+          "y2014": "shall"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:14.9.49.3 SR11",
+          "y2002": "§2002:14.8.45.2 SR11",
+          "y2014": "§2014:14.9.45.2 SR11"
+        }
+      ]
+    }
   ]
 }

@@ -32,7 +32,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBindContex
         add.CORRESPONDING() is not null || add.CORR() is not null
             ? Bind(CorrVerb.Add, add.sendingIdentifier(), add.receivingIdentifier(), host.Resultant.RoundingOf(add.roundedPhrase()),
                 add.roundedPhrase() is not null, host.Statements.BindSizeError(add.conditionalPhrases()))
-            : BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "ADD: the statement matches no ADD format (ISO §2023:14.9.2.2)");
+            : BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.StatementMatchesNoAddFormat);
 
     /// <summary>Bind <c>SUBTRACT {CORRESPONDING|CORR} id-4 FROM id-5 [ROUNDED] [ON SIZE ERROR …] [END-SUBTRACT]</c>
     /// (ISO §2023:14.9.44.2 Format 3; SR5 — CORR ≡ CORRESPONDING).</summary>
@@ -40,7 +40,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBindContex
         sub.CORRESPONDING() is not null || sub.CORR() is not null
             ? Bind(CorrVerb.Subtract, sub.sendingIdentifier(), sub.receivingIdentifier(), host.Resultant.RoundingOf(sub.roundedPhrase()),
                 sub.roundedPhrase() is not null, host.Statements.BindSizeError(sub.conditionalPhrases()))
-            : BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "SUBTRACT: the statement matches no SUBTRACT format (ISO §2023:14.9.44.2)");
+            : BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.StatementMatchesNoSubtractFormat);
 
     /// <summary>
     /// Bind a CORRESPONDING statement (ISO §2023:14.7.6): resolve both group operands ONCE, hoist their anchors (item
@@ -75,8 +75,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBindContex
         };
         string verbName = rule.Verb;
         if (sending is null || receiving is null)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, $"{verbName} CORRESPONDING: its general format prints exactly two group "
-                + "operands, the sending group and the receiving group");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.GeneralFormatPrintsExactlyTwoGroup, verbName);
         // ⛔ WHEN THE GROUP OPERANDS ARE IDENTIFIED IS AN EDITION RULE, AND A VERB RULE BELOW 2002.
         // §1985:VI.6.19.4 GR1 makes MOVE CORRESPONDING "the same as if the user had referred to each pair of
         // corresponding identifiers in separate MOVE statements", and GR2 evaluates "Any length evaluation or subscripting

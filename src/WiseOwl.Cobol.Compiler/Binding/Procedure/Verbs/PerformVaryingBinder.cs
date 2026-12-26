@@ -204,14 +204,11 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBindConte
             : functionIdentifier ? (VaryingOperandKind.Identifier, null) : Classify(e);
         if (!Admits(slot, kind) && e is not BoundExprError)
         {
-            ctx.Edition.Error(DiagnosticCatalog.PerformVaryingOperandShape,
-                $"'{text}' is not one of the operands {ctx.Edition.Edition.CiteRule("§1985:VI.6.21.2", "§2023:14.9.28.2", y2002: "§2002:14.8.27.1", y2014: "§2014:14.9.27.1")}'s varying-phrase prints in this slot — "
-                + (slot is VaryingSlot.By
+            ctx.Edition.Error(DiagnosticArms.PerformVaryingOperandShape.NotOneOperandsVaryingPhrasePrints, text, slot is VaryingSlot.By
                     ? "the BY phrase's brace group is { identifier-4 | literal-2 }"
-                    : "the FROM phrase's brace group is { identifier-3 | index-name-2 | literal-1 }")
-                + (kind is VaryingOperandKind.IndexName
+                    : "the FROM phrase's brace group is { identifier-3 | index-name-2 | literal-1 }", kind is VaryingOperandKind.IndexName
                     ? ". An index-name is not admitted here; SET a data item to the index's occurrence number and write that"
-                    : ". An arithmetic expression is not admitted here; compute it into a data item first"));
+                    : ". An arithmetic expression is not admitted here; compute it into a data item first");
             kind = VaryingOperandKind.Invalid;
         }
         // The §2023:5.5 SR2 integer test reads the function value through its OPERAND twin, so the LENGTH sum is the integer function
@@ -322,10 +319,8 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBindConte
             using var atOperand = ctx.Edition.At(operand.Written);
             int number = int.Parse(space < 0 ? rule[2..] : rule[2..space], System.Globalization.CultureInfo.InvariantCulture);
             string earlier = $"SR{number + 1}{(space < 0 ? "" : rule[space..])}";
-            ctx.Edition.Error(DiagnosticCatalog.PerformVaryingOperandRule,
-                $"the PERFORM VARYING {phrase} operand '{operand.Text}' violates "
-                + ctx.Edition.Edition.CiteRule($"§1985:VI.6.21.3 {rule1985}: \"{quoted1985}\"", $"§2023:14.9.28.3 {rule}: \"{quoted}\"",
-                    $"§2002:14.8.27.2 {earlier}: \"{quoted}\"", $"§2014:14.9.27.2 {earlier}: \"{quoted}\""));
+            ctx.Edition.Error(DiagnosticArms.PerformVaryingOperandRule.PerformVaryingOperandViolates, phrase, operand.Text, rule1985,
+                quoted1985, rule, quoted, earlier);
         }
     }
 }

@@ -19,5 +19,24 @@
     "syntactically-distinguishable violation, and a reserved phrase word in an argument slot of a function",
     "that takes no phrase is exactly that. Generic to every catalogued function — reported at the ONE arm,",
     "never per function."
+  ],
+  "arms": [
+    {
+      "name": "ReservedWordWrittenArgumentNot",
+      "template": "the reserved word '{0}' is written as an argument, which it is not ({rule0}){1}",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:8.4.3.2.3 SR8",
+          "y2002": "§2002:8.4.2.2.2 SR6",
+          "y2014": "§2014:8.4.2.2.2 SR8"
+        }
+      ]
+    },
+    {
+      "name": "LiteralNotFormIntrinsicArgumentPosition",
+      "template": "the literal '{0}' is not a form this intrinsic-argument position admits ({1})",
+      "citations": []
+    }
   ]
 }

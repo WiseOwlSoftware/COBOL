@@ -20,5 +20,22 @@
     "It is one region predicate beside its siblings in <c>ExceptionPerformBinder.CheckCrossStatementBans</c>.",
     "<para>An EXIT PERFORM is NOT a transfer out and stays admitted: GR16's own third sentence sends it to \"an",
     "implicit CONTINUE statement following the END-PERFORM\".</para>"
+  ],
+  "arms": [
+    {
+      "name": "TransfersControlOutPerformStatementWritten",
+      "template": [
+        "'{0}' transfers control out of the PERFORM statement, and it is written in the FINALLY phrase ",
+        "(imperative-statement-5) of an exception-checking PERFORM ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.28.4 GR16",
+          "later": "§2023:14.9.28.4 GR16",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

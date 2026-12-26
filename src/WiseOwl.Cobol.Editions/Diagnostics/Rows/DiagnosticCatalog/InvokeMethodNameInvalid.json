@@ -14,5 +14,57 @@
     "has no INVOKE and its CALL names a program, not a method), so there is no 1985 rule to cite; the statement begins in ",
     "COBOL-2002."
   ],
-  "doc": "COBOL0823 — the method name or target of an INVOKE."
+  "doc": "COBOL0823 — the method name or target of an INVOKE.",
+  "arms": [
+    {
+      "name": "Literal1MethodNameClassAlphanumeric",
+      "template": "INVOKE: literal-1 (the method name) shall be of class alphanumeric or national (ISO {cite0})",
+      "citations": [
+        {
+          "y1985": "§2002:14.8.22.2 SR2",
+          "later": "§2023:14.9.23.3 SR2",
+          "y2002": "§2002:14.8.22.2 SR2",
+          "y2014": "§2014:14.9.22.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "Literal1NotZeroLengthLiteral",
+      "template": "INVOKE: literal-1 shall not be a zero-length literal ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:8.3.1.2.1.2 SR1",
+          "later": "§2023:14.9.23.3 SR2",
+          "y2002": "§2002:8.3.1.2.1.2 SR1",
+          "y2014": "§2014:14.9.22.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "Invoke",
+      "template": "INVOKE: {0}",
+      "citations": []
+    },
+    {
+      "name": "NeitherResolvableDataItemNorClass",
+      "template": [
+        "INVOKE: '{0}' is neither a resolvable data item nor a class this source element may reference ({rule0} — identifier-1 ",
+        "or class-name-1; {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.22.1",
+          "later": "§2023:14.9.23.2",
+          "y2002": "§2002:14.8.22.1",
+          "y2014": "§2014:14.9.22.1"
+        },
+        {
+          "y1985": "§2002:8.4.5.3",
+          "later": "§2023:8.4.6.4",
+          "y2002": "§2002:8.4.5.3",
+          "y2014": "§2014:8.4.5.3"
+        }
+      ]
+    }
+  ]
 }

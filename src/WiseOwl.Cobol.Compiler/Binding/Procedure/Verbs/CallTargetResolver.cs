@@ -131,17 +131,16 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
                         SourceElementKind.FunctionPrototype => "function prototype definition",
                         _ => "function definition",
                     };
-                    return Refused(BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallAsNestedContext,
-                        $"CALL AS NESTED inside a {noun}: the NESTED phrase may be specified only in a program "
-                        + $"definition ({CallSyntaxRules.Rule(ctx.Edition.Edition, 13)})"), out refusal);
+                    return Refused(BoundRejected.Report(ctx.Edition,
+                        DiagnosticArms.CallAsNestedContext.NestedPhraseMaySpecifiedOnlyProgram, noun,
+                        CallSyntaxRules.Rule(ctx.Edition.Edition, 13)), out refusal);
                 }
                 // §2023:14.9.4.3 SR15: literal-1 shall be specified, and shall name a COMMON program or a program
                 // directly contained in the calling program.
                 if (literal1 is null)
                 {
-                    return Refused(BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallAsNestedScope,
-                        "CALL AS NESTED: literal-1 shall be specified — the NESTED phrase names a contained or "
-                        + $"COMMON program by its PROGRAM-ID literal, not through an identifier ({CallSyntaxRules.Rule(ctx.Edition.Edition, 15)})"), out refusal);
+                    return Refused(BoundRejected.Report(ctx.Edition, DiagnosticArms.CallAsNestedScope.Literal1SpecifiedNestedPhraseNames,
+                        CallSyntaxRules.Rule(ctx.Edition.Edition, 15)), out refusal);
                 }
             }
         }
@@ -173,9 +172,9 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
                 (callee, calleeCompiledHere) = (sig, true);
             else
             {
-                return Refused(BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallAsNestedScope,
-                    $"CALL AS NESTED \"{nestedName}\": the name shall be a program contained directly within "
-                    + $"the calling program, or a visible common program ({CallSyntaxRules.Rule(ctx.Edition.Edition, 15)})"), out refusal);
+                return Refused(BoundRejected.Report(ctx.Edition,
+                    DiagnosticArms.CallAsNestedScope.NameProgramContainedDirectlyWithinCalling, nestedName,
+                    CallSyntaxRules.Rule(ctx.Edition.Edition, 15)), out refusal);
             }
         }
 
@@ -252,8 +251,7 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
         else if (prototype is null)
             // The bracket may be omitted only in Format 2, where the outer brace then supplies the operand. With
             // neither a target nor a prototype there is nothing to activate.
-            return Refused(BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "CALL with neither a program identifier or literal nor a "
-                + "program-prototype-name: every CALL format names the program to activate (ISO §2023:14.9.4.2)"), out refusal);
+            return Refused(BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.EveryCallFormatNamesProgramActivate), out refusal);
 
         // §2023:14.9.4.4 GR7: "If the NESTED phrase is not specified, program-prototype-name-1 is used to determine
         // the characteristics of the called program." Its externalized name is the program-name whenever
@@ -336,14 +334,11 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
                 && DialectBehaviors.IsActive(DialectBehavior.CallRestrictedPointerSignatureSame, ctx.Edition.DialectLevel)
                 && PrototypeSignatures.Differ(target.Signature, named.Signature))
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallRestrictedProgramPointerSignature,
-                    $"CALL {written} AS {named.Name}: '{written}' is a "
-                    + $"restricted program-pointer declared with program-prototype '{held}', and the signature of "
-                    + $"'{held}' is not the same as the signature of program-prototype-name-1 '{named.Name}' ("
-                    // SR14 is no COBOL-2002 or COBOL-85 rule (the predicate above), so its 2014 text, the first to state it, stands at both;
-                    // the pointer's restriction is COBOL-2002's too.
-                    + ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.4.2 SR14", "§2023:14.9.4.3 SR14") + "; "
-                    + ctx.Edition.Edition.Cite("§2014:13.18.60.3 GR24", "§2023:13.18.60.4 GR25", y2002: "§2002:13.16.58.3 GR17", y2014: "§2014:13.18.60.3 GR24") + ")");
+                // SR14 is no COBOL-2002 or COBOL-85 rule (the predicate above), so its 2014 text, the first to state it, stands at both;
+                // the pointer's restriction is COBOL-2002's too.
+                return BoundRejected.Report(ctx.Edition,
+                    DiagnosticArms.CallRestrictedProgramPointerSignature.RestrictedProgramPointerDeclaredProgramPrototype, written,
+                    named.Name, held);
             }
             return null;
         }
@@ -352,10 +347,8 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
         // class lattice's alphanumeric answer for a strongly-typed group would let that group through, so the
         // screen asks the category reader).
         return OperandTargetRefusal(name) is { } face
-            ? BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallTargetCategory,
-                $"CALL target '{written}' is {face}; "
-                + ctx.Edition.Edition.Choose("§1985:X.5.2.3 SR2 admits an alphanumeric data item whose value can be a program-name",
-                    $"{CallSyntaxRules.Rule(ctx.Edition.Edition, 1)} admits an alphanumeric, national, or program-pointer data item"))
+            ? BoundRejected.Report(ctx.Edition, DiagnosticArms.CallTargetCategory.CallTargetAdmitsAlphanumericNationalProgram, written,
+            face, CallSyntaxRules.Rule(ctx.Edition.Edition, 1))
             : null;
     }
 
@@ -418,13 +411,10 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
         var (name, fault) = literal1.Form(ctx.Edition.Edition.Year);
         string rule = ctx.Edition.Edition.Cite(clause1985, clause.Y2023, y2002: clause.Y2002, y2014: clause.Y2014);
         if (fault == ProgramNameFault.ZeroLength)
-            ctx.Edition.Error(DiagnosticCatalog.CallProgramNameLiteral,
-                $"{verb} with a zero-length literal program name ({EditionInfo.Designated(rule)})");
+            ctx.Edition.Error(DiagnosticArms.CallProgramNameLiteral.ZeroLengthLiteralProgramName, verb, EditionInfo.Designated(rule));
         else if (fault == ProgramNameFault.NotAlphanumericOrNational)
-            ctx.Edition.Error(DiagnosticCatalog.CallProgramNameLiteral,
-                $"{verb} '{literal1.Spelling}': the literal program name "
-                + ctx.Edition.Edition.Choose("must be a nonnumeric literal", "shall be an alphanumeric or national literal")
-                + $" ({EditionInfo.Designated(rule)})");
+            ctx.Edition.Error(DiagnosticArms.CallProgramNameLiteral.LiteralProgramNameAlphanumericNationalLiteral, verb, literal1.Spelling,
+                EditionInfo.Designated(rule));
         return name;
     }
 
@@ -457,8 +447,8 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
         string name = word.GetText();
         string nameWritten = WrittenSource.Of(word);
         if (ctx.Edition.NoteCauseReportedAtEntry(ctx.Symbols.Prototypes.RefusedProgramSpecifier(name))) return null;   // reported at the specifier
-        ctx.Edition.Error(DiagnosticCatalog.ProgramPrototypeUndeclared,
-            $"{verb} {nameWritten}: '{nameWritten}' is not a program prototype — {ctx.Symbols.Prototypes.WhyNoPrototype(name, ctx.Edition.Edition)}{alsoNot}");
+        ctx.Edition.Error(DiagnosticArms.ProgramPrototypeUndeclared.NotProgramPrototype, verb, nameWritten,
+            ctx.Symbols.Prototypes.WhyNoPrototype(name, ctx.Edition.Edition), alsoNot);
         return null;
     }
 

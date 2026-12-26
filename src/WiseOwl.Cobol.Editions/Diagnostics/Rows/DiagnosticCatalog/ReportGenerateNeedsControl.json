@@ -9,5 +9,19 @@
   "comment": [
     "COBOL9501-9507: the report writer's own syntax rules, each its own code (kb/Work PB7366) — a rule the program broke, never",
     "the recognized-but-not-implemented COBOL0899."
+  ],
+  "arms": [
+    {
+      "name": "ReportNameFormRequiresControlClause",
+      "template": "GENERATE {0}: the report-name form requires a CONTROL clause in the report description entry ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.16.3 SR2",
+          "y2002": "§2002:14.8.15.2 SR2",
+          "y2014": "§2014:14.9.15.2 SR2"
+        }
+      ]
+    }
   ]
 }

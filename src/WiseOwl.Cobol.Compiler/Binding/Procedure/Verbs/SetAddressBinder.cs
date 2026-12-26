@@ -33,7 +33,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
         var drefs = SetFormatSelection.Receivers(sfa.setReceivingIdentifier());
         var fai = sfa.functionAddressIdentifier();
         if (drefs.Length < 1)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "SET TO ADDRESS OF FUNCTION with no receiving operand (ISO §2023:14.9.39.2)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.SetAddressFunctionNoReceivingOperand);
         var targets = new List<Place>(drefs.Length);
         foreach (var dref in drefs)
         {
@@ -41,10 +41,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
             if (host.Receiving.ResolveReceivingAtStore(dref) is not { } tp) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
             if (tp.Item.Pic?.Category is not PicCategory.FunctionPointer)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
-                    $"SET '{WrittenSource.Of(dref)}': the receiving operand of SET … TO ADDRESS OF FUNCTION shall be "
-                    + $"USAGE FUNCTION-POINTER ({FunctionPointerSetRule} / "
-                    + $"{ctx.Edition.Edition.CiteFrom2014("§2014:8.4.2.12.3 GR1", "§2023:8.4.3.12.4 GR1")})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.PointerOperandShape.ReceivingOperandSetAddressFunctionUsage,
+                    WrittenSource.Of(dref), FunctionPointerSetRule);
             }
             targets.Add(tp);
         }
@@ -55,11 +53,10 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
         if (ReceiversDisagreeing(targets, ctx.Symbols.Prototypes.FunctionSignatureOf) is { } clash)
         {
             using var atSecond = ctx.Edition.On(clash.B);
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
-                $"SET '{clash.A.Item.DisplayName}' '{clash.B.Item.DisplayName}' TO ADDRESS OF FUNCTION: the receiving "
-                + $"function-pointers are restricted to function-prototypes '{clash.A.Item.Pic?.RestrictedPrototypeName}' "
-                + $"and '{clash.B.Item.Pic?.RestrictedPrototypeName}', which do not have the same signature, so one "
-                + $"sender cannot satisfy both ({FunctionPointerSetRule})");
+            return BoundRejected.Report(ctx.Edition,
+                DiagnosticArms.PrototypePointerSignature.ReceivingFunctionPointersRestrictedFunctionPrototypes, clash.A.Item.DisplayName,
+                clash.B.Item.DisplayName, clash.A.Item.Pic?.RestrictedPrototypeName, clash.B.Item.Pic?.RestrictedPrototypeName,
+                FunctionPointerSetRule);
         }
         // §2023:14.9.39.4 GR14's run-time screen compares the stored address with ONE signature. The receivers agree
         // (the pair test above), so any RESTRICTED receiver states it; with none (every receiver unrestricted), the screen
@@ -81,11 +78,9 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
                 using var atReceiver = ctx.Edition.On(t);
                 string? receiverProto = t.Item.Pic?.RestrictedPrototypeName;
                 if (!PrototypeSignatures.Differ(ctx.Symbols.Prototypes.FunctionSignatureOf(t.Item), operand.Restriction?.Signature)) continue;
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
-                    $"SET '{t.Item.DisplayName}' TO ADDRESS OF FUNCTION {wordWritten}: the receiving function-pointer "
-                    + $"is restricted to function-prototype '{receiverProto}' and the function-address-identifier has "
-                    + $"the characteristics of a function-pointer restricted to '{wordWritten}' ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.12.3 GR3", "§2023:8.4.3.12.4 GR3")}), and "
-                    + $"the two do not have the same signature ({FunctionPointerSetRule})");
+                return BoundRejected.Report(ctx.Edition,
+                    DiagnosticArms.PrototypePointerSignature.ReceivingFunctionPointerRestrictedFunctionPrototype, t.Item.DisplayName,
+                    wordWritten, receiverProto, FunctionPointerSetRule);
             }
         }
         return new BoundSetFunctionAddress(targets, operand, expectedFormals);
@@ -125,7 +120,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
             : se.dataReference() is { } entryRef ? ProgramNameLiteral.Of(host.Literal, entryRef)
             : null;
         if (drefs.Length < 1)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "SET TO ENTRY with no receiving operand (ISO §2023:14.9.39.2)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.SetEntryNoReceivingOperand);
         if (BindProgramAddressTargets(drefs, "SET … TO ENTRY") is not { } targets)
             return BoundRejected.Reported(ctx.Edition);
         // The receiving operands AS WRITTEN — a statement ECHO names them; only the FORM
@@ -138,11 +133,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
             using var atEntry = ctx.Edition.At((Antlr4.Runtime.ParserRuleContext?)se.literal() ?? se.dataReference());
             if (lit.Form(ctx.Edition.Edition.Year).Name is not { } entryName)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
-                    $"SET {written} TO ENTRY {lit.Spelling}: the ENTRY literal shall be an alphanumeric or national "
-                    + "literal, not zero-length, naming a program "
-                    + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.12.2 SR2 / §2002:8.3.1.1.1", "§2023:8.4.3.13.3 SR2 / §2023:8.3.2.2",
-                        y2014: "§2014:8.4.2.13.2 SR2 / §2014:8.3.1.1.1")})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.PointerOperandShape.EntryLiteralAlphanumericNationalLiteralNot,
+                    written, lit.Spelling);
             }
             return RestrictedReceiverRefusesEntry(targets, written, lit.Spelling)
                 ? BoundRejected.Reported(ctx.Edition)
@@ -189,10 +181,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
             if (host.Receiving.ResolveReceivingAtStore(drefs[i]) is not { } tp) return null;   // reported by the receiving chokepoint
             if (tp.Item.Pic?.Category is not PicCategory.ProgramPointer)
             {
-                ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
-                    $"SET '{WrittenSource.Of(drefs[i])}': the receiving operand of {where} shall be USAGE "
-                    + "PROGRAM-POINTER (" + ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 8 / §2002:14.8.35.2 SR20",
-                        "§2023:14.9.39.2 Format 9 / §2023:14.9.39.3 SR21", y2014: "§2014:14.9.35.1 Format 9 / §2014:14.9.35.2 SR21") + ")");
+                ctx.Edition.Error(DiagnosticArms.PointerOperandShape.ReceivingOperandUsageProgramPointer, WrittenSource.Of(drefs[i]),
+                    where);
                 return null;
             }
             targets.Add(tp);
@@ -229,7 +219,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
         // own functionAddressIdentifier rule (setFunctionAddressStatement). Dropping a "last element" here would be
         // silent: the last receiver would simply never be screened or stored.
         if (drefs.Length < 1)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "SET TO ADDRESS OF PROGRAM with no receiving operand (ISO §2023:14.9.39.2)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.SetAddressProgramNoReceivingOperand);
         if (BindProgramAddressTargets(drefs, "SET … TO ADDRESS OF PROGRAM") is not { } targets)
             return BoundRejected.Reported(ctx.Edition);
         // The receiving operands AS WRITTEN — every echo of the statement below names them, and the two
@@ -246,11 +236,9 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
         if (ReceiversDisagreeing(targets, ctx.Symbols.Prototypes.ProgramSignatureOf) is { } clash)
         {
             using var atSecond = ctx.Edition.On(clash.B);
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
-                $"SET '{clash.A.Item.DisplayName}' '{clash.B.Item.DisplayName}' TO ADDRESS OF PROGRAM: the receiving "
-                + $"program-pointers are restricted to program-prototypes '{clash.A.Item.Pic?.RestrictedPrototypeName}' "
-                + $"and '{clash.B.Item.Pic?.RestrictedPrototypeName}', which do not have the same signature, so one "
-                + "sender cannot satisfy both (ISO §2023:14.9.39.3 SR22)");
+            return BoundRejected.Report(ctx.Edition,
+                DiagnosticArms.PrototypePointerSignature.ReceivingProgramPointersRestrictedProgramPrototypes, clash.A.Item.DisplayName,
+                clash.B.Item.DisplayName, clash.A.Item.Pic?.RestrictedPrototypeName, clash.B.Item.Pic?.RestrictedPrototypeName);
         }
 
         if (host.AddressId.BindProgramAddress(pai, $"SET {written} TO") is not { } operand) return BoundRejected.Reported(ctx.Edition);
@@ -267,12 +255,9 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
                             receiverProto, ctx.Symbols.Prototypes.ProgramSignatureOf(t.Item), word, ctx.Symbols.Prototypes.ProgramSignatureOf(operand))
                         is PrototypeSignatures.ProgramPointerStoreFault.None)
                     continue;
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
-                    $"SET '{t.Item.DisplayName}' TO ADDRESS OF PROGRAM {word}: the receiving "
-                    + $"program-pointer is restricted to program-prototype '{receiverProto}' and the "
-                    + $"program-address-identifier has the characteristics of a program-pointer restricted to "
-                    + $"'{word}' (ISO §2023:8.4.3.13.4 GR3), and the two do not have the same signature "
-                    + "(ISO §2023:14.9.39.3 SR22)");
+                return BoundRejected.Report(ctx.Edition,
+                    DiagnosticArms.PrototypePointerSignature.ReceivingProgramPointerRestrictedProgramPrototype, t.Item.DisplayName, word,
+                    receiverProto);
             }
             return new BoundSetEntry(targets, operand.NameLiteral, null);
         }
@@ -311,8 +296,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
                     is PrototypeSignatures.ProgramPointerStoreFault.ReceiverRestricted) is not { } receiver)
             return false;
         using var atReceiver = ctx.Edition.On(receiver);
-        ctx.Edition.Error(DiagnosticCatalog.PrototypePointerSignature,
-            $"{statement}: the receiving program-pointer is restricted to program-prototype '{receiver.Item.Pic!.RestrictedPrototypeName}', and {why}");
+        ctx.Edition.Error(DiagnosticArms.PrototypePointerSignature.ReceivingProgramPointerRestrictedProgramPrototype2, statement,
+            receiver.Item.Pic!.RestrictedPrototypeName, why);
         return true;
     }
 

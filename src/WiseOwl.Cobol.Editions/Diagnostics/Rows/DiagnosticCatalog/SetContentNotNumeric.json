@@ -14,5 +14,31 @@
   ],
   "citation": "ISO §2023:14.9.39.3 SR31",
   "no1985Reason": "No1985SetContent",
-  "comment": "SET statement Format 15 (numeric-content), ISO §2023:14.9.39.3 SR31/SR32"
+  "comment": "SET statement Format 15 (numeric-content), ISO §2023:14.9.39.3 SR31/SR32",
+  "arms": [
+    {
+      "name": "Identifier14ReferenceNumericDataItem",
+      "template": "SET CONTENT OF '{0}' TO {1}: identifier-14 shall reference a numeric data item ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2014:14.9.35.2 SR31",
+          "later": "§2023:14.9.39.3 SR31",
+          "y2002": "§2014:14.9.35.2 SR31",
+          "y2014": "§2014:14.9.35.2 SR31"
+        }
+      ]
+    },
+    {
+      "name": "Identifier14ReferenceNumericDataItem2",
+      "template": "SET CONTENT OF '{0}' TO NEAREST-TO-ZERO: identifier-14 shall reference a numeric data item ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2014:14.9.35.2 SR31",
+          "later": "§2023:14.9.39.3 SR31",
+          "y2002": "§2014:14.9.35.2 SR31",
+          "y2014": "§2014:14.9.35.2 SR31"
+        }
+      ]
+    }
+  ]
 }

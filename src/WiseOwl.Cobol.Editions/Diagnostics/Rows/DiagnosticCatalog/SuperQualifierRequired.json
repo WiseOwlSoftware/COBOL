@@ -13,5 +13,22 @@
     "COBOL8990 — an unqualified SUPER in a method of a class whose INHERITS clause names more than one class",
     "(§2023:8.4.3.8.3 SR5; §2002:8.4.2.8.2 SR5: \"If the INHERITS clause of the containing class definition specifies more",
     "than one class-name, class-name-1 shall be specified\")."
+  ],
+  "arms": [
+    {
+      "name": "IfInheritsClauseContainingClassDefinition",
+      "template": [
+        "{0} SUPER in class '{1}', which INHERITS FROM {2}: if the INHERITS clause of the containing class definition ",
+        "specifies more than one {3}, {4} shall be specified ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.8.2 SR5",
+          "later": "§2023:8.4.3.8.3 SR5",
+          "y2002": "§2002:8.4.2.8.2 SR5",
+          "y2014": "§2014:8.4.2.8.2 SR5"
+        }
+      ]
+    }
   ]
 }

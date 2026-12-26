@@ -19,5 +19,27 @@
     "(sub-rule d)), or what its description names is not specified in the RAISING phrase of the procedure division",
     "header (a) class, b) interface, c) ACTIVE-CLASS).",
     "Split off COBOL0849, which had carried this mandatory rule beside the Annex A.4.10 decline."
+  ],
+  "arms": [
+    {
+      "name": "PredefinedNullReferencesNoObjectObject",
+      "template": [
+        "{0} NULL: the predefined NULL references no object, and the object referenced by identifier-1 is what becomes the ",
+        "exception object in the activating runtime element ({1}; {rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.13.3 GR3b",
+          "later": "§2023:14.9.18.4 GR1b.2",
+          "y2002": "§2002:14.8.13.3 GR3b",
+          "y2014": "§2014:14.9.13.3 GR3b"
+        }
+      ]
+    },
+    {
+      "name": "Identifier1NotUniversalObjectReference",
+      "template": "{0} '{1}': identifier-1 shall not be a UNIVERSAL object reference ({2})",
+      "citations": []
+    }
   ]
 }

@@ -19,5 +19,15 @@
     "subordinate to a control data item. c. A redefinition or renaming of any part of a control data item. In page heading",
     "and page footing report groups, SOURCE clauses and USE statements must not reference control data-names.\" The 2002",
     "and later texts carry no such restriction."
+  ],
+  "arms": [
+    {
+      "name": "StatementUseBeforeReportingDeclarativeSection",
+      "template": [
+        "this statement of USE BEFORE REPORTING declarative section '{0}', which names the {1} report group '{2}' of RD '{3}', ",
+        "references '{4}', which {5} '{6}'; {7}"
+      ],
+      "citations": []
+    }
   ]
 }

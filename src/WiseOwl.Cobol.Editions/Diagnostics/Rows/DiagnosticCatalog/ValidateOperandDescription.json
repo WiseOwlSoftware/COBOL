@@ -13,5 +13,48 @@
   "doc": [
     "COBOL4779 — §2023:14.9.50.3 SR4 and SR5: a VALIDATE operand that is a 66-level entry or is described",
     "with the ANY LENGTH clause."
+  ],
+  "arms": [
+    {
+      "name": "ValidateEntryContainsValidateStatusClause",
+      "template": [
+        "VALIDATE '{0}' — the entry of '{1}' {2} and contains a VALIDATE-STATUS clause referencing identifier-1 or an item ",
+        "subordinate to it; the data description entry for the data item referenced by identifier-1 or any data item ",
+        "subordinate to identifier-1 shall not contain a VALIDATE-STATUS clause referencing identifier-1 or an item ",
+        "subordinate to identifier-1 ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:14.9.50.3 SR3",
+          "y2002": "§2002:14.8.46.2 SR3",
+          "y2014": "§2014:14.9.46.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "ValidateIdentifier1NotReference66",
+      "template": "VALIDATE '{0}' — identifier-1 shall not reference a 66-level entry ({rule0})",
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:14.9.50.3 SR4",
+          "y2002": "§2002:14.8.46.2 SR4",
+          "y2014": "§2014:14.9.46.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "ValidateIdentifier1NotDescribedAny",
+      "template": "VALIDATE '{0}' — identifier-1 shall not be described with the ANY LENGTH clause ({rule0})",
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:14.9.50.3 SR5",
+          "y2002": "§2002:14.8.46.2 SR5",
+          "y2014": "§2014:14.9.46.2 SR5"
+        }
+      ]
+    }
   ]
 }

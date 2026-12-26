@@ -82,8 +82,8 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBindContext 
             using var atAmount = ctx.Edition.At(amount);
             if (SetLiteralAmount.Violation(integer1, bound) is { } why)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLiteralAmountOutOfRange,
-                    $"SET '{cap.Register.DisplayName}' {SetCapacityKinds.Text(kind)} {integer1}: {why} ({bound.Rule})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetLiteralAmountOutOfRange.Set, cap.Register.DisplayName,
+                    SetCapacityKinds.Text(kind), integer1, why, bound.Rule);
             }
         }
         return new BoundSetCapacity(place.Table, host.Expr.BindExpr(amount), kind);
@@ -132,9 +132,8 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBindContext 
             return new BoundSetSize(p, host.Expr.BindExpr(amount), p.Item.DynMaxSize);
         if (!p.Item.IsDynamicLength)
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetSizeTargetNotDynamicLength,
-                $"SET SIZE OF '{p.Item.DisplayName}': data-name-3 shall be a dynamic-length elementary item "
-                + "(ISO §2023:14.9.39.3 SR33, Format 16)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetSizeTargetNotDynamicLength.DataName3DynamicLengthElementary,
+                p.Item.DisplayName);
         }
         // §2023:14.9.39.3 SR34 over the LITERAL alternative — "Integer-2 shall be non-negative, and shall be equal to
         // or less than the maximum size of data-name-3, as specified in 8.5.1.10" — the maximum §2023:8.5.1.10.1
@@ -148,8 +147,8 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBindContext 
             using var atAmount = ctx.Edition.At(amount);
             if (SetLiteralAmount.Violation(integer2, bound) is { } why)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLiteralAmountOutOfRange,
-                    $"SET {(explicitSizeOf ? "SIZE OF " : "")}'{p.Item.DisplayName}' TO {integer2}: {why} ({bound.Rule})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetLiteralAmountOutOfRange.Set2, explicitSizeOf ? "SIZE OF " : "",
+                    p.Item.DisplayName, integer2, why, bound.Rule);
             }
         }
         return new BoundSetSize(p, host.Expr.BindExpr(amount), p.Item.DynMaxSize);

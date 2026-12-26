@@ -47,6 +47,38 @@
           "y2014": null
         }
       ]
+    },
+    {
+      "name": "UntilExitPhraseNotSpecifiedPerform",
+      "template": [
+        "the UNTIL EXIT phrase is specified in a PERFORM statement with the VARYING phrase or a TEST BEFORE / TEST AFTER ",
+        "phrase: \"The UNTIL EXIT phrase shall not be specified in a PERFORM statement with or under a PERFORM statement with ",
+        "the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase\" ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.28.3 SR8",
+          "later": "§2023:14.9.28.3 SR8",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "UntilExitPhraseNotSpecifiedPerformStatement",
+      "template": [
+        "the UNTIL EXIT phrase is specified in a PERFORM statement under an inline PERFORM statement with the VARYING phrase ",
+        "or a TEST BEFORE / TEST AFTER phrase: \"The UNTIL EXIT phrase shall not be specified in a PERFORM statement with or ",
+        "under a PERFORM statement with the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase\" ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.28.3 SR8",
+          "later": "§2023:14.9.28.3 SR8",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
     }
   ]
 }

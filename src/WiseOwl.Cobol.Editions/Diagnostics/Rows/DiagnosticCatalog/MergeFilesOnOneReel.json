@@ -9,5 +9,22 @@
     "multiple file reel.\" The SORT statement has the opposite rule (the files referenced by file-name-2 and ",
     "file-name-3 may reside on the same multiple file reel), so only MERGE refuses the pair."
   ],
-  "citation": "X3.23-1985 MERGE syntax rule 6 (§1985:XI.4.1.3 SR6)"
+  "citation": "X3.23-1985 MERGE syntax rule 6 (§1985:XI.4.1.3 SR6)",
+  "arms": [
+    {
+      "name": "NoTwoFilesSpecifiedAnyOne",
+      "template": [
+        "MERGE files {0} are named in one MULTIPLE FILE TAPE clause and so reside on the same multiple file reel: \"No two ",
+        "files specified in any one MERGE statement may reside on the same multiple file reel\" ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XI.4.1.3 SR6",
+          "later": "§1985:XI.4.1.3 SR6",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

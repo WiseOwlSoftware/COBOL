@@ -136,13 +136,8 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBindCont
             if (cats.Contains(cat) && !InitializeCategories.IsSetForm(cat)) { anyMoveFormCategory = true; break; }
         if (anyMoveFormCategory && MoveTable16.SenderClassRefusal(value, ctx.Edition.Edition) is { } classRefusal)
         {
-            ctx.Edition.Error(DiagnosticCatalog.InitializeReplacingMoveInvalid,
-                $"INITIALIZE REPLACING BY {senderText}: " + ctx.Edition.Edition.Cite(
-                    // COBOL-85 has one such class, index, and bars its data item from the statement itself.
-                    "§1985:VI.6.17.3 SR5: \"An index data item may not appear as an operand of an INITIALIZE statement\"",
-                    $"ISO §2023:14.9.20.3 SR4 requires the implicit MOVE to be valid, and {classRefusal}",
-                    y2002: $"ISO §2002:14.8.19.2 SR3 requires the implicit MOVE to be valid, and {classRefusal}",
-                    y2014: $"ISO §2014:14.9.19.2 SR3 requires the implicit MOVE to be valid, and {classRefusal}"));
+            // COBOL-85 has one such class, index, and bars its data item from the statement itself.
+            ctx.Edition.Error(DiagnosticArms.InitializeReplacingMoveInvalid.InitializeReplacing, senderText, classRefusal);
             return;
         }
         foreach (var cat in InitializeCategories.All)
@@ -154,10 +149,8 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBindCont
             // category" — an ELEMENTARY item with a Table-16 position and no data item, which SR9's reader
             // reads (null receiver) as "not a group", i.e. a violation when the sender is a variable-length group.
             if (MoveTable16.Validity(value, recvPos, receiverItem: null, ctx.Edition.Edition)?.Reason is not { } refusal) continue;
-            ctx.Edition.Error(DiagnosticCatalog.InitializeReplacingMoveInvalid,
-                $"INITIALIZE REPLACING {InitializeCategories.Spelling(cat)} DATA BY {senderText}: {ctx.Edition.Edition.CiteRule("§1985:VI.6.17.3 SR2", "§2023:14.9.20.3 SR4", y2002: "§2002:14.8.19.2 SR3", y2014: "§2014:14.9.19.2 SR3")} "
-                + $"requires that `MOVE {senderText} TO <an item of category "
-                + $"{InitializeCategories.Spelling(cat)}>` be valid, and {refusal}");
+            ctx.Edition.Error(DiagnosticArms.InitializeReplacingMoveInvalid.RequiresMoveItemCategoryValid,
+                InitializeCategories.Spelling(cat), senderText, InitializeCategories.Spelling(cat), refusal);
             return;   // one message per REPLACING item, naming the first offending category
         }
     }

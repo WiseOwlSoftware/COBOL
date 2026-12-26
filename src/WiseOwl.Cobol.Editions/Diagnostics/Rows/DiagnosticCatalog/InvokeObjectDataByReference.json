@@ -15,5 +15,22 @@
     "COBOL4269 — factory or instance object data passed BY REFERENCE in an INVOKE. It was",
     "COBOL0828 on the typed lane and COBOL0866 on the universal one; one code now names the rule on every",
     "receiver."
+  ],
+  "arms": [
+    {
+      "name": "ReferenceArgumentObjectFactoryInstanceData",
+      "template": [
+        "{0}: the BY REFERENCE argument '{1}' is OBJECT (factory/instance) data, which may not cross an INVOKE by reference ",
+        "({rule0}); {2}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.22.2 SR10",
+          "later": "§2023:14.9.23.3 SR10",
+          "y2002": "§2002:14.8.22.2 SR10",
+          "y2014": "§2014:14.9.22.2 SR10"
+        }
+      ]
+    }
   ]
 }

@@ -16,5 +16,37 @@
     "SR1); the VALID phrase and the INVALID phrase both specified for one conditional variable (§2002:13.16.61.2 SR27); or a content-validation",
     "entry that also writes the condition-name format's WHEN SET TO FALSE phrase, which its general format does not print (§2002:13.16.61.1",
     "format 5)."
+  ],
+  "arms": [
+    {
+      "name": "ClassClauseClassSubjectEntryClass",
+      "template": [
+        "{0} has a CLASS clause and is of class {1}; the subject of the entry shall be of class alphabetic, alphanumeric, or ",
+        "national ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:13.18.11.3 SR1",
+          "y2002": "§2002:13.16.11.2 SR1",
+          "y2014": "§2014:13.18.11.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "FollowedContentValidationEntriesValidPhrase",
+      "template": [
+        "{0} is followed by content-validation entries with the VALID phrase and with the INVALID phrase; the VALID phrase and ",
+        "the INVALID phrase shall not both be specified for the same conditional variable ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:13.18.63.3 SR37",
+          "y2002": "§2002:13.16.61.2 SR27",
+          "y2014": "§2014:13.18.63.2 SR30"
+        }
+      ]
+    }
   ]
 }

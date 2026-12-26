@@ -6,5 +6,12 @@
   "title": "MOVE to/from a strongly-typed group requires a group of the same type.",
   "citation": "ISO §2023:14.9.25.3 SR2 / §2023:13.18.60.4 GR22",
   "no1985Reason": "No1985Type",
-  "comment": "COBOL1533 — strong typing, split by rule (§2023:8.5)"
+  "comment": "COBOL1533 — strong typing, split by rule (§2023:8.5)",
+  "arms": [
+    {
+      "name": "MoveStronglyTypedGroup",
+      "template": "MOVE to strongly-typed group '{0}': {1}{2}",
+      "citations": []
+    }
+  ]
 }

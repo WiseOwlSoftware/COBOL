@@ -19,5 +19,16 @@
     "",
     "The diagnostics of the screen statements and of the SPECIAL-NAMES clauses CURSOR and CRT STATUS",
     "(docs/rearchitecture/DESIGN-screen-facility.md sections 2.7 to 2.9): one per syntax rule, COBOL9811 to COBOL9819."
+  ],
+  "arms": [
+    {
+      "name": "GroupHoldsScreenItemsFromValue",
+      "template": [
+        "ACCEPT '{0}': the group holds screen items with a FROM or VALUE clause and none with a TO or USING clause, so the ",
+        "statement has no field to accept into. Screen-name-1 may reference a group item containing screen items with FROM or ",
+        "VALUE clauses only if the group also contains screen items with TO or USING clauses ({1})"
+      ],
+      "citations": []
+    }
   ]
 }

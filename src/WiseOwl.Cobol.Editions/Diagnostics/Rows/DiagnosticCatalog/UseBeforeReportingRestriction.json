@@ -16,5 +16,49 @@
     "§2023:14.9.49.3 SR10 / SR11 — the two restrictions on a USE BEFORE REPORTING procedure:",
     "no GENERATE, INITIATE, or TERMINATE statement in its paragraphs, and no alteration of a control data",
     "item."
+  ],
+  "arms": [
+    {
+      "name": "StatementUseBeforeReportingDeclarativeSection",
+      "template": [
+        "{0}: this statement is in USE BEFORE REPORTING declarative section '{1}' — \"The GENERATE, INITIATE, or TERMINATE ",
+        "statements {cite0} not appear in a paragraph within a USE BEFORE REPORTING procedure\" ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "must",
+          "later": "shall",
+          "y2002": "shall",
+          "y2014": "shall"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:14.9.49.3 SR10",
+          "y2002": "§2002:14.8.45.2 SR10",
+          "y2014": "§2014:14.9.45.2 SR10"
+        }
+      ]
+    },
+    {
+      "name": "StatementAltersControlDataItemUse",
+      "template": [
+        "this statement alters control data item '{0}' in USE BEFORE REPORTING declarative section '{1}' — \"A USE BEFORE ",
+        "REPORTING procedure {cite0} not alter the value of any control data item\" ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "must",
+          "later": "shall",
+          "y2002": "shall",
+          "y2014": "shall"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:14.9.49.3 SR11",
+          "y2002": "§2002:14.8.45.2 SR11",
+          "y2014": "§2014:14.9.45.2 SR11"
+        }
+      ]
+    }
   ]
 }

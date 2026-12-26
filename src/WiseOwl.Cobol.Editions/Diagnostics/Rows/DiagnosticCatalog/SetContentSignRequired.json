@@ -14,5 +14,22 @@
     "needs no phrase."
   ],
   "citation": "ISO §2023:14.9.39.3 SR31 a)/b)",
-  "no1985Reason": "No1985SetContent"
+  "no1985Reason": "No1985SetContent",
+  "arms": [
+    {
+      "name": "ItemPositiveNegativeValuesFarthestFrom",
+      "template": [
+        "SET CONTENT OF '{0}' TO FARTHEST-FROM-ZERO: this item's positive and negative values farthest from zero are {1} and ",
+        "{2}, whose absolute values differ, so the SIGN phrase shall be specified ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:14.9.35.2 SR31b",
+          "later": "§2023:14.9.39.3 SR31a",
+          "y2002": "§2014:14.9.35.2 SR31b",
+          "y2014": "§2014:14.9.35.2 SR31b"
+        }
+      ]
+    }
+  ]
 }

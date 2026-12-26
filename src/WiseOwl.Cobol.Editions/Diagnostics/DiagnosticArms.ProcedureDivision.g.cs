@@ -18,6 +18,61 @@ public static partial class DiagnosticArms
             new ArmCitation("ISO/IEC 1989:1985 caps the composite of operands at 18 digits (§1985:VI.6.4.4 SR2)", "ISO/IEC 1989 caps the composite of operands at 31 digits (§2023:14.7.7 rule 2 a))", "ISO/IEC 1989 caps the composite of operands at 31 digits (§2002:14.6.6 rule 2 a))", "ISO/IEC 1989 caps the composite of operands at 31 digits (§2014:14.7.6 rule 2 a))"));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.InvokeArgumentNotConforming"/>.</summary>
+    public static class InvokeArgumentNotConforming
+    {
+        public static readonly DiagnosticArm UsingArgumentFormalParameterMethodCorrespondence = new(DiagnosticCatalog.InvokeArgumentNotConforming,
+            "{0} \"{1}\": {2} USING argument(s) for {3} formal parameter(s) of the method ({4}; {cite0} — correspondence is "
+            + "positional){5}",
+            new ArmCitation("§2002:14.8.22.3 GR3", "§2023:14.9.23.4 GR3", "§2002:14.8.22.3 GR3", "§2014:14.9.22.3 GR3"));
+
+        public static readonly DiagnosticArm MethodDeclaresNoReturningItemNothing = new(DiagnosticCatalog.InvokeArgumentNotConforming,
+            "{0} \"{1}\" RETURNING: the method declares no RETURNING item ({2} / {3} — nothing to deliver)");
+
+        public static readonly DiagnosticArm MethodDeclaresReturningItemInvokeMust = new(DiagnosticCatalog.InvokeArgumentNotConforming,
+            "INVOKE \"{0}\": the method declares a RETURNING item ('{1}') — the INVOKE must specify RETURNING to receive it ({2})");
+
+        public static readonly DiagnosticArm ReturningItemConformance = new(DiagnosticCatalog.InvokeArgumentNotConforming,
+            "INVOKE \"{0}\" RETURNING '{1}': {2} ({3} returning-item conformance)");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.UserFunctionArgumentRule"/>.</summary>
+    public static class UserFunctionArgumentRule
+    {
+        public static readonly DiagnosticArm Function = new(DiagnosticCatalog.UserFunctionArgumentRule,
+            "FUNCTION {0}: {1}");
+
+        public static readonly DiagnosticArm FunctionTakesArgumentGivenArgumentsCorrespond = new(DiagnosticCatalog.UserFunctionArgumentRule,
+            "FUNCTION {0} takes {1} argument(s); {2} given — arguments correspond positionally to the function's PROCEDURE "
+            + "DIVISION USING formals, and only trailing OPTIONAL formals may be omitted ({3})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.FunctionIdReturningRequired"/>.</summary>
+    public static class FunctionIdReturningRequired
+    {
+        public static readonly DiagnosticArm FunctionSpecifiesNoReturningPhraseDelivers = new(DiagnosticCatalog.FunctionIdReturningRequired,
+            "FUNCTION {0}: the function \"{1}\" specifies no RETURNING phrase, so it delivers no result to activate; the RETURNING "
+            + "phrase shall be specified in a function definition and in a function prototype definition ({rule0})",
+            new ArmCitation("§2002:14.1.2 SR3", "§2023:14.2.2 SR3", "§2002:14.1.2 SR3", "§2014:14.2.2 SR3"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CallArgumentCount"/>.</summary>
+    public static class CallArgumentCount
+    {
+        public static readonly DiagnosticArm SuppliesArgumentWhereProgramDeclaresFormal = new(DiagnosticCatalog.CallArgumentCount,
+            "{0} supplies {1} argument(s) where the program declares {2} formal parameter(s); {3} requires the counts to be equal, "
+            + "except for trailing formal parameters declared OPTIONAL and omitted");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RaiseCheckingNotEnabled"/>.</summary>
+    public static class RaiseCheckingNotEnabled
+    {
+        public static readonly DiagnosticArm CheckingNotEnabledAtStatementRaise = new(DiagnosticCatalog.RaiseCheckingNotEnabled,
+            "RAISE EXCEPTION {0}: checking for {0} is not enabled at this statement, so the RAISE raises nothing and execution "
+            + "continues as if the exception did not occur ({rule0}); write >>TURN {0} CHECKING ON before it if it is meant to raise",
+            new ArmCitation("§2002:14.5.12.1, §2002:14.5.12.1.3", "§2023:14.6.13.1.1, §2023:14.6.13.1.4", "§2002:14.5.12.1, §2002:14.5.12.1.3", "§2014:14.6.12.1, §2014:14.6.12.1.3"));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.QualifiedProcedureHeader"/>.</summary>
     public static class QualifiedProcedureHeader
     {

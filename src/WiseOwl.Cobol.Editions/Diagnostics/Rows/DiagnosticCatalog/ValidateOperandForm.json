@@ -53,5 +53,49 @@
     "where the operand may sit (SR1), what class it may be (SR2), and what its description entry may be (SR4,",
     "SR5). SR3 (a VALIDATE-STATUS clause referencing the operand) is a description-entry rule (COBOL4779), and SR6 is",
     "COBOL1607's."
+  ],
+  "arms": [
+    {
+      "name": "ValidateIdentifier1NotReferenceModified",
+      "template": "VALIDATE '{0}' — identifier-1 shall not be reference-modified ({rule0})",
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:14.9.50.3 SR1",
+          "y2002": "§2002:14.8.46.2 SR1",
+          "y2014": "§2014:14.9.46.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "ValidateIdentifier1SpecialRegisterReference",
+      "template": [
+        "VALIDATE '{0}' — identifier-1 is a special register, and it shall reference a data item described in the file, ",
+        "linkage, local-storage, or working-storage section ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:14.9.50.3 SR1",
+          "y2002": "§2002:14.8.46.2 SR1",
+          "y2014": "§2014:14.9.46.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "ValidateIdentifier1ReferenceDataItem",
+      "template": [
+        "VALIDATE '{0}' — identifier-1 shall reference a data item described in the file, linkage, local-storage, or ",
+        "working-storage section ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:14.9.50.3 SR1",
+          "y2002": "§2002:14.8.46.2 SR1",
+          "y2014": "§2014:14.9.46.2 SR1"
+        }
+      ]
+    }
   ]
 }

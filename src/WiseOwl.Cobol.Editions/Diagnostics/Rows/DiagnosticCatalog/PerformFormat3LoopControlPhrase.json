@@ -19,5 +19,23 @@
     "alternative with a Format-3 binder that never asks for a control phrase, every one written there would be",
     "dropped and the body would run exactly ONCE — a programmer who believed exception checking wrapped three",
     "iterations would get one, silently."
+  ],
+  "arms": [
+    {
+      "name": "ExceptionCheckingFormat3PerformCarries",
+      "template": [
+        "an exception-checking (Format-3) PERFORM carries the loop-control phrase '{0}', and {rule0} prints none — its head is ",
+        "[ WITH LOCATION ] and nothing else. Write the loop as an ordinary inline PERFORM and put the exception-checking ",
+        "PERFORM inside it, or the other way round"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.28.2 Format 3",
+          "later": "§2023:14.9.28.2 Format 3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

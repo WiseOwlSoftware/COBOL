@@ -24,8 +24,8 @@ internal sealed class FindStringBinder(BinderContext ctx, IntrinsicArgumentBinde
         var operands = new List<BoundOperand>();
         BoundExpr Malformed(string why)
         {
-            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION FIND-STRING takes argument-1 argument-2 [LAST] "
-                + "[[START AFTER] argument-3] [ANYCASE], in that order (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.37.2") + $") — {why}");
+            ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionFormInvalid.FunctionFindStringTakesArgument1,
+                IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.37.2"), why);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION FIND-STRING");
         }
         // ⛔ A POSITIONAL WALK OVER THE §2023:15.37.2 FORMAT, not an order-free switch.
@@ -68,8 +68,8 @@ internal sealed class FindStringBinder(BinderContext ctx, IntrinsicArgumentBinde
                 : "START AFTER is not followed by argument-3 — the two written words would be discarded");
         if (operands.Count is < 2 or > 3)
         {
-            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION FIND-STRING takes argument-1 argument-2 "
-                + "[[START AFTER] argument-3] (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.37.2") + $"); {operands.Count} operand argument(s) given");
+            ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionFormInvalid.FunctionFindStringTakesArgument1Argument,
+                IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.37.2"), operands.Count);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION FIND-STRING");
         }
         return tail.PhraseCall(sig, operands) with { FindLast = last, Anycase = anycase };

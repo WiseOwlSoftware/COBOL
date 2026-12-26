@@ -60,15 +60,13 @@ internal sealed class EcBinder(BinderContext ctx)
         // EcEmitter.EmitResume; this is the STATIC case, which rejects.)
         if (where.Declarative is { Global: true })
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ResumeInGlobalDeclarative, "RESUME shall not be specified in a declarative procedure whose "
-                + "USE statement carries the GLOBAL phrase (ISO §2023:14.9.33.3 SR2)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.ResumeInGlobalDeclarative.ResumeNotSpecifiedDeclarativeProcedureWhose);
         }
         if (where.InPerformWhen)
         {
             ctx.EcState.Resume = true;
             if (r.NEXT() is not null) return new BoundResume(DispatchResult.ResumeNext);
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ResumeInWhenNotNextStatement, "RESUME in a WHEN phrase of an exception-checking PERFORM shall "
-                + "specify NEXT STATEMENT (ISO §2023:14.9.33.3 SR1)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.ResumeInWhenNotNextStatement.ResumeWhenPhraseExceptionCheckingPerform);
         }
         if (where.Declarative is null)
         {
@@ -76,10 +74,7 @@ internal sealed class EcBinder(BinderContext ctx)
             // (neither a declarative nor a WHEN phrase) lands here too — the same "declarative or WHEN only" rule.
             // Only COBOL-2023 has the exception-checking PERFORM, so only its sentence names the WHEN phrase (§2023:14.9.33.3 SR1;
             // §2002:14.8.31.2 SR1 and §2014:14.9.31.2 SR1 say "only in a declarative").
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ResumeOutsideDeclarativeOrWhen, "RESUME may be specified only in "
-                + ctx.Edition.Edition.CiteFrom2002("a declarative (ISO §2002:14.8.31.2 SR1)",
-                    "a declarative or a WHEN phrase of an exception-checking PERFORM (ISO §2023:14.9.33.3 SR1)",
-                    y2014: "a declarative (ISO §2014:14.9.31.2 SR1)"));
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.ResumeOutsideDeclarativeOrWhen.ResumeMaySpecifiedOnlyDeclarativeWhen);
         }
         ctx.EcState.Resume = true;
         if (r.NEXT() is not null) return new BoundResume(DispatchResult.ResumeNext);
@@ -98,8 +93,8 @@ internal sealed class EcBinder(BinderContext ctx)
         // layout choice that declarative paragraphs occupy the low pcs.
         if (target.IsDeclarative)
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ResumeAtDeclarativeProcedure, $"RESUME AT '{ProcedureNameShape.AsWritten(pn)}': the procedure shall be in the "
-                + "nondeclarative portion of the program (ISO §2023:14.9.33.3 SR3)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.ResumeAtDeclarativeProcedure.ProcedureNondeclarativePortionProgram,
+                ProcedureNameShape.AsWritten(pn));
         }
         return new BoundResume(target.Range.Start);   // GR3 — as if GO TO procedure-name-1
     }

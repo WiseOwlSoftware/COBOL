@@ -148,14 +148,10 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         // (§2023:8.4.3.1.2 Format 8) that references neither, so it is refused by THAT rule's name;
         // BY CONTENT / BY VALUE NULL are the §2023:8.4.3.10.3 SR1a argument the arms below admit.
         if (byRef.predefinedNull() is not null)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallOperandSection,
-                $"CALL USING BY REFERENCE NULL: {CallSyntaxRules.Rule(ctx.Edition.Edition, 3)} — identifier-2 \"shall reference an "
-                + $"address-identifier or {StorageSectionRule.CallUsing(ctx.Edition.Edition).Sections}\", and the predefined address "
-                + "NULL is neither; pass it BY CONTENT "
-                + "or BY VALUE");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.CallOperandSection.Identifier2ReferenceAddressIdentifierPredefined,
+                CallSyntaxRules.Rule(ctx.Edition.Edition, 3), StorageSectionRule.CallUsing(ctx.Edition.Edition).Sections);
         if (byRef.receivingIdentifier() is not { } byRefId)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "CALL USING BY REFERENCE with neither an identifier nor OMITTED "
-                + "(ISO §2023:14.9.4.2)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.CallUsingReferenceNeitherIdentifierNor);
         // §2023:14.9.4.3 SR5: identifier-2 BY REFERENCE that is not an address-identifier "is a receiving operand", so
         // SELF, SUPER, an object-view or a function-address-identifier written here is refused by its own §2023:8.4.3
         // rule at the receiving chokepoint.
@@ -581,10 +577,8 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
     private BoundStatement? AddBareTemporaryArg(BoundOperand operand, string text)
     {
         if (!target.FormatTwo && _mode is not CobolPassMode.Content)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallOperandSection,
-                $"CALL USING {text}: a function-identifier or inline method invocation references a temporary, not "
-                + $"{StorageSectionRule.CallUsing(ctx.Edition.Edition).Sections} ({CallSyntaxRules.Rule(ctx.Edition.Edition, 3)}); "
-                + CallOperandScreens.NoSectionRemedy);
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.CallOperandSection.FunctionIdentifierInlineMethodInvocationReferences,
+                text, StorageSectionRule.CallUsing(ctx.Edition.Edition).Sections, CallSyntaxRules.Rule(ctx.Edition.Edition, 3));
         var temporaryMode = target.FormatTwo ? NonIdentifierMode() : CobolPassMode.Content;
         if (temporaryMode is CobolPassMode.Value) screens.ValueClassScreen(operand, text);
         _args.Add(OperandArg(operand, temporaryMode));

@@ -43,24 +43,22 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
                 // Rejected with the reason named rather than "undefined data-name".
                 if (arguments.TypeNameArgument(a) is { } td)
                 {
-                    ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, $"FUNCTION CONVERT: argument-1 names the type "
-                        + $"declaration '{td.DisplayName}' — Table 21 lists a type-name here, but " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.19") + " "
-                        + "defines no semantics for one (recorded as a standard-text inconsistency, "
-                        + "CONFORMANCE.md); write a data item described with the type instead");
+                    ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.Argument1NamesTypeDeclarationTable, td.DisplayName,
+                        IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.19"));
                     return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION CONVERT type argument");
                 }
                 operands.Add(arguments.BindArgOperand(a, sig));
                 continue;
             }
             if (arguments.KeywordWordOf(a) is { } w && IsConvertFormatWord(w)) { kws.Add(w); continue; }
-            ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: the arguments after argument-1 shall be the "
-                + "source-format and destination-format keywords, in that order (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.2") + ")");
+            ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.ArgumentsAfterArgument1SourceFormat,
+                IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.2"));
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION CONVERT format");
         }
         if (operands.Count != 1 || kws.Count is < 2 or > 3)
         {
-            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION CONVERT takes ( argument-1 source-format "
-                + "destination-format ) (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.2") + $"); {operands.Count} operand + {kws.Count} format keyword(s) given");
+            ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionFormInvalid.FunctionConvertTakesArgument1Source,
+                IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.2"), operands.Count, kws.Count);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION CONVERT arity");
         }
 
@@ -73,8 +71,8 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
 
         if (src < 0 || dst < 0 || i != kws.Count)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, $"FUNCTION CONVERT: '{string.Join(' ', kws)}' is not a valid "
-                + "source-format destination-format pair (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.2") + " — ANY|ANUM|HEX|NAT then ANUM|NAT [HEX] | BYTE)");
+            ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.NotValidSourceFormatDestinationFormat, string.Join(' ', kws),
+                IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.2"));
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION CONVERT");
         }
         // §2023:15.19.1's table: the destination-format keyword, which no argument writes, selects the result type.
@@ -86,23 +84,24 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
         {
             // SR3 — source shall differ from destination (only ANUM→ANUM / NAT→NAT with no HEX collide, §2023:15.19.3).
             if ((src == 1 && dst == 1 && !hex) || (src == 3 && dst == 3 && !hex))
-                ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: the source-format and destination-format are the "
-                    + "same (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR3") + ")");
+                ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.SourceFormatDestinationFormatSame,
+                    IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR3"));
             // SR8 — an ANY source requires an ANUM HEX or NAT HEX destination.
             if (src == 0 && !(hex && dst is 1 or 3))
-                ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: a source-format of ANY requires a destination of "
-                    + "ANUM HEX or NAT HEX (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR8") + ")");
+                ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.SourceFormatAnyRequiresDestinationAnum,
+                    IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR8"));
             // SR9 — a BYTE destination requires a HEX source.
             if (dst == 4 && src != 2)
-                ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: a destination-format of BYTE requires a "
-                    + "source-format of HEX (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR9") + ")");
+                ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.DestinationFormatByteRequiresSourceFormat,
+                    IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR9"));
             // SR1 — argument-1 shall not be zero length. This arm is the COMPILE-TIME catch for the one shape
             // knowable here (an empty literal — ISO 8.5.4's shape 8); the RUNTIME twin at the top of
             // CobolIntrinsics.Convert screens the other 8.5.4 zero-length shapes (a DYNAMIC LENGTH item at
             // length 0, a zero-occurrence ODO group, …) with EC-ARGUMENT-FUNCTION (AR-15.19.3-1).
             using var argument = ctx.Edition.On(operands[0]);
             if (operands[0] is BoundStringLiteral { IsZeroLength: true })
-                ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: argument-1 is of zero length (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR1") + ")");
+                ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.Argument1ZeroLength,
+                    IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR1"));
 
             // §2023:15.19.3 AR4/r5/r6/r7 — the source-format keys what argument-1's STORAGE must hold, and the static
             // half of each rule is its REPRESENTATION (OperandUsage.StaticUsageOf — the keyword-dependent
@@ -117,15 +116,14 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
             if (OperandUsage.StaticUsageOf(operands[0]) is { } u)
             {
                 if (src == 1 && u is not Usage.Display)
-                    ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: an ANUM source-format reads argument-1 as "
-                        + $"a string of characters from the alphanumeric coded character set, which usage {UsageFamilies.UsageWord(u)} does "
-                        + "not hold (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR5") + ")");
+                    ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.AnumSourceFormatReadsArgument1, UsageFamilies.UsageWord(u),
+                        IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR5"));
                 if (src == 3 && u is not Usage.National)
-                    ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: a NAT source-format reads argument-1 as a "
-                        + $"string of national characters, which usage {UsageFamilies.UsageWord(u)} does not hold (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR6") + ")");
+                    ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.NatSourceFormatReadsArgument1, UsageFamilies.UsageWord(u),
+                        IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR6"));
                 if (src == 2 && u is not (Usage.Display or Usage.National))
-                    ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: a HEX source-format takes argument-1 of "
-                        + $"display or national usage, not {UsageFamilies.UsageWord(u)} (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR4") + ")");
+                    ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.HexSourceFormatTakesArgument1, UsageFamilies.UsageWord(u),
+                        IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR4"));
                 // r7 — ANY takes any usage EXCEPT the address-holding ones; "it is not necessary for the contents
                 // to be valid according to the usage", so this exclusion is the ONLY screen on an ANY source.
                 // ClassOfCategory cannot express it (the pointer/program-pointer collapse), which is why the
@@ -133,9 +131,8 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
                 // `CONVERT(T ANY ANUM HEX)` over a tag compile and abort at run time).
                 if (src == 0 && u is Usage.Index or Usage.ObjectReference or Usage.Pointer or Usage.ProgramPointer
                         or Usage.FunctionPointer or Usage.MessageTag)
-                    ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: an ANY source-format argument-1 shall not "
-                        + "be of usage index, message-tag, object reference, pointer, function-pointer or "
-                        + "program-pointer (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR7") + ")");
+                    ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.AnySourceFormatArgument1Not,
+                        IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR7"));
             }
 
             // §2023:15.19.3 AR4's value half over a literal HEX source (§2023:4.2.2: the violation is visible at compile time),
@@ -147,8 +144,8 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
                 _ => null,
             };
             if (src == 2 && hexCharacters is not null && CobolIntrinsics.ConvertHexSourceViolation(hexCharacters) is { } badHex)
-                ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, $"FUNCTION CONVERT: the HEX source {badHex} ("
-                    + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR4") + "; §2023:4.2.2 — a literal violation is flagged at compile time)");
+                ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.HexSourceLiteralViolationFlaggedAt, badHex,
+                    IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR4"));
 
             // §2023:15.19.3 AR7 — a source-format of ANY takes the operand's RAW storage bits regardless of usage. The
             // node carries the WRITTEN source; the RENDERER's storage channel (IntrinsicRenderer.StorageArg)

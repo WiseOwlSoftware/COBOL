@@ -72,4 +72,67 @@ public static partial class DiagnosticArms
             new ArmCitation("§2002:13.3.4.2 SR3c", "§2023:13.4.5.3 SR3c", "§2002:13.3.4.2 SR3c", "§2014:13.4.4.2 SR3c"),
             new ArmCitation("§2002:14.8.29.3 GR5", "§2023:14.9.30.4 GR6", "§2002:14.8.29.3 GR5", "§2014:14.9.29.3 GR6"));
     }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ValidationClauseRule"/>.</summary>
+    public static class ValidationClauseRule
+    {
+        public static readonly DiagnosticArm VaryingClauseNoOccursClauseEntry = new(DiagnosticCatalog.ValidationClauseRule,
+            "{0} has a VARYING clause and no OCCURS clause; the entry containing the VARYING clause shall also contain an OCCURS "
+            + "clause ({rule0})",
+            new ArmCitation("", "§2023:13.18.64.3 SR1", "§2002:13.16.62.2 SR1", "§2014:13.18.64.2 SR1"));
+
+        public static readonly DiagnosticArm VaryingClauseWhoseDataName1 = new(DiagnosticCatalog.ValidationClauseRule,
+            "{0} has a VARYING clause whose data-name-1 '{1}' {2}; data-name-1 shall not be defined elsewhere in the source "
+            + "element, except as data-name-1 in another VARYING clause of an entry not subordinate to the subject of the current "
+            + "entry ({rule0})",
+            new ArmCitation("", "§2023:13.18.64.3 SR2", "§2002:13.16.62.2 SR2", "§2014:13.18.64.2 SR2"));
+
+        public static readonly DiagnosticArm VaryingClauseWhoseDataName1Referenced = new(DiagnosticCatalog.ValidationClauseRule,
+            "{0} has a VARYING clause whose data-name-1 '{1}' is referenced in arithmetic-expression-1 of the same clause; "
+            + "data-name-1 shall not be referenced in arithmetic-expression-1 of the same VARYING clause ({rule0})",
+            new ArmCitation("", "§2023:13.18.64.3 SR3", "§2002:13.16.62.2 SR3", "§2014:13.18.64.2 SR3"));
+
+        public static readonly DiagnosticArm LevelEntryPresentWhenClausePresent = new(DiagnosticCatalog.ValidationClauseRule,
+            "{0} is a level-{1} entry and has a PRESENT WHEN clause; the PRESENT WHEN clause shall not be specified in a data "
+            + "description entry that has a level number of 1 or 77 ({rule0})",
+            new ArmCitation("", "§2023:13.16.3 SR20", "§2002:13.14.2 SR18", "§2014:13.16.2 SR20"));
+
+        public static readonly DiagnosticArm PresentWhenClausePresentWhenClause = new(DiagnosticCatalog.ValidationClauseRule,
+            "{0} is {1} and has a PRESENT WHEN clause; the PRESENT WHEN clause shall not be specified for a strongly-typed group "
+            + "item or any item subordinate to a strongly-typed group item ({rule0})",
+            new ArmCitation("", "§2023:13.18.41.3 SR1", "§2002:13.16.39.2 SR1", "§2014:13.18.41.2 SR1"));
+
+        public static readonly DiagnosticArm GlobalNameDestinationClauseNamesNot = new(DiagnosticCatalog.ValidationClauseRule,
+            "{0} is a global name and its DESTINATION clause names '{1}', which is not; if the subject of the entry is a global "
+            + "name, every data-name appearing in identifier-1 shall be a global name ({rule0})",
+            new ArmCitation("", "§2023:13.18.18.3 SR3", "§2002:13.16.17.2 SR3", "§2014:13.18.18.2 SR3"));
+
+        public static readonly DiagnosticArm DestinationClauseNamingEntryContainsValidate = new(DiagnosticCatalog.ValidationClauseRule,
+            "{0} has a DESTINATION clause naming '{1}', and the entry of '{2}' {3}contains a VALIDATE-STATUS clause; the data "
+            + "description entry for the data item referenced by identifier-1 or any data item subordinate to identifier-1 shall not "
+            + "contain a VALIDATE-STATUS clause ({rule0})",
+            new ArmCitation("", "§2023:13.18.18.3 SR2", "§2002:13.16.17.2 SR2", "§2014:13.18.18.2 SR2"));
+
+        public static readonly DiagnosticArm ValidateStatusClauseOccursClauseDepending = new(DiagnosticCatalog.ValidationClauseRule,
+            "{0} has a VALIDATE-STATUS clause and {1} an OCCURS clause with the DEPENDING phrase; the entry containing the "
+            + "VALIDATE-STATUS clause shall not contain or be subordinate to an OCCURS clause with the DEPENDING phrase ({rule0})",
+            new ArmCitation("", "§2023:13.18.62.3 SR3", "§2002:13.16.60.2 SR2", "§2014:13.18.62.2 SR3"));
+
+        public static readonly DiagnosticArm PhraseValidateStatusClauseNamesNames = new(DiagnosticCatalog.ValidationClauseRule,
+            "the ON phrase of the VALIDATE-STATUS clause of {0} names '{1}'; it names FORMAT, CONTENT or RELATION ({rule0})",
+            new ArmCitation("", "§2023:13.18.62.2", "§2002:13.16.60.1", "§2014:13.18.62.1"));
+
+        public static readonly DiagnosticArm PhraseValidateStatusClauseNamesTwice = new(DiagnosticCatalog.ValidationClauseRule,
+            "the ON phrase of the VALIDATE-STATUS clause of {0} names {1} twice; one or more of the alternatives contained within "
+            + "the choice indicators shall be specified, but any single alternative shall be specified only once ({2})");
+
+        public static readonly DiagnosticArm ValidateStatusClauseSpecifiesZeroLength = new(DiagnosticCatalog.ValidationClauseRule,
+            "the VALIDATE-STATUS clause of {0} specifies a zero-length literal-1; literal-1 shall not be a zero-length literal "
+            + "({rule0})",
+            new ArmCitation("§2014:13.18.62.2 SR2", "§2023:13.18.62.3 SR2", "§2014:13.18.62.2 SR2", "§2014:13.18.62.2 SR2"));
+
+        public static readonly DiagnosticArm ClassClauseSubjectEntryNotClass = new(DiagnosticCatalog.ValidationClauseRule,
+            "{0} is of class {1} and has {2} clause; the subject of the entry shall not be of class {cite0} ({3})",
+            new ArmCitation("", "index, message-tag, object, or pointer", "index, object, or pointer", "index, object, or pointer"));
+    }
 }

@@ -10,5 +10,19 @@
     "SUPPRESS PRINTING (§2023:14.9.45) syntax-rule violation: the statement may appear ONLY in a USE BEFORE",
     "REPORTING procedure (§2023:14.9.45.3 SR1), which fixes the affected report group (§2023:14.9.45.4 GR1). Written",
     "anywhere else there is no group to inhibit — a genuine user error, not a non-support."
+  ],
+  "arms": [
+    {
+      "name": "SuppressPrintingMayAppearOnlyUse",
+      "template": "SUPPRESS PRINTING may appear only in a USE BEFORE REPORTING procedure ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.45.3 SR1",
+          "y2002": "§2002:14.8.41.2 SR1",
+          "y2014": "§2014:14.9.41.2 SR1"
+        }
+      ]
+    }
   ]
 }

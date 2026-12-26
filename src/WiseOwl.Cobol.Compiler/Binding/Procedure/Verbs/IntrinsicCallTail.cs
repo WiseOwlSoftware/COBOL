@@ -46,12 +46,12 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
         if (given >= sig.MinArgs && given <= sig.MaxArgs) return false;
         if (!sig.PermitsArgumentsAt(ctx.Edition.Edition))
         {
-            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name}: {ParenthesisNotOfTheFunction}");
+            ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionFormInvalid.Function, sig.Name, ParenthesisNotOfTheFunction);
             return true;
         }
-        ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name} takes "
-            + (sig.MinArgs == sig.MaxArgs ? $"{sig.MinArgs}" : sig.MaxArgs == int.MaxValue ? $"at least {sig.MinArgs}" : $"{sig.MinArgs}..{sig.MaxArgs}")
-            + $" argument(s); {given} given ({citation})");
+        ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionFormInvalid.FunctionTakesArgumentGiven, sig.Name,
+            sig.MinArgs == sig.MaxArgs ? $"{sig.MinArgs}" : sig.MaxArgs == int.MaxValue ? $"at least {sig.MinArgs}" : $"{sig.MinArgs}..{sig.MaxArgs}",
+            given, citation);
         return true;
     }
 
@@ -111,8 +111,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
             if (!coercible)
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass, where);
             else if (ctx.Edition.Permissive)
-                ctx.Edition.Warning(DiagnosticCatalog.IntrinsicArgumentClass,
-                    $"{where}; accepted under --permissive with the existing coercion");
+                ctx.Edition.Warning(DiagnosticArms.IntrinsicArgumentClass.AcceptedUnderPermissiveExistingCoercion, where);
             else
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass,
                     accepted ? $"{where}. --permissive accepts it as a coercion extension" : where);
@@ -331,8 +330,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
     /// </remarks>
     internal BoundExpr InadmissibleArgument(IntrinsicSig sig, string why, string clause)
     {
-        ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass,
-            $"FUNCTION {sig.Name} argument-1 {why} ({EditionInfo.Designated(clause)})");
+        ctx.Edition.Error(DiagnosticArms.IntrinsicArgumentClass.FunctionArgument1, sig.Name, why, EditionInfo.Designated(clause));
         return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument ({why}, {EditionInfo.Designated(clause)})");
     }
 

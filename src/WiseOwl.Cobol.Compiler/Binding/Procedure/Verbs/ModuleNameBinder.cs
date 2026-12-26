@@ -35,23 +35,23 @@ internal sealed class ModuleNameBinder(BinderContext ctx, StatementBindContext h
             };
             if (k is null || kind is not null)
             {
-                ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION MODULE-NAME takes exactly one keyword argument "
-                    + "(ACTIVATING/CURRENT/NESTED/STACK/TOP-LEVEL) (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.65.2") + $"), not '{WrittenSource.Of(a)}'");
+                ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionFormInvalid.FunctionModuleNameTakesExactlyOne,
+                    IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.65.2"), WrittenSource.Of(a));
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION MODULE-NAME");
             }
             kind = k;
         }
         if (kind is not { } keyword)
         {
-            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION MODULE-NAME requires one keyword argument "
-                + "(ACTIVATING/CURRENT/NESTED/STACK/TOP-LEVEL) (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.65.2") + ")");
+            ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionFormInvalid.FunctionModuleNameRequiresOneKeyword,
+                IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.65.2"));
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION MODULE-NAME");
         }
         // §2023:15.65.3 argument rule 1 — NESTED only within a nested (contained) program.
         using var written = ctx.Edition.At(argCtxs[0]);
         if (keyword == ModuleNameKeyword.Nested && !host.InNestedProgram)
-            ctx.Edition.Error(DiagnosticCatalog.ModuleNameNestedOutsideNestedProgram, "FUNCTION MODULE-NAME NESTED shall be specified only within a "
-                + "nested program (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.65.3 AR1") + ") — this compilation unit is not contained");
+            ctx.Edition.Error(DiagnosticArms.ModuleNameNestedOutsideNestedProgram.FunctionModuleNameNestedSpecifiedOnly,
+                IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.65.3 AR1"));
         return tail.PhraseCall(sig, []) with { ModuleNameKeyword = keyword };
     }
 }

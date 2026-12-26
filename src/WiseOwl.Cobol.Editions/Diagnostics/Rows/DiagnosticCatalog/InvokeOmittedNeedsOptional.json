@@ -10,5 +10,22 @@
     "through a universal one (§2023:14.9.23.4 GR7c, EC-OO-UNIVERSAL)."
   ],
   "citation": "ISO §2023:14.9.23.3 SR18",
-  "no1985Reason": "No1985Oo"
+  "no1985Reason": "No1985Oo",
+  "arms": [
+    {
+      "name": "OmittedArgumentCorrespondsFormalParameterMethod",
+      "template": [
+        "{0} \"{1}\": the OMITTED argument corresponds to formal parameter '{2}', which the method's procedure division header ",
+        "does not describe with the OPTIONAL phrase ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.23.3 SR18",
+          "later": "§2023:14.9.23.3 SR18",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

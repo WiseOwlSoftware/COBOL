@@ -41,9 +41,9 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host
             if (atom?.predefinedNull() is not null || atom?.selfAndSuper()?.SUPER() is not null)
             {
                 using var atWord = ctx.Edition.At(atom);   // SR2 is about the NULL / SUPER word
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.RaiseOperandRule,
-                    $"RAISE {(atom.predefinedNull() is not null ? "NULL" : "SUPER")}: NULL and SUPER shall not be "
-                    + $"specified as the raised object ({EcRaiseSite.Raise.Citation(ctx.Edition.Edition, EcRaiseRule.Object)})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.RaiseOperandRule.NullSuperNotSpecifiedRaisedObject,
+                    atom.predefinedNull() is not null ? "NULL" : "SUPER",
+                    EcRaiseSite.Raise.Citation(ctx.Edition.Edition, EcRaiseRule.Object));
             }
             ctx.EcState.Raise = true;   // the machinery gate — the object channel is live once used
             return ObjectReferenceOperand(oref, EcRaiseSite.Raise, DiagnosticCatalog.RaiseOperandRule) is { } raised
@@ -63,11 +63,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host
         // source does not look like. Say so. A fatal name is not advised: with checking off it terminates.
         if (!enabled && !info.IsFatal)
         {
-            ctx.Edition.Warning(DiagnosticCatalog.RaiseCheckingNotEnabled,
-                $"RAISE EXCEPTION {info.Name}: checking for {info.Name} is not enabled at this statement, so the RAISE "
-                + "raises nothing and execution continues as if the exception did not occur ("
-                + ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.5.12.1, §2002:14.5.12.1.3", "§2023:14.6.13.1.1, §2023:14.6.13.1.4", y2014: "§2014:14.6.12.1, §2014:14.6.12.1.3")
-                + $"); write >>TURN {info.Name} CHECKING ON before it if it is meant to raise");
+            ctx.Edition.Warning(DiagnosticArms.RaiseCheckingNotEnabled.CheckingNotEnabledAtStatementRaise, info.Name);
         }
         bool withLoc = enabled && ctx.EcState.Turn.WithLocation(info.Name, null, line);
         return new BoundRaise(info.Name, info.IsFatal, enabled, withLoc, host.EcNames.EcLocation(line));
@@ -133,10 +129,8 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host
             {
                 // NULL references no object, and §2023:14.9.18.4 GR1b.2 makes "the object referenced by identifier-1"
                 // the exception object — there is nothing to propagate.
-                ctx.Edition.Error(DiagnosticCatalog.RaisingObjectOperandRule,
-                    $"{site.Context} NULL: the predefined NULL references no object, and the object referenced by "
-                    + $"identifier-1 is what becomes the exception object in the activating runtime element "
-                    + $"({site.Citation(ctx.Edition.Edition, EcRaiseRule.Object)}; {EcRaiseSite.CurrentExceptionObjectRule(ctx.Edition.Edition)})");
+                ctx.Edition.Error(DiagnosticArms.RaisingObjectOperandRule.PredefinedNullReferencesNoObjectObject, site.Context,
+                    site.Citation(ctx.Edition.Edition, EcRaiseRule.Object));
                 return null;
             }
             if (ObjectReferenceOperand(oref, site, DiagnosticCatalog.RaisingObjectOperandRule) is not { } op)
@@ -149,9 +143,8 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host
             var od = opic.ObjectRef ?? ObjectRefDescriptor.Universal;
             if (od.IsUniversal)
             {
-                ctx.Edition.Error(DiagnosticCatalog.RaisingObjectOperandRule,
-                    $"{site.Context} '{op.Item.DisplayName}': identifier-1 shall not be a UNIVERSAL object "
-                    + $"reference ({site.Citation(ctx.Edition.Edition, EcRaiseRule.Object, "d")})");
+                ctx.Edition.Error(DiagnosticArms.RaisingObjectOperandRule.Identifier1NotUniversalObjectReference, site.Context,
+                    op.Item.DisplayName, site.Citation(ctx.Edition.Edition, EcRaiseRule.Object, "d"));
                 return null;
             }
             // a) / b) / c) — each asks the identifier's description (the ObjectRefDescriptor tuple) against the
@@ -178,9 +171,8 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host
         // shall appear in the PD-header RAISING phrase — the statically detectable half binds as an error; the
         // runtime condition is EC-RAISING-NOT-SPECIFIED.
         if (info.Level2Parent is "EC-USER" && !ctx.EcState.PdRaising.Contains(info.Name))
-            ctx.Edition.Error(DiagnosticCatalog.EcUserNotSpecifiedInRaising, $"{site.Context} {info.Name}: an EC-USER exception-name shall be "
-                + "specified in the RAISING phrase of the procedure division header "
-                + $"({site.Citation(ctx.Edition.Edition, EcRaiseRule.Level3)} — otherwise EC-RAISING-NOT-SPECIFIED, {EcRaiseSite.RaisingNotSpecifiedTable(ctx.Edition.Edition)})");
+            ctx.Edition.Error(DiagnosticArms.EcUserNotSpecifiedInRaising.EcUserExceptionNameSpecifiedRaising, site.Context, info.Name,
+                site.Citation(ctx.Edition.Edition, EcRaiseRule.Level3));
         // kb/Work R07: the location operands travel like BoundRaise's — WITH LOCATION per THIS name at THIS
         // line (§2023:7.3.25.4 GR7); the statement name is the Table 12 row (verb's first word: GOBACK, or EXIT —
         // EXIT PROGRAM / FUNCTION / METHOD are formats of the EXIT statement).

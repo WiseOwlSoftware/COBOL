@@ -97,18 +97,13 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
         bound = bound with { OfOtherKind = verdict.OfOtherKind, MatchingLength = verdict.MatchingLength, ByName = verdict.ByName };
         bound = bound with { ConvertedForOtherKind = host.ArgumentVerdicts.OtherKindOf(bound, oof) };
         if (verdict.NoMatch is not { } noMatch) return bound with { MatchesExactly = bound.WriteBack || verdict.Exact, Truncated = verdict.Truncated };
-        ctx.Edition.Warning(DiagnosticCatalog.InvokeArgumentNeverMatches,
-            $"{verb} \"{methodName}\": USING argument '{shown}' "
-            + (host.Params.ChecksConformance
-                ? $"conforms to formal parameter '{_formal.DisplayName}' but does not match it"
-                : $"does not match formal parameter '{_formal.DisplayName}' (its conformance is not checked: "
-                  + "--conformance-checking off, ISO §2023:4.2.2)")
-            + $", {MethodSearchBinder.NothingLocated(host.MethodSearch.ResolvedByObject)} "
-            + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.22.3 GR7b", "§2023:14.9.23.4 GR7b; §2023:9.3.6 6)", y2014: "§2014:14.9.22.3 GR7b; §2014:9.3.6 6)")}): {noMatch}"
-            + (!bound.WriteBack ? ""
+        ctx.Edition.Warning(host.Params.ChecksConformance
+            ? DiagnosticArms.InvokeArgumentNeverMatches.UsingArgumentConformsFormalParameterDoes
+            : DiagnosticArms.InvokeArgumentNeverMatches.UsingArgumentDoesNotMatchFormal, verb, methodName, shown, _formal.DisplayName,
+            MethodSearchBinder.NothingLocated(host.MethodSearch.ResolvedByObject), noMatch, !bound.WriteBack ? ""
                 : _formal.IsPlainGroup ? $" — '{_formal.DisplayName}' is a group: describe it as the elementary item the argument is or with the ANY LENGTH "
                     + "clause, or pass the argument BY CONTENT"
-                : " — describe the argument and the formal parameter alike, or pass the argument BY CONTENT"));
+                : " — describe the argument and the formal parameter alike, or pass the argument BY CONTENT");
         return bound with { NoMatch = noMatch };
     }
 
@@ -120,10 +115,8 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
         // conform — §2023:9.3.6 match rule 3 b): "No further checking is performed on this parameter".
         if (!oof.Optional)
         {
-            ctx.Edition.Error(DiagnosticCatalog.InvokeOmittedNeedsOptional,
-                $"{verb} \"{methodName}\": the OMITTED argument corresponds to formal parameter "
-                + $"'{_formal.DisplayName}', which the method's procedure division header does not describe with "
-                + "the OPTIONAL phrase (ISO §2023:14.9.23.3 SR18)");
+            ctx.Edition.Error(DiagnosticArms.InvokeOmittedNeedsOptional.OmittedArgumentCorrespondsFormalParameterMethod, verb, methodName,
+                _formal.DisplayName);
             return null;
         }
         return OmittedArg(_formal);

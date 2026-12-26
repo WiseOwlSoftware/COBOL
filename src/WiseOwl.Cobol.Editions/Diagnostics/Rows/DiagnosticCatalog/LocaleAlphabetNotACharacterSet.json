@@ -12,5 +12,28 @@
     "alphabet (NATIVE, STANDARD-1/2, UCS-4, UTF-8, UTF-16) instead."
   ],
   "citation": "ISO §2023:8.8.4.4.3 SR2 / §2023:12.3.7.3 SR16g, SR17d",
-  "no1985Reason": "No1985Locale"
+  "no1985Reason": "No1985Locale",
+  "arms": [
+    {
+      "name": "AlphabetName1NotReferenceAlphabet",
+      "template": [
+        "class condition '{0}': alphabet-name-1 shall not reference an alphabet associated with a locale (ISO {cite0}) — an ",
+        "ALPHABET … IS LOCALE defines a collating sequence, not a coded character set ({cite1} Table 6)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.8.4.1.3.2 SR6",
+          "later": "§2023:8.8.4.4.3 SR2",
+          "y2002": "§2002:8.8.4.1.3.2 SR6",
+          "y2014": "§2014:8.8.4.1.3.2 SR2"
+        },
+        {
+          "y1985": "§2002:12.2.6.3 GR7",
+          "later": "§2023:12.3.7.4 GR7",
+          "y2002": "§2002:12.2.6.3 GR7",
+          "y2014": "§2014:12.3.6.3 GR7"
+        }
+      ]
+    }
+  ]
 }

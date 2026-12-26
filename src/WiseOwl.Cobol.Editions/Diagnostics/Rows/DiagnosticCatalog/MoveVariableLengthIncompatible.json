@@ -23,5 +23,28 @@
     "compiled clean and aborted at run time inside a Tier-C guard, while a COMPATIBLE one compiled clean and",
     "aborted in the same guard. The relation is the ONE VariableLengthCompatibility module;",
     "this code reports its verdict for MOVE, including for every implicit move a phrase defines."
+  ],
+  "arms": [
+    {
+      "name": "RequiresTwoGroupsCompatibleSpecified",
+      "template": [
+        "MOVE involving the variable-length group '{0}': {1} — ISO {cite0} requires the two groups to be compatible as ",
+        "specified in {cite1}{2}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:14.9.24.2 SR9",
+          "later": "§2023:14.9.25.3 SR9",
+          "y2002": "§2014:14.9.24.2 SR9",
+          "y2014": "§2014:14.9.24.2 SR9"
+        },
+        {
+          "y1985": "§2014:8.5.1.9",
+          "later": "§2023:8.5.1.12",
+          "y2002": "§2014:8.5.1.9",
+          "y2014": "§2014:8.5.1.9"
+        }
+      ]
+    }
   ]
 }

@@ -15,5 +15,22 @@
     "COBOL4268 — a non-numeric literal-2 passed BY VALUE in an INVOKE. It was the",
     "generic argument code COBOL0828 on the typed lane and had no site through the predefined NULL; one code now",
     "names the rule on every receiver."
+  ],
+  "arms": [
+    {
+      "name": "ValueLiteral2NumericLiteralWhen",
+      "template": [
+        "{0}: BY VALUE {1}: literal-2 shall be a numeric literal when it or its corresponding formal parameter is specified ",
+        "with the BY VALUE phrase ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.22.2 SR16",
+          "later": "§2023:14.9.23.3 SR16",
+          "y2002": "§2002:14.8.22.2 SR16",
+          "y2014": "§2014:14.9.22.2 SR16"
+        }
+      ]
+    }
   ]
 }

@@ -22,5 +22,22 @@
     "COBOL2112 — §2023:14.9.39.2: the receiving operands of a SET statement match no printed general",
     "format's receiving brace, or match one whose own syntax rule excludes some of them."
   ],
-  "comment": "COBOL2112 / COBOL2113 — THE SET STATEMENT'S FORMAT SELECTION"
+  "comment": "COBOL2112 / COBOL2113 — THE SET STATEMENT'S FORMAT SELECTION",
+  "arms": [
+    {
+      "name": "NoSetGeneralFormatAdmitsReceiving",
+      "template": "SET {0} {1} {2}: no SET general format admits this receiving operand list — {3}, and {4} ({5})",
+      "citations": []
+    },
+    {
+      "name": "Set",
+      "template": "SET '{0}': {1}, and '{2}' is {3} ({4})",
+      "citations": []
+    },
+    {
+      "name": "Set2",
+      "template": "SET {0}: {1}",
+      "citations": []
+    }
+  ]
 }

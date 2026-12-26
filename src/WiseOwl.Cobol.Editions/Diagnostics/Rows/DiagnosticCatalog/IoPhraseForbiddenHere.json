@@ -85,5 +85,19 @@
     "DROPPED, so neither arm is kept from the parse. The screen is the same one; the --permissive bind has to be",
     "built (BoundWrite.InvalidKey), because §2023:9.1.14's final rule item 2 gives the NOT INVALID arm a live",
     "meaning on a successful WRITE even where the INVALID arm is unreachable."
+  ],
+  "arms": [
+    {
+      "name": "IfOrganizationWriteFileIndexedRelative",
+      "template": "the {0} phrase shall not be specified for a WRITE statement that references the {1} file '{2}': {cite0}",
+      "citations": [
+        {
+          "y1985": "the {3} I-O module's WRITE statement is \"WRITE record-name-1 [FROM identifier-1]\" with the INVALID KEY phrases, and no print-control phrase ({4})",
+          "later": "\"If the organization of the write file is indexed or relative, format 2 shall be specified\" (ISO §2023:14.9.51.3 SR3), and Format 2 prints no print-control phrase",
+          "y2002": "\"If the organization of the write file is indexed or relative, format 2 shall be specified\" (ISO §2002:14.8.47.2 SR3), and Format 2 prints no print-control phrase",
+          "y2014": "\"If the organization of the write file is indexed or relative, format 2 shall be specified\" (ISO §2014:14.9.47.2 SR3), and Format 2 prints no print-control phrase"
+        }
+      ]
+    }
   ]
 }

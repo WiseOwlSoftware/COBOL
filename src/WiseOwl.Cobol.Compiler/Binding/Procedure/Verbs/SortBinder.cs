@@ -252,8 +252,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
         // the rules in the OCCURS clause": the CURRENT count (§2023:13.18.38.4 GR7 for OCCURS DEPENDING, the current
         // capacity for a dynamic-capacity table), never the physical array.
         if (ctx.Refs.Places.CurrentOccurrenceCount(table, outer) is not { } count)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
-                $"SORT of table '{name}': its current number of occurrences cannot be addressed (ISO §2023:14.9.40.4 GR20)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementOperandRule.CurrentNumberOccurrencesCannotAddressed, name);
         // That count's data-name-1 is an implicit reference of the statement: one in a LINKAGE record the header does not
         // admit is refused, as SEARCH's is.
         ctx.Refs.Names.ScreenImplicitLinkageCounts(operand, [count]);
@@ -342,10 +341,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
                 // and data-name-2 is the SOURCE's error (SR14 e), while a REDEFINES-view key is legal source this
                 // typed-array path has not built. Asked in that order, so a key that is both is refused, not deferred.
                 if (KeyUnderInnerOccurs(table, key))
-                    return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"SORT table key '{kn}': \"If the data item identified by a key "
-                        + "data-name is subordinate to data-name-2, it shall not be described with an OCCURS clause, and "
-                        + "it shall not be subordinate to an entry that is also subordinate to data-name-2 and contains "
-                        + $"an OCCURS clause\" ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.36.2 SR14e", "§2023:14.9.40.3 SR14e", "§2014:14.9.36.2 SR14e")})");
+                    return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementOperandRule.IfDataItemIdentifiedKeyData, kn);
                 if (Inadmissible(key) is { } keyRefusal) return keyRefusal;   // SR14 c), d) — the ONE predicate
                 // A key of class national orders under the NATIONAL collating sequence — the GR5 lead-in
                 // ("the national collating sequence that applies to the comparison of key data items of class

@@ -50,9 +50,7 @@ internal sealed class UniversalInvokeBinder(BinderContext ctx, StatementBindCont
             }
             if (a.ByValueWritten || a.ByContentWritten)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
-                    "INVOKE through a universal object reference: neither BY CONTENT nor BY VALUE may be "
-                    + "specified — BY REFERENCE is assumed implicitly (ISO §2023:14.9.23.3 SR6)");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeUniversalReferenceRule.NeitherContentNorValueMaySpecified);
             }
             // ⛔ THIS PATH CARRIES THE TYPED PATH'S ADDRESS-IDENTIFIER ARM TOO
             // (the two-arm dispatch). §2023:14.9.23.3 SR9: "Identifier-3 shall be an address-identifier or …", and
@@ -80,10 +78,8 @@ internal sealed class UniversalInvokeBinder(BinderContext ctx, StatementBindCont
             }
             if (a.Ref is not { } dref || host.SendingId.NamesTemporary(dref))
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
-                    "INVOKE through a universal object reference: a literal or arithmetic-expression "
-                    + "argument cannot cross BY REFERENCE (ISO §2023:14.9.23.3 SR6 — every universal argument "
-                    + "is implicitly BY REFERENCE)");
+                return BoundRejected.Report(ctx.Edition,
+                    DiagnosticArms.InvokeUniversalReferenceRule.LiteralArithmeticExpressionArgumentCannotCross);
             }
             // The receiving chokepoint reports every null it returns (a second diagnostic here only repeated it).
             if (order.Receiving(() => host.Receiving.ResolveReceiving(dref)) is not { } p)
@@ -111,9 +107,8 @@ internal sealed class UniversalInvokeBinder(BinderContext ctx, StatementBindCont
             // the item it windows (it never crosses under identifier-1's whole description).
             if (ActivationDescriptions.OfPlace(p, host.OoClasses) is not { } d)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
-                    $"INVOKE: the argument '{p.Item.DisplayName}' has no crossing form — "
-                    + (p.Item.IsGroup ? TierCIsland.Reason(p.Item, "argument group") : "it has no PICTURE description"));
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeUniversalReferenceRule.ArgumentNoCrossingForm,
+                    p.Item.DisplayName, p.Item.IsGroup ? TierCIsland.Reason(p.Item, "argument group") : "it has no PICTURE description");
             }
             args.Add(new BoundUniversalArg(p, d));
         }
@@ -131,9 +126,8 @@ internal sealed class UniversalInvokeBinder(BinderContext ctx, StatementBindCont
             retDesc = ActivationDescriptions.OfPlace(rp, host.OoClasses);   // a slice as itself, like an argument
             if (retDesc is null)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
-                    $"INVOKE RETURNING '{rp.Item.DisplayName}': no crossing form — "
-                    + (rp.Item.IsGroup ? TierCIsland.Reason(rp.Item, "returning group") : "it has no PICTURE description"));
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeUniversalReferenceRule.NoCrossingForm, rp.Item.DisplayName,
+                    rp.Item.IsGroup ? TierCIsland.Reason(rp.Item, "returning group") : "it has no PICTURE description");
             }
             retPlace = rp;
         }
