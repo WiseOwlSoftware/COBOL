@@ -2,7 +2,7 @@
       *> id: unstring-pointer-noninteger-85
       *> rules: [1985-SR-VI.6.27.3-5]
       *> flag: {kind: syntax, at: [85]}
-      *> control: unstring-operands-refusal-control-85
+      *> control: unstring-pointer-noninteger-85-control
       *> source-format: fixed
       *>---
       *> §1985:VI.6.27.3 SR5: "Identifier-7 must be described as an
@@ -10,7 +10,9 @@
       *> contain a value equal to 1 plus the size of the data item
       *> referenced by identifier-1. The symbol 'P' may not be used in
       *> the PICTURE character-string of identifier-7." The marked
-      *> statement breaks it: identifier-7 is not an integer.
+      *> statement breaks it: identifier-7 is not an integer. PI has
+      *> two integer positions, so it can hold 13, 1 plus the size of
+      *> SRC, and breaks no other part of the rule.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C5UN16.
        DATA DIVISION.
@@ -35,7 +37,7 @@
        01 TP PIC 9P VALUE 0.
        01 TI PIC 9V9 VALUE 0.
        01 PP PIC 9P VALUE 0.
-       01 PI PIC 9V9 VALUE 1.
+       01 PI PIC 99V9 VALUE 1.
        01 PS PIC 9 VALUE 1.
        01 PG.
           05 PG1 PIC 99 VALUE 1.
