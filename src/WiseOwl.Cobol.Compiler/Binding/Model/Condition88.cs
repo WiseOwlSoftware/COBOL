@@ -112,7 +112,8 @@ public sealed class Condition88
     /// CLONE's storage, not the template's.</para></summary>
     public Condition88 CopyOnto(DataItem newParent)
     {
-        var c = new Condition88 { Name = Name, WrittenName = WrittenName, Parent = newParent, DeclaredAt = DeclaredAt, Collation = Collation, FalseValue = FalseValue };
+        var c = new Condition88 { Name = Name, WrittenName = WrittenName, Parent = newParent, DeclaredAt = DeclaredAt, Collation = Collation,
+            CollationRefused = CollationRefused, FalseValue = FalseValue };
         c.Values.AddRange(Values);
         c._clonedFrom = this;
         return c;
