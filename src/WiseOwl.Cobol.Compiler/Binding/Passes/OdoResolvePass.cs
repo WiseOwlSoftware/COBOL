@@ -176,7 +176,7 @@ internal sealed class OdoResolvePass : IBindPass
             // counter lies inside it was screened where it is written (DeclarationFact), and the admission below still refuses
             // its link when the subscripts select no one occurrence.
             bool occurrenceAdmitted = SubscriptedClauseOperand.OccursDependingOn.AdmitsAt(binder.Edition.Edition);
-            if (occurrenceAdmitted && spec.DependingWritten is { } runTime)
+            if (occurrenceAdmitted && binder.ClauseSyntax.TableDependingOperands.TryGetValue(spec, out var runTime))
             {
                 // A subscript of any other form (§2002:8.4.1.2.1) is bound by the one clause-operand reader into positions the table's
                 // count reads at each reference to the table (§2002:13.16.36.3 GR7).

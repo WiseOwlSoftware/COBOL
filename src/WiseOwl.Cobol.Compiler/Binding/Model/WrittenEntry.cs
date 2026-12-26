@@ -3,7 +3,6 @@
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Cst;
-using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -20,11 +19,6 @@ public sealed record WrittenTypeClause(string TypeName, DiagnosticCursor At) : W
 
 /// <summary>The REDEFINES clause (ISO §2023:13.18.44), with the position of its data-name-2, where a rule about the redefined item stands.</summary>
 public sealed record WrittenRedefinesClause(DiagnosticCursor DataName2At, DiagnosticCursor At) : WrittenClause(DataClauseKind.Redefines, At);
-
-/// <summary>The SAME AS clause (ISO §2023:13.18.49), its data-name-1 as written: the subscripts COBOL-2002 lets it write are screened once
-/// data-name-1 resolves (<see cref="SubscriptedClauseOperand.DescribesOnly"/>).</summary>
-public sealed record WrittenSameAsClause(CobolParserCore.DataReferenceContext DataName1, DiagnosticCursor At)
-    : WrittenClause(DataClauseKind.SameAs, At);
 
 /// <summary>
 /// The clauses ONE data description entry writes. It is made once, when the entry is bound, and never changes: a rule about what the

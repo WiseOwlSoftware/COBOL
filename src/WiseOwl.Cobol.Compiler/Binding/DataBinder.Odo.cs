@@ -146,8 +146,8 @@ public sealed partial class DataBinder
             DependingOperand = dependingOperand,
             DependingAt = dependingAt,
             DependingOccurrence = dependingWritten is null ? ClauseOccurrence.Of(dependingSubscripts) : ClauseOccurrence.None,
-            DependingWritten = dependingWritten,
         };
+        if (dependingWritten is not null) ClauseSyntax.TableDependingOperands.Add(spec, dependingWritten);
         spec.Keys.AddRange(keys);
         return spec;
     }

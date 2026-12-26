@@ -204,6 +204,7 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
         _d.ValueLiterals.ScreenTableValueLiterals(item, clauses.Where);
         if (clauses.RedefinesTargetName is not null && clauses.RedefinesWritten is { } redefined) Symbols.NoteRedefinesWritten(item, redefined);
         _d.EntryPlacement.ScreenBasedRedefines(clauses);
+        if (clauses.SameAs is not null) _d.ClauseSyntax.SameAsOperands.Add(item, clauses.SameAsWritten!);
         item.IsBased = clauses.IsBased;
         item.Property = clauses.Property;
         // ALIGNED (ISO §2023:13.18.1). Recorded here, ADJUDICATED in CheckAlignedClauses — §2023:13.18.1.3
@@ -268,7 +269,6 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
                 DataClauseKind.Usage => new WrittenUsageClause(boundUsage, at),
                 DataClauseKind.Type => new WrittenTypeClause(clause.TypeRefName()!, at),
                 DataClauseKind.Redefines => new WrittenRedefinesClause(ExpansionToken.CursorOf(clause.RedefinesTarget()?.Start), at),
-                DataClauseKind.SameAs => new WrittenSameAsClause(clause.SameAsTarget()!, at),
                 _ => new WrittenClause(kind, at),
             });
         }

@@ -415,7 +415,7 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
             // Where the row admits a subscript (COBOL-2002, §2002:13.16.32.2 SR1), the operand is the occurrence its written
             // subscripts select, read at each GR6b point (§2002:13.16.32.3 GR6b), and a table element written without one is
             // §2002:8.4.1.2.2 SR5's unsubscripted reference.
-            if (_host.DataNameOccurrences.ResolveClauseOccurrence(item, SubscriptedClauseOperand.Linage, op.Written!, "LINAGE clause operand", operand, op.At)
+            if (_host.DataNameOccurrences.ResolveClauseOccurrence(item, SubscriptedClauseOperand.Linage, _host.FileSection.WrittenLinage(op), "LINAGE clause operand", operand, op.At)
                     is not { } occurrence)
             {
                 op.Item = null;
