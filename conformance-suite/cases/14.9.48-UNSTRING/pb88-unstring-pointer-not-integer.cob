@@ -3,7 +3,7 @@
       *> rules: [SR-14.9.48.3-6, 2014-SR-14.9.44.2-6,
       *>     2002-SR-14.8.44.2-6]
       *> flag: {kind: syntax, at: {from: 2002}}
-      *> control: unstring-operand-refusal-control
+      *> control: pb88-unstring-pointer-not-integer-control
       *> requires: [A.3-15]
       *> source-format: fixed
       *>---
@@ -12,7 +12,9 @@
       *> contain a value equal to 1 plus the size of the data item
       *> referenced by identifier-1. The symbol 'P' shall not be used
       *> in the picture character-string of identifier-7." The marked
-      *> line breaks it: identifier-7 is not an integer.
+      *> line breaks it: identifier-7 is not an integer. PNI has two
+      *> integer positions, so it can hold 10, 1 plus the size of S,
+      *> and breaks no other part of the rule.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P88UPNI.
        DATA DIVISION.
@@ -50,7 +52,7 @@
        01 PG.
           05 PG1 PIC 99 VALUE 1.
        01 PX PIC XX VALUE "01".
-       01 PNI PIC 9V9 VALUE 1.
+       01 PNI PIC 99V9 VALUE 1.
        01 PSM PIC 9 VALUE 1.
        01 PPS PIC 99P VALUE 10.
        PROCEDURE DIVISION.
