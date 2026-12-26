@@ -651,8 +651,8 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
         // performs division as ISO/IEC 60559:2020 5.4.1 does, whose exact result takes the exponent nearest the preferred
         // one that the format holds, the dividend's less the divisor's (the zero dividend above), and only an inexact
         // quotient fills the 34 digits. The pre-scale gives q 34-36 digits whatever the value, so without this `6 / 3` is
-        // 2000…0E-33 and DISPLAY, a function's places (CobolDecWithPrecision.Own) and the working scale of a quotient nested
-        // over it all read 33 places the value does not have. A zero remainder makes the quotient exact; a nonzero one, or
+        // 2000…0E-33, and a function's places (CobolDecWithPrecision.Own) and the working scale of a quotient nested
+        // over it read 33 places the value does not have. A zero remainder makes the quotient exact; a nonzero one, or
         // a nonzero digit Round34Wide drops, keeps all 34 digits.
         if (rem == 0) q = DecUnscaled.ToPreferredExponent(q, ref exp, a.Exp - b.Exp);
 

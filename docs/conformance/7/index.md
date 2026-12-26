@@ -51,7 +51,10 @@ columns: ["A.1 item", "Element", "Our determination", "Pinned by"]
 > straight out of Annex A.1, so a misfiled row cannot pass silently.
 >
 > ⚙ **THE ITEM KEY IS THE INVENTORY RULE-ID, AND THAT IS WHAT MAKES A ROW ADDRESSABLE.** Each row's first cell is
-> `DOC-A.1-<n>` — the `rule-id` of the P14 traceability-inventory row for A.1 item *n* — because that row's
+> `DOC-A.1-<n>` — the `rule-id` of the P14 traceability-inventory row for A.1 item *n* — or `DOC-A.1-<n><letter>` for a
+> further determination of the same item, which is no inventory rule-id: the inventory row's computed `code-location`
+> resolves the bare key alone, and `audit_annex_a1.py` holds a lettered key to a bare row of its item and to a key of
+> its own. The bare key is the address because that row's
 > `code-location` is **computed** as `docs/CONFORMANCE.md#DOC-A.1-<n>` from its own rule-id
 > (`tests/version-matrix/inventory-schema.json` → `kinds.DOC.anchor-template`). A determination therefore cannot
 > be filed under a neighbouring item and still resolve: the anchor is derived, never typed. The bare number would

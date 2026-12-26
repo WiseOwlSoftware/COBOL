@@ -16,7 +16,9 @@ documented one are both non-conformance, and the second is worse."
 ⚙ THE KEY IS NOW THE INVENTORY RULE-ID `DOC-A.1-<n>`, not the bare number, because the P14 inventory row for
 item *n* carries `docs/CONFORMANCE.md#DOC-A.1-<n>` as a code-location COMPUTED from its own rule-id
 (`inventory-schema.json` → `kinds.DOC.anchor-template`). Three checks follow from that and are here rather than
-in the C# gate, because they are about THIS document: every key parses as a rule-id of a real A.1 item; the set
+in the C# gate, because they are about THIS document: every key is `DOC-A.1-<n>`, the rule-id of a real A.1 item, or
+`DOC-A.1-<n><letter>` for a further determination of that item (no inventory rule-id: the inventory row's computed
+code-location resolves the bare key, and a lettered key needs a bare row of its item and must be unique); the set
 of `DOC-A.1-<n>` TOKENS in the whole file equals the set of §7 row keys, so a prose mention can never masquerade
 as a filed determination; and each row's `Pinned by` cell AGREES with the inventory row's own spec-derived
 `test-ref`, so a determination and its evidence are one artifact instead of two that drift apart.
