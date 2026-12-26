@@ -117,9 +117,9 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     }
 
     /// <summary>The value of an address-identifier OPERAND (§2023:8.4.3.1.2 identifier Format 9), any arm: a <c>ManagedPointer</c> for the data arm, a <c>ProgramPointer</c> for the
-    /// program arm, a <c>FunctionPointer</c> for the function arm.</summary>
-    public EmitExpr AddressOperand(BoundAddressOperand a) =>
-        a.Data is { } da ? AddressOf(da) : a.Function is { } fa ? FunctionAddress(fa, callArgument: false) : ProgramAddress(a.Program!, callArgument: false);
+    /// program arm, a <c>FunctionPointer</c> for the function arm. <paramref name="callArgument"/> is <see cref="ProgramAddress"/>'s: how a miss is delivered.</summary>
+    public EmitExpr AddressOperand(BoundAddressOperand a, bool callArgument = false) =>
+        a.Data is { } da ? AddressOf(da) : a.Function is { } fa ? FunctionAddress(fa, callArgument) : ProgramAddress(a.Program!, callArgument);
 
     /// <summary>⛔ THE ONE NAME AN ADDRESS-IDENTIFIER LOCATES A UNIT BY (§2023:8.4.3.12.4 GR1 and §2023:8.4.3.13.4 GR1, the vendor <c>TO ENTRY</c> identifier read the same way): the
     /// literal, or "the content of the data item referenced by identifier-1", formed in the compiled program's edition spelling (<c>ExternalizedNames.FormInEdition</c>; at 2023 the
