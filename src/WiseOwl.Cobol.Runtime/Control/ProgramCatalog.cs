@@ -261,13 +261,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
             if (_byPath.TryGetValue(n.Path, out var other))
                 throw new InvalidOperationException(
                     $"module {registrar} registers the path '{n.Path}' module {other.Module} already registered: a path "
-                    + "is formed by ProgramTable.OutermostPath / ContainedPath");
-        // Run-unit start = initial state for the unit's static data (§2023:14.6.2.3.2 case 1), and run-unit termination
-        // releases it (§2023:14.6.11 3/4/6), both through the run unit's one static-storage adoption. A reset
-        // runs as it is adopted and may throw, so every unit's is adopted BEFORE any node is registered: a module whose
-        // static reset fails has registered nothing.
-        foreach (var n in staged)
-            if (n.StaticReset is not null) owner.AdoptStaticStorage(n.StaticReset);
+                    + "is formed by ProgramTable.OutermostPath / ContainedPath (kb/Work PB2843)");
         _modules.Add(registrar);
         foreach (var n in staged)
         {

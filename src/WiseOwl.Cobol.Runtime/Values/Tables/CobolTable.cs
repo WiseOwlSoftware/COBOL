@@ -152,6 +152,11 @@ public static class CobolTable
         return NoStorage;
     }
 
+    /// <summary><paramref name="value"/>, once <paramref name="test"/>, the test of an operand's bounds, has been made: the length of an item whose description fixes it, which reads
+    /// no content of the item but identifies it (§2023:14.6.4).</summary>
+    [GeneratedCodeCallable]
+    public static long AfterTest(long value, long test) => value;
+
     /// <summary>The range test of a subscript of a table with no upper bound: a dynamic-capacity table, whose receiving reference grows it to
     /// any positive occurrence (§2023:8.5.1.9.3) and whose sending reference is compared with the current capacity where the element is read.</summary>
     [GeneratedCodeCallable]

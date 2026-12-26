@@ -89,6 +89,9 @@ internal sealed class SortWork : IDisposable
     /// <summary>The most bytes of records the chunk held at once: the measured bound (<c>SortWorkBoundTests</c>).</summary>
     public long PeakResidentBytes { get; private set; }
 
+    /// <summary>The records released to the statement: the number each GIVING file is due (§2023:14.9.40.4 GR15).</summary>
+    public long Released { get; private set; }
+
     /// <summary>How many runs the statement has written to temporary files, the merges' outputs included.</summary>
     public int RunsWritten { get; private set; }
 
@@ -108,17 +111,19 @@ internal sealed class SortWork : IDisposable
         _orderPrev = -1;
     }
 
-    /// <summary>Release one record. A release after the sequence phase (possible only with EC-FLOW-RELEASE unchecked)
-    /// releases to no phase and is not returned (D-SWK (e)).</summary>
-    public void Add(in StoredFrame frame)
+    /// <summary>Release one record. A release after the sequence phase — possible only with EC-FLOW-RELEASE unchecked —
+    /// releases to no phase and is not returned (D-SWK (e)): false.</summary>
+    public bool Add(in StoredFrame frame)
     {
-        if (_sequenced) return;
+        if (_sequenced) return false;
+        Released++;
         long bytes = ResidentBytes(frame);
         if (_chunk.Count > 0 && _chunkBytes + bytes > _memory.LimitBytes) Seal();
         if (_streams.Count > 0) CheckOrder(frame);
         _chunk.Add(frame);
         _chunkBytes += bytes;
         if (_chunkBytes > PeakResidentBytes) PeakResidentBytes = _chunkBytes;
+        return true;
     }
 
     /// <summary>The sequence phase (§2023:14.9.40.4 GR9b for a SORT, the merge operation of §2023:14.9.24.4 for a MERGE): from

@@ -29,11 +29,6 @@ internal sealed class ConfigurationClassNames<T> where T : notnull
     /// <summary>The declared names as written, in declaration order (a diagnostic's "declared:" list).</summary>
     public IEnumerable<string> Names => _entries.Keys.Select(static k => k.Word);
 
-    /// <summary>The inherited names with their containment distances: the tier a same-spelled name declared in a nearer
-    /// source element hides them at (§2023:8.4.6.2.1 GR3).</summary>
-    public IEnumerable<KeyValuePair<string, int>> InheritedDepths =>
-        _inherited.Select(static p => KeyValuePair.Create(p.Key.Word, p.Value));
-
     /// <summary>Declare a name; false (the first declaration kept) when it is already declared.</summary>
     public bool TryAdd(CobolName name, NameDeclaration<T> value) => _entries.TryAdd(name, value);
 

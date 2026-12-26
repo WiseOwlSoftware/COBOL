@@ -10,15 +10,19 @@ namespace WiseOwl.Cobol.Runtime;
 /// An exact native intermediate is a scaled <see cref="Int128"/>, an expression of 39 to 77 digits on <see cref="CobolWide"/>, or an
 /// SDIDI significand at its exponent (<see cref="CobolExact"/>); the value a step of the work leaves those forms is this: its exact
 /// integer and the scale it is written at, nothing rounded. GnuCOBOL 3.2's <c>cob_decimal</c> sum, difference, product, truncated
-/// quotient and integer power are exact over an arbitrary-precision integer at any size (this implementation follows it where
-/// ISO §2023:8.8.1.3 and §2023:11.9.11.2 GR1 leave latitude), and so is this form: <c>(P * FUNCTION NUMVAL ("1")) ** 2 / P - P</c>
-/// of a 39-digit P is 0, where a 34-digit image of the 78-digit P² would leave 99001.
-/// <para>The published bound (§2023:14.7.5 5): "if native arithmetic is in effect and the implementor defines that the range of values allowed
-/// for the intermediate data item is to be checked", the range is the SDIDI's: <c>|value| &lt; 10^6145</c> (<see cref="MaxIntegerDigits"/>;
-/// decimal128's largest magnitude is 9.999…E+6144), plus a working-size cap of <see cref="MaxBits"/> bits on the integer, which holds the
-/// cost of <c>X ** N</c> finite. A value past either raises EC-SIZE-OVERFLOW at the operation that formed it; a <see cref="Working"/> value, a
-/// number an intrinsic's body forms that is no value of the program, is held to <see cref="MaxBits"/> alone.</para>
-/// <para>Nothing changes on the fast path: <see cref="CobolExact"/> reaches this form only where the <see cref="CobolWide"/> operation
+/// quotient and integer power are exact over an arbitrary-precision integer at any size (CLAUDE.md rule 1 sends the latitude of
+/// ISO §2023:8.8.1.3 and §2023:11.9.11.2 GR1 to it), and so is this form: <c>(P * FUNCTION NUMVAL ("1")) ** 2 / P - P</c> of a 39-digit P is 0, where the 34-digit
+/// image of the 78-digit P² left 99001.
+/// <para>THE PUBLISHED BOUND (§2023:14.7.5 5): "if native arithmetic is in effect and the implementor defines that the range of values allowed
+/// for the intermediate data item is to be checked" — the range is the SDIDI's: <c>|value| &lt; 10^6145</c> (<see cref="MaxIntegerDigits"/>;
+/// decimal128's largest magnitude is 9.999…E+6144). The bound is on the VALUE: one past it raises EC-SIZE-OVERFLOW at the operation that
+/// formed it, except a <see cref="Working"/> value, a number an intrinsic's body forms that is no value of the program.</para>
+/// <para>⛔ THE SIZE OF THE REPRESENTATION IS NO SIZE ERROR. A value is exact while its integer fits <see cref="MaxBits"/> bits; one whose exact
+/// integer would be longer (<c>1.000001 ** 215000</c>, the value 1.24 with 1.29 million digits) is held to its first <see cref="HeldDigits"/>
+/// significant digits by round-to-odd (<see cref="Of"/>), whatever operation formed it, which also bounds the time of <c>X ** N</c> for every N.
+/// Toward zero there is no bound: a nonzero value below 10^-<see cref="LeastMagnitudeScale"/> is held at that magnitude with its sign, so it stays
+/// nonzero and no receiver, whose finest place is far above it, tells it from the value.</para>
+/// <para>NOTHING CHANGES ON THE FAST PATH: <see cref="CobolExact"/> reaches this form only where the <see cref="CobolWide"/> operation
 /// it tries first fails, and normalizes a result that fits the 256-bit form back onto it, so a lane within 77 digits keeps its code.
 /// This file is the one file of the runtime's value model that holds an arbitrary-precision integer for the exact path
 /// (<c>scripts/semgrep/invariants.yml</c>, rule <c>wiseowl-cobol-no-biginteger</c>); every consumer reads it through <see cref="CobolExact"/>.</para>
@@ -28,8 +32,28 @@ internal readonly struct CobolBig
     /// <summary>The largest integer-digit count a value may have: <c>|value| &lt; 10^6145</c>, the decimal128 range (§2023:8.8.1.5.2 NOTE 2).</summary>
     internal const int MaxIntegerDigits = 6145;
 
-    /// <summary>The largest integer a value may hold, in bits (about 1.26 million digits): the working-size cap on a power or a product.</summary>
-    internal const long MaxBits = 1L << 22;
+    /// <summary>The largest integer a value is held in exactly, in bits (39 456 digits). The exact sum of two SDIDI values spans at most 12 320
+    /// digits (10^6144 down to 10^-6176), so that sum, and the product of two such sums, are exact.</summary>
+    internal const long MaxBits = 1L << 17;
+
+    /// <summary>No integer of <see cref="MaxBits"/> bits has more decimal digits.</summary>
+    private const int ExactDigits = 39_457;
+
+    /// <summary>The significant digits kept of a value whose exact integer would pass <see cref="MaxBits"/>: every integer digit a value of
+    /// the program can have (<see cref="MaxIntegerDigits"/>), the 38 fraction digits of the finest fixed-point receiver, and guard digits, so such a
+    /// value lands in any receiver, in any rounding mode, as the exact value would.</summary>
+    internal const int HeldDigits = 6_200;
+
+    /// <summary>The scale of the least magnitude a nonzero value of the program is held at, 10^-40000: far below 10^-6176, the least magnitude
+    /// the SDIDI has.</summary>
+    internal const int LeastMagnitudeScale = 40_000;
+
+    /// <summary>An order of magnitude past every range: a power whose order leaves ±2^28 while it is formed is out of the range of a value of the
+    /// program, or below its least magnitude, whatever factors are left.</summary>
+    private const long FarOrder = 1L << 28;
+
+    /// <summary>The most zeros an alignment appends: more than the span of any two values of the program.</summary>
+    private const long MaxShift = 1L << 20;
 
     /// <summary>The exact integer; the value is <c>Value × 10^-Scale</c>.</summary>
     internal BigInteger Value { get; }
@@ -37,11 +61,11 @@ internal readonly struct CobolBig
     /// <summary>The decimal scale the integer is written at (negative for an integer with trailing zeros).</summary>
     internal int Scale { get; }
 
-    /// <summary>A working value: a number a body forms on the way to its result (the numerator <c>n·Σdᵢ² − (Σdᵢ)²</c> of
-    /// VARIANCE, the discount's power <c>(1 + rate)^n</c> of PRESENT-VALUE) which is n² times the variance, or the value times the
-    /// power, and so may pass the <see cref="MaxIntegerDigits"/> of a program's value while the result they form is in range. It is
-    /// bounded by the working size <see cref="MaxBits"/> alone, and so is every sum, difference, product and power it takes part in;
-    /// the result is range-checked where a consumer lands it (<see cref="CobolDec"/>'s carrier), as every value of the program is.</summary>
+    /// <summary>⛔ A WORKING VALUE: a number a body forms on the way to its result — the numerator <c>n·Σdᵢ² − (Σdᵢ)²</c> of
+    /// VARIANCE, the discount's power <c>(1 + rate)^n</c> of PRESENT-VALUE — which is n² times the variance, or the value times the
+    /// power, and so may pass the <see cref="MaxIntegerDigits"/> of a program's value while the result they form is in range. It has
+    /// no range of its own, and neither has any sum, difference, product or power it takes part in;
+    /// the RESULT is range-checked where a consumer lands it (<see cref="CobolDec"/>'s carrier), as every value of the program is.</summary>
     internal bool Working { get; }
 
     private CobolBig(BigInteger value, int scale, bool working = false) => (Value, Scale, Working) = (value, scale, working);
@@ -57,26 +81,37 @@ internal readonly struct CobolBig
     // ── construction ────────────────────────────────────────────────────────────────────────────────────────
 
     private static CobolSizeError Overflow() => CobolSizeError.Overflow("a native intermediate exceeds the exact range "
-        + "(|value| >= 10^6145 or an integer past 2^22 bits; ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, "
-        + "docs/conformance DOC-A.1-179: EC-SIZE-OVERFLOW)");
+        + "(|value| >= 10^6145; ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, "
+        + "CONFORMANCE.md DOC-A.1-179: EC-SIZE-OVERFLOW)");
 
-    /// <summary>A power of a base below one in magnitude whose integer would pass the working cap: far below the decimal128 range's
-    /// smallest magnitude, 10^-6176 (ISO §2023:8.8.1.5.2 GR2: a nonzero value too small to be contained is EC-SIZE-UNDERFLOW).</summary>
-    private static CobolSizeError Underflow() => CobolSizeError.Underflow("a native power is too small to be contained "
-        + "(|value| below 10^-6176; ISO §2023:8.8.1.5.2 GR2, §2023:14.7.5 GR5: EC-SIZE-UNDERFLOW)");
-
-    /// <summary>The value <c>value × 10^-scale</c>, range-checked: EC-SIZE-OVERFLOW past <see cref="MaxIntegerDigits"/> integer digits (a
-    /// <paramref name="working"/> value is exempt) or <see cref="MaxBits"/> bits.</summary>
+    /// <summary>⛔ THE ONE PLACE A VALUE THIS FORM COMPUTED IS HELD: <c>value × 10^-scale</c>, exact while its integer fits <see cref="MaxBits"/> bits,
+    /// else its first <see cref="HeldDigits"/> digits by round-to-odd (an inexact value keeps an odd last digit, so whatever rounds it next, two
+    /// digits coarser or more, sees the exact value on the same side of every boundary). The range is asked of the value: EC-SIZE-OVERFLOW past
+    /// <see cref="MaxIntegerDigits"/> integer digits (a <paramref name="working"/> value is exempt), and a nonzero value below
+    /// 10^-<see cref="LeastMagnitudeScale"/> is held at that magnitude.</summary>
     private static CobolBig Of(BigInteger value, long scale, bool working = false)
     {
-        if (scale is < int.MinValue or > int.MaxValue) throw Overflow();
-        if (!value.IsZero)
+        if (value.IsZero) return new(value, (int)Math.Clamp(scale, -MaxIntegerDigits, LeastMagnitudeScale), working);
+        if (value.GetBitLength() > MaxBits)
         {
-            if (value.GetBitLength() > MaxBits) throw Overflow();
-            if (!working && Digits(BigInteger.Abs(value)) - scale > MaxIntegerDigits) throw Overflow();
+            int drop = Digits(BigInteger.Abs(value)) - HeldDigits;
+            value = BigInteger.DivRem(value, Pow10(drop), out BigInteger dropped);
+            if (!dropped.IsZero && value.IsEven) value += dropped.Sign;
+            scale -= drop;
         }
-        return new(value, (int)scale, working);
+        if (working) return Math.Abs(scale) < FarOrder ? new(value, (int)scale, working: true) : throw Overflow();
+        long order = Digits(BigInteger.Abs(value)) - scale;
+        return order > MaxIntegerDigits ? throw Overflow()
+            : order <= -LeastMagnitudeScale ? new(value.Sign, LeastMagnitudeScale)
+            : new(value, (int)scale);
     }
+
+    /// <summary>The digits this nonzero value has before its decimal point (zero or fewer for one below 1/10): it lies in
+    /// <c>[10^(Order - 1), 10^Order)</c>.</summary>
+    private long Order => Digits(BigInteger.Abs(Value)) - (long)Scale;
+
+    /// <summary>Is this a nonzero value nearer to zero than every value the SDIDI holds?</summary>
+    internal bool IsBelowSdidi => Scale > -CobolDec.MinExp && !Value.IsZero && Order <= CobolDec.MinExp;
 
     /// <summary>A wide value at its scale, exactly.</summary>
     internal static CobolBig From(CobolWide wide, int scale)
@@ -93,18 +128,17 @@ internal readonly struct CobolBig
 
     /// <summary>The magnitude of an integer value as little-endian bytes; digits past the point, which an integer position's intake has
     /// already removed, are truncated.</summary>
-    internal byte[] IntegerMagnitudeBytes() => BigInteger.Abs(IntegerPart(floor: false, out _).At(0).Value).ToByteArray(isUnsigned: true);
+    internal byte[] IntegerMagnitudeBytes() => BigInteger.Abs(IntegerPart(floor: false, out _).Value).ToByteArray(isUnsigned: true);
 
-    /// <summary>This value as the exponent of an exact power, when it is an integer. An integer past 100 bits is given as 2^100 with its
-    /// sign and parity, all that a power at so large an exponent depends on (<see cref="CobolExact.Pow"/>).</summary>
-    internal bool TryIntegerExponent(out Int128 exponent)
+    /// <summary>This value written as an integer at scale 0, the exponent of a power (<see cref="Pow"/>), when it is one.</summary>
+    internal bool TryInteger(out CobolBig integer)
     {
-        BigInteger whole = IntegerPart(floor: false, out bool fraction).At(0).Value;
-        exponent = fraction ? 0
-            : whole.GetBitLength() <= 100 ? (Int128)whole
-            : whole.Sign * ((Int128.One << 100) + (whole.IsEven ? 0 : 1));
+        integer = IntegerPart(floor: false, out bool fraction);
         return !fraction;
     }
+
+    /// <summary>An integer (<see cref="TryInteger"/>) as its nearest binary64.</summary>
+    internal double IntegerToDouble() => (double)Value;
 
     /// <summary>An SDIDI value exactly, at its own exponent.</summary>
     internal static CobolBig FromDec(CobolDec value) => new(value.Sig, -value.Exp);
@@ -192,6 +226,14 @@ internal readonly struct CobolBig
         return true;
     }
 
+    /// <summary>The value as an SDIDI, when it has at most 34 digits and an exponent of the SDIDI's.</summary>
+    internal bool TryToDec(out CobolDec dec)
+    {
+        bool fits = Scale <= -CobolDec.MinExp && BigInteger.Abs(Value) < Pow10(34);
+        dec = fits ? new CobolDec((Int128)Value, -Scale) : default;
+        return fits;
+    }
+
     // ── powers of ten and digit counts ──────────────────────────────────────────────────────────────────────
 
     internal static BigInteger Pow10(int n) => BigInteger.Pow(10, n);
@@ -206,52 +248,184 @@ internal readonly struct CobolBig
         return digits;
     }
 
-    private static int Guard(long digits) => digits > MaxBits ? throw Overflow() : (int)digits;
+    private static int Guard(long digits) => digits > MaxShift ? throw Overflow() : (int)digits;
 
     // ── the operations ──────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>This value written at <paramref name="scale"/> (at least <see cref="Scale"/>): only zeros appended.</summary>
-    internal CobolBig At(int scale) =>
-        scale == Scale ? this : Of(Value * Pow10(Guard((long)scale - Scale)), scale, Working);
+    /// <summary>The integer of this value written at <paramref name="scale"/> (at least <see cref="Scale"/>): only zeros appended.</summary>
+    private BigInteger At(int scale) => scale == Scale || Value.IsZero ? Value : Value * Pow10(Guard((long)scale - Scale));
 
-    /// <summary>The exact sum or difference, at the larger of the two scales.</summary>
+    /// <summary>The exact sum or difference, at the larger of the two scales. Where one operand lies wholly below the digits that are kept of the
+    /// other (<see cref="Of"/>), only its sign is read: it moves the last kept digit of the larger one off that operand's own value.</summary>
     internal static CobolBig Add(CobolBig a, CobolBig b, bool subtract)
     {
+        if (subtract) b = Negate(b);
         int scale = Math.Max(a.Scale, b.Scale);
-        BigInteger left = a.At(scale).Value, right = b.At(scale).Value;
-        return Of(subtract ? left - right : left + right, scale, a.Working || b.Working);
+        bool working = a.Working || b.Working;
+        if (!a.Value.IsZero && !b.Value.IsZero && Math.Abs((long)a.Scale - b.Scale) > ExactDigits)
+        {
+            long orderA = a.Order, orderB = b.Order;
+            if (Math.Max(orderA, orderB) + scale > 2 * ExactDigits + 2)   // neither is longer than ExactDigits, so there is a gap between them
+            {
+                (CobolBig large, CobolBig small, long order) = orderA > orderB ? (a, b, orderA) : (b, a, orderB);
+                long place = Math.Max(large.Scale, HeldDigits - order) + 2;
+                return Of(large.Value * Pow10(Guard(place - large.Scale)) + small.Sign, place, working);
+            }
+        }
+        return Of(a.At(scale) + b.At(scale), scale, working);
     }
 
     internal static CobolBig Negate(CobolBig a) => new(-a.Value, a.Scale, a.Working);
 
     /// <summary>The exact product, at the sum of the scales.</summary>
-    internal static CobolBig Mul(CobolBig a, CobolBig b)
+    internal static CobolBig Mul(CobolBig a, CobolBig b) => Of(a.Value * b.Value, (long)a.Scale + b.Scale, a.Working || b.Working);
+
+    /// <summary>⛔ THE POWER <c>b ** n</c> of an integer n ≥ 1 (<see cref="TryInteger"/>), held as every value of this form is (<see cref="Of"/>): exact,
+    /// GnuCOBOL's <c>cob_decimal_pow</c> (<c>mpz_pow_ui</c> with the scale times n), while its integer fits <see cref="MaxBits"/> bits, else its first
+    /// <see cref="HeldDigits"/> digits. Only the value decides whether it is in range, and the time is bounded for every exponent.</summary>
+    internal static CobolBig Pow(CobolBig b, CobolBig n)
     {
-        if (a.Value.GetBitLength() + b.Value.GetBitLength() > MaxBits + 1) throw Overflow();
-        return Of(a.Value * b.Value, (long)a.Scale + b.Scale, a.Working || b.Working);
+        var (value, scale) = Power(b, n.Value);
+        return Of(value, scale, b.Working);
     }
 
-    /// <summary>The exact power <c>b ** n</c> (n ≥ 1): <c>mpz_pow_ui</c> with the scale times n, GnuCOBOL's
-    /// <c>cob_decimal_pow</c>. The base's trailing zero digits move into the scale first (<c>1000 ** 30</c> stays small); a base of
-    /// magnitude one is closed-form, and a power whose integer would pass <see cref="MaxBits"/> is EC-SIZE-OVERFLOW before it is formed.</summary>
-    internal static CobolBig Pow(CobolBig b, long n)
+    /// <summary><c>1 / (b ** n)</c> of a nonzero b and an integer n ≥ 1, the value of <c>b ** (-n)</c> (§2023:8.8.1.5.4 GR3): the quotient of the
+    /// power reduced once, by round-to-odd, to <paramref name="digits"/> significant digits. The power is no value of the program and has no
+    /// range; the reciprocal has.</summary>
+    internal static CobolBig ReciprocalPower(CobolBig b, CobolBig n, int digits)
     {
-        BigInteger value = b.Value;
-        long scale = b.Scale;
-        if (value.IsZero) return new(BigInteger.Zero, (int)Math.Clamp(scale * n, int.MinValue, int.MaxValue), b.Working);
-        while (value.IsEven && (value % 10).IsZero)
+        var (value, scale) = Power(b, n.Value);
+        var (magnitude, exponent) = OddQuotient(BigInteger.One, 0, BigInteger.Abs(value), -scale, digits);
+        return Of(value.Sign < 0 ? -(BigInteger)magnitude : magnitude, -(long)exponent);
+    }
+
+    /// <summary>The integer and the scale of <c>b ** n</c>, before its range is asked. The base's trailing zero digits move into the scale
+    /// first (<c>1000 ** 30</c> stays small), and a base of magnitude one is closed-form.</summary>
+    private static (BigInteger Value, long Scale) Power(CobolBig b, BigInteger n)
+    {
+        if (b.Value.IsZero) return (BigInteger.Zero, Saturated(b.Scale * n));
+        var (magnitude, scale) = Stripped(b);
+        var (power, powerScale) = magnitude.IsOne ? (BigInteger.One, Saturated(scale * n))
+            : magnitude.GetBitLength() * n <= MaxBits ? (BigInteger.Pow(magnitude, (int)n), scale * (long)n)
+            : HeldPower(magnitude, scale, n);
+        return (b.Value.Sign < 0 && !n.IsEven ? -power : power, powerScale);
+    }
+
+    /// <summary>The magnitude of a nonzero value as an integer that is no multiple of 10, and its scale.</summary>
+    private static (BigInteger Magnitude, long Scale) Stripped(CobolBig v)
+    {
+        BigInteger magnitude = BigInteger.Abs(v.Value);
+        long scale = v.Scale;
+        while (magnitude.IsEven && (magnitude % 10).IsZero)
         {
-            value /= 10;
+            magnitude /= 10;
             scale--;
         }
-        if (value.IsOne || (-value).IsOne)
-            return Of(value.Sign < 0 && (n & 1) != 0 ? BigInteger.MinusOne : BigInteger.One, scale * n, b.Working);
-        if ((double)value.GetBitLength() * n > MaxBits)
-            throw Digits(BigInteger.Abs(value)) - scale > 0 ? Overflow() : Underflow();   // |base| above one grows past the range, below one shrinks past it
-        return Of(BigInteger.Pow(value, (int)n), scale * n, b.Working);
+        return (magnitude, scale);
     }
 
-    /// <summary>The quotient truncated toward zero at <paramref name="scale"/> fraction digits (<c>trunc(a × 10^(bScale + scale − aScale) / b)</c>).
+    /// <summary>⛔ IS <c>b ** e</c> A RATIONAL NUMBER, AND OF WHICH ROOT IS IT A POWER: with e = p/q in lowest terms, <c>b ** e</c> is
+    /// <c>root ** p</c> for the decimal number <paramref name="root"/> = b ** (1/q), when there is one. An integer e has b itself for its root. For any other,
+    /// b is written u × 10^k with u no multiple of 10; the root is g × 10^j, g no multiple of 10 either, and g ** q is none, so u = g ** q
+    /// and k = j × q, each asked by itself. (A rational root of a decimal number is a decimal number: its denominator's q-th power divides a power
+    /// of 10.)</summary>
+    internal static bool TryRoot(CobolBig b, CobolBig e, out CobolBig root, out CobolBig power)
+    {
+        (root, power) = (b, e);
+        if (e.Value.IsZero || b.Value.IsZero) return false;
+        var (p, places) = Stripped(e);
+        // p is no multiple of 10, so q has the whole of 2^places or of 5^places; no q past the base's bits, or its scale for a power of ten, has a root.
+        if (places > 17) return false;
+        if (places > 0)
+        {
+            BigInteger ten = Pow10((int)places), common = BigInteger.GreatestCommonDivisor(p, ten);
+            long q = (long)(ten / common);
+            p /= common;
+            var (magnitude, scale) = Stripped(b);
+            if (b.Value.Sign < 0 || scale % q != 0 || !TryIntegerRoot(magnitude, q, out BigInteger g)) return false;
+            root = new(g, (int)(scale / q));
+        }
+        else if (places < 0) p *= Pow10(Guard(-places));
+        power = new(e.Value.Sign < 0 ? -p : p, 0);
+        return true;
+    }
+
+    /// <summary>The integer whose <paramref name="q"/>-th power (q ≥ 2) <paramref name="u"/> ≥ 1 is, if there is one: Newton's iteration from the binary64
+    /// estimate, whose fixed point the root is, and the exact power decides.</summary>
+    private static bool TryIntegerRoot(BigInteger u, long q, out BigInteger root)
+    {
+        root = u;
+        if (u.IsOne) return true;
+        double estimate = Math.Exp(BigInteger.Log(u) / q);
+        if (q >= u.GetBitLength() || double.IsInfinity(estimate)) return false;   // the root would be below 2, or is past every binary64 result
+        root = new BigInteger(Math.Round(estimate));
+        // An estimate below 2^40 is within a half of the root; a longer one is refined.
+        while (root > 1L << 40)
+        {
+            BigInteger step = (u / BigInteger.Pow(root, (int)q - 1) - root) / q;
+            root += step;
+            if (step.IsZero) break;
+        }
+        for (BigInteger near = root - 1; near <= root + 1; near++)
+            if (near > BigInteger.One && BigInteger.Pow(near, (int)q) == u)
+            {
+                root = near;
+                return true;
+            }
+        return false;
+    }
+
+    private static long Saturated(BigInteger scale) => (long)BigInteger.Clamp(scale, -FarOrder, FarOrder);
+
+    /// <summary>⛔ THE FIRST <see cref="HeldDigits"/> DIGITS OF A POWER WHOSE EXACT INTEGER IS LONGER THAN <see cref="MaxBits"/>, by round-to-odd: square and
+    /// multiply on truncated integers. A truncation to p digits loses less than the relative part 10^(1 - p), and the losses of a product add, so
+    /// the power lies between the integer formed and that integer plus a bound the loop counts. When both begin with the same digits, those are the
+    /// power's own, and it is inexact in them, because its integer has no factor 10. Otherwise (a power like <c>(1 + 10^-9000) ** 5</c>, whose
+    /// digits past the first are far away) the precision doubles, at most until nothing is truncated.</summary>
+    private static (BigInteger Value, long Scale) HeldPower(BigInteger magnitude, long scale, BigInteger n)
+    {
+        for (int precision = HeldDigits + 64; ; precision *= 2)
+        {
+            (int Digits, BigInteger Power) divisor = (0, BigInteger.One);
+            BigInteger factor = magnitude, factorLosses = BigInteger.Zero;
+            long factorScale = scale;
+            Shorten(ref factor, ref factorScale, ref factorLosses);
+            BigInteger power = factor, losses = factorLosses;
+            long powerScale = factorScale;
+            for (int bit = (int)n.GetBitLength() - 2; bit >= 0; bit--)
+            {
+                (power, powerScale, losses) = (power * power, powerScale * 2, losses * 2);
+                Shorten(ref power, ref powerScale, ref losses);
+                if (!(n >> bit).IsEven)
+                {
+                    (power, powerScale, losses) = (power * factor, powerScale + factorScale, losses + factorLosses);
+                    Shorten(ref power, ref powerScale, ref losses);
+                }
+                // A power out of every range is farther out with each factor left: only its order counts.
+                long order = LeastDigits(power) - powerScale;
+                if (Math.Abs(order) > FarOrder) return (BigInteger.One, order > 0 ? -FarOrder : FarOrder);
+            }
+            int below = Digits(power) - HeldDigits;
+            BigInteger unit = Pow10(below), held = power / unit;
+            // power < 10^(precision + 1) and the whole loss is below 2 × losses × 10^(1 - precision) of it, so below 200 × losses.
+            if (held == (power + 200 * losses + 1) / unit) return (held.IsEven ? held + 1 : held, powerScale - below);
+
+            void Shorten(ref BigInteger value, ref long valueScale, ref BigInteger valueLosses)
+            {
+                int drop = LeastDigits(value) - precision;
+                if (drop <= 0) return;
+                if (divisor.Digits != drop) divisor = (drop, Pow10(drop));
+                value /= divisor.Power;
+                valueScale -= drop;
+                valueLosses += 1;
+            }
+        }
+    }
+
+    /// <summary>The digits of a positive integer, or one fewer, from its bit length alone.</summary>
+    private static int LeastDigits(BigInteger magnitude) => (int)((magnitude.GetBitLength() - 1) * 0.30102999566398119) + 1;
+
+    /// <summary>The quotient TRUNCATED toward zero at <paramref name="scale"/> fraction digits (<c>trunc(a × 10^(bScale + scale − aScale) / b)</c>).
     /// A zero divisor raises <see cref="CobolSizeError.ZeroDivide"/> (ISO §2023:14.7.5 case 2).</summary>
     internal static CobolBig DivTruncated(CobolBig a, CobolBig b, int scale)
     {
@@ -291,16 +465,22 @@ internal readonly struct CobolBig
     internal static CobolDec QuotientToOdd(BigInteger numerator, long numeratorExp, BigInteger denominator, long denominatorExp, int digits)
     {
         if (denominator.IsZero) throw CobolSizeError.ZeroDivide();
+        if (numerator.IsZero) return CobolDec.Zero(numeratorExp - denominatorExp);
+        var (magnitude, exponent) = OddQuotient(BigInteger.Abs(numerator), numeratorExp, BigInteger.Abs(denominator), denominatorExp, digits);
+        return new CobolDec((numerator.Sign < 0) != (denominator.Sign < 0) ? -(Int128)magnitude : (Int128)magnitude, exponent);
+    }
+
+    /// <summary>The magnitude and the exponent of <see cref="QuotientToOdd"/>, of positive operands.</summary>
+    private static (UInt128 Magnitude, int Exponent) OddQuotient(BigInteger numerator, long numeratorExp, BigInteger denominator, long denominatorExp, int digits)
+    {
         long preferred = numeratorExp - denominatorExp;
-        if (numerator.IsZero) return CobolDec.Zero(preferred);
-        var (quotient, steps, inexact) = TruncatedQuotient(BigInteger.Abs(numerator), BigInteger.Abs(denominator), headroom: digits + 1, cap: digits);
+        var (quotient, steps, inexact) = TruncatedQuotient(numerator, denominator, headroom: digits + 1, cap: digits);
         int exp = (int)Math.Clamp(preferred - steps, int.MinValue, int.MaxValue);
         if (inexact && quotient.IsEven) quotient += 1;                       // round to odd: an inexact quotient keeps an odd digit
         UInt128 low = (UInt128)quotient;
         // An exact quotient is held at the preferred exponent: the one reduction every SDIDI quotient takes (CobolDec.Div's).
         if (!inexact) low = DecUnscaled.ToPreferredExponent(low, ref exp, (int)Math.Clamp(preferred, int.MinValue, int.MaxValue));
-        Int128 significand = (Int128)low;
-        return new CobolDec((numerator.Sign < 0) != (denominator.Sign < 0) ? -significand : significand, exp);
+        return (low, exp);
     }
 
     /// <summary>The digit phase of every exact SDIDI quotient, once: <paramref name="magnitude"/> pre-scaled so
@@ -352,7 +532,7 @@ internal readonly struct CobolBig
     internal static CobolBig Remainder(CobolBig a, CobolBig b, bool floored)
     {
         int scale = Math.Max(a.Scale, b.Scale);
-        BigInteger dividend = a.At(scale).Value, divisor = b.At(scale).Value;
+        BigInteger dividend = a.At(scale), divisor = b.At(scale);
         BigInteger remainder = BigInteger.Remainder(dividend, divisor);
         if (floored && !remainder.IsZero && remainder.Sign != divisor.Sign) remainder += divisor;
         return new(remainder, scale);
@@ -405,9 +585,7 @@ internal readonly struct CobolBig
         if (sa != sb) return sa < sb ? -1 : 1;
         if (sa == 0) return 0;
         int scale = Math.Max(a.Scale, b.Scale);
-        BigInteger left = a.Value * (a.Scale == scale ? BigInteger.One : Pow10(Guard((long)scale - a.Scale)));
-        BigInteger right = b.Value * (b.Scale == scale ? BigInteger.One : Pow10(Guard((long)scale - b.Scale)));
-        return BigInteger.Compare(left, right);
+        return BigInteger.Compare(a.At(scale), b.At(scale));
     }
 
     // ── landing in a binary64 ───────────────────────────────────────────────────────────────────────────────

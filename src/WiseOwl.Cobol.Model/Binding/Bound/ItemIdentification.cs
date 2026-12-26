@@ -104,7 +104,8 @@ internal static class ItemIdentification
     /// <param name="Condition">The exception condition the test sets.</param>
     /// <param name="Subscript">The subscript, against <paramref name="Highest"/> (null: a dynamic-capacity table, whose receiving reference has no
     /// upper bound, §2023:8.5.1.9.3) and with the occurs-depending bound <paramref name="Odo"/> of its table; null for the place's own bounds.</param>
-    internal readonly record struct BoundsTest(string Condition, Position? Subscript, int? Highest, OdoReferenceCheck? Odo, Place Place);
+    /// <param name="DynamicTable">The dynamic-capacity table the subscript is of, whose current capacity bounds a sending reference (§2023:8.5.1.9.2).</param>
+    internal readonly record struct BoundsTest(string Condition, Position? Subscript, int? Highest, OdoReferenceCheck? Odo, Place Place, AccessPath? DynamicTable = null);
 
     /// <summary>The tests of <paramref name="place"/>'s bounds that can fail when the program runs, in the order of its identification
     /// (§2023:14.6.4: each subscript, then the length, then the reference modifier). A subscript evaluated into a local by a view's window offset
@@ -122,10 +123,10 @@ internal static class ItemIdentification
         RenamesPlace or CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or DebugRegisterPlace or ExceptionObjectPlace => [],
     };
 
-    private static IEnumerable<BoundsTest> PathTests(AccessPath path, Place place) => path.Segments.SelectMany(s => s switch
+    private static IEnumerable<BoundsTest> PathTests(AccessPath path, Place place) => path.Segments.SelectMany((s, i) => s switch
     {
         FixedTableSegment f => SubscriptTests(f.OneBasedIndex, f.Highest, f.Odo, place),
-        DynTableSegment d => SubscriptTests(d.OneBasedIndex, null, null, place),
+        DynTableSegment d => SubscriptTests(d.OneBasedIndex, null, null, place).Select(t => t with { DynamicTable = new AccessPath([.. path.Segments.Take(i)]) }),
         _ => [],
     });
 

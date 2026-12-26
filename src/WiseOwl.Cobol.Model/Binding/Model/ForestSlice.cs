@@ -30,8 +30,8 @@ public sealed class ForestSlice
 
     /// <summary>The unit's WORKING-STORAGE SECTION roots, in source order: the subset of <see cref="Roots"/> whose storage
     /// class is decided by §2023:13.5.4 (static/initial data), captured at bind so the static-WS routing
-    /// (<c>RouteStaticUnitStoragePass.Run</c>) and the emitter's <c>__ResetStatics</c> never guess from the mixed
-    /// forest (FILE records and compiler temps share <see cref="Roots"/>). The one walk <c>__ResetStatics</c> emits from; each
+    /// (<c>RouteStaticUnitStoragePass.Run</c>) and the emitter's reset of the static storage never guess from the mixed
+    /// forest (FILE records and compiler temps share <see cref="Roots"/>). The ONE walk that reset is emitted from; each
     /// arm there is gated on the static-channel membership, so an automatic-storage root in this list contributes nothing.</summary>
     public IReadOnlyList<DataItem> WorkingStorageRoots => _workingStorageRoots;
 

@@ -2984,7 +2984,7 @@ static WiseOwl.Cobol.Runtime.CobolPosition<TUse>.Read(ulong unscaled, in WiseOwl
 static WiseOwl.Cobol.Runtime.CobolPosition<TUse>.Value(System.Int128 unscaled, int scale) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolPosition<TUse>.ValueDec(WiseOwl.Cobol.Runtime.CobolDec value) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolPosition<TUse>.ValueReal(double value) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolPower.Binary64(WiseOwl.Cobol.Runtime.CobolExact b, WiseOwl.Cobol.Runtime.CobolExact exponent, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolPower.Binary64(WiseOwl.Cobol.Runtime.CobolExact b, WiseOwl.Cobol.Runtime.CobolExact exponent, WiseOwl.Cobol.Runtime.SizeChecks taken, bool negativeBaseRealRoots) -> double
 static WiseOwl.Cobol.Runtime.CobolPower.Binary64(WiseOwl.Cobol.Runtime.CobolExact b, double e, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
 static WiseOwl.Cobol.Runtime.CobolPower.Binary64(double b, WiseOwl.Cobol.Runtime.CobolExact exponent) -> double
 static WiseOwl.Cobol.Runtime.CobolPower.Binary64(double b, double e) -> double
@@ -3150,6 +3150,7 @@ static WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.operator !=(WiseOwl.Cobol.
 static WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.operator ==(WiseOwl.Cobol.Runtime.ExternalRecordDescriptor? left, WiseOwl.Cobol.Runtime.ExternalRecordDescriptor? right) -> bool
 static WiseOwl.Cobol.Runtime.ExternalizedNames.FormInEdition(string? value, int dialectLevel) -> string!
 static WiseOwl.Cobol.Runtime.ExternalizedNames.OfFunctionPrototype(string? content, string![]! prototypes) -> string!
+static WiseOwl.Cobol.Runtime.FinancialFunctions.Annuity(WiseOwl.Cobol.Runtime.CobolRounding mode, WiseOwl.Cobol.Runtime.CobolExact rate, WiseOwl.Cobol.Runtime.CobolDec periods) -> double
 static WiseOwl.Cobol.Runtime.FinancialFunctions.Annuity(double rate, double periods) -> double
 static WiseOwl.Cobol.Runtime.FinancialFunctions.AnnuityDec(WiseOwl.Cobol.Runtime.DecArithmetic ar, WiseOwl.Cobol.Runtime.CobolDec rate, WiseOwl.Cobol.Runtime.CobolDec periods) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.FinancialFunctions.AnnuityExact(WiseOwl.Cobol.Runtime.CobolRounding mode, WiseOwl.Cobol.Runtime.CobolExact rate, WiseOwl.Cobol.Runtime.CobolDec periods) -> WiseOwl.Cobol.Runtime.CobolExact
@@ -3263,8 +3264,8 @@ static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRerunRecords(string! name, lon
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RetireApplyCommit(object! owner) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RewriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.RecordExtents? areaExtents = null, bool nationalRecord = false, int namedEntry = -1, bool implicitRecord = false) -> string!
 static WiseOwl.Cobol.Runtime.IO.CobolFile.Rollback() -> string?
-static WiseOwl.Cobol.Runtime.IO.CobolFile.RollbackDueOnFatal(string! name, bool checkingEnabled) -> bool
-static WiseOwl.Cobol.Runtime.IO.CobolFile.RollbackOnFatal() -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.RollbackDueOnFatal(string! name, bool checkingEnabled) -> string?
+static WiseOwl.Cobol.Runtime.IO.CobolFile.RollbackOnFatal(string! name, string! status) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.SelectedRecordIsNational(string! name, string! internalImage) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolFile.StatusUpdates(string! name) -> int
 static WiseOwl.Cobol.Runtime.IO.CobolFile.TerminateOnRefusalWithoutStatusItem(string! name, string! statement) -> void
@@ -3273,6 +3274,7 @@ static WiseOwl.Cobol.Runtime.IO.CobolFile.WriteShared(string! name, string! imag
 static WiseOwl.Cobol.Runtime.IO.CobolReport.NumericControlEqual(string! a, string! b, in WiseOwl.Cobol.Runtime.NumProfile item) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolSort.AfterActivationReturn() -> void
 static WiseOwl.Cobol.Runtime.IO.CobolSort.AfterUseProcedure(object! useScope, int action) -> int
+static WiseOwl.Cobol.Runtime.IO.CobolSort.GivingRefused(string! name, string! file, string! status, bool hasStatusItem) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolSort.LastReturnedImage(string! name) -> string!
 static WiseOwl.Cobol.Runtime.IO.CobolSort.RegisterFormat1Sort(string! name, object? useScope) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolSort.Release(string! name, string! image, int readSize, int min, int max, WiseOwl.Cobol.Runtime.RecordExtents? extents = null, object?[]? slots = null) -> void
@@ -3280,6 +3282,7 @@ static WiseOwl.Cobol.Runtime.IO.CobolSort.TakeActivationReturnTermination() -> s
 static WiseOwl.Cobol.Runtime.IO.CobolSort.TerminateAfterActivation(string? terminated) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolSort.TransferOpened(string! name, string! file) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolSort.UseProcedureExited(object! useScope) -> bool
+static WiseOwl.Cobol.Runtime.IO.CobolSort.UsingEnded(string! name, string! file) -> void
 static WiseOwl.Cobol.Runtime.IO.CommitItem.AnyLengthFormal(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! carrier, WiseOwl.Cobol.Runtime.CellPointer? at, int bytesPerPosition) -> WiseOwl.Cobol.Runtime.IO.CommitItem
 static WiseOwl.Cobol.Runtime.IO.CommitItem.Area(WiseOwl.Cobol.Runtime.CellPointer? at, int offset, int width, int component, int components, bool ofContainer, bool ofArgument) -> WiseOwl.Cobol.Runtime.IO.CommitItem
 static WiseOwl.Cobol.Runtime.IO.CommitItem.Formal(WiseOwl.Cobol.Runtime.ManagedPointer! carrier, WiseOwl.Cobol.Runtime.CellPointer? at, int width, int components) -> WiseOwl.Cobol.Runtime.IO.CommitItem
@@ -3406,8 +3409,10 @@ static WiseOwl.Cobol.Runtime.NumericFunctions.SignOfReal(double v) -> long
 static WiseOwl.Cobol.Runtime.NumericFunctions.SignOfU(System.UInt128 v) -> long
 static WiseOwl.Cobol.Runtime.NumericFunctions.SignWide(WiseOwl.Cobol.Runtime.CobolWide v) -> long
 static WiseOwl.Cobol.Runtime.NumericFunctions.Sqrt(WiseOwl.Cobol.Runtime.CobolDec? x) -> double
+static WiseOwl.Cobol.Runtime.NumericFunctions.Sqrt(WiseOwl.Cobol.Runtime.CobolExact? x) -> double
 static WiseOwl.Cobol.Runtime.NumericFunctions.Sqrt(double x) -> double
 static WiseOwl.Cobol.Runtime.NumericFunctions.SqrtDec(WiseOwl.Cobol.Runtime.DecArithmetic ar, WiseOwl.Cobol.Runtime.CobolDec v) -> WiseOwl.Cobol.Runtime.CobolDec
+static WiseOwl.Cobol.Runtime.NumericFunctions.SqrtWide(WiseOwl.Cobol.Runtime.CobolWide? x, int scale) -> double
 static WiseOwl.Cobol.Runtime.NumericFunctions.TruncDec(WiseOwl.Cobol.Runtime.DecArithmetic ar, WiseOwl.Cobol.Runtime.CobolDec a) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.NumericFunctions.Truncate(System.Int128 v, int scale) -> System.Int128
 static WiseOwl.Cobol.Runtime.NumericFunctions.TruncateExact(WiseOwl.Cobol.Runtime.CobolExact v) -> WiseOwl.Cobol.Runtime.CobolExact

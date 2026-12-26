@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Exceptions;
+
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>The one way the runtime tells the person at the terminal what no statement of the program can: standard error. The abnormal
@@ -9,10 +11,11 @@ namespace WiseOwl.Cobol.Runtime;
 /// termination status and the files' epilogue are what they would have been.</para></summary>
 internal static class RunUnitReport
 {
-    /// <summary>Write <paramref name="report"/>, one or more lines, to standard error.</summary>
+    /// <summary>Write <paramref name="report"/>, one or more lines, to standard error, its 2023 citations restated in the edition of the element that is running
+    /// (<see cref="ExceptionState.CitingInForce"/>).</summary>
     public static void Write(string report)
     {
-        try { Console.Error.WriteLine(report); }
+        try { Console.Error.WriteLine(ExceptionState.CitingInForce(report)); }
         catch (Exception e) when (e is IOException or ObjectDisposedException or UnauthorizedAccessException) { }
     }
 }

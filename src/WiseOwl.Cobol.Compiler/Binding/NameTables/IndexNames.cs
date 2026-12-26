@@ -11,9 +11,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// (<see cref="SymbolTable.Indexes"/>); it enters each declaration through the element's <see cref="ElementEntries"/> and writes
 /// the forest slice it was made over. Two questions it asks are not its own and are handed in: the §2023:8.4.2.2.3 SR6 qualifier
 /// chain of a declaration (<paramref name="qualifies"/>) and the cross-class hide, whether a nearer declaration of another class
-/// takes the reference (<paramref name="nearerHides"/>, <see cref="SymbolTable.NearerNameOfAnotherClassHides"/>).</summary>
+/// takes the reference (<paramref name="nearerHides"/>, <see cref="SymbolTable.NearerNameHides"/>).</summary>
 internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, ForestSlice forest, TypeNames types,
-    Func<IndexDeclaration, IReadOnlyList<string>, bool> qualifies, Func<string, IReadOnlyList<string>, int, NameSetClass, bool> nearerHides)
+    Func<IndexDeclaration, IReadOnlyList<string>, bool> qualifies, Func<string, IReadOnlyList<string>, int, bool> nearerHides)
 {
     /// <summary>This element's index-names: its own INDEXED BY declarations and the GLOBAL tables' declarations of every containing
     /// program (§2023:8.4.6.2.3), inherited beside their tables' data-names (<see cref="Inherit"/>). A METHOD's own are its
@@ -101,9 +101,9 @@ internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, Fore
         // the reference. When the written qualifiers reach no index-name, indexDepth is int.MaxValue, so any
         // declaration of another class they reach takes the reference: §1985:X.1.3.8.2 GR1, "Using this set of names, the normal
         // rules for qualification and any other rules for uniqueness of reference are applied", qualifies over the whole set
-        // before any class claims it, so an own `INDEXED BY X` never refuses `X OF G` that a container's GLOBAL `G` reaches.
-        // Only when nothing else is reached does the empty set stand, for the index-name refusal.
-        if (nearerHides(key.Word, qualifiers, indexDepth, NameSetClass.IndexName)) return null;
+        // before any class claims it, so an own `INDEXED BY X` never refuses `X OF G` that a container's GLOBAL `G` reaches
+        //. Only when nothing else is reached does the empty set stand, for the index-name refusal.
+        if (nearerHides(key.Word, qualifiers, indexDepth)) return null;
         return types.WithLapsedTypeIndexes(key, indexes, d => qualifies(d, qualifiers), null);
     }
 

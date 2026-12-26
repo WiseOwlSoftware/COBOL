@@ -40,6 +40,12 @@ internal sealed class DataEmitter
     /// <summary>Emit every WORKING-STORAGE / FILE-SECTION type, profile, index field, and root field.</summary>
     public ImmutableArray<EmitMember> Emit() => _structs.Emit();
 
+    /// <summary><see cref="RecordStructEmitter.StaticFields"/>: the fields of the unit's static storage.</summary>
+    public IEnumerable<EmitMember> StaticFields() => _structs.StaticFields();
+
+    /// <summary><see cref="RecordStructEmitter.StaticReset"/>: the static storage's return to the initial state.</summary>
+    public MethodDecl StaticReset(ModuleType unit) => _structs.StaticReset(unit);
+
     /// <summary><see cref="RecordStructEmitter.RootDecl"/>: the root field's type and its composed initializer as a node.</summary>
     public (EmitType Type, EmitExpr Init) RootDeclNode(DataItem item) => _structs.RootDecl(item);
 
@@ -124,11 +130,11 @@ internal sealed class DataEmitter
     /// condition-name TO TRUE or FALSE, INITIALIZE's VALUE phrase).</summary>
     public EmitExpr ValueOf(DataItem item, string raw) => _values.InitializerFrom(item, raw);
 
-    /// <summary>The factory of one EXTERNAL record's run-unit cell: the expression handed to
-    /// <c>ExternalStore.Cell(name, create)</c>. A FACTORY, never the image: every reference to the record names its cell
-    /// through that call, and the area is composed once, when the run unit creates the cell, never per reference.
-    /// A plain external item seeds with the category
-    /// DEFAULT image (§2023:13.18.63.4 GR4a, its VALUE takes effect only during INITIALIZE); a CONSTANT RECORD seeds
+    /// <summary>The factory of one EXTERNAL record's run-unit cell — the expression handed to
+    /// <c>ExternalStore.Cell(name, width, create)</c>. ⛔ A FACTORY, NEVER THE IMAGE: every reference to the record names its cell
+    /// through that call, and the area is composed once, when the run unit creates the cell, never per reference
+    /// (kb/Work PB9227). A plain external item seeds with the category
+    /// DEFAULT image (§2023:13.18.63.4 GR4a — its VALUE takes effect only during INITIALIZE); a CONSTANT RECORD seeds
     /// with its §2023:13.18.15.4 GR1 INITIALIZE-composed image (§2023:11.9.10.4 GR7, the one external item initialized at
     /// initial state; the recipe is chosen at the root by <see cref="ValueInitializer.RecipeFor"/>).
     /// <para>The fresh cell holds the record's image and its dynamic-length half (<see cref="ImageInitializer.NewCell"/>; only a CONSTANT

@@ -156,9 +156,9 @@ public closed record ContainerAnchor
     /// one), reached through the chain of containing instances every contained program holds.</summary>
     public sealed record Instance(int Depth) : ContainerAnchor;
 
-    /// <summary>A static member of the <paramref name="Depth"/>-th containing program, a RECURSIVE unit's WORKING-STORAGE
-    /// is "static data" (ISO §2023:13.5.4 GR1), one copy on the class, which no instance names, reached through that
-    /// program's class.</summary>
+    /// <summary>A STATIC item of the <paramref name="Depth"/>-th containing program — a RECURSIVE unit's WORKING-STORAGE
+    /// is "static data" (ISO §2023:13.5.4 GR1), one copy in the run unit — reached through the static storage object that
+    /// program's instance holds.</summary>
     public sealed record Static(int Depth) : ContainerAnchor;
 }
 

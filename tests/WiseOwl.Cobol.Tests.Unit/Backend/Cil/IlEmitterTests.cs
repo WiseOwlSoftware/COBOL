@@ -310,8 +310,8 @@ public sealed class IlEmitterTests
     {
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.ObjectOrientedStatements);
-        var places = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "OoPresence", _ => false, new Dictionary<string, string>(), new HashSet<string>(), new Dictionary<string, bool>(), [],
-            new Dictionary<string, bool>());
+        var places = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "OoPresence", _ => false, new Dictionary<string, string>(), new HashSet<string>(), new HashSet<string>(), [],
+            new HashSet<string>());
         var flag = b.NewLocal("__omitted0", Bool);
         places.DeclareParameters([flag]);
         var funcOfBool = new GenericInstance(RuntimeRefs.Types.Func_1, [Bool]);

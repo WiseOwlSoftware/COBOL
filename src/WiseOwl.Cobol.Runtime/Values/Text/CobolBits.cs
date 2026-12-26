@@ -30,7 +30,7 @@ namespace WiseOwl.Cobol.Runtime;
 [GeneratedCodeCallable]
 public static class CobolBits
 {
-    private const int BitsPerByte = 8;
+    internal const int BitsPerByte = 8;
 
     /// <summary>Pack every boolean position the carrier holds: the count is <paramref name="bits"/>.Length.
     /// The shape a reference-modified usage-bit operand needs: ISO/IEC 1989:2023 §2023:8.4.3.3.4 GR5c gives the slice

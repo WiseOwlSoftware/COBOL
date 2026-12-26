@@ -53,7 +53,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             }
             string addr = NamingConvention.AddressCarrierName(root.ClrName);
             cls.BasedPointerField = addr;
-            binder.State.StorageTier.AddBasedBridge(cls.BackingCellClrName, addr, cls.Width);
+            binder.State.StorageTier.AddBasedBridge(cls, addr);
         }
 
         // A formal whose storage is an AREA is laid over its argument's cell. ISO §2023:14.2.3 GR8: "If the
@@ -75,7 +75,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             if (binder.ForceStringCanonical(item, "LINKAGE formal parameter") is not { } cls) continue;
             cls.BasedPointerField = pointer;
             cls.AreaFormal = item;
-            binder.State.StorageTier.AddBasedBridge(cls.BackingCellClrName, pointer, cls.Width);
+            binder.State.StorageTier.AddBasedBridge(cls, pointer);
         }
 
         // The addressed names: this unit's own divisions, plus every contained

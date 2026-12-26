@@ -70,7 +70,9 @@ internal static class EmitDeclarationChecker
         new("B21", "a closure environment captures a parameter (CapturedParameter) the body does not have, or names or types it otherwise than the parameter, or captures a by-reference parameter or one parameter twice; or the body reads a captured parameter as the parameter inside the environment's scope rather than through the environment", "CS1628, CS0103", "II.10.1.3 (the parameter is copied into a field of the nested display class when the environment is made; a lambda's method reads the field, the one variable the body writes)"),
         new("B22", "two variables (locals, catch, out, pattern and captured variables, parameters of the body or of a lambda or local function in it) of one name have overlapping scopes in one function: both in one declaration space, or one in a space nested in the other's, whichever is declared first; or a lambda or local function names a variable of the function around it where a variable of its own of that name is in scope. A StatementScope's body and an environment's scope print among the enclosing block's statements, so they are no declaration space of their own", "CS0128, CS0136, CS0841", "none: IL addresses a local by its index and a parameter by its sequence; the names are the C# printer's and the PDB's"),
         new("B23", "a call's receiver is the address (AddressOf) of a value of a reference type: the member is reached through the reference, the value itself", "none: the C# printer writes the receiver's place, so C# reaches the member through the reference whatever the tree says", "III.4.19 (callvirt and call take the object reference, not a managed pointer to the variable that holds it; the CLR reads the pointer as the object and fails at run time)"),
-        new("B24", "a character area (the runtime's CharacterArea, the storage of a REDEFINES class with no cell) is loaded as a value", "none: C# copies the struct, and the copy shares the characters a later store writes in place", "none: IL copies it as C# does"),
+        new("B24", "a character area (the runtime's CharacterArea, the storage of a REDEFINES class with no cell) is loaded as a value (kb/Work PB9240)", "none: C# copies the struct, and the copy shares the characters a later store writes in place", "none: IL copies it as C# does"),
+        new("B25", "a struct's instance method that is not readonly is called on storage the body may not write: an in parameter, a readonly field outside its constructor, or a field of value type in one", "none: C# calls it on a copy of the struct, and what the method stores is lost with the copy", "none: IL calls it on the storage itself, which the method then changes"),
+        new("B26", "a shift's count is no constant from 0 to the width of the left operand less one", "none: C# masks the count to the operand's width (ECMA-334 12.11)", "III.3.58, III.3.59 (the result of a greater count is unspecified)"),
     ];
 
     /// <summary>For every property of every declaration node and of the member references a body's calls carry (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
@@ -127,11 +129,11 @@ internal static class EmitDeclarationChecker
         ["MethodDecl.ReturnNullability"] = "D11",
         ["MethodDecl.IsStatic"] = "D5 B1",
         ["MethodDecl.Visibility"] = "D14",
-        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B13 B14 B15 B16 B17 B18 B19 B20 B21 B24 D20",
+        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B13 B14 B15 B16 B17 B18 B19 B20 B21 B24 B25 B26 D20",
         ["MethodDecl.Attributes"] = "D15",
         ["MethodDecl.ExplicitInterface"] = "D4 D16 D17",
         ["MethodDecl.ReturnAttributes"] = "D15",
-        ["MethodDecl.IsReadOnly"] = "D20",
+        ["MethodDecl.IsReadOnly"] = "D20 B25",
         ["MethodDecl.Slot"] = "D21 D23",
         ["MethodDecl.Overridden"] = "D23",
         ["PropertyDecl.Slot"] = "D23",
@@ -146,7 +148,7 @@ internal static class EmitDeclarationChecker
         ["ParameterDecl.Nullability"] = "D11",
         ["ParameterDecl.DefaultValue"] = "D12",
         ["ParameterDecl.IsParams"] = "D12",
-        ["ParameterDecl.RefKind"] = "D7 D12 D16 B1",
+        ["ParameterDecl.RefKind"] = "D7 D12 D16 B1 B25",
         ["ParameterDecl.Attributes"] = "D15",
         ["AutoPropertyDecl.Name"] = "D3 D6 D8 B1",
         ["AutoPropertyDecl.Type"] = "D9 D10 D14 B1",

@@ -21,8 +21,9 @@ options {
 // parser's subscriptPart / refModPart read it, and the tokens between the two parens are the ordinary DEFAULT-mode
 // vocabulary.
 // SIGNED_INTEGERLIT / SIGNED_DECIMALLIT are virtual: the FN_SIGNED_* rules retype a sign-adjacent literal to them inside
-// a list region (an argument list or a reference's parenthesized tail), where §2023:8.3.5 SR1 makes the space a separator.
-// DEFINED is virtual for the same reason in another region: it is a keyword only inside a primed compiler-directive
+// an operand list (a parenthesized argument list or reference tail, the argument list of a USING phrase), where §2023:8.3.5 SR1
+// makes the space a separator.
+// DEFINED is virtual for the same reason in another region: it is a keyword ONLY inside a primed compiler-directive
 // expression, so IDENTIFIER's action retypes the word there (see IDENTIFIER). A rule spelling 'DEFINED' would publish
 // that literal in the vocabulary, whose literal names are read as "the lexer makes this word a keyword token"
 // (CobolKeywordTokens, CobolWordsDriftTests), which, everywhere else, it does not.

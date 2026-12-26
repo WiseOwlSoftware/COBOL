@@ -118,17 +118,8 @@ public abstract class CobolObject
     [GeneratedCodeCallable]
     public static string NormalizeMethodName(string raw) => CobolNames.Fold(ExternalizedNames.Form(raw));
 
-    /// <summary>Adopt this object's class static storage (every method's WORKING-STORAGE) into
-    /// <paramref name="runUnit"/> (<see cref="RunUnit.AdoptStaticStorage"/>). Called once, on the
-    /// FACTORY object, when the run unit creates it (<see cref="RunUnit.FactoryObject{T}"/>). A generated factory
-    /// whose class or factory half has method working-storage overrides it, adopting its own two resets and then
-    /// calling the base, so every class on the inheritance chain adopts its static storage; a class with none
-    /// inherits this empty root.</summary>
-    [GeneratedCodeCallable]
-    protected internal virtual void __AdoptRunUnitStorage(RunUnit runUnit) { }
-
-    /// <summary>The INVOKE null-receiver guard (§2023:14.9.23.4 GR5): emitted before every instance dispatch
-    /// (<c>CobolObject.RequireNonNull(recv).M(args)</c>) so a null object reference raises EC-OO-NULL (fatal,
+    /// <summary>The INVOKE null-receiver guard (§2023:14.9.23.4 GR5): emitted before every instance dispatch —
+    /// <c>CobolObject.RequireNonNull(recv).M(args)</c> — so a null object reference raises EC-OO-NULL (fatal,
     /// Table 13) through the EC engine when checking for it is enabled at the INVOKE, and otherwise terminates the run unit
     /// with no condition raised (<see cref="ExceptionEngine.Violation"/>).</summary>
     [GeneratedCodeCallable]

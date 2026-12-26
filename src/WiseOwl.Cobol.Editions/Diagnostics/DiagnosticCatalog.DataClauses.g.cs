@@ -757,13 +757,31 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.18.60.3 SR4",
         No1985Rule: No1985Constant);
 
-    // The alphanumeric arm of §2023:13.18.63.3's VALUE-literal size rule. SR4, SR5 and SR10 are the same sentence pair
-    // written once per category ("… shall not exceed the size indicated by an explicit PICTURE clause" for an elementary
-    // item; "… shall not exceed the size of the group item" for a group one). `01 E1 PIC X(2) VALUE "ABCD".` and
-    // `01 GZ VALUE "ABCDEF". 05 O1 PIC X(2). 05 O2 PIC X(2).` are refused. It is not edition-gated: SR4 carries the
-    // sentence at every edition, and the 2023 change of Annex E.2 item 27 applies to numeric-edited items (COBOL1570) only.
-    // A figurative constant is exempt by rule: §2023:8.3.3.6.4 GR2 repeats it to the subject's size and truncates from the
-    // right, naming the VALUE clause as the context that specifies the length.
+    // (RecursiveContainedWs is DELETED; the composition it staged is implemented: a
+    // RECURSIVE program that contains programs now owns its static WORKING-STORAGE / FILE SECTION, and the
+    // containees' GLOBAL bridges reach a static member through the container's CLASS name
+    // (BoundUnit.AnchorOf). It carried the shared 0899 recognized-not-implemented code, so no number is freed.)
+    // (RefModBitGroupSlice is DELETED; the model it deferred is implemented: a bit group's
+    // reference modification is a BitImagePlace over the UNPACKED boolean string, so the boolean channel's
+    // BOOLEAN positions and the substrate's positions are the same positions — §2023:8.4.3.3.4 GR5a. It carried the
+    // shared 0899 recognized-not-implemented code, so no number is freed and none is reallocated. Verified
+    // before removal: no `.err` fixture in the corpus expected it, so no green test was pinning the gap open.)
+    // (RecursiveWsPointerBacked — `recursive-working-storage-pointer-backed` — is DELETED, since the model it deferred is
+    // implemented: an ADDRESS-OF-taken record of a RECURSIVE unit's static WS routes its
+    // StorageCell onto the static channel (StorageTierSlice.StaticAddressableCells) and its storage object's __Reset re-seeds it in
+    // place; a level-01 REDEFINES of a BASED record rides the based root's bridge. It carried the shared
+    // 0899 recognized-not-implemented code, so no number is freed and none is reallocated. Verified before
+    // removal: no `.err` fixture in the corpus expected it.)
+    // The THIRD ARM of §2023:13.18.63.3's VALUE-literal SIZE rule. SR4, SR5 and SR10 are the same
+    // sentence pair written once per category ("… shall not exceed the size indicated by an explicit PICTURE
+    // clause" for an elementary item; "… shall not exceed the size of the group item" for a group one); the
+    // national and boolean arms were implemented (the COBOL0898 band) and the ALPHANUMERIC arm had no
+    // implementation anywhere, so both of its sentences silently TRUNCATED. Measured on c86e0bf1:
+    // `01 E1 PIC X(2) VALUE "ABCD".` displayed `AB` and `01 GZ VALUE "ABCDEF". 05 O1 PIC X(2). 05 O2 PIC X(2).`
+    // displayed `ABCD`, neither with a diagnostic. Not dialect-gated — SR4 carries this sentence at every
+    // edition, and Annex E.2 item 27's 2023 change is scoped to NUMERIC-EDITED items (COBOL1570), not to this.
+    // A FIGURATIVE constant is exempt by rule, not by omission: §2023:8.3.3.6.4 GR2 repeats it to the subject's size
+    // and truncates from the right, naming the VALUE clause as the context that specifies the length.
     public static readonly DiagnosticDescriptor ValueLiteralOversize = new(
         "COBOL1740", "value-literal-oversize", DiagnosticSeverity.Error,
         "ISO §2023:13.18.63.3 syntax rule 4: \"Alphanumeric literals in the VALUE clause of an elementary item shall "

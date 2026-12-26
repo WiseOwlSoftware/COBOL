@@ -649,11 +649,11 @@ callUsingPhrase
 // Determination (for CALL and INVOKE together):
 // a keyword-less `N + 1` is one argument, the arithmetic-expression-1 the format prints under its OPTIONAL
 // `[ BY CONTENT ]` bracket (§2023:14.9.4.2 Format 2; SR20 forbids omitting BY CONTENT only for an identifier permitted as a receiving operand; SR17
-// makes every identifier inside it a sending operand). The lexer skips whitespace, so `N + 1` could also be read as
+// makes every identifier inside it a sending operand). The parser sees no whitespace, so `N + 1` could also be read as
 // the two arguments N and +1, but a sign separated from its digits is no literal (§2023:8.3.3.3.2 SR2) and an operator is
-// "preceded by a space and followed by a space" (§2023:8.7.1): the `+` is the BINARY operator. (The two-argument list is
-// still writable: a literal that opens an argument list or follows a BY phrase is a literal, `USING +1 N` and
-// `USING N BY CONTENT +1`, `N (+ 1)` is N subscripted where N is a table element, and where it is
+// "preceded by a space and followed by a space" (§2023:8.7.1): the `+` is the BINARY operator. A sign that
+// follows a separator and touches its digits is the literal's, so `USING N +1` is two arguments: the lexer makes it one
+// SIGNED_* token here (CobolLexerBase.InOperandList). (`N (+ 1)` is N subscripted where N is a table element, and where it is
 // none the parenthesis begins the next argument, WrittenListReader.ReadByDeclarations.)
 // How the grammar says it. There is no bare `dataReference` arm: `arithmeticExpression` subsumes the identifier, so a
 // lone identifier arrives inside an expression node and the binder recovers it (§2023:14.9.4.4 GR8, `ActivationArguments.Reduce`

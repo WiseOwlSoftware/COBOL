@@ -165,9 +165,6 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                 bool topLevel = frames.Count != 0 && frames.Peek().TopLevel;
                 if (!WrittenListReader.IsNameToken(t) || (i > 0 && written2[i - 1].Type is Core.FUNCTION)) continue;
                 var head = new WrittenQualifiedName(t, []);
-                // A subscript naming no entry of this element may name a container's GLOBAL item (§2023:8.4.6.2.1 p2).
-                if (owner.Symbols.IdentifyDataName(head, report: false).Count == 0 && !owner.Demand.IsDescribedLater(t.Text))
-                    owner.InheritContainerGlobalDataAhead();
                 if (owner.Symbols.IdentifyDataName(head, report: false).Count != 0
                     || resolver.Names.ResolveIndexName(head, t).Outcome is not IndexRefOutcome.NotAnIndexName)
                     continue;
@@ -198,6 +195,14 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         // and group SIGN applied) and the pipeline that applies them has not run yet: the operand's
         // description is completed now, by the same passes, before anything below reads it.
         if (!isRegister) owner.Demand.CompleteDescriptionAhead(item);
+        if (item.Renames is { } renames)
+        {
+            if (renames.Describes is false) return null;   // the RENAMES clause was refused, and that is its report
+            if (renames.IsAlias) item = renames.From!;     // "all of the data attributes of data-name-2" (§2023:13.18.45.4 GR1)
+        }
+        // A description that was refused, or one that holds a refused entry, states no length to measure: that refusal is the report, and
+        // the constant is a failed one, which no rule measures anything against.
+        if (RecordTree.SelfAndDescendantsOf(item).Any(static d => d.Pic is { IsRecovery: true })) return null;
         if (item.IsAnyLength)
         {
             owner.Edition.Error(DiagnosticArms.ConstantEntryRule.OperandNotDescribedAnyLengthClause, where, phrase);
@@ -286,14 +291,26 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             return ReportLengthOperand(reportEntries.Hits, baseName, phrase, written, where);
         // Any word of the reference may be described later: the data-name, or a qualifier whose TYPE or SAME AS clause
         // supplies a data-name its type declaration already declared (`M OF V` with `01 V TYPE T.` after the constant).
-        // A container's GLOBAL item already visible (InheritContainerGlobalDataAhead) is hidden by this element's own declaration
-        // of the spelling, still to come (§2023:8.4.6.2.1 GR3), so it is asked as no item found.
+        // A QUALIFIED reference may reach a container's GLOBAL item although an entry of this element still to come answers it too, the
+        // nearer of the two (§2023:8.4.6.2.1 GR1, GR3), so an item of a container is asked as no item found.
         string[] words = [baseName, .. qualifiers];
         bool unresolvedHere() => item is null || owner.IsDescribedInContainer(item);
         string? laterWord = unresolvedHere() ? words.FirstOrDefault(owner.Demand.IsDescribedLater) : null;
         if (laterWord is not null)
         {
             if (!demanded) { waits = true; return null; }
+            // A level-66 item of the record being described: "all of the data attributes of data-name-2 become the data attributes of
+            // data-name-1" (§2023:13.18.45.4 GR1), so data-name-2 is measured, and may be described already; the storage window a THROUGH
+            // phrase gives it (GR2) is the record's, whose description is not complete.
+            if (owner.Demand.RenamesOfOpenRecord(baseName) is { } renames)
+            {
+                if (renames.THRU() is null && renames.THROUGH() is null && WrittenQualifiedName.Of(renames.dataReference(0)) is { } renamed)
+                    return LengthOperandItem(resolver, renames.dataReference(0), renamed.Name, renamed.QualifierWords, constantName, phrase,
+                        written, where, demanded, out waits);
+                owner.Edition.Error(DiagnosticArms.ConstantEntryRule.DescriptionNotCompleteWhereReferencesLength, where, phrase, written,
+                    baseName, constantName);
+                return null;
+            }
             // Both orders are asked (`|`, not `||`): a word may be declared in a record not yet begun AND later in the
             // record being described, and qualification picks among them once all are bound.
             bool bound = false;
@@ -326,9 +343,6 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                 constantName);
             return null;
         }
-        // Named by no entry of this element, written or still to come: a container's GLOBAL item it may reference
-        // (§2023:8.4.6.2.1 p2), made visible ahead of the end of the declaration half.
-        if (item is null && owner.InheritContainerGlobalDataAhead()) item = FindComposed();
         if (item is null)
         {
             owner.Edition.Error(DiagnosticArms.ConstantEntryRule.DataNameNotDefinedDataName, where, phrase, written);

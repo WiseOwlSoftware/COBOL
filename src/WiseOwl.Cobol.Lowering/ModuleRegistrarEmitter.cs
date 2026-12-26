@@ -76,17 +76,19 @@ internal static class ModuleRegistrarEmitter
             : b.Call(RuntimeRefs.ProgramRegistry.RegisterModule_String_String_Int32_Action_ActionArray, null, module.Add(Named()));
         var ensure = b.Stamp(new MethodDecl("EnsureRegistered", [], Void, Nullability.Oblivious, true, Visibility.Public, b.Block(b.Do(registration)), []));
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        foreach (var u in units)
+        for (int i = 0; i < units.Count; i++)
         {
+            var u = units[i];
             if (u.IsPrototype) continue;   // a prototype has no body to register as a runtime module; the information §2023:10.6.3 GR1 requires of its compilation is its host entry (BoundCompilation.EntryUnits)
-            body.Add(RegisterUnit(b, u, items));
+            body.AddRange(RegisterUnit(b, u, i, items));
         }
         var registerDecl = b.Stamp(new MethodDecl("Register", [], Void, Nullability.Oblivious, true, Visibility.Private, b.Block(body.ToImmutable()), []));
         return b.Stamp(new TypeDecl(ModuleNamespace.RegistrarClass, TypeDeclKind.StaticClass, Visibility.Public, [], [ensure, registerDecl], []));
     }
 
-    /// <summary>One unit's <c>ProgramRegistry.Register(…)</c>.</summary>
-    private static EmitStmt RegisterUnit(EmitBuilder b, BoundUnit u, BoundaryItemNodes? items)
+    /// <summary>The registration of one unit, the module's <paramref name="ordinal"/>-th: its <c>ProgramRegistry.Register(…)</c>, after the creation of the static storage of a
+    /// unit that has one.</summary>
+    private static IEnumerable<EmitStmt> RegisterUnit(EmitBuilder b, BoundUnit u, int ordinal, BoundaryItemNodes? items)
     {
         // §2023:14.8.2.1 / §2023:14.9.4.4 GR3d: every unit registers its count facts and
         // its activated-half checking bit; the required count excludes the trailing OPTIONAL run
@@ -119,22 +121,27 @@ internal static class ModuleRegistrarEmitter
         string className = ProgramClassEmitter.QualifiedClassName(u);
         var program = (RuntimeType)RuntimeRefs.Types.ICobolProgram;
         var self = new ModuleType(className);
-        // the factory: static __o => new C() for an outermost program (its parameter annotated possibly null, as the runtime's Func<ICobolProgram?, ICobolProgram> states it), static __o => new C((Outer)__o!) for a contained one (its constructor takes its container's instance)
-        var o = b.Stamp(new ParameterDecl("__o", program, Nullability.Nullable, null));
-        EmitExpr made = u.Parent is { } container
-            ? b.New(new CtorRef(self, [new ModuleType(ProgramClassEmitter.QualifiedClassName(container))]),
-                b.Convert(b.Load(b.ParamAt(0, "__o", program)), new ModuleType(ProgramClassEmitter.QualifiedClassName(container)), ConversionKind.Reference))
-            : b.New(new CtorRef(self, []));
-        var factory = b.Lambda(null, [o], b.Block(b.Return(b.Convert(made, program, ConversionKind.Reference))),
-            new GenericInstance(RuntimeRefs.Types.Func_2, [program, program]), isStatic: true);
-        // A RECURSIVE unit with static WS storage OR unit-scoped file connectors registers its
-        // __ResetStatics: the runtime's §2023:14.6.2.3.2 initial-state hook (run-unit start / CANCEL /
-        // INITIAL-container cascade). The one condition is DataBindResult.EmitsStaticReset, shared
-        // with RecordStructEmitter's emission so the pair cannot diverge.
-        EmitExpr reset = u.Data.EmitsStaticReset
-            ? b.MethodGroup(new MethodRef(self, "__ResetStatics", [], Void, true, 0), RuntimeRefs.Types.Action)
-            : b.Constant(RuntimeRefs.Types.Action, null);
-        return b.Do(b.Call(RuntimeRefs.ProgramRegistry.Register, null,
+        var factoryType = new GenericInstance(RuntimeRefs.Types.Func_2, [program, program]);
+        EmitExpr factory, reset;
+        if (u.Data.HasStaticStorage)
+        {
+            // A unit with static storage (StaticStorage; ISO §2023:8.6.4): this registration is the run unit's, so the storage created here is the run unit's one copy. Its
+            // factory gives it to every activation's instance, and its reset is the runtime's §2023:14.6.2.3.2 initial-state hook (CANCEL / INITIAL-container cascade).
+            var storage = b.NewLocal($"__s{ordinal}", StaticStorage.TypeOf(self));
+            yield return b.LocalDecl(storage, StaticStorage.New(b, self));
+            factory = StaticStorage.FactoryOf(b, self, b.Load(b.LocalAt(storage)), factoryType);
+            reset = StaticStorage.ResetOf(b, self, b.Load(b.LocalAt(storage)));
+        }
+        else
+        {
+            // static __o => new C() for an outermost program (its parameter annotated possibly null, as the runtime's Func<ICobolProgram?, ICobolProgram> states it),
+            // static __o => new C((Outer)__o!) for a contained one (its constructor takes its container's instance)
+            var o = b.Stamp(new ParameterDecl("__o", program, Nullability.Nullable, null));
+            var made = StaticStorage.NewInstance(b, u, self, b.Load(b.ParamAt(0, "__o", program)), storage: null);
+            factory = b.Lambda(null, [o], b.Block(b.Return(b.Convert(made, program, ConversionKind.Reference))), factoryType, isStatic: true);
+            reset = b.Constant(RuntimeRefs.Types.Action, null);
+        }
+        yield return b.Do(b.Call(RuntimeRefs.ProgramRegistry.Register, null,
             b.Constant(Str, u.RegistryKey), b.Constant(Str, u.Name), b.Constant(Str, u.Parent?.RegistryKey),
             b.Constant(Bool, u.Initial), b.Constant(Bool, u.Common), b.Constant(Bool, u.Recursive), factory, reset,
             b.Constant(Int, fc), b.Constant(Int, rq), b.Constant(Bool, describe), b.Constant(Bool, u.IsFunction), b.Constant(Str, extName),

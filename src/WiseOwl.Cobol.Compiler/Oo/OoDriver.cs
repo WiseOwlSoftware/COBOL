@@ -146,8 +146,6 @@ internal sealed class OoDriver(BindSession session)
             data.Oo.BindMethodData(m, session.Sources.Of(m));
         data.BindResolve(synthetic);
         data.Oo.BindPropertyClauses(cls.Symbol, factory: false);   // over the composed data: a TYPE or SAME AS clause brings PROPERTY clauses in
-        // The class's symbolic-characters an OBJECT data-name of the spelling hides (§2023:8.4.6.1).
-        InheritStep.DropShadowed(data);
         session.Binders.AddObject(cls, data);
 
         // The FACTORY half (§2023:11.4): its own forest + uid band, factory data names are
@@ -165,7 +163,6 @@ internal sealed class OoDriver(BindSession session)
             fdata.Oo.BindMethodData(m, session.Sources.Of(m));
         fdata.BindResolve(fsynthetic);
         fdata.Oo.BindPropertyClauses(cls.Symbol, factory: true);
-        InheritStep.DropShadowed(fdata);   // …and a FACTORY data-name, likewise
         session.Binders.AddFactory(cls, fdata);
     }
 

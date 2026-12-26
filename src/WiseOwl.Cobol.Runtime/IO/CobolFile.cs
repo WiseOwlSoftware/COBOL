@@ -390,11 +390,11 @@ public static class CobolFile
 
     /// <summary>§2023:14.6.13.1.3 GR8's question, asked at the raise, see <see cref="TransactionControl.RollbackDueOnFatal"/>.</summary>
     [GeneratedCodeCallable]
-    public static bool RollbackDueOnFatal(string name, bool checkingEnabled) => _txn.RollbackDueOnFatal(name, checkingEnabled);
+    public static string? RollbackDueOnFatal(string name, bool checkingEnabled) => _txn.RollbackDueOnFatal(name, checkingEnabled);
 
     /// <summary>§2023:14.6.13.1.3 GR8's unconditional ROLLBACK statement, see <see cref="TransactionControl.RollbackOnFatal"/>.</summary>
     [GeneratedCodeCallable]
-    public static void RollbackOnFatal() => _txn.RollbackOnFatal();
+    public static void RollbackOnFatal(string name, string status) => _txn.RollbackOnFatal(name, status);
 
     /// <summary>A refused COMMIT or ROLLBACK on a file no element gives a FILE STATUS item: DOC-A.1-103's termination, for
     /// a file the executing element does not describe (its own files take their statement's exception processing).</summary>

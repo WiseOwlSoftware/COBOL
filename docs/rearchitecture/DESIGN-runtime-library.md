@@ -129,18 +129,16 @@ terminal and is shared by the run units that have it; `Terminate` first leaves t
 shape reset a HAND LIST of members on the one ambient object, and the switch, locale and report-flow state (and the
 process-static factory singletons) survived into the next run unit.
 
-**Static storage is ADOPTED by the run unit.** The one run-unit state a new object cannot make fresh
-is STATIC data on a generated type: a RECURSIVE program's or a FUNCTION-ID's WORKING-STORAGE (§2023:13.5.4 GR1) and a
-class's METHOD WORKING-STORAGE (OO deep-dive D3). Each such unit emits `__ResetStatics`, and the run unit adopts it
-(`RunUnit.AdoptStaticStorage`, once per reset): a program at `ProgramTable.Register`, a class when the run unit
-creates its factory object (`RunUnit.FactoryObject` → the generated override of `CobolObject.__AdoptRunUnitStorage`,
-which adopts both halves' resets and calls base, so every superclass adopts its own). Adoption runs the reset —
-§2023:14.6.2.3.2 1), the initial state at the first activation in a run unit — and `RunUnit.Terminate`, the ONE
-termination epilogue `ProgramTable.RunMain` and `RunUnit.Run` both call, closes every file (§2023:14.6.11 GR2 and runs every
-adopted reset again, so a static POINTER, OBJECT REFERENCE or dynamic item releases what it held (§2023:14.6.11 3, 4, 6).
+**Static storage belongs to the run unit.** The static items of a unit whose every activation has an instance of its own (a RECURSIVE program's or a FUNCTION-ID's
+WORKING-STORAGE and FILE SECTION, §2023:13.5.4 GR1) are "one copy in a run unit" (§2023:8.6.4), so they are never C# statics, of which a process has one. They are the fields of
+one object that the module's registrar creates when the run unit registers the module (INTERPROGRAM_DESIGN.md D4, "The static storage object"), reachable only from that
+run unit's program table. A run unit of the same process therefore starts in the initial state (§2023:14.6.2.3.2 1)) and cannot see or reset another's, whether they are
+active one after another or together. `RunUnit.Terminate`, the ONE termination epilogue `ProgramTable.RunMain` and `RunUnit.Run` both call, closes every file
+(§2023:14.6.11 GR2); what a POINTER, OBJECT REFERENCE or dynamic item held (§2023:14.6.11 3, 4, 6) is released with the run unit object, because every COBOL item belongs to an
+object of it.
 
 **What the end of a run unit reports, and where it ended** (kb/Work PB9226). `RunUnitReport.Write` is the one way the runtime writes to standard error what no statement of the
-program can say: the abnormal termination (§2023:14.6.12), the records an implicit CLOSE or commit lost (`IO/LostRecords`), and a failure of the close at process exit. An abnormal
+program can say: the abnormal termination (§2023:14.6.12), the records an implicit CLOSE or commit, a SORT or MERGE transfer, an unconditional ROLLBACK or a RELEASE lost (`IO/LostRecords`, D-LOST-RECORDS), and a failure of the close at process exit. An abnormal
 termination's report is the condition's line and then the place, from `Control/TerminationPlace`: the exception's own stack, read against the portable PDB every back end writes with one
 sequence point for each statement (DESIGN-listing.md section 6.9). It is read at the outermost boundary (`ProgramTable.RunOnThisThread`, `CallFromHost`) and never before, so a run that does
 not end abnormally pays nothing, and a failure to read it leaves the condition's line alone.
@@ -175,6 +173,11 @@ owns both halves of the rule:
   asks it first (before GR3d–f; a CALL and a function activation raise EC-PROGRAM-RESOURCES through the CALL
   carrier), and the emitted head of every method body asks it through `ActivationStack.RequireForMethod`
   (EC-OO-METHOD, before GR7 d). A PROPERTY clause's synthesized accessor executes no statement and is not checked.
+- **A performed range.** Every execution of a range is one call of the unit's dispatcher, and one whose range a GO TO left
+  stays active (§2023:14.9.28.4 GR5). The dispatcher asks `ActivationStack.RequireForRange` first: one comparison with a
+  thread-static floor `RangeReserveBytes` (256 KB) above the bottom of the run unit's stack, below the activation reserve,
+  which is the room of the deepest activation's own PERFORMs. The end is a `CobolImplementorFatalException`, because no
+  exception-name covers it (D-PERFORM-ACTIVE-LIMIT).
 - **No catch-and-rethrow on the activation path.** A catch block runs on top of the stack the exception was thrown
   from, so a `throw;` inside it starts a nested dispatch there. The GR3i boundary mark in `CallProgram` was such a
   rethrow, and a condition crossing N boundaries stacked N dispatches: the EC-PROGRAM-RESOURCES of an exhausted
