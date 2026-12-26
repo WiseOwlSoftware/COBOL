@@ -1709,4 +1709,140 @@ public sealed class ExternalRepositoryClassImportTests
             Assert.True(r.Errors.Any(e => e.Contains(refusal, StringComparison.Ordinal)), Codes(r));
         }
     });
+
+    /// <summary>The module of the two classes and of the program P9742S, whose data and procedure divisions are <paramref name="divisions"/>.</summary>
+    private static string ReferenceLibrary(string divisions) => """
+        IDENTIFICATION DIVISION.
+        CLASS-ID. HOLDER AS "P9742-Ledger" INHERITS FROM BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        END CLASS HOLDER.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. ANOTHER AS "P9742-Other" INHERITS FROM BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        END CLASS ANOTHER.
+        >>TURN EC-ALL CHECKING ON
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. P9742S.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS HOLDER.
+        DATA DIVISION.
+
+        """ + divisions;
+
+    private static string RunMain(string dir)
+    {
+        var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P9742M.dll"), dir);
+        Assert.True(exit == 0, stderr);
+        return stdout.TrimEnd();
+    }
+
+    /// <summary>The class a reference names is the same class whichever compilation group names it, so the two type declarations are equivalent (§2023:8.5.3.1: the same type-name, and
+    /// elementary items with the same USAGE clauses): "all instances of a given name that is externalized to the operating environment shall identify the same kind of entity"
+    /// (§2023:8.3.2.2), whatever word each source element gives it. A strongly typed argument then meets its formal parameter (§2014:14.8.1, §2023:14.8.2). kb/Work PB9742.</summary>
+    [Theory]
+    [InlineData("OBJECT REFERENCE HOLDER", "OBJECT REFERENCE LEDGER")]
+    [InlineData("OBJECT REFERENCE HOLDER ONLY", "OBJECT REFERENCE LEDGER ONLY")]
+    [InlineData("OBJECT REFERENCE FACTORY OF HOLDER", "OBJECT REFERENCE FACTORY OF LEDGER")]
+    public void AStronglyTypedArgument_WithAReferenceToAnImportedClass_MeetsTheFormalOfTheClassesModule(string formal, string argument)
+    {
+        WithDirectory("typed-argument", dir =>
+        {
+            var library = Compile(dir, "P9742S", ReferenceLibrary($"""
+                WORKING-STORAGE SECTION.
+                01 REC-T IS TYPEDEF STRONG.
+                   05 N PIC 9(3).
+                   05 R {formal}.
+                LINKAGE SECTION.
+                01 P TYPE REC-T.
+                PROCEDURE DIVISION USING P.
+                    ADD 1 TO N OF P
+                    GOBACK.
+                END PROGRAM P9742S.
+                """));
+            Assert.True(library.Success, Codes(library));
+            var main = Compile(dir, "P9742M", $"""
+                >>TURN EC-ALL CHECKING ON
+                IDENTIFICATION DIVISION.
+                PROGRAM-ID. P9742M.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS LEDGER AS "P9742-Ledger"
+                    PROGRAM P9742S.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 REC-T IS TYPEDEF STRONG.
+                   05 N PIC 9(3).
+                   05 R {argument}.
+                01 A TYPE REC-T.
+                PROCEDURE DIVISION.
+                    MOVE 41 TO N OF A
+                    CALL P9742S USING A
+                      ON EXCEPTION DISPLAY "REFUSED " FUNCTION EXCEPTION-STATUS
+                      NOT ON EXCEPTION DISPLAY "CALLED " N OF A
+                    END-CALL
+                    GOBACK.
+                END PROGRAM P9742M.
+                """);
+            Assert.True(main.Success, Codes(main));
+            Assert.Equal("CALLED 042", RunMain(dir));
+        });
+    }
+
+    /// <summary>The same relation for an external record: "the record descriptions shall have the same corresponding external strong type declarations" (§2023:14.8.4.3), else the element is
+    /// not activated (EC-EXTERNAL-FORMAT-CONFLICT, §2023:14.8.4.1). The word LEDGER for another class, "P9742-Other", is another USAGE clause. kb/Work PB9742.</summary>
+    [Theory]
+    [InlineData("P9742-Ledger", "CALLED 042")]
+    [InlineData("P9742-Other", "REFUSED EC-EXTERNAL-FORMAT-CONFLICT")]
+    public void AnExternalStronglyTypedRecord_IsTheSameWhenItsReferencesNameTheSameClass(string externalizedName, string expected)
+    {
+        WithDirectory("typed-external", dir =>
+        {
+            var library = Compile(dir, "P9742S", ReferenceLibrary("""
+                WORKING-STORAGE SECTION.
+                01 REC-T IS TYPEDEF STRONG EXTERNAL.
+                   05 N PIC 9(3).
+                   05 R OBJECT REFERENCE HOLDER.
+                01 P9742R TYPE REC-T EXTERNAL.
+                PROCEDURE DIVISION.
+                    ADD 1 TO N OF P9742R
+                    GOBACK.
+                END PROGRAM P9742S.
+                """), edition: 2023);
+            Assert.True(library.Success, Codes(library));
+            var main = Compile(dir, "P9742M", $"""
+                >>TURN EC-EXTERNAL CHECKING ON
+                IDENTIFICATION DIVISION.
+                PROGRAM-ID. P9742M.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS LEDGER AS "{externalizedName}".
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 REC-T IS TYPEDEF STRONG EXTERNAL.
+                   05 N PIC 9(3).
+                   05 R OBJECT REFERENCE LEDGER.
+                01 P9742R TYPE REC-T EXTERNAL.
+                PROCEDURE DIVISION.
+                    MOVE 41 TO N OF P9742R
+                    CALL "P9742S"
+                      ON EXCEPTION DISPLAY "REFUSED " FUNCTION EXCEPTION-STATUS
+                      NOT ON EXCEPTION DISPLAY "CALLED " N OF P9742R
+                    END-CALL
+                    GOBACK.
+                END PROGRAM P9742M.
+                """, edition: 2023);
+            Assert.True(main.Success, Codes(main));
+            Assert.Equal(expected, RunMain(dir));
+        });
+    }
 }
