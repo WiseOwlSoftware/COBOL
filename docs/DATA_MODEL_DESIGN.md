@@ -2455,7 +2455,7 @@ the compiler with an OverflowException out of `DataItem.ByteWidth`'s checked `Su
 **The extended editing sign control symbols are a SET, and two rules are stated over it.**
 SR24's and SR25's SECOND sentences are the two the matrix cannot reach (they order one currency-like symbol against
 another, which Table 10's blank cell would refuse). SR24: "either one or two extended editing sign control symbols
-may be used in character-string-1" — a third is COBOL1985, asked in `PictureComposition.Validate` over the PICTURE,
+may be used in character-string-1" — a third is COBOL2914, asked in `PictureComposition.Validate` over the PICTURE,
 because a SYMBOL is an occurrence (a FLOATING string of one character-1 is one, each fixed occurrence is one): a count
 of EDITING phrases missed `PIC L9L9L` under one phrase, and `PIC 9L9F9G` with three FOR phrases once bound and
 rendered `MOVE -12` as `0(1)2]`. The same bound keeps the position-ambiguous role search at 2^4 assignments. SR25: "the

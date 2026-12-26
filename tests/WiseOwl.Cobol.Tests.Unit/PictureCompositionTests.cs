@@ -164,8 +164,8 @@ public sealed class PictureCompositionTests
     [InlineData("9L9F", new[] { 'L', 'F' }, "COBOL1984")]
     [InlineData("LF$999", new[] { 'L', 'F' }, "COBOL1984")]
     // three extended symbols — SR24, counted over SYMBOLS (a fixed occurrence each), not over phrases
-    [InlineData("9L9F9G", new[] { 'L', 'F', 'G' }, "COBOL1985")]
-    [InlineData("L9L9L", new[] { 'L' }, "COBOL1985")]
+    [InlineData("9L9F9G", new[] { 'L', 'F', 'G' }, "COBOL2914")]
+    [InlineData("L9L9L", new[] { 'L' }, "COBOL2914")]
     // a single extended symbol takes the 'cs' precedence (§2023:13.18.40.6): never between digit positions
     [InlineData("99L99", new[] { 'L' }, "COBOL1935")]
     [InlineData("9L9", new[] { 'L' }, "COBOL1935")]
@@ -192,7 +192,7 @@ public sealed class PictureCompositionTests
     [InlineData("LLLL9.99", new[] { 'L' })]
     public void AConformingExtendedEditingPlacement_IsAccepted(string picture, char[] phraseOrder)
         => Assert.DoesNotContain(DiagnoseEditing(picture, phraseOrder),
-            d => d.Contains("COBOL1984") || d.Contains("COBOL1985") || d.Contains("COBOL1934")
+            d => d.Contains("COBOL1984") || d.Contains("COBOL2914") || d.Contains("COBOL1934")
                  || d.Contains("COBOL1935"));
 
     /// <summary>⛔ A FLOATING string is rule 6's ADJACENCY property for an extended character-1 as for the

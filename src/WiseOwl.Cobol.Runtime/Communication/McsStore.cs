@@ -43,7 +43,7 @@ internal sealed class McsStore : IDisposable
         _stream = stream;
         _handle = stream.SafeFileHandle;
         _regions = HostRegionLocks.Open(_handle, stream.Name, writable: true);
-        _regions.Hold(HostRegionLocks.McsPresenceByte, exclusive: false, wait: false);
+        _regions.Hold(HostRegionLocks.McsPresenceByte, exclusive: false, wait: true);   // it waits only for a reset (McsOperator.Reset), whose one exclusive hold is short: a session that went on without the byte would be invisible to the next one
         _runUnit = DrawRunUnit(_regions);
     }
 
@@ -223,7 +223,10 @@ internal sealed class McsStore : IDisposable
         catch (UnauthorizedAccessException) { }
     }
 
-    private string DeviceFile(string device) => Path.Combine(_root, device + ".out");
+    private string DeviceFile(string device) => DeviceFile(_root, device);
+
+    /// <summary>The file of the device <paramref name="device"/> in the MCS directory <paramref name="root"/>.</summary>
+    internal static string DeviceFile(string root, string device) => Path.Combine(root, device + ".out");
 
     /// <summary>A device is the file <c>&lt;device&gt;.out</c>, oriented to variable-length messages (A.2.6.3 GR2), so vertical positioning "is not applicable" and the
     /// MCS ignores it (GR12). Each device's messages are written positionally at its committed end, <c>DeviceEnds</c>, and the file's length is set to the end of what was

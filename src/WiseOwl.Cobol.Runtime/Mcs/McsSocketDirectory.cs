@@ -57,17 +57,23 @@ internal sealed class McsSocketDirectory
     /// <exception cref="McsSocketDirectoryRefusedException">A directory exists with a mode open to group or others, or cannot be created.</exception>
     internal static McsSocketDirectory Resolve(string identity)
     {
-        if (OperatingSystem.IsWindows())
-        {
-            var (windows, userLevel) = WindowsDirectory(System.IO.Path.GetTempPath(), Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-                WindowsUserKey(), identity);
-            if (userLevel is not null) SecureWindowsUserLevel(userLevel);
-            return new McsSocketDirectory(Create(windows));
-        }
-        string? runtime = Environment.GetEnvironmentVariable(RuntimeDirectoryVariable);
-        uint uid = LibC.Geteuid();
-        string path = UnixDirectory(runtime is not null && Directory.Exists(runtime) ? runtime : null, uid, identity);
+        var (path, userLevel) = Locate(identity);
+        if (userLevel is not null && OperatingSystem.IsWindows()) SecureWindowsUserLevel(userLevel);
         return new McsSocketDirectory(Create(path));
+    }
+
+    /// <summary>The socket directory <see cref="Resolve"/> gives for <paramref name="identity"/>, checked as it checks it, or null when it does not exist: for a caller that only
+    /// cleans up and must not create one.</summary>
+    /// <exception cref="McsSocketDirectoryRefusedException">As <see cref="Resolve"/>.</exception>
+    internal static McsSocketDirectory? Find(string identity) => Directory.Exists(Locate(identity).Path) ? Resolve(identity) : null;
+
+    /// <summary>Where this process's socket directory for the MCS <paramref name="identity"/> is, and the Windows user level to restrict, if any (<see cref="WindowsDirectory"/>).</summary>
+    private static (string Path, string? UserLevel) Locate(string identity)
+    {
+        if (OperatingSystem.IsWindows())
+            return WindowsDirectory(System.IO.Path.GetTempPath(), Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), WindowsUserKey(), identity);
+        string? runtime = Environment.GetEnvironmentVariable(RuntimeDirectoryVariable);
+        return (UnixDirectory(runtime is not null && Directory.Exists(runtime) ? runtime : null, LibC.Geteuid(), identity), null);
     }
 
     /// <summary>The Unix socket directory: under <paramref name="runtimeDirectory"/> (<c>$XDG_RUNTIME_DIR</c>) when it is absolute and the longest entry

@@ -724,7 +724,7 @@ public sealed class MessageControlTests : IDisposable
         Assert.Equal("00", InputStatus(session.AcceptMessageCount(InputArea("Q"))));
     }
 
-    private sealed class UnavailableHost : IRegionLockHost
+    internal sealed class UnavailableHost : IRegionLockHost
     {
         public RegionLocks Open(SafeFileHandle handle, string hostPath, bool writable) => new Endpoint(writable);
 

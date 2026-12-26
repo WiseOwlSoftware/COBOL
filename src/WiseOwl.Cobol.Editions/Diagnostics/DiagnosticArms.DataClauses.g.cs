@@ -1219,15 +1219,6 @@ public static partial class DiagnosticArms
             new ArmCitation("§2023:13.18.40.3 SR25", "§2023:13.18.40.3 SR25", null, null));
     }
 
-    /// <summary>The messages of <see cref="DiagnosticCatalog.PictureEditingExtendedCount"/>.</summary>
-    public static class PictureEditingExtendedCount
-    {
-        public static readonly DiagnosticArm CharacterString1UsesExtendedEditing = new(DiagnosticCatalog.PictureEditingExtendedCount,
-            "invalid {0} — {1}: character-string-1 uses {2} extended editing sign control symbols (each fixed occurrence, and each "
-            + "floating string of one character-1, is one) — either ONE or TWO may be used ({rule0})",
-            new ArmCitation("§2023:13.18.40.3 SR24", "§2023:13.18.40.3 SR24", null, null));
-    }
-
     /// <summary>The messages of <see cref="DiagnosticCatalog.FileClauseSizeRange"/>.</summary>
     public static class FileClauseSizeRange
     {
@@ -2148,6 +2139,15 @@ public static partial class DiagnosticArms
             "{0} has {1} digit positions; the number of digit positions of a numeric or fixed-point numeric-edited item shall "
             + "range from 1 through {cite0}",
             new ArmCitation("18 (§1985:VI.5.9.4 GR3a; §1985:VI.5.9.4 GR6a.1)", "31 (ISO §2023:13.18.40.3 SR14)", "31 (ISO §2002:13.16.38.2 SR6)", "31 (ISO §2014:13.18.40.2 SR11)"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.PictureEditingExtendedCount"/>.</summary>
+    public static class PictureEditingExtendedCount
+    {
+        public static readonly DiagnosticArm CharacterString1UsesExtendedEditing = new(DiagnosticCatalog.PictureEditingExtendedCount,
+            "invalid {0} — {1}: character-string-1 uses {2} extended editing sign control symbols (each fixed occurrence, and each "
+            + "floating string of one character-1, is one) — either ONE or TWO may be used ({rule0})",
+            new ArmCitation("§2023:13.18.40.3 SR24", "§2023:13.18.40.3 SR24", null, null));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.RedefinesDataName2Qualified"/>.</summary>

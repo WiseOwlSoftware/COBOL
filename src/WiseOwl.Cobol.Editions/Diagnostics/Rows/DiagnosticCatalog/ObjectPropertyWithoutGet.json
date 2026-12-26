@@ -1,0 +1,29 @@
+{
+  "name": "ObjectPropertyWithoutGet",
+  "code": "COBOL2910",
+  "id": "object-property-without-get",
+  "severity": "error",
+  "title": [
+    "An object property is used as a sending item and its class has no get property method for it: \"If the object property is used as a ",
+    "sending item, a get property method shall exist for property-name-1\" (§2023:8.4.3.9.3 SR3). A PROPERTY clause with the phrase WITH NO GET defines none."
+  ],
+  "no1985Reason": "No1985Oo",
+  "doc": "COBOL2910: an object property read, whose class has no get property method for it (§2023:8.4.3.9.3 SR3).",
+  "arms": [
+    {
+      "name": "SendingOperandWithoutGet",
+      "template": [
+        "the object-property reference '{0}' OF '{1}' is a SENDING operand but the class has no GET property method ({rule0} — ",
+        "WITH NO GET, or no accessor defined)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.9.3 SR3",
+          "later": "§2023:8.4.3.9.3 SR3",
+          "y2002": "§2002:8.4.2.9.2 SR3",
+          "y2014": "§2014:8.4.2.9.2 SR3"
+        }
+      ]
+    }
+  ]
+}
