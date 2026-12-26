@@ -6,7 +6,6 @@
   {"id": "data-name-4", "text": "data-name-4", "observable": "yes", "restricts": "yes"},
   {"id": "superordinate", "text": "any OCCURS clauses: an operand whose superordinate group has the OCCURS clause is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "linage-operand-below-a-table-group", "test-digest": "5b099f4a13d01bb2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-linage-bottom-subscripted", "test-digest": "0d3a0be179805c2f", "shows": ["data-name-4"], "how": "read", "reader": "opus"},
   {"test": "suite14-linage-footing-subscripted", "test-digest": "ee965c90270c1ffe", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
   {"test": "suite14-linage-subscripted-page-size", "test-digest": "013d0f963137cf37", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
