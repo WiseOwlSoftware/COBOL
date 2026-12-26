@@ -16,4 +16,4 @@
   {"test": "2002-GR-10_3-p1", "test-digest": "82454d62116976ef", "shows": ["outermost", "contained", "nested", "marker"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-10_3-p2-legal", "test-digest": "94eec005b5c8f7f5", "shows": ["class", "marker"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_3_7_1_1-p2", "test-digest": "5a88dc3a68769640", "shows": ["class", "interface", "marker"], "how": "read", "reader": "opus"},
-  {"test": "pb988_end_markers", "test-digest": "36c3497c0b421e4b", "shows": ["outermost", "contained", "program-prototype", "function-prototype", "function", "class", "interface", "marker"], "how": "read", "reader": "opus"}]}
+  {"test": "pb988_end_markers", "test-digest": "a1e7789bda5b98c8", "shows": ["outermost", "contained", "program-prototype", "function-prototype", "function", "class", "interface", "marker", "no-marker"], "how": "read", "reader": "opus-last"}]}

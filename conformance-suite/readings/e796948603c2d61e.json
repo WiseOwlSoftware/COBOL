@@ -3,4 +3,4 @@
   {"id": "last-character", "text": "the cursor moves on when the last character of the field has data entered, not before", "observable": "yes", "restricts": "no"},
   {"id": "next-input-field", "text": "it moves to the next input field", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_3_2-4", "test-digest": "98584450b7ed4738", "shows": ["last-character", "next-input-field"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "2002-GR-13_16_3_2-4", "test-digest": "cae375b64d58a775", "shows": ["last-character", "next-input-field"], "how": "read", "reader": "opus-last"}]}

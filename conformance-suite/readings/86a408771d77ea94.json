@@ -8,5 +8,7 @@
  "pairs": [
   {"test": "1985-FMT-VI_2_4_2", "test-digest": "e95e70f065fc33a5", "shows": ["program"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_2_3_2-1", "test-digest": "e182abf2cc095061", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_3_9_4-2", "test-digest": "15b4a2ee43395740", "shows": ["program"], "how": "read", "reader": "opus-last"},
   {"test": "g85_f05_02", "test-digest": "780eec7a0392f3d9", "shows": ["program"], "how": "read", "reader": "opus"},
-  {"test": "pb988_end_markers", "test-digest": "36c3497c0b421e4b", "shows": ["program", "prototypes", "function", "class", "interface"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5598-active-class-property-2002", "test-digest": "0ac83bfd8ddf6156", "shows": ["program"], "how": "read", "reader": "opus-last"},
+  {"test": "pb988_end_markers", "test-digest": "a1e7789bda5b98c8", "shows": ["program", "prototypes", "function", "class", "interface"], "how": "read", "reader": "opus-last"}]}

@@ -7,7 +7,7 @@
   {"test": "2002-SR-11_5_2-4", "test-digest": "92ed0696bc02af0b", "shows": ["class-specifier"], "how": "read", "reader": "opus"},
   {"test": "SR-11_6_3-4", "test-digest": "27bbd486f2419296", "shows": ["class-specifier"], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_8_3-7", "test-digest": "5c7b685c710df0a3", "shows": ["interface-specifier"], "how": "read", "reader": "opus"},
-  {"test": "interface_expanded_using_an_interface", "test-digest": "de6086d378016aee", "shows": ["interface-specifier"], "how": "read", "reader": "opus"},
+  {"test": "interface_expanded_using_an_interface", "test-digest": "68ab1f24cb22f3fb", "shows": ["interface-specifier"], "how": "read", "reader": "opus-last"},
   {"test": "pb759-parameter-not-in-repository", "test-digest": "6ca2e7c0b720f478", "shows": ["neither"], "how": "read", "reader": "opus"},
   {"test": "pb759-parameter-not-in-repository-control", "test-digest": "ebe3f8c688ff07ed", "shows": ["class-specifier"], "how": "read", "reader": "opus"},
   {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["class-specifier"], "how": "read", "reader": "opus"}]}

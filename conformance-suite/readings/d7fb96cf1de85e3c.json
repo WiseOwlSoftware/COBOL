@@ -7,4 +7,4 @@
   {"id": "interface", "text": "an interface definition", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-10_2-p1", "test-digest": "7bcccc2b0c930fc0", "shows": ["programs"], "how": "read", "reader": "opus"},
-  {"test": "pb988_end_markers", "test-digest": "36c3497c0b421e4b", "shows": ["programs", "prototypes", "function", "class", "interface"], "how": "read", "reader": "opus"}]}
+  {"test": "pb988_end_markers", "test-digest": "a1e7789bda5b98c8", "shows": ["programs", "prototypes", "function", "class", "interface"], "how": "read", "reader": "opus-last"}]}
