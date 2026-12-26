@@ -166,7 +166,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-30 conformance-suite test(s) name a rule of this entry in their header:
+31 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.46-REPORT/report-file-without-a-report-description`
 - `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/cd-initial-using-refusal-control`
@@ -189,6 +189,7 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/record-description-before-its-file-description-85-control`
 - `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/record-description-of-a-report-file-85`
 - `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/record-description-of-a-report-file-85-control`
+- `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/report-description-in-the-file-section-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-GR-IV_7_4-p3`
 - `conformance-suite/cases/VI.4@1985-ENVIRONMENT-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_4_1-p1`
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/1985-GR-VI_6_7_4-2`

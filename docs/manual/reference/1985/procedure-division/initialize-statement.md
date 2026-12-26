@@ -166,7 +166,7 @@ not name, so it keeps its zeros.
 ## Proven by
 
 <!-- generated:proven-by -->
-37 conformance-suite test(s) name a rule of this entry in their header:
+41 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.19@2002-INITIALIZE-STATEMENT/initialize-replacing-noninteger-alnum`
 - `conformance-suite/cases/14.8.19@2002-INITIALIZE-STATEMENT/initialize-replacing-noninteger-alnum-control`
@@ -187,6 +187,10 @@ not name, so it keeps its zeros.
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/initialize-an-element-of-a-depending-table`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/initialize-an-element-of-a-depending-table-control`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/initialize-an-item-beneath-a-depending-table-85`
+- `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/initialize-category-that-no-item-has`
+- `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/initialize-category-that-no-item-has-control`
+- `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/initialize-group-deeper-depending-table`
+- `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/initialize-group-deeper-depending-table-control`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/initialize-group-holding-odo`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/initialize-group-holding-odo-control`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/initialize-numeric-by-an-alphabetic-item`

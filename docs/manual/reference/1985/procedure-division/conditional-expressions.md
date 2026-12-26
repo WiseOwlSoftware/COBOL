@@ -471,11 +471,13 @@ NOT BINDS FIRST: FALSE
 ## Proven by
 
 <!-- generated:proven-by -->
-167 conformance-suite test(s) name a rule of this entry in their header:
+171 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/12.3.7-SPECIAL-NAMES/rc09_decimal_comma_literals_and_deediting`
 - `conformance-suite/cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation`
 - `conformance-suite/cases/8.7.5-Relational-operators/l1c26_relational_operator_spellings`
 - `conformance-suite/cases/8.7.5-Relational-operators/pb1034_printed_relational_operator_set`
+- `conformance-suite/cases/8.8.4.1.5@2002-Switch-status-condition/2002-GR-8_8_4_1_5_2-p1`
 - `conformance-suite/cases/8.8.4.11-Complex-Combined-conditions/suite14-condition-surplus-right-parenthesis`
 - `conformance-suite/cases/8.8.4.11-Complex-Combined-conditions/suite14_condition_parentheses_control`
 - `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-88`
@@ -571,6 +573,8 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/pb5924-rel-usage-same-85`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/pb5924-switch-mnemonic-85`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/pb5924-switch-status-85`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/pb5989-relop-or-equal-word-refused-85`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/pb5989-relop-or-equal-word-refused-85-control`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/pb7030_class_tests_alnum_85`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/pb7030_condition_name_and_switch_85`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/r85-relation-of-two-literals`

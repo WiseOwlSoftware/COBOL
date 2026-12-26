@@ -278,13 +278,14 @@ SECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-122 conformance-suite test(s) name a rule of this entry in their header:
+125 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.27-GLOBAL/global-data-name-duplicated-by-an-earlier-item`
 - `conformance-suite/cases/13.18.27-GLOBAL/global-data-name-duplicated-by-an-earlier-item-control`
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated`
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated-control`
 - `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity`
+- `conformance-suite/cases/14.9.39-SET/pb8120_set_condition_name_order`
 - `conformance-suite/cases/14.9.49-USE/pb365_report_group_qualified_85`
 - `conformance-suite/cases/8.4.1.1@2002-Qualification/2002-SR-8_4_1_1_2-1`
 - `conformance-suite/cases/8.4.1.1@2002-Qualification/2002-SR-8_4_1_1_2-1-control`
@@ -337,6 +338,8 @@ SECOND
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/condition-name-qualified-by-another-item-85`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/condition-name-qualified-by-another-item-85-control`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/condition-name-qualified-by-its-cd-name-85`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/condition-name-subscript-before-qualifier-85`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/condition-name-subscript-before-qualifier-85-control`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/condition-name-with-fewer-subscripts-than-its-variable-85`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/condition-name-with-fewer-subscripts-than-its-variable-85-control`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/condition-name-with-too-many-subscripts-85`

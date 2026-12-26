@@ -142,9 +142,10 @@ TOTAL= 11.25
 ## Proven by
 
 <!-- generated:proven-by -->
-30 conformance-suite test(s) name a rule of this entry in their header:
+31 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_mixed_descriptions`
+- `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/g2mul03_rounded_each_format`
 - `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-alphanumeric-literal-operand`
 - `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-alphanumeric-literal-operand-control`
 - `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-alphanumeric-multiplier`

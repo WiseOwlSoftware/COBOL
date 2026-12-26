@@ -207,6 +207,7 @@ OBO
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-function-as-a-string-receiver`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-arguments-ok`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-function-as-a-sending-item`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-function-displayed`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-of-date-argument-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-of-day-argument-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-max-arguments-of-two-classes`
@@ -216,6 +217,7 @@ OBO
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mod-argument-1-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mod-argument-2-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numeric-function-as-a-sending-item`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numeric-function-displayed`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numval-c-numeric-argument-2`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numval-c-of-a-numeric-item`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numval-of-a-numeric-item`

@@ -16989,6 +16989,12 @@
     "why": "Every RELEASE releases the sort-merge record at its declared length; none writes outside the record range."
    }
   },
+  "report_names_each_in_one_clause": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
   "release-record-of-an-fd-file-control": {
    "VCR-7.111": {
     "reached": false,
@@ -18233,6 +18239,12 @@
     "why": "The report lines are one or two columns wide, far under the 2002 default page width of 999, so the page width changes nothing."
    }
   },
+  "use-before-reporting-one-name-in-two-reports": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The report lines are one column wide, far under the 2002 default page width of 999, so the page width changes nothing."
+   }
+  },
   "use-before-reporting-refusal-control": {
    "VCR-7.90": {
     "reached": false,
@@ -18465,6 +18477,12 @@
    "R:1985-SR-XIII.2.4.3-2": {
     "reached": false,
     "why": "The SAME AREA clause names F1 and F2, sequential files whose file description entries have no REPORT clause, so no report file."
+   }
+  },
+  "l1c16-io-control-before-file-control-control": {
+   "R:1985-SR-XIII.2.4.3-2": {
+    "reached": false,
+    "why": "The SAME RECORD AREA clause names F2 and F3, sequential files whose file description entries have no REPORT clause, so no report file."
    }
   },
   "same-file-name-1-not-in-file-control-control": {
@@ -18923,6 +18941,12 @@
    "VCR-7.92": {
     "reached": false,
     "why": "CONTROLS ARE K1 K2 names two different data items, each once."
+   }
+  },
+  "sort_ends_with_records_not_returned": {
+   "VCR-7.111": {
+    "reached": false,
+    "why": "Each of the five RELEASE statements names SF-REC, a record of four characters, the one record of a sort file without a RECORD clause: none is outside a record range."
    }
   }
  }

@@ -121,7 +121,7 @@ LINES 002
 ## Proven by
 
 <!-- generated:proven-by -->
-28 conformance-suite test(s) name a rule of this entry in their header:
+29 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.27-GLOBAL/global-clause-at-level-77`
 - `conformance-suite/cases/13.18.27-GLOBAL/global-clause-below-level-1`
@@ -131,6 +131,7 @@ LINES 002
 - `conformance-suite/cases/13.18.27-GLOBAL/global-fd-with-same-record-area`
 - `conformance-suite/cases/13.18.27-GLOBAL/global-record-with-same-record-area`
 - `conformance-suite/cases/13.18.27-GLOBAL/pb1523_global_fd_records_and_redefiners`
+- `conformance-suite/cases/13.18.27-GLOBAL/pb369_global_report_use_selection`
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated`
 - `conformance-suite/cases/8.4.5@2014-Scope-of-names/2014-GR-8_4_5_1-3`
 - `conformance-suite/cases/8.4.6.2-Local-and-global-names/global-record-qualified-by-a-redeclared-file-name`

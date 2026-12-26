@@ -317,7 +317,7 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 ## Proven by
 
 <!-- generated:proven-by -->
-83 conformance-suite test(s) name a rule of this entry in their header:
+86 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-body-group-legal`
 - `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-groups-legal`
@@ -351,6 +351,7 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5894_crossfoot_in_definition_order_85`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb7034_sum_counters_roll_forward_85`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/rw85-subtotal-before-the-detail`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/rw85-sum-counter-sign-and-edited-size`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-10`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-11`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-13`
@@ -358,6 +359,7 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-SR-XIII_3_20_3-5`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-SR-XIII_3_20_3-5-ok`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-SR-XIII_3_20_3-6`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/2002-GR-13_7_4-p1-at-85`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/control_groups_interrupted_by_a_page_advance_85`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_bf35_04`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_bf35_05`
@@ -399,6 +401,7 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-control-footing-of-no-control-85-control`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/use-procedure-runs-before-the-lines-are-formatted-85`
 - `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5573_qualified_control_name_85`
+- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_entry_formats_85`
 - `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_bf35_02`
 - `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_f29_05`
 - `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/g85_bf35_03`
