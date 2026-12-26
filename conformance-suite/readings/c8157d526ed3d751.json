@@ -4,8 +4,10 @@
   {"id": "identifier", "text": "identifier-1 BY identifier-2, literal-2", "observable": "yes", "restricts": "no"},
   {"id": "pseudo", "text": "pseudo-text operands", "observable": "yes", "restricts": "no"},
   {"id": "literal-word", "text": "literal-1 and word-1, word-2", "observable": "yes", "restricts": "no"},
-  {"id": "no-phrase", "text": "COPY without REPLACING, and a series of operands", "observable": "yes", "restricts": "no"}],
+  {"id": "no-phrase", "text": "COPY without REPLACING, and a series of operands", "observable": "yes", "restricts": "no"},
+  {"id": "copy-library-name-with-replacing", "text": "the OF/IN library-name-1 phrase and the REPLACING phrase written together in one COPY statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-XII_2_2-named-libraries", "test-digest": "6ffa7ba73bd20504", "shows": ["library"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XII_1_1-p1", "test-digest": "993dab028b940e47", "shows": ["pseudo", "literal-word", "no-phrase"], "how": "read", "reader": "opus"},
+  {"test": "copy-library-name-with-replacing-85", "test-digest": "0ce3df4d4fa910a4", "shows": ["copy-library-name-with-replacing"], "how": "read", "reader": "opus"},
   {"test": "pb5469-replacing-identifier-operands", "test-digest": "bdd3fd5357cd5322", "shows": ["identifier"], "how": "read", "reader": "opus"}]}

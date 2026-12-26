@@ -1,6 +1,8 @@
 {"rule-digest": "3db0533d4b3b6fcb",
  "parts": [
   {"id": "receiving", "text": "the receiving operand: the maximum length is used", "observable": "yes", "restricts": "no"},
-  {"id": "sending", "text": "the sending operand: the maximum length is used", "observable": "yes", "restricts": "no"}],
+  {"id": "sending", "text": "the sending operand: the maximum length is used", "observable": "yes", "restricts": "no"},
+  {"id": "returning-variable-occurrence-maximum-differs", "text": "the maximum length is used: an operand with the DEPENDING phrase whose maximum length is not the length of the other operand", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "SR-14_8_3_2-p4-receiver", "test-digest": "84e7d05109ea828a", "shows": ["receiving", "sending"], "how": "read", "reader": "sonnet"}]}
+  {"test": "SR-14_8_3_2-p4-receiver", "test-digest": "84e7d05109ea828a", "shows": ["receiving", "sending"], "how": "read", "reader": "sonnet"},
+  {"test": "SR-14_8_3_2-p4-short", "test-digest": "8e79e9cb30c4414f", "shows": ["returning-variable-occurrence-maximum-differs"], "how": "read", "reader": "opus"}]}

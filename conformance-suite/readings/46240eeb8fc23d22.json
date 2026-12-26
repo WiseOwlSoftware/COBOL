@@ -24,7 +24,8 @@
   {"id": "previous-start-sequential", "text": "after START LAST or START FIRST of a sequential file, PREVIOUS gives the record that START selected", "observable": "yes", "restricts": "no"},
   {"id": "records-were-deleted-never-written", "text": "records that were deleted or never written are skipped", "observable": "yes", "restricts": "no"},
   {"id": "indexed-previous-after-start", "text": "the file position indicator was established by a prior START statement, PREVIOUS is specified and the file is an indexed file: the first existing record whose key value is less than or equal to the file position indicator", "observable": "yes", "restricts": "no"},
-  {"id": "position-not-relative-key-item", "text": "the setting of the file position indicator at the start of the READ statement is used in determining the record, though the relative key data item was changed after the READ statement before it", "observable": "yes", "restricts": "no"}],
+  {"id": "position-not-relative-key-item", "text": "the setting of the file position indicator at the start of the READ statement is used in determining the record, though the relative key data item was changed after the READ statement before it", "observable": "yes", "restricts": "no"},
+  {"id": "previous-after-open-sparse-relative", "text": "c) 2. the indicator was established by an OPEN statement and PREVIOUS is specified: the record number is less than or equal to the indicator; a relative file whose lowest record number is above 1 has no such record, so the at end condition exists", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_4_5_7_4-1", "test-digest": "39ab079aaef912fe", "shows": ["collating", "none"], "how": "read", "reader": "opus"},
   {"test": "g2_read_selection_fpi", "test-digest": "59edc3d92a462764", "shows": ["invalid", "optional", "next-open", "next-start", "next-sequential", "duplicate-next", "duplicate-previous", "duplicate-previous-out", "key-size", "none"], "how": "read", "reader": "opus"},
@@ -35,6 +36,7 @@
   {"test": "pb6527_read_previous_after_start_seq", "test-digest": "2b82859e411ecae8", "shows": ["invalid", "next-start", "next-sequential", "previous-sequential", "none", "previous-start-sequential"], "how": "read", "reader": "opus"},
   {"test": "read-previous-after-open-indexed", "test-digest": "ff03c6910644836b", "shows": ["next-open", "previous-open"], "how": "read", "reader": "opus"},
   {"test": "read_next_after_failure_46", "test-digest": "c0500b078eb545f8", "shows": ["invalid", "next-relative", "none"], "how": "read", "reader": "opus"},
+  {"test": "read_previous_after_open_without_record_1", "test-digest": "968a918bc5ba5fee", "shows": ["previous-after-open-sparse-relative"], "how": "read", "reader": "opus"},
   {"test": "read_previous_after_start", "test-digest": "78c2af4240a11712", "shows": ["next-open", "previous-open", "previous-start", "previous-relative", "none", "previous-open-sequential", "previous-open-relative"], "how": "read", "reader": "opus"},
   {"test": "read_previous_after_start_sequential", "test-digest": "4eb81a04d003879c", "shows": ["previous-sequential", "none", "previous-start-sequential"], "how": "read", "reader": "opus"},
   {"test": "read_previous_at_the_beginning_10", "test-digest": "6d4410991210196a", "shows": ["next-sequential", "previous-sequential", "next-relative", "previous-relative", "next-indexed", "previous-indexed", "none"], "how": "read", "reader": "opus"},

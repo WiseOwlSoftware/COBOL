@@ -3,11 +3,13 @@
   {"id": "report-group", "text": "Identifier-1 shall reference a report group", "observable": "yes", "restricts": "yes"},
   {"id": "once", "text": "The same identifier-1 shall not appear in more than one USE BEFORE REPORTING statement within the same procedure division", "observable": "yes", "restricts": "yes"},
   {"id": "division", "text": "the same report group in a USE BEFORE REPORTING statement of each of two procedure divisions is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "two-use-before-reporting-statements", "text": "two USE BEFORE REPORTING statements that name different report groups are accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "two-use-before-reporting-statements", "text": "two USE BEFORE REPORTING statements that name different report groups are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "same-group-name-two-reports", "text": "two USE BEFORE REPORTING statements of one procedure division whose identifiers have the same data-name and different report-name qualifiers: not the same identifier-1, so accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-X_5_6_3-1", "test-digest": "1dca42d1699f8ef8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb365_report_group_qualified", "test-digest": "529f0e7d26e1ccef", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb369_global_report_use_selection", "test-digest": "ebb4574b95002414", "shows": ["division"], "how": "read", "reader": "opus"},
   {"test": "r02-use-before-reporting-group-twice", "test-digest": "5bced9f3c8baac67", "shows": ["once"], "how": "read", "reader": "opus"},
   {"test": "r02-use-before-reporting-not-a-group", "test-digest": "c1df22b4f5371447", "shows": ["report-group"], "how": "read", "reader": "opus"},
+  {"test": "use-before-reporting-one-name-in-two-reports", "test-digest": "4a2ff38d556bcd70", "shows": ["same-group-name-two-reports"], "how": "read", "reader": "opus"},
   {"test": "use-before-reporting-refusal-control", "test-digest": "7bb1aa8f196bf13a", "shows": ["two-use-before-reporting-statements"], "how": "read", "reader": "opus"}]}

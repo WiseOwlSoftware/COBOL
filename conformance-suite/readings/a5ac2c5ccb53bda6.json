@@ -3,8 +3,10 @@
   {"id": "sort", "text": "sort keys", "observable": "yes", "restricts": "no"},
   {"id": "merge", "text": "merge keys", "observable": "yes", "restricts": "no"},
   {"id": "unless", "text": "a COLLATING SEQUENCE phrase of the statement wins", "observable": "yes", "restricts": "no"},
-  {"id": "nonnumeric", "text": "any nonnumeric merge or sort keys: a numeric key does not follow the sequence", "observable": "yes", "restricts": "no"}],
+  {"id": "nonnumeric", "text": "any nonnumeric merge or sort keys: a numeric key does not follow the sequence", "observable": "yes", "restricts": "no"},
+  {"id": "program-sequence-second-key", "text": "any nonnumeric merge or sort keys: the program collating sequence applied to a second key too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_4_4_4-8", "test-digest": "0c1cdda8ea3a75ff", "shows": ["sort"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_4_4_4-8-merge-85", "test-digest": "a6640432bc6651d0", "shows": ["merge", "unless"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf07_03", "test-digest": "9731a51725f1bd52", "shows": ["sort", "unless", "nonnumeric"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf07_03", "test-digest": "9731a51725f1bd52", "shows": ["sort", "unless", "nonnumeric"], "how": "read", "reader": "opus"},
+  {"test": "program-sequence-applies-to-the-second-key-85", "test-digest": "c47c2562354bb408", "shows": ["program-sequence-second-key"], "how": "read", "reader": "opus"}]}

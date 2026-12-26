@@ -4,7 +4,9 @@
   {"id": "sign", "text": "it has an operational sign", "observable": "yes", "restricts": "no"},
   {"id": "integer-operand", "text": "it can be referenced where an integer operand is required", "observable": "yes", "restricts": "no"},
   {"id": "characteristics", "text": "other characteristics of the returned value", "observable": "implementor", "restricts": "no", "clause": "§1989:A.2.3", "quote": "Those characteristics of the returned value not otherwise specified for a given function are defined by the implementor"},
-  {"id": "only-arithmetic", "text": "it may be used only in an arithmetic expression", "observable": "yes", "restricts": "yes"}],
+  {"id": "only-arithmetic", "text": "it may be used only in an arithmetic expression", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-function-displayed-85", "text": "an integer function may be used only in an arithmetic expression: a statement other than MOVE", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "fn85-integer-function-as-a-sending-item", "test-digest": "0ce11a9588645642", "shows": ["only-arithmetic"], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-integer-function-displayed", "test-digest": "e6c3e1e033c57b51", "shows": ["integer-function-displayed-85"], "how": "read", "reader": "opus"},
   {"test": "g85_x43", "test-digest": "dc763c5069bade93", "shows": ["numeric", "sign", "integer-operand"], "how": "read", "reader": "opus"}]}

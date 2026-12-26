@@ -2,8 +2,9 @@
  "parts": [
   {"id": "identifier", "text": "the content of identifier-1 names the program", "observable": "yes", "restricts": "no"},
   {"id": "literal", "text": "literal-1 names the program", "observable": "yes", "restricts": "no"},
-  {"id": "no-other", "text": "a called program that the CANCEL statement does not name is not cancelled: it keeps its data", "observable": "yes", "restricts": "no"}],
+  {"id": "no-other", "text": "a called program that the CANCEL statement does not name is not cancelled: it keeps its data", "observable": "yes", "restricts": "no"},
+  {"id": "cancel-identifier-content-selects-program", "text": "the content of the data item referenced by identifier-1, as it is when the CANCEL is executed, identifies the program to be cancelled, and no other", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-X_5_3_4-1", "test-digest": "e9e7bf3a1e76f25a", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-X_5_3_4-1", "test-digest": "d2abfb72327a1fb7", "shows": ["identifier", "cancel-identifier-content-selects-program"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-X_5_3_4-5", "test-digest": "7d3a8da3192c5d64", "shows": ["literal", "no-other"], "how": "read", "reader": "opus"},
   {"test": "g85_bf06_03", "test-digest": "77883ab474e97957", "shows": ["literal"], "how": "read", "reader": "opus"}]}

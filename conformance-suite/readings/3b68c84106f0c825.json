@@ -1,7 +1,9 @@
 {"rule-digest": "3b68c84106f0c825",
  "parts": [
   {"id": "parameter", "text": "an argument of another class or category than the parameter is no exact match", "observable": "yes", "restricts": "no"},
-  {"id": "returning", "text": "a returning item of another class or category is no exact match", "observable": "yes", "restricts": "no"}],
+  {"id": "returning", "text": "a returning item of another class or category is no exact match", "observable": "yes", "restricts": "no"},
+  {"id": "same-clauses-other-class", "text": "the parameter in the invocation and the corresponding parameter in the invoked method are the same class and category, where the clauses of criterion 3 don't tell them apart", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "exact_match_class_of_a_strongly_typed_group", "test-digest": "98dc1a3af88ae752", "shows": ["same-clauses-other-class"], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_class_of_a_literal", "test-digest": "a2eea759ba8b1922", "shows": ["parameter"], "how": "read", "reader": "opus"},
   {"test": "returning_item_decides_between_two_methods_of_a_class", "test-digest": "513f8449636ddb7f", "shows": ["returning"], "how": "read", "reader": "opus"}]}

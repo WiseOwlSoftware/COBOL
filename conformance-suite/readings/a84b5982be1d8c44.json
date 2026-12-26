@@ -1,8 +1,10 @@
 {"rule-digest": "a84b5982be1d8c44",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
-  {"id": "without-all-names-functions-not", "text": "without ALL the names of the functions are not specified: they are user-defined words", "observable": "yes", "restricts": "no"}],
+  {"id": "without-all-names-functions-not", "text": "without ALL the names of the functions are not specified: they are user-defined words", "observable": "yes", "restricts": "no"},
+  {"id": "all-intrinsic-new-2014-function", "text": "ALL is as if each name of the edition's list were specified: a function whose name is new in the 2014 list is written without the word FUNCTION", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-12_2_7_3-14", "test-digest": "6ec85d0e44c79167", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1_repository_bare_intrinsic_names", "test-digest": "a6e458ac4e2f3ef9", "shows": ["all-intrinsic-new-2014-function"], "how": "read", "reader": "opus"},
   {"test": "pb1083_all_intrinsic_edition_names", "test-digest": "5c43751246f96409", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite23_all_intrinsic_scope", "test-digest": "554b1d62100e27e6", "shows": ["without-all-names-functions-not"], "how": "read", "reader": "opus"}]}

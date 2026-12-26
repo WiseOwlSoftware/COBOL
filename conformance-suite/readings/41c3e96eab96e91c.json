@@ -8,10 +8,12 @@
   {"id": "no-match", "text": "no condition satisfied up to the last occurrence: unsuccessful, EC-RANGE-SEARCH-NO-MATCH, AT END", "observable": "yes", "restricts": "no"},
   {"id": "last", "text": "an index at the highest permissible occurrence at the start: the search proceeds and can succeed", "observable": "yes", "restricts": "no"},
   {"id": "ec-range-checking-not-enabled", "text": "with EC-RANGE checking NOT enabled a search that starts below the table (occurrence 0) is still unsuccessful and takes AT END", "observable": "yes", "restricts": "no"},
-  {"id": "search-second-when-satisfied", "text": "one of the conditions is satisfied, and it is that of a later WHEN phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "search-second-when-satisfied", "text": "one of the conditions is satisfied, and it is that of a later WHEN phrase", "observable": "yes", "restricts": "no"},
+  {"id": "search-all-whens-each-element", "text": "the index is incremented only if none of the conditions is satisfied: each element is tested against every WHEN phrase before the next element", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_34_3-4", "test-digest": "0ac49815e2c9f91f", "shows": ["serial", "order", "last"], "how": "read", "reader": "opus"},
   {"test": "ec_range_search", "test-digest": "8f6eab98362428fb", "shows": ["zero", "negative", "too-high", "no-match"], "how": "read", "reader": "opus"},
   {"test": "pb5121_search_index_below_table", "test-digest": "d000a336008bfb8c", "shows": ["ec-range-checking-not-enabled"], "how": "read", "reader": "opus"},
   {"test": "pb7030_search_forms_85", "test-digest": "dd14ba906e2271d1", "shows": ["search-second-when-satisfied"], "how": "read", "reader": "opus"},
-  {"test": "search_stops_at_the_current_count", "test-digest": "0e71aa782d40ec62", "shows": ["too-high", "no-match"], "how": "read", "reader": "opus"}]}
+  {"test": "search_stops_at_the_current_count", "test-digest": "0e71aa782d40ec62", "shows": ["too-high", "no-match"], "how": "read", "reader": "opus"},
+  {"test": "search_tries_each_when_before_the_next_element", "test-digest": "b1711263701cdd41", "shows": ["search-all-whens-each-element"], "how": "read", "reader": "opus"}]}

@@ -3,10 +3,12 @@
   {"id": "different-strings", "text": "the same currency symbol twice with different currency strings", "observable": "yes", "restricts": "yes"},
   {"id": "identical-strings", "text": "equivalent symbols with identical currency strings are permitted", "observable": "yes", "restricts": "no"},
   {"id": "equivalent-symbols-of-other-strings", "text": "two symbols that are equivalent but not the same character, with different currency strings", "observable": "yes", "restricts": "yes"},
-  {"id": "other-source-unit", "text": "two source units of one compilation group may give one currency symbol different currency strings", "observable": "yes", "restricts": "no"}],
+  {"id": "other-source-unit", "text": "two source units of one compilation group may give one currency symbol different currency strings", "observable": "yes", "restricts": "no"},
+  {"id": "currency-strings-equivalent-not-identical", "text": "two clauses with the same symbol whose strings are equivalent and not identical, with another clause between them", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "currency-sign-r21-symbol-rebound", "test-digest": "745ff5598d8a4a49", "shows": ["different-strings"], "how": "read", "reader": "opus"},
   {"test": "currency-sign-r21-symbol-rebound-control", "test-digest": "e3723e09ba8fbd64", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "currency-strings-differ-in-case-only", "test-digest": "0bb4658446b35717", "shows": ["currency-strings-equivalent-not-identical"], "how": "read", "reader": "opus"},
   {"test": "currency-symbol-of-a-string-alone-rebound", "test-digest": "027a32c25eb0be88", "shows": ["different-strings"], "how": "read", "reader": "opus"},
   {"test": "currency-symbol-twice", "test-digest": "29d21170486826b1", "shows": ["different-strings"], "how": "read", "reader": "opus"},
   {"test": "currency-symbol-twice-control", "test-digest": "b336e23456de6195", "shows": [], "how": "read", "reader": "opus"},

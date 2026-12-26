@@ -10,7 +10,9 @@
   {"id": "literal", "text": "a literal that the MOVE statement would truncate does not match in this step", "observable": "yes", "restricts": "no"},
   {"id": "set-object-refused", "text": "no match when a SET statement could not store the object reference in the parameter", "observable": "yes", "restricts": "no"},
   {"id": "set-pointer-refused", "text": "a parameter of class pointer does not match a pointer that a SET statement could not store in it (another restriction, another category)", "observable": "yes", "restricts": "no"},
-  {"id": "item-truncated", "text": "a data item that the MOVE statement truncates matches: only a literal shall not be truncated", "observable": "yes", "restricts": "no"}],
+  {"id": "item-truncated", "text": "a data item that the MOVE statement truncates matches: only a literal shall not be truncated", "observable": "yes", "restricts": "no"},
+  {"id": "value-search-skips-reference-parameter", "text": "there shall be a corresponding parameter in the invoked method that is specified with the BY VALUE phrase: the search passes over a method whose parameter is BY REFERENCE", "observable": "yes", "restricts": "no"},
+  {"id": "value-argument-that-cannot-be-moved", "text": "if the parameter in the invoked method is not class index, object, or pointer, may be a receiving data item in a MOVE statement with the parameter of the invocation as a sending data item: an argument that no MOVE stores there does not match", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "literal_by_value_is_not_truncated", "test-digest": "dd54467917131bc3", "shows": ["move", "literal", "item-truncated"], "how": "read", "reader": "opus"},
   {"test": "pb1051-by-value-argument-by-reference-formal", "test-digest": "07e66c2053594e87", "shows": ["by-value"], "how": "read", "reader": "opus"},
@@ -19,6 +21,7 @@
   {"test": "pb1051_method_by_value_match", "test-digest": "50ed92b90ffc7be0", "shows": ["move"], "how": "read", "reader": "opus"},
   {"test": "suite14_index_parameter_by_content", "test-digest": "f7729c64118bf0f1", "shows": ["set-pointer"], "how": "read", "reader": "opus"},
   {"test": "suite14_truncated_literal_binds", "test-digest": "7a84a087294e6afe", "shows": ["move"], "how": "read", "reader": "opus"},
+  {"test": "value_argument_passes_over_a_method", "test-digest": "dc39c2a03124113b", "shows": ["value-search-skips-reference-parameter", "value-argument-that-cannot-be-moved"], "how": "read", "reader": "opus"},
   {"test": "value_object_of_subclass", "test-digest": "6c21b2e07734cc54", "shows": ["set-object"], "how": "read", "reader": "opus"},
   {"test": "value_object_that_cannot_be_set", "test-digest": "a2b8975042036529", "shows": ["set-object", "set-object-refused"], "how": "read", "reader": "opus"},
   {"test": "value_pointer_that_cannot_be_set", "test-digest": "541e1efc2f2934fb", "shows": ["set-pointer", "move", "set-pointer-refused"], "how": "read", "reader": "opus"}]}

@@ -2,9 +2,11 @@
  "parts": [
   {"id": "refused", "text": "another clause", "observable": "yes", "restricts": "yes"},
   {"id": "picture-usage", "text": "PICTURE and USAGE are allowed beside it", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "VALUE is allowed beside it", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "VALUE is allowed beside it", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic-length-with-occurs", "text": "another clause that is not among the permitted ones, besides GLOBAL", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_16_3-18", "test-digest": "4b3e62a3c4bbd289", "shows": ["picture-usage"], "how": "read", "reader": "opus"},
   {"test": "dde-dynamic-length-with-global", "test-digest": "05829edde1c2ed03", "shows": ["refused"], "how": "read", "reader": "opus"},
   {"test": "dde-dynamic-length-with-global-ok", "test-digest": "3380cac18f06c77e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "dynamic-length-with-occurs", "test-digest": "85606e44240c798e", "shows": ["dynamic-length-with-occurs"], "how": "read", "reader": "opus"},
   {"test": "pb7710_all_literal_value_of_dynamic_length_item", "test-digest": "14bc09efeb7aea4a", "shows": ["value"], "how": "read", "reader": "opus"}]}

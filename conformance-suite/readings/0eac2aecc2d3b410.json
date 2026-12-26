@@ -5,7 +5,8 @@
   {"id": "footing", "text": "a line in the footing area is an end-of-page condition", "observable": "yes", "restricts": "no"},
   {"id": "spacing-within-the-footing-area", "text": "causes printing or spacing within the footing area of a page body (spacing within the footing area)", "observable": "yes", "restricts": "no"},
   {"id": "overflow-with-before-on-the-medium", "text": "If the BEFORE phrase is specified, the logical record is presented and the device is repositioned to the first line that may be written on the next logical page (overflow with before on the medium)", "observable": "yes", "restricts": "no"},
-  {"id": "eop-counter-equals-page-size", "text": "end-of-page when LINAGE-COUNTER is equal to the page size (FOOTING specified, where every reading gives the condition)", "observable": "yes", "restricts": "no"}],
+  {"id": "eop-counter-equals-page-size", "text": "end-of-page when LINAGE-COUNTER is equal to the page size (FOOTING specified, where every reading gives the condition)", "observable": "yes", "restricts": "no"},
+  {"id": "implied-after-overflow-presentation", "text": "AFTER phrase implied: the device is repositioned to the first line of the next logical page and the record is presented on that line", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-22", "test-digest": "51677eff4aa453d2", "shows": ["footing", "spacing-within-the-footing-area"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_47_3-23", "test-digest": "ad28159cef9475ff", "shows": ["overflow", "after-next-page", "overflow-with-before-on-the-medium"], "how": "read", "reader": "opus"},
@@ -14,4 +15,5 @@
   {"test": "pb2306_linage_page_rollback", "test-digest": "cb13e62b4266c7eb", "shows": ["overflow"], "how": "read", "reader": "opus"},
   {"test": "pb7903_rollback_reopens_linage_file", "test-digest": "e32e0f219cff02a1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite02_linage_footing_area", "test-digest": "242d6a3e5e9cae68", "shows": ["eop-counter-equals-page-size"], "how": "read", "reader": "opus"},
-  {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["overflow", "footing"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["overflow", "footing"], "how": "read", "reader": "opus"},
+  {"test": "write_implied_after_page_overflow_presentation", "test-digest": "030ac09f50a20194", "shows": ["implied-after-overflow-presentation"], "how": "read", "reader": "opus"}]}

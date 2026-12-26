@@ -2,7 +2,8 @@
  "parts": [
   {"id": "accept", "text": "an argument of class numeric is accepted", "observable": "yes", "restricts": "no"},
   {"id": "class", "text": "an argument of another class is not allowed", "observable": "yes", "restricts": "yes"},
-  {"id": "later-argument", "text": "where the format repeats argument-1, a later one of another class, the first numeric, is not allowed", "observable": "yes", "restricts": "yes", "open-at": ["1989-AR-A.2.5.3-1", "1989-AR-A.2.6.3-1", "1989-AR-A.2.7.3-1", "1989-AR-A.2.8.3-1", "1989-AR-A.2.10.3-1", "1989-AR-A.2.15.3-1", "1989-AR-A.2.18.3-1", "1989-AR-A.2.20.3-1", "1989-AR-A.2.21.3-1", "1989-AR-A.2.39.3-1", "1989-AR-A.2.40.3-1", "1989-AR-A.2.43.3-1"], "clause": "§1989:A.2.5.3 AR1", "quote": "Argument-1 must be class numeric.", "reason": "the general formats of ACOS, ANNUITY, ASIN, ATAN, COS, INTEGER, INTEGER-PART, LOG, LOG10, SIN, SQRT and TAN write argument-1 once: only those of MEAN, MEDIAN, MIDRANGE, RANGE, STANDARD-DEVIATION, SUM and VARIANCE repeat it"}],
+  {"id": "later-argument", "text": "where the format repeats argument-1, a later one of another class, the first numeric, is not allowed", "observable": "yes", "restricts": "yes", "open-at": ["1989-AR-A.2.5.3-1", "1989-AR-A.2.6.3-1", "1989-AR-A.2.7.3-1", "1989-AR-A.2.8.3-1", "1989-AR-A.2.10.3-1", "1989-AR-A.2.15.3-1", "1989-AR-A.2.18.3-1", "1989-AR-A.2.20.3-1", "1989-AR-A.2.21.3-1", "1989-AR-A.2.39.3-1", "1989-AR-A.2.40.3-1", "1989-AR-A.2.43.3-1"], "clause": "§1989:A.2.5.3 AR1", "quote": "Argument-1 must be class numeric.", "reason": "the general formats of ACOS, ANNUITY, ASIN, ATAN, COS, INTEGER, INTEGER-PART, LOG, LOG10, SIN, SQRT and TAN write argument-1 once: only those of MEAN, MEDIAN, MIDRANGE, RANGE, STANDARD-DEVIATION, SUM and VARIANCE repeat it"},
+  {"id": "atan-argument-with-a-fraction", "text": "argument-1 of ATAN is class numeric, so it need not be an integer", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "acos-alphanumeric-argument", "test-digest": "e1226f3e5a38a875", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "annuity-alphanumeric-argument", "test-digest": "90671cb1af65a4bb", "shows": ["class"], "how": "read", "reader": "opus"},
@@ -10,6 +11,7 @@
   {"test": "atan-alphanumeric-argument", "test-digest": "7d9aa974c7dc9c0f", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "cos-alphanumeric-argument", "test-digest": "f36352a09546fec3", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "fn85-argument-classes-ok", "test-digest": "5a89342bcbc32d48", "shows": ["accept"], "how": "read", "reader": "opus"},
+  {"test": "fn85-atan-of-a-fraction", "test-digest": "c8b259157066f35a", "shows": ["atan-argument-with-a-fraction"], "how": "read", "reader": "opus"},
   {"test": "fn85-sum-of-an-alphanumeric-item", "test-digest": "306045a75a4f93fa", "shows": ["class", "later-argument"], "how": "read", "reader": "opus"},
   {"test": "g85_bf38_04", "test-digest": "8ef1045bb96d55a9", "shows": ["accept"], "how": "read", "reader": "opus"},
   {"test": "g85_bf38_05", "test-digest": "084ba85d2e5aeb16", "shows": ["accept"], "how": "read", "reader": "opus"},

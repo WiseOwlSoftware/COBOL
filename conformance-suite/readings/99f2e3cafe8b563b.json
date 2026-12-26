@@ -1,6 +1,8 @@
 {"rule-digest": "99f2e3cafe8b563b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "source-expression-only-later-operand", "text": "the only operand that is an arithmetic expression is a later one, and the operand before it has no parentheses", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13r-source-one-operand-without-parentheses-flagged", "test-digest": "44466dfb5b9be587", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "c13r-source-operands-without-parentheses-flagged", "test-digest": "6889d20e7e5177dc", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-source-operands-without-parentheses-flagged", "test-digest": "6889d20e7e5177dc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "source-first-operand-without-parentheses", "test-digest": "7759c0fd94de78da", "shows": ["source-expression-only-later-operand"], "how": "read", "reader": "opus"}]}

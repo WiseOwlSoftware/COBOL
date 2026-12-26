@@ -2,8 +2,11 @@
  "parts": [
   {"id": "sum", "text": "the sum of the operands is determined first and subtracted from each identifier-2", "observable": "yes", "restricts": "no"},
   {"id": "standard", "text": "standard arithmetic: the operands are added in the order specified, then subtracted", "observable": "yes", "restricts": "no"},
-  {"id": "sum-formed-before-store", "text": "more than one operand is specified: the sum of them is subtracted once", "observable": "yes", "restricts": "no"}],
+  {"id": "sum-formed-before-store", "text": "more than one operand is specified: the sum of them is subtracted once", "observable": "yes", "restricts": "no"},
+  {"id": "standard-sum-then-subtract", "text": "standard arithmetic: identifier-2 less the result of the initial evaluation", "observable": "yes", "restricts": "no"},
+  {"id": "standard-final-subtraction-2002", "text": "standard arithmetic: the result of the subtraction is that of the expression (identifier-2 - initial-evaluation)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_40_3-1", "test-digest": "bf86e75bbaa8924e", "shows": ["standard"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_40_3-1-2", "test-digest": "a621463cbcee587b", "shows": ["sum"], "how": "read", "reader": "opus"},
-  {"test": "l1_subtract_format1_initial_evaluation", "test-digest": "7a80b3b0f25181ca", "shows": ["sum-formed-before-store"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_subtract_format1_initial_evaluation", "test-digest": "7a80b3b0f25181ca", "shows": ["sum-formed-before-store"], "how": "read", "reader": "opus"},
+  {"test": "subtract_standard_arithmetic_sum_then_difference", "test-digest": "3f158f1369f96292", "shows": ["standard-sum-then-subtract", "standard-final-subtraction-2002"], "how": "read", "reader": "opus"}]}

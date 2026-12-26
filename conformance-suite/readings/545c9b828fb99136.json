@@ -5,7 +5,8 @@
   {"id": "name-or-none", "text": "a locale-name on one side only does not match", "observable": "yes", "restricts": "yes"},
   {"id": "identification-differs", "text": "another external identification does not match", "observable": "yes", "restricts": "yes"},
   {"id": "both-unnamed", "text": "two LOCALE phrases of one SIZE without a locale-name match", "observable": "yes", "restricts": "no"},
-  {"id": "word-and-literal", "text": "the external identification is the external-locale-name (a word) or the literal value: a word and a literal of the same value match", "observable": "yes", "restricts": "no"}],
+  {"id": "word-and-literal", "text": "the external identification is the external-locale-name (a word) or the literal value: a word and a literal of the same value match", "observable": "yes", "restricts": "no"},
+  {"id": "locale-phrase-in-one-only", "text": "both PICTURE clauses specify the LOCALE phrase; here only one of them has it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-8_5_3-p7", "test-digest": "9786a5a76fdf53d2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_5_3-p7-one-unnamed", "test-digest": "a5b63fe9128d6a1e", "shows": ["name-or-none"], "how": "read", "reader": "opus"},
@@ -14,4 +15,5 @@
   {"test": "one_locale_specification_in_two_declarations", "test-digest": "3fc30e7a5430c5e5", "shows": ["same"], "how": "read", "reader": "opus"},
   {"test": "pb8191-strong-type-locale-differs", "test-digest": "4ed2e8f066379509", "shows": ["identification-differs"], "how": "read", "reader": "opus"},
   {"test": "pb8191_strong_type_locale_word_literal", "test-digest": "f19c5eaa924472fe", "shows": ["same", "word-and-literal"], "how": "read", "reader": "opus"},
+  {"test": "type-locale-phrase-in-the-argument-only", "test-digest": "77c18a0d50d5d7b3", "shows": ["locale-phrase-in-one-only"], "how": "read", "reader": "opus"},
   {"test": "w66g_pb1475_strong_type_locale_identification", "test-digest": "03aba36f2263faeb", "shows": ["same"], "how": "read", "reader": "opus"}]}

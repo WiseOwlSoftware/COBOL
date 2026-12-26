@@ -17,10 +17,11 @@
   {"id": "invalid", "text": "no record satisfies: the invalid key condition", "observable": "yes", "restricts": "no"},
   {"id": "record-area", "text": "the relevant parts of the record area, also past data-name-1, are the specified key", "observable": "yes", "restricts": "no"},
   {"id": "national-order", "text": "GREATER, LESS and the like on a national key follow the national sequence of the file", "observable": "yes", "restricts": "no"},
-  {"id": "record-key-name-full-length", "text": "b) without LENGTH the temporary area has the length of record-key-name-1, all of its SOURCE items", "observable": "yes", "restricts": "no"}],
+  {"id": "record-key-name-full-length", "text": "b) without LENGTH the temporary area has the length of record-key-name-1, all of its SOURCE items", "observable": "yes", "restricts": "no"},
+  {"id": "prime-start-finds-suppressed-record", "text": "\"If the key of reference is an alternate key\" the suppressed record is ignored; otherwise (START KEY on the prime record key) it is found", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_37_1-2", "test-digest": "ac4db321a5d70c7b", "shows": ["record-key-name-full-length"], "how": "read", "reader": "opus"},
-  {"test": "altkey_suppress_when", "test-digest": "f96ceb9d9f5fce29", "shows": ["greater-or-equal"], "how": "read", "reader": "opus"},
+  {"test": "altkey_suppress_when", "test-digest": "052874e77ff2f3b8", "shows": ["greater-or-equal", "prime-start-finds-suppressed-record"], "how": "read", "reader": "opus"},
   {"test": "file_collating_seq", "test-digest": "7f605f2172460555", "shows": ["greater-or-equal", "collating", "alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "g2st01-indexed-key-operand-length", "test-digest": "927eae40e25e5da5", "shows": ["length-phrase", "data-name-length", "equal", "alphanumeric", "national"], "how": "read", "reader": "opus"},
   {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["length-phrase", "record-key-name-length", "equal", "greater"], "how": "read", "reader": "opus"},

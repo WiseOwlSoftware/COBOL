@@ -2,7 +2,8 @@
  "parts": [
   {"id": "input-refused", "text": "an input CD is refused", "observable": "yes", "restricts": "yes"},
   {"id": "output", "text": "an output CD is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "input-output", "text": "an input-output CD is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "input-output", "text": "an input-output CD is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "send-format-1-input-cd", "text": "cd-name-1 of the SEND statement of format 1 (FROM without an indicator) references an input CD", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-A_2_4_2-1", "test-digest": "da697a9bcbb0a560", "shows": ["output"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-A_2_6_2-1", "test-digest": "f98ff1311f47ff28", "shows": ["input-refused"], "how": "read", "reader": "opus"},
@@ -13,4 +14,5 @@
   {"test": "comm-send-refusal-control-cd", "test-digest": "1a825671859ce8b4", "shows": ["output"], "how": "read", "reader": "opus"},
   {"test": "comm-send-refusal-control-from", "test-digest": "9c0def1724b7d03e", "shows": ["output"], "how": "read", "reader": "opus"},
   {"test": "comm-send-refusal-control-function", "test-digest": "be81bd5a0fd5299d", "shows": ["output"], "how": "read", "reader": "opus"},
-  {"test": "communication_status_input_output", "test-digest": "3958afdd4e7978f7", "shows": ["input-output"], "how": "read", "reader": "opus", "places": 2}]}
+  {"test": "communication_status_input_output", "test-digest": "3958afdd4e7978f7", "shows": ["input-output"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "send-without-indicator-input-cd", "test-digest": "d7fc73df9b426947", "shows": ["send-format-1-input-cd"], "how": "read", "reader": "opus"}]}

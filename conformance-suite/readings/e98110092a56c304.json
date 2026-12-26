@@ -1,8 +1,10 @@
 {"rule-digest": "e98110092a56c304",
  "parts": [
   {"id": "first", "text": "literal-1 is in the first characters of each record of the report", "observable": "yes", "restricts": "no"},
-  {"id": "identifier", "text": "the value of identifier-1 is in the first characters of each record", "observable": "yes", "restricts": "no"}],
+  {"id": "identifier", "text": "the value of identifier-1 is in the first characters of each record", "observable": "yes", "restricts": "no"},
+  {"id": "code-each-line-of-group", "text": "the code is placed in the first characters of EACH logical record: a report group of more than one line writes several records, each with the code", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "code_of_each_line_and_of_a_control_footing", "test-digest": "1d62fd69de827762", "shows": ["code-each-line-of-group"], "how": "read", "reader": "opus"},
   {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["first"], "how": "read", "reader": "opus"},
   {"test": "pb1129_rd_code_literal", "test-digest": "80016dd0ebab28de", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite02_code_identifier_over_a_page_advance", "test-digest": "656e10f223bc944e", "shows": ["identifier"], "how": "read", "reader": "opus"}]}

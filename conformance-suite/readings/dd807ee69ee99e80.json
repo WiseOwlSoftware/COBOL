@@ -1,11 +1,13 @@
 {"rule-digest": "dd807ee69ee99e80",
  "parts": [
   {"id": "conform", "text": "the interface of a subclass conforms to that of the inherited class", "observable": "yes", "restricts": "yes"},
-  {"id": "override", "text": "the subclass may override methods to provide different implementations", "observable": "yes", "restricts": "no"}],
+  {"id": "override", "text": "the subclass may override methods to provide different implementations", "observable": "yes", "restricts": "no"},
+  {"id": "method-not-conforming-to-second-superclass", "text": "the interface of the subclass conforms to that of the first inherited class and not to that of a later one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-11_7_3-9", "test-digest": "3b3372306d132309", "shows": ["override"], "how": "read", "reader": "opus"},
   {"test": "g2014-subclass-parameter-of-other-class-control", "test-digest": "d56ed6cd62616c02", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2014-subclass-returns-other-class-control", "test-digest": "6cbda4b85deca4a8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "method-conforming-to-the-first-superclass-only", "test-digest": "90d69f76e77dd599", "shows": ["method-not-conforming-to-second-superclass"], "how": "read", "reader": "opus"},
   {"test": "pb7483_inherited_prototypes_override_2023", "test-digest": "0391f9627466e91a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7811_redefined_and_overridden_methods", "test-digest": "7e83655c3cecdfd3", "shows": ["override"], "how": "read", "reader": "opus"},
   {"test": "pb7811_redefinition_by_signature", "test-digest": "7e6fdf970bfe2bcb", "shows": [], "how": "read", "reader": "opus"},
