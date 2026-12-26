@@ -493,9 +493,28 @@ public sealed class RelativeConnector : KeyedConnector
         return found is { } f ? StartAt(f) : StartFail();
     }
 
+    /// <inheritdoc/>
+    internal override string WriteOperation(string image, int length, Func<LinagePage>? page, WriteAdvance advance,
+        RecordExtents? extents, bool nationalRecord) => Write(image, length, extents);
+
+    /// <inheritdoc/>
+    internal override string RewriteOperation(string image, int length, RecordExtents? extents, bool nationalRecord) =>
+        Rewrite(image, length, extents);
+
+    /// <inheritdoc/>
+    internal override string ReadStep(bool previous, out string image) =>
+        previous ? ReadPrevious(out image) : ReadNext(out image);
+
+    /// <inheritdoc/>
+    internal override string ReadRandomOperation(int keyIndex, string keyedRecordImage, out string image,
+        RecordExtents? areaExtents) => ReadRandom(out image);
+
+    /// <inheritdoc/>
+    internal override string DeleteOperation(string keyedRecordImage, RecordExtents? areaExtents) => Delete();
+
     /// <summary>START FIRST/LAST (COBOL-2002+; §2023:14.9.41.4 GR11/GR12): the lowest / highest existing RRN; an empty
     /// (or absent optional) file → invalid key '23'.</summary>
-    public string StartFirstLast(bool last)
+    public override string StartFirstLast(bool last)
     {
         if (StartOpenModeGuard() is { } notOpen) return Unsuccessful(notOpen);   // '47' §2023:14.9.41.4 GR1 + GR7
         if (OptionalAbsent) return StartFail();

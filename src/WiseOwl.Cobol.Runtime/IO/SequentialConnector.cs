@@ -2095,6 +2095,36 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
 
     // ── START (ISO §2023:14.9.41, SEQUENTIAL FILES — General rules 1–7 and 20/21) ─────────────────────────────────
 
+    /// <inheritdoc/>
+    internal override string WriteOperation(string image, int length, Func<LinagePage>? page, WriteAdvance advance,
+        RecordExtents? extents, bool nationalRecord) => advance.Kind is WriteAdvanceKind.None
+        ? Write(image, length, page, extents, nationalRecord)
+        // §2023:14.9.51.4 GR25 e)/f) — ONE advance, placed by the statement's words; the combined COBOL-2023
+        // BEFORE AFTER form arrives as Before, because GR25 f) puts its advance after the presentation
+        // exactly as GR25 e) does (there is no third, two-amount arm). The record length rides
+        // this arm too: §2023:14.9.51.4 GR14's bound is an ALL FILES rule, not a plain-WRITE one.
+        : WriteAdvancing(image, advance.Lines, advance.Kind == WriteAdvanceKind.Before, page, length, nationalRecord, extents);
+
+    /// <inheritdoc/>
+    internal override string RewriteOperation(string image, int length, RecordExtents? extents, bool nationalRecord) =>
+        Rewrite(image, length, extents, nationalRecord);
+
+    /// <inheritdoc/>
+    internal override string ReadStep(bool previous, out string image)
+    {
+        Read(previous, out image);
+        return Status;
+    }
+
+    /// <summary>§2023:14.9.30.2 has no Format 2 for a sequential file, and the binder screens one: a compiler defect, never a status.</summary>
+    internal override string ReadRandomOperation(int keyIndex, string keyedRecordImage, out string image,
+        RecordExtents? areaExtents) => throw FileRegistry.MisroutedVerb("keyed READ", SelectName, this);
+
+    /// <summary>§2023:14.9.10.3 SR2 restricts DELETE RECORD to relative and indexed files, and the binder screens it: a compiler
+    /// defect, never a status.</summary>
+    internal override string DeleteOperation(string keyedRecordImage, RecordExtents? areaExtents) =>
+        throw FileRegistry.MisroutedVerb("DELETE RECORD", SelectName, this);
+
     /// <summary>START FIRST / LAST on a sequential-organization file. §2023:14.9.41.3 SR2 makes these the ONLY two
     /// forms the statement has on this organization, and §2023:14.9.41.4 GR20/GR21 state their outcome:
     /// <list type="bullet">
@@ -2112,7 +2142,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// <para>⛔ AN IMPLEMENTATION THAT CANNOT SEEK STILL OWES AN ANSWER, NEVER AN ABORT: that is the shape of
     /// GR20/GR21's second arm, and it is why this member exists at all. Positioning is INCLUSIVE, matching the keyed
     /// connectors: the next sequential READ delivers the record START selected.</para></summary>
-    public string StartFirstLast(bool last)
+    public override string StartFirstLast(bool last)
     {
         // The read-side medium boundary (ReadFailed): the scan below reads the medium. An unsuccessful START
         // invalidates the file position indicator (§2023:14.9.41.4 GR7), exactly as ReadFailed does for a READ.

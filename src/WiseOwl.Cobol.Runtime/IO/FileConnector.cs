@@ -836,6 +836,44 @@ public abstract class FileConnector
     /// organization ANDs its own remaining precondition (a live stream; a valid file position indicator).</summary>
     protected bool SequentialReadReachesRetrieval => SequentialReadGuard() is null;
 
+    // ── The record verbs, dispatched once on the organization ─────────────────────────────────────────────────────
+    //
+    // ⛔ EACH RECORD VERB REACHES ITS ORGANIZATION THROUGH ONE MEMBER HERE, NEVER A TYPE SWITCH IN THE REGISTRY. The
+    // governed statements (FileRegistry.WriteShared, RewriteShared, ReadShared, ReadKeyedShared, DeleteShared) own the
+    // §2023:9.1.16 lock protocol and call the organization's operation once, inside the statement BeginStatement opened; a
+    // fourth organization or a new verb argument is one override per organization.
+
+    /// <summary>The organization's WRITE (§2023:14.9.51): the operation half of the governed WRITE. <paramref name="page"/>
+    /// and <paramref name="advance"/> reach the sequential organization alone (§2023:14.9.51.3 SR2/SR3 put the ADVANCING phrase
+    /// in Format 1, which SR3 restricts to a sequential file, and the binder screens a keyed WRITE that carries one);
+    /// <paramref name="nationalRecord"/>, the category of record-name-1 (§2023:14.9.51.4 GR21/GR22), likewise.
+    /// <paramref name="extents"/> is the record's EXTENT TABLE (D-FRA (v)). Returns the I-O status.</summary>
+    internal abstract string WriteOperation(string image, int length, Func<LinagePage>? page, WriteAdvance advance,
+        RecordExtents? extents, bool nationalRecord);
+
+    /// <summary>The organization's REWRITE (§2023:14.9.35): the operation half of the governed REWRITE. Returns the I-O status.</summary>
+    internal abstract string RewriteOperation(string image, int length, RecordExtents? extents, bool nationalRecord);
+
+    /// <summary>ONE physical Format-1 (sequential-access) retrieval step (§2023:14.9.30 Format 1): the step §2023:14.9.30.4 GR22's
+    /// skip-scan repeats, and the commit half of the peek-then-commit split <see cref="PeekSequentialRecordId"/> is the other
+    /// half of. <paramref name="previous"/> is Format 1's direction phrase on every organization. Returns the I-O status.</summary>
+    internal abstract string ReadStep(bool previous, out string image);
+
+    /// <summary>The organization's Format-2 random READ (§2023:14.9.30 Format 2), the operation half of the governed
+    /// <see cref="FileRegistry.ReadKeyedShared"/>: an indexed file slices the key of reference from
+    /// <paramref name="keyedRecordImage"/> (§2023:14.9.30.4 GR30–GR32), a relative file uses its staged relative key (GR29), and
+    /// a sequential file has none. Returns the I-O status.</summary>
+    internal abstract string ReadRandomOperation(int keyIndex, string keyedRecordImage, out string image,
+        RecordExtents? areaExtents);
+
+    /// <summary>The organization's DELETE RECORD (§2023:14.9.10 Format 1): an indexed file slices the prime key from
+    /// <paramref name="keyedRecordImage"/> (GR3), a relative file uses its staged relative key (GR4). Returns the I-O status.</summary>
+    internal abstract string DeleteOperation(string keyedRecordImage, RecordExtents? areaExtents);
+
+    /// <summary>START FIRST/LAST (COBOL-2002+) on this organization: §2023:14.9.41.4 GR11/GR12 (relative), GR18/GR19 (indexed),
+    /// GR20/GR21 (sequential, where §2023:14.9.41.3 SR2 makes FIRST or LAST the required phrase).</summary>
+    public abstract string StartFirstLast(bool last);
+
     // ── The pre-read record identity (ISO §2023:14.9.30.4 GR9/GR10 a)) ───────────────────────────────────────────
     //
     // ⛔ EVERY ORGANIZATION CAN NAME THE RECORD ITS NEXT READ WOULD MAKE AVAILABLE, BEFORE THE READ COMMITS.

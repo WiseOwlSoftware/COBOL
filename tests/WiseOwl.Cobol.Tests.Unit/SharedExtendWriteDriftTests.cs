@@ -270,7 +270,7 @@ public sealed class SharedExtendWriteDriftTests
             back.RegisterRelative("R", host, 4, false, 0, 4, -1, -1);
             back.OpenStatic("R", FileOpenMode.Input);
             var got = new List<string>();
-            while (back.ReadKeyedNext("R", out string rec) == FileStatusCode.Success) got.Add(rec);
+            while (back.ReadShared("R", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string rec) == FileStatusCode.Success) got.Add(rec);
             back.Close("R");
             Assert.Equal(new[] { "SEED", "AAAA", "BBBB" }, got);
         }
@@ -299,11 +299,11 @@ public sealed class SharedExtendWriteDriftTests
             reg.Close("D");
             reg.OpenStatic("D", FileOpenMode.IO);
             reg.SetRelativeKey("D", 7);
-            Assert.Equal(FileStatusCode.Success, reg.DeleteRecord("D", ""));
+            Assert.Equal(FileStatusCode.Success, reg.DeleteShared("D", "", FileRetryKind.None, 0));
             reg.SetRelativeKey("D", 7);
-            Assert.Equal(FileStatusCode.RecordNotFound, reg.DeleteRecord("D", ""));   // §2023:14.9.10.4 GR4's invalid key
+            Assert.Equal(FileStatusCode.RecordNotFound, reg.DeleteShared("D", "", FileRetryKind.None, 0));   // §2023:14.9.10.4 GR4's invalid key
             reg.SetRelativeKey("D", 1);
-            Assert.Equal(FileStatusCode.Success, reg.DeleteRecord("D", ""));          // a non-maximum: the highest stays 3
+            Assert.Equal(FileStatusCode.Success, reg.DeleteShared("D", "", FileRetryKind.None, 0));          // a non-maximum: the highest stays 3
             reg.Close("D");
 
             reg.RegisterRelative("E", host, 4, false, 0, 4, -1, -1);
@@ -351,7 +351,7 @@ public sealed class SharedExtendWriteDriftTests
             back.RegisterIndexed("R", host, 7, false, 0, [new(0, 4)], -1, -1);
             back.OpenStatic("R", FileOpenMode.Input);
             var got = new List<string>();
-            while (back.ReadKeyedNext("R", out string rec) == FileStatusCode.Success) got.Add(rec);
+            while (back.ReadShared("R", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string rec) == FileStatusCode.Success) got.Add(rec);
             back.Close("R");
             Assert.Equal(new[] { "K002SSS", "K004BBB", "K006AAA" }, got);
         }

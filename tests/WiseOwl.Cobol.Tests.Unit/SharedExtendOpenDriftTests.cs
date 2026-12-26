@@ -249,8 +249,8 @@ public sealed class SharedExtendOpenDriftTests
             var back = new FileRegistry();
             back.RegisterRelative("R", host, 4, false, 0, 4, -1, -1);
             back.OpenStatic("R", FileOpenMode.Input);
-            Assert.Equal(FileStatusCode.Success, back.ReadKeyedNext("R", out string a));
-            Assert.Equal(FileStatusCode.Success, back.ReadKeyedNext("R", out string b));
+            Assert.Equal(FileStatusCode.Success, back.ReadShared("R", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string a));
+            Assert.Equal(FileStatusCode.Success, back.ReadShared("R", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string b));
             Assert.Equal("AAAA", a);
             Assert.Equal("BBBB", b);
             back.Close("R");
@@ -283,8 +283,8 @@ public sealed class SharedExtendOpenDriftTests
             var back = new FileRegistry();
             back.RegisterIndexed("R", host, 7, false, 0, [new(0, 4)], -1, -1);
             back.OpenStatic("R", FileOpenMode.Input);
-            Assert.Equal(FileStatusCode.Success, back.ReadKeyedNext("R", out string a));
-            Assert.Equal(FileStatusCode.Success, back.ReadKeyedNext("R", out string b));
+            Assert.Equal(FileStatusCode.Success, back.ReadShared("R", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string a));
+            Assert.Equal(FileStatusCode.Success, back.ReadShared("R", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string b));
             Assert.Equal("K002AAA", a);
             Assert.Equal("K006BBB", b);
             back.Close("R");
