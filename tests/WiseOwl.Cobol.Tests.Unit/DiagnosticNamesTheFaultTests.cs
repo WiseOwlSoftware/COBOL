@@ -226,7 +226,7 @@ public sealed class DiagnosticNamesTheFaultTests
     public void ACapacityItemAmongTheReceiversOfASet_IsTheOneRefused(string statement)
     {
         foreach (int year in Since2014)
-            Check(year, "COBOL6001", ["the CAPACITY register 'C' shall not be a receiving operand", "2 receiving operands"], $"""
+            Check(year, "COBOL6001", ["SET 'C': the CAPACITY register shall not be a receiving operand", "2 receiving operands"], $"""
                 IDENTIFICATION DIVISION.
                 PROGRAM-ID. PRB.
                 DATA DIVISION.

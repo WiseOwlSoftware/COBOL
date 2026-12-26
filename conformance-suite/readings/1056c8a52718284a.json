@@ -3,7 +3,8 @@
   {"id": "missing", "text": "a locale that is not found sets EC-LOCALE-MISSING", "observable": "yes", "restricts": "no"},
   {"id": "unsuccessful", "text": "the operation that does not find it is unsuccessful", "observable": "yes", "restricts": "no"},
   {"id": "invalid", "text": "invalid content of a locale sets EC-LOCALE-INVALID, and the operation with invalid or incomplete content is unsuccessful: which content is invalid is the implementor's, and what an unsuccessful function returns is not defined", "observable": "implementor", "restricts": "no", "clause": "§2023:8.2.1", "quote": "The format and implementation of locales may differ from those specifications provided that logically-equivalent functionality is supported."},
-  {"id": "incomplete", "text": "incomplete content of a locale, during an operation using that locale, sets EC-LOCALE-INVALID", "observable": "yes", "restricts": "no"}],
+  {"id": "incomplete", "text": "incomplete content of a locale, during an operation using that locale, sets EC-LOCALE-INVALID", "observable": "yes", "restricts": "no"},
+  {"id": "invalid-locale-content-condition", "text": "\"If the locale content is invalid or incomplete during an operation using a locale, the EC-LOCALE-INVALID exception condition is set to exist and the operation is unsuccessful\"", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "a_locale_with_incomplete_content", "test-digest": "c67891185ec5ea5e", "shows": ["incomplete"], "how": "read", "reader": "opus"},
   {"test": "default_locales_are_found", "test-digest": "4d2db81d49e2d362", "shows": [], "how": "read", "reader": "opus"},

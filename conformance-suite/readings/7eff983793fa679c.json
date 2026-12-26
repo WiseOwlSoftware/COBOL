@@ -9,7 +9,8 @@
   {"id": "independent-at-error-indication", "text": "processed independently of the other occurrences at all five stages of processing (independent at error indication)", "observable": "yes", "restricts": "no"},
   {"id": "relation-stage-and-several-counters", "text": "any number of counters, defined as data-names in the VARYING clause, are initially set and implicitly incremented for each occurrence (relation stage and several counters)", "observable": "yes", "restricts": "no"},
   {"id": "depending-on-item-changes-during", "text": "the DEPENDING ON item changes during the statement (a DESTINATION clause stores in it): the number of occurrences stays the one obtained in the format validation stage", "observable": "yes", "restricts": "no"},
-  {"id": "validate-operand-two-subscripts", "text": "the value of the subscripts (more than one) specifies the particular occurrence to be processed", "observable": "yes", "restricts": "no"}],
+  {"id": "validate-operand-two-subscripts", "text": "the value of the subscripts (more than one) specifies the particular occurrence to be processed", "observable": "yes", "restricts": "no"},
+  {"id": "content-stage-group-and-items-2023", "text": "content validation of a group (level-88 entry) and of items below it (CLASS), of each occurrence independently, and after input distribution of all elements (the item with DESTINATION stands after the item whose WHEN phrase reads its target); corrected: Q before S, no claim of GR-13.18.63.4-24, no CHECK G (after an invalid item it rests on the disputed reading of GR5)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_46_3-7", "test-digest": "04bfcdeecf02ec69", "shows": ["subscripted"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-content-order", "test-digest": "116f649f44549c96", "shows": ["each-occurrence", "independent-at-content-stage"], "how": "read", "reader": "opus"},
@@ -20,4 +21,5 @@
   {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["subscripted", "each-occurrence", "depending", "independent-at-error-indication"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["each-occurrence", "varying", "relation-stage-and-several-counters"], "how": "read", "reader": "opus"},
   {"test": "pb7235-validate-run-time-occurrence-storage-forms", "test-digest": "3404ef84f881ad3c", "shows": ["validate-operand-two-subscripts"], "how": "read", "reader": "opus"},
-  {"test": "pb7235-validate-view-occurrence", "test-digest": "8a296015d2d917f9", "shows": ["subscripted", "varying", "independent-at-error-indication"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7235-validate-view-occurrence", "test-digest": "8a296015d2d917f9", "shows": ["subscripted", "varying", "independent-at-error-indication"], "how": "read", "reader": "opus"},
+  {"test": "validate-content-of-a-group-and-its-items", "test-digest": "f68bc60840633ed2", "shows": ["content-stage-group-and-items-2023"], "how": "read", "reader": "opus"}]}
