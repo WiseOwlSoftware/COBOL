@@ -82,10 +82,10 @@ public sealed class ImportedTypeCollisionTests
         Assert.Equal("Ledger", resolved.Identity);
         Assert.NotEqual(ObjectRefDescriptor.ObjectClass("OTHER"), plain);
         // A class of the group is named by its word; an imported one by its full name, and its factory by the sibling.
-        Assert.Equal("LEDGER", resolved.ClrTypeName);
+        Assert.Equal("LEDGER", resolved.Class.TypeName);
         var imported = ObjectRefDescriptor.ObjectClass(OoClassTable.ImportedKey("Ledger"))
             .Resolved("Ledger", "global::Cobol.LIB.LEDGER");
-        Assert.Equal("global::Cobol.LIB.LEDGER", imported.ClrTypeName);
-        Assert.Equal("global::Cobol.LIB.__FACTORY_LEDGER", (imported with { Factory = true }).ClrTypeName);
+        Assert.Equal("global::Cobol.LIB.LEDGER", imported.Class.TypeName);
+        Assert.Equal("global::Cobol.LIB.__FACTORY_LEDGER", (imported with { Factory = true }).Class.TypeName);
     }
 }

@@ -188,13 +188,8 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     /// which its caller names.</summary>
     internal static (EmitType Type, bool NullableReference) HostTreeType(HostType type, DataItem description) => type.Kind switch
     {
-        HostTypeKind.Index => (Long, false),
-        HostTypeKind.Text => (Str, false),
-        HostTypeKind.Integer => (type.CsType switch { "UInt128" => UInt128T, "Int128" => Int128T, _ => Long }, false),
-        HostTypeKind.Decimal => (new PrimitiveType(Primitive.Decimal), false),
         HostTypeKind.Dec => (RuntimeRefs.Types.CobolDec, false),
-        HostTypeKind.Float or HostTypeKind.Pointer or HostTypeKind.ObjectReference or HostTypeKind.MessageTag =>
-            (CarrierTypes.Of(description.Pic!.Carrier), description.Pic!.Carrier.Kind is CarrierKind.ObjectReference),
+        _ when type.Carrier is { } carrier => (CarrierTypes.Of(carrier), carrier.Kind is CarrierKind.ObjectReference),
         _ => throw new InvalidOperationException($"PublishedRecordEmitter: '{description.CobolName}' ({type.Kind}) has no host tree type here"),   // partial function: the host type kinds a published record holds
     };
 

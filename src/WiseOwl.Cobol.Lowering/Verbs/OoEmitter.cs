@@ -604,7 +604,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         : m.OverrideOf is not null;
 
     /// <summary>⛔ THE CLASS INTERFACES OF A CARRIED CLASS: the type of every reference to the class that admits a
-    /// subclass (<see cref="ObjectRefDescriptor.ClrTypeName"/>), implemented by the class and by every copy of it, so an object of
+    /// subclass (<see cref="ObjectRefDescriptor.Class"/>), implemented by the class and by every copy of it, so an object of
     /// a class that carries it as a copy is an object of it (§2023:9.3.9). The instance interface declares every method of the
     /// class's instance interface (§2023:9.3.8.2.1 — the class's own and the inherited, first in <see cref="OoClassSymbol.Lineage"/>
     /// order), the factory interface every method of its factory interface, each with the signature the method's own type
