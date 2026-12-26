@@ -139,6 +139,8 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
         // to sit after the CLOSE read the CLOSE's status for both, so a failed retrieval followed by a successful
         // CLOSE ('00') ran no declarative at all.
         if (seqIo.EmitStoreFileStatus(input) is { } statusStore) transfer.Add(statusStore);
+        // '14', the at end condition of a relative record number the RELATIVE KEY item cannot hold (§2023:9.1.13.4 GR2), leaves records unread.
+        if (places.RelativeKeyOf(input) is not null) transfer.Add(b.Do(b.Call(RuntimeRefs.CobolSort.UsingEnded, null, Key(sdFile), Key(input))));
         transfer.AddRange(EmitTransferHook(input, Status(input), TransferIo.UsingRead, tx, atEndHandled: true));
         return transfer.ToImmutable();
     }
@@ -259,6 +261,10 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
             {
                 var arm = ImmutableArray.CreateBuilder<EmitStmt>();
                 arm.AddRange(EmitTransferUse(output, TransferIo.GivingWrite, tx, out var hook));
+                // The as-if CLOSE replaces this WRITE's status in the FILE STATUS item, so a WRITE no USE procedure was told of is told to the statement's
+                // store, which reports the records the file did not get (docs/conformance/3/D-LOST-RECORDS.md).
+                arm.Add(b.If(b.Unary(UnaryOp.Not, b.Load(b.LocalAt(hook.Used!))),
+                    b.Block(b.Do(b.Call(RuntimeRefs.CobolSort.GivingRefused, null, Key(sdFile), Key(output), Written(), b.Constant(Flag, output.FileStatusOperand is not null))))));
                 // "On the first attempt to write outside the externally defined boundaries of the file, any USE
                 // AFTER EXCEPTION procedure … is executed; if that USE procedure completes normally or if no such
                 // USE procedure is specified, the processing of the file is terminated as in General rule 15c"
@@ -461,7 +467,7 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
     }
 
     /// <summary>What an as-if statement's USE hook hands its disposition: <see cref="Used"/>, the "an applicable USE
-    /// procedure completed normally" local (declared only where <see cref="RuleFor"/>'s cell turns on it), and
+    /// procedure completed normally" local (declared only where <see cref="RuleFor"/>'s cell turns on it, and for every GIVING WRITE), and
     /// <see cref="Uncovered"/>, DOC-A.1-103's "nothing covers this status" question (null when the file's FILE STATUS
     /// clause covers it) — <see cref="SequentialIoEmitter.UseHookResult.Uncovered"/>.</summary>
     private readonly record struct TransferHook(Local? Used, SequentialIoEmitter.UncoveredFatal? Uncovered);
@@ -479,12 +485,12 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
     };
 
     /// <summary>The as-if statement's USE hook: jumps to the end label when the procedure does not complete
-    /// normally (§2023:14.9.40.4 GR17; §2023:14.9.33.4 GR2a.1), and, only where the rule turns on it, declares the
+    /// normally (§2023:14.9.40.4 GR17; §2023:14.9.33.4 GR2a.1), and, only where the rule turns on it or the as-if statement is a GIVING WRITE, declares the
     /// "an applicable USE procedure completed normally" local. Returns the hook's statements; <paramref name="transferHook"/> is what its disposition reads.</summary>
     private ImmutableArray<EmitStmt> EmitTransferUse(FileModel file, TransferIo io, Transfer tx, out TransferHook transferHook, bool atEndHandled = false, bool successArm = false)
     {
         // A successful statement's hook has no disposition to turn on its completion: nothing is disposed of.
-        Local? used = !successArm && RuleFor(tx.Merge, io, ctx.Data.DialectLevel).NeedsCompletion
+        Local? used = !successArm && (io == TransferIo.GivingWrite || RuleFor(tx.Merge, io, ctx.Data.DialectLevel).NeedsCompletion)
             ? B.NewLocal(ctx.Names.Next(NameStems.SortUsed), Flag) : null;
         var use = seqIo.EmitUseHook(file, "SORT/MERGE", out var hook, atEndHandled: atEndHandled, notNormalLabel: tx.EndLabel,
             sortMergeTransfer: true, verbDisposes: EcCheckingEmitter.SortMergeDisposesFatalConditions(ctx.Data.DialectLevel), useCompleted: used, successArm: successArm);

@@ -168,6 +168,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-KWV** (determination): the byte positions of a key that follows a variable-length member of its record
+- **D-LOST-RECORDS** (determination): a report on standard error where the standard takes records away and nothing in the program can tell
 - **D-MCS-SORTKEY** (determination): a message tag is no sort key in any SORT or MERGE form
 - **D-PTHRU** (determination): control that runs off the end of the source element inside an out-of-line PERFORM whose return mechanism is never reached (rows GR-14.6.3-3, GR-14.9.28.4-5)
 - **D-SMA** (determination): the sort-merge STATEMENT exception conditions ([§2023:14.9.40.4 GR9](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr9), GR10, GR12 b), GR13; [§2023:14.9.24.4 GR6](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr6), GR7, GR8, GR12; [§2023:13.18.43.4 GR14b](../../../../standard/2023/clause-13-18-43/#13-18-43-4-gr14), GR19 b); [§2023:14.6.13.1.1](../../../../standard/2023/clause-14-6/#14-6-13-1-1); [§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2))
@@ -325,7 +326,7 @@ WEST100D1
 ## Proven by
 
 <!-- generated:proven-by -->
-117 conformance-suite test(s) name a rule of this entry in their header:
+119 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.24-MERGE/pb994_sort_merge_keyed_using_giving`
 - `conformance-suite/cases/14.9.24-MERGE/pb995_sort_merge_record_size_ranges`
@@ -440,6 +441,8 @@ WEST100D1
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-with-occurs-85-control`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-second-key-with-occurs-85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort_giving_file_range_of_its_descriptions-at-85`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort_giving_indexed_in_signed_key_order_85`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort_using_ends_at_a_too_large_record_number_85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/w85_1985-GR-XI_4_4_4-5a`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/w85_1985-GR-XI_4_4_4-5b`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/w85_pb704_sort_duplicates_in_order_85`

@@ -173,14 +173,14 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
 
     /// <summary>⛔ §2023:14.6.13.1.3 ITEM 8's QUESTION: <i>"If checking for the exception condition is not enabled, … However,
     /// if there is a fatal exception condition for a file subject to an active APPLY COMMIT clause, then a ROLLBACK
-    /// statement is executed unconditionally."</i> True when <paramref name="checkingEnabled"/> is false (the emitter's
+    /// statement is executed unconditionally."</i> The fatal I-O status the ROLLBACK is due for, or null: it is due when <paramref name="checkingEnabled"/> is false (the emitter's
     /// fact: the raised condition's bit in the statement's checking — with checking enabled items 4-7 decide, and a
     /// RESUME continues with no ROLLBACK), <paramref name="name"/>'s I-O status is fatal and the file is under commit
     /// control. Asked at the raise, before any declarative runs, so a declarative that replaces the file's status (its
     /// own CLOSE of the file) does not change the answer; the emitter runs <see cref="RollbackOnFatal"/> after the
-    /// declarative when it is true (<c>SequentialIoEmitter.Item8Applies</c>, the one rule).</summary>
-    public bool RollbackDueOnFatal(string name, bool checkingEnabled) =>
-        !checkingEnabled && files.Transactions.IsCommitControlled(name) && ExceptionCatalog.IsFatalIoStatus(files.Status(name));
+    /// declarative when it is due (<c>SequentialIoEmitter.Item8Applies</c>, the one rule).</summary>
+    public string? RollbackDueOnFatal(string name, bool checkingEnabled) =>
+        !checkingEnabled && files.Transactions.IsCommitControlled(name) && files.Status(name) is var status && ExceptionCatalog.IsFatalIoStatus(status) ? status : null;
 
     /// <summary>⛔ §2023:14.6.13.1.3 ITEM 8's ROLLBACK: <i>"a ROLLBACK statement is executed"</i>, so it is the ROLLBACK
     /// statement's general rules (<see cref="Execute"/>): with no active clause it is CONTINUE (§2023:14.9.36.4 GR1), and under
@@ -188,9 +188,12 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     /// nothing back (GR2) — an input-output statement in a SORT input or output procedure reaches it. Files and data
     /// items are restored alike. Its own refusal is not told to the program (the connector's I-O status keeps the '30',
     /// the FILE STATUS item the restored value): it is left to the run unit's termination and the dead-owner step, never
-    /// to a second exception processing, which would repeat this one without end.</summary>
-    public void RollbackOnFatal()
+    /// to a second exception processing, which would repeat this one without end.
+    /// <para>The program did not write this ROLLBACK, and the FILE STATUS item it restores (§2023:14.9.36.4 GR3) no longer holds <paramref name="status"/>, the fatal
+    /// status of <paramref name="name"/> it follows, so standard error says that it is executed (<see cref="LostRecords.ReportRollback"/>).</para></summary>
+    public void RollbackOnFatal(string name, string status)
     {
+        if (AnyActive && !FlowForbidden(out _)) LostRecords.ReportRollback(CobolFile.SelectNameOf(name), status);
         if (Execute() is { } refused) files.EndModeScope(refused);   // no exception processing follows, so nothing selects by its mode
     }
 
