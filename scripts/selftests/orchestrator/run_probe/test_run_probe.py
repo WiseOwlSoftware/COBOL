@@ -216,6 +216,19 @@ def case_050_a_run_past_its_timeout_is_killed_and_exits_124(expect):
     expect.equal("the program never reached its print", "never" in printed, False)
 
 
+def case_051_a_run_past_its_memory_is_killed_and_exits_125(expect):
+    d = scratch_dir("run-probe-memory-")
+    prog = _plant(d, "large.cob", "import time\nheld = bytearray(400_000_000)\nheld[::4096] = b'x' * len(held[::4096])\n"
+                                  "time.sleep(60)\nprint('never')\n")
+    limit, rp.MEMORY_LIMIT = rp.MEMORY_LIMIT, 200_000_000
+    try:
+        status, printed, _ = _run("--root", str(d / "runs"), "--std", "85", "--exe", EXE, str(prog))
+    finally:
+        rp.MEMORY_LIMIT = limit
+    expect.equal("exit 125, the reason printed, and the program ended before its print",
+                 (status, "more than 200000000 bytes of memory" in printed, "never" in printed), (125, True, False))
+
+
 def case_055_the_run_has_the_suite_adapter_s_environment(expect):
     d = scratch_dir("run-probe-env-")
     prog = _plant(d, "env.cob", "import os\nfor k in ('WISEOWL_COBOL_USER_LOCALE', 'WISEOWL_COBOL_SYSTEM_LOCALE', 'WISEOWL_COBOL_MCS'):\n"

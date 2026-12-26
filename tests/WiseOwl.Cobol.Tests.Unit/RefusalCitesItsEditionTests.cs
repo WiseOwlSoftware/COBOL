@@ -174,7 +174,7 @@ public sealed class RefusalCitesItsEditionTests
     }
 
     /// <summary>WRITE and REWRITE state the FILE phrase's rules in the same words under different numbers, and each statement
-    /// cites its own alone (kb/Work PB8400): literal-1's class (WRITE SR7 b); REWRITE SR10 b), SR9 b) at 2014) and no USAGE OBJECT
+    /// cites its own alone: literal-1's class (WRITE SR7 b); REWRITE SR10 b), SR9 b) at 2014) and no USAGE OBJECT
     /// REFERENCE item in identifier-1 (WRITE SR8; REWRITE SR12, SR11 at 2014).</summary>
     [Theory]
     [InlineData(2002, "WRITE", "5", "ISO §2002:14.8.47.2 SR7b")]

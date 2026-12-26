@@ -5,7 +5,7 @@
   and a COMMENT line otherwise. The clause is a SOURCE-COMPUTER clause, so it applies to the source unit that specifies
   it and to every source unit contained in it (§2023:12.3.5.4 GR1, `cite.py --check 12.3.5.4` → OK 1), and to nothing else: a
   separate program in the same source does not inherit it. **Edition windows (R61, GnuCOBOL's per-standard dialect
-  files, since checked against the edition texts, kb/Work PB7315):** accepted at
+  files, since checked against the edition texts):** accepted at
   85, where debugging lines and their switch are the Nucleus's (§1985:VI.7.1 p1) and not obsolete; OBSOLETE at 2002 (§2002:G.2 item 2) (COBOL0903 on the clause and on the first line); removed from 2014 (COBOL0902, an error
   under strict, a warning under `--permissive`, where the pre-removal behavior above is kept). **Mechanism (R56, the
   pre-parse token rewriter):** the §2023:6.5 logical conversion cannot decide, because the clause is further down the text
@@ -32,7 +32,7 @@
   `conformance:cases/_unassigned/pb2490-debugging-line-between-literal-parts-source`,
   `unit:LogicalLineBuilderTests.DebuggingLine_PassedOverInALiteral_IsDiagnosedOnlyWhenItIsSource`,
   `unit:DebuggingLineRewriterTests.Rewrite_NamesTheDebuggingLinesThatAreSource_PerUnit`).
-  **From COBOL-2002 on the line is refused with or without the clause** (COBOL3473, kb/Work PB7683), because the 2002 text orders
+  **From COBOL-2002 on the line is refused with or without the clause** (COBOL3473), because the 2002 text orders
   the two decisions. The logical conversion joins the parts of a literal "before the application of replacing and conditional
   compilation actions" (§2002:6.4 p1), and only "After all COPY and REPLACE statements have been processed" does a debugging line
   have the characteristics of a comment line (§2002:6.2.7 p3; free form §2002:6.3.4 p3). At the conversion it is therefore no
@@ -87,9 +87,9 @@
   the 1985 text gives no reason to refuse one program form and accept the other. A reading that parses is bound as well,
   check-only, so a syntax rule the binder enforces, a statement format the grammar leaves open such as `ADD 1` with no TO or
   GIVING, is asked of it too: an error that reading draws and the program as written does not is COBOL7061 at the last
-  debugging line before it, naming that error, kb/Work PB7393). COBOL7061 is a 1985 rule and binds below
+  debugging line before it, naming that error). COBOL7061 is a 1985 rule and binds below
   COBOL-2002 only. The placement rule is every edition's that has debugging lines, each naming its own paragraph
-  (`DebuggingLinePlacement`, kb/Work PB7450): COBOL 2002 permits a debugging line "anywhere in a compilation unit after the
+  (`DebuggingLinePlacement`): COBOL 2002 permits a debugging line "anywhere in a compilation unit after the
   SOURCE-COMPUTER paragraph" (§2002:6.2.7; free form §2002:6.3.4), so at `--std 2002` a line before the end of that paragraph,
   or in a unit with none before its Data or Procedure Division, is COBOL9469, and a line between SOURCE-COMPUTER and
   OBJECT-COMPUTER, which 85 refuses, is in its place. COBOL 2014 removed debugging lines (§2014:E.2 item 19), so from 2014 the

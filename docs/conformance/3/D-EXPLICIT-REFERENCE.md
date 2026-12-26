@@ -1,5 +1,5 @@
 - **D-EXPLICIT-REFERENCE — where a pointer or index item may be named: the omitted-argument condition, and the RETURNING
-  phrase of INVOKE (kb/Work PB9354, PB7882)**. Each of the three usages lists the only places its item "may be referenced
+  phrase of INVOKE**. Each of the three usages lists the only places its item "may be referenced
   explicitly". §2023:13.18.60.3 SR10: "An index data item may be referenced explicitly only in a SEARCH or SET statement,
   a relation condition, an intrinsic function argument, an inline method invocation argument, the USING phrase of a
   procedure division header, or the USING phrase of a CALL or INVOKE statement"; SR8 and SR9 are the program-pointer and

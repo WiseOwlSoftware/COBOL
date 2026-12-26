@@ -360,7 +360,7 @@ public sealed class RedefinesClassificationTests
     }
 
     /// <summary>An item of 100 positions or more that a statement stores into by reference modification is the one member of a class, so its slices are stored in a character
-    /// area (§2023:8.4.3.3.4 GR5; PartwiseAreas, kb/Work PB9240): at level 1, in a record and in an element of a table. A shorter item, one whose slices are only read, one
+    /// area (§2023:8.4.3.3.4 GR5; PartwiseAreas): at level 1, in a record and in an element of a table. A shorter item, one whose slices are only read, one
     /// stored as a whole, a table and a strongly-typed group's member keep their own field; an item of a REDEFINES class keeps its class.</summary>
     [Theory]
     [InlineData("01 A PIC X(100).", "MOVE 'q' TO A(1:1)", true)]
@@ -382,7 +382,7 @@ public sealed class RedefinesClassificationTests
         Assert.Equal(inAnArea, item.Class is { Tier: RedefinesTier.StringCanonical, Members.Count: 1, IsCellBacked: false } cls && ReferenceEquals(cls.Canonical, item));
     }
 
-    /// <summary>What has an area for the sake of an item that statements treat part by part (PartwiseAreas, kb/Work PB9245): a national item by its bytes, a boolean one of usage
+    /// <summary>What has an area for the sake of an item that statements treat part by part (PartwiseAreas): a national item by its bytes, a boolean one of usage
     /// display, the receiver of a STRING, a group of characters sliced or unstrung, and the group a table of long elements fills. Not a table beside another item, a group with a
     /// number in it, a boolean item of usage bit, or an elementary item that is only read.</summary>
     [Theory]

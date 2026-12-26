@@ -60,7 +60,7 @@ public sealed class RecoveryCategoryCascadeTests
     }
 
     /// <summary>The refused DESCRIPTION, written with a VALUE clause (format 1, and format 3's condition-name) and used as a
-    /// MOVE receiver and sender and an arithmetic resultant, at each edition (kb/Work PB7360). Each declaration is refused by one rule of
+    /// MOVE receiver and sender and an arithmetic resultant, at each edition. Each declaration is refused by one rule of
     /// its own, and the recovery profile the refusal leaves is no category the program declared, so neither the §2023:13.18.63.3
     /// SR2 class rule nor the Table 16 MOVE rule (§2023:14.9.25.3 SR10) may refuse the same mistake again:
     /// <list type="bullet">
@@ -79,9 +79,9 @@ public sealed class RecoveryCategoryCascadeTests
     [InlineData(2002, "PIC X(4) USAGE COMP", "COBOL0881")]
     [InlineData(2023, "PIC X(4) USAGE COMP", "COBOL0881")]
     [InlineData(2023, "PIC 9(20)9(20)", "COBOL0801")]
-    // kb/Work PB7378: a floating-point numeric-edited PICTURE whose exponent §2023:13.18.40.4 GR13 b) refuses.
+    // A floating-point numeric-edited PICTURE whose exponent §2023:13.18.40.4 GR13 b) refuses.
     [InlineData(2023, "PIC +9.99E99", "COBOL1658")]
-    // kb/Work PB7383: a zero repetition factor (§1985:VI.5.9.4 GR7; §2023:13.18.40.3 SR6) and the implementor's size limit.
+    // A zero repetition factor (§1985:VI.5.9.4 GR7; §2023:13.18.40.3 SR6) and the implementor's size limit.
     [InlineData(85, "PIC X(0)", "COBOL2147")]
     [InlineData(2023, "PIC X(0)", "COBOL2147")]
     [InlineData(2023, "PIC X(200000000)", "COBOL2148")]
@@ -113,7 +113,7 @@ public sealed class RecoveryCategoryCascadeTests
         Assert.Single(diags, d => d.Message.Contains("'W-BAD-T'"));
     }
 
-    /// <summary>kb/Work PB7383 — a refused description has no SIZE either. Its recovery profile's length is a storage placeholder
+    /// <summary>A refused description has no SIZE either. Its recovery profile's length is a storage placeholder
     /// (one position when the PICTURE gave nothing usable), so no rule that measures a size may judge it, nor a group that
     /// contains it: a reference modification's range (§2023:8.4.3.3.4 GR5c; §1985:IV.4.3.8.4.4 GR4b), a VALUE literal against
     /// its group (§2023:13.18.63.3 SR4), a REDEFINES storage area (§2023:13.18.44.3 SR8), a STRING pointer's capacity
@@ -166,7 +166,7 @@ public sealed class RecoveryCategoryCascadeTests
         Assert.All(diags, d => Assert.Equal(code, d.Code));
     }
 
-    /// <summary>kb/Work PB8596 — a refused description leaves its storage area without a layout, so nothing that needs the area may
+    /// <summary>A refused description leaves its storage area without a layout, so nothing that needs the area may
     /// report a second time: not the area's own report (a file's shared record area, a file record, an EXTERNAL record's or a
     /// BASED item's cell), and not a statement that names the item, its group or a redefinition of it. The statements below are
     /// legal for a numeric item of each usage, so the entry's own rule is the program's one diagnostic: COBOL1564 for a usage
@@ -245,7 +245,7 @@ public sealed class RecoveryCategoryCascadeTests
         }
     }
 
-    /// <summary>kb/Work PB8596 — a refused PICTURE says neither that the item is an integer nor that it is not, so SET ... UP BY
+    /// <summary>A refused PICTURE says neither that the item is an integer nor that it is not, so SET... UP BY
     /// (§2023:14.9.39.2, which admits an index-name, a data-pointer or a capacity register) does not name the item's kind.</summary>
     [Theory]
     [InlineData(85)]
@@ -267,7 +267,7 @@ public sealed class RecoveryCategoryCascadeTests
         Assert.Equal("COBOL1934", Assert.Single(EditionHarness.GetDiagnostics(Source, edition)).Code);
     }
 
-    /// <summary>kb/Work PB8596 — a group's USAGE clause "applies only to each elementary item in the group" (§2023:13.18.60.4 GR1), so where the
+    /// <summary>A group's USAGE clause "applies only to each elementary item in the group" (§2023:13.18.60.4 GR1), so where the
     /// edition lacks the usage the group's entry, which wrote the clause, has the one report. A member that writes the usage, or a
     /// national or boolean PICTURE, itself is a mistake of its own.</summary>
     [Theory]

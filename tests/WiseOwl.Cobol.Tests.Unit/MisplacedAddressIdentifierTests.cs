@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// An address-identifier written where the grammar takes no operand of class pointer is refused for its class (COBOL9590, kb/Work PB8154),
+/// An address-identifier written where the grammar takes no operand of class pointer is refused for its class (COBOL9590),
 /// not as "a reserved word … used as a user-defined word": ADDRESS is the keyword of the identifier's own format (§2023:8.4.3.11.2). The word
 /// used as a name keeps the message of the reserved word.
 /// </summary>

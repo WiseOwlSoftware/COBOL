@@ -152,8 +152,14 @@ class Collected:
 
 
 def read_json(path: pathlib.Path, errors: list[str]) -> dict | None:
+    """The JSON object of an agent's file, or None with the reason in `errors`. A CR byte is refused: the repository holds
+    LF files only, and the agent that wrote the file still has its content to write again."""
     try:
-        doc = json.loads(path.read_text(encoding="utf-8"))
+        raw = path.read_bytes()
+        if b"\r" in raw:
+            errors.append(f"{path.name}: has CRLF line ends; write the file with LF line ends")
+            return None
+        doc = json.loads(raw.decode("utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         errors.append(f"{path.name}: unreadable ({exc})")
         return None
@@ -636,6 +642,8 @@ def self_test() -> int:
             check("an edition whose directory does not exist exits", "nothing to merge" in str(ex.code))
 
     #: a page is swept only when its agent says it compared it.
+    refused("a file with CRLF line ends", {"compare-p1-p12.json": json.dumps(compare(1, 12, [claim, twin]), indent=1).replace("\n", "\r\n")},
+            "compare-p1-p12.json: has CRLF line ends")
     refused("a compare file with pages_checked [] and no pages_unread is refused, never swept as its batch",
             {"compare-p1-p12.json": {"batch": list(range(1, 13)), "pages_checked": [], "findings": []}},
             "compare-p1-p12.json: `pages_unread` is missing")

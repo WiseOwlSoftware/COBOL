@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A record's test-ref names its file as the tree spells it (kb/Work PB7511): a reference a case-insensitive file
+"""A record's test-ref names its file as the tree spells it: a reference a case-insensitive file
 system resolves is refused on every host, as Linux refuses it."""
 import sys
 

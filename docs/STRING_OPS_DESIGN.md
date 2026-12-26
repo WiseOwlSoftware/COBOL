@@ -9,7 +9,7 @@
 
 Design for WiseOwl COBOL string manipulation on .NET `string`: INSPECT (TALLYING/REPLACING/CONVERTING with ALL/LEADING/FIRST/CHARACTERS, BEFORE/AFTER INITIAL, BACKWARD), STRING (DELIMITED BY / WITH POINTER / ON OVERFLOW), UNSTRING (DELIMITED BY [ALL] / DELIMITER IN / COUNT IN / WITH POINTER / TALLYING / ON OVERFLOW), reference modification as a typed substring view (read + write), alphanumeric MOVE (space-fill/truncate/JUSTIFIED) and comparison, and national (PIC N / UTF-16).
 
-CENTRAL REPRESENTATION DECISION: alphanumeric/national elementary items are `string` at rest; every mutating op takes the value in and returns the new value, and the emitter assigns once: e.g. `FIELD = CobolStrings.InspectReplacing(FIELD, ops...);`, `RESULT = CobolStrings.StringInto(RESULT, ref ptr, sendings...);`. This is the natural port of the legacy `InspectRuntime`/`StorageArea` string code, which already does ALL its real work on `string`/`char[]` internally and only touches `byte[]` at the read/write edges — the port is "delete the byte edges, take value in / return value out." A new static runtime class `WiseOwl.Cobol.Runtime.CobolStrings` (sibling to `CobolString`/`CobolNum`) holds the ported algorithms; the existing `CobolString.Store`/`Compare` stay for whole-field MOVE/compare.
+CENTRAL REPRESENTATION DECISION: alphanumeric/national elementary items are `string` at rest; every mutating op takes the value in and returns the new value, and the emitter assigns once: e.g. `FIELD = CobolInspect.Replace(FIELD, ops...);`, one `CobolStringOps.StringTransfer(target, sending, delimiter, ref ptr, ref overflow)` per sending operand of a STRING. This is the natural port of the legacy `InspectRuntime`/`StorageArea` string code, which already does ALL its real work on `string`/`char[]` internally and only touches `byte[]` at the read/write edges — the port is "delete the byte edges, take value in / return value out." A new static runtime class `WiseOwl.Cobol.Runtime.CobolStrings` (sibling to `CobolString`/`CobolNum`) holds the ported algorithms; the existing `CobolString.Store`/`Compare` stay for whole-field MOVE/compare.
 
 The legacy algorithms are PROVEN against 364 NIST tests (the comparison-cycle, region computation, ALL-skip, overflow conditions, GR4d signed-numeric de-signing). I am MINING them verbatim, changing only the I/O type from `(byte[],offset,len)` to `string`/`char[]`. Counters/pointers/COUNT route through the numeric subsystem (`FixedPointStore.Store` + `NumProfile`), not a parallel int path. Overlap (spec-undefined) becomes deterministic-and-safe via read-once / single-write-back.
 
@@ -105,25 +105,25 @@ COMPARE: `CobolString.Compare(a,b) <op> 0` — shorter operand space-extended (I
 
 === INSPECT ===
 Signatures (port of InspectRuntime, byte[]→string; counters/COUNT via CobolNum):
-  `int[] InspectTally(string target, int[] kinds, string?[] patterns, string?[] befores, string?[] afters, bool backward)` — returns per-operand counts; emitter adds each into its counter field via CobolNum.
-  `string InspectReplace(string target, int[] kinds, string?[] patterns, string?[] repls, string?[] befores, string?[] afters, bool backward)` — returns new value.
-  `string InspectConvert(string target, string fromSet, string toSet, string? before, string? after, bool backward)` — returns new value.
+  `long[] CobolInspect.Tally(string target, int[] kinds, string?[] patterns, string?[] befores, string?[] afters, bool backward)` — returns per-operand counts; emitter adds each into its counter field via CobolNum.
+  `string CobolInspect.Replace(string target, int[] kinds, string?[] patterns, string?[] repls, string?[] befores, string?[] afters, bool backward)` — returns new value.
+  `string CobolInspect.Convert(string target, string fromSet, string toSet, string? before, string? after, bool backward)` — returns new value.
 EMIT (COBOL `INSPECT WS-T TALLYING C FOR ALL "A" BEFORE "X"`):
-  `var _c = CobolStrings.InspectTally(WS_T, new[]{0/*All*/}, new[]{"A"}, new[]{"X"}, new string?[]{null}, false);`
-  `C = FixedPointStore.Store(CobolNum.AsLong(C, _P_C) + _c[0], 0, _P_C);`   // counter NOT initialized (GR11)
-COBOL `INSPECT WS-T REPLACING ALL "A" BY "B"` → `WS_T = CobolStrings.InspectReplace(WS_T, new[]{0}, new[]{"A"}, new[]{"B"}, new string?[]{null}, new string?[]{null}, false);`
+  `long[] __cnt = CobolInspect.Tally(WS_T, new[]{0/*All*/}, new[]{"A"}, new[]{"X"}, new string?[]{null});`
+  `C = (long)FixedPointStore.Store(<C + __cnt[0]>, 0, _P_C);`   // counter NOT initialized (GR11)
+COBOL `INSPECT WS-T REPLACING ALL "A" BY "B"` → `WS_T = CobolInspect.Replace(WS_T, new[]{0}, new[]{"A"}, new[]{"B"}, new string?[]{null}, new string?[]{null});`
 kinds map: Tally{All=0,Leading=1,Characters=2}; Replace{All=0,First=1,Leading=2,Characters=3} (the enum ordinals are runtime ABI). The tallying-phrase (Format 1/3) admits ONLY ALL / LEADING / CHARACTERS (ISO §2023:14.9.22.2); FIRST is a REPLACING-phrase-only adjective and TRAILING is not an INSPECT keyword in any format, so `TALLYING … FOR FIRST`/`FOR TRAILING` is non-conforming and the binder REJECTS it with a diagnostic — never aliased to ALL. The single comparison cycle over ordered operands is preserved exactly (ISO §2023:14.9.22.4 GR8) — this is why "ALL A" before "LEADING AH" leaves LEADING=0.
 
 === STRING ===
-One helper call per statement (sendings marshalled into parallel arrays); pointer is `ref int` (read via `CobolNum.AsLong` into an `int` local at statement start, written back via `FixedPointStore.Store` at statement end):
-  `string StringInto(string dest, ref int pointer, out bool overflow, StringSend[] sends)` where
-  `readonly record struct StringSend(string Value, string? Delimiter, bool BySize)` — Value already the sending operand's display image; Delimiter null = DELIMITED BY SIZE-equivalent (whole value).
+One `CobolStringOps.StringTransfer` call per sending operand, over one character array that starts as the receiver's content
+(GR7: only written positions change); the delimiter is null for DELIMITED BY SIZE.
 EMIT (`STRING A DELIMITED BY " " B DELIMITED BY SIZE INTO R WITH POINTER P ON OVERFLOW ... END-STRING`):
-  `int _p = (int)CobolNum.AsLong(P, _P_P);` (or `=1` if no POINTER)
-  `R = CobolStrings.StringInto(R, ref _p, out bool _ovf, new[]{ new StringSend(<A-img>, " ", false), new StringSend(<B-img>, null, true) });`
-  `P = FixedPointStore.Store(_p, 0, _P_P);`
-  `if (_ovf) { <on-overflow> } else { <not-on-overflow> }`
-Working buffer starts as `dest.ToCharArray()` (GR7: only written positions change). Algorithm = legacy StringConcat/StringConcatLiteral per character with 1-based pointer; overflow when pointer<1 or >dest.Length before a char move (GR8).
+  `char[] __into = R.ToCharArray();  long __ptr = CobolNum.Position(P);  bool __ovf = false;` (the pointer starts at 1 with no POINTER phrase)
+  `CobolStringOps.StringTransfer(__into, A, " ", ref __ptr, ref __ovf);`
+  `CobolStringOps.StringTransfer(__into, B, null, ref __ptr, ref __ovf);`
+  `R = new string(__into);`  and P is stored through `FixedPointStore.Store` when the pointer moved
+  `if (__ovf) { <on-overflow> } else { <not-on-overflow> }`
+Overflow when the pointer is < 1 or past the receiver's length before a character is moved (GR8).
 
 === UNSTRING ===
   `int UnstringInto(string source, ref int pointer, ref long tally, UnstringDelim[] delims, UnstringTarget[] targets, out bool overflow)` —
@@ -131,7 +131,7 @@ Working buffer starts as `dest.ToCharArray()` (GR7: only written positions chang
   `class UnstringTarget { Action<string> SetInto; Action<string>? SetDelimIn; Action<int>? SetCount; PicShape IntoShape; }`
   (closures or out-params: but to keep emit simple, prefer per-INTO loop in EMITTED code calling a single-extract helper, mirroring legacy UnstringExtract.)
 PREFERRED EMIT (mirrors proven legacy per-INTO loop): one `UnstringExtract` call per INTO target:
-  `int _p = (int)CobolNum.AsLong(P, _P_P);  long _t = CobolNum.AsLong(TLY, _P_TLY);  bool _ovf=false;`
+  `long _p = CobolNum.Position(P);  long _t = TLY;  bool _ovf=false;`
   pre-check: `if (_p<1 || _p>source.Length) _ovf=true;`
   per INTO: `long _cnt = CobolStringOps.UnstringExtract(source, dels, <ReceivingStore.ExaminationSize(receiver)>, ref _p, out _fld, out _dlm, out _di); if(_cnt>=0){ __concept = _fld; <the receiver's BOUND MOVE from __concept>; [CobolStringOps.UnstringSkipRun(source, dels, alls, _di, ref _p);] [__conceptDlm = _dlm; <the DELIMITER IN BOUND MOVE>]; [CNT = _cnt]; _t++; }` — the stores are `BoundMove`s bound by `MoveBinder.BindMoveOf` from the statement's GR11 c)/d) conceptual item (see "UNSTRING's receiving areas are MOVE statements" below), never a store this emitter spells.
   post: overflow |= (_p <= source.Length); writeback P, TLY.
@@ -168,7 +168,7 @@ The BINDER (`ReferenceResolver`) must replicate the legacy discrimination: scan 
 
 ### STRING WITH POINTER and UNSTRING WITH POINTER/TALLYING write the pointer/tally back, but those are numeric items at arbitrary scale; STRING GR7 requires only written dest positions change.
 
-Read pointer/tally via CobolNum.AsLong(field, profile) into a C# `int`/`long` local at statement start; pass by `ref`/track in emitted code; write back via FixedPointStore.Store at statement end. Seed STRING's working char[] from dest.ToCharArray() so untouched positions retain prior content. Overflow conditions: STRING ptr<1 or >len before a char move (GR8); UNSTRING ptr<1 or >len at START (GR15a) OR all receivers acted upon with chars remaining (GR15b) — both ported from legacy pre/post checks.
+Read pointer/tally through CobolNum.Position into a C# `long` local at statement start; pass by `ref`/track in emitted code; write back via FixedPointStore.Store at statement end. Seed STRING's working char[] from dest.ToCharArray() so untouched positions retain prior content. Overflow conditions: STRING ptr<1 or >len before a char move (GR8); UNSTRING ptr<1 or >len at START (GR15a) OR all receivers acted upon with chars remaining (GR15b) — both ported from legacy pre/post checks.
 
 ### UNSTRING's receiving areas are MOVE statements, examined over their size at execution.
 

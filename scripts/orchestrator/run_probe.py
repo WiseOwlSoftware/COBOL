@@ -27,9 +27,9 @@ nothing.
 --compile-only  compile without `--run` (a refusal probe): the diagnostics are the result.
 --source-format the reference format, passed to the compiler as `--source-format`. Without it, a conformance case's own
                 header line (`*> source-format: free`, DESIGN-conformance-suite.md section 3.1) decides, as the suite
-                runner's does; a program with no such line takes the compiler's default (kb/Work PB7511: a free-form
-                case run without it failed to compile, and agents copied cases to add `>>SOURCE FORMAT IS FREE`).
---timeout       seconds before the whole process tree (compiler and program) is killed (exit 124).
+                runner's does; a program with no such line takes the compiler's default.
+--timeout       seconds before the whole process tree (compiler and program) is killed (exit 124). It is killed too, with
+                exit 125, when it holds more memory than the suite runner allows a test (run.py MEMORY_LIMIT).
 A conformance case (a program whose header states its `source-format`) is compiled as the suite runner compiles it: each
 placeholder of a name only the implementor gives (conformance-suite/harness/implementor_names.py) is replaced by the name the
 WiseOwl adapter supplies, `source-format: default` passes no format option, and the default locales it asks for (`default-locales`)
@@ -63,6 +63,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SUITE = REPO / "conformance-suite"
@@ -70,6 +71,7 @@ sys.path.insert(0, str(REPO / "scripts"))  # host_os, process_job, standard_stre
 sys.path.insert(0, str(SUITE / "harness"))  # the suite runner's adapter reader and its output rule
 import config as suite_config  # noqa: E402
 import implementor_names  # noqa: E402  (the placeholders a portable case writes)
+import process_memory  # noqa: E402  (what a process and its children hold)
 import run as suite_run  # noqa: E402
 import toolchain  # noqa: E402  (where a build releases the compiler)
 from host_os import open_shared_log  # noqa: E402  (the one opener of a log this tool shares with the tree it runs)
@@ -83,6 +85,8 @@ ADAPTER = SUITE / "adapters" / "wiseowl.json"
 EXIT_REFUSED = 2
 EXIT_DIFFERS = 1
 EXIT_TIMEOUT = 124
+EXIT_MEMORY = 125
+MEMORY_LIMIT = suite_run.MEMORY_LIMIT
 
 
 def git_tree_of(path: pathlib.Path) -> pathlib.Path | None:
@@ -223,6 +227,23 @@ def refusals(a: argparse.Namespace) -> tuple[list[str], dict]:
     return problems, {"root": root, "exe": exe.resolve(), "program": program, "beside": beside, "stdin": stdin, "expect": expect}
 
 
+def bounded(job: ProcessJob, seconds: float) -> int:
+    """The exit status of the tree, which is killed when it runs past `seconds` (EXIT_TIMEOUT) or holds more than
+    MEMORY_LIMIT bytes (EXIT_MEMORY): a program that takes all of a shared host's memory stops every other process on it."""
+    memory, end = process_memory.Gauge(job.popen), time.monotonic() + seconds
+    try:
+        while True:
+            try:
+                return job.wait(min(0.2, max(0.0, end - time.monotonic())))
+            except subprocess.TimeoutExpired:
+                stop = EXIT_MEMORY if memory.used() > MEMORY_LIMIT else EXIT_TIMEOUT if time.monotonic() >= end else None
+            if stop is not None:
+                job.kill()
+                return stop
+    finally:
+        memory.close()
+
+
 def main(argv: list[str]) -> int:
     a, extra = parse(argv)
     problems, got = refusals(a)
@@ -249,16 +270,15 @@ def main(argv: list[str]) -> int:
     with open(out_file, "wb") as out, open_shared_log(err_file) as err, \
             ProcessJob.start(cmd, cwd=run, env=suite_environment(run, program), stdin=fed or subprocess.DEVNULL, stdout=out,
                              stderr=err) as job:
-        try:
-            status = job.wait(a.timeout)
-        except subprocess.TimeoutExpired:
-            job.kill()
-            status = EXIT_TIMEOUT
+        status = bounded(job, a.timeout)
     if fed is not None:
         fed.close()
     if status == EXIT_TIMEOUT:
         with open_shared_log(err_file) as err:
             err.write(f"\nrun_probe: timed out after {a.timeout} s; the process tree was killed\n".encode())
+    if status == EXIT_MEMORY:
+        with open_shared_log(err_file) as err:
+            err.write(f"\nrun_probe: held more than {MEMORY_LIMIT} bytes of memory; the process tree was killed\n".encode())
     text_out = out_file.read_bytes().decode("utf-8", errors="replace")
     text_err = err_file.read_bytes().decode("utf-8", errors="replace")
     print(f"RUN DIRECTORY: {run}")

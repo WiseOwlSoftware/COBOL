@@ -223,7 +223,7 @@ one, the option that gives the standard's default (`source-formats`, §5). The m
 
 A flagged test has no block of its own: it is one line of its file's `<file>.flagged.jsonl` (§3.2).
 
-**The detection of exception conditions** (`A.3-46`; kb/Work PB9158). "The ability to detect any specific level-3
+**The detection of exception conditions** (`A.3-46`). "The ability to detect any specific level-3
 exception condition is dependent on the ability of the processor to detect that level-3 exception condition" (§2023:A.3 item 46,
 §2014:A.3 item 40), and no clause names a condition that every implementation detects. A portable test that runs at 2014 or 2023
 and whose expected result needs a condition to be detected through checking names the element. Checking is enabled by `>>TURN ...
@@ -534,7 +534,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   output, a declared output file's too, on normalized text. Their input `comparison` is the manifest entry's, which
   `requires.comparison` reads from the program: `result-lines` where a statement that a run can execute
   (`cobol_source.executed`) is the screen format of ACCEPT or DISPLAY (its operand is a name of the SCREEN SECTION), `exact` for every other test. `exact`: the two texts are equal.
-  `result-lines` (kb/Work PB9019): a result is written by a DISPLAY without UPON, to "the implementor's standard display
+  `result-lines`: a result is written by a DISPLAY without UPON, to "the implementor's standard display
   device" (§2002:14.8.10.3 GR7), which can be the terminal the screen is drawn on, so the output holds the
   terminal's control sequences, the screen's text and any prompt of the implementation beside the results. Each control
   sequence (ISO/IEC 6429) and each control character ends a run of printed characters, and each line of the `.out` that is
@@ -543,7 +543,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   `NO EXCEPTION`). A line more in the output is not seen: a result line begins with a word that no screen item of the test
   shows, and a line that must not appear has a counterpart that must.
 - **A result line after a screen is one operand, after a gap.** A test compared by `result-lines` fails for its own rule, not
-  for the way it reports (kb/Work PB9019). So each result line is ONE operand: a line of a text and a value is built in the
+  for the way it reports. So each result line is ONE operand: a line of a text and a value is built in the
   alphanumeric item RESULT-LINE (`MOVE SPACES TO RESULT-LINE`, `STRING ... DELIMITED BY SIZE INTO RESULT-LINE`) and that item is
   displayed, since a compiler that writes each operand at the start of the line leaves no whole line of several. And the
   statement before each result line is `DISPLAY RESULT-GAP`, an item of 60 asterisks, a character no result line holds: a
@@ -562,7 +562,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   (CONVERT). An alphanumeric function whose characters the standard leaves to the implementor is refused with the rule
   that does so: EXCEPTION-LOCATION (§2002:15.25.2 RV2b.3), DISPLAY-OF (§2002:15.21.3 RV1), the LOCALE- functions (a
   locale, §2002:8.2 p5) and CONVERT (a coded character set, §2023:3.10). A user-defined function's result is refused:
-  its type is its RETURNING item's (kb/Work PB7273).
+  its type is its RETURNING item's.
 - **A read of a locale's sequence is judged by LOCALE-COMPARE.** The sequence of an alphabet that IS LOCALE is no native
   one: it is category LC_COLLATE of the locale (§2002:14.5.6 GR4 and GR5), and FUNCTION LOCALE-COMPARE uses the same
   category (GR7). So a relation, a SORT or MERGE or a SEARCH ALL that reads it is settled when the program compares the
@@ -1230,7 +1230,7 @@ the trigger table or the register has another content; `lineage_edge.py --check`
 
 **The 2002|2014 register, as built.** It has the form of the 85|2002 register. The edge's entry in `inventory-schema.json` names its
 seed lists, its flag directive and the edge whose `later-edge` Table 7 rows it judges (`vcr-from`). It records no `reach` and no judgments
-(kb/Work PB9151): `placement.py --edge '2002|2014'` classes a test by the rules it names alone (`standing_by_rule`), so a test it places
+ (kb/Work PB9151): `placement.py --edge '2002|2014'` classes a test by the rules it names alone (`standing_by_rule`), so a test it places
 may still write another rule's changed form. Such a test fails its run at 2014 and is withdrawn from the placement, as at 2002.
 `--tests FILE` places the listed tests and no other.
 
@@ -1397,7 +1397,7 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   `crosswalk.py` (landed at Stage 0 as the mechanical map, §6.3; S17 adjudicates its residue), and two tools, `reformat.py` (S8) and `group.py` (S5b's one-time migration).
   A sibling's cases are a case file under `harness/selftests/` (scripts/selftest_layout.py); `generate.py --self-test`
   runs its own cases and then every case file, and the Unit assembly's `HarnessSelfTestDriftTests` runs it, so CI and
-  build-local hold every sibling to its cases (kb/Work PB7497).
+  build-local hold every sibling to its cases.
 - **A program is read once.** What the text of one test states (its words, its word stream, its marked lines with the archaic and obsolete elements they hold, the lint's
   refusals) is `harness/program_reading.py`'s `read`, a function of one value, `Program`, and of the readers' code: it opens no
   file and reads no inventory. `Store` keeps each reading in one file of the user's cache directory, under the digest of that value
@@ -1524,7 +1524,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   COLLATING SEQUENCE, 3.2.0 does not), and `run.py --version` and `measurements.misapplied` read it for that version. A claim that another version does not meet stands
 under its release line in `versions-without`, with the evidence (cobc 4.0 and `A.3-37-line`). A profile's
   `constructs` claims the optional construct rows (§3.1 `requires`) with the same evidence: WiseOwl claims the
-  communication facility (kb/Work PB4677) and every other row; GnuCOBOL claims the rows cobc 3.2.0 translates and runs (the
+  communication facility and every other row; GnuCOBOL claims the rows cobc 3.2.0 translates and runs (the
   Segmentation, Debug and Intrinsic Function modules, MULTIPLE FILE TAPE, PADDING CHARACTER) and not the communication
   facility, OPEN REVERSED or ARITHMETIC IS STANDARD, which it does not implement, so their tests are NOT APPLICABLE to it. A profile states
   each enumerating A.1 item's value and its extra reserved words per edition (GnuCOBOL's: what `cobc --list-reserved`
@@ -1559,7 +1559,7 @@ under its release line in `versions-without`, with the evidence (cobc 4.0 and `A
   (`wrote more than 1024 MiB of files (a runaway)`, `held more than 4096 MiB of memory (a runaway)`), as a crash is, and the
   hang guard is the limit of its time. The working directory goes with the test. The cases are a GnuCOBOL preprocessor loop on a
   REPLACE test, which wrote about 100 GB of temporary file in the 600 s of the hang guard, and two compiles of a partial-word
-  REPLACING test (kb/Work PB8658), which came to hold 46 GiB.
+  REPLACING test, which came to hold 46 GiB.
 - **A case file runs in three steps** (17d, 17g), so one failing test never hides another or fails the file. (1) Compile
   the profile's grouped program (§4), which holds only tests the profile can apply; if it does not translate, compile
   each of them solo, since "Translation may be unsuccessful due to factors other than lack of conformance of a
@@ -1969,7 +1969,7 @@ is also a corpus file of its own, so `crosswalk.own_program` reads a file's firs
 corpus holds no file of (IC222A's IC222A-1, in 7 files), and a program one contains is part of it (IC228A's IC228A-1).
 Reading a chain file whole listed each follower's units twice and joined a name both programs use into one unit. The unit is a distinct literal a program
 moves to its test-name field, blanks trimmed, and each expected flag of the 31 flagging programs (40 OBSOLETE, 177
-NON-CONFORMING STANDARD). CCVS85 names a test three ways, and the enumeration reads each (kb/Work PB7189): a move to
+NON-CONFORMING STANDARD). CCVS85 names a test three ways, and the enumeration reads each: a move to
 `PAR-NAME` (every other program with tests); a move to `PARAGRAPH-NAME`, its feature moved to `FEATURE-TESTED` (OBIC1A and
 OBIC2A, which hand both to the printing subprogram OBIC3A, whose `MOVE PARAGRAPH-NAME TO PAR-NAME` from its LINKAGE
 SECTION relays the caller's unit and is no site); and, in a program that declares no test-name field, a paragraph named
@@ -2475,7 +2475,7 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    test accepted at 85 and restores each test `generate.py --check` refuses with the lint's reason, which is the
    residue's cause. A refusal on no test of its run stops it: every file is put back as it was, and the report gives the reason. `clear.py --from FILE` narrows it to the tests a file names, and `rewrite.py --items FILE` shows an item or a
    function's result the lint refuses and the rewrite does not reach by itself (boolean, typed, a constant) through an item of the
-   PICTURE the file gives, proved by the same run. The lint does not see locale content held in an item (kb/Work PB9153), so a
+   PICTURE the file gives, proved by the same run. The lint does not see locale content held in an item, so a
    test that names a locale is read for it. Both run at the repository root over EVERY `cases/` folder that holds a test accepted at 85, not only
    `cases/*@1985-*`: a 2023-numbered clause folder (`11.10-PROGRAM-ID`) holds tests that accept at 85 too.
    A test accepted at other editions as well clears only when WiseOwl passes it at each of them, and a rewrite that

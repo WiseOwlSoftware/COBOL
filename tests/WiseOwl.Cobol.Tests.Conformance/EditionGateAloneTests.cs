@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ <b>THE EDITION GATE FIRST AND ALONE</b> (kb/Work PB7384, PB7430). A data construct the targeted edition lacks is not
+/// ⛔ <b>THE EDITION GATE FIRST AND ALONE</b>. A data construct the targeted edition lacks is not
 /// that edition's language: COBOL-85's PICTURE symbols (§1985:VI.5.9.3 SR2) have no N, 1 or E, its USAGE clause
 /// (§1985:VI.5.14.2) is <c>BINARY | COMPUTATIONAL | COMP | DISPLAY | INDEX | PACKED-DECIMAL</c> and nothing else, and its
 /// data description entry has no ANY LENGTH, SAME AS, TYPE, ALIGNED, PROPERTY or constant entry. So the one fault of each
@@ -123,9 +123,9 @@ public sealed class EditionGateAloneTests
         """;
 
     /// <summary>A rule one edition alone has is asked at that edition alone: where another edition's gate refuses the construct the rule speaks of, the gate
-    /// is the one report. The rightmost ALL of a nested table's SORT subject is §2002:14.8.36.2 SR13's
-    /// (kb/Work PB8410); the usages barred from HIGHEST-ALGEBRAIC under standard arithmetic are §2014:15.39.2 AR2's (kb/Work PB8411);
-    /// a floating debugging indicator beside a fixed one is §2002:6.1.2.1 SR8's (kb/Work PB8412).</summary>
+    /// is the one report. The rightmost ALL of a nested table's SORT subject is §2002:14.8.36.2 SR13's;
+    /// the usages barred from HIGHEST-ALGEBRAIC under standard arithmetic are §2014:15.39.2 AR2's;
+    /// a floating debugging indicator beside a fixed one is §2002:6.1.2.1 SR8's.</summary>
     [Theory]
     [InlineData(85, "COBOL0900", NestedTableSort)]
     [InlineData(2002, "COBOL0900", StandardFloatLimit)]
@@ -184,7 +184,7 @@ public sealed class EditionGateAloneTests
 
     private const string LiteralWs = "01 X PIC X(4).|01 N PIC 9(4).|01 T.|   05 E PIC X OCCURS 4 INDEXED BY I.";
 
-    /// <summary>⛔ A LITERAL ITS EDITION LACKS IS ITS GATE'S ALONE (kb/Work PB7431). A COBOL-85 literal is nonnumeric or numeric
+    /// <summary>⛔ A LITERAL ITS EDITION LACKS IS ITS GATE'S ALONE. A COBOL-85 literal is nonnumeric or numeric
     /// (§1985:IV.4.2.2.2): <c>N"…"</c> and <c>B"…"</c> are no literals of the edition, so the literal's format gate (COBOL0900)
     /// is the statement's one report, and no rule that judges the literal's class or category — a MOVE's Table 16, a
     /// relation's class rules, an arithmetic operand, a STRING / UNSTRING / INSPECT operand, a VALUE, a program-name, a

@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary><see cref="InterpolatedEnumAnalyzer"/> (WOCA0006) reports an enum value spliced into the message of a diagnostic, and
-/// nothing else (kb/Work PB7470). The analyzer runs over the real compilation of every <c>src/</c> project at build time, so a clean
+/// nothing else. The analyzer runs over the real compilation of every <c>src/</c> project at build time, so a clean
 /// build is the sweep; these tests plant each shape beside stand-ins for the reporters it recognizes.</summary>
 public sealed class InterpolatedEnumAnalyzerTests
 {
@@ -91,7 +91,7 @@ public sealed class InterpolatedEnumAnalyzerTests
         });
 }
 
-/// <summary>The words a repository message names a unit's kind by (kb/Work PB7470): every member has words, and none is a
+/// <summary>The words a repository message names a unit's kind by: every member has words, and none is a
 /// C# identifier (no member's name, no capital inside a word but the abbreviation CLR).</summary>
 public sealed class RepositoryUnitKindWordsTests
 {

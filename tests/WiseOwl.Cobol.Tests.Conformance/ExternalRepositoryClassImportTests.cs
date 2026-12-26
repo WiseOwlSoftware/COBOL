@@ -164,7 +164,7 @@ public sealed class ExternalRepositoryClassImportTests
 
     [Theory, InlineData(2002), InlineData(2023)]
     // A negative zero crosses the boundary of a class and an interface compiled apart (§2002:14.8.24.3 GR4b.1, §2023:14.9.25.4 GR6d.2.a: the sender's
-    // sign; kb/Work PB8560): MOVE -100 to S99 is -00 in the RETURNING item of a method found by the class and by the interface, in a BY REFERENCE
+    // sign): MOVE -100 to S99 is -00 in the RETURNING item of a method found by the class and by the interface, in a BY REFERENCE
     // argument, and in an object property set and got. Each side reads how an item crosses from its description (ActivationCrossing).
     public void ANegativeZeroCrossesTheMethodsOfAnImportedClassAndInterface(int edition)
     {
@@ -757,7 +757,7 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
-    /// <summary>What a method invocation of a library binds on an object of a class that inherits two classes of the library, in each order (kb/Work PB7812).</summary>
+    /// <summary>What a method invocation of a library binds on an object of a class that inherits two classes of the library, in each order.</summary>
     private const string TwoSignaturesLibrary = """
         IDENTIFICATION DIVISION.
         CLASS-ID. P7812G INHERITS BASE.
@@ -938,7 +938,7 @@ public sealed class ExternalRepositoryClassImportTests
             Assert.Contains("could not be initialized", stdout + stderr, StringComparison.Ordinal);
             Assert.Contains("recompile the subclass's module", stdout + stderr, StringComparison.Ordinal);
 
-            // Without the module there is nothing to compare the copy with, and the class is as unavailable (kb/Work PB8494).
+            // Without the module there is nothing to compare the copy with, and the class is as unavailable.
             File.Delete(Path.Combine(dir, "P6969LIB.dll"));
             (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P6969M.dll"), dir);
             Assert.NotEqual(0, exit);
@@ -1406,7 +1406,7 @@ public sealed class ExternalRepositoryClassImportTests
     /// <summary>§2023:16.2: BASE "shall be described with an IMPLEMENTS clause that references the interface defined here", so an
     /// object of a class another group compiled is an object of BaseInterface in this one, through INHERITS FROM BASE (P2104Y) or
     /// through its own IMPLEMENTS clause (P2104Z, whose superclass, compiled apart, defines a method of the name), and a library's
-    /// description naming the interface is the caller's (kb/Work PB7686).</summary>
+    /// description naming the interface is the caller's.</summary>
     [Fact]
     public void TheInterfacesOfTheStandardClass_AreOneAcrossAssemblies()
     {
@@ -1595,7 +1595,7 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
-    /// <summary>Exception classes, and a class whose method states one in its RAISING phrase (kb/Work PB8491).</summary>
+    /// <summary>Exception classes, and a class whose method states one in its RAISING phrase.</summary>
     private const string RaisingLibrary = """
         IDENTIFICATION DIVISION.
         CLASS-ID. P8491ER AS "P8491-Er" INHERITS BASE.
@@ -1747,7 +1747,7 @@ public sealed class ExternalRepositoryClassImportTests
 
     /// <summary>The class a reference names is the same class whichever compilation group names it, so the two type declarations are equivalent (§2023:8.5.3.1: the same type-name, and
     /// elementary items with the same USAGE clauses): "all instances of a given name that is externalized to the operating environment shall identify the same kind of entity"
-    /// (§2023:8.3.2.2), whatever word each source element gives it. A strongly typed argument then meets its formal parameter (§2014:14.8.1, §2023:14.8.2). kb/Work PB9742.</summary>
+    /// (§2023:8.3.2.2), whatever word each source element gives it. A strongly typed argument then meets its formal parameter (§2014:14.8.1, §2023:14.8.2).</summary>
     [Theory]
     [InlineData("OBJECT REFERENCE HOLDER", "OBJECT REFERENCE LEDGER")]
     [InlineData("OBJECT REFERENCE HOLDER ONLY", "OBJECT REFERENCE LEDGER ONLY")]
@@ -1799,7 +1799,7 @@ public sealed class ExternalRepositoryClassImportTests
     }
 
     /// <summary>The same relation for an external record: "the record descriptions shall have the same corresponding external strong type declarations" (§2023:14.8.4.3), else the element is
-    /// not activated (EC-EXTERNAL-FORMAT-CONFLICT, §2023:14.8.4.1). The word LEDGER for another class, "P9742-Other", is another USAGE clause. kb/Work PB9742.</summary>
+    /// not activated (EC-EXTERNAL-FORMAT-CONFLICT, §2023:14.8.4.1). The word LEDGER for another class, "P9742-Other", is another USAGE clause.</summary>
     [Theory]
     [InlineData("P9742-Ledger", "CALLED 042")]
     [InlineData("P9742-Other", "REFUSED EC-EXTERNAL-FORMAT-CONFLICT")]

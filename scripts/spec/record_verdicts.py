@@ -258,8 +258,7 @@ def _spelling_error(ref: str, schema, root: pathlib.Path) -> str | None:
     """Why a test-ref whose form names a repository file (`Schema.ref_path`) names none, spelled exactly as the tree
     spells it, or None. Every component is compared with the directory's own entry names, so a reference a
     case-insensitive file system resolves (`8.8.4.1.1@2002-Relation-conditions` for the suite's
-    `8.8.4.1.1@2002-RELATION-CONDITIONS`) is refused on Windows as Linux would (kb/Work PB7511: 61 2002 rows carried
-    such references, which `lineage_reads.py --check` reported as naming no case)."""
+    `8.8.4.1.1@2002-RELATION-CONDITIONS`) is refused on Windows as Linux would."""
     rel = schema.ref_path(ref)
     if rel is None:
         return None

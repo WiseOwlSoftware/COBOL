@@ -16,7 +16,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
-/// ⛔ A LONG STATEMENT COMPILES, OR IS REFUSED WITH THE COMPILER'S OWN DIAGNOSTIC (kb/Work PB9229). The standard sets no limit on the operators of an expression (§2023:8.8.1.2) or on
+/// ⛔ A LONG STATEMENT COMPILES, OR IS REFUSED WITH THE COMPILER'S OWN DIAGNOSTIC. The standard sets no limit on the operators of an expression (§2023:8.8.1.2) or on
 /// the nesting of statements, so 3,000 terms are added as three are, with checking and without it, on every back end; past the compiler's documented limits
 /// (docs/manual/user-guide/limits.md) COBOL9743 names the limit. Each compile starts on a thread with the 1 MiB stack of a Windows main thread, where a compiler that recursed on its
 /// caller's stack ends the test process.

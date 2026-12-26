@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// THE LENGTH OF A RESULT WHOSE TWO SIDES DESCRIBE ITS TABLE DIFFERENTLY, EACH SIDE COMPILED ALONE (kb/Work PB9174). The result "is the content of the data item referenced by
+/// THE LENGTH OF A RESULT WHOSE TWO SIDES DESCRIBE ITS TABLE DIFFERENTLY, EACH SIDE COMPILED ALONE. The result "is the content of the data item referenced by
 /// that RETURNING phrase" (ISO §2023:14.6.5, §2014:14.6.5, §2002:14.5.5), the activated element's: of an occurs-depending item the occurrences its data-name-1 gives
 /// (§2023:13.18.38.4 GR8), and of any other item the whole. The activating element sees a prototype or an interface whose table depends on the formal parameter. The
 /// suite tests <c>pb9174_*</c> hold the pairs every reading gives one length; here each expected length is the activated element's own.

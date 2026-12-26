@@ -1158,7 +1158,7 @@ PhysicalLines.Read (line entry: terminators, tabs, --nist archive markers) → N
   → PropagateDirectiveProcessor → RefModZeroLengthDirectiveProcessor → FlagDirectiveProcessor → COBOL-WORDS / LEAP-SECOND
 ```
 
-**One mechanism selects the lines, and it runs before either replacing step** (kb/Work PB7902; determination
+**One mechanism selects the lines, and it runs before either replacing step** (determination
 D-FALSE-PATH-NOT-COMPARED). `TextManipulationRun.Render` omits the lines of every false path; what it returns
 for a library text is what the COPY statement's REPLACING phrase then compares (`Run.RenderCopybook` →
 `CopyProcessor.Replace`), and what it returns for the compilation group is what the REPLACE statements compare. Neither
@@ -1247,7 +1247,7 @@ reference formats, and the only place source comments are recognized. Its model:
   run is the last unless a POP asks for a format saved in another text or a library text leaves one saved. It settles before
   a comment-entry candidate is pinned, because a candidate is decided on text read in the right format.
 - **A PUSH or POP of SOURCE acts in a false path** (§2023:7.2.1 step 1: "SOURCE FORMAT directives in the false path shall be
-  processed to correctly interpret input lines"; kb/Work PB8340). The conversion does not ask which path a line is in, so the
+  processed to correctly interpret input lines"). The conversion does not ask which path a line is in, so the
   format's saved states are decided there alone, the SOURCE part of a PUSH ALL or POP ALL included, and the warning of an
   unsuccessful POP SOURCE is issued there. Every other directive in a false path stays unprocessed.
 
@@ -1400,7 +1400,7 @@ reference formats, and the only place source comments are recognized. Its model:
   parser as `END-SEN`). The reference format RECORDS the cut and the syntax-error listener ASKS, the same split as the areas
   below: `ReferenceFormatMap.CutAt(line)` holds, per fixed-form physical line, the text past margin R (`MarginRCut`, in
   `Frontend.Common`), and `FixedFormAreas.MarginRCutAt` composes it with the resultant-line map, so the listener
-  (`CobolErrorListener.NoteMarginRCut`, behind `IMarginRCutLocator`, which keeps `Parsing` off `Preprocessor`) asks about a
+  (`SyntaxErrorCauseNotes.NoteMarginRCut`, behind `IMarginRCutLocator`, which keeps `Parsing` off `Preprocessor`) asks about a
   token's position. The warning is reported BESIDE the error (the cause first), once per cut, in three shapes: the
   OFFENDING token ends at margin R with the cut text right behind it (the word was cut), the token BEFORE the offending one
   is the last of a cut line and the offending token stands on a later line (the statement ended early), or a line BETWEEN
@@ -1819,15 +1819,15 @@ target:
   `SingleTokenDeletion` never deletes a '('. Once the reference paren became its own token the
   integer inside `05 A(1)` or `X(3)` resynced as a level-number and the orphaned ')' reported a second, spurious
   error.
-- ⛔ **A right parenthesis that closes nothing is taken out and the source is parsed again** (kb/Work PB9222). `UnbalancedParenthesisReading` takes a right parenthesis that a pass refused, and that has no
+- ⛔ **A right parenthesis that closes nothing is taken out and the source is parsed again**. `UnbalancedParenthesisReading` takes a right parenthesis that a pass refused, and that has no
   left parenthesis since the last period, off the default channel; `ReservationGateRewriter.ParseToFixpoint` parses again and reports each such parenthesis once (COBOL2995). Recovery from the error at the
   parenthesis would lose the rest of the statement, and with it the terminators and the WHEN phrases of the statements around it.
-- ⛔ **A statement whose required scope terminator is missing is reported at its verb** (kb/Work PB9222). The arm `RequiredTerminatorMissing` of `ParseErrorDiagnoses` finds the innermost open statement whose
+- ⛔ **A statement whose required scope terminator is missing is reported at its verb**. The arm `RequiredTerminatorMissing` of `ParseErrorDiagnoses` finds the innermost open statement whose
   rule requires its END word at the fault, which is a period, a word of the statement around it, or the end of the source, and reports COBOL2996 at the verb (`DiagnosticHint.Unclosed`). It reads the
   requirement from the ATN at the fault: the statement is open there at a place where its rule cannot end (`OffendingPosition.IsUnfinished`), so a statement whose terminator stands in brackets, or one that
   the words between the parser's position and the fault have closed, is never named. It stands down where the refused token opens a statement: the fault is then in that statement. An END word written
   after the period, in the same paragraph, belongs to the statement already reported (`RecoveryLedger.ClosesAStatementReportedUnclosed`).
-- ⛔ **A PERFORM whose reserved word names no procedure is read as the inline PERFORM where that format takes the word** (kb/Work PB8562). `procedureName` offers `reservedGatedWord`, so inside a PERFORM that is
+- ⛔ **A PERFORM whose reserved word names no procedure is read as the inline PERFORM where that format takes the word**. `procedureName` offers `reservedGatedWord`, so inside a PERFORM that is
   not closed, `PERFORM LOCATION CONTINUE WHEN … END-PERFORM` and `PERFORM GOBACK END-PERFORM` parse with the word as a procedure-name and the one END-PERFORM closing the outer statement. After such a pass
   `InlinePerformReading` makes the verb a `PERFORM_INLINE`, a virtual token only the inline alternative of `performStatement` takes, and `ReservationGateRewriter.ParseToFixpoint` parses again: the outer PERFORM draws its COBOL2996.
   The grammar decides (the inline alternative takes the word and the token after it); a word the program gives to a paragraph or section stays the procedure-name, for the funnel's COBOL0901. A predicate on the
@@ -2330,7 +2330,7 @@ join the table the same way, which is the table doing its job: a tenth format is
   takes a period yields to the missing-period reading
   where a period would let the sentence or entry starting at the token follow (`01 W-X PIC X` then `05 W-Y`). The
   sentence says "expected", the parser's word: the grammar parses a superset of each format wherever a later check
-  names the departure. **The places are the compile edition's own (kb/Work PB7773):** an element that a later edition's format (or
+  names the departure. **The places are the compile edition's own:** an element that a later edition's format (or
   none: INSPECT tallying FIRST/TRAILING, refused by COBOL2269) prints at the position is not named, although the edition may
   reserve its word for another place (at 85 POINTER is STRING's word and no usage). `EditionPlace` lists those
   places, each a grammar rule and token with the construct whose window prints it, and `ResimulationWalk.TakenOnlyAt`
@@ -2339,7 +2339,7 @@ join the table the same way, which is the table doing its job: a tenth format is
   existing position, where an older edition reserves that word for another place, adds its row, and so does a construct an edition removed
   (`CLOSE … WITH LOCK`, 2023; `STOP literal`, 2002). One rule, `conditionalPhrases`, spells the phrases of every statement, so the words after a phrase's
   NOT, ON or AT are no place of a grammar rule: `ConditionalPhraseAssociation.WordsNotPrinted` leaves out those that no statement open at the
-  error prints at the edition, by the same table of formats that associates a phrase with its statement (kb/Work PB7959). **The keywords are the compile edition's own:** the parse holds a later edition's words at every edition, so `AdmittedKinds.Refusal` takes a
+  error prints at the edition, by the same table of formats that associates a phrase with its statement. **The keywords are the compile edition's own:** the parse holds a later edition's words at every edition, so `AdmittedKinds.Refusal` takes a
   `theEditionPrints` test, `EditionWordPredicates.PrintsKeyword`, and names a keyword unless a table shows a LATER
   edition introduced it (`ReservedWords.AdmitsAsKeyword`: the §2023:8.9 flags, or a §2023:8.10 row's `Introduced` edition; §2023:8.3.2.1
   1: a word not yet reserved or listed is a user-defined word) — `(1 + 2.` expects B-AND, B-OR and B-XOR from 2002 and
@@ -2718,7 +2718,7 @@ separator at its right edge (a '.' + space is the separator period, a ','/';' + 
 and 3). Of a run of periods the LAST is the separator period and every one before it a picture symbol, whatever the
 run's length (`PIC 9...` is the picture `9..`, legal under DECIMAL-POINT IS COMMA); the token rule takes a '.' only
 together with the character after it, so the last one lies inside the match or just past it by the run's parity, and the
-action reads both cases alike (kb/Work PB8166). No later stage trims the string again: a ';' no space follows
+action reads both cases alike. No later stage trims the string again: a ';' no space follows
 (`PIC 99;.`) is a character of it, refused as no picture symbol. After the trims the token ends in ',' or '.' in exactly two situations: the separator period follows it
 (legal — NIST NC125A's `PIC 9,9,…,9,.`), or a separator comma/semicolon does (`PIC 999,, USAGE …`,
 `PIC 999., VALUE …`) — the violation, for BOTH symbols. `PictureSeparatorPeriodRule` checks every `PIC_STRING`
@@ -3179,7 +3179,7 @@ context (a context-free predicate would be evaluated there with the wrong contex
 reason the owners write the rule bare: an owner-level `conditionalPhrases?` decision would reach the predicate one rule
 deep and ignore it. One consequence for error recovery: a syntax error just after an owner's fixed part now surfaces
 in the next element's rule (the empty loop exits), so a hint keyed on the statement walks up to it
-(`CobolErrorStrategy.NearestSearchBeforeWhen`).
+(`ParseErrorDiagnoses.NearestSearchBeforeWhen`).
 
 **The printed order, an edition fact the association does not read.** Each `Format` lists its phrases
 in the order it prints them (`Format.Printed`; `Phrases` is the same set, for the membership tests), and every pair prints

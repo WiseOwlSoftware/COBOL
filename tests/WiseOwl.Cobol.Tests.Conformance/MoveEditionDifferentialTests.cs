@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// COBOL-2014 keeps it archaic except QUOTE, which it makes obsolete (§2014:F.1 item 2, §2014:F.2 item 3). An ALL literal is an
 /// alphanumeric figurative constant whatever the receiver (§2014:14.9.24.3 GR7, table 18), so the digit-only ALL to an integer is
 /// among them. Each draws the archaic-or-obsolete warning COBOL0903 at 2002 and 2014, and none at 85, whose obsolete list
-/// (§1985:p.XVII-81 to p.XVII-86) does not name it (kb/Work PB7315).</para>
+/// (§1985:p.XVII-81 to p.XVII-86) does not name it.</para>
 /// </summary>
 public sealed class MoveEditionDifferentialTests
 {

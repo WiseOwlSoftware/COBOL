@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DESCRIPTION OF AN ITEM DOES NOT DEPEND ON THE EDITION THAT COMPILES IT (kb/Work PB9238), because it is compared with a description that
+/// ⛔ THE DESCRIPTION OF AN ITEM DOES NOT DEPEND ON THE EDITION THAT COMPILES IT, because it is compared with a description that
 /// another compilation wrote for another edition; the edition of the statement that asks decides which facts are compared. COBOL-2023 compares the
 /// STRONG phrase and the ALIGNED clause of two type declarations (§2023:8.5.3.1: "both have the same presence or absence of the EXTERNAL clause and
 /// the STRONG phrase", "the same ALIGNED, ..."); COBOL-2002 and COBOL-2014 do not (§2002:8.5.3, §2014:8.5.3).

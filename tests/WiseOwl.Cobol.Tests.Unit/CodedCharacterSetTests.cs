@@ -53,7 +53,7 @@ public sealed class CodedCharacterSetTests
         }
     }
 
-    /// <summary>The extent of each identity collating sequence (kb/Work PB7655): STANDARD-1 / STANDARD-2 collate "by the
+    /// <summary>The extent of each identity collating sequence: STANDARD-1 / STANDARD-2 collate "by the
     /// order in which characters appear in ISO/IEC 646" (§2002:12.2.6.3 GR7c, §2023:12.3.7.4 GR7c), 128 positions, and so
     /// does the ASCII code-name; NATIVE and UCS-4 have the 65,536 code units. A bounded sequence's HIGH-VALUE is the character
     /// at its last position (§2002:12.2.6.3 GR8, U+007F); the others keep the native U+FFFF. CHAR's domain is the count

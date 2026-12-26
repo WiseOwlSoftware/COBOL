@@ -68,6 +68,6 @@ public sealed class CarrierClosedTests
         Assert.Equal(CarrierKind.ObjectReference, a.Kind);
         Assert.Equal(a, Carrier.ObjectReference(new ClrTypeName("MYCLASS")));
         Assert.NotEqual(a, Carrier.ObjectReference(new ClrTypeName("OTHER")));
-        Assert.Equal(a.KeyText, Carrier.ObjectReference(new ClrTypeName("OTHER")).KeyText);   // the class is keyed by its externalized name, never by its emitted type (kb/Work PB9742)
+        Assert.Equal(a.KeyText, Carrier.ObjectReference(new ClrTypeName("OTHER")).KeyText);   // the class is keyed by its externalized name, never by its emitted type
     }
 }

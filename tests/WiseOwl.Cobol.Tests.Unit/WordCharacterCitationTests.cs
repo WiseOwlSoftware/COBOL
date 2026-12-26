@@ -6,8 +6,8 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>The citation the word-character screen records beside its refusal is the COBOL-word rule of the edition in force
-/// (kb/Work PB7726). No channel prints the field, so it is read here, at the sink.</summary>
+/// <summary>The citation the word-character screen records beside its refusal is the COBOL-word rule of the edition in force.
+/// No channel prints the field, so it is read here, at the sink.</summary>
 public sealed class WordCharacterCitationTests
 {
     [Theory]

@@ -97,7 +97,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         "       CONFIGURATION SECTION.",
         "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS ALPHA-A.",
         "       SPECIAL-NAMES.",
-        // §2023:12.3.7.2's sequence, which §2023:5.2.1 binds (kb/Work PB7482).
+        // §2023:12.3.7.2's sequence, which §2023:5.2.1 binds.
         "           ALPHABET ALPHA-A IS NATIVE",
         "           ALPHABET NAT-A FOR NATIONAL IS UTF-16",
         "           CLASS HEXDIG IS \"0\" THRU \"9\" \"A\" THRU \"F\"",

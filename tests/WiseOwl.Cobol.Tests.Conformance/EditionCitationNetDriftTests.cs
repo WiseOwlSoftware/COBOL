@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// the edition in force, and at COBOL-85 no later edition.</summary>
 public sealed class EditionCitationNetDriftTests
 {
-    /// <summary>The 2023 arm reports a message whose clauses the code's descriptor does not name (kb/Work PB9337), and takes a clause for its
+    /// <summary>The 2023 arm reports a message whose clauses the code's descriptor does not name, and takes a clause for its
     /// subdivisions: COBOL0710 records §2023:14.9.18.3 and not §2023:14.9.4.3, and COBOL1627 records §2023:15 for the rules of every
     /// function. §2023:1 is no clause above §2023:14.9.18.3.</summary>
     [Theory]
@@ -75,7 +75,7 @@ public sealed class EditionCitationNetDriftTests
         Assert.EndsWith(cite, line.ToString().TrimEnd(), StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ TWO METHODS OF ONE NAME ARE WHAT EACH EDITION'S TEXT MAKES OF THEM (kb/Work PB7671). COBOL-2002 distinguishes methods by
+    /// <summary>⛔ TWO METHODS OF ONE NAME ARE WHAT EACH EDITION'S TEXT MAKES OF THEM. COBOL-2002 distinguishes methods by
     /// name alone, so a second definition breaks its scope rule: §2002:8.4.5.4 p2, "The methods declared in a class definition shall
     /// have unique method-names within that class definition", and p3, the same of an interface definition; it is no declined
     /// feature there. COBOL-2014 and COBOL-2023 ask unique method resolution signatures (§2014:8.4.5.4, §2023:8.4.6.5) and make
@@ -96,7 +96,7 @@ public sealed class EditionCitationNetDriftTests
         if (edition == "2002") Assert.DoesNotContain("Annex", line.Message, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ A RULE THE EDITION PRINTS UNDER ITS OWN NUMBER IS CITED THERE (kb/Work PB7672). Each quotation checked with
+    /// <summary>⛔ A RULE THE EDITION PRINTS UNDER ITS OWN NUMBER IS CITED THERE. Each quotation checked with
     /// <c>cite.py --check</c> in its edition: a BY VALUE argument of a user-defined function, "argument-1 shall be of class numeric,
     /// object, or pointer" (§2002:8.4.2.2.2 SR8, §2014:8.4.2.2.2 SR10, §2023:8.4.3.2.3 SR10); an address-identifier as a receiver, "This
     /// identifier format shall not be specified as a receiving operand" (data-address §2002:8.4.2.11.2 SR5, §2014:8.4.2.11.2 SR6,
@@ -105,11 +105,11 @@ public sealed class EditionCitationNetDriftTests
     /// MODE clause, "the LOCK MODE clause shall be specified in the file control entry for file-name-1" (§2002:14.8.26.2 SR6,
     /// §2014:14.9.26.2 SR6, §2023:14.9.27.3 SR8); and an INHERITS name no REPOSITORY entry declares, "Class-name-2 shall be the name of a
     /// class specified in the REPOSITORY paragraph of this source element" (§2002:11.2.2 SR2, §2014:11.3.2 SR2, §2023:11.3.3 SR2);
-    /// and the general format of a migration-flagging directive (kb/Work PB7766); and "National literals may be continued only with a
-    /// floating literal continuation indicator" (§2002:6.2.4 p6, §2014:6.3.4 p6, §2023:6.3.5 p5; kb/Work PB7780); and READ PREVIOUS
-    /// of a line-delimited file, a rule of COBOL-2023 and before it this implementation's limit (kb/Work PB7783); and the literal-1 of
-    /// WRITE FILE and of REWRITE FILE, "shall not be a figurative constant", each statement's own rule (kb/Work PB8400); and, of the messages that cited no rule of their edition
-    /// (kb/Work PB9336), the first entry of a report that is not at level 1, a WRITE FILE or REWRITE FILE without its FROM phrase, a date and
+    /// and the general format of a migration-flagging directive; and "National literals may be continued only with a
+    /// floating literal continuation indicator" (§2002:6.2.4 p6, §2014:6.3.4 p6, §2023:6.3.5 p5); and READ PREVIOUS
+    /// of a line-delimited file, a rule of COBOL-2023 and before it this implementation's limit; and the literal-1 of
+    /// WRITE FILE and of REWRITE FILE, "shall not be a figurative constant", each statement's own rule; and, of the messages that cited no rule of their edition,
+    /// the first entry of a report that is not at level 1, a WRITE FILE or REWRITE FILE without its FROM phrase, a date and
     /// time format that is no literal, a COPY statement whose library text or library is not there or that copies itself, and a SUM clause that
     /// adds the counter of a higher control level.</summary>
     [Theory]
@@ -180,7 +180,7 @@ public sealed class EditionCitationNetDriftTests
         if (edition != "2002") Assert.DoesNotContain("§2002", line.Message, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ AT 2002 AND 2014 A MESSAGE CITES NO LATER EDITION AT ALL (kb/Work PB7540; P2.3a's "never half in one edition's
+    /// <summary>⛔ AT 2002 AND 2014 A MESSAGE CITES NO LATER EDITION AT ALL (P2.3a's "never half in one edition's
     /// numbers"): its own edition's citation beside a later one is an offence, and so is a later one alone. An edition gate and a
     /// code with a recorded reason are not.</summary>
     [Theory]

@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// An exception that crosses from one COMPILATION to another (kb/Work PB9154): every module here is compiled alone, so what the element of one module owes to
+/// An exception that crosses from one COMPILATION to another: every module here is compiled alone, so what the element of one module owes to
 /// the element of another cannot be read from the group that is compiled. A conformance case is one compilation group and cannot show it.
 /// <list type="bullet">
 /// <item>§2014:14.6.12.1.4, the EXIT and GOBACK rule 3 (§2002:14.5.12.1.4, §2023:14.6.13.1.5): "Otherwise, if a PROPAGATE ON directive is in effect for the activating

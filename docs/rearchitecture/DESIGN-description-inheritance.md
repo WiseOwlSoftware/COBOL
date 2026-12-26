@@ -474,7 +474,7 @@ means a behavior test of this design catches it. "Not affected" means the design
 | PB8190 | The type comparison read no OCCURS | Not affected: the comparison walks structure. The rule set makes the question visible, no more |
 | PB7957 | The external record's key was the type-name, not the declaration | Not affected |
 | PB7899, PB8180 | Initial values and storage form in lowering and the storage pass | Not affected |
-| PB7914, PB7991, PB8191, PB8125, PB7893, PB8221, PB7938, PB884, PB831 | Comparison of dynamic tables, a table VALUE bound, locale identity, OCCURS outside the type, a citation, the report VALUE format, an undefined type-name, a report entry bound more than once, the length of ALL literal | Not affected |
+| PB7914, PB831 | Comparison of dynamic tables, a table VALUE bound, locale identity, OCCURS outside the type, a citation, the report VALUE format, an undefined type-name, a report entry bound more than once, the length of ALL literal | Not affected |
 
 Totals over the 27 notes in the table: 12 made impossible (counting PB1300 and PB7895 once each, for the half the
 design covers), 0 caught only at build, 0 caught only by a test, 15 not affected. The build check of §4.2 covers the next
@@ -571,7 +571,7 @@ What it is: `DataItem` keeps its mutable fields and the passes keep their order.
 (`AsWritten`, `Composed`, `Described`) that exposes only the fields valid in its phase. The copier iterates
 `DataClauseKind` through the exhaustive switches of §4.2, and the attributes go.
 
-What it gives: a new clause is one compiler-checked change (the same as §4.2). The copier class (PB522, PB888) is
+What it gives: a new clause is one compiler-checked change (the same as §4.2). The copier class is
 closed. A pass cannot read `Pic` before the usage walk through its view.
 
 What it does not give:
@@ -579,13 +579,13 @@ What it does not give:
 - A view over a mutable object is a promise, not a fact. Any code that holds the `DataItem` reads the field. Making
   the fields private to force the views touches the same readers the recommendation touches.
 - `Pic` is still analyzed with the written usage and then brought up to date by three functions that must do what the
-  analysis would have done. PB7929, PB570, PB819, PB1312 and PB8433 come from that.
+  analysis would have done. PB7929, PB1312 and PB8433 come from that.
 - The completion ahead of the pipeline stays, with its snapshot table and the walks that skip what was completed.
 - The walks must still give the same result over their own output (a GLOBAL declaration copied in a contained
   program).
 - Each rule still decides for itself whether a copy reports.
 
-Against the twelve defects of §5 it covers two (PB522, PB888). It costs about a third of the full plan.
+Against the twelve defects of §5 it covers two. It costs about a third of the full plan.
 
 The recommendation is the full plan through step 4, because the cause of most of the twelve is the field with two
 meanings, and only a second type removes that. If the owner wants the cheapest change that stops the next forgotten
@@ -619,8 +619,8 @@ compiler-checked clause list, and they are the alternative of §7 in substance.
 
 **Where the defect class ends: after 4b.** The four clause families with the most defects are then computed once.
 
-**Where to stop if the rest does not pay: after 4b.** Step 5 is then judged per family. 5a and 5c carry real defects
-(PB7928, PB7927). 5b and 5d are tidying: do them only if a defect appears there, or when the last use of the copier
+**Where to stop if the rest does not pay: after 4b.** Step 5 is then judged per family. 5a and 5c carry real defects.
+5b and 5d are tidying: do them only if a defect appears there, or when the last use of the copier
 is worth deleting. Step 6 is worth doing when the next field is added to the repository record.
 
 Total through 4b: about 6,000 to 7,000 changed lines. Through 6: about 10,000. The line count of the subsystem stays
@@ -659,7 +659,7 @@ about the same; what changes is the kind of code.
 - The 2002 and 1985 texts were checked only for the rules cited in §2. The SAME AS and TYPE exclusion lists of 2002
   and 2014 are in §4.6.
 - The reader counts of §3 come from text search, not from the compiler's symbol table.
-- Of the notes in §5, PB819, PB836, PB3682, PB570, PB522, PB884 and PB831 were read by their title and summary only.
+- Of the notes in §5, PB884 and PB831 were read by their title and summary only.
 - No test suite and no whole-solution build was run. The probes are small programs on the pinned compiler, C# back
   end only.
 - The sizes of §8 are estimates from the reference counts of §3.

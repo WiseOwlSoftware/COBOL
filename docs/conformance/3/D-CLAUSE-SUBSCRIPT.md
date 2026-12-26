@@ -1,7 +1,7 @@
 
 - **D-CLAUSE-SUBSCRIPT — a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at
   COBOL-2002, COBOL-2014 and COBOL-2023; a subscript on an operand a statement references is evaluated at that statement, a
-  record key's is an integer literal (§2002:5.1.3, §2023:5.2.4, PB6984, PB7510, PB7522)**: §2002:5.1.3 lists, as an operand, "a) User-defined word, including qualification and subscription if
+  record key's is an integer literal (§2002:5.1.3, §2023:5.2.4, kb/Work PB6984)**: §2002:5.1.3 lists, as an operand, "a) User-defined word, including qualification and subscription if
   needed", §2023:5.2.4 reads "User-defined word, including qualification and subscripting if needed", and §2014:E.2 item 25 states
   the default outright: "wherever data-name-n appears in a general format, it may be subscripted, qualified, or both", restricted
   only where "Syntax rules have been added to specific syntactic structures". A table element reference shall be subscripted
@@ -32,7 +32,7 @@
     (§2014:13.18.43.2 SR5, §2023:13.18.43.3 SR6) admit it, no rule of either clause refusing a subscript. The other clauses above
     refuse it: COBOL-2014 by "shall not be subscripted" (§2014:13.18.16.2 SR3, §2014:12.4.4.11.2 SR1), COBOL-2023 by "shall not be
     subject to any OCCURS clauses" (§2023:13.18.16.3 SR3, §2023:12.4.5.12.3 SR1) (COBOL2024, COBOL1699).
-  - COBOL-2002, COBOL-2014 and COBOL-2023: SELECT WHEN (kb/Work PB8210). Its operand is condition-name-1, a user-defined word like
+  - COBOL-2002, COBOL-2014 and COBOL-2023: SELECT WHEN. Its operand is condition-name-1, a user-defined word like
     data-name-n, and no rule of the clause refuses a qualifier or a subscript (§2002:13.16.49.2, §2014:13.18.51.2, §2023:13.18.51.3); a
     condition-name whose conditional variable is a table element shall be subscripted (§2002:8.4.1.2.2 SR5, §2014:8.4.1.2.2 SR5,
     §2023:8.4.2.3.3 SR5).
@@ -43,7 +43,7 @@
   identifier" (§2002:14.5.4 p2), so where the clause's own rules say when its item is referenced, a subscript of any form is
   evaluated then. §2014:E.2 item 25 confirms that COBOL-2002 admitted such subscripts: "Sufficient rules were not introduced at
   that time to prohibit subscripting, qualification, or both when this would lead to undesirable run time semantics."
-  - FILE STATUS and RELATIVE KEY (COBOL-2002): **any subscript form, evaluated at each input-output statement** (kb/Work PB7510).
+  - FILE STATUS and RELATIVE KEY (COBOL-2002): **any subscript form, evaluated at each input-output statement**.
     "the data item referenced by data-name-1 is updated ... when the I-O status associated with that file connector is updated as a
     result of an input-output statement" (§2002:12.3.4.7.3 GR1), and "The relative key data item associated with the execution of
     an input-output statement is the data item referenced by data-name-1" (§2002:12.3.4.13.3 GR2). So each statement stores its
@@ -62,31 +62,31 @@
     compiled lets the compiler do.
     An integer constant-name is that literal in this bullet and the next, "Constant-name-1 may be used anywhere that a format
     specifies a literal of the class and category of constant-name-1" (§2002:13.9.2 SR2, §2014:13.10.2 SR2, §2023:13.10.3 SR2), and so it
-    is as the leftmost-position or length of a reference-modified CONTROL operand (kb/Work PB8211).
+    is as the leftmost-position or length of a reference-modified CONTROL operand.
   - SELECT WHEN (COBOL-2002, 2014 and 2023): **each subscript is an integer literal** (COBOL7354). The conditional variables of a file's
     condition-names shall be "defined at the same position in the record" (§2002:13.16.49.2 SR4, §2014:13.18.51.2 SR4,
     §2023:13.18.51.3 SR4), and an element that an item selects at execution has no such position.
-  - ASSIGN USING (COBOL-2002, 2014 and 2023): **any subscript form, evaluated at each OPEN, SORT or MERGE** (kb/Work PB7522). The
+  - ASSIGN USING (COBOL-2002, 2014 and 2023): **any subscript form, evaluated at each OPEN, SORT or MERGE**. The
     file connector "is associated with a physical file identified by the content of the data item referenced by data-name-1 in the
     runtime element that executes the OPEN, SORT, or MERGE statement" (§2002:12.3.4.3 GR3b, §2014:12.4.4.3 GR3b, §2023:12.4.5.3 GR3b).
   - RECORD VARYING DEPENDING ON (COBOL-2002, 2014 and 2023): **any subscript form, evaluated at each statement that reads or sets the
-    record length** (kb/Work PB7522): "During the execution of a RELEASE, REWRITE, or WRITE statement, the number of bytes in the record
+    record length**: "During the execution of a RELEASE, REWRITE, or WRITE statement, the number of bytes in the record
     is determined ... by the content of the data item referenced by data-name-1", and "after the successful execution of a READ or
     RETURN statement for the file, the contents of the data item referenced by data-name-1 will indicate the number of bytes in the
     record just read" (§2002:13.16.41.3 GR13a and GR15, §2014:13.18.43.3, §2023:13.18.43.4).
-  - PADDING CHARACTER (COBOL-2002): **any subscript form** (kb/Work PB7522): the item's value "at the time the OPEN statement that
+  - PADDING CHARACTER (COBOL-2002): **any subscript form**: the item's value "at the time the OPEN statement that
     creates the file is executed, is used as the value of the padding character" (§2002:12.3.4.10.3 GR3). WiseOwl COBOL's devices
     take no padding character (GR2, section 3.6), so the item is never read.
-  - SAME AS (COBOL-2002): **any subscript form, never evaluated** (kb/Work PB7522): the clause has the effect "as though the data
+  - SAME AS (COBOL-2002): **any subscript form, never evaluated**: the clause has the effect "as though the data
     description identified by data-name-1 had been coded in place of the SAME AS clause" (§2002:13.16.47.3 GR1), every occurrence of a
     table element has the one description, so the subscript is screened as a subscript (§2002:8.4.1.2.2) and its value is not read.
-  - LINAGE (COBOL-2002): **any subscript form, evaluated only where the operand is read** (kb/Work PB7522): "at the completion of an
+  - LINAGE (COBOL-2002): **any subscript form, evaluated only where the operand is read**: "at the completion of an
     OPEN statement with the OUTPUT phrase", during a WRITE ADVANCING PAGE and during a WRITE that causes page overflow (§2002:13.16.32.3
     GR6b). The statement passes the runtime a delegate that reads the four operands, and the runtime calls it only at those three times
     (`FileRegistrationEmitter.LinageArg`, `LinageControl`), so an OPEN INPUT or a WRITE that stays on the page identifies no element and
     raises no EC-BOUND-SUBSCRIPT.
   - CONTROL and its TYPE and RESET twins (COBOL-2002): **any subscript form, identified once by each GENERATE and TERMINATE, as its
-    first act** (kb/Work PB7522). "Subsequent executions of any GENERATE statement for that report automatically test the current value
+    first act**. "Subsequent executions of any GENERATE statement for that report automatically test the current value
     of each control data item" (§2002:13.16.15.3 GR3), the GR4a swap restores "the control data items" after the footings, and TERMINATE
     restores them to "the values they had at the start of execution of the TERMINATE statement" (§2002:14.8.42.3 GR3d): the save, the
     test, the swap and the restore address one data item, so a declarative that changes the subscript between them does not move the
@@ -96,7 +96,7 @@
     same written words (§2002:13.16.55.2 SR10; `ReportControlRef.Subscript`). Across GENERATEs with different subscript values the prior
     control saved from one element is compared with another: that is GR3's literal reading, and no rule says otherwise.
   - OCCURS DEPENDING ON (COBOL-2002, the data division's Format 2 and the report writer's Format 3): **any subscript form, read at
-    each reference to the table** (kb/Work PB7522): "At the time the subject of entry is referenced or any data item subordinate or
+    each reference to the table**: "At the time the subject of entry is referenced or any data item subordinate or
     superordinate to the subject of entry is referenced, the value of the data item referenced by data-name-1 shall fall within the
     bounds" (§2002:13.16.36.3 GR7), and a report entry's count is "evaluated just before the processing for the first LINE clause of
     the report group" (GR13). The object's place reads the subscript wherever the count is read (`OccursSpec.DependingOccurrence`,
@@ -108,7 +108,7 @@
     into a storage cell (a BY REFERENCE argument, an ADDRESS OF target, a BASED record). So the procedure phase reads each run-time
     subscript again over the settled storage, with the statement site as its materializer (`ClauseOccurrenceBinder.BindClauseOccurrences`,
     `ClauseOccurrence.Rebind`); a form the data phase cannot read at all waits for that read (`ClauseOccurrence.Pending`).
-  - **Every subscript form, on every clause above and on FILE STATUS and RELATIVE KEY** (kb/Work PB7522): a subscript is an arithmetic
+  - **Every subscript form, on every clause above and on FILE STATUS and RELATIVE KEY**: a subscript is an arithmetic
     expression (§2002:8.4.1.2.1) and "the subscript is the result of the evaluation of arithmetic-expression-1" (§2002:8.4.1.2.3 GR1b),
     so a function, a division or a power is evaluated where the clause identifies its operand, each time. Such a subscript binds into
     the §2023:15.4 temporary through the one expression binder; its steps (the temporary's store and any activation) are kept beside the
@@ -118,7 +118,7 @@
     (`FileOperandResolution.ScreenEvaluatedClauseOccurrences`), a GENERATE or TERMINATE of the report, and a reference under or over the
     occurs-depending table (`ReferenceResolver`, `DataNameOccurrences.EvaluatedOdoItems`). An exception condition the evaluation raises is raised
     in that statement. A contained program's reference to a GLOBAL file or table evaluates the subscript in the member of the program that
-    declares the clause, called on that program's instance (`GlobalClauseOccurrences`, kb/Work PB7670).
+    declares the clause, called on that program's instance (`GlobalClauseOccurrences`).
   Code sites: `SubscriptedClauseOperand` (one row per operand, one cell per edition, each citing its rule), `DataNameOperands.ScreenDataNameShape`,
   `DataNameOperands.ClauseDataNameSubscripted`, `DataNameOccurrences.ResolveClauseOccurrence` (the positions of a subscript of any form,
   `ClauseOccurrence`; `FileModel.AssignUsingOccurrence`, `VaryingDependingOccurrence`, `PaddingCharacterSpec.Occurrence`,

@@ -66,7 +66,7 @@ A cell is *green* when the actual outcome equals `f(case, V)`.
   an edition-band code (a strict removal error can end the compile before the sequence check runs), and the INV-1-strong golden run asserts it when its edition is one of them.
   The rows today are NC108M, NC174A, NC254A and NC401M at 2014 and 2023 (COBOL2987): they write the switch entry first,
   as §1985:VI.4.5.2 and §2002:12.2.6.1 print it, where §2014:12.3.6.1 and §2023:12.3.7.2 print it after CLASS,
-  ALPHABET and CURRENCY SIGN (kb/Work PB7482). (Owner's rule: "the ones
+  ALPHABET and CURRENCY SIGN. (Owner's rule: "the ones
   that do not [work later] must have been deprecated by that later version for the failure to be correct.")
   > **Why class (b) matters:** a program using a word newly reserved in 2023 (Row 32 —
   > B-SHIFT-*, COMMIT, RECEIVE, SEND, XOR, …) as a user-defined name must compile pre-2023 and be **rejected at 2023**;
@@ -306,7 +306,7 @@ the edition in force has no such rule, the message cites the edition where the r
 
 - **One decider.** `EditionInfo.Cite(y1985, later, y2002, y2014)` (`src/WiseOwl.Cobol.Editions/EditionInfo.cs`) is the one choice
   of a citation, or of the words a message quotes, by edition: `y1985` at COBOL-85, `y2002` at COBOL-2002, `y2014` at COBOL-2014 and
-  `later` at COBOL-2023. EVERY ARM IS REQUIRED (kb/Work PB6488): `Cite`, `CiteRule`, `CiteByChain`, `CiteRuleByChain` and the
+  `later` at COBOL-2023. EVERY ARM IS REQUIRED: `Cite`, `CiteRule`, `CiteByChain`, `CiteRuleByChain` and the
   `y2014` of `CiteFrom2002`/`CiteRuleFrom2002` have no default, so a call that leaves an edition out does not compile. Clause numbers
   move between editions (a statement is §2002:14.8.n and §2014:14.9.n; a syntax-rule list is subclause .2 in 2002 and 2014 and .3 in
   2023; a rule's ordinal moves when an edition adds one before it), so a 2023 clause never stands for the 2002 or 2014 one by default.
@@ -317,7 +317,7 @@ the edition in force has no such rule, the message cites the edition where the r
   sentence whose words every later edition shares and whose citation is chosen inside it (`FormatSequenceRule`) is chosen with
   `EditionInfo.Choose`, which is a choice of words, not of a citation. A text two editions share is written once at a site (a local
   or constant passed twice) where the site's shape allows.
-- **A rule every edition prints in the same words** (kb/Work PB7540). A message that names a 2023 rule needs no arm for an edition
+- **A rule every edition prints in the same words**. A message that names a 2023 rule needs no arm for an edition
   that prints that rule in the same words: every diagnostic record is made through `EditionInfo.CitingInForce` (the algorithm is `IsoCitations.Restate`, which the run time shares; callers: the binder's
   `EditionContext.Record`, the front end's `DiagnosticBag`), which at COBOL-2002 and COBOL-2014 rewrites each §2023 citation of the
   message to that edition's. The map is generated (`RuleChains.Iso.g.cs`, by `scripts/spec/iso_rule_chains.py --write` from the three
@@ -326,7 +326,7 @@ the edition in force has no such rule, the message cites the edition where the r
   message any of whose 2023 citations has no counterpart, or that numbers anything else in 2023's terms (a bare `SR3`, a Format or
   Table number, an annex item), is left whole, so it is never half in one edition's numbers. Such a message chooses its words with
   `Cite` at its site (below), and the conformance suite's citation net (`EditionCitationNet`, below) refuses it at 2002 and 2014.
-- **An edition with no such rule** (kb/Work PB6488, PB7495). A message never cites a clause the edition in force does not have, and
+- **An edition with no such rule**. A message never cites a clause the edition in force does not have, and
   never another edition's clause in its place. (a) The construct is absent from the edition: its edition gate refuses it, citing the
   edition that introduces it (`citation2002` or `citation2014` of the construct row, `ConstructDialectStatus.CitationAt`), and a
   message that also speaks there cites the introducing edition's rule (`CiteRuleFrom2002`, `CiteRuleFrom2014`, below). (b) One of
@@ -401,7 +401,7 @@ the edition in force has no such rule, the message cites the edition where the r
   standard or its 1989 amendment fails, unless it is
   an edition gate (its words include "(targeting COBOL-85)", which a rule of a construct COBOL-2002 introduced that still fires
   at 85 says too) or its code's descriptors record `No1985Rule`. It is a plain rule with no allowance list.
-- **The net at every edition** (kb/Work PB9336). A diagnostic of a refusal cites a rule of the edition in force, in the edition form
+- **The net at every edition**. A diagnostic of a refusal cites a rule of the edition in force, in the edition form
   (`§1985:` or `§1989:` at 85, `§<edition>:` from 2002 on), or it fails: one that cites no rule is as much an offence as one that
   cites another edition's. An edition gate and, at 85, a code with `No1985Rule` pass, and so does a code with a reason in
   `edition-citation-sweep.json`: `recorded`, per edition, where the message rightly names another edition (the communication section at 2014
@@ -443,7 +443,7 @@ the edition in force has no such rule, the message cites the edition where the r
   running: a program class compiled for an edition before COBOL-2023 says so (`ICobolProgram.Edition`), and each activation frame
   installs it (`ActivationContext.Edition`, read as `ExceptionState.Edition`). At COBOL-2002 and COBOL-2014 the constructors of the three
   exceptions a program can end with (`CobolFatalException`, `CobolImplementorFatalException`, `CobolCallException`) restate their message in that
-  edition's numbers (kb/Work PB7733), by the compiler's algorithm (`IsoCitations.Restate`, all or nothing) over a table of the run time's
+  edition's numbers, by the compiler's algorithm (`IsoCitations.Restate`, all or nothing) over a table of the run time's
   own: `IsoCitations.g.cs`, which `scripts/spec/iso_rule_chains.py --write` fills with every 2023 rule a text of `src/WiseOwl.Cobol.Runtime` or
   `src/WiseOwl.Cobol.Lowering` cites. A counterpart is derived where the words are the same and stated in
   `scripts/spec/run-time-citation-arms.json`, read by hand, where they differ (null where the edition has no such rule). `--check` (a step of
@@ -534,14 +534,14 @@ refused at every edition (COBOL7240).
 Core/CobolData.g4:106; 0902) · VALUE OF (:118; 0902) · DATA RECORDS FD+SD (:111; **0873** — the DataBinder.cs:322
 SD gate MIGRATES into the validator, one enforcement site; Table 7 row 7.1's recorded follow-up) · MEMORY SIZE,
 SEGMENT-LIMIT (the modelled `memorySizeClause` / `segmentLimitClause`, CobolParserCore.g4; 0902) ·
-WITH DEBUGGING MODE (the modelled `debuggingModeClause`; NOT a 2002 removal — the Nucleus's switch at 85 with no warning (§1985:VI.7.1 p1; kb/Work PB7315), obsolete at 2002 with 0903 (§2002:G.2 item 2), removed 2014,
+WITH DEBUGGING MODE (the modelled `debuggingModeClause`; NOT a 2002 removal — the Nucleus's switch at 85 with no warning (§1985:VI.7.1 p1), obsolete at 2002 with 0903 (§2002:G.2 item 2), removed 2014,
 owner decision kb/Work R61, row `debugging-mode-removed-2014`) · MULTIPLE FILE [TAPE] (CobolIO.g4:170; 0902) · the five identification comment
 paragraphs AUTHOR/INSTALLATION/DATE-WRITTEN/DATE-COMPILED/SECURITY (0902) · REMARKS (0902 at EVERY
 edition, row `remarks-removed-85`: §1985:VI.3.2.1.1 prints no REMARKS paragraph) · STOP literal (CobolControlFlow.g4:222;
 0902) · OPEN REVERSED (CobolIO.g4:193; 0902).
 2014→2023 removals — `Removed` ≥2023: CLOSE WITH LOCK (CobolIO.g4:214; 0902; VCR row 7) · EXIT METHOD / EXIT
 FUNCTION (CobolControlFlow.g4:213; ALSO introduction-gated 0900 <2002; VCR rows 5/6).
-Archaic flags — 0903 warnings worded "archaic" from each row's `archaicIn` (kb/Work PB7451): EXIT PROGRAM @≥2023 (VCR 89) ·
+Archaic flags — 0903 warnings worded "archaic" from each row's `archaicIn`: EXIT PROGRAM @≥2023 (VCR 89) ·
 NEXT SENTENCE @≥2002 (§2002:G.1 item 3; VCR 90) · the other 2002/2014 archaic elements (§2002:G.1 items 1, 2, 4, 5). The
 85-obsolete warnings are the rows with `obsoleteIn` 85 (§1985:p.XVII-81 Appendix C).
 Binder migrations — `Error`→`Removed` at: AlterSwitches 0810/0811, Call 0882; VERIFY each site still BINDS the

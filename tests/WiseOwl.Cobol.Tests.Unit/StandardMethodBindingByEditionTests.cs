@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE STANDARD CLASS BASE'S NEW AND FACTORYOBJECT, INVOKED THROUGH A UNIVERSAL OBJECT REFERENCE, ARE RESOLVED BY THE EDITION OF
-/// THE ELEMENT THAT CONTAINS THE INVOKE (kb/Work PB7676). COBOL-2002 binds a method by its name alone: "if a method with the
+/// THE ELEMENT THAT CONTAINS THE INVOKE. COBOL-2002 binds a method by its name alone: "if a method with the
 /// method-name specified in the invocation is defined in the class of the object, that method is bound" (§2002:9.3.5 GRL2.1), and
 /// §2002:14.8.22.3 GR7b sets EC-OO-METHOD only when "the method is not found"; a pairing that breaks the §2002:14.7 conformance is
 /// GR7c's EC-OO-UNIVERSAL "if checking for it is enabled". From COBOL-2014 a method is bound only when the invocation matches it
@@ -175,7 +175,7 @@ public sealed class StandardMethodBindingByEditionTests
         protected internal override Type? __InstanceClassType => typeof(CbThing);
     }
 
-    /// <summary>kb/Work PB8203. The message names what the source holds: the declared class-name, and the method-name as the INVOKE writes it or as identifier-2 holds it
+    /// <summary>The message names what the source holds: the declared class-name, and the method-name as the INVOKE writes it or as identifier-2 holds it
     /// (§2023:14.9.23.4 GR2a) without its padding; never the generated type or the folded dispatch key.</summary>
     [Fact]
     public void TheMessageOfAMissingMethod_NamesTheClassAndTheMethodAsWritten() => Checked(2023, universal: true, method: true, () =>

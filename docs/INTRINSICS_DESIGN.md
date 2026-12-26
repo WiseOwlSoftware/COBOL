@@ -195,7 +195,7 @@ ACCEPT/DISPLAY SYSTEM SOURCES — WiseOwl.Cobol.Runtime.CobolSystem with an inje
      public static string TimeHHMMSScc()=> Clock.Now.ToString("HHmmss") + Cs(Clock.Now);
      public static long DayOfWeek()     => ((long)Clock.Now.DayOfWeek + 6) % 7 + 1;  // 1=Mon..7=Sun
      /* DAY (yyDDD), DateYYYYMMDD, DayYYYYDDD likewise */ }
-  // ACCEPT X FROM DATE  → X = CobolString.Store(CobolSystem.DateYYMMDD(), width)  (or numeric Store if X is numeric)
+  // ACCEPT X FROM DATE  → X = CobolString.Store(<image of AcceptSource.Date()>, width)  (or numeric Store if X is numeric)
   // DISPLAY A B UPON SYSERR → System.Console.Error.WriteLine(imageA + imageB)
 
 THE RECIPE TABLE. How each of the 94 functions is lowered is one table, `Lowering/Emit/FunctionRecipes.cs`: a total switch from

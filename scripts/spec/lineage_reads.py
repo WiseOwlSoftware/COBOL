@@ -61,7 +61,7 @@ its rule needs (`Witnesses.own_problems`, which reads no target); and every row'
 reference format the edition defines (`format_problem`, kb/Work PB5754: before 2002 a free-form case witnesses nothing).
 Every stored OWN verdict of a rule whose tracked read decides `own-verdict-from-pointer` is held to the same test of its
 own `test-ref`, whatever its notes say, and one whose notes name its read (`OWN_SOURCE`) to that read's standing as well
-(`own_stored_errors`); it may also rest on a host test that names the edition or on a derivation of its own (kb/Work PB7883). A later change that narrows a witness's band, moves
+(`own_stored_errors`); it may also rest on a host test that names the edition or on a derivation of its own. A later change that narrows a witness's band, moves
 it, or rewrites a read, turns it red, naming the row and the case; a KEPT row with no witness of its own is a GAP. (A flag the screen raises AFTER a record is stored is the screen's change, listed as owed by
 lineage_screen.py --check, never red.)
 """
@@ -962,7 +962,7 @@ class Witnesses:
         its grant, so it is reported only when no reference of the row is accepted there (a stored own verdict cites
         both). `host` is an own verdict's test of a host test (`host_test_runs_at`): a test method that names the edition
         among those it compiles or runs at witnesses there as a suite case does, and one that names none adds nothing and
-        takes nothing from another witness (kb/Work PB7883). Without `host` (a KEPT row with no verdict of its own,
+        takes nothing from another witness. Without `host` (a KEPT row with no verdict of its own,
         which rests on another edition's) only a suite case witnesses. Empty when every one witnesses."""
         sp, out = ed.spelling, []
         refs = list(refs)
@@ -1008,7 +1008,7 @@ def host_test_runs_at(ref: str, ed: Edition, schema: inventory_schema.Schema, re
     """Does the host test `ref` names (`<form>:<Class>.<Method>`) run at `ed`: is the edition's year or spelling an argument of
     an `[InlineData]` row of the method, or a part of the method's name (`..._On_2002_...`, `...At2002_...`)? Read
     from the test's own source, in the form's `test-dir`. It fails closed: a method not found, and one whose editions come
-    from a member or from the compiler's default, name none (kb/Work PB7883)."""
+    from a member or from the compiler's default, name none."""
     form, _, key = ref.partition(":")
     folder = (schema.test_ref_forms.get(form.strip()) or {}).get("test-dir")
     cls, _, method = key.strip().rpartition(".")
@@ -1330,7 +1330,7 @@ def own_stored_errors(ed: Edition, row: dict[str, Any], read: Read | None, by_sl
     test of its OWN witnesses (`Witnesses.own_problems`: each test-ref a conformance-suite case that runs at the edition,
     of the kind the rule needs, the read's licence for a diagnosis), and must carry one: no pointer is read here, as
     none is for a KEPT row (kb/Work PB5675). A row decided on its own text since may rest on what any own verdict of its
-    edition may (kb/Work PB7883): a host test that runs at the edition (`host_test_runs_at`), or, with no
+    edition may: a host test that runs at the edition (`host_test_runs_at`), or, with no
     test-ref, a derivation of its own, which `audit_derivations.py --check` judges."""
     rid = row["rule-id"]
     if src := OWN_SOURCE.match(row.get("notes") or ""):
@@ -2003,7 +2003,7 @@ def witness_batch(year: int, out: pathlib.Path) -> int:
 
     It reads the COMMITTED suite only (`Witnesses.at`): a case the working tree changes is a band no gate has run, so
     the flow is widen (or place), commit, witness-batch. It counts the rows left that wait on such a case and says so,
-    so a run before the commit is never read as "no witness" (kb/Work PB7511)."""
+    so a run before the commit is never read as "no witness"."""
     ed = edition(year)
     if ed.newest:
         raise SystemExit(f"{TOOL}: witness-batch --edition {year}: the newest edition has no chained rows")
@@ -2040,7 +2040,7 @@ def witness_batch(year: int, out: pathlib.Path) -> int:
 def bring_current(compiler: pathlib.Path, scratch: pathlib.Path) -> int:
     """The records a widening leaves out of date, brought up to date (conformance-suite/harness/bring_current.py: the
     status readings at every edition a widened case now runs at, GnuCOBOL's verdict of each test it adds to a measured
-    population), so `--apply` leaves `generate.py --check` green with no hand step (kb/Work PB7511); its exit status."""
+    population), so `--apply` leaves `generate.py --check` green with no hand step; its exit status."""
     return subprocess.run([sys.executable, str(REPO / "conformance-suite" / "harness" / "bring_current.py"),
                            "--scratch", str(scratch), "--cobol", str(compiler)]).returncode
 

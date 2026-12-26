@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
-/// ⛔ THE IL PRINTER'S FRONTIER (kb/Work PB6834 P6, PB6939; <c>CilBackend.Print</c>). Each frontier witness (<see cref="CilRefusalWitnesses"/>) compiles under the C# back
+/// ⛔ THE IL PRINTER'S FRONTIER (<c>CilBackend.Print</c>). Each frontier witness (<see cref="CilRefusalWitnesses"/>) compiles under the C# back
 /// end, so the source is valid. A witness with pending families (<see cref="CilWitnessProgram.Pending"/>) is refused by srm and cecil in the name of exactly those
 /// families, and nothing is written (<see cref="CilWitness.AssertRefusedNaming"/>); a witness with none compiles under both and its run writes what the C# image of
 /// the same tree writes. A family's conversion moves its witnesses across the frontier, and the test says which list to change.

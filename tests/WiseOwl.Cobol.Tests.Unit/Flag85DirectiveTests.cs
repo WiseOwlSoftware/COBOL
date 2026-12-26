@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class Flag85DirectiveTests
 {
-    // ── The rule each message cites (kb/Work PB7766) ────────────────────────────────────────────────────────────────────
+    // ── The rule each message cites ────────────────────────────────────────────────────────────────────
 
     /// <summary>Each edition that has a directive prints the option's rule under its own clause: the lettered items of GR4 are the
     /// same in both, and GR2 of FLAG-NATIVE-ARITHMETIC too.</summary>
@@ -294,7 +294,7 @@ public sealed class Flag85DirectiveTests
 
     private static string WithoutFunction(string statement) => statement.Replace("FUNCTION ", "", StringComparison.Ordinal);
 
-    /// <summary>What each option's rule names, whatever shape the reference has (kb/Work PB7820): a function-identifier references a data
+    /// <summary>What each option's rule names, whatever shape the reference has: a function-identifier references a data
     /// item (§2002:8.4.2.2.3 GR1) with its own length and category, a reference-modified operand is the item the modification
     /// creates (§2002:8.4.2.3.3 GR5 and GR6), and a statement with the CORRESPONDING phrase is one statement for each pair
     /// (§2002:14.8.24.3 GR6).</summary>

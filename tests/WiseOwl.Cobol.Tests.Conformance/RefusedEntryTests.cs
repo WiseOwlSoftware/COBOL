@@ -6,7 +6,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
-/// <summary>One refused entry or clause gives one message (kb/Work PB9221, PB9222). One program that every edition accepts names each of its files, records,
+/// <summary>One refused entry or clause gives one message. One program that every edition accepts names each of its files, records,
 /// tables and items in several statements; each case changes one place of it and states the one message, as <c>code@line</c>, that the change
 /// deserves. A message at another line judges an entry or a statement that is right.</summary>
 public sealed class RefusedEntryTests

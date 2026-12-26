@@ -12,9 +12,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <list type="bullet">
 /// <item>step 2b, "substitution of compilation-variable values into constant entries", comes before step 3, "the replacing
 /// actions of REPLACE statements", so a REPLACE operand never reaches the compilation-variable-name of a constant entry's FROM
-/// phrase (kb/Work PB7673);</item>
+/// phrase;</item>
 /// <item>COPY statements, literals and constant entries specifying a FROM phrase "shall be syntactically correct in the initial
-/// source text and library text", the false path of an IF or EVALUATE directive included (kb/Work PB7674).</item>
+/// source text and library text", the false path of an IF or EVALUATE directive included.</item>
 /// </list>
 /// </summary>
 public sealed class TextManipulationStageOrderTests : WiseOwlCobolTestBase

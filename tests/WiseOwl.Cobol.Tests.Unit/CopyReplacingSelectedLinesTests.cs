@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// COPY REPLACING compares the lines conditional compilation has selected, and no others (kb/Work PB7902; determination
+/// COPY REPLACING compares the lines conditional compilation has selected, and no others (determination
 /// D-FALSE-PATH-NOT-COMPARED): §2023:7.2.1 step 1 lets the lines of a false path "be omitted from the expanded compilation
 /// group", before step 2 replaces, and §2023:7.3.16.4 GR3 omits them from the resultant text; §2002:7.1 and §2014:7.2 are the
 /// same. What the compiled program does is the conformance cases'; these tests ask what the stage keeps beside the text:

@@ -796,7 +796,7 @@ def case_12_an_own_verdict_from_a_pointer_is_written_and_audited_like_a_kept_rec
                                                                 [s], w, lin), [])
     expect("a stored own verdict of a rule that grants a form, witnessed at the edition by a diagnosis ALONE, is reported",
            any("only a diagnosis" in e for e in R.stored_errors(ED, [{**rec, "test-ref": refusal}], [s], w, lin)))
-    # kb/Work PB7883: what any own verdict of the edition may rest on. The host tests are read from the repository's own.
+    # What any own verdict of the edition may rest on. The host tests are read from the repository's own.
     at2002 = "conformance-test:RunUnitScopeHostTests.ASecondRunUnitInOneProcess_InheritsNoSwitchAndNoFactoryData"
     named = "conformance-test:LeapSecondReportedSecondsPinTests.ReportedSeconds_On_2002_LastTickBeforeLeapSecond_NeverExceeds59"
     unnamed = "unit:InstanceFileFinalizerTests.AnUnreachableObjectsFile_IsClosedInItsOwnRunUnit_BeforeTheNextOpen"

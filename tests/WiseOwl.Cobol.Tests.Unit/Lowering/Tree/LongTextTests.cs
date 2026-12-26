@@ -16,7 +16,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
-/// <summary>Long text in the tree (kb/Work PB8240; <see cref="LongText"/>): the pieces a long constant is cut into are its characters, its runs are found, and a program whose text no assembly holds
+/// <summary>Long text in the tree (<see cref="LongText"/>): the pieces a long constant is cut into are its characters, its runs are found, and a program whose text no assembly holds
 /// is refused with the compiler's own diagnostic by every back end. What a program with long repeated text does is the conformance suite's (<c>pb8240_*</c>).</summary>
 public sealed class LongTextTests
 {

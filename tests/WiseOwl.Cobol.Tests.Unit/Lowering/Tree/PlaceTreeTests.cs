@@ -130,7 +130,7 @@ public sealed class PlaceTreeTests
         Assert.Equal(("_IX_2", "_IX_3"), (printer.Print(bridged), printer.Print(tree.IndexCellPlace("_IX_3"))));
     }
 
-    /// <summary>⛔ A VIEW READS AND STORES ITS OWN POSITIONS THROUGH THE CELL OR THE FIELD THAT HOLDS ITS AREA (kb/Work PB9227, PB9240; §2023:13.18.44.4 GR1): the statement names the holder
+    /// <summary>⛔ A VIEW READS AND STORES ITS OWN POSITIONS THROUGH THE CELL OR THE FIELD THAT HOLDS ITS AREA (§2023:13.18.44.4 GR1): the statement names the holder
     /// and the window, never the area's whole image, in each coding a window has.</summary>
     [Theory]
     [InlineData(PicCategory.Alphanumeric, "_scell_A.Window(3, 2)", "_scell_A.StoreWindow(3, 2, \"XY\");",

@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// The keyword prefixes of the report-writer LINE, COLUMN, SOURCE and CONTROL clauses are the sets their formats print,
 /// with each synonym written in place of the other (§2023:5.3.2: synonymous words "may be written interchangeably and have
-/// the same meaning"; kb/Work PB7608), never the cross product of their words. Every combination of the words each
+/// the same meaning"), never the cross product of their words. Every combination of the words each
 /// grammar rule could spell is parsed, and the parser's verdict is compared with the printed set:
 /// <list type="bullet">
 /// <item>LINE — ISO §2023:13.18.35.2 Format 1, the rendered diagram: the brace {LINE NUMBER IS | LINE NUMBERS ARE |

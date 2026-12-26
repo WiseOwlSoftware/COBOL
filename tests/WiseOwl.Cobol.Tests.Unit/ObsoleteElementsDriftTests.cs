@@ -66,7 +66,7 @@ public sealed class ObsoleteElementsDriftTests
     [InlineData(2002, 2)]
     public void NucleusDebuggingLinesAndTheirSwitch_AreObsoleteFrom2002_NotAt85(int edition, int warnings)
     {
-        // kb/Work PB7315. §1985:VI.7.1 p1: "Debugging within the Nucleus module provides the user with debugging lines and a compile
+        // §1985:VI.7.1 p1: "Debugging within the Nucleus module provides the user with debugging lines and a compile
         // time switch for debugging lines"; the obsolete list's item 18 (§1985:p.XVII-86) names the Debug module, and Appendix B
         // marks the clause obsolete only "for debugging sections" (§1985:p.XVII-21). With no debugging section the program holds no
         // obsolete element at 85. COBOL-2002 lists "Debugging lines and the DEBUGGING MODE phrase" as obsolete (§2002:G.2 item 2):

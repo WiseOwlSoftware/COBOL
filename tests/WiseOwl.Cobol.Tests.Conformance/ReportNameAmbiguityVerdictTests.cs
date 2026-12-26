@@ -132,7 +132,7 @@ public sealed class ReportNameAmbiguityVerdictTests
     }
 
     /// <summary>The same option for a data-name the LENGTH OF phrase of a constant entry names twice: the warning cites the
-    /// qualification rule of the edition in force (kb/Work PB7726).</summary>
+    /// qualification rule of the edition in force.</summary>
     [Theory]
     [InlineData(2002, "ISO §2002:8.4.1.1 requires qualification")]
     [InlineData(2014, "ISO §2014:8.4.1.1 requires qualification")]

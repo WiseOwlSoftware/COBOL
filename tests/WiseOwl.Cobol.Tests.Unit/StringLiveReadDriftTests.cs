@@ -130,7 +130,7 @@ public sealed class StringLiveReadDriftTests
         Assert.DoesNotMatch(Reread, cs);
     }
 
-    /// <summary>A receiver in an area is stored where it stands (kb/Work PB9245), so no working image is stored back: the sender that an earlier transfer can reach is read again from
+    /// <summary>A receiver in an area is stored where it stands, so no working image is stored back: the sender that an earlier transfer can reach is read again from
     /// the area after that transfer and before its own.</summary>
     [Fact]
     public void RedefinesViewOfTheReceiver_IsReadAgainBetweenTheTransfersInTheArea()

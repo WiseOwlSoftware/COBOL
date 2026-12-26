@@ -524,8 +524,7 @@ internal static partial class ConformanceSuiteRunner
     /// <c>run.py</c>'s <c>difference()</c>, both held to <c>conformance-suite/harness/normalization-fixture.json</c>
     /// (<see cref="OutputComparisonTests"/>). <see cref="OutputComparison.Exact"/>: the two texts are equal.
     /// <see cref="OutputComparison.ResultLines"/>: each line of the expected output that is not blank is found, in the order of the
-    /// file, as a whole run of printed characters between two controls of the terminal, the spaces at its two ends apart
-    /// (kb/Work PB9019).</summary>
+    /// file, as a whole run of printed characters between two controls of the terminal, the spaces at its two ends apart.</summary>
     internal static string? Difference(string expected, string actual, string expectedPath,
         OutputComparison comparison = OutputComparison.Exact, string what = "the output")
     {

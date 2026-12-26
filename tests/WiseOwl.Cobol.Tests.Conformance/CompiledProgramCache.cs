@@ -164,7 +164,7 @@ internal static class CompiledProgramCache
     /// <summary><paramref name="result"/>, when every name of a data item that a bound statement of <paramref name="options"/>'s program writes
     /// was recorded by its bind. The rules that list where a data item may be referenced explicitly (§2023:13.18.60.3 SR8-SR10) are asked of
     /// that record (<c>ExplicitReferenceRules</c>), so a binder that finds an item and records nothing lets the reference pass in silence. Asked
-    /// of every compile this assembly makes, so a case that reaches such a binder fails, naming the reference (kb/Work PB9354).</summary>
+    /// of every compile this assembly makes, so a case that reaches such a binder fails, naming the reference.</summary>
     private static CompilerDriver.Result Recorded(CompilerDriver.Result result, List<string> unrecorded, CompilerDriver.Options options) =>
         unrecorded.Count == 0 ? result : throw new InvalidOperationException(
             $"the bind of {options.SourcePath} recorded nothing for {unrecorded.Count} written name(s) of a data item, so no rule of where "
@@ -179,7 +179,7 @@ internal static class CompiledProgramCache
         return Stored(CompilerDriver.Compile(options, Backends.Create(chosen, emitTree: s_emitTree.Value && chosen is BackendId.CSharp or BackendId.Auto)), chosen);
     }
 
-    /// <summary><paramref name="result"/>, when the image an IL back end wrote for it reads no local it never stores (<see cref="IlUnstoredLocals"/>, kb/Work PB8590). A program that does computes with a
+    /// <summary><paramref name="result"/>, when the image an IL back end wrote for it reads no local it never stores (<see cref="IlUnstoredLocals"/>). A program that does computes with a
     /// zero or a null, so its case fails here, naming the method, whether or not its expected output shows the value.</summary>
     private static CompilerDriver.Result Stored(CompilerDriver.Result result, BackendId backend)
     {

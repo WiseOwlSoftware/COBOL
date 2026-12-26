@@ -105,7 +105,7 @@ public sealed class DisplayNodesTests
             "global::System.Console.WriteLine(\"A=\" + DeviceNumber.DisplayDecimal((Int128)(A), _P_",
             "global::System.Console.Write(DeviceNumber.DisplayDecimal((Int128)(S), _P_",
             "global::System.Console.Error.WriteLine(X + E + CobolBool.Sending(B) + CobolFloat.Display(F));",
-            "global::System.Console.WriteLine(new string(' ', 1) + \"*42\");",   // the adjacent literals folded once (EmitBuilder.Concat, kb/Work PB6864)
+            "global::System.Console.WriteLine(new string(' ', 1) + \"*42\");",   // the adjacent literals folded once (EmitBuilder.Concat)
             "global::System.Console.WriteLine(\"000000999\");",   // DeviceNumber.DeviceFunctionText(999, 0, false), evaluated at compile time (ConstantFold)
             "global::System.Console.WriteLine(G.AsImage());",
             "global::System.Console.WriteLine(NG.AsNat());",

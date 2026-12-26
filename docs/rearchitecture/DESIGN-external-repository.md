@@ -106,7 +106,7 @@ pointer leaf across the boundary; no leaf vector is on the program ABI (§21).
 10. **Mechanisms:** `--repository-update on|off` (default `on`), `--repository-check on|off` (default `on`;
     compares the previous build of this output AND every published prototype/definition of the same name in the
     search space), `--repository-definitions on|off` (default `off`: whether a published class that is not FINAL
-    carries its definition, so a later module may copy it, kb/Work PB6969), `--repository DIR`, `--reference FILE.dll` (§9).
+    carries its definition, so a later module may copy it), `--repository DIR`, `--reference FILE.dll` (§9).
     A skeleton always carries its source (an expansion cannot be built without it); a class carries its own only
     when its publisher asks, because the carried definition is the publisher's source text. A module that copies an
     imported class into a subclass of several superclasses binds that definition again as the copy's source and records

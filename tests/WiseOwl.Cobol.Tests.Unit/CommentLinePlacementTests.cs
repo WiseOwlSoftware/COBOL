@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB7318. §1985:IV.7.2.4 p1: "A comment line can appear as any line in a source program after the Identification
+/// §1985:IV.7.2.4 p1: "A comment line can appear as any line in a source program after the Identification
 /// Division header and as any line in library text of a COBOL library"; §2002:6.2.6.1 p1: "A comment line may be written as any
 /// line of a compilation group". A comment line before a program's header is therefore outside the 1985 reference format and
 /// standard from 2002. WiseOwl COBOL accepts it at 85 as the nonstandard extension

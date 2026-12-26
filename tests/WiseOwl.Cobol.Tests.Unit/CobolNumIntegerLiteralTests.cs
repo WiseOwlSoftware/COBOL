@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>An integer literal's value is exact on the 128-bit carrier (ISO §2023:8.3.3.3.2: at most 31 digits), a function's value folded
-/// past the carrier saturates at it, and a text that is no integer is refused (kb/Work PB8360).</summary>
+/// past the carrier saturates at it, and a text that is no integer is refused.</summary>
 public sealed class CobolNumIntegerLiteralTests
 {
     [Theory]

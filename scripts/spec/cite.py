@@ -328,15 +328,23 @@ def norm(s: str) -> str:
     THE UNDERLINE IS NOT CONTENT EITHER (kb/Work PB5256): the underline of a key word (`<u>FUNCTION</u> <u>ABS</u>`) left
     its tag's letter behind as a word ("u function u u abs u"), so no quotation of two underlined words, in a general
     format or a rule, could ever be found. Only the underline tag goes: the standard's own angle-bracketed words, the
-    domain of a definition in clause 3 (`<for classes>`, §2023:3.103), are content.
-
-    A RELATIONAL OPERATOR OF TWO CHARACTERS IS A WORD. "<> is an abbreviation for NOT EQUAL" (§2023:8.7.5.2 SR11) without
-    its `<>` is also the end of SR8, "NOT = is an abbreviation for NOT EQUAL", so the operator stays."""
-    return re.sub(r"\s+", " ", _TYPOGRAPHY.sub(lambda m: f" {m[1] or ''} ", _UNDERLINE.sub(" ", s))).strip().lower()
+    domain of a definition in clause 3 (`<for classes>`, §2023:3.103), are content."""
+    return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", _UNDERLINE.sub(" ", s))).strip().lower()
 
 
-#: What `norm` drops, and in group 1 what it keeps of it: the relational operators of two characters.
-_TYPOGRAPHY = re.compile(r"(<>|<=|>=)|[^\w\s]")
+@functools.lru_cache(maxsize=1 << 17)
+def quotable(s: str) -> str:
+    """`norm`, with the relational operators of two characters kept as words: what a quotation is compared on.
+    "<> is an abbreviation for NOT EQUAL" (§2023:8.7.5.2 SR11) without its `<>` is also the end of SR8, "NOT = is an
+    abbreviation for NOT EQUAL". The digests of the catalog and the inventory are taken of `norm`."""
+    return re.sub(r"\s+", " ", _TYPOGRAPHY.sub(lambda m: f" {_RELATION.get(m[1], m[1] or '')} ",
+                                              _UNDERLINE.sub(" ", s))).strip().lower()
+
+
+#: What `quotable` drops, and in group 1 what it keeps of it: the relational operators of two characters,
+#: which an edition may print as one sign (`1 <= j` of §2023:15.78.4 RV1 is `1 ≤ j` in §2014:15.73.3 RV1).
+_TYPOGRAPHY = re.compile(r"(<>|<=|>=|[≠≤≥])|[^\w\s]")
+_RELATION = {"≠": "<>", "≤": "<=", "≥": ">="}
 
 #: The transcription's underline markup (`<u>`, `</u>`): typography, never words.
 _UNDERLINE = re.compile(r"</?u>")
@@ -576,9 +584,9 @@ class RuleBook:
         """The normalized texts a quotation of `rule` (or of its sub-item `path`) is looked for in: the catalog's text
         of the rule and its own lines (which carry a correction's printed form), or the sub-item's lines."""
         if path:
-            return [norm(" ".join(self.lines[i] for i, t, _l in self.items(rule) if t[:len(path)] == path))]
-        own = norm(" ".join(self.lines[i] for i in rule.lines if not _furniture(self.lines, i, self.edition)))
-        return [norm(rule.text), own]
+            return [quotable(" ".join(self.lines[i] for i, t, _l in self.items(rule) if t[:len(path)] == path))]
+        own = quotable(" ".join(self.lines[i] for i in rule.lines if not _furniture(self.lines, i, self.edition)))
+        return [quotable(rule.text), own]
 
     def where(self, locator: str, needle: str) -> str | None:
         """The designator (with the deepest sub-item path) of the rule of `locator` whose text holds `needle`."""
@@ -599,7 +607,7 @@ class RuleBook:
         held = next((d for label, extent in self.units.get(locator, {}).items()
                      if label not in rowed and (UNIT_DESIGNATOR.fullmatch(d := unit_designator(label))
                                                 or TABLE_DESIGNATOR.fullmatch(d) or ITEM.fullmatch(d))
-                     and needle in norm(" ".join(self.lines[i] for i in extent))), None)
+                     and needle in quotable(" ".join(self.lines[i] for i in extent))), None)
         if held is not None:
             return held
         # A clause whose list the segmentation numbers no item of (an appendix's list, a printed page): the item.
@@ -818,19 +826,19 @@ def _anchor(lines: list[str], ids: list[int], pos: int, row: dict, ordinal: re.P
     """The position in `ids` (a clause's lines) of the line that opens catalog row `row`, from `pos` on: the line the
     extractor's `ordinal` reads as that rule's number with the row's first words; else, for a row of a prose clause's
     paragraphs (no printed number), the unlabelled line its text opens with."""
-    head = norm(row["text"]).split()[:6]
+    head = quotable(row["text"]).split()[:6]
     for j in range(pos, len(ids)):
         m = ordinal.match(lines[ids[j]])
         if m and int(m["n"]) == row["ordinal"]:
             # A row's text opens after its number (a numbered rule) or with it (a unit row of a `(n)` list item, minted
             # from its unit's whole text): either reading of the line anchors it.
-            for words, least in ((norm(m["text"]).split(), 0), (norm(lines[ids[j]]).split(), min(3, len(head)))):
+            for words, least in ((quotable(m["text"]).split(), 0), (quotable(lines[ids[j]]).split(), min(3, len(head)))):
                 k = min(len(words), len(head))
                 if k >= least and words[:k] == head[:k]:
                     return j
     for j in range(pos, len(ids)):
         line = lines[ids[j]]
-        words = norm(line).split()
+        words = quotable(line).split()
         k = min(len(words), len(head))
         if k >= min(3, len(head)) and words[:k] == head[:k] and not ordinal.match(line):
             return j
@@ -890,10 +898,10 @@ def _hit(lines: list[str], regions, needle: str) -> int | None:
     """The first line of `regions` holding `needle`, or, for a quotation that runs across lines, the line it opens on."""
     for _n, _t, s, e in regions:
         for i in range(s, e):
-            if needle in norm(lines[i]):
+            if needle in quotable(lines[i]):
                 return i
     for _n, _t, s, e in regions:
-        joined = [(i, norm(lines[i])) for i in range(s, e) if lines[i].strip()]
+        joined = [(i, quotable(lines[i])) for i in range(s, e) if lines[i].strip()]
         whole = " ".join(t for _i, t in joined)
         at = whole.find(needle)
         if at >= 0:
@@ -938,7 +946,7 @@ def resolve(cited: citation.Citation, text: str | None = None, repo: pathlib.Pat
     title = regions[0][1]
     needle, short = None, False
     if text is not None:
-        needle = norm(text)
+        needle = quotable(text)
         if not needle:
             if not (sym := symbol_form(text)):
                 return Verdict("quote-too-short", EMPTY_NEEDLE)
@@ -1169,7 +1177,7 @@ def _resolve_unit(book: RuleBook, cited, needle, text, title, regions, repo, mod
     if needle is None:
         return Verdict("ok", f"{shown}  ({title})  {cited.rule} exists{state}; no quotation checked{mode}")
     if (extent := book.units.get(loc, {}).get(label)) is not None:
-        if quoted(needle, [norm(" ".join(book.lines[i] for i in extent))], short,
+        if quoted(needle, [quotable(" ".join(book.lines[i] for i in extent))], short,
                   str(item_key(label)[1]) if ITEM_LABEL.fullmatch(label) else ""):
             return Verdict("ok", f"{shown}  ({title})  {_held_by(short, cited.rule)}{state}{mode}",
                            excerpt=book.lines[extent[0]].strip()[:220])
@@ -1209,7 +1217,7 @@ def _resolve_symbols(book: RuleBook, cited, text: str, sym: str, title, repo, mo
         if extent is None:
             return _too_short(text, sym, cited.rule)
         whole, at = " ".join(book.lines[i] for i in extent), extent[0]
-    if not norm(whole) and symbol_form(whole) == sym:
+    if not quotable(whole) and symbol_form(whole) == sym:
         return Verdict("ok", f"{shown}  ({title})  {_held_by(True, cited.rule)}{mode}",
                        excerpt=book.lines[at].strip()[:220] if at is not None else whole[:220])
     return _too_short(text, sym, cited.rule)
@@ -1245,9 +1253,9 @@ def _resolve_format(book: RuleBook, cited, n: int, needle, text, mode) -> Verdic
     if needle is None:
         return Verdict("ok", f"{shown}  format {n} of {count} exists; no quotation checked{mode}")
     segments = {k: body[p:(starts[j + 1][1] if j + 1 < len(starts) else len(body))] for j, (k, p) in enumerate(starts)}
-    if needle in norm(segments.get(n, body if count == 1 else "")):
+    if needle in quotable(segments.get(n, body if count == 1 else "")):
         return Verdict("ok", f"{shown}  the text is in format {n} of {count}{mode}")
-    other = next((k for k, seg in segments.items() if needle in norm(seg)), None)
+    other = next((k for k, seg in segments.items() if needle in quotable(seg)), None)
     if other is not None:
         return Verdict("text-not-in-rule", f"{shown}: {text!r} is in Format {other}, not Format {n}{mode}",
                        f"§{cited.edition}:{loc} Format {other}")
@@ -1282,7 +1290,7 @@ def _resolve_table(book: RuleBook, cited, n: str, needle, text) -> Verdict:
         extents = [_captioned_table(book.lines, i, s, e) for i, _k, s, e in parts]
         if needle is None:
             return Verdict("ok", f"{shown}  table {n} is captioned in {k}; no quotation checked")
-        if needle in norm(" ".join(book.lines[j] for lo, hi in extents for j in range(lo, hi))):
+        if needle in quotable(" ".join(book.lines[j] for lo, hi in extents for j in range(lo, hi))):
             return Verdict("ok", f"{shown}  the text is in table {n} ({k})", excerpt=book.lines[first].strip()[:220])
         lines = ", ".join(f"{lo + 1}-{hi}" for lo, hi in extents)
         return Verdict("text-not-in-rule", f"{shown}: {text!r} is not in table {n} ({k}, lines {lines})")
@@ -1375,18 +1383,18 @@ def find_printed(text: str, edition: int, repo: pathlib.Path = spec_pdf.REPO):
 
 def _found(text: str, sources) -> tuple[int, list[str]]:
     """The search both `find` forms share: every region line of each (edition, lines, regions) holding TEXT."""
-    needle = norm(text)
+    needle = quotable(text)
     if not needle:
         return 1, [f"REFUSED: {EMPTY_NEEDLE}"]
     hits = [(edition, lines, n, t, s, i) for edition, lines, cls in sources for (n, t, s, e) in cls
-            for i in range(s, e) if needle in norm(lines[i])]
+            for i in range(s, e) if needle in quotable(lines[i])]
     if not hits:
         return 1, [f"NO CLAUSE contains {text!r} — the citation names text the standard does not have"]
     out = []
     for edition, lines, n, t, s, i in hits[:12]:
         mark = f" {RECONSTRUCTED_MARK}" if in_reconstruction(lines, i) else ""
         book = rule_book(edition)
-        line = norm(lines[i])
+        line = quotable(lines[i])
         designator = book.where(n, line) or book.unit_holding(n, line)
         # The citation is what `--check` accepts for this hit's text: the clause and the designator of the catalog unit
         # holding it. The printed label path stays as a reading aid beside it.
@@ -1526,7 +1534,7 @@ def _planted_two_tables_reads() -> tuple[str, ...]:
                                                        ("VII.1.2", "Second", second, len(lines))])
 
     def kind(locator: str, text: str) -> str:
-        return _resolve_table(book, citation.parse(f"§1985:{locator} Table 1"), "1", norm(text), text).kind
+        return _resolve_table(book, citation.parse(f"§1985:{locator} Table 1"), "1", quotable(text), text).kind
     return kind("VII.1", "ALPHA one"), kind("VII.1", "GAMMA three"), kind("VII.1.2", "GAMMA three"), kind("VII.1.2", "BETA two")
 
 
@@ -1644,7 +1652,8 @@ def self_test() -> int:
         ("a relational operator of two characters is a word of the quotation",
          resolve(citation.parse("§2023:8.7.5.2 SR11"), "<> is an abbreviation for NOT EQUAL").ok
          and resolve(citation.parse("§2023:8.7.5.2 SR8"), "<> is an abbreviation for NOT EQUAL").kind == "text-not-in-rule"
-         and resolve(citation.parse("§2023:8.7.5.2 SR8"), "NOT = is an abbreviation for NOT EQUAL").ok),
+         and resolve(citation.parse("§2023:8.7.5.2 SR8"), "NOT = is an abbreviation for NOT EQUAL").ok
+         and quotable("1 <= j <= n") == quotable("1 ≤ j ≤ n")),
         ("a definition's angle-bracketed domain is content, not markup (branch review R1-6)",
          norm("for classes mechanism for using the interface")
          in norm("<for classes> mechanism for using the interface of a class")),
@@ -1678,7 +1687,7 @@ def self_test() -> int:
         ("1985: a quotation across a folio, its page heading and the running header, and across a reconstruction's boundary, "
          "reads as one text",
          (lambda ls: (lambda rule: (lambda book: all(
-             norm(q) in book.text_of(rule)[1] for q in
+             quotable(q) in book.text_of(rule)[1] for q in
              ("the first half joins the second half", "the second half joins the third half"))
              and "Running Header" not in book.text_of(rule)[1])(
                  RuleBook(1985, None, ls, [], {"X.1.1": [rule]}, {}, [])))(

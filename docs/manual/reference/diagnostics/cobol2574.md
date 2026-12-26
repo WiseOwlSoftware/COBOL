@@ -32,7 +32,7 @@ To fix it, write the COPY or REPLACE statement in the source text itself, where 
 ## Example
 
 <!-- hand:example -->
-<!-- example: none: the compiler reports COBOL0001 as well when a REPLACE statement produces a REPLACE statement (kb/Work PB7380) -->
+<!-- example: none: the compiler reports COBOL0001 as well when a REPLACE statement produces a REPLACE statement -->
 
 A REPLACE statement whose pseudo-text-2 holds `REPLACE OFF` draws the code where the matched text appears.
 <!-- /hand:example -->

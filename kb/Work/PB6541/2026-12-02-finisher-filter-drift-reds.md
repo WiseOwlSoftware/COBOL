@@ -23,8 +23,8 @@ the targeted run and fails the whole-population preflight.
 2. Make the audits-only lane (the gate's cheap lane, which every finisher gate already runs) resolve the inventory code
    locations, a cheap check.
 
-**Preferred: remedy 2 for the inventory half, and a derived list (PB6635's direction) for the sweeps.** A prose P12 rule
-relies on each author remembering it, and this class has recurred in five notes (PB6458, PB6541, PB6635, and these three
+**Preferred: remedy 2 for the inventory half, and a derived list for the sweeps.** A prose P12 rule
+relies on each author remembering it, and this class has recurred in five notes (PB6458, PB6541, and these three
 reds). A gate stage that runs the check without being asked makes the next case automatic; where a sweep is too heavy
 for the audits lane, the filter should come from a mapping in `scripts/build_targets.json` with a self-test arm, not from
 prose.

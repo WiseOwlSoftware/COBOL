@@ -441,7 +441,7 @@ public sealed class TextManipulationStatementTests : IDisposable
     }
 
     // The rule is about the text the action gives, so a statement the replacement only COMPLETES with the text beside it is
-    // introduced as one pseudo-text-2 writes whole is (kb/Work PB9840). The statement is left out through its period: its library
+    // introduced as one pseudo-text-2 writes whole is. The statement is left out through its period: its library
     // text is not copied and nothing after it is lost.
     [Theory]
     [InlineData(85, "§1985:XII.2.4 GR12")]

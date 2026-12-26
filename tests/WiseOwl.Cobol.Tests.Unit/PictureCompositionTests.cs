@@ -62,7 +62,7 @@ public sealed class PictureCompositionTests
     [InlineData("9$9")]
     [InlineData("++$$$")]
     [InlineData("99VPP")]
-    // a floating string across the implied point represents EVERY numeric position (kb/Work PB7860)
+    // a floating string across the implied point represents EVERY numeric position
     [InlineData("$$V$9")]
     [InlineData("$$9V$")]
     [InlineData("++V++$")]
@@ -143,7 +143,7 @@ public sealed class PictureCompositionTests
     [Theory]
     [InlineData("$$.$$")] [InlineData("$$.99")] [InlineData("$$$$")] [InlineData("$$V99")]
     [InlineData("++.++")] [InlineData("$$$$PP")] [InlineData(".ZZ")] [InlineData(".99")]
-    // the string across the IMPLIED point, one symbol right of it (kb/Work PB7860)
+    // the string across the IMPLIED point, one symbol right of it
     [InlineData("$$V$")] [InlineData("--V-")] [InlineData("++V+")] [InlineData("$,$V$")] [InlineData("$V$")]
     [InlineData("$$V$$")] [InlineData("$$V$,$")] [InlineData("+$$V$")] [InlineData("$$V$CR")] [InlineData("$$.$")]
     public void AFloatingStringAnchoredLeftOfThePoint_IsAccepted(string picture)

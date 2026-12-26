@@ -1993,7 +1993,7 @@ RECORDS: `--check` runs `decide` over `tests/version-matrix/lineage-reads-<year>
 (kb/Work PB5675, `Witnesses.own_problems`: each `test-ref` a conformance-suite case that runs at the edition, of the kind
 the rule needs, a diagnosis only for a diagnosed kind or with the read's licence; and it must carry one). Such a row may
 since have been decided on its own text, so it may also rest on the two other things an own verdict of an edition rests
-on (kb/Work PB7883): a host test that names the edition among those it runs at, in an `[InlineData]` row or in its method
+on: a host test that names the edition among those it runs at, in an `[InlineData]` row or in its method
 name (`lineage_reads.host_test_runs_at`), for a rule that only a host can observe (an exit code, a full medium, a second run
 unit, the clock; a KEPT row that holds a verdict of its own may name one as well); and, with no test-ref, a derivation of its own, which `audit_derivations.py --check` judges. No pointer is
 read by the audit, as none is for a KEPT row: once recorded, the row stands on its own witness at its own edition. The
@@ -2043,8 +2043,8 @@ written (`proof.json`) and each proven widening written into the tree, each reco
 are written. A kill before the writes leaves the tree untouched; a kill during them leaves only proven widenings, and
 `--apply` with the same scratch reads the proof and finishes the writes, saying so (each write is idempotent). The
 writes change case headers, the inputs of the status readings and of GnuCOBOL's measured population, so `--apply` ends
-with `conformance-suite/harness/bring_current.py`, which records both again and leaves `generate.py --check` green
-(kb/Work PB7511). And a
+with `conformance-suite/harness/bring_current.py`, which records both again and leaves `generate.py --check` green.
+And a
 band is evidence only in the COMMITTED tree: a case file or refusal entry the working tree changes is no witness
 (`lineage_reads.uncommitted`, git's status), because every committed band ran green in CI before it landed and an
 uncommitted one ran nowhere. The widened cases land in their own branch, whose CI run is the

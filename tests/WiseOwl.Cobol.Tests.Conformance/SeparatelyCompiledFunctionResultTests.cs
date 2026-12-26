@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The numeric result of a function that is compiled alone, as the element that refers to the function reads it (kb/Work PB9207). §2023:14.6.5 returns the content of the
+/// The numeric result of a function that is compiled alone, as the element that refers to the function reads it. §2023:14.6.5 returns the content of the
 /// RETURNING item, whatever it is, and the activating module knows only the item's description:
 /// <list type="bullet">
 /// <item>content that is no number fails the NUMERIC class condition (§2023:8.8.4.4.4 GR3 n) and is incompatible data in an arithmetic expression (§2023:14.6.13.2 GR2);</item>

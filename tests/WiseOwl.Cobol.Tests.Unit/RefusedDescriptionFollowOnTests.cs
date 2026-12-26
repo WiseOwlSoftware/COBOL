@@ -10,7 +10,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>⛔ A REFUSED CLAUSE OR ENTRY OF A FILE OR REPORT DESCRIPTION DRAWS NO FALSE SECOND REPORT (kb/Work PB9356). A rule that asks what
+/// <summary>⛔ A REFUSED CLAUSE OR ENTRY OF A FILE OR REPORT DESCRIPTION DRAWS NO FALSE SECOND REPORT. A rule that asks what
 /// the program WROTE (is the report named in a REPORT clause, does the file have a LINAGE clause, is the record in a file
 /// description entry, is the file described in an SD) answers from what the binder BOUND, and a refused clause or entry is not
 /// bound, so the program would be told that it lacks what it has. Each program has exactly one fault, and the whole list of its

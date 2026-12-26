@@ -196,7 +196,7 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
     /// COBOL-85 figure (§1985:VI.4.5.2) ranks every clause in its printed sequence (§1985:IV.2.1), the switch entries,
     /// ALPHABET, SYMBOLIC CHARACTERS and CLASS repeatable and CURRENCY SIGN and DECIMAL-POINT once. From 2002 CRT STATUS,
     /// CURSOR, DECIMAL-POINT and ORDER TABLE are once-only, and each edition's figure fixes its OWN sequence
-    /// (§2002:5.1, §2014:5.2, §2023:5.2.1; kb/Work PB7482): §2002:12.2.6.1 prints the switch entry first and CLASS after
+    /// (§2002:5.1, §2014:5.2, §2023:5.2.1): §2002:12.2.6.1 prints the switch entry first and CLASS after
     /// LOCALE and ORDER TABLE; §2014:12.3.6.1 and §2023:12.3.7.2 print ALPHABET, CLASS, CRT STATUS, CURRENCY SIGN, CURSOR,
     /// DECIMAL-POINT, dynamic-length-structure, LOCALE, the switch entry, SYMBOLIC CHARACTERS, ORDER TABLE. Pinned through
     /// <see cref="ClauseList.At"/>, the method <c>ClosedFormatPass</c> asks.</summary>

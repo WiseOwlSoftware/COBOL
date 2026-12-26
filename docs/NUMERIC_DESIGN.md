@@ -319,7 +319,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 > - **Edition gates:** the OPTIONS paragraph is 2002+ (COBOL0804, `options-paragraph-2002` — with ARITHMETIC
 >   NATIVE|STANDARD); the 2014-only clauses each carry their own 0900 row (`options-default-rounded-2014`,
 >   `options-intermediate-rounding-2014`, `options-float-binary/decimal-2014` (ENTRY-CONVENTION has no row: the
->   clause is 2002, and at 2002 COBOL is the entry-convention-name WiseOwl defines, kb/Work PB7267), `options-initialize-2014`,
+>   clause is 2002, and at 2002 COBOL is the entry-convention-name WiseOwl defines), `options-initialize-2014`,
 >   and the STANDARD-BINARY/STANDARD-DECIMAL keyword rows); ROUNDED MODE IS is 2014+ (COBOL0803); the
 >   composite-of-operands check is 18 digits at COBOL-85 (§1985:VI.6.4.4 SR2) and 31 from 2002 (§2023:14.7.7 SR2;
 >   see the Edition gating section).
@@ -497,7 +497,7 @@ drafters name it when they mean it. Measured: `ADD 1.0E+0` to a PIC 9(20) holdin
 and delivered …168.
 **D16 IS A RULE OF ARITHMETIC EXPRESSIONS.** `CombineCore`'s `Real` lane takes precedence whenever
 a float ITEM or a float RECEIVER is present — that is native float arithmetic, IEEE binary64.
-⛔ **THE SUM OF ADD AND SUBTRACT IS NOT AN EXPRESSION'S** (`NumericRenderer.Sum.cs`; kb/Work PB8090). GR4 stops holding only for an operand
+⛔ **THE SUM OF ADD AND SUBTRACT IS NOT AN EXPRESSION'S** (`NumericRenderer.Sum.cs`). GR4 stops holding only for an operand
 described with one of the seven usages it lists. FLOAT-SHORT, FLOAT-LONG and FLOAT-EXTENDED are listed; FLOAT-BINARY-32 and FLOAT-BINARY-64 are not
 (§2023:14.7.7 SR2 names "a standard floating-point usage" beside the seven where both are meant), and a function has no usage. So the two statements, their
 CORRESPONDING pairs and a SUM counter's addition go through `Sum` / `Difference` / `SumInto`, never `Combine`, and `NumericLanes.Sum` gives the lane of each addition:
@@ -835,10 +835,9 @@ BACKEND NOTE (dual backend, three back ends, each its own assembly (DESIGN-backe
 
 GENERATED C# for `COMPUTE GROSS ROUNDED = RATE * HOURS + BONUS ON SIZE ERROR PERFORM E.` (RATE S9(3)V99, HOURS 9(3)V9, BONUS 9(5)V99, GROSS S9(7)V99):
 ```csharp
-var __t = CobolInt.Add(
-            CobolInt.Mul(CobolInt.FromStorage(RATE,2), CobolInt.FromStorage(HOURS,1)),  // scale 3
-            CobolInt.FromStorage(BONUS,2));                                              // aligns to 3
-if (FixedPointStore.TryStore(__t, P_GROSS, CobolRounding.NearestAwayFromZero, out var __g)) GROSS=(long)__g;
+if (FixedPointStore.TryStore((((Int128)(RATE)) * ((Int128)(HOURS)))                          // scale 3
+        + CobolNum.RescaleEscape((Int128)(BONUS), 2, 3, CobolRounding.Truncation),          // aligns to 3
+        3, P_GROSS, CobolRounding.NearestAwayFromZero, out var __g)) GROSS=(long)__g;
 else { /* PERFORM E */ }
 ```
 
@@ -852,7 +851,7 @@ E = CobolEdit.Format((Int128)(AMT), 2, __EditMasks.M0);   // static readonly Edi
 ```
 IS NUMERIC on a DISPLAY field (the only nontrivial class test — magnitude+sign image are validated against PIC):
 ```csharp
-if (CobolNum.IsNumericClass(rawImageOrValue, P_X)) ...
+if (NumericImage.IsNumericImage(rawImage, P_X)) ...
 ```
 
 ## Edition gating & diagnostics (G1 — four compilers in one)
@@ -957,7 +956,7 @@ Comparisons are on algebraic value (ISO §2023:8.8.4.2). Load both operands as C
 
 ### IS NUMERIC / IS NOT NUMERIC class condition on a DISPLAY field (and the sign-image validity).
 
-For a typed numeric field the value is always a valid number, so IS NUMERIC is trivially true UNLESS the field can hold an externally-set image (REDEFINES over alphanumeric, file input, ACCEPT). For those the test validates the character image against the PIC: every position a digit, the sign position a valid sign for the SignKind — and, for a fused sign, for the program's `SignEncoding`, which is what §2023:8.8.4.4.4 GR3n.1.a's closing "Valid operational signs are defined in 13.18.52, SIGN clause" delegates (D5; the predicate asks `ZonedSign.IsSignCharacter`, never a literal character range — a literal one would be a second copy of the tables and could only answer for one convention). Port that image-validation as CobolNum.IsNumericClass(image,profile) used only on the byte-boundary/redefines cases.
+For a typed numeric field the value is always a valid number, so IS NUMERIC is trivially true UNLESS the field can hold an externally-set image (REDEFINES over alphanumeric, file input, ACCEPT). For those the test validates the character image against the PIC: every position a digit, the sign position a valid sign for the SignKind — and, for a fused sign, for the program's `SignEncoding`, which is what §2023:8.8.4.4.4 GR3n.1.a's closing "Valid operational signs are defined in 13.18.52, SIGN clause" delegates (D5; the predicate asks `ZonedSign.IsSignCharacter`, never a literal character range — a literal one would be a second copy of the tables and could only answer for one convention). That image validation is `NumericImage.IsNumericImage`, used only on the byte-boundary/redefines cases.
 
 ### ON SIZE ERROR semantics across multiple receivers and the initial-evaluation step (ISO rule 4, p595).
 
@@ -1136,7 +1135,7 @@ forms (`CobolDec.ToUnscaledChecked` / `ToUnscaled`); the pair exists for the nat
 (checked at the scale of the receiver — the unchecked arm is `CobolNum.RescaleStoreCap`, digits a ≤38-digit
 store could never use dropped BEFORE the multiply) and the float family (`CobolFloat.ToScaled` checked /
 `ToScaledUnchecked` unchecked — inside the carrier ONE function, `CobolFloat.TryExactScaled`; past it
-`CobolFloat.LowOrderDigits`, the SAME exact expansion taken modulo 10^38, rounded by the ONE `CobolNum.RoundDiv`
+`CobolBig.LowOrderDigitsOfBinary64`, the SAME exact expansion taken modulo 10^38, rounded by the ONE `CobolNum.RoundDiv`
 kernel; `NumericResults.FromDouble(…, checkedLanding)` likewise). ⛔ THE CHECKED FORM RAISES, IT NEVER SATURATES:
 past the carrier `ToScaled`, the checked `FromDouble` and the checked `Rescaled` throw
 `CobolSizeError` EC-SIZE-TRUNCATION — the twin of `CobolDec.ToUnscaledChecked` — because the saturated
@@ -1403,7 +1402,7 @@ and `MoveAlphanumericSenderTests`.
    float-…" (§2023:14.9.2.4 GR4 and §2023:14.9.44.4 GR4 — ADD and SUBTRACT, the other statements' native rule being the implementor's,
    §2023:8.8.1.3; §2023:14.7.7 SR2 lists an intrinsic function and the float / binary usages in separate bullets). A floating-math function's returned value, a function of approximations only (ABS (FUNCTION EXP10 (-6))) and a non-integer native power are engine-produced approximations,
    flagged `Binary64Carrier.Approximate` (a value a function derives from a float ITEM's content is not: it lands by the item's exact binary value); `CombineCore` lifts such an operand to the SDIDI (its shortest-round-trip decimal — the same
-   VALUE) unless a float ITEM, a float literal carrier or a float receiver is present (`NumericLanes.Combine` answers `Binary64`). That is an expression's operation; the sum of an ADD or SUBTRACT statement takes `NumericLanes.Sum` (D16, kb/Work PB8090). One value
+   VALUE) unless a float ITEM, a float literal carrier or a float receiver is present (`NumericLanes.Combine` answers `Binary64`). That is an expression's operation; the sum of an ADD or SUBTRACT statement takes `NumericLanes.Sum` (D16). One value
    across every channel, exact decimal arithmetic beside decimal operands: `13.2 + FUNCTION SQRT(16)` is 17.2, and the
    receiver-less `0.1 + FUNCTION SQRT(0.04) = 0.3` is TRUE.
 3. *Whose sign is the dropped tail?* `CobolDec.AddSigned` shifts the smaller operand down; truncation toward zero makes the

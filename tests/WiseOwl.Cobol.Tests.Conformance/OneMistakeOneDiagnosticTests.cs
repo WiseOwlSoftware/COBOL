@@ -22,7 +22,7 @@ public sealed class OneMistakeOneDiagnosticTests
         return error;
     }
 
-    // ── kb/Work PB9765: a PICTURE whose repetition is refused states no size ──────────────────────────────────
+    // ── A PICTURE whose repetition is refused states no size ──────────────────────────────────
 
     /// <summary>The repetition of a PICTURE names no usable constant (§2023:13.18.40.3 SR6; §2023:13.10.3 SR2), so the item has no size
     /// that §2023:13.18.63.3 SR4 could hold its VALUE literal against, and an item or a constant that takes its length from it has none
@@ -77,7 +77,7 @@ public sealed class OneMistakeOneDiagnosticTests
             STOP RUN.
         """, 2023, "COBOL1547");
 
-    // ── kb/Work PB7362: a refused declaration draws no second error at each later use ──────────────────────────
+    // ── A refused declaration draws no second error at each later use ──────────────────────────
 
     /// <summary>§2023:12.3.8.3 SR10 refuses a REPOSITORY function-prototype entry that names no function the compilation group or
     /// the external repository defines (COBOL5962); the invocation of that function is its cascade, not a second mistake.</summary>
@@ -239,7 +239,7 @@ public sealed class OneMistakeOneDiagnosticTests
         SingleError(source, 2023, "COBOL1556");
     }
 
-    /// <summary>kb/Work PB7617: a SAME AS operand refused at its capture draws that refusal alone. §2014:13.18.49.2 SR1 ("Data-name-1
+    /// <summary>A SAME AS operand refused at its capture draws that refusal alone. §2014:13.18.49.2 SR1 ("Data-name-1
     /// shall not be subscripted") and §2023:13.18.49.3 SR1 ("Data-name-1 shall not be subject to any OCCURS clauses") refuse the
     /// subscripted operand, and the NOTE of §2023:8.4.3.3.3 the reference-modified one (COBOL2024); the subject copies no description,
     /// and the PICTURE-required rule (§2023:13.16.3 SR8, COBOL0881) is not that program's mistake.</summary>
@@ -266,7 +266,7 @@ public sealed class OneMistakeOneDiagnosticTests
         SingleError(source, edition, "COBOL2024");
     }
 
-    /// <summary>kb/Work PB8598: a fault in a description is the fault of the entry that writes it. "The effect of the SAME AS clause is as
+    /// <summary>A fault in a description is the fault of the entry that writes it. "The effect of the SAME AS clause is as
     /// though the data description identified by data-name-1 had been coded in place of the SAME AS clause" (§2002:13.16.47.3 GR1,
     /// §2014:13.18.49.3 GR1, §2023:13.18.49.4 GR1), and its subject writes none of the clauses: the one report names S, wherever the entry
     /// that copies S stands and through however many SAME AS clauses.</summary>
@@ -334,7 +334,7 @@ public sealed class OneMistakeOneDiagnosticTests
         Assert.Contains("'Y'", SingleError(source, edition, "COBOL1724").Message, StringComparison.Ordinal);
     }
 
-    // ── kb/Work PB9143: a refused declaration has a description of recovery, and its later uses are bound against it ──
+    // ── A refused declaration has a description of recovery, and its later uses are bound against it ──
 
     /// <summary>A property method whose header names no usable parameter is refused at that header (COBOL0888, §2023:14.2.2 SR1 for the USING
     /// phrase: "Data-name-1 shall be defined as a level 01 entry or a level 77 entry in the linkage section"). The references to the property
@@ -543,7 +543,7 @@ public sealed class OneMistakeOneDiagnosticTests
         SingleError(source, 2002, "COBOL2096");
     }
 
-    // ── kb/Work PB7363: the exception-name window is asked only where the EC model exists ───────────────────────
+    // ── The exception-name window is asked only where the EC model exists ───────────────────────
 
     /// <summary>COBOL-85 has no exception condition model: USE AFTER EXCEPTION CONDITION is the construct the edition lacks
     /// (COBOL0877 through its row), and its exception-name is not also "introduced in a later edition" (COBOL0878).</summary>
@@ -573,7 +573,7 @@ public sealed class OneMistakeOneDiagnosticTests
         Assert.DoesNotContain(errors, e => e.Code == "COBOL0878");
     }
 
-    // ── kb/Work PB7364: a function definition with no RETURNING ────────────────────────────────────────────────
+    // ── A function definition with no RETURNING ────────────────────────────────────────────────
 
     /// <summary>§2023:14.2.2 SR3: "The RETURNING phrase shall be specified for a function definition." Reported once, at the
     /// FUNCTION-ID (COBOL1507); the invocation of the function is not also the internal-error net COBOL2362.</summary>
@@ -612,7 +612,7 @@ public sealed class OneMistakeOneDiagnosticTests
                 SingleError(source, edition, "COBOL1507").ToString(), StringComparison.Ordinal);
     }
 
-    // ── kb/Work PB7361: the parser's own hint codes ────────────────────────────────────────────────────────────
+    // ── The parser's own hint codes ────────────────────────────────────────────────────────────
 
     /// <summary>Every OCCURS format that has both prints the KEY phrases before INDEXED BY (§1985:VI.5.8.2, §2023:13.18.38.2):
     /// a KEY phrase after INDEXED BY is reported as that, under COBOL0100, at every edition.</summary>
@@ -703,7 +703,7 @@ public sealed class OneMistakeOneDiagnosticTests
         Assert.Contains("expected TO", SingleError(source, 85, "COBOL5506").Message, StringComparison.Ordinal);
     }
 
-    // ── kb/Work PB7366: a broken CALL or report-writer rule is no "not implemented" ─────────────────────────────
+    // ── A broken CALL or report-writer rule is no "not implemented" ─────────────────────────────
 
     /// <summary>§2023:14.9.4.2: a literal BY CONTENT argument is a program-prototype-format operand (Format 2; Format 3 of
     /// §2002:14.8.4.1), and a CALL selects that format by NESTED or a program-prototype-name — never the AS phrase alone.</summary>
@@ -773,7 +773,7 @@ public sealed class OneMistakeOneDiagnosticTests
         Assert.Contains(rule, SingleError(source, edition, "COBOL9507").ToString(), StringComparison.Ordinal);
     }
 
-    // ── kb/Work PB7367: USE FOR DEBUGGING ON the DEBUG-ITEM register ───────────────────────────────────────────
+    // ── USE FOR DEBUGGING ON the DEBUG-ITEM register ───────────────────────────────────────────
 
     /// <summary>DEBUG-ITEM is identifier-1 of §1985:XV.3.2.2 (§1985:XV.3.2.4 GR10 describes it), so the operand is legal; it is
     /// never a trigger (§1985:XV.3.2.3 SR11 confines its references to a debugging section, and GR1 says no statement in a debugging
@@ -806,7 +806,7 @@ public sealed class OneMistakeOneDiagnosticTests
         Assert.Equal("X", stdout.Trim());
     }
 
-    // ── kb/Work PB7368: a numeric literal as a concatenation operand ───────────────────────────────────────────
+    // ── A numeric literal as a concatenation operand ───────────────────────────────────────────
 
     /// <summary>§2023:8.8.3.2 SR1: "Both operands shall be of the same class, either alphanumeric, boolean, or national". A numeric
     /// literal operand is that rule's violation (COBOL1540), not a stray token.</summary>
@@ -829,7 +829,7 @@ public sealed class OneMistakeOneDiagnosticTests
         Assert.Contains("§2023:8.8.3.2 SR1", error.Message, StringComparison.Ordinal);
     }
 
-    // ── kb/Work PB7369: GLOBAL in the exception-name and exception-object formats of USE ───────────────────────
+    // ── GLOBAL in the exception-name and exception-object formats of USE ───────────────────────
 
     /// <summary>§2023:14.9.49.2 prints [GLOBAL] in Format 1 (file-exception) and Format 2 (reporting) only. GLOBAL before the
     /// exception-name format is the fault, and the error stands at GLOBAL, not at CONDITION.</summary>
@@ -859,7 +859,7 @@ public sealed class OneMistakeOneDiagnosticTests
         Assert.Contains("GLOBAL phrase", error.Message, StringComparison.Ordinal);
     }
 
-    // ── kb/Work PB7460, PB7421: the message names the usage the program declared ────────────────────────────────
+    // ── The message names the usage the program declared ────────────────────────────────
 
     /// <summary>§2023:13.18.60.3 SR3: BINARY, COMPUTATIONAL and PACKED-DECIMAL take a numeric PICTURE only. The message names the
     /// usage the entry declares: COMPUTATIONAL for COMPUTATIONAL and for its abbreviation COMP (SR6), never its BINARY
@@ -882,7 +882,7 @@ public sealed class OneMistakeOneDiagnosticTests
         Assert.Contains($"USAGE {named} requires a PICTURE", SingleError(source, 2023, "COBOL0881").Message, StringComparison.Ordinal);
     }
 
-    // ── kb/Work PB7464: an edition-gate message cites the rule, not the register's notes ───────────────────────────
+    // ── An edition-gate message cites the rule, not the register's notes ───────────────────────────
 
     /// <summary>USE FOR DEBUGGING is an obsolete element of COBOL-85 (the Debug module, §1985:p.XVII-86 obsolete list item 18), so it
     /// draws the obsolete-element warning COBOL0903 (§1985:I.1.5.2.3); WITH DEBUGGING MODE, the Nucleus module's switch for

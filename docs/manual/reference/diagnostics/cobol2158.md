@@ -42,7 +42,7 @@ USAGE MESSAGE-TAG is new in COBOL-2023.
 ## Example
 
 <!-- hand:example -->
-<!-- example: none: the page's "At --std 85" line says the facility begins in COBOL-2002; USAGE MESSAGE-TAG begins in COBOL-2023 (kb/Work PB7381) -->
+<!-- example: none: the page's "At --std 85" line says the facility begins in COBOL-2002; USAGE MESSAGE-TAG begins in COBOL-2023 -->
 
 A data description entry that writes `USAGE MESSAGE-TAG` and a second USAGE clause, such as `USAGE INDEX`, draws the
 code at `--std 2023`, together with [COBOL2423](../cobol2423/) for the repeated clause.

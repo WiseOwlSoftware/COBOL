@@ -247,7 +247,7 @@ public sealed class RunTimeMessageEditionCitationTests
                    STOP RUN.
         """;
 
-    /// <summary>A LOCALE collating sequence's exception conditions cite the rule of the program's edition (kb/Work PB7672): the compiled
+    /// <summary>A LOCALE collating sequence's exception conditions cite the rule of the program's edition: the compiled
     /// carrier hands the run time its edition's citations. EC-LOCALE-INCOMPATIBLE for a national comparison: "If the locale does not
     /// define a collating sequence for all characters of the operands, the EC-LOCALE-INCOMPATIBLE exception condition is set to exist",
     /// in the national locale-based comparison clause of COBOL-2002 and COBOL-2014 (§2002:8.8.4.1.1.8.2, §2014:8.8.4.1.1.8.2) and

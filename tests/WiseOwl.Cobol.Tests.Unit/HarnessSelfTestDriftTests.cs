@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY CONFORMANCE-SUITE HARNESS MODULE PASSES ITS CASES (kb/Work PB7497): <c>generate.py --self-test</c>, the harness's
+/// ⛔ EVERY CONFORMANCE-SUITE HARNESS MODULE PASSES ITS CASES: <c>generate.py --self-test</c>, the harness's
 /// one self-test, runs its own cases and then every case file of <c>conformance-suite/harness/selftests/</c>. Nothing ran
 /// those case files, so the point catalog's (<c>test_points.py</c>) failed on main unnoticed when the 1985 transcription's
 /// running heads left their <c>&lt;pre&gt;</c> blocks and the figure verdicts on them came to name the general formats.
