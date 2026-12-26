@@ -1109,7 +1109,7 @@ public sealed record ReportSumCounterPlace(
 /// appear", and SR3 then subtracts LINE-COUNTER — and only LINE-COUNTER — from the receiving side. A verb-shaped
 /// permission would have to be re-granted in MOVE, every arithmetic resultant, INITIALIZE, INSPECT TALLYING and
 /// every context added later; a PLACE reaches all of them through the one receiving chokepoint
-/// (<c>ExpressionBinder.ResolveReceiving</c>), which is also where SR3's prohibition is screened, so the two
+/// (<c>ReceivingOperandBinder.ResolveReceiving</c>), which is also where SR3's prohibition is screened, so the two
 /// halves of the one rule sit side by side. §2023:13.18.37.4 GR6's "(unless procedurally altered)" is the standard
 /// confirming that a program assigning page numbers is the intended use.</para>
 /// <para>A VIEW over the RWCS engine's counter, never program storage — the <see cref="CapacityRegisterPlace"/>
@@ -1177,7 +1177,7 @@ public sealed record DebugRegisterPlace(DataItem RegisterItem, DebugRegisterMemb
 /// <c>ExceptionState.ExceptionObject</c>. The C# is built by <c>Lowering.Roslyn.PlaceTree</c>, never stored
 /// here (backend-neutral, the <see cref="CapacityRegisterPlace"/> precedent).</para>
 /// <para>⛔ READ-ONLY BY RULE. §2023:8.4.3.6.3 SR1 — "EXCEPTION-OBJECT shall not be specified as a receiving operand"
-/// — is screened at the ONE receiving chokepoint (<c>ExpressionBinder.ResolveReceiving</c>) and at SET's own
+/// — is screened at the ONE receiving chokepoint (<c>ReceivingOperandBinder.ResolveReceiving</c>) and at SET's own
 /// receiver list, so <c>PlaceTree.Write</c> of this place is an internal-error backstop, exactly as it is
 /// for <see cref="DebugRegisterPlace"/>.</para>
 /// <see cref="RegisterItem"/> carries SR2's implicit description — a UNIVERSAL object reference
@@ -1268,7 +1268,7 @@ public sealed record RefModPlace(Place Inner, Position Start, Position? Length) 
     /// <para>
     /// ⛔ <b>THE ONE PLACE THIS RULE IS WRITTEN .</b> Copies of it go wrong:
     /// class ALPHANUMERIC unconditionally (<c>IntrinsicArgumentRules.ClassOfPlace</c>), the same said in prose
-    /// (<c>ExpressionBinder</c>), or a partial map (<c>MoveBinder</c>) that gets national and boolean right but
+    /// (<c>ArithmeticOperandScreen</c>), or a partial map (<c>MoveBinder</c>) that gets national and boolean right but
     /// flattens national-edited and national-usage numeric.
     /// The base case is the whole point: <b>GR6 PRESERVES the category</b>, and only the three lettered
     /// exceptions rewrite it — so a ref-modified BOOLEAN item stays boolean and a ref-modified NATIONAL item

@@ -71,7 +71,7 @@ internal sealed partial class OoBinder
         }
         else
         {
-            var resolved = host.Expr.ResolveSending(term.dataReference()!);
+            var resolved = host.Operand.ResolveSending(term.dataReference()!);
             if (resolved.PlaceOrReported(ctx.Edition) is not { } place)
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, "object-view of an unresolved identifier-1");
             if (place.Item.Pic is not { Category: PicCategory.ObjectReference })

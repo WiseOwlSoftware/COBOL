@@ -359,7 +359,7 @@ public sealed record BoundNumLiteral(string Text, BinaryFloatCarrier? Carrier = 
     public bool FunctionValue { get; init; }
 
     /// <summary>True when the source wrote the figurative constant ZERO as the arithmetic operand (§2023:8.8.1.1), set by its one
-    /// reading (<c>ExpressionBinder.ZeroOperand</c>). Enclosed in parentheses it is a boolean expression too
+    /// reading (<c>ArithmeticOperandScreen.ZeroOperand</c>). Enclosed in parentheses it is a boolean expression too
     /// (§2023:8.8.2), which the literal 0 is not: <c>RelationConditionBinder.CheckedRelational</c> asks it.</summary>
     public bool FigurativeZero { get; init; }
 
@@ -901,7 +901,7 @@ public sealed record BoundNumericLiteral(string Text) : BoundOperand
     /// be the comma"; a contained program inherits it, §2023:12.3.4 GR1), else the period. <see cref="Text"/> is always
     /// the canonical dot-decimal value spelling the numeric decoders read; this is only the spelling of the
     /// literal's CHARACTER image (<see cref="Image"/>). Default '.', which is right for every literal the compiler
-    /// synthesizes (a count, a zero placeholder). Set by <c>ExpressionBinder.NumericLiteralOperand</c>, the one
+    /// synthesizes (a count, a zero placeholder). Set by <c>LiteralOperandBinder.NumericLiteralOperand</c>, the one
     /// producer of a literal the program wrote.</summary>
     public char DecimalSeparator { get; init; } = '.';
 
@@ -982,7 +982,7 @@ public sealed record BoundComputedOperand(BoundExpr Expr) : BoundOperand
     /// yet the expression binder drops the parentheses and gives the same <see cref="Expr"/>, so the data-item screens ask THIS, never
     /// the tree: <c>IntrinsicArgumentRules.IsDataItem</c>, the LENGTH and BYTE-LENGTH folds, the ALGEBRAIC folds and the
     /// description of an activation's argument (<c>ActivationDescriptions.OfValue</c>). Set by <c>IntrinsicBinder.BindArgOperandCore</c>
-    /// for a function's argument and by <c>ExpressionBinder.FieldOperand</c> for every bare reference.</summary>
+    /// for a function's argument and by <c>OperandBinder.FieldOperand</c> for every bare reference.</summary>
     public bool CounterRegisterValue { get; init; }
 
     /// <summary>True when the operand is the value of a NUMERIC function-identifier: <see cref="FunctionValue"/> (the binder's
@@ -1023,7 +1023,7 @@ public sealed record BoundFigurative(char Kind) : BoundOperand
 {
     /// <summary>The DIGIT this figurative's character is in the program's ALPHANUMERIC collating sequence, or null when
     /// it is no digit — a bind-time fact of the program, set by the binder's one producer of a written
-    /// figurative (<c>ExpressionBinder.FigurativeOperand</c>). A PROGRAM COLLATING SEQUENCE can make HIGH-VALUE or
+    /// figurative (<c>LiteralOperandBinder.FigurativeOperand</c>). A PROGRAM COLLATING SEQUENCE can make HIGH-VALUE or
     /// LOW-VALUE a digit, and such a fill sends a NUMBER to a numeric or numeric-edited receiver of
     /// alphanumeric class (<see cref="MoveClassifier.SendsNumber"/>). SPACE and QUOTE are never one (their characters are
     /// fixed), nor ZERO, a category of its own.</summary>
@@ -1036,7 +1036,7 @@ public sealed record BoundFigurative(char Kind) : BoundOperand
 
     /// <summary>The fill CHARACTER of this figurative in each receiving character context, a bind-time fact of the program's collating sequences
     /// (as <see cref="AlphanumericDigit"/> is), set by the binder's one producer of a written figurative
-    /// (<c>ExpressionBinder.FigurativeOperand</c>) through the one fill rule; null on a figurative the compiler synthesizes (SPACE or ZERO, whose
+    /// (<c>LiteralOperandBinder.FigurativeOperand</c>) through the one fill rule; null on a figurative the compiler synthesizes (SPACE or ZERO, whose
     /// character no sequence changes). A consumer asks <see cref="MoveClassifier.FillFor(BoundFigurative, DataItem)"/> and never re-derives the rule.</summary>
     public FigurativeFills? Fills { get; init; }
 }
@@ -1049,9 +1049,9 @@ public readonly record struct FigurativeFills(char Alphanumeric, char National, 
 /// a predefined content of class message-tag" (§2023:8.4.3.10.1), and as the null object reference "class object and
 /// category object reference" (§2023:8.4.3.7.3 SR2). Its class is the associated data item's (§2023:8.4.3.10.3 SR1), so the
 /// node carries none; the consumers that admit it decide it against their other operand or formal.
-/// <para>⛔ It is produced ONLY in a §2023:8.4.3.10.3 SR1 context — <see cref="ExpressionBinder.NullAdmittingOperand"/>
+/// <para>⛔ It is produced ONLY in a §2023:8.4.3.10.3 SR1 context — <see cref="LiteralOperandBinder.NullAdmittingOperand"/>
 /// is the one producer, and every other operand slot is refused by
-/// <see cref="ExpressionBinder.NonNumericLiteralOperand"/> before a consumer can see it: as
+/// <see cref="LiteralOperandBinder.NonNumericLiteralOperand"/> before a consumer can see it: as
 /// <c>BoundFigurative('N')</c> it would reach every generic figurative consumer and run as LOW-VALUE.</para></summary>
 public sealed record BoundPredefinedNull : BoundOperand
 {
@@ -2856,7 +2856,7 @@ public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement
 ///     stores it: the setting operation of a PERFORM VARYING level, whose augmenting operation reads it (§2023:14.9.28.4 GR12, GR13);</item>
 ///   <item>a data item whose IDENTIFICATION evaluates something — a subscript or reference modifier lowered to a §2023:15.4
 ///     temporary, a function activation in one: Open is that evaluation, and there is no Close
-///     (<c>ExpressionBinder.ResolveReceivingAtStore</c>). The statements that identify a receiver as it is stored —
+///     (<c>ReceivingOperandBinder.ResolveReceivingAtStore</c>). The statements that identify a receiver as it is stored —
 ///     §2023:14.9.25.4 GR1 (MOVE), §2023:14.7.7 GR4b (the arithmetic statements), §2023:14.9.39.4 GR2, GR8, GR12, GR14, GR16 and GR20 (SET), the INTO phrase of READ and RETURN
 ///     (§2023:14.9.30.4 GR4b, §2023:14.9.34.4 GR5b, §1985:XI.4.3.4 GR6b) — would otherwise identify it before the statement
 ///     ran, at the hoist every other operand's evaluation rides.</item>
@@ -2911,7 +2911,7 @@ public sealed record WrittenReceiverKey(Place Reference) : ReceiverBracketKey
 /// (<c>ReceiverBracketEmitter.Receive</c>) place them. Created by <c>OoBinder.OoWrapPropertyOps</c> for the
 /// properties a binder CLAIMED as receivers of such a statement (<c>ProcedureBindState.ClaimInterleavedReceiver</c>), and by
 /// <c>StatementBinder.BindStatement</c> for the data-item receivers whose identification the statement performs at their
-/// store (<c>ExpressionBinder.ResolveReceivingAtStore</c>); the
+/// store (<c>ReceivingOperandBinder.ResolveReceivingAtStore</c>); the
 /// emitter fails loudly when a claimed bracket is never placed, so a receiver loop that forgets <c>Receive</c> cannot
 /// silently drop a GET or a SET.</para></summary>
 public sealed record BoundReceiverBrackets(BoundStatement Inner, IReadOnlyList<ReceiverBracket> Brackets) : BoundStatement

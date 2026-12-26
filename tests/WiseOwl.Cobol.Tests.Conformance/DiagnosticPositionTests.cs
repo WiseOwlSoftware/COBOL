@@ -144,7 +144,7 @@ public sealed class DiagnosticPositionTests : IDisposable
 
     /// <summary>A floating-point literal refused for its FORM (§2023:8.3.3.3.3 SR3, an exponent of more than four
     /// digits) is refused once. Its value is not judged again, neither against the decimal128 range of an expression operand
-    /// (<c>ExpressionBinder.CheckLiteral</c>) nor against the binary64 range of a FLOAT-LONG item's VALUE (§2023:13.18.63.3 SR2,
+    /// (<c>LiteralOperandBinder.CheckLiteral</c>) nor against the binary64 range of a FLOAT-LONG item's VALUE (§2023:13.18.63.3 SR2,
     /// <c>ValueLiteralScreen</c>), so each written literal draws exactly one COBOL1661. A literal of the admitted form whose value
     /// lies outside those ranges still draws its range refusal.</summary>
     [Fact]

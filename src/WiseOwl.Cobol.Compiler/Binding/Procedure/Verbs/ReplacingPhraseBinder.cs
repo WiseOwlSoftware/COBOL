@@ -37,7 +37,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             // (§2023:8.4.3.1.2 Format 8) carried on that slot.
             var send = item.sendingOperand();
             var lit = send?.literal();
-            BoundOperand value = order.Operand(() => lit is not null ? host.Expr.NullAdmittingOperand(lit)
+            BoundOperand value = order.Operand(() => lit is not null ? host.Literal.NullAdmittingOperand(lit)
                 : host.SendingId.Bind(send, "INITIALIZE REPLACING"));
             // ISO §2023:14.9.20.3 SR3 — "for each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE,
             // or PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2

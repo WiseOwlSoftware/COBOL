@@ -7,9 +7,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
 /// ⛔ WHAT A BARE DATA REFERENCE DENOTES, CLASSIFIED ONCE: the special forms a <c>dataReference</c> may
-/// spell, in the one precedence the binder asks them (<see cref="ExpressionBinder.ClassifyBareReference"/>), and the
-/// resolved place when it is none of them. The operand path (<see cref="ExpressionBinder.FieldOperand"/>) and the
-/// expression path (<c>ExpressionBinder.RefExpr</c>) are two projections of this one answer: they differ only in the node
+/// spell, in the one precedence the binder asks them (<see cref="OperandBinder.ClassifyBareReference"/>), and the
+/// resolved place when it is none of them. The operand path (<see cref="OperandBinder.FieldOperand"/>) and the
+/// expression path (<c>ArithmeticExpressionBinder.RefExpr</c>) are two projections of this one answer: they differ only in the node
 /// each arm becomes and the context screens the expression path applies. Before it, each path spelled the seven-arm chain
 /// itself, and a special form added to one bound in a MOVE operand but fell to name resolution in a COMPUTE.
 /// </summary>
@@ -37,7 +37,7 @@ internal closed record BareDataReference
     internal sealed record IndexName(string Field) : BareDataReference;
 
     /// <summary>A constant-name or a symbolic-character, which stands for a literal.</summary>
-    internal sealed record LiteralAlias(ExpressionBinder.LiteralAlias Alias) : BareDataReference;
+    internal sealed record LiteralAlias(LiteralOperandBinder.LiteralAlias Alias) : BareDataReference;
 
     /// <summary>None of the special forms: the reference resolver's answer, a place or a reported refusal.</summary>
     internal sealed record Resolved(RefResolution Resolution) : BareDataReference;

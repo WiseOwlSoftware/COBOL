@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VI.6.6.3-2",
  "rule-digest": "5bf79201b988",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#NumLiteral",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticExpressionBinder.cs#NumLiteral",
  "test-ref": "conformance:cases/14.9.2-ADD/pb155-add-string-literal",
  "notes": "§1985:VI.6.6.3 SR2: Nonnumeric literals and SPACE rejected, ZERO accepted. ADD ALL ZERO is accepted: ALL is redundant before a figurative constant that is not a literal.",
  "next": {

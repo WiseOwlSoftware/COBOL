@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.3.1.2.4.3-1",
  "rule-digest": "ed592089fcbe",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#Decode; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#QuotedLiteralOperand",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#Decode; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#QuotedLiteralOperand",
  "test-ref": "conformance:cases/8.3.3.5-National-literals/l1c19_national_literal_quotes_class; conformance:cases/8.3.1.2.4@2002-NATIONAL-LITERALS/g2002_national_literal_separators",
  "notes": "A delimiter or prefix left in the value changes the LENGTH outputs (Q1 3, X1 2). Arms: N\", N' and NX\" in l1c19. The separators case needs 2014 added."
 }

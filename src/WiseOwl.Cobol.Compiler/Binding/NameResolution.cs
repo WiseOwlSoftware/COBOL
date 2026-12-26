@@ -441,7 +441,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// <summary>⛔ THE ONE RESOLUTION OF A WRITTEN INDEX-NAME REFERENCE — <c>index-name-1 [OF|IN qualifier] …</c>
     /// (ISO §2023:8.4.2.2.2 Format 3) — for EVERY position that admits one: a subscript (the position walk) and the
     /// identifier positions of SET, PERFORM / SEARCH VARYING and the relation condition (through
-    /// <c>ExpressionBinder.IndexFieldOf</c>). A lookup of the bare spelling in a
+    /// <c>OperandBinder.IndexFieldOf</c>). A lookup of the bare spelling in a
     /// <c>name → cell</c> map would call a qualified reference "not defined" and read a duplicated one silently from the
     /// cell the two tables shared.
     /// <para>The candidate set is the symbol table's (<see cref="SymbolTable.IdentifyIndexName"/>);

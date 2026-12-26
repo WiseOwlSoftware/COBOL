@@ -289,7 +289,7 @@ The RULE itself lives in the frontend (`ArithmeticFormationRules`), not in the p
 expression evaluator applies the same rule during compiler-directive processing — before any compiler pass exists.
 The pass is the compiler's invocation of it, once per parse tree; `CompileTimeExpressionEvaluator` is the other
 consumer. This is the `BooleanExpressionResolver` pattern: one frontend rule, consumer-generic, so the three
-evaluating arms (`ExpressionBinder.BindExprCore`, `EvalArith`, and `SoleNumericLiteral`) cannot drift apart.
+evaluating arms (`ArithmeticExpressionBinder.BindExprCore`, `EvalArith`, and `SoleNumericLiteral`) cannot drift apart.
 
 #### 2.4.2 The ONE gate site that runs BEFORE the pipeline — compiler directives (§2023:7.3)
 

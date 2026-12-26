@@ -409,7 +409,7 @@ public static class MoveClassifier
     public static char FillFor(BoundFigurative f, PicCategory context) => f.Fills is { } t
         ? context switch { PicCategory.National => t.National, PicCategory.Boolean => t.Boolean, _ => t.Alphanumeric }
         : IntrinsicArgumentRules.ConstantFill(f.Kind, context)
-            ?? throw new InvalidOperationException($"a BoundFigurative '{f.Kind}' reached a store with no recorded fill characters (ExpressionBinder.FigurativeOperand is the one producer)");
+            ?? throw new InvalidOperationException($"a BoundFigurative '{f.Kind}' reached a store with no recorded fill characters (LiteralOperandBinder.FigurativeOperand is the one producer)");
 
     /// <summary>The character a store into <paramref name="receiver"/> repeats: <see cref="FillFor(BoundFigurative, PicCategory)"/> in the receiver's CLASS
     /// context (§2023:14.9.25.4 GR7 Table 17), as <see cref="FillDigit"/> reads it.</summary>

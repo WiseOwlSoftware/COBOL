@@ -67,7 +67,7 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
     private SetConditionBinder Condition => _condition ??= new(ctx, host);
 
     /// <summary>Refuse every SET receiving operand written in an identifier format that is never a receiving operand,
-    /// each by its own rule (<see cref="ExpressionBinder.ResolveReceiving(Core.SetReceivingIdentifierContext)"/>), and
+    /// each by its own rule (<see cref="ReceivingOperandBinder.ResolveReceiving(Core.SetReceivingIdentifierContext)"/>), and
     /// the statement with them; null when every receiver is a data reference. A <c>setStatement</c> alternative is one
     /// format rule, so its receivers are that rule's own children.</summary>
     private BoundStatement? RefuseNonReceivable(Core.SetStatementContext set)
@@ -77,13 +77,13 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
         foreach (var r in format.GetRuleContexts<Core.SetReceivingIdentifierContext>())
             if (r.dataReference() is null)
             {
-                _ = host.Expr.ResolveReceiving(r);
+                _ = host.Receiving.ResolveReceiving(r);
                 refused = true;
             }
         foreach (var r in format.GetRuleContexts<Core.SetToReceiverContext>())
             if (r.nonReceivableIdentifier() is { } n)
             {
-                _ = host.Expr.RefuseNonReceivable(n);
+                _ = host.Receiving.RefuseNonReceivable(n);
                 refused = true;
             }
         return refused ? BoundRejected.Reported(ctx.Edition) : null;
@@ -158,7 +158,7 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
         // ⛔ SET IS AN SR1 CONTEXT, SO IT ASKS THE EDITION TOO. The predefined
         // NULL exists only where §2023:8.9 reserves the word (COBOL 2002 on); at COBOL-85 an undeclared NULL token names
         // nothing declared, the §2023:8.4.2.1 undefined reference every other NULL position draws there
-        // (ExpressionBinder.NullAdmittingOperand, PredefinedNullRule.Report) — never the object-reference SET's SR8
+        // (LiteralOperandBinder.NullAdmittingOperand, PredefinedNullRule.Report) — never the object-reference SET's SR8
         // of a facility the edition does not have.
         using var atNull = ctx.Edition.At(toNull);
         if (UnreservedKeywordReference.IsFreeAt("NULL", ctx.Edition))

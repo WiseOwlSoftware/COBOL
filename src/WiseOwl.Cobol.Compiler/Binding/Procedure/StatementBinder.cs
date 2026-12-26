@@ -133,8 +133,18 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     private ArithmeticBinder? _arithmeticBinder;
     internal ArithmeticBinder Arith => _arithmeticBinder ??= new ArithmeticBinder(Ctx, this);
 
-    private ExpressionBinder? _exprBinder;
-    internal ExpressionBinder Expr => _exprBinder ??= new ExpressionBinder(Ctx, this);
+    private ArithmeticExpressionBinder? _exprBinder;
+    internal ArithmeticExpressionBinder Expr => _exprBinder ??= new ArithmeticExpressionBinder(Ctx, this);
+    private ArithmeticOperandScreen? _arithmeticOperandScreen;
+    internal ArithmeticOperandScreen ArithmeticOperand => _arithmeticOperandScreen ??= new ArithmeticOperandScreen(Ctx, this);
+    private LiteralOperandBinder? _literalOperandBinder;
+    internal LiteralOperandBinder Literal => _literalOperandBinder ??= new LiteralOperandBinder(Ctx);
+    private OperandBinder? _operandBinder;
+    internal OperandBinder Operand => _operandBinder ??= new OperandBinder(Ctx, this);
+    private ReceivingOperandBinder? _receivingOperandBinder;
+    internal ReceivingOperandBinder Receiving => _receivingOperandBinder ??= new ReceivingOperandBinder(Ctx, this);
+    private ArithmeticReceiverBinder? _arithmeticReceiverBinder;
+    internal ArithmeticReceiverBinder Resultant => _arithmeticReceiverBinder ??= new ArithmeticReceiverBinder(Ctx, this);
 
     private EcBinder? _ecBinder;
     internal EcBinder Ec => _ecBinder ??= new EcBinder(Ctx);
@@ -530,7 +540,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
             _controlStoreReports++;
         // ISO §2023:13.7.3 SR5 and §2023:13.18.15.3 SR2 — asked HERE, of every statement, because an operand a statement stores into
         // without writing it (a conditional variable, a FILE STATUS item) passes no verb binder's receiving resolution.
-        Expr.ScreenImplicitStores(core);
+        Receiving.ScreenImplicitStores(core);
         // §1985:XIII.3.20.3 SR5, the USE half: asked HERE for the same reason, of the references each statement
         // of a USE BEFORE REPORTING procedure writes itself.
         if (Ctx.Enclosing.InBeforeReportingProcedure) Rw.CheckControlDataReferences(core);
@@ -697,7 +707,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         return WithOperandSteps(core, marks, identificationMark);
     }
 
-    /// <summary>The receivers <paramref name="core"/> identifies as it stores each one (<c>ExpressionBinder.ResolveReceivingAtStore</c>), drained from <paramref name="mark"/> into the <see cref="BoundReceiverBrackets"/> whose scope the emitter opens
+    /// <summary>The receivers <paramref name="core"/> identifies as it stores each one (<c>ReceivingOperandBinder.ResolveReceivingAtStore</c>), drained from <paramref name="mark"/> into the <see cref="BoundReceiverBrackets"/> whose scope the emitter opens
     /// at each receiver's store. The statement unchanged when it has none.</summary>
     private BoundStatement WrapReceiverIdentifications(BoundStatement core, int mark) =>
         data.Procedure.ReceiverIdentifications.AnyAfter(mark)

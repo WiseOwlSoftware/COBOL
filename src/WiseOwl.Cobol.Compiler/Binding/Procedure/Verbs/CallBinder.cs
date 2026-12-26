@@ -37,7 +37,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host, CallTa
         if (arguments.Bind(call.callUsingPhrase()?.callArgument() ?? [], refusedUpFront) is { } refusedArgument) return refusedArgument;
         if (arguments.OperandRefusal is { } operandRefusal)
         {
-            if (call.callReturningPhrase()?.receivingIdentifier() is { } besideId && host.Expr.ResolveReceiving(besideId) is { } beside
+            if (call.callReturningPhrase()?.receivingIdentifier() is { } besideId && host.Receiving.ResolveReceiving(besideId) is { } beside
                 && besideId.dataReference() is { } besideRef)
                 ScreenReturningItem(beside, besideRef);
             BindExceptionPhrases();
@@ -67,10 +67,10 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host, CallTa
             // by its own rule at the chokepoint.
             if (rp.receivingIdentifier().dataReference() is not { } rpRef)
             {
-                _ = host.Expr.ResolveReceiving(rp.receivingIdentifier());
+                _ = host.Receiving.ResolveReceiving(rp.receivingIdentifier());
                 return BoundRejected.Reported(ctx.Edition);
             }
-            if (host.Expr.ResolveReceiving(rpRef) is not { } rpl)
+            if (host.Receiving.ResolveReceiving(rpRef) is not { } rpl)
             {
                 BindExceptionPhrases();
                 return _screens.OperandUnresolved(rpRef, "RETURNING item");

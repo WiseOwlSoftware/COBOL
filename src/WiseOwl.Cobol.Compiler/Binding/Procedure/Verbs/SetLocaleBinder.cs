@@ -123,11 +123,11 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
         if (ctx.Refs.Probe(to) is { } probe)
         {
             if (probe.Item.Pic?.Category is not PicCategory.Pointer) return NotADataPointer(toTextWritten, CategoryOf(probe.Item));
-            if (host.Expr.ResolveSending(to) is var toAnswer && toAnswer.Place is not { } place)
+            if (host.Operand.ResolveSending(to) is var toAnswer && toAnswer.Place is not { } place)
                 return toAnswer.Refusal(ctx.Edition);   // the resolver's answer
             return new BoundSetLocale(categories, setsUserDefault, LocaleSetSource.SavedPointer, null, place);
         }
-        if (ctx.Refs.NamedItem(to) is not null) return host.Expr.ResolveSending(to).Refusal(ctx.Edition);   // identifier-10, whose description was refused
+        if (ctx.Refs.NamedItem(to) is not null) return host.Operand.ResolveSending(to).Refusal(ctx.Edition);   // identifier-10, whose description was refused
         // Neither: the ONE undeclared-locale-name diagnostic, with this site named (SR26).
         ctx.Data.SpecialNames.ResolveLocaleName(to, to.GetText(), $"{first} TO {toTextWritten}",
             ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR25", "§2023:14.9.39.3 SR26", y2014: "§2014:14.9.35.2 SR26")
@@ -153,7 +153,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
                 + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 11", "§2023:14.9.39.2 Format 12", y2014: "§2014:14.9.35.1 Format 12")})");
         }
         var target = sl.setReceivingIdentifier().dataReference();   // a data reference: BindSet refused any other form
-        if (host.Expr.ResolveReceiving(target) is not { } place) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
+        if (host.Receiving.ResolveReceiving(target) is not { } place) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
         if (place.Item.Pic?.Category is not PicCategory.Pointer)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocalePointerCategory, $"SET {WrittenSource.Of(target)} TO LOCALE {(userDefault ? "USER-DEFAULT" : "LC_ALL")}: identifier-11 shall "

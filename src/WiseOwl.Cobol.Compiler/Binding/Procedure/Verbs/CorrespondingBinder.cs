@@ -28,7 +28,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// the operand-list alternative is absent — i.e. exactly the Format-3 parse.</summary>
     public BoundStatement BindAddCorresponding(Core.AddStatementContext add) =>
         add.CORRESPONDING() is not null || add.CORR() is not null
-            ? Bind(CorrVerb.Add, add.sendingIdentifier(), add.receivingIdentifier(), host.Expr.RoundingOf(add.roundedPhrase()),
+            ? Bind(CorrVerb.Add, add.sendingIdentifier(), add.receivingIdentifier(), host.Resultant.RoundingOf(add.roundedPhrase()),
                 add.roundedPhrase() is not null, host.BindSizeError(add.conditionalPhrases()))
             : BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "ADD: the statement matches no ADD format (ISO §2023:14.9.2.2)");
 
@@ -36,7 +36,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// (ISO §2023:14.9.44.2 Format 3; SR5 — CORR ≡ CORRESPONDING).</summary>
     public BoundStatement BindSubtractCorresponding(Core.SubtractStatementContext sub) =>
         sub.CORRESPONDING() is not null || sub.CORR() is not null
-            ? Bind(CorrVerb.Subtract, sub.sendingIdentifier(), sub.receivingIdentifier(), host.Expr.RoundingOf(sub.roundedPhrase()),
+            ? Bind(CorrVerb.Subtract, sub.sendingIdentifier(), sub.receivingIdentifier(), host.Resultant.RoundingOf(sub.roundedPhrase()),
                 sub.roundedPhrase() is not null, host.BindSizeError(sub.conditionalPhrases()))
             : BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "SUBTRACT: the statement matches no SUBTRACT format (ISO §2023:14.9.44.2)");
 
@@ -106,12 +106,12 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         }
         else
         {
-            if (host.Expr.ResolveSending(sending.dataReference()) is var srcR && (src = srcR.Place) is null)
+            if (host.Operand.ResolveSending(sending.dataReference()) is var srcR && (src = srcR.Place) is null)
                 refusal = srcR.Refusal(ctx.Edition);
         }
         if (src is not null) order.Identified(identificationMark, src);
         using var atReceiving = ctx.Edition.At(receiving);
-        var dst = order.Receiving(() => host.Expr.ResolveReceiving(receiving));
+        var dst = order.Receiving(() => host.Receiving.ResolveReceiving(receiving));
         if (dst is null) refusal ??= BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
         // ⛔ BOTH OPERANDS SHALL BE GROUP ITEMS, AND THAT IS A SYNTAX RULE, SO IT IS DECIDED AT BIND TIME
         // (row SR-14.9.2.3-6). MOVE §2023:14.9.25.3 SR12 — "Identifier-3 and identifier-4 shall

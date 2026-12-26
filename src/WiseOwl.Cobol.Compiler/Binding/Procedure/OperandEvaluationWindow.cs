@@ -98,7 +98,7 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
 
     /// <summary>Bind with <paramref name="bind"/> and take what it registered on the pre-op list as its own OPERAND-EVALUATION
     /// steps (<see cref="TakeOperandSteps"/>), the receiver's identification bracket that runs at its store
-    /// (<c>ExpressionBinder.ResolveReceivingAtStore</c>). A bind that answers null (reported) takes nothing,
+    /// (<c>ReceivingOperandBinder.ResolveReceivingAtStore</c>). A bind that answers null (reported) takes nothing,
     /// and what it registered stays on the list as for any refused operand.</summary>
     internal (T? Value, List<BoundStatement>? Steps) Capture<T>(Func<T?> bind) where T : class
     {

@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.4.2.15.2-3",
  "rule-digest": "0b7e4905d436",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceiving; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#Identifier",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandBinder.cs#ResolveReceiving; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#Identifier",
  "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb429-line-counter-receiving; conformance:cases/13.16.54@2002-TO-clause/scr-sr-to-line-counter; conformance:cases/13.16.59@2002-USING-clause/scr-sr-using-line-counter",
  "notes": "§2014:8.4.2.15.2 SR3. pb429-line-counter-receiving refuses MOVE 5 TO LINE-COUNTER at 2014 (COBOL2197, its only violation); a compiler that dropped the screen would accept it. Probed at 2014: ADD, COMPUTE, INITIALIZE, ACCEPT, DIVIDE INTO, ADD GIVING, SET, CALL BY REFERENCE and RETURNING refuse with the same code. The TO and USING clauses of a screen description entry, whose identifier receives, refuse LINE-COUNTER with COBOL9787: scr-sr-to-line-counter and scr-sr-using-line-counter (kb/Work PB9834)."
 }

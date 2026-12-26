@@ -88,7 +88,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
         bool toIsName = to is null || ScreenName(to, "SEND TO operand", SendClause);
         // ⛔ A CONSTANT-NAME AFTER TO IS literal-1: "the effect of specifying constant-name-1 ... is as if literal-1 ... were written" (ISO §2023:13.10.4 GR1; §2023:13.10.3 SR2 admits
         // the name "anywhere that a format specifies a literal of the class and category of constant-name-1"), so the one alias resolution is asked before the word is taken for a message-server-name-1.
-        var toAlias = to is not null && toIsName ? host.Expr.LiteralAliasOf(to) : null;
+        var toAlias = to is not null && toIsName ? host.Literal.LiteralAliasOf(to) : null;
         var format = ClassifySend(s, to, toIsName, toAlias, out _);
         BoundStatement? refusal = toIsName ? null : BoundRejected.Reported(ctx.Edition);
         if (format is SendFormat.Unclassified) refusal ??= BoundRejected.Reported(ctx.Edition);
@@ -130,8 +130,8 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
             }
             BoundOperand? serverLiteral = null;
             bool literalWritten = s.literal() is not null || toAlias is not null;
-            if (s.literal() is { } literal) serverLiteral = ScreenServerLiteral(host.Expr.LiteralOperand(literal), literal, literal.GetText(), ref refusal);
-            else if (toAlias is not null) serverLiteral = ScreenServerLiteral(host.Expr.AliasOperand(toAlias), to!, toAlias.Word, ref refusal);
+            if (s.literal() is { } literal) serverLiteral = ScreenServerLiteral(host.Literal.LiteralOperand(literal), literal, literal.GetText(), ref refusal);
+            else if (toAlias is not null) serverLiteral = ScreenServerLiteral(host.Literal.AliasOperand(toAlias), to!, toAlias.Word, ref refusal);
             var (onException, notOnException) = BindExceptionPhrases(s.conditionalPhrases());
             if (ScreenSendRequiredPhrases(s, format, literalWritten)) refusal ??= BoundRejected.Reported(ctx.Edition);
             string? serverName = !literalWritten && to is not null && toIsName ?WrittenSource.Of(to) : null;
@@ -189,7 +189,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
 
     private Place? Sending(Core.DataReferenceContext dref, ref BoundStatement? refusal)
     {
-        var answer = host.Expr.ResolveSending(dref);
+        var answer = host.Operand.ResolveSending(dref);
         if (answer.Place is { } place) return place;
         refusal ??= answer.Refusal(ctx.Edition);
         return null;
@@ -197,7 +197,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
 
     private Place? Receiving(Core.DataReferenceContext dref, ref BoundStatement? refusal)
     {
-        if (host.Expr.ResolveReceiving(dref) is { } place) return place;
+        if (host.Receiving.ResolveReceiving(dref) is { } place) return place;
         refusal ??= BoundRejected.Reported(ctx.Edition);
         return null;
     }
@@ -221,7 +221,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
     /// subordinate to it shall not contain the ANY LENGTH clause, the BASED clause, the DYNAMIC-LENGTH clause, the OBJECT-REFERENCE clause, the OCCURS clause
     /// with the DEPENDING ON phrase where the depending on data item is not within identifier-1, the POINTER clause, the FUNCTION-POINTER clause or the
     /// PROGRAM-POINTER clause" — and RECEIVE's list adds the CONSTANT RECORD clause. That one is never reached here: a RECEIVE writes identifier-1, so the
-    /// receiving funnel (<see cref="ExpressionBinder.ResolveReceiving(Core.DataReferenceContext)"/>) has already refused every item of a CONSTANT RECORD
+    /// receiving funnel (<see cref="ReceivingOperandBinder.ResolveReceiving(Core.DataReferenceContext)"/>) has already refused every item of a CONSTANT RECORD
     /// (COBOL1548, §2023:13.18.15.3 SR2), before this screen sees a place. The message is the item's image, so each forbidden clause is one whose storage is no part
     /// of an image (a pointer, an object reference), has no fixed extent (ANY LENGTH, DYNAMIC-LENGTH, an ODO whose count the receiving run unit does not
     /// hold) or is not the message area's own (BASED).</summary>
@@ -292,7 +292,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
     /// neither format prints one) says nothing about the format; if nothing else does, the statement is <see cref="SendFormat.Unclassified"/> and is not also
     /// asked for the RETURNING phrase it may not need.</para></summary>
     private SendFormat ClassifySend(Core.MessagingSendStatementContext s, Core.DataReferenceContext? to, bool toIsName,
-        ExpressionBinder.LiteralAlias? toAlias, out bool toIsMessageTag)
+        LiteralOperandBinder.LiteralAlias? toAlias, out bool toIsMessageTag)
     {
         toIsMessageTag = to is not null && toIsName && toAlias is null && ctx.Refs.ProbeDeclaration(to) is { } declaration
             && ItemCategory.IsMessageTag(declaration);

@@ -161,7 +161,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBinder host
         // rule at the receiving chokepoint.
         if (byRefId.dataReference() is not { } byRefDref)
         {
-            _ = host.Expr.ResolveReceiving(byRefId);
+            _ = host.Receiving.ResolveReceiving(byRefId);
             return BoundRejected.Reported(ctx.Edition);
         }
         // A BY REFERENCE argument is a RECEIVING operand and rides the ONE receiving
@@ -169,7 +169,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBinder host
         // CAPACITY-register (§2023:13.18.38.3 SR30–32), constant-name and LINE-COUNTER screens, letting a
         // structured constant be silently overwritten by the callee (and a CAPACITY register reach
         // PlaceTree.Write's internal throw — an unhandled compiler exception).
-        if (host.Expr.ResolveReceiving(byRefDref) is not { } p)
+        if (host.Receiving.ResolveReceiving(byRefDref) is not { } p)
         {
             RefusedArgument(screens.OperandUnresolved(byRefDref, "USING argument"));
             return null;
@@ -196,7 +196,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBinder host
         // A bare word that stands for a literal — a constant-name (§2023:13.10.4 GR1) or a symbolic-character
         // (§2023:12.3.7.4 GR11a) — is literal-2, never identifier-2, asked of the ONE alias
         // resolution.
-        var cAlias = cDref is null ? null : host.Expr.LiteralAliasOf(cDref);
+        var cAlias = cDref is null ? null : host.Literal.LiteralAliasOf(cDref);
         // (§2023:14.9.4.2 Format 1's BY CONTENT is `{ identifier-2 } …` and nothing else: Format2OnlySpellingOf
         // refused an expression operand before this arm.)
         // Probe to DISCRIMINATE (the cArith arm below is the legal alternative and its bind demands —
@@ -207,8 +207,8 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBinder host
         // A NON-numeric alias is literal-2 by its own arm; a numeric constant-name keeps the expression arm a
         // written numeric literal takes (RefExpr substitutes it), so the two spellings bind alike.
         if (cAlias is { IsNumeric: false } contentAlias)
-            _args.Add(new BoundCallArg(CobolPassMode.Content, null, host.Expr.AliasOperand(contentAlias)));
-        else if (cDref is not null && host.Expr.SendingRegisterOperand(cDref) is { } cRegister)
+            _args.Add(new BoundCallArg(CobolPassMode.Content, null, host.Literal.AliasOperand(contentAlias)));
+        else if (cDref is not null && host.Operand.SendingRegisterOperand(cDref) is { } cRegister)
         {
             if (!target.FormatTwo) screens.ScreenNoSection(SectionDataItem.CounterKind(ctx.Edition.Edition, cDref.Register()), cDref);
             _args.Add(OperandArg(cRegister, CobolPassMode.Content));   // a counter's value: no program storage holds it
@@ -217,7 +217,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBinder host
         {
             // Discriminated as identifier-2: the committed answer decides, never a fall-through to the
             // expression arms.
-            if (host.Expr.ResolveSending(cDref) is var cr && cr.Place is not { } cp)
+            if (host.Operand.ResolveSending(cDref) is var cr && cr.Place is not { } cp)
             {
                 RefusedArgument(cr.Refusal(ctx.Edition));
                 return null;
@@ -226,8 +226,8 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBinder host
             _args.Add(new BoundCallArg(CobolPassMode.Content, cp, null));
         }
         else if (cLit is { } clit)
-            _args.Add(new BoundCallArg(CobolPassMode.Content, null, host.Expr.NullAdmittingOperand(clit)));
-        else if (cBareLit is { } cbl && host.Expr.NullAdmittingOperand(cbl) is { } cblOp)
+            _args.Add(new BoundCallArg(CobolPassMode.Content, null, host.Literal.NullAdmittingOperand(clit)));
+        else if (cBareLit is { } cbl && host.Literal.NullAdmittingOperand(cbl) is { } cblOp)
             _args.Add(new BoundCallArg(CobolPassMode.Content, null, cblOp));
         else if (cArith is { } cax)
         {
@@ -277,26 +277,26 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBinder host
             // "no viable alternative" (the numeric spelling never reaches here: `arithmeticExpression`
             // is the earlier alternative and subsumes every numeric literal and the figurative ZERO).
             screens.Sr23LiteralIsNumeric(vlit, "BY VALUE");
-            _args.Add(new BoundCallArg(CobolPassMode.Value, null, host.Expr.NullAdmittingOperand(vlit)));
+            _args.Add(new BoundCallArg(CobolPassMode.Value, null, host.Literal.NullAdmittingOperand(vlit)));
         }
         // literal-2 written as a sole numeric literal, its sign included (§2023:8.3.3.3.2 SR2): the literal operand
         // the BY CONTENT and keyword-less spellings bind. Bound as an expression it was a computed
         // operand a reader had to recover the literal from, and that recovery could not tell `(3)` from 3.
         else if (vSoleNum is { } vnum)
-            _args.Add(new BoundCallArg(CobolPassMode.Value, null, host.Expr.NumericLiteralOperand(vnum)));
-        else if (vDref is not null && host.Expr.LiteralAliasOf(vDref) is { IsNumeric: false } valueAlias)
+            _args.Add(new BoundCallArg(CobolPassMode.Value, null, host.Literal.NumericLiteralOperand(vnum)));
+        else if (vDref is not null && host.Literal.LiteralAliasOf(vDref) is { IsNumeric: false } valueAlias)
         {
             // A non-numeric constant-name or a symbolic-character is literal-2, and SR23 is
             // asked of the literal it stands for — reported BY NAME, as for the written literal above (a
             // numeric constant-name keeps the expression arm below, which a written numeric literal takes).
             screens.Sr23AliasIsNumeric(valueAlias, "BY VALUE");
-            _args.Add(new BoundCallArg(CobolPassMode.Value, null, host.Expr.AliasOperand(valueAlias)));
+            _args.Add(new BoundCallArg(CobolPassMode.Value, null, host.Literal.AliasOperand(valueAlias)));
         }
-        else if (vDref is not null && host.Expr.SendingRegisterOperand(vDref) is { } vRegister)
+        else if (vDref is not null && host.Operand.SendingRegisterOperand(vDref) is { } vRegister)
             _args.Add(OperandArg(vRegister, CobolPassMode.Value));   // class numeric, so SR22 admits it
         else if (vDref is { } vdref && ctx.Refs.NamedItem(vdref) is not null)
         {
-            if (host.Expr.ResolveSending(vdref) is var vr && vr.Place is not { } vp)
+            if (host.Operand.ResolveSending(vdref) is var vr && vr.Place is not { } vp)
             {
                 RefusedArgument(vr.Refusal(ctx.Edition));
                 return null;
@@ -387,11 +387,11 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBinder host
             // as a receiving operand", rejecting conforming Format-2 source. A symbolic-character
             // is literal-2 the same way — a figurative constant (§2023:12.3.7.4 GR11a), asked of the ONE alias
             // resolution.
-            if (target.FormatTwo && host.Expr.LiteralAliasOf(bare) is { } bareAlias)
+            if (target.FormatTwo && host.Literal.LiteralAliasOf(bare) is { } bareAlias)
             {
                 var kMode = NonIdentifierMode();
                 if (kMode is CobolPassMode.Value) screens.Sr23AliasIsNumeric(bareAlias, "a BY VALUE formal parameter");
-                _args.Add(new BoundCallArg(kMode, null, host.Expr.AliasOperand(bareAlias)));
+                _args.Add(new BoundCallArg(kMode, null, host.Literal.AliasOperand(bareAlias)));
                 return null;
             }
             CobolPassMode bareMode = CallArgumentModes.KeywordLessIdentifier(target.FormatTwo, _mode,
@@ -417,22 +417,22 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBinder host
             if (bareMode is not CobolPassMode.Reference)
             {
                 // A counter register is identifier-4 with no storage: GR9 a)2 and b) pass its value.
-                if (host.Expr.SendingRegisterOperand(bare) is { } register)
+                if (host.Operand.SendingRegisterOperand(bare) is { } register)
                 {
                     if (contentAssumed && bare.PAGE_COUNTER() is not null) screens.ReportOmittedContent(bare);
                     if (!target.FormatTwo) screens.ScreenNoSection(SectionDataItem.CounterKind(ctx.Edition.Edition, bare.Register()), bare);
                     _args.Add(OperandArg(register, bareMode));
                     return null;
                 }
-                if (host.Expr.ResolveSending(bare) is var br && (bp = br.Place) is null)
+                if (host.Operand.ResolveSending(bare) is var br && (bp = br.Place) is null)
                 {
                     RefusedArgument(screens.OperandUnresolved(bare, "USING argument", br));
                     return null;
                 }
-                if (contentAssumed && !ctx.Refs.ObjectProperties.IsObjectPropertyReference(bare) && host.Expr.PermitsReceiving(bare, bp))
+                if (contentAssumed && !ctx.Refs.ObjectProperties.IsObjectPropertyReference(bare) && host.Receiving.PermitsReceiving(bare, bp))
                     screens.ReportOmittedContent(bare);
             }
-            else if ((bp = host.Expr.ResolveReceiving(bare)) is null)
+            else if ((bp = host.Receiving.ResolveReceiving(bare)) is null)
             {
                 RefusedArgument(screens.OperandUnresolved(bare, "USING argument"));
                 return null;
@@ -463,7 +463,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBinder host
             // §2023:14.9.4.3 SR23's SECOND subject — "or its corresponding formal parameter is specified with
             // the BY VALUE phrase" — which had no reachable arm at all before the mode was derived here.
             if (bLitMode is CobolPassMode.Value) screens.Sr23LiteralIsNumeric(bLit, "a BY VALUE formal parameter");
-            _args.Add(new BoundCallArg(bLitMode, null, host.Expr.NullAdmittingOperand(bLit)));
+            _args.Add(new BoundCallArg(bLitMode, null, host.Literal.NullAdmittingOperand(bLit)));
         }
         else if (bareArg.Bool is { } bBool)
         {
@@ -476,7 +476,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBinder host
         // as the written literal's is (a BY VALUE formal makes it BY VALUE, and SR23 is asked of it).
         else if (bareArg.NonNumericLiteral is { } nbl)
         {
-            if (host.Expr.NullAdmittingOperand(nbl) is not { } nblOp)
+            if (host.Literal.NullAdmittingOperand(nbl) is not { } nblOp)
                 return new BoundUnsupported($"CALL USING argument '{WrittenSource.Of(nbl)}'");
             var nblMode = NonIdentifierMode();
             if (nblMode is CobolPassMode.Value) screens.Sr23LiteralIsNumeric(nbl, "a BY VALUE formal parameter");
@@ -485,7 +485,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBinder host
         else if (bareArg.SoleNumericLiteral is { } nNum)
         {
             _args.Add(new BoundCallArg(NonIdentifierMode(), null,
-                host.Expr.NumericLiteralOperand(nNum)));
+                host.Literal.NumericLiteralOperand(nNum)));
         }
         else if (bareArg.Arith is { } bArith)
         {
@@ -499,7 +499,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBinder host
                 if (!target.FormatTwo && _mode is CobolPassMode.Reference
                     && SoleOperand.OoIdentifier(bArith) is { } oo && ReceivingOperandForms.FormOfOoIdentifier(oo) is { } ooForm)
                 {
-                    _ = host.Expr.RefuseNonReceivable(ooForm, oo);
+                    _ = host.Receiving.RefuseNonReceivable(ooForm, oo);
                     return BoundRejected.Reported(ctx.Edition);
                 }
                 // A function-identifier is identifier-2 (§2023:14.9.4.4 GR8), not an expression.
@@ -563,9 +563,9 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBinder host
             // A sole NUMERIC constant-name is literal-1 (§2023:13.10.4 GR1), the literal a written 42 is: the ONE alias resolution
             // answers it and the operand it substitutes crosses (wrapped as an expression it would
             // reach the MOVE leg of an elementary non-numeric formal as a computed value with no character image).
-            SoleOperandForm.DataReference d when host.Expr.LiteralAliasOf(d.Reference) is { } kalias => host.Expr.AliasOperand(kalias),
+            SoleOperandForm.DataReference d when host.Literal.LiteralAliasOf(d.Reference) is { } kalias => host.Literal.AliasOperand(kalias),
             // A sole numeric LITERAL stays the literal operand, as the relation operand's does (ConditionBinder, §2023:8.8.4.2.1).
-            SoleOperandForm.NumericLiteral n => host.Expr.NumericLiteralOperand(n.Text),
+            SoleOperandForm.NumericLiteral n => host.Literal.NumericLiteralOperand(n.Text),
             // Every sole shape (function, OO identifier, keyword-less function, constant-name, literal) has its arm above, so what is left carries an operator, a sign or enclosing parentheses: an
             // ARITHMETIC EXPRESSION (§2023:14.9.4.4 GR8 regards as an identifier or literal only an argument that "consists
             // merely of a single identifier or literal"), whatever tree the binder reduced it to - `(C)` binds to C's

@@ -69,7 +69,7 @@ src/WiseOwl.Cobol.Compiler/
                    mark/drain wrap + composition root) — the backend-neutral bound tree. ALL semantics bind here; there
                    is NO shared branch-level IR (DESIGN §1.1): `WiseOwl.Cobol.Lowering` lowers the bound tree into
                    one structured emit tree (kb/Work PB6838), and structure→branch lowering is PRIVATE to the IL emitter.
-    Procedure/     the decomposed statement binder: BinderContext.cs (the spine), ExpressionBinder.cs,
+    Procedure/     the decomposed statement binder: BinderContext.cs (the spine), ArithmeticExpressionBinder.cs, the operand binders,
                    ProcedureTableBuilder.cs, PhraseBlocks.cs, MnemonicRegistry.cs, EcBindState.cs, OoMethodScope.cs,
                    SectionInfo.cs, and Verbs/*Binder.cs (one binder per statement family)
     Validation/    StatementValidation.cs (the pure statement-shape + relational checks)

@@ -389,7 +389,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             {
                 using var at = ctx.Edition.At(dref);
                 if (!Decides(item, dref)) continue;
-                if (host.Expr.ResolveReceiving(dref) is not { } receiver) continue;   // reported by the resolver
+                if (host.Receiving.ResolveReceiving(dref) is not { } receiver) continue;   // reported by the resolver
                 if (item.IsGlobalName && (receiver.Item is { IsGlobalName: false } ? receiver.Item.DisplayName : LocalNameInPositions(dref)) is { } local)
                     ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
                         $"{name} is a global name and its DESTINATION clause names '{local}', which is not; if the subject of the "
@@ -528,7 +528,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             return null;
         }
         int arity = item.SubscriptArity, subjectArity = subject.SubscriptArity;
-        Place? place = named.SubscriptCount > 0 || arity == 0 ? host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition) : SubjectPlace(item);
+        Place? place = named.SubscriptCount > 0 || arity == 0 ? host.Operand.ResolveSending(dref).PlaceOrReported(ctx.Edition) : SubjectPlace(item);
         if (place is null) return null;   // reported by the resolver
         // SR4 of a level 66 entry is settled here: no VALIDATE statement may reference one (§2023:14.9.50.3 SR4), and its level-number states
         // no hierarchy (§2023:8.5.1.3.2: entries "introduced by a RENAMES clause" have "no true concept of level"), so it is subordinate to nothing.
@@ -625,7 +625,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>Literal-1 or identifier-1 of a DEFAULT or VALIDATE-STATUS clause, identifier-1 being a sending operand of the MOVE the clause makes (§2023:13.18.17.3 SR2), classified
-    /// as every procedure operand is (<c>ExpressionBinder.ClassifyBareReference</c>): a VARYING counter of the entry or of an entry above it in scope
+    /// as every procedure operand is (<c>OperandBinder.ClassifyBareReference</c>): a VARYING counter of the entry or of an entry above it in scope
     /// (§2023:13.18.64.4 GR4 NOTE: "as a source data item ... or as part of the identifier in the DEFAULT clause"), a constant-name or symbolic-character
     /// standing for a literal (§2023:13.10.3 SR2), a register, the data item the reference resolves to, or the temporary item of any other identifier format. An index-name
     /// is no MOVE sending operand (§2023:13.18.38.3 SR7). Null when the reference is refused (reported).</summary>
@@ -634,7 +634,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (operand is null) return null;
         using var at = ctx.Edition.At(operand);
         var sender = host.SendingId.Bind(operand, where);
-        if (host.Expr.ScreenIndexNameOperand(sender, WrittenSource.Of(operand), where)) return null;
+        if (host.Operand.ScreenIndexNameOperand(sender, WrittenSource.Of(operand), where)) return null;
         return sender is BoundOperandError ? null : sender;
     }
 
@@ -813,7 +813,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The operands of <paramref name="clauses"/> for one VALIDATE statement. For this element's own entry they are resolved here, once
     /// per statement (<see cref="OperandState.Operands"/>), in the scope of the source element that declares the entry. Each DESTINATION receiver
-    /// is identified at its store (<c>ExpressionBinder.ResolveReceivingAtStore</c>; §2023:14.9.25.4 GR1, the rules of the MOVE statement the clause
+    /// is identified at its store (<c>ReceivingOperandBinder.ResolveReceivingAtStore</c>; §2023:14.9.25.4 GR1, the rules of the MOVE statement the clause
     /// makes, §2023:13.18.18.4 GR1), so a subscript lowered to a temporary reads the VARYING counter of the occurrence being distributed and every
     /// store stage two made before it. Each identification is kept with its operand and placed where the statement identifies it, its references to
     /// elements of the operand reading their defaults (§2023:13.18.17.4 GR1): a DESTINATION receiver's at its store
@@ -861,7 +861,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             var receivers = new List<ClauseReceiver>();
             foreach (var dref in clauses.Destination?.dataReference() ?? [])
             {
-                var (receiver, steps) = host.Window.Capture(() => host.Expr.ResolveReceiving(dref));
+                var (receiver, steps) = host.Window.Capture(() => host.Receiving.ResolveReceiving(dref));
                 if (receiver is null) return null;   // reported by ScreenClauses' resolution
                 receivers.Add(new ClauseReceiver(receiver, WrittenSource.Of(dref)) { Identification = steps ?? [] });
             }
@@ -1369,7 +1369,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>The receivers of the DESTINATION clause of the entry <paramref name="name"/> names, each identified at its store
-    /// (<c>ExpressionBinder.ResolveReceivingAtStore</c>'s rule, §2023:14.9.25.4 GR1) by the steps its resolution staged. What identifies one, a subscript, a
+    /// (<c>ReceivingOperandBinder.ResolveReceivingAtStore</c>'s rule, §2023:14.9.25.4 GR1) by the steps its resolution staged. What identifies one, a subscript, a
     /// reference modifier or a function's argument, reads the default of an element of the operand where stage one established one
     /// (§2023:13.18.17.4 GR1); the receiver itself is stored, never read. Null, reported, when such a default cannot be read.</summary>
     private List<Place>? ReceiversOf(string name, ClauseOperands operands, Operand operand)
@@ -1994,7 +1994,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         // part of an operand this stage cannot validate. A special register is no "data item described in the file, linkage,
         // local-storage, or working-storage section" (SR1), so that deferral is SR1's refusal; a reference-modified operand
         // (SR1's second sentence, reported above) is not reported twice.
-        var answer = host.Expr.ResolveSending(dref);
+        var answer = host.Operand.ResolveSending(dref);
         if (ok && answer.Outcome == RefOutcome.Deferred && answer.Shape == DeferredShape.UnroutedSpecialRegister)
         {
             ctx.Edition.Error(DiagnosticCatalog.ValidateOperandForm,

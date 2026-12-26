@@ -234,7 +234,7 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBinder host
                 if (dynamicName is null)
                 {
                     if (dref is null) return Refused(BoundRejected.Reported(ctx.Edition), out refusal);
-                    if (host.Expr.ResolveSending(dref) is var calleeAnswer && calleeAnswer.Place is not { } place)
+                    if (host.Operand.ResolveSending(dref) is var calleeAnswer && calleeAnswer.Place is not { } place)
                         operandRefusal = calleeAnswer.Refusal(ctx.Edition);   // the resolver's answer picks the node
                     else dynamicName = new BoundFieldOperand(place);
                 }
@@ -395,11 +395,11 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBinder host
     /// <summary>literal-1 of a CALL or CANCEL target written <c>literal | dataReference</c>: the written literal, or
     /// the literal a constant-name or symbolic-character spells (ISO §2023:13.10.3 SR2; §2023:8.3.3.6.3 SR1), or
     /// <see langword="null"/> when the data reference is identifier-1 or program-prototype-name-1. The alias is asked
-    /// FIRST, as every procedure operand asks it (<see cref="ExpressionBinder.FieldOperand"/>), so a word the element
+    /// FIRST, as every procedure operand asks it (<see cref="OperandBinder.FieldOperand"/>), so a word the element
     /// declares as a constant-name is never read as an inherited program-prototype-name of the same spelling.</summary>
     internal ProgramNameOperand? Literal1Of(Core.LiteralContext? lit, Core.DataReferenceContext? dref) =>
-        lit is not null ? ProgramNameLiteral.Of(host.Expr, lit)
-        : dref is not null ? ProgramNameLiteral.Of(host.Expr, dref)
+        lit is not null ? ProgramNameLiteral.Of(host.Literal, lit)
+        : dref is not null ? ProgramNameLiteral.Of(host.Literal, dref)
         : null;
 
     /// <summary>The literal-1 syntax rule of CALL or CANCEL (SR2) in each edition from COBOL-2002 on, which number it alike
@@ -469,7 +469,7 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBinder host
     /// program-prototype-name-1 (§2023:14.9.4.4 GR7, spelling (b) of §2023:14.9.4.2) through the prototype table -- so the
     /// two cannot name different callees. Null when the callee is not statically known (a Format 1 CALL, an unresolved name,
     /// a separately compiled prototype). The literal-1 read is diagnostic-free
-    /// (<see cref="ExpressionBinder.PeekNonNumericLiteralOperand"/>): a malformed literal is reported by <see cref="Resolve"/> when the
+    /// (<see cref="LiteralOperandBinder.PeekNonNumericLiteralOperand"/>): a malformed literal is reported by <see cref="Resolve"/> when the
     /// statement binds.</summary>
     internal CalleeSignature? CalleeSignatureOf(Core.CallStatementContext call)
     {
@@ -479,15 +479,15 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBinder host
         {
             if (asPhrase.formatWord() is null)
                 return (ctx.Symbols.Identify(asPhrase.cobolWord(), NameClasses.ProgramPrototype, report: false)?.Symbol)?.Signature;
-            BoundOperand? literal1 = callTarget?.litProgramName1 is { } lit ? host.Expr.PeekNonNumericLiteralOperand(lit.nonNumericLiteral())
-                : target?.sendingIdentifier()?.dataReference() is { } reference && host.Expr.LiteralAliasOf(reference) is { } alias ? host.Expr.AliasOperand(alias)
+            BoundOperand? literal1 = callTarget?.litProgramName1 is { } lit ? host.Literal.PeekNonNumericLiteralOperand(lit.nonNumericLiteral())
+                : target?.sendingIdentifier()?.dataReference() is { } reference && host.Literal.LiteralAliasOf(reference) is { } alias ? host.Literal.AliasOperand(alias)
                 : null;
             return ProgramNameLiteral.Form(literal1, ctx.Edition.Edition.Year).Name is { } nested
                 && host.NestedCallables is { } nestedCallables && nestedCallables.TryGetValue(new(nested), out var sig) ? sig : null;
         }
         // Spelling (b): a bare word that is no constant-name and names no data item.
         return ProgramPrototypeNamesExist && target?.sendingIdentifier()?.dataReference() is { } dref && BarePrototypeWord(dref) is { } word
-            && host.Expr.LiteralAliasOf(dref) is null && ctx.Refs.NamedItem(dref) is null
+            && host.Literal.LiteralAliasOf(dref) is null && ctx.Refs.NamedItem(dref) is null
             ? (ctx.Symbols.Identify(word, NameClasses.ProgramPrototype, report: false)?.Symbol)?.Signature
             : null;
     }

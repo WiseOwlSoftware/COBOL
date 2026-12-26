@@ -1932,7 +1932,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     model names no runtime type, and only the binder compares names); a copy member, which is no entry, is folded by `CrossReferenceBuilder`
     with the same `CobolNames.UpperFold` as its sort key (review round 1).
   - *Every store occurrence carries its true store kind, the sites included (review round 1).* An index-name's cell is held as a field
-    name, so the receiver node is the reference: `ExpressionBinder.IndexTargetOf` builds each `SetIndexTarget` (SET, a PERFORM's VARYING
+    name, so the receiver node is the reference: `OperandBinder.IndexTargetOf` builds each `SetIndexTarget` (SET, a PERFORM's VARYING
     phrase, SEARCH's VARYING phrase) linked to its index-name's occurrence (`ReferenceResolver.Linked`), SEARCH's same-table VARYING index
     keeps its node in `BoundSearch.VaryingIndex`, and `BoundReferences` yields the index-name receivers beside the places. The store position
     is then SET UP BY and a VARYING phrase Modified (§2023:14.9.39.4 GR4b, §2023:14.9.28.4 GR12, §2023:14.9.37.4 GR3), SET TO Written

@@ -96,7 +96,7 @@ public sealed partial class SpecialNamesBinder
                 break;
         }
         // §2023:8.3.3.3.3 SR2/SR3/SR4 — the floating-point literal's FORM, checked HERE because both the
-        // expression funnel (ExpressionBinder.CheckLiteral) and the VALUE / level-88 funnel normalize through this method.
+        // expression funnel (LiteralOperandBinder.CheckLiteral) and the VALUE / level-88 funnel normalize through this method.
         // The digit limits are the edition's: §2002:8.3.1.2.2.2, items 2-3 say 31 and three, §2014:8.3.1.2.2.2
         // rules 2-3 and §2023:8.3.3.3.3 SR2/SR3 say 36 and four; each message cites its own edition's rule.
         bool wideLimits = DialectBehaviors.IsActive(DialectBehavior.FloatingLiteralWideLimits, Edition.Edition.Year);

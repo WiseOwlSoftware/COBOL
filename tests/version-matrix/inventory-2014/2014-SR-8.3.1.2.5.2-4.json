@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.3.1.2.5.2-4",
  "rule-digest": "a2c7659f11e5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FigurativeOperand; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#SymbolicOf",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#FigurativeOperand; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#SymbolicOf",
  "test-ref": "conformance:cases/8.3.1.2.5@2014-Figurative-constant-values/2014-SR-8_3_1_2_5_2-4; conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in; conformance:cases/8.3.1.2.5@2002-FIGURATIVE-CONSTANT-VALUES/2002-SR-8_3_1_2_5_2-4",
  "notes": "§2014:8.3.1.2.5.2 SR4. ALL with a word that is no symbolic-character: the placed refusal (COBOL1670). ALL with a declared symbolic-character: pb110_symbolic_and_class_in, 2002-SR-8_3_1_2_5_2-4, the control."
 }

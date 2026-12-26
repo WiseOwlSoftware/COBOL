@@ -486,7 +486,7 @@ public sealed class ReferenceResolver
         // receiver, a function argument, and even the ILLEGAL `MOVE U TO EXCEPTION-OBJECT` — drew COBOL1639
         // "'EXCEPTION-OBJECT' is not defined … Check the spelling, or declare the item", advice the very next
         // diagnostic (COBOL0901, "is a reserved word … cannot be used as a user-defined word") forbids taking.
-        // The RECEIVING half of SR1 is screened at the ONE receiving chokepoint (ExpressionBinder.ResolveReceiving);
+        // The RECEIVING half of SR1 is screened at the ONE receiving chokepoint (ReceivingOperandBinder.ResolveReceiving);
         // this arm is what makes the SENDING half legal source rather than a typo.
         // The predicate is <see cref="IsExceptionObjectRegister"/> — the ONE answer every caller asks for.
         if (IsExceptionObjectRegister(dref)) return Ends(Resolved(new ExceptionObjectPlace(_data.State.Implicit.ExceptionObjectRegister)));
@@ -718,7 +718,7 @@ public sealed class ReferenceResolver
             : _data.Symbols.Entries.Group.Link(written, _data.Symbols.Entries.OccurrenceOf(head));
 
     /// <summary>The same link for an index-name receiver (an index-name's cell is held as a field name, so the receiver node is the
-    /// reference: <c>ExpressionBinder.SetTargetOf</c>, SEARCH's VARYING phrase).</summary>
+    /// reference: <c>OperandBinder.SetTargetOf</c>, SEARCH's VARYING phrase).</summary>
     internal Bound.SetIndexTarget Linked(Bound.SetIndexTarget target, Antlr4.Runtime.IToken head) =>
         !_data.Symbols.Entries.Group.RecordsReferences ? target
             : _data.Symbols.Entries.Group.Link(target, _data.Symbols.Entries.OccurrenceOf(head));

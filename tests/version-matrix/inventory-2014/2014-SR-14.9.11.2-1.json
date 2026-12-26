@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.11.2-1",
  "rule-digest": "2155520b68ae",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#NonNumericOperandKind",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticOperandScreen.cs#NonNumericOperandKind",
  "test-ref": "conformance:cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-1; conformance:cases/14.9.12-DIVIDE/pb155-divide-into-alpha; conformance:cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-1-2; conformance:cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-1-3",
  "notes": "§2014:14.9.11.2 SR1. Arms: elementary numeric admitted (the controls); edited identifier-1 refused and group identifier-1 refused (drafts, COBOL0844); edited identifier-2 in the GIVING form refused (draft, COBOL0844); alphanumeric identifier-2 receiver refused (pb155-divide-into-alpha, COBOL1675)."
 }

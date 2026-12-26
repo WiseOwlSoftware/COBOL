@@ -327,7 +327,7 @@ inlineMethodInvocation
 // that a format specifies a literal", and §2023:8.4.3.4.2 writes literal-1 here, so `O :: K (X)` is conforming source and drew
 // COBOL0001. The alternative is `cobolWord`, never `dataReference`: no identifier stands after `::`, and a data
 // reference would swallow the argument list as a subscript. The binder reads the word through the ONE literal-alias
-// resolution (ExpressionBinder.LiteralAliasOf) and refuses a word that names no constant by the INVOKE statement's
+// resolution (LiteralOperandBinder.LiteralAliasOf) and refuses a word that names no constant by the INVOKE statement's
 // literal-1 rule (§2023:8.4.3.4.3 SR3 makes the inline form that INVOKE; §2023:14.9.23.3 SR2).
 // ⛔ THE ARGUMENT-LIST PARENS ARE FNARG_LPAREN / FNARG_RPAREN, the function-identifier's: the lexer knows that the '('
 // after `:: literal-1` opens an argument list, never a grouping parenthesis (CobolLexerBase.PreviousIsInvocationName), and

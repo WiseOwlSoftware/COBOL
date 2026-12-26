@@ -260,7 +260,7 @@ internal static class IntegerOperandRules
         "the format prints 'data-name-1 or integer-1': a constant-name parses as the dataReference arm and the binder reads "
         + "the constant's integer there (LINAGE, PERFORM TIMES, the LINE, COLUMN and color clauses of a screen description entry "
         + "and the AT phrase of ACCEPT and DISPLAY: IntegerOperandConstants.ConstantIntegerText; WRITE ADVANCING: "
-        + "ExpressionBinder's constant substitution)";
+        + "LiteralOperandBinder's constant substitution)";
 
     /// <summary>The largest <c>integer-n</c> value the compiler binds into its own model — an <see cref="int"/>,
     /// because every such operand sizes, counts or positions something the compiler lays out in a .NET object

@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// method invocation; or in a pointer-or-object-reference relation condition".
 /// <para>The grammar parses NULL wherever a non-numeric literal may stand (a superset parse: <c>nonNumericLiteral</c>
 /// carries the <c>predefinedNull</c> arm), so every consumer of that rule meets it. The PROCEDURE DIVISION operands
-/// meet it through <c>ExpressionBinder.NonNumericLiteralOperand</c>; the positions that read a literal directly — a
+/// meet it through <c>LiteralOperandBinder.NonNumericLiteralOperand</c>; the positions that read a literal directly — a
 /// constant entry's AS operand, a VALUE clause operand, a concatenation operand, an externalized name — each ask
 /// this, so the refusal names ONE rule with ONE text wherever the slot is (a
 /// constant entry's decoder that assumed the last arm was a boolean literal would throw on NULL, and a VALUE clause

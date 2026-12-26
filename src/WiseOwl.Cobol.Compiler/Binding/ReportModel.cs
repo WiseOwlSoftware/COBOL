@@ -814,7 +814,7 @@ public closed record ReportFieldSource
 public sealed record FieldValueSource(string Raw) : ReportFieldSource;
 
 /// <summary>A SOURCE clause <b>identifier-1</b> (ISO §2023:13.18.53.2), kept as the WRITTEN REFERENCE and bound in the
-/// PROCEDURE phase through the ONE operand binder a MOVE's sending operand takes (<c>ExpressionBinder.FieldOperand</c>)
+/// PROCEDURE phase through the ONE operand binder a MOVE's sending operand takes (<c>OperandBinder.FieldOperand</c>)
 /// — which is §2023:13.18.53.4 GR1's "sending operand of an implicit MOVE statement" said as code. That one binder is the
 /// only place that knows every shape an identifier-1 can have: a subscript, a reference-modification, a LINE-COUNTER
 /// or PAGE-COUNTER of this or another report (§2023:8.4.2.2.3 SR9/SR10), a sum counter of the current report (§2023:13.18.53.3
@@ -861,7 +861,7 @@ public sealed record FieldComputeSource(Core.ReportValueOperandContext Ctx, stri
     public bool Rejected { get; set; }
 
     /// <summary>The rounding mode the ROUNDED phrase selects (§2023:14.7.4.3), resolved in the procedure phase
-    /// through the ONE <c>ExpressionBinder.RoundingOf</c>.</summary>
+    /// through the ONE <c>ArithmeticReceiverBinder.RoundingOf</c>.</summary>
     public WiseOwl.Cobol.Runtime.CobolRounding Rounding { get; set; } = WiseOwl.Cobol.Runtime.CobolRounding.Truncation;
 }
 
@@ -884,7 +884,7 @@ public sealed record FieldSumSource(int CounterId) : ReportFieldSource;
 public sealed class ReportSumAddend
 {
     /// <summary>The operand's parse tree — a <c>reportValueOperand</c>, i.e. an arithmetic expression whose
-    /// degenerate case is the bare identifier form. Bound through the ONE <c>ExpressionBinder.BindExpr</c>.</summary>
+    /// degenerate case is the bare identifier form. Bound through the ONE <c>ArithmeticExpressionBinder.BindExpr</c>.</summary>
     public required CobolParserCore.ReportValueOperandContext Ctx { get; init; }
 
     /// <summary>The bare <c>dataReference</c> this operand IS, when it is written as data-name-1 / identifier-1
@@ -907,7 +907,7 @@ public sealed class ReportSumAddend
     /// <summary>A screen has already rejected this operand and named its rule: no resolution, no binding, no
     /// emission, and above all NO SECOND DIAGNOSTIC about the same words.</summary>
     public bool Rejected { get; set; }
-    /// <summary>The addend's value, bound in the procedure phase through <c>ExpressionBinder.BindExpr</c> — the
+    /// <summary>The addend's value, bound in the procedure phase through <c>ArithmeticExpressionBinder.BindExpr</c> — the
     /// same route a procedure-division identifier takes, so subscripts (literal, index-name or expression) and
     /// qualification are resolved by the ONE machinery. Null when a screen already rejected the operand.</summary>
     public BoundExpr? Value { get; set; }
@@ -1254,7 +1254,7 @@ public sealed class ReportSumModel : IReportPresence
     public Core.RoundedPhraseContext? Rounded { get; set; }
 
     /// <summary>The rounding mode <see cref="Rounded"/> selects (§2023:14.7.4.3), resolved in the procedure phase
-    /// through the ONE <c>ExpressionBinder.RoundingOf</c>.</summary>
+    /// through the ONE <c>ArithmeticReceiverBinder.RoundingOf</c>.</summary>
     public WiseOwl.Cobol.Runtime.CobolRounding Rounding { get; set; } = WiseOwl.Cobol.Runtime.CobolRounding.Truncation;
     /// <summary>The resolved RESET control level; −1 = no RESET phrase (reset where printed, GR2).</summary>
     public int ResetLevel { get; set; } = -1;

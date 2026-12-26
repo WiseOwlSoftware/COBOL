@@ -136,7 +136,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                             + $"clause associated with file-name-1 ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.30.3 SR11", y2002: "§2002:14.8.29.2 SR10", y2014: "§2014:14.9.29.2 SR9")})");
                     keyIndex = rki;
                 }
-                else if (host.Expr.ResolveSending(keyRef).PlaceOrReported(ctx.Edition) is not { } keyPlace)
+                else if (host.Operand.ResolveSending(keyRef).PlaceOrReported(ctx.Edition) is not { } keyPlace)
                     return BoundRejected.Reported(ctx.Edition);   // the resolver's diagnostic, never SR11's
                 // ⛔ SR11 IS AN IDENTITY OVER DATA ITEMS, SO IT ASKS DenotedItem — START's SR5/SR6 twin. A
                 // reference-modified operand
@@ -415,7 +415,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                     + "file control entry for file-name-1 (ISO §2023:14.9.41.3 SR7)");
             namedKeyIndex = rkIndex;
         }
-        else if (!shapeRefused && kp?.dataReference() is { } dref && host.Expr.ResolveSending(dref) is var keyAnswer
+        else if (!shapeRefused && kp?.dataReference() is { } dref && host.Operand.ResolveSending(dref) is var keyAnswer
             && (operand = keyAnswer.Place) is null)
             return keyAnswer.Refusal(ctx.Edition);   // the resolver's answer
 

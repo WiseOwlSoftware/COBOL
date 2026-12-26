@@ -575,7 +575,7 @@ unaryExpression
 // ZEROES)" as an operand, and §2023:8.3.3.6.2 Format 1 prints that figurative constant as `[ ALL ] ZERO`, so `1 + ALL ZERO`
 // is an arithmetic expression whose operand is written with the word ALL. ZeroTokenRewriter reads the context that
 // decides past the ALL (the ZERO's neighbour on the left is the ALL, not the operator), and the arm carries the ALL
-// so the binder asks §2023:8.3.3.6.3 SR1a)'s edition gate of it (ExpressionBinder.ZeroOperand, the one numeric reading of
+// so the binder asks §2023:8.3.3.6.3 SR1a)'s edition gate of it (ArithmeticOperandScreen.ZeroOperand, the one numeric reading of
 // the figurative ZERO, shared with `ADD ALL ZERO TO X`): accepted at 85, COBOL0902 from 2002. Before, the arm was the
 // bare token, and `1 + ALL ZERO`, `ALL ZERO + 1`, `- ALL ZERO` and `(ALL ZERO)` were a bare COBOL0001.
 primaryExpression
@@ -1314,7 +1314,7 @@ sendingIdentifier
 // format shall not be specified as a receiving operand". A receiving slot that took only `dataReference` refused them
 // as a parse error re-coded to §2023:8.9 (COBOL0901 "'SELF' is a reserved word … cannot be used as a user-defined
 // word") — the right verdict for a rule the program did not break, and one that would turn into SILENT ACCEPTANCE the
-// moment the identifier tier is widened (PB1782). The P3 superset parse lets ExpressionBinder.ResolveReceiving — the
+// moment the identifier tier is widened (PB1782). The P3 superset parse lets ReceivingOperandBinder.ResolveReceiving — the
 // ONE receiving chokepoint — name the rule from ONE table keyed by the identifier's form (ReceivingOperandForms).
 // The two computed formats (§2023:8.4.3.2.3 SR1 function-identifier, §2023:8.4.3.4.3 SR1 inline invocation) stay out: their
 // exclusion is structural (InlineMethodInvocationOperandDriftTests), and the mixed arithmetic rules name them.

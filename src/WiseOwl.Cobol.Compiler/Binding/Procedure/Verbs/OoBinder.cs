@@ -289,7 +289,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + $"or shall reference {StorageSectionRule.InvokeUsing(ctx.Edition.Edition).Sections}\", and the predefined NULL ({ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.7", "§2023:8.4.3.7", y2014: "§2014:8.4.2.7")} / {ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.10", "§2023:8.4.3.10", y2014: "§2014:8.4.2.10")}) is neither; pass it BY CONTENT or BY VALUE");
             if (a.receivingIdentifier() is { } byRef && byRef.dataReference() is null)
             {
-                _ = host.Expr.ResolveReceiving(byRef);
+                _ = host.Receiving.ResolveReceiving(byRef);
                 return BoundRejected.Reported(ctx.Edition);
             }
         }
@@ -298,7 +298,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // statement with it, before any receiver or method is resolved.
         if (inv.invokeReturning()?.receivingIdentifier() is { } returning && returning.dataReference() is null)
         {
-            _ = host.Expr.ResolveReceiving(returning);
+            _ = host.Receiving.ResolveReceiving(returning);
             return BoundRejected.Reported(ctx.Edition);
         }
         // INVOKE (§2023:14.9.23, OO) is a COBOL-2002 introduction; the edition gate fires on RECOGNITION in the
@@ -328,7 +328,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // COBOL0866 as though K were a data item).
         var identifier2 = inv.invokeMethodName().sendingIdentifier();
         var methodRef = identifier2?.dataReference();
-        var methodAlias = methodRef is null ? null : host.Expr.LiteralAliasOf(methodRef);
+        var methodAlias = methodRef is null ? null : host.Literal.LiteralAliasOf(methodRef);
         if (methodAlias is null && identifier2 is not null)
         {
             // §2023:14.9.23.3 SR3: "If object-class-name-1 is specified, literal-1 shall be specified" — asked BEFORE the
@@ -346,7 +346,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // a reference that did not resolve is the resolver's diagnostic, never SR7's.
             Place? urecv = computedReceiver;
             if (urecv is null && atom?.dataReference() is { } uref
-                && (urecv = host.Expr.ResolveSending(uref).PlaceOrReported(ctx.Edition)) is null)
+                && (urecv = host.Operand.ResolveSending(uref).PlaceOrReported(ctx.Edition)) is null)
                 return BoundRejected.Reported(ctx.Edition);
             if (urecv?.Item.Pic is not { Category: PicCategory.ObjectReference, ObjectRef.IsUniversal: true })
             {
@@ -362,7 +362,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             string? computedName = null;
             Place? msrc = null;
             if (temporary is not null) (computedName, msrc) = host.SendingId.NameOf(temporary, "invokename");
-            else if ((msrc = host.Expr.ResolveSending(methodRef!).PlaceOrReported(ctx.Edition)) is null)
+            else if ((msrc = host.Operand.ResolveSending(methodRef!).PlaceOrReported(ctx.Edition)) is null)
                 return BoundRejected.Reported(ctx.Edition);
             // §2023:14.9.23.3 SR8: "Identifier-2 shall reference an alphanumeric or national data item" — a CATEGORY
             // rule (§2023:8.5.2.1), asked of the ONE category screen: an alphanumeric group is "class and
@@ -536,7 +536,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // never enter the bound tree — the receiver's subscripts would bypass every position screen.
         if (ctx.Refs.NamedItem(dref) is not null)
             // Discriminated as identifier-1: the committed answer decides, never the class-name reading.
-            return host.Expr.ResolveSending(dref) is var ra && ra.Place is { } receiver
+            return host.Operand.ResolveSending(dref) is var ra && ra.Place is { } receiver
                 ? OoBindInstanceInvoke(site, receiver, methodName) : ra.Refusal(ctx.Edition);
         // The class-name-1 alternative is scoped by §2023:8.4.6.4 to the names this SOURCE ELEMENT may reference,
         // so the partition asks the ONE funnel (not `OoClasses.Find`, which asks the whole group).
@@ -623,22 +623,22 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (dref is not null && !explicitReference && host.Intrinsic.IsKeywordOmittedFunction(dref)) dref = null;
         // A constant-name or symbolic-character is literal-2 unless BY REFERENCE makes it identifier-3 (§2023:13.10.3 SR2;
         // the typed lane's reading).
-        if (dref is not null && !explicitReference && host.Expr.LiteralAliasOf(dref) is { } alias)
+        if (dref is not null && !explicitReference && host.Literal.LiteralAliasOf(dref) is { } alias)
         {
             if (arg.ByValueWritten && !alias.IsNumeric)
             {
                 ReportByValueLiteral(subject, $"{alias.Word} (the {alias.Described})");
                 return false;
             }
-            return ZeroLengthLiteralAdmitted(host.Expr.AliasOperand(alias), alias.Word, subject);
+            return ZeroLengthLiteralAdmitted(host.Literal.AliasOperand(alias), alias.Word, subject);
         }
         if (dref is not null)
         {
-            if (!explicitReference && host.Expr.SendingRegisterOperand(dref) is { } register)   // GR6 a)2: the counter's value
+            if (!explicitReference && host.Operand.SendingRegisterOperand(dref) is { } register)   // GR6 a)2: the counter's value
                 return register is not BoundOperandError;
             bool byReference = explicitReference
                 || (!arg.ByContentWritten && !arg.ByValueWritten && host.Params.MeetsByReferenceRules(dref));
-            Place? place = byReference ? host.Expr.ResolveReceiving(dref) : host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition);
+            Place? place = byReference ? host.Receiving.ResolveReceiving(dref) : host.Operand.ResolveSending(dref).PlaceOrReported(ctx.Edition);
             if (place is null) return false;   // reported by the resolver or the receiving chokepoint
             if (explicitReference && ctx.Data.Oo.IsObjectData(place.Item))
             {
@@ -662,7 +662,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             return OoBindOoIdentifier(oo) is not BoundExprError;
         if (boolCtx is { } bx) return host.Cond.Boolean.BindBoolExpr(bx) is not BoundBoolError;
         if (nonNumCtx is not null)
-            return ZeroLengthLiteralAdmitted(host.Expr.NullAdmittingOperand(nonNumCtx), nonNumCtx.GetText(), subject);
+            return ZeroLengthLiteralAdmitted(host.Literal.NullAdmittingOperand(nonNumCtx), nonNumCtx.GetText(), subject);
         if (arithCtx is { } ax)
         {
             // A sole function-identifier BY VALUE is identifier-5 of the function's class (SR15).
@@ -953,7 +953,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     $"{verb} without RETURNING — the method {m.DisplayName} of the standard class BASE returns an object "
                     + "reference, and the INVOKE shall specify RETURNING to receive it (ISO §2023:16.2; §2023:14.9.23.4 GR8)");
             using var atReturning = ctx.Edition.At(retRef);
-            if (host.Expr.ResolveReceiving(retRef) is not { } rp)
+            if (host.Receiving.ResolveReceiving(retRef) is not { } rp)
                 return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
             if (rp.Item.Pic is not { Category: PicCategory.ObjectReference })
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeBaseClassMethodRule,
@@ -1097,10 +1097,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         foreach (var a in site.Args)
         {
             if (a.Address is { } addrCtx) _ = host.AddressId.BindAddressIdentifier(addrCtx, $"{site.Verb} USING");
-            else if (a.Ref is { } dref && host.Expr.LiteralAliasOf(dref) is null && !host.SendingId.NamesTemporary(dref))
-                _ = host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition);
+            else if (a.Ref is { } dref && host.Literal.LiteralAliasOf(dref) is null && !host.SendingId.NamesTemporary(dref))
+                _ = host.Operand.ResolveSending(dref).PlaceOrReported(ctx.Edition);
         }
-        if (site.ReturningRef is { } retRef) _ = host.Expr.ResolveReceiving(retRef);
+        if (site.ReturningRef is { } retRef) _ = host.Receiving.ResolveReceiving(retRef);
         ctx.Edition.NoteExpansionDeferred(construct);
         return new BoundDeferredToExpansion(construct);
     }
@@ -1175,7 +1175,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         }
         if (argumentRefused)
         {
-            if (site.ReturningRef is { } returningBeside) _ = host.Expr.ResolveReceiving(returningBeside);
+            if (site.ReturningRef is { } returningBeside) _ = host.Receiving.ResolveReceiving(returningBeside);
             return BoundRejected.Reported(ctx.Edition);
         }
         order.Settle();
@@ -1309,11 +1309,11 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.22.3 GR8", "§2023:14.9.23.4 GR8", "§2014:14.9.22.3 GR8");
 
     /// <summary>⛔ THE ONE RESOLUTION OF AN INVOKE'S RETURNING OPERAND (identifier-4), which the typed, the universal and the NULL receiver share: the
-    /// receiving chokepoint (<see cref="ExpressionBinder.ResolveReceiving"/>) and then <see cref="OoScreenReturning"/>'s SR11 and SR12. Null having
+    /// receiving chokepoint (<see cref="ReceivingOperandBinder.ResolveReceiving"/>) and then <see cref="OoScreenReturning"/>'s SR11 and SR12. Null having
     /// reported: the chokepoint returns null only once it has reported (kb/Work PB1030), so a refused operand draws its one diagnostic and never a
     /// second one that names no rule (kb/Work PB6340).</summary>
     private Place? OoResolveReturning(Core.DataReferenceContext retRef, string? methodName) =>
-        host.Expr.ResolveReceiving(retRef) is { } rp && OoScreenReturning(rp, retRef, methodName) ? rp : null;
+        host.Receiving.ResolveReceiving(retRef) is { } rp && OoScreenReturning(rp, retRef, methodName) ? rp : null;
 
     /// <summary>ISO §2023:14.9.23.3 SR11 and SR12 over a RESOLVED RETURNING item (identifier-4) — through the typed and the
     /// universal receiver alike, which is why it is one helper: identifier-4 "shall reference a data
@@ -1549,14 +1549,14 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // it. A grouping parenthesis is not crossed: `(3)` stays arithmetic-expression-1.
         // §2023:14.9.23.4 GR4 is §2023:14.9.4.4 GR8's sentence, and both are asked of the ONE reduction.
         var (_, nonNumCtx, soleNum, soleRef, boolCtx, arithCtx) = arg.Reduced;
-        BoundNumericLiteral? writtenLit = arg.Literal?.numericLiteral() is { } numericLit ? host.Expr.NumericLiteralOperand(numericLit.GetText()) : null;
+        BoundNumericLiteral? writtenLit = arg.Literal?.numericLiteral() is { } numericLit ? host.Literal.NumericLiteralOperand(numericLit.GetText()) : null;
         // A SOLE numeric literal is a literal wherever it parsed. The grammar's own `literal` alternative wins
         // it when the boolean/arithmetic arms are not taken, and the two paths must agree: the literal arm
         // admits an unsigned integer into an ALPHANUMERIC formal by the MOVE rules, which the expression arm
         // (§2023:14.8.2.3.3 rule 2a, category-numeric formals only) correctly does not.
         if (writtenLit is null && soleNum is not null)
         {
-            writtenLit = host.Expr.NumericLiteralOperand(soleNum);
+            writtenLit = host.Literal.NumericLiteralOperand(soleNum);
             arithCtx = null;
         }
 
@@ -1594,7 +1594,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // data item may appear", no section defines one, so SR9 is not met and GR6 a)2 assumes BY CONTENT, and no program storage holds
         // it, so its VALUE crosses (the expression arm below). An explicit BY REFERENCE is SR9's to refuse.
         BoundComputedOperand? registerValue = null;
-        if (dref is not null && !explicitReference && host.Expr.SendingRegisterOperand(dref) is { } register)
+        if (dref is not null && !explicitReference && host.Operand.SendingRegisterOperand(dref) is { } register)
         {
             if (register is not BoundComputedOperand counter) return null;   // reported there
             registerValue = counter;
@@ -1603,7 +1603,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         }
         BoundOperand? literal2 = null;
         string? constantName = null;
-        if (dref is not null && !explicitReference && host.Expr.LiteralAliasOf(dref) is { } alias)
+        if (dref is not null && !explicitReference && host.Literal.LiteralAliasOf(dref) is { } alias)
         {
             // §2023:14.9.23.3 SR16 — "If literal-2 or its corresponding formal parameter is specified with the BY VALUE
             // phrase, literal-2 shall be a numeric literal" — asked of the literal the alias stands for, as the
@@ -1613,7 +1613,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 ReportByValueLiteral($"{verb} \"{methodName}\"", $"{alias.Word} (the {alias.Described})");
                 return null;
             }
-            literal2 = host.Expr.AliasOperand(alias);
+            literal2 = host.Literal.AliasOperand(alias);
             constantName = dref.GetText();
             dref = null;
             arithCtx = null;
@@ -1713,8 +1713,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 && host.Params.MeetsByReferenceRules(dref);
             bool byReference = explicitReference || bareMeetsSr9;
             if ((inlinePlace ?? (dref is null ? null
-                    : byReference ? host.Expr.ResolveReceiving(dref)
-                    : host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition))) is not { } place)
+                    : byReference ? host.Receiving.ResolveReceiving(dref)
+                    : host.Operand.ResolveSending(dref).PlaceOrReported(ctx.Edition))) is not { } place)
             {
                 // A data reference's null is already reported, by the resolver or the receiving chokepoint;
                 // only an argument that is neither a reference nor an inline invocation reaches Err.
@@ -1839,14 +1839,14 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // ── literal-2 (ISO §2023:14.9.23.2) — BY CONTENT, because a literal never meets SR9 (§2023:14.9.23.4 GR6a.2) ──
         // ⛔ THE ONE LITERAL MAPPING, NOT A PRIVATE DECODE. This arm does not decode STRINGLIT, an
         // alphanumeric concatenation, BOOLLIT and a numeric literal by hand — a fourth copy of the §2023:8.3.3 mapping
-        // ExpressionBinder.NonNumericLiteralOperand exists to be the only copy of — a copy with
+        // LiteralOperandBinder.NonNumericLiteralOperand exists to be the only copy of — a copy with
         // no hexadecimal arm, no national arm and no length screen would refuse X"4142434445" and N"ABCDE" (legal literal-2)
         // as "not yet carried" while accepting "" (SR17). The shared mapping hands back
         // the literal's VALUE and CATEGORY, so each lane below asks its conformance rule of the category the literal
         // actually has. Per §2023:9.3.6 resolution rule 5 a literal that would TRUNCATE still matches where no method takes it whole
         // (LiteralTruncation), so an overflow converts per the MOVE rules rather than erroring. A constant-name arrived above already substituted (§2023:13.10.4 GR1).
         literal2 ??= foldedAlnum is not null ? new BoundStringLiteral(foldedAlnum)
-            : nonNumCtx is not null ? host.Expr.NullAdmittingOperand(nonNumCtx)   // §2023:8.4.3.10.3 SR1a: a method-invocation argument
+            : nonNumCtx is not null ? host.Literal.NullAdmittingOperand(nonNumCtx)   // §2023:8.4.3.10.3 SR1a: a method-invocation argument
             : writtenLit is not null ? writtenLit
             : null;
         // Into a numeric formal §2023:14.8.2.3.3 rule 2a's COMPUTE reads the figurative constant ZERO as the numeric value
@@ -2019,7 +2019,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // never as the literal or expression the arm below names.
             if (SoleOperand.OoIdentifier(a.Arith) is { } oo && ReceivingOperandForms.FormOfOoIdentifier(oo) is { } ooForm)
             {
-                _ = host.Expr.RefuseNonReceivable(ooForm, oo);
+                _ = host.Receiving.RefuseNonReceivable(ooForm, oo);
                 return BoundRejected.Reported(ctx.Edition);
             }
             if (a.Ref is not { } dref || host.SendingId.NamesTemporary(dref))
@@ -2030,7 +2030,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + "is implicitly BY REFERENCE)");
             }
             // The receiving chokepoint reports every null it returns (a second diagnostic here only repeated it).
-            if (order.Receiving(() => host.Expr.ResolveReceiving(dref)) is not { } p)
+            if (order.Receiving(() => host.Receiving.ResolveReceiving(dref)) is not { } p)
             {
                 argumentRefused = true;   // the arguments beside it and the RETURNING item report their own faults
                 continue;
@@ -2066,7 +2066,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         WiseOwl.Cobol.Runtime.ActivationDescription? retDesc = null;
         if (argumentRefused)
         {
-            if (site.ReturningRef is { } returningBeside) _ = host.Expr.ResolveReceiving(returningBeside);
+            if (site.ReturningRef is { } returningBeside) _ = host.Receiving.ResolveReceiving(returningBeside);
             return BoundRejected.Reported(ctx.Edition);
         }
         if (site.ReturningRef is { } retRef)
@@ -2211,11 +2211,11 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // cannot resolve one — `SET IX TO U` would produce a FALSE "'IX' is not defined" about a name the
             // program's INDEXED BY phrase declares.
             // A counter register is a numeric data item with no place to probe (§2023:8.4.3.15.4 GR1): SR8 is the rule it breaks too.
-            bool noPlace = t.Register() != SpecialRegister.None || host.Expr.IndexFieldOf(t) is not null;
+            bool noPlace = t.Register() != SpecialRegister.None || host.Operand.IndexFieldOf(t) is not null;
             var probe = noPlace ? null : ctx.Refs.Probe(t);            // R30: the probe never diagnoses
             if (!noPlace && probe is null)
             {
-                host.Expr.ResolveReceiving(t);                                      // ISO §2023:8.4.2.1 — the resolver's own rule
+                host.Receiving.ResolveReceiving(t);                                      // ISO §2023:8.4.2.1 — the resolver's own rule
                 unresolved = true;   // the other receivers and the sender report their own faults
                 continue;
             }
@@ -2225,7 +2225,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     $"SET '{WrittenSource.Of(t)}': the receiving operand of an object-reference SET shall be a "
                     + $"USAGE OBJECT REFERENCE data item ({EditionInfo.Designated(OoConformance.SetRules(ctx.Edition.Edition))} SR8)");
             }
-            if (host.Expr.ResolveReceiving(t) is not { } tp) return new BoundUnsupported("SET object-reference receiving operand");   // reported by the resolver
+            if (host.Receiving.ResolveReceiving(t) is not { } tp) return new BoundUnsupported("SET object-reference receiving operand");   // reported by the resolver
             targets.Add(tp);
             written.Add(t);
         }
@@ -2312,12 +2312,12 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // A data item whose description was refused is identifier-4 all the same, and its entry's report is the one (never SR9's, which
             // would say what the item is not).
             if (senderRef is not null && sniff is null && ctx.Refs.NamedItem(senderRef) is not null)
-                return host.Expr.ResolveSending(senderRef).Refusal(ctx.Edition);
+                return host.Operand.ResolveSending(senderRef).Refusal(ctx.Edition);
             if (senderItem is { Pic: { Category: PicCategory.ObjectReference } spic })
             {
                 Place? sp;
                 if (senderRef is null) sp = identifierPlace;
-                else if (host.Expr.ResolveSending(senderRef).PlaceOrReported(ctx.Edition) is { } resolved) sp = resolved;
+                else if (host.Operand.ResolveSending(senderRef).PlaceOrReported(ctx.Edition) is { } resolved) sp = resolved;
                 else return BoundRejected.Reported(ctx.Edition);   // the committed answer
                 // The receiver's description selects SR10 / SR12 / SR14 and the sender's answers it — ONE
                 // table, OoConformance.ObjectRefAssignmentMismatch. The former `ObjectClassName is not null`
@@ -2387,7 +2387,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // A property, a view or a qualified name that references nothing breaks the rule of its own identifier format,
                 // which its resolver reports.
                 if (senderRef is not null && sniff is null && senderRef.dataReferenceSuffix().Length > 0
-                    && host.Expr.ResolveSending(senderRef).PlaceOrReported(ctx.Edition) is null)
+                    && host.Operand.ResolveSending(senderRef).PlaceOrReported(ctx.Edition) is null)
                     return BoundRejected.Reported(ctx.Edition);
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
                     // NAME THE RECEIVERS: the renderer transliterates U+2026, so this read
@@ -2454,8 +2454,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// (a figurative constant, §2023:12.3.7.4 GR11a), written in
     /// the edition's spelling exactly as <see cref="OoMethodNameOf(Core.LiteralContext?, bool)"/> writes a written literal.
     /// Null for a numeric or boolean constant, no literal "of class alphanumeric or national" (§2023:14.9.23.3 SR2).</summary>
-    private string? OoMethodNameOf(ExpressionBinder.LiteralAlias alias) =>
-        LiteralCharacters.OfCharacterClass(host.Expr.AliasOperand(alias)) is { } name
+    private string? OoMethodNameOf(LiteralOperandBinder.LiteralAlias alias) =>
+        LiteralCharacters.OfCharacterClass(host.Literal.AliasOperand(alias)) is { } name
             ? CobolNames.EditionSpelling(name, ctx.Edition.Edition.Year) : null;
 
     /// <summary>The literal's decoded value, before <see cref="OoMethodNameOf"/> writes it in the edition's spelling.</summary>
@@ -2468,7 +2468,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 : ConcatFolder.Fold(concat, ctx.Edition, ctx.Data.LiteralEnv).Value;
         if (nn.figurativeConstant() is { } figurative)
             return LiteralCharacters.OfCharacterClass(
-                probe ? host.Expr.PeekNonNumericLiteralOperand(nn) : host.Expr.FigurativeOperand(figurative));
+                probe ? host.Literal.PeekNonNumericLiteralOperand(nn) : host.Literal.FigurativeOperand(figurative));
         return QuotedLiteral.In(nn) is { Class: not LiteralClass.Boolean } literal ? literal.Value : null;
     }
 

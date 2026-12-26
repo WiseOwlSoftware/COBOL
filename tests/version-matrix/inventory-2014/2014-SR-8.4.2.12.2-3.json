@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.4.2.12.2-3",
  "rule-digest": "bb75159da8ab",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandForms.cs#ReceivingOperandForms.Rules; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandForms.cs#ReceivingOperandForms.FormOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandForms.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceiving; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#setFunctionAddressStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#nonReceivableIdentifier",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandForms.cs#ReceivingOperandForms.Rules; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandForms.cs#ReceivingOperandForms.FormOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandForms.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandBinder.cs#ResolveReceiving; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#setFunctionAddressStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#nonReceivableIdentifier",
  "test-ref": "conformance:cases/8.4.3.12-Function-address-identifier/pb1551-function-address-receiving; conformance:cases/8.4.3.10-NULL-address-pointer-and-message-tag/pb452_set_function_pointer",
  "notes": "§2014:8.4.2.12.2 SR3. pb1551-function-address-receiving is refused COBOL3979 citing this rule (one violation); pb452_set_function_pointer is the sending control."
 }

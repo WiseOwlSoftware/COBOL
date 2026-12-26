@@ -212,7 +212,7 @@ condition keeps COBOL2319), and a statement that drew no error announces its `Bo
 unbuilt operand as the COBOL1756 warning, and a statement whose operand is unbuilt then BECOMES the `BoundUnsupported`
 deferral of that operand, so no verb emitter meets an unbuilt operand's error node (kb/Work PB7370: a reached INSPECT
 over one crashed lowering). ⛔ **THE RESOLVER'S ANSWER IS CLOSED.**
-`ReferenceResolver.Resolve` / `ResolveForItem` (and `ExpressionBinder.ResolveSending`) return a `RefResolution` —
+`ReferenceResolver.Resolve` / `ResolveForItem` (and `OperandBinder.ResolveSending`) return a `RefResolution` —
 exactly one of `Place`, `Reported` (the resolver reported the rule: an undefined name, a subscript screen, something in
 a subscript position that is not a subscript — COBOL2363; a reference to a declaration refused at its entry reports
 nothing more and answers through the refusal ledger, `EditionContext.NoteCauseReportedAtEntry`, kb/Work PB7440) or
@@ -905,7 +905,7 @@ banned substrate.)* See §14.8 for the `CobolString` vs `CobolStrings` roster sp
   figurative formats do not include it. The grammar gives it its own rule, `predefinedNull`, carried by
   `nonNumericLiteral` (every operand slot that parsed it while it was a `figurativeConstant` arm still parses it —
   superset parse) and by the SET senders, `callByReference` and `invokeArgument`'s BY REFERENCE arm. It binds to
-  ONE node, `BoundPredefinedNull`, produced ONLY by `ExpressionBinder.NullAdmittingOperand` in a §2023:8.4.3.10.3 SR1
+  ONE node, `BoundPredefinedNull`, produced ONLY by `LiteralOperandBinder.NullAdmittingOperand` in a §2023:8.4.3.10.3 SR1
   context (INITIALIZE REPLACING, a program-prototype CALL / function-prototype activation / method-invocation
   argument, a relation or EVALUATE operand); every other slot binds through `NonNumericLiteralOperand`, which refuses
   it — **COBOL2576**, the one SR1 screen — so a slot nobody thought about is refused by construction instead of
@@ -1372,7 +1372,7 @@ result does not feed it — decision 20.
   and `SenderFor` answers GR6, whose three arms are keyed on that answer.
   **The §2023:14.9.20.3 OPERAND SCREENS are asked where the operands are resolved, and three of the four are ROUTINGS
   rather than checks**. SR7 — "the data item referenced by identifier-1 is the receiving operand" —
-  is a consequence, not a designation: identifier-1 therefore resolves through `ExpressionBinder.ResolveReceiving`,
+  is a consequence, not a designation: identifier-1 therefore resolves through `ReceivingOperandBinder.ResolveReceiving`,
   the ONE receiving chokepoint, and collects every receiving-operand prohibition living there (a CONSTANT RECORD's
   content §2023:13.18.15.3 SR2, a constant-name §2023:13.10.4 GR1, LINE-COUNTER, PAGE-COUNTER, the OCCURS DYNAMIC CAPACITY
   register, and an unimplemented receiver shape) so the NEXT prohibition is free. SR4's MOVE half —
@@ -2217,7 +2217,7 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
     UNSTRING §2023:14.9.43.3 SR2, INSPECT §2023:14.9.22.3 SR3) fire only on the written word; `ALL symbolic-character-1`
     is the grammar arm `figurativeConstant : … | ALL cobolWord` (LAST, so the keyword and literal forms win);
     the bare form parses as a data reference and substitutes at the SAME hooks a constant-name does
-    (`ExpressionBinder.FieldOperand` → `SymbolicOperand`, the VALUE capture, INSPECT's operand arm) — ONE
+    (`OperandBinder.FieldOperand` → `SymbolicOperand`, the VALUE capture, INSPECT's operand arm) — ONE
     mechanism for "a word that stands for a literal"; a symbolic character is not a receiver. (b) `CLASS … IN alphabet-name-4` — an
     integer literal is the ordinal IN THAT SET (GR12 a; SR17 b2's range is that set's), a non-numeric literal the
     character itself (GR12 b), THROUGH the native-contiguous range between the two resolved characters; both CLASS

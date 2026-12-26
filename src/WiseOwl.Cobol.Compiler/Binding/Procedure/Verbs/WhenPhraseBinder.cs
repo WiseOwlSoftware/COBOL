@@ -752,7 +752,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             && dref.dataReferenceSuffix() is { Length: > 0 } suffixes
             && suffixes[^1].qualification() is { } q && q.IN() is not null && q.ChildCount == 2
             && ctx.Data.SpecialNames.IsAlphabetName(q.cobolWord().GetText()) && !ctx.Refs.DescribesOwnItem(dref))
-            return (host.Expr.FieldOperand(ReferenceResolver.WithoutTrailingSuffix(dref)), q.cobolWord());
+            return (host.Operand.FieldOperand(ReferenceResolver.WithoutTrailingSuffix(dref)), q.cobolWord());
         return (EvaluateOperands.BindValueOperand(host, hiNode), null);
     }
 

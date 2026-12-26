@@ -36,8 +36,8 @@ internal sealed class GobackBinder(BinderContext ctx, StatementBinder host)
             // GOBACK RETURNING x ≡ move x into the procedure-division RETURNING item, then return (§2023:14.9.18.4 GR2
             // — the activation result; the grammar already 2002-gates the phrase). A counter register is a sending operand with
             // no place: the operand the MOVE statement would send.
-            if (dref.Register() != SpecialRegister.None) source = host.Expr.FieldOperand(dref);
-            else if (host.Expr.ResolveSending(dref) is var gr && gr.Place is not { } rp) return gr.Refusal(ctx.Edition);
+            if (dref.Register() != SpecialRegister.None) source = host.Operand.FieldOperand(dref);
+            else if (host.Operand.ResolveSending(dref) is var gr && gr.Place is not { } rp) return gr.Refusal(ctx.Edition);
             else source = new BoundFieldOperand(rp);
         }
         // ⛔ The RETURNING move is BOUND here — into the program's procedure-division RETURNING
