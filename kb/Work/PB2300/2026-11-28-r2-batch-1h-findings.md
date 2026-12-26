@@ -34,7 +34,7 @@
 
 **Target:** The mapping becomes a static factory of the bound layer beside the node family it builds (BoundOperand.Of(BoundExpr, bool functionValue) and BoundOperand.TemporaryItemOf, in compiler.bound, which needs nothing outside it), and the 19 callers change in the same wave, before or with PB2300. IntrinsicBinder.ScreenIdentifierPlacement keeps calling it.
 
-**Finding sites (the pin's):** src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs:285-305 (IntrinsicBinder.OperandOf, TemporaryItemOf); src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.InlineInvocation.cs:440-441 (OoBinder.OoInlineInvocationOperand); src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs:791 (BoundComputedOperand.FunctionValue)
+**Finding sites (the pin's):** src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs:285-305 (IntrinsicBinder.OperandOf, TemporaryItemOf); src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.InlineInvocation.cs:440-441 (OoBinder.OoInlineInvocationOperand); src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundOperand.cs (BoundComputedOperand.FunctionValue)
 
 ### `procedure-binding-5--duplication--f1#3` (finding, data-ize, votes upheld/upheld/upheld)
 
