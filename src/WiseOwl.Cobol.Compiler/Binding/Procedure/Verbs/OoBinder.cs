@@ -1571,7 +1571,13 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // A function-identifier written without the word FUNCTION (§2023:8.4.3.2.3 SR2) parses as a data reference and is the function: a
         // sending operand (SR1) that takes the function arm below, BY CONTENT when no phrase is written (§2023:14.9.23.4 GR6a.2). Under a
         // written BY REFERENCE it stays identifier-3, which the receiving chokepoint refuses.
-        bool soleFunction = SoleOperand.FunctionCall(arithCtx) is not null;
+        (bool soleFunction, Antlr4.Runtime.ParserRuleContext? soleObject) = arithCtx is null ? (false, null) : SoleOperand.FormOf(arithCtx) switch
+        {
+            SoleOperandForm.Function => (true, null),
+            SoleOperandForm.OoIdentifier o => (false, o.Identifier),
+            SoleOperandForm.PredefinedObject o => (false, (Antlr4.Runtime.ParserRuleContext?)o.Identifier),
+            SoleOperandForm.DataReference or SoleOperandForm.NumericLiteral or SoleOperandForm.Compound => (false, null),
+        };
         if (dref is not null && !explicitReference && host.Intrinsic.IsKeywordOmittedFunction(dref))
             (dref, soleFunction, impliedContent) = (null, true, !arg.ByValueWritten);
         // ⛔ A CONSTANT-NAME IS LITERAL-2, NEVER AN IDENTIFIER. ISO §2023:13.10.3 SR2: "constant-name-1
@@ -1628,7 +1634,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // An object-view (Format 5) is the same shape — an identifier referencing a temporary item (§2023:8.4.3.5.4 GR1) —
         // and crosses the same way; SUPER is refused there by §2023:8.4.3.8.3 SR3 (SELF was taken above).
         Place? inlinePlace = null;
-        if (dref is null && SoleOperand.OoIdentifier(arithCtx) is { } soleInline)
+        if (dref is null && soleObject is { } soleInline)
         {
             if (OoBindOoIdentifier(soleInline) is not BoundNumRef inlineRef) return null;   // reported there
             inlinePlace = inlineRef.Place;
@@ -2421,27 +2427,6 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// (COBOL0901) at once. A word the directive de-reserved (UNDEFINE, SUBSTITUTE) is not the register (GR3, GR4).</para></summary>
     public static bool OoIsExceptionObject(string? word, Editions.CobolWordsMap words) =>
         words.Is(word, "EXCEPTION-OBJECT");
-
-    /// <summary>True when an arithmetic expression is EXACTLY one bare data reference (the Format-5
-    /// re-route's sender shape) — its single dataReference descendant spans the whole expression text.</summary>
-    public static Core.DataReferenceContext? OoExtractBareReference(Core.ArithmeticExpressionContext e)
-    {
-        Core.DataReferenceContext? only = null;
-        var stack = new Stack<Antlr4.Runtime.Tree.IParseTree>();
-        stack.Push(e);
-        while (stack.Count > 0)
-        {
-            var cur = stack.Pop();
-            if (cur is Core.DataReferenceContext d)
-            {
-                if (only is not null) return null;
-                only = d;
-                continue;
-            }
-            for (int i = 0; i < cur.ChildCount; i++) stack.Push(cur.GetChild(i));
-        }
-        return only is not null && only.GetText() == e.GetText() ? only : null;
-    }
 
     /// <summary>The VALUE of literal-1, the method name — for the INVOKE statement (§2023:14.9.23.3 SR2: "Literal-1 shall
     /// be of class alphanumeric or national and shall not be a zero-length literal") and for every segment of the

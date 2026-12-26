@@ -278,7 +278,9 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
         if (host.Expr.NullAdmittingOperand(vo?.nonNumericLiteral()) is { } litOp) return litOp;
         if (cond.Boolean.EnclosedBooleanOperand(vo) is { } enclosedBoolean) return enclosedBoolean;
         if (vo?.arithmeticExpression() is { } expr)
-            return SoleOperand.DataRef(expr) is { } dref ? host.Expr.FieldOperand(dref)
+            return SoleOperand.FormOf(expr) switch
+            {
+                SoleOperandForm.DataReference d => host.Expr.FieldOperand(d.Reference),
                 // ⛔ THE SOLE-FUNCTION SHORT-CIRCUIT, the fourth member of the family above and
                 // the one whose absence made the §2023:8.8.1.1 intrinsic screen unwidenable. §2023:15.2 gives a function
                 // "the class and category" of its result and says it "may be used anywhere a sending data item
@@ -288,8 +290,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
                 // A PARENTHESIZED form is deliberately NOT
                 // short-circuited: `(FUNCTION LOWER-CASE(X))` is "an arithmetic expression enclosed in
                 // parentheses" (§2023:8.8.1.1) and the single-child descent gives that for free.
-                : SoleOperand.FunctionCall(expr) is { } sfc
-                    ? IntrinsicBinder.OperandOf(host.Intrinsic.BindIntrinsic(sfc), functionValue: true)
+                SoleOperandForm.Function f => IntrinsicBinder.OperandOf(host.Intrinsic.BindIntrinsic(f.Call), functionValue: true),
                 // Its §2023:8.4.3.1.2 Format-4 twin: a SOLE inline method invocation "references a
                 // temporary data item with the same class, category, and content as the temp-identifier" (ISO
                 // §2023:8.4.3.4.4 GR1), so an alphanumeric-returning one is a legal relation operand exactly as a sole
@@ -297,12 +298,14 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
                 // too, so the sole form must be short-circuited here for the same reason as the function.
                 // An object-view and SELF ride the same reduction: §2023:8.8.4.2.15, "An operand of class
                 // object may be compared with another operand of class object" — `IF O = SELF`, `IF U AS C = D`.
-                : SoleOperand.OoIdentifier(expr) is { } soi ? host.Oo.OoIdentifierOperand(soi)
+                SoleOperandForm.OoIdentifier o => host.Oo.OoIdentifierOperand(o.Identifier),
+                SoleOperandForm.PredefinedObject p => host.Oo.OoIdentifierOperand(p.Identifier),
                 // A sole numeric LITERAL stays a literal operand — against an alphanumeric/group operand it
                 // participates as its WRITTEN character form, leading zeros intact (ISO §2023:8.8.4.2.1), which a
                 // computed wrapper would lose.
-                : SoleOperand.NumericLiteralOrZero(expr) is { } lit ? host.Expr.NumericLiteralOperand(lit)
-                : CompoundOperand(expr);
+                SoleOperandForm.NumericLiteral n => host.Expr.NumericLiteralOperand(n.Text),
+                SoleOperandForm.Compound => CompoundOperand(expr),
+            };
         return BoundFailure.Refused<BoundOperandError>(ctx.Edition, role);
     }
 

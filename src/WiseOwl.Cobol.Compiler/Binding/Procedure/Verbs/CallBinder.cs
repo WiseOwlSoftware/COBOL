@@ -804,22 +804,25 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         }
 
         BoundOperand ExpressionOperand(Core.ArithmeticExpressionContext ax) =>
-            SoleOperand.FunctionCall(ax) is { } sfc ? host.Intrinsic.IntrinsicOperand(sfc)
-                : SoleOperand.OoIdentifier(ax) is { } soi ? host.Oo.OoIdentifierOperand(soi)
-                : SoleOperand.DataRef(ax) is { } kd && host.Intrinsic.KeywordOmittedFunction(kd) is { } kof
-                    ? IntrinsicBinder.OperandOf(kof, functionValue: true)   // §2023:8.4.3.2.3 SR2: the word FUNCTION omitted
+            SoleOperand.FormOf(ax) switch
+            {
+                SoleOperandForm.Function f => host.Intrinsic.IntrinsicOperand(f.Call),
+                SoleOperandForm.OoIdentifier o => host.Oo.OoIdentifierOperand(o.Identifier),
+                SoleOperandForm.PredefinedObject p => host.Oo.OoIdentifierOperand(p.Identifier),
+                SoleOperandForm.DataReference d when host.Intrinsic.KeywordOmittedFunction(d.Reference) is { } kof
+                    => IntrinsicBinder.OperandOf(kof, functionValue: true),   // §2023:8.4.3.2.3 SR2: the word FUNCTION omitted
                 // A sole NUMERIC constant-name is literal-1 (§2023:13.10.4 GR1), the literal a written 42 is: the ONE alias resolution
                 // answers it and the operand it substitutes crosses (wrapped as an expression it would
                 // reach the MOVE leg of an elementary non-numeric formal as a computed value with no character image).
-                : SoleOperand.DataRef(ax) is { } kd2 && host.Expr.LiteralAliasOf(kd2) is { } kalias
-                    ? host.Expr.AliasOperand(kalias)
+                SoleOperandForm.DataReference d when host.Expr.LiteralAliasOf(d.Reference) is { } kalias => host.Expr.AliasOperand(kalias),
                 // A sole numeric LITERAL stays the literal operand, as the relation operand's does (ConditionBinder, §2023:8.8.4.2.1).
-                : SoleOperand.NumericLiteralOrZero(ax) is { } knum ? host.Expr.NumericLiteralOperand(knum)
+                SoleOperandForm.NumericLiteral n => host.Expr.NumericLiteralOperand(n.Text),
                 // Every sole shape (function, OO identifier, keyword-less function, constant-name, literal) has its arm above, so what is left carries an operator, a sign or enclosing parentheses: an
                 // ARITHMETIC EXPRESSION (§2023:14.9.4.4 GR8 regards as an identifier or literal only an argument that "consists
                 // merely of a single identifier or literal"), whatever tree the binder reduced it to - `(C)` binds to C's
                 // BoundNumRef and `(FUNCTION MIN(N 3))` to the sole call's BoundIntrinsicCall.
-                : host.Cond.Relation.CompoundOperand(ax);
+                SoleOperandForm.DataReference or SoleOperandForm.Compound => host.Cond.Relation.CompoundOperand(ax),
+            };
 
         // A KEYWORD-LESS function-/method-identifier (Format 1's identifier-2, Format 2's GR9). It is never "a data item
         // defined in the file, working-storage, local-storage, or linkage section" (SR3), so GR9 a)2 assumes BY CONTENT
@@ -1047,7 +1050,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             : null;
 
     static bool IsSoleIdentifierExpression(Core.ArithmeticExpressionContext ax) =>
-        SoleOperand.FunctionCall(ax) is not null || SoleOperand.OoIdentifier(ax) is not null;
+        SoleOperand.FormOf(ax) is SoleOperandForm.Function or SoleOperandForm.OoIdentifier or SoleOperandForm.PredefinedObject;
 
     /// <summary>The general format of the program-prototype CALL at the edition in force: §2023:14.9.4.2 Format 2, Format 3 of
     /// §2002:14.8.4.1 and §2014:14.9.4.1. COBOL-85 has no such format (§1985:X.5.2.2 prints one), and a spelling only it prints is

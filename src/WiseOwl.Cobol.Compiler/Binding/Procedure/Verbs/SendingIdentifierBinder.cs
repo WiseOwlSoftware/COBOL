@@ -48,8 +48,14 @@ internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBinder
     /// <summary><see cref="Temporary(Core.SendingIdentifierContext, string)"/> for a position the grammar writes as an expression: the
     /// expression's sole primary, or null when it consists of anything but an identifier that references a temporary item.</summary>
     internal BoundOperand? Temporary(Core.ArithmeticExpressionContext? expression) =>
-        SoleOperand.DataRef(expression) is { } dref ? TemporaryNamed(dref)
-        : SoleOperand.TemporaryIdentifier(expression) is { } identifier ? OfFormat(identifier, "") : null;
+        expression is null ? null : SoleOperand.FormOf(expression) switch
+        {
+            SoleOperandForm.DataReference d => TemporaryNamed(d.Reference),
+            SoleOperandForm.Function f => OfFormat(f.Call, ""),
+            SoleOperandForm.OoIdentifier o => OfFormat(o.Identifier, ""),
+            SoleOperandForm.PredefinedObject p => OfFormat(p.Identifier, ""),
+            SoleOperandForm.NumericLiteral or SoleOperandForm.Compound => null,
+        };
 
     /// <summary>The two data references that name a temporary item: a function-identifier written without the word FUNCTION
     /// (§2023:8.4.3.2.3 SR2), and a counter register, "a temporary unsigned integer data item" (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1).

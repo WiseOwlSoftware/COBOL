@@ -246,24 +246,30 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         // The alias question is the ONE literal-alias resolution: it records at most
         // the §2023:8.3.2.2 use the bind of the same word records again, so asking it here stays diagnostic-free.
         if (SoleOperand.Unparenthesized(whole) is not { } sole) return false;
-        if (SoleOperand.DataRef(sole) is { } kref && host.Expr.LiteralAliasOf(kref) is { } kalias)
-            return kalias.Constant is { Category: PicCategory.Boolean };
-        if (SoleOperand.DataRef(sole) is { } omitted && host.Intrinsic.IsKeywordOmittedFunction(omitted))
-            return IsBooleanFunction(omitted.cobolWord().Start);   // §2023:8.4.3.2.3 SR2
-        if (SoleOperand.DataRef(sole) is { } dref
-            && ctx.Refs.Probe(dref) is { } p)   // Probe — a predicate is diagnostic-free (R30)
+        return SoleOperand.FormOf(sole) switch
+        {
+            SoleOperandForm.DataReference d => IsBooleanReference(d.Reference),
+            // A sole function-identifier or inline method invocation whose result is boolean, through the enclosing parentheses like
+            // the reference (§2023:8.8.2: "a boolean expression enclosed in parentheses"). An object-view and SELF are of class object.
+            SoleOperandForm.OoIdentifier { Identifier: Core.InlineMethodInvocationContext invocation } =>
+                host.Oo.InvokedMethodsOf(invocation) is var methods && methods.Count == invocation.inlineInvocationSegment().Length
+                && invocation.refModPart().Length == 0 && methods[^1].Binding?.Returning?.OperandPic?.Category is PicCategory.Boolean,
+            SoleOperandForm.Function f => f.Call.functionName() is { } function && IsBooleanFunction(function.Start),
+            SoleOperandForm.OoIdentifier or SoleOperandForm.PredefinedObject or SoleOperandForm.NumericLiteral or SoleOperandForm.Compound => false,
+        };
+
+        bool IsBooleanReference(Core.DataReferenceContext dref)
+        {
+            if (host.Expr.LiteralAliasOf(dref) is { } alias) return alias.Constant is { Category: PicCategory.Boolean };
+            if (host.Intrinsic.IsKeywordOmittedFunction(dref)) return IsBooleanFunction(dref.cobolWord().Start);   // §2023:8.4.3.2.3 SR2
+            // Probe — a predicate is diagnostic-free (R30)
             // ProbeResult.OperandCategory IS the one category reader for a probed reference: §2023:8.4.3.3.4 GR6 for a ref-modified reference, else DataItem.OperandPic, so a bit group
             // routes boolean like the bind path does. A bit-group ref-mod is not excluded to the general
             // channel: that channel compares the PACKED byte image at bit offsets (a silent wrong answer, e.g.
             // `IF G(1:3) = B"110"` would read the three characters of a one-character image), and the slice is a
             // BitImagePlace in boolean positions, so GR6's unique item keeps usage bit / boolean.
-            return p.OperandCategory is PicCategory.Boolean;
-        // A sole function-identifier or inline method invocation whose result is boolean, through the enclosing parentheses like the arms
-        // above (§2023:8.8.2: "a boolean expression enclosed in parentheses").
-        if (SoleOperand.OoIdentifier(sole) is Core.InlineMethodInvocationContext invocation)
-            return host.Oo.InvokedMethodsOf(invocation) is var methods && methods.Count == invocation.inlineInvocationSegment().Length
-                && invocation.refModPart().Length == 0 && methods[^1].Binding?.Returning?.OperandPic?.Category is PicCategory.Boolean;
-        return SoleOperand.FunctionCall(sole)?.functionName() is { } function && IsBooleanFunction(function.Start);
+            return ctx.Refs.Probe(dref) is { } p && p.OperandCategory is PicCategory.Boolean;
+        }
     }
 
     /// <summary>True when a function-identifier's result is boolean, asked diagnostic-free in the bind path's own

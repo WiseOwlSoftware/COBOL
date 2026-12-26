@@ -49,7 +49,7 @@ internal static class EvaluateOperands
     /// <summary>Classify a bare value operand as identifier / literal / arithmetic-expression, or null when the
     /// shape is not one of those with certainty — §2023:14.9.13.4 GR1's question: "If an operand of the EVALUATE
     /// statement consists of a single literal, that operand is treated as a literal, not as an expression."
-    /// <c>SoleOperand.NumericLiteralOrZero</c> answers the "consists of a single literal" half, sign included
+    /// <c>SoleOperand.FormOf</c> answers the "consists of a single literal" half, sign included
     /// (§2023:8.3.3.3.2 SR2), which is what makes <c>-5</c> a literal and the SEPARATED <c>- 5</c> an arithmetic
     /// expression.</summary>
     private static EvaluateObjectOperand? OperandKindOf(Core.ValueOperandContext vo)
@@ -60,9 +60,13 @@ internal static class EvaluateOperands
         if (vo.nonNumericLiteral() is { } nn)
             return nn.predefinedNull() is not null ? EvaluateObjectOperand.Identifier : EvaluateObjectOperand.Literal;     // GR1
         if (vo.arithmeticExpression() is not { } expr) return null;
-        if (SoleOperand.DataRef(expr) is not null || SoleOperand.TemporaryIdentifier(expr) is not null) return EvaluateObjectOperand.Identifier;
-        if (SoleOperand.NumericLiteralOrZero(expr) is not null) return EvaluateObjectOperand.Literal;   // GR1
-        return EvaluateObjectOperand.ArithmeticExpression;
+        return SoleOperand.FormOf(expr) switch
+        {
+            SoleOperandForm.DataReference or SoleOperandForm.Function or SoleOperandForm.OoIdentifier or SoleOperandForm.PredefinedObject
+                => EvaluateObjectOperand.Identifier,
+            SoleOperandForm.NumericLiteral => EvaluateObjectOperand.Literal,   // GR1
+            SoleOperandForm.Compound => EvaluateObjectOperand.ArithmeticExpression,
+        };
     }
 
     /// <summary>Bind a <c>valueOperand</c> (an arithmetic expression or a non-numeric literal) as an EVALUATE subject

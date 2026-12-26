@@ -832,10 +832,9 @@ temporary data item — `TemporaryItem` — is what the carrier formats 5, 7, 8 
 identifier-2, any other non-numeric class draws §2023:8.8.1.1's screen through `ExpressionBinder.ScreenIdentifierOperand`),
 or neither (a literal or an expression, which each format's own rule refuses). The formats whose binder takes the
 amount as an expression of its own (14, 16) are decided from the receiving list BEFORE the sender is classified, for the
-same single-bind reason. The earlier classifier — `OoExtractBareReference`, "exactly one bare data reference" — answered
-null for all three shapes, so every format saw "no identifier" and refused `SET B TO FUNCTION FOBJ(1)` as a literal and
-`SET TX TO FUNCTION MAX(IA IB)` as an arithmetic expression: one sniff, one arm of the dispatch fixed, the other
-three shapes never reached.
+same single-bind reason. What the operand consists of is `SoleOperand.FormOf`'s answer, the closed `SoleOperandForm`
+that the CALL and INVOKE arguments, the relation operand, the EVALUATE operand and the sending identifier switch over too: a
+new identifier format is a case each of them answers before the build succeeds.
 
 **An alphabetic item stands as an alphanumeric one at COBOL-2002 alone, asked in ONE place.** §2002:8.5.2.1: "An alphabetic data item may be specified wherever an elementary alphanumeric data item is permitted as an operand. Where an alphabetic data item is not expressly permitted, the alphabetic data item is treated as though it were an alphanumeric data item." §2014:E.2 item 2 withdrew it and §2023 has no such sentence. The edition fact is `EditionInfo.AlphabeticIsAlphanumeric` (Year == 2002); the Place reader `ItemCategory.IsAlphanumericOrNational(Place, EditionInfo)`, the DataItem readers `ItemCategory.IsAlphanumeric(DataItem, EditionInfo)` and `IsAlphanumericOrNational(DataItem, EditionInfo)` (the file control clause operands, which the 2002 text words in the category and none of its rules expressly permits an alphabetic item: ASSIGN USING, RECORD KEY, ALTERNATE RECORD KEY, FILE STATUS, PADDING CHARACTER, the report CODE operand and a READ / RETURN INTO record-name; the key rows reach it through `FileKeyOperand.Edition`) and the function-argument class screen `IntrinsicArgumentRules.Violation(rule, op, edition)` ask it, so SET ADDRESS OF PROGRAM / FUNCTION, CALL and CANCEL targets, STRING and UNSTRING operands, INVOKE identifier-2, READ / RETURN INTO identifier-1, every function argument position whose class set holds alphanumeric, and the RECEIVE / SEND screens (`CommunicationBinder`) share it. The file-control clause operands (record keys, FILE STATUS, ASSIGN USING, SORT keys) still take the `DataItem` overloads, which keep category alone.
 
