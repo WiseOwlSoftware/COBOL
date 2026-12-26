@@ -242,10 +242,10 @@ public sealed class RunUnit
             $"INVOKE: the class '{factory.Name}' could not be initialized, so its method cannot be executed "
             + $"({CodeLoadFaults.FaultText(failure.InnerException ?? failure)}; ISO §2023:14.9.23.4 GR7b)");
 
-    /// <summary>Normal and abnormal run-unit termination's runtime epilogue — ONE method for every boundary
+    /// <summary>Normal and abnormal run-unit termination's runtime epilogue: one method for every boundary
     /// (<see cref="ProgramTable.RunMain"/>'s, <see cref="Run"/>'s and a host activation's, <see cref="EndForHost"/>),
     /// idempotent so a host that nests them runs it harmlessly twice. ISO §2023:14.6.11 GR2: "An implicit CLOSE statement without any phrases is executed for each file
-    /// that is in the open mode" (also after an abnormal termination, §2023:14.6.12). The storage of the run unit is released with this object — §2023:14.6.11 GR3 "Any storage
+    /// that is in the open mode" (also after an abnormal termination, §2023:14.6.12). The storage of the run unit is released with this object: §2023:14.6.11 GR3 "Any storage
     /// obtained with an ALLOCATE statement and not yet released by a FREE statement is released", 4) "All instance objects are destroyed" and
     /// 6) "Any resources occupied by dynamic-capacity tables or dynamic-length elementary items are freed": a
     /// POINTER, OBJECT REFERENCE or dynamic item is managed memory, and every COBOL item belongs to an object of this run unit
@@ -253,7 +253,7 @@ public sealed class RunUnit
     /// <para>The closes of item 2 run "even when an error occurs", and
     /// <see cref="IO.FileRegistry.CloseAll"/> rethrows a failure no I-O status describes only after every file is
     /// closed, so the rest of the epilogue must not hang on it.</para>
-    /// <para>First of all the run unit leaves its terminal's screen (docs/rearchitecture/DESIGN-screen-facility.md section 4.2),
+    /// <para>First of all the run unit leaves its terminal's screen,
     /// which takes the terminal out of screen mode unless another run unit still uses that screen, so a failed close is reported
     /// on the terminal as the run unit found it. The report of an abnormal termination is written before this method runs, and
     /// its writer leaves the screen first for the same reason (<see cref="ProgramTable"/>).</para></summary>
@@ -289,7 +289,7 @@ public sealed class RunUnit
             if (Files.LostRecordsAtTheEnd) _exitStatus ??= ErrorTerminationStatus;
             try
             {
-                MessageControl.Dispose();   // the message control system's store handle, endpoint and presence byte (DESIGN-communication-facility.md §6)
+                MessageControl.Dispose();   // the message control system's store handle, endpoint and presence byte
             }
             finally
             {

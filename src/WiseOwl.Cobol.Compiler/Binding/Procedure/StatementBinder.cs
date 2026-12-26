@@ -367,8 +367,8 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         _ when s.suppressStatement() is { } rws => host.Rw.BindSuppress(rws),     // Report Writer (ISO §2023:14.9.45)
         _ when s.raiseStatement() is { } ra => host.Raising.BindRaise(ra),               // EC model (ISO §2023:14.9.29; 2002+ gated)
         _ when s.resumeStatement() is { } rs => host.Ec.BindResume(rs),             // EC model (ISO §2023:14.9.33; 2002+ gated)
-        _ when s.allocateStatement() is { } al => host.Ptr.BindAllocate(al),      // dynamic storage (ISO §2023:14.9.3; Phase-4b inc 2)
-        _ when s.freeStatement() is { } fr => host.Ptr.BindFree(fr),              // dynamic storage (ISO §2023:14.9.15; Phase-4b inc 2)
+        _ when s.allocateStatement() is { } al => host.Ptr.BindAllocate(al),      // dynamic storage (ISO §2023:14.9.3)
+        _ when s.freeStatement() is { } fr => host.Ptr.BindFree(fr),              // dynamic storage (ISO §2023:14.9.15)
         _ => new BoundUnsupported($"statement '{FirstToken(s)}'"),
     };
 

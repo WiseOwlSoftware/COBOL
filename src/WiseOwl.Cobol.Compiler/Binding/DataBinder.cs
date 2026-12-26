@@ -107,14 +107,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal CompilationVariableScope CompilationVariables { get; init; } = CompilationVariableScope.None;
 
     /// <summary>True when this binder binds a RECURSIVE-and-not-INITIAL PROGRAM unit or a FUNCTION unit
-    /// (functions "are always recursive", ISO §2023:8.6.6 :8821 / §2023:9.4 :12529), contained programs or not — the
+    /// (functions "are always recursive", ISO §2023:8.6.6 / §2023:9.4), contained programs or not: the
     /// unit whose WORKING-STORAGE and FILE SECTION are in its static storage (<c>StaticStorage</c>; set once by <c>UnitDataBinder.Bind</c>,
-    /// init-only). The same flag scopes the unit's internal FILE CONNECTORS to the run unit: ONE registration,
-    /// LAST-USED across activations (§2023:14.6.2.3.2 action 3 returns them to no open mode only on the initial-state
-    /// cases 1–3; §2023:14.6.2.3.3 keeps them last-used otherwise) — a per-INSTANCE flag would re-run registration on every
-    /// fresh RECURSIVE activation and <c>FileRegistration.Register</c> would silently REPLACE the live connector (the
+    /// init-only). The same flag scopes the unit's internal file connectors to the run unit: one registration,
+    /// last-used across activations (§2023:14.6.2.3.2 action 3 returns them to no open mode only on the initial-state
+    /// cases 1-3; §2023:14.6.2.3.3 keeps them last-used otherwise). A per-instance flag would re-run registration on every
+    /// fresh RECURSIVE activation and <c>FileRegistration.Register</c> would silently replace the live connector (a
     /// depth-2 WRITE would answer '42'). A containee reaches this unit's static items through the
-    /// storage object its container's instance holds (<c>BoundUnit.AnchorOf</c>).
+    /// storage object its container's instance holds (<c>StorageTierSlice.AnchorOf</c>).
     /// <para><b>The §-derivation this flag realizes</b> (storage class × unit kind → copy semantics):
     /// §2023:13.5.4 GR1, WS of "a program that does not have the initial attribute, a function, a factory, or an
     /// object" is static data; §2023:14.6.2.3.3, "Static and external data are the only data that are in the
@@ -126,9 +126,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// LINKAGE formals are the activator's storage (§2023:13.7.1), per-activation by construction; EXTERNAL data is
     /// run-unit storage on the ExternalStore (§2023:8.6.7, last-used per §2023:14.6.2.3.3), never the unit's static storage.
     /// An INITIAL program's WS is INITIAL data (§2023:13.5.4 GR2) → per-activation initial state, so the flag keys
-    /// on Recursive AND NOT Initial (the two attributes are mutually exclusive anyway, §2023:11.10.3 SR5-6).
-    /// A NON-recursive NON-initial program's WS is equally static data, but such a program can never be
-    /// concurrently active (§2023:8.6.6 :8823) — the registry's cached singleton instance realizes its last-used
+    /// on Recursive and not Initial (the two attributes are mutually exclusive anyway, §2023:11.10.3 SR5-6).
+    /// A non-recursive, non-initial program's WS is equally static data, but such a program can never be
+    /// concurrently active (§2023:8.6.6): the registry's cached singleton instance realizes its last-used
     /// state without a static storage object.</para></summary>
     public bool UnitStaticWs { get; init; }
 
@@ -141,12 +141,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// once the group tail has run, when every slice is frozen, the two late doors of the procedure binders
     /// (<see cref="ForestSlice.AddTemporaryRoot"/>, <see cref="StorageTierSlice.ClaimTemporaryCell"/>) included, and every
     /// fact set complete. A fact a backend needs is copied or answered here, never read back from the binder.
-    /// <para>The static-storage condition (<see cref="DataBindResult.HasStaticStorage"/>): static data items exist, or the unit-scoped file-registration guard does — the
-    /// guard must return to false on the §2023:14.6.2.3.2 initial-state cases so a post-CANCEL activation
-    /// re-registers its connectors — or a <see cref="UnitStaticWs"/> unit declares a screen record, whose attribute settings are
-    /// static items (§2023:8.6.4), which the same cases set as their screen description entry specifies. The static channel is populated for one kind of storage — a <see cref="UnitStaticWs"/>
-    /// unit's WORKING-STORAGE (<see cref="RouteStaticUnitStoragePass.Run"/>) — so a non-empty channel IS the condition, with no
-    /// unit-kind conjunct (a METHOD owns no WORKING-STORAGE at any edition, §2023:13.5.3 SR1).</para>
+    /// <para>The static-storage condition (<see cref="DataBindResult.HasStaticStorage"/>): static data items exist, or the unit-scoped
+    /// file-registration guard does (the guard must return to false on the §2023:14.6.2.3.2 initial-state cases so a post-CANCEL
+    /// activation re-registers its connectors), or a <see cref="UnitStaticWs"/> unit declares a screen record, whose attribute settings
+    /// are static items (§2023:8.6.4), which the same cases set as their screen description entry specifies. The static channel is
+    /// populated for one kind of unit only, a <see cref="UnitStaticWs"/> unit's WORKING-STORAGE and FILE SECTION
+    /// (<see cref="RouteStaticUnitStoragePass.Run"/>), so a non-empty channel is the condition, with no unit-kind conjunct (a METHOD
+    /// owns no WORKING-STORAGE at any edition, §2023:13.5.3 SR1).</para>
     /// <para>The declared CAPACITY registers: the element's own (an inherited register's profile is its container's, whose
     /// class the contained class is nested in) and its methods' (the method's own scope holds the NAME,
     /// the method's own register table, <c>MethodTier</c>; the class still emits the profile, as it does for the
@@ -196,12 +197,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
     }
 
-    /// <summary>⛔ THE ONE POINT A CONTAINER'S GLOBAL DATA NAMES BECOME VISIBLE to this unit (ISO §2023:13.18.27.4 GR1/GR2),
-    /// beside <see cref="ReportSectionBinder.InheritContainerReports"/>: <see cref="InheritStep.Seed"/>, before this unit's first entry
-    /// binds, so every reference its own divisions make (FILE STATUS, RECORD / RELATIVE KEY, OCCURS … DEPENDING ON, ASSIGN … USING, a
-    /// SAME AS clause or a constant's LENGTH OF read while the entries bind) finds the container's GLOBAL item. A name this unit
-    /// declares hides the container's (§2023:8.4.6.2.1 GR3) at reference time, by the depth each item carries and by the words this
-    /// unit's divisions write (<see cref="SymbolTable.NearerNameHides"/>), never by the order the two are declared in.</summary>
+    /// <summary>The one point a container's GLOBAL data names become visible to this unit (ISO §2023:13.18.27.4 GR1/GR2),
+    /// beside <see cref="ReportSectionBinder.InheritContainerReports"/>: <see cref="InheritStep.Seed"/> calls it before this unit's first
+    /// entry binds, so every reference its own divisions make (FILE STATUS, RECORD / RELATIVE KEY, OCCURS … DEPENDING ON,
+    /// ASSIGN … USING, and a SAME AS clause or a constant's LENGTH OF read while the entries bind) finds the container's GLOBAL item.
+    /// A name this unit declares hides the container's (§2023:8.4.6.2.1 GR3) at reference time, by the depth each item carries and by
+    /// the words this unit's divisions write (<see cref="SymbolTable.NearerNameHides"/>), never by the order the two are declared
+    /// in.</summary>
     internal void InheritContainerGlobalData()
     {
         foreach (var (root, depth) in State.Inherited.DataRoots)
@@ -465,8 +467,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // whichever entry asks (§2023:8.4.6.2.1 GR3a). DeclareDataEntries reads the data division's.
         Symbols.Words.Read(program.environmentDivision());
 
-        // Every constant entry and every data description entry's place is DECLARED before anything binds, so a
-        // reference may name a constant entry that follows it — in SPECIAL-NAMES, in an earlier section, or earlier in
+        // Every constant entry and every data description entry's place is declared before anything binds, so a
+        // reference may name a constant entry that follows it, in SPECIAL-NAMES, in an earlier section, or earlier in
         // the same one (§2023:13.10.3 SR4/SR5 forbid only a circular dependence). SymbolTable.Identify binds an
         // entry on demand; BindRemainingConstants, after the last section, binds the rest.
         Constants.DeclareDataEntries(program.dataDivision());

@@ -9,9 +9,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 using Core = CobolParserCore;
 
-/// <summary>⛔ THE WORDS ONE SOURCE ELEMENT DECLARES, READ OFF ITS DIVISIONS BEFORE ANYTHING BINDS: a program's own and each method's
+/// <summary>The words one source element declares, read off its divisions before anything binds: a program's own and each method's
 /// (<see cref="MethodTier.Words"/>), one mechanism. "If the name is declared in source element B, the item in source element B is the
-/// referenced item" (§2023:8.4.6.2.1 GR3a; §2023:11.7.4 GR5 for a method), and the rule has no order in it: an entry written AFTER a
+/// referenced item" (§2023:8.4.6.2.1 GR3a; §2023:11.7.4 GR5 for a method), and the rule has no order in it: an entry written after a
 /// reference declares its name all the same. The class tables fill as the entries bind, so a clause that reads a name while they do
 /// (a PICTURE repetition, a LINAGE operand, a TYPE clause expanded for a constant's length) would meet a container's GLOBAL name that a
 /// later entry of its own element hides. This table answers for the entries still to come: <see cref="NameSet.NearestInNameSet"/> reads

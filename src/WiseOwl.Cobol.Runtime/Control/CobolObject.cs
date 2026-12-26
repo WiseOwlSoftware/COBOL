@@ -118,8 +118,8 @@ public abstract class CobolObject
     [GeneratedCodeCallable]
     public static string NormalizeMethodName(string raw) => CobolNames.Fold(ExternalizedNames.Form(raw));
 
-    /// <summary>The INVOKE null-receiver guard (§2023:14.9.23.4 GR5): emitted before every instance dispatch —
-    /// <c>CobolObject.RequireNonNull(recv).M(args)</c> — so a null object reference raises EC-OO-NULL (fatal,
+    /// <summary>The INVOKE null-receiver guard (§2023:14.9.23.4 GR5): emitted before every instance dispatch
+    /// (<c>CobolObject.RequireNonNull(recv).M(args)</c>) so a null object reference raises EC-OO-NULL (fatal,
     /// Table 13) through the EC engine when checking for it is enabled at the INVOKE, and otherwise terminates the run unit
     /// with no condition raised (<see cref="ExceptionEngine.Violation"/>).</summary>
     [GeneratedCodeCallable]

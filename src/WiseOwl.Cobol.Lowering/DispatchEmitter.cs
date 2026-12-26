@@ -78,16 +78,16 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             }
             // Register this program's SELECTed files at first activation (connectors
             // belong to the program's entry, not the run-unit Main; a fresh instance after CANCEL / an
-            // INITIAL activation re-registers — ISO §2023:14.6.2.3.2). For a UnitStaticWs unit the guard is
-            // in the unit's static storage (StaticStorage) — one registration per run unit, §2023:14.6.2.3.3 last-used across recursive activations,
-            // false again only on the initial-state cases. Run-unit CloseAll
-            // lives in the runtime RunMain boundary.
+            // INITIAL activation re-registers, ISO §2023:14.6.2.3.2). For a UnitStaticWs unit the guard is
+            // in the unit's static storage (StaticStorage): one registration per run unit, §2023:14.6.2.3.3 last-used across recursive
+            // activations, false again only on the initial-state cases. Run-unit CloseAll
+            // lives in the runtime's run-unit termination.
             if (ctx.Data.Files.Declared.Count > 0)
             {
-                // ⛔ ONE GUARD PER SCOPE:
-                // connector REGISTRATION is run-unit-scoped for a UnitStaticWs unit (the flag is in the static storage
-                // there); report-engine CONSTRUCTION assigns per-INSTANCE fields and takes its own instance
-                // guard below. There is no THIRD thing to guard: the LINAGE operand values and the
+                // One guard per scope:
+                // connector registration is run-unit-scoped for a UnitStaticWs unit (the flag is in the static storage
+                // there); report-engine construction assigns per-instance fields and takes its own instance
+                // guard below. There is no third thing to guard: the LINAGE operand values and the
                 // ASSIGN … USING association are arguments of the OPEN/WRITE statements that read them, so
                 // nothing per-activation is installed on a connector at all.
                 var registered = ctx.Data.UnitStaticWs ? StaticStorage.Member(b, self, MemberNames.FilesRegisteredField, Bool) : Field(b, self, MemberNames.FilesRegisteredField, Bool);

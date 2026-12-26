@@ -1890,18 +1890,18 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // The decision carries `Quantize` and this arm reads it.
         var landing = _rcv.FloatLanding(_outermost);
         // Under size-error checking the binary64 power is range-checked like every other checked native operation
-        // (§2023:14.7.5 case 5); unchecked it stays the bare approximation. AT COBOL-85 the exponent enters exact:
+        // (§2023:14.7.5 case 5); unchecked it stays the bare approximation. At COBOL-85 the exponent enters exact:
         // §1985:VI.6.2.3 GR5c refuses a negative base only when no real number is the result, which the exponent's
         // exact value decides and its binary64 cannot (0.2 is not 1/5), so the runtime's COBOL-85 overload takes the exact operand.
-        // ⛔ TWO EXACT OPERANDS ENTER EXACT, AT EVERY EDITION: whether the power is a rational number, whose nearest binary64 it then is
+        // Two exact operands enter exact, at every edition: whether the power is a rational number, whose nearest binary64 it then is,
         // (docs/conformance DOC-A.1-92b), is a question about their values that their binary64s cannot answer.
         var taken = RangeChecks ?? K.Checks(SizeChecks.None);
         var pow = b.Carrier is not Binary64Carrier && (negativeBaseRealRoots || e.Carrier is not Binary64Carrier)
                 ? K.Binary64PowOfExacts(ExactOperandNode(b), ExactOperandNode(e), taken, negativeBaseRealRoots)
             : MayLeaveBinary64(b) ? K.Binary64PowOfExact(ExactOperandNode(b), RealOperand(e), taken)
             : K.Binary64Pow(RealOperand(b), negativeBaseRealRoots ? ExactOperandNode(e) : RealOperand(e), RangeChecks);
-        // The binary64 power is an APPROXIMATION the engine produced (§2023:8.8.1.3) unless an operand is itself a float
-        // ITEM's content, which then owns the result (see CombineCore's lane note).
+        // The binary64 power is an approximation the engine produced (§2023:8.8.1.3) unless an operand is itself a float
+        // item's content, which then owns the result (see CombineCore's lane note).
         if (b.Carrier is Binary64Carrier || e.Carrier is Binary64Carrier || !landing.Quantize)
             return new NumX(pow, new Binary64Carrier(!(b.Carrier is Binary64Carrier { Approximate: false } || e.Carrier is Binary64Carrier { Approximate: false })));
         return new NumX(K.FromDouble(pow, landing.Scale, landing.Mode, CheckedFlagNode), landing.Scale);

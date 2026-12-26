@@ -71,7 +71,7 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     }
 
     /// <summary>The file a file-name denotes here: the element's own, which hides a container's of the same spelling
-    /// (§2023:8.4.6.2.1 GR3a)), else the nearest container's GLOBAL file unless a nearer declaration of the spelling hides it, whatever
+    /// (§2023:8.4.6.2.1 GR3a), else the nearest container's GLOBAL file unless a nearer declaration of the spelling hides it, whatever
     /// its class (§1985:X.1.3.8.2 GR3a; a qualifier position, <see cref="NameReach.Qualifier"/>, reaches it hidden or not, since it stays a
     /// qualifier of its records, <see cref="FileQualifies"/>).</summary>
     internal FileModel? FileNamed(CobolName name, NameReach reach) =>

@@ -159,7 +159,7 @@ internal sealed class Declarations
         return null;
     }
 
-    // ── The REPORT SECTION's declarations (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 5") ──────────
+    // ── The REPORT SECTION's declarations ──────────
 
     /// <summary>The report entries a written reference, held as text by the data division's lookups, reaches (the table's one walk,
     /// <c>ReportNames.EntriesNamed</c>: every report this element can name, the written qualifiers through the §2023:8.4.2.2.3 SR4 walk, the

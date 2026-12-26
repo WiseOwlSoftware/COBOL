@@ -41,8 +41,8 @@ public sealed partial class SpecialNamesBinder
             ? (s.Value, s.National) : null;
 
     /// <summary>Whether a nearer declaration of <paramref name="word"/> hides the symbolic-character of that spelling
-    /// (§2023:8.4.6.1, §2023:8.4.6.2.1 GR3): an inherited one a nearer source element's data-,
-    /// condition- or index-name hides (<see cref="ConfigurationNames.HidesSymbolic"/>), or any one the method being bound
+    /// (§2023:8.4.6.1, §2023:8.4.6.2.1 GR3): an inherited one that a declaration of the spelling, of any class, in a
+    /// nearer source element hides (<see cref="ConfigurationNames.HidesSymbolic"/>), or any one the method being bound
     /// declares a name of (<see cref="OoDataBinder.ActiveMethodDeclares"/>). Asked by every symbolic lookup, the resolving and the
     /// predicate alike, so they cannot disagree.</summary>
     private bool HidesSymbolic(string word) => _host.Symbols.Configuration.HidesSymbolic(word) || _host.Oo.ActiveMethodDeclares(word);

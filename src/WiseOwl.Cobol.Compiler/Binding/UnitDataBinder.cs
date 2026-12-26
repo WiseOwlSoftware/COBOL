@@ -20,11 +20,11 @@ internal static class UnitDataBinder
     {
         var definition = session.Sources.Of(unit);
         // The static-WS discriminator (ISO §2023:13.5.4 GR1 + §2023:14.6.2.3.2/.3; the full derivation is on
-        // DataBinder.UnitStaticWs): a RECURSIVE-and-not-INITIAL unit — including every FUNCTION-ID unit
-        // (§2023:8.6.6 :8821 / §2023:9.4 :12529, the implicit attribute set in ProgramIdParagraphBinder) — owns ONE last-used WS copy
-        // shared across activations, so its WS roots are in its static storage — with or without contained programs. A
+        // DataBinder.UnitStaticWs): a RECURSIVE-and-not-INITIAL unit, including every FUNCTION-ID unit
+        // (§2023:8.6.6 / §2023:9.4, the implicit attribute set in ProgramIdParagraphBinder), owns one last-used WS copy
+        // shared across activations, so its WS roots are in its static storage, with or without contained programs. A
         // containee's GLOBAL bridges alias the container's members (§2023:13.18.27.4 GR2) through the `__outer` chain, and a
-        // static item from there through the container's static storage. BoundUnit.AnchorOf chooses per member, so the
+        // static item from there through the container's static storage. StorageTierSlice.AnchorOf chooses per member, so the
         // composition is one rule in one place.
         // The unit's own §2023:8.3.2.2 census is its identification division's, the one its class-name references record into
         // too; >>LEAP-SECOND is asked at its first line.
@@ -67,8 +67,8 @@ internal static class UnitDataBinder
         // automatic propagation (§2023:7.3.21.4 GR1/GR3), folded after its data phases and before its procedure division binds.
         data.State.UnitChecking = CheckingFold.Unit(session.Checking, session.Propagate, definition);
 
-        // The inheritance merge's second half (InheritStep.Merge): the formals' omitted-argument guards,
-        // the GLOBAL bridges and the drop of an inherited constant a nearer data-name hides. A container's GLOBAL FD needs
+        // The inheritance merge's second half (InheritStep.Merge): the formals' omitted-argument guards
+        // and the GLOBAL bridges. A container's GLOBAL FD needs
         // no merge into the own file-names: every file-name lookup reads the unit's own files first and its containers' GLOBAL
         // ones after (SymbolTable's file lookup), and the child's bound verbs hold the shared FileModel, so the owner's
         // one-time PROG::FILE qualification keys them to the owner's connector.
