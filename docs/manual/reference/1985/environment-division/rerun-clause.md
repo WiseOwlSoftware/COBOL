@@ -177,7 +177,7 @@ RECORDS WRITTEN: 004
 ## Proven by
 
 <!-- generated:proven-by -->
-35 conformance-suite test(s) name a rule of this entry in their header:
+37 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.6-I-O-CONTROL/pb4919_rerun_optional_words_85`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-FMT-VII_2_12_2`
@@ -208,6 +208,8 @@ RECORDS WRITTEN: 004
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-reel-same-file-twice-control`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-unit-not-sequential`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-unit-not-sequential-control`
+- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-unit-same-file-twice`
+- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-unit-same-file-twice-control`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/suite02-rerun-flagged`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb7031_select_optional_words_omitted_85`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`

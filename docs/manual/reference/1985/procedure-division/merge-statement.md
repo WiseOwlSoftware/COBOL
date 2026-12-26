@@ -302,7 +302,7 @@ ends, so the program opens it to read the result.
 ## Proven by
 
 <!-- generated:proven-by -->
-112 conformance-suite test(s) name a rule of this entry in their header:
+115 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10`
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10-control`
@@ -317,6 +317,8 @@ ends, so the program opens it to read the result.
 - `conformance-suite/cases/14.9.24-MERGE/merge-giving-indexed-key-other-size-control`
 - `conformance-suite/cases/14.9.24-MERGE/merge-giving-second-file-of-shorter-records`
 - `conformance-suite/cases/14.9.24-MERGE/merge-giving-second-file-of-shorter-records-control`
+- `conformance-suite/cases/14.9.24-MERGE/merge-using-later-larger-description`
+- `conformance-suite/cases/14.9.24-MERGE/merge-using-later-larger-description-control`
 - `conformance-suite/cases/14.9.24-MERGE/merge_keys_not_in_the_order_of_the_record`
 - `conformance-suite/cases/14.9.24-MERGE/pb1139-merge-file-in-using-and-giving`
 - `conformance-suite/cases/14.9.24-MERGE/pb1139-merge-file-in-using-and-giving-control`
@@ -394,6 +396,7 @@ ends, so the program opens it to read the result.
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-record-larger-fixed-control`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-record-larger-variable`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-record-larger-variable-control`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge_giving_file_range_of_its_descriptions_85`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge_using_files_closed_after_the_output_procedure_85`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb6755-merge-giving-failed-write-closes-85`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb6755-merge-giving-failed-write-use-85`
