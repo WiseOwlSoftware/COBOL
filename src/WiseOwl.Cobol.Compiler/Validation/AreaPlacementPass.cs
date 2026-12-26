@@ -205,7 +205,7 @@ internal sealed class AreaPlacementPass(EditionContext edition, FixedFormAreas a
                 }
                 else if (token.Type == Core.END
                     && ((nextToken is not null && EndMarkerWords.Contains(nextToken.Type)) || next is Core.MethodKeywordContext))
-                    Head(token, $"the end marker END {next!.GetText()}");
+                    Head(token, $"the end marker END {WrittenSource.Of(next!)}");
                 else if (InlineParagraphHeaders.Contains(token.Type) && nextToken?.Type == Core.DOT)
                     Head(token, $"the paragraph header {token.Text}");
             }

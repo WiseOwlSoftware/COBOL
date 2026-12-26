@@ -334,7 +334,7 @@ public sealed partial class SpecialNamesBinder
         if (alnumWord is not null)
         {
             if (CollatingAlphabetFault(Edition.Edition, WrittenAlphabet(alnumWord), national: false) is { } fault)
-                Edition.Error(CollatingAlphabetViolation("PROGRAM COLLATING SEQUENCE", alnumWord.GetText(),
+                Edition.Error(CollatingAlphabetViolation("PROGRAM COLLATING SEQUENCE", WrittenSource.Of(alnumWord),
                     national: false, fault, Edition.Edition.CiteRule("§1985:VI.4.5.4 GR4", "§2023:12.3.6.3 SR1", "§2002:12.2.5.2 SR1", "§2014:12.3.5.2 SR1")));
             else if (_host.Symbols.Identify(alnumWord, NameClasses.Alphabet, report: true)?.Symbol is { } def)
                 Cfg.CollatingSequence = def;
@@ -343,7 +343,7 @@ public sealed partial class SpecialNamesBinder
         {
             if (CollatingAlphabetFault(Edition.Edition, WrittenAlphabet(natWord), national: true) is { } fault)
                 Edition.Error(CollatingAlphabetViolation("PROGRAM COLLATING SEQUENCE FOR NATIONAL",
-                    natWord.GetText(), national: true, fault, Edition.Edition.CiteRuleFrom2002("§2002:12.2.5.2 SR2", "§2023:12.3.6.3 SR2", "§2014:12.3.5.2 SR2")));
+                    WrittenSource.Of(natWord), national: true, fault, Edition.Edition.CiteRuleFrom2002("§2002:12.2.5.2 SR2", "§2023:12.3.6.3 SR2", "§2014:12.3.5.2 SR2")));
             else if (_host.Symbols.Identify(natWord, NameClasses.NationalAlphabet, report: true)?.Symbol is { } def)
                 Cfg.NationalCollating = def.NonIdentity;   // null for NATIVE/UCS-4 — the identity fast path (D-N3)
         }
@@ -368,7 +368,7 @@ public sealed partial class SpecialNamesBinder
         {
             using var atPhysical = Edition.At(physical);
             Edition.Error(DiagnosticArms.DynamicLengthStructureInvalid.NotPhysicalStructureNameImplementationSupports, where,
-                physical.GetText(), physical.GetText());
+                WrittenSource.Of(physical), WrittenSource.Of(physical));
             declared = new DynamicLengthStructure(name, DynamicLengthPrefix.None, Delimited: false, physical.GetText());
         }
         else
@@ -426,7 +426,7 @@ public sealed partial class SpecialNamesBinder
         _host.Words.DeclareUserWord(name1, UserWordKind.OrderingName);   // §2023:8.3.2.2 — the one declaration funnel
         // literal-9, or a constant-name standing for it (§2023:13.10.3 SR2).
         Antlr4.Runtime.Tree.IParseTree written9 = (Antlr4.Runtime.Tree.IParseTree?)operand9.literal() ?? operand9.cobolWord();
-        string raw = operand9.literal() is { } lit ? ConcatFolder.Spelling(lit) : WrittenSource.Of(operand9);
+        string raw = operand9.literal() is { } lit ? WrittenSource.Of(lit) : WrittenSource.Of(operand9);
         // SR10 / SR11 for literal-9 — the ONE text-literal rule the LOCALE clause's literal-4 shares.
         if (!TryClauseTextLiteral(written9, $"ORDER TABLE {name} IS {raw}", "literal-9", out string text)) return;
         // ⚠ ONE CLAUSE PER PARAGRAPH: §2023:12.3.7.2 brackets `ORDER TABLE ordering-name-1 IS literal-9` with NO

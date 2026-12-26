@@ -70,7 +70,7 @@ internal sealed class EnvironmentConstructGate(ConformanceWalk walk, CobolWordsM
         if (ctx.alphabetDefinition() is { } def
             && (def.codedCharacterSetWord() ?? (def.alphabetEntry() is [{ ChildCount: 1 } entry] ? entry.GetChild(0) : null)) is { } w
             && cobolWords.Resolve(w.GetText()) is "UCS-4" or "UTF-8" or "UTF-16")
-            Check(Constructs.AlphabetNational2002, $"the ALPHABET {w.GetText().ToUpperInvariant()} phrase");
+            Check(Constructs.AlphabetNational2002, $"the ALPHABET {WrittenSource.Of(w).ToUpperInvariant()} phrase");
         // `IS LOCALE [locale-name-2]` (§2023:12.3.7.2, either branch) — the locale facility's collating sequence, a 2002
         // introduction (Annex A.4.9 item 10). The grammar recognizes the phrase at every edition as
         // its own rule (alphabetLocalePhrase — LOCALE is its formatWord keyword), which the binder reads too.
@@ -237,16 +237,16 @@ internal sealed class EnvironmentConstructGate(ConformanceWalk walk, CobolWordsM
     private void CheckRepositoryEntry(CobolParserCore.RepositoryEntryContext ctx)
     {
         if (ctx.PROPERTY() is not null && ctx.propertyName() is { } pn)
-            Check(Constructs.RepositoryProperty2002, $"REPOSITORY PROPERTY '{pn.GetText()}'");
+            Check(Constructs.RepositoryProperty2002, $"REPOSITORY PROPERTY '{WrittenSource.Of(pn)}'");
         // §2023:12.3.8.2's program-specifier — the ONE surface that declares a program-prototype-name.
         // The whole program-prototype facility is 2002 (the '85 CALL general format has Format 1 only), so the
         // declaration gate and the Format-2 CALL / prototype CANCEL gates all key on the same edition.
         else if (ctx.PROGRAM() is not null && ctx.programPrototypeName() is { } ppn)
-            Check(Constructs.RepositoryProgram2002, $"REPOSITORY PROGRAM '{ppn.GetText()}'");
+            Check(Constructs.RepositoryProgram2002, $"REPOSITORY PROGRAM '{WrittenSource.Of(ppn)}'");
         else if (ctx.INTERFACE() is not null && ctx.interfaceName() is { } ifn)
-            Check(Constructs.RepositoryInterface2002, $"REPOSITORY INTERFACE '{ifn.GetText()}'");
+            Check(Constructs.RepositoryInterface2002, $"REPOSITORY INTERFACE '{WrittenSource.Of(ifn)}'");
         else if (ctx.CLASS() is not null && ctx.className() is { } cn)
-            Check(Constructs.RepositoryClass2002, $"REPOSITORY CLASS '{cn.GetText()}'");
+            Check(Constructs.RepositoryClass2002, $"REPOSITORY CLASS '{WrittenSource.Of(cn)}'");
         // §2023:12.3.8.2's intrinsic-function-specifier (`FUNCTION ALL INTRINSIC`, `FUNCTION name … INTRINSIC`) and
         // user-defined-function-specifier (`FUNCTION name [AS literal-5]`): the three FUNCTION alternatives are one
         // specifier family and one 2002 introduction. It is the declaration §2023:8.4.3.2.3 SR2 requires
@@ -254,7 +254,7 @@ internal sealed class EnvironmentConstructGate(ConformanceWalk walk, CobolWordsM
         else if (ctx.FUNCTION() is not null)
             Check(Constructs.RepositoryFunction2002, ctx.ALL() is not null
                 ? "REPOSITORY FUNCTION ALL INTRINSIC"
-                : $"REPOSITORY FUNCTION {string.Join(' ', ctx.functionName().Select(f => f.GetText()))}");
+                : $"REPOSITORY FUNCTION {string.Join(' ', ctx.functionName().Select(WrittenSource.Of))}");
     }
 
     /// <summary>CURRENCY SIGN … WITH PICTURE SYMBOL (ISO §2023:12.3.7) — the 1985 clause had only the

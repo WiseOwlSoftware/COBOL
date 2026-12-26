@@ -510,7 +510,7 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
             : ctx.FUNCTION_POINTER() is not null ? Constructs.InitializeCategory2014
             : ctx.MESSAGE_TAG() is not null ? Constructs.InitializeCategory2023
             : null;                                   // the COBOL-85 five: ALPHABETIC/ALPHANUMERIC[-EDITED]/NUMERIC[-EDITED]
-        if (id is not null) Check(id, $"INITIALIZE category-name {ctx.GetText()}");
+        if (id is not null) Check(id, $"INITIALIZE category-name {WrittenSource.Of(ctx)}");
     }
 
     /// <summary>⛔ ONE CATEGORY PER REPLACING ITEM AT COBOL-85. §1985:VI.6.17.2 prints the five

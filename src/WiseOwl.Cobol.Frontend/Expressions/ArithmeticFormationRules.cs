@@ -135,7 +135,7 @@ public static class ArithmeticFormationRules
     /// <summary>The §2023:8.8.2 Table 4 / rule 5 message for a shift count that is not a single identifier or literal.</summary>
     public static string ShiftCountMessage(Core.BooleanShiftSuffixContext shift) =>
         $"ISO §2023:8.8.2 SR5 and Table 4 (combination of symbols in boolean expressions): the second operand of "
-        + $"{shift.GetChild(0).GetText()} shall be an integer operand, and the only symbol Table 4 permits after a "
+        + $"{WrittenSource.Of(shift.GetChild(0))} shall be an integer operand, and the only symbol Table 4 permits after a "
         + $"boolean shift operator is a single identifier or literal — '{Parsing.WrittenSource.Of(shift.arithmeticExpression())}' is "
         + "an arithmetic expression. A parenthesized count or a separated sign is an invalid pair, and an arithmetic "
         + "operator cannot follow the count (rule 2: the expression ends with the integer operand, ')' or a boolean "

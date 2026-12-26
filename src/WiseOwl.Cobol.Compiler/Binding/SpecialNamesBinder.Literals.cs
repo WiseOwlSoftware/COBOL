@@ -40,14 +40,14 @@ public sealed partial class SpecialNamesBinder
             if (IsSymbolicCharacterName(word.GetText()))
             {
                 Edition.Error(DiagnosticArms.SpecialNamesLiteralEmpty.SpecifyNeitherSymbolicCharacterFigurativeConstant, what, operand,
-                    word.GetText());
+                    WrittenSource.Of(word));
                 return false;
             }
             if (_host.SpecialNamesConstant(word, DiagnosticCatalog.SpecialNamesLiteralClass, what, operand) is not { } constant) return false;
             if (constant.Category is not (PicCategory.Alphanumeric or PicCategory.National))
             {
                 Edition.Error(DiagnosticArms.SpecialNamesLiteralClass.AlphanumericNationalLiteralConstantNameStands, what, operand,
-                    word.GetText(), constant.StandsFor, ItemCategory.CategoryName(constant.Category));
+                    WrittenSource.Of(word), constant.StandsFor, ItemCategory.CategoryName(constant.Category));
                 return false;
             }
             text = constant.Text;
@@ -122,7 +122,7 @@ public sealed partial class SpecialNamesBinder
         Antlr4.Runtime.Tree.IParseTree Node, string Characters, int Members = 1, bool IsOrdinal = false)
     {
         /// <summary>The operand as the source spelled it, for a diagnostic.</summary>
-        public string Spelling => Node.GetText();
+        public string Spelling => WrittenSource.Of(Node);
     }
 
     /// <summary>⛔ THE SYNTAX RULES A SPECIAL-NAMES CLAUSE HOLDS ITS LITERAL OPERANDS TO — one value per clause, so
@@ -215,7 +215,7 @@ public sealed partial class SpecialNamesBinder
                 if (IsZeroLengthOperand(lit))
                 {
                     Edition.Error(DiagnosticArms.AlphabetClauseViolation.OperandNotZeroLengthLiteral.For(r.Code), r.What,
-                        ConcatFolder.Spelling(lit), EditionInfo.Designated(ZeroLengthBarRule(r.National)));
+                        WrittenSource.Of(lit), EditionInfo.Designated(ZeroLengthBarRule(r.National)));
                     return null;
                 }
                 // ⛔ WHICH RULE is decided by the literal's FORM — an integer literal is held to the ordinal rule
@@ -241,7 +241,7 @@ public sealed partial class SpecialNamesBinder
                 // (GR3's integer forms included), the class rule otherwise, SR11's zero-length half. Its literal-1 is
                 // never a figurative constant (§2023:13.10.3 SR6).
                 if (_host.SpecialNamesConstant(w, r.Code, r.What, "a literal-phrase operand") is not { } k) return null;
-                string spec = $"{w.GetText()} (the constant-name for {k.StandsFor})";
+                string spec = $"{WrittenSource.Of(w)} (the constant-name for {k.StandsFor})";
                 if (k.Category is PicCategory.Numeric && k.IntegerText is { } integer)
                     return Ordinal(integer.TrimStart('-'), k.IsSigned, spec);
                 if (IsZeroLengthConstant(k))
@@ -272,10 +272,10 @@ public sealed partial class SpecialNamesBinder
                 if (IsSymbolicCharacterName(w.GetText()))
                 {
                     Edition.Error(DiagnosticArms.AlphabetClauseViolation.OperandNotSymbolicCharacterFigurativeConstant.For(r.Code), r.What,
-                        w.GetText());
+                        WrittenSource.Of(w));
                     return null;
                 }
-                Edition.Error(DiagnosticArms.AlphabetClauseViolation.NotLiteralEachOperandNumericLiteral.For(r.Code), r.What, w.GetText(),
+                Edition.Error(DiagnosticArms.AlphabetClauseViolation.NotLiteralEachOperandNumericLiteral.For(r.Code), r.What, WrittenSource.Of(w),
                     r.National ? "a NATIONAL" : "an alphanumeric", r.DesignatedCitation(Edition.Edition, r.ClassItem));
                 return null;
         }
@@ -401,7 +401,7 @@ public sealed partial class SpecialNamesBinder
         if (fig.ALL() is null) return AlphabetFigurative(fig.GetText()) ?? FigurativeNotACharacter(fig, slot);
         if (fig.cobolWord() is { } word && IsSymbolicCharacterName(word.GetText()))
         {
-            Edition.Error(DiagnosticArms.AlphabetClauseViolation.Message2.For(slot.SymbolicCode), slot.What, ConcatFolder.Spelling(fig),
+            Edition.Error(DiagnosticArms.AlphabetClauseViolation.Message2.For(slot.SymbolicCode), slot.What, WrittenSource.Of(fig),
                 slot.SymbolicClause, EditionInfo.Designated(slot.SymbolicCitation));
             return null;
         }
@@ -418,7 +418,7 @@ public sealed partial class SpecialNamesBinder
     private string? FigurativeNotACharacter(Core.FigurativeConstantContext fig, FigurativeSlot slot)
     {
         Edition.Error(DiagnosticArms.AlphabetClauseViolation.FigurativeConstantNotCharacterNativeCharacter.For(slot.ClassCode), slot.What,
-            ConcatFolder.Spelling(fig));
+            WrittenSource.Of(fig));
         return null;
     }
 
@@ -431,7 +431,7 @@ public sealed partial class SpecialNamesBinder
         FigurativeSlot slot)
     {
         if (slot.Admits(literal1.Category)) return literal1.Value;
-        Edition.Error(DiagnosticArms.AlphabetClauseViolation.Message2.For(slot.ClassCode), slot.What, ConcatFolder.Spelling(fig),
+        Edition.Error(DiagnosticArms.AlphabetClauseViolation.Message2.For(slot.ClassCode), slot.What, WrittenSource.Of(fig),
             slot.ClassClause, EditionInfo.Designated(slot.ClassCitation));
         return null;
     }

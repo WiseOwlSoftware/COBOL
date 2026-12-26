@@ -332,7 +332,7 @@ public sealed class FileControlBinder
         {
             file.RecordDelimiter = "STANDARD-1";
             Edition.Declined(DiagnosticCatalog.RecordDelimiterUnsupported,
-                $"the RECORD DELIMITER clause on file '{file.CobolName}' ({DataBinder.Spelled(rd)})");
+                $"the RECORD DELIMITER clause on file '{file.CobolName}' ({WrittenSource.Of(rd)})");
         }
         else
         {

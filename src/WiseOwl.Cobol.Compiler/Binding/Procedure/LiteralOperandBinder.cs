@@ -173,10 +173,10 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
         if (FigurativeOperand(fig, ctx.Edition) is { } known) return known;
         if (fig.cobolWord() is { } symWord)
         {
-            ctx.Edition.Error(DiagnosticArms.SymbolicCharactersViolation.WordNamesNoConstantNameNo, symWord.GetText());
-            return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"ALL {symWord.GetText()}");
+            ctx.Edition.Error(DiagnosticArms.SymbolicCharactersViolation.WordNamesNoConstantNameNo, WrittenSource.Of(symWord));
+            return BoundFailure.Refused<BoundOperandError>(ctx.Edition, WrittenSource.Of(fig));
         }
-        return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}'");
+        return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"figurative constant '{WrittenSource.Of(fig)}'");
     }
 
     /// <summary>The operand of <paramref name="fig"/>, or null when it is no figurative constant this element knows (<c>ALL</c> of a word that

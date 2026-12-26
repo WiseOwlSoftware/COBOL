@@ -462,7 +462,7 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
         var op = ctx.comparisonOperator();
         if (RelationalOperators.Of(op) is RelationalOperator.Less or RelationalOperator.LessOrEqual)
             Check(Constructs.StartReverseOperators2002,
-                "START … KEY " + string.Join(" ", op.children.Select(t => t.GetText())));
+                "START … KEY " + WrittenSource.Of(op));
     }
 
     /// <summary>READ … PREVIOUS (ISO §2023:14.9.30.2 Format 1 braces) — a COBOL-2002 introduction. The gate is on

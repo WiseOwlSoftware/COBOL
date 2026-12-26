@@ -199,7 +199,7 @@ internal sealed class ValueOperandReader(DataBinder host) : DataDescriptionPart(
             string noSymbol = "names no symbolic character and no constant-name — symbolic-character-1 shall be specified in the SYMBOLIC CHARACTERS clause of the "
                 + "SPECIAL-NAMES paragraph (";
             const string orConstant = "), and the only other word ALL may precede is a constant-name standing for literal-1 (";
-            Edition.Error(DiagnosticArms.UndefinedReference.AllOperandIdentifiesNoResource, where, position.Operand, symWord.GetText(),
+            Edition.Error(DiagnosticArms.UndefinedReference.AllOperandIdentifiesNoResource, where, position.Operand, WrittenSource.Of(symWord),
                 noSymbol, orConstant);
             return;
         }

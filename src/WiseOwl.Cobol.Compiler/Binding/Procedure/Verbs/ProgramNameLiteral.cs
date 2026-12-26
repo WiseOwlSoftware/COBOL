@@ -53,7 +53,7 @@ internal static class ProgramNameLiteral
 {
     /// <summary>The literal-1 a WRITTEN literal is.</summary>
     public static ProgramNameOperand Of(LiteralOperandBinder literals, Core.LiteralContext literal) =>
-        new(literals.NonNumericLiteralOperand(literal.nonNumericLiteral()), ConcatFolder.Spelling(literal));
+        new(literals.NonNumericLiteralOperand(literal.nonNumericLiteral()), WrittenSource.Of(literal));
 
     /// <summary>The literal-1 a data reference SPELLS when the word is a constant-name or a symbolic-character
     /// (§2023:13.10.3 SR2; §2023:8.3.3.6.3 SR1), or <see langword="null"/> when it is neither and the reference is an

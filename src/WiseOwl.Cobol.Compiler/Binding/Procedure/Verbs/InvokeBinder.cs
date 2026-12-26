@@ -322,7 +322,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         // shall be a numeric literal" — the ONE predicate CALL's SR23 asks.
         if (arg.ByValueWritten && arg.Literal is { } byValueLit && !CallOperandScreens.ByValueLiteralAdmitted(byValueLit))
         {
-            host.InvokeOperand.ReportByValueLiteral(subject, ConcatFolder.Spelling(byValueLit));
+            host.InvokeOperand.ReportByValueLiteral(subject, WrittenSource.Of(byValueLit));
             return false;
         }
         var (_, nonNumCtx, _, dref, boolCtx, arithCtx) = arg.Reduced;
@@ -370,13 +370,13 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
             return host.OoIdentifier.OoBindOoIdentifier(oo) is not BoundExprError;
         if (boolCtx is { } bx) return host.Cond.Boolean.BindBoolExpr(bx) is not BoundBoolError;
         if (nonNumCtx is not null)
-            return host.InvokeOperand.ZeroLengthLiteralAdmitted(host.Literal.NullAdmittingOperand(nonNumCtx), nonNumCtx.GetText(), subject);
+            return host.InvokeOperand.ZeroLengthLiteralAdmitted(host.Literal.NullAdmittingOperand(nonNumCtx), WrittenSource.Of(nonNumCtx), subject);
         if (arithCtx is { } ax)
         {
             // A sole function-identifier BY VALUE is identifier-5 of the function's class (SR15).
             var expr = host.Expr.BindExpr(ax);
             return expr is not BoundExprError
-                && (!arg.ByValueWritten || host.InvokeOperand.ByValueClassAdmitted(IntrinsicBinder.OperandOf(expr, functionValue: false), ax.GetText(), subject));
+                && (!arg.ByValueWritten || host.InvokeOperand.ByValueClassAdmitted(IntrinsicBinder.OperandOf(expr, functionValue: false), WrittenSource.Of(ax), subject));
         }
         return true;   // a numeric literal-2 (SR16 asked above)
     }

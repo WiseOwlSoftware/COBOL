@@ -494,7 +494,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBindContext host
                 if (!literal5)
                     return (BoundFailure.Report<BoundOperandError>(ctx.Edition,
                         DiagnosticArms.StatementOperandRule.InspectOperandFigurativeConstantBeginsWord,
-                        $"INSPECT operand ALL figurative ({EditionInfo.Designated(InspectLiteralRule)})", ConcatFolder.Spelling(fig),
+                        $"INSPECT operand ALL figurative ({EditionInfo.Designated(InspectLiteralRule)})", WrittenSource.Of(fig),
                         EditionInfo.Designated(InspectLiteralRule)), false);
                 // Literal-5's ALL literal-1 / ALL symbolic-character-1, through THE ONE figurative binder (it folds a
                 // concatenated or constant-name literal-1 and reports §2023:8.3.3.6.3 SR2/SR4): a BoundAllLiteral whose

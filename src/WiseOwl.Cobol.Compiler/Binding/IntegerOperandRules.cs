@@ -233,17 +233,8 @@ internal static class IntegerOperandRules
         if (owner is Core.ReportLineOperandContext or Core.ReportColumnOperandContext)
             owner = owner.Parent as ParserRuleContext;
         if (owner is null) return "integer operand";
-        string text = string.Join(' ', Tokens(owner));
+        string text = WrittenSource.Of(owner);
         return text.Length <= 60 ? text : text[..57] + "...";
-    }
-
-    private static IEnumerable<string> Tokens(IParseTree node)
-    {
-        if (node is ITerminalNode t) { yield return t.GetText(); yield break; }
-        // A signed integer literal is ONE character-string (the grammar's contiguity predicate): name it as written, '+3'.
-        if (node is Core.IntegerLiteralContext literal) { yield return literal.GetText(); yield break; }
-        for (int i = 0; i < node.ChildCount; i++)
-            foreach (var s in Tokens(node.GetChild(i))) yield return s;
     }
 
     private static bool PrecededBy(ParserRuleContext owner, IParseTree operand, int tokenType)

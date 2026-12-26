@@ -271,10 +271,10 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
     {
         using var at = ctx.Edition.At(literal);
         if (host.Literal.LiteralOperand(literal) is not BoundFigurative { Kind: 'Z' })
-            ctx.Edition.Error(DiagnosticArms.CommunicationStatementOperand.PrintsInteger1Here, ConcatFolder.Spelling(literal), SendFormat,
+            ctx.Edition.Error(DiagnosticArms.CommunicationStatementOperand.PrintsInteger1Here, WrittenSource.Of(literal), SendFormat,
                 Citation(SendZero));
         else if (literal.nonNumericLiteral()?.figurativeConstant() is { } zero && !LiteralOperandBinder.IsNumericRestrictedZero(zero))
-            FigurativeAssociation.GateAllZeroAsNumeric(ctx.Edition.Edition, ctx.Edition.Sink, $"figurative constant '{ConcatFolder.Spelling(zero)}' as SEND ADVANCING integer-1");
+            FigurativeAssociation.GateAllZeroAsNumeric(ctx.Edition.Edition, ctx.Edition.Sink, $"figurative constant '{WrittenSource.Of(zero)}' as SEND ADVANCING integer-1");
     }
 
     /// <summary>Whether a bound SEND operand is an integer data item whose description also meets <paramref name="describedAs"/>, judged from the operand as bound.

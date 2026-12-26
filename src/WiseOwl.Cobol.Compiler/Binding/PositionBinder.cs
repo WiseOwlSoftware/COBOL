@@ -317,9 +317,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             // intrinsic-function argument or a SORT table's rightmost subscript, neither of which resolves through
             // here), or not a subscript at all (`E("A")`). It is reported here as COBOL2363, so the caller never binds a
             // run-time NotImplemented that would abort the run unit.
-            string text = tokens[0].InputStream is { } stream
-                ? stream.GetText(new Antlr4.Runtime.Misc.Interval(tokens[0].StartIndex, tokens[^1].StopIndex))
-                : string.Join(" ", tokens.Select(t => t.Text));
+            string text = WrittenSource.Of(tokens[0], tokens[^1]);
             data.Edition.Error(IllegalPosition(text.Trim(), position, data.Edition.Edition));
             return null;
         }

@@ -212,7 +212,7 @@ internal static class EndMarkerPass
         {
             if (names.Length > 0)
                 Report(names[0], DiagnosticArms.EndMarkerRule.EndMethodNamesPropertyMethodProperty.With(WrittenSource.Of(names[0]),
-                    sel.GetChild(0).GetText().ToUpperInvariant(), WrittenSource.Of(sel.propertyName())), edition);
+                    WrittenSource.Of(sel.GetChild(0)).ToUpperInvariant(), WrittenSource.Of(sel.propertyName())), edition);
         }
         else if (names.Length > 1 && !EndMarkerNames.Agrees(names[1], names[0]))
             Report(names[1], DiagnosticArms.EndMarkerRule.EndMethodEndsMethodIdMethod.With(WrittenSource.Of(names[1]),

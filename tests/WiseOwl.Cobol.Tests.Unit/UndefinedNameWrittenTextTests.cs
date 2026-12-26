@@ -98,6 +98,51 @@ public sealed class UndefinedNameWrittenTextTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
+    private const string OperandsOfSeveralWords = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. SEVWORDS.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 G.
+                  02 A PIC X(4).
+                  02 N PIC 9(4).
+               01 P USAGE POINTER.
+               PROCEDURE DIVISION.
+                   ADD 1 TO A
+                     *> a remark
+                     OF G
+                   COMPUTE N = ALL
+                     "AB"
+                   INITIALIZE P REPLACING DATA-POINTER DATA BY ALL "Z"
+                   MOVE Q  IN  G TO N
+                   STOP RUN.
+        """;
+
+    /// <summary>An operand of several words is quoted as the source holds it, its words separated, so that a search of the source for
+    /// the quoted text finds it: a qualified reference and an ALL literal. A line break, with the comment lines in it, is one space.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void OperandOfSeveralWords_IsQuotedAsWritten(int edition)
+    {
+        string dir = ScratchDirectory.Create("quotedwords");
+        try
+        {
+            string src = Path.Combine(dir, "p.cob");
+            File.WriteAllText(src, OperandsOfSeveralWords);
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(
+                src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+            Assert.False(r.Success);
+            string all = string.Join("\n", r.Diagnostics.Errors());
+            Assert.Contains("'A OF G'", all);
+            Assert.Contains("'ALL \"AB\"'", all);
+            Assert.Contains("BY the literal ALL \"Z\"", all);
+            Assert.Contains("'Q  IN  G'", all);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
     private const string Declared = """
                IDENTIFICATION DIVISION.
                PROGRAM-ID. LISTED.

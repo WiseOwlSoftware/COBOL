@@ -481,7 +481,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
             using var atReport = ctx.Edition.At(rn);
             if (ctx.Data.Symbols.IdentifyReport(rn, report: true) is not { } r)
                 return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementOperandRule.ReportName1DefinedReportDescription,
-                    verb.Word, rn.GetText(), verb.DefinedIn(ctx.Edition.Edition), HidingOfReportName(rn.GetText()));
+                    verb.Word, WrittenSource.Of(rn), verb.DefinedIn(ctx.Edition.Edition), HidingOfReportName(rn.GetText()));
             ctx.Data.State.ResolvedOperands.RecordReport(rn, r);   // the report this operand names
             if (RejectContainedReportFile(r, $"{verb.Word} {r.DisplayName}", verb.Contained) is { } notGlobal) return notGlobal;
             members.Add(bindOne(this, r));

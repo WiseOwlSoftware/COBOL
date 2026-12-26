@@ -25,7 +25,7 @@ internal sealed class OoConstructGate(ConformanceWalk walk) : ConstructGate(walk
     private void CheckClassDefinition(CobolParserCore.ClassDefinitionContext ctx)
     {
         Check(Constructs.ClassDefinition2002,
-            $"class definition '{ctx.classIdParagraph().className(0).GetText()}' (CLASS-ID compilation unit)");
+            $"class definition '{WrittenSource.Of(ctx.classIdParagraph().className(0))}' (CLASS-ID compilation unit)");
     }
 
     /// <summary>An interface definition (INTERFACE-ID compilation unit, ISO §2023:11.5/§2023:11.6) — a COBOL-2002
@@ -33,7 +33,7 @@ internal sealed class OoConstructGate(ConformanceWalk walk) : ConstructGate(walk
     private void CheckInterfaceDefinition(CobolParserCore.InterfaceDefinitionContext ctx)
     {
         Check(Constructs.InterfaceDefinition2002,
-            $"interface definition '{ctx.interfaceName(0).GetText()}' (INTERFACE-ID compilation unit)");
+            $"interface definition '{WrittenSource.Of(ctx.interfaceName(0))}' (INTERFACE-ID compilation unit)");
     }
 
     /// <summary>The INVOKE statement (ISO §2023:14.9.23) — a COBOL-2002 introduction. <c>invokeStatement</c> is a

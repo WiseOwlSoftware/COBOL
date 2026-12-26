@@ -106,7 +106,7 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
         if (QualifierAfterSuffix(ctx) is { } q)
         {
             using var _ = Sink.At(q);
-            ReportSuffixBeforeQualifier($"{q.GetChild(0).GetText()} {q.GetChild(1).GetText()}",
+            ReportSuffixBeforeQualifier($"{WrittenSource.Of(q.GetChild(0))} {WrittenSource.Of(q.GetChild(1))}",
                 ctx.cobolWord()?.GetText());
         }
         return true;

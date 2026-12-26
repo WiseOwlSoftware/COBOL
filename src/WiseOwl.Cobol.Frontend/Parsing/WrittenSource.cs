@@ -44,6 +44,15 @@ public static partial class WrittenSource
     /// (<c>x?.GetText ?? "identifier-1"</c> in a message).</summary>
     public static string Of(Antlr4.Runtime.ParserRuleContext? ctx, string absent) => ctx is null ? absent : Of(ctx);
 
+    /// <summary>The source extent of <paramref name="node"/>, a child of a rule, as written: a rule by
+    /// <see cref="Of(Antlr4.Runtime.ParserRuleContext)"/>, a terminal by <see cref="Of(Antlr4.Runtime.IToken)"/>.</summary>
+    public static string Of(Antlr4.Runtime.Tree.IParseTree node) => node switch
+    {
+        Antlr4.Runtime.ParserRuleContext rule => Of(rule),
+        Antlr4.Runtime.Tree.ITerminalNode terminal => Of(terminal.Symbol),
+        _ => node.GetText(),
+    };
+
     /// <summary>The source extent of <paramref name="token"/> as written, or its text where it has none (a synthesized
     /// token). <see cref="Antlr4.Runtime.IToken.Text"/> is NOT what the programmer wrote after a <c>&gt;&gt;COBOL-WORDS</c>
     /// retype, which spells the token as its original word (<c>CobolWordsRewriter.Plan.Apply</c>, ISO §2023:7.3.10.4 GR2, GR4):

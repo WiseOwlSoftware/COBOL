@@ -353,7 +353,7 @@ public sealed partial class SpecialNamesBinder
             return CodeNameOutcome.NotACodeName;
         if (ImplementorCodeNames.Find(cw.GetText(), national) is { } hit) { row = hit; return CodeNameOutcome.Bound; }
         Edition.Error(DiagnosticArms.AlphabetCodeNameUnsupported.NotSupportedCodeNameNamesImplementation, name,
-            national ? " FOR NATIONAL" : "", cw.GetText(), national ? "code-name-2" : "code-name-1",
+            national ? " FOR NATIONAL" : "", WrittenSource.Of(cw), national ? "code-name-2" : "code-name-1",
             ImplementorCodeNames.Spellings(national),
             national ? "national coded character set keywords are NATIVE, UCS-4, UTF-8, and UTF-16" : "alphanumeric coded character set keywords are NATIVE, STANDARD-1, and STANDARD-2");
         return CodeNameOutcome.Refused;
@@ -425,7 +425,7 @@ public sealed partial class SpecialNamesBinder
                 // and leave them at the GR7 k3 unspecified positions with no diagnostic. There is no merged reading
                 // to recover to — k5 and k6 place operands by incompatible rules — so the entry contributes nothing.
                 Edition.Error(DiagnosticArms.AlphabetThroughWithAlso.EntrySpecifiesBothThroughPhraseAlso, what,
-                    entry.GetChild(0).GetText());
+                    WrittenSource.Of(entry.GetChild(0)));
                 continue;
             }
             var operands = AlphabetOperands(entry, rules);

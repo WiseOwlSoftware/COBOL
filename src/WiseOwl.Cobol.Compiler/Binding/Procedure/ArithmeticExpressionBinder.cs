@@ -163,7 +163,7 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
     private BoundExpr NumLiteral(Core.LiteralContext lit, string? positionRule = null, ArithmeticStatementRule? statement = null)
     {
         using var _ = ctx.Edition.At(lit);   // the literal's own position, for the range screen
-        return host.ArithmeticOperand.NonNumericInNumericContext(lit.nonNumericLiteral(), lit.GetText(), positionRule, statement)
+        return host.ArithmeticOperand.NonNumericInNumericContext(lit.nonNumericLiteral(), WrittenSource.Of(lit), positionRule, statement)
             ?? host.Literal.NumericLiteralExpr(lit.GetText()).PlacedAt(lit);
     }
 
@@ -175,7 +175,7 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
     /// <c>= SPACE</c>, <c>= ALL "1"</c>): 1985 has no boolean COMPUTE, so the parse's boolean alternative is no Format 2
     /// there and the operand is refused as the non-numeric arithmetic operand it is (§1985:VI.6.2.1).</para></summary>
     internal BoundExpr ComputeSoleLiteralOperand(Core.NonNumericLiteralContext literal) =>
-        host.ArithmeticOperand.NonNumericInNumericContext(literal, literal.GetText(), positionRule: null)
+        host.ArithmeticOperand.NonNumericInNumericContext(literal, WrittenSource.Of(literal), positionRule: null)
         ?? throw new InvalidOperationException("a sole COMPUTE literal right side has no nonnumeric-literal node");
 
     private BoundExpr BindChain(IParseTree node, OperandContext context)
@@ -345,7 +345,7 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
                 // compiled clean and evaluated `0 > 0`. Routed through the ONE numeric-context literal reading,
                 // never a second copy of the dispatch.
                 if (c is Core.NonNumericLiteralContext nn
-                    && host.ArithmeticOperand.NonNumericInNumericContext(nn, nn.GetText(), positionRule) is { } nnx) return nnx;
+                    && host.ArithmeticOperand.NonNumericInNumericContext(nn, WrittenSource.Of(nn), positionRule) is { } nnx) return nnx;
                 if (c is Core.LiteralContext l) return NumLiteral(l, positionRule, statement);
                 if (c is Core.DataReferenceContext d) return RefExpr(d, context, statement);
                 queue.Enqueue(c);
@@ -358,6 +358,6 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
         // instead of computing zero; an ALREADY-errored parse reaching here costs nothing, because the compile
         // has already failed. `OperandWalkCoverageTests` enumerates the served rules from the .g4 so the arm is
         // added at BUILD time, not after the wrong answer ships.
-        return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"operand wrapper '{node.GetText()}' with no bindable content");
+        return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"operand wrapper '{WrittenSource.Of(node)}' with no bindable content");
     }
 }

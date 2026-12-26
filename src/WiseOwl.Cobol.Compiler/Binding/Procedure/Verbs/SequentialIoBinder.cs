@@ -574,8 +574,8 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
             // from identifier-2 (both are a dataReference), so the refusal lives here, on the arm that knows; the
             // PAGE twin is a parse error because PAGE is a keyword. The word is not dropped in silence.
             if ((wba.LINE() ?? wba.LINES()) is { } word)
-                ctx.Edition.Error(DiagnosticArms.StatementFormatShape.MnemonicNameWritesLineLinesOnly, WrittenSource.Of(m), word.GetText(),
-                    name, word.GetText());
+                ctx.Edition.Error(DiagnosticArms.StatementFormatShape.MnemonicNameWritesLineLinesOnly, WrittenSource.Of(m), WrittenSource.Of(word),
+                    name, WrittenSource.Of(word));
             return FeatureAdvancing(before, name, system);
         }
         BoundOperand lines =

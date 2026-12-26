@@ -40,7 +40,7 @@ internal sealed class PropertyObjectBinder(BinderContext ctx, StatementBindConte
             // SUPER over a formal superclass: the accessor is the actual's, each expansion's question.
             if (root.SearchRoot is null)
             {
-                if (!probe) ctx.Edition.NoteExpansionDeferred($"an object property of {(superQualifier is null ? "SUPER" : superQualifier.GetText() + " OF SUPER")}");
+                if (!probe) ctx.Edition.NoteExpansionDeferred($"an object property of {(superQualifier is null ? "SUPER" : WrittenSource.Of(superQualifier) + " OF SUPER")}");
                 return null;
             }
             // §2023:14.9.23.3 SR4 f)–i): a factory method's SELF / SUPER resolve over the FACTORY interface.

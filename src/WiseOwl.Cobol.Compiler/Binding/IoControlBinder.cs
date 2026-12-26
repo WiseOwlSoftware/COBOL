@@ -239,10 +239,10 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
             else if (every.cobolWord() is { } condition)
             {
                 if (on is null)
-                    Edition.Error(DiagnosticArms.RerunOnPhraseRequired.TwoFormsClauseWriteConditionName, condition.GetText());
+                    Edition.Error(DiagnosticArms.RerunOnPhraseRequired.TwoFormsClauseWriteConditionName, WrittenSource.Of(condition));
                 if (_host.Symbols.Identify(condition, NameClasses.SwitchCondition, report: true) is null)
                     using (Edition.At(condition))
-                        Edition.Error(DiagnosticArms.UndefinedReference.ConditionName1ParticularStatusSwitch, condition.GetText());
+                        Edition.Error(DiagnosticArms.UndefinedReference.ConditionName1ParticularStatusSwitch, WrittenSource.Of(condition));
                 else
                     _rerunConditions.Add(condition);
             }

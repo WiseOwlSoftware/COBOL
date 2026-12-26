@@ -86,7 +86,7 @@ public sealed partial class SpecialNamesBinder
         bool fromLiteral = written4 is not null;
         if (written4 is not null)
         {
-            string spelling = loc.literal() is { } l ? ConcatFolder.Spelling(l) : written4.GetText();
+            string spelling = loc.literal() is { } l ? WrittenSource.Of(l) : written4.GetText();
             // SR10 / SR11 for literal-4 — the ONE text-literal rule the ORDER TABLE clause's literal-9 shares.
             if (!TryClauseTextLiteral(written4, $"LOCALE {name} IS {spelling}", "literal-4", out external)) return;
         }

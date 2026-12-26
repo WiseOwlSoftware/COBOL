@@ -52,7 +52,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBindCont
             // NULL is identifier-2, not literal-1: SR3 is satisfied, and SR4's SET is valid for
             // every SET-form category (CheckSetFormCategoryAgreement), so only a real literal takes SR3.
             if (lit is not null && value is not BoundPredefinedNull)
-                _rules.CheckInitializeReplacingSetCategoryIdentifier(cats, lit.GetText());
+                _rules.CheckInitializeReplacingSetCategoryIdentifier(cats, WrittenSource.Of(lit));
             else
                 CheckSetFormCategoryAgreement(cats, value, senderText);
             // ISO §2023:14.9.20.3 SR4's SECOND paragraph — the MOVE half, for every category-name that is not one

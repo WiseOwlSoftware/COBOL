@@ -126,7 +126,7 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
             foreach (var spec in specs)
                 if (spec.FROM() is not null && counters.OwnCounterWhere(n => HasWord(spec.arithmeticExpression(0), n)) is { } hit)
                     Edition.Error(DiagnosticArms.ReportGroupClauseRule.CounterNotReferencedArithmeticExpression1, where,
-                        spec.cobolWord().GetText(), hit, 3, 3, 3, 3, Since2002);
+                        WrittenSource.Of(spec.cobolWord()), hit, 3, 3, 3, 3, Since2002);
             counters.EndEntry(level);
         }
     }

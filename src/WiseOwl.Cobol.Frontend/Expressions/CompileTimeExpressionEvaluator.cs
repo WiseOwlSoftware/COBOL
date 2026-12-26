@@ -373,7 +373,7 @@ public sealed class CompileTimeExpressionEvaluator
                 if (ReadsNoNames) return CtValue.Unread(CtCategory.Unread);
                 if (_resolveName(w) is { } cv) return cv;
                 if (IsRefusedName(w)) return null;   // its DEFINE was reported
-                ReportDirective(where, $"'{w.GetText()}' is not a previously-defined compilation variable (ISO §2023:7.3.11 / §2023:13.10.3)", w.GetText());
+                ReportDirective(where, $"'{WrittenSource.Of(w)}' is not a previously-defined compilation variable (ISO §2023:7.3.11 / §2023:13.10.3)", w.GetText());
                 return null;
             }
             // §2023:8.8.2: "a boolean expression enclosed in parentheses" is a boolean expression, and the name of a boolean variable
@@ -468,7 +468,7 @@ public sealed class CompileTimeExpressionEvaluator
             if (ReadsNoNames) return new Bits(null, LeastLength: 1);
             if (_resolveName(w) is { Category: CtCategory.Boolean, Bits: { } b }) return Bits.Of(b);
             if (IsRefusedName(w)) return null;   // its DEFINE was reported
-            ReportDirective(where, $"'{w.GetText()}' is not a previously-defined boolean compilation variable (ISO " + _edition.CiteFrom2002("§2002:7.2.6.1 SR1", "§2023:7.3.7.2 SR1", y2014: "§2014:7.3.6.1 SR1") + ")");
+            ReportDirective(where, $"'{WrittenSource.Of(w)}' is not a previously-defined boolean compilation variable (ISO " + _edition.CiteFrom2002("§2002:7.2.6.1 SR1", "§2023:7.3.7.2 SR1", y2014: "§2014:7.3.6.1 SR1") + ")");
             return null;
         }
         ReportDirective(where, $"'{WrittenSource.Of(vo)}' is not a valid compile-time boolean operand (ISO " + _edition.CiteFrom2002("§2002:7.2.6.1 SR1", "§2023:7.3.7.2 SR1", y2014: "§2014:7.3.6.1 SR1") + " / " + _edition.CiteFrom2002("§2002:8.8.2", "§2023:8.8.2", y2014: "§2014:8.8.2") + ")");

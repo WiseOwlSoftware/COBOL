@@ -56,7 +56,7 @@ internal sealed class PaddingClauseBinder(DataBinder host, EditionContext editio
             {
                 string? one = reading.Value.Category is PicCategory.Alphanumeric && reading.Value.Value.Length == 1
                     ? reading.Value.Value : null;
-                if (one is null) ReportPaddingLiteral(dref.GetText(), $"the constant-name '{WrittenSource.Of(dref)}' stands for literal-1, ");
+                if (one is null) ReportPaddingLiteral(WrittenSource.Of(dref), $"the constant-name '{WrittenSource.Of(dref)}' stands for literal-1, ");
                 return new PaddingCharacterSpec { Literal = one ?? dref.GetText(), At = Edition.Cursor };
             }
             // A symbolic-character is a figurative constant (§1985:IV.4.2.2.2.3 GR7; §2023:8.3.3.6.3 SR4), so it stands where the
@@ -65,7 +65,7 @@ internal sealed class PaddingClauseBinder(DataBinder host, EditionContext editio
                 return new PaddingCharacterSpec { Literal = symbolic, At = Edition.Cursor };
             if (_host.LiteralEnv.IsSymbolicCharacter(dref.GetText()))   // a national symbolic-character: literal-1, but not alphanumeric
             {
-                ReportPaddingLiteral(dref.GetText(), "");
+                ReportPaddingLiteral(WrittenSource.Of(dref), "");
                 return new PaddingCharacterSpec { Literal = dref.GetText(), At = Edition.Cursor };
             }
             var dataName = _host.DataNameOperands.ClauseDataNameSubscripted(dref, "PADDING CHARACTER", SubscriptedClauseOperand.PaddingCharacter,
@@ -83,7 +83,7 @@ internal sealed class PaddingClauseBinder(DataBinder host, EditionContext editio
             return new PaddingCharacterSpec { Literal = lit.GetText(), At = Edition.Cursor };
         }
         string? value = OneCharacter(lit, _host.LiteralEnv);
-        if (value is null) ReportPaddingLiteral(ConcatFolder.Spelling(lit), "");
+        if (value is null) ReportPaddingLiteral(WrittenSource.Of(lit), "");
         return new PaddingCharacterSpec { Literal = value ?? lit.GetText(), At = Edition.Cursor };
     }
 

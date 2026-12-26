@@ -50,7 +50,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
     internal void Sr23LiteralIsNumeric(Core.LiteralContext lit, string subject)
     {
         if (ByValueLiteralAdmitted(lit)) return;
-        Sr23Refusal(ConcatFolder.Spelling(lit), subject);
+        Sr23Refusal(WrittenSource.Of(lit), subject);
     }
 
     /// <summary><see cref="Sr23LiteralIsNumeric(Core.LiteralContext, string)"/> for a nonnumeric literal the §2023:14.9.4.4
@@ -58,7 +58,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
     internal void Sr23LiteralIsNumeric(Core.NonNumericLiteralContext lit, string subject)
     {
         if (ByValueLiteralAdmitted(lit)) return;
-        Sr23Refusal(ConcatFolder.Spelling(lit), subject);
+        Sr23Refusal(WrittenSource.Of(lit), subject);
     }
 
     private void Sr23Refusal(string spelling, string subject) =>

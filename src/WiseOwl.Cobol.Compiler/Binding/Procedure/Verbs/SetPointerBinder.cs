@@ -24,7 +24,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBindContext h
     internal BoundStatement BindTo(SetFormat format, Core.DataReferenceContext[] recvs, SetSender? sender,
         Core.PredefinedNullContext? toNull, Core.ArithmeticExpressionContext? amount)
     {
-        string senderText = toNull is not null ? toNull.GetText()
+        string senderText = toNull is not null ? WrittenSource.Of(toNull)
             : WrittenSource.Of(amount ?? throw new ArgumentNullException(nameof(amount), "a SET TO value names its sending operand"));
         bool isNull = toNull is not null;
         bool selfSuper = sender?.Predefined is not null;

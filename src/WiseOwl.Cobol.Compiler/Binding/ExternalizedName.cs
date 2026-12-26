@@ -46,7 +46,7 @@ internal static class ExternalizedName
 {
     /// <summary>The operand as written — the literal, or the constant-name — for a message's source-shaped prefix.</summary>
     public static string Written(Core.ExternalizedNamePhraseContext phrase) =>
-        phrase.literal()?.GetText() ?? phrase.cobolWord().GetText();
+        WrittenSource.Of((Antlr4.Runtime.ParserRuleContext?)phrase.literal() ?? phrase.cobolWord());
 
     /// <summary>The value an AS phrase gives, WITHOUT diagnosing — for a reader that must know the externalized name
     /// but is not the phrase's screen (RepositoryScope). Null for any operand <see cref="Screen"/>
@@ -109,7 +109,7 @@ internal static class ExternalizedName
             {
                 case ConstantReadingKind.NotAConstant:
                     edition.Error(DiagnosticArms.ExternalizedNameLiteral.LiteralNamesNoConstantEntryWord.For(code), where, tag,
-                        word.GetText(), rule);
+                        WrittenSource.Of(word), rule);
                     return null;
                 case ConstantReadingKind.Refused:
                     return null;   // the constant entry reported its own fault
@@ -117,7 +117,7 @@ internal static class ExternalizedName
             if (reading.Value.Category is not (PicCategory.Alphanumeric or PicCategory.National))
             {
                 edition.Error(DiagnosticArms.ExternalizedNameLiteral.ConstantNameStandsLiteralAdmitsAlphanumeric.For(code), where, tag,
-                    word.GetText(), ItemCategory.CategoryName(reading.Value.Category), rule);
+                    WrittenSource.Of(word), ItemCategory.CategoryName(reading.Value.Category), rule);
                 return null;
             }
             operand = reading.Value;

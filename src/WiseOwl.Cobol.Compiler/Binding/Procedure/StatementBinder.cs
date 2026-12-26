@@ -281,7 +281,7 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         GateRefuses(Constructs.EnterRemoved2002)
             ? new BoundNop()
             : BoundRejected.Report(ctx.Edition, DiagnosticArms.EnterStatementNotProvided.ImplementationDoesNotProvideEnterStatement,
-        enter.enterOperand().GetText().ToUpperInvariant());
+        WrittenSource.Of(enter.enterOperand()).ToUpperInvariant());
 
     private BoundStatement BindStatementCore(Core.StatementContext s) => s switch
     {

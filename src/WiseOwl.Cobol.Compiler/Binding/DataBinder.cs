@@ -722,11 +722,4 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         c.Keys.AddRange(s.Keys);
         return c;
     }
-
-    /// <summary>A clause's source spelling with its words SEPARATED. <c>ctx.GetText()</c> concatenates the
-    /// tokens ("FORMATCHARACTERDATA"), which is unreadable in a diagnostic whose whole job is to quote back
-    /// what the user wrote — one join, at the three declined-clause sites that quote a multi-word clause
-    /// (FORMAT, SELECT WHEN, RECORD DELIMITER).</summary>
-    internal static string Spelled(Antlr4.Runtime.Tree.IParseTree node) =>
-        string.Join(' ', Enumerable.Range(0, node.ChildCount).Select(i => node.GetChild(i) is Antlr4.Runtime.ParserRuleContext child ? WiseOwl.Cobol.Frontend.Common.CobolWordRule.WrittenText(child) : node.GetChild(i).GetText()));
 }

@@ -183,13 +183,13 @@ internal sealed class ValidationClauseScreen(BinderContext ctx, StatementBindCon
                     : ValidateStatusStages.None;
                 if (named == ValidateStatusStages.None)
                 {
-                    ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.PhraseValidateStatusClauseNamesNames, name, stage.GetText());
+                    ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.PhraseValidateStatusClauseNamesNames, name, WrittenSource.Of(stage));
                     clean = false;
                 }
                 else if ((on & named) != 0)
                 {
                     ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.PhraseValidateStatusClauseNamesTwice, name,
-                        stage.GetText().ToUpperInvariant(), EditionInfo.Designated(ctx.Edition.Edition.ChoiceIndicatorRule));
+                        WrittenSource.Of(stage).ToUpperInvariant(), EditionInfo.Designated(ctx.Edition.Edition.ChoiceIndicatorRule));
                     clean = false;
                 }
                 on |= named;
