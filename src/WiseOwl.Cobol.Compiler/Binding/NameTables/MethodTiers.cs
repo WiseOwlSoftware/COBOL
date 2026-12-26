@@ -14,14 +14,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// answer it. Every tiered lookup asks it through <see cref="TieredNames{T}"/>, and <c>OoDataBinder.ActiveMethodDeclares</c> from
 /// outside the store.
 /// </summary>
-internal sealed class MethodTiers
+internal sealed class MethodTiers(Func<DeclaredWords> newWords)
 {
     private readonly Dictionary<OoMethodDataScope, MethodTier> _tiers = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>The method's tier, made on its first declaration (every method has one, empty until its data division declares).</summary>
     internal MethodTier Of(OoMethodDataScope method)
     {
-        if (!_tiers.TryGetValue(method, out var tier)) _tiers[method] = tier = new();
+        if (!_tiers.TryGetValue(method, out var tier)) _tiers[method] = tier = new(newWords());
         return tier;
     }
 

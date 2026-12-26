@@ -25,6 +25,21 @@ internal static class ScreenNames
         return found;
     }
 
+    /// <summary>The containment distance of the nearest source element that declares a screen-name <paramref name="name"/> which
+    /// <paramref name="qualifiers"/> reach (0 = this one), or null when none does: the name set's screen-name row.</summary>
+    public static int? NearestDepth(ScreenScope scope, string name, IReadOnlyList<string> qualifiers)
+    {
+        List<ScreenItemModel> found = [];
+        foreach (var record in scope.Declared) Matching(record, name, qualifiers, found);
+        if (found.Count > 0) return 0;
+        foreach (var tier in scope.InheritedByDepth)
+        {
+            foreach (var record in tier) Matching(record, name, qualifiers, found);
+            if (found.Count > 0) return tier.Key;
+        }
+        return null;
+    }
+
     private static void Matching(ScreenModel record, string name, IReadOnlyList<string> qualifiers, List<ScreenItemModel> found)
     {
         static bool Same(string? own, string written) => own is not null && NameKeys.Key(own).Equals(NameKeys.Key(written));

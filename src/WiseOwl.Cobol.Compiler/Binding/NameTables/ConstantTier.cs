@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
@@ -23,15 +22,6 @@ internal sealed class ConstantTier
     /// <summary>The element's constant entries by name, in source order (a duplicated name, §2023:13.10.3 SR9, has
     /// several), declared before any of them binds.</summary>
     internal Dictionary<CobolName, List<DeclaredConstant>> Declared { get; } = [];
-
-    /// <summary>The words a METHOD's data division defines as anything but a constant-name: its data-names,
-    /// condition-names, index-names and type-names, but not the names inside a type declaration, which "may be
-    /// referenced only as subordinate items of groups defined using the type-name" (§2023:13.18.58.4 GR1) and so hide
-    /// nothing. §2023:11.7.4 GR5 makes each hide a word of the same spelling in the containing object or
-    /// factory definition, from before the entry that defines it binds (<see cref="MethodTiers.Declares(OoMethodDataScope, CobolName)"/>). Empty for the
-    /// binder's own element, whose data-names cannot repeat one of its own constant-names (§2023:8.3.2.2) and whose
-    /// containers' constants it shadows through <c>ConstantNames.DropShadowedConstants</c>.</summary>
-    internal HashSet<CobolName> OtherWords { get; } = [];
 
     /// <summary>Whether the element has any constant, bound or still to bind.</summary>
     internal bool Any => Bound.Count > 0 || Declared.Count > 0;

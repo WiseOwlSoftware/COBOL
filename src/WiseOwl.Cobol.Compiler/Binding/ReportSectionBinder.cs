@@ -40,8 +40,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     private ReportDescriptionBinder Description => field ??= new(_d, _scope, _controls);
 
     /// <summary>⛔ THE ONE POINT A CONTAINER'S GLOBAL REPORTS BECOME VISIBLE to this unit (ISO §2023:13.18.27.4 GR1/GR2):
-    /// the end of <see cref="DataBinder.BindDeclarations"/> — after this unit's own report-name and data-names are declared, so
-    /// a name it declares hides the container's (§2023:8.4.6.2), and BEFORE <see cref="DataBinder.BindResolve"/>, so every clause of
+    /// <see cref="InheritStep.Seed"/>, before this unit's first entry binds, so every clause of
     /// this unit's own data division that names a report item (FILE STATUS, RELATIVE KEY, OCCURS … DEPENDING ON,
     /// ASSIGN … USING) finds the inherited report when it asks <see cref="ReportItemReferences.ReportEntryReferenceRefused"/> (§2023:13.8.6.2.3).
     /// Inheriting after the whole <c>Bind</c> left those clauses telling a programmer that a name the container's

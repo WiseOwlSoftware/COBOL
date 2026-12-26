@@ -21,8 +21,9 @@ using ReportEntryLocation = DataBinder.ReportEntryLocation;
 /// (<see cref="SymbolTable.Reports"/>); it enters each declaration through the element's <see cref="ElementEntries"/> and
 /// writes the report scope it was made over (<see cref="ReportScope"/>), never the <c>DataBinder</c>. <paramref name="require"/>
 /// is the binder's watermark gate and <paramref name="dialectLevel"/> the edition's dialect level, the two facts its
-/// questions read.</summary>
-internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, ReportScope reports, Action<PassPhase, string> require, int dialectLevel)
+/// questions read; <paramref name="nearerHides"/> is <see cref="SymbolTable.NearerNameHides"/>.</summary>
+internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, ReportScope reports, Action<PassPhase, string> require, int dialectLevel,
+    Func<string, IReadOnlyList<string>, int, bool> nearerHides)
 {
     // ── The report-names, the sum counters and the report group description entries (docs/rearchitecture/DESIGN-listing.md
     //    section 6.7.1, "Step 6b, slice 5"): the REPORT SECTION's names, private to the table; every reference is
@@ -37,12 +38,14 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     /// one (§2023:8.4.6.2). <see cref="ReportScope.Visible"/> keeps the same reports in order.</summary>
     private readonly Dictionary<CobolName, ReportModel> _visibleReports = [];
 
-    /// <summary>The inherited report-names a declaration of the spelling in a NEARER source element hides, whatever its class
-    /// (§1985:X.1.3.8: a reference is "to the object which that program describes" "even when it is a different type of user-defined
-    /// word"; §1985:X.1.3.8.2 GR3a; §2023:8.4.6.2.1 GR3a): a reference to the report-name itself names the nearer
-    /// declaration. The report stays in <see cref="_visibleReports"/>: its report-name still QUALIFIES (GR1 applies qualification
+    /// <summary>Whether a declaration of the spelling in a NEARER source element hides the inherited report-name
+    /// <paramref name="report"/> has, whatever its class (§1985:X.1.3.8: a reference is "to the object which that program describes"
+    /// "even when it is a different type of user-defined word"; §1985:X.1.3.8.2 GR3a; §2023:8.4.6.2.1 GR3a): a contained program's own
+    /// `01 R1` is what `INITIATE R1` names there, never its container's GLOBAL report R1. The report stays in
+    /// <see cref="_visibleReports"/>: its report-name still QUALIFIES (GR1 applies qualification
     /// over the whole set before GR3 ranks it), and its groups and sum counters are global names of their own.</summary>
-    private readonly HashSet<CobolName> _hiddenReportNames = [];
+    private bool IsHidden(CobolName name, ReportModel report) =>
+        reports.Depth(report) is > 0 and var depth && nearerHides(name.Word, [], depth);
 
     /// <summary>REPORT SECTION <b>sum counter</b> names → every SUM ENTRY that carries the name, with its owning report (ISO
     /// §2023:13.18.54.4 GR5 — "If a data-name immediately follows the level number in the entry containing the SUM clause, the
@@ -69,7 +72,9 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
         foreach (var entry in model.WrittenEntries) entries.Answer(entry, entries.EntryOf(syntax.ReportEntries[entry]));
         reports.Declare(model);
         if (!_ownReports.TryAdd(NameKeys.Key(model.Name), model)) _ownReports[NameKeys.Key(model.Name)].DescribedTwice = true;
-        _visibleReports.TryAdd(NameKeys.Key(model.Name), model);
+        // This element's own report hides a container's of the name, which is here already.
+        if (!_visibleReports.TryGetValue(NameKeys.Key(model.Name), out var named) || reports.Depth(named) > 0)
+            _visibleReports[NameKeys.Key(model.Name)] = model;
     }
 
     /// <summary>Make a container's GLOBAL report visible here (ISO §2023:13.18.27.4 GR1/GR2): its report-name, its report groups
@@ -78,7 +83,7 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     /// farther one's report-NAME (§2023:8.4.6.2: <see cref="_visibleReports"/> keeps the nearer, which a reference to the report-name
     /// itself names, GR3a), and the report joins the scope all the same: its groups and sum counters are global names of their own
     /// that GR1 puts in the set. A nearer declaration of
-    /// ANOTHER class hides the report-name once every tier is in place (<see cref="HideShadowedReports"/>).
+    /// ANOTHER class hides the report-name (<see cref="IsHidden"/>).
     /// <para>⛔ EVERY SUM COUNTER JOINS, whatever this element declares. The set a reference is resolved over is
     /// "all names which are defined in program B and all global names" of its containers, and "the normal rules for qualification
     /// ... are applied until one or more objects is identified" (§1985:X.1.3.8.2 GR1) BEFORE the nearer one is chosen (GR3a). A
@@ -93,22 +98,11 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
             if (family.Name is { } sn) DeclareSumCounter(sn, report, family);
     }
 
-    /// <summary>Hides each inherited report-name that a declaration of its spelling in a NEARER source element hides, whatever that
-    /// declaration's class (§1985:X.1.3.8.2 GR3a; §2023:8.4.6.2.1 GR3a): a contained program's own `01 R1` is what
-    /// `INITIATE R1` names there, never its container's GLOBAL report R1. Run once every tier is in place
-    /// (<c>InheritStep.DropShadowed</c>), as the inherited file-names are (<see cref="HideShadowedFiles"/>).</summary>
-    internal void HideShadowedReports(Func<string, int, bool> declaredNearerThan)
-    {
-        foreach (var (name, report) in _visibleReports)
-            if (reports.Depth(report) is > 0 and var depth && declaredNearerThan(name.Word, depth))
-                _hiddenReportNames.Add(name);
-    }
-
     /// <summary>The depth of the containing program's GLOBAL report <paramref name="name"/> names when a nearer declaration of the spelling
-    /// hides its report-name here (<see cref="HideShadowedReports"/>), or null when no such report is hidden: the question
+    /// hides its report-name here (<see cref="IsHidden"/>), or null when no such report is hidden: the question
     /// <see cref="Declarations.ReportNameHiddenBy"/> asks before it names the hiding declaration.</summary>
     internal int? HiddenReportDepth(string name) =>
-        _hiddenReportNames.Contains(NameKeys.Key(name)) && _visibleReports.TryGetValue(NameKeys.Key(name), out var report) ? reports.Depth(report) : null;
+        NameKeys.Key(name) is var key && _visibleReports.TryGetValue(key, out var report) && IsHidden(key, report) ? reports.Depth(report) : null;
 
     /// <summary>The sum counters declared under <paramref name="key"/>, each with its report, or null (the name set's sum-counter
     /// row).</summary>
@@ -171,8 +165,7 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     internal ReportModel? ReportNamed(CobolName key, NameReach reach) => reach switch
     {
         NameReach.Own => _ownReports.GetValueOrDefault(key),
-        NameReach.Visible when _hiddenReportNames.Contains(key) => null,
-        _ => _visibleReports.GetValueOrDefault(key),
+        _ => _visibleReports.TryGetValue(key, out var report) && (reach == NameReach.Qualifier || !IsHidden(key, report)) ? report : null,
     };
 
     /// <summary>The candidates <paramref name="hits"/>, each with the entry of the written entry it is a view of: the parse tree before the

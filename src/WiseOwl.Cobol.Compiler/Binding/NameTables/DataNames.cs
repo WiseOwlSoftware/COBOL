@@ -29,7 +29,8 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     /// of that name (docs/rearchitecture/DESIGN-listing.md section 6.7.1; kb/Work PB5932, the closing slice of step 6b). COBOL
     /// permits duplicate data-names told apart only by qualification (§2023:8.4.2.2.1), so this is a MULTIMAP: a single-valued
     /// table would silently drop all but the last (DESIGN §3.5). The element's own entries first, in declaration order, then the
-    /// inherited items as <see cref="InheritGlobalItem"/> joins them. A METHOD's own data-names are its <see cref="MethodTier"/>'.
+    /// containers' items, nearest container first: the insert keeps that order (<see cref="InsertNearestFirst{T}"/>), since the
+    /// containers' are here before the element's own bind (<see cref="InheritGlobalItem"/>). A METHOD's own data-names are its <see cref="MethodTier"/>'.
     /// </summary>
     private readonly Dictionary<CobolName, List<DataItem>> _dataNames = [];
 
@@ -51,7 +52,17 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
         var table = DataNamesOf(method);
         var key = NameKeys.Key(name);
         if (!table.TryGetValue(key, out var list)) table[key] = list = [];
-        list.Add(item);
+        InsertNearestFirst(list, item, static i => i);
+    }
+
+    /// <summary>Adds <paramref name="added"/> after the last of <paramref name="list"/> that its own source element or a nearer one
+    /// declares, whatever the order of the calls (<paramref name="declarationOf"/> gives the item that places a candidate).</summary>
+    internal void InsertNearestFirst<T>(List<T> list, T added, Func<T, DataItem> declarationOf)
+    {
+        int at = list.Count;
+        if (forest.InheritsGlobalData)
+            for (int depth = forest.DeclaringDepth(declarationOf(added)); at > 0 && forest.DeclaringDepth(declarationOf(list[at - 1])) > depth;) at--;
+        list.Insert(at, added);
     }
 
     /// <summary>

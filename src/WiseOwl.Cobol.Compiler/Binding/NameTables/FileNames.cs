@@ -27,8 +27,9 @@ internal enum NameReach
 /// §2023:12.4.5.2 SR2 and SR3 screen, the first description of each file-name, and the record-key-names its file control entries
 /// declare. The element's table composes it (<see cref="SymbolTable.Files"/>); it enters each declaration through the
 /// element's <see cref="ElementEntries"/> and writes the file and inheritance slices it was made over, never the
-/// <c>DataBinder</c>.</summary>
-internal sealed class FileNames(ElementEntries entries, FileSlice files, InheritedGlobals inherited)
+/// <c>DataBinder</c>. <paramref name="nearerHides"/> is <see cref="SymbolTable.NearerNameHides"/>.</summary>
+internal sealed class FileNames(ElementEntries entries, FileSlice files, InheritedGlobals inherited,
+    Func<string, IReadOnlyList<string>, int, bool> nearerHides)
 {
     /// <summary>This element's own file-names: every SELECT's, and the model an FD or SD with no SELECT synthesizes (the last
     /// declaration of a spelling is the one a reference finds).</summary>
@@ -45,10 +46,6 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     /// <summary>Every container's GLOBAL file, nearest container first, a farther one of a nearer one's spelling included: the files
     /// a file-name qualifier is applied over (<see cref="FileQualifies"/>, §1985:X.1.3.8.2 GR1).</summary>
     private readonly List<FileModel> _inheritedGlobalFiles = [];
-
-    /// <summary>The inherited file-names a declaration of the spelling in a nearer source element hides, whatever its class
-    /// (§2023:8.4.6.2.1 GR3a; §1985:X.1.3.8.2 GR3a).</summary>
-    private readonly HashSet<CobolName> _hiddenFileNames = [];
 
     /// <summary>The files this element's OWN file control entries select, by file-name: the subjects of §2023:12.4.5.2 SR2 (one
     /// SELECT per file-name) and SR3 (each needs an FD or SD). Not <see cref="_ownFiles"/>, which also holds the models an FD
@@ -74,12 +71,13 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     }
 
     /// <summary>The file a file-name denotes here: the element's own, which hides a container's of the same spelling
-    /// (§2023:8.4.6.2.1 GR3a)), else the nearest container's GLOBAL file unless a nearer declaration hides it (a qualifier
-    /// position, <see cref="NameReach.Qualifier"/>, reaches it hidden or not).</summary>
+    /// (§2023:8.4.6.2.1 GR3a)), else the nearest container's GLOBAL file unless a nearer declaration of the spelling hides it, whatever
+    /// its class (§1985:X.1.3.8.2 GR3a; a qualifier position, <see cref="NameReach.Qualifier"/>, reaches it hidden or not, since it stays a
+    /// qualifier of its records, <see cref="FileQualifies"/>).</summary>
     internal FileModel? FileNamed(CobolName name, NameReach reach) =>
         _ownFiles.TryGetValue(name, out var own) ? own
-        : reach != NameReach.Own && (reach == NameReach.Qualifier || !_hiddenFileNames.Contains(name))
-            && _inheritedFiles.TryGetValue(name, out var inherited) ? inherited
+        : reach != NameReach.Own && _inheritedFiles.TryGetValue(name, out var container)
+            && (reach == NameReach.Qualifier || !nearerHides(name.Word, [], inherited.FileDepth(container))) ? container
         : null;
 
     /// <summary>Every file visible in this element: its own, then each inherited one whose spelling it does not declare itself.</summary>
@@ -208,15 +206,6 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
             _inheritedFiles.TryAdd(NameKeys.Key(file.CobolName), file);
             inherited.SetFileDepth(file, depth);   // a farther file of a nearer one's spelling too: its records' and record keys' names are in the set at its depth
         }
-    }
-
-    /// <summary>Hides each inherited file-name that a nearer declaration of its spelling hides, whatever its class (§2023:8.4.6.2.1 GR3a);
-    /// §1985:X.1.3.8.2 GR3a). The file stays a qualifier of its records (<see cref="FileQualifies"/>).</summary>
-    internal void HideShadowedFiles(Func<string, int, bool> declaredNearerThan)
-    {
-        foreach (var (name, file) in _inheritedFiles)
-            if (declaredNearerThan(name.Word, inherited.FileDepth(file)))
-                _hiddenFileNames.Add(name);
     }
 
     /// <summary>Does the file-name a <c>&gt;&gt;TURN</c> directive's FILE phrase writes name <paramref name="file"/>, the file a
