@@ -382,7 +382,7 @@ WRITE, OPEN INPUT     48
 ## Proven by
 
 <!-- generated:proven-by -->
-157 conformance-suite test(s) name a rule of this entry in their header:
+158 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-2`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
@@ -486,6 +486,7 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/e85-seq-open-of-open-file`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_f19_01`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5845_linage_open_refused_85`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/w85_l1_open_optional_input_absent`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/w85_pb7024_close_any_category`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/1985-GR-VII_4_4_4-12-use-85`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb336_optional_absent_read_46-use-85`

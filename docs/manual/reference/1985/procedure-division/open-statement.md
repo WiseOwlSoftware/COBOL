@@ -460,7 +460,7 @@ THREE
 ## Proven by
 
 <!-- generated:proven-by -->
-202 conformance-suite test(s) name a rule of this entry in their header:
+203 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input`
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input-control`
@@ -585,6 +585,7 @@ THREE
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/g85_f20_01-extend-use-85`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/g85_f20_01-notopen-use-85`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb7031_statement_optional_words_omitted_85`
+- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-record-name-qualified`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f20_03-io-use-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f20_03-notopen-use-85`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_4-L2_5`
