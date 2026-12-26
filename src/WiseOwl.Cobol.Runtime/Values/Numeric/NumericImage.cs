@@ -289,7 +289,7 @@ public static class NumericImage
     //   rule 3  a STANDARD FLOATING-POINT sending operand that is ±Inf / NaN                   → EC-DATA-NOT-FINITE
     //   rule 4  the numeric-edited sender of a DE-EDITING MOVE holding a non-editing-result    → EC-DATA-INCOMPATIBLE
     // Rule 3 was wired end to end (CobolFloat.Sending at the two float sending-read chokepoints) and rule 4 was
-    // wired for the de-edit (CobolEdit.DeEditFloat / DeEdit). Rule 2 — the BROAD one, the one that covers every
+    // wired for the de-edit (FloatEdit.DeEditFloat / DeEdit). Rule 2 — the BROAD one, the one that covers every
     // arithmetic statement's operands — had NO raise site at all, so `ADD 1 TO N` over a DISPLAY window holding
     // "AB1" fabricated a value in silence under `>>TURN EC-DATA-INCOMPATIBLE CHECKING ON`. This is that site.
     //

@@ -565,18 +565,18 @@ public sealed class CarrierLandingFormTests
             () => CobolNum.RescaleCheckedU(UInt128.MaxValue / 10, 0, 2, CobolRounding.Truncation)).EcName);
         Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(
             () => CobolNum.RescaleCheckedU(12355, 2, 0, CobolRounding.Prohibited)).EcName);
-        Assert.Equal("+3.4028E+38", CobolEdit.FormatFloatStoreU(UInt128.MaxValue, 0, "+9.9999E+99", CobolRounding.Truncation));
-        Assert.True(CobolEdit.TryFormatFloatU(12345, 0, "+9.9999E+99", out string img, CobolRounding.Truncation, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
+        Assert.Equal("+3.4028E+38", FloatEdit.FormatFloatStoreU(UInt128.MaxValue, 0, "+9.9999E+99", CobolRounding.Truncation));
+        Assert.True(FloatEdit.TryFormatFloatU(12345, 0, "+9.9999E+99", out string img, CobolRounding.Truncation, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
         Assert.Equal("+1.2345E+04", img);
         // Past Int128 the floating-point lane folds one digit round-to-odd, and that fold may neither invent nor hide
         // an inexact result: 3 × 10^38 is exact at five significant digits, while 2^128 − 1 and 3 × 10^38 + 5 (whose
         // only nonzero discarded digit is the one the fold drops) are not (§2023:14.7.4.3 GR7); AWAY-FROM-ZERO rounds up.
         UInt128 threeE38 = UInt128.Parse("300000000000000000000000000000000000000");
-        Assert.True(CobolEdit.TryFormatFloatU(threeE38, 0, "+9.9999E+99", out string exact, CobolRounding.Prohibited, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
+        Assert.True(FloatEdit.TryFormatFloatU(threeE38, 0, "+9.9999E+99", out string exact, CobolRounding.Prohibited, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
         Assert.Equal("+3.0000E+38", exact);
-        Assert.False(CobolEdit.TryFormatFloatU(UInt128.MaxValue, 0, "+9.9999E+99", out _, CobolRounding.Prohibited, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
-        Assert.False(CobolEdit.TryFormatFloatU(threeE38 + 5, 0, "+9.9999E+99", out _, CobolRounding.Prohibited, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
-        Assert.Equal("+3.4029E+38", CobolEdit.FormatFloatStoreU(UInt128.MaxValue, 0, "+9.9999E+99", CobolRounding.AwayFromZero));
+        Assert.False(FloatEdit.TryFormatFloatU(UInt128.MaxValue, 0, "+9.9999E+99", out _, CobolRounding.Prohibited, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
+        Assert.False(FloatEdit.TryFormatFloatU(threeE38 + 5, 0, "+9.9999E+99", out _, CobolRounding.Prohibited, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
+        Assert.Equal("+3.4029E+38", FloatEdit.FormatFloatStoreU(UInt128.MaxValue, 0, "+9.9999E+99", CobolRounding.AwayFromZero));
     }
 
     /// <summary>An operand of <paramref name="carrier"/> as the typed local <paramref name="name"/>, the node a converted producer hands over for a value it holds.</summary>

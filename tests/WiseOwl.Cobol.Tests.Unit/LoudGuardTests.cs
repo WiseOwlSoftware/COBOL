@@ -158,7 +158,7 @@ public sealed class LoudGuardTests
         Assert.False(ed.HasErrors, string.Join("; ", ed.Diagnostics));
         Assert.True(pic.IsFloatEdited);
         Assert.Equal(PicCategory.NumericEdited, pic.Category);
-        var m = WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.Parse(pic.EditMask!);
+        var m = WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.Parse(pic.EditMask!);
         Assert.Equal((sigDigits, sigScale, sigSign, expDigits), (m.SigDigits, m.SigScale, m.SigSign, m.ExpDigits));
         Assert.Equal(pic.EditMask!.Length, pic.Length);
     }

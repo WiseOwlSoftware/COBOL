@@ -16,7 +16,7 @@ internal static class ValueClauseImage
     /// a left-justified zero-fill, which the caller keeps). Null when <paramref name="raw"/> is anything else (an
     /// alphanumeric literal is SR7's edited form as written; SPACE / HIGH-VALUE … are the figurative fill). The
     /// dispatch on the item's FORM lives HERE and nowhere else (D21): a floating-point numeric-edited item
-    /// composes through <c>CobolEdit.FormatFloatStore</c> (the floating-point literal, or a zero form), a
+    /// composes through <c>FloatEdit.FormatFloatStore</c> (the floating-point literal, or a zero form), a
     /// fixed-point one through <c>CobolEdit.Format</c> — the SAME runtime the MOVE uses, so the baked
     /// image is what MOVE literal TO item would store (BLANK WHEN ZERO included, NOTE 2).</summary>
     /// <param name="dialectLevel">The compilation's edition (<c>EditionContext.DialectLevel</c>).</param>
@@ -43,7 +43,7 @@ internal static class ValueClauseImage
             Int128 sig = Int128.Zero;
             int exp10 = 0;
             if (!zeroFigurative && !TryParseFloatLiteral(raw, out sig, out exp10)) return null;
-            return CobolEdit.FormatFloatStore(new CobolDec(sig, exp10), pic.EditMask!, CobolRounding.Truncation, item.BlankWhenZero,
+            return FloatEdit.FormatFloatStore(new CobolDec(sig, exp10), pic.EditMask!, CobolRounding.Truncation, item.BlankWhenZero,
                 decimalPointIsComma, pic.EditingRules?.ToArray());
         }
         if (zeroFigurative)

@@ -317,7 +317,7 @@ public readonly struct CobolExact
     internal CobolBig.Binary64Magnitude BinaryMagnitude() => AsBig().Magnitude();
 
     /// <summary>The value in the arbitrary-precision form, every digit of it, for a consumer that rounds it itself
-    /// (<c>CobolEdit.FormatFloatStoreExact</c>).</summary>
+    /// (<c>FloatEdit.FormatFloatStoreExact</c>).</summary>
     internal CobolBig EveryDigit => AsBig();
 
     /// <summary>The algebraic sign: −1, 0 or +1.</summary>

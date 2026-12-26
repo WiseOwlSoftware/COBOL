@@ -739,7 +739,7 @@ lane asks only once it knows the value is inexact: the scaled carrier's divide k
 through `RoundingRule.Bumps`; so `Rescale`, `Store`, `RescaleStoreCap`, `Divide`, `CobolFloat.TryExactScaled` and
 `CobolIntrinsics.FromDouble` all raise), `CobolExact`'s quotient, and the SDIDI's `DecUnscaled.RoundFromRemainder`
 (`ToUnscaled`, `MulAtScale`'s `TransferWide`, `CobolWide.ToUnscaled`) — and the two float resultants raise from their own outcome (`FloatResultant`'s
-unchecked entries, `CobolEdit.FormatFloatStore`). A Try form (`TryStore`, `TryStoreU`, `FloatResultant.TryFrom*`,
+unchecked entries, `FloatEdit.FormatFloatStore`). A Try form (`TryStore`, `TryStoreU`, `FloatResultant.TryFrom*`,
 `TryFormatFloat`) answers false instead. So one mechanism serves every receiver category, carrier and statement:
 under a SIZE ERROR phrase or EC-SIZE checking the statement's own catch takes the raise and sets the flag; with
 neither, `SizeErrorScope.KeepsOnProhibitedInexact` wraps a PROHIBITED receiver's compute-and-store in a try that
@@ -928,7 +928,7 @@ still the 34-digit image's low-order digits (a lead, not a rule).
 decimal point location as" identifier-3, which only a fixed-point item has in the sense the old (scale, digit cap) pair
 modelled. A FIXED-POINT identifier-3 keeps its decimal point location, and no digit cap (above). A FLOATING-POINT numeric-edited identifier-3 (`PIC +9.99E+99`)
 has a significand of `SigDigits` digits at an exponent and no decimal point location, so its subsidiary quotient is the
-quotient truncated to those digits at its own exponent: `CobolEdit.TruncateToFloatShape`, the very normalization its store
+quotient truncated to those digits at its own exponent: `FloatEdit.TruncateToFloatShape`, the very normalization its store
 performs (`NormalizeFloat`, shared with `FormatFloatCore`, so a value past the exponent's range is the pinned saturated
 content and one nearer to zero than the item holds is zero, as the store leaves them). A BINARY floating-point identifier-3
 (COMP-1/2, FLOAT-SHORT/-LONG ...) has a format, and its subsidiary quotient is the quotient truncated toward zero into it:
@@ -1116,7 +1116,7 @@ fixed-scale numeric-EDITED receiver (the mask's or the LOCALE picture's scale, `
 for the masked and LOCALE arms of `NumericStoreEmitter.StoreArith` and for the MOVE's non-native carriers ,
 a `switch` over `NumX.Carrier` that throws on an unmapped carrier — the unsigned-wide carrier lands through
 `CobolNum.RescaleCheckedU` / `RescaleStoreCapU` at every scale; and `NumericMove.FloatEditedEntry.Of` is the same total
-switch for a floating-point edited receiver (`CobolEdit.FormatFloatStoreU` / `TryFormatFloatU` on that lane).
+switch for a floating-point edited receiver (`FloatEdit.FormatFloatStoreU` / `TryFormatFloatU` on that lane).
 **A new consumer of a `NumX` funnels through one of these or it is wrong for two of the four carriers.** Goldens `pb84_sdidi_intermediate_consumers` and
 `pb84_standard_decimal_intermediate_consumers`.
 

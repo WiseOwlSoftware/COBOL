@@ -212,7 +212,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     ///         the item, where the SDIDI's 34 digits (truncated) sat one binary64 below it.</item>
     ///   <item><b>The final transfer to a FLOATING-POINT NUMERIC-EDITED receiver</b> - its significand holds up to 36 digits
     ///         (§2023:13.18.40.3 SR15), past the SDIDI's 34, so the edit takes the exact value whole and rounds it once
-    ///         (<c>CobolEdit.FormatFloatStoreExact</c>).</item>
+    ///         (<c>FloatEdit.FormatFloatStoreExact</c>).</item>
     ///   <item><b>Anything else</b> (a receiver-less render, an intermediate with no transfer) - it is
     ///         lowered to the SDIDI by ROUND-TO-ODD (<see cref="LowerWide"/>), exactly the intermediate a nested product
     ///         was before the wide form existed, so whatever consumes it next rounds it in any mode as the exact value.</item>

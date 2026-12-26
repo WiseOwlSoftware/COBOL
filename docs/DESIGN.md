@@ -1971,7 +1971,7 @@ src/WiseOwl.Cobol.Cli/
 src/WiseOwl.Cobol.Runtime/                (role-based folders — DESIGN-runtime-library §2; namespaces stay
   WiseOwl.Cobol.Runtime.csproj             WiseOwl.Cobol.Runtime[.IO|.Exceptions] until the G8 flip)
   Values/
-    Numeric/   CobolNum.cs, FixedPointStore.cs, NumericImage.cs, ZonedImage.cs, NumericText.cs, DeviceNumber.cs, CobolDec.cs, CobolFloat.cs, CobolEdit.cs, CobolRounding.cs, CobolSizeError.cs,
+    Numeric/   CobolNum.cs, FixedPointStore.cs, NumericImage.cs, ZonedImage.cs, NumericText.cs, DeviceNumber.cs, CobolDec.cs, CobolFloat.cs, CobolEdit.cs, FloatEdit.cs, CobolRounding.cs, CobolSizeError.cs,
                NumProfile.cs, Pow10.cs (the ONE power-of-ten table)
     Text/      CobolString.cs, CobolBool.cs, CobolClass.cs
     Tables/    CobolTable.cs, CobolDynTable.cs

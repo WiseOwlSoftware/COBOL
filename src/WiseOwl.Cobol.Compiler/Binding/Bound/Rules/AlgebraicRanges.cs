@@ -68,7 +68,7 @@ internal static class AlgebraicRanges
         // negative extreme at all (the standard's own §2023:15.43.4 NOTE table shows `$**,**9.99` reaching 0 downward).
         if (edited && pic.IsFloatEdited)
         {
-            var fm = WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.Parse(pic.EditMask!, decimalPointIsComma);
+            var fm = WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.Parse(pic.EditMask!, decimalPointIsComma);
             int intDigits = fm.SigDigits - fm.SigScale;
             string nines = new('9', fm.SigDigits);
             string mantissa = fm.SigScale > 0 ? nines[..intDigits] + "." + nines[intDigits..] : nines;

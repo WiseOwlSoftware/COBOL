@@ -216,7 +216,7 @@ public sealed class NumericMoveTests
         """;
 
     /// <summary>⛔ A sender whose value is a standard decimal item is its exact value (kb/Work PB6886): a floating-point edited sender de-edited (§2023:14.9.25.4 GR6d.1,
-    /// <c>CobolEdit.DeEditFloat</c> with its DECIMAL-POINT IS COMMA and BLANK WHEN ZERO as constants) and a floating-point literal (§2023:8.3.3.3.3 GR5,
+    /// <c>FloatEdit.DeEditFloat</c> with its DECIMAL-POINT IS COMMA and BLANK WHEN ZERO as constants) and a floating-point literal (§2023:8.3.3.3.3 GR5,
     /// <c>CobolDec.FromParsed</c> of its significand and power of ten, one past 18 digits parsed as an <c>Int128</c>). A fixed-point receiver stores it through
     /// <c>FixedPointStore.Store</c>'s decimal overload, a mask-edited one edits it landed at its scale with truncation (§2023:14.6.8.2 GR4), and a floating-point one takes it
     /// whole through <c>CobolFloat.StoreChecked</c> (§2023:14.9.25.4 GR6d.4.a). Each is a Move statement node.</summary>
@@ -230,10 +230,10 @@ public sealed class NumericMoveTests
         Assert.Equal(7, moves.Count);
         string[] expected =
         [
-            "A = (long)(FixedPointStore.Store(CobolEdit.DeEditFloat(FE, \"+9,99E+99\", true), _P_",
-            "E = CobolEdit.Format(CobolEdit.DeEditFloat(FZ, \"+9,99E+99\", true, null, true).ToUnscaled(2, CobolRounding.Truncation), 2, \"ZZZ9,99-\", false, '$', true);",
-            "F2 = (double)(CobolFloat.StoreChecked(CobolEdit.DeEditFloat(FE, \"+9,99E+99\", true), false));",
-            "F1 = (float)(CobolFloat.StoreChecked(CobolEdit.DeEditFloat(FE, \"+9,99E+99\", true), true));",
+            "A = (long)(FixedPointStore.Store(FloatEdit.DeEditFloat(FE, \"+9,99E+99\", true), _P_",
+            "E = CobolEdit.Format(FloatEdit.DeEditFloat(FZ, \"+9,99E+99\", true, null, true).ToUnscaled(2, CobolRounding.Truncation), 2, \"ZZZ9,99-\", false, '$', true);",
+            "F2 = (double)(CobolFloat.StoreChecked(FloatEdit.DeEditFloat(FE, \"+9,99E+99\", true), false));",
+            "F1 = (float)(CobolFloat.StoreChecked(FloatEdit.DeEditFloat(FE, \"+9,99E+99\", true), true));",
             "E = CobolEdit.Format((Int128)(-25L), 2, \"ZZZ9,99-\", false, '$', true);",
             "W = FixedPointStore.Store(Int128.Parse(\"12345678901234567890125\"), 1, _P_",
             "F1 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledToSingle((Int128)(3250L), 0));",
@@ -266,7 +266,7 @@ public sealed class NumericMoveTests
 
     /// <summary>⛔ A numeric-edited receiver edited by its fixed-point mask (§2023:14.9.25.4 GR6; §2023:14.6.8.2 GR5) is a Move statement node whose <c>CobolEdit.Format</c> call
     /// carries the receiver's editing configuration as typed constants: its currency string (§2023:12.3.7.4 GR13), DECIMAL-POINT IS COMMA (GR14) and BLANK WHEN ZERO
-    /// (§2023:13.18.8.4 GR1); the currency symbol is the parameter's default. A floating-point edited receiver takes <c>CobolEdit.FormatFloatStore</c> with the same
+    /// (§2023:13.18.8.4 GR1); the currency symbol is the parameter's default. A floating-point edited receiver takes <c>FloatEdit.FormatFloatStore</c> with the same
     /// configuration (§2023:14.6.8.4; kb/Work PB6886).</summary>
     [Fact]
     public void AMaskEditedReceiver_IsAMoveStatementNode_WithItsEditingConfiguration()
@@ -278,7 +278,7 @@ public sealed class NumericMoveTests
         Assert.Equal(3, moves.Count);
         Assert.Contains("M = CobolEdit.Format((Int128)(A), 2, \"$.$$9,99\", false, '$', true, null, \"EUR \");", printed, StringComparison.Ordinal);
         Assert.Contains("Z = CobolEdit.Format((Int128)(0L), 0, \"ZZ9\", true);", printed, StringComparison.Ordinal);
-        Assert.Contains("FE = CobolEdit.FormatFloatStore((Int128)(A), 2, \"+9,99E+99\", CobolRounding.Truncation, false, true);", printed, StringComparison.Ordinal);
+        Assert.Contains("FE = FloatEdit.FormatFloatStore((Int128)(A), 2, \"+9,99E+99\", CobolRounding.Truncation, false, true);", printed, StringComparison.Ordinal);
     }
 
     private const string EditedFormsSource = """
@@ -327,7 +327,7 @@ public sealed class NumericMoveTests
 
     /// <summary>⛔ Every form of a numeric-edited receiver, and the PICTURE EDITING rules of an edited sender or receiver, are Move statement nodes (kb/Work PB6886): the rules
     /// are an array of <c>CobolEdit.EditRule</c> (§2023:13.18.40.2 Format 1's EDITING phrase) passed to every edit and de-edit; a floating-point edited receiver takes the
-    /// sender's exact form through the <c>CobolEdit.FormatFloatStore</c> overload of its carrier with truncation (§2023:14.6.8.4), BLANK WHEN ZERO among its configuration;
+    /// sender's exact form through the <c>FloatEdit.FormatFloatStore</c> overload of its carrier with truncation (§2023:14.6.8.4), BLANK WHEN ZERO among its configuration;
     /// a LOCALE receiver edits through <c>CobolLocaleEdit.Format</c> under its locale (§2023:13.18.40.5 GR9, GR11), a value of another carrier landed at its scale first
     /// (§2023:14.6.8.2 GR4); and an alphanumeric sender is its characters read as an unsigned integer and edited (§2023:14.9.25.4 GR5).</summary>
     [Fact]
@@ -345,21 +345,21 @@ public sealed class NumericMoveTests
             $"""PE = CobolEdit.Format((Int128)(A), 2, "L999.99F", false, '$', false, {Pe});""",
             $"""R = (long)(FixedPointStore.Store(CobolEdit.DeEdit(PE, "L999.99F", '$', false, {Pe}), 2, _P_""",
             $$"""PG = CobolEdit.Format(CobolEdit.DeEdit(PE, "L999.99F", '$', false, {{Pe}}), 2, "9G9G9", false, '$', false, new CobolEdit.EditRule[] { new CobolEdit.EditRule('G', ":", ":", true, false) });""",
-            $"""FX = CobolEdit.FormatFloatStore((Int128)(A), 2, "9T99E+99", CobolRounding.Truncation, false, false, {Fx});""",
-            $"""R = (long)(FixedPointStore.Store(CobolEdit.DeEditFloat(FX, "9T99E+99", false, {Fx}), _P_""",
-            """FE = CobolEdit.FormatFloatStore((Int128)(A), 2, "+9.999E+99", CobolRounding.Truncation);""",
-            """FE = CobolEdit.FormatFloatStore((Int128)(1500L), 0, "+9.999E+99", CobolRounding.Truncation);""",
-            """FE = CobolEdit.FormatFloatStore((double)(F2), "+9.999E+99", CobolRounding.Truncation);""",
-            """FE = CobolEdit.FormatFloatStore(W, 0, "+9.999E+99", CobolRounding.Truncation);""",
-            """FE = CobolEdit.FormatFloatStoreU(UW, 0, "+9.999E+99", CobolRounding.Truncation);""",
-            """FZ = CobolEdit.FormatFloatStore((Int128)(0L), 0, "+9.999E+99", CobolRounding.Truncation, true);""",
-            """FZ = CobolEdit.FormatFloatStore(CobolEdit.DeEditFloat(FE, "+9.999E+99"), "+9.999E+99", CobolRounding.Truncation, true);""",
+            $"""FX = FloatEdit.FormatFloatStore((Int128)(A), 2, "9T99E+99", CobolRounding.Truncation, false, false, {Fx});""",
+            $"""R = (long)(FixedPointStore.Store(FloatEdit.DeEditFloat(FX, "9T99E+99", false, {Fx}), _P_""",
+            """FE = FloatEdit.FormatFloatStore((Int128)(A), 2, "+9.999E+99", CobolRounding.Truncation);""",
+            """FE = FloatEdit.FormatFloatStore((Int128)(1500L), 0, "+9.999E+99", CobolRounding.Truncation);""",
+            """FE = FloatEdit.FormatFloatStore((double)(F2), "+9.999E+99", CobolRounding.Truncation);""",
+            """FE = FloatEdit.FormatFloatStore(W, 0, "+9.999E+99", CobolRounding.Truncation);""",
+            """FE = FloatEdit.FormatFloatStoreU(UW, 0, "+9.999E+99", CobolRounding.Truncation);""",
+            """FZ = FloatEdit.FormatFloatStore((Int128)(0L), 0, "+9.999E+99", CobolRounding.Truncation, true);""",
+            """FZ = FloatEdit.FormatFloatStore(FloatEdit.DeEditFloat(FE, "+9.999E+99"), "+9.999E+99", CobolRounding.Truncation, true);""",
             """L1 = CobolLocaleEdit.Format((Int128)(A), 2, "+99999.99", null, 20);""",
             """L1 = CobolLocaleEdit.Format(CobolFloat.ToScaledUnchecked((double)(F2), 2, CobolRounding.Truncation), 2, "+99999.99", null, 20);""",
             """L1 = CobolLocaleEdit.Format((Int128)(15L), 0, "+99999.99", null, 20);""",
             """L2 = CobolLocaleEdit.Format(CobolLocaleEdit.DeEdit(L1, "+99999.99", null), 2, "+99999.99", null, 20);""",
             """ME = CobolEdit.Format(NumericText.FromAlphanumericSending(X3), 0, "ZZZ9.99-");""",
-            """FE = CobolEdit.FormatFloatStore(NumericText.FromAlphanumericSending("42"), 0, "+9.999E+99", CobolRounding.Truncation);""",
+            """FE = FloatEdit.FormatFloatStore(NumericText.FromAlphanumericSending("42"), 0, "+9.999E+99", CobolRounding.Truncation);""",
             """L1 = CobolLocaleEdit.Format(NumericText.FromAlphanumericSending(X3), 0, "+99999.99", null, 20);""",
         ];
         foreach (string line in expected)
@@ -400,7 +400,7 @@ public sealed class NumericMoveTests
         [
             """ME = CobolEdit.Format((Int128)(555555L), 0, "ZZZ9.99-");""",
             """BIG = CobolEdit.Format(NumericText.DigitMagnitude("777777777777777777777"), 0, "ZZZZZZZZZZZZZZZZZZZZ9");""",
-            """FE = CobolEdit.FormatFloatStore((Int128)(5555L), 0, "+9.999E+99", CobolRounding.Truncation);""",
+            """FE = FloatEdit.FormatFloatStore((Int128)(5555L), 0, "+9.999E+99", CobolRounding.Truncation);""",
             "ME = new string('\\uffff', 8);",
             """FE = "XXXXXXXXXX";""",
         ];
