@@ -1,0 +1,32 @@
+*>--- conformance-case
+*> id: repository-third-specification-differs-control
+*> rules: [SR-12.3.8.3-1, 2014-SR-12.3.7.2-1, 2002-SR-12.2.7.2-1]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> The control of repository-third-specification-differs: the three specifications are identical.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. P7ERPAK AS "P7ERPAK".
+PROCEDURE DIVISION.
+MAIN-P.
+    GOBACK.
+END PROGRAM P7ERPAK.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. P7ERPBK AS "P7ERPBK".
+PROCEDURE DIVISION.
+MAIN-P.
+    GOBACK.
+END PROGRAM P7ERPBK.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. P7ERPMK.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    PROGRAM P7ERPAK
+    PROGRAM P7ERPAK
+    PROGRAM P7ERPAK.
+PROCEDURE DIVISION.
+MAIN-P.
+    DISPLAY "RUN"
+    STOP RUN.
+END PROGRAM P7ERPMK.
