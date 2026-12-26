@@ -60,7 +60,7 @@ source.cob
                RoslynEmit     → assembly + PDB
       cecil    PrintIl        IlEmitter (WiseOwl.Cobol.Backend.Cil.Emission) → IlModule, the IL model
       srm                     (WiseOwl.Cobol.Backend.Cil.Model); the structured-control → branch lowering
-                              is private to it (IlBodyEmitter, finished by IlBodyBuilder)
+                              is private to it (IlBodyEmitter and IlExprEmitter, finished by IlBodyBuilder)
                WriteIl        the Mono.Cecil writer (Backend.Cil.Cecil) or the System.Reflection.Metadata
                               writer (Backend.Cil.Srm) → PE + portable PDB
       auto     AutoBackend: equals csharp while no construct family is Lowered (EmitFamilies); once one

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.6.12.1.1-2",
  "rule-digest": "8d79b7d051f3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#UseMachinery; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#DeclarativeNotNormal",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#UseMachinery; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#DeclarativeNotNormal",
  "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_1-2; conformance:cases/14.6.13.1.2-Normal-completion-of-a-declarative-procedure/l1c08_declarative_indirect_stop_run",
  "notes": "§2014:14.6.12.1.1 GR2. An indirectly activated element ending the run unit: l1c08_declarative_indirect_stop_run. A directly activated one: the draft (IN-DECL DIRECT, DIRECT STOP, nothing after)."
 }

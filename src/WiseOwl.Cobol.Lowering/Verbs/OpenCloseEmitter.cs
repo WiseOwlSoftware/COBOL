@@ -19,7 +19,7 @@ using WiseOwl.Cobol.Runtime.IO;
 /// One of the parts <see cref="SequentialIoEmitter"/> composes (DESIGN-architecture-review §8.3); the
 /// post-status USE hook and the FILE STATUS store every verb shares stay there.
 /// </summary>
-internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, SequentialIoEmitter io)
+internal sealed class OpenCloseEmitter(EmitContext ctx, EcState ecState, ConditionRaiseEmitter raises, SequentialIoEmitter io)
 {
 
     public ImmutableArray<EmitStmt> EmitOpen(BoundOpen o)
@@ -234,7 +234,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
             // it before the close would let a RESUME AT transfer out with the file still open.
             // The checking state is the statement's enabled set (StatementRaiseDeclarations.NodeKindRaises declares the name on BoundClose).
             Local? active = null;
-            if (ec.Enabled("EC-REPORT-NOT-TERMINATED"))
+            if (ecState.Checks("EC-REPORT-NOT-TERMINATED"))
             {
                 var (b, self) = Nodes();
                 using var family = b.Family(EmitFamily.FileInputOutput);
@@ -251,7 +251,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
                 using var family = b.Family(EmitFamily.FileInputOutput);
                 // Nonfatal (Table 13) — -1/-2/-3 continue to the next implicit CLOSE (GR10).
                 statements.Add(b.If(b.Load(b.LocalAt(active)), b.Block(
-                    ec.RaiseCondition("EC-REPORT-NOT-TERMINATED", "§2023:14.9.6.4 GR5 — after the CLOSE completed"))));
+                    raises.RaiseCondition("EC-REPORT-NOT-TERMINATED", "§2023:14.9.6.4 GR5 — after the CLOSE completed"))));
             }
         }
         return statements.ToImmutable();

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.54.3-4",
  "rule-digest": "d9571f554412",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SumPresentable; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#SumCounterDigits; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldImage",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SumPresentable; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#SumCounterDigits; src/WiseOwl.Cobol.Lowering/Verbs/ReportLineEmitter.cs#FieldImage",
  "test-ref": "conformance:cases/13.18.54@2014-SUM-clause/2014-GR-13_18_54_3-4; conformance:cases/13.18.54-SUM/pb883_report_sum_expression; conformance:cases/13.18.54-SUM/pb1296_sum_counter_digits_85; conformance:cases/13.18.54-SUM/pb5248_sum_size_error_presentation",
  "notes": "§2014:13.18.54.3 GR4. ROUNDED and the move to the printable item: pb883_report_sum_expression and pb1296_sum_counter_digits_85; spaces where the indicator is set at presentation: pb5248_sum_size_error_presentation. EC-REPORT-SUM-SIZE set at presentation: the placed program (checking is off at GENERATE and on at TERMINATE, so only the presentation can raise it)."
 }

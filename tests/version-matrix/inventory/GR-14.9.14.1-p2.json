@@ -2,7 +2,7 @@
  "rule-id": "GR-14.9.14.1-p2",
  "rule-digest": "585c7406e79b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitExitProgram",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#ExitProgram",
  "test-ref": "conformance:cases/14.9.14-EXIT/GR-14_9_14_4-2; conformance:cases/14.9.14-EXIT/pb5847_initial_exit_implicit_close_status",
  "editions": "2002,2014,2023",
  "notes": "The EXIT PROGRAM logical end is carried by 14.9.14.4 format 2; §2023:14.9.14.4 GR2 \"If the EXIT PROGRAM statement is executed in\". The logical end of a called program is §2023:14.9.14.4 GR3."

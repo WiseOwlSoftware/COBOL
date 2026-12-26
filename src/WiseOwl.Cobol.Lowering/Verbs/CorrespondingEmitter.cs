@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>The MOVE/ADD/SUBTRACT CORRESPONDING emitter (a collaborator over the per-unit
 /// <see cref="EmitContext"/>).</summary>
-internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num, MoveEmitter move, ArithmeticEmitter arith, SizeErrorScope scope, EcEmitter ec, IStatementSink statements)
+internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num, MoveEmitter move, ArithmeticEmitter arith, SizeErrorScope scope, EcState ecState, IStatementSink statements)
 {
     private static readonly PrimitiveType Text = new(Primitive.String);
 
@@ -88,7 +88,7 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
     /// </summary>
     private ImmutableArray<EmitStmt> Deferred(Func<ImmutableArray<EmitStmt>> emitPairs)
     {
-        if (!ec.Enabled("EC-DATA-INCOMPATIBLE")) return emitPairs();
+        if (!ecState.Checks("EC-DATA-INCOMPATIBLE")) return emitPairs();
         string pending = PendingName(ctx.Names.Ordinal(NameSequence.Exception));
         var tree = ctx.RequiredTree("CorrespondingEmitter");
         return DeferralRegion(tree.Builder, pending, emitPairs());
@@ -108,7 +108,7 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
             b.Do(b.Call(RuntimeRefs.ExceptionState.DataIncompatibleDeferBegin, null)),
             b.Try(b.Block(pairs), [], b.Block(b.Do(b.Store(b.LocalAt(pending), b.Call(RuntimeRefs.ExceptionState.DataIncompatibleDeferEnd, null))))),
             b.If(b.IsNull(b.Load(b.LocalAt(pending)), negated: true),
-                b.Block(b.Do(EcEmitter.RaiseIfEnabled(b, CheckedCondition.DataIncompatible, b.Load(b.LocalAt(pending)))))),
+                b.Block(b.Do(CheckingScopeEmitter.RaiseIfEnabled(b, CheckedCondition.DataIncompatible, b.Load(b.LocalAt(pending)))))),
         ];
     }
 

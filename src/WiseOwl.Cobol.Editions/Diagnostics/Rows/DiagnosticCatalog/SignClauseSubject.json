@@ -21,16 +21,6 @@
   ],
   "arms": [
     {
-      "name": "DataItem",
-      "template": "data item '{0}': {1}",
-      "citations": []
-    },
-    {
-      "name": "RdEntry",
-      "template": "RD '{0}' entry '{1}': {2}",
-      "citations": []
-    },
-    {
       "name": "SignClauseMaySpecifiedElementaryOnly",
       "template": [
         "{0}: the SIGN clause may be specified for an elementary {1} only when it is numeric and its picture character-string ",

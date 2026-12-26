@@ -2,7 +2,7 @@
  "rule-id": "DOC-A.4.10-1",
  "rule-digest": "568b7c615fdd",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#A.4.10; src/WiseOwl.Cobol.Model/Binding/Model/OoClassSymbol.cs#Lineage; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitCopy",
+ "code-location": "docs/CONFORMANCE.md#A.4.10; src/WiseOwl.Cobol.Lowering/Verbs/ClassUnitEmitter.cs#EmitCopy; src/WiseOwl.Cobol.Model/Binding/Model/OoClassSymbol.cs#Lineage",
  "test-ref": "conformance:cases/11.3-CLASS-ID/oo-inherits-diamond",
  "editions": "2014,2023",
  "notes": "Supported (section 5, A.4.10: Partial, items 1 and 2 supported, item 3 not); C SEES and C WHO come from the second class of INHERITS.",

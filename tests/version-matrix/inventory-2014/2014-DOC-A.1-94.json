@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-94",
  "rule-digest": "8eb4261908ff",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-94; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#IsFatalIoStatus; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#TerminateOnUncoveredFatalStatus; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitDisposition; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#LineRecordInvalidChar",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-94; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#IsFatalIoStatus; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#TerminateOnUncoveredFatalStatus; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/SortTransferEmitter.cs#EmitDisposition; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#LineRecordInvalidChar",
  "test-ref": "conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-94; conformance:cases/14.9.24-MERGE/pb2700_sort_merge_missing_using_covered",
  "notes": "§2014:A.1 item 94, §2014:9.1.12. Arms: FILE STATUS clause, the run unit continues after 35, 48 and 38; USE procedure, it runs and the run unit continues; neither, the run unit ends and the last DISPLAY is absent; SORT and MERGE files, pb2700."
 }

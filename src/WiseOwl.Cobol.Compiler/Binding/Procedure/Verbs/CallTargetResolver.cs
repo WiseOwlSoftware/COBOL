@@ -216,15 +216,6 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
                 // program-prototype-name-1 determines the externalized program-name of the program being
                 // called, according to the rules specified in 12.3.8, REPOSITORY paragraph."
                 prototype = bareProto;
-            else if (protoWord is { } declaredWord
-                     && ctx.Symbols.Prototypes.DeclaresProgramSpecifier(declaredWord.GetText()))
-                // The word is a declared PROGRAM specifier that registered no prototype — no provider answered it (REPO-1 at
-                // the specifier, DESIGN-external-repository §8.2 step 4) or its literal-3 was refused (silent: reported at
-                // the specifier) — so this is SR16's undeclared prototype, never a data name.
-            {
-                _ = ResolvePrototype(declaredWord, "CALL");
-                return Refused(BoundRejected.Reported(ctx.Edition), out refusal);
-            }
             else
             {
                 // identifier-1 in any format: an identifier barred only from a receiving operand (§2023:8.4.3.2.3 SR1,
@@ -233,7 +224,10 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
                 dynamicName = host.SendingId.Temporary(identifier1, "CALL");
                 if (dynamicName is null)
                 {
-                    if (dref is null) return Refused(BoundRejected.Reported(ctx.Edition), out refusal);
+                    // §2023:14.9.4.3 SR1 and SR16 together: neither identifier-shaped alternative of the operand is available.
+                    if (dref is null || (protoWord is not null && RefusedAsNeither(protoWord, dref, "CALL",
+                            ctx.Edition.Edition.CiteFrom2002("§2002:14.8.4.1", "§2023:14.9.4.2", y2014: "§2014:14.9.4.1"))))
+                        return Refused(BoundRejected.Reported(ctx.Edition), out refusal);
                     if (host.Operand.ResolveSending(dref) is var calleeAnswer && calleeAnswer.Place is not { } place)
                         operandRefusal = calleeAnswer.Refusal(ctx.Edition);   // the resolver's answer picks the node
                     else dynamicName = new BoundFieldOperand(place);
@@ -451,6 +445,21 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
         ctx.Edition.Error(DiagnosticArms.ProgramPrototypeUndeclared.NotProgramPrototype, verb, nameWritten,
             ctx.Symbols.Prototypes.WhyNoPrototype(name, ctx.Edition.Edition), alsoNot);
         return null;
+    }
+
+    /// <summary>⛔ THE OPERAND OF CALL OR CANCEL THAT NAMES NOTHING HAS ONE REPORT, OF BOTH READINGS, COBOL1760: <paramref name="word"/>, the whole of
+    /// <paramref name="operand"/>, is no program prototype (<see cref="ResolvePrototype"/>) and no data item either, so neither
+    /// identifier-1 nor program-prototype-name-1 of <paramref name="format"/> is available. The resolver's "not defined" (§2023:8.4.2.1)
+    /// would name only the data reading. A word that a PROGRAM specifier declares and that registered no prototype (no provider
+    /// answered it, or its literal-3 was refused, which is reported at the specifier: DESIGN-external-repository §8.2 step 4) is this refusal's
+    /// too, never a data name. False, having reported nothing, when the reference is the resolver's to refuse
+    /// (<see cref="NameResolution.NamesNoDataItem"/>).</summary>
+    internal bool RefusedAsNeither(Core.CobolWordContext word, Core.DataReferenceContext operand, string verb, string format)
+    {
+        if (!ctx.Symbols.Prototypes.DeclaresProgramSpecifier(word.GetText()) && !ctx.Refs.Names.NamesNoDataItem(operand)) return false;
+        _ = ResolvePrototype(word, verb, $", and no data item of that name is defined either — the operand is identifier-1, literal-1 or "
+            + $"program-prototype-name-1 ({format})");
+        return true;
     }
 
     /// <summary>The signature a Format-2 CALL activates, asked WITHOUT binding the statement: the statement funnel

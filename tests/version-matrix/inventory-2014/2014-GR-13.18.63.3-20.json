@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.63.3-20",
  "rule-digest": "0589607a5dbb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/ValueClauseReader.cs#ExtractValueOperandList; src/WiseOwl.Cobol.Model/Binding/Bound/Reports/ReportFieldModel.cs#SourceAt; src/WiseOwl.Cobol.Model/Binding/Bound/Reports/ReportFieldModel.cs#ReportFieldModel; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/ValueClauseReader.cs#ExtractValueOperandList; src/WiseOwl.Cobol.Lowering/Verbs/ReportLineEmitter.cs#FieldPlacements; src/WiseOwl.Cobol.Model/Binding/Bound/Reports/ReportFieldModel.cs#SourceAt; src/WiseOwl.Cobol.Model/Binding/Bound/Reports/ReportFieldModel.cs#ReportFieldModel",
  "test-ref": "conformance:cases/13.18.63@2014-VALUE-clause/2014-GR-13_18_63_3-20; conformance:cases/13.15-Report-group-description/pb565_report_vertical_repetition",
  "notes": "§2014:13.18.63.3 GR20. Horizontal then vertical order, assignment beginning again from the first operand at the next higher level, and operands assigned to repetitions PRESENT WHEN suppresses (P Q R on the printed line): the draft. Beginning again is also shown by pb565_report_vertical_repetition. An OCCURS DEPENDING suppression cannot be observed (only trailing repetitions are suppressed)."
 }

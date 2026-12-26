@@ -128,17 +128,17 @@ is a lower bound and says so.
 
 | Question | Where it is decided | Shared or per statement |
 |---|---|---|
-| Is a guard emitted at all | `EcNameSetBinder.EcWrap` wraps the statement in `BoundEcChecked` when a condition is enabled at it; `EcEmitter.EmitChecked`, `EmitGatesOrInner`, `EmitGatesWithin`, `EmitArgOrPlain` (`Lowering/EcRaiseSites.cs`) emit the gates and catches | shared; one creation site, every statement |
+| Is a guard emitted at all | `EcNameSetBinder.EcWrap` wraps the statement in `BoundEcChecked` when a condition is enabled at it; `EcCheckingEmitter.EmitChecked`, `EmitGatesOrInner`, `EmitGatesWithin`, `EmitArgOrPlain` (`Lowering/EcCheckingEmitter.cs`) emit the gates and catches | shared; one creation site, every statement |
 | A fatal condition the run time detects | `ExceptionEngine.FatalIfEnabled` (48 callers in `Runtime/Exceptions/ExceptionState.cs`) throws `CobolFatalException`; the guard's catch selects and applies the default | shared |
-| A nonfatal condition the run time detects | `ExceptionEngine.NonfatalIfEnabled` (10 callers) selects in place and returns, or throws `RaiseResumeSignal` | shared |
-| A condition an emitted site raises (a propagated condition, CALL, SEARCH, CONTINUE, messaging) | `EcEmitter.Select` (5 call sites found in `Lowering/Verbs`, lower bound) | shared function, per-statement call |
-| Where control goes after a nonfatal procedure | `ExceptionEngine.NonfatalOutcome`, with three inputs that arrive by three routes: the enum `AfterProcedure` (4 members, a column of the catalog, `EcInfo.After`), the run-time flag `NonfatalGoesOnChecking`, set by the guard when `EcStatementInfo.StatementName` is `"GENERATE"`, `"TERMINATE"` or `"VALIDATE"` (`EcEmitter.GoesOnAfterNonfatal`), and `DialectBehavior.NonfatalProcedureLeavesTheStatement` | one function; the statement's part is a list of names |
+| A nonfatal condition the run time detects | `ExceptionEngine.RaiseIfEnabled` (10 callers) selects in place and returns, or throws `RaiseResumeSignal` | shared |
+| A condition an emitted site raises (a propagated condition, CALL, SEARCH, CONTINUE, messaging) | `ConditionRaiseEmitter.Select` (5 call sites found in `Lowering/Verbs`, lower bound) | shared function, per-statement call |
+| Where control goes after a nonfatal procedure | `ExceptionEngine.NonfatalOutcome`, with three inputs that arrive by three routes: the enum `AfterProcedure` (4 members, a column of the catalog, `EcInfo.After`), the run-time flag `NonfatalGoesOnChecking`, set by the guard when `EcStatementInfo.StatementName` is `"GENERATE"`, `"TERMINATE"` or `"VALIDATE"` (`EcCheckingEmitter.GoesOnAfterNonfatal`), and `DialectBehavior.NonfatalProcedureLeavesTheStatement` | one function; the statement's part is a list of names |
 | The same for a successful input-output statement with a warning | `ExceptionEngine.HandledWarning`, from the generated `__IoCheckEc` (42 references in 9 lowering files) | a second path |
 | The same during the identification of an arithmetic statement | `ExceptionEngine.NonfatalOutcome`, by the flag `IdentificationEndsStatement`; `ObjectOutcomeOf` for an exception object; `OperandIdentificationPhase`; `ArgumentOutcomeOf` and `ArgumentObjectOutcomeOf` for a step of an argument of a function or an inline method invocation (`BoundStatement.ArgumentEvaluation`), known where the pickup is emitted; the count `ArgumentDepth` for EC-DATA-CONVERSION of a content an argument reads, kept by `ArgumentConditions` | the same function; the flag and the count are a fourth and a fifth route to it |
-| What goes on without the value | every raise site answers `DispatchResult.NoValue`; a statement's landing falls through to the next statement, and `ReportSectionEmitter.WithoutValue` leaves the placement, the PRESENT WHEN condition, the SUM addend or the CODE evaluation | one answer, decided where the value is asked for |
-| The NOT phrase after a handled condition | `ActivationContext.HandledNonfatals`, compared by `EcEmitter.NothingHandled`; asked through `ConditionalPhrase` (13 uses in 9 files) | shared helper, called by each verb emitter that has a NOT phrase |
+| What goes on without the value | every raise site answers `DispatchResult.NoValue`; a statement's landing falls through to the next statement, and `ReportClauseEmitter.WithoutValue` leaves the placement, the PRESENT WHEN condition, the SUM addend or the CODE evaluation | one answer, decided where the value is asked for |
+| The NOT phrase after a handled condition | `ActivationContext.HandledNonfatals`, compared by `EcCheckingEmitter.NothingHandled`; asked through `ConditionalPhrase` (13 uses in 9 files) | shared helper, called by each verb emitter that has a NOT phrase |
 | The SIZE ERROR phrase | `SizeErrorScope` (331 lines; 8 uses in 6 files) | the arithmetic family |
-| The I-O status before a handler | `EcEmitter.WithStatusStores`, `PendingStatusStores` (5 uses), `IoStatements.IoOperation` | shared for the statement kinds that function lists |
+| The I-O status before a handler | `EcCheckingEmitter.WithStatusStores`, `PendingStatusStores` (5 uses), `IoStatements.IoOperation` | shared for the statement kinds that function lists |
 | When an operand is identified | the binder stages evaluations ahead of the statement (`Hoist` 18 calls, `Stage` 7, `HoistCell` 6, in 19 files of `Compiler/Binding`), `StatementBinder.ImplicitStatement` (6 uses) splits a statement into one per operand, `BoundSequence` (7 creation sites), `BoundHoldValue`, `BoundIdentify`; lowering then decides again with `PlaceIdentification.SenderFirst` (about 25 call sites), `InCaptureFrame` (6) and `Declare` (5); the range check of a subscript is in the place access each verb emitter writes | **per statement, in three layers** |
 | Edition differences | about 94 `DialectBehavior` members; 3 are read in `Runtime/Exceptions`, 37 uses in 20 lowering files (not all about interruption) | flags |
 
@@ -148,7 +148,7 @@ The statement layer is 110 `Visit` methods in `StatementEmitter` over a closed `
 ### 3.2 What forces agreement today
 
 - The disposition after a nonfatal procedure is forced by construction for every raise that goes through
-  `NonfatalIfEnabled` or `EcEmitter.Select`: both call `NonfatalOutcome`.
+  `RaiseIfEnabled` or `ConditionRaiseEmitter.Select`: both call `NonfatalOutcome`.
 - The fatal default is forced by construction: `Select` is the one place it is written.
 - Fatality and the checking bit of each run-time raise are the condition's catalog row (`CheckedConditionTests`).
 - The NOT-phrase gate is forced by nothing but the conformance case that executes nine statements twice. A statement
@@ -377,7 +377,7 @@ private int NonfatalOutcome(int selected, ConditionCompletion condition)
 private bool Leaves => DialectBehaviors.IsActive(DialectBehavior.NonfatalProcedureLeavesTheStatement, Edition);
 ```
 
-Callers: `NonfatalIfEnabled` (the run time's raises) and `NonfatalOutcomeOf` (emitted raises, which pass
+Callers: `RaiseIfEnabled` (the run time's raises) and `NonfatalOutcomeOf` (emitted raises, which pass
 `ByStatement`), as today. Each throws `RaiseResumeSignal` or lets the landing transfer when the answer is not "goes on".
 
 What this merges and removes:
@@ -386,7 +386,7 @@ What this merges and removes:
   inside `NonfatalOutcome`, after the handled count.
 - `OperandIdentificationPhase` stays as the emitter of the phase mark, and writes `StatementPhase` instead of a flag of
   its own. `OperandIdentificationPhase.Operating` is the phase change.
-- `NonfatalGoesOnChecking` and `EcEmitter.GoesOnAfterNonfatal`'s list of names go; the guard writes
+- `NonfatalGoesOnChecking` and `EcCheckingEmitter.GoesOnAfterNonfatal`'s list of names go; the guard writes
   `StatementCompletion` from the profile.
 - `AfterProcedure` becomes the public `ConditionCompletion` column of the catalog.
 - An implicit change past the expected capacity goes on at 2014 (`pb8201_table_overflow_continues`), and at 2023 the
@@ -431,7 +431,7 @@ emitter for an interruption question.
 
 ### 7.6 Deleted
 
-`AfterProcedure` as a column of its own; `NonfatalGoesOnChecking`; `EcEmitter.GoesOnAfterNonfatal`;
+`AfterProcedure` as a column of its own; `NonfatalGoesOnChecking`; `EcCheckingEmitter.GoesOnAfterNonfatal`;
 `IdentificationEndsStatement`; the `is IArithmeticStatement` and
 statement-name tests in the guard; at S5 and S6, for each migrated family, its `PlaceIdentification.SenderFirst` calls,
 its binder `Hoist` calls for operands of declared slots, and `BoundStatement.OperandEvaluation`.

@@ -221,10 +221,9 @@ internal static class ReplacingMatcher
                     // pseudo-text-2", and identifier-2, literal-2 and word-2 in that of the leftmost word replaced
                     // (§1985:XII.2.4 GR9; REPLACE's pseudo-text-2 the same, §1985:XII.3.4 GR10): pseudo-text-2 is laid out
                     // where it was written.
-                    int writtenAt = sb.Length;
                     if (toIsPseudoText) sb.AppendLaidOut(introducedText, mapped.PointAt(matchStart));
                     else sb.Append(introduced.AsSpan(), mapped.PointAt(matchStart));
-                    screen.Write(writtenAt, sb.Length, operand, matchStart);
+                    screen.Write(sb.Length, operand, matchStart);
                     if (onDebuggingLine && fixedForm) ContinuedLiterals(literals, matchStart);
                     while (nextAlone < aloneLines.Count && aloneLines[nextAlone].Start < matchStart) nextAlone++;
                     bool keptLine = false;
@@ -274,7 +273,7 @@ internal static class ReplacingMatcher
                 var at = mapped.PointAt(words[w].Start);
                 string produced = leading ? string.Concat(to.Text.AsSpan(), word[part.Length..])
                     : string.Concat(word[..^part.Length], to.Text.AsSpan());
-                screen.Write(sb.Length, sb.Length + produced.Length, operand, words[w].Start);
+                screen.Write(sb.Length + produced.Length, operand, words[w].Start);
                 sb.Append(produced.AsSpan(), at);
                 copiedUpTo = words[w].End;
                 w++;

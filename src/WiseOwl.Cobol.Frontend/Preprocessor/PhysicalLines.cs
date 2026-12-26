@@ -123,8 +123,6 @@ public readonly record struct PhysicalLine(int Number, string Text, ColumnMap? C
 /// <summary>The lines of one file, in order — what EVERY reference-format consumer reads instead of the raw text.</summary>
 public sealed class PhysicalLineSet(PhysicalLine[] lines)
 {
-    public PhysicalLine this[int index] => lines[index];
-
     public ReadOnlySpan<PhysicalLine> Lines => lines;
 }
 

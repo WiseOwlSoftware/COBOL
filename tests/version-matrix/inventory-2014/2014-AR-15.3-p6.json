@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.3-p6",
  "rule-digest": "a131a3f2b5f7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AllArgsExpr",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Lowering/Emit/FunctionArgumentLists.cs#AllArgsExpr",
  "test-ref": "conformance:cases/15.58@2002-ORD-MAX-FUNCTION/2002-AR-15_58_2-1-legal; conformance:cases/15.3-Arguments/pb4162_table_all_argument_held_for_order; conformance:cases/15.3-Arguments/pb5209_all_subscript_reference_modified; conformance:cases/15.3-Arguments/pb62-all-subscript-mod",
  "notes": "§2014:15.3 p6. Arms: ALL expands every element (ORD-MAX = 4); one or more subscripts ALL (pb4162 SUM(G (ALL ALL))/(2 ALL)/(ALL 1) lines); qualified data-name (pb5209 TE OF TT (ALL)). ALL only where the argument may be repeated (pb62-all-subscript-mod, COBOL1645)."
 }

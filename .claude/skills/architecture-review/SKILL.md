@@ -43,7 +43,7 @@ scope. When the work proves the design wrong, the design is corrected in the sam
 Preprocessor (`WiseOwl.Cobol.Frontend/Preprocessor`) · lexer and grammar (`**/*.g4` and lexer actions) · parser drivers
 and the syntax tree · data binding (`DataBinder*`) · procedure binding (`Binding/Procedure`) · reference resolution
 (`ReferenceResolver`) · validation and edition gating (`Validation`, `VersionConformancePass`) · lowering and the bound
-tree (`BoundTree`) · Roslyn code generation (`CodeGen`) · OO (`Oo`, `InvokeBinder` and the binders beside it, `OoEmitter`) · runtime values and
+tree (`BoundTree`) · Roslyn code generation (`CodeGen`) · OO (`Oo`, `InvokeBinder` and the binders beside it, `ClassUnitEmitter`, `InvokeEmitter`) · runtime values and
 numerics · runtime I/O · runtime control and exceptions (`ExceptionState`) · editions and diagnostics
 (`WiseOwl.Cobol.Editions`, `DiagnosticCatalog`) · CLI · tests, scripts and CI (layout and duplication only).
 

@@ -30,7 +30,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// </list>
 /// A GLOBAL screen record named in a contained program is the engine of the program that declares it (<c>ScreenScope.Depth</c>, §2023:13.18.27.4 GR2).
 /// </summary>
-internal sealed class ScreenStatementEmitter(EmitContext ctx, NumericRenderer num, NumericStoreEmitter numericStore, EcEmitter ec, EcState ecState, IStatementSink statements)
+internal sealed class ScreenStatementEmitter(EmitContext ctx, NumericRenderer num, NumericStoreEmitter numericStore, ConditionRaiseEmitter raises, CheckingScopeEmitter scopes, EcState ecState, IStatementSink statements)
 {
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Long = new(Primitive.Int64);
@@ -91,12 +91,12 @@ internal sealed class ScreenStatementEmitter(EmitContext ctx, NumericRenderer nu
             { } item => NumericRenderer.HostInt64Node(num.AsNum(new BoundFieldOperand(item), ReceiverContext.None)),
         };
         var accept = b.Call(RuntimeRefs.CobolScreen.Accept, Engine(n.Record), b.Constant(Int, n.Item.Index), At(n.Line), At(n.Column), locator);
-        if (ecState.Active && ec.EnabledHere(SizeTruncation))
+        if (ecState.Active && ecState.Checks(SizeTruncation))
         {
             // GR22 a and b: the COMPUTE of a numeric field's transfer runs in the record's store, which is compiled outside every statement, as part of this statement;
             // the statement's EC-SIZE enablement reaches it at run time (§2023:14.7.5)
             body.Add(b.LocalDecl(outcome, b.Constant(RuntimeRefs.Types.ScreenOutcome, null)));
-            body.AddRange(ec.SizeCheckingScope(() => [b.Do(b.Store(b.LocalAt(outcome), accept))]));
+            body.AddRange(scopes.SizeCheckingScope(() => [b.Do(b.Store(b.LocalAt(outcome), accept))]));
         }
         else
             body.Add(b.LocalDecl(outcome, accept));
@@ -137,7 +137,7 @@ internal sealed class ScreenStatementEmitter(EmitContext ctx, NumericRenderer nu
         IReadOnlyList<BoundStatement>? onException, IReadOnlyList<BoundStatement>? notOnException)
     {
         var result = ImmutableArray.CreateBuilder<EmitStmt>();
-        var enabled = ecState.Active ? conditions.Where(condition => ec.EnabledHere(condition.Ec)).ToImmutableArray() : [];
+        var enabled = ecState.Active ? conditions.Where(condition => ecState.Checks(condition.Ec)).ToImmutableArray() : [];
         var enabledType = RuntimeRefs.ScreenStatement.Raised.ParameterTypes[1];
         EmitExpr Read() => b.Load(b.LocalAt(outcome));
         EmitExpr Mask(IEnumerable<(string Ec, ScreenConditions Flag)> names) =>
@@ -154,8 +154,8 @@ internal sealed class ScreenStatementEmitter(EmitContext ctx, NumericRenderer nu
         var raised = b.NewLocal(ctx.Names.Next(NameStems.ScreenOutcome), Int);
         result.Add(b.LocalDecl(raised, b.Call(RuntimeRefs.ScreenStatement.Raised, null, Read(), Mask(enabled))));
         var sections = enabled.Select(condition => b.Section([(int)condition.Flag], b.Block(onException is null || condition.Ec == SizeTruncation
-            ? ec.RaiseCondition(condition.Ec, Why(condition.Flag))
-            : ec.EmitConditionSet(condition.Ec, Why(condition.Flag))))).ToImmutableArray();
+            ? raises.RaiseCondition(condition.Ec, Why(condition.Flag))
+            : raises.EmitConditionSet(condition.Ec, Why(condition.Flag))))).ToImmutableArray();
         result.Add(b.Switch(b.Load(b.LocalAt(raised)), sections));
         if (!enabled.Any(static condition => condition.Ec == SizeTruncation))
         {

@@ -609,7 +609,7 @@ public sealed class LogicalLineBuilderTests
     {
         string src = "000100 PROCEDURE DIVISION.\n       >>SOURCE FORMAT FREE\nDISPLAY \"A\".\n>>SOURCE FORMAT FIXED\n000200 REMARKS.\n"
                    + "000300     DISPLAY \"B\".\n";
-        var m = LogicalLineConverter.NormalizeToFreeFormMapped(src, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", InitialReferenceFormat.Fixed);
+        var m = FreeFormText.Mapped(src, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", InitialReferenceFormat.Fixed);
         string[] lines = m.Text.Split('\n');
         Assert.Equal("REMARKS.", lines[4]);              // a procedure paragraph: kept as written, with its body
         Assert.Equal("DISPLAY \"B\".", lines[5].Trim());
@@ -622,8 +622,8 @@ public sealed class LogicalLineBuilderTests
         var bag = new DiagnosticBag();
         var gates = new ReferenceFormatDiagnostics(2023, false, bag);
         string hyphen = "000100     MOVE 1 TO X\n000200-    .\n";
-        LogicalLineConverter.NormalizeToFreeFormMapped(hyphen, gates, "main.cob", InitialReferenceFormat.Fixed);
-        LogicalLineConverter.NormalizeToFreeFormMapped(hyphen + "000300     MOVE A TO X*> c\n", gates, "book.cpy",
+        FreeFormText.Mapped(hyphen, gates, "main.cob", InitialReferenceFormat.Fixed);
+        FreeFormText.Mapped(hyphen + "000300     MOVE A TO X*> c\n", gates, "book.cpy",
             InitialReferenceFormat.Fixed);
         Assert.Single(bag.Diagnostics, d => d.Code == "COBOL0903");           // the first use, in the main source
         var unseparated = Assert.Single(bag.Diagnostics, d => d.Code == "COBOL2495");

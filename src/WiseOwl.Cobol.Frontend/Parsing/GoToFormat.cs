@@ -69,7 +69,7 @@ public static class GoToFormats
             + " and no DEPENDING "
             + $"phrase ({Brackets(edition)} — a bracket admits its element once, and only a bracketed portion may be omitted), and Format 2 prints "
             + "'{ procedure-name-1 } … DEPENDING ON identifier-1' with DEPENDING underlined"
-            + $" ({edition.Cite("§1985:IV.2.1.2", "§2023:5.2.2", y2002: "§2002:5.1.1", y2014: "§2014:5.2.1")}).",
+            + $" ({edition.KeywordRule}).",
         (0, true) => $"A GO TO statement with a DEPENDING phrase is {Section(edition)} Format 2, which prints "
             + "'{ procedure-name-1 } …' ahead of it: one alternative of a brace group shall be explicitly "
             + $"specified ({edition.Cite("§1985:IV.2.1.4", "§2023:5.2.6.3", y2002: "§2002:5.1.5.2", y2014: "§2014:5.2.5.2")}), so at least one procedure-name is required.",

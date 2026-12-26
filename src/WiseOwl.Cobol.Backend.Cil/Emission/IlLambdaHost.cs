@@ -173,10 +173,10 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
         var signature = new IlMethodSignature(true, refs.Type(new PrimitiveType(Primitive.Void)), []);
         IlMethodDef constructor = environment.DefineMethod(ConstructorDecl.MetadataName,
             MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName, signature, []);
-        constructor.Body = IlBodyEmitter.Print(refs, this, document, false, [], new PrimitiveType(Primitive.Void), new Block([]), signature, printer =>
+        constructor.Body = IlBodyEmitter.Print(refs, this, document, false, [], new PrimitiveType(Primitive.Void), new Block([]), signature, (il, _) =>
         {
-            printer.Builder.EmitArgument(IlOp.Ldarg, 0);
-            printer.Builder.Emit(IlOp.Call, refs.Imports.Method(RuntimeMembers.Object.New));
+            il.EmitArgument(IlOp.Ldarg, 0);
+            il.Emit(IlOp.Call, refs.Imports.Method(RuntimeMembers.Object.New));
         });
         return constructor;
     }

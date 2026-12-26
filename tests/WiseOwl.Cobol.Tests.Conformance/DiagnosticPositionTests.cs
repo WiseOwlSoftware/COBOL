@@ -656,13 +656,13 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("t7.cob", Head
             + "           >>DEFINE\n"                           // line 6: the directive's indicator in column 12
             + "       PROCEDURE DIVISION.\n"
-            + "           COPY \"no-such-member.cpy\".\n"       // line 8: COPY in column 12
+            + "           COPY \"no-such-member.cpy\".\n"       // line 8: the literal that names the text in column 17
             + "           REPLACE \"LIT\" BY ==X==.\n"          // line 9: the literal operand in column 20
             + "           STOP RUN.\n");
         var (ok, lines) = Compile("t7.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
         Assert.Contains(lines, d => d.ToString().Contains("t7.cob(6,12): error COBOL2651"));
-        Assert.Contains(lines, d => d.ToString().Contains("t7.cob(8,12): error COBOL3620"));
+        Assert.Contains(lines, d => d.ToString().Contains("t7.cob(8,17): error COBOL3620"));
         Assert.Contains(lines, d => d.ToString().Contains("t7.cob(9,20): error COBOL1641"));
         // >>SOURCE FORMAT is read by the reference-format stage, not the directive stage: a report about a word of the operand
         // stands at that word there too
@@ -670,6 +670,100 @@ public sealed class DiagnosticPositionTests : IDisposable
         (ok, lines) = Compile("s7.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
         Assert.Contains(lines, d => d.ToString().Contains("s7.cob(6,28): error COBOL1911"));
+    }
+
+    [Fact] // a report about the library text of a COPY statement stands at the text-name, one about the REPLACING phrase at the phrase
+    public void CopyDiagnostics_NameTheWordTheyAreAbout()
+    {
+        Write("PLAIN.cpy", "           CONTINUE.\n");
+        Write("NESTS.cpy", "           COPY\n             PLAIN.\n");
+        Write("LOOPS.cpy", "           COPY\n             LOOPS.\n");
+        Write("REPLS.cpy", "           COPY PLAIN\n             REPLACING ==A== BY ==B==.\n");
+        string head = Head + "       PROCEDURE DIVISION.\n       P1.\n";                 // the COPY statement begins line 8
+        IEnumerable<string> Report(string statement, int edition)
+        {
+            Write("c.cob", head + statement + "           STOP RUN.\n");
+            var (ok, lines) = Compile("c.cob", edition, format: InitialReferenceFormat.Fixed);
+            Assert.False(ok);
+            return [.. lines.Select(d => d.ToString())];
+        }
+
+        Assert.Contains(Report("           COPY\n             NOSUCH.\n", 2023), d => d.Contains("c.cob(9,14): error COBOL3620"));
+        Assert.Contains(Report("           COPY\n             \"NOSUCH\" OF LIB.\n", 2002), d => d.Contains("c.cob(9,14): error COBOL3620"));
+        Assert.Contains(Report("           COPY LOOPS.\n", 2023), d => d.Contains("LOOPS.cpy(2,14): error COBOL3621"));
+        // §1985:XII.2.4 GR12: library text holds no COPY statement
+        Assert.Contains(Report("           COPY\n             NESTS.\n", 85), d => d.Contains("c.cob(9,14): error COBOL0900"));
+        // §2023:7.2.3.4 GR10, GR12: a REPLACING phrase and a nested COPY exclude each other
+        Assert.Contains(Report("           COPY NESTS\n             REPLACING ==A== BY ==B==.\n", 2023), d => d.Contains("c.cob(9,14): error COBOL1640"));
+        Assert.Contains(Report("           COPY REPLS.\n", 2023), d => d.Contains("REPLS.cpy(2,14): error COBOL1640"));
+    }
+
+    /// <summary>A text-name or library-name that is a reserved word (§1985:IV.4.2.2.1 SR1; §2002:8.3.1.1 SR1; §2023:8.3.2.4.1) is refused
+    /// where the word is written, once per word: a COPY statement leaves its words out of the resultant text, so their place is the
+    /// preprocessor's record of them. The statement begins on line 8.</summary>
+    [Theory]
+    [InlineData("           COPY MOVE.\n", "c.cob(8,17)")]
+    [InlineData("           COPY\n             MOVE.\n", "c.cob(9,14)")]
+    [InlineData("           COPY PLAIN OF ADD.\n", "c.cob(8,26)")]
+    [InlineData("           COPY PLAIN\n             IN\n               ADD.\n", "c.cob(10,16)")]
+    [InlineData("           COPY\n             MOVE. COPY MOVE.\n           COPY MOVE.\n", "c.cob(9,14)")]          // the second use of a word is not reported
+    [InlineData("           COPY MOVE OF ADD.\n", "c.cob(8,17)", "c.cob(8,25)")]
+    [InlineData("           COPY\n             PLAIN OF ADD. COPY MOVE.\n", "c.cob(9,23)", "c.cob(9,33)")]
+    public void AReservedCopyName_IsReportedAtTheWord(string statement, params string[] places)
+    {
+        WriteReservedLibrary();
+        Write("c.cob", Head + "       PROCEDURE DIVISION.\n       P1.\n" + statement + "           STOP RUN.\n");
+        foreach (int edition in new[] { 85, 2002, 2014, 2023 })
+        {
+            // §1985:XII.2.3 SR1: a second library is available, so at COBOL-85 a text-name without its library is refused first
+            if (edition == 85 && System.Text.RegularExpressions.Regex.IsMatch(statement, @"MOVE\.")) continue;
+            AssertReservedAt("c.cob", edition, InitialReferenceFormat.Fixed, places);
+        }
+    }
+
+    [Fact] // the word of a COPY statement written inside library text is a word of the library file
+    public void AReservedCopyNameInsideLibraryText_NamesTheLibraryFile()
+    {
+        WriteReservedLibrary();
+        Write("OUTER.cpy", "           CONTINUE.\n           COPY\n             MOVE.\n           COPY PLAIN OF\n             ADD.\n");
+        Write("c.cob", Head + "       PROCEDURE DIVISION.\n       P1.\n           COPY OUTER.\n           STOP RUN.\n");
+        AssertReservedAt("c.cob", 2023, InitialReferenceFormat.Fixed, "OUTER.cpy(3,14)", "OUTER.cpy(5,14)");
+        AssertReservedAt("c.cob", 2002, InitialReferenceFormat.Fixed, "OUTER.cpy(3,14)", "OUTER.cpy(5,14)");
+    }
+
+    [Fact]
+    public void AReservedCopyNameInFreeForm_IsReportedAtTheWord()
+    {
+        WriteReservedLibrary();
+        Write("c.cob", "IDENTIFICATION DIVISION.\nPROGRAM-ID. PB9762.\nPROCEDURE DIVISION.\nP1.\n  COPY\n MOVE\n  . COPY PLAIN IN ADD.\n  STOP RUN.\n");
+        AssertReservedAt("c.cob", 2023, InitialReferenceFormat.Free, "c.cob(6,2)", "c.cob(7,19)");
+    }
+
+    [Fact] // §1985:IV.4.2.2.1.1: one word is not both a text-name and a library-name; the second of the two is the one refused
+    public void ATextNameThatIsTheLibraryName_IsReportedAtTheLibraryName()
+    {
+        Directory.CreateDirectory(Path.Combine(_dir, "PLAIN"));
+        Write("PLAIN/PLAIN.cpy", "           CONTINUE.\n");
+        Write("c.cob", Head + "       PROCEDURE DIVISION.\n       P1.\n           COPY PLAIN\n             OF PLAIN.\n           STOP RUN.\n");
+        var (_, lines) = Compile("c.cob", 85, format: InitialReferenceFormat.Fixed);
+        Assert.Contains("c.cob(9,17): error COBOL2692", Assert.Single(lines, d => d.ToString().Contains("COBOL2692")).ToString());
+    }
+
+    /// <summary>The library texts MOVE and PLAIN, and the library ADD that holds both.</summary>
+    private void WriteReservedLibrary()
+    {
+        Directory.CreateDirectory(Path.Combine(_dir, "ADD"));
+        foreach (string name in new[] { "MOVE.cpy", "PLAIN.cpy", "ADD/MOVE.cpy", "ADD/PLAIN.cpy" }) Write(name, "           CONTINUE.\n");
+    }
+
+    /// <summary>The COBOL0901 reports of <paramref name="file"/> at <paramref name="edition"/> stand at <paramref name="places"/>, and nowhere else.</summary>
+    private void AssertReservedAt(string file, int edition, InitialReferenceFormat format, params string[] places)
+    {
+        var (ok, lines) = Compile(file, edition, format: format);
+        Assert.False(ok);
+        var reports = lines.Select(d => d.ToString()).Where(d => d.Contains("COBOL0901")).ToList();
+        Assert.True(reports.Count == places.Length && places.All(p => reports.Any(r => r.Contains(p + ": error COBOL0901"))),
+            $"at {edition} expected {string.Join(", ", places)}, got:\n{string.Join('\n', lines)}");
     }
 
     [Fact] // the parse-tree conformance arm: an edition gate names the construct's position

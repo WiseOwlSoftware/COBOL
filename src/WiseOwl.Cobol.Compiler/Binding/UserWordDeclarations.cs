@@ -95,11 +95,11 @@ internal sealed class UserWordDeclarations(DataBinder data)
     /// disjoint sets". The preprocessor resolves them, so they reach no declaration of the tree; they are
     /// announced here, through the ONE funnel (<see cref="DeclareUserWord"/>), BEFORE any other declaration of the unit, so a
     /// data-name, an index-name, a paragraph-name or any other word spelled like one is the second declaration and is refused at
-    /// its own place (COBOL2692), and a text-name that is also a library-name at the COPY statement.</summary>
+    /// its own place (COBOL2692), and a text-name that is also a library-name at the second of the two words.</summary>
     internal void DeclareCopyWords()
     {
-        foreach (var (word, kind, line) in data.CopyWords)
-            using (data.Edition.At(line, 0)) DeclareUserWord(word, kind);
+        foreach (var (word, kind, at) in data.CopyWords)
+            using (data.Edition.At(at)) DeclareUserWord(word, kind);
     }
 
     /// <summary>⛔ §2023:8.3.2.2: "<i>Within a source element, a given user-defined word may be used as only one type of

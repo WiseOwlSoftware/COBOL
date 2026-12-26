@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.23.3-9",
  "rule-digest": "6eb623a789ab",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitMerge; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitInputClose",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitMerge; src/WiseOwl.Cobol.Lowering/Verbs/SortTransferEmitter.cs#EmitInputClose",
  "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_sort_merge_procedure_ends_at_last_paragraph; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_sort_merge_called_program",
  "notes": "§2002:14.8.23.3 GR9 \"If an output procedure is specified, control passes to it during execution of the MERGE statement. ...\" Observed at 2002: the output procedure, a THRU range, got the records by RETURN and control then went to the statement after MERGE. Link right: GR-14.9.24.4-9 has the same words and effect.",
  "next": {

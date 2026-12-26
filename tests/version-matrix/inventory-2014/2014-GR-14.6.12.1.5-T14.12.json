@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.6.12.1.5-T14.12",
  "rule-digest": "9417b2551095",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Lowering/EcCheckingEmitter.cs#Gates",
  "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_10-2",
  "notes": "§2014:14.6.12.1.5 Table 14. EC-BOUND-SUBSCRIPT. Raised (CAUGHT); Fatal: NOT REACHED is not printed."
 }

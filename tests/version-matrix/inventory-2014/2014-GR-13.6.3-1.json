@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.6.3-1",
  "rule-digest": "bad9772ae056",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData; src/WiseOwl.Cobol.Model/Binding/Model/ForestSlice.cs#LocalStorageRoots; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#ActivationPointerSeeds; src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#EmitCallMethod",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/ObjectCellEmitter.cs#ActivationPointerSeeds; src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#EmitCallMethod; src/WiseOwl.Cobol.Model/Binding/Model/ForestSlice.cs#LocalStorageRoots",
  "test-ref": "conformance:cases/13.5-Working-storage-section/recursive_ws; conformance:cases/13.6-Local-storage-section/w67q_pb1132_ls_activation_reseed; conformance:cases/13.5@2002-LOCAL-STORAGE-SECTION/g2-ls-value-every-activation",
  "notes": "§2014:13.6.3 GR1. Automatic data: a separate copy per recursive activation (recursive_ws R2 LS=7 after the inner call), pointers and based items fresh per call (w67q), function and method (g2)."
 }

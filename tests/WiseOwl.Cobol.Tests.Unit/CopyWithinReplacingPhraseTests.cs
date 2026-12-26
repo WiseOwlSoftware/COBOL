@@ -31,7 +31,7 @@ public sealed class CopyWithinReplacingPhraseTests : IDisposable
     {
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([_dir], bag, dialectLevel: edition, permissive: permissive);
-        string text = TextManipulationDriver.ProcessWithCopy(source, copy,
+        string text = ManipulatedText.Of(source, copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: edition);
         return (text, bag);
     }

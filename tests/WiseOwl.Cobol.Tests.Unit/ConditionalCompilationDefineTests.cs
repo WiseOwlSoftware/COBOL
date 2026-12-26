@@ -18,8 +18,8 @@ public sealed class ConditionalCompilationDefineTests
     {
         var bag = new DiagnosticBag();
         string outp = edition is { } level
-            ? TextManipulationDriver.Process(src, diagnostics: bag, sourcePath: "t.cob", dialectLevel: level)
-            : TextManipulationDriver.Process(src, diagnostics: bag, sourcePath: "t.cob");
+            ? ManipulatedText.Of(src, diagnostics: bag, sourcePath: "t.cob", dialectLevel: level)
+            : ManipulatedText.Of(src, diagnostics: bag, sourcePath: "t.cob");
         return (outp, bag);
     }
 
@@ -177,7 +177,7 @@ public sealed class ConditionalCompilationDefineTests
         try
         {
             var bag = new DiagnosticBag();
-            string text = TextManipulationDriver.Process(
+            string text = ManipulatedText.Of(
                 $">>DEFINE {name} AS PARAMETER\n>>IF {name} > 0\nPOSITIVE\n>>END-IF\n>>IF {name} = {digits}\nEQUAL\n>>END-IF\n>>DEFINE {name} AS {digits}\n",
                 diagnostics: bag, sourcePath: "t.cob", dialectLevel: edition);
             Assert.False(bag.HasErrors, string.Join("\n", bag.Diagnostics));

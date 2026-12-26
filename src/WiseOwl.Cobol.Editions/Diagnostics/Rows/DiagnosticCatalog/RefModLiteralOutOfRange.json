@@ -25,11 +25,6 @@
   ],
   "arms": [
     {
-      "name": "ControlOperand",
-      "template": "RD '{0}': CONTROL operand '{1}': {2}",
-      "citations": []
-    },
-    {
       "name": "LeftmostPositionNotPositionPositionItem",
       "template": "{0}: leftmost-position {1} is not a position of the {2}-position item ({rule0})",
       "citations": [

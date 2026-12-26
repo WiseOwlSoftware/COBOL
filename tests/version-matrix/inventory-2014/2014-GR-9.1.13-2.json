@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-9.1.13-2",
  "rule-digest": "8b49aad0d94f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc",
  "test-ref": "conformance:cases/9.1@2014-Files/2014-GR-9_1_13-2; conformance:cases/9.1.14-Invalid-key-condition/l1_delete_invalid_key_transfer; conformance:cases/9.1@2002-Files/2002-GR-9_1_13-2-2",
  "notes": "§2014:9.1.13 GR2. The USE file procedure is not run and control goes to the INVALID KEY imperative: l1_delete_invalid_key_transfer (INV=23, no D= line). The EC USE procedure is not run and NOT INVALID KEY is ignored: 2002-GR-9_1_13-2-2 (W2). An explicit transfer inside the imperative (PERFORM, GO TO): the placed program."
 }

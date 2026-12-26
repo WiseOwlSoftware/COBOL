@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <item><c>&gt;&gt;PROPAGATE</c> (ISO/IEC 1989:2023 §2023:7.3.21), folded at a source element's first line:
 /// §2023:7.3.21.4 GR1 enables automatic propagation for "functions, methods, and programs that follow in the compilation
 /// group", GR3 disables it the same way for OFF, and GR4 makes PROPAGATE OFF the group's default. What an enabled element
-/// DOES with it is the emitter's (<c>EcEmitter.EmitSelection</c>, §2023:14.6.13.1.3 GR6).</item>
+/// DOES with it is the emitter's (<c>ConditionRaiseEmitter.Select</c>, §2023:14.6.13.1.3 GR6).</item>
 /// <item><c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> (§2023:7.3.23), folded per reference-modification site to decide whether a
 /// zero-length result is ALLOWED there (§2023:8.4.3.3.4 GR5c); absent or OFF, a zero-length result raises
 /// EC-BOUND-REF-MOD (§2023:7.3.23.3 GR1). Its FLAG-14 option also asks <see cref="IsUnspecifiedAt"/>.</item>

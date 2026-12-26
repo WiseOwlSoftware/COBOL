@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.32.3-2",
  "rule-digest": "28e4d49638bd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitReturn",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs#EmitReturn",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.9.32.3-2",
  "notes": "CONFORMS on the undefined-in-rule derivation DRV-2014-GR-14.9.32.3-2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row declares the content of items outside the range of the current record undefined after RETURN, so every content conforms (§2014:14.9.32.3 GR2)."
 }

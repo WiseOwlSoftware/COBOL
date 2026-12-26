@@ -3,8 +3,8 @@
 > **STATUS: IMPLEMENTED.** Subsystem deep-dive for merging the conditional-compilation (CC) and
 > COPY text-manipulation stages so directives INSIDE copybooks are processed (ISO §2023:7.2.1). Design SSOT; the plan
 > (`REARCHITECTURE_PLAN.md` §0) points here. Keep current with the code. The merged
-> `TextManipulationDriver.ProcessWithCopy` driver is wired into `Frontend`; the legacy `Process`/COPY
-> paths are unchanged.
+> `TextManipulationDriver.Manipulate` driver is the one entry of the stage: conditional compilation always runs with the
+> copybook engine.
 
 ## §1 The defect
 
@@ -24,10 +24,9 @@ deliberately, so a main-source `>>IF` can gate a `COPY` statement. Consequence: 
 2. A **missing copybook in a false branch** must NOT error (today it works because CC blanks the false-branch
    COPY line before `CopyProcessor` runs). **This is why a simple order-swap (COPY-first) is unacceptable** —
    it would expand the false-branch COPY and raise a spurious COBOL3620.
-3. Byte-identity of the conditional-compilation-only entry point: `TextManipulationDriver.Process` (the
-   merged driver with no COPY processor) keeps its exact behavior, because the direct unit tests depend on it. The
-   COPY-only entry point `CopyProcessor.Process` and its string-only helpers are deleted: after the legacy compiler
-   went (P15 Cut 2) nothing called them.
+3. One entry point: `TextManipulationDriver.Manipulate`, over the mapped text and a `CopyProcessor`. There is no
+   conditional-compilation-only or COPY-only entry; the unit tests that need only the resultant text ask through their own
+   helper (`tests/WiseOwl.Cobol.Tests.Unit/TextStageEntries.cs`).
 4. The H3 line-count-preserving discipline: the five downstream directive-collection stages
    (TURN/PROPAGATE/REF-MOD/FLAG/COBOL-WORDS) run AFTER, on the final expanded text; the `linesBefore` baseline is
    captured after the merged driver. The merged driver itself changes line counts (COPY inserts lines) — it runs
@@ -48,7 +47,7 @@ realized lazily so false-path COPYs are never incorporated.
 
 ### §3.1 Shared state (`CcState`)
 
-Extracted from the current `TextManipulationDriver.Process` locals into a per-run object threaded
+A per-run object threaded
 through recursion: the `defines` map (DEFINE/OFF/OVERRIDE), the `>>IF`/`>>EVALUATE` frame `stack`, the
 `FlagState.Scan` (the frontend-inline FLAG options b/c), and the shared `CompileTimeExpressionEvaluator`. One
 `CcState` per compilation group; recursion into a copybook shares it (so a copybook DEFINE is visible to
@@ -368,12 +367,14 @@ Below COBOL-2002 a COPY statement's text-name and library-name are user-defined 
 user-defined words, except segment-numbers and level-numbers, can belong to one and only one of these disjoint sets"
 (§1985:IV.4.2.2.1.1); 2002 made them system-names (§2002:F.2 item 135), `EditionInfo.CopyNamesAreUserDefinedWords`. `CopyProcessor`
 alone resolves the statement, so `ResolveOneCopy` records each name written as a COBOL word (`CopyNameUse`, `CopyProcessor.CopyNames`;
-a literal form is no word), `FrontendResult.CopyNames` carries them to `EditionContext.CopyNames`, and `CopyNameCensus` (built by
+a literal form is no word) with the line of the statement and the place of the name itself, `FrontendResult.CopyNames` carries them to `EditionContext.CopyNames`, and `CopyNameCensus` (built by
 `CompilationGroupBinder.Bind`) assigns each to the program unit it stands in (the unit whose first token is the last at or before the statement's
 resultant line, so a contained program's names are its own, §1985:IV.4.2.2.1.1 "excluding any contained program"). Each unit's binder
 announces them FIRST through `UserWordDeclarations.DeclareUserWord` (`DeclareCopyWords`, kinds `TextName` and `LibraryName`), so the one
 word-type funnel `CheckOneTypePerWord` refuses a data-name, index-name, paragraph-name, program-name, or the other COPY name spelled like
 one (COBOL2692) at the second declaration.
+The statement leaves its words out of the resultant text, so `EditionContext.CursorOf` makes the cursor of a name: the resultant line places the statement in its
+unit, and `DiagnosticCursor.Consumed` holds where the word is written, at which every diagnostic about it stands (COBOL2692 here, COBOL0901 in `CobolWordGate.CheckCopyNames`).
 
 ## §4 Wiring (greenfield only)
 

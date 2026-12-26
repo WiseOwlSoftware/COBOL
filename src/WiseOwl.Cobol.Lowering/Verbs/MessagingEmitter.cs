@@ -23,11 +23,11 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// move is (§2023:14.9.25.4). data-name-2 takes the length through the ordinary numeric store (<see cref="NumericStoreEmitter.StoreArith"/>) and data-name-1 takes the tag.</item>
 /// <item>⛔ THE EXCEPTION CONDITION IS THE RUNTIME'S, THE SELECTION THE SITE'S. <c>AsyncMessaging</c> sets the condition to exist when the statement's own
 /// <see cref="IProfiledStatement.CheckingProfile"/> enables it; the site then takes the §2023:14.6.13.1.3 / §2023:14.6.13.1.4 path over the raised name
-/// (<see cref="EcEmitter.EmitSelection"/>, the shape of the GOBACK … RAISING pickup, whose name is also chosen at run time) unless the statement's ON EXCEPTION
+/// (<see cref="ConditionRaiseEmitter.Select"/>, the shape of the GOBACK … RAISING pickup, whose name is also chosen at run time) unless the statement's ON EXCEPTION
 /// phrase takes it (§2023:14.6.13.1.3 GR1 and §2023:14.6.13.1.4 GR1). Whether the statement is successful, and so which phrase runs, never depends on checking (D-MCS-CHECK, Q8).</item>
 /// </list>
 /// </summary>
-internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, EcEmitter ec,
+internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, ConditionRaiseEmitter raises,
     SequentialIoEmitter seqIo, NumericStoreEmitter numericStore, IStatementSink statements)
 {
     private static readonly PrimitiveType Str = new(Primitive.String);
@@ -160,7 +160,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
             if (onException is null)
             {
                 EmitExpr Name() => b.Load(b.LocalAt(name));
-                body.AddRange(ec.Select(Name, () => ec.FatalTermination(Name, () => b.Coalesce(Read(b, RuntimeRefs.MessageOutcome.get_Detail, m),
+                body.AddRange(raises.Select(Name, () => raises.FatalTermination(Name, () => b.Coalesce(Read(b, RuntimeRefs.MessageOutcome.get_Detail, m),
                         b.Concat(Name(), b.Constant(Str, " was set to exist by a message control statement and not resumed (ISO §2023:14.6.13.1.3 GR5/GR7)")))),
                     out _, fatal: () => Read(b, RuntimeRefs.MessageOutcome.get_RaisedFatal, m)));
             }

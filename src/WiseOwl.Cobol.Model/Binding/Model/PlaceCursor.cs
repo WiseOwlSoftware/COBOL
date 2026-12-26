@@ -18,16 +18,25 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// law is gone).</para></summary>
 internal closed record PlaceCursor(DataItem Item)
 {
+    /// <summary>Where the group the cursor was built over is written; every place reached from it stands there (<see cref="WrittenPositions"/>).</summary>
+    public WrittenAt WrittenAt { get; init; }
+
     /// <summary>The cursor at <paramref name="child"/>, an immediate subordinate of <see cref="Item"/>, or null for
     /// a storage form this cursor cannot reach.</summary>
-    public abstract PlaceCursor? Child(DataItem child);
+    public PlaceCursor? Child(DataItem child) => Step(child) is { } next ? next with { WrittenAt = WrittenAt } : null;
+
+    /// <summary><see cref="Child"/> in the cursor's own storage form.</summary>
+    protected abstract PlaceCursor? Step(DataItem child);
 
     /// <summary>The cursor at one occurrence of <see cref="Item"/> (an OCCURS table), <paramref name="oneBasedIndex"/>
     /// being the typed occurrence number — a loop variable or an integer literal.</summary>
     public abstract PlaceCursor Indexed(Position oneBasedIndex);
 
     /// <summary>The <see cref="Place"/> the cursor denotes.</summary>
-    public abstract Place ToPlace();
+    public Place ToPlace() => Reached() with { WrittenAt = WrittenAt };
+
+    /// <summary><see cref="ToPlace"/> in the cursor's own storage form.</summary>
+    protected abstract Place Reached();
 
     /// <summary>The cursor's STRUCTURAL access path, or null for a storage form that has none — the Tier-B
     /// window cursor, whose members are character windows over one character area. It is what a
@@ -42,7 +51,7 @@ internal closed record PlaceCursor(DataItem Item)
     /// <c>CobolDynTable</c> on its <see cref="StoragePath"/>, or, in a cell-backed area, the occurrence's element cell
     /// (<see cref="ViewCursor"/>). Null when the position has no table path.</summary>
     public virtual PlaceCursor? DynamicElement(Position oneBasedIndex) =>
-        StoragePath is { } table ? new DynElementCursor(table.Add(new DynTableSegment(oneBasedIndex, Item)), Item) : null;
+        StoragePath is { } table ? new DynElementCursor(table.Add(new DynTableSegment(oneBasedIndex, Item)), Item) { WrittenAt = WrittenAt } : null;
 
     /// <summary>⛔ THE ONE READER OF THE OCCURRENCE NUMBERS A RESOLVED PLACE'S OWN REFERENCE PINS, outermost table first (ISO §2023:13.18.63.3 SR20: "one
     /// subscript … for each OCCURS clause for the subject of the entry or superordinate to that entry, specified in the same order as a subscripted
@@ -80,13 +89,13 @@ internal closed record PlaceCursor(DataItem Item)
     /// ⛔ THE SWITCH IS OVER THE STORAGE FORM, SO IT ASKS <see cref="Place.Undecorated"/>: an
     /// <c>OdoGroupPlace</c> answers §2023:13.18.38.4 GR8 about the group's EXTENT and a bit/national group's image
     /// view about how it is READ as one item — neither changes where its members live.</summary>
-    public static PlaceCursor? Over(Place place) => place.Undecorated switch
+    public static PlaceCursor? Over(Place place) => place.Undecorated.PlacedAs(place) switch
     {
-        MemberPlace mp => new MemberCursor(mp.Path, mp.MemberItem),
+        MemberPlace mp => new MemberCursor(mp.Path, mp.MemberItem) { WrittenAt = mp.WrittenAt },
         // The scope's cell path rides along so a pointer-class member inside the class reaches the area's managed
         // slots and a variable-length component its slot.
         RedefViewPlace rv => ViewCursor.Over(rv),
-        DynTablePlace dp => new DynElementCursor(dp.Path, dp.Item),
+        DynTablePlace dp => new DynElementCursor(dp.Path, dp.Item) { WrittenAt = dp.WrittenAt },
         _ => null,
     };
 }
@@ -99,7 +108,7 @@ internal closed record PlaceCursor(DataItem Item)
 internal sealed record MemberCursor(AccessPath Path, DataItem Item) : PlaceCursor(Item)
 {
     /// <inheritdoc/>
-    public override PlaceCursor? Child(DataItem child) => ViewCursor.Entering(Path, child)
+    protected override PlaceCursor? Step(DataItem child) => ViewCursor.Entering(Path, child)
         ?? (child.IsPlainMember ? new MemberCursor(Path.Add(new MemberSegment(child)), child) : (PlaceCursor?)null);
 
     /// <inheritdoc/>
@@ -107,7 +116,7 @@ internal sealed record MemberCursor(AccessPath Path, DataItem Item) : PlaceCurso
         this with { Path = Path.Add(new FixedTableSegment(oneBasedIndex, Item)) };
 
     /// <inheritdoc/>
-    public override Place ToPlace() => new MemberPlace(Path, Item);
+    protected override Place Reached() => new MemberPlace(Path, Item);
 
     /// <inheritdoc/>
     public override AccessPath? StoragePath => Path;
@@ -121,7 +130,7 @@ internal sealed record MemberCursor(AccessPath Path, DataItem Item) : PlaceCurso
 internal sealed record DynElementCursor(AccessPath Path, DataItem Item) : PlaceCursor(Item)
 {
     /// <inheritdoc/>
-    public override PlaceCursor? Child(DataItem child) => ViewCursor.Entering(Path, child)
+    protected override PlaceCursor? Step(DataItem child) => ViewCursor.Entering(Path, child)
         ?? (child.Class is null ? new DynElementCursor(Path.Add(new MemberSegment(child)), child) : (PlaceCursor?)null);
 
     /// <inheritdoc/>
@@ -129,7 +138,7 @@ internal sealed record DynElementCursor(AccessPath Path, DataItem Item) : PlaceC
         this with { Path = Path.Add(new FixedTableSegment(oneBasedIndex, Item)) };
 
     /// <inheritdoc/>
-    public override Place ToPlace() => new DynTablePlace(Path, Item);
+    protected override Place Reached() => new DynTablePlace(Path, Item);
 
     /// <inheritdoc/>
     public override AccessPath? StoragePath => Path;
@@ -164,7 +173,7 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
             { Occurrences = rv.Occurrences };
         if (rv.DynOrdinal is { } o) scope = scope with { Entry = new OrdinalEntry(o, scope.StaticOrdinalOf(item)) };
         return new ViewCursor(rv.Offset, scope.StaticOffsetOf(item), item, scope)
-            { EntryBit = rv.Bit is null ? null : new BitEntry(rv.FirstBit, scope.StaticBitOffsetOf(item)) };
+            { WrittenAt = rv.WrittenAt, EntryBit = rv.Bit is null ? null : new BitEntry(rv.FirstBit, scope.StaticBitOffsetOf(item)) };
     }
 
     /// <summary>The cursor over <paramref name="child"/> of the structure at <paramref name="path"/> when it is an entry of a Tier-B REDEFINES class, whose one stored string
@@ -177,7 +186,7 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
             : null;
 
     /// <inheritdoc/>
-    public override PlaceCursor? Child(DataItem child) =>
+    protected override PlaceCursor? Step(DataItem child) =>
         ReferenceEquals(child.Class, Item.Class) ? this with { Item = child } : null;
 
     /// <summary>The cursor at one occurrence of <see cref="PlaceCursor.Item"/>, through THE ONE per-level step
@@ -215,7 +224,7 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
     }
 
     /// <inheritdoc/>
-    public override Place ToPlace()
+    protected override Place Reached()
     {
         int delta = Scope.StaticOffsetOf(Item) - BaseOffset;
         // ⛔ THROUGH THE ONE WINDOW BUILDER, which adds a bit member's static position (DataItem.ClassBitOffset) itself.

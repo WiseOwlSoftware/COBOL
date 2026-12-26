@@ -21,7 +21,7 @@
   specified in the rules for the PERFORM statement" - GR20; it is silent on WHEN OTHER, which GR18 supplies, and that silence is
   the one consideration the other way. This is not implementor latitude (CLAUDE.md rule 1's precedence never starts: the ISO
   text controls, through GR20). Realized in one place: `ControlFlowEmitter.EmitMatcherArms`
-  sends the WHEN OTHER arm through the same `__RunF3` return path (`EcEmitter.EmitRunF3`) as a named WHEN, so GR17, GR18 and GR19
+  sends the WHEN OTHER arm through the same `__RunF3` return path (`DeclarativeDispatchEmitter.EmitRunF3`) as a named WHEN, so GR17, GR18 and GR19
   cannot drift. Witnesses: `PerformFormat3BehaviorTests.WhenOther_NonfatalWithoutResume_ContinuesInPlace`,
   `WhenOther_NonfatalWithCommon_RunsCommonThenContinues`, `WhenOther_Fatal_ThenTerminates` and
   `conformance:cases/14.9.28-PERFORM/pb438_f3_when_other_nonfatal_resumes_in_place`; the test that stood for GR18 before wrote
