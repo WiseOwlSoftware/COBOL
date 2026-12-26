@@ -22,5 +22,5 @@
   {"test": "suite14-interface-order-table-clause", "test-digest": "61186e25441402c5", "shows": ["others"], "how": "read", "reader": "opus-screen-c"},
   {"test": "suite14-interface-switch-clause", "test-digest": "22026e14b01d33e5", "shows": ["switch"], "how": "read", "reader": "opus-screen-c"},
   {"test": "suite14-interface-symbolic-characters-clause", "test-digest": "a3121548847a8715", "shows": ["symbolic"], "how": "read", "reader": "opus-screen-c"},
-  {"test": "suite14_locale_clause_of_an_interface", "test-digest": "4ad98420327063df", "shows": ["permitted-locale"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "suite14_locale_clause_of_an_interface", "test-digest": "4ad98420327063df", "shows": ["permitted-locale"], "how": "read", "reader": "opus-screen-21"},
   {"test": "suite14_special_names_of_an_interface", "test-digest": "50f23d0657e46a6d", "shows": ["permitted"], "how": "read", "reader": "opus-screen-c"}]}
