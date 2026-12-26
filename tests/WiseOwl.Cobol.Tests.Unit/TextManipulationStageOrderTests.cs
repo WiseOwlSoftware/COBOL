@@ -74,7 +74,7 @@ public sealed class TextManipulationStageOrderTests : WiseOwlCobolTestBase
     {
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([TempDir], bag, dialectLevel: edition, permissive: false);
-        string result = TextManipulationDriver.ProcessWithCopy(text, copy,
+        string result = ManipulatedText.Of(text, copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: edition);
         return (result, bag);
     }

@@ -390,8 +390,6 @@ internal static class ReplacingOperandReader
     /// start (a <c>==&gt;&gt;PAGE==</c> written mid-line is a text-word, not a compiler directive line).</summary>
     internal readonly record struct Operand(MappedText Written, List<TextWord> Elements, int Start, bool IsPseudoText)
     {
-        public string Text => Written.Text;
-
         /// <summary>The text-words compared (§2023:7.2.3.4 GR9c / §2023:7.2.4.4 GR8c: no separator comma or semicolon and no
         /// compiler directive line — each is a single space).</summary>
         public List<TextWord> MatchWords => Elements.FindAll(e => !e.IsSpaceForMatching);

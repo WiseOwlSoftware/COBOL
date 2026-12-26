@@ -24,9 +24,6 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 /// </remarks>
 public sealed class FrontendDriver(FrontendOptions options)
 {
-    /// <summary>What this compilation asks of every stage.</summary>
-    public FrontendOptions Options => options;
-
     /// <summary>
     /// Preprocess and parse a COBOL source file. Returns the ONE immutable <see cref="FrontendResult"/> of the parse — its tree
     /// (<see langword="null"/> if a fatal syntax error was reported, collected into <paramref name="diagnostics"/>) and every

@@ -38,9 +38,6 @@ public sealed class WarningSuppression
         return new WarningSuppression(list);
     }
 
-    /// <summary>The names, in no order (the listing's options section and the drift tests read them).</summary>
-    public IReadOnlyCollection<string> Names => _names;
-
     /// <summary>Is <paramref name="diagnostic"/> a warning (or information) this suppression names?</summary>
     public bool Mutes(Diagnostic diagnostic) =>
         _names.Count != 0 && !diagnostic.IsError

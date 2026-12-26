@@ -126,6 +126,7 @@ The test populations:
 - `tests/external/`: the GnuCOBOL differential, run once per batch against the pinned GnuCOBOL 3.2 test corpus.
 
 `tests/WiseOwl.Cobol.Tests.TerminalDriver` is the process the Unit tests of the screen facility run in a pseudo-terminal.
+`tests/WiseOwl.Cobol.Tests.OptimizeAll` is the process in which the Unit tests have the .NET just-in-time compiler optimize every method of the compiler.
 Two more projects in the solution measure rather than test. `tests/WiseOwl.Cobol.ArchOracle` runs the architecture
 review's behavior-neutrality oracle outside xunit: `scripts/arch/capture_oracle.py` captures the C# and the diagnostics
 of every compile the file-driven suites perform (with `--parse`, their token streams and parse-tree shapes, the oracle

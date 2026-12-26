@@ -55,8 +55,6 @@ internal sealed class DirectiveDiagnostics(DiagnosticBag? bag, string? sourcePat
         return severity == DiagnosticSeverity.Error;
     }
 
-    /// <summary>The source file the directives are read from (the identity origin of unmapped text).</summary>
-    public string? SourcePath => sourcePath;
     /// <summary>Where the directive being processed is: its file, physical line and column.</summary>
     public SourceLocation At = new SourceOrigin(sourcePath ?? "", 1).ToLocation(0);
 

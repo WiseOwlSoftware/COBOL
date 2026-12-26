@@ -130,14 +130,6 @@ public sealed class GeneralFormat
     public static readonly GeneralFormat OptionsParagraph =
         new("§2023:11.9.2", ("§2002:11.8.1", "§2014:11.9.1"), "OPTIONS paragraph", "clause", "");
 
-    /// <summary>Every general format a table names, one per printed figure.</summary>
-    public static IReadOnlyList<GeneralFormat> All { get; } =
-    [
-        DataDescriptionEntry, ReportGroupDescriptionEntry, FileDescriptionEntry, SortMergeFileDescriptionEntry,
-        FileControlEntry, IoControlParagraph, SpecialNamesParagraph, SourceComputerParagraph, ObjectComputerParagraph,
-        RepositoryParagraph, ConfigurationSection, IdentificationDivision, OptionsParagraph,
-    ];
-
     /// <inheritdoc/>
     public override string ToString() => $"{Clause2023} ({Subject})";
 }

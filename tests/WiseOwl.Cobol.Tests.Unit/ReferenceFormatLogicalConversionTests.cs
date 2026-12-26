@@ -21,7 +21,7 @@ public sealed class ReferenceFormatLogicalConversionTests
         InitialReferenceFormat initial = InitialReferenceFormat.Fixed)
     {
         var bag = new DiagnosticBag();
-        return (LogicalLineConverter.NormalizeToFreeFormMapped(source, new ReferenceFormatDiagnostics(std, false, bag), "t.cob", initial), bag);
+        return (FreeFormText.Mapped(source, new ReferenceFormatDiagnostics(std, false, bag), "t.cob", initial), bag);
     }
 
     private static string[] Codes(DiagnosticBag bag) => bag.Diagnostics.Select(d => d.Code).ToArray();
@@ -274,7 +274,7 @@ public sealed class ReferenceFormatLogicalConversionTests
     {
         var bag = new DiagnosticBag();
         var gates = new ReferenceFormatDiagnostics(std, false, bag);
-        var m = LogicalLineConverter.NormalizeToFreeFormMapped(src, gates, "t.cob", InitialReferenceFormat.Fixed);
+        var m = FreeFormText.Mapped(src, gates, "t.cob", InitialReferenceFormat.Fixed);
         SurvivingFloatingComments.Note(m, gates);
         gates.ReportSurvivingFloatingComments(new HashSet<int>(), 0);
         Assert.Equal(expected, Codes(bag).Count(c => c == "COBOL0900"));
@@ -291,7 +291,7 @@ public sealed class ReferenceFormatLogicalConversionTests
     {
         var bag = new DiagnosticBag();
         var gates = new ReferenceFormatDiagnostics(85, false, bag);
-        var m = LogicalLineConverter.NormalizeToFreeFormMapped(src, gates, "t.cob", InitialReferenceFormat.Fixed);
+        var m = FreeFormText.Mapped(src, gates, "t.cob", InitialReferenceFormat.Fixed);
         SurvivingFloatingComments.Note(m, gates);
         gates.ReportSurvivingFloatingComments(new HashSet<int> { commentLine }, 0);
         Assert.Equal(introductions, Codes(bag).Count(c => c == "COBOL0900"));
