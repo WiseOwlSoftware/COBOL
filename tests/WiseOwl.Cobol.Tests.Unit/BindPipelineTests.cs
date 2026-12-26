@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
 using Xunit;
@@ -10,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// PHASE-05 Step 3 / PHASE-06 Step 3: the declared bind pipeline (<see cref="BindPipeline"/>) + its startup DAG
 /// assert (<see cref="BindPipeline.ValidateDag"/>). These pin the ordering CONTRACT — a monotone Requires/Produces
 /// chain over the per-unit resolve prefix (<see cref="BindPipeline.Build"/>) AND the whole-group middle-end tail
-/// (<see cref="BindPipeline.GroupTail"/>) — proving it ACCEPTS the canonical order and REJECTS a reordering that
+/// (<see cref="CompilationGroupBinder.GroupTail"/>) — proving it ACCEPTS the canonical order and REJECTS a reordering that
 /// reads a fact before its producing pass. The real pipeline running green across the whole conformance battery is
 /// the behavior-neutrality proof; here we pin the guard itself.
 /// </summary>
@@ -23,7 +24,7 @@ public sealed class BindPipelineTests
     [Fact]
     public void RealPipeline_FullChain_IsAMonotoneDag()
     {
-        IPassInfo[] chain = [.. BindPipeline.Build(program: null!), .. BindPipeline.GroupTail()];
+        IPassInfo[] chain = [.. BindPipeline.Build(program: null!), .. CompilationGroupBinder.GroupTail];
         BindPipeline.ValidateDag(chain);   // must not throw
         // The DAG runs all the way to the terminal phase, and the terminal pass IS the edition gate (P6 Step 4 /
         // exit criterion #6 — the VersionConformancePass is a NAMED pass, the manifest's last entry).
@@ -117,7 +118,7 @@ public sealed class BindPipelineTests
     [Fact]
     public void ValidateDag_GroupTailBeforeResolvePrefix_Throws()
     {
-        IPassInfo[] chain = [.. BindPipeline.GroupTail(), .. BindPipeline.Build(program: null!)];
+        IPassInfo[] chain = [.. CompilationGroupBinder.GroupTail, .. BindPipeline.Build(program: null!)];
         Assert.Throws<InvalidOperationException>(() => BindPipeline.ValidateDag(chain));
     }
 

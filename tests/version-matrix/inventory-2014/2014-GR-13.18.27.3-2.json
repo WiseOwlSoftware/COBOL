@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.27.3-2",
  "rule-digest": "e3f40d0c4abb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs#NearestDeclaring",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UnitDataBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs#NearestDeclaring",
  "test-ref": "conformance:cases/13.16.25@2002-GLOBAL-CLAUSE/2002-GR-13_16_25_3-2; conformance:cases/13.18.27-GLOBAL/SR-13_18_27_3-3; conformance:cases/13.18.27-GLOBAL/pb4556_local_storage_global",
  "notes": "§2014:13.18.27.3 GR2. Arms: directly contained and indirectly contained, 2002-GR-13_16_25_3-2 (INNER2 would not resolve G-ITEM and the third line WORLD would be lost); a file-name, SR-13_18_27_3-3."
 }

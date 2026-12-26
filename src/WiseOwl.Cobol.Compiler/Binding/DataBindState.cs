@@ -71,7 +71,7 @@ public sealed class DataBindState
     public ScreenSection.ScreenScope Screens { get; } = new();
 
     /// <summary>The highest <see cref="PassPhase"/> whose producing pass has COMPLETED on this unit's forest (the P6 Step-6
-    /// completion gate). Advanced by <c>DataBinder.BindResolve</c> (the per-unit prefix) and by <c>BinderDriver.Bind</c> (the
+    /// completion gate). Advanced by <c>DataBinder.BindResolve</c> (the per-unit prefix) and by <c>CompilationGroupBinder.Bind</c> (the
     /// group tail, which marks every binder of the group after each group pass); never regresses.</summary>
     internal PassPhase Watermark { get; private set; }
 

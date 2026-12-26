@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-11.10.3-4",
  "rule-digest": "cc081ffc7e8d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ResolveVisible",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProgramIdParagraphBinder.cs#Bind; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ResolveVisible",
  "test-ref": "conformance:cases/11.10@2014-PROGRAM-ID-paragraph/2014-GR-11_10_3-4; conformance:cases/11.9@2002-PROGRAM-ID-PARAGRAPH/g2rcr01_recursive_attribute; conformance:cases/8.4.6.3-Scope-of-program-names/pb133_recursive_containee; conformance:cases/8.4.6.3-Scope-of-program-names/pb1133_recursive_attribute_scope",
  "notes": "§2014:11.10.3 GR4. A recursive program and the programs contained in it are recursive: called while active and the refusal of a non-recursive re-entry (g2rcr01_recursive_attribute), directly contained programs (pb133, pb1133), an indirectly contained one (the placed program)."
 }

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -292,7 +293,7 @@ public sealed class IntrinsicResultTypeTableTests
             var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var context = new EditionContext(edition);
-            var bound = new BinderDriver().Bind(tree!, context);
+            var bound = new CompilationGroupBinder().Bind(tree!, context);
             var errors = new Dictionary<int, string>();
             foreach (var d in context.Records.Where(d => d.Severity is DiagnosticSeverity.Error))
                 errors.TryAdd(((d.Location ?? throw new InvalidOperationException($"an error with no location: {d}")).Line - first) / 3, $"{d.Code} {d.Message}");

@@ -57,7 +57,7 @@ public sealed class PhaseTimingsTests : WiseOwlCobolTestBase
 
         Assert.Equal(Enum.GetValues<CompilePhase>().Except(notRun), timings.RecordedPhases);
         // Every pass of both manifests was spanned: a new pass is covered by the runner's span with no edit here.
-        string[] declared = [.. BindPipeline.Build(program: null!).Select(p => p.Name), .. BindPipeline.GroupTail().Select(p => p.Name)];
+        string[] declared = [.. BindPipeline.Build(program: null!).Select(p => p.Name), .. CompilationGroupBinder.GroupTail.Select(p => p.Name)];
         Assert.Subset(timings.PassNames.ToHashSet(), declared.ToHashSet());
         Assert.Contains("Preprocess", timings.Render());
     }

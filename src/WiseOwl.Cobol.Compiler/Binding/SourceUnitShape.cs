@@ -86,7 +86,7 @@ internal static class SourceUnitShape
         }
 
         // Positioned on the identification division: a CONTAINED unit's context is the synthetic programUnit
-        // BinderDriver.Reparent builds, whose own Start token is null.
+        // SourceUnitForest.Reparent builds, whose own Start token is null.
         ParserRuleContext at = (ParserRuleContext?)unit.identificationDivision() ?? unit;
 
         // The unit as a CONTAINEE: only a program-definition fits the contained slot of a program definition.

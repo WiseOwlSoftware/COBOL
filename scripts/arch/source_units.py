@@ -789,7 +789,7 @@ def self_test() -> int:
     expect("C#: the class's closing brace is the type's own unit, the usings the header",
            (names_at(us, [lines.index("}") + 1]), names_at(us, [1, 2])), ({"DataBinder.<own>"}, {"<header>"}))
     # four header shapes the reader must name, each measured on the tree (DataItem.cs's
-    # `DisplayTextWidth` read as `DisplayTextWidthOf`, BinderDriver.cs's `CollectUnits` and CobolEdit.cs's `Render` as
+    # `DisplayTextWidth` read as `DisplayTextWidthOf`, CompilationGroupBinder.cs's `CollectUnits` and CobolEdit.cs's `Render` as
     # `static`, EcEmitter.cs's `FatalAmbientGates` as `readonly`): a misnamed header attributes a change to a unit no
     # claim names, and two groups editing one of them would be planned side by side
     shapes = chr(10).join((

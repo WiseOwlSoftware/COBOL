@@ -4,6 +4,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend.Diagnostics;
@@ -265,7 +266,7 @@ public sealed class RuntimeAbiPinDriftTests
             var parsed = frontend.Parse(path, diags);
             var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var bound = new BinderDriver().Bind(tree!, new EditionContext(2023), parsed.Directives);
+            var bound = new CompilationGroupBinder().Bind(tree!, new EditionContext(2023), parsed.Directives);
             return RoslynBackend.Render(bound, "ABIFIXTURE");
         }
         finally { FileHarness.TryDelete(path); }

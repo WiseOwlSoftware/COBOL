@@ -12,7 +12,7 @@ internal static class ProcedureBindPass
 {
     /// <summary>The <c>ProcedureBinding</c> GROUP pass body (P6 Step 3 — <c>BindPipeline.GroupTail</c>, Requires
     /// <c>FileRecordImageLeavesMarked</c>, Produces <c>ProcedureBound</c>): bind every unit's PROCEDURE DIVISION against the
-    /// group's REPOSITORY tables (<see cref="BindSession.Repository"/>, built by <c>BinderDriver.Bind</c> before the
+    /// group's REPOSITORY tables (<see cref="BindSession.Repository"/>, built by <c>CompilationGroupBinder.Bind</c> before the
     /// class bodies).</summary>
     internal static void Run(GroupBindContext ctx)
     {
@@ -20,7 +20,7 @@ internal static class ProcedureBindPass
     }
 
     /// <summary>The PROCEDURE half of unit binding (phase 2): every unit's DATA is already bound
-    /// (<c>BinderDriver.BindUnitData</c>) and the group's <see cref="RepositoryResolver"/> is built, so a
+    /// (<c>UnitDataBinder.Bind</c>) and the group's <see cref="RepositoryResolver"/> is built, so a
     /// <c>FUNCTION user-name(args)</c> reference resolves its callee's RETURNING/USING descriptions from the
     /// definition or prototype §2023:12.3.8.4 GR11 a) / b) selects as of this unit's position (§2023:8.4.3.2.4 GR1).</summary>
     private static void BindUnitProcedure(BoundUnit unit, BindSession session, IReadOnlyList<BoundUnit> group)
@@ -57,7 +57,7 @@ internal static class ProcedureBindPass
         InheritStep.BridgeScreenTemps(unit, session.Binders);
         unit.Bound = binder.Bind(session.Sources.Of(unit));
         // The unit as a source element, keyed by its IDENTIFICATION DIVISION: the one node a contained program
-        // shares with the synthetic unit context its binder is built over (BinderDriver.Reparent adopts the children).
+        // shares with the synthetic unit context its binder is built over (SourceUnitForest.Reparent adopts the children).
         if (session.Sources.Of(unit).identificationDivision() is { } identification)
             data.State.ResolvedOperands.RecordElement(identification, new ProcedureElement(data.Symbols.Files,
                 data.State.Configuration, data.State.Configuration.Options,

@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-11.10.2-5",
  "rule-digest": "ef249f4c6905",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProgramIdParagraphBinder.cs#Bind; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram",
  "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb1507-initial-in-recursive-program; conformance:cases/11.10-PROGRAM-ID/pb1507-initial-indirectly-in-recursive-program; conformance:cases/11.10-PROGRAM-ID/pb1507_source_unit_shapes_legal",
  "notes": "§2014:11.10.2 SR5. Direct: pb1507-initial-in-recursive-program; indirect: pb1507-initial-indirectly-in-recursive-program (both COBOL2755 at 2014); accept: INITIAL containee of a non-recursive program in pb1507_source_unit_shapes_legal."
 }

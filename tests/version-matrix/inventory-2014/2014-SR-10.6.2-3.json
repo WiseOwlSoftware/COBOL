@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-10.6.2-3",
  "rule-digest": "6ec27430c445",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#CheckPrototypeSignaturePairs; src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs#Same",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CompilationGroupRules.cs#CheckPrototypeSignaturePairs; src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs#Same",
  "test-ref": "conformance:cases/10.6@2014-COBOL-compilation-group/2014-SR-10_6_2-3; conformance:cases/10.5@2002-COBOL-COMPILATION-GROUP/g2002-sr-10-5-2-3-function-signatures-differ; conformance:cases/10.6-COBOL-compilation-group/SR-10_6_2-3",
  "notes": "§2014:10.6.2 SR3. Differing signatures of a function prototype and definition are refused (g2002-sr-10-5-2-3-function-signatures-differ), the same signature accepted (SR-10_6_2-3); pairing by the externalized name of an AS phrase where the function-names differ: the placed program (COBOL1513)."
 }

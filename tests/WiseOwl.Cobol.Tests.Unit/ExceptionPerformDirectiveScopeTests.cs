@@ -205,7 +205,7 @@ public sealed class ExceptionPerformDirectiveScopeTests
             ? n : throw new InvalidOperationException($"no DISPLAY \"{marker}\"");
 
     /// <summary>Parse <paramref name="body"/> as a 2023 procedure division and return its directive results — with
-    /// the front end's GR14 implicit ops already applied, exactly what <c>BinderDriver.Bind</c> folds.</summary>
+    /// the front end's GR14 implicit ops already applied, exactly what <c>CompilationGroupBinder.Bind</c> folds.</summary>
     private static DirectiveResults Bound(string body)
     {
         string source = """

@@ -38,7 +38,7 @@ public sealed class CommunicationDescription(string name, CommunicationFormat fo
     /// comparison spelling <see cref="Name"/> (a 2002 stand-in), else <see cref="Name"/>.</summary>
     public string DisplayName => WrittenName ?? Name;
 
-    /// <summary>The CD's name in the run unit, its source element's registry key before it (<c>BinderDriver</c>, as a file connector's): two programs may declare one cd-name.</summary>
+    /// <summary>The CD's name in the run unit, its source element's registry key before it (<c>CompilationGroupBinder</c>, as a file connector's): two programs may declare one cd-name.</summary>
     public string Key { get => field ?? name; internal set; }
 
     public CommunicationFormat Format => format;

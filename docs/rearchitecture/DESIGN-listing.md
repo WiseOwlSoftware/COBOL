@@ -538,7 +538,7 @@ lines 169, 175, 251, 271, 275, 284, 306, 312, 316 and 321 at 16cf618813), and th
 `Compile` becomes a thin wrapper over the existing body (`CompileCore`, the current method with every return point
 unchanged). The body takes a `ListingFacts` collector and DEPOSITS each fact as its phase finishes: the front end's
 listed pass (after `Frontend.Parse`), the diagnostics ((step 3) once, from `Result.Diagnostics`, which every return carries), the bound compilation (after
-`BinderDriver.Bind`, which hands over the finished symbol table), the assembly and PDB paths (after `backend.Emit`). The wrapper, when `Options.Listing` is set, builds and writes
+`CompilationGroupBinder.Bind`, which hands over the finished symbol table), the assembly and PDB paths (after `backend.Emit`). The wrapper, when `Options.Listing` is set, builds and writes
 the listing from whatever the collector holds and returns the result with `Result.Listing` set and the listing files
 added to `Result.OutputFiles`.
 
@@ -815,7 +815,7 @@ area is the file's record entries; the file map also lists the reports its REPOR
 in the run unit's registry under a NAME, not in a native field (correction): the file map gives that name (`FileModel.CobolName`,
 the program's path and the file-name, or an EXTERNAL file's external name) and, for a file of an object or a factory, the
 field that holds each object's own connector key (`FileModel.InstanceKeyField`). So the table is finished after the run unit
-names every connector (`BinderDriver`, after `QualifyClassFiles`).
+names every connector (`CompilationGroupBinder`, after `QualifyClassFiles`).
 
 **As built (step 6), with the corrections the code proved:**
 
@@ -959,7 +959,7 @@ internal readonly record struct SymbolOccurrence(
 The table is the only store of references: there is no ledger beside it. Occurrences go into their entry when
 `Identify` resolves a name; the table also keeps the global append order (an index into the entries' occurrence lists,
 not a copy), so `StatementBinder.BindStatement` holds a MARK where its statement began and classifies exactly the
-occurrences appended since (the store kind, below). When the bind finishes, `BinderDriver.Bind` hands the finished
+occurrences appended since (the store kind, below). When the bind finishes, `CompilationGroupBinder.Bind` hands the finished
 table to the listing collector as an immutable snapshot (`SymbolTable.Finish()` -> `SymbolTableSnapshot`, entries and
 occurrences only, no binder type), the one thing the listing's symbol-table views read.
 
@@ -1292,7 +1292,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     - *A member the first measurement counted as a lookup resolves no name.* `DataBinder.ReportPrintablePicture` takes the report-name
       and the entry's data-name to word its site in a diagnostic, and `ReportGroupResolution.Resolve` takes the written context
       and keeps its site string: each string is a diagnostic's words (rule (3)).
-  - *(Step 6b, slice 6, branch `listing-step-6b-6`.)* The program-prototype-names moved. `PrototypeNames.cs` owns what `ConfigurationSlice`, `DataBinder`, `BinderDriver` and `StatementBinder`
+  - *(Step 6b, slice 6, branch `listing-step-6b-6`.)* The program-prototype-names moved. `PrototypeNames.cs` owns what `ConfigurationSlice`, `DataBinder`, `CompilationGroupBinder` and `StatementBinder`
     held: the REPOSITORY paragraph's program-specifiers as written and the refused ones (§2023:12.3.8.2), inherited by a
     contained unit and a class half with the configuration-section names (`InheritConfigurationNames`, §2023:12.3.8.4 GR10), the program
     prototypes they resolve to with §2023:8.4.6.8's containing program definitions (`RepositoryPrototypeBinder.ResolvePrograms`, which was
@@ -1644,7 +1644,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     - *What remains: part C and part D.* 1 table and 51 sites: the declarations (`DataBinder._dataEntryLocations` and its
       comparer, `BindDeclarations`, `IsBeingDescribed`, the screen index-name uniqueness and the two report sets; `LinkageBinder` (6),
       `OoDataBinder` (4), `CorrespondingBinder` (2), `FileControlBinder` (4), `CommunicationSectionBinder` (1)), the §2023:8.3.2.2
-      census (`UserWordCensus`, 4), the group tier's program and function units (`BinderDriver` (3),
+      census (`UserWordCensus`, 4), the group tier's program and function units (`CompilationGroupBinder` (3),
       `GroupRepositoryProvider.Declaring`), the parameterized expansion (`OoExpansion`, 18) and `TurnState.Fold`; then D, the
       data-names' and condition-names' entries made where they are declared.
   - *(Step 6b, remainder slice 4, branch `listing-step-6b-r4`.)* Part C's
@@ -1678,7 +1678,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       (`CorrespondingMembers<T>`, `NamesakeCounts`, §2023:14.7.6); no written name is resolved.
     - *The externalized-name uniqueness is EXTERNAL (classified, not moved).* `LinkageBinder.CheckExternalizedNameUniqueness` compares
       the externalized names of EXTERNAL subjects as the run-unit store keys them (§2023:13.18.22.3 SR2): identity across the run unit.
-    - *What remains: 24 sites.* The compilation group's units (`BinderDriver.CheckFunctionUnits` (2), `CheckDefinitionNameUniqueness`,
+    - *What remains: 24 sites.* The compilation group's units (`CompilationGroupRules.CheckFunctionUnits` (2), `CheckDefinitionNameUniqueness`,
       `GroupRepositoryProvider.Declaring`), the parameterized expansion (`OoExpansion`, 18), a TURN directive's file operand
       (`TurnState.Fold`), the refused record-key operands (`FileControlBinder.ResolveFiles`, a set of operand names the key screen skips);
       then D, the data-names' and condition-names' entries made where they are declared.

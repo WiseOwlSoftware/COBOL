@@ -374,7 +374,7 @@ public sealed class OoClassSymbol
     public string FactoryClrName => NamingConvention.FactoryClassName(ClrName);
 
     /// <summary>⛔ THE root of every RUN-UNIT key this class owns — its factory and object file connectors and its
-    /// SORT stores (<c>BinderDriver.QualifyClassFiles</c>) — formed by the run-time table's own former
+    /// SORT stores (<c>FileConnectorKeys.QualifyClass</c>) — formed by the run-time table's own former
     /// (<see cref="ProgramTable.ClassPath"/>) from the EXTERNALIZED name, never from <see cref="ClrName"/>: the C# name
     /// is a wire contract with <c>PicInfo.Carrier</c> and is the DECLARED name, which two separately compiled modules
     /// may both use for different classes (ISO §2023:8.3.2.2 2)).</summary>

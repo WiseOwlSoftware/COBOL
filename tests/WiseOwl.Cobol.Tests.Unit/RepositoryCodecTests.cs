@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Runtime.CompilerServices;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
@@ -750,7 +751,7 @@ public sealed class RepositoryCodecTests
         var tree = parsed.Tree;
         Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
         var context = new EditionContext(edition, permissive) { RepositoryUpdate = repositoryUpdate, ConformanceChecking = conformanceChecking };
-        var driver = new BinderDriver();
+        var driver = new CompilationGroupBinder();
         // the external repository a class of another group is imported from (DESIGN-external-repository §9.3), searched as the driver searches --repository DIR
         var repository = repositoryDirectory is null ? null
             : RepositorySearchSpace.None with { Directories = [repositoryDirectory], DirectoriesNamed = true, Inputs = new CompilationInputs() };

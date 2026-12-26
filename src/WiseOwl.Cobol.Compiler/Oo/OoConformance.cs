@@ -444,7 +444,7 @@ public static class OoConformance
     /// <see cref="ObjectClassNames.AllPrototypes"/> on both sides. One implementation, one entry convention
     /// (every method of the group is emitted to the same .NET calling convention), so that clause holds. Asked by
     /// GOBACK §2023:14.9.18.3 SR4b / EXIT §2023:14.9.14.3 SR5b; runs after every interface's prototype
-    /// formals have bound (<c>BinderDriver</c> binds interface data before any procedure body).
+    /// formals have bound (<c>CompilationGroupBinder</c> binds interface data before any procedure body).
     /// </summary>
     public static bool InterfaceConformsTo(OoClassTable table, EditionInfo edition, OoInterfaceSymbol interface1, OoInterfaceSymbol interface2)
     {

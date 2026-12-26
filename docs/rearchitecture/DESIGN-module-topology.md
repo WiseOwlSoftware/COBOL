@@ -174,7 +174,7 @@ WiseOwl.Cobol.Compiler/
 │    ├─ OoMethodBinding.cs                       (NEW — bound signature, attached after data-bind; §2.10)
 │    ├─ OoMethodDataBinder.cs                    (was DataBinder.Oo — method-scope data binding)
 │    ├─ OoStatementBinder.cs                     (was StatementBinder.Oo — INVOKE/SET-objref/method-scope)
-│    ├─ OoDriver.cs                              (the OO bind orchestration, sequenced by BinderDriver.Bind)
+│    ├─ OoDriver.cs                              (the OO bind orchestration, sequenced by CompilationGroupBinder.Bind)
 │    ├─ OoClassLayout.cs                         (NEW — emit-side facts, moved OUT of DataBinder)
 │    └─ NamingConvention.cs                      (NEW — the ONE place for __GET_/__FACTORY/::INST:: names)
 │
@@ -304,7 +304,7 @@ deleted — FUNCTION args parse as real grammar `arithmeticExpression` (edition-
 ### 2.10 OO — from cross-layer sprawl to one `Oo/` folder + `WiseOwl.Cobol.Compiler.Oo`
 
 All four OO slices move under `Oo/`. `OoClassTable` splits into a pure symbol table + `OoConformance` (validation).
-`OoDriver` owns the OO bind orchestration, sequenced by `BinderDriver.Bind`, so no OO pass ordering lives in code
+`OoDriver` owns the OO bind orchestration, sequenced by `CompilationGroupBinder.Bind`, so no OO pass ordering lives in code
 generation. Emit-form facts leave `DataBinder.Oo` for `OoClassLayout` (emit-side). The ambient mutable binder flags
 (`ActiveMethodScope`/`OoInFactory`/`OoCurrentClass`/`OoIsClassUnit`) become a scoped push/pop on `BinderContext`
 (using-disposable that guarantees reset). All OO C# name conventions centralize in `NamingConvention`.
@@ -429,13 +429,13 @@ Legend: **S**=split, **M**=move, **R**=rename, **X**=delete, **C**=create, **F**
 | 34 | S/M | `Binding/OoClassTable.cs` | `Oo/OoClassTable.cs` (pure) + `Oo/OoConformance.cs` | Symbol table vs validator |
 | 35 | M | Oo{Method,Class,Interface}Symbol (in OoClassTable) | `Oo/OoMethodSymbol.cs` etc. + `Oo/OoMethodBinding.cs` (NEW) | Phase-explicit; too-early read = type error |
 | 36 | M | `Binding/Bound/StatementBinder.Oo.cs` | `Oo/OoStatementBinder.cs` | One home |
-| 37 | C/M | the OO bind steps | `Oo/OoDriver.cs`, sequenced by `BinderDriver.Bind` | OO orchestration out of code generation |
+| 37 | C/M | the OO bind steps | `Oo/OoDriver.cs`, sequenced by `CompilationGroupBinder.Bind` | OO orchestration out of code generation |
 | 38 | C | emit-form facts in `DataBinder.Oo` | `Oo/OoClassLayout.cs` + `Oo/NamingConvention.cs` | Emit facts leave Binding |
 
 ### Code generation → the lowering and the C# printer
 | # | Action | From | To | Why |
 |---|---|---|---|---|
-| 39 | S | the binder passes | `BinderDriver.Bind`, which returns the `BoundCompilation` every back end consumes | Real Bind phase; the lowering renders only |
+| 39 | S | the binder passes | `CompilationGroupBinder.Bind`, which returns the `BoundCompilation` every back end consumes | Real Bind phase; the lowering renders only |
 | 40 | R/M | the statement lowering | `Lowering/Verbs/` (`EvaluateEmitter`, `AcceptDisplayEmitter`, `CorrespondingEmitter`, `InspectEmitter`, `AlterSwitchEmitter`, `SortEmitter`, `ReportWriterEmitter`, `KeyedIoEmitter`, `PtrEmitter`, `OoStatements`, `InitializeEmitter`, …) | Match binder decomposition |
 | 41 | M/S | `Lowering/Emit/FieldEmitter.cs` | `Lowering/DataDivision/{RecordStructEmitter,GroupImageCodec,GroupValueSlicer,ValueInitializer}.cs` | Miscategorized; 4 concerns |
 | 42 | F | `Lowering/Emit/OperandText.cs` | merged into `Lowering/Emit/OperandRenderer.cs` | ONE operand channel |
@@ -484,7 +484,7 @@ Sequence the topology work as **behavior-preserving mechanical steps**:
    delete the mutable flag last). This is the riskiest correctness step.
 5. **Wave 4 — pass manifest** (changes 9, 16–18). Wrap the existing 15 `BindResolve` calls in named `IPass` objects with
    the *current* order; assert the DAG matches; only then reorder/insert `UsageCollectionPass`/`StorageFormPass`.
-6. **Wave 5 — the Bind phase** (change 39). `BinderDriver.Bind` returns the `BoundCompilation`; the lowering consumes it.
+6. **Wave 5 — the Bind phase** (change 39). `CompilationGroupBinder.Bind` returns the `BoundCompilation`; the lowering consumes it.
 7. **Wave 6 — StatementBinder class breakups and the lowering's verb emitters** (changes 25–32, 40–43). Per verb family, in ~20 small
    commits: extract the binder class + its renderer class + wire through `BinderContext`/`EmitContext`.
    The `BoundNode.Visitor` (change 32) lands early in this wave so each extracted renderer registers a compile-checked

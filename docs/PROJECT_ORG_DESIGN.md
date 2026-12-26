@@ -57,10 +57,10 @@ src/WiseOwl.Cobol.Frontend/
   Pipeline/        Frontend.cs        (the orchestrator — MOVED from src/WiseOwl.Cobol/Frontend/, the one client of all of the above)
 
 src/WiseOwl.Cobol.Compiler/
-  WiseOwl.Cobol.Compiler.csproj
+  WiseOwl.Cobol.Compiler.csproj   (root: CompilerDriver.cs, CompilationGroupBinder.cs, the bind phase order)
   Binding/         DataBinder.cs (+ .Linkage/.Odo/.Oo/.Ptr/.Reports/.Switches partials), ReferenceResolver.cs,
                    PictureAnalyzer.cs, IntrinsicCatalog.cs, OptionsBinder.cs, OptionsModel.cs, RoundingModes.cs,
-                   CollatingModel.cs, EditionContext.cs, OoClassTable.cs, IOoBindHost.cs, TurnState.cs, BinderDriver.cs
+                   CollatingModel.cs, EditionContext.cs, OoClassTable.cs, IOoBindHost.cs, TurnState.cs
     Model/         the bound data model: DataItem.cs, PicInfo.cs, Place.cs, Condition88.cs, FileModel.cs,
                    RedefinesModel.cs, RecordLayout.cs, StorageForm.cs, StrongTypeModel.cs, OdoModel.cs, SymbolTable.cs,
                    BoundCompilation.cs, BoundUnit.cs, OoClassUnit.cs

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// written while every CALL / CANCEL / program-address target was <c>Trim()</c>'d — in the emitted C# AND again in
 /// <c>ProgramTable</c> — so <c>PROGRAM-ID. S AS "trail  "</c> could not be reached even by <c>CALL "trail  "</c>;
 /// and the mapping (case ignored) was written three times (<c>ProgramTable.NameEquals</c>,
-/// <c>BinderDriver.NameEq</c>, the pointer <c>SameTarget</c>s). The rule itself is pinned by value.
+/// <c>CompilationGroupBinder.NameEq</c>, the pointer <c>SameTarget</c>s). The rule itself is pinned by value.
 /// </summary>
 public sealed class ExternalizedNameFormationDriftTests
 {

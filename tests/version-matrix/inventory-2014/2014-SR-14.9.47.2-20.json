@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.47.2-20",
  "rule-digest": "b017efc722cd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindWrite; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindWrite; src/WiseOwl.Cobol.Compiler/Binding/UnitDataBinder.cs#Bind",
  "test-ref": "conformance:cases/13.18.27-GLOBAL/pb1193-write-global-record-local-fd; conformance:cases/14.9.51-WRITE/SR-14_9_51_3-21",
  "notes": "Arms: refusal when the FD lacks GLOBAL (COBOL1757, one violation; accepting it would compile); accept when the FD is GLOBAL (SR-14_9_51_3-21 reads back ALPHA and BETA written by the contained program)."
 }
