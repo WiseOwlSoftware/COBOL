@@ -71,12 +71,12 @@ public static partial class ConstructRegistry
     {
         if (VerdictAt(edition, id) is not { } verdict) return;
         var c = Find(id)!;
-        // A relaxation row cites, at COBOL-85, the 1985 rule the program breaks (ConstructDialectStatus.Rule1985). Otherwise
+        // A relaxation row cites the rule of the edition in force that the program breaks (ConstructDialectStatus.Rule1985, Rule2002, Rule2014). Otherwise
         // a construct not yet introduced has no rule in the edition in force, so the citation is the one of the edition that introduces it, which
         // the message names (docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a, "An edition with no such rule" (a)).
         string introduction = c.CitationAt(EditionInfo.Of(c.IntroducedIn));
         string citation = verdict.Availability == ConstructAvailability.NotYetIntroduced
-            ? edition.Cite(c.Rule1985 ?? introduction, introduction, y2002: introduction, y2014: introduction)
+            ? edition.Cite(c.Rule1985 ?? introduction, introduction, y2002: c.Rule2002 ?? introduction, y2014: c.Rule2014 ?? introduction)
             : c.CitationAt(edition);
         string message = verdict.Availability switch
         {

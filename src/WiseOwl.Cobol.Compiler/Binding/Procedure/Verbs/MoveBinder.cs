@@ -530,7 +530,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // §2023:14.9.51.3 nor §2023:14.9.35.3 states it for the FROM phrase of WRITE / REWRITE, so it is carried on the
         // rules row rather than applied to every verb. The compiler already owns the predicate — it is the same
         // BoundStringLiteral test ControlFlowBinder applies to the STOP RUN / GOBACK status literal. ──
-        if (rules.ZeroLengthLiteralRuleCite is { } zlCite && source is BoundStringLiteral { Value.Length: 0 })
+        if (rules.ZeroLengthLiteralRuleCite is { } zlCite && source is BoundStringLiteral { IsZeroLength: true })
             ctx.Edition.Error(DiagnosticCatalog.FromPhraseZeroLengthLiteral,
                 $"{rules.Statement}: {zlCite.At(ctx.Edition.DialectLevel, file.Organization)}");
 

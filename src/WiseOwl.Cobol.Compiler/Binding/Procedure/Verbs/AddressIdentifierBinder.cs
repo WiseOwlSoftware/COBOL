@@ -25,15 +25,21 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     private readonly AddressOfOperandScreen _addressScreen = new(ctx);
 
     /// <summary>⛔ THE ONE BINDER OF AN <c>addressIdentifier</c> OPERAND — ISO §2023:8.4.3.1.2 identifier FORMAT 9,
-    /// either arm. The data arm goes through <see cref="BindDataAddress"/> (the cell-backing check,
-    /// §2023:8.4.3.11.3), the program arm through <see cref="BindProgramAddress"/> (§2023:8.4.3.13.3 SR1–SR3), the
-    /// same binders the SET senders use — so every surface that takes the identifier (the CALL argument, the INVOKE
+    /// any arm. The data arm goes through <see cref="BindDataAddress"/> (the cell-backing check,
+    /// §2023:8.4.3.11.3), the program arm through <see cref="BindProgramAddress"/> (§2023:8.4.3.13.3 SR1–SR3), the function arm
+    /// through <see cref="BindFunctionAddress"/> (§2023:8.4.3.12.3 SR1–SR2), the same binders the SET senders use — so every surface that takes the identifier (the CALL argument, the INVOKE
     /// argument, the relation operand) states its operand rules once. <paramref name="site"/> names the surface in
     /// a diagnostic. Null having reported.</summary>
     internal BoundAddressOperand? BindAddressIdentifier(Core.AddressIdentifierContext ai, string site)
     {
         if (ai.dataAddressIdentifier() is { } dai)
             return BindDataAddress(dai) is { } addr ? new BoundAddressOperand(addr, null) : null;
+        if (ai.functionAddressIdentifier() is { } fai)
+        {
+            if (BindFunctionAddress(fai, site, out var unbuilt) is { } fa) return new BoundAddressOperand(null, null, fa);
+            unbuilt?.PlaceOrReported(ctx.Edition);   // 0899, reported
+            return null;
+        }
         return BindProgramAddress(ai.programAddressIdentifier(), site) is { } pa
             ? new BoundAddressOperand(null, pa)
             : null;
@@ -51,7 +57,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     }
 
     /// <summary>An address-identifier written where a statement reads an IDENTIFIER (<see cref="SendingIdentifierBinder"/>): the
-    /// "unique data item of class pointer" it creates (§2023:8.4.3.11.4 GR1, §2023:8.4.3.13.4 GR1) as a data item of that
+    /// "unique data item of class pointer" it creates (§2023:8.4.3.11.4 GR1, §2023:8.4.3.12.4 GR1, §2023:8.4.3.13.4 GR1) as a data item of that
     /// description, which the store of the address fills before the statement runs. The statement then reads, stores or refuses
     /// it as it does a pointer data item. The relation, EVALUATE and argument surfaces read the address as a value instead
     /// (<see cref="AddressIdentifierOperand"/>): each has its own form of it.</summary>
@@ -61,9 +67,13 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
             return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"address-identifier '{WrittenSource.Of(ai)}'");
         if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForAddress(address, WrittenSource.Of(ai))) is not { } item)
             return BoundFailure.Unbuilt<BoundOperandError>(ctx.Edition, $"the data item of '{WrittenSource.Of(ai)}'");
-        ctx.Data.Procedure.PendingPreOps.Add(address.Program is { } program
-            ? new BoundSetEntry([item], program.NameLiteral, program.NamePlace)
-            : new BoundSetPointer([new BoundPointerReceiver(item, null)], null, ToNull: false, address.Data));
+        ctx.Data.Procedure.PendingPreOps.Add(address switch
+        {
+            { Program: { } program } => new BoundSetEntry([item], program.NameLiteral, program.NamePlace),
+            // No receiver of the program's own: the store of the item states the signature to compare (§2023:14.9.39.4 GR14).
+            { Function: { } function } => new BoundSetFunctionAddress([item], function, ExpectedFormals: -1),
+            _ => new BoundSetPointer([new BoundPointerReceiver(item, null)], null, ToNull: false, address.Data),
+        });
         return new BoundFieldOperand(item);
     }
 
@@ -148,6 +158,17 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         return new AddressRefMod(spec, positions, RefModPlace.PositionBits(item), r.CurrentExtent);
     }
 
+    /// <summary>The edition gate of the function-address-identifier: COBOL 2014 introduces the format (§2014:8.4.2.12), and COBOL 2002 has the
+    /// data-address-identifier (§2002:8.4.2.11) and the program-address-identifier (§2002:8.4.2.12) alone. True when the edition in force
+    /// lacks it, having reported COBOL0900 at <paramref name="written"/>, which is then the one report. Asked where the format is
+    /// bound and where it stands as a receiving operand, which binds nothing (<c>ExpressionBinder.RefuseNonReceivable</c>).</summary>
+    internal bool RefusedByEdition(Antlr4.Runtime.ParserRuleContext written)
+    {
+        using var _ = ctx.Edition.At(written);
+        ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, Constructs.FunctionAddressIdentifier2014, $"'{WrittenSource.Of(written)}'");
+        return ctx.Edition.GateRefuses(Constructs.FunctionAddressIdentifier2014);
+    }
+
     /// <summary>⛔ THE ONE BINDER FOR A §2023:8.4.3.12 FUNCTION-ADDRESS-IDENTIFIER OPERAND (<c>ADDRESS OF FUNCTION
     /// {function-prototype-name-1 | identifier-1}</c>). <paramref name="site"/> is the statement text that precedes the
     /// identifier in a message (<c>SET F TO</c>). Null having reported, or, with <paramref name="unbuilt"/> set, the resolution of an
@@ -157,10 +178,12 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     /// function spelling), and SR1 makes the identifier arm "of category alphanumeric or national". The
     /// prototype arm resolves at COMPILE time, so §2023:8.4.3.12.4 GR3 ("the function-address-identifier has the
     /// characteristics of a function-pointer restricted to function-prototype-name-1") gives the operand the
-    /// prototype's signature; the identifier arm names the function at RUN time (GR1 a).</para></summary>
-    internal FunctionAddressOperand? BindFunctionAddress(Core.FunctionAddressIdentifierContext fai, string site, out RefResolution? unbuilt)
+    /// prototype's signature; the identifier arm names the function at RUN time (GR1 a).</para>
+    /// <para>Below COBOL 2014 the format is refused (<see cref="RefusedByEdition"/>) and nothing of a later edition's rules is asked.</para></summary>
+    internal BoundFunctionAddress? BindFunctionAddress(Core.FunctionAddressIdentifierContext fai, string site, out RefResolution? unbuilt)
     {
         unbuilt = null;
+        if (RefusedByEdition(fai)) return null;
         var identifier = fai.sendingIdentifier();
         using var _ = ctx.Edition.At(identifier);
         var operand = identifier.dataReference();
@@ -174,16 +197,17 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
             // §2023:8.4.3.12.4 GR2 names the EXTERNALIZED function-name as the address's identity, and that is what
             // the run-unit registry holds a unit under (§2023:11.5.4 GR1's AS literal-1 when one is written; the
             // word otherwise) — so the operand carries the externalized spelling, never the source word.
-            return new FunctionAddressOperand(prototype.Signature?.Externalized ?? word, null, wordWritten, prototype.CalleeSignature);
+            return new BoundFunctionAddress(prototype.Signature?.Externalized ?? word, null, wordWritten, [])
+                { Restriction = prototype.Signature is { } signature ? RestrictedPrototype.Of(signature) : null };
         }
         // identifier-1 in a format that references a temporary item (§2023:8.4.3.1.3 SR1): SR1's category screen is asked of
         // the item it references (§2023:8.4.3.2.1, §2023:8.4.3.4.4 GR1).
         if (host.SendingId.Temporary(identifier, $"{site} ADDRESS OF FUNCTION {wordWritten}:") is { } temporary)
             return AddressNameOfTemporary(temporary, wordWritten, $"{site} ADDRESS OF FUNCTION {wordWritten}",
                     DiagnosticCatalog.FunctionAddressOperand, FunctionAddressRule1) is { } idName
-                ? new FunctionAddressOperand(idName.Literal is { } value ? ExternalizedNames.OfFunctionPrototype(
+                ? new BoundFunctionAddress(idName.Literal is { } value ? ExternalizedNames.OfFunctionPrototype(
                         ExternalizedNames.FormInEdition(value, ctx.Edition.Edition.Year), RenamedFunctionPrototypes()) : null,
-                    idName.Place, null, null)
+                    idName.Place, null, idName.Place is null ? [] : RenamedFunctionPrototypes())
                 : null;
         // The IDENTIFIER arm (§2023:8.4.3.12.3 SR1): "Identifier-1 shall be of category alphanumeric or national."
         // A reference with no place has its message already, or is a shape the caller's statement is unsupported for.
@@ -196,14 +220,14 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         if (!ScreenAddressName(namePlace, $"{site} ADDRESS OF FUNCTION {wordWritten}", wordWritten,
                 DiagnosticCatalog.FunctionAddressOperand, FunctionAddressRule1))
             return null;
-        return new FunctionAddressOperand(null, namePlace, null, null);
+        return new BoundFunctionAddress(null, namePlace, null, RenamedFunctionPrototypes());
     }
 
     /// <summary>The function-prototype-names in scope whose externalized name is another word, each followed by that name, as
     /// <see cref="ExternalizedNames.OfFunctionPrototype"/> reads them (§2023:8.4.3.12.4 GR1a. The PROGRAM-address-identifier has no
     /// twin: §2023:8.3.2.2 lists it among the places an externalized name is written in, and maps identifier-1's value as "a
     /// program-name for which no AS phrase is specified", never through the REPOSITORY paragraph.</summary>
-    internal string[] RenamedFunctionPrototypes() =>
+    private string[] RenamedFunctionPrototypes() =>
         [.. ctx.Symbols.Prototypes.RenamedFunctionPrototypes().SelectMany(static p => new[] { p.Word, p.Externalized })];
 
     /// <summary>⛔ THE ONE BINDER FOR A §2023:8.4.3.13 PROGRAM-ADDRESS-IDENTIFIER OPERAND — the SET
@@ -359,10 +383,3 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         return null;
     }
 }
-
-/// <summary>A bound §2023:8.4.3.12 FUNCTION-ADDRESS-IDENTIFIER (<c>ADDRESS OF FUNCTION …</c>): the function named by a
-/// compile-time <paramref name="NameLiteral"/> (function-prototype-name-1's EXTERNALIZED name, §2023:8.4.3.12.4 GR2, or a
-/// folded identifier-1) or by the run-time content of <paramref name="NamePlace"/> (identifier-1, GR1a).
-/// <paramref name="Prototype"/> (the name as written) and <paramref name="PrototypeSignature"/> are set exactly for the
-/// function-prototype-name-1 arm, which GR3 makes a function-pointer RESTRICTED to that prototype.</summary>
-internal sealed record FunctionAddressOperand(string? NameLiteral, Place? NamePlace, string? Prototype, CalleeSignature? PrototypeSignature);

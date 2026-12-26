@@ -155,7 +155,7 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
                 StatusError($"the numeric status literal '{text}' shall be an integer", "SR3", "SR7");
                 break;
             // SR4/SR8 — literal-1 shall not be a zero-length literal (alphanumeric, national or boolean alike).
-            case BoundStringLiteral { Value.Length: 0 }:
+            case BoundStringLiteral { IsZeroLength: true }:
                 StatusError("the status literal shall not be a zero-length literal", "SR4", "SR8", stopRule2002: "§2002:8.3.1.2.1.2 SR1");   // the 2002 text has no zero-length literal
                 break;
             // NULL never reaches here: the phrase is no §2023:8.4.3.10.3 SR1 context, so the ONE literal mapping refused

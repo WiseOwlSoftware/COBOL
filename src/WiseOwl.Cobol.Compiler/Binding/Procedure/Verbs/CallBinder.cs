@@ -1013,18 +1013,19 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>⛔ ONE ARGUMENT, DESCRIBED FOR §2023:14.9.4.4 GR3d's RUN-TIME CHECK: <paramref name="arg"/>
     /// with its §2023:14.8.2 description (<see cref="ActivationDescriptions.OfCallArgument"/>, the builder a universal INVOKE's
-    /// operands take; a program-address-identifier described by its prototype's restriction, through the
+    /// operands take; an address-identifier described by its prototype's restriction, through the
     /// element's prototype table, <paramref name="symbols"/>). The CALL statement and the user-defined function reference
     /// (<c>UdfBinder</c>) both describe their arguments through it whenever the element they activate is not a definition
     /// this compilation group compiles (<see cref="BoundCallProgram.CalleeCompiledHere"/>).</summary>
     internal static BoundCallArg Described(StatementBinder host, SymbolTable symbols, BoundCallArg arg, EditionInfo edition) => arg with
     {
-        Description = ActivationDescriptions.OfCallArgument(arg, symbols.Prototypes.ProgramRestrictionOf(arg.ProgramAddress), host.OoClasses),
+        Description = ActivationDescriptions.OfCallArgument(arg, symbols.Prototypes.RestrictionOf(arg.Address), host.OoClasses),
     };
 
     /// <summary>Bind ONE address-identifier argument (ISO §2023:8.4.3.1.2 identifier Format 9; §2023:14.9.4.3 SR3/SR4)
     /// through the ONE operand binder of each arm — <c>AddressIdentifierBinder.BindDataAddress</c> for
-    /// §2023:8.4.3.11, <c>AddressIdentifierBinder.BindProgramAddress</c> for §2023:8.4.3.13 — the same binders the SET senders use,
+    /// §2023:8.4.3.11, <c>AddressIdentifierBinder.BindProgramAddress</c> for §2023:8.4.3.13, <c>AddressIdentifierBinder.BindFunctionAddress</c> for
+    /// §2023:8.4.3.12 — the same binders the SET senders use,
     /// so the operand rules (the cell-backing check, §2023:8.4.3.13.3 SR1–SR3) are stated once. Null having reported.
     /// <para>⚠ DETERMINATION — §2023:14.9.4.3 SR10 does not reach it. SR10 bars a Format-1 BY REFERENCE identifier-2
     /// "of class object or pointer", and §2023:8.4.3.11.4 GR1 makes an address-identifier "a unique data item of class
@@ -1037,7 +1038,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// the spelling (the CLAUDE.md rule-1 precedence, were the text read as latitude).</para></summary>
     private BoundCallArg? AddressArg(Core.AddressIdentifierContext ai, CobolPassMode mode) =>
         host.AddressId.BindAddressIdentifier(ai, "CALL USING") is { } ao
-            ? new BoundCallArg(mode, null, null) { DataAddress = ao.Data, ProgramAddress = ao.Program }
+            ? new BoundCallArg(mode, null, null) { Address = ao }
             : null;
 
     static bool IsSoleIdentifierExpression(Core.ArithmeticExpressionContext ax) =>

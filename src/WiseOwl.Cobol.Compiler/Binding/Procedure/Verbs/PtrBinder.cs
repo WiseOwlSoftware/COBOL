@@ -221,13 +221,13 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// <see cref="PrototypeSignatures.ProgramPointerStore"/>, in the regime <paramref name="mode"/> selects. (The data-pointer arm
     /// is one relation in both: SR19's third sentence makes the SET symmetric too.) Null when conformant.</summary>
     /// <param name="mode">How the argument is passed: <see cref="CobolPassMode.Reference"/> or a sending mode.</param>
-    internal string? AddressConformanceReason(DataItem formal, BoundAddressOf? data, BoundProgramAddress? program, CobolPassMode mode)
+    internal string? AddressConformanceReason(DataItem formal, BoundAddressOperand address, CobolPassMode mode)
     {
         var fcat = formal.Pic?.Category;
         // Every citation is the edition in force's own; pointers and address-identifiers
         // came with COBOL-2002, so CiteRuleFrom2002.
         var edition = ctx.Edition.Edition;
-        if (data is { } da)
+        if (address.Data is { } da)
         {
             if (fcat is not PicCategory.Pointer)
                 return "a data-address-identifier is a data item of category data-pointer ("
@@ -242,7 +242,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
                   + edition.CiteRuleFrom2002("§2002:8.4.2.11.3 GR2", "§2023:8.4.3.11.4 GR2", "§2014:8.4.2.11.3 GR2") + ")"
                 : null;
         }
-        if (program is { } pa)
+        if (address.Program is { } pa)
         {
             if (fcat is not PicCategory.ProgramPointer)
                 return "a program-address-identifier is a data item of category program-pointer ("
@@ -268,6 +268,25 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
                      : $"{SendingRule(edition)}, which applies the SET rules; "
                        + edition.CiteRuleFrom2002("§2002:14.8.35.2 SR21", "§2023:14.9.39.3 SR22", "§2014:14.9.35.2 SR22")
                        + $"; {addressRule}");
+        }
+        if (address.Function is { } fa)
+        {
+            if (fcat is not PicCategory.FunctionPointer)
+                return "a function-address-identifier is a data item of category function-pointer ("
+                    + edition.CiteRuleFrom2014("§2014:8.4.2.12.3 GR1", "§2023:8.4.3.12.4 GR1")
+                    + $"), so the formal parameter shall be of category function-pointer ({ByReferenceRule(edition)} / {SendingRule(edition)})";
+            // identifier-1 names its function when the statement runs, so its signature is asked then where the argument is SET into the formal
+            // (§2023:14.9.39.4 GR14, BoundCallArg.IsSetFunctionPointer). BY REFERENCE has no such statement: "If either is a restricted pointer, both shall
+            // be restricted" (§2023:14.8.2.3.2), a FUNCTION-POINTER formal always is, and only function-prototype-name-1 restricts the address (GR3).
+            string? formalProto = formal.Pic?.RestrictedPrototypeName;
+            bool byReference = mode is CobolPassMode.Reference;
+            if (fa.Prototype is null ? !byReference
+                : !PrototypeSignatures.Differ(ctx.Symbols.Prototypes.FunctionSignatureOf(formal), fa.Restriction?.Signature)) return null;
+            return $"the formal parameter is a function-pointer restricted to function-prototype '{formalProto}' and the argument is not restricted to a "
+                 + $"function-prototype of the same signature (argument: {fa.Prototype ?? "unrestricted"}) — "
+                 + (byReference ? ByReferenceRule(edition)
+                     : $"{SendingRule(edition)}, which applies the SET rules; {edition.CiteRuleFrom2014("§2014:14.9.35.2 SR20", "§2023:14.9.39.3 SR20")}")
+                 + $"; {edition.CiteRuleFrom2014("§2014:8.4.2.12.3 GR3", "§2023:8.4.3.12.4 GR3")}";
         }
         return null;
     }

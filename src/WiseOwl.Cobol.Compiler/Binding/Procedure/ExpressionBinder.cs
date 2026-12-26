@@ -1077,6 +1077,8 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     internal Place? RefuseNonReceivable(NonReceivableForm form, Antlr4.Runtime.ParserRuleContext written)
     {
         using var _ = ctx.Edition.At(written);   // the refusal names the form, so it stands at the form
+        // The rule that bars a form the edition lacks is a later edition's: the edition gate is the one report.
+        if (form is NonReceivableForm.FunctionAddress && host.AddressId.RefusedByEdition(written)) return null;
         if (written.Start.Type is CobolLexer.SELF or CobolLexer.SUPER or CobolLexer.NULL_ or CobolLexer.ADDRESS
             && UnreservedKeywordReference.IsFreeAt(written.Start.Text, ctx.Edition))
         {

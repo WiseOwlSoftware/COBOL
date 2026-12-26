@@ -114,7 +114,7 @@ public static class MoveClassifier
     /// <c>m.Source</c>.</para>
     /// </summary>
     public static BoundOperand Sender(BoundOperand source, Place target) =>
-        source is BoundStringLiteral { Value.Length: 0 } zl && SubstitutesForZeroLength(target)
+        source is BoundStringLiteral { IsZeroLength: true } zl && SubstitutesForZeroLength(target)
             // GR3 for the boolean literal, GR2 for the alphanumeric and national ones — BoundStringLiteral is the
             // ONE node for all three categories, so the two rules are one two-armed answer rather than two screens.
             ? new BoundFigurative(zl.Category is PicCategory.Boolean ? 'Z' : 'S')
