@@ -239,7 +239,7 @@ TOTAL  400  AVG 133
 ## Proven by
 
 <!-- generated:proven-by -->
-63 conformance-suite test(s) name a rule of this entry in their header:
+66 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/r02-use-before-reporting-group-twice`
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/r02-use-before-reporting-not-a-group`
@@ -247,6 +247,7 @@ TOTAL  400  AVG 133
 - `conformance-suite/cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-10`
 - `conformance-suite/cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-10-2`
 - `conformance-suite/cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-11`
+- `conformance-suite/cases/14.9.49-USE/before-reporting-adds-to-control`
 - `conformance-suite/cases/14.9.49-USE/pb363-control-item-altered`
 - `conformance-suite/cases/14.9.49-USE/pb363-generate-in-before-reporting`
 - `conformance-suite/cases/14.9.49-USE/pb365_report_group_qualified_85`
@@ -261,6 +262,8 @@ TOTAL  400  AVG 133
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/1985-GR-XIII_4_9_4-5`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/1985-SR-XIII_4_9_3-3`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/1985-SR-XIII_4_9_3-3-ok`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/before-reporting-alters-other-control-85`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/before-reporting-alters-other-control-85-control`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/e85-use-reporting-goes-to-nondeclarative`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/e85-use-reporting-nondeclarative-reference`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/e85-use-reporting-nondeclarative-reference-control`

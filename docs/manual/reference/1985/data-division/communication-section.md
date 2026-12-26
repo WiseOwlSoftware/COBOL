@@ -122,8 +122,10 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-2 conformance-suite test(s) name a rule of this entry in their header:
+4 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/XIV.1@1985-INTRODUCTION-TO-THE-COMMUNICATION-MODULE/1985-GR-XIV_1_1-p1`
+- `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/r85-cd-entry-without-period`
+- `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/r85-cd-entry-without-period-control`
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7035_cd_entry_legal_forms`
 <!-- /generated:proven-by -->
