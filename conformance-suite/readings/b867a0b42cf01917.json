@@ -13,5 +13,4 @@
   {"test": "scr-sr-value-figurative-constant-control", "test-digest": "f35434eb5fbf4abf", "shows": ["display-legal"], "how": "read", "reader": "opus-screen-7"},
   {"test": "scr-sr-value-national-literal-usage-display", "test-digest": "2b9ef54b0d26548d", "shows": [], "how": "read", "reader": "opus-screen-7"},
   {"test": "scr-sr-value-national-literal-usage-display-control", "test-digest": "c9e340a7173a8152", "shows": ["display-legal"], "how": "read", "reader": "opus-screen-7"},
-  {"test": "scr-sr-value-numeric-literal-without-a-picture", "test-digest": "4828b8e0213c3983", "shows": [], "how": "read", "reader": "opus-screen-7"},
   {"test": "scr-sr-value-numeric-literal-without-a-picture-control", "test-digest": "a98c92a14a79f527", "shows": ["display-legal"], "how": "read", "reader": "opus-screen-7"}]}

@@ -28,5 +28,4 @@
   {"test": "scr-sr-to-without-a-picture-control", "test-digest": "f193769cc2e784e1", "shows": ["picture-to", "value-alphanumeric"], "how": "read", "reader": "opus-screen-6"},
   {"test": "scr-sr-using-without-a-picture", "test-digest": "4898f779be4a165f", "shows": ["using-alone"], "how": "read", "reader": "opus-screen-6"},
   {"test": "scr-sr-using-without-a-picture-control", "test-digest": "37235db229bf54f9", "shows": ["picture-using", "value-alphanumeric"], "how": "read", "reader": "opus-screen-6"},
-  {"test": "scr-sr-value-numeric-literal-without-a-picture", "test-digest": "4828b8e0213c3983", "shows": ["numeric-value-alone"], "how": "read", "reader": "opus-screen-6"},
   {"test": "scr-sr-value-numeric-literal-without-a-picture-control", "test-digest": "a98c92a14a79f527", "shows": ["value-alphanumeric"], "how": "read", "reader": "opus-screen-6"}]}
