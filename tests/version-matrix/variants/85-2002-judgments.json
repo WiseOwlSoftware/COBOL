@@ -18814,6 +18814,18 @@
     "reached": false,
     "why": "The one INDEXED BY phrase names two different index-names, OD-I1 and OD-I2, each defined once."
    }
+  },
+  "inspect_item_of_usage_display": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "The one INSPECT only tallies, FOR ALL \"1\": the program has no REPLACING or CONVERTING phrase, so no operand has a size that must equal another's."
+   }
+  },
+  "index-name-of-another-table-of-the-record-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "IA and IB are different words, each declared once, in the INDEXED BY phrase of its own table, and referenced without qualification."
+   }
   }
  }
 }
