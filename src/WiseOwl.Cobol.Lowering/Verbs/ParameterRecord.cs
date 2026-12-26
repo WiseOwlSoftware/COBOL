@@ -39,14 +39,18 @@ internal enum RecordFill
 /// <param name="Value">The literal, the figurative constant, the expression or function value, or the predefined NULL, or null.</param>
 /// <param name="Boolean">The boolean expression or literal, or null.</param>
 /// <param name="Address">The address-identifier, or null.</param>
-/// <param name="ScreenedBySet">Whether the SET that sends a function pointer screens its address (§2023:14.9.39.4 GR14).</param>
+/// <param name="ScreenedBySet">Whether the activating element performs the SET that sends a function pointer, and so screens its address (§2023:14.9.39.4 GR14). A function located at
+/// run time can have another signature than the formal's prototype, and then the activation is not successful before any record is filled, so its address crosses as it is: the
+/// activation of a program or function compares it and then performs the SET (<c>FunctionLanding</c>), and an INVOKE matches it (<c>ActivationMatch.RequireFunction</c>).</param>
 internal readonly record struct ArgumentSender(Place? Place, BoundOperand? Value, BoundBoolExpr? Boolean, BoundAddressOperand? Address, bool ScreenedBySet)
 {
     /// <summary>The sender of an argument of a CALL or of a function reference.</summary>
-    public static ArgumentSender Of(BoundCallArg a) => new(a.Place, a.Value, a.ContentBool, a.Address, a.IsSetFunctionPointer);
+    public static ArgumentSender Of(BoundCallArg a) => new(a.Place, a.Value, a.ContentBool, a.Address, ScreensHere(a.IsSetFunctionPointer, a.Address));
 
     /// <summary>The sender of an argument of an INVOKE.</summary>
-    public static ArgumentSender Of(BoundInvokeArg a) => new(a.Source, ValueOf(a), a.ContentBool, a.Address, a.IsSetFunctionPointer);
+    public static ArgumentSender Of(BoundInvokeArg a) => new(a.Source, ValueOf(a), a.ContentBool, a.Address, ScreensHere(a.IsSetFunctionPointer, a.Address));
+
+    private static bool ScreensHere(bool isSet, BoundAddressOperand? address) => isSet && address is not { LocatesFunctionAtRunTime: true };
 
     /// <summary>The operand a MOVE sends, or null when the argument is a boolean value, an address or SELF.</summary>
     public BoundOperand? Operand => Place is { } place ? new BoundFieldOperand(place) : Value;
@@ -205,11 +209,10 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
     /// <summary>The address <paramref name="value"/> of a pointer argument as the SET sends it: a function pointer through the screen of §2023:14.9.39.4 GR14
     /// (<see cref="PtrEmitter.SentFunctionPointer"/>), every other address as it is.</summary>
     /// <param name="sender">The argument.</param>
-    /// <param name="formal">The formal parameter, when the activating element knows it.</param>
     /// <param name="value">The address the argument has.</param>
-    public EmitExpr SetAddress(ArgumentSender sender, DataItem? formal, EmitExpr value) =>
+    public EmitExpr SetAddress(ArgumentSender sender, EmitExpr value) =>
         sender.ScreenedBySet
-            ? ptr.SentFunctionPointer(sender.Address is { } address ? address.Function!.Signature : PointerRestrictions.SignatureRestriction(sender.Place!.Item), formal, value)
+            ? ptr.SentFunctionPointer(sender.Address is { } address ? address.Function!.Signature : PointerRestrictions.SignatureRestriction(sender.Place!.Item), value)
             : value;
 
     private static readonly PrimitiveType Text = new(Primitive.String);

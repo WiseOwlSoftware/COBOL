@@ -100,9 +100,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
         // (§2023:14.9.4.4 GR3d): each operand's description rides its CobolArg when the site checks
         // EC-PROGRAM-ARG-MISMATCH, whether or not a signature was also checked here, because the callee may have been
         // recompiled since.
-        if (!target.CalleeCompiledHere)
-            for (int i = 0; i < args.Count; i++)
-                args[i] = Described(host, ctx.Symbols, args[i], ctx.Edition.Edition);
+        DescribeForActivation(host, ctx.Symbols, args, target.CalleeCompiledHere, ctx.Edition.Edition);
         // The CALL's receivers -- each BY REFERENCE argument and the RETURNING item -- are identified at its start
         // (§2023:14.9.4.4 GR3a) and stored at the return, before either EXCEPTION phrase runs: CallSiteEmitter places an
         // object-property receiver's accessors there.
@@ -137,14 +135,20 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
          })],
          identification.IdentifyResult(returning));
 
-    /// <summary>One argument, described for §2023:14.9.4.4 GR3d's run-time check: <paramref name="arg"/>
-    /// with its §2023:14.8.2 description (<see cref="ActivationDescriptions.OfCallArgument"/>, the builder a universal INVOKE's
+    /// <summary>The arguments that §2023:14.9.4.4 GR3d's run-time check compares, each described for it: <paramref name="args"/>
+    /// with their §2023:14.8.2 descriptions (<see cref="ActivationDescriptions.OfCallArgument"/>, the builder a universal INVOKE's
     /// operands take; an address-identifier described by its prototype's restriction, through the
     /// element's prototype table, <paramref name="symbols"/>). The CALL statement and the user-defined function reference
-    /// (<c>UdfBinder</c>) both describe their arguments through it whenever the element they activate is not a definition
-    /// this compilation group compiles (<see cref="BoundCallProgram.CalleeCompiledHere"/>).</summary>
-    internal static BoundCallArg Described(StatementBindContext host, SymbolTable symbols, BoundCallArg arg, EditionInfo edition) => arg with
+    /// (<c>UdfBinder</c>) both describe their arguments through it: every one when the element they activate is not a definition
+    /// this compilation group compiles (<paramref name="calleeCompiledHere"/> false), and otherwise the address of a function
+    /// located at run time, the one argument whose conformance the compiler cannot decide.</summary>
+    internal static void DescribeForActivation(StatementBindContext host, SymbolTable symbols, IList<BoundCallArg> args, bool calleeCompiledHere, EditionInfo edition)
     {
-        Description = ActivationDescriptions.OfCallArgument(arg, symbols.Prototypes.RestrictionOf(arg.Address), host.OoClasses, edition),
-    };
+        for (int i = 0; i < args.Count; i++)
+            if (!calleeCompiledHere || args[i].Address is { LocatesFunctionAtRunTime: true })
+                args[i] = args[i] with
+                {
+                    Description = ActivationDescriptions.OfCallArgument(args[i], symbols.Prototypes.RestrictionOf(args[i].Address), host.OoClasses, edition),
+                };
+    }
 }

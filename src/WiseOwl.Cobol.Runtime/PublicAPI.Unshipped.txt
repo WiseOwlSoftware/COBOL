@@ -1134,6 +1134,8 @@ WiseOwl.Cobol.Runtime.CharacterArea.UnstringFrom(int view, int length) -> WiseOw
 WiseOwl.Cobol.Runtime.CharacterArea.Window(int leftmost, int length) -> string!
 WiseOwl.Cobol.Runtime.CobolArg.Asked.get -> WiseOwl.Cobol.Runtime.ResultLength?
 WiseOwl.Cobol.Runtime.CobolArg.Asked.init -> void
+WiseOwl.Cobol.Runtime.CobolArg.LocatedFunctionChecking.get -> bool?
+WiseOwl.Cobol.Runtime.CobolArg.LocatedFunctionChecking.init -> void
 WiseOwl.Cobol.Runtime.CobolArg.Occurrences.get -> int
 WiseOwl.Cobol.Runtime.CobolArg.Occurrences.init -> void
 WiseOwl.Cobol.Runtime.CobolDec.AdjustedExponent.get -> int
@@ -1617,6 +1619,8 @@ WiseOwl.Cobol.Runtime.FinancialFunctions
 WiseOwl.Cobol.Runtime.FixedPointStore
 WiseOwl.Cobol.Runtime.FloatEdit
 WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.FloatMask(string! picture, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, bool blankWhenZero = false, bool commaMode = false) -> void
+WiseOwl.Cobol.Runtime.FunctionLanding
+WiseOwl.Cobol.Runtime.FunctionLanding.FunctionLanding(string! Signature) -> void
 WiseOwl.Cobol.Runtime.FunctionResult
 WiseOwl.Cobol.Runtime.FunctionValueField
 WiseOwl.Cobol.Runtime.FunctionValueField.Abs() -> WiseOwl.Cobol.Runtime.FunctionValueField
@@ -2821,6 +2825,7 @@ override WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.<Clone>$() -> WiseOwl.Co
 override WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.Equals(object? obj) -> bool
 override WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.ToString() -> string!
+override WiseOwl.Cobol.Runtime.FunctionLanding.Land(in WiseOwl.Cobol.Runtime.CobolArg arg, WiseOwl.Cobol.Runtime.NumProfile? formal, bool checking) -> WiseOwl.Cobol.Runtime.CobolArg
 override WiseOwl.Cobol.Runtime.Globalization.LocaleTag.ToString() -> string!
 override WiseOwl.Cobol.Runtime.GroupPair.Equals(object? obj) -> bool
 override WiseOwl.Cobol.Runtime.GroupPair.GetHashCode() -> int
@@ -2865,6 +2870,7 @@ static WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(WiseOwl.Cobol
 static WiseOwl.Cobol.Runtime.ActivationMatch.DescribedAlike(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses) -> bool
 static WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses) -> string?
 static WiseOwl.Cobol.Runtime.ActivationMatch.NoMatchingMethod(string! method, string! reason) -> void
+static WiseOwl.Cobol.Runtime.ActivationMatch.RequireFunction(string! method, WiseOwl.Cobol.Runtime.FunctionPointer address, string? signature) -> void
 static WiseOwl.Cobol.Runtime.ActivationMatch.RequireSlice(string! method, int positions, int matching) -> void
 static WiseOwl.Cobol.Runtime.ActivationMatch.Untransferable(WiseOwl.Cobol.Runtime.ActivationDescription! sending, WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses) -> string?
 static WiseOwl.Cobol.Runtime.ActivationSignature.InterfaceDifference(WiseOwl.Cobol.Runtime.ActivationDescription! first, WiseOwl.Cobol.Runtime.ActivationDescription! second, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses, string! firstRole = "item", string! secondRole = "corresponding item") -> string?

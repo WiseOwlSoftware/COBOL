@@ -399,11 +399,15 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// <summary>The value of a function-pointer argument that is SET into the record the activating element allocates (§2023:14.2.3 GR9 and GR10): <paramref name="value"/>
     /// through the same rule in expression form, <c>ProgramRegistry.SentFunctionPointer</c>. The condition ends the statement before the activation.</summary>
     /// <param name="signature">The signature of the prototype the argument is restricted to, a data item's or a function-address-identifier's (§2023:8.4.3.12.4 GR3).</param>
-    /// <param name="formal">The formal parameter, when the activating element knows it.</param>
     /// <param name="value">The address.</param>
-    internal EmitExpr SentFunctionPointer(string? signature, DataItem? formal, EmitExpr value) =>
-        B.Call(RuntimeRefs.ProgramRegistry.SentFunctionPointer, null, value, B.Constant(Text, signature ?? (formal is null ? null : PointerRestrictions.SignatureRestriction(formal))),
-            B.Constant(Bool, Checking(InvalidFunctionPointer)));
+    internal EmitExpr SentFunctionPointer(string? signature, EmitExpr value) =>
+        B.Call(RuntimeRefs.ProgramRegistry.SentFunctionPointer, null, value, B.Constant(Text, signature), B.Constant(Bool, Checking(InvalidFunctionPointer)));
+
+    /// <summary><paramref name="argument"/>, a <c>CobolArg</c> that holds the address of a function located at run time, with what the activation needs to perform the SET that fills the
+    /// parameter's record: whether the statement checks §2023:14.9.39.4 GR14's condition (<c>CobolArg.LocatedFunctionChecking</c>).</summary>
+    internal EmitExpr SentByActivation(EmitExpr argument) =>
+        B.CloneWith(argument, B.PropertyInit(RuntimeRefs.CobolArg.LocatedFunctionChecking,
+            B.New(RuntimeRefs.Nullable_1.New.On(Bool), B.Constant(Bool, Checking(InvalidFunctionPointer)))));
 
     // ── SET Formats 9 and 8: a pointer to a unit located by name ────────────────────────────────
 

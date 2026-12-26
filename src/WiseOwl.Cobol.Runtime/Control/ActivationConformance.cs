@@ -41,8 +41,10 @@ internal static class ActivationConformance
         // Rule 1 is "a program for which there is no program-specifier"; rule 2 lists "a function" outright, so an
         // activated FUNCTION is always rule 2's, whatever program-specifiers the site states (a function
         // site describes its operands once its function can be compiled elsewhere).
-        bool specifiedProgram = n.IsFunction || (programSpecifiers is not null
-            && Array.Exists(programSpecifiers, s => ExternalizedNames.Same(s, n.CallName)));
+        // A site that states no program-specifiers held the program's signature, which rule 2 covers too: a program-specifier
+        // or a NESTED phrase gave it.
+        bool specifiedProgram = n.IsFunction || programSpecifiers is null
+            || Array.Exists(programSpecifiers, s => ExternalizedNames.Same(s, n.CallName));
         if (mismatchChecked && n.Formals is { } formals)
             for (int i = 0; i < args.Length && i < formals.Length; i++)
                 if (!args[i].Carrier.IsNull
@@ -79,9 +81,8 @@ internal static class ActivationConformance
         // §2023:14.2.3 GR9 / GR10: the records the activating element allocates "during the process of
         // initiating the activation", filled once the program is located and its arguments conform, still before GR3g's
         // transfer, so an EC-SIZE-TRUNCATION the COMPUTE raises is this CALL statement's.
-        // A site that states no program-specifiers has no argument left to land here (ProgramTable.CallProgram's parameter).
-        return programSpecifiers is not null && n.Formals is { } landings
-            ? LandArguments(args, landings, specifiedProgram, siteSizeTruncationChecking)
+        return n.Formals is { } landings
+            ? LandArguments(args, landings, specifiedProgram, landedBySite: programSpecifiers is null, siteSizeTruncationChecking)
             : args;
     }
 
@@ -110,20 +111,21 @@ internal static class ActivationConformance
     /// (<see cref="BoundaryItem.Land"/>), the landing the activating element performs itself whenever it knows the formal,
     /// with the CALL statement's own EC-SIZE-TRUNCATION state (<paramref name="checking"/>). An omitted argument (§2023:14.9.4.4
     /// GR11) has nothing to send, and a BY REFERENCE one is GR8's shared storage. The caller's array is never written: the
-    /// landed arguments are a copy, made only when one changes.
+    /// landed arguments are a copy, made only when one changes. A site that held the signature (<paramref name="landedBySite"/>)
+    /// has landed every argument but the address of a function located at run time (<see cref="CobolArg.LocatedFunctionChecking"/>).
     /// <para>Except that a computed value has nothing to move "without conversion": a BY CONTENT argument
     /// whose <see cref="MoveSending.Computed"/> is set - a numeric function's returned value - has no representation of its own
     /// (§2023:15.4.1), so the untouched crossing the first regime describes would hand the formal's adapter the value's 38-digit
     /// container image (for <c>CALL "Q" USING BY CONTENT FUNCTION MAX(W 0)</c>, W 1.25, a PIC S9V99 formal would show <c>+0.00</c>). It
     /// lands through the formal in both regimes, as a BY VALUE one does, so the formal holds the value
     /// <c>MOVE FUNCTION MAX(W 0) TO formal</c> or a COMPUTE would give it.</para></summary>
-    private static CobolArg[] LandArguments(CobolArg[] args, BoundaryItem[] formals, bool specifiedProgram, bool checking)
+    private static CobolArg[] LandArguments(CobolArg[] args, BoundaryItem[] formals, bool specifiedProgram, bool landedBySite, bool checking)
     {
         CobolArg[]? landed = null;
         for (int i = 0; i < args.Length && i < formals.Length; i++)
         {
             var a = args[i];
-            if (a.Carrier.IsNull || formals[i].Landing is null) continue;
+            if (a.Carrier.IsNull || formals[i].Landing is null || landedBySite && a.LocatedFunctionChecking is null) continue;
             if (!(a.Mode is CobolPassMode.Value || a.Mode is CobolPassMode.Content && (specifiedProgram || a.Sending is { Computed: true }))) continue;
             var to = formals[i].Land(a, checking);
             if (to == a) continue;

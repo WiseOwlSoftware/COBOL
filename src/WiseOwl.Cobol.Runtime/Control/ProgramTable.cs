@@ -346,9 +346,10 @@ public sealed class ProgramTable
     /// <param name="programSpecifiers">The externalized names of the activating element's §2023:12.3.8.2 program-specifiers
     /// (empty when it writes none), stated by a site that describes its arguments for GR3 d) because the program it
     /// activates is not a definition its compilation group compiles, or that held no signature of
-    /// the activated program and passes an argument BY CONTENT or BY VALUE; null for a site with no
-    /// argument left to land here: it held the signature, and checked and landed every argument at compile time, against
-    /// a definition its group compiles, or it passes every argument BY REFERENCE. A described site that held a signature
+    /// the activated program and passes an argument BY CONTENT or BY VALUE; null for a site that
+    /// held the signature, and checked and landed every argument at compile time against
+    /// a definition its group compiles, except the address of a function located at run time (<see cref="CobolArg.LocatedFunctionChecking"/>),
+    /// or that passes every argument BY REFERENCE and describes none. A described site that held a signature
     /// landed each argument against it already; landing it again through the activated formal is the identity whenever the
     /// formal is the description the site landed for, and the conformance check above stops a call whose formal is not
     /// when checking is enabled in both elements.

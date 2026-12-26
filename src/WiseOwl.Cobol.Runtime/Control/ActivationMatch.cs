@@ -107,6 +107,17 @@ public static class ActivationMatch
         if (positions != matching) NoMatchingMethod(method, SliceDifference(positions, matching));
     }
 
+    /// <summary>The match of an argument <c>ADDRESS OF FUNCTION identifier-1</c> passed by content or by value with a function-pointer
+    /// parameter, asked when the function is located (§2023:9.3.6 match rules 4 c) and 5): a SET of the address into the parameter
+    /// needs the signature of its prototype (§2023:14.9.39.3 SR20, <see cref="ProgramTable.FunctionSignatureMatches"/>), and an address of
+    /// another signature matches no method of the name.</summary>
+    [GeneratedCodeCallable]
+    public static void RequireFunction(string method, FunctionPointer address, string? signature)
+    {
+        if (!ProgramRegistry.FunctionSignatureMatches(address, signature))
+            NoMatchingMethod(method, $"the function '{address.Name}' that ADDRESS OF FUNCTION locates does not have the signature of the formal parameter's prototype");
+    }
+
     internal static string SliceDifference(int positions, int matching) =>
         $"the reference-modified argument has {positions} positions and the formal parameter has {matching}";
 

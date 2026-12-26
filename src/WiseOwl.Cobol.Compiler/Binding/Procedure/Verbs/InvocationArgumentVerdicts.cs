@@ -139,14 +139,14 @@ internal sealed class InvocationArgumentVerdicts(BinderContext ctx, StatementBin
 
     /// <summary>The verdict on an address-identifier whose conformance is decided already (<c>PtrBinder.AddressConformanceReason</c>), or suppressed by §2023:4.2.2's suboption: whether it matches its
     /// formal, as every other argument is asked (match rule 3 for one passed by reference, rules 4 and 5 for a sending one). The function of <c>ADDRESS OF FUNCTION identifier-1</c> is known when
-    /// the statement runs, so its signature is asked there, by the SET into the parameter (§2023:14.9.39.4 GR14).</summary>
+    /// the statement runs, so the match is asked there (<see cref="WiseOwl.Cobol.Runtime.ActivationMatch.RequireFunction"/>).</summary>
     internal ArgumentVerdict AddressArgumentVerdict(OoFormal formal, BoundCallArg argument)
     {
         bool byReference = argument.Mode is CobolPassMode.Reference;
         var verdict = new ArgumentVerdict(null, null, Exact: byReference || SameDescription(formal, argument)) { ByName = OfAnotherSignature(argument, formal.ByValue) };
         if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch, ctx.Edition.DialectLevel))
             return verdict with { NoMatch = NameBoundUntransferable(formal, argument) };
-        if (argument.Address is { Function.Prototype: null, Function: not null } && !byReference && formal.Item.Pic?.Category is PicCategory.FunctionPointer
+        if (argument.Address is { LocatesFunctionAtRunTime: true } && !byReference && formal.Item.Pic?.Category is PicCategory.FunctionPointer
             || ActivationDescriptions.OfCallArgument(argument, ctx.Symbols.Prototypes.RestrictionOf(argument.Address), host.OoClasses, ctx.Edition.Edition) is not { } a
             || ActivationDescriptions.OfFormal(formal, host.OoClasses) is not { } f) return verdict;
         var clauses = ConformanceChapter.Of(ctx.Edition.Edition);

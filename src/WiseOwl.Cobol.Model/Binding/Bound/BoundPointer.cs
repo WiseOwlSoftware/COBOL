@@ -108,6 +108,10 @@ public sealed record BoundAddressOperand(BoundAddressOf? Data, BoundProgramAddre
     public PicCategory Category => Data is not null ? PicCategory.Pointer
         : Program is not null ? PicCategory.ProgramPointer : PicCategory.FunctionPointer;
 
+    /// <summary>Whether the identifier is <c>ADDRESS OF FUNCTION identifier-1</c>: the content of identifier-1 names the function
+    /// (§2023:8.4.3.12.4 GR1 a), so its signature is known when the address is, and not when the statement is compiled.</summary>
+    public bool LocatesFunctionAtRunTime => Function is { Prototype: null };
+
     /// <summary>The identifier as the source writes it, for a message about it; empty for an operand the compiler made.</summary>
     public string Written { get; init; } = "";
 

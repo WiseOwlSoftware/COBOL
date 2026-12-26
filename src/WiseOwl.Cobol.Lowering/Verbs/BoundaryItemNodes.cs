@@ -39,7 +39,8 @@ internal sealed class BoundaryItemNodes(EmitContext ctx, MovedRecordBuilder reco
     /// the same profile and the same carrier type argument <see cref="CallArgumentRenderer.LandedForFormal"/> lands with, from the one
     /// <see cref="ParameterRecord.FillOf"/>. A non-numeric elementary formal (<see cref="RecordFill.Move"/>) states its record
     /// builder instead (<c>MoveLanding</c>): GR9's "otherwise, a MOVE statement", the receiving half
-    /// rendered by the MOVE emitter (<see cref="MovedRecordBuilder.MovedRecord"/>) over the sending half the activating element states.
+    /// rendered by the MOVE emitter (<see cref="MovedRecordBuilder.MovedRecord"/>) over the sending half the activating element states. A function-pointer formal states the signature of its prototype (<c>FunctionLanding</c>), for the SET of an address
+    /// whose function is located at run time.
     /// <para>A formal that states nothing has no registration (null), and the registrar states the unstated <see cref="UnstatedItem"/> in its place, so the
     /// array stays positional.</para></summary>
     public EmitExpr? RegisterFormal(EmitBuilder b, Place p, bool describe, ActivationDescription? description)
@@ -56,7 +57,7 @@ internal sealed class BoundaryItemNodes(EmitContext ctx, MovedRecordBuilder reco
         return RegisteredBoundary(b, item, CobolArg.Unstated, null, LandingOf(b, item)) ?? UnstatedItem(b);
     }
 
-    /// <summary>How a sending operand is landed in a record of <paramref name="formal"/>'s description (<see cref="RegisterFormal"/>), or null for a SET, which the adapter performs.</summary>
+    /// <summary>How a sending operand is landed in a record of <paramref name="formal"/>'s description (<see cref="RegisterFormal"/>), or null for the SET of an operand that is no function's address, which the adapter performs.</summary>
     private EmitExpr? LandingOf(EmitBuilder b, DataItem formal) =>
             // the numeric COMPUTE's carrier: CarrierLanding<T>.Instance, or .UnderflowChecked where the edition makes an underflow into the formal a size error
             // (FloatUnderflow), as the CarrierLanding the parameter takes (an upcast, which C# and the IL leave implicit)
@@ -65,6 +66,8 @@ internal sealed class BoundaryItemNodes(EmitContext ctx, MovedRecordBuilder reco
                 RecordFill.Compute => b.Convert(b.Load(b.FieldAt(null, (FloatUnderflow.IsSizeError(ctx, formal.Pic!, phrase: false) ? RuntimeRefs.CarrierLanding_1.UnderflowChecked
                     : RuntimeRefs.CarrierLanding_1.Instance).On(CarrierTypes.Of(formal.Pic!.Carrier)))), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference),
                 RecordFill.Move => b.Convert(MoveLandingNode(b, formal), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference),
+                _ when formal.Pic is { Category: PicCategory.FunctionPointer } && PointerRestrictions.SignatureRestriction(formal) is { } signature =>
+                    b.Convert(b.New(RuntimeRefs.FunctionLanding.New, b.Constant(new PrimitiveType(Primitive.String), signature)), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference),
                 _ => null,
             };
 
