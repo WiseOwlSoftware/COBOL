@@ -448,7 +448,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             : picture.Signed && !picture.HasSeparateSign ? "its PICTURE has a sign and no SIGN SEPARATE clause, and the field shows a minus sign"
             : null;
         if (why is null) return;
-        Edition.Warning(DiagnosticArms.ScreenNumericFieldNarrow.FieldCharacterPositionsShowsSomeValues, where, why, picture.Length);
+        Edition.Warning(DiagnosticArms.ScreenNumericFieldNarrow.FieldCharacterPositionsShowsSomeValues, where, why, CharacterPositions(picture));
     }
 
     /// <summary>AUTO, FULL, REQUIRED and SECURE as the entry or a group above it writes them (§2023:13.18.3.3 GR1,
