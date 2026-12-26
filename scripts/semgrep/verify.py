@@ -94,7 +94,7 @@ GREENFIELD = [
 WHOLE_FILE_UNREADABLE = {
     "src/WiseOwl.Cobol.Compiler/Binding/FileCollatingResolver.cs":
         "line 146: `is var (…)`, a positional var pattern (`Expected explicit type`)",
-    "src/WiseOwl.Cobol.Compiler/Binding/IntegerArgumentRules.cs":
+    "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs":
         "line 137: `is not var (…)`, a positional var pattern (`Expected explicit type`)",
     "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs":
         "line 80: `is var (…)`, a positional var pattern (`Expected explicit type`)",

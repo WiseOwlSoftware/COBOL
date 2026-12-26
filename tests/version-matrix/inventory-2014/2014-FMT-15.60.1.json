@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.60.1",
  "rule-digest": "5ff7f5a64eb3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.64-MOD-function/FMT-15_64_2; conformance:cases/A.2.28@1985-MOD-FUNCTION/g85_f38_03; conformance-test:IntrinsicArgumentCount2014Tests.ArgumentCount_IsTheOneTheGeneralFormatPrints",
  "notes": "§2014:15.60.1. FUNCTION MOD, the printed format. Suite cases run at 2014: two arguments: its result lines change [FMT-15_64_2]; one argument refused [g85_f38_03]. The unit test's MOD row compiles the fewest and the most arguments the format prints and requires one COBOL1504 for one argument fewer than the format requires and for one argument beyond the last."
 }

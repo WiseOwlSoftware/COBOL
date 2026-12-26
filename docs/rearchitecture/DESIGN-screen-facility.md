@@ -1012,7 +1012,7 @@ that refused the module; phase 7 deleted both, and the compiler has no switch fo
 | 6 Suite and devices | The suite's witness kinds of 6.3; the implementor-only cases with the dump; the out-of-process runs; tests 2 and 3 of 6.4 on compiled programs | the suite's own self-tests; the cases, still not applicable to the shipped profile |
 | 7 The claim | Delete the switch, the funnel, the two codes, the declined EC row; the construct catalogue rows; the profile claims the module; section 7's documentation, witnesses and inventory rows; this document's status | the whole gate; the suite's screen tests at 2002, 2014, 2023 run on WiseOwl |
 
-The phases are built side by side against the types in `src/WiseOwl.Cobol.Runtime/Screens/` and `Binding/ScreenSection/ScreenModel.cs`;
+The phases are built side by side against the types in `src/WiseOwl.Cobol.Runtime/Screens/` and `Binding/Bound/Screens/ScreenModel.cs`;
 5 is complete when 2 and 4 are, 6 when 3 and 5 are, and 7 is last.
 
 **Risks.**

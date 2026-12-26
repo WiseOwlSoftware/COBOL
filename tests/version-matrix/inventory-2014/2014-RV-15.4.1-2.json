@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.4.1-2",
  "rule-digest": "f29e0bf75ba0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicSig.cs#IntrinsicSig",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-RV-15.4.1-2",
  "notes": "CONFORMS on the informative derivation DRV-2014-RV-15.4.1-2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row names the cases in which the result of an equivalent arithmetic expression is implementor-defined, limiting the equality that 15.4.1 otherwise requires (§2014:15.4.1 RV2). It only withdraws a requirement, so no compiler behaviour can contradict it; the required equality is 2014-RV-15.4.1-1."
 }

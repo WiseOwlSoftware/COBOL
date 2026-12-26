@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.48",
  "rule-digest": "4d4d8ba00749",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/AlgebraicRange.cs#AlgebraicRanges; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/AlgebraicRanges.cs#AlgebraicRanges; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_41; conformance:cases/15.58.3-Argument-rules/l1_lowest_algebraic_value_rule; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_46-T1_2; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_46-T1_1-refuse; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_46-T1_3-refuse",
  "notes": "§2014:15.6 Table 22 row 48. A wrong bound changes -999, 00.0 and EDITED-CR=-099999.990. Arms: value, integer and numeric items: T22_41; numeric-edited item: l1_lowest_algebraic_value_rule; national-edited item and the function type: probe only."
 }

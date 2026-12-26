@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -62,7 +63,9 @@ internal sealed class ReportControlOperands(DataBinder host, ReportScope scope) 
             // integer-n that sizes or positions something meets (COBOL2427), never a saturated bound allocated.
             Edition.Error(IntegerOperandRules.BeyondLimit(where,
                     $"the reference-modification of '{WrittenSource.Of(dref)}', a leftmost-position or length that", Edition.Edition));
-        return new ReportControlRef(operand, subscript, sfx.Start, sfx.Length) { Written = dref };
+        var reference = new ReportControlRef(operand, subscript, sfx.Start, sfx.Length);
+        _d.ClauseSyntax.ControlOperands.Add(reference, dref);
+        return reference;
     }
 
     /// <summary>The written subscripts as the identity <see cref="ReportControlRef.Subscript"/> keeps: integer literals by value, any

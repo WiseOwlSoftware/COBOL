@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.22.3-4",
  "rule-digest": "0cefa0a2f779",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalRecordDescription.cs#ValueSpecificationKey; src/WiseOwl.Cobol.Compiler/Binding/ExternalRecordDescription.cs#DescribedBy; src/WiseOwl.Cobol.Compiler/Binding/ExternalRecordDescriptionRules.cs#Check",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/ExternalRecordDescription.cs#ValueSpecificationKey; src/WiseOwl.Cobol.Compiler/Binding/Bound/ExternalRecordDescription.cs#DescribedBy; src/WiseOwl.Cobol.Compiler/Binding/ExternalRecordDescriptionRules.cs#Check",
  "test-ref": "conformance:cases/13.18.22@2014-EXTERNAL-clause/2014-GR-13_18_22_3-4; conformance:cases/8.3.2.2-User-defined-words/pb511_external_as_name; conformance:cases/13.18.22-EXTERNAL/pb7843_external_file_records_by_name; conformance:cases/13.18.22-EXTERNAL/pb7843-external-file-record-size-in-equal-areas; conformance:cases/X.4.5@1985-EXTERNAL-CLAUSE/pb5996-external-record-size-disagrees; conformance:cases/13.16.20@2002-EXTERNAL-CLAUSE/pb5996-g2-external-record-value-disagrees; conformance:cases/13.16.20@2002-EXTERNAL-CLAUSE/g2-external-complete-redefines",
  "notes": "§2014:13.18.22.3 GR4. Arms: records match by externalized name (pb511_external_as_name; records_by_name, which a whole-area comparison would refuse); each record's byte count agrees (size-disagrees, size-in-equal-areas, COBOL7735); VALUE specifications that differ are refused (value-disagrees), and one present in one element only is refused (the placed case); a complete REDEFINES in one element only is allowed (g2-external-complete-redefines)."
 }

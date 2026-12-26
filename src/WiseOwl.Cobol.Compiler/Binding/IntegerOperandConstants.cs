@@ -90,7 +90,7 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
             // LITERAL pre-bind (COBOL2427), and a constant is known only here, so the same verdict is raised here
             // — never a saturated bound handed to the layout, which then tried to allocate it.
             if (k is { Category: PicCategory.Numeric, IntegerText: { } it }
-                && IntegerOperandRules.TryHostValue(it, out int kv, out bool beyondLimit))
+                && HostIntegers.TryHostValue(it, out int kv, out bool beyondLimit))
             {
                 // A FULL-WIDTH slot (DYNAMIC LENGTH LIMIT, PERFORM … TIMES) has no host limit to pass — the same
                 // exemption IntegerOperandRules.BeyondHostLimit gives the written literal.

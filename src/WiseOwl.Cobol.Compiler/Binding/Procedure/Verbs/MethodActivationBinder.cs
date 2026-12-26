@@ -256,7 +256,7 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
     private string? ReturningMatchViolation(DataItem sending, Place receiving, ObjectRefDescriptor invokedWith)
     {
         const string Rule = "(ISO §2023:9.3.6 match rules 6 and 7)";
-        if (ActivationDescriptions.EitherRefused(sending, receiving.Item)) return null;
+        if (ItemDescriptions.EitherRefused(sending, receiving.Item)) return null;
         if (sending.Pic is { Category: PicCategory.ObjectReference } sendPic
             && receiving.Item.Pic is { Category: PicCategory.ObjectReference } recvPic)
             return host.OoClasses is { } classes

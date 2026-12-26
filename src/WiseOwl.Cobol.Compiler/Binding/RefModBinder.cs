@@ -413,7 +413,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             foreach (var item in list.subscriptItem())
             {
                 if (item.functionArgument() is { } arg && IntegerLiteralText(arg, constantOf) is { } text
-                    && IntegerOperandRules.TryHostValue(text, out int v, out _))
+                    && HostIntegers.TryHostValue(text, out int v, out _))
                     values.Add(v);   // a literal beyond the host range saturates, and no OCCURS count reaches it: the range screen refuses it
                 else subscriptNonLiteral = true;
             }
@@ -432,7 +432,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// <summary>A <c>refModPart</c> as integer literals: each position shall be ONE integer literal (§2023:13.18.16.3 SR4
     /// and its twins), so its whole text is the value or the read fails; an omitted length — §2023:8.4.3.3.2's bracketed
     /// form — is the only omission permitted.
-    /// ⛔ Read through THE ONE integer-literal reader, <see cref="IntegerOperandRules.TryHostValue(string, out int, out bool)"/>:
+    /// ⛔ Read through THE ONE integer-literal reader, <see cref="HostIntegers.TryHostValue(string, out int, out bool)"/>:
     /// an int.TryParse would send an 11-digit literal to the "not an integer literal" branch, a false
     /// sentence; the reader answers "integer literal, beyond the host range" (<c>Beyond</c>) instead.</summary>
     private static (int Start, int? Length, bool Ok, bool Beyond) ReadLiteralPositions(
@@ -440,11 +440,11 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     {
         var spec = rmp.refModSpec();
         if (spec.leftmost is null || IntegerLiteralText(spec.leftmost, constantOf) is not { } leftmost
-            || !IntegerOperandRules.TryHostValue(leftmost, out int start, out bool b0))
+            || !HostIntegers.TryHostValue(leftmost, out int start, out bool b0))
             return (0, null, false, false);
         if (spec.length is null) return (start, null, true, b0);
         return IntegerLiteralText(spec.length, constantOf) is { } length
-            && IntegerOperandRules.TryHostValue(length, out int len, out bool b1)
+            && HostIntegers.TryHostValue(length, out int len, out bool b1)
             ? (start, len, true, b0 || b1) : (0, null, false, false);
     }
 

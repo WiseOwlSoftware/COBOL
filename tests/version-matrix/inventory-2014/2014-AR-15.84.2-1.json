@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.84.2-1",
  "rule-digest": "9f51c82096cb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntegerArgumentRules.cs#NonIntegralItemReason",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#NonIntegralItemReason",
  "test-ref": "conformance:cases/15.84@2014-TEST-DAY-YYYYDDD-function/2014-AR-15_84_2-1; conformance:cases/15.91-TEST-DAY-YYYYDDD-function/AR-15_91_3-1",
  "notes": "§2014:15.84.2 AR1. Arms: an integer accepted (AR-15_91_3-1); a non-integer item refused (the placed case)."
 }

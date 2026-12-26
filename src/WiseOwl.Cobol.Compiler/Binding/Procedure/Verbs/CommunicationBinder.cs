@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
@@ -140,7 +141,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
     {
         BoundFieldOperand { Place: var place } => ItemCategory.IsAlphanumeric(place, ctx.Edition.Edition),
         BoundOperandError => true,
-        _ => OperandClass.ClassOf(key) is null or CobolClass.Alphanumeric,
+        _ => OperandClass.ClassOf(key) is null or Table2Class.Alphanumeric,
     };
 
     /// <summary>A.2.4: <c>PURGE cd-name-1</c>.</summary>
@@ -184,9 +185,9 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
         BoundOperand? text = s.sendingIdentifier() is { } written ? order.Operand(() => host.SendingId.Bind(written, "SEND FROM")) : null;
         // SR2 asks a CLASS (§2002:A.2.6.2 SR2), so the refined numeric-edited member is read through Table 2's class column: a display
         // numeric-edited item is class alphanumeric (§2002:8.5.2), a national one class national.
-        CobolClass? sendClass = text is null ? null : OperandClass.ClassOf(text) is { } sent ? OperandClass.TableTwoClass(sent) : null;
-        if (sendClass is not (null or CobolClass.Alphanumeric)
-            && !(ctx.Edition.Edition.AlphabeticIsAlphanumeric && sendClass is CobolClass.Alphabetic))
+        Table2Class? sendClass = text is null ? null : OperandClass.ClassOf(text) is { } sent ? ItemClass.TableTwoClass(sent) : null;
+        if (sendClass is not (null or Table2Class.Alphanumeric)
+            && !(ctx.Edition.Edition.AlphabeticIsAlphanumeric && sendClass is Table2Class.Alphabetic))
         {
             using var at = ctx.Edition.At(s.sendingIdentifier());
             if (ItemHasAClassRule)

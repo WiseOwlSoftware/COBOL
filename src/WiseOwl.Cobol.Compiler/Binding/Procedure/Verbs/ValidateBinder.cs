@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
@@ -69,10 +71,10 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
 
     /// <summary>An entry as a message about its clauses names it: its name, and for a member of a copied description the entry whose TYPE or SAME AS
     /// clause copied it (<see cref="DataItem.ViaReference"/>), the clause's own position being the declaration's.</summary>
-    private static string Subject(DataItem item) =>
+    private string Subject(DataItem item) =>
         $"'{item.DisplayName}'" + (item.ReferenceSite is var site && !ReferenceEquals(site, item)
             ? $" (in the description '{site.DisplayName}' copies through its TYPE or SAME AS clause)"
-            : item.Validation is { CopiedFrom: not null } ? " (whose TYPE or SAME AS clause copies the description)" : "");
+            : ctx.Data.ClauseSyntax.ValidationOf(item) is { CopiedFrom: not null } ? " (whose TYPE or SAME AS clause copies the description)" : "");
 
     /// <summary>Whether <paramref name="item"/>'s entry decides what <paramref name="operand"/> names. A data item's always does. A TYPE DECLARATION's
     /// does when every name written in it is a member of the declaration or a counter of its VARYING clauses; any other name is one the entry that
@@ -162,6 +164,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
     private void DeclareCounters()
     {
         var bindings = ctx.Data.State.ValidationBindings;
+        var syntax = ctx.Data.ClauseSyntax.VaryingCounters;
         // Where the clause is no syntax of the edition its syntax rules are not asked (ClausesAreSyntax), but its counters are still declared, so a
         // reference to one is not reported as an undefined name beside the edition's refusal; so are those of a copy whose source was refused.
         foreach (var clauses in EntriesSourceFirst())
@@ -193,28 +196,32 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
                     };
                 if (asks && conflict is not null)
                     ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.VaryingClauseWhoseDataName1, name, counter, conflict);
-                group.Add(new ValidateVaryingModel
+                var fromCtx = spec.FROM() is not null ? spec.arithmeticExpression(0) : null;
+                var byCtx = spec.BY() is not null ? spec.arithmeticExpression(spec.FROM() is not null ? 1 : 0) : null;
+                var declared = new ValidateVaryingModel
                 {
                     Name = counter,
-                    Word = word,
-                    FromCtx = spec.FROM() is not null ? spec.arithmeticExpression(0) : null,
-                    ByCtx = spec.BY() is not null ? spec.arithmeticExpression(spec.FROM() is not null ? 1 : 0) : null,
+                    FromWords = fromCtx is null ? null : ReportGroupRules.WordsOf(fromCtx),
+                    ByWords = byCtx is null ? null : ReportGroupRules.WordsOf(byCtx),
                     Uid = ctx.Data.TakeUid(),
                     Item = item,
                     Enclosing = enclosing,
-                });
+                };
+                syntax.Add(declared, new(word, fromCtx, byCtx));
+                group.Add(declared);
             }
             foreach (var v in group) v.Group = group;
             bindings.RecordCounters(item, group);
             foreach (var v in group)
-                if (asks && v.FromCtx is { } from && group.FirstOrDefault(g => ReportGroupRules.HasWord(from, g.Name)) is { } own)
+                if (asks && v.FromWords is { } from && group.FirstOrDefault(g => from.Contains(g.Name)) is { } own)
                     ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.VaryingClauseWhoseDataName1Referenced, name, own.Name);
             // The expressions' faults, reported once.
             IReadOnlyList<VaryingCounterModel> scope = [.. enclosing, .. group];
             foreach (var v in group)
             {
-                if (v.FromCtx is { } from) v.From = BindCounterExpr(from, item, scope);
-                if (v.ByCtx is { } by) v.By = BindCounterExpr(by, item, scope);
+                var (_, from, by) = syntax[v];
+                if (from is not null) v.From = BindCounterExpr(from, item, scope);
+                if (by is not null) v.By = BindCounterExpr(by, item, scope);
             }
             if (sourceRefused || ctx.Edition.ErrorsRecorded != errors) _refusedCounters.Add(item);
         }
@@ -288,13 +295,14 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
         string phrase = $"the VARYING clause of '{child.DisplayName}'";
         foreach (var counter in counters)
         {
-            if (counter.FromCtx is null && counter.ByCtx is null)
+            var (_, fromCtx, byCtx) = ctx.Data.ClauseSyntax.VaryingCounters[counter];
+            if (fromCtx is null && byCtx is null)
             {
                 bound.Add(new ValidateCounter(counter.Local, counter.Name, null, null));
                 continue;
             }
             BoundExpr? from = null, by = null;
-            foreach (var (e, declared, isFrom) in new[] { (counter.FromCtx, counter.From, true), (counter.ByCtx, counter.By, false) })
+            foreach (var (e, declared, isFrom) in new[] { (fromCtx, counter.From, true), (byCtx, counter.By, false) })
             {
                 if (e is null) continue;
                 if (declared is null) return null;   // its binding was refused where the entry is declared (reported there)
@@ -505,7 +513,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
             ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.ValidateStatusClauseWhosePhraseNamesLevel, name, written);
             return null;
         }
-        if (OperandClass.ClassOfPlace(place) is { } cls and (CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer))
+        if (OperandClass.ClassOfPlace(place) is { } cls and (Table2Class.Index or Table2Class.MessageTag or Table2Class.Object or Table2Class.Pointer))
         {
             ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.ValidateStatusClauseWhosePhraseNamesClass, name, written,
                 OperandClass.Name(cls));
@@ -610,7 +618,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
     /// article.</summary>
     private bool SubjectClassAdmits(Place subject, string clause, string rule)
     {
-        if (OperandClass.ClassOfPlace(subject) is not ({ } cls and (CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer)))
+        if (OperandClass.ClassOfPlace(subject) is not ({ } cls and (Table2Class.Index or Table2Class.MessageTag or Table2Class.Object or Table2Class.Pointer)))
             return true;
         ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.ClassClauseSubjectEntryNotClass, Subject(subject.Item),
             OperandClass.Name(cls), clause, rule);
@@ -619,13 +627,13 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
 
     /// <summary>Whether the item at <paramref name="p"/> is "of class alphabetic, alphanumeric, or national", the classes a CLASS clause may be
     /// written for (§2002:13.16.11.2 SR1, §2014:13.18.11.2 SR1, §2023:13.18.11.3 SR1) and so the classes this stage checks: the class lattice's
-    /// answer read through its Table 2 class column (<see cref="OperandClass.TableTwoClass"/>), so a numeric-edited item is of class
+    /// answer read through its Table 2 class column (<see cref="ItemClass.TableTwoClass"/>), so a numeric-edited item is of class
     /// alphanumeric when its usage is display and of class national when its usage is national (§2002:8.5.2 Table 3; §2023:8.5.2.1 Table 2).
     /// A strongly-typed group's class is its type-name ("Both the class and the category of a strongly-typed group item are the type-name",
     /// §2023:8.5.2.1), where the lattice answers alphanumeric for a function argument alone.</summary>
     private static bool IsCharacterClass(Place p) => !StrongTypeModel.IsStrongGroup(p.Item)
         && OperandClass.ClassOfPlace(p) is { } cls
-        && OperandClass.TableTwoClass(cls) is CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.National;
+        && ItemClass.TableTwoClass(cls) is Table2Class.Alphabetic or Table2Class.Alphanumeric or Table2Class.National;
 
     /// <summary>Whether a CLASS test reads the item at <paramref name="p"/> as itself: an item whose category every class test admits as
     /// identifier-1, of class alphabetic, alphanumeric or national and not numeric-edited. A numeric-edited item is of class alphanumeric or
@@ -634,7 +642,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
     /// while the CLASS clause checks "each character of the value of the data item" (§2002:13.16.11.3 GR3), so such an item is checked on its
     /// characters, as NUMERIC already reads them for every category but numeric (§2002:8.8.4.1.3.3 GR2a2).</summary>
     private static bool IsReadAsItself(Place p) => !StrongTypeModel.IsStrongGroup(p.Item)
-        && OperandClass.ClassOfPlace(p) is CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.National;
+        && OperandClass.ClassOfPlace(p) is Table2Class.Alphabetic or Table2Class.Alphanumeric or Table2Class.National;
 
     /// <summary>The view a CLASS test reads of an item of usage display or national (<see cref="IsReadAsItself"/>).</summary>
     private static ClassView ClassViewOf(Place p) => IsReadAsItself(p) ? ClassView.Item : ClassView.Characters;

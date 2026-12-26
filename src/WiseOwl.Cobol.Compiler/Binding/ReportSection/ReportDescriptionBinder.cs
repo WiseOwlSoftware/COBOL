@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -290,7 +291,9 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
         }
         // The WHOLE written reference rides on the model — a subscript and a reference modification are part of an
         // identifier (§2023:8.4.3.1.2) and bind in the procedure phase, exactly as the SOURCE clause's identifier-1 does.
-        return new ReportCodeModel { Identifier = identifier, Written = WrittenSource.Of(identifier) };
+        var code = new ReportCodeModel { Written = WrittenSource.Of(identifier) };
+        _d.ClauseSyntax.CodeIdentifiers.Add(code, identifier);
+        return code;
     }
 
     /// <summary>The characters a figurative constant written as the CODE clause's literal-1 stands for, or null after a

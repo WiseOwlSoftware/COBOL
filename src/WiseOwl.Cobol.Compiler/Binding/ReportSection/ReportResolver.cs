@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
@@ -43,7 +44,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
     {
         if (DialectBehaviors.IsActive(DialectBehavior.ReportControlDataReferences, Edition.DialectLevel)) return;
         // A function-identifier or method invocation references a temporary, never control data.
-        if (source.Ref is not Core.DataReferenceContext sourceRef) return;
+        if (_d.ClauseSyntax.SourceIdentifiers[source] is not Core.DataReferenceContext sourceRef) return;
         if (_d.Symbols.IdentifyDataName(DataNameOperands.KeyReference(sourceRef), Model.Scope.Program).Single is not { } item) return;
         if (ControlDataReferenceOf(model, group.Kind, item) is not { } hit) return;
         Edition.Error(DiagnosticArms.ReportSourceControlData.SourceOperandReportGroup, model.DisplayName, source.Written,
@@ -98,7 +99,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
         // in the procedure phase through the ONE sending-operand resolution (`ReportCodeModel.Value`), where the
         // resolver also asks §2023:8.4.2.3.3 SR3's subscript count — so an unsubscripted reference to a table element is
         // refused THERE (SR5), and a subscripted one is legal source.
-        if (code.Identifier!.dataReference() is not { } reference) return;   // the procedure phase sizes a temporary item
+        if (_d.ClauseSyntax.CodeIdentifiers[code].dataReference() is not { } reference) return;   // the procedure phase sizes a temporary item
         var codeOperand = DataNameOperands.KeyReference(reference);
         using var codeAt = Edition.At(reference);   // identifier-1 as written
         string where = $"RD '{model.DisplayName}': the CODE clause";
@@ -185,7 +186,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
     private bool ResolveReportDependingOccurrence(ReportOccursSpec spec, DataItem item, ReportModel model, WrittenDataName operand)
     {
         string face = $"RD '{model.DisplayName}': OCCURS … DEPENDING ON";
-        if (spec.DependingWritten is { } runTime)
+        if (_d.ClauseSyntax.OccursDependingOperands.TryGetValue(spec, out var runTime))
         {
             // A subscript of any other form (§2002:8.4.1.2.1) is bound by the one clause-operand reader, read where the count is.
             if (_d.DataNameOccurrences.ResolveClauseOccurrence(item, SubscriptedClauseOperand.OccursDependingOn, runTime, face, operand, spec.DependingAt, report: model) is not { } occurrence)
@@ -391,7 +392,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                                 // counter identifier or a sum counter defined in the current report." identifier-1 is
                                 // screened by the SAME walk the expression arm is (below), and resolved by the same
                                 // host binder in the procedure phase.
-                                case FieldReferenceSource rs when _names.ReportSectionNameIn(rs.Ref, model) is { } badRef:
+                                case FieldReferenceSource rs when _names.ReportSectionNameIn(_d.ClauseSyntax.SourceIdentifiers[rs], model) is { } badRef:
                                     Edition.Error(DiagnosticArms.ReportExpressionOperandSection.SourceNamesReportSectionItemNeither,
                                         model.DisplayName, rs.Written, badRef);
                                     rs.Rejected = true;
@@ -401,7 +402,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                                 // inside the expression shall be a report counter or a sum counter OF THIS
                                 // REPORT. The identifiers themselves are resolved by the ONE expression binder
                                 // in the procedure phase.
-                                case FieldComputeSource cs when _names.ReportSectionNameIn(cs.Ctx, model) is { } bad:
+                                case FieldComputeSource cs when _names.ReportSectionNameIn(_d.ClauseSyntax.SourceExpressions[cs].Operand, model) is { } bad:
                                     Edition.Error(DiagnosticArms.ReportExpressionOperandSection.SourceContainsNamesReportSectionItem,
                                         model.DisplayName, cs.Written, bad);
                                     cs.Rejected = true;
@@ -474,7 +475,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
             // counter with every item present (§2023:13.18.14.4 GR7–GR9; presentation-time absence only SHRINKS the
             // occupied extent, so the all-present walk is the width bound).
             int widest = 1;
-            var arrangementReported = new HashSet<(Core.ReportGroupEntryContext?, Core.ReportGroupEntryContext?, int)>();
+            var arrangementReported = new HashSet<(ReportEntry?, ReportEntry?, int)>();
             foreach (var g in model.Groups)
                 foreach (var ln in g.Lines)
                 {
@@ -519,7 +520,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
         // Each condition refused here is recorded, so the procedure phase does not bind it a second time and word the
         // same reference again under §2023:13.8.6.2.3, the other sections' rule (one verdict).
         var conds = new List<Core.ConditionContext>();
-        foreach (var ge in model.WrittenEntries)
+        foreach (var ge in model.WrittenEntries.Select(e => _d.ClauseSyntax.ReportEntries[e]))
             foreach (var clause in ge.reportGroupBody().reportGroupClause())
                 if (clause.reportPresentWhenClause()?.condition() is { } cond) conds.Add(cond);
         if (conds.Count == 0) return;
@@ -538,14 +539,14 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
             if (HasWord(cond, "LINE-COUNTER") || HasWord(cond, "PAGE-COUNTER"))
             {
                 Edition.Error(DiagnosticArms.ReportGroupClauseRule.PresentWhenConditionNotReferenceLine, model.DisplayName, Since2002);
-                _scope.RefusePresentWhen(cond);
+                _d.ClauseSyntax.PresentWhenOf(cond).Refuse();
             }
             foreach (var n in names)
                 if (ReferenceWriting(cond, n) is { } reference)
                 {
                     Edition.Error(DiagnosticArms.ReportGroupClauseRule.PresentWhenConditionNotReferenceReport, model.DisplayName,
                         reference, Since2002);
-                    _scope.RefusePresentWhen(cond);
+                    _d.ClauseSyntax.PresentWhenOf(cond).Refuse();
                     break;
                 }
         }
@@ -572,7 +573,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
     /// (<see cref="DataNameOccurrences.ResolveClauseOccurrence"/>) into <see cref="ReportControlModel.Occurrence"/>. False having reported.</summary>
     private bool ResolveControlOccurrence(ReportModel model, ReportControlModel ctl, ReportControlRef op, DataItem item)
     {
-        if (op.Written is not { } written) return true;
+        if (!_d.ClauseSyntax.ControlOperands.TryGetValue(op, out var written)) return true;
         if (_d.DataNameOccurrences.ResolveClauseOccurrence(item, SubscriptedClauseOperand.Control, written, $"RD '{model.DisplayName}': CONTROL operand",
                 op.Operand, WiseOwl.Cobol.Frontend.Common.ExpansionToken.CursorOf(written.Start), report: model) is not { } occurrence)
             return false;

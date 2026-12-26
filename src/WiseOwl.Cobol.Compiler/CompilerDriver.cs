@@ -401,7 +401,7 @@ public static class CompilerDriver
             options.RepositoryDirectories(),
             DirectoriesNamed: options.RepositoryPaths is not null,
             options.ReferencePaths ?? [], outputDll, options.RepositoryCheck, inputs);
-        Binding.Model.BoundCompilation bound;
+        WiseOwl.Cobol.Compiler.Binding.Bound.BoundCompilation bound;
         try
         {
             var binder = new CompilationGroupBinder();

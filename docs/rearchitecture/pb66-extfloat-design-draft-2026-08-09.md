@@ -521,7 +521,7 @@ p.Item.Pic is { Category: PicCategory.NumericEdited } pe
 A floating-point edited item's *value* is read on exactly one path: the de-editing MOVE (§1.6 — it is class
 alphanumeric, so it is barred from arithmetic expressions and compares as characters). Every other reference
 (`DISPLAY`, `STRING`, `INSPECT`, `UNSTRING`, a relation condition, an intrinsic argument classified
-`CobolClass.NumericEditedDeEditing` in `IntrinsicArgumentRules.cs:319`, reference modification, the group image)
+`Table2Class.NumericEditedDeEditing` in `IntrinsicArgumentRules.cs:319`, reference modification, the group image)
 consumes the IMAGE and is already correct under D-EF1. So the `NumX.Dec` consumers this wave must verify under
 NATIVE arithmetic are: `NumericRenderer.Align`, the numeric store (`CobolNum.Store`/`TryStore` via
 `CobolDec.ToUnscaled`), and the edited store (a float-edited sender into a fixed-point edited receiver). Three,

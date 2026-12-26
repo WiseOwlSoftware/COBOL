@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.63",
  "rule-digest": "82031c45497e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.69.3-Argument-rules/numvalf_decimal_comma_and_spaces; conformance:cases/15.69.4-Returned-values-rules/pb3839_numval_f_one_value; conformance:cases/_unassigned/pb58-numvalf-numeric; conformance:cases/15-Intrinsic-functions/rv_national_argument_functions",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Value of alphanumeric floating-point strings. Probe only, conforms: national argument-1 (Nat1) (drafts/same-21/RV-15.6-T21.63.cob); numeric argument refused COBOL1627 (drafts/same-21/RV-15.6-T21.63-refuse.cob)."

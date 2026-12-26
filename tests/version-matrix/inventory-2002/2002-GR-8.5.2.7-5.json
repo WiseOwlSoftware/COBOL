@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.2.7-5",
  "rule-digest": "5bfe74aea790",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType",
  "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_7-5",
  "notes": "§2002:8.5.2.7 GR5 'A national function.' Case passes at 2002: DISPLAY-OF needs a national argument, so DISPLAY-OF(NATIONAL-OF(\"ABC\")) prints ABC only if NATIONAL-OF's result is category national; otherwise the call is refused. Code types NATIONAL-OF's result National."
 }

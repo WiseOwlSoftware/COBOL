@@ -139,8 +139,8 @@ internal static class OverrideResolver
         if (!ResolvesBySignature(edition)) return;
         foreach (var m in methods)
             if (m.Binding is { } binding)
-                m.ResolutionSignature = string.Join(";", binding.Formals.Select(f => ActivationDescriptions.SignatureOf(f.Item, edition.Edition)))
-                    + (binding.Returning is { } returning ? " returning " + ActivationDescriptions.SignatureOf(returning, edition.Edition) : "");
+                m.ResolutionSignature = string.Join(";", binding.Formals.Select(f => ItemDescriptions.SignatureOf(f.Item, edition.Edition)))
+                    + (binding.Returning is { } returning ? " returning " + ItemDescriptions.SignatureOf(returning, edition.Edition) : "");
     }
 
     /// <summary>⛔ OVERRIDE BY SIGNATURE, WHERE THE EDITION HAS ONE. §2023:11.7.3 SR3 (§2014:11.7.2 SR3): "If the OVERRIDE phrase is specified,

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Screens;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -68,7 +69,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             BindRecord(entries.AsSpan(i, j - i), scope.Declared.Count);
             i = j;
         }
-        foreach (var entry in scope.Entries)
+        foreach (var entry in host.State.ScreenEntries.All)
             if (entry.Model.Name is { } name) screenNames.Add(name);
     }
 
@@ -110,7 +111,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             ScreenEntryRules(written, i);
             var entry = w.IsGroup ? BindGroup(record, written, i) : BindElementary(record, written, i, i == firstElementary);
             record.Items.Add(entry.Model);
-            scope.Register(entry);
+            host.State.ScreenEntries.Add(entry);
         }
         // A record with a refused entry has no layout the program wrote: what it lacks or recovers with (one occurrence for a refused
         // OCCURS clause, no size for a refused PICTURE) decides its positions, so a statement on it is asked nothing about them. An integer that
@@ -567,7 +568,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         bool constant = reference is not null && host.Constants.ConstantOf(reference) is not null;
         if (reference is not null && !constant)
         {
-            int index = _pending.Record.Items.Sum(i => scope.EntryOf(i).Operands.Count) + _pending.Operands.Count;
+            int index = _pending.Record.Items.Sum(i => host.State.ScreenEntries.Of(i).Operands.Count) + _pending.Operands.Count;
             _pending.Operands.Add((reference, clause));
             return new ScreenOperand(kind, 0, index);
         }

@@ -188,7 +188,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// table does not hold.</summary>
     internal RestrictedPrototype? RestrictedProgramPrototypeOf(DataItem pointer) =>
         pointer.Pic is { Category: PicCategory.ProgramPointer, RestrictedPrototypeName: { } name } && ProgramPrototypeNamed(NameKeys.Key(name)) is { } program
-            ? RestrictedPrototype.Of(program)
+            ? program.Restriction
             : null;
 
     /// <summary>The signature of the program-prototype a restricted program-pointer <paramref name="pointer"/> names in its USAGE TO
@@ -210,7 +210,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
 
     /// <summary>The two restrictions an address-identifier's prototype-name arm is described with (§2023:8.4.3.13.4 GR3 for a program,
     /// §2023:8.4.3.12.4 GR3 for a function): its TO phrase by
-    /// the prototype's externalized name (<see cref="PrototypeSignatures.NamedRestriction(string)"/>) and what it may contain, the
+    /// the prototype's externalized name (<see cref="PointerRestrictions.NamedRestriction(string)"/>) and what it may contain, the
     /// identity of the prototype's signature (<see cref="PrototypeSignatures.Identity(RestrictedPrototype)"/>). Null for the
     /// identifier and literal arms and for a data-address-identifier. A name the table does not hold was refused where it was declared (REPO-1), and both its
     /// restrictions are its TO phrase as written, which no signature identity can equal.</summary>
@@ -218,10 +218,10 @@ internal sealed class PrototypeNames(ElementEntries entries)
     {
         if ((address?.Program?.Prototype ?? address?.Function?.Prototype) is not { } name) return null;
         var prototype = address!.Function is { } function ? function.Restriction
-            : ProgramPrototypeNamed(NameKeys.Key(name)) is { } program ? RestrictedPrototype.Of(program) : null;
+            : ProgramPrototypeNamed(NameKeys.Key(name)) is { } program ? program.Restriction : null;
         return prototype is { } p
-            ? new(PrototypeSignatures.NamedRestriction(p.ExternalizedName), PrototypeSignatures.Identity(p))
-            : new(PrototypeSignatures.NamedRestriction(name), PrototypeSignatures.NamedRestriction(name));
+            ? new(PointerRestrictions.NamedRestriction(p.ExternalizedName), PrototypeSignatures.Identity(p))
+            : new(PointerRestrictions.NamedRestriction(name), PointerRestrictions.NamedRestriction(name));
     }
 
     // ---- questions that answer no symbol -----------------------------------------------------------------------------------
@@ -405,7 +405,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     internal RestrictedPrototype? RestrictedFunctionPrototypeOf(DataItem pointer) =>
         pointer.Pic is { Category: PicCategory.FunctionPointer, RestrictedPrototypeName: { } name }
         && _userFunctions.GetValueOrDefault(NameKeys.Key(name)) is { } function
-            ? RestrictedPrototype.Of(function)
+            ? function.Restriction
             : null;
 
     /// <summary>The function-prototype-name a function-pointer <paramref name="pointer"/> is restricted to by its USAGE TO phrase

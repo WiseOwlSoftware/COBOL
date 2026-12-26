@@ -481,11 +481,11 @@ public static class OoConformance
 
     /// <summary>⛔ THE PAIR-MODE ENTRY (OO_DESIGN D6 item 7): are <paramref name="first"/> and
     /// <paramref name="second"/> described the same, as ISO §2023:9.3.8.2.3 rules 2, 3, 6 and 7 ask of two interfaces'
-    /// corresponding items? It describes both through the ONE builder (<see cref="ActivationDescriptions.Of"/>) and asks
+    /// corresponding items? It describes both through the ONE builder (<see cref="ItemDescriptions.Of"/>) and asks
     /// the ONE relation over the descriptions (<see cref="ActivationSignature.SignatureDifference"/>), the description
     /// identity the §2023:9.3.6 match and the activation conformance read too, so a pair-mode rule cannot mean one thing here
     /// and another there. An item with no description (a group with no crossing form, a PICTURE-less item) is the same
-    /// description as nothing (<see cref="ActivationDescriptions.NoDescriptionReason"/>). Asked by every "same description"
+    /// description as nothing (<see cref="ItemDescriptions.NoDescriptionReason"/>). Asked by every "same description"
     /// asker — <see cref="MethodConformanceMismatches"/> (override, IMPLEMENTS, interface to interface) asks it through
     /// <see cref="InterfaceConformanceDifference"/>, which adds §2023:9.3.8.2.3's alphanumeric-group equivalence and its
     /// variable-length groups' rule —
@@ -496,16 +496,16 @@ public static class OoConformance
     /// elementary tables (<c>MoveBinder.ElementMovesOf</c>). There is no <c>DataItem</c> comparator beside it.
     /// A restricted program- or function-pointer is compared by the prototype its TO phrase names, by every asker.
     /// These askers' rules list no clauses, so ALIGNED is compared at every edition
-    /// (<see cref="ActivationDescriptions.Of"/>'s <c>everyClause</c>); <see cref="InterfaceConformanceDifference"/>'s rules list them.
+    /// (<see cref="ItemDescriptions.Of"/>'s <c>everyClause</c>); <see cref="InterfaceConformanceDifference"/>'s rules list them.
     /// Null when the two are the same description, else the difference with the two sides named
     /// by <paramref name="firstRole"/> and <paramref name="secondRole"/>.</summary>
     public static string? SignatureDifference(DataItem first, DataItem second, string firstRole, string secondRole, EditionInfo edition)
     {
-        if (ActivationDescriptions.EitherRefused(first, second)) return null;
-        if (ActivationDescriptions.Of(first, classes: null) is not { } a)
-            return ActivationDescriptions.NoDescriptionReason(first, firstRole);
-        if (ActivationDescriptions.Of(second, classes: null) is not { } b)
-            return ActivationDescriptions.NoDescriptionReason(second, secondRole);
+        if (ItemDescriptions.EitherRefused(first, second)) return null;
+        if (ItemDescriptions.Of(first) is not { } a)
+            return ItemDescriptions.NoDescriptionReason(first, firstRole);
+        if (ItemDescriptions.Of(second) is not { } b)
+            return ItemDescriptions.NoDescriptionReason(second, secondRole);
         return ActivationSignature.SignatureDifference(a, b, ConformanceChapter.Of(edition), firstRole, secondRole, everyClause: true);
     }
 
@@ -526,7 +526,7 @@ public static class OoConformance
     /// false of such a group even against itself). Null when the two are the same.</summary>
     public static string? DescriptionDifference(DataItem first, DataItem second, string firstRole, string secondRole, EditionInfo edition)
     {
-        if (ActivationDescriptions.EitherRefused(first, second)) return null;
+        if (ItemDescriptions.EitherRefused(first, second)) return null;
         if (SignatureDifference(first, second, firstRole, secondRole, edition) is { } difference) return difference;
         if (first.IsPlainGroup && second.IsPlainGroup)
             return StrongTypeModel.SameElementaryLayout(first, second, EditionInfo.Latest)
@@ -551,7 +551,7 @@ public static class OoConformance
 
     /// <summary>The pair-mode relation as the conformance between two interfaces asks it (ISO §2023:9.3.8.2.3 rules 2, 3,
     /// 6 and 7 and its closing paragraphs, §2002:9.3.7.1.2): <see cref="ActivationSignature.InterfaceDifference"/> over the descriptions
-    /// <see cref="ActivationDescriptions.OfInterfaceConformance"/> builds, which carry the clause's closing equivalence — "An
+    /// <see cref="ItemDescriptions.OfInterfaceConformance"/> builds, which carry the clause's closing equivalence — "An
     /// alphanumeric group item that is not strongly typed is, for the purpose of conformance checking, considered to be
     /// equivalent to an elementary alphanumeric data item of the same length". Asked by
     /// <see cref="MethodConformanceMismatches"/> alone; every other pair-mode asker states "the same description" and reads
@@ -559,11 +559,11 @@ public static class OoConformance
     internal static string? InterfaceConformanceDifference(DataItem first, DataItem second, string firstRole, string secondRole,
         EditionInfo edition)
     {
-        if (ActivationDescriptions.EitherRefused(first, second)) return null;
-        if (ActivationDescriptions.OfInterfaceConformance(first) is not { } a)
-            return ActivationDescriptions.NoDescriptionReason(first, firstRole);
-        if (ActivationDescriptions.OfInterfaceConformance(second) is not { } b)
-            return ActivationDescriptions.NoDescriptionReason(second, secondRole);
+        if (ItemDescriptions.EitherRefused(first, second)) return null;
+        if (ItemDescriptions.OfInterfaceConformance(first) is not { } a)
+            return ItemDescriptions.NoDescriptionReason(first, firstRole);
+        if (ItemDescriptions.OfInterfaceConformance(second) is not { } b)
+            return ItemDescriptions.NoDescriptionReason(second, secondRole);
         return ActivationSignature.InterfaceDifference(a, b, ConformanceChapter.Of(edition), firstRole, secondRole);
     }
 

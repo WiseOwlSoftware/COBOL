@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.71",
  "rule-digest": "1c61d0e008a4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics.Sin",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics.Sin",
  "test-ref": "conformance:cases/15.82.3-Argument-rule/l1_sin_format_value; conformance:cases/15.82.3-Argument-rule/l1-sin-class-numeric; conformance:cases/15.82-SIN/l1-sin-two-arguments",
  "notes": "§2014:15.6 Table 22 row 71. A wrong sine would change l1_sin_format_value's QUARTER, NQUARTER or SIXTH lines. Arms: numeric value: l1_sin_format_value; class numeric: l1-sin-class-numeric; one argument: l1-sin-two-arguments."
 }

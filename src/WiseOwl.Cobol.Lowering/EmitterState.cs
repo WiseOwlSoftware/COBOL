@@ -405,7 +405,7 @@ internal sealed partial class DispatchState
     /// REPORTING selector (ISO §2023:14.9.49.4 GR4 / GR8) — the reports the unit emitted a selector
     /// member for. Written per unit by <c>ReportWriterEmitter.EmitBeforeReportingSelectors</c> before any statement
     /// of the unit is emitted; cleared by the OO class-unit emission.</summary>
-    public HashSet<Binding.ReportModel> BeforeReportingSelectors { get; } = new(ReferenceEqualityComparer.Instance);
+    public HashSet<WiseOwl.Cobol.Compiler.Binding.Bound.Reports.ReportModel> BeforeReportingSelectors { get; } = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>True when the program's dispatcher returns an independent segment's ALTERed GO TOs to their initial state on
     /// entry from another segment (§1985:XVI.1.4.3; CONTROL_FLOW_DESIGN D4): the program has an

@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.62-p2",
  "rule-digest": "adc3203557d7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.NumericFunctionResult",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.NumericFunctionResult",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_54-p2; conformance:cases/14.9.25-MOVE/pb73-move-numval-function-to-national; conformance:cases/_unassigned/pb1007-numeric-function-two-character-receivers",
  "notes": "§2014:15.62 p2: NUMVAL is a numeric function. Arms: usable in arithmetic: 2002-RV-15_54-p2; not integer and not a character type: pb73-move-numval-function-to-national refuses its MOVE to a national item and pb1007-numeric-function-two-character-receivers its MOVE to alphanumeric items (COBOL0819)."
 }

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -227,7 +228,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext h
         if (!_rules.CheckInitializeTargetRenames(WrittenSource.Of(dref), place)) return;
         // ISO §2023:14.9.20.3 SR1 — the class screen, asked of the ONE §2023:8.5.2.1 Table-2 classifier. See
         // DiagnosticCatalog.InitializeTargetClass for why this cannot be folded into GR5a1's exclusion below.
-        if (OperandClass.ClassOfPlace(place) is CobolClass.Index)
+        if (OperandClass.ClassOfPlace(place) is Table2Class.Index)
         {
             ctx.Edition.Error(DiagnosticArms.InitializeTargetClass.InitializeIdentifier1ClassIndexOne, WrittenSource.Of(dref));
             return;

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.4.2.14.3-1",
  "rule-digest": "6bb35429ea48",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/AlgebraicRange.cs#CounterRegisterDigits; src/WiseOwl.Cobol.Compiler/Binding/OperandClass.cs#IsIntegerOperand; src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#IsNumericIntegerOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFold; src/WiseOwl.Cobol.Lowering/Emit/OperandCharacters.cs#AsString",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/AlgebraicRanges.cs#CounterRegisterDigits; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/OperandClass.cs#IsIntegerOperand; src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#IsNumericIntegerOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFold; src/WiseOwl.Cobol.Lowering/Emit/OperandCharacters.cs#AsString",
  "test-ref": "conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_byte_length; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_character_image",
  "notes": "§2002:8.4.2.14.3 GR1: \"PAGE-COUNTER and LINE-COUNTER reference temporary unsigned integer data items of class and category numeric, which are maintained for each report\". Observed at --std 2002: PAGE-COUNTER is 1 and LINE-COUNTER 0 after INITIATE, LINE-COUNTER follows each printed line and restarts after a page advance, a dummy group changes neither, and NEXT GROUP NEXT PAGE WITH RESET leaves LINE-COUNTER at FOOTING and PAGE-COUNTER 1 on the next page (the moment §2002:13.16.35.3 GR6 fixes). The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-8.4.3.15.4-1).",
  "next": {

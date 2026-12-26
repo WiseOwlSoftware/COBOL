@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-55",
  "rule-digest": "c0f3a91ce03e",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-55; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-55; src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FillChar",
  "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_space_quote_zero_chars; conformance:cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_code_values",
  "notes": "Own verdict from the read lineage-reads-2002/u-39.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-74, witnessed at 2002 by the cases test-ref names. The read: GR1 identical; the three figurative constants and both character sets exist in 2002. Witnesses (including the national one) match at 2002. Cited: §2002:B.1; §2002:8.3.1.2.5.3 GR1."
 }

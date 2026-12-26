@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-130",
  "rule-digest": "4e9290958db5",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-130; src/WiseOwl.Cobol.Compiler/Binding/FileEntryIdentity.cs#Segments; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check; src/WiseOwl.Cobol.Runtime/Control/ExternalDescriptor.cs#RecordDelimitersAgree",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-130; src/WiseOwl.Cobol.Compiler/Binding/Model/FileEntryIdentity.cs#Segments; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check; src/WiseOwl.Cobol.Runtime/Control/ExternalDescriptor.cs#RecordDelimitersAgree",
  "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness; unit:ExternalFileEntryIdentityTests.RecordDelimiter_TwoWrittenArmsThatDiffer_Disagree; unit:ExternalFileEntryIdentityTests.An_omitted_clause_is_its_implementor_value",
  "notes": "§2014:A.1 item 130. Two entries that write the clause agree only when they write the same arm, and an entry without it agrees with every arm. Differing entries of one compilation group are refused with COBOL6847; differing entries of separately compiled programs are not detected at 2014."
 }

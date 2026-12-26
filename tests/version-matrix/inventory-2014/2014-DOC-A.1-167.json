@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-167",
  "rule-digest": "a31f99bc8a48",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-167; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#CodedCharacterSet; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#CodedSetKind; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#MediumCorrespondence; src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#Represents; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordHasCharacterWithoutByteImage",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-167; src/WiseOwl.Cobol.Compiler/Binding/Model/CodedCharacterSet.cs#CodedCharacterSet; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#CodedSetKind; src/WiseOwl.Cobol.Compiler/Binding/Model/CodedCharacterSet.cs#MediumCorrespondence; src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#Represents; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordHasCharacterWithoutByteImage",
  "test-ref": "conformance:cases/8.8.4.4-Simple-class-condition/pb109_class_condition_alphabet; conformance:cases/A.1-Implementor-defined-language-element-list/pb1542_code_set_unrepresentable_85",
  "notes": "§2014:A.1 item 167. Both MATCH at 2014; another correspondence changes class-condition results or the WRITE status."
 }

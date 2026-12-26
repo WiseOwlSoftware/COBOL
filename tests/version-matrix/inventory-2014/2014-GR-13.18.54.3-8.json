@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.54.3-8",
  "rule-digest": "f082fc132252",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportSumResolver.cs#ResolveRolledAddend; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportSumResolver.cs#CommonRepetitions; src/WiseOwl.Cobol.Compiler/Binding/ReportModel.cs#CoordinatesOf",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportSumResolver.cs#ResolveRolledAddend; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportSumResolver.cs#CommonRepetitions; src/WiseOwl.Cobol.Compiler/Binding/Bound/Reports/ReportEntryFamily.cs#CoordinatesOf",
  "test-ref": "conformance:cases/13.18.54-SUM/pb1294_report_rolled_repeating; conformance:cases/13.18.54-SUM/pb1294_report_rolled_varying; conformance:cases/13.18.54-SUM/pb7873_rolled_total_common_repetition",
  "notes": "§2014:13.18.54.3 GR8. Arms: a) equal levels, each occurrence into the corresponding one (COLT, pb1294_report_rolled_repeating); b) more levels, totals into one counter (ROWT); a common OCCURS or multiple LINE clause excluded from the totals, and no common clause (pb7873: 03 and 07 against 04 and 06)."
 }

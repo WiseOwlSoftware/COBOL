@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -349,10 +351,10 @@ internal sealed class VersionConformancePass
         var sources = report.Groups.SelectMany(g => g.Lines).SelectMany(l => l.Fields).SelectMany(f => f.Sources)
             .Concat(report.ItemOccurrences.Select(o => o.Source).OfType<ReportFieldSource>());
         foreach (var source in sources)
-            if (source is FieldReferenceSource { Ref: not CobolParserCore.DataReferenceContext, Value: { } value } rs && asked.Add(rs)
+            if (source is FieldReferenceSource { IsDataReference: false, Value: { } value } rs && asked.Add(rs)
                 && OperandClass.OperandCategory(value) is PicCategory.Numeric)
             {
-                using var _ = _sink.At(rs.Ref);
+                using var _ = _sink.At(rs.At);
                 Check(Constructs.ReportSourceExpression2002, "an arithmetic expression or function as a SOURCE operand (report group description)");
             }
     }

@@ -2,7 +2,7 @@
  "rule-id": "1989-AR-A.2.37.3-1",
  "rule-digest": "2fd5785b2319",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/A.2.37@1985-REM-FUNCTION/g85_f39_02",
  "notes": "§1989:A.2.37.3 AR1 \"Argument-1 and argument-2 must be class numeric.\" 30 illegal argument lists refused (alphanumeric, alphabetic, edited, group, SPACE, condition-name, index operands), 10 legal accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

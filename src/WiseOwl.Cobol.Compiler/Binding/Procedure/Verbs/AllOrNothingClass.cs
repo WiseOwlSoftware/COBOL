@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
@@ -32,12 +34,12 @@ internal static class AllOrNothingClass
     /// <paramref name="all"/> is of a decidable OTHER class. <paramref name="triggers"/> defaults to
     /// <paramref name="all"/>; INSPECT passes its elementary items and literals only ("references an ELEMENTARY
     /// data item or literal of class …" — while every operand, a group included, must then conform).
-    /// <para>Each operand is compared by its Table-2 CLASS COLUMN (<see cref="OperandClass.TableTwoClass"/>),
+    /// <para>Each operand is compared by its Table-2 CLASS COLUMN (<see cref="ItemClass.TableTwoClass"/>),
     /// never by the lattice's refined member: a national numeric-edited item IS class national (compared raw, its
     /// refined member would be "another class" and INSPECT would refuse the legal N" " beside it). UNSTRING's
     /// SR3 is CATEGORY-worded, but its SR2/SR4 admit no numeric-edited operand, so the projection cannot move it.</para></summary>
-    public static bool Violated(EditionInfo edition, CobolClass governing, IReadOnlyCollection<CobolClass?> all,
-                                IReadOnlyCollection<CobolClass?>? triggers = null)
+    public static bool Violated(EditionInfo edition, Table2Class governing, IReadOnlyCollection<Table2Class?> all,
+                                IReadOnlyCollection<Table2Class?>? triggers = null)
     {
         // Classes national and boolean begin in COBOL-2002: below it no operand has them, and a program that writes
         // one (an N"..." literal, a PIC N or USAGE BIT item) is already refused at its own gate (COBOL0900), so a
@@ -45,15 +47,15 @@ internal static class AllOrNothingClass
         if (!edition.HasClassNational) return false;
         bool triggered = false;
         foreach (var c in triggers ?? all)
-            if (c is { } t && OperandClass.TableTwoClass(t) == governing) { triggered = true; break; }
+            if (c is { } t && ItemClass.TableTwoClass(t) == governing) { triggered = true; break; }
         if (!triggered) return false;
         foreach (var c in all)
-            if (c is { } cls && OperandClass.TableTwoClass(cls) != governing) return true;
+            if (c is { } cls && ItemClass.TableTwoClass(cls) != governing) return true;
         return false;
     }
 
     /// <summary>The ONE message suffix for a violation, naming the rule the caller cites.</summary>
-    public static string Offence(CobolClass governing, string rule) =>
+    public static string Offence(Table2Class governing, string rule) =>
         $"mixes class {OperandClass.Name(governing).ToUpperInvariant()} with an operand of another class; {rule} requires "
         + $"that if any of the operands it names is of class {OperandClass.Name(governing)}, all of them shall be";
 }

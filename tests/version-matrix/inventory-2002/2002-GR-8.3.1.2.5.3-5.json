@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.3.1.2.5.3-5",
  "rule-digest": "61feedf29584",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Runtime/Values/Text/NativeCollatingSequence.cs#NativeCollatingSequence",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Runtime/Values/Text/NativeCollatingSequence.cs#NativeCollatingSequence",
  "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/pb1759_high_value_is_the_highest_native_character; conformance:cases/8.3.3.6-Figurative-constant-values/pb1759_high_value_record_round_trip_85",
  "notes": "§2002:8.3.1.2.5.3 GR5: \"At compile time and when referenced in the SPECIAL-NAMES paragraph, the high-value format represents the character, or multiple-character combination, that has the highest ordinal position in the collating sequence used during\". Observed at --std 2002: inside SPECIAL-NAMES the constants are the native extremes, at run time those of the program sequence. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-8.3.3.6.4-6).",
  "next": {

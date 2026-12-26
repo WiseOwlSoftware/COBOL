@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using Antlr4.Runtime;
@@ -76,6 +77,14 @@ internal static class ReportGroupResolution
                 return null;
         }
     }
+
+    /// <summary>The form every diagnostic about <paramref name="written"/> quotes: the words <see cref="Words"/> reads.</summary>
+    internal static string Written(ParserRuleContext written) => Words(written) switch
+    {
+        (var head, null) => head,
+        (var head, var qualifier) => $"{head} OF {qualifier}",
+        null => written.GetText(),
+    };
 
     /// <summary>The reference's head word with no qualifier, as the data-name lookup takes it: the count of the data items an
     /// UNQUALIFIED report-group name shares its spelling with (§2023:8.4.2.2.3 SR1). <paramref name="written"/> has words (the table

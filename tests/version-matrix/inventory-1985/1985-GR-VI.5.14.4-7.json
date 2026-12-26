@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.5.14.4-7",
  "rule-digest": "81d429ba8493",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo.IndexItem; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ByteForm; src/WiseOwl.Cobol.Compiler/Binding/ClassConditionModel.cs#Sr1Refusal; docs/CONFORMANCE.md#DOC-A.1-211; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ByteWidth",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo.IndexItem; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ByteForm; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/ClassConditionModel.cs#Sr1Refusal; docs/CONFORMANCE.md#DOC-A.1-211; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ByteWidth",
  "test-ref": "conformance:cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf13_02",
  "notes": "§1985:VI.5.14.4 GR7: \"The USAGE IS INDEX clause specifies that a data item is an index data item and contains a value which must correspond to an occurrence ...\" Observed at --std 85: index data items take an index's value and give it back; comparison with an index and an index data item holds. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.60.4-10, DOC-A.1-211).",
  "next": {

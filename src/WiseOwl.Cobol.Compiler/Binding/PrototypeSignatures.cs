@@ -64,7 +64,7 @@ internal static class PrototypeSignatures
 
     /// <summary>True when the two prototypes have the same signature (see the type remarks for the derivation). A formal
     /// that is itself a restricted program- or function-pointer is compared by the prototype its TO phrase names
-    /// (<see cref="NamedRestriction(DataItem)"/>), never by that prototype's own signature, so the
+    /// (<see cref="PointerRestrictions.NamedRestriction(DataItem)"/>), never by that prototype's own signature, so the
     /// comparison never recurses.</summary>
     public static bool Same(CalleeSignature a, CalleeSignature b) => FirstDifference(a, b) is null;
 
@@ -208,31 +208,15 @@ internal static class PrototypeSignatures
     /// in the pair-mode relation (<see cref="OoConformance.SignatureDifference"/>), whose §2023:9.3.8.2.3 rules 3 / 6 list only
     /// the clauses; untyped opposite typed differs too, since a caller checked against an untyped formal may pass any
     /// type-name.</summary>
-    private static string? PointerTypeOf(DataItem item) => ActivationDescriptions.Of(item, classes: null)?.PointerType;
+    private static string? PointerTypeOf(DataItem item) => ItemDescriptions.Of(item)?.PointerType;
 
     /// <summary>A group whose description is its subordinate entries' — the "is this a group operation?" test
     /// (<see cref="DataItem.IsAsIfElementary"/>'s remarks): a group that is not a bit / national group.</summary>
     private static bool DescribedBySubordinates(DataItem item) => item.IsPlainGroup;
 
-    /// <summary>⛔ WHAT A RESTRICTED PROGRAM- OR FUNCTION-POINTER ITEM MAY CONTAIN — the one reader of
-    /// <see cref="DataItem.PointerRestrictionIdentity"/>: the identity of its prototype's signature
-    /// (<see cref="Identity(RestrictedPrototype)"/>, stamped by <see cref="StampContentRestrictions"/>), so two pointers
-    /// restricted to differently named prototypes of ONE signature have equal identities (ISO §2023:13.18.60.4 GR25 / GR26: the
-    /// pointer "shall contain only the predefined address NULL or the address of a program with the same signature"). A
-    /// pointer no stamp reached names a prototype its unit's tables do not hold — refused where it was declared — and its
-    /// identity is its TO phrase (<see cref="NamedRestriction(DataItem)"/>), which no signature identity
-    /// (<see cref="CanonicalPrefix"/>) can equal. Null for an unrestricted pointer and for any other item. ⛔ It answers the
-    /// SET relation's question only — §2023:14.9.39.3 SR20 / SR22, through <c>ActivationDescription.ContentRestriction</c>, and
-    /// the rules that send to it. It is NOT the pointer's type, not its USAGE clause and not its description in a signature:
-    /// §2023:14.8.2.3.2's "of the same type", §2023:9.3.6 3 e), §2023:14.8.3.3, the pair-mode checks of §2023:9.3.8.2.3, §2023:8.5.3.1's
-    /// type-declaration equivalence and the signature graph itself (<see cref="Same"/>, §2023:13.7.3 SR2) compare the TO phrase by
-    /// the prototype it names (<see cref="NamedRestriction(DataItem)"/>).</summary>
-    public static string? SignatureRestriction(DataItem pointer) =>
-        pointer.PointerRestrictionIdentity ?? NamedRestriction(pointer);
-
     /// <summary>Stamp each restricted program- or function-pointer of <paramref name="pointers"/> with what it may contain,
     /// the identity of the signature of the prototype it names (<see cref="DataItem.PointerRestrictionIdentity"/>, read by
-    /// <see cref="SignatureRestriction"/>). Called once every pointer the identities read has its
+    /// <see cref="PointerRestrictions.SignatureRestriction"/>). Called once every pointer the identities read has its
     /// <see cref="DataItem.RestrictedPrototype"/> — by <c>PointerRestrictionResolver.Resolve</c> for the group's forests,
     /// by <c>RepositoryCodec.Decode</c> for a decoded record's and by <c>CompilerTemps.ForAddress</c> for the temporary of an
     /// ADDRESS OF PROGRAM; a temporary described as another item has that item's (<c>DescriptionCopier</c>). The order the pointers are stamped in changes nothing:
@@ -245,24 +229,9 @@ internal static class PrototypeSignatures
                 pointer.PointerRestrictionIdentity = Identity(prototype);
     }
 
-    /// <summary>⛔ THE TO PHRASE OF A RESTRICTED PROGRAM- OR FUNCTION-POINTER'S USAGE CLAUSE, AS AN IDENTITY:
-    /// <c>TO</c> and the folded externalized name of the prototype it names — the written name for one the unit's
-    /// tables do not hold. ISO §2023:9.3.6 match rule 3 e), §2023:14.8.2.3.2 rule 2 and §2023:14.8.3.3 ask "the same ... USAGE clauses",
-    /// and §2023:8.5.3.1's equivalence the same of two type declarations' items: the standard lists the clause texts that match
-    /// on meaning (currency strings, DECIMAL-POINT IS COMMA, the LOCALE phrase) and none for the TO phrase, so
-    /// <c>TO P1</c> and <c>TO P2</c> are two USAGE clauses whatever the two prototypes' signatures, and a prototype whose
-    /// details come from the external repository (§2023:12.3.8.4 GR10c) is a name as a group one is (docs/CONFORMANCE.md D-RP1). Null for an
-    /// unrestricted pointer and for any other item. The phrase as the entry spells it is the description's reader text
-    /// (<c>ActivationDescriptions.ElementaryClauses</c>).</summary>
-    public static string? NamedRestriction(DataItem pointer) =>
-        pointer.Pic is { RestrictedPrototypeName: { } name } ? NamedRestriction(pointer.RestrictedPrototype?.ExternalizedName ?? name) : null;
-
-    /// <summary><see cref="NamedRestriction(DataItem)"/> for a prototype named <paramref name="externalizedName"/>.</summary>
-    public static string NamedRestriction(string externalizedName) => "TO " + CobolNames.Fold(externalizedName);
-
     /// <summary>The two restrictions of a pointer to a named program prototype: <paramref name="Named"/>, its USAGE clause's
-    /// TO phrase (<see cref="NamedRestriction(string)"/>, the identity rules'), and <paramref name="Content"/>, what it may
-    /// contain (<see cref="SignatureRestriction"/>'s signature identity, the SET relation's) — for the unique program-pointer a
+    /// TO phrase (<see cref="PointerRestrictions.NamedRestriction(string)"/>, the identity rules'), and <paramref name="Content"/>, what it may
+    /// contain (<see cref="PointerRestrictions.SignatureRestriction"/>'s signature identity, the SET relation's) — for the unique program-pointer a
     /// program-address-identifier creates (§2023:8.4.3.13.4 GR3), which has no item to read them from.</summary>
     internal readonly record struct PrototypeRestriction(string Named, string Content);
 
@@ -303,7 +272,7 @@ internal static class PrototypeSignatures
     }
 
     /// <summary>⛔ <see cref="SameDescription"/> AS A KEY, read from what the relation reads — the item's activation
-    /// description (<c>ActivationDescriptions.Of</c>) by the arm <c>ActivationSignature.SignatureDifference</c> takes for it,
+    /// description (<c>ItemDescriptions.Of</c>) by the arm <c>ActivationSignature.SignatureDifference</c> takes for it,
     /// and for a group that is not a bit or national group its elementary layout
     /// (<see cref="StrongTypeModel.ElementaryLayoutKey"/>):
     /// <list type="bullet">
@@ -322,10 +291,10 @@ internal static class PrototypeSignatures
     /// keyed by its name.</summary>
     public static string DescriptionKey(DataItem item)
     {
-        if (ActivationDescriptions.Of(item, classes: null) is not { } d) return "UNDESCRIBED " + item.CobolName;
+        if (ItemDescriptions.Of(item) is not { } d) return "UNDESCRIBED " + item.CobolName;
         string own = d.Shape switch
         {
-            ActivationShape.ObjectReference => ObjectKey(d),
+            ActivationShape.ObjectReference => ItemDescriptions.ObjectKey(d),
             ActivationShape.StrongGroup => "TYPE " + d.StrongType,
             ActivationShape.VariableLengthGroup => "VARIABLE GROUP",
             ActivationShape.AlphanumericGroup => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"GROUP {d.Positions}"),
@@ -340,15 +309,4 @@ internal static class PrototypeSignatures
         };
         return DescribedBySubordinates(item) ? own + " LAYOUT" + StrongTypeModel.ElementaryLayoutKey(item) : own;
     }
-
-    /// <summary>The key of an object reference's description: the kind, the folded class-name or interface-name, and the FACTORY and ONLY phrases (§2023:9.3.8.2.3 GR2; an ACTIVE-CLASS description its
-    /// FACTORY phrase alone).</summary>
-    public static string ObjectKey(ActivationDescription d) => "OBJECT " + (d.ObjectNameIsParameter ? "PARAMETER " : "") + d.ObjectKind switch
-    {
-        ObjectReferenceKind.Interface => "INTERFACE " + CobolNames.Fold(d.ObjectName ?? ""),
-        ObjectReferenceKind.ObjectClass => "CLASS " + CobolNames.Fold(d.ObjectName ?? "")
-            + (d.Factory ? " FACTORY" : "") + (d.Only ? " ONLY" : ""),
-        ObjectReferenceKind.ActiveClass => "ACTIVE-CLASS" + (d.Factory ? " FACTORY" : ""),
-        var kind => kind.ToString(),
-    };
 }

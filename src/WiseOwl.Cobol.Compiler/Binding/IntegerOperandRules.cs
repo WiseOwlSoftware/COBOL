@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore; WrittenSource — the operand as written, for a message
@@ -164,11 +165,6 @@ internal static class IntegerOperandRules
         + "and the AT phrase of ACCEPT and DISPLAY: IntegerOperandConstants.ConstantIntegerText; WRITE ADVANCING: "
         + "LiteralOperandBinder's constant substitution)";
 
-    /// <summary>The largest <c>integer-n</c> value the compiler binds into its own model — an <see cref="int"/>,
-    /// because every such operand sizes, counts or positions something the compiler lays out in a .NET object
-    /// (a table, a record, a page, a line, a character set), and none of those can exceed it.</summary>
-    internal const int HostLimit = int.MaxValue;
-
     /// <summary>⛔ The grammar rules whose <c>integer-n</c> is NOT bound into the compiler's model as an
     /// <see cref="int"/>, because its value is meaningful at any magnitude and is carried at full width:
     /// <list type="bullet">
@@ -188,11 +184,11 @@ internal static class IntegerOperandRules
     };
 
     /// <summary>True when <paramref name="operand"/> is bound into the compiler's model (it is not one of
-    /// <see cref="FullValueSlots"/>) and its value exceeds <see cref="HostLimit"/> — the one question
+    /// <see cref="FullValueSlots"/>) and its value exceeds <see cref="HostIntegers.HostLimit"/> — the one question
     /// <c>IntegerOperandPass</c> asks before any binder reads the value.</summary>
     internal static bool BeyondHostLimit(Core.IntegerLiteralContext operand) =>
         !IsFullValueSlot(operand)
-        && TryHostValue(operand.Digits(), out _, out bool saturated) && saturated;
+        && HostIntegers.TryHostValue(operand.Digits(), out _, out bool saturated) && saturated;
 
     /// <summary>Whether <c>IntegerOperandPass</c> refused the VALUE of the written literal <paramref name="operand"/>: zero where the position
     /// is nonzero, or beyond the host limit. Such an operand has no value for a later rule of its clause to judge.</summary>
@@ -218,8 +214,8 @@ internal static class IntegerOperandRules
     internal static ParserRuleContext? OwnerOf(ParserRuleContext operand) => OperandOf(operand).Parent as ParserRuleContext;
 
     /// <summary>⛔ THE ONE READER of an <c>integer-n</c> the binder keeps in its model. A value
-    /// beyond <see cref="HostLimit"/> has already been reported by <c>IntegerOperandPass</c> (it runs
-    /// pre-bind), so this returns <see cref="HostLimit"/> for it — a value past every range rule the binder then
+    /// beyond <see cref="HostIntegers.HostLimit"/> has already been reported by <c>IntegerOperandPass</c> (it runs
+    /// pre-bind), so this returns <see cref="HostIntegers.HostLimit"/> for it — a value past every range rule the binder then
     /// screens — rather than throwing: an <c>int.Parse</c> here would take the whole compiler down with an
     /// unhandled <see cref="OverflowException"/> on <c>PAGE LIMIT 77777777777</c>, <c>COLUMN 77777777777</c>
     /// and <c>LINAGE 77777777777</c>.</summary>
@@ -229,77 +225,14 @@ internal static class IntegerOperandRules
     /// an unsigned integer literal naming a 1-based position in a character set is read through THIS, whether
     /// it is written as an <c>integerLiteral</c> (SYMBOLIC CHARACTERS integer-1) or as a numeric literal of an ALPHABET
     /// or CLASS literal phrase (whose digits <c>SpecialNamesBinder.IntegerLiteralDigits</c> extracts). The value SATURATES at
-    /// <see cref="HostLimit"/>, which no character set reaches (UCS-4, the largest, has 0x110000 − 0x800), so a
+    /// <see cref="HostIntegers.HostLimit"/>, which no character set reaches (UCS-4, the largest, has 0x110000 − 0x800), so a
     /// saturated ordinal is out of range exactly when the literal is and the clause's range rule — never a "not an
     /// integer" answer — reports it. A second, private saturating reader for the
     /// literal phrases, beside an <c>int.TryParse</c>, would be two decoders for one rule, the two-arm shape;
     /// <c>SpecialNamesOrdinalReaderDriftTests</c> holds it to this one.</summary>
     /// <param name="integerText">The literal's text: decimal digits, optionally signed.</param>
     internal static int HostValue(string integerText) =>
-        TryHostValue(integerText, out int v) ? v : HostLimit;
-
-    /// <summary>⛔ THE ONE READER of the TEXT of a COBOL integer literal — an optional sign and decimal digits
-    /// (§2023:8.3.3.3.2: "An integer literal is a fixed-point numeric literal that contains no decimal point"; the
-    /// SIGNED forms a few operands admit) — reached from a token, a constant's integer text or an expression's
-    /// source text rather than an <c>integerLiteral</c> node. It separates the two questions a
-    /// bare <c>int.TryParse</c> conflated: "is this an integer literal?" (the return value) and "what is its value
-    /// in the host model?" (<paramref name="value"/>, saturated at <see cref="HostLimit"/> — at int.MinValue for a
-    /// negative literal, the Format 2 VALUE subscript floor — like
-    /// <see cref="HostValue(Core.IntegerLiteralContext)"/>, so a range rule downstream still finds it out of range;
-    /// a diagnostic quotes the literal's own TEXT, never the saturated number). A bare <c>TryParse</c> answers "not an
-    /// integer" for an 11-digit literal, and each site would then take ANOTHER branch: an integer constant-name would be
-    /// refused as "not an INTEGER constant-name", a reference-modification literal as "not an integer literal", a
-    /// 31-digit CURRENCY SIGN literal as not numeric. A site whose integer sizes or positions something the compiler
-    /// lays out asks for <c>saturated</c> and raises COBOL2427 (<see cref="BeyondLimit"/>) — handing the
-    /// saturated bound on would have the layout allocate it.</summary>
-    internal static bool TryHostValue(string text, out int value) => TryHostValue(text, out value, out _);
-
-    /// <summary>The <c>long</c> twin of <see cref="TryHostValue(string, out int, out bool)"/> for an integer literal
-    /// used as a run-time POSITION (a subscript or a reference-modifier position): the position
-    /// intakes take a <c>long</c> (<c>CobolNum.Position</c> saturates there), so the literal is read at that width and
-    /// saturates at <see cref="long.MaxValue"/> / <see cref="long.MinValue"/> — still out of every table's and item's
-    /// range, so the range rules downstream find it so.</summary>
-    internal static bool TryHostPosition(string text, out long value, out bool saturated)
-    {
-        value = 0;
-        saturated = false;
-        int digitsFrom = text.Length > 0 && text[0] is '+' or '-' ? 1 : 0;
-        if (digitsFrom == text.Length) return false;
-        for (int i = digitsFrom; i < text.Length; i++)
-            if (!char.IsAsciiDigit(text[i])) return false;
-        if (long.TryParse(text, System.Globalization.NumberStyles.AllowLeadingSign,
-                System.Globalization.CultureInfo.InvariantCulture, out long v))
-            value = v;
-        else
-        {
-            saturated = true;
-            value = text[0] == '-' ? long.MinValue : long.MaxValue;
-        }
-        return true;
-    }
-
-    /// <inheritdoc cref="TryHostValue(string, out int)"/>
-    /// <param name="saturated">True when the literal's value lies outside the host range and
-    /// <paramref name="value"/> is the saturated bound — the fact a site that substitutes a CONSTANT for an
-    /// <c>integer-n</c> needs to raise the <see cref="HostLimit"/> diagnostic the literal itself would get.</param>
-    internal static bool TryHostValue(string text, out int value, out bool saturated)
-    {
-        value = 0;
-        saturated = false;
-        int digitsFrom = text.Length > 0 && text[0] is '+' or '-' ? 1 : 0;
-        if (digitsFrom == text.Length) return false;
-        for (int i = digitsFrom; i < text.Length; i++)
-            if (!char.IsAsciiDigit(text[i])) return false;
-        if (int.TryParse(text, System.Globalization.NumberStyles.AllowLeadingSign,
-                System.Globalization.CultureInfo.InvariantCulture, out int v))
-            value = v;
-        else
-        {
-            saturated = true;
-            value = text[0] == '-' ? int.MinValue : HostLimit;
-        }
-        return true;
-    }
+        HostIntegers.TryHostValue(integerText, out int v) ? v : HostIntegers.HostLimit;
 
     /// <summary>⛔ THE ONE SENTENCE of COBOL2427 — the pre-bind screen of a written
     /// <c>integer-n</c> and every binder site that meets the same over-limit integer by another road (an integer
@@ -309,7 +242,7 @@ internal static class IntegerOperandRules
     /// <param name="subject">What the integer is, e.g. <c>the integer operand 77777777777</c>.</param>
     /// <param name="dialectLevel">The edition in force: §1985:I.1.7 states the same allowance for COBOL-85 (kb/Work PB4950).</param>
     internal static DiagnosticMessage BeyondLimit(string where, string subject, EditionInfo edition) =>
-        DiagnosticArms.IntegerOperandBeyondLimit.ExceedsImplementationLimitIntegerNSizes.With(where, subject, $"{HostLimit:N0}");
+        DiagnosticArms.IntegerOperandBeyondLimit.ExceedsImplementationLimitIntegerNSizes.With(where, subject, $"{HostIntegers.HostLimit:N0}");
 
     /// <summary>The slot of <paramref name="operand"/>, from the grammar rule that spells it. A rule the table
     /// does not name takes §2023:5.5 SR1's default — the drift test keeps that from being silent.</summary>

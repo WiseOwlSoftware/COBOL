@@ -1,17 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Cst;
-using WiseOwl.Cobol.Frontend.Parsing;
-
 
 namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 
 using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportGroupRules;
 using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry;
 
-using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
@@ -170,7 +167,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
 
             if (!model.Paged || model.PageRefused) continue;
             var (upper, lower) = GroupLimits(g, model, Edition.DialectLevel);
-            var reportedEntries = new HashSet<Core.ReportGroupEntryContext?>(ReferenceEqualityComparer.Instance);
+            var reportedEntries = new HashSet<ReportEntry?>(ReferenceEqualityComparer.Instance);
             foreach (var l in g.Lines)
             {
                 if (l.Kind != ReportLineKindModel.Absolute || (l.Value >= upper && l.Value <= lower)) continue;
@@ -295,7 +292,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     {
         using var at = Edition.At(repetition.Entry);
         Edition.Error(DiagnosticArms.ReportOccursFormat3Rule.StepNotSufficientPreventOverlappingTwo, model.DisplayName,
-            repetition.Entry.dataName().NameOrNull() ?? "FILLER", repetition.Spec.Step, why);
+            repetition.Entry.Name ?? "FILLER", repetition.Spec.Step, why);
     }
 
     /// <summary>The words both column-placement rules (SR7, SR8) end their message with: the items "shall each be subject to a
@@ -330,7 +327,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     /// Reported once per pair of WRITTEN entries (<paramref name="reported"/>), however many lines and repetitions
     /// the entries are bound into.</summary>
     internal void ScreenReportColumnArrangement(ReportModel model, ReportLineModel ln,
-        HashSet<(Core.ReportGroupEntryContext?, Core.ReportGroupEntryContext?, int)> reported)
+        HashSet<(ReportEntry?, ReportEntry?, int)> reported)
     {
         var all = NominalPlacements(ln);
         if (all.Count == 0) return;

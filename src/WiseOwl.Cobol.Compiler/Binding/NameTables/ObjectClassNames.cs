@@ -41,7 +41,7 @@ internal sealed class ObjectClassNames
     private readonly SourceElementScopes _elements;
 
     /// <summary>The classes of the group (a CLASS-ID's object-class-name; an expansion's <see cref="ExpansionNames.GroupNameOf"/>), and each
-    /// IMPORTED class under its table key (<see cref="OoClassTable.ImportedKey"/>). Classes and interfaces share ONE name namespace (§2023:8.3.2.2).</summary>
+    /// IMPORTED class under its table key (<see cref="OoClassSymbol.ImportedKey"/>). Classes and interfaces share ONE name namespace (§2023:8.3.2.2).</summary>
     private readonly Dictionary<CobolName, OoClassSymbol> _classes = [];
 
     /// <summary>The interfaces of the group, and each imported interface under its table key.</summary>

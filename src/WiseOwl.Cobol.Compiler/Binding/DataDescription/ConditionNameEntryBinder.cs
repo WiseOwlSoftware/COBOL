@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -61,7 +62,7 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
                 BindValues(value, validPhrase, cond, subject);
 
         if (validPhrase is not null)
-            (parent.Validation ??= new ValidationClauses(parent, [])).ContentEntries.Add(new ContentValidationEntry(cond, validPhrase.VALID() is not null, validPhrase.condition()));
+            _d.ClauseSyntax.AddContentEntry(parent, new ContentValidationEntry(cond, validPhrase.VALID() is not null, validPhrase.condition()));
         if (name is null) return;   // a format-4 entry that writes no condition-name names no condition (§2023:13.16.2)
         parent.Own88s.Add(cond);   // the item owns its 88s (source of truth; lets CloneItem carry a TYPEDEF's 88s)
         Symbols.ConditionNames.EnterConditionName(cond);

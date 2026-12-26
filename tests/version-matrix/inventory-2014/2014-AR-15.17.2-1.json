@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.17.2-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/15.20.3-Argument-rule/l1-cos-class-numeric; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_10",
  "notes": "§2014:15.17.2 AR1, run at 2014. Arms: an alphanumeric argument is refused COBOL1627; numeric arguments are accepted (2002-RV-15_5-T22_10)."
 }

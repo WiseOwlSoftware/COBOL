@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.54-T1.3",
  "rule-digest": "3e8c733d0d6e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
  "test-ref": "conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_54-T1_3; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_46-T1_3-refuse",
  "notes": "§2014:15.54 table row National, type numeric. Arms: a numeric value taking part in arithmetic: this case; not integer: 2002-RV-15_46-T1_3-refuse."
 }

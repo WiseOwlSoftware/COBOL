@@ -2,7 +2,7 @@
  "rule-id": "1989-FMT-A.2.42.2",
  "rule-digest": "1e39a42f2294",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/A.2.42@1985-SUM-FUNCTION/g85_bf05_09",
  "notes": "§1989:A.2.42.2 \"FUNCTION SUM ( { argument-1 } … )\" Written as printed it compiles and runs; 28 further illegal forms with SUM (no list, \"()\", too many or too few arguments, wrong operands) are refused and 8 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

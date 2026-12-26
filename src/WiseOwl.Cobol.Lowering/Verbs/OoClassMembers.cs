@@ -340,7 +340,7 @@ internal sealed partial class OoEmitter
         var first = methods[0];
         if (!first.TakesInvocation)
             throw new InvalidOperationException($"OoEmitter: '{f.Stack.Name}' has {methods.Count} methods '{first.Name}' of different signatures, and the method ABI holds that the name can "
-                + "have one only (ActivationDescriptions.KindOf)");
+                + "have one only (ItemDescriptions.KindOf)");
         var parameters = OoSignatureNodes.Parameters(b, first, record);
         var (returns, nullability) = OoSignatureNodes.Return(first);
         var (slot, overridden) = ReferenceEquals(first.Owner, f.Stack) ? SlotOf(first) : (MethodSlot.Override, MethodRefOf(DeclaringTypeOf(f.Stack, first), first.ClrName, first));

@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ TWO CONFORMING METHODS OF ONE NAME HAVE DIFFERENT SIGNATURES ONLY WHERE <c>ActivationDescriptions.KindOf</c> SAYS THEY CAN. A class can present two
+/// ⛔ TWO CONFORMING METHODS OF ONE NAME HAVE DIFFERENT SIGNATURES ONLY WHERE <c>ItemDescriptions.KindOf</c> SAYS THEY CAN. A class can present two
 /// methods of one name when they conform to each other (§2023:11.7.3 SR9) and their method resolution signatures differ (SR4 a)); the member they share then takes the
 /// invocation that selects one, and it is <c>KindOf</c> that puts the parameter there. So for every two descriptions a parameter or a returning item can have: when the
 /// conformance between interfaces (§2023:9.3.8.2.3 rules 3, 6 and 7) admits the pair and the two signatures (§2023:9.3.5.3 6)) differ, one is an alphanumeric group and the other the
@@ -99,11 +99,11 @@ public sealed class MethodSignatureKindSweepTests
             foreach (var b in items)
             {
                 bool conform = OoConformance.InterfaceConformanceDifference(a, b, "first", "second", edition) is null;
-                bool otherSignature = ActivationDescriptions.SignatureOf(a, edition) != ActivationDescriptions.SignatureOf(b, edition);
-                bool kindsSay = (ActivationDescriptions.KindOf(a), ActivationDescriptions.KindOf(b)) is (MethodInvocation.GroupKind, MethodInvocation.ElementaryKind)
+                bool otherSignature = ItemDescriptions.SignatureOf(a, edition) != ItemDescriptions.SignatureOf(b, edition);
+                bool kindsSay = (ItemDescriptions.KindOf(a), ItemDescriptions.KindOf(b)) is (MethodInvocation.GroupKind, MethodInvocation.ElementaryKind)
                     or (MethodInvocation.ElementaryKind, MethodInvocation.GroupKind);
                 if (conform && otherSignature != kindsSay)
-                    wrong.Add($"{a.CobolName} / {b.CobolName}: conform; signatures {(otherSignature ? "differ" : "are the same")}, KindOf {ActivationDescriptions.KindOf(a)}{ActivationDescriptions.KindOf(b)}");
+                    wrong.Add($"{a.CobolName} / {b.CobolName}: conform; signatures {(otherSignature ? "differ" : "are the same")}, KindOf {ItemDescriptions.KindOf(a)}{ItemDescriptions.KindOf(b)}");
                 if (conform && otherSignature) admitted++;
             }
         Assert.True(wrong.Count == 0, string.Join("\n", wrong));

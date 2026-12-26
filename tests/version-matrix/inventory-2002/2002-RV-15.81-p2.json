@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.81-p2",
  "rule-digest": "2cddacd77171",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_81-p2-2",
  "notes": "§2002:15.81 p2: the type of YEAR-TO-YYYY is integer. The case uses it as the first argument of MOD (arguments shall be integer; a numeric function such as SQRT there is refused COBOL1627) and as a subscript, printing 2004 and the marked table entry 2060. The catalog types YEAR-TO-YYYY IntrinsicType.Integer."
 }

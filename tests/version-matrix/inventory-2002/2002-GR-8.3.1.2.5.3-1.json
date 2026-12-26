@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.3.1.2.5.3-1",
  "rule-digest": "16d4efec5a1c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetFigurative; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#FigurativeFill",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetFigurative; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#FigurativeFill",
  "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_code_values; conformance:cases/A.1-Implementor-defined-language-element-list/l1c05_coded_character_values_national; conformance:cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_space_quote_zero_chars",
  "notes": "§2002:8.3.1.2.5.3 GR1: \"When a figurative constant is used in a context requiring national characters, the figurative constant represents a national character value\". Observed at --std 2002: literals with doubled quotation symbols and the figurative constants give the derived lengths and contents. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-8.3.3.6.4-1).",
  "next": {

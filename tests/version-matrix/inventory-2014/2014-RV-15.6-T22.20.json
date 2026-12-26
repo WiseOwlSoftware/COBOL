@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.20",
  "rule-digest": "3c7fe70a1e2e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#FileN; src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#File; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#FileN; src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#File; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_6-T22_20; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_19-legal; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_24-p2-legal; conformance:cases/15.28.4-Returned-value-rules/pb7731_exception_file_of_named_exception",
  "notes": "§2014:15.6 Table 22 row. Arms: information (T22_19-legal EXCEPTION-FILE-N (1:2) = national 10, which also shows the parenthesis is a reference modifier); national type (15_24-p2-legal accepts it under DISPLAY-OF, 15_24-p2 refuses NATIONAL-OF of it); the file-name argument refused (the placed case, COBOL0900)."
 }

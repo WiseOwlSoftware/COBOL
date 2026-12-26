@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -125,6 +126,21 @@ internal static class ReportGroupRules
     /// <summary>True when <paramref name="tree"/> contains a word terminal spelled <paramref name="word"/>
     /// (case-insensitive) — the VARYING-counter / report-section-name reference scans.</summary>
     internal static bool HasWord(Antlr4.Runtime.Tree.IParseTree tree, string word) => FindWord(tree, word) is not null;
+
+    /// <summary>The words <paramref name="tree"/> writes, as the model keeps them (<see cref="WrittenWords"/>): it contains exactly the words
+    /// <see cref="HasWord"/> finds.</summary>
+    internal static WrittenWords WordsOf(Antlr4.Runtime.Tree.IParseTree tree)
+    {
+        var words = new List<string>();
+        Read(tree);
+        return new WrittenWords(words);
+
+        void Read(Antlr4.Runtime.Tree.IParseTree node)
+        {
+            if (node is Antlr4.Runtime.Tree.ITerminalNode t) { words.Add(t.GetText()); return; }
+            for (int i = 0; i < node.ChildCount; i++) Read(node.GetChild(i));
+        }
+    }
 
     /// <summary>The first word terminal of <paramref name="tree"/> spelled <paramref name="word"/>, or null.</summary>
     private static Antlr4.Runtime.Tree.ITerminalNode? FindWord(Antlr4.Runtime.Tree.IParseTree tree, string word)

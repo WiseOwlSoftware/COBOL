@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.33",
  "rule-digest": "c9739e14fc62",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/AlgebraicRange.cs#AlgebraicRange; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/AlgebraicRange.cs#AlgebraicRange; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_28; conformance:cases/15.43.4-Returned-value-rules/l1_highest_algebraic_note_table; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_33-T1_3; conformance:cases/14.9.25-MOVE/pb6377_move_folded_integer_function_to_alphanumeric; conformance:cases/14.9.25-MOVE/pb6377-move-folded-numeric-function-to-alphanumeric; conformance:cases/15.6-Summary-of-functions/suite14_integer_functions_as_integer_arguments",
  "notes": "§2014:15.6 Table 22 row 33. A wrong bound changes 999, 99.9 and EDITED=+99999.990. Arms: value, integer and numeric items: T22_28; numeric-edited item: l1_highest_algebraic_note_table; national-edited item: 2002-RV-15_33-T1_3 (100.00); integer type for an integer item, numeric type for scaled or edited items: suite14_integer_functions_as_integer_arguments."
 }

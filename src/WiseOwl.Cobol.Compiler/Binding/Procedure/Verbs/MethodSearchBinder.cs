@@ -143,7 +143,7 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
 
     /// <summary>COBOL9508 for an invocation through a reference described with <paramref name="presenting"/> that matches the prototype and no method of a class known here that
     /// implements the interface: the class of the object binds the method (§2023:9.3.6), and a prototype and the method that implements it can be a group and
-    /// an elementary item at one parameter (<see cref="ActivationDescriptions.KindOf"/>), which an argument passed by reference does not match alike. An invocation that
+    /// an elementary item at one parameter (<see cref="ItemDescriptions.KindOf"/>), which an argument passed by reference does not match alike. An invocation that
     /// does not match the prototype has its own warning. The returning item needs no question: that of the method conforms to the prototype's.</summary>
     private void WarnOfImplementers(string subject, BoundInvoke invoke, OoInterfaceSymbol presenting)
     {

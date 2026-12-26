@@ -2,7 +2,7 @@
  "rule-id": "RV-15.18.1-T1.6",
  "rule-digest": "7720c6344568",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#FollowsConcatArguments; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IsNationalArgument",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultRule.cs#FollowsConcatArguments; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IsNationalArgument",
  "test-ref": "conformance:cases/15.18.4-Returned-value-rules/pb306-concat-usage-national-to-an; conformance:cases/15.12.3-Argument-rules/pb306_concat_usage_national",
  "editions": "2023",
  "notes": "§2023:15.18.4 RV2. Numeric usage national gives a national result: MOVE to PIC X is refused (national sending operand); NUMERIC-USAGE-NATIONAL line.",

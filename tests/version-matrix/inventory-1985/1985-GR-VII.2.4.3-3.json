@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VII.2.4.3-3",
  "rule-digest": "2624a13c5c6a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ExternalItem.cs#ExternalItemIdentity; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterIndexed; src/WiseOwl.Cobol.Compiler/Binding/FileEntryIdentity.cs#Segments; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#AddAlternateKey; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#SelectFingerprint; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Connectors; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#ExternalDescribes; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#SequenceIdentity",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ExternalItem.cs#ExternalItemIdentity; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterIndexed; src/WiseOwl.Cobol.Compiler/Binding/Model/FileEntryIdentity.cs#Segments; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#AddAlternateKey; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#SelectFingerprint; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Connectors; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#ExternalDescribes; src/WiseOwl.Cobol.Compiler/Binding/Model/AlphabetDef.cs#SequenceIdentity",
  "test-ref": "conformance:cases/12.4.5-File-control/pb5069_external_entries_agree",
  "notes": "§1985:VII.2.4.3 GR3: external entries with ACCESS SEQUENTIAL written and omitted agree; an entry with another access mode refused (COBOL6847, shown for indexed files, no other mode exists here). The code location is that of the linked rule (GR-12.4.5.3-1).",
  "next": {

@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.20.2-2",
  "rule-digest": "6d84c284566d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntegerArgumentRules.cs#IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation",
  "test-ref": "conformance:cases/_unassigned/pb58-datetoyyyy-frac; conformance:cases/15.18@2002-DATE-TO-YYYYMMDD-FUNCTION/2002-AR-15_18_2-2; conformance:cases/15.18@2002-DATE-TO-YYYYMMDD-FUNCTION/2002-AR-15_18_2-1",
  "notes": "§2014:15.20.2 AR2, run at 2014. Arms: a fraction item and a fraction literal are refused COBOL1627; integers are accepted (2002-AR-15_18_2-1)."
 }

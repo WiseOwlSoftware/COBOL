@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
@@ -229,7 +230,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBindContext host)
             // model, class index by §2023:13.18.60.4 GR10) would pass it. Fail-open on an undecidable
             // class, exactly as the CALL screen does.
             if (formal.ByValue && ParameterConformance.ValueArgumentClass(operand)
-                    is { } cls and not (CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer))
+                    is { } cls and not (Table2Class.Numeric or Table2Class.Object or Table2Class.Pointer))
             {
                 ctx.Edition.Error(DiagnosticArms.ByValueArgumentClass.FunctionArgumentClassArgumentPassedValue, name.ToUpperInvariant(),
                     i + 1, OperandClass.ClassNameOf(operand, cls));

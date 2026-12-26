@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.28",
  "rule-digest": "19a831e098cb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.FormattedCurrentDate; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.FormattedCurrentDate; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.38.3-Argument-rules/l1_datetime_general_formats; conformance:cases/A.1-Implementor-defined-language-element-list/l1_formatted_current_date_accuracy",
  "notes": "§2014:15.6 Table 22 row 28. A result not tracking the system clock or format changes FCD-TRACKS-SYSTEM-DATE=YES and FCD-SEPARATORS=OK. Arms: value, alphanumeric and national format literal: l1_datetime_general_formats (FCD-NAT-SEPARATORS); national type: probe only."
 }

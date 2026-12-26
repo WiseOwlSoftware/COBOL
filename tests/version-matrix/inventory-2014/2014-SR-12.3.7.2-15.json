@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.3.7.2-15",
  "rule-digest": "1a20c6d5df72",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BoundUnit.cs#SelfAndContainers; src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs#ResolvePrograms",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundUnit.cs#SelfAndContainers; src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs#ResolvePrograms",
  "test-ref": "conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-15; conformance:cases/12.3.8-REPOSITORY/l1c24_repository_self_program_specifier; conformance:cases/12.3.8-REPOSITORY/pb3121_containing_definition_scope",
  "notes": "§2014:12.3.7.2 SR15 \"If the specified program-prototype-name-1 is the name of the\". Own definition and containing definition (l1c24_repository_self_program_specifier, pb3121_containing_definition_scope); the specifier is ignored: a literal naming no program is accepted (the placed case prints DEEP)."
 }

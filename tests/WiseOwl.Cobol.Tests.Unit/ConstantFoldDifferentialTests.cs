@@ -3,8 +3,8 @@
 using System.Globalization;
 using System.Text;
 using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Lowering.Roslyn;

@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.11-p2",
  "rule-digest": "a3ba66cacc6d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_11-p2-legal; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_11-p2",
  "notes": "§2002:15.11 p2 (cite.py OK): the function type is boolean. Legal case passes at 2002: the result moves to PIC 1(n) and compares with B literals. Refusal case: COMPUTE of a PIC 9(4) item from BOOLEAN-OF-INTEGER is refused at 2002 (COBOL1511, sidecar refuse-at [2002]), as §2002:14.8.7.2 SR2 requires of a boolean expression (receiver shall be an elementary boolean item); a numeric-typed function would be accepted as format 1. Catalog row BOOLEAN-OF-INTEGER has type Boolean."
 }

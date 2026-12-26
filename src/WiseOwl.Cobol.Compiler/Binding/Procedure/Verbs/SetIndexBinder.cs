@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -78,7 +79,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBindContext hos
     /// literal, a compound or parenthesized expression) is arithmetic-expression-1, which admits no index (§2023:8.8.1.1).</summary>
     private BoundExpr FormatOneValueOf(SetSender sender, Core.ArithmeticExpressionContext amount) =>
         sender is { Bound: { } bound, Syntax: { } syntax }
-            ? sender.IdentifierClass is CobolClass.Index
+            ? sender.IdentifierClass is Table2Class.Index
                 ? bound
                 : host.ArithmeticOperand.ScreenIdentifierOperand(bound, syntax, OperandContext.ArithmeticIndexWindow)
             : sender.Ref is not null ? host.Expr.BindIndexWindowExpr(amount) : host.Expr.BindExpr(amount);
@@ -114,7 +115,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBindContext hos
     private IndexAssignmentSender? IndexAssignmentSenderOf(IReadOnlyList<Core.DataReferenceContext> recvs, SetSender sender)
     {
         if (sender.Ref is not { } senderDref)   // a literal, an expression, or a function-identifier / invocation
-            return sender.IdentifierClass is CobolClass.Index
+            return sender.IdentifierClass is Table2Class.Index
                 ? IndexAssignmentSender.IndexDataItem : IndexAssignmentSender.ArithmeticExpression;
         string senderText = sender.Text;
         using var atSender = ctx.Edition.At(sender.Written);

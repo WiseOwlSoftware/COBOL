@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.2.2-4",
  "rule-digest": "8de7617f17ef",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#FunctionResultLength",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#FunctionResultLength",
  "test-ref": "conformance:cases/8.5.2.3-Alphanumeric-category/pb1398_length_of_function_result",
  "notes": "§2002:8.5.2.2 GR4: the same requirement as GR-8.5.2.3-4, whose verdict holds here: the code location is where the compiler meets it, and the cases test-ref names show it at 2002 (lineage-reads-2002/x-14.json). 1985 puts each function in category alphanumeric or numeric by its definition; 2002 lists the alphanumeric function as one of the four alphanumeric-category kinds, the same enumeration as 2023's 8.5.2.3. The 2023 row's test passes at --std 2002. Cited: §2002:8.5.2.2 GR4."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.38-p2",
  "rule-digest": "3a070140af31",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_38-p2",
  "notes": "§2002:15.38 p2. The case passes INTEGER-PART(4.5) as the integer argument of FACTORIAL (24), a position that refuses a numeric function (p1, §2002:8.4.2.2.2 SR9); INTEGER-PART is a runtime call, so its type is screened. Passes at 2002."
 }

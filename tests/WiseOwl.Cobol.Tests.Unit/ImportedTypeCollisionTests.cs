@@ -1,11 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Microsoft.CodeAnalysis;
-using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Backend.CSharp.Printing;
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -74,7 +73,7 @@ public sealed class ImportedTypeCollisionTests
         Assert.Equal("LEDGER", CSharpTypeText.Of(CarrierTypes.OfClass(new("LEDGER"))));
         // The key an imported class has in the class table holds a quote and a space, which no COBOL word does, so it is
         // neither a class of the group's word nor another identity's.
-        string key = OoClassTable.ImportedKey("Ledger");
+        string key = OoClassSymbol.ImportedKey("Ledger");
         Assert.Equal("class \"Ledger\"", key);
         Assert.Contains('"', key);
         Assert.Contains(' ', key);
@@ -91,7 +90,7 @@ public sealed class ImportedTypeCollisionTests
         Assert.NotEqual(ObjectRefDescriptor.ObjectClass("OTHER"), plain);
         // A class of the group is named by its word; an imported one by its full name, and its factory by the sibling.
         Assert.Equal(new ClrTypeName("LEDGER"), resolved.Class);
-        var imported = ObjectRefDescriptor.ObjectClass(OoClassTable.ImportedKey("Ledger"))
+        var imported = ObjectRefDescriptor.ObjectClass(OoClassSymbol.ImportedKey("Ledger"))
             .Resolved("Ledger", new ClrTypeName("LEDGER", CsNames.ModuleNamespaceOf("LIB")));
         Assert.Equal("Cobol.LIB.LEDGER", imported.Class.FullName);
         Assert.Equal("Cobol.LIB.__FACTORY_LEDGER", (imported with { Factory = true }).Class.FullName);

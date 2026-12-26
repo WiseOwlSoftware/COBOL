@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.27.1",
  "rule-digest": "24301a8894c7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#StatementLength",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#StatementLength",
  "test-ref": "conformance:cases/15.27@2002-EXCEPTION-STATEMENT-FUNCTION/2002-FMT-15_27_1; conformance:cases/15.27@2002-EXCEPTION-STATEMENT-FUNCTION/2002-FMT-15_27_1-legal; conformance:cases/15.27@2002-EXCEPTION-STATEMENT-FUNCTION/g2-exception-statement-31",
  "notes": "§2002:15.27.1 (checked): no argument list. 2002-FMT-15_27_1 (sidecar refuse-at 2002) is refused COBOL1504 at 2002; -legal passes. The reader's finding that the function returns 63 characters at 2002 is fixed in the pinned build: g2-exception-statement-31 passes at 2002 (LENGTH 31 before and after an EC-OVERFLOW-STRING; value 'STRING' left-justified, §2002:15.27.2 RV1/RV2) and EcFunctions.StatementLength gives 31 below 2023."
 }

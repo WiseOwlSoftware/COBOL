@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.9",
  "rule-digest": "b2798c3dcf17",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics",
  "test-ref": "conformance:cases/15.16-CHAR-NATIONAL-function/FMT-15_16_2; conformance:cases/15.16-CHAR-NATIONAL-function/RV-15_16_4-1; conformance:cases/_unassigned/pb58-charnational-fraction",
  "notes": "§2014:15.6 Table 22. Arms: character at the national ordinal position - RV-15_16_4-1 output; integer argument - pb58-charnational-fraction refusal; national type - probe only (r-cn-to-x.cob refuses the move to an alphanumeric item, COBOL0819)."
 }
