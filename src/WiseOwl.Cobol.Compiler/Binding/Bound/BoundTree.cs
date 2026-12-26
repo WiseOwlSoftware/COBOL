@@ -179,8 +179,14 @@ public enum DebugContents
 /// execution of that statement"; §1985:XV.3.2.4 GR14 and GR24): <see cref="Identify"/> is the identification point (<see cref="BoundIdentify"/>) that evaluates each
 /// run-time address fragment of those references into a statement local before anything of the statement runs, and every <see cref="DebugFire.Referenced"/> reads the
 /// locals. <see cref="Identifications"/> holds, for each reference the statement itself holds, what a rule that identifies it AGAIN reads or runs.</para></summary>
-public sealed record BoundDebugTriggered(BoundStatement Inner, IReadOnlyList<DebugFire> Fires, int SourceLine) : BoundStatement
+public sealed record BoundDebugTriggered(BoundStatement Inner, IReadOnlyList<DebugFire> Fires, int SourceLine) : BoundStatement, IBoundStatementLayer
 {
+    /// <inheritdoc/>
+    public IEnumerable<BoundStatement> Layered() => [Inner];
+
+    /// <inheritdoc/>
+    public BoundStatement MapLayered(Func<BoundStatement, BoundStatement> map) => this with { Inner = map(Inner) };
+
     /// <summary>The statement-start identification of the fires' references; null when no fire's reference holds a run-time fragment.</summary>
     public BoundIdentify? Identify { get; init; }
 
@@ -2079,7 +2085,14 @@ public sealed record BoundContinueAfter(BoundExpr Seconds, bool CheckLessThanZer
 /// <para><paramref name="OwnScope"/> marks a sequence whose steps the element runs at another point too: the operand of a multi-operand statement that every
 /// implicit statement evaluates for itself (<c>StatementBinder.ImplicitStatement</c>). The steps are one bound instance, so a local one of them
 /// declares (<see cref="BoundIdentify"/>, a function activation's own identification) is declared at each point; the sequence is the scope of its declarations.</para></summary>
-public sealed record BoundSequence(IReadOnlyList<BoundStatement> Steps, bool RepeatsPhraseOperands = false, bool OwnScope = false) : BoundStatement;
+public sealed record BoundSequence(IReadOnlyList<BoundStatement> Steps, bool RepeatsPhraseOperands = false, bool OwnScope = false) : BoundStatement, IBoundStatementLayer
+{
+    /// <inheritdoc/>
+    public IEnumerable<BoundStatement> Layered() => Steps;
+
+    /// <inheritdoc/>
+    public BoundStatement MapLayered(Func<BoundStatement, BoundStatement> map) => this with { Steps = [.. Steps.Select(map)] };
+}
 
 /// <summary>⛔ ONE WRITTEN STATEMENT THAT *IS* N SEPARATE STATEMENTS — the multi-operand rule the standard states
 /// SEVEN times, once per verb, in identical words: CLOSE (ISO §2023:14.9.6.4 GR10), FREE (§2023:14.9.15.4 GR2), INITIALIZE
@@ -2106,8 +2119,14 @@ public sealed record BoundSequence(IReadOnlyList<BoundStatement> Steps, bool Rep
 /// made of steps — a desugar's hoisted pre-ops belong to the statement they decorate, and a RESUME out of one
 /// abandons the whole thing — while a series is N statements. <see cref="Rewrap"/> is how a desugar wrap keeps
 /// the series outermost.</para></summary>
-public sealed record BoundImplicitSeries(IReadOnlyList<BoundStatement> Members) : BoundStatement
+public sealed record BoundImplicitSeries(IReadOnlyList<BoundStatement> Members) : BoundStatement, IBoundStatementLayer
 {
+    /// <inheritdoc/>
+    public IEnumerable<BoundStatement> Layered() => Members;
+
+    /// <inheritdoc/>
+    public BoundStatement MapLayered(Func<BoundStatement, BoundStatement> map) => this with { Members = [.. Members.Select(map)] };
+
     /// <summary>The ONE constructor a multi-operand verb binder calls: the series when the standard's "more than
     /// one" premise holds, the bare member otherwise (and an empty series for the operand-less recovery shapes a
     /// screen may leave behind, which emits nothing).</summary>
@@ -2789,7 +2808,14 @@ public enum IdentificationRule
 /// line, §2023:7.3.25.4 GR6): the emitter sets the statement EC context, emits <paramref name="Inner"/> with the
 /// per-raise-point guards, and clears it. Absent wherever checking is off — checking-off emits NOTHING new — save round a statement that an exception object an operand's
 /// activation propagates can end (<see cref="EcStatementInfo.IdentificationEndsStatement"/>), for which a group with no EC feature emits nothing either.</summary>
-public sealed record BoundEcChecked(BoundStatement Inner, EcStatementInfo Info) : BoundStatement;
+public sealed record BoundEcChecked(BoundStatement Inner, EcStatementInfo Info) : BoundStatement, IBoundStatementLayer
+{
+    /// <inheritdoc/>
+    public IEnumerable<BoundStatement> Layered() => [Inner];
+
+    /// <inheritdoc/>
+    public BoundStatement MapLayered(Func<BoundStatement, BoundStatement> map) => this with { Inner = map(Inner) };
+}
 
 /// <summary>A statement that carries its own §2023:7.3.25 checking state to run time because the exception-name it may raise is NOT known at compile time:
 /// the activating statements CALL, INVOKE (typed or universal) and the lowered user-defined-function reference, and the messaging statements SEND and RECEIVE.
@@ -2832,8 +2858,14 @@ public interface IProfiledStatement
 /// hoisted before the statement, and NOTE 1 places the RESUME AT NEXT STATEMENT "after the END-IF".</para>
 /// <para>Created by <c>StatementBinder.BindStatement</c> exactly when the statement drained an operand-evaluation
 /// step, so a statement without one binds byte-identically.</para></summary>
-public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement
+public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement, IBoundStatementLayer
 {
+    /// <inheritdoc/>
+    public IEnumerable<BoundStatement> Layered() => [Inner];
+
+    /// <inheritdoc/>
+    public BoundStatement MapLayered(Func<BoundStatement, BoundStatement> map) => this with { Inner = map(Inner) };
+
     /// <summary>True when executing the statement evaluates activations written in a clause (<c>EcCheckingProfile.OfEvaluatingStatement</c>): the statement then hands them
     /// <see cref="CheckingProfile"/> at run time.</summary>
     public bool EvaluatesClauses { get; init; }
@@ -2914,13 +2946,13 @@ public sealed record WrittenReceiverKey(Place Reference) : ReceiverBracketKey
 /// store (<c>ExpressionBinder.ResolveReceivingAtStore</c>); the
 /// emitter fails loudly when a claimed bracket is never placed, so a receiver loop that forgets <c>Receive</c> cannot
 /// silently drop a GET or a SET.</para></summary>
-public sealed record BoundReceiverBrackets(BoundStatement Inner, IReadOnlyList<ReceiverBracket> Brackets) : BoundStatement
+public sealed record BoundReceiverBrackets(BoundStatement Inner, IReadOnlyList<ReceiverBracket> Brackets) : BoundStatement, IBoundStatementLayer
 {
-    /// <summary>Every statement the brackets hold, in source order of the receivers — what an EC pass must reach.</summary>
-    public IEnumerable<BoundStatement> AllSteps() => Brackets.SelectMany(b => b.Open.Concat(b.Fetch).Concat(b.Close));
+    /// <summary>The steps of the brackets, in source order of the receivers, then the statement: a step evaluates an operand of the statement, as a hoisted step does before it.</summary>
+    public IEnumerable<BoundStatement> Layered() => Brackets.SelectMany(b => b.Open.Concat(b.Fetch).Concat(b.Close)).Append(Inner);
 
-    /// <summary>This node with <paramref name="map"/> applied to <see cref="Inner"/> and to every bracket step.</summary>
-    public BoundReceiverBrackets Mapped(Func<BoundStatement, BoundStatement> map) => this with
+    /// <inheritdoc/>
+    public BoundStatement MapLayered(Func<BoundStatement, BoundStatement> map) => this with
     {
         Inner = map(Inner),
         Brackets = [.. Brackets.Select(b => b with { Open = [.. b.Open.Select(map)], Fetch = [.. b.Fetch.Select(map)], Close = [.. b.Close.Select(map)] })],
