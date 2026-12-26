@@ -698,6 +698,74 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.Contains(Report("           COPY REPLS.\n", 2023), d => d.Contains("REPLS.cpy(2,14): error COBOL1640"));
     }
 
+    /// <summary>A text-name or library-name that is a reserved word (§1985:IV.4.2.2.1 SR1; §2002:8.3.1.1 SR1; §2023:8.3.2.4.1) is refused
+    /// where the word is written, once per word: a COPY statement leaves its words out of the resultant text, so their place is the
+    /// preprocessor's record of them. The statement begins on line 8.</summary>
+    [Theory]
+    [InlineData("           COPY MOVE.\n", "c.cob(8,17)")]
+    [InlineData("           COPY\n             MOVE.\n", "c.cob(9,14)")]
+    [InlineData("           COPY PLAIN OF ADD.\n", "c.cob(8,26)")]
+    [InlineData("           COPY PLAIN\n             IN\n               ADD.\n", "c.cob(10,16)")]
+    [InlineData("           COPY\n             MOVE. COPY MOVE.\n           COPY MOVE.\n", "c.cob(9,14)")]          // the second use of a word is not reported
+    [InlineData("           COPY MOVE OF ADD.\n", "c.cob(8,17)", "c.cob(8,25)")]
+    [InlineData("           COPY\n             PLAIN OF ADD. COPY MOVE.\n", "c.cob(9,23)", "c.cob(9,33)")]
+    public void AReservedCopyName_IsReportedAtTheWord(string statement, params string[] places)
+    {
+        WriteReservedLibrary();
+        Write("c.cob", Head + "       PROCEDURE DIVISION.\n       P1.\n" + statement + "           STOP RUN.\n");
+        foreach (int edition in new[] { 85, 2002, 2014, 2023 })
+        {
+            // §1985:XII.2.3 SR1: a second library is available, so at COBOL-85 a text-name without its library is refused first
+            if (edition == 85 && System.Text.RegularExpressions.Regex.IsMatch(statement, @"MOVE\.")) continue;
+            AssertReservedAt("c.cob", edition, InitialReferenceFormat.Fixed, places);
+        }
+    }
+
+    [Fact] // the word of a COPY statement written inside library text is a word of the library file
+    public void AReservedCopyNameInsideLibraryText_NamesTheLibraryFile()
+    {
+        WriteReservedLibrary();
+        Write("OUTER.cpy", "           CONTINUE.\n           COPY\n             MOVE.\n           COPY PLAIN OF\n             ADD.\n");
+        Write("c.cob", Head + "       PROCEDURE DIVISION.\n       P1.\n           COPY OUTER.\n           STOP RUN.\n");
+        AssertReservedAt("c.cob", 2023, InitialReferenceFormat.Fixed, "OUTER.cpy(3,14)", "OUTER.cpy(5,14)");
+        AssertReservedAt("c.cob", 2002, InitialReferenceFormat.Fixed, "OUTER.cpy(3,14)", "OUTER.cpy(5,14)");
+    }
+
+    [Fact]
+    public void AReservedCopyNameInFreeForm_IsReportedAtTheWord()
+    {
+        WriteReservedLibrary();
+        Write("c.cob", "IDENTIFICATION DIVISION.\nPROGRAM-ID. PB9762.\nPROCEDURE DIVISION.\nP1.\n  COPY\n MOVE\n  . COPY PLAIN IN ADD.\n  STOP RUN.\n");
+        AssertReservedAt("c.cob", 2023, InitialReferenceFormat.Free, "c.cob(6,2)", "c.cob(7,19)");
+    }
+
+    [Fact] // §1985:IV.4.2.2.1.1: one word is not both a text-name and a library-name; the second of the two is the one refused
+    public void ATextNameThatIsTheLibraryName_IsReportedAtTheLibraryName()
+    {
+        Directory.CreateDirectory(Path.Combine(_dir, "PLAIN"));
+        Write("PLAIN/PLAIN.cpy", "           CONTINUE.\n");
+        Write("c.cob", Head + "       PROCEDURE DIVISION.\n       P1.\n           COPY PLAIN\n             OF PLAIN.\n           STOP RUN.\n");
+        var (_, lines) = Compile("c.cob", 85, format: InitialReferenceFormat.Fixed);
+        Assert.Contains("c.cob(9,17): error COBOL2692", Assert.Single(lines, d => d.ToString().Contains("COBOL2692")).ToString());
+    }
+
+    /// <summary>The library texts MOVE and PLAIN, and the library ADD that holds both.</summary>
+    private void WriteReservedLibrary()
+    {
+        Directory.CreateDirectory(Path.Combine(_dir, "ADD"));
+        foreach (string name in new[] { "MOVE.cpy", "PLAIN.cpy", "ADD/MOVE.cpy", "ADD/PLAIN.cpy" }) Write(name, "           CONTINUE.\n");
+    }
+
+    /// <summary>The COBOL0901 reports of <paramref name="file"/> at <paramref name="edition"/> stand at <paramref name="places"/>, and nowhere else.</summary>
+    private void AssertReservedAt(string file, int edition, InitialReferenceFormat format, params string[] places)
+    {
+        var (ok, lines) = Compile(file, edition, format: format);
+        Assert.False(ok);
+        var reports = lines.Select(d => d.ToString()).Where(d => d.Contains("COBOL0901")).ToList();
+        Assert.True(reports.Count == places.Length && places.All(p => reports.Any(r => r.Contains(p + ": error COBOL0901"))),
+            $"at {edition} expected {string.Join(", ", places)}, got:\n{string.Join('\n', lines)}");
+    }
+
     [Fact] // the parse-tree conformance arm: an edition gate names the construct's position
     public void EditionGate_NamesTheConstructLine()
     {
