@@ -2271,6 +2271,9 @@ public sealed record BoundAddressOperand(BoundAddressOf? Data, BoundProgramAddre
     public PicCategory Category => Data is not null ? PicCategory.Pointer
         : Program is not null ? PicCategory.ProgramPointer : PicCategory.FunctionPointer;
 
+    /// <summary>The identifier as the source writes it, for a message about it; empty for an operand the compiler made.</summary>
+    public string Written { get; init; } = "";
+
     /// <summary>The usage that describes an item of <see cref="Category"/>.</summary>
     public Usage Usage => Data is not null ? Usage.Pointer : Program is not null ? Usage.ProgramPointer : Usage.FunctionPointer;
 }

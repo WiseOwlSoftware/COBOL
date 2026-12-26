@@ -33,15 +33,15 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     internal BoundAddressOperand? BindAddressIdentifier(Core.AddressIdentifierContext ai, string site)
     {
         if (ai.dataAddressIdentifier() is { } dai)
-            return BindDataAddress(dai) is { } addr ? new BoundAddressOperand(addr, null) : null;
+            return BindDataAddress(dai) is { } addr ? new BoundAddressOperand(addr, null) { Written = WrittenSource.Of(ai) } : null;
         if (ai.functionAddressIdentifier() is { } fai)
         {
-            if (BindFunctionAddress(fai, site, out var unbuilt) is { } fa) return new BoundAddressOperand(null, null, fa);
+            if (BindFunctionAddress(fai, site, out var unbuilt) is { } fa) return new BoundAddressOperand(null, null, fa) { Written = WrittenSource.Of(ai) };
             unbuilt?.PlaceOrReported(ctx.Edition);   // 0899, reported
             return null;
         }
         return BindProgramAddress(ai.programAddressIdentifier(), site) is { } pa
-            ? new BoundAddressOperand(null, pa)
+            ? new BoundAddressOperand(null, pa) { Written = WrittenSource.Of(ai) }
             : null;
     }
 
