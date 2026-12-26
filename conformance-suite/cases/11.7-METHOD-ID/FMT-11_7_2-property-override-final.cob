@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: FMT-11_7_2-property-override-final
 *> rules: [FMT-11.7.2, 2014-FMT-11.7.1, 2002-FMT-11.6.1, FMT-10.6.1, 2014-FMT-10.6.1, 2002-FMT-10.5.1,
-*>    GR-9.3.6-p1]
+*>    GR-9.3.6-p1, 2002-GR-9.3.5-p1, 2014-GR-9.3.6-p1]
 *> accept: {from: 2002}
 *> requires: [A.4.10]
 *> source-format: free

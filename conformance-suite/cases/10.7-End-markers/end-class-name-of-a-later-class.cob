@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: end-class-name-of-a-later-class
-*> rules: [SR-10.7.3-4, 2014-SR-10.7.2-4]
-*> flag: {kind: syntax, at: {from: 2014}}
+*> rules: [SR-10.7.3-4, 2014-SR-10.7.2-4, 2002-SR-10.6.2-4]
+*> flag: {kind: syntax, at: {from: 2002}}
 *> control: end-class-name-of-a-later-class-control
 *> source-format: free
 *>---
