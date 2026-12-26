@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Cst;
@@ -47,7 +48,7 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
 
     /// <summary>Post-build TYPE-expansion pass: every <c>TYPE IS type-name</c> reference (a real item in the forest)
     /// gets the referenced type declaration's subtree cloned in. Runs at the top of <see cref="DataBinder.BindResolve"/> — AFTER
-    /// all <see cref="DataBinder.BindEntries"/> (so forward references resolve; every TYPEDEF is in <see cref="ForestSlice.TypeDeclarations"/>),
+    /// all <see cref="DataEntryBinder.BindEntries"/> (so forward references resolve; every TYPEDEF is in <see cref="ForestSlice.TypeDeclarations"/>),
     /// AFTER <see cref="SynthesizeImpliedPicturesPass.Run"/> (so a template's §2023:13.16.3 SR9 VALUE-implied PICTURE is part of
     /// the description it hands over — §2023:13.18.57.4 GR3) and BEFORE the resolution passes (so the
     /// clone is a normal part of the forest they walk).</summary>
@@ -67,26 +68,26 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
         // declaration, which nothing may ever copy — so the exemption's lapse is a property of the source, never
         // of which clones happen to reach the name index. The WRITTEN clause is read (DataItem.Written), never
         // the pending mark: a constant's length phrase may have expanded an entry already.
-        foreach (var written in binder.DeclaredForest())
+        foreach (var written in binder.Forests.DeclaredForest())
             if (binder.Symbols.Types.TypeDeclarationOf(written, TypeNameCarried.TypeClause) is { } decl)
                 decl.ReferencedByTypeClause = true;
         RecordContainedReferences(binder);
-        foreach (var template in binder.AllTypeDecls().ToList())
+        foreach (var template in binder.Forests.AllTypeDecls().ToList())
             binder.Expansion.ExpandTemplate(template);
-        foreach (var item in binder.AllItems().Where(i => i.TypeRefName is not null).ToList())
+        foreach (var item in binder.Forests.AllItems().Where(i => i.TypeRefName is not null).ToList())
             binder.Expansion.ExpandType(item);
         // SAME AS (ISO §2023:13.18.49; P10 Step 16) — expanded AFTER every TYPE reference, so a data-name-1 that
         // was itself declared with a TYPE clause copies its fully-EXPANDED description (GR1 — "as though the
         // data description identified by data-name-1 had been coded in place"). Chains (a target with its own
         // pending SAME AS) recurse inside ExpandSameAs; cycles are the §2023:13.18.49.3 SR3 rejection.
-        foreach (var item in binder.AllItems().Where(i => i.SameAs is not null).ToList())
+        foreach (var item in binder.Forests.AllItems().Where(i => i.SameAs is not null).ToList())
             binder.Expansion.ExpandSameAs(item);
         // §2023:13.18.55.4 GR1 over the composed storage forest — a TYPE subject or SAME AS subject that writes the clause
         // reaches the leaves it copied (DataBinder.SynchronizedClause.cs; the templates took it in ExpandTemplate).
         foreach (var root in binder.State.Forest.Roots) binder.CompleteSynchronized(root);
         ResolveRestrictedTypes(binder);
         IndexLapsedTypeMembers(binder);
-        binder.State.Clauses.SettleValidationClauses(binder.CompositionForest());
+        binder.State.Clauses.SettleValidationClauses(binder.Forests.CompositionForest());
     }
 
     /// <summary>Record the TYPE clauses of the CONTAINED programs that reference a GLOBAL type declaration of this one: §2023:8.4.2.2.1
@@ -141,13 +142,13 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
     /// <para>Every declaration visible to the entry is known by now, a later one and the entry's own included (a node type may hold
     /// a pointer to itself), so a name that finds none is no type-name, and the entry that writes it is refused, once: a copy a
     /// TYPE clause made of it is not asked again.</para>
-    /// <para>⛔ It walks <see cref="DataBinder.ClauseResolutionForest"/>, the TYPEDEF templates too: a template is
+    /// <para>⛔ It walks <see cref="DataForests.ClauseResolutionForest"/>, the TYPEDEF templates too: a template is
     /// itself a form of the type declaration the model compares and keys (<c>StrongTypeModel.EquivalentTypeDeclarations</c>,
     /// <c>TypeIdentityKey</c>), so a pointer member restricted to a type must resolve in the template exactly as in the
     /// TYPE subject cloned from it, or the two forms of one declaration key apart.</para></summary>
     private static void ResolveRestrictedTypes(DataBinder binder)
     {
-        foreach (var item in binder.ClauseResolutionForest())
+        foreach (var item in binder.Forests.ClauseResolutionForest())
         {
             if (item.Pic is not { Category: PicCategory.Pointer, RestrictedTypeName: { } typeName, RestrictedTypeDecl: null }) continue;
             if (binder.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.RestrictedPointer) is { } decl)

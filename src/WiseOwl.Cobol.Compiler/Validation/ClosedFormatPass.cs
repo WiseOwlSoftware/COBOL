@@ -39,7 +39,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// five paragraph formats, their separator periods, read through <see cref="ParagraphPeriods"/>; see
 /// <see cref="ScreenParagraphPeriods"/>.)</para>
 ///
-/// <para>WHY A PARSE-TREE WALK AND NOT A BINDER HOOK — it is load-bearing rather than convenient. The §2023:13.16.2 refusal cannot live in <c>DataBinder.BindEntry</c>,
+/// <para>WHY A PARSE-TREE WALK AND NOT A BINDER HOOK — it is load-bearing rather than convenient. The §2023:13.16.2 refusal cannot live in <c>DataEntryBinder.BindEntry</c>,
 /// which is NOT reached for every written entry: the level-66 and level-88 paths return before it, so an
 /// unrecognized word on <c>88 CN WIBBLE VALUE 1.</c> would be dropped in silence, only COBOL1747 firing, by a refusal placed there.
 /// Four of the

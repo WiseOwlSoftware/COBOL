@@ -171,7 +171,7 @@ internal static class InheritStep
     /// <summary>⛔ THE ONE LIST OF THE CONTAINER ROOTS A UNIT'S CLASS BRIDGES (the C# half, <see cref="Merge"/>) AND WHOSE
     /// MEMBER NAMES IT RESERVES (<see cref="Seed"/>): the inherited GLOBAL roots (<see cref="ContainerGlobalRootsOf"/>) and,
     /// after them, the roots a container's GLOBAL files' own clauses and its GLOBAL entries' DEFAULT and DESTINATION clauses name
-    /// (<see cref="DataBinder.GlobalOperandRoots"/>). The second kind is reached by the unit's I-O
+    /// (<see cref="DataForests.GlobalOperandRoots"/>). The second kind is reached by the unit's I-O
     /// statements on the file and by the stage two of its VALIDATE statements on a GLOBAL record, never by a name it writes (ISO
     /// §2023:13.18.27.4 GR2), so it is bridged and placed and is not offered as a name.</summary>
     private static List<(BoundUnit Container, DataItem Root, int Depth)> ContainerBridgedRootsOf(BoundUnit unit, ElementBinders binders)
@@ -182,7 +182,7 @@ internal static class InheritStep
         {
             depth++;
             // GlobalOperandRoots excludes every global record, so no root is listed twice.
-            roots.AddRange(binders.Of(anc).Data.GlobalOperandRoots().Select(root => (anc, root, depth)));
+            roots.AddRange(binders.Of(anc).Data.Forests.GlobalOperandRoots().Select(root => (anc, root, depth)));
         }
         return roots;
     }

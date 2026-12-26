@@ -51,7 +51,7 @@ semantics).
   `file(line,col): ` shape the parse layer prints, through TWO structural mechanisms — no report site passes a
   location. (1) **The diagnostic CURSOR**: `IDiagnosticSink.Cursor` (a default no-op member) is positioned by the
   walkers with `using var _ = sink.At(ctx)` — `StatementBinder.BindStatement` per statement (nested statements
-  restore), `DataBinder.BindEntries` per entry (+ the FD/SD/SELECT/I-O-CONTROL/SPECIAL-NAMES/OBJECT-COMPUTER/RD/
+  restore), `DataEntryBinder.BindEntries` per entry (+ the FD/SD/SELECT/I-O-CONTROL/SPECIAL-NAMES/OBJECT-COMPUTER/RD/
   USING loops), `ProcedureTableBuilder` per declarative section / procedure unit, the post-build model passes at
   `DataItem.DeclaredAt` (captured from the cursor when the item is bound; a TYPE / SAME AS copy carries its template
   member's, so a fault of PLACEMENT born at the reference — the file-section ban on a dynamic-capacity table, the OCCURS

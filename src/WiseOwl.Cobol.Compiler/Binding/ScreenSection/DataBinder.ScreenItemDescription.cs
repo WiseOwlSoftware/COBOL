@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.ScreenSection;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -19,21 +21,46 @@ public sealed partial class DataBinder
     /// <summary>The screen records this element declares (<see cref="ScreenSectionBinder"/>).</summary>
     internal ScreenSectionBinder ScreenSection => field ??= new(this, State.Screens);
 
+    /// <summary>Bind the SCREEN SECTION (ISO §2023:13.9; §2002:13.8): its entries become the unit's screen records
+    /// (<see cref="ScreenSectionBinder"/>). At an edition without screen handling the section's gate is the one report (screen-section-2002,
+    /// VersionConformancePass): no entry is bound there and only the screen-names are declared (§2023:8.3.2.2), on the refusal ledger, so a
+    /// reference to one is that report's consequence and no §2023:8.4.2.1 UNDEFINED report of its own.</summary>
+    private void BindScreenSection(Core.ScreenSectionContext scr)
+    {
+        if (Edition.GateRefuses(Constructs.ScreenSection2002)) DeclareRefusedScreenSection(scr);
+        else
+        {
+            List<string> screenNames = [];
+            List<Core.ScreenDescriptionEntryContext> refusedEntries = [];
+            ScreenSection.BindSection(scr, screenNames, refusedEntries);
+            foreach (var sn in Symbols.DataNames.DeclareScreenNames(null, screenNames)) Words.DeclareUserWord(sn, UserWordKind.ScreenName);
+            foreach (var refused in refusedEntries)
+                if (refused.dataName()?.cobolWord()?.GetText() is { } refusedName) DeclareRefusedScreenNames(refused, [refusedName]);
+        }
+        // A constant entry among the screen entries (§2023:13.9.2) is a constant of this source element
+        // like any other (§2023:13.10), bound as the report section binds its own (BindReportSectionEntries).
+        foreach (var constant in scr.constantEntry())
+        {
+            using var _ = Edition.At(constant);
+            Constants.BindConstantEntry(constant, constant.levelNumber(), constant.dataName(), constant.constantEntryBody());
+        }
+    }
+
     /// <summary>The usage a USAGE clause of a screen description entry names, its optional phrases screened as a data description
     /// entry's are.</summary>
     internal (Usage Usage, string Keyword) ScreenUsageOf(Core.UsageClauseContext usage, string where)
     {
-        string keyword = UsageKeyword(usage);
+        string keyword = UsageClauseRules.UsageKeyword(usage);
         var resolved = PictureAnalyzer.ParseUsage(keyword, Edition, where);
-        ScreenUsagePhrases(usage, resolved, keyword, where);
+        UsageClauses.ScreenUsagePhrases(usage, resolved, keyword, where);
         return (resolved, keyword);
     }
 
     /// <summary>The SIGN clause as written.</summary>
-    internal static SignSpec ScreenSignOf(Core.SignClauseContext sign) => SignSpecOf(sign);
+    internal static SignSpec ScreenSignOf(Core.SignClauseContext sign) => EntryClauseReader.SignSpecOf(sign);
 
     /// <summary>Whether the PICTURE clause writes the LOCALE phrase (§2023:13.17.3 SR9 asks).</summary>
-    internal bool ScreenPictureHasLocale(Core.PictureClauseContext picture, string where) => PictureLocaleOf(picture, where) is not null;
+    internal bool ScreenPictureHasLocale(Core.PictureClauseContext picture, string where) => PictureClauses.PictureLocaleOf(picture, where) is not null;
 
     /// <summary>A SCREEN SECTION that was refused where it stands, by the edition's gate (screen-section-2002) or in a method
     /// definition (§2023:13.9.3 SR1, COBOL1519): no entry of it is bound, and its screen-names are declared on the refusal
@@ -56,10 +83,10 @@ public sealed partial class DataBinder
     }
 
     /// <summary>The literal operands of a VALUE clause as written, or null when the clause is not a list of literals.</summary>
-    internal List<string>? ScreenValueLiterals(Core.ValueClauseContext value, string where) => ExtractValueOperandList(value, where);
+    internal List<string>? ScreenValueLiterals(Core.ValueClauseContext value, string where) => ValueClauses.ExtractValueOperandList(value, where);
 
     /// <summary>The word of a VALUE operand written as one bare word (a constant-name), or null.</summary>
-    internal Core.DataReferenceContext? ScreenValueWord(Core.ValueClauseOperandContext operand) => BareValueOperandWord(operand);
+    internal Core.DataReferenceContext? ScreenValueWord(Core.ValueClauseOperandContext operand) => ValueOperands.BareValueOperandWord(operand);
 
     /// <summary>The PICTURE of an elementary screen item: the written one, analyzed under the item's usage, sign, editing and locale,
     /// or the one its VALUE literal implies (§2023:13.17.3 SR10, by the classifier of §2023:13.16.3 SR9); null when it has neither.</summary>
@@ -72,8 +99,8 @@ public sealed partial class DataBinder
         {
             string picText = written = Symbols.Constants.UnitHasConstants ? IntegerOperands.ExpandPicConstants(text.Symbol, where) : text.GetText();
             pic = PictureAnalyzer.Analyze(picText, usage, Edition, where, ownSign, currencies: State.Configuration.CurrencySigns,
-                blankWhenZero: blankWhenZero, explicitUsage: explicitUsage, editing: BuildEditingSpecs(picture, where),
-                localeFormat2: PictureLocaleOf(picture, where), decimalPointIsComma: State.Configuration.DecimalPointIsComma);
+                blankWhenZero: blankWhenZero, explicitUsage: explicitUsage, editing: PictureClauses.BuildEditingSpecs(picture, where),
+                localeFormat2: PictureClauses.PictureLocaleOf(picture, where), decimalPointIsComma: State.Configuration.DecimalPointIsComma);
         }
         else if (valueRaw is not null && Sr9ImpliedFor(valueRaw, usage) is { } implied)
             pic = PictureAnalyzer.Analyze(implied.Text, usage, Edition, where, ownSign, currencies: State.Configuration.CurrencySigns,

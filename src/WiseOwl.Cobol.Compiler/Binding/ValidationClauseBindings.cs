@@ -61,7 +61,7 @@ internal readonly record struct ValidateStatusOperandRule(DataItem Target, Editi
 /// declaring element binds each GLOBAL entry's operands and conditions in its own scope, once (<c>ValidateBinder.ScreenClauses</c>), and every
 /// contained program's VALIDATE moves through those bound operands and evaluates those bound conditions; it never resolves the clause's words
 /// again in its own scope. The roots those operands and conditions reach are bridged and placed in every contained program
-/// (<see cref="DataBinder.GlobalOperandRoots"/>), as a GLOBAL file's clause operands are, and so are the temporaries the screen made for the
+/// (<see cref="DataForests.GlobalOperandRoots"/>), as a GLOBAL file's clause operands are, and so are the temporaries the screen made for the
 /// functions they activate and the identifications they evaluate (<see cref="ScreenTemps"/>): a function is activated at each evaluation
 /// (§2023:8.4.3.2.4 GR1), in whichever program's statement evaluates it, through the activation the screen bound.
 /// <para>One per source element (<see cref="DataBindState.ValidationBindings"/>); a contained program reads its containers', nearest first

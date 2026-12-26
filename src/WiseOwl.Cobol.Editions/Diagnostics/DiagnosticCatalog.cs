@@ -404,7 +404,7 @@ public static class DiagnosticCatalog
     /// §2023:13.18.44.3 REDEFINES-clause rejection which does not apply (the source contains no REDEFINES
     /// clause). ⚠ A dynamic-length, variable-length-group or pointer-class record is NOT such a
     /// shape — it is an OUT-OF-LINE record (determination D-FRA, docs/CONFORMANCE.md §3) and compiles. What remains
-    /// is a character-window record with a byte-window residue (<c>DataBinder.ByteWindowResidueOf</c>). (The
+    /// is a character-window record with a byte-window residue (<c>RedefinesClassLayout.ByteWindowResidueOf</c>). (The
     /// run-unit EXTERNAL area of a file with an out-of-line record is not this diagnostic: each
     /// out-of-line record is a run-unit cell of its own.)</summary>
     public static readonly DiagnosticDescriptor ImplicitRecordAreaShape = new(
@@ -1735,7 +1735,7 @@ public static class DiagnosticCatalog
     // byte surfaces, the SORT/MERGE keys, and §2023:13.18.60.3 SR12's
     // national-form numeric, numeric-edited and boolean. ONE caller remains,
     // GateFileRecordByteSurfacePass, and its residue clause now names only what
-    // DataBinder.ByteWindowResidueOf still refuses: a leaf with no bound representation (the staged §2023:13.18.60
+    // RedefinesClassLayout.ByteWindowResidueOf still refuses: a leaf with no bound representation (the staged §2023:13.18.60
     // USAGE band — USAGE FUNCTION-POINTER / MESSAGE-TAG, which gain no PicInfo at all). The id stays
     // "national-data" because it is a PUBLISHED diagnostic key; the TEXT says what it reports.
     public static readonly DiagnosticDescriptor NationalData = new(
@@ -8309,7 +8309,7 @@ public static class DiagnosticCatalog
         No1985Rule: "Only USAGE BIT items (construct gate boolean-data-2002) can make a RENAMES area fractional; the 1985 RENAMES syntax rules bound the area only by its ends (§1985:VI.5.11.3 SR8) and state no integral-byte rule.");
 
     /// <summary>COBOL2563 — a PROPERTY clause breaks one of §2023:13.18.42.3's syntax rules: SR1 (only in
-    /// the working-storage section of a factory or instance definition — <c>DataBinder.BindEntry</c>), SR3's elementary
+    /// the working-storage section of a factory or instance definition — <c>DataEntryBinder.BindEntry</c>), SR3's elementary
     /// half (the clause-placement table's ElementaryOnly row), and SR2 / SR3's qualification half / SR5 / SR6, asked of
     /// the item that carries the clause by <c>OoDataBinder.BindPropertyClauses</c>, and SR4 (the subject's data-name is
     /// a property-name defined in a superclass), asked once every roster of the group is complete by

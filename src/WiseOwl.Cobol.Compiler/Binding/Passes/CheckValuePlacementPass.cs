@@ -57,7 +57,7 @@ internal sealed class CheckValuePlacementPass : IBindPass
     /// <inheritdoc/>
     public void Run(DataBinder binder)
     {
-        foreach (var item in binder.CompositionForest())
+        foreach (var item in binder.Forests.CompositionForest())
         {
             if (item.HasInitialValue) ScreenItemValue(binder, item);
             ScreenConditions(binder, item);

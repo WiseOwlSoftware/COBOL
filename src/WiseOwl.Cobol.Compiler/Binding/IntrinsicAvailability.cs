@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>
 /// ⛔ WHY A WORD IS NO INTRINSIC FUNCTION OF THIS COMPILATION, TOLD ONE WAY wherever the standard requires an
 /// intrinsic-function-name: the function-identifier (<c>IntrinsicBinder</c>, §2023:8.4.3.2) and the REPOSITORY
-/// paragraph's <c>FUNCTION intrinsic-function-name-1 … INTRINSIC</c> (<c>DataBinder.BindIntrinsicSpecifier</c>,
+/// paragraph's <c>FUNCTION intrinsic-function-name-1 … INTRINSIC</c> (<c>RepositorySpecifierBinder.BindIntrinsicSpecifier</c>,
 /// §2023:12.3.8.2). An intrinsic-function-name is "a COBOL word that identifies a specific intrinsic function. The list
 /// of intrinsic function names is given in 8.11" (§2002:8.3.1.1.5, §2014:8.3.1.1.5, §2023:8.3.2.6) — the list of the
 /// edition in force, which is the catalogue's edition window (<see cref="IntrinsicSig.Window"/>), and the list as the

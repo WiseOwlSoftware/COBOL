@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Editions;
@@ -440,7 +441,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
         }
         if (UsageFamilies.IsPictureless(effective))
         {
-            (DiagnosticDescriptor sr8Rule, string sr8Text) = DataBinder.Sr8PicturelessVerdict(data.Edition.Edition, effective);
+            (DiagnosticDescriptor sr8Rule, string sr8Text) = UsageClauseRules.Sr8PicturelessVerdict(data.Edition.Edition, effective);
             data.Edition.Error(sr8Rule, $"data item '{item.DisplayName}': {sr8Text} — the usage is the one written for the group item '{groupName ?? "FILLER"}' and applies to each elementary item in it "
                 + "(" + data.Edition.Edition.CiteRule("§1985:VI.5.14.4 GR1", "§2023:13.18.60.4 GR1",
                     y2002: "§2002:13.16.58.3 GR1",

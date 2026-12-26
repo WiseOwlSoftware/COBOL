@@ -95,7 +95,7 @@ internal static class ConcatFolder
     /// (<see cref="CobolLiteral.ClassOf"/>) and <see cref="CategoryOf"/>. Every producer of an ALL literal from raw
     /// text (INITIALIZE REPLACING) builds through this, so a national or boolean literal-1 keeps its category
     /// everywhere; the raw text is already ONE literal (the VALUE reader folds a concatenated or constant-name literal-1
-    /// first, <c>DataBinder.RawValueOperandText</c>). The figurative-constant binder builds from the parse tree through
+    /// first, <c>ValueOperandReader.RawValueOperandText</c>). The figurative-constant binder builds from the parse tree through
     /// the <see cref="Folded"/> overload. Both live here, beside the fold, so the bound node names no binding type.</summary>
     public static BoundAllLiteral AllLiteral(string rawLiteral, EditionContext edition) =>
         AllLiteral(new Folded(CobolLiteral.ClassOf(rawLiteral) is { } cls ? CategoryOf(cls) : PicCategory.Alphanumeric,

@@ -129,7 +129,7 @@ internal static class FileControlKeyRules
         // 2023 alone. §2002:12.3.4.12.2 SR1, §2002:12.3.4.5.2 SR1 and §2002:12.3.4.13.2 SR1 each say only "may be qualified" (a
         // data-name-n at COBOL-2002 includes subscription if needed, §2002:5.1.3), so at 2002 the key names the occurrence its
         // integer-literal subscripts select and an unsubscripted table element is §2002:8.4.1.2.2 SR5's omitted subscript, which
-        // DataBinder.ScreenOperandOccurrence screens once the operand resolves; 2014 prints "shall not be subscripted" instead
+        // DataNameOccurrences.ScreenOperandOccurrence screens once the operand resolves; 2014 prints "shall not be subscripted" instead
         // (§2014:12.4.4.11.2 SR1), and its rows and the 1985 ones restate these (Rules2014, Rules1985).
         new("SR-12.4.5.12.3-1", "12.4.5.12.3", "ISO §2023:12.4.5.12.3 SR1",
             "Data-name-1 and data-name-2 shall not be subject to any OCCURS clauses",

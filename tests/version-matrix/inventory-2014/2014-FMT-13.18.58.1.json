@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-13.18.58.1",
  "rule-digest": "191a06b24f40",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry",
  "test-ref": "conformance:cases/13.16.56@2002-TYPEDEF-CLAUSE/2002-FMT-13_16_56_1; conformance:cases/13.18.58-TYPEDEF/l1c34_typedef_format_spellings; conformance:cases/13.16-Data-description/pb486-typedef-not-first; conformance:cases/13.18.58@2014-TYPEDEF-clause/2014-FMT-13_18_58_1",
  "notes": "The 2014 diagram matches 2002 and 2023 by reading. All run at 2014. Arms: IS written/omitted, STRONG written/omitted: l1c34_typedef_format_spellings, 2002-FMT-13_16_56_1; the clause out of its place refused: pb486-typedef-not-first. STRONG twice is refused by probe (COBOL1941)."
 }

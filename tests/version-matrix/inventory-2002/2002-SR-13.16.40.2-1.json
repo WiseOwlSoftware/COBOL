@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.40.2-1",
  "rule-digest": "b67ac2161fe4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindPropertyClauses; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#RefusePropertyPlacement",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindPropertyClauses; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#RefusePropertyPlacement",
  "test-ref": "conformance:cases/13.16.40@2002-PROPERTY-CLAUSE/g2-property-implicit-accessor-arms; conformance:cases/13.16.40@2002-PROPERTY-CLAUSE/g2-property-cd-record-refused; conformance:cases/13.16.40@2002-PROPERTY-clause/2002-SR-13_16_40_2-1; conformance:cases/13.18.42-PROPERTY/pb7891-property-brought-into-a-method-by-same-as; conformance:cases/13.18.42-PROPERTY/pb7891-property-brought-into-a-method-by-type",
  "notes": "§2002:13.16.40.2 SR1 allows PROPERTY only in factory or instance working-storage: at --std 2002 g2-property-implicit-accessor-arms (factory FP and instance properties) runs to its .out, and g2-property-cd-record-refused (PROPERTY in a CD record, §2002:A.1.1.2) is refused COBOL2563. kb/Work PB7891: asked too of a PROPERTY clause that a TYPE or SAME AS clause brings into the data of a method."
 }

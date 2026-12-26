@@ -253,7 +253,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// the written reference names when the edition is COBOL-85, by the one walk a procedure division reference takes
     /// (<see cref="SumCountersNamed"/>: the qualifier walk, then the nearest declaring program, §1985:X.1.3.8.2 GR3a); none otherwise,
     /// leaving the caller's own verdict. The set is the candidate set of the ONE §2023:8.4.2.2.3 SR1 verdict, which the one reporter,
-    /// <c>ReportItemReferences.SumCounterOperand85</c>, hands it to (<c>DataBinder.UniqueOrReportAmbiguous</c>): the
+    /// <c>ReportItemReferences.SumCounterOperand85</c>, hands it to (<c>ReferenceUniqueness.UniqueOrReportAmbiguous</c>): the
     /// table counts and reports nothing (DESIGN-architecture-review section 8.3 (10) step 7). Asked only where the ordinary lookup
     /// found no data item.
     /// <para>The operand is the clause's written name as the model keeps it (<see cref="WrittenDataName"/>; DESIGN-listing.md section

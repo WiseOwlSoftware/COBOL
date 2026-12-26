@@ -366,7 +366,7 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
   with their nesting depth for §2023:8.4.6.2.1 GR3). A WRITTEN index-name, bare or qualified through its table
   (§2023:8.4.2.2.2 Format 3; §2023:8.4.2.2.3 SR6 — `IX OF T`), resolves through ONE resolution
   (`NameResolution.ResolveIndexName` over `SymbolTable.Identify(WrittenQualifiedName, NameClass.Index, report)`) whose candidate count meets the same
-  §2023:8.4.2.2.3 SR1 verdict as a data-name (`DataBinder.UniqueOrReportAmbiguous<T>` over `NameCandidates<T>`,
+  §2023:8.4.2.2.3 SR1 verdict as a data-name (`ReferenceUniqueness.UniqueOrReportAmbiguous<T>` over `NameCandidates<T>`,
   COBOL1639). The report section's names meet the same verdict: a report group, a sum counter and a SUM clause's
   data-name-1 each build their set and pass only their words (`AmbiguityWording`: their own code, noun, homonyms and
   qualifier), so the `--permissive` disposition and the edition's citation are the verdict's for every class
@@ -405,7 +405,7 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
   occurrence-literal at ENTRY BIND — beside the format-1 call site — and stores the text it returns (the
   `--permissive` numeric rewrite therefore reaches the emitter's per-occurrence override exactly as it reaches
   `item.RawValue`). The Format-1
-  glued-multi-literal defect is fixed: `DataBinder.ExtractValue` GLUES a bare multi-operand list via `GetText` over
+  glued-multi-literal defect is fixed: `ValueClauseReader.ExtractValue` GLUES a bare multi-operand list via `GetText` over
   the collapsed `valueItem` (not "first-only") — a data-item VALUE with >1 operand and no FROM is now rejected
   (COBOL1585); 88s bind through `BindCondition`'s own per-operand loop (never `ExtractValue`).
 - **A GROUP-level VALUE initializes the AREA, and there is ONE rule that says what the area contains.**
@@ -505,7 +505,7 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
   `ValidateTableValues` puts every per-occurrence literal through this same funnel with a
   `ValueSubject.ForElementary` describing the ELEMENT (landed), so the two formats cannot disagree
   about a category or a size.
-- ⛔ **The screen walks `DataBinder.CompositionForest`, and that distinction is a design commitment, not a
+- ⛔ **The screen walks `DataForests.CompositionForest`, and that distinction is a design commitment, not a
   detail.** There are TWO forests over the bound data, and a pass picks by what its rule is ABOUT.
   `ConformanceForest` is the WRITTEN-ENTRY forest — the once-per-source-entry set the per-entry data-attribute
   gates fire over — and it excludes TYPE/SAME AS clone subtrees because the template carried the same clauses and
@@ -913,7 +913,7 @@ banned substrate.)* See §14.8 for the `CobolString` vs `CobolStrings` roster sp
   or formal (the Format-3 relation band, §2023:14.8.2 conformance, INITIALIZE's SET-form category agreement). The
   renderers throw on it outside those contexts. The positions that decode a literal WITHOUT the operand model — a
   constant entry's AS operand, every VALUE clause operand (data item, condition-name, report group; the one
-  `DataBinder.IsLiteralValueOperand` predicate, which does not count NULL a literal), a concatenation operand, an
+  `ValueOperandReader.IsLiteralValueOperand` predicate, which does not count NULL a literal), a concatenation operand, an
   externalized name — refuse it with the same code and the same text, `PredefinedNullRule.Report`; §2023:13.16.3 SR10's
   class-pointer VALUE screen (COBOL2168) keys on the clause being WRITTEN, so `USAGE POINTER VALUE NULL` draws
   both rules.
@@ -1120,7 +1120,7 @@ names → the standard `__outer` ref-bridges), `StatementValidation.ResolveRecor
 operand rule, shared by WRITE §2023:14.9.51.3 SR5, REWRITE §2023:14.9.35.3 SR1 and RELEASE §2023:14.9.32.3 SR1, and the
 successor to `SequentialIoBinder.FileOfRecord`, which tested CONTAINMENT where the rule says IDENTITY
 (`FILES_DESIGN.md` §"The `record-name-1` operand") — resolves a contained WRITE/REWRITE of the owner's
-record through the merge, and the I-O status routes to the owner's local status item (§2023:12.4.5.8.4 GR1 NOTE 1). The owner's FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD VARYING DEPENDING ON and LINAGE items are the FILE's operands, not names the contained program writes (§2023:8.4.5: an implicit reference resolves in the element that holds the clause; §2023:13.18.27.4 GR2 lets a contained program name only the global names): `FileModel.ClauseOperandItems` is the one list, and the roots on it (`DataBinder.GlobalOperandRoots`, which also takes the roots a GLOBAL entry's DEFAULT and DESTINATION operands reach) are bridged and placed in the contained unit like a global root and offered as no name (`InheritStep.ContainerBridgedRootsOf`). A file whose FD has no GLOBAL clause but one of whose records is a global name (its own GLOBAL clause, §2023:13.18.27.3 SR1b) is reached the same way below 2002, where `StatementValidation.ResolveRecordName` resolves the record to the container's file (§1985:X.4.6.4 GR2; no §2023:14.9.51.3 SR21 before 2002): `GlobalOperandRoots` lists such a file's clause operands and its non-global record roots too, so the contained unit's `PlaceTable` holds a Place for every item its WRITE, REWRITE or RELEASE reads or stores.
+record through the merge, and the I-O status routes to the owner's local status item (§2023:12.4.5.8.4 GR1 NOTE 1). The owner's FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD VARYING DEPENDING ON and LINAGE items are the FILE's operands, not names the contained program writes (§2023:8.4.5: an implicit reference resolves in the element that holds the clause; §2023:13.18.27.4 GR2 lets a contained program name only the global names): `FileModel.ClauseOperandItems` is the one list, and the roots on it (`DataForests.GlobalOperandRoots`, which also takes the roots a GLOBAL entry's DEFAULT and DESTINATION operands reach) are bridged and placed in the contained unit like a global root and offered as no name (`InheritStep.ContainerBridgedRootsOf`). A file whose FD has no GLOBAL clause but one of whose records is a global name (its own GLOBAL clause, §2023:13.18.27.3 SR1b) is reached the same way below 2002, where `StatementValidation.ResolveRecordName` resolves the record to the container's file (§1985:X.4.6.4 GR2; no §2023:14.9.51.3 SR21 before 2002): `GlobalOperandRoots` lists such a file's clause operands and its non-global record roots too, so the contained unit's `PlaceTable` holds a Place for every item its WRITE, REWRITE or RELEASE reads or stores.
 A record may be GLOBAL when its FD is not (§2023:13.18.27.3 SR1b): the record-name is visible in a contained program
 and its FILE is not, so the container's non-global FileModels are kept in `InheritedGlobals.ContainerLocalFiles` for ONE
 question — `ResolveRecordName` refuses a contained WRITE / REWRITE of such a record by WRITE §2023:14.9.51.3 SR21 /

@@ -185,7 +185,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // Before COBOL-2023 the rule is another one, about the CLAUSE (§2002:13.16.20.2 SR4, §2014:13.18.22.2 SR4: the EXTERNAL clause
         // "shall not be specified for ... a strongly-typed group item"): it reaches an entry that writes the clause and not the record
         // of an EXTERNAL file, whose data is external by §2002:13.16.20.3 GR2b and may be strongly typed.
-        bool screenExternalRecord = !DataBinder.InTypeDeclaration(item)
+        bool screenExternalRecord = !DataForests.InTypeDeclaration(item)
             && (data.Edition.Edition.StrongTypeRuleReachesEveryExternalRecord ? item.HasExternalAttribute : item.Writes(DataClauseKind.External));
         // VCR 16, the STRENGTH half (§2023:13.16.3 SR13 ¶2; Annex E.2 item 10; the P13 review finding C9): "If the
         // CONSTANT RECORD clause is specified with the EXTERNAL clause, there shall also be a TYPE clause that
@@ -496,7 +496,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// shared Uid would collide the clone's emitted type/profile with the template's), the immutable
     /// <see cref="DataItem.Pic"/> shared, the description fields copied, the <see cref="DataItem.ClrName"/> re-uniquified
     /// in the NEW scope, and — unlike the template — REGISTERED (clones ARE referenceable) unless the copy lands
-    /// inside a type declaration (<see cref="DataBinder.InTypeDeclaration"/>), whose members stay off the name index.
+    /// inside a type declaration (<see cref="DataForests.InTypeDeclaration"/>), whose members stay off the name index.
     /// ⛔ THE SOURCE IS COMPLETE: a template was completed by <see cref="ExpandTemplate"/> and a SAME AS target's
     /// subtree by <see cref="ExpandSameAs"/> before either is copied, so a source never carries a pending TYPE or
     /// SAME AS reference and a copy never re-expands one — re-expanding per copy is what made cycle detection
@@ -528,7 +528,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // reference only because the two shared one spelling-keyed cell; it is retired.
         clone.IndexNames.AddRange(src.IndexNames);
         clone.IndexNamesWritten.AddRange(src.IndexNamesWritten);
-        if (!DataBinder.InTypeDeclaration(newParent)) data.RegisterName(clone);
+        if (!DataForests.InTypeDeclaration(newParent)) data.RegisterName(clone);
         CloneConditions(src, clone);   // §2023:13.18.58.4 GR1 — the 88s are part of the type (D17 inc 3)
         // …and so are the RENAMES clauses a nested TYPE clause brought onto the member when its declaration was
         // completed (`05 P TYPE U.` over a U with `66 XY RENAMES X THRU Y.`), which the copy
@@ -554,7 +554,7 @@ internal sealed class TypeExpansion(DataBinder data)
         var c = src.CopyOnto(target);
         target.Own88s.Add(c);
         data.Symbols.ConditionNames.EnterConditionName(c);
-        if (DataBinder.InTypeDeclaration(target)) return c;   // a declaration's condition-names stay off the index (§2023:13.18.58.4 GR1)
+        if (DataForests.InTypeDeclaration(target)) return c;   // a declaration's condition-names stay off the index (§2023:13.18.58.4 GR1)
         data.RegisterCondition(c);
         return c;
     }
@@ -687,7 +687,7 @@ internal sealed class TypeExpansion(DataBinder data)
                 + "data item; " + data.Edition.Edition.CiteFrom2002("§2002:13.16.47.2 SR7", "§2023:13.18.49.3 SR7", y2014: "§2014:13.18.49.2 SR7") + ")");
             return false;
         }
-        if (data.UniqueOrReportAmbiguous(candidates, $"'{subject}': SAME AS", writtenTarget, out bool _) is not { } target)
+        if (data.Uniqueness.UniqueOrReportAmbiguous(candidates, $"'{subject}': SAME AS", writtenTarget, out bool _) is not { } target)
             return false;
 
         if (ReportsCircle(item, subject, target, targetName)) return false;
@@ -736,7 +736,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // COBOL-2002's SR1 says only "Data-name-1 may be qualified." (§2002:13.16.47.2 SR1), so there data-name-1 may be a table
         // element its subscripts name (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2, the one occurrence reading); every occurrence
         // has the one description GR1 copies, so the subscript is screened and never evaluated (SubscriptedClauseOperand.DescribesOnly).
-        if (written is not null && data.ResolveClauseOccurrence(target, SubscriptedClauseOperand.SameAs, written, $"'{subject}': SAME AS",
+        if (written is not null && data.DataNameOccurrences.ResolveClauseOccurrence(target, SubscriptedClauseOperand.SameAs, written, $"'{subject}': SAME AS",
                 operand, data.Edition.Cursor) is null)
             return false;
         // §2023:13.18.49.3 SR1: data-name-1 shall not be SUBJECT TO any OCCURS clause (no table ancestor — the
@@ -775,7 +775,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // §2023:13.16.3 SR12 admits no BASED beside SAME AS; the copy's BASED screen is an error-recovery guard here.
         CopyComposedDescription(target, item, DescriptionReceiver.SameAsSubject, $"SAME AS '{targetName}'");
         item.SameAsSource = target;
-        data.ScreenComposedLengthClause(item, targetName);
+        data.LengthClauses.ScreenComposedLengthClause(item, targetName);
         // GR3/GR5: a USAGE / SIGN clause of a group containing data-name-1 takes effect as though specified
         // for the SUBJECT (nearest enclosing clause, the §2023:13.18.60.4 GR1 discipline; only an ELEMENTARY target
         // can have ancestors — SR7). The subject's chain cannot see data-name-1's ancestors, so the transform
@@ -901,6 +901,6 @@ internal sealed class TypeExpansion(DataBinder data)
         clone.Parent = target;
         target.Renames66.Add(clone);
         data.Symbols.DataNames.EnterDataItem(clone);
-        if (!DataBinder.InTypeDeclaration(target)) data.RegisterName(clone);
+        if (!DataForests.InTypeDeclaration(target)) data.RegisterName(clone);
     }
 }

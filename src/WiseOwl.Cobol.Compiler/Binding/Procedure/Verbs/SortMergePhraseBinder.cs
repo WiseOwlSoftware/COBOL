@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -133,14 +134,14 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // data-name-n screen refuses both BEFORE the resolver, which would otherwise hand back the base item
             // with the modifier dropped and key the file on the whole field.
             using var atKey = ctx.Edition.At(dref);
-            if (!ctx.Data.ScreenDataNameShape(dref, "SORT/MERGE key", rules == SortKeyRules.Merge
-                    ? DataBinder.OperandSubscriptRule(ctx.Edition.Edition,
+            if (!ctx.Data.DataNameOperands.ScreenDataNameShape(dref, "SORT/MERGE key", rules == SortKeyRules.Merge
+                    ? DataNameOperands.OperandSubscriptRule(ctx.Edition.Edition,
                         "none of the data items identified by key data-names \"can be described by an entry that either contains an "
                             + "OCCURS clause or is subordinate to an entry that contains an OCCURS clause\" (§1985:XI.4.1.3 SR4e)",
                         "none of the data items identified by key data-names \"may be described by an entry that either contains an OCCURS clause or is subordinate to an entry that contains an OCCURS clause\" (ISO §2002:14.8.23.2 SR4f)",
                         "\"Key data-names shall not be subscripted\" (ISO §2014:14.9.23.2 SR4b)",
                         "\"Key data names shall not be subject to any OCCURS clauses\" (ISO §2023:14.9.24.3 SR4b)")
-                    : DataBinder.OperandSubscriptRule(ctx.Edition.Edition,
+                    : DataNameOperands.OperandSubscriptRule(ctx.Edition.Edition,
                         "none of the data items identified by key data-names \"can be described by an entry which either contains an "
                             + "OCCURS clause or is subordinate to an entry which contains an OCCURS clause\" (§1985:XI.4.4.3 SR4e)",
                         "none of the data items identified by key data-names \"may be described by an entry that either contains an OCCURS clause or is subordinate to an entry that contains an OCCURS clause\" (ISO §2002:14.8.36.2 SR6f)",

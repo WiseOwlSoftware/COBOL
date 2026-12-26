@@ -38,7 +38,7 @@ internal sealed class SynthesizeImpliedPicturesPass : IDescriptionCompletion
     /// expands. A declaration whose description is still open is not complete and copies nothing yet.</summary>
     public void CompleteAhead(DataBinder binder, DataItem subtree)
     {
-        foreach (var declaration in binder.AllTypeDecls().Where(t => !binder.Demand.IsDescriptionOpen(t)).ToList())
+        foreach (var declaration in binder.Forests.AllTypeDecls().Where(t => !binder.Demand.IsDescriptionOpen(t)).ToList())
             SynthesizeImpliedPicturesUnder(binder, declaration);
         SynthesizeImpliedPicturesUnder(binder, subtree);
     }
@@ -49,7 +49,7 @@ internal sealed class SynthesizeImpliedPicturesPass : IDescriptionCompletion
     {
         // The WRITTEN entries — the pass runs before ExpandTypes, so there are no clones to exclude yet; the forest
         // is named for what the rule is about (see the class remarks).
-        foreach (var item in binder.ConformanceForest()) SynthesizeImpliedPicture(binder, item);
+        foreach (var item in binder.Forests.ConformanceForest()) SynthesizeImpliedPicture(binder, item);
     }
 
     /// <summary>The same synthesis over one subtree's WRITTEN entries — what <see cref="DescriptionDemand.CompleteDescriptionAhead"/>
@@ -59,7 +59,7 @@ internal sealed class SynthesizeImpliedPicturesPass : IDescriptionCompletion
     internal static void SynthesizeImpliedPicturesUnder(DataBinder binder, DataItem root)
     {
         foreach (var item in DataItem.SelfAndDescendantsOf(root))
-            if (DataBinder.IsWrittenEntry(item)) SynthesizeImpliedPicture(binder, item);
+            if (DataForests.IsWrittenEntry(item)) SynthesizeImpliedPicture(binder, item);
     }
 
     /// <summary>§2023:13.16.3 SR9 for one entry: the body of <see cref="Run"/>.</summary>

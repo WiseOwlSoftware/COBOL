@@ -397,7 +397,7 @@ dataDescriptionClause
 // ALIGNED clause (ISO §2023:13.18.1.2 — the general format is the single required word `ALIGNED`, underlined).
 // §2023:13.18.1.3 SR1 confines it to "a bit group item or an elementary bit data item" and §2023:13.18.1.4 GR1 makes it
 // align the subject "on the first bit of the first available byte boundary"; both live at the ONE bit-layout
-// site (Binding/Model/BitLayout.cs) and the ONE entry-shape site (DataBinder.BindEntry, COBOL1942). The
+// site (Binding/Model/BitLayout.cs) and the ONE entry-shape site (DataEntryBinder.BindEntry, COBOL1942). The
 // COBOL-2002 introduction gate is VersionConformancePass ParseArm.VisitAlignedClause.
 alignedClause
     : ALIGNED
@@ -405,14 +405,14 @@ alignedClause
 
 // SELECT WHEN clause (§2023:13.18.51.2, printed general format p481 — RENDERED).
 //
-// Annex A.4.8 item 2), CLAIMED, the twin of formatClause above (ISO/IEC 1989:2002 §13.16.49): recorded on the entry by DataBinder.BindSelectWhen
+// Annex A.4.8 item 2), CLAIMED, the twin of formatClause above (ISO/IEC 1989:2002 §13.16.49): recorded on the entry by DataEntryBinder.BindSelectWhen
 // (SR1: level 01), resolved and screened by ResolveRecordFormatPass (SR2 - SR6, COBOL7343), gated by VersionConformancePass.VisitSelectWhenClause.
 //
 // SHAPE: `SELECT WHEN { condition-name-1 | OTHER }`. Plain braces, NO choice indicators: exactly one of the
 // two. SELECT, WHEN and OTHER are underlined (required words); condition-name-1 is a user-defined word "including
 // qualification and subscripting if needed" (§2023:5.2.4), so `dataReference` reads it, as it reads every other condition-name
 // reference: two record description entries may each have a level-88 of one name, told apart by the record (kb/Work PB8210).
-// What the reference may carry (no reference modifier) is DataBinder.ScreenDataNameShape's, as for every data-name-n of a clause.
+// What the reference may carry (no reference modifier) is DataNameOperands.ScreenDataNameShape's, as for every data-name-n of a clause.
 selectWhenClause
     : SELECT WHEN (OTHER | refDataReference1=dataReference)
     ;
@@ -524,7 +524,7 @@ typedefClause
 // CONSTANT RECORD / entry-name / EXTERNAL / GLOBAL / level-number / OCCURS — enforced at bind (COBOL1555).
 // data-name-1 is a data-name-n operand, so it is the shared dataReference: QUALIFIED (OF/IN) always, and SUBSCRIPTED where
 // the edition's clause admits it (§2002:13.16.47.2 SR1 says only "may be qualified"; §2014:13.18.49.2 SR1 "shall not be
-// subscripted"), screened by the binder's one data-name-n capture (DataBinder.ClauseDataNameSubscripted,
+// subscripted"), screened by the binder's one data-name-n capture (DataNameOperands.ClauseDataNameSubscripted,
 // SubscriptedClauseOperand.SameAs). LL-disjoint from every other dataDescriptionClause (unique leading token
 // SAME; the I-O-CONTROL sameArea rule is a different context).
 // Expansion rides the ONE TYPEDEF clone machinery (TypeExpansion.ExpandSameAs → CloneItem; data-model D17).
@@ -575,7 +575,7 @@ pictureLocalePhrase
 // constant-name "anywhere that a format specifies a literal", §2023:8.3.3.6.3 SR1 a figurative constant, and a
 // symbolic-character is a figurative (§2023:8.3.3.6.2 Format 7) — so the three operands are `editingLiteral`, the
 // VALUE clause's literal-position superset, screened and substituted at bind by the ONE literal-position
-// chokepoint (DataBinder.RawValueOperandText). Character-1 is a DIFFERENT operand kind (a picture symbol, not a
+// chokepoint (ValueOperandReader.RawValueOperandText). Character-1 is a DIFFERENT operand kind (a picture symbol, not a
 // literal) and keeps its own spelling above: the two kinds are separate rules so they can never again be
 // widened or narrowed together by accident.
 editingPhrase
@@ -597,9 +597,9 @@ editingLiteral
 // FUNCTION-POINTER, so `PIC 1(3) BIT` was a parse error). The clause's four optional PHRASES — binarySign,
 // noSignPhrase and the two floatFormatPhrase kinds — are parsed after EVERY usageKeyword, and the binder narrows
 // each to the usages whose line of the §2023:13.18.60.2 figure prints it: ONE table, UsagePhraseRules
-// (Binding/Model/UsagePhrase.cs), read by ONE method, DataBinder.ScreenUsagePhrases, with a named refusal per
+// (Binding/Model/UsagePhrase.cs), read by ONE method, UsageClauseRules.ScreenUsagePhrases, with a named refusal per
 // phrase (COBOL4733 SIGNED/UNSIGNED, COBOL1565 WITH NO SIGN, COBOL1716 endianness, COBOL1717
-// encoding). The phrases stay OUT of usageKeyword because DataBinder.UsageKeyword derives the canonical keyword
+// encoding). The phrases stay OUT of usageKeyword because UsageClauseRules.UsageKeyword derives the canonical keyword
 // from that node's text (a phrase inside it would glue: "BINARY-CHARSIGNED"), and the narrowing is the binder's so
 // the misuse draws a diagnostic naming the usage and the phrase rather than a raw parse error.
 // UsageClausePhraseDriftTests holds this rule's phrase children to the table's rows (kb/Work PB3517). A 2002 usage word
@@ -627,7 +627,7 @@ noSignPhrase
 // choice indicators shall be specified, but any single alternative may be specified only once" and "The
 // alternatives may be specified in any order" — which IS the `*` written here plus a binder duplicate screen
 // (COBOL1718). The `*` is on the CLAUSE, not inside usageKeyword, and that placement is load-bearing:
-// DataBinder.UsageKeyword derives the canonical keyword from the usageKeyword node, so a phrase INSIDE it would
+// UsageClauseRules.UsageKeyword derives the canonical keyword from the usageKeyword node, so a phrase INSIDE it would
 // glue ("FLOAT-BINARY-32HIGH-ORDER-LEFT") and fall to PictureAnalyzer.ParseUsage's internal-error arm — the exact
 // failure that method's own doc comment records for bare `BINARY-CHAR SIGNED` (the W2 loud-guard sweep).
 // Parsed after ANY usageKeyword, like binarySign and noSignPhrase: the binder refuses an endianness-phrase on a
@@ -723,7 +723,7 @@ usageKeyword
 // exit (PointerUsageOperandDriftTests holds the shape). With TO written, the word IS the operand; the predicate
 // guards only the TO-less arm.
 //
-// Each is a RULE, not a bare terminal with a tail: DataBinder.UsageKeyword derives the canonical keyword from the
+// Each is a RULE, not a bare terminal with a tail: UsageClauseRules.UsageKeyword derives the canonical keyword from the
 // node, so the operand must not be glued into it ("POINTERT" — the OBJECT REFERENCE precedent).
 //
 // POINTER: the operand declares a RESTRICTED data-pointer, §2023:13.18.60.4 GR23 ("If type-name-1 is specified, this
@@ -865,14 +865,14 @@ valueClause
       // DELIBERATELY NOT RELAXED HERE. §2023:13.10.3 SR2 lets a constant-name stand "anywhere that a format specifies
       // a literal", so alphabet-name-1 with IN omitted is indistinguishable BY POSITION from one more literal-2 —
       // the greedy operand loop above always takes it, and an `IN?` here would be a dead branch. It is decided
-      // where it CAN be: by symbol, in the binder (DataBinder.RangeAlphabetPhraseOf, kb/Work PB983) — §2023:8.3.2.2
+      // where it CAN be: by symbol, in the binder (ValueOperandReader.RangeAlphabetPhraseOf, kb/Work PB983) — §2023:8.3.2.2
       // puts alphabet-names and constant-names in disjoint types, so a LAST operand that names a declared
       // alphabet is the phrase. alphabet-name-1 is a user-defined word, so the IN spelling takes `cobolWord`
       // (the EVALUATE range-expression's own spelling), not the narrower IDENTIFIER token.
       // The optional-word audit reads the next line and reports IN as DECIDED rather than as a candidate (kb/Work
       // PB3751; the IN-less spelling is pinned by the pb983_range_alphabet_in_optional golden and
       // TrailingInPhraseDriftTests):
-      // audit:optional-word IN decided-by DataBinder.RangeAlphabetPhraseOf
+      // audit:optional-word IN decided-by ValueOperandReader.RangeAlphabetPhraseOf
       (IN refCobolWord1=cobolWord)?
       valueClauseFalsePhrase?
       // Format 5 (content-validation-entry, ISO §2023:13.18.63.2) — the A.4.14 tail
@@ -925,7 +925,7 @@ valueClauseTablePhrase
 // anywhere that a format specifies a literal of the class and category of constant-name-1" — so `VALUE "A" "B" FROM
 // (K)` is conforming source and drew COBOL0309 "A literal value is expected here, not a data-name". The grammar
 // cannot tell a constant-name from any other word, so the alternative is `cobolWord` and the BINDER substitutes
-// (DataBinder.TableValueSubscript), refusing a word that is not an integer constant-name by SR19
+// (ValueClauseReader.TableValueSubscript), refusing a word that is not an integer constant-name by SR19
 // (DiagnosticCatalog.ConstantEntryRule, COBOL1547).
 valueTableSubscript
     : signedIntegerLiteral

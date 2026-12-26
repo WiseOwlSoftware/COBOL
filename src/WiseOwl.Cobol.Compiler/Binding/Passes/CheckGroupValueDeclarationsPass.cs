@@ -63,7 +63,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// <summary>The §2023:13.18.63.3 SR1/SR13/SR14 group-level VALUE restrictions — ONE verdict per offending
     /// entry (the entry the programmer must change), anchored at that entry.
     ///
-    /// <para>⛔ Runs over <see cref="DataBinder.CompositionForest"/>, NOT <see cref="DataBinder.ConformanceForest"/>. These rules are
+    /// <para>⛔ Runs over <see cref="DataForests.CompositionForest"/>, NOT <see cref="DataForests.ConformanceForest"/>. These rules are
     /// properties of the COMPOSED entry, not of the written clause list: `01 R TYPE T VALUE "ABCD".` composes an
     /// SR14 violation out of a VALUE the reference site wrote and a usage the TEMPLATE wrote, and neither entry
     /// carries it alone. The first landing of this screen took the written-entry forest, whose final filter drops
@@ -99,7 +99,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// <c>CheckValueLiteralClassesPass</c> for an alphanumeric one.</para></summary>
     public void Run(DataBinder binder)
     {
-        foreach (var item in binder.CompositionForest())
+        foreach (var item in binder.Forests.CompositionForest())
         {
             if (binder.Edition.Edition.ContentEntryTakesGroupValueRule
                 && IsGroupValueSubject(item, GroupValueFormat.ContentValidation)

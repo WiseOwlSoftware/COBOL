@@ -505,7 +505,7 @@ public sealed class SymbolTable
     /// §2023:13.18.38.3 SR3; RENAMES' data-name-2 and data-name-3 to the record, §2023:13.18.45.3 SR4), with the same edition step as
     /// <see cref="IdentifyEntryClauseOperand"/>. From 2002 the region's own subtree is the set, the superordinate
     /// groups acting as implicit qualifiers; below 2002 nothing narrows, the whole scope's candidates are counted, and the caller asks
-    /// <see cref="DataBinder.IsWithinRegion"/> of the one that survives. One name declared in the region and in another record is then
+    /// <see cref="DataForests.IsWithinRegion"/> of the one that survives. One name declared in the region and in another record is then
     /// §2023:8.4.2.2.3 SR1's ambiguity (COBOL1639), as in the procedure division.</summary>
     internal NameCandidates<DataItem> IdentifyRegionOperand(DataItem region, WrittenDataName operand) =>
         Recorded(ClauseOperandsTakeImplicitQualifiers
@@ -628,7 +628,7 @@ public sealed class SymbolTable
         // qualifiers also reach; alone it identifies nothing: a type declaration has no storage (§2023:13.18.58.4 GR2), and its
         // members are referenced "only as subordinate items of groups defined using the type-name" (GR1), so `X OF T` naming the
         // type itself, or an X that this element's type declares and only a container's group stores, is an invalid reference.
-        if (tier.Count != 0 && tier.TrueForAll(DataBinder.InTypeDeclaration)) return new([]);
+        if (tier.Count != 0 && tier.TrueForAll(DataForests.InTypeDeclaration)) return new([]);
         // ⛔ A REPORT SECTION ENTRY OF THE SAME SPELLING AND SOURCE ELEMENT IS ANOTHER DECLARATION OF THE NAME: its
         // data-name is a user-defined name, so "uniqueness must then be established through qualification for each user-defined name
         // explicitly referenced" (§1985:IV.4.3.8.1 SRL2.1; §2023:8.4.2.2.3 SR1) counts it, and `MOVE "Z" TO DA` over a Working-Storage
@@ -689,7 +689,7 @@ public sealed class SymbolTable
     /// ⭐ THE LOOKUP OF A WRITTEN DATA-NAME (§2023:8.4.2.2.2 Format 1; docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b,
     /// remainder slice 1"): its §2023:8.4.2.2 candidate set in the active scope, whose count is the caller's uniqueness verdict
     /// (<c>NameResolution.DataItemNamed</c>, the procedure division's; the data division's clause operands meet
-    /// <see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>). Every written qualifier is applied over the whole visible set, then the
+    /// <see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>). Every written qualifier is applied over the whole visible set, then the
     /// nearest declaring source element's survivors are kept (§2023:8.4.6.2.1 GR3), counted with the REPORT SECTION entries of that
     /// element; an unqualified name is the same walk with no qualifier to apply (<see cref="DataNameCandidates"/>,
     /// one rule for both arms since remainder slice 3). A qualifiable name's identification IS its candidate set, typed and unboxed
@@ -713,10 +713,10 @@ public sealed class SymbolTable
     /// data-name-n as the model keeps it (<see cref="WrittenDataName"/>), in <paramref name="scope"/>. Every written qualifier is
     /// applied over the whole visible set, then the nearest declaring source element's survivors are kept (§2023:8.4.6.2.1 GR3),
     /// counted with the REPORT SECTION entries of that element, so the count is the caller's uniqueness verdict
-    /// (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>, <c>DataBinder.ResolveClauseOperand</c>). A clause operand is resolved
+    /// (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>, <c>DataNameOperands.ResolveClauseOperand</c>). A clause operand is resolved
     /// after the data division is declared, from the model, which holds no parse tree: the written words are the operand's.
     /// A CAPACITY register is a data-name too (<see cref="CapacityRegisterOperand"/>): a clause that only reads its operand takes it, and
-    /// one that stores into it refuses it (<c>DataBinder.ResolveClauseOperand</c>). Pure: it reports nothing.
+    /// one that stores into it refuses it (<c>DataNameOperands.ResolveClauseOperand</c>). Pure: it reports nothing.
     /// </summary>
     internal NameCandidates<DataItem> IdentifyDataName(WrittenDataName operand, Scope scope) =>
         Recorded(CapacityRegisterOperand(operand, scope) is { Count: > 0 } registers ? registers
@@ -810,7 +810,7 @@ public sealed class SymbolTable
     private List<Condition88> ConditionNameCandidates(string name, IReadOnlyList<string> qualifiers, Scope scope)
     {
         var matches = NearestDeclaringConditions(ConditionNames.ConditionsUnderQualifiers(NameKeys.Key(name), qualifiers, scope), name, qualifiers);
-        return matches.TrueForAll(DataBinder.IsTypeDeclarationCondition) ? [] : matches;
+        return matches.TrueForAll(DataForests.IsTypeDeclarationCondition) ? [] : matches;
     }
 
     /// <summary>Whether a level-88 condition-name of <paramref name="written"/>'s spelling is visible in the active scope at all,
@@ -866,7 +866,7 @@ public sealed class SymbolTable
         if (!ConditionNamesShareTheDataNameSet) return 0;
         int rivals = 0;
         foreach (var c in ConditionNames.ConditionsUnderQualifiers(NameKeys.Key(name), quals, scope))
-            if (!DataBinder.IsTypeDeclarationCondition(c) && _data.State.Forest.DeclaringDepth(c.Parent) == depth) rivals++;
+            if (!DataForests.IsTypeDeclarationCondition(c) && _data.State.Forest.DeclaringDepth(c.Parent) == depth) rivals++;
         if (quals.Count == 0 && Configuration.SwitchConditionDepth(name) == depth) rivals++;
         return rivals;
     }
@@ -881,7 +881,7 @@ public sealed class SymbolTable
         int depth = _data.State.Forest.DeclaringDepth(matches[0].Parent);
         int rivals = 0;
         foreach (var item in items)
-            if (!DataBinder.InTypeDeclaration(item) && _data.State.Forest.DeclaringDepth(item) == depth
+            if (!DataForests.InTypeDeclaration(item) && _data.State.Forest.DeclaringDepth(item) == depth
                 && QualifierChains.QualifierChainMatches(item, written.QualifierWords))
                 rivals++;
         return rivals;
@@ -899,7 +899,7 @@ public sealed class SymbolTable
             || !DataNames.TryResolve(NameKeys.Key(name), _data.ActiveScope, out var items)) return 0;
         int rivals = 0;
         foreach (var item in items)
-            if (!DataBinder.InTypeDeclaration(item) && _data.State.Forest.DeclaringDepth(item) == depth) rivals++;
+            if (!DataForests.InTypeDeclaration(item) && _data.State.Forest.DeclaringDepth(item) == depth) rivals++;
         return rivals;
     }
 

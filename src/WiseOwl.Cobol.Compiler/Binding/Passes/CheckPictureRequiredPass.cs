@@ -51,9 +51,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// still no Pic after every synthesis and inheritance pass has run", which is exactly the population SR8 governs
 /// and needs no second copy of the exemption list — and no carve-out of any kind — to maintain.</para>
 ///
-/// <para><b>Two forests, deliberately.</b> The DIAGNOSTIC is reported over <see cref="DataBinder.ConformanceForest"/> so a
+/// <para><b>Two forests, deliberately.</b> The DIAGNOSTIC is reported over <see cref="DataForests.ConformanceForest"/> so a
 /// TYPEDEF template is named once rather than once per <c>TYPE</c> reference site — the entry the programmer
-/// must change. The RECOVERY shape is then applied over <see cref="DataBinder.CompositionForest"/>, because
+/// must change. The RECOVERY shape is then applied over <see cref="DataForests.CompositionForest"/>, because
 /// <c>ExpandTypes</c> has already cloned the broken template and a clone would otherwise carry the null into
 /// codegen with its own diagnostic suppressed. Same rule, one message, no escape.</para>
 /// </remarks>
@@ -80,17 +80,17 @@ internal sealed class CheckPictureRequiredPass : IBindPass
     /// subdivided, are called elementary items", so the test is <see cref="DataItem.HasSubordinates"/>, never
     /// <see cref="DataItem.IsElementary"/> (which is DEFINED as <c>Pic is not null</c> and would make the PICTURE
     /// row circular).
-    /// <para>Reported over every entry the programmer wrote: <see cref="DataBinder.ConformanceForest"/>'s (a defective TYPEDEF
+    /// <para>Reported over every entry the programmer wrote: <see cref="DataForests.ConformanceForest"/>'s (a defective TYPEDEF
     /// template is named once, at the entry the programmer must change) and the subject of a TYPE clause, which a group type makes
     /// a group (§2023:13.18.57.4 GR2 a), for the clauses the subject's own entry writes (<c>01 G TYPE T PROPERTY.</c>); a clause its type
     /// declaration also carries was reported there, and so was one the group a SAME AS clause copies carries
-    /// (<see cref="DataItem.CopySource"/>). RECOVERED over <see cref="DataBinder.CompositionForest"/> (every clone
+    /// (<see cref="DataItem.CopySource"/>). RECOVERED over <see cref="DataForests.CompositionForest"/> (every clone
     /// <c>ExpandTypes</c> made is repaired too). The recovery clears the clause, never the subordinates: for
     /// PICTURE that makes the entry the group its hierarchy declares (the model cannot hold an
     /// entry that is both), and for JUSTIFIED / BLANK WHEN ZERO it drops a flag no group consumer may read.</para></summary>
     private static void CheckElementaryOnlyClauses(DataBinder binder)
     {
-        foreach (var item in binder.CompositionForest())
+        foreach (var item in binder.Forests.CompositionForest())
         {
             if (!item.HasSubordinates) continue;
             var written = ElementaryOnlyClausesOn(item);
@@ -116,7 +116,7 @@ internal sealed class CheckPictureRequiredPass : IBindPass
             }
         }
 
-        foreach (var item in binder.CompositionForest())
+        foreach (var item in binder.Forests.CompositionForest())
         {
             if (!item.HasSubordinates) continue;
             item.DescriptionRefused |= item.Pic is not null;   // an elementary item by its PICTURE, a group by its subordinates
@@ -145,7 +145,7 @@ internal sealed class CheckPictureRequiredPass : IBindPass
     public void Run(DataBinder binder)
     {
         CheckElementaryOnlyClauses(binder);   // §2023:13.18.40.3 SR1 + §2023:13.16.3 SR11 — the table's ElementaryOnly rows
-        foreach (var item in binder.ConformanceForest())
+        foreach (var item in binder.Forests.ConformanceForest())
         {
             // The refused level-number is that entry's one diagnostic. A copied entry with no PICTURE was refused by this rule too, or by
             // the usage it inherits, which requires one and leaves the recovery profile (DescriptionInheritance.UsageInheritanceElementary).
@@ -187,7 +187,7 @@ internal sealed class CheckPictureRequiredPass : IBindPass
         // carry a null Pic into the emitter behind an already-reported diagnostic. Errors have been raised, so
         // the compile HALTS before codegen either way — this is the belt to that braces, and it is what makes
         // "no elementary item reaches the emitter without a Pic" an INVARIANT rather than a hope.
-        foreach (var item in binder.CompositionForest())
+        foreach (var item in binder.Forests.CompositionForest())
             if (item.IsPictureLessLeaf)
                 item.Pic = PicInfo.Recovery();
     }

@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para><b>Why this test exists.</b> The grammar parses the clause's four optional phrases — <c>SIGNED</c> /
 /// <c>UNSIGNED</c>, <c>WITH NO SIGN</c>, the endianness-phrase and the encoding-phrase — after EVERY usage word
 /// (<c>usageClause : (USAGE IS?)? usageKeyword binarySign? noSignPhrase? floatFormatPhrase*</c>), and the binder
-/// narrows. The narrowing was once three hand-written arms in <c>DataBinder.BindEntry</c>, and the fourth was
+/// narrows. The narrowing was once three hand-written arms in <c>DataEntryBinder.BindEntry</c>, and the fourth was
 /// never written: <c>PIC 9(2) USAGE COMP UNSIGNED</c>, <c>USAGE DISPLAY SIGNED</c> and <c>PIC S9(3) PACKED-DECIMAL
 /// UNSIGNED</c> would compile clean, the word ignored. Five of
 /// the figure's optional tails could be dropped from the grammar silently. Each failure is a phrase
@@ -142,7 +142,7 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
         return found;
     }
 
-    /// <summary>The COBOL spelling of a <c>usageKeyword</c> alternative, as <c>DataBinder.UsageKeyword</c> hands it
+    /// <summary>The COBOL spelling of a <c>usageKeyword</c> alternative, as <c>UsageClauseRules.UsageKeyword</c> hands it
     /// to <see cref="PictureAnalyzer.ParseUsage"/>.</summary>
     private static string Spelling(string keyword) => keyword switch
     {
@@ -269,7 +269,7 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
             "the grammar's hosts of usageClause and this test's probes have diverged.\n"
             + $"  grammar : {string.Join(", ", hosts)}\n"
             + $"  probed  : {string.Join(", ", UsageClauseHosts.Keys)}\n"
-            + "A new host must pass its USAGE clause to DataBinder.ScreenUsagePhrases and get a probe here.");
+            + "A new host must pass its USAGE clause to UsageClauseRules.ScreenUsagePhrases and get a probe here.");
         Assert.True(Enum.GetValues<UsagePhrase>().ToHashSet().SetEquals(PhraseSample.Keys),
             "every UsagePhrase member needs a sample in PhraseSample");
 

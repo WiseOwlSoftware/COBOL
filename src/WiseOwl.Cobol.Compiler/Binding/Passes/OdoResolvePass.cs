@@ -46,7 +46,7 @@ internal sealed class OdoResolvePass : IBindPass
         // a copy, one level further back: the induction ends at the written entry), so it is not reported again; a copy
         // that reaches eight only by where it is PLACED is reported at the entry that placed it. The immediate source, not
         // the written definition: a copy of a copy whose eighth dimension arises one level up is reported there.
-        foreach (var table in binder.CompositionForest())
+        foreach (var table in binder.Forests.CompositionForest())
         {
             // The ONE arity walk (DataItem.SubscriptArity — SubscriptAdmissionDriftTests pins that it is written nowhere else).
             if (!table.IsTable || !SubscriptLimit.FirstBeyond(table.SubscriptArity)) continue;
@@ -57,7 +57,7 @@ internal sealed class OdoResolvePass : IBindPass
                 + "it needs eight subscripts, and " + SubscriptLimit.Rule(binder.Edition.Edition) + table.ViaReference);
         }
 
-        foreach (var item in binder.ClauseResolutionForest())
+        foreach (var item in binder.Forests.ClauseResolutionForest())
         {
             if (item.OccursSpec is not { DependingOperand: { } dependingOperand } spec) continue;
             string depName = dependingOperand.Name;
@@ -73,7 +73,7 @@ internal sealed class OdoResolvePass : IBindPass
             // that places it reports it (COBOL0851) — and the rules that read the PLACEMENT (SR18/SR21's GLOBAL and
             // EXTERNAL attributes of the record, SR20's range across the records of one storage area) are the clone's to
             // ask; SR20 and SR22 over the declaration's own entries are asked here.
-            bool declaration = DataBinder.InTypeDeclaration(item);
+            bool declaration = DataForests.InTypeDeclaration(item);
 
             // SR16: 0 ≤ integer-1 < integer-2.
             if (spec.Min < 0 || spec.Min >= spec.Max)
@@ -159,7 +159,7 @@ internal sealed class OdoResolvePass : IBindPass
             // --permissive's first-declared reading still binds the clone's counter) instead of reporting it again.
             bool ambiguityIsDeclarationFact = tier.Count > 1 && item.IsCopiedUnder(placedAt)
                 && !tier.Any(c => !c.IsCopiedUnder(placedAt));
-            if ((counter ?? binder.UniqueOrReportAmbiguous(tier, depFace, writtenDep, out bool _, report: !ambiguityIsDeclarationFact))
+            if ((counter ?? binder.Uniqueness.UniqueOrReportAmbiguous(tier, depFace, writtenDep, out bool _, report: !ambiguityIsDeclarationFact))
                 is not { } dep) continue;
 
             // ⛔ THE LINK IS RECORDED ONLY WHEN data-name-1 IS WHAT §2023:13.18.38.3 REQUIRES OF IT: an
@@ -183,14 +183,14 @@ internal sealed class OdoResolvePass : IBindPass
             {
                 // A subscript of any other form (§2002:8.4.1.2.1) is bound by the one clause-operand reader into positions the table's
                 // count reads at each reference to the table (§2002:13.16.36.3 GR7).
-                if (binder.ResolveClauseOccurrence(dep, SubscriptedClauseOperand.OccursDependingOn, runTime, $"data item '{subject}': OCCURS DEPENDING ON",
+                if (binder.DataNameOccurrences.ResolveClauseOccurrence(dep, SubscriptedClauseOperand.OccursDependingOn, runTime, $"data item '{subject}': OCCURS DEPENDING ON",
                         dependingOperand, binder.Edition.Cursor, table: item) is not { } occurrence)
                     continue;
                 spec.DependingOccurrence = occurrence;
             }
             else if (occurrenceAdmitted && !DeclarationFact(dep)
                 && spec.DependingOccurrence.Constants is { } literal
-                && !binder.ScreenClauseOperandOccurrence(dep, SubscriptedClauseOperand.OccursDependingOn, literal,
+                && !binder.DataNameOccurrences.ScreenClauseOperandOccurrence(dep, SubscriptedClauseOperand.OccursDependingOn, literal,
                     $"data item '{subject}': OCCURS DEPENDING ON", dependingOperand, binder.Edition.Cursor))
                 continue;
             var admission = DependingAdmission.Of(item, dep, spec.DependingOccurrence);

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -156,7 +157,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // that had no qualifier to tell them apart: a MOVE to the name altered the report total, silently.
         var ordinary = data.Symbols.IdentifyDataName(written, report: false)
             .Where(item => data.State.Forest.DeclaringDepth(item) == counterDepth);
-        // ⛔ THE COUNT AND ITS DISPOSITION ARE THE ONE VERDICT'S (DataBinder.UniqueOrReportAmbiguous): this method
+        // ⛔ THE COUNT AND ITS DISPOSITION ARE THE ONE VERDICT'S (ReferenceUniqueness.UniqueOrReportAmbiguous): this method
         // builds the candidate set and supplies the words, built only for a report. An ambiguity is reported once per written
         // reference (ReportOnce).
         if (ordinary.Count == 0)
@@ -166,7 +167,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             var families = matches.Select(m => m.Family).ToList();
             var counters = new NameCandidates<ReportSumFamily>(families);
             bool reportIt = report && counters.Count > 1 && refs.ReportOnce(dref);
-            return data.UniqueOrReportAmbiguous(counters, "", WrittenSource.Of(dref), out _, reportIt,
+            return data.Uniqueness.UniqueOrReportAmbiguous(counters, "", WrittenSource.Of(dref), out _, reportIt,
                     reportIt ? AmbiguityWording.SumCounters(data.Edition.Edition, families) : null)
                 is { } family ? matches.First(m => ReferenceEquals(m.Family, family)) : null;
         }
@@ -176,7 +177,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // refused here, or handed to ordinary resolution, whose own --permissive warning (NameResolution.DataItemNamed) is the one
         // this reference gets.
         bool reportBoth = report && !data.Edition.Permissive && refs.ReportOnce(dref);
-        data.UniqueOrReportAmbiguous(ordinary.WithReportEntries(matches.Count), "", WrittenSource.Of(dref), out _, reportBoth,
+        data.Uniqueness.UniqueOrReportAmbiguous(ordinary.WithReportEntries(matches.Count), "", WrittenSource.Of(dref), out _, reportBoth,
             reportBoth
                 ? new AmbiguityWording(DiagnosticCatalog.ReportSumCounterReference, "a sum counter or data item",
                     $"'{name}' is the name of {(matches.Count == 1 ? "a sum counter" : $"{matches.Count} sum counters")} "
@@ -203,7 +204,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // LINAGE-COUNTER > 1` bound and read the live counter.
         if (refs.EnclosingReport is { } report)
         {
-            DataBinder.ReportLinageCounterOutsideProcedure(data.Edition, dref, $"RD '{report.DisplayName}': clause operand", WrittenSource.Of(dref));
+            DataNameOperands.ReportLinageCounterOutsideProcedure(data.Edition, dref, $"RD '{report.DisplayName}': clause operand", WrittenSource.Of(dref));
             return null;
         }
         if (dref.counterQualifier()?.cobolWord() is { } q)   // qualified: LINAGE-COUNTER OF/IN file-name

@@ -198,7 +198,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
         // data-name lookup's. Reported once per reference (ConditionName rule); the bound switch is still answered, the compile has failed.
         if (cond is not null && ctx.Symbols.DataItemsRivalingSwitch(dref.cobolWord()!.GetText()) is var rivals and > 0
             && ctx.Refs.ReportOnce(dref, ReferenceReportRule.ConditionName))
-            ctx.Data.ReportSwitchConditionRivalry(WrittenSource.Of(dref), rivals);
+            ctx.Data.Uniqueness.ReportSwitchConditionRivalry(WrittenSource.Of(dref), rivals);
         return cond;
     }
 

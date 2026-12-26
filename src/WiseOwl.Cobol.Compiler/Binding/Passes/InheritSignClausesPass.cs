@@ -46,6 +46,6 @@ internal sealed class InheritSignClausesPass : IDescriptionCompletion
     public void Run(DataBinder binder)
     {
         foreach (var root in binder.State.Forest.Roots) binder.Inheritance.InheritSignWalk(root, null);
-        foreach (var declaration in binder.AllTypeDecls().ToList()) binder.Inheritance.InheritSignWalk(declaration, null);
+        foreach (var declaration in binder.Forests.AllTypeDecls().ToList()) binder.Inheritance.InheritSignWalk(declaration, null);
     }
 }

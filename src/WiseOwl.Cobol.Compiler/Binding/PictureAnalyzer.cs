@@ -1326,7 +1326,7 @@ public static class PictureAnalyzer
     }
 
     /// <summary>The usage a USAGE clause's keyword names, or null for a word no arm maps: the recognition alone, reporting nothing,
-    /// so a reader that only asks which usage a clause names (<c>DataBinder.BoundUsageClause</c>) can ask it of every clause.</summary>
+    /// so a reader that only asks which usage a clause names (<c>UsageClauseRules.BoundUsageClause</c>) can ask it of every clause.</summary>
     internal static Usage? UsageOfKeyword(string? keyword)
     {
         switch (keyword?.ToUpperInvariant().Replace("COMPUTATIONAL", "COMP"))

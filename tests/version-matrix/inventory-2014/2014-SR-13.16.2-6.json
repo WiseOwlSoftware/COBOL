@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.16.2-6",
  "rule-digest": "b725ba4b10bc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ScreenClausePlacement; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryClausePlacement.cs#ScreenClausePlacement; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry",
  "test-ref": "conformance:cases/13.16@2014-Data-description-entry/2014-SR-13_16_2-6; conformance:cases/13.16-Data-description/constant-record-level; conformance:cases/13.18.15-CONSTANT-RECORD/constant_record; conformance:cases/13.16-Data-description/pb518-global-below-level-1; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-global-77; conformance:cases/13.16-Data-description/SR-13_16_3-6",
  "notes": "§2014:13.16.2 SR6. CONSTANT RECORD only at level 1: refused at 05 (constant-record-level) and 77 (the placed refusal); accepted at 1 (constant_record). GLOBAL only at level 1: refused at 05 (pb518-global-below-level-1) and 77 (g2-dde-ws-global-77); accepted at 1 (SR-13_16_3-6)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-13.14.1",
  "rule-digest": "b072ee5d7ca8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntries",
  "test-ref": "conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-FMT-13_14_1",
  "notes": "§2002:13.14.1: PQRS GLB EXT -005 / [CR] 600 / [  ] 100. The citing case shows only REDEFINES, JUSTIFIED, RENAMES THRU and format 3. Still not shown: PROPERTY, ANY LENGTH, SELECT WHEN, ALIGNED, and CLASS, PRESENT WHEN and VARYING as validation-clauses. DataBinder.BindEntries binds the entries."
 }

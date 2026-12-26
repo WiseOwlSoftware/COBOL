@@ -272,20 +272,20 @@ OCCURS takes one status per occurrence (GR8).
   every contained program moves through those operands, never resolving the clause's words in its own scope, so a local item of the
   container (DEFAULT has no global-name rule, §2002:13.16.16.2) and a name the contained program re-declares (§2023:8.4.6.2.1 GR3a reads a
   reference in the element that writes it) are the container's items; their roots are bridged and placed in the contained program
-  (`DataBinder.GlobalOperandRoots`). The container's PRESENT WHEN, INVALID and content-validation WHEN conditions are carried the same way:
+  (`DataForests.GlobalOperandRoots`). The container's PRESENT WHEN, INVALID and content-validation WHEN conditions are carried the same way:
   its screen binds each GLOBAL entry's condition once (`ValidateBinder.ScreenCondition`) and records it
   (`ValidationClauseBindings.RecordCondition`), the items its words name, a condition-name's conditional variable included, are bridged
-  with the operands' roots (`DataBinder.ValidationOperandItems`), and the contained program's statement evaluates the recorded condition
+  with the operands' roots (`DataForests.ValidationOperandItems`), and the contained program's statement evaluates the recorded condition
   through `ValidateBinder.BindWhen`, which substitutes its default reads (section 4a). A GLOBAL entry's operands are resolved by the screen
   as a statement of the container resolves them (`ValidateBinder.ResolveOperands`): a DESTINATION receiver identified at its store, the
   identification of each operand kept with it, and what else the resolution staged (`ClauseOperands.Staged`)
   carried for the contained program's statement, as are the VARYING expressions the screen bound. A function such an operand activates runs
   in the contained program's statement, through the screen's temporaries, which every contained program bridges and places
   (`ValidationClauseBindings.ScreenTemps`: they exist only after the container's procedure phase, so `InheritStep.BridgeScreenTemps` adds
-  them before the contained program's procedure division binds, and `DataBinder.GlobalPlaceableItems` lists them):
+  them before the contained program's procedure division binds, and `DataForests.GlobalPlaceableItems` lists them):
   `conformance:cases/13.18.18-DESTINATION/pb5577-destination-contained-function`,
   `conformance:cases/14.9.50-VALIDATE/pb7235-validate-contained-activations`. The identifier-1 of a VALIDATE-STATUS clause, which stage five
-  moves, is bridged with the other operands (`DataBinder.ValidationOperandItems`). A variable-length group (a dynamic-length item below it,
+  moves, is bridged with the other operands (`DataForests.ValidationOperandItems`). A variable-length group (a dynamic-length item below it,
   §2023:8.5.1.12) has a default value as any group does: its all-spaces test (§2023:13.18.17.4 GR1 b, c) is the §2023:8.8.4.2.17 comparison
   with the empty carrier of its shape (`ConditionRenderer.VariableLengthGroupRelational`), and its default temporary, DEFAULT identifier and
   DESTINATION moves are the GR9 group moves (`conformance:cases/13.18.17-DEFAULT/pb7235-default-variable-length-group`). A group above an
@@ -296,7 +296,7 @@ OCCURS takes one status per occurrence (GR8).
   (the conditions, section 4a).
 - **S3 (BUILT)** CLASS and the level-88 VALID/INVALID entries (stage 3), EC-VALIDATE-CONTENT. The data phase captures the CLASS clause with
   its entry and each format-5 entry, named or nameless, as a `ContentValidationEntry` of its conditional variable
-  (`ClauseFacts.RecordContentEntry`; `DataBinder.BindCondition` binds its value set as it binds a format-3 entry, and a named one is also
+  (`ClauseFacts.RecordContentEntry`; `ConditionNameEntryBinder.BindCondition` binds its value set as it binds a format-3 entry, and a named one is also
   an ordinary condition-name, §2023:13.16.4 GR4). `ValidateBinder.ScreenEntry` asks CLASS SR1 and format-5 SR27 (VALID with INVALID) once
   per entry, COBOL9446, and binds each CLASS operand once as a class condition; a FALSE phrase on a format-5 entry is COBOL9446 and the
   format's connective pairing (SR29) COBOL2177. From COBOL-2023 no such entry stands below a group that has one (§2023:13.18.63.3 SR36,

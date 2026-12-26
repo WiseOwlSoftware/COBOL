@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.16.2-16",
  "rule-digest": "6e539e1dc62d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ClausePlacementRules.cs#ClausePlacementRules; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ResidenceFault; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ScreenComposedBased",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ClausePlacementRules.cs#ClausePlacementRules; src/WiseOwl.Cobol.Compiler/Binding/ClausePlacementRule.cs#ResidenceFault; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ScreenComposedBased",
  "test-ref": "conformance:cases/13.16-Data-description/based-level-05; conformance:cases/13.16-Data-description/pb516-based-in-file-section; conformance:cases/13.16-Data-description/pb516-composed-based-in-file-section; conformance:cases/13.16-Data-description/pb516_based_residence; conformance:cases/13.7-Linkage-section/l1c17_linkage_based_access; conformance:cases/13.7-Linkage-section/pb1249_linkage_based_item_referenceable",
  "notes": "§2014:13.16.2 SR16. Arms: file section and level 05 refused, the file section also when composed by TYPE; working-storage (1 and 77) and local-storage accepted (pb516_based_residence), linkage accepted (l1c17 and pb1249 outputs would be lost)."
 }

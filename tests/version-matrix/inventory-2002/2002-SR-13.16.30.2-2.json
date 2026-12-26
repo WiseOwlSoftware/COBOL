@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.30.2-2",
  "rule-digest": "c93749e00004",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#justifiedClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#justifiedClause; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry",
  "test-ref": "conformance:cases/13.18.32-JUSTIFIED/l1c16_justified_spellings",
  "notes": "§2002:13.16.30.2 SR2: \"JUST is an abbreviation for JUSTIFIED.\" Observed: 1 legal form(s) accepted (jr), 4 illegal form(s) refused (jgrp, jgrp2, jnum, jleft; COBOL1941, COBOL2403, COBOL2405).",
  "next": {

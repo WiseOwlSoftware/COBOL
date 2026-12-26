@@ -36,7 +36,7 @@ using Core = CobolParserCore;
 /// differ only in what a MISS means (GENERATE falls back to the report-name form for summary reporting, SR2;
 /// USE and the SUM clause's UPON operand have no fallback), so <see cref="Resolve"/> owns Found/Ambiguous and
 /// hands <c>None</c> back for the caller's own SR. The count itself is the ONE §2023:8.4.2.2.3 SR1 verdict's
-/// (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>): this funnel builds the candidate set — the groups and the
+/// (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>): this funnel builds the candidate set — the groups and the
 /// data items of the spelling — and supplies the words, so the citation and the <c>--permissive</c> disposition (a warning and the
 /// first group, <c>Found</c>) are the ones every other name class gets. On Ambiguous NO candidate is returned (<c>report</c> and
 /// <c>group</c> are null): the diagnostic has already fired, and a caller can only stop, never go on with a first candidate by
@@ -90,7 +90,7 @@ internal static class ReportGroupResolution
     /// <summary>Resolve a possibly-qualified report-group reference: the symbol table answers EVERY candidate
     /// (<see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>,
     /// <c>NameClass.ReportGroup</c>: a qualified reference restricts the candidate reports to the named one), and the one verdict
-    /// (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>) reports COBOL1920 when more than one declaration of the name survives —
+    /// (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>) reports COBOL1920 when more than one declaration of the name survives —
     /// §2023:8.4.2.2.3 SR1.</summary>
     /// <param name="written">The reference as written: a <c>reportGroupReference</c> or an UPON operand's <c>dataReference</c>.</param>
     /// <param name="where">The reference site for the diagnostic, e.g. <c>"GENERATE 'DET-A'"</c>.</param>
@@ -127,7 +127,7 @@ internal static class ReportGroupResolution
         // under --permissive a warning and the first group). The words name every report that carries the group, so
         // the fix (which qualifier to write) is in the message.
         var candidates = new NameCandidates<ReportGroupModel>(found.Select(f => f.Group).ToList()).WithDataItems(dataItems);
-        if (binder.UniqueOrReportAmbiguous(candidates, $"{where}:", qualifier is null ? head : $"{head} OF {qualifier}", out _,
+        if (binder.Uniqueness.UniqueOrReportAmbiguous(candidates, $"{where}:", qualifier is null ? head : $"{head} OF {qualifier}", out _,
                 wording: candidates.Count > 1 ? Wording(found, dataItems, head, preferred) : null) is not { } verdict)
             return Match.Ambiguous;
         (report, group) = found.First(f => ReferenceEquals(f.Group, verdict));

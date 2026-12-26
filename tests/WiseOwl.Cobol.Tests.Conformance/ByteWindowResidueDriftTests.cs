@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE DRIFT PIN FOR THE ONE BYTE-WINDOW CARRIAGE GATE (<c>DataBinder.ByteWindowResidueOf</c>). Four surfaces ask the SAME question — "may this leaf ride a shared byte-window storage area?" —
+/// ⛔ THE DRIFT PIN FOR THE ONE BYTE-WINDOW CARRIAGE GATE (<c>RedefinesClassLayout.ByteWindowResidueOf</c>). Four surfaces ask the SAME question — "may this leaf ride a shared byte-window storage area?" —
 /// and each has its own statement of the law:
 /// <list type="bullet">
 /// <item>REDEFINES — ISO §2023:13.18.44.4 GR1, "Storage association for the subject of the entry starts at the
@@ -107,7 +107,7 @@ public sealed class ByteWindowResidueDriftTests
                 $"BYTE-WINDOW GATE DRIFT on '{leaf}': {verdicts[0].Surface} "
                 + $"{(verdicts[0].Ok ? "carries" : "refuses")} it but {verdicts[i].Surface} "
                 + $"{(verdicts[i].Ok ? "carries" : "refuses")} it. Both must route through "
-                + $"DataBinder.ByteWindowResidueOf (kb/Work PB231).\n"
+                + $"RedefinesClassLayout.ByteWindowResidueOf (kb/Work PB231).\n"
                 + $"  {verdicts[0].Surface}: {verdicts[0].Detail}\n  {verdicts[i].Surface}: {verdicts[i].Detail}");
 
         // The PINNED half — without it, "they all agree" would be satisfied by all four regressing together

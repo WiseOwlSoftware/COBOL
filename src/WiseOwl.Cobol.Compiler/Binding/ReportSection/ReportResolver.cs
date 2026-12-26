@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -43,7 +44,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
         if (DialectBehaviors.IsActive(DialectBehavior.ReportControlDataReferences, Edition.DialectLevel)) return;
         // A function-identifier or method invocation references a temporary, never control data.
         if (source.Ref is not Core.DataReferenceContext sourceRef) return;
-        if (_d.Symbols.IdentifyDataName(DataBinder.KeyReference(sourceRef), Model.Scope.Program).Single is not { } item) return;
+        if (_d.Symbols.IdentifyDataName(DataNameOperands.KeyReference(sourceRef), Model.Scope.Program).Single is not { } item) return;
         if (ControlDataReferenceOf(model, group.Kind, item) is not { } hit) return;
         Edition.Error(DiagnosticCatalog.ReportSourceControlData, $"RD '{model.DisplayName}': the SOURCE operand '{source.Written}' of a "
             + $"{ReportGroupTypeWords(group.Kind).ToLowerInvariant()} report group {hit.Relation} '{hit.Control.Display}'; "
@@ -99,7 +100,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
         // resolver also asks §2023:8.4.2.3.3 SR3's subscript count — so an unsubscripted reference to a table element is
         // refused THERE (SR5), and a subscripted one is legal source.
         if (code.Identifier!.dataReference() is not { } reference) return;   // the procedure phase sizes a temporary item
-        var codeOperand = DataBinder.KeyReference(reference);
+        var codeOperand = DataNameOperands.KeyReference(reference);
         using var codeAt = Edition.At(reference);   // identifier-1 as written
         string where = $"RD '{model.DisplayName}': the CODE clause";
         code.Item = _names.LookupQualified(codeOperand, where, out bool ambiguous);
@@ -117,7 +118,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
         // whatever the base's category — so the CLASS half of SR2 is asked of the base item only when no
         // reference-modification is written, and the length is the slice's, which the logical record size needs FIXED
         // (GR2) — an integer-literal position and length, as the CONTROL operand's ref-mod requires.
-        var codeSfx = _d.ReadOperandSuffixes(reference);
+        var codeSfx = _d.DataNameOperands.ReadOperandSuffixes(reference);
         bool codeRefMod = codeSfx.RefMods > 0;
         // ⛔ "AN ALPHANUMERIC DATA ITEM" IS THE CATEGORY (§2023:8.5.2.1: a class or category named in the rules of COBOL
         // "refers to the category unless class is specifically indicated"), so it asks the ONE category reader every
@@ -185,7 +186,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
     }
 
     /// <summary>The occurrence of a report OCCURS DEPENDING ON object its subscripts name (COBOL-2002, §2002:13.16.36.2 SR2): literals
-    /// screened, any other form bound (<see cref="DataBinder.ResolveClauseOccurrence"/>) into <see cref="ReportOccursSpec.DependingOccurrence"/>.
+    /// screened, any other form bound (<see cref="DataNameOccurrences.ResolveClauseOccurrence"/>) into <see cref="ReportOccursSpec.DependingOccurrence"/>.
     /// False having reported.</summary>
     private bool ResolveReportDependingOccurrence(ReportOccursSpec spec, DataItem item, ReportModel model, WrittenDataName operand)
     {
@@ -193,13 +194,13 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
         if (spec.DependingWritten is { } runTime)
         {
             // A subscript of any other form (§2002:8.4.1.2.1) is bound by the one clause-operand reader, read where the count is.
-            if (_d.ResolveClauseOccurrence(item, SubscriptedClauseOperand.OccursDependingOn, runTime, face, operand, spec.DependingAt, report: model) is not { } occurrence)
+            if (_d.DataNameOccurrences.ResolveClauseOccurrence(item, SubscriptedClauseOperand.OccursDependingOn, runTime, face, operand, spec.DependingAt, report: model) is not { } occurrence)
                 return false;
             spec.DependingOccurrence = occurrence;
             return true;
         }
         return spec.DependingOccurrence.Constants is not { } literal
-            || _d.ScreenClauseOperandOccurrence(item, SubscriptedClauseOperand.OccursDependingOn, literal, face, operand, spec.DependingAt);
+            || _d.DataNameOccurrences.ScreenClauseOperandOccurrence(item, SubscriptedClauseOperand.OccursDependingOn, literal, face, operand, spec.DependingAt);
     }
 
     /// <summary>Resolve one repeating entry's <c>DEPENDING ON data-name-1</c> (ISO §2023:13.18.38 Format 3) and apply
@@ -208,7 +209,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
     {
         if (spec.DependingOperand is not { } operand || !seen.Add(spec)) return;
         // The ONE clause-operand resolver (§2023:8.4.2.2 uniqueness; silent for an operand the capture refused).
-        spec.DependingItem = _d.ResolveClauseOperand(operand, $"RD '{model.DisplayName}': OCCURS … DEPENDING ON", spec.DependingAt, out _,
+        spec.DependingItem = _d.DataNameOperands.ResolveClauseOperand(operand, $"RD '{model.DisplayName}': OCCURS … DEPENDING ON", spec.DependingAt, out _,
             inReportSection: true);
         if (spec.DependingItem is null) return;
         // Where the row admits a subscript (COBOL-2002, §2002:13.16.36.2 SR2), the count is the occurrence the subscripts select;
@@ -343,7 +344,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                     }
                     // The prior control is stored in the control data item before a control footing is printed, so a CAPACITY
                     // register, which only a SET statement may store into, is no control data item.
-                    else if (ctl.Item is { } stored && _d.StoredCapacityRegisterRefused(stored, $"RD '{model.DisplayName}': CONTROL operand '{op}'",
+                    else if (ctl.Item is { } stored && _d.DataNameOperands.StoredCapacityRegisterRefused(stored, $"RD '{model.DisplayName}': CONTROL operand '{op}'",
                                  "a control break stores the prior value in the control data item ("
                                  + Edition.Edition.CiteRule("§2014:13.18.16.3 GR4a", "§2023:13.18.16.4 GR4a", y2002: "§2002:13.16.15.3 GR4a", y2014: "§2014:13.18.16.3 GR4a") + ")"))
                         ctl.Item = null;
@@ -600,11 +601,11 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
     /// nothing, because the clause's own refusal follows.</item>
     /// </list></summary>
     /// <summary>The CONTROL operand's occurrence, its subscripts screened and bound by the one clause-operand reader
-    /// (<see cref="DataBinder.ResolveClauseOccurrence"/>) into <see cref="ReportControlModel.Occurrence"/>. False having reported.</summary>
+    /// (<see cref="DataNameOccurrences.ResolveClauseOccurrence"/>) into <see cref="ReportControlModel.Occurrence"/>. False having reported.</summary>
     private bool ResolveControlOccurrence(ReportModel model, ReportControlModel ctl, ReportControlRef op, DataItem item)
     {
         if (op.Written is not { } written) return true;
-        if (_d.ResolveClauseOccurrence(item, SubscriptedClauseOperand.Control, written, $"RD '{model.DisplayName}': CONTROL operand",
+        if (_d.DataNameOccurrences.ResolveClauseOccurrence(item, SubscriptedClauseOperand.Control, written, $"RD '{model.DisplayName}': CONTROL operand",
                 op.Operand, WiseOwl.Cobol.Frontend.Common.ExpansionToken.CursorOf(written.Start), report: model) is not { } occurrence)
             return false;
         ctl.Occurrence = occurrence;

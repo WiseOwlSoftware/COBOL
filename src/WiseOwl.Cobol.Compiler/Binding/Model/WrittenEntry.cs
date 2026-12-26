@@ -30,7 +30,7 @@ public sealed record WrittenSameAsClause(CobolParserCore.DataReferenceContext Da
 /// The clauses ONE data description entry writes. It is made once, when the entry is bound, and never changes: a rule about what the
 /// programmer wrote reads it, where the properties of <see cref="DataItem"/> say what the item is described as, which a TYPE clause, a
 /// SAME AS clause or an enclosing group may have supplied.
-/// <para>A clause that the entry's composition or placement screen refused (<c>DataBinder.ClausePlacement.cs</c>) is not here: it is
+/// <para>A clause that the entry's composition or placement screen refused (<c>EntryClausePlacement</c>) is not here: it is
 /// reported there and dropped, so no later rule is asked of it. The level, the name and the position of the entry are the item's own.</para>
 /// </summary>
 public sealed class WrittenEntry(ImmutableArray<WrittenClause> clauses)

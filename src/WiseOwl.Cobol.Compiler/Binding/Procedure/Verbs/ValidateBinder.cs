@@ -81,7 +81,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// (<see cref="DataBinder.EnterEntryClauseOf"/>).</summary>
     private bool Decides(DataItem item, Antlr4.Runtime.ParserRuleContext operand, IReadOnlyList<VaryingCounterModel>? counters = null)
     {
-        if (!DataBinder.InTypeDeclaration(item)) return true;
+        if (!DataForests.InTypeDeclaration(item)) return true;
         counters ??= CountersInScope(item);
         var tokens = ParseTreeWalk.SelfAndDescendants(operand).OfType<Antlr4.Runtime.Tree.ITerminalNode>().Select(t => t.Symbol).ToList();
         for (int i = 0; i < tokens.Count; i++)
@@ -146,7 +146,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Whether a program this element contains may validate <paramref name="item"/>: a global name of the data division. A GLOBAL type
     /// declaration's entry is no operand of a VALIDATE statement (§2023:13.18.58.4 GR2).</summary>
-    private static bool IsBoundForContained(DataItem item) => item.IsGlobalName && !DataBinder.InTypeDeclaration(item);
+    private static bool IsBoundForContained(DataItem item) => item.IsGlobalName && !DataForests.InTypeDeclaration(item);
 
     /// <summary>Whether the validation clauses are syntax of the edition in force. Where they are not, VersionConformancePass refuses each by its
     /// edition (COBOL0900; the binder reads that gate's verdict, never asks one), and no syntax rule of a clause is asked beside that refusal.</summary>
@@ -593,7 +593,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             return null;
         }
         // A type declaration's clause names no operand of a statement; each copy of it does.
-        if (!DataBinder.InTypeDeclaration(subject)) ctx.Data.State.ValidationBindings.RecordOperandRule(new ValidateStatusOperandRule(item, ctx.Edition, ctx.Edition.Cursor,
+        if (!DataForests.InTypeDeclaration(subject)) ctx.Data.State.ValidationBindings.RecordOperandRule(new ValidateStatusOperandRule(item, ctx.Edition, ctx.Edition.Cursor,
             Says($"no VALIDATE statement of the compilation group references it or an item it is subordinate to; the data item referenced by identifier-2 "
                 + $"shall be the operand of a VALIDATE statement, or shall be subordinate to such an item ({Rule("§2002:13.16.60.2 SR3", "§2014:13.18.62.2 SR4", "§2023:13.18.62.3 SR4")})")));
         return new ValidateStatusFor(item, literals);

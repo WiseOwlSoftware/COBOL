@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.61.2-29",
  "rule-digest": "4c7995b5d542",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#CheckContentEntryConnective",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/ConditionNameEntryBinder.cs#CheckContentEntryConnective",
  "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-21; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-22; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-23; conformance:cases/13.18.63-VALUE/pb5577-content-entry-connective",
  "notes": "§2002:13.16.61.2 SR29: 'If the word VALUE is specified, the word IS may be specified. If the word VALUES is specified, the word ARE may be specified.' Format 5 (§2002:13.16.61.1) puts no connective after VALUE/VALUES and an optional IS/ARE before VALID/INVALID. Accepted and run at --std 2002 with matching output: 2002-GR-13_16_61_3-21 (VALUES ... ARE VALID), 2002-GR-13_16_61_3-22 (VALUE ... IS INVALID WHEN) and 2002-GR-13_16_61_3-23 (VALUES ... VALID, IS/ARE omitted). The crossed pairing VALUE ... ARE VALID (pb5577-content-entry-connective) is refused at 2002 with COBOL2177 citing SR29 (sidecar refuse-at includes 2002). The citing case 2002-SR-13_16_61_2-29 passes but uses only format 1 and 3 VALUE IS/VALUES ARE, never format 5, so it is not named."
 }

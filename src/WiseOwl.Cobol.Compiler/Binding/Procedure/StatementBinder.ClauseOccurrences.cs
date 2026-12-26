@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
@@ -12,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// clause identifies its operand at run time (FILE STATUS and RELATIVE KEY when a statement references them, §2002:14.5.4; a LINAGE operand at
 /// each page; a CONTROL at each control break; an OCCURS DEPENDING ON object at each reference to its table), the subscript is evaluated
 /// then, and that is no statement the subscript was written in.
-/// <para>The data phase reads each such subscript (<c>DataBinder.ResolveClauseOccurrence</c>), which screens it and lets the clause's own
+/// <para>The data phase reads each such subscript (<c>DataNameOccurrences.ResolveClauseOccurrence</c>), which screens it and lets the clause's own
 /// rules ask its arity. It cannot finish two forms: one the direct walk cannot read (a function, a division, a power, which bind
 /// through the ONE expression binder into the §2023:15.4 temporary, <see cref="BindPositionTemporary"/>), and one that reads an item whose
 /// record a later data-phase pass moved into a storage cell (a BY REFERENCE argument, an ADDRESS OF target, a BASED record). Both need
@@ -29,12 +30,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 public sealed partial class StatementBinder
 {
     /// <summary>Read every clause-operand occurrence the data phase registered (the type's remarks), and record the items an evaluated
-    /// occurs-depending count reaches (<see cref="DataBinder.EvaluatedOdoItems"/>). Asked once, as the unit's procedure phase begins.</summary>
+    /// occurs-depending count reaches (<see cref="DataNameOccurrences.EvaluatedOdoItems"/>). Asked once, as the unit's procedure phase begins.</summary>
     private void BindClauseOccurrences()
     {
         var data = Ctx.Data;
         var global = GlobalClauseOccurrences.Of(data.State.Files.Declared, data.State.Forest.Roots).ToHashSet<ClauseOccurrence>(ReferenceEqualityComparer.Instance);
-        foreach (var pending in data.TakeRunTimeOccurrences())
+        foreach (var pending in data.DataNameOccurrences.TakeRunTimeOccurrences())
         {
             using var at = data.Edition.At(pending.At);
             // the operand names what the element that writes the clause sees (§2023:11.7.4 GR5), whichever unit's phase reads it
@@ -53,7 +54,7 @@ public sealed partial class StatementBinder
             }
             else
             {
-                if (failure.Outcome == RefOutcome.Deferred) data.ReportClauseSubscriptNeedsTemporary(pending.Face, pending.Written);
+                if (failure.Outcome == RefOutcome.Deferred) data.DataNameOccurrences.ReportClauseSubscriptNeedsTemporary(pending.Face, pending.Written);
                 pending.Occurrence.Recover();
             }
             if (pending.Occurrence is not { IsPending: false, Evaluates: true }) continue;
@@ -96,10 +97,10 @@ public sealed partial class StatementBinder
     private static IReadOnlyList<Position> ByMember(IReadOnlyList<Position> positions) =>
         [.. positions.Select(p => p is PositionEvaluated || p.Int32Literal is not null ? p : new PositionEvaluated([], p, []))];
 
-    /// <summary>The occurs-depending <paramref name="table"/>, its ancestors and its descendants (<see cref="DataBinder.EvaluatedOdoItems"/>).</summary>
+    /// <summary>The occurs-depending <paramref name="table"/>, its ancestors and its descendants (<see cref="DataNameOccurrences.EvaluatedOdoItems"/>).</summary>
     private void MarkEvaluatedOdo(DataItem table)
     {
-        var set = Ctx.Data.EvaluatedOdoItems;
+        var set = Ctx.Data.DataNameOccurrences.EvaluatedOdoItems;
         for (var n = table.Parent; n is not null; n = n.Parent) set.Add(n);
         var stack = new Stack<DataItem>([table]);
         while (stack.TryPop(out var n))

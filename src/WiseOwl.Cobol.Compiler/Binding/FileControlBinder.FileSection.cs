@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
@@ -107,7 +108,7 @@ public sealed partial class FileControlBinder
             using var _ = Edition.At(fd);
             if (fd.fileName() is not { } fdName) continue;
             string name = fdName.GetText();
-            var records = _host.BindEntries(fd.dataDescriptionEntry(), rootNames, EntrySection.File);
+            var records = _host.DataEntries.BindEntries(fd.dataDescriptionEntry(), rootNames, EntrySection.File);
             if (_host.Symbols.IdentifyFile(fdName, report: true, NameReach.Own) is not { } file)
             {
                 // ISO §2023:13.4.5.3 SR1 — "File-name-1 shall be specified in a file control entry." The model is still
@@ -200,7 +201,7 @@ public sealed partial class FileControlBinder
                     + " Remove them; the report's lines come from its REPORT SECTION description.");
             }
             // §2023:13.16.3 SR7's FD half — every WRITTEN record of an EXTERNAL / GLOBAL FD has a data-name
-            // (DataBinder.ClausePlacement.cs). Before the implied record, which is not written.
+            // (EntryClausePlacement). Before the implied record, which is not written.
             ScreenFileRecordEntryNames(file);
             // ⛔ LAST, because it reads the RECORD, REPORT(S) and (via the SELECT) ORGANIZATION clauses: a file
             // description entry with NO record description entries still has a record area, and it is created
@@ -217,7 +218,7 @@ public sealed partial class FileControlBinder
             using var _ = Edition.At(sd);
             if (sd.fileName() is not { } sdNameCtx) continue;
             string sdName = sdNameCtx.GetText();
-            var sdRecords = _host.BindEntries(sd.dataDescriptionEntry(), rootNames, EntrySection.File);
+            var sdRecords = _host.DataEntries.BindEntries(sd.dataDescriptionEntry(), rootNames, EntrySection.File);
             if (_host.Symbols.IdentifyFile(sdNameCtx, report: true, NameReach.Own) is not { } sdFile)
             {
                 // ISO §2023:13.4.6.3 SR1 — the SD twin of the FD arm above.
@@ -473,7 +474,7 @@ public sealed partial class FileControlBinder
     /// <c>RECORD IS VARYING [FROM m] [TO n] [DEPENDING ON d]</c> and <c>RECORD CONTAINS m TO n</c> describe
     /// variable-length records; the fixed Format-1 <c>RECORD CONTAINS n</c> leaves it null). Shared by the FD and
     /// SD loops — ONE binding for the clause. The DEPENDING operand is a qualified-data-name like every other
-    /// clause operand (<see cref="DataBinder.ClauseDataName"/>) and resolves post-build in <see cref="ResolveFiles"/>; it
+    /// clause operand (<see cref="DataNameOperands.ClauseDataName"/>) and resolves post-build in <see cref="ResolveFiles"/>; it
     /// does not keep only the base word: that would bind another item of that name for a qualified one.</summary>
     private void BindRecordClause(Core.RecordClauseContext rc, FileModel file)
     {
@@ -505,8 +506,8 @@ public sealed partial class FileControlBinder
         Editions.DiagnosticCursor depAt = default;
         if (rc.dataReference() is { } d)
         {
-            dep = _host.ClauseDataNameSubscripted(d, "RECORD DEPENDING ON", SubscriptedClauseOperand.RecordDependingOn,
-                _host.OperandSubscriptRule("", "", "", "")).Name;
+            dep = _host.DataNameOperands.ClauseDataNameSubscripted(d, "RECORD DEPENDING ON", SubscriptedClauseOperand.RecordDependingOn,
+                _host.DataNameOperands.OperandSubscriptRule("", "", "", "")).Name;
             DependingWritten[file] = d;
             // The OPERAND's own position, inside the clause cursor pushed at the method top.
             using var _dep = Edition.At(d);
@@ -582,7 +583,7 @@ public sealed partial class FileControlBinder
     /// spelling, and dropping the IN/OF qualifier would bind the first same-named item instead. The whole
     /// logical page would then be built on another item's value with no diagnostic at any stage (EOP / LINAGE-COUNTER 1
     /// where the standard requires NO-EOP / 5). The special-register
-    /// alternative names no data item; <see cref="DataBinder.KeyReference"/> refuses that spelling outright.</para></summary>
+    /// alternative names no data item; <see cref="DataNameOperands.KeyReference"/> refuses that spelling outright.</para></summary>
     private void BindLinageClause(Core.LinageClauseContext lc, FileModel file)
     {
         LinageOperand Operand(Core.DataReferenceContext? d, Core.IntegerLiteralContext? i)
@@ -603,8 +604,8 @@ public sealed partial class FileControlBinder
                 int? constant = _host.IntegerOperands.ConstantOperandValue(d!, "LINAGE clause operand");
                 return new LinageOperand(constant ?? IntegerOperandConstants.RecoveredIntegerOperand, null) { At = Edition.Cursor, Refused = constant is null };
             }
-            var (name, _) = _host.ClauseDataNameSubscripted(d!, "LINAGE clause operand", SubscriptedClauseOperand.Linage,
-                _host.OperandSubscriptRule("", "", "\"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subscripted\" (ISO §2014:13.18.34.2 SR1)", "\"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subject to any OCCURS clauses\" (ISO §2023:13.18.34.3 SR1)"));
+            var (name, _) = _host.DataNameOperands.ClauseDataNameSubscripted(d!, "LINAGE clause operand", SubscriptedClauseOperand.Linage,
+                _host.DataNameOperands.OperandSubscriptRule("", "", "\"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subscripted\" (ISO §2014:13.18.34.2 SR1)", "\"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subject to any OCCURS clauses\" (ISO §2023:13.18.34.3 SR1)"));
             using var _ = Edition.At(d!);
             return new LinageOperand(null, name) { Written = d, At = Edition.Cursor };
         }

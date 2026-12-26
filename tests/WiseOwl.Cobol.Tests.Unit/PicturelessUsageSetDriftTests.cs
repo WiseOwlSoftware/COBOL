@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>specs/ISO_COBOL_2023.md</c> on every run.
 ///
 /// <para><b>Why the spec and not the compiler.</b> The set drives BOTH arms of the rule — the written-clause
-/// screen in <c>DataBinder.BindEntry</c> and the §2023:13.18.60.4 GR1 inherited screen in
+/// screen in <c>DataEntryBinder.BindEntry</c> and the §2023:13.18.60.4 GR1 inherited screen in
 /// <c>UsageInheritancePass</c> — which is the point of writing it down once, and which also means a probe of
 /// the compiler cannot contradict it: a wrong entry moves both arms together and every behavioural test still
 /// agrees with itself. Measured exactly that way while this file was being written — dropping BINARY-SHORT from

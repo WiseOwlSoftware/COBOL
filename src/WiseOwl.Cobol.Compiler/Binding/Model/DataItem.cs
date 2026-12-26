@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Runtime;
 
@@ -20,7 +21,7 @@ public sealed class DataItem
     public required int Level { get; init; }
 
     /// <summary>The entry was written with a number that is no level-number (<c>LevelNumberCst.IsLevelNumber</c>; COBOL1746), so
-    /// <see cref="Level"/> is the place <c>DataBinder.BindEntries</c> gave it and not one the program stated: no rule about level-numbers, and no
+    /// <see cref="Level"/> is the place <c>DataEntryBinder.BindEntries</c> gave it and not one the program stated: no rule about level-numbers, and no
     /// rule about the description the entry lacks, is asked of it (kb/Work PB9120).</summary>
     public bool LevelRefused { get; init; }
 
@@ -145,7 +146,7 @@ public sealed class DataItem
     /// <summary>The DEFERRED adjudication mark of a PICTURE-less <c>USAGE NATIONAL</c>/<c>BIT</c> entry
     /// (ISO §2023:13.18.60.4): whether it is a legal GROUP header (the usage sheds to subordinates, GR1) or an illegal
     /// picture-less elementary item (COBOL0881) is unknowable until the forest is complete —
-    /// <c>DataBinder.BindEntry</c> writes it, <c>DescriptionInheritance.UsageInheritanceWalk</c> adjudicates and CLEARS it
+    /// <c>DataEntryBinder.BindEntry</c> writes it, <c>DescriptionInheritance.UsageInheritanceWalk</c> adjudicates and CLEARS it
     /// (P5.11c; <see cref="Pic"/> stays null meanwhile, never a sentinel shape).</summary>
     public PicPending Pending { get; set; }
 
@@ -289,7 +290,7 @@ public sealed class DataItem
     /// §2023:13.16.3 SR24g)'s second arm, which are the same words and so are ONE predicate.
     /// ⛔ The test is the DECLARATION-side <see cref="DeclaresStrongType"/> of an enclosing TYPEDEF template root, NOT the
     /// post-expansion <see cref="StrongType"/>: both rules say "subordinate to a type declaration that includes the STRONG
-    /// phrase", and screening the TEMPLATE — which <c>DataBinder.ConformanceForest</c> visits once and whose clones it
+    /// phrase", and screening the TEMPLATE — which <c>DataForests.ConformanceForest</c> visits once and whose clones it
     /// prunes — is what makes this a once-per-source verdict anchored at the entry the programmer wrote. Reading the
     /// post-expansion flag instead would let a WEAK typedef's pointer member escape at the template and then fire once per
     /// TYPE reference site: wrong site, wrong count, and a diagnostic naming a line that is not the defect.</summary>
@@ -604,7 +605,7 @@ public sealed class DataItem
     /// item is not a table. For a fixed (Format 1) table this is the OCCURS count; for an occurs-depending (Format 2)
     /// table it is the MAXIMUM, integer-2 (ISO §2023:8.5.1.8 — "the physical capacity is fixed at compile time; the
     /// logical capacity may vary"). The variable current count lives in <see cref="OccursSpec"/>. A data description
-    /// entry's table gets it once its item exists (<see cref="DataBinder.BindTableBounds"/>).</summary>
+    /// entry's table gets it once its item exists (<see cref="EntryRunWalk.BindTableBounds"/>).</summary>
     public int? Occurs { get => _occurs; init => _occurs = value; }
     private int? _occurs;
 
@@ -626,7 +627,7 @@ public sealed class DataItem
     /// "The length of data-name-1 or data-name-2 shall not be dependent, directly or indirectly, upon the value of
     /// constant-name-1" — is not violated, since an element's length does not depend on the occurrence count). The
     /// operand bound ahead then sees this item as the table it is (<see cref="IsTable"/>), so its subscripts are
-    /// screened against the real dimensions. Only the binder sets it, and <see cref="DataBinder.BindTableBounds"/> clears it, so
+    /// screened against the real dimensions. Only the binder sets it, and <see cref="EntryRunWalk.BindTableBounds"/> clears it, so
     /// it is false on every item after binding.</summary>
     public bool TableBoundsPending { get; private set; }
 
@@ -956,7 +957,7 @@ public sealed class DataItem
 
     /// <summary>ALIGNED (ISO §2023:13.18.1) — §2023:13.18.1.4 GR1: "An ALIGNED clause causes the subject of
     /// the entry to be aligned on the first bit of the first available byte boundary. Implicit filler bits may be
-    /// generated to complete the assignment of bits as described in 8.5.1.6.3". Set by <c>DataBinder.BindEntry</c>
+    /// generated to complete the assignment of bits as described in 8.5.1.6.3". Set by <c>DataEntryBinder.BindEntry</c>
     /// only after §2023:13.18.1.3 SR1 passes (a bit group item or an elementary bit data item — COBOL1942), and
     /// CLEARED on a violation so the item lays out by the default §2023:8.5.1.6.3 rules under an already-failed
     /// compile (the <see cref="IsBased"/> discipline).
@@ -967,7 +968,7 @@ public sealed class DataItem
 
     /// <summary>The SELECT WHEN clause (ISO §2023:13.18.51; ISO/IEC 1989:2002 §13.16.49) of a 01-level record description entry, or null:
     /// the condition under which the entry is selected for a record of its file (§2023:13.18.51.4 GR3). Set by
-    /// <c>DataBinder.BindEntry</c> where SR1 admits it (level 01); read by <c>ResolveRecordFormatPass</c>, which resolves the condition-name
+    /// <c>DataEntryBinder.BindEntry</c> where SR1 admits it (level 01); read by <c>ResolveRecordFormatPass</c>, which resolves the condition-name
     /// and screens SR2 - SR6, and by the file's record plans (<c>RecordPlans</c>).</summary>
     public SelectWhenSpec? SelectWhen { get; set; }
 
@@ -990,7 +991,7 @@ public sealed class DataItem
     public bool AlignedAsLevelOne { get; set; }
 
     /// <summary>The PROPERTY clause as written on this entry (ISO §2023:13.18.42), or null. Set by
-    /// <c>DataBinder.BindEntry</c>, which also asks §2023:13.18.42.3 SR1's placement; the clause's other syntax rules are
+    /// <c>DataEntryBinder.BindEntry</c>, which also asks §2023:13.18.42.3 SR1's placement; the clause's other syntax rules are
     /// asked of THIS item — never of a name lookup — by the clause-placement table (SR3's elementary half, §2023:13.16.3
     /// SR21) and <c>OoDataBinder.BindPropertyClauses</c> (SR2, SR3's qualification half, SR4, SR5, SR6), which then
     /// synthesizes the accessors (§2023:13.18.42.4 GR1/GR2).</summary>
@@ -998,7 +999,7 @@ public sealed class DataItem
 
     /// <summary>True for an ANY LENGTH elementary level-1 LINKAGE entry (ISO §2023:13.18.2 — the item's length varies
     /// at runtime and is the length of the corresponding argument of the activating element, GR1; PICTURE is
-    /// exactly one 'X', 'N', or '1', SR1). Set by <c>DataBinder.BindEntry</c> after the SR1/§2023:13.16.3-SR17 shape
+    /// exactly one 'X', 'N', or '1', SR1). Set by <c>DataEntryBinder.BindEntry</c> after the SR1/§2023:13.16.3-SR17 shape
     /// checks; CLEARED by the placement sweeps (<c>CallBindLinkage</c> / <c>OoDataBinder.BindMethodData</c>) on an SR2/SR3/SR4
     /// violation so the item binds as ordinary storage under an already-failed compile (the IsBased pattern).
     /// Emit-side: every width-sensitive render of the item uses the CARRIER's runtime length, never Pic.Length.</summary>
@@ -1023,7 +1024,7 @@ public sealed class DataItem
 
     /// <summary>DYNAMIC LENGTH (ISO §2023:8.5.1.10 / §2023:13.18.19; COBOL-2014) — a variable-length, minimum-length-zero
     /// <c>PIC X</c> or <c>PIC N</c> string whose current length varies at runtime (never a fixed-width image). Set by
-    /// <c>DataBinder.BindEntry</c> after the §2023:13.18.19.3 SR1 (PICTURE exactly one N or X) and §2023:13.16.3 SR18
+    /// <c>DataEntryBinder.BindEntry</c> after the §2023:13.18.19.3 SR1 (PICTURE exactly one N or X) and §2023:13.16.3 SR18
     /// (permitted-co-clause) shape checks pass; CLEARED on any violation so the item binds as ordinary storage under
     /// an already-failed compile (the IsBased pattern). The item's field is a native <c>string</c> (init "" or VALUE);
     /// a receiving MOVE stores through <c>CobolDynString.Store</c> (truncate-to-<see cref="DynMaxSize"/>, no pad).</summary>
@@ -1076,7 +1077,7 @@ public sealed class DataItem
 
     /// <summary>The start of this view's window within its class's concatenated image (0 for a whole-area redefiner;
     /// &gt;0 for a partial-overlap view or a RENAMES sub-span). Meaningful only when <see cref="Class"/> is set.
-    /// ONE writer: <c>DataBinder.AssignClassOffsets</c> — the classifier's offset walk, shared by the cell forcer
+    /// ONE writer: <c>RedefinesClassLayout.AssignClassOffsets</c> — the classifier's offset walk, shared by the cell forcer
     /// (P5.11d; init-only inexpressible, the walk runs after construction — the P5.10 <c>Storage</c> pattern).</summary>
     public int ClassOffset { get; internal set; }
 
@@ -1206,7 +1207,7 @@ public sealed class DataItem
         }
     }
 
-    /// <summary>The section a level-1/77 ROOT is written in — written by <c>DataBinder.BindEntries</c> (and on the
+    /// <summary>The section a level-1/77 ROOT is written in — written by <c>DataEntryBinder.BindEntries</c> (and on the
     /// synthesized implied FD record); null on every subordinate, which reads its root's through
     /// <see cref="Section"/>.</summary>
     public EntrySection? RootSection { get; set; }

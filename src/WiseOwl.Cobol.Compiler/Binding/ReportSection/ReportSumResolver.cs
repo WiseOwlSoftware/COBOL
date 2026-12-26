@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -105,7 +106,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         // CounterResolver.LinageFileOf, which asks the same rule by binding context.
         if (addend.Reference?.LINAGE_COUNTER() is not null)
         {
-            DataBinder.ReportLinageCounterOutsideProcedure(Edition, addend.Ctx, $"RD '{model.DisplayName}': SUM addend", addend.Written);
+            DataNameOperands.ReportLinageCounterOutsideProcedure(Edition, addend.Ctx, $"RD '{model.DisplayName}': SUM addend", addend.Written);
             return;
         }
         // SR4's data-name-1 — a report-section item: a name ALSO declared in ordinary storage resolves THERE
@@ -250,7 +251,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         // §2023:8.4.2.2.3 SR1 — the ONE verdict counts the entries and owns the disposition and the edition's rule:
         // an error, or under --permissive a warning and the first-declared entry, screened by the rules below like a unique one.
         var entries = new NameCandidates<ReportEntryFamily>([.. candidates]);
-        var data = _d.UniqueOrReportAmbiguous(entries, $"RD '{model.DisplayName}': SUM addend", addend.Written, out bool ambiguous,
+        var data = _d.Uniqueness.UniqueOrReportAmbiguous(entries, $"RD '{model.DisplayName}': SUM addend", addend.Written, out bool ambiguous,
             wording: entries.Count > 1
                 ? new AmbiguityWording(DiagnosticCatalog.ReportSumDataNameRule, "an entry of the report section",
                     $"{entries.Count} entries of the report section carry that name", "qualify it by report group entry or report-name")

@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.45.2-1",
  "rule-digest": "eb27fc6f99e8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindRenames",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/RenamesEntryBinder.cs#BindRenames",
  "test-ref": "conformance:cases/13.16.43@2002-RENAMES-CLAUSE/2002-SR-13_16_43_2-1; conformance:cases/13.16-Data-description/l1_renames_through_thru",
  "notes": "§2014:13.18.45.2 SR1. Several 66 entries on one record are accepted and each addresses its range; a limit would refuse them."
 }
