@@ -335,9 +335,12 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             // (ST134A's SAME-RECORD-AREA window → SD record) fall through to the image path below: an
             // image-capable receiver distributes the source's character image via FromImage exactly like a
             // character group — its fixed-point leaves decode their zoned slices (GR4: filled without
-            // consideration for the individual items, over the implementor digit-image representation). Only
-            // the genuinely incapable receiver (a VARIABLE-LENGTH group or a group with a pointer/object-class leaf) stays loud (§1.4).
-            if (!target.ImageCapable)   // the OPERAND's capability — a dynamic-table ELEMENT has an image
+            // consideration for the individual items, over the implementor digit-image representation). A pointer
+            // or message-tag leaf decodes its positions as the token a file carried: a group with one is strongly typed
+            // (§2023:13.18.60.3 SR14), so its only sender of another description is the record a READ INTO implies
+            // (§2023:14.9.30.3 SR2, DataItem.IsImpliedRecord). Only the genuinely incapable receiver (a VARIABLE-LENGTH
+            // group or a group with an object-reference leaf) stays loud (§1.4).
+            if (!target.RecordImageCapable)   // the OPERAND's capability — a dynamic-table ELEMENT has an image
                 return new(GroupMoveArm.Island);
         }
         return new(GroupMoveArm.Image);

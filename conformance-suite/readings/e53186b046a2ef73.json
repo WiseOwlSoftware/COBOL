@@ -5,7 +5,8 @@
   {"id": "subscripted", "text": "Format 1: identifier-1 subscripted at the level of the SEARCH is refused", "observable": "yes", "restricts": "yes"},
   {"id": "all-indexed", "text": "Format 2: identifier-1 whose OCCURS clause has no INDEXED phrase is refused", "observable": "yes", "restricts": "yes"},
   {"id": "all-subscripted", "text": "Format 2: identifier-1 subscripted at the level of the SEARCH is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "identifier-1-subscripted-at-levels", "text": "identifier-1 subscripted at the levels above the one searched is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "identifier-1-subscripted-at-levels", "text": "identifier-1 subscripted at the levels above the one searched is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "search-nested-own-level-subscripted", "text": "identifier-1 within another table, subscripted for the enclosing table and also at the level of the SEARCH, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb443-search-identifier-1-no-indexed-phrase", "test-digest": "3ef7f46aaf915c25", "shows": ["indexed"], "how": "read", "reader": "opus"},
   {"test": "pb443-search-identifier-1-no-indexed-phrase-control", "test-digest": "a21707e5bdbf1758", "shows": [], "how": "read", "reader": "opus"},
@@ -17,4 +18,5 @@
   {"test": "pb4577_search_enclosing_subscript_2023", "test-digest": "c2666aed50f94e08", "shows": ["identifier-1-subscripted-at-levels"], "how": "read", "reader": "opus"},
   {"test": "search-all-identifier-1-control", "test-digest": "d2b85cf903e53b40", "shows": [], "how": "read", "reader": "opus"},
   {"test": "search-all-identifier-1-no-indexed-phrase", "test-digest": "ea52931c9164045c", "shows": ["all-indexed"], "how": "read", "reader": "opus"},
-  {"test": "search-all-identifier-1-subscripted", "test-digest": "bf58f7cdde90157c", "shows": ["all-subscripted"], "how": "read", "reader": "opus"}]}
+  {"test": "search-all-identifier-1-subscripted", "test-digest": "bf58f7cdde90157c", "shows": ["all-subscripted"], "how": "read", "reader": "opus"},
+  {"test": "search-nested-table-subscripted-at-its-own-level", "test-digest": "f44992f1312ae0e7", "shows": ["search-nested-own-level-subscripted"], "how": "read", "reader": "opus"}]}

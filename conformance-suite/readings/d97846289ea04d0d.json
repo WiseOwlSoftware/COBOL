@@ -20,13 +20,17 @@
   {"id": "each-tested-condition-2", "text": "subscripts of condition-2, the UNTIL of an AFTER phrase, are evaluated each time the condition is tested", "observable": "yes", "restricts": "no"},
   {"id": "changes-after-index-name", "text": "a change of the index-name of an AFTER phrase (index-name-3) during the execution is taken into account", "observable": "yes", "restricts": "no"},
   {"id": "true-at-entry-two-items", "text": "two items and condition-1 true at entry: identifier-2 and identifier-5 hold their FROM values at the termination", "observable": "yes", "restricts": "no"},
+  {"id": "after-condition-true-at-once-85", "text": "d 1), two identifiers, TEST BEFORE: condition-1 is false and condition-2 is true when it is first evaluated: the specified set of statements is not executed and identifier-2 is augmented", "observable": "yes", "restricts": "no"},
+  {"id": "until-test-after-repeats-85", "text": "c, format 3 with TEST AFTER: the condition is false when it is first tested after the set of statements, so the set is executed again until the condition is true", "observable": "yes", "restricts": "no"},
   {"id": "test-after-reset-order-85", "text": "d 2), two identifiers, TEST AFTER: when condition-1 is false identifier-2 is augmented, and then identifier-5 is set to the current value of identifier-6", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_21_2", "test-digest": "6569b63473df006e", "shows": ["until", "before-written"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_21_4-10", "test-digest": "db85084e1a59542d", "shows": ["times", "until", "varying", "changes-varying", "true-at-entry-two-items"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_22_4-10", "test-digest": "42495e18fed9911d", "shows": ["index-name"], "how": "read", "reader": "opus"},
+  {"test": "e85-perform-test-after-until-repeats", "test-digest": "00567d37e62447c0", "shows": ["until-test-after-repeats-85"], "how": "read", "reader": "opus"},
   {"test": "g85_bf17_02", "test-digest": "d3177e2e6656a794", "shows": ["three"], "how": "read", "reader": "opus"},
   {"test": "pb5101_varying_after_from_outer_1985", "test-digest": "d789656220c2ae85", "shows": ["test-after-reset-order-85"], "how": "read", "reader": "opus"},
+  {"test": "perform-after-condition-true-at-once-85", "test-digest": "e9b29fdf6fcbc58e", "shows": ["after-condition-true-at-once-85"], "how": "read", "reader": "opus"},
   {"test": "perform-after-variable-changed-in-the-range-85", "test-digest": "0ee20441956ec407", "shows": ["after-change"], "how": "read", "reader": "opus"},
   {"test": "r85-perform-after-with-index-names", "test-digest": "10a82263d0c37f7d", "shows": ["index-name", "changes-varying-index-name", "changes-after-index-name"], "how": "read", "reader": "opus"},
   {"test": "r85-perform-varying-operands-changed", "test-digest": "4f8924030ced86db", "shows": ["changes-by", "changes-from", "each-set", "each-tested", "each-tested-until", "each-refmod", "each-used", "each-set-after", "each-tested-condition-2"], "how": "read", "reader": "opus"}]}

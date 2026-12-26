@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb658_numval_category_positions
-*> rules: [AR-15.67.3-1, 2014-AR-15.62.2-1]
-*> accept: [2002, 2014]
+*> rules: [AR-15.67.3-1, 2014-AR-15.62.2-1, 2002-AR-15.54.2-1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB658 -- the admit side of the CATEGORY-worded string arguments.

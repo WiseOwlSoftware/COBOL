@@ -5,7 +5,8 @@
   {"id": "one", "text": "one of the strings alone is accepted", "observable": "yes", "restricts": "no"},
   {"id": "float-beside-suppression", "text": "a floating string beside a string of 'Z' or '*' is refused", "observable": "yes", "restricts": "yes"},
   {"id": "one-symbol", "text": "a string of one symbol 'Z' or '*' counts as one of the strings", "observable": "yes", "restricts": "yes"},
-  {"id": "case", "text": "++ and *", "observable": "yes", "restricts": "yes"}],
+  {"id": "case", "text": "++ and *", "observable": "yes", "restricts": "yes"},
+  {"id": "one-asterisk-beside-floating-string", "text": "'a string of one or more symbols *': a single * beside a string of two currency symbols is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_38_2-17", "test-digest": "5c91d10f7fa05694", "shows": ["one-symbol"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_40_2-25-3", "test-digest": "f72783fee90293ec", "shows": ["minus"], "how": "read", "reader": "opus"},
@@ -17,4 +18,5 @@
   {"test": "c13r-picture-two-suppression-strings-flagged", "test-digest": "ac5eb22c09d2e874", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g2002-pic-cd-sr24-one-float-or-suppress", "test-digest": "daec911a19e6baa6", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "g2002-pic-cd-sr24-one-float-or-suppress-ws", "test-digest": "b5cde750774b90bf", "shows": ["one"], "how": "read", "reader": "opus"},
+  {"test": "picture-one-asterisk-beside-a-currency-string", "test-digest": "9f9bb4bec3a6954e", "shows": ["float-beside-suppression", "one-symbol", "one-asterisk-beside-floating-string"], "how": "read", "reader": "opus"},
   {"test": "picture-order-z-after-currency-string-flagged", "test-digest": "c0c322841ff904a3", "shows": ["float-beside-suppression"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb658-numval-numeric-edited-argument
-*> rules: [AR-15.67.3-1, RV-15.6-T21.61, 2014-AR-15.62.2-1, 2002-AR-15.54.2-1]
+*> rules: [AR-15.67.3-1, 2014-AR-15.62.2-1, 2002-AR-15.54.2-1]
 *> flag: {kind: syntax, at: {from: 2002}, why: "The argument rule states the category of an argument, and the syntax rule
 *>    of the function-identifier on the number, class, category and type of the arguments sends to it"}
 *> control: pb658-numval-numeric-edited-argument-control

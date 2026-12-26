@@ -3,8 +3,10 @@
   {"id": "integer", "text": "the number of times of integer-1", "observable": "yes", "restricts": "no"},
   {"id": "identifier-at-start", "text": "the value of identifier-1 at the beginning; a later change has no effect", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "a value of zero: no execution", "observable": "yes", "restricts": "no"},
-  {"id": "negative", "text": "a negative value: no execution", "observable": "yes", "restricts": "no"}],
+  {"id": "negative", "text": "a negative value: no execution", "observable": "yes", "restricts": "no"},
+  {"id": "times-count-changed-out-of-line", "text": "the number of times is the value of identifier-1 at the start of the execution of the PERFORM statement, in an out-of-line PERFORM whose procedure changes identifier-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_27_3-7", "test-digest": "060cca9fb26f3aa2", "shows": ["identifier-at-start", "negative"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2014-GR-14_9_27_3-7", "test-digest": "f2794615d9980c18", "shows": ["zero"], "how": "read", "reader": "sonnet"},
-  {"test": "g2prf20_inline_outofline_set", "test-digest": "8c31d22f5ff71eed", "shows": ["integer"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_8_27_3-7", "test-digest": "060cca9fb26f3aa2", "shows": ["identifier-at-start", "negative"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_27_3-7", "test-digest": "f2794615d9980c18", "shows": ["zero"], "how": "read", "reader": "opus"},
+  {"test": "g2prf20_inline_outofline_set", "test-digest": "8c31d22f5ff71eed", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "perform_out_of_line_times_count_is_taken_at_start", "test-digest": "83886471fd1a2c54", "shows": ["identifier-at-start", "times-count-changed-out-of-line"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+RUN A
+OUTER
+RUN B
+P
+RUN C
+SE
+RUN D
+N IS  6

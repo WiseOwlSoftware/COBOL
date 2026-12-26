@@ -9,6 +9,7 @@
   {"id": "subordinate", "text": "in any item subordinate to a data item described with the CONSTANT RECORD clause", "observable": "yes", "restricts": "yes"},
   {"id": "other-usages-constant-record-accepted", "text": "other usages in constant record accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb183-usage-index-constant-record", "test-digest": "d4eb4172dddbfb1a", "shows": ["index", "subordinate"], "how": "read", "reader": "opus"},
   {"test": "pb3129-type-group-pointer-in-constant-record", "test-digest": "3861f5eb6ec36dc8", "shows": ["pointer", "subordinate"], "how": "read", "reader": "opus"},
   {"test": "suite14-constant-record-function-pointer", "test-digest": "aac1cab6560d2284", "shows": ["function", "itself"], "how": "read", "reader": "opus"},
   {"test": "suite14-constant-record-level-1-index", "test-digest": "7d059861b5ce05e0", "shows": ["index", "itself"], "how": "read", "reader": "opus"},

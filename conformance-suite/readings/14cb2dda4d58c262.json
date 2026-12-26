@@ -11,7 +11,8 @@
   {"id": "fixed-point", "text": "the numeric literals are fixed-point", "observable": "yes", "restricts": "yes"},
   {"id": "bit-argument-reference-modified-literals", "text": "a bit argument reference-modified by literals is accepted", "observable": "yes", "restricts": "no"},
   {"id": "bit-argument-subscripted-fixed-point", "text": "a bit argument subscripted by a fixed-point numeric literal is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "bit-argument-subscripted-arithmetic-expressi", "text": "a bit argument subscripted by an arithmetic expression of fixed-point literals is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "bit-argument-subscripted-arithmetic-expressi", "text": "a bit argument subscripted by an arithmetic expression of fixed-point literals is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "function-bit-subscript-expression-with-item", "text": "all operands: a subscript that is an arithmetic expression with one operand that is a data item, beside a numeric literal, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_4_2_2_2-12", "test-digest": "bf2daf5401cd0bac", "shows": ["intrinsic"], "how": "read", "reader": "opus"},
   {"test": "function-bit-argument-inside-a-byte", "test-digest": "9c9e29eb65ebb9e7", "shows": ["aligned"], "how": "read", "reader": "opus"},
@@ -25,5 +26,6 @@
   {"test": "function-bit-argument-subscripted-by-a-power-control", "test-digest": "7cf7fa8cf1895ad6", "shows": ["bit-argument-subscripted-arithmetic-expressi"], "how": "read", "reader": "opus"},
   {"test": "function-bit-argument-subscripted-by-data-name", "test-digest": "2b221bf817a12b82", "shows": ["subscripts", "phrase-written"], "how": "read", "reader": "opus"},
   {"test": "function-bit-argument-subscripted-by-data-name-control", "test-digest": "cb68580d43e83558", "shows": ["bit-argument-subscripted-fixed-point"], "how": "read", "reader": "opus"},
+  {"test": "function-bit-subscript-literal-and-item", "test-digest": "377118c6589f7c96", "shows": ["function-bit-subscript-expression-with-item"], "how": "read", "reader": "opus"},
   {"test": "pb5669-function-arg-bit-slice-length-data-name-refused", "test-digest": "ac8452a7934986bb", "shows": ["refmod-length"], "how": "read", "reader": "opus"},
   {"test": "pb8330_no_function_is_activated", "test-digest": "df1c8d218198725c", "shows": ["not-a-bit-item"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,8 @@
 {"rule-digest": "04c8a15de67bfb69",
  "parts": [
   {"id": "addend", "text": "an addend named twice is added twice", "observable": "yes", "restricts": "no"},
-  {"id": "detail", "text": "a detail group named twice in UPON", "observable": "yes", "restricts": "no"}],
+  {"id": "detail", "text": "a detail group named twice in UPON", "observable": "yes", "restricts": "no"},
+  {"id": "sum-counter-addend-named-twice-85", "text": "the addend named twice is itself a sum counter (crossfooting, rolling forward): it is added twice", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf09_09", "test-digest": "9aae915ea31ebd07", "shows": ["addend", "detail"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf09_09", "test-digest": "9aae915ea31ebd07", "shows": ["addend", "detail"], "how": "read", "reader": "opus"},
+  {"test": "sum-counter-addend-named-twice-85", "test-digest": "8530bb9fbfab905a", "shows": ["sum-counter-addend-named-twice-85"], "how": "read", "reader": "opus"}]}

@@ -4,9 +4,11 @@
   {"id": "phrase", "text": "not one that an exception phrase of the statement handles", "observable": "yes", "restricts": "no"},
   {"id": "procedures", "text": "not one that a declarative handles", "observable": "yes", "restricts": "no"},
   {"id": "when", "text": "not one that a WHEN phrase of an exception-checking PERFORM handles", "observable": "yes", "restricts": "no"},
-  {"id": "when-other-name", "text": "a condition raised in an exception-checking PERFORM whose WHEN phrase names another one is not handled there and is propagated", "observable": "yes", "restricts": "no"}],
+  {"id": "when-other-name", "text": "a condition raised in an exception-checking PERFORM whose WHEN phrase names another one is not handled there and is propagated", "observable": "yes", "restricts": "no"},
+  {"id": "propagated-past-an-unrelated-declarative", "text": "the runtime element has a declarative, but for another exception condition: the condition is not handled there and is propagated", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-7_3_21_4-2", "test-digest": "a060f08bc093e776", "shows": ["propagated"], "how": "read", "reader": "opus"},
   {"test": "g2_propagate_handled_not_propagated", "test-digest": "14d14bdf91c0affa", "shows": ["propagated", "phrase", "procedures"], "how": "read", "reader": "opus"},
   {"test": "propagate_not_when_a_when_phrase_handles", "test-digest": "168be3d16d6a1675", "shows": ["propagated", "when", "when-other-name"], "how": "read", "reader": "opus"},
-  {"test": "propagate_on_nonfatal_raise", "test-digest": "280d8ae7f95a7d69", "shows": ["propagated"], "how": "read", "reader": "opus"}]}
+  {"test": "propagate_on_nonfatal_raise", "test-digest": "280d8ae7f95a7d69", "shows": ["propagated"], "how": "read", "reader": "opus"},
+  {"test": "propagate_past_a_declarative_for_another_condition", "test-digest": "38b46b83a016da97", "shows": ["propagated", "procedures", "propagated-past-an-unrelated-declarative"], "how": "read", "reader": "opus"}]}

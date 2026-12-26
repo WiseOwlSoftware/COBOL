@@ -9,7 +9,8 @@
   {"id": "interface-factory", "text": "(of an interface-name) the presence or absence of the FACTORY phrase is the same in the data description entry of identifier-1 as in the RAISING phrase", "observable": "no", "restricts": "yes", "clause": "§2023:13.18.60.4 GR22c", "quote": "If interface-name-1 is specified, the object referenced by this data item shall implement interface-1."},
   {"id": "active-class", "text": "If the data description entry of identifier-1 specifies an ACTIVE-CLASS phrase, the class of the object containing the EXIT statement, or one of the super classes of that object, and the presence or absence of the FACTORY phrase shall be the same as that specified in the RAISING phrase", "observable": "no", "restricts": "yes", "clause": "§2023:13.18.60.3 SR16", "quote": "The ACTIVE-CLASS phrase may be specified only in a factory definition, an instance definition, or the linkage or local-storage section of a method definition."},
   {"id": "universal", "text": "Identifier-1 shall not be a universal object reference", "observable": "yes", "restricts": "yes"},
-  {"id": "interface-conforms", "text": "another interface that conforms to the one of the RAISING phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "interface-conforms", "text": "another interface that conforms to the one of the RAISING phrase", "observable": "yes", "restricts": "no"},
+  {"id": "raising-object-of-indirect-subclass", "text": "a) one of the superclasses: the class of the RAISING phrase is a superclass of the class of identifier-1, but not the immediate one: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_14_3-5", "test-digest": "fada72b6581e7466", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-raising-class-not-in-raising", "test-digest": "6d1ab850b30b75ae", "shows": ["class"], "how": "read", "reader": "opus"},
@@ -23,6 +24,7 @@
   {"test": "exit-raising-not-an-object-reference-ok", "test-digest": "ba3c7f074dbfbbe9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-raising-universal-reference", "test-digest": "7112f2351268ae25", "shows": ["universal"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-universal-reference-ok", "test-digest": "912859a1b8e5db59", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "exit_goback_raising_object_of_indirect_subclass", "test-digest": "17434bb34d17e156", "shows": ["superclass", "raising-object-of-indirect-subclass"], "how": "read", "reader": "opus"},
   {"test": "exit_program_raising_a_conforming_interface", "test-digest": "d96f863ebb0d2012", "shows": ["interface-conforms"], "how": "read", "reader": "opus"},
   {"test": "exit_program_raising_subclass_object", "test-digest": "d8a368729193e810", "shows": ["superclass"], "how": "read", "reader": "opus"},
   {"test": "exit_raising_interface_that_inherits", "test-digest": "c7a351767854e50b", "shows": ["interface-conforms"], "how": "read", "reader": "opus"}]}

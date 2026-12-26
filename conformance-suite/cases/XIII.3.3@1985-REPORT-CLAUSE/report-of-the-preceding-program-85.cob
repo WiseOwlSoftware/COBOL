@@ -9,10 +9,10 @@
       *> §1985:XIII.3.3.3 SR1: "Each report-name specified in a
       *> REPORT clause must be the subject of a report description
       *> entry in the Report Section of the same program." The
-      *> second program has no report description entry for the
-      *> report-name; the program before it, a separate one in the
-      *> same source file, has. Fails if a compiler takes any
-      *> report-name that it can find.
+      *> second program describes the report RPU and not RPT; the
+      *> program before it, a separate one in the same source file,
+      *> describes RPT. Fails if a compiler takes any report-name that
+      *> it can find.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. M607GRF.
        ENVIRONMENT DIVISION.
@@ -39,7 +39,11 @@
            SELECT RPI ASSIGN TO "M607GRG.TXT".
        DATA DIVISION.
        FILE SECTION.
-<<     FD  RPI REPORT IS RPT.
+<<     FD  RPI REPORTS ARE RPU RPT.
+       REPORT SECTION.
+       RD  RPU.
+       01  DE-U TYPE DE LINE PLUS 1.
+           02  COLUMN 1 PIC X VALUE "U".
        PROCEDURE DIVISION.
        B-P.
            EXIT PROGRAM.

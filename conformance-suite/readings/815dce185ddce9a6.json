@@ -6,7 +6,8 @@
   {"id": "first-value", "text": "only the first redefinition may contain VALUE clauses", "observable": "yes", "restricts": "yes"},
   {"id": "mcs", "text": "The MCS always references the record according to the data description defined in general rule 24", "observable": "yes", "restricts": "no"},
   {"id": "length-later", "text": "a later record description entry whose length is not 33 is refused though the first complies", "observable": "yes", "restricts": "yes"},
-  {"id": "value-second-alone", "text": "the second redefinition alone with a VALUE clause, the first without one, is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "value-second-alone", "text": "the second redefinition alone with a VALUE clause, the first without one, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "cd-io-second-record-subordinate-value", "text": "only the first redefinition may contain VALUE clauses: a VALUE clause in an entry subordinate to the second record is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-A_1_2_2-14", "test-digest": "f1aa6f331a7aa16f", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-A_1_2_2-14-2", "test-digest": "1b5209939dba7b38", "shows": ["first-value"], "how": "read", "reader": "opus"},
@@ -18,5 +19,6 @@
   {"test": "cd-io-record-long", "test-digest": "9eb2c4e5916def02", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "cd-io-second-record-alone-has-value", "test-digest": "dc4f9b9bf98a90db", "shows": ["value-second-alone"], "how": "read", "reader": "opus"},
   {"test": "cd-io-second-record-long", "test-digest": "6f8e0fb68b0c397d", "shows": ["length-later"], "how": "read", "reader": "opus"},
+  {"test": "cd-io-second-record-subordinate-value", "test-digest": "bee64c831ba636b2", "shows": ["first-value", "cd-io-second-record-subordinate-value"], "how": "read", "reader": "opus"},
   {"test": "cd-mcs-uses-the-positions-of-the-general-rules", "test-digest": "7824a8e4148352a4", "shows": ["mcs"], "how": "read", "reader": "opus"},
   {"test": "cd-record-area-redefinition", "test-digest": "5910ef8db264219b", "shows": ["redefinition"], "how": "read", "reader": "opus"}]}

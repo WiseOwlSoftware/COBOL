@@ -1,12 +1,14 @@
 {"rule-digest": "c25d673add6203ad",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "declarative", "text": "the LAST phrase in a declarative procedure is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the LAST phrase outside a declarative procedure is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "declarative", "text": "the LAST phrase in a declarative procedure is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "exit-raising-last-after-declaratives", "text": "the LAST phrase outside a declarative procedure, in a source element that has declaratives, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "exit-raising-last-after-end-declaratives", "test-digest": "805865b681c79f40", "shows": ["rule", "exit-raising-last-after-declaratives"], "how": "read", "reader": "opus"},
   {"test": "g2-exit-raising-last-function-outside-decl", "test-digest": "6eb3f3ab1b3c6bd5", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g2-exit-raising-last-method-outside-decl", "test-digest": "69bc861a63bd9303", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g2-exit-raising-last-program-outside-decl", "test-digest": "16c2b1a5fc6a0bbc", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g2-goback-raise-resume-formats", "test-digest": "53f5f985cb90803f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2_exit_raising_last_in_declarative", "test-digest": "b0f684ba83762090", "shows": ["declarative"], "how": "read", "reader": "opus"},
-  {"test": "pb410-goback-raising-last-out-of-place", "test-digest": "b3cb3a9f56161e4c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb410-goback-raising-last-out-of-place", "test-digest": "b3cb3a9f56161e4c", "shows": ["rule", "exit-raising-last-after-declaratives"], "how": "read", "reader": "opus"},
   {"test": "strong14-goback-last-legal", "test-digest": "879ae018acff5ccd", "shows": ["declarative"], "how": "read", "reader": "opus"}]}

@@ -3,7 +3,9 @@
   {"id": "length", "text": "an elementary data item of a length the same as the number of digits in the integer", "observable": "yes", "restricts": "no"},
   {"id": "class", "text": "of the same class and usage as the comparand", "observable": "yes", "restricts": "no"},
   {"id": "move", "text": "according to the rules of the MOVE statement", "observable": "yes", "restricts": "no"},
-  {"id": "then", "text": "Comparison then proceeds by the rules for comparison of two operands of the class of the comparand", "observable": "yes", "restricts": "no"}],
+  {"id": "then", "text": "Comparison then proceeds by the rules for comparison of two operands of the class of the comparand", "observable": "yes", "restricts": "no"},
+  {"id": "integer-longer-than-comparand", "text": "the length is that of the integer, not of the comparand: an integer with more digits than its comparand has characters keeps all its digits", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_8_4_1_1_4-p2", "test-digest": "7ab27fe603cff444", "shows": ["length", "then"], "how": "read", "reader": "opus"},
+  {"test": "integer_with_more_digits_than_its_comparand", "test-digest": "289b472c7281a816", "shows": ["length", "integer-longer-than-comparand"], "how": "read", "reader": "opus"},
   {"test": "suite14_integer_comparison_control", "test-digest": "bfba436647e837ef", "shows": ["length", "class", "move", "then"], "how": "read", "reader": "opus"}]}

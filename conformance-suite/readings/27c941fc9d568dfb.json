@@ -6,8 +6,10 @@
   {"id": "longer-literal", "text": "a longer nonnumeric literal without THROUGH and ALSO is accepted", "observable": "yes", "restricts": "no"},
   {"id": "above", "text": "a numeric literal above the number of characters in the native character set is refused", "observable": "yes", "restricts": "yes"},
   {"id": "through-second", "text": "the literal after THROUGH must be one character in length", "observable": "yes", "restricts": "yes"},
-  {"id": "before-also", "text": "the literal before an ALSO phrase must be one character in length", "observable": "yes", "restricts": "yes"}],
+  {"id": "before-also", "text": "the literal before an ALSO phrase must be one character in length", "observable": "yes", "restricts": "yes"},
+  {"id": "alphabet-later-entry-literal-85", "text": "the literals specified in the literal phrase: a faulty literal in an entry after the first of the ALPHABET clause is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "alphabet-ordinal-beyond-native-in-a-later-entry", "test-digest": "12f10a4c760b1dcd", "shows": ["above", "alphabet-later-entry-literal-85"], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-also-literal-of-two-characters", "test-digest": "61298faec1f9c5d2", "shows": ["one-character"], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-also-literal-of-two-characters-control", "test-digest": "51883eb532d166d8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-duplicate-character-control", "test-digest": "d23d351e78a9b1c6", "shows": ["longer-literal"], "how": "read", "reader": "opus"},

@@ -3,7 +3,8 @@
   {"id": "leftmost", "text": "a string of P in the leftmost digit positions is accepted", "observable": "yes", "restricts": "no"},
   {"id": "rightmost", "text": "a string of P in the rightmost digit positions is accepted", "observable": "yes", "restricts": "no"},
   {"id": "middle", "text": "a P between digit positions is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "two-strings", "text": "two strings of P, one at each end, are refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "two-strings", "text": "two strings of P, one at each end, are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "p-digits-before-trailing-sign", "text": "P in the rightmost digit positions while a symbol that is no digit position follows it (99PP-), or in the leftmost ones while such a symbol precedes it (-PP99), is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-13_18_40_2-13", "test-digest": "78d39fbbeda52e2e", "shows": ["two-strings"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_40_2-13-control", "test-digest": "80aa205ea3a42b32", "shows": ["leftmost", "rightmost"], "how": "read", "reader": "opus"},
@@ -12,4 +13,5 @@
   {"test": "g2002-pic-cd-p-scaling-legal-forms-ws", "test-digest": "6708332931e8d710", "shows": ["leftmost", "rightmost"], "how": "read", "reader": "opus"},
   {"test": "pb3221_picture_p_beside_extended_float_2023", "test-digest": "71515c6d838c3d97", "shows": ["rightmost"], "how": "read", "reader": "opus"},
   {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["leftmost", "rightmost"], "how": "read", "reader": "opus"},
-  {"test": "picture_order_of_precedence_sample", "test-digest": "a725d26b1b031cc7", "shows": ["leftmost", "rightmost"], "how": "read", "reader": "opus"}]}
+  {"test": "picture_order_of_precedence_sample", "test-digest": "a725d26b1b031cc7", "shows": ["leftmost", "rightmost"], "how": "read", "reader": "opus"},
+  {"test": "picture_p_beside_an_editing_sign", "test-digest": "9519d6b4ccc03085", "shows": ["leftmost", "rightmost", "p-digits-before-trailing-sign"], "how": "read", "reader": "opus"}]}

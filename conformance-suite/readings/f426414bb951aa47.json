@@ -4,7 +4,9 @@
   {"id": "above", "text": "a) TO above the expected capacity: the initial capacity is unchanged", "observable": "yes", "restricts": "no"},
   {"id": "below", "text": "a) TO below the minimum capacity: the initial capacity is unchanged", "observable": "yes", "restricts": "no"},
   {"id": "no-to", "text": "b) no TO phrase: the expected capacity", "observable": "yes", "restricts": "no"},
-  {"id": "several", "text": "more than one VALUE clause: the maximum of the values calculated", "observable": "yes", "restricts": "no"}],
+  {"id": "several", "text": "more than one VALUE clause: the maximum of the values calculated", "observable": "yes", "restricts": "no"},
+  {"id": "capacity-from-the-corresponding-subscript", "text": "a) \"the corresponding subscript-2\": of a TO phrase with more than one subscript, the one of the dynamic dimension gives the capacity", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-13_18_63_3-16", "test-digest": "3f151f98b3285af1", "shows": ["to", "below", "no-to", "several"], "how": "read", "reader": "opus"},
-  {"test": "pb7991_table_value_above_expected_capacity", "test-digest": "09995559f5b73580", "shows": ["to", "above"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7991_table_value_above_expected_capacity", "test-digest": "09995559f5b73580", "shows": ["to", "above"], "how": "read", "reader": "opus"},
+  {"test": "table_value_capacity_from_its_own_subscript", "test-digest": "15e659ac8cfe1527", "shows": ["to", "capacity-from-the-corresponding-subscript"], "how": "read", "reader": "opus"}]}

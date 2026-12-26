@@ -256,7 +256,7 @@ SIZE ERROR
 ## Proven by
 
 <!-- generated:proven-by -->
-51 conformance-suite test(s) name a rule of this entry in their header:
+52 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.3-Implicit-scope-termination/pb3830_phrase_association`
 - `conformance-suite/cases/14.7.5-SIZE-ERROR-phrase-and-size-error/suite14_size_error_negative_result`
@@ -290,6 +290,7 @@ SIZE ERROR
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/corresponding-group-and-numeric-item-of-one-name-85`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/corresponding-ignores-index-items-85`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/corresponding-index-item-in-the-receiver-alone-85`
+- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/e85-corresponding-qualifiers-of-two-levels`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/g85_bf04_05`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/g85_bf14_02`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/g85_bf15_03`

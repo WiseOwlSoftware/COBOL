@@ -4,9 +4,11 @@
   {"id": "cycle", "text": "The CYCLE phrase shall not be specified within an exception-checking PERFORM statement", "observable": "yes", "restricts": "yes"},
   {"id": "cycle-in-inline", "text": "CYCLE within an exception-checking PERFORM statement that stands in an inline PERFORM statement is refused", "observable": "yes", "restricts": "yes"},
   {"id": "inline", "text": "EXIT PERFORM in an inline PERFORM statement is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "exception-checking", "text": "EXIT PERFORM in an exception-checking PERFORM statement is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "exception-checking", "text": "EXIT PERFORM in an exception-checking PERFORM statement is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "exit-perform-cycle-in-when-phrase", "text": "CYCLE in a WHEN phrase of an exception-checking PERFORM statement is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_14_3-8", "test-digest": "7212458b743fe940", "shows": ["inline"], "how": "read", "reader": "opus"},
+  {"test": "exit-perform-cycle-in-a-when-phrase", "test-digest": "87e4cdf0eccd9b9e", "shows": ["cycle", "exit-perform-cycle-in-when-phrase"], "how": "read", "reader": "opus"},
   {"test": "exit-perform-cycle-in-f3-within-inline", "test-digest": "e75af376a9df6367", "shows": ["cycle", "cycle-in-inline"], "how": "read", "reader": "opus"},
   {"test": "exit-perform-cycle-in-f3-within-inline-ok", "test-digest": "a194cba176d9f391", "shows": ["exception-checking"], "how": "read", "reader": "opus"},
   {"test": "pb1154-exit-perform-cycle-in-f3", "test-digest": "91a9e22111de3c7e", "shows": ["cycle"], "how": "read", "reader": "opus"},

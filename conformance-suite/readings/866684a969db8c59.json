@@ -1,7 +1,10 @@
 {"rule-digest": "866684a969db8c59",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "accepted", "text": "a format 2 OCCURS clause in a record without the CONSTANT RECORD clause is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted", "text": "a format 2 OCCURS clause in a record without the CONSTANT RECORD clause is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "occurs-depending-deeper-in-constant-record", "text": "\"any data item subordinate\": a format 2 OCCURS clause in an item below a group of the constant record is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13d-occurs-depending-in-constant-record", "test-digest": "e9f38409af7ca702", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-deeper-in-constant-record", "test-digest": "8e6ae37c078977f6", "shows": ["rule", "occurs-depending-deeper-in-constant-record"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-in-a-group-of-a-constant-record", "test-digest": "e7d7b4fcb3b00525", "shows": ["rule", "occurs-depending-deeper-in-constant-record"], "how": "read", "reader": "opus"},
   {"test": "occurs-depending-table-rules-kept", "test-digest": "f9d0cf1ed4c617ed", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

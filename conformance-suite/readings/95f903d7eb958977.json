@@ -5,6 +5,5 @@
  "pairs": [
   {"test": "g85_bf18_02-last-use-85", "test-digest": "abce14c47f15f202", "shows": ["status"], "how": "read", "reader": "opus"},
   {"test": "g85_bf18_09-use2-85", "test-digest": "3c7b5d374f0cd352", "shows": ["report-file-successful-close-status"], "how": "read", "reader": "opus"},
-  {"test": "pb5847_cancel_implicit_close_status-use-85", "test-digest": "86aef2cd36a12610", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5847_initial_exit_implicit_close_status-use-85", "test-digest": "eb92cd67e4071820", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb6888-report-close-forms-85", "test-digest": "89d541fdd8a4011b", "shows": ["status"], "how": "read", "reader": "opus"}]}

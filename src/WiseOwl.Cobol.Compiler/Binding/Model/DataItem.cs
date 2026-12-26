@@ -403,6 +403,13 @@ public sealed class DataItem
     /// <see cref="Written"/> entry in this compilation.</summary>
     public bool IsImportedExternal { get; init; }
 
+    /// <summary>Whether this is the record of an FD with no record description entry (ISO §2023:14.9.30.4 GR6: "as though there were
+    /// one record description entry describing an alphanumeric group item"), which <c>FileControlBinder.MaterializeImpliedRecord</c>
+    /// builds. It is real storage in <see cref="FileModel.Records"/> and no entry the program wrote: a syntax rule about the
+    /// record description entries of a file asks <see cref="FileModel.WrittenRecords"/>, and a rule about the type of a
+    /// sending record does not reach it (<c>MoveTable16.Validity</c>, §2023:14.9.30.3 SR2).</summary>
+    public bool IsImpliedRecord { get; init; }
+
     /// <summary>The value of the EXTERNAL clause's <c>AS literal-1</c>, when the entry writes one; null when it
     /// does not. ISO §2023:13.18.22.4 GR5: <i>"Literal-1, if specified, is the name of the file
     /// connector or record that is externalized to the operating environment. If literal-1 is not specified,

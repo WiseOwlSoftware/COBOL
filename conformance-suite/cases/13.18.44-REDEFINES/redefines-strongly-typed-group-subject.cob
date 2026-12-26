@@ -10,7 +10,14 @@
       *> specified for a data item of class object, message-tag, or
       *> pointer or a strongly-typed group item."
       *> H is a strongly-typed group item and the subject of an entry
-      *> with a REDEFINES clause.
+      *> with a REDEFINES clause. No program breaks this rule alone: a
+      *> group item is strongly typed by a TYPE clause of its own,
+      *> which is not specified with a REDEFINES clause either
+      *> (§2023:13.16.3 SR14, §2014:13.16.2 SR14, §2002:13.14.2 SR13),
+      *> or because it "is subordinate to a group item described with
+      *> the TYPE clause that references a type declaration specifying
+      *> the STRONG phrase" (§2023:8.5.3.1), and then data-name-2 is so
+      *> too, which SR14 forbids. Fails if the entry is accepted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C5N002.
        DATA DIVISION.

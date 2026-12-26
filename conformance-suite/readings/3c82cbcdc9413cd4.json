@@ -5,5 +5,4 @@
   {"id": "max", "text": "MAX of alphabetic arguments is type alphanumeric", "observable": "yes", "restricts": "no"},
   {"id": "min", "text": "MIN of alphabetic arguments is type alphanumeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_5-T22_77", "test-digest": "a6be37ab5f95d5ed", "shows": ["alnum"], "how": "read", "reader": "opus"},
   {"test": "lower_max_min_type_by_argument_class", "test-digest": "381aeaca4055d91c", "shows": ["lower-case", "max", "min"], "how": "read", "reader": "opus"}]}

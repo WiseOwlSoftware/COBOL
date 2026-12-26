@@ -2,7 +2,9 @@
  "parts": [
   {"id": "name", "text": "items correspond by the same data-name", "observable": "yes", "restricts": "no"},
   {"id": "qualifiers", "text": "and the same qualifiers up to D1 and D2", "observable": "yes", "restricts": "no"},
-  {"id": "filler", "text": "items not designated FILLER only", "observable": "yes", "restricts": "no"}],
+  {"id": "filler", "text": "items not designated FILLER only", "observable": "yes", "restricts": "no"},
+  {"id": "corresponding-outer-qualifier-differs", "text": "the same qualifiers up to, but not including, D1 and D2: of two qualifiers the nearest is the same and the outer one differs, so the items do not correspond", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb229_corresponding_filler_group_rule4", "test-digest": "5da5b2fc9abf1579", "shows": ["name", "filler"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_corresponding_qualifiers_and_no_name", "test-digest": "4696f6c7b605294c", "shows": ["name", "qualifiers", "filler"], "how": "read", "reader": "sonnet"}]}
+  {"test": "e85-corresponding-qualifiers-of-two-levels", "test-digest": "dd8772b6c04704eb", "shows": ["qualifiers", "corresponding-outer-qualifier-differs"], "how": "read", "reader": "opus"},
+  {"test": "pb229_corresponding_filler_group_rule4", "test-digest": "5da5b2fc9abf1579", "shows": ["name", "filler"], "how": "read", "reader": "opus"},
+  {"test": "suite14_corresponding_qualifiers_and_no_name", "test-digest": "4696f6c7b605294c", "shows": ["name", "qualifiers", "filler"], "how": "read", "reader": "opus"}]}

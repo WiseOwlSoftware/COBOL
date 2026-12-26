@@ -2,7 +2,9 @@
  "parts": [
   {"id": "file-name-1", "text": "file-name-1 not specified in a FILE-CONTROL paragraph is refused", "observable": "yes", "restricts": "yes"},
   {"id": "file-name-2", "text": "file-name-2 not specified in a FILE-CONTROL paragraph is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "other-element", "text": "a file specified in the FILE-CONTROL paragraph of another source element, the containing program, is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-element", "text": "a file specified in the FILE-CONTROL paragraph of another source element, the containing program, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "record-area-file-not-in-file-control", "text": "a file-name of a record-area format SAME clause that is not specified in the FILE-CONTROL paragraph is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-area-file-not-in-file-control", "text": "a file-name of a sort-merge-area format SAME clause that is not specified in the FILE-CONTROL paragraph is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-12_4_6_4_3-2", "test-digest": "73a242ecce73e517", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1087-same-file-not-in-file-control", "test-digest": "6aae745d5f5566b0", "shows": ["file-name-2"], "how": "read", "reader": "opus"},
@@ -11,4 +13,6 @@
   {"test": "same-area-global-file-of-the-container", "test-digest": "e90984b27d611665", "shows": ["other-element"], "how": "read", "reader": "opus"},
   {"test": "same-area-global-file-of-the-container-control", "test-digest": "61902dfef36b91fe", "shows": [], "how": "read", "reader": "opus"},
   {"test": "same-file-name-1-not-in-file-control", "test-digest": "7d6872dbe1dc6d40", "shows": ["file-name-1"], "how": "read", "reader": "opus"},
-  {"test": "same-file-name-1-not-in-file-control-control", "test-digest": "e8b27c21d3e338c1", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "same-file-name-1-not-in-file-control-control", "test-digest": "e8b27c21d3e338c1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "same-record-area-file-not-in-file-control", "test-digest": "88db9c21f3ca9a70", "shows": ["file-name-2", "record-area-file-not-in-file-control"], "how": "read", "reader": "opus"},
+  {"test": "same-sort-area-file-not-in-file-control", "test-digest": "9c591808168a4f79", "shows": ["file-name-2", "sort-area-file-not-in-file-control"], "how": "read", "reader": "opus"}]}

@@ -1,10 +1,12 @@
 {"rule-digest": "47c16f0eeff1fa18",
  "parts": [
   {"id": "alphanumeric", "text": "an alphanumeric function may be reference-modified", "observable": "yes", "restricts": "no"},
-  {"id": "numeric-refused", "text": "a numeric or integer function may not, in a line that breaks no rule on its place as an operand", "observable": "yes", "restricts": "yes"}],
+  {"id": "numeric-refused", "text": "a numeric or integer function may not, in a line that breaks no rule on its place as an operand", "observable": "yes", "restricts": "yes"},
+  {"id": "refmod-of-max-numeric-arguments", "text": "\"and its arguments, if any\": a function whose type depends on its arguments (MAX) is refused with numeric arguments", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb7028_reference_modifier_forms_85", "test-digest": "241249804fb317a2", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "reference-modifier-on-a-numeric-function", "test-digest": "050402d542612287", "shows": [], "how": "read", "reader": "opus"},
   {"test": "reference-modifier-on-a-numeric-function-control", "test-digest": "7bce41d235385df9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "reference-modifier-on-a-numeric-function-that-is-moved", "test-digest": "b8d2dfad7abb3989", "shows": ["numeric-refused"], "how": "read", "reader": "opus"},
-  {"test": "reference-modifier-on-a-numeric-function-that-is-moved-control", "test-digest": "89023ac321f61ea3", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}
+  {"test": "reference-modifier-on-a-numeric-function-that-is-moved-control", "test-digest": "89023ac321f61ea3", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "reference-modifier-on-max-of-numeric-arguments", "test-digest": "82ba7a94118dcf5c", "shows": ["refmod-of-max-numeric-arguments"], "how": "read", "reader": "opus"}]}

@@ -7,6 +7,7 @@
   {"id": "number-arguments-function-reference", "text": "the number of arguments of a function reference", "observable": "yes", "restricts": "yes"},
   {"id": "optional-several", "text": "two trailing OPTIONAL formal parameters are both omitted from the list of arguments", "observable": "yes", "restricts": "no"},
   {"id": "invoke", "text": "the number of arguments of an INVOKE statement", "observable": "yes", "restricts": "yes"},
+  {"id": "required-argument-left-out-before-optional", "text": "the arguments left out are a trailing formal parameter with the OPTIONAL phrase and, before it, one without the phrase", "observable": "yes", "restricts": "yes"},
   {"id": "invoke-trailing-optional-left-out", "text": "a trailing formal parameter with the OPTIONAL phrase omitted from the list of arguments of an INVOKE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_7_1-p1", "test-digest": "921a9247e2c580ee", "shows": ["optional"], "how": "read", "reader": "opus"},
@@ -17,6 +18,7 @@
   {"test": "argument-count-none-for-a-formal", "test-digest": "557e7af1cbf49541", "shows": ["fewer"], "how": "read", "reader": "opus"},
   {"test": "argument-count-optional-formal-not-trailing", "test-digest": "6bbf101c91f1172e", "shows": ["fewer", "optional-not-trailing"], "how": "read", "reader": "opus"},
   {"test": "argument-count-optional-formal-not-trailing-ok", "test-digest": "7e34b7aee322ba25", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "argument-left-out-before-an-optional-formal", "test-digest": "e398a495b3da4db1", "shows": ["fewer", "required-argument-left-out-before-optional"], "how": "read", "reader": "opus"},
   {"test": "argument-left-out-optional-not-trailing", "test-digest": "ed0f906d7afe7ea6", "shows": ["fewer", "optional-not-trailing"], "how": "read", "reader": "opus"},
   {"test": "argument_for_each_formal_optional_not_trailing", "test-digest": "0da1ca7b433206ef", "shows": [], "how": "read", "reader": "opus"},
   {"test": "invoke-argument-count-more-than-formals", "test-digest": "b463b269bd265ac0", "shows": ["invoke"], "how": "read", "reader": "opus"},

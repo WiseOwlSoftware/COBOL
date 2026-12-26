@@ -5,4 +5,5 @@
  "pairs": [
   {"test": "locale_defaults_and_switches", "test-digest": "30a5a28bd452938b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "set_locale_to_another_locale", "test-digest": "ce873171d6cba22f", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "set_locale_user_default_and_category", "test-digest": "59b8427582dd7740", "shows": ["second-operand-identifier-10-saved"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "set_locale_user_default_and_category", "test-digest": "59b8427582dd7740", "shows": ["second-operand-identifier-10-saved"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set_locale_user_default_to_a_saved_locale", "test-digest": "d364ef8ecf600aeb", "shows": ["rule", "second-operand-identifier-10-saved"], "how": "read", "reader": "opus"}]}

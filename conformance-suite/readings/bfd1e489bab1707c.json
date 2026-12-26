@@ -1,7 +1,9 @@
 {"rule-digest": "bfd1e489bab1707c",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "depending-phrase-record-without-constant", "text": "the DEPENDING phrase in a record without the CONSTANT RECORD clause is accepted beside the rule", "observable": "yes", "restricts": "no"}],
+  {"id": "depending-phrase-record-without-constant", "text": "the DEPENDING phrase in a record without the CONSTANT RECORD clause is accepted beside the rule", "observable": "yes", "restricts": "no"},
+  {"id": "occurs-depending-deeper-in-constant-record", "text": "\"any data item subordinate\": the DEPENDING phrase in an item below a group of the constant record is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13d-occurs-depending-in-constant-record", "test-digest": "e9f38409af7ca702", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-in-a-group-of-a-constant-record", "test-digest": "e7d7b4fcb3b00525", "shows": ["rule", "occurs-depending-deeper-in-constant-record"], "how": "read", "reader": "opus"},
   {"test": "occurs-depending-table-rules-kept", "test-digest": "f9d0cf1ed4c617ed", "shows": ["depending-phrase-record-without-constant"], "how": "read", "reader": "opus"}]}

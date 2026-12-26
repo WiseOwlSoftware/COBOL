@@ -2,7 +2,8 @@
  "parts": [
   {"id": "farthest", "text": "the value farthest from zero", "observable": "yes", "restricts": "no"},
   {"id": "range", "text": "within the arithmetic range (IN-ARITHMETIC-RANGE)", "observable": "yes", "restricts": "no"},
-  {"id": "sign", "text": "positive, or as the SIGN phrase says", "observable": "yes", "restricts": "no"}],
+  {"id": "sign", "text": "positive, or as the SIGN phrase says", "observable": "yes", "restricts": "no"},
+  {"id": "farthest-is-limit-of-arithmetic", "text": "b) where the limit of the arithmetic is closer to zero than that of the item, the content is the value farthest from zero that the mode of arithmetic permits, not merely some value within it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_39_4-32", "test-digest": "e2334381b55cca44", "shows": ["farthest", "sign"], "how": "read", "reader": "opus"},
   {"test": "pb452-set-content-numeric-edited", "test-digest": "7bde00b24b696e6d", "shows": [], "how": "read", "reader": "opus"},
@@ -10,4 +11,5 @@
   {"test": "pb452-set-content-sign-required-control", "test-digest": "6af22d26e57715ad", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7723_set_content_sign_control", "test-digest": "d3a2c4d7905c4df5", "shows": ["farthest", "sign"], "how": "read", "reader": "opus"},
   {"test": "set_content_in_arithmetic_range", "test-digest": "1b6626516e29d81d", "shows": ["farthest", "sign"], "how": "read", "reader": "opus"},
+  {"test": "set_content_is_the_limit_of_the_arithmetic", "test-digest": "f27d9fff46fc88a8", "shows": ["range", "farthest-is-limit-of-arithmetic"], "how": "read", "reader": "opus"},
   {"test": "set_content_limited_by_the_arithmetic", "test-digest": "3faa340a690e84c0", "shows": ["range"], "how": "read", "reader": "opus"}]}

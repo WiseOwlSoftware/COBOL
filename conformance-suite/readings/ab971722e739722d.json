@@ -10,12 +10,14 @@
   {"id": "one-nat", "text": "two national characters at execution set EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"},
   {"id": "written", "text": "a longer argument-2 written in the source is refused", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"},
   {"id": "later-argument-2", "text": "the first argument-2 is of the class of argument-1 and a later one is not: refused", "observable": "yes", "restricts": "yes"},
-  {"id": "zero-length", "text": "an argument-2 of no character at execution sets EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"}],
+  {"id": "zero-length", "text": "an argument-2 of no character at execution sets EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"},
+  {"id": "trim-alphabetic-with-national-argument-2", "text": "argument-1 of class alphabetic with a national argument-2 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "argument_classes_of_character_functions", "test-digest": "c56719ff5580a9f5", "shows": ["alph1", "alph2", "alnum", "nat", "one"], "how": "read", "reader": "opus"},
   {"test": "one_class_of_the_arguments_of_trim_and_substitute", "test-digest": "bcf0b4fd08287f86", "shows": ["alnum", "nat"], "how": "read", "reader": "opus"},
   {"test": "pb249-trim-arg2-class", "test-digest": "759e47f9da713aab", "shows": ["later-argument-2"], "how": "read", "reader": "opus"},
   {"test": "pb249-trim-arg2-class-control", "test-digest": "2336142449aa6938", "shows": ["alnum"], "how": "read", "reader": "opus"},
   {"test": "trim-alphanumeric-character-of-national-item", "test-digest": "3e7a47267c88aed7", "shows": ["refuse-alnum"], "how": "read", "reader": "opus"},
+  {"test": "trim-national-character-of-alphabetic-item", "test-digest": "ef19fd503880735f", "shows": ["trim-alphabetic-with-national-argument-2"], "how": "read", "reader": "opus"},
   {"test": "trim-national-character-of-alphanumeric-item", "test-digest": "4671695444df1de2", "shows": ["refuse-nat"], "how": "read", "reader": "opus"},
   {"test": "trim_of_one_character_at_run_time", "test-digest": "03a209ad17b9860b", "shows": ["alnum", "nat", "one", "one-nat", "zero-length"], "how": "read", "reader": "opus"}]}

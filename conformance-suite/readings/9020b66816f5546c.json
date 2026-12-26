@@ -30,5 +30,4 @@
   {"test": "suite14_variable_length_group_moves_control", "test-digest": "198e16786588f03b", "shows": ["compatible-move", "both"], "how": "read", "reader": "opus"},
   {"test": "variable-length-group-as-the-right-operand-of-a-relation", "test-digest": "f8db9c20070dac62", "shows": ["comparison", "comparison-right"], "how": "read", "reader": "opus"},
   {"test": "variable_length_group_in_write_from_and_read_into", "test-digest": "78addb08a1c40b7c", "shows": ["one", "compatible-move-implicit"], "how": "read", "reader": "opus"},
-  {"test": "variable_length_group_relation", "test-digest": "c77e3cdca7f592ce", "shows": ["compatible-comparison", "both", "one"], "how": "read", "reader": "opus"},
   {"test": "variable_length_group_to_a_shorter_group", "test-digest": "4687303a507b9a0b", "shows": ["compatible-move", "one"], "how": "read", "reader": "opus"}]}

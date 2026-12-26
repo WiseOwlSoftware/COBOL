@@ -2,9 +2,13 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "later-control", "text": "any control data item: a later one of the CONTROL clause that is altered is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "accepted-altering-item-control-data", "text": "accepted: altering an item that is no control data item", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted-altering-item-control-data", "text": "accepted: altering an item that is no control data item", "observable": "yes", "restricts": "no"},
+  {"id": "control-item-altered-not-by-move", "text": "the procedure alters the value of a control data item by a statement other than MOVE", "observable": "yes", "restricts": "yes"},
+  {"id": "control-item-of-another-report", "text": "any control data item: the procedure of a group of one report alters the control data item of another report", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_45_2-11", "test-digest": "55f8d054689b0ed4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "before-reporting-adds-to-control", "test-digest": "217775f07621a37d", "shows": ["rule", "control-item-altered-not-by-move"], "how": "read", "reader": "opus"},
+  {"test": "before-reporting-alters-other-control-85", "test-digest": "53593c4fce7232e5", "shows": ["rule", "control-item-of-another-report"], "how": "read", "reader": "opus"},
   {"test": "pb363-control-item-altered", "test-digest": "878b5f87e0998053", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb5808-control-item-redefines-altered", "test-digest": "62192e9a515651ab", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "use-before-reporting-85-alters-control-item", "test-digest": "437cbd8066482a2f", "shows": ["rule"], "how": "read", "reader": "opus"},

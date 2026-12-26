@@ -244,7 +244,7 @@ its page footing and starts a new page with its page heading. TERMINATE prints t
 ## Proven by
 
 <!-- generated:proven-by -->
-71 conformance-suite test(s) name a rule of this entry in their header:
+72 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-heading-region-legal`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-paged-legal`
@@ -294,6 +294,7 @@ its page footing and starts a new page with its page heading. TERMINATE prints t
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/c13r-page-limit-over-999-flagged`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/control_footing_on_the_footing_line_85`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/g85_bf37_01`
+- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/heading-omitted-places-the-page-heading-85`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/pb5981-report-heading-past-first-detail-85`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/pb5981_report_heading_lower_limit_first_detail_85`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/pb7034_page_clause_forms_and_single_page_85`

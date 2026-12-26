@@ -7,8 +7,10 @@
   {"id": "function-level-3", "text": "EXIT FUNCTION: a name that is not of level 3 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "function-ec-user", "text": "EXIT FUNCTION: an EC-USER name that the header does not list is refused", "observable": "yes", "restricts": "yes"},
   {"id": "level-3-accepted", "text": "level-3 accepted", "observable": "yes", "restricts": "no"},
-  {"id": "header-accepted", "text": "in header accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "header-accepted", "text": "in header accepted", "observable": "yes", "restricts": "no"},
+  {"id": "exit-raising-ecuser-other-listed", "text": "an EC-USER name is refused when the RAISING phrase of the header specifies only another EC-USER name", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "exit-raising-ecuser-other-name-listed", "test-digest": "00d5a05ed27c7074", "shows": ["ec-user", "exit-raising-ecuser-other-listed"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-level1-name", "test-digest": "a8ff6c5805a5661c", "shows": ["level-3"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-level1-name-ok", "test-digest": "25a3fb79c4265d5b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2exi04_exit_raising_each_format", "test-digest": "cb7beae0df77e52c", "shows": ["level-3-accepted", "header-accepted"], "how": "read", "reader": "opus"},

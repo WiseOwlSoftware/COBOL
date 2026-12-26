@@ -4,7 +4,8 @@
   {"id": "when", "text": "several report-names in a WHEN phrase of an exception checking PERFORM are refused", "observable": "yes", "restricts": "yes"},
   {"id": "finally", "text": "several report-names in the FINALLY phrase of an exception checking PERFORM are refused", "observable": "yes", "restricts": "yes"},
   {"id": "one-name", "text": "one report-name in an exception checking PERFORM is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "outside", "text": "several report-names outside an exception checking PERFORM are accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "outside", "text": "several report-names outside an exception checking PERFORM are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "terminate-multi-in-plain-perform", "text": "several report-names in a PERFORM statement that is not exception checking are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_46_4-4", "test-digest": "53a4e0c5de9c9ca6", "shows": ["outside"], "how": "read", "reader": "opus"},
   {"test": "l1c33-terminate-multi-in-exc-perform", "test-digest": "35cffb1bd7b773b9", "shows": ["rule"], "how": "read", "reader": "opus"},
@@ -12,4 +13,5 @@
   {"test": "sr-14_9_46_3-3-terminate-multi-in-when-and-finally", "test-digest": "da345bf32278351c", "shows": ["finally"], "how": "read", "reader": "opus"},
   {"test": "terminate-exc-perform-refusal-control", "test-digest": "f0d9881f75f819bf", "shows": ["one-name"], "how": "read", "reader": "opus"},
   {"test": "terminate-multi-in-when", "test-digest": "87f45acd8b9686c7", "shows": ["when"], "how": "read", "reader": "opus"},
-  {"test": "terminate-multi-in-when-and-finally-control", "test-digest": "111dd31308744d66", "shows": ["one-name"], "how": "read", "reader": "opus"}]}
+  {"test": "terminate-multi-in-when-and-finally-control", "test-digest": "111dd31308744d66", "shows": ["one-name"], "how": "read", "reader": "opus"},
+  {"test": "terminate_of_two_reports_in_an_inline_perform", "test-digest": "68c8172e88a16f07", "shows": ["outside", "terminate-multi-in-plain-perform"], "how": "read", "reader": "opus"}]}

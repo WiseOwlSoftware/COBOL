@@ -2,7 +2,9 @@
  "parts": [
   {"id": "fewer", "text": "a record with fewer character positions than the record area: the area to the right is undefined, the READ is successful with 04", "observable": "yes", "restricts": "no"},
   {"id": "more", "text": "a record with more character positions than the record area: truncated on the right, the READ is successful with 04", "observable": "yes", "restricts": "no"},
-  {"id": "records-exactly-smallest-exactly-largest", "text": "records of exactly the smallest and exactly the largest record-description size are read with status 00", "observable": "yes", "restricts": "no"}],
+  {"id": "records-exactly-smallest-exactly-largest", "text": "records of exactly the smallest and exactly the largest record-description size are read with status 00", "observable": "yes", "restricts": "no"},
+  {"id": "idx-record-truncated-to-description", "text": "the record read is longer than the maximum size of the record description entries, though within the RECORD clause: truncated on the right, the READ is successful", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IX_4_5_4-18", "test-digest": "6c108978f7510e6f", "shows": ["records-exactly-smallest-exactly-largest"], "how": "read", "reader": "opus"},
+  {"test": "indexed-record-truncated-to-its-description-85", "test-digest": "2b60bf13609ec9ca", "shows": ["idx-record-truncated-to-description"], "how": "read", "reader": "opus"},
   {"test": "suite85_length_conflict_indexed", "test-digest": "d8a6644d1da07c4b", "shows": ["fewer", "more"], "how": "read", "reader": "opus"}]}

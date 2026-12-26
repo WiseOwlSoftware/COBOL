@@ -9,7 +9,9 @@
   {"id": "screen-from", "text": "no subscript in the FROM phrase of a screen entry with OCCURS", "observable": "yes", "restricts": "no"},
   {"id": "screen-to", "text": "no subscript in the TO phrase of a screen entry with OCCURS", "observable": "yes", "restricts": "no"},
   {"id": "screen-using", "text": "no subscript in the USING phrase of a screen entry with OCCURS", "observable": "yes", "restricts": "no"},
-  {"id": "sum-addend", "text": "no subscript on the addend of a SUM clause", "observable": "yes", "restricts": "no"}],
+  {"id": "sum-addend", "text": "no subscript on the addend of a SUM clause", "observable": "yes", "restricts": "no"},
+  {"id": "screen-table-element-without-occurs", "text": "f) when the subject of the screen description entry has no OCCURS clause, an unsubscripted table element in its FROM, TO or USING clause is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "sum-identifier-table-element-unsubscripted", "text": "g) an addend of the SUM clause that is identifier-1, a table element outside the report section, and no data-name addend: without its subscript it is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-13_16_36_3-5", "test-digest": "9520c42a1ee80454", "shows": ["screen-from"], "how": "read", "reader": "opus"},
   {"test": "FMT-14_9_37_2", "test-digest": "727beb9a28fcbe36", "shows": ["search", "key-occurs"], "how": "read", "reader": "opus"},
@@ -22,4 +24,5 @@
   {"test": "pb8210_select_when_subscripted", "test-digest": "e0bec209ada348f5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "redefines_names_a_table_element", "test-digest": "9187d789d015251e", "shows": ["redefines"], "how": "read", "reader": "opus"},
   {"test": "screen_to_and_using_name_table_elements", "test-digest": "8d341b3546512178", "shows": ["screen-from", "screen-to", "screen-using"], "how": "read", "reader": "opus"},
+  {"test": "sum-table-element-of-working-storage-unsubscripted", "test-digest": "86ba74e3caf57871", "shows": ["shall", "sum-identifier-table-element-unsubscripted"], "how": "read", "reader": "opus"},
   {"test": "sum_addition_times", "test-digest": "2dd9cf2119288f62", "shows": ["sum-addend"], "how": "read", "reader": "opus"}]}

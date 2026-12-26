@@ -2,12 +2,14 @@
  "parts": [
   {"id": "explicit", "text": "an explicit picture character-string with the symbol N and another usage than NATIONAL is refused", "observable": "yes", "restricts": "yes"},
   {"id": "implicit", "text": "an implicit one (PICTURE omitted, a national literal in the VALUE clause) is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "accepted-national-phrase-picture-has", "text": "accepted: the NATIONAL phrase with a picture that has N", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted-national-phrase-picture-has", "text": "accepted: the NATIONAL phrase with a picture that has N", "observable": "yes", "restricts": "no"},
+  {"id": "usage-display-picture-national-edited", "text": "\"contains the symbol 'N'\": a picture character-string that has N beside other symbols (a national-edited item) and another usage than NATIONAL is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_58_2-19", "test-digest": "876e3fd58cc659b8", "shows": ["explicit"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_60_2-20", "test-digest": "4c77fe8aebfbeb69", "shows": ["explicit"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_60_3-20", "test-digest": "4fb235eaa0167469", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-usage-pic-n-national", "test-digest": "8170a9f4be1c6961", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "usage-display-of-a-national-edited-picture", "test-digest": "f37012ed6c4e33a8", "shows": ["usage-display-picture-national-edited"], "how": "read", "reader": "opus"},
   {"test": "usage-display-of-an-implied-picture-n", "test-digest": "294a914a179bb388", "shows": ["implicit"], "how": "read", "reader": "opus"},
   {"test": "usage-display-of-an-implied-picture-n-control", "test-digest": "b2d5b2be9df1ad03", "shows": [], "how": "read", "reader": "opus"},
   {"test": "usage_national_for_picture_n", "test-digest": "109b8eda192db210", "shows": ["accepted-national-phrase-picture-has"], "how": "read", "reader": "opus"}]}

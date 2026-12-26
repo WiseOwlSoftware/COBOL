@@ -404,6 +404,10 @@ public static class ItemCategory
     public static bool IsIndexMessageTagObjectOrPointer(DataItem item) =>
         Sr4PhraseOf(item.OwnUsage) is not null || Sr4PhraseOf(item.Pic?.Usage) is not null;
 
+    /// <summary>Does <paramref name="item"/>'s description, its subordinate data items included, hold a USAGE OBJECT REFERENCE item?</summary>
+    public static bool HoldsObjectReference(DataItem item) =>
+        item.Pic?.Usage == Usage.ObjectReference || item.Children.Any(HoldsObjectReference);
+
     /// <summary>
     /// ⛔ CLASS boolean, message-tag, object or pointer (ISO §2023:8.5.2) — the set §2023:13.18.38.3 SR8 names: "The KEY phrase
     /// shall not be specified for a data item of class boolean, message-tag, object, or pointer".

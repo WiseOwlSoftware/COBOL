@@ -8,10 +8,12 @@
   {"id": "no-size", "text": "SIZE left out", "observable": "yes", "restricts": "no"},
   {"id": "no-is", "text": "IS left out", "observable": "yes", "restricts": "no"},
   {"id": "no-memory", "text": "the MEMORY SIZE clause left out", "observable": "yes", "restricts": "no"},
-  {"id": "no-entry", "text": "the whole entry left out", "observable": "yes", "restricts": "no"}],
+  {"id": "no-entry", "text": "the whole entry left out", "observable": "yes", "restricts": "no"},
+  {"id": "object-computer-phrase-without-name", "text": "the phrases stand inside the bracket that opens with computer-name: a phrase without the name is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "object-computer-memory-size-and-empty-85", "test-digest": "4f8f222c767d8d97", "shows": ["words", "characters", "modules", "no-sequence", "no-entry"], "how": "read", "reader": "opus"},
   {"test": "pb3428_memory_size_modules_85", "test-digest": "582af92f65fc7c6e", "shows": ["modules", "no-sequence"], "how": "read", "reader": "opus"},
   {"test": "pb4919_memory_without_size_85", "test-digest": "8a2268003446b4f4", "shows": ["words", "no-sequence", "no-size"], "how": "read", "reader": "opus"},
   {"test": "pb7029-computer-paragraph-forms-85", "test-digest": "07d0b5b4b8b286a4", "shows": ["words", "characters", "sequence"], "how": "read", "reader": "opus"},
+  {"test": "pb78-object-computer-clause-without-name-85", "test-digest": "05c2b809665ebf6f", "shows": ["object-computer-phrase-without-name"], "how": "read", "reader": "opus"},
   {"test": "w85_ca3_figurative_display_pcs", "test-digest": "1a577a9961b4e298", "shows": ["sequence", "no-is", "no-memory"], "how": "read", "reader": "opus"}]}

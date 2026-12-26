@@ -1,6 +1,9 @@
 {"rule-digest": "4a27a419fa8945d1",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the sign position explicitly specified: the SIGN clause is written in the entry of the item", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "the sign position implicitly specified: the SIGN clause of the group applies to the item", "observable": "yes", "restricts": "no"},
+  {"id": "sync-side-against-sign-side", "text": "any form of the SYNCHRONIZED clause: LEFT with a trailing sign and RIGHT with a leading sign", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf12_01", "test-digest": "caf4bf1c79d563b1", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "suite23_sync_sign_position", "test-digest": "146f94e84324d486", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf12_01", "test-digest": "caf4bf1c79d563b1", "shows": ["rule", "implicit"], "how": "read", "reader": "opus"},
+  {"test": "suite23_sync_sign_position", "test-digest": "146f94e84324d486", "shows": ["rule", "implicit"], "how": "read", "reader": "opus"},
+  {"test": "sync-side-against-sign-side", "test-digest": "ad45bf2c025197cc", "shows": ["rule", "sync-side-against-sign-side"], "how": "read", "reader": "opus"}]}

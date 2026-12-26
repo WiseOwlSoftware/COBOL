@@ -5,11 +5,13 @@
   {"id": "scope", "text": "usable throughout the scope, in contained programs too", "observable": "yes", "restricts": "no"},
   {"id": "external", "text": "c) the details come from the external repository", "observable": "yes", "restricts": "no"},
   {"id": "repository-ignored", "text": "differing details in the external repository are ignored", "observable": "yes", "restricts": "no"},
+  {"id": "program-literal-names-previous-definition", "text": "a) the externalized name of the prototype, given by the literal, is that of a definition earlier in the group: that program is called", "observable": "yes", "restricts": "no"},
   {"id": "program-literal-names-repository-program", "text": "c) the details are taken from the external repository for the program with the same name as the externalized name (the literal) of the prototype", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_3_8_4-10", "test-digest": "f3d3b2e7f1ff779d", "shows": ["definition"], "how": "read", "reader": "opus"},
   {"test": "pb237_program_prototype", "test-digest": "c0eed1360630ce32", "shows": ["prototype"], "how": "read", "reader": "opus"},
   {"test": "pb894_program_prototype_2002", "test-digest": "898375b2a734f86d", "shows": ["prototype"], "how": "read", "reader": "opus"},
+  {"test": "program_literal_names_a_previous_definition", "test-digest": "c76a6decea3ec53d", "shows": ["definition", "program-literal-names-previous-definition"], "how": "read", "reader": "opus"},
   {"test": "repository_details_of_a_program_ignored", "test-digest": "428a54b2277e1f79", "shows": ["definition", "prototype", "repository-ignored"], "how": "read", "reader": "opus"},
   {"test": "repository_names_in_a_contained_program", "test-digest": "5f8a58747a516d2b", "shows": ["definition", "scope"], "how": "read", "reader": "opus"},
   {"test": "repository_program_by_its_externalized_name", "test-digest": "f314520c77cc0f0d", "shows": ["program-literal-names-repository-program"], "how": "read", "reader": "opus"},
