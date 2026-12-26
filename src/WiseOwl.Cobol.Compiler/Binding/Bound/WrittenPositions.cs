@@ -52,7 +52,13 @@ internal static class WrittenPositions
 
     /// <summary>Position <paramref name="edition"/> at the operand of <paramref name="argument"/> while a rule about it is asked.</summary>
     internal static DiagnosticCursorScope On(this EditionContext edition, BoundCallArg argument) =>
-        argument.Place is { } place ? edition.On(place) : edition.On(argument.Value);
+        edition.At(argument switch
+        {
+            { Place: { } place } => CursorOf(place),
+            { Address: { } address } => CursorOf(address),
+            { ContentBool: { } boolean } => CursorOf(boolean),
+            _ => CursorOf(argument.Value),
+        });
 
     private static WrittenAt? Unplaced(DiagnosticCursor known, ParserRuleContext? written) =>
         !known.IsSet && ExpansionToken.CursorOf(written?.Start) is { IsSet: true } at ? new WrittenAt(at) : null;
