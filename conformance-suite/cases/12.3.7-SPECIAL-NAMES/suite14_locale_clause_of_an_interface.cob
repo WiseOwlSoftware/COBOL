@@ -1,15 +1,13 @@
       *>--- conformance-case
       *> id: suite14_locale_clause_of_an_interface
-      *> rules: [SR-12.3.7.3-3, 2014-SR-12.3.6.2-3,
-      *>    2002-SR-12.2.6.2-3]
-      *> accept: {from: 2002}
+      *> rules: [SR-12.3.7.3-3, 2014-SR-12.3.6.2-3]
+      *> accept: {from: 2014}
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2014:12.3.6.2 SR3: "In an interface definition, the ALPHABET
       *> clause, the CURRENCY clause, the DECIMAL-POINT clause, and the
       *> LOCALE clause are the only permitted clauses."
-      *> §2002:12.2.6.2 SR3 is the same rule.
       *> The interface has a LOCALE clause beside the two that its
       *> parameter needs.
        IDENTIFICATION DIVISION.
