@@ -451,4 +451,16 @@ public sealed class ConditionalCompilationDefineTests
         Assert.DoesNotContain(">>", text);      // the whole directive line is consumed (operand and all)
         Assert.Contains("LINE-B", text);
     }
+
+    [Theory] // The fault is the name's (§2023:8.3.2.1), so the message stands on the name, not on the compiler directive indicator.
+    [InlineData("  >>DEFINE ADD AS 5\n", "COBOL0901", 11)]
+    [InlineData(">>DEFINE AN-ADD AS 5\n>>IF ADD IS DEFINED\n>>END-IF\n", "COBOL0901", 5)]
+    [InlineData(">>DEFINE ABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJKLMN AS 5\n", "COBOL1567", 9)]
+    [InlineData(">>DEFINE EVALUATE AS 5\n", "COBOL2650", 9)]
+    [InlineData(">>IF ABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJKLMN IS DEFINED\n>>END-IF\n", "COBOL1567", 5)]
+    public void AFaultOfACompilationVariableName_StandsOnTheName(string source, string code, int column)
+    {
+        var (_, diags) = Run(source, 2023);
+        Assert.Equal(column, Assert.Single(diags.Diagnostics, d => d.Code == code).Location!.Value.Column);
+    }
 }
