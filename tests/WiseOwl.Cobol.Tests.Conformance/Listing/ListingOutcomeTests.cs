@@ -108,16 +108,21 @@ public sealed class ListingOutcomeTests : IDisposable
         Assert.Empty(result.OutputFiles);
     }
 
-    /// <summary>A listing the host refuses to write is one error; the compilation's outcome is unchanged, and the document is
-    /// still returned (DESIGN-listing.md section 4.6).</summary>
+    /// <summary>A listing the host refuses to write is one error and the compilation is OutputNotWritable, like one whose
+    /// assembly the host refuses; the command prints the error and exits 73 (the manual's command-line page). The assembly is there,
+    /// the document is still returned, and it names the outcome of the compilation it lists (DESIGN-listing.md section 4.6).</summary>
     [Fact]
-    public void ARefusedListingWrite_IsOneError_AndChangesNoOutcome()
+    public void ARefusedListingWrite_IsOneError_AndTheOutputIsNotWritable()
     {
         string source = Source();
         string missing = Path.Combine(_dir, "no-such-directory", "outcome");
         var result = Compile(new CompilerDriver.Options(source, EditionInfo.Of(85), Path.Combine(_dir, "outcome.dll"),
             Listing: new ListingRequest(OutputBase: missing)));
-        Assert.Equal(CompilerDriver.Outcome.Success, result.Status);
+        Assert.Equal(CompilerDriver.Outcome.OutputNotWritable, result.Status);
+        using var output = new StringWriter();
+        using var errors = new StringWriter();
+        Assert.Equal(73, WiseOwl.Cobol.Cli.Program.Report(result, output, errors));
+        Assert.Contains($"cannot write the listing '{missing}", errors.ToString(), StringComparison.Ordinal);
         var error = Assert.Single(result.Diagnostics.Errors());
         Assert.StartsWith($"cannot write the listing '{missing}{ListingOutput.Extension(ListingFormats.Text)}': ", error.ToString(), StringComparison.Ordinal);
         var listing = Assert.IsType<ListingDocument>(result.Listing);

@@ -32,6 +32,10 @@ compile is often the one most worth reading. A source file that does not exist h
 Each listing option other than `--listing off` asks for a listing at any edition. A value outside its range is a
 command-line error, reported before anything is compiled (exit status 1), never a COBOL diagnostic.
 
+A listing file that the file system refuses (a `BASE` in a directory that does not exist, a file another program holds) is an
+error, `cannot write the listing 'BASE.lst'` with the system's reason, and a compile that succeeded otherwise ends with exit
+status 73. The assembly and the other listing files are written all the same.
+
 ## Sections
 
 The listing is made of sections, each starting a page, in this order:
