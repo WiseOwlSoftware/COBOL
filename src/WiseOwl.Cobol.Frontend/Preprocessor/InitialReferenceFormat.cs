@@ -28,28 +28,9 @@ public enum InitialReferenceFormat
     Auto,
 }
 
-/// <summary>The one reader of the <c>--source-format</c> vocabulary (the CLI and the conformance harness's
-/// <c>*&gt; options:</c> header both call it).</summary>
-public static class InitialReferenceFormatOption
+/// <summary>What an initial reference format means to the text's readers.</summary>
+public static class InitialReferenceFormats
 {
-    /// <summary>The accepted spellings, in <see cref="InitialReferenceFormat"/> order.</summary>
-    public static readonly IReadOnlyList<string> OptionSpellings = ["fixed", "free", "auto"];
-
-    /// <summary>Parse an option value (case-insensitive). An absent value (null) is the standard default,
-    /// <see cref="InitialReferenceFormat.Fixed"/>, and returns false; so does an unrecognized one.</summary>
-    public static bool TryParse(string? value, out InitialReferenceFormat format)
-    {
-        format = InitialReferenceFormat.Fixed;
-        if (value is null) return false;
-        for (int i = 0; i < OptionSpellings.Count; i++)
-            if (OptionSpellings[i].Equals(value, StringComparison.OrdinalIgnoreCase))   // not a COBOL word: a command-line option value
-            {
-                format = (InitialReferenceFormat)i;
-                return true;
-            }
-        return false;
-    }
-
     /// <summary>The initial format as the §2023:6.5 walker takes it: fixed?, or null to detect it.</summary>
     public static bool? InitialFixed(this InitialReferenceFormat format) => format switch
     {

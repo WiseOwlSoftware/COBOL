@@ -3,7 +3,6 @@
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -212,7 +211,7 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
         {
             if (typeInitializer is not null) classMembers.Add(typeInitializer);
             foreach (var member in headerMembers) classMembers.Add(member);
-            var fields = new DataEmitter(Ctx);
+            var fields = Ctx.DataDivision;
             classMembers.AddRange(fields.Emit());   // WORKING-STORAGE → instance fields; method WORKING-STORAGE → statics; VALUE inits = field initializers
             // The class's OBJECT-COMPUTER members (ISO §2023:12.3.6, §2023:11.3: a CLASS-ID's ENVIRONMENT DIVISION applies to its
             // methods): __COLLATE / __COLLATE_NAT as per-type constants, from the one helper the program emitter uses

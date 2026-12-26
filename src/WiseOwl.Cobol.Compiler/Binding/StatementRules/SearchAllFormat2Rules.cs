@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Common;
@@ -31,11 +32,9 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 ///   <item>The WHEN half is the <c>condition</c> parse tree decomposed into conjuncts, each carrying a KEY side
 ///   and a sending side.</item>
 /// </list>
-/// <para>it is a compile-time model and it is not put on the bound node. Nothing at run time would consume it:
-/// §2023:14.9.37.4 GR9 leaves the search technique to the implementor ("A non serial type of search operation may take
-/// place"), and this implementation's scan is serial, so a field on <c>BoundSearch</c> would be exactly the
-/// write-only lookup.</para>
-/// <para>and it is screened at bind, not in the grammar. The <c>searchAllWhenClause</c> rule carries the
+/// <para>What the search itself needs of the model is on the bound node: the conjunct that tests each key, in the order of
+/// significance (<see cref="BoundSearch.KeyTests"/>), by which the binary search (§2023:14.9.37.4 GR9) moves.</para>
+/// <para>It is screened at bind, not in the grammar. The <c>searchAllWhenClause</c> rule carries the
 /// general <c>condition</c>, which is a superset of the closed operand shape Format 2 prints: the repo's
 /// parse-wide / bind-narrow doctrine (stated in <c>CobolExpressions.g4</c> in those words). Screening here is what
 /// lets the diagnostic quote the rule; an ANTLR rule tightened to the printed format could only report an
@@ -72,9 +71,12 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     /// <param name="s">The statement.</param>
     /// <param name="table">identifier-1's resolved table item, the caller has already established that it is a
     /// table with an INDEXED phrase (§2023:14.9.37.3 SR2), which is what makes <c>IndexNames[0]</c> answerable.</param>
+    /// <param name="keyTests">The conjuncts in the order of the KEY phrase: one for each of its leading keys the WHEN phrase references, since a
+    /// key is referenced only with every key before it (SR11).</param>
     /// <returns>true when the statement satisfies every rule this screens.</returns>
-    public bool Check(Core.SearchAllStatementContext s, DataItem table)
+    public bool Check(Core.SearchAllStatementContext s, DataItem table, out IReadOnlyList<SearchKeyTest> keyTests)
     {
+        keyTests = [];
         // SR7: "The OCCURS clause associated with identifier-1 shall contain the KEY phrase." Reported alone:
         // SR8-SR12 are all written about that phrase, so continuing would report every WHEN operand as "not a
         // key" for a table that declares no keys at all.
@@ -105,6 +107,8 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         foreach (var ce in conjuncts)
             ok &= CheckConjunct(ce, table, keys, keyItems, firstIndex, referenced);
         ok &= CheckPrecedingKeys(table, keys, keyItems, referenced);
+        keyTests = [.. referenced.TakeWhile(static operand => operand is not null)
+            .Select((operand, key) => new SearchKeyTest(conjuncts.FindIndex(ce => ce.comparisonOperand().Contains(operand)), keys[key].Descending))];
         return ok;
     }
 

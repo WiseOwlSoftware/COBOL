@@ -72,16 +72,6 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
         return Fold(B.Call(bytes ? RuntimeRefs.FunctionValueField.get_ByteLength : RuntimeRefs.FunctionValueField.get_Length, Field(function)));
     }
 
-    /// <summary>Is this operand a numeric or integer function's returned value, whose temporary <see cref="Field"/> describes?
-    /// A call, the run-time LENGTH sum of a variable-length group (<c>FUNCTION LENGTH (VG)</c>: GnuCOBOL's 4-byte
-    /// binary LENGTH temporary, which the value describes), or the literal the binder folded a call to (<c>FUNCTION LENGTH(FUNCTION LENGTH(X))</c>). The one predicate the LENGTH and
-    /// BYTE-LENGTH fold asks (<c>LengthBinder.FunctionResultLength</c>) and their renderer arm answers by, so the operand the binder sends to
-    /// the runtime is the operand the renderer measures.</summary>
-    public static bool IsNumericFunctionResult(BoundOperand op) => op is
-        BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Numeric } }
-            or BoundComputedOperand { FunctionValue: true, Expr: BoundBinary or BoundHeldValue }
-            or BoundNumericLiteral { FunctionValue: true };
-
     private static bool IsFloatingPoint(string literal) => literal.AsSpan().IndexOfAny('E', 'e') >= 0;
 
     /// <summary>Is this literal a call the binder folded that GnuCOBOL leaves a call (the algebraic family), so that it is a function's
@@ -202,7 +192,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
 
     /// <summary>One operand as the <c>FunctionValueField</c> expression it evaluates to - its value and its description. For an argument of a
     /// selecting function it is the field the returned value would copy; for a numeric function's returned value
-    /// (<see cref="IsNumericFunctionResult"/>) it is the temporary that DISPLAY shows (<see cref="Node"/>) and LENGTH measures.</summary>
+    /// (<see cref="IntegerArgumentRules.NumericFunctionResult"/>) it is the temporary that DISPLAY shows (<see cref="Node"/>) and LENGTH measures.</summary>
     /// <remarks>INTAKE(exact) - the argument's value and description are read once, unlanded and unrounded within the SDIDI's lift.</remarks>
     public EmitExpr Field(BoundOperand a)
     {

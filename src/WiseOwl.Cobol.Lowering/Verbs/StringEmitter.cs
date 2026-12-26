@@ -478,7 +478,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
     /// statement runs in place. The operands a store of the statement can reach are exactly the sender and the
     /// identifier delimiters; the stores are the receiving areas, the DELIMITER IN items and the COUNT IN items (the
     /// POINTER and TALLYING items are stored after the last area and cannot steer it). A literal, a figurative or a
-    /// function result is never in a store's reach. <see cref="StorageSharing.MayShare"/> is the one decision, so an
+    /// function result is never in a store's reach. <see cref="StorageOverlap.MayShareStorage"/> is the one decision, so an
     /// UNSTRING whose operands are disjoint renders no re-read at all.</summary>
     /// <param name="Sender">identifier-1 is a field some store can reach.</param>
     /// <param name="Delimiters">The positions, in the DELIMITED BY list, of the identifier delimiters some store can reach.</param>
@@ -489,7 +489,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
             var stores = s.Receivers.SelectMany(r => new[] { r.Target, r.DelimiterIn, r.CountIn })
                 .OfType<Place>().ToList();
             bool Reached(BoundOperand o) =>
-                o is BoundFieldOperand f && stores.Any(t => StorageSharing.MayShare(f.Place, t));
+                o is BoundFieldOperand f && stores.Any(t => StorageOverlap.MayShareStorage(f.Place, t));
             return new LiveReads(
                 Reached(s.Source),
                 [.. Enumerable.Range(0, s.Delimiters.Count).Where(i => Reached(s.Delimiters[i].Value))]);

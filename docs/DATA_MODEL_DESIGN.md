@@ -2641,7 +2641,7 @@ Use the natural .NET shape: a 2-D OCCURS is an array-of-(struct-containing-array
 
 ### Index-names (INDEXED BY) — legacy modeled them as byte displacements into the table, which leaks layout into a value the program can SET/compare.
 
-Model an index-name as a C# `long` holding a 1-BASED OCCURRENCE NUMBER, not a displacement. SET TO n → assign n; SET UP/DOWN BY k → ±= k; subscript use → [idx-1]; SEARCH/SEARCH ALL emit as integer loops over the occurrence range. The only behavioral difference (an index surviving a table-element-width redefine) is implementor-defined and absent from the conformance corpus.
+Model an index-name as a C# `long` holding a 1-BASED OCCURRENCE NUMBER, not a displacement. SET TO n → assign n; SET UP/DOWN BY k → ±= k; subscript use → [idx-1]; SEARCH emits as an integer loop over the occurrence range and SEARCH ALL as a binary search of it. The only behavioral difference (an index surviving a table-element-width redefine) is implementor-defined and absent from the conformance corpus.
 
 ## Edge cases
 

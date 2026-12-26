@@ -3405,10 +3405,8 @@ static WiseOwl.Cobol.Runtime.UniversalGroupCarrier.Deliver(object? value, WiseOw
 static WiseOwl.Cobol.Runtime.UniversalGroupCarrier.FixedImage(object? box, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> string!
 static WiseOwl.Cobol.Runtime.UniversalGroupCarrier.VariableCarrier(object? box, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
 static WiseOwl.Cobol.Runtime.ZonedSign.IsSignCharacter(WiseOwl.Cobol.Runtime.SignEncoding encoding, char c) -> bool
-static WiseOwl.Cobol.Runtime.ZonedSign.OptionSpellings.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static WiseOwl.Cobol.Runtime.ZonedSign.Punch(WiseOwl.Cobol.Runtime.SignEncoding encoding, int digit, bool negative) -> char
 static WiseOwl.Cobol.Runtime.ZonedSign.Table(WiseOwl.Cobol.Runtime.SignEncoding encoding) -> WiseOwl.Cobol.Runtime.SignPunchTable
-static WiseOwl.Cobol.Runtime.ZonedSign.TryParseOption(string? text, out WiseOwl.Cobol.Runtime.SignEncoding encoding) -> bool
 static WiseOwl.Cobol.Runtime.ZonedSign.TryUnpunch(WiseOwl.Cobol.Runtime.SignEncoding encoding, char c, out int digit, out bool negative) -> bool
 static readonly WiseOwl.Cobol.Runtime.CarrierLanding<T>.Instance -> WiseOwl.Cobol.Runtime.CarrierLanding<T>!
 static readonly WiseOwl.Cobol.Runtime.CobolCallException.CarriedNames -> string![]!

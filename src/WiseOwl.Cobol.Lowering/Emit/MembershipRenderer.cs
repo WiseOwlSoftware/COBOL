@@ -80,7 +80,7 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         // copy of them here.
         EmitExpr? read = isString ? new OperandCharacters(num).AsString(subject) : null;
         var tests = c.Condition.Values.Select(v => MembershipTest(subject, read, c.Parent.Item, cat, isString, v.Low, v.High,
-            c.CheckRangeInvalid, c.Condition.Collation)).ToList();
+            c.CheckRangeInvalid, c.Condition.Collation, c.Relation)).ToList();
         // Total over an empty VALUE set. §2023:13.16.2 formats 3 and 4 both print the value-clause
         // unbracketed, so an entry with no values is nonconforming source and `LevelNumberPass` refuses it by
         // name (COBOL1747): this is never reached for one in a compilation that gets as far as
@@ -112,18 +112,18 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
     /// character-comparison rules (<see cref="StringMembershipTest"/>), a numeric one's by the numeric relation
     /// (<see cref="NumericMembershipTest"/>), ISO §2023:8.8.4.5.3 GR2.</summary>
     private EmitExpr MembershipTest(BoundFieldOperand subject, EmitExpr? read, DataItem parent, PicCategory? cat, bool isString,
-        string low, string? high, bool checkRangeInvalid, RangeCollationId? collation) =>
+        string low, string? high, bool checkRangeInvalid, RangeCollationId? collation, RelationalOperator relation) =>
         isString
             ? StringMembershipTest(read ?? throw new InvalidOperationException("a string VALUE test was given no operand image (Condition88 reads one)"),
-                parent, cat, low, high, checkRangeInvalid, collation)
-            : NumericMembershipTest(subject, low, high);
+                parent, cat, low, high, checkRangeInvalid, collation, relation)
+            : NumericMembershipTest(subject, low, high, relation);
 
-    /// <summary>One string (alphanumeric, national, boolean) VALUE-set membership test: equality for a singleton, an inclusive bound test for a THRU range.
+    /// <summary>One string (alphanumeric, national, boolean) VALUE-set membership test: <paramref name="relation"/> (equality) for a singleton, an inclusive bound test for a THRU range.
     /// When <paramref name="checkRangeInvalid"/> and the range is alphanumeric/national (§2023:14.7.8 GR2), the range
     /// test routes through <c>CobolString.ThruMember</c> which sets the nonfatal EC-RANGE-INVALID for an inverted
     /// range (lo collating after hi) and treats it as empty.</summary>
     private EmitExpr StringMembershipTest(EmitExpr read, DataItem parent, PicCategory? cat, string low,
-        string? high, bool checkRangeInvalid = false, RangeCollationId? collation = null)
+        string? high, bool checkRangeInvalid, RangeCollationId? collation, RelationalOperator relation)
     {
         var k = K;
         // A level-88 VALUE compares against the conditional variable, so a figurative ALL "literal" is repeated to
@@ -162,7 +162,7 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         // the relation (ConditionRenderer.FigurativeRelational) and the EVALUATE range (ConditionRenderer.Visit(BoundRangeMembership)) use.
         var lo = StringMembershipOperand(low, parent, cat);
         if (high is null)
-            return k.Against0(RelationalOperator.Equal, lo.IsFigSeed ? k.CompareFig(read, lo.Value, false, collate) : k.Compare(read, lo.Value, collate));
+            return k.Against0(relation, lo.IsFigSeed ? k.CompareFig(read, lo.Value, false, collate) : k.Compare(read, lo.Value, collate));
         var hi = StringMembershipOperand(high, parent, cat);
         // §2023:14.7.8 GR2: an alphanumeric/national THRU range under checking routes through ThruMember (sets the
         // nonfatal EC-RANGE-INVALID for an inverted range, then treats it as empty, the empty behaviour is
@@ -183,15 +183,15 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
     }
 
     /// <summary>One NUMERIC VALUE-set entry as the relation pair it is (ISO §2023:8.8.4.5.3 GR2, "The rules for comparing a
-    /// conditional variable with a condition-name value are the same as those specified for relation conditions"): equality
+    /// conditional variable with a condition-name value are the same as those specified for relation conditions"): <paramref name="relation"/> (equality)
     /// for a singleton, <c>subject &gt;= low AND subject &lt;= high</c> for a THRU range, each relation built by
     /// <see cref="ConditionRenderer.NumericRelationalNode"/>. A figurative ZERO value is the numeric value 0 (§2023:8.3.3.6.4 GR4), the same
     /// operand <c>IF X = ZERO</c> binds.</summary>
-    private EmitExpr NumericMembershipTest(BoundFieldOperand subject, string low, string? high)
+    private EmitExpr NumericMembershipTest(BoundFieldOperand subject, string low, string? high, RelationalOperator relation)
     {
         static BoundOperand Value(string raw) =>
             FigurativeConstants.Classify(raw).Kind is 'Z' ? new BoundFigurative('Z') : new BoundNumericLiteral(raw.Trim().TrimStart('+'));
-        if (high is null) return cond.NumericRelationalNode(new BoundRelational(subject, RelationalOperator.Equal, Value(low)));
+        if (high is null) return cond.NumericRelationalNode(new BoundRelational(subject, relation, Value(low)));
         return K.B.Logical(LogicalOp.AndAlso, cond.NumericRelationalNode(new BoundRelational(subject, RelationalOperator.GreaterOrEqual, Value(low))),
             cond.NumericRelationalNode(new BoundRelational(subject, RelationalOperator.LessOrEqual, Value(high))));
     }

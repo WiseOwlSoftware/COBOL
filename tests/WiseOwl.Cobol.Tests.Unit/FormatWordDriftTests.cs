@@ -98,7 +98,7 @@ public sealed class FormatWordDriftTests
     private static List<(string Name, string Path, InitialReferenceFormat Format)> EnabledPositives(string edition) =>
         [.. SuiteManifest.Manifest.Editions[edition].Values.Where(t => t.Expect == "accept" && t.Translates)
             .OrderBy(t => t.Id, StringComparer.Ordinal).Select(t => (t.Id, SuiteSource.PathOf(t),
-                InitialReferenceFormatOption.TryParse(t.SourceFormat, out var format) ? format
+                ClosedSetOption<InitialReferenceFormat>.TryParse(t.SourceFormat, out var format) ? format
                     : throw new InvalidOperationException($"{t.Id}: source-format '{t.SourceFormat}'")))];
 
     /// <summary>⛔ THE OBLIGATION. In every ENABLED positive golden that writes a tokenless §2023:8.9-reserved word, each

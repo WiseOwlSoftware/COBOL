@@ -2,48 +2,14 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>
-/// <b>The one "may these two operands occupy the same storage?" question</b>. ISO §2023:14.9.48.4 GR18
-/// (Annex A.2 item 61) leaves an UNSTRING whose operands share storage undefined, and WiseOwl COBOL's documented
-/// answer for that case (docs/conformance D-UNS1 to D-UNS4) is GnuCOBOL's: the statement runs in place, so an
-/// operand a store can reach is read again before each receiving area. Re-reading costs a re-render of the operand,
-/// so an emitter asks this predicate and pays it only where a store can reach the operand.
-/// <para><b>The answer is conservative by construction:</b> <see langword="true"/> means "can not be shown
-/// disjoint", never "does overlap". A false positive costs one redundant re-read, whose result equals the unread
-/// value when the storage is in fact disjoint; a false negative would silently fall back to snapshot semantics, so
-/// every storage the compiler cannot place statically is "may share":</para>
-/// <list type="bullet">
-/// <item>the same 01/77 record (any subordinate, any REDEFINES view, any subscript or reference modification: they
-///   are one storage area);</item>
-/// <item>two records of one REDEFINES class (a level-01 REDEFINES shares the area, ISO §2023:13.18.44);</item>
-/// <item>a level-66 RENAMES alias, which occupies the storage of the items it renames (§2023:13.18.45.4 GR1/GR2);</item>
-/// <item>two FILE SECTION records (the implicit redefinition of a file's records and SAME RECORD AREA, §2023:13.18.33.4
-///   GR3 / §2023:12.4.6.4.4 GR2, kept as "any two file records" so a new way of sharing a record area is never missed);</item>
-/// <item>a LINKAGE or BASED item, whose storage is decided when the program runs (CALL BY REFERENCE, SET ADDRESS
-///   OF, ALLOCATE), so it may alias anything.</item>
-/// </list>
-/// A synthesized temporary (<see cref="DataItem.IsCompilerTemp"/>) owns storage nothing else can name, so it shares
-/// with nothing. Held by <c>UnstringLiveReadDriftTests</c>: the UNSTRING emitter asks this and no private copy.
-/// </summary>
+/// <summary>The exact "is this operand the file's record area?" question, which a syntax rule that refuses a statement asks.
+/// Whether two operands may share storage is the conservative question of <see cref="StorageOverlap"/>.</summary>
 internal static class StorageSharing
 {
-    /// <summary>May <paramref name="a"/> and <paramref name="b"/> occupy the same storage area? (see the class
-    /// summary, a conservative answer.)</summary>
-    public static bool MayShare(Place a, Place b)
-    {
-        var ra = Roots(a.Item);
-        var rb = Roots(b.Item);
-        if (ra.Count == 0 || rb.Count == 0) return false;
-        foreach (var x in ra)
-            foreach (var y in rb)
-                if (RecordsMayShare(x, y)) return true;
-        return false;
-    }
-
-    /// <summary>The other question, asked of a file's record area: does <paramref name="operand"/> name the
+    /// <summary>Does <paramref name="operand"/> name the
     /// record area of <paramref name="file"/>, "the same storage area" that §1985:IX.4.5.3 SR1 and §2002:14.8.29.2 SR2
     /// forbid a READ INTO identifier-1 (and RETURN INTO, WRITE FROM, REWRITE FROM, RELEASE FROM: <c>RecordAreaRule</c>)?
-    /// It is exact where <see cref="MayShare"/> is conservative, because the rule refuses the statement: a false positive
+    /// It is exact where <see cref="StorageOverlap.MayShareStorage"/> is conservative, because the rule refuses the statement: a false positive
     /// rejects legal source, so a storage the compiler cannot place as the whole area is not "the same".
     /// <para>The area is the storage of every record of the file and of each file that shares it
     /// (<see cref="FileModel.StorageSharingFiles"/>: a record-area SAME clause, §2023:12.4.6.4.4 GR2, and a SAME AREA clause,
@@ -74,33 +40,4 @@ internal static class StorageSharing
             && records.Any(record => StorageExtent.OfItem(record) is { } whole
                 && ReferenceEquals(whole.Area, named.Area) && whole.Start == named.Start && whole.Length == named.Length);
     }
-
-    /// <summary>The 01/77 records whose storage <paramref name="item"/> occupies: its own root, plus the roots of
-    /// the items a level-66 alias renames (§2023:13.18.45.4), an alias is an owner-record sibling, not a storage child.
-    /// Empty for a synthesized temporary.</summary>
-    private static List<DataItem> Roots(DataItem item)
-    {
-        var roots = new List<DataItem>(2);
-        if (item.IsCompilerTemp) return roots;
-        roots.Add(item.Root);
-        if (item.Renames is { } r)
-        {
-            if (r.From is { } from) roots.Add(from.Root);
-            if (r.Thru is { } thru) roots.Add(thru.Root);
-        }
-        return roots;
-    }
-
-    private static bool RecordsMayShare(DataItem x, DataItem y)
-    {
-        if (ReferenceEquals(x, y)) return true;
-        if (x.Class is { } c && ReferenceEquals(c, y.Class)) return true;
-        if (x.Section == EntrySection.File && y.Section == EntrySection.File) return true;
-        if (x.Section == EntrySection.Communication && y.Section == EntrySection.Communication) return true;
-        return Aliasable(x) || Aliasable(y);
-    }
-
-    /// <summary>Storage whose location the compiler does not fix: a LINKAGE item (by-reference arguments, SET ADDRESS
-    /// OF) or a BASED one (§2023:13.18.5, no storage until an address is set).</summary>
-    private static bool Aliasable(DataItem root) => root.IsBased || root.Section == EntrySection.Linkage;
 }

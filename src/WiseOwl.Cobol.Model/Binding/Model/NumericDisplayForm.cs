@@ -28,30 +28,3 @@ public enum NumericDisplayForm
     /// and GnuCOBOL's <c>ibm</c> dialect up to its sign placement.</summary>
     Digits = 1,
 }
-
-/// <summary>The one reader of the <c>--numeric-display</c> vocabulary: the CLI's parser and the conformance harness's
-/// <c>wiseowl/options/</c> both call it, so they cannot disagree about what <c>digits</c> means.</summary>
-public static class NumericDisplayFormOption
-{
-    /// <summary>The accepted spellings, in <see cref="NumericDisplayForm"/> order: the enum's own member names lower-cased,
-    /// so a form added to the enum brings its spelling, its help text and its acceptance with it.</summary>
-    public static IReadOnlyList<string> OptionSpellings { get; } =
-        [.. Enum.GetNames<NumericDisplayForm>().Select(name => name.ToLowerInvariant())];
-
-    /// <summary>Parse an option value (case-insensitive). An absent value (null) is the default,
-    /// <see cref="NumericDisplayForm.Decimal"/>, and returns false; so does an unrecognized one (a numeric spelling is
-    /// refused: <c>Enum.TryParse</c> alone would accept <c>"1"</c>, an internal ordinal and no part of the contract).</summary>
-    public static bool TryParse(string? value, out NumericDisplayForm form)
-    {
-        form = NumericDisplayForm.Decimal;
-        if (value is null) return false;
-        NumericDisplayForm[] forms = Enum.GetValues<NumericDisplayForm>();
-        for (int i = 0; i < forms.Length; i++)
-            if (OptionSpellings[i].Equals(value, StringComparison.OrdinalIgnoreCase))   // not a COBOL word: a command-line option value
-            {
-                form = forms[i];
-                return true;
-            }
-        return false;
-    }
-}

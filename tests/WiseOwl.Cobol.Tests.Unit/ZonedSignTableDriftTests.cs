@@ -146,7 +146,7 @@ public sealed class ZonedSignTableDriftTests
     [InlineData("", false, SignEncoding.Ibm)]
     public void OptionSpelling_ParsesExactlyTheEnumNames(string text, bool ok, SignEncoding expected)
     {
-        Assert.Equal(ok, ZonedSign.TryParseOption(text, out var enc));
+        Assert.Equal(ok, ClosedSetOption<SignEncoding>.TryParse(text, out var enc));
         Assert.Equal(expected, enc);
     }
 
@@ -155,7 +155,7 @@ public sealed class ZonedSignTableDriftTests
     [Fact]
     public void OptionSpellings_AreTheEnumNamesLowerCased()
     {
-        Assert.Equal([.. All.Select(e => e.ToString().ToLowerInvariant())], ZonedSign.OptionSpellings);
-        foreach (string s in ZonedSign.OptionSpellings) Assert.True(ZonedSign.TryParseOption(s, out _));
+        Assert.Equal([.. All.Select(e => e.ToString().ToLowerInvariant())], ClosedSetOption<SignEncoding>.Spellings);
+        foreach (string s in ClosedSetOption<SignEncoding>.Spellings) Assert.True(ClosedSetOption<SignEncoding>.TryParse(s, out _));
     }
 }

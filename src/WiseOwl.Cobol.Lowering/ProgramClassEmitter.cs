@@ -106,10 +106,9 @@ internal sealed class ProgramClassEmitter
             foreach (var bridge in unit.Bridges) members.Add(bridge.Kind == CallBridgeKind.Presence ? GlobalPresence(unit, bridge, b) : GlobalBridge(unit, bridge, b));
             foreach (var member in ObjectCellEmitter.ExternalBackings(_owner.Current.Ctx, b, data, self)) members.Add(member);
 
-            // One DataEmitter per program class: it emits the data fields, and the same instance (its PhysicalModel memo
-            // included) composes the formals' unbound seeds below and in the Call method. A second instance would build
-            // the physical model again for every program (DeepNestingTests pins one model per program).
-            var dataEmitter = new DataEmitter(_owner.Current.Ctx);
+            // The unit's one DataEmitter: it emits the data fields, and composes the formals' unbound seeds below and in the Call method
+            // over the same physical model (DeepNestingTests pins one model per program).
+            var dataEmitter = _owner.Current.Ctx.DataDivision;
             members.AddRange(dataEmitter.Emit());
             // BASED bridges + ADDRESS-OF cells: the one renderer the OO type-half shares.
             foreach (var member in ObjectCellEmitter.PointerBackings(_owner.Current.Ctx, b, data, self)) members.Add(member);

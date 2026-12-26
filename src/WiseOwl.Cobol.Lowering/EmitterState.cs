@@ -334,9 +334,9 @@ internal sealed partial class DispatchState
         TransferUsed = true;
     }
 
-    /// <summary>"Leave the current paragraph body and re-dispatch at <paramref name="pc"/>": <c>__pc = pc; goto __xfer;</c>, the single place a transfer of control out of a
-    /// paragraph is stated (GO TO and its alterable/DEPENDING forms, EXIT PARAGRAPH §2023:14.9.14.4 GR6, EXIT SECTION GR7, NEXT SENTENCE in a last sentence §2023:14.9.19.4 GR4
-    /// and GR6, every RESUME AT landing §2023:14.9.33.4 GR3), marking <see cref="TransferUsed"/> so the dispatch emission plants the label.</summary>
+    /// <summary>"Complete the current paragraph and re-dispatch at <paramref name="pc"/>": <c>__pc = pc; goto __xfer;</c>, the transfer of control that reaches the paragraph's end
+    /// (EXIT PARAGRAPH §2023:14.9.14.4 GR6, NEXT SENTENCE in a last sentence §2023:14.9.19.4 GR4 and GR6), so the implied return of §2023:14.6.3 GR1 still applies. It marks
+    /// <see cref="TransferUsed"/> so the dispatch emission plants the label. A transfer that is not a completion is <see cref="ExplicitTransferOutNodes"/>.</summary>
     public ImmutableArray<EmitStmt> TransferOutNodes(EmitExpr pc) => [SetPcNode(pc), TransferJumpNode()];
 
     /// <summary>The jump half of an explicit transfer: <c>__atExit = false; goto __xfer;</c>.</summary>

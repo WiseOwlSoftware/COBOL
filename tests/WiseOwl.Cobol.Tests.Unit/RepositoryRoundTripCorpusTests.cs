@@ -45,7 +45,7 @@ public sealed class RepositoryRoundTripCorpusTests
                                                        && !(t.Build?.TakeWhile(s => s.File is not null).Any() ?? false))
                 .Select(t => (Edition: int.Parse(e.Key, System.Globalization.CultureInfo.InvariantCulture), Test: t)))
             .Select(c => (c.Edition, c.Test.Id, SuiteSource.PathOf(c.Test),
-                InitialReferenceFormatOption.TryParse(c.Test.SourceFormat, out var format) ? format
+                WiseOwl.Cobol.Editions.ClosedSetOption<InitialReferenceFormat>.TryParse(c.Test.SourceFormat, out var format) ? format
                     : throw new InvalidOperationException($"{c.Test.Id}: source-format '{c.Test.SourceFormat}'"),
                 !c.Test.Options.TryGetValue("conformance-checking", out string? checking) || checking != "off"))
             .ToList();
