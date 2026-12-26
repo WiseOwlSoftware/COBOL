@@ -382,7 +382,7 @@ WRITE, OPEN INPUT     48
 ## Proven by
 
 <!-- generated:proven-by -->
-154 conformance-suite test(s) name a rule of this entry in their header:
+155 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-2`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
@@ -461,6 +461,7 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/g85_f15_01`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/g85_f16_01`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/linage-counter-receives-add-85`
+- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/open-input-does-not-create-an-optional-file-85`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5197_record_contains_range_documents_1985`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5882_io_status_1985_values`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5924-seq-critical-after-use-85`
