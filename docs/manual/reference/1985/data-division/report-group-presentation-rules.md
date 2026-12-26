@@ -483,7 +483,7 @@ title alone and the headings start on page 2.
 ## Proven by
 
 <!-- generated:proven-by -->
-113 conformance-suite test(s) name a rule of this entry in their header:
+114 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-control-footing-region-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-line-above-upper-limit-flagged`
@@ -508,6 +508,7 @@ title alone and the headings start on page 2.
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/1985-GR-XIII_3_10_8-6`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/1985-GR-XIII_3_10_9-3`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/1985-GR-XIII_3_10_9-4`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/body-groups-of-two-lines-fit-and-next-group-85`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/first-body-group-of-a-page-has-no-trial-sum-85`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf35_06`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_01`
