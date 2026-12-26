@@ -16,45 +16,20 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// </summary>
 public static class TextManipulationDriver
 {
-    /// <param name="text">The free-form-normalized source text.</param>
-    /// <param name="leaveDirectives">The ISO §2023:7.3 directive keywords whose emitting-branch lines are LEFT IN the
-    /// text for a downstream dedicated stage (the WiseOwl COBOL pipeline: TURN, PROPAGATE, REF-MOD-ZERO-LENGTH,
-    /// FLAG-02/FLAG-14, COBOL-WORDS, LEAP-SECOND — <c>TextStages.LeftDirectives</c>); an omitted-branch line still
-    /// drops with its branch. Null/empty consumes every recognized directive here. ONE set,
-    /// not one bool per directive (a flag per directive does not scale).</param>
-    public static string Process(string text, IReadOnlySet<string>? leaveDirectives = null,
-        DiagnosticBag? diagnostics = null, string? sourcePath = null, int dialectLevel = 2023,
-        bool permissive = false)
-        => new TextManipulationRun(leaveDirectives, diagnostics, sourcePath, copy: null,
-                dialectLevel, permissive, inputs: null, implicitOps: [])
-            .Render(text);
-
-    /// <summary>
-    /// The driver over text that carries no line origins: every line of the result is <paramref name="text"/>'s own or a
-    /// copybook's. <see cref="Process"/> is the same driver with no COPY processor (conditional compilation alone).
-    /// </summary>
-    public static string ProcessWithCopy(string text, CopyProcessor copyProcessor,
-        IReadOnlySet<string>? leaveDirectives, DiagnosticBag? diagnostics, string? sourcePath, int dialectLevel,
-        bool permissive = false)
-        => ProcessWithCopyMapped(MappedText.Identity(text, sourcePath ?? "<source>"), copyProcessor,
-            leaveDirectives, diagnostics, sourcePath, dialectLevel, permissive).Text;
-
-    /// <summary>The MAPPED driver: the same interleaved CC + COPY + REPLACE manipulation over a text
-    /// that carries its per-line origins, returning the resultant text with ITS origins — main-source lines keep
-    /// their physical line, copied lines carry the copybook's path and line, so every downstream position (the
-    /// parser's, the binder's, EXCEPTION-LOCATION's) can name what the user edits.</summary>
-    public static MappedText ProcessWithCopyMapped(MappedText text, CopyProcessor copyProcessor,
-        IReadOnlySet<string>? leaveDirectives, DiagnosticBag? diagnostics, string? sourcePath, int dialectLevel,
-        bool permissive = false, CompilationInputs? inputs = null)
-        => Manipulate(text, copyProcessor, leaveDirectives, diagnostics, sourcePath, dialectLevel,
-            permissive, inputs, implicitOps: []).Text;
-
-    /// <summary>The mapped driver with its STATE ENCOUNTERS: the resultant text, plus — for every
+    /// <summary>Conditional compilation, COPY and REPLACE over <paramref name="text"/>, the free-form text with its per-line origins. The
+    /// resultant text carries ITS origins — main-source lines keep their physical line, copied lines carry the copybook's path and
+    /// line — so every downstream position (the parser's, the binder's, EXCEPTION-LOCATION's) can name what the user edits. With
+    /// it come its STATE ENCOUNTERS — for every
     /// <c>&gt;&gt;</c> line the driver met and, with a listing, every library text's start and end, in encounter order — the
     /// resultant line it stands on and whether it changed the state this driver holds. <paramref name="implicitOps"/> is the §2023:14.9.28.4 GR14 implicit PUSH ALL /
     /// POP ALL program a PREVIOUS run's parse placed (<see cref="ConditionalCompilationResult.KeyImplicitOps"/>),
     /// each applied immediately before the state encounter it is keyed to (a directive, or a library text's start or end);
     /// empty on the first run.</summary>
+    /// <param name="leaveDirectives">The ISO §2023:7.3 directive keywords whose emitting-branch lines are LEFT IN the
+    /// text for a downstream dedicated stage (the WiseOwl COBOL pipeline: TURN, PROPAGATE, REF-MOD-ZERO-LENGTH,
+    /// FLAG-02/FLAG-14, COBOL-WORDS, LEAP-SECOND — <c>TextStages.LeftDirectives</c>); an omitted-branch line still
+    /// drops with its branch. Null/empty consumes every recognized directive here. ONE set,
+    /// not one bool per directive (a flag per directive does not scale).</param>
     public static ConditionalCompilationResult Manipulate(MappedText text, CopyProcessor copyProcessor,
         IReadOnlySet<string>? leaveDirectives, DiagnosticBag? diagnostics, string? sourcePath, int dialectLevel,
         bool permissive, CompilationInputs? inputs, IReadOnlyList<KeyedDirectiveOp> implicitOps)

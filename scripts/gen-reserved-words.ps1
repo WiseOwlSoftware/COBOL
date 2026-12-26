@@ -306,8 +306,7 @@ $sb = [System.Text.StringBuilder]::new()
 [void]$sb.AppendLine('    [')
 foreach ($r in $rows) {
     $b = @($r.r85, $r.r2002, $r.r2014, $r.r2023) | ForEach-Object { if ($_) { 'true' } else { 'false' } }
-    $p = $r.provenance.Replace('"', '\"')
-    [void]$sb.AppendLine("        new(""$($r.word)"", $($b[0]), $($b[1]), $($b[2]), $($b[3]), ""$($r.confidence)"", ""$p""),")
+    [void]$sb.AppendLine("        new(""$($r.word)"", $($b[0]), $($b[1]), $($b[2]), $($b[3]), ""$($r.confidence)""),")
 }
 [void]$sb.AppendLine('    ];')
 [void]$sb.AppendLine('}')
